@@ -1,0 +1,328 @@
+activations {'KILLED': 1912, 'SURVIVED': 126, 'NO_COVERAGE': 201, 'TIMED_OUT': 2}
+SURVIVED	EffectiveReadService	artifactOf	1650	NegateConditionalsMutator	negated conditional
+SURVIVED	EffectiveReadService	artifactOf	1650	NegateConditionalsMutator	negated conditional
+SURVIVED	EffectiveReadService	artifactOf	1654	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	EffectiveReadService	catalogInForce	1182	ConditionalsBoundaryMutator	changed conditional boundary
+NO_COVERAGE	EffectiveReadService	catalogInForce	1177	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	EffectiveReadService	catalogInForce	1182	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	EffectiveReadService	catalogInForce	1191	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/application/EffectiveReadService::catalogInForce
+SURVIVED	EffectiveReadService	consultation	853	NegateConditionalsMutator	negated conditional
+SURVIVED	EffectiveReadService	entryMarks	1677	VoidMethodCallMutator	removed call to java/util/Optional::ifPresent
+SURVIVED	EffectiveReadService	entryMarks	1683	EmptyObjectReturnValsMutator	replaced return value with Collections.emptyMap for ai/speckitty/charter/activations/application/EffectiveReadService::entryMarks
+NO_COVERAGE	EffectiveReadService	lambda$answerOf$1	1766	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/application/EffectiveReadService::lambda$answerOf$1
+SURVIVED	EffectiveReadService	lambda$artifactOf$1	1654	EmptyObjectReturnValsMutator	replaced return value with Optional.empty for ai/speckitty/charter/activations/application/EffectiveReadService::lambda$artifactOf$1
+SURVIVED	EffectiveReadService	lambda$artifactOf$2	1665	EmptyObjectReturnValsMutator	replaced return value with Collections.emptyMap for ai/speckitty/charter/activations/application/EffectiveReadService::lambda$artifactOf$2
+NO_COVERAGE	EffectiveReadService	lambda$catalogInForce$0	1175	BooleanFalseReturnValsMutator	replaced boolean return with false for ai/speckitty/charter/activations/application/EffectiveReadService::lambda$catalogInForce$0
+NO_COVERAGE	EffectiveReadService	lambda$catalogInForce$0	1175	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/activations/application/EffectiveReadService::lambda$catalogInForce$0
+NO_COVERAGE	EffectiveReadService	lambda$catalogInForce$1	1187	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/activations/application/EffectiveReadService::lambda$catalogInForce$1
+SURVIVED	EffectiveReadService	lambda$consultation$3	867	EmptyObjectReturnValsMutator	replaced return value with Optional.empty for ai/speckitty/charter/activations/application/EffectiveReadService::lambda$consultation$3
+SURVIVED	EffectiveReadService	lambda$entryMarks$0	1682	VoidMethodCallMutator	removed call to java/util/stream/Stream::forEach
+SURVIVED	EffectiveReadService	lambda$entryMarks$2	1682	VoidMethodCallMutator	removed call to java/util/Optional::ifPresent
+SURVIVED	EffectiveReadService	lambda$missionTypeWinner$0	1555	BooleanFalseReturnValsMutator	replaced boolean return with false for ai/speckitty/charter/activations/application/EffectiveReadService::lambda$missionTypeWinner$0
+SURVIVED	EffectiveReadService	lambda$missionTypeWinner$0	1555	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/activations/application/EffectiveReadService::lambda$missionTypeWinner$0
+NO_COVERAGE	EffectiveReadService	lambda$modelRecommendation$0	1138	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/application/EffectiveReadService::lambda$modelRecommendation$0
+NO_COVERAGE	EffectiveReadService	lambda$outOfForce$0	1089	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	EffectiveReadService	lambda$outOfForce$0	1089	BooleanTrueReturnValsMutator	replaced Boolean return with True for ai/speckitty/charter/activations/application/EffectiveReadService::lambda$outOfForce$0
+NO_COVERAGE	EffectiveReadService	lambda$outOfForce$1	1094	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	EffectiveReadService	lambda$outOfForce$1	1095	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	EffectiveReadService	lambda$outOfForce$1	1096	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	EffectiveReadService	lambda$outOfForce$1	1094	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/activations/application/EffectiveReadService::lambda$outOfForce$1
+NO_COVERAGE	EffectiveReadService	lambda$outOfForce$2	1099	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	EffectiveReadService	lambda$outOfForce$2	1099	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/activations/application/EffectiveReadService::lambda$outOfForce$2
+NO_COVERAGE	EffectiveReadService	lambda$outOfForce$3	1100	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/application/EffectiveReadService::lambda$outOfForce$3
+SURVIVED	EffectiveReadService	lambda$outOfForce$5	1108	NegateConditionalsMutator	negated conditional
+SURVIVED	EffectiveReadService	lambda$outOfForce$5	1108	EmptyObjectReturnValsMutator	replaced return value with Collections.emptyList for ai/speckitty/charter/activations/application/EffectiveReadService::lambda$outOfForce$5
+SURVIVED	EffectiveReadService	lambda$profileOf$0	892	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/activations/application/EffectiveReadService::lambda$profileOf$0
+NO_COVERAGE	EffectiveReadService	lambda$profileOf$1	895	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/application/EffectiveReadService::lambda$profileOf$1
+NO_COVERAGE	EffectiveReadService	lambda$winnerOf$0	1964	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/application/EffectiveReadService::lambda$winnerOf$0
+NO_COVERAGE	EffectiveReadService	modelRecommendation	1140	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	EffectiveReadService	modelRecommendation	1147	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	EffectiveReadService	modelRecommendation	1148	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/application/EffectiveReadService::modelRecommendation
+SURVIVED	EffectiveReadService	outOfForce	1091	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	EffectiveReadService	stepOffer	1163	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	EffectiveReadService	stepOffer	1162	VoidMethodCallMutator	removed call to ai/speckitty/charter/activations/application/PacksSession::requireAction
+NO_COVERAGE	EffectiveReadService	stepOffer	1169	EmptyObjectReturnValsMutator	replaced return value with Optional.empty for ai/speckitty/charter/activations/application/EffectiveReadService::stepOffer
+NO_COVERAGE	ClosureViewSession	candidateOf	465	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::candidateOf
+NO_COVERAGE	ClosureViewSession	conditions	490	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	ClosureViewSession	conditions	498	NegateConditionalsMutator	negated conditional
+SURVIVED	ClosureViewSession	conditions	503	EmptyObjectReturnValsMutator	replaced return value with Collections.emptyList for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::conditions
+NO_COVERAGE	ClosureViewSession	consultation	163	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::consultation
+SURVIVED	ClosureViewSession	contextOf	598	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::contextOf
+NO_COVERAGE	ClosureViewSession	heldOf	352	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::heldOf
+NO_COVERAGE	ClosureViewSession	heldWinner	344	EmptyObjectReturnValsMutator	replaced return value with Optional.empty for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::heldWinner
+NO_COVERAGE	ClosureViewSession	heldWinners	336	EmptyObjectReturnValsMutator	replaced return value with Collections.emptyList for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::heldWinners
+NO_COVERAGE	ClosureViewSession	humanPerformed	457	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	ClosureViewSession	humanPerformed	461	BooleanFalseReturnValsMutator	replaced boolean return with false for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::humanPerformed
+NO_COVERAGE	ClosureViewSession	humanPerformed	461	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::humanPerformed
+NO_COVERAGE	ClosureViewSession	lambda$consultationOf$0	186	EmptyObjectReturnValsMutator	replaced return value with Stream.empty for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::lambda$consultationOf$0
+NO_COVERAGE	ClosureViewSession	lambda$consultationOf$1	187	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::lambda$consultationOf$1
+SURVIVED	ClosureViewSession	lambda$consultedOf$1	636	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	ClosureViewSession	lambda$consultedOf$1	636	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::lambda$consultedOf$1
+SURVIVED	ClosureViewSession	lambda$consultedOf$2	639	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::lambda$consultedOf$2
+NO_COVERAGE	ClosureViewSession	lambda$heldOf$0	350	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::lambda$heldOf$0
+NO_COVERAGE	ClosureViewSession	lambda$pinOf$0	422	BooleanFalseReturnValsMutator	replaced boolean return with false for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::lambda$pinOf$0
+NO_COVERAGE	ClosureViewSession	lambda$pinOf$0	422	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::lambda$pinOf$0
+NO_COVERAGE	ClosureViewSession	lambda$pinOf$1	424	EmptyObjectReturnValsMutator	replaced return value with Optional.empty for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::lambda$pinOf$1
+NO_COVERAGE	ClosureViewSession	lambda$pinOf$2	425	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::lambda$pinOf$2
+NO_COVERAGE	ClosureViewSession	lambda$profileCandidates$0	389	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::lambda$profileCandidates$0
+NO_COVERAGE	ClosureViewSession	lambda$profileResolution$0	267	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::lambda$profileResolution$0
+NO_COVERAGE	ClosureViewSession	lambda$profileResolution$1	270	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::lambda$profileResolution$1
+NO_COVERAGE	ClosureViewSession	pinOf	428	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	ClosureViewSession	pinOf	436	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	ClosureViewSession	pinOf	440	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	ClosureViewSession	pinOf	440	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	ClosureViewSession	pinOf	444	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	ClosureViewSession	pinOf	430	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::pinOf
+NO_COVERAGE	ClosureViewSession	pinOf	445	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::pinOf
+NO_COVERAGE	ClosureViewSession	pinOf	452	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::pinOf
+NO_COVERAGE	ClosureViewSession	profileCandidates	395	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::profileCandidates
+NO_COVERAGE	ClosureViewSession	profileResolution	266	EmptyObjectReturnValsMutator	replaced return value with Optional.empty for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::profileResolution
+NO_COVERAGE	ClosureViewSession	profileUrn	222	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::profileUrn
+NO_COVERAGE	ClosureViewSession	prompt	286	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::prompt
+SURVIVED	ClosureViewSession	reach	116	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::reach
+NO_COVERAGE	ClosureViewSession	requireComposable	143	VoidMethodCallMutator	removed call to ai/speckitty/charter/activations/infra/packs/ClosureViewSession::requireSlotsOnce
+NO_COVERAGE	ClosureViewSession	requireConsultation	208	VoidMethodCallMutator	removed call to ai/speckitty/charter/packs/application/ClosureView::requireConsultation
+SURVIVED	ClosureViewSession	requireSlotsOnce	552	NegateConditionalsMutator	negated conditional
+SURVIVED	ClosureViewSession	requireSlotsOnce	553	VoidMethodCallMutator	removed call to ai/speckitty/charter/packs/application/ClosureView::requireSlots
+NO_COVERAGE	ClosureViewSession	statementOf	216	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::statementOf
+SURVIVED	ClosureViewSession	statesOf	533	VoidMethodCallMutator	removed call to ai/speckitty/charter/activations/infra/packs/ClosureViewSession::requireSlotsOnce
+NO_COVERAGE	ClosureViewSession	stepModelTier	521	EmptyObjectReturnValsMutator	replaced return value with Optional.empty for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::stepModelTier
+SURVIVED	ClosureViewSession	stepPlace	509	EmptyObjectReturnValsMutator	replaced return value with Optional.empty for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::stepPlace
+NO_COVERAGE	ClosureViewSession	stepRole	515	EmptyObjectReturnValsMutator	replaced return value with Optional.empty for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::stepRole
+NO_COVERAGE	ClosureViewSession	values	474	EmptyObjectReturnValsMutator	replaced return value with Collections.emptyList for ai/speckitty/charter/activations/infra/packs/ClosureViewSession::values
+NO_COVERAGE	EffectiveReadMapper	consultationLink	432	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	EffectiveReadMapper	consultationLink	435	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	EffectiveReadMapper	consultationLink	427	VoidMethodCallMutator	removed call to java/util/Optional::ifPresent
+NO_COVERAGE	EffectiveReadMapper	consultationLink	428	VoidMethodCallMutator	removed call to java/util/Optional::ifPresent
+NO_COVERAGE	EffectiveReadMapper	consultationLink	429	VoidMethodCallMutator	removed call to java/util/Optional::ifPresent
+NO_COVERAGE	EffectiveReadMapper	consultationLink	430	VoidMethodCallMutator	removed call to java/util/List::forEach
+NO_COVERAGE	EffectiveReadMapper	consultationLink	431	VoidMethodCallMutator	removed call to ai/speckitty/charter/activations/domain/EnvironmentLens::writeTo
+NO_COVERAGE	EffectiveReadMapper	consultationLink	438	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/EffectiveReadMapper::consultationLink
+NO_COVERAGE	EffectiveReadMapper	consultationLinks	347	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	EffectiveReadMapper	consultationLinks	352	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	EffectiveReadMapper	consultationLinks	358	EmptyObjectReturnValsMutator	replaced return value with Collections.emptyMap for ai/speckitty/charter/activations/infra/api/EffectiveReadMapper::consultationLinks
+NO_COVERAGE	EffectiveReadMapper	consultedProfile	412	VoidMethodCallMutator	removed call to java/util/Optional::ifPresent
+NO_COVERAGE	EffectiveReadMapper	consultedProfile	413	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/EffectiveReadMapper::consultedProfile
+SURVIVED	EffectiveReadMapper	contextItem	662	VoidMethodCallMutator	removed call to java/util/Optional::ifPresent
+SURVIVED	EffectiveReadMapper	graphNode	575	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	EffectiveReadMapper	includedContextItem	634	VoidMethodCallMutator	removed call to java/util/Optional::ifPresent
+NO_COVERAGE	EffectiveReadMapper	lambda$consultationLink$5	439	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/EffectiveReadMapper::lambda$consultationLink$5
+NO_COVERAGE	EffectiveReadMapper	lambda$notListedSummary$0	366	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	EffectiveReadMapper	lambda$notListedSummary$0	366	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/activations/infra/api/EffectiveReadMapper::lambda$notListedSummary$0
+NO_COVERAGE	EffectiveReadMapper	lambda$notListedSummary$1	369	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	EffectiveReadMapper	lambda$notListedSummary$1	369	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/activations/infra/api/EffectiveReadMapper::lambda$notListedSummary$1
+NO_COVERAGE	EffectiveReadMapper	lambda$notListedSummary$2	373	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/activations/infra/api/EffectiveReadMapper::lambda$notListedSummary$2
+NO_COVERAGE	EffectiveReadMapper	lambda$notListedSummary$3	375	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/EffectiveReadMapper::lambda$notListedSummary$3
+NO_COVERAGE	EffectiveReadMapper	lambda$toConsultation$0	300	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/EffectiveReadMapper::lambda$toConsultation$0
+NO_COVERAGE	EffectiveReadMapper	lambda$toConsultation$1	303	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/EffectiveReadMapper::lambda$toConsultation$1
+NO_COVERAGE	EffectiveReadMapper	lambda$toConsultation$2	311	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/EffectiveReadMapper::lambda$toConsultation$2
+NO_COVERAGE	EffectiveReadMapper	lambda$toConsultation$3	319	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/EffectiveReadMapper::lambda$toConsultation$3
+NO_COVERAGE	EffectiveReadMapper	lambda$toConsultation$4	324	BooleanFalseReturnValsMutator	replaced boolean return with false for ai/speckitty/charter/activations/infra/api/EffectiveReadMapper::lambda$toConsultation$4
+NO_COVERAGE	EffectiveReadMapper	lambda$toConsultation$4	324	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/activations/infra/api/EffectiveReadMapper::lambda$toConsultation$4
+NO_COVERAGE	EffectiveReadMapper	lambda$toConsultation$5	325	BooleanFalseReturnValsMutator	replaced boolean return with false for ai/speckitty/charter/activations/infra/api/EffectiveReadMapper::lambda$toConsultation$5
+NO_COVERAGE	EffectiveReadMapper	lambda$toConsultation$5	325	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/activations/infra/api/EffectiveReadMapper::lambda$toConsultation$5
+NO_COVERAGE	EffectiveReadMapper	lambda$toConsultation$6	331	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/EffectiveReadMapper::lambda$toConsultation$6
+NO_COVERAGE	EffectiveReadMapper	lambda$toContext$3	271	BooleanFalseReturnValsMutator	replaced boolean return with false for ai/speckitty/charter/activations/infra/api/EffectiveReadMapper::lambda$toContext$3
+NO_COVERAGE	EffectiveReadMapper	lambda$toContext$3	271	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/activations/infra/api/EffectiveReadMapper::lambda$toContext$3
+NO_COVERAGE	EffectiveReadMapper	lambda$toContext$4	272	BooleanFalseReturnValsMutator	replaced boolean return with false for ai/speckitty/charter/activations/infra/api/EffectiveReadMapper::lambda$toContext$4
+NO_COVERAGE	EffectiveReadMapper	lambda$toContext$4	272	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/activations/infra/api/EffectiveReadMapper::lambda$toContext$4
+NO_COVERAGE	EffectiveReadMapper	notListedSummary	371	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	EffectiveReadMapper	notListedSummary	372	VoidMethodCallMutator	removed call to ai/speckitty/charter/api/model/NotListedSummary::setItems
+NO_COVERAGE	EffectiveReadMapper	notListedSummary	378	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/EffectiveReadMapper::notListedSummary
+NO_COVERAGE	EffectiveReadMapper	standing	387	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	EffectiveReadMapper	standing	390	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	EffectiveReadMapper	standing	391	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	EffectiveReadMapper	standing	388	VoidMethodCallMutator	removed call to ai/speckitty/charter/api/model/ArtifactStanding::setScopedBy
+NO_COVERAGE	EffectiveReadMapper	standing	392	VoidMethodCallMutator	removed call to ai/speckitty/charter/api/model/ArtifactStanding::setLinks
+NO_COVERAGE	EffectiveReadMapper	standing	397	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/EffectiveReadMapper::standing
+NO_COVERAGE	EffectiveReadMapper	toConsultation	328	VoidMethodCallMutator	removed call to java/util/Optional::ifPresent
+NO_COVERAGE	EffectiveReadMapper	toConsultation	329	VoidMethodCallMutator	removed call to java/util/Optional::ifPresent
+NO_COVERAGE	EffectiveReadMapper	toConsultation	332	VoidMethodCallMutator	removed call to java/util/Optional::ifPresent
+NO_COVERAGE	EffectiveReadMapper	toConsultation	333	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/EffectiveReadMapper::toConsultation
+SURVIVED	EffectiveReadMapper	toList	150	VoidMethodCallMutator	removed call to java/util/Optional::ifPresent
+SURVIVED	DocumentRules	checkReplace	198	NegateConditionalsMutator	negated conditional
+SURVIVED	DocumentRules	comparePointers	518	PrimitiveReturnsMutator	replaced int return with 0 for ai/speckitty/charter/activations/domain/DocumentRules::comparePointers
+SURVIVED	DocumentRules	unsatisfied	459	EmptyObjectReturnValsMutator	replaced return value with Collections.emptyList for ai/speckitty/charter/activations/domain/DocumentRules::unsatisfied
+NO_COVERAGE	ActivationBodyAdvice	deferred	217	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/ActivationBodyAdvice::deferred
+SURVIVED	ActivationBodyAdvice	deferring	226	VoidMethodCallMutator	removed call to org/springframework/http/HttpHeaders::putAll
+SURVIVED	ActivationBodyAdvice	deferring	227	VoidMethodCallMutator	removed call to org/springframework/http/HttpHeaders::setContentLength
+NO_COVERAGE	ActivationBodyAdvice	handleEmptyBody	204	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/ActivationBodyAdvice::handleEmptyBody
+SURVIVED	ActivationBodyAdvice	isDto	335	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/activations/infra/api/ActivationBodyAdvice::isDto
+NO_COVERAGE	ActivationBodyAdvice	lambda$deferred$0	215	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/ActivationBodyAdvice::lambda$deferred$0
+NO_COVERAGE	ActivationBodyAdvice	strictRead	417	EmptyObjectReturnValsMutator	replaced return value with Optional.empty for ai/speckitty/charter/activations/infra/api/ActivationBodyAdvice::strictRead
+SURVIVED	CascadeRules	applyDeactivate	298	VoidMethodCallMutator	removed call to ai/speckitty/charter/activations/domain/CascadeRules::requireDeniable
+SURVIVED	CascadeRules	lambda$deniedReport$0	367	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/activations/domain/CascadeRules::lambda$deniedReport$0
+SURVIVED	CascadeRules	lambda$reportedByDepth$0	342	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/activations/domain/CascadeRules::lambda$reportedByDepth$0
+SURVIVED	ActivationService	expectedOfDelete	518	EmptyObjectReturnValsMutator	replaced return value with Optional.empty for ai/speckitty/charter/activations/application/ActivationService::expectedOfDelete
+NO_COVERAGE	ActivationService	lambda$create$1	205	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/application/ActivationService::lambda$create$1
+SURVIVED	ActivationService	lambda$list$0	175	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/activations/application/ActivationService::lambda$list$0
+SURVIVED	ActivationService	lambda$list$2	180	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/activations/application/ActivationService::lambda$list$2
+NO_COVERAGE	ActivationService	lambda$put$0	255	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	ActivationService	lambda$put$0	262	VoidMethodCallMutator	removed call to ai/speckitty/charter/kernel/domain/CharterRefusal::addSuppressed
+SURVIVED	ActivationService	list	178	VoidMethodCallMutator	removed call to java/util/List::forEach
+NO_COVERAGE	ActivationService	overUnreadable	298	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	ActivationService	replaced	323	NegateConditionalsMutator	negated conditional
+SURVIVED	ActivationService	stale	539	NegateConditionalsMutator	negated conditional
+SURVIVED	FileActivationRepository	deleteTemporaryFilesQuietly	415	VoidMethodCallMutator	removed call to ai/speckitty/charter/activations/infra/storage/FileActivationRepository::deleteTemporaryFiles
+SURVIVED	FileActivationRepository	heldNow	322	VoidMethodCallMutator	removed call to ai/speckitty/charter/activations/infra/storage/FileActivationRepository::checkedName
+SURVIVED	FileActivationRepository	lambda$storedIds$0	197	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/activations/infra/storage/FileActivationRepository::lambda$storedIds$0
+SURVIVED	FileActivationRepository	move	388	VoidMethodCallMutator	removed call to java/util/concurrent/locks/LockSupport::parkNanos
+SURVIVED	FileActivationRepository	remove	402	VoidMethodCallMutator	removed call to ai/speckitty/charter/activations/infra/storage/FileActivationRepository::deleteTemporaryFilesQuietly
+SURVIVED	FileActivationRepository	unreadable	186	VoidMethodCallMutator	removed call to java/util/List::sort
+SURVIVED	FileActivationRepository	writeDurably	374	VoidMethodCallMutator	removed call to java/nio/channels/FileChannel::force
+SURVIVED	EstablishedChoices	conflicts	347	VoidMethodCallMutator	removed call to ai/speckitty/charter/activations/domain/EstablishedChoices::pair
+SURVIVED	EstablishedChoices	lambda$contests$0	260	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/activations/domain/EstablishedChoices::lambda$contests$0
+SURVIVED	EstablishedChoices	lambda$contests$15	287	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/activations/domain/EstablishedChoices::lambda$contests$15
+SURVIVED	EstablishedChoices	lambda$contests$4	267	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/activations/domain/EstablishedChoices::lambda$contests$4
+SURVIVED	ActivationDocument	frozenFacts	330	VoidMethodCallMutator	removed call to java/util/TreeMap::replaceAll
+SURVIVED	ActivationDocument	hashCode	293	PrimitiveReturnsMutator	replaced int return with 0 for ai/speckitty/charter/activations/domain/ActivationDocument::hashCode
+SURVIVED	ActivationDocument	withLists	238	VoidMethodCallMutator	removed call to java/util/Map::clear
+SURVIVED	ActivationDocument	withLists	239	VoidMethodCallMutator	removed call to java/util/Map::clear
+NO_COVERAGE	ActivationController	applyActivationPreset	178	VoidMethodCallMutator	removed call to ai/speckitty/charter/web/ScopeRefusals::require
+NO_COVERAGE	ActivationController	applyActivationPreset	180	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/ActivationController::applyActivationPreset
+NO_COVERAGE	ActivationController	consulted	319	MathMutator	Replaced integer addition with subtraction
+NO_COVERAGE	ActivationController	consulted	309	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	ActivationController	consulted	321	EmptyObjectReturnValsMutator	replaced return value with Collections.emptyList for ai/speckitty/charter/activations/infra/api/ActivationController::consulted
+NO_COVERAGE	ActivationController	createActivation	187	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/ActivationController::createActivation
+NO_COVERAGE	ActivationController	deactivateActivationArtifact	199	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/ActivationController::deactivateActivationArtifact
+NO_COVERAGE	ActivationController	deleteActivation	211	VoidMethodCallMutator	removed call to ai/speckitty/charter/activations/application/ActivationService::delete
+NO_COVERAGE	ActivationController	deleteActivation	212	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/ActivationController::deleteActivation
+NO_COVERAGE	ActivationController	getActivationTensions	238	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/ActivationController::getActivationTensions
+NO_COVERAGE	ActivationController	getEffectiveConsultationContext	276	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	ActivationController	getEffectiveConsultationContext	276	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	ActivationController	getEffectiveConsultationContext	286	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/ActivationController::getEffectiveConsultationContext
+SURVIVED	ActivationController	keepListValuesWhole	412	VoidMethodCallMutator	removed call to ai/speckitty/charter/web/WholeListValues::register
+NO_COVERAGE	ActivationController	kindFilter	580	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/ActivationController::kindFilter
+NO_COVERAGE	ActivationController	lambda$consulted$0	314	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/ActivationController::lambda$consulted$0
+NO_COVERAGE	ActivationController	lambda$getEffectiveConsultationContext$0	299	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/ActivationController::lambda$getEffectiveConsultationContext$0
+NO_COVERAGE	ActivationController	lambda$listActivationPacks$0	361	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/ActivationController::lambda$listActivationPacks$0
+SURVIVED	ActivationController	lambda$queryValues$0	566	NegateConditionalsMutator	negated conditional
+SURVIVED	ActivationController	lambda$queryValues$0	566	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/activations/infra/api/ActivationController::lambda$queryValues$0
+SURVIVED	ActivationController	lens	434	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	ActivationController	lens	434	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	ActivationController	lens	435	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	ActivationController	lens	453	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	ActivationController	listActivationPacks	362	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/ActivationController::listActivationPacks
+NO_COVERAGE	ActivationController	listActivations	217	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/ActivationController::listActivations
+NO_COVERAGE	ActivationController	listEffectiveArtifacts	376	ConditionalsBoundaryMutator	changed conditional boundary
+NO_COVERAGE	ActivationController	listEffectiveArtifacts	376	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	ActivationController	reactivateActivationArtifact	464	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/ActivationController::reactivateActivationArtifact
+NO_COVERAGE	ActivationController	unselectActivationArtifact	507	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/ActivationController::unselectActivationArtifact
+SURVIVED	ActivationFileCodec	build	128	VoidMethodCallMutator	removed call to ai/speckitty/charter/activations/infra/storage/ActivationFileCodec::allowed
+SURVIVED	ActivationFileCodec	object	230	VoidMethodCallMutator	removed call to ai/speckitty/charter/activations/infra/storage/ActivationFileCodec::allowed
+NO_COVERAGE	ActivationWrites	commit	423	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	ActivationWrites	lambda$requireEstablishedKept$0	437	EmptyObjectReturnValsMutator	replaced return value with Collections.emptyMap for ai/speckitty/charter/activations/application/ActivationWrites::lambda$requireEstablishedKept$0
+NO_COVERAGE	ActivationWrites	profileRoles	452	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	ActivationWrites	profileRoles	458	EmptyObjectReturnValsMutator	replaced return value with Collections.emptyMap for ai/speckitty/charter/activations/application/ActivationWrites::profileRoles
+SURVIVED	ActivationWrites	wholeRequest	475	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	ActivationWrites	wholeRequest	476	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/application/ActivationWrites::wholeRequest
+NO_COVERAGE	ActivationMapper	consultationContext	376	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/activations/infra/api/ActivationMapper::consultationContext
+NO_COVERAGE	ActivationMapper	effectiveArtifacts	386	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/activations/infra/api/ActivationMapper::effectiveArtifacts
+NO_COVERAGE	ActivationMapper	lambda$kindOf$0	453	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/ActivationMapper::lambda$kindOf$0
+SURVIVED	StatedEnvironment	lambda$originOf$0	311	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/activations/domain/StatedEnvironment::lambda$originOf$0
+SURVIVED	StatedEnvironment	lambda$resolve$4	218	ConditionalsBoundaryMutator	changed conditional boundary
+NO_COVERAGE	ActivationProblems	constraintViolations	183	VoidMethodCallMutator	removed call to java/util/List::sort
+NO_COVERAGE	ActivationProblems	constraintViolations	184	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/ActivationProblems::constraintViolations
+NO_COVERAGE	ActivationProblems	invalidParameters	144	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	ActivationProblems	invalidParameters	148	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/ActivationProblems::invalidParameters
+SURVIVED	ActivationProblems	lambda$constraintViolations$0	168	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/activations/infra/api/ActivationProblems::lambda$constraintViolations$0
+SURVIVED	ActivationProblems	lambda$invalidParameters$0	128	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/activations/infra/api/ActivationProblems::lambda$invalidParameters$0
+SURVIVED	ActivationProblems	lambda$nodes$0	206	NegateConditionalsMutator	negated conditional
+SURVIVED	ActivationProblems	lambda$nodes$0	206	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/activations/infra/api/ActivationProblems::lambda$nodes$0
+NO_COVERAGE	ActivationProblems	malformed	219	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	ActivationProblems	malformed	224	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/ActivationProblems::malformed
+SURVIVED	ActivationProblems	nodes	205	EmptyObjectReturnValsMutator	replaced return value with Collections.emptyList for ai/speckitty/charter/activations/infra/api/ActivationProblems::nodes
+SURVIVED	ActivationProblems	unreadable	92	NegateConditionalsMutator	negated conditional
+SURVIVED	EnvironmentLens	lastSingleColon	106	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	EnvironmentLens	lastSingleColon	107	MathMutator	Replaced integer subtraction with addition
+SURVIVED	EnvironmentLens	lastSingleColon	109	MathMutator	Replaced integer subtraction with addition
+SURVIVED	EnvironmentLens	lastSingleColon	109	MathMutator	Replaced integer addition with subtraction
+SURVIVED	EnvironmentLens	lastSingleColon	107	NegateConditionalsMutator	negated conditional
+SURVIVED	EnvironmentLens	lastSingleColon	109	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	EnvironmentLens	lastSingleColon	113	PrimitiveReturnsMutator	replaced int return with 0 for ai/speckitty/charter/activations/domain/EnvironmentLens::lastSingleColon
+SURVIVED	EnvironmentLens	of	69	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	EnvironmentLens	of	69	MathMutator	Replaced integer subtraction with addition
+NO_COVERAGE	EffectiveTag	toString	812	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/activations/domain/EffectiveTag::toString
+SURVIVED	Jcs	appendPlain	139	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	Jcs	escaped	121	VoidMethodCallMutator	removed call to java/util/stream/IntStream::forEach
+SURVIVED	Jcs	escaped	122	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/activations/domain/Jcs::escaped
+SURVIVED	Jcs	isSurrogate	116	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	Jcs	lambda$escaped$0	121	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	Jcs	lambda$escaped$0	121	NegateConditionalsMutator	negated conditional
+SURVIVED	InMemoryActivationRepository	unreadable	52	VoidMethodCallMutator	removed call to java/util/List::sort
+SURVIVED	CascadeScope	equals	133	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/activations/domain/CascadeScope::equals
+NO_COVERAGE	CascadeScope	hashCode	138	PrimitiveReturnsMutator	replaced int return with 0 for ai/speckitty/charter/activations/domain/CascadeScope::hashCode
+NO_COVERAGE	CascadeScope	toString	143	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	CascadeScope	toString	143	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/activations/domain/CascadeScope::toString
+NO_COVERAGE	EnvironmentDtos	applicability	151	VoidMethodCallMutator	removed call to java/util/Optional::ifPresent
+NO_COVERAGE	EnvironmentDtos	applicability	158	VoidMethodCallMutator	removed call to java/util/Optional::ifPresent
+NO_COVERAGE	EnvironmentDtos	applicability	159	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/EnvironmentDtos::applicability
+SURVIVED	EnvironmentDtos	entry	54	NegateConditionalsMutator	negated conditional
+SURVIVED	EnvironmentDtos	entry	51	VoidMethodCallMutator	removed call to java/util/Optional::ifPresent
+SURVIVED	EnvironmentDtos	entry	52	VoidMethodCallMutator	removed call to java/util/Optional::ifPresent
+SURVIVED	EnvironmentDtos	entry	53	VoidMethodCallMutator	removed call to java/util/Optional::ifPresent
+SURVIVED	EnvironmentDtos	entry	57	VoidMethodCallMutator	removed call to java/util/Optional::ifPresent
+SURVIVED	EnvironmentDtos	environment	102	EmptyObjectReturnValsMutator	replaced return value with Collections.emptyList for ai/speckitty/charter/activations/infra/api/EnvironmentDtos::environment
+SURVIVED	EnvironmentDtos	inapplicable	119	EmptyObjectReturnValsMutator	replaced return value with Collections.emptyList for ai/speckitty/charter/activations/infra/api/EnvironmentDtos::inapplicable
+NO_COVERAGE	EnvironmentDtos	lambda$applicability$0	135	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/EnvironmentDtos::lambda$applicability$0
+NO_COVERAGE	EnvironmentDtos	lambda$applicability$1	147	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/EnvironmentDtos::lambda$applicability$1
+NO_COVERAGE	EnvironmentDtos	lambda$applicability$2	153	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/EnvironmentDtos::lambda$applicability$2
+NO_COVERAGE	EnvironmentDtos	lambda$environment$0	103	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/EnvironmentDtos::lambda$environment$0
+NO_COVERAGE	EnvironmentDtos	lambda$inapplicable$0	120	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/EnvironmentDtos::lambda$inapplicable$0
+NO_COVERAGE	EnvironmentDtos	lambda$open$0	164	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/EnvironmentDtos::lambda$open$0
+NO_COVERAGE	EnvironmentDtos	open	163	EmptyObjectReturnValsMutator	replaced return value with Collections.emptyList for ai/speckitty/charter/activations/infra/api/EnvironmentDtos::open
+NO_COVERAGE	ActivationImpactAdapter	lambda$requireComposable$0	99	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/activations/infra/packs/ActivationImpactAdapter::lambda$requireComposable$0
+SURVIVED	ActivationExclusionService	floorOf	196	VoidMethodCallMutator	removed call to java/util/stream/Stream::forEach
+SURVIVED	ActivationExclusionService	floorOf	197	EmptyObjectReturnValsMutator	replaced return value with Collections.emptySet for ai/speckitty/charter/activations/application/ActivationExclusionService::floorOf
+SURVIVED	ActivationExclusionService	lambda$floorOf$0	195	EmptyObjectReturnValsMutator	replaced return value with Stream.empty for ai/speckitty/charter/activations/application/ActivationExclusionService::lambda$floorOf$0
+SURVIVED	ActivationExclusionService	lambda$refuseFloor$0	161	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/activations/application/ActivationExclusionService::lambda$refuseFloor$0
+SURVIVED	EffectiveArtifactMapper	toRead	91	VoidMethodCallMutator	removed call to java/util/Optional::ifPresent
+SURVIVED	EffectiveArtifactMapper	toRead	98	VoidMethodCallMutator	removed call to java/util/Optional::ifPresent
+SURVIVED	EffectiveArtifactMapper	toRead	101	VoidMethodCallMutator	removed call to java/util/Optional::ifPresent
+SURVIVED	StaleIds	withoutPins	97	VoidMethodCallMutator	removed call to java/util/SortedMap::forEach
+SURVIVED	StaleIds	withoutPins	99	VoidMethodCallMutator	removed call to java/util/Map::forEach
+SURVIVED	Applicability	evaluate	259	VoidMethodCallMutator	removed call to java/util/List::sort
+SURVIVED	EffectiveSkippedReport	count	301	MathMutator	Replaced integer addition with subtraction
+SURVIVED	EffectiveSkippedReport	count	302	MathMutator	Replaced integer addition with subtraction
+SURVIVED	EffectiveSkippedReport	count	303	MathMutator	Replaced integer addition with subtraction
+SURVIVED	EffectiveSkippedReport	count	305	MathMutator	Replaced integer addition with subtraction
+SURVIVED	EffectiveSkippedReport	count	306	MathMutator	Replaced integer addition with subtraction
+NO_COVERAGE	Consultation	lambda$judge$1	236	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/domain/Consultation::lambda$judge$1
+SURVIVED	Consultation	lambda$judge$2	242	BooleanFalseReturnValsMutator	replaced boolean return with false for ai/speckitty/charter/activations/domain/Consultation::lambda$judge$2
+NO_COVERAGE	Consultation	lambda$judge$3	244	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	Consultation	lambda$judge$3	244	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/domain/Consultation::lambda$judge$3
+NO_COVERAGE	Consultation	standingOf	250	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/domain/Consultation::standingOf
+SURVIVED	EffectiveCursor	decode	52	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	EffectiveCursor	decode	57	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	EffectiveCursor	decode	57	MathMutator	Replaced integer subtraction with addition
+NO_COVERAGE	EffectiveCursor	lambda$decode$0	62	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/api/EffectiveCursor::lambda$decode$0
+SURVIVED	ArtifactSpellings	resolve	59	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	PackRef	lambda$new$0	31	ConditionalsBoundaryMutator	changed conditional boundary
+NO_COVERAGE	PacksAvailability$Unresolved	actionContext	145	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/packs/PacksAvailability$Unresolved::actionContext
+NO_COVERAGE	PacksAvailability$Unresolved	consultation	150	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/packs/PacksAvailability$Unresolved::consultation
+NO_COVERAGE	PacksAvailability$Unresolved	graph	135	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/packs/PacksAvailability$Unresolved::graph
+NO_COVERAGE	PacksAvailability$Unresolved	isInForce	177	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/activations/infra/packs/PacksAvailability$Unresolved::isInForce
+NO_COVERAGE	PacksAvailability$Unresolved	prompt	182	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/packs/PacksAvailability$Unresolved::prompt
+NO_COVERAGE	TensionReadService	lambda$refOf$0	114	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/application/TensionReadService::lambda$refOf$0
+NO_COVERAGE	GraphSnapshot$Edge	of	85	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/domain/GraphSnapshot$Edge::of
+SURVIVED	Include	fromToken	40	EmptyObjectReturnValsMutator	replaced return value with Optional.empty for ai/speckitty/charter/activations/domain/Include::fromToken
+SURVIVED	Include	lambda$fromToken$0	41	BooleanFalseReturnValsMutator	replaced boolean return with false for ai/speckitty/charter/activations/domain/Include::lambda$fromToken$0
+NO_COVERAGE	ArtifactNodeFacts	isEmpty	36	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	ArtifactNodeFacts	isEmpty	36	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	ArtifactNodeFacts	isEmpty	36	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/activations/domain/ArtifactNodeFacts::isEmpty
+SURVIVED	EffectiveReadService$ConsultationRead	actionWalked	370	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	MalformedPreconditionException	ifNoneMatch	47	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/activations/application/MalformedPreconditionException::ifNoneMatch
+SURVIVED	FacetIndex$Facet	&lt;init&gt;	60	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	FacetIndexes	lambda$of$0	22	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	FacetIndexes	lambda$of$0	20	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/infra/packs/FacetIndexes::lambda$of$0
+SURVIVED	EffectiveTag$ConsultationQuery	lambda$stated$0	329	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/activations/domain/EffectiveTag$ConsultationQuery::lambda$stated$0
+NO_COVERAGE	RequestWriteAuthority	composes	27	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	RequestWriteAuthority	composes	27	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	RequestWriteAuthority	composes	27	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/activations/infra/api/RequestWriteAuthority::composes
+SURVIVED	ActivationChange$Warning	compareTo	155	NegateConditionalsMutator	negated conditional
+SURVIVED	FileActivationRepository$Durability	forceDirectory	130	VoidMethodCallMutator	removed call to java/nio/channels/FileChannel::force
+NO_COVERAGE	PacksSession	profileCandidates	322	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/activations/application/PacksSession::profileCandidates
+NO_COVERAGE	Applicability$Mode	token	167	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/activations/domain/Applicability$Mode::token
+NO_COVERAGE	Applicability$Reason	token	190	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/activations/domain/Applicability$Reason::token
+NO_COVERAGE	Consultation$Standing	token	152	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/activations/domain/Consultation$Standing::token
+NO_COVERAGE	StatedEnvironment$Origin	token	59	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/activations/domain/StatedEnvironment$Origin::token

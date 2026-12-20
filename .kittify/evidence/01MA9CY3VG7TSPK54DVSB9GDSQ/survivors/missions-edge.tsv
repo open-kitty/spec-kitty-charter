@@ -1,0 +1,16 @@
+missions-edge {'KILLED': 156, 'SURVIVED': 8, 'NO_COVERAGE': 7, 'TIMED_OUT': 1}
+SURVIVED	MissionTypeReadService	lambda$boundSkeleton$0	198	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/missions/application/MissionTypeReadService::lambda$boundSkeleton$0
+NO_COVERAGE	MissionTypeReadService	lambda$utf8$0	213	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/missions/application/MissionTypeReadService::lambda$utf8$0
+NO_COVERAGE	MissionBodies	conventions	255	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/missions/infra/api/MissionBodies::conventions
+NO_COVERAGE	MissionBodies	lambda$step$0	132	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/missions/infra/api/MissionBodies::lambda$step$0
+NO_COVERAGE	EffectiveMissionTypeReadService	packsChangedSince	190	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/missions/application/EffectiveMissionTypeReadService::packsChangedSince
+SURVIVED	PacksMissionTypes	lambda$ownCandidates$2	91	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/missions/infra/packs/PacksMissionTypes::lambda$ownCandidates$2
+SURVIVED	SkeletonNames	decode	36	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	MissionLinks$Scope	servedSkeleton	151	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	MissionLinks$Scope	servedSkeleton	151	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	StoredFile	equals	89	NegateConditionalsMutator	negated conditional
+SURVIVED	StoredFile	equals	89	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/missions/application/StoredFile::equals
+NO_COVERAGE	StoredFile	hashCode	94	PrimitiveReturnsMutator	replaced int return with 0 for ai/speckitty/charter/missions/application/StoredFile::hashCode
+NO_COVERAGE	StoredFile	toString	100	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/missions/application/StoredFile::toString
+NO_COVERAGE	ActivationsMissionTypes	stepPlace	56	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/missions/infra/activations/ActivationsMissionTypes::stepPlace
+SURVIVED	MissionJson	missionJsonModule	34	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/missions/infra/api/MissionJson::missionJsonModule
