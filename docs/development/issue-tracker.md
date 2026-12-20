@@ -76,9 +76,9 @@ change too, file that part here.
 
 ## Rule 5: core work is tracked in core's tracker
 
-Core work is filed in core's tracker, `open-kitty/spec-kitty`, not here (operator, 2026-12-19;
-#361). When the service or the contract must change too, file that part here. A session that
-cannot reach core's tracker does not file the core work here instead.
+Core work is filed in core's tracker, `open-kitty/spec-kitty`, not here (operator,
+2026-12-19; #361). When the service or the contract must change too, file that part here. A
+session that cannot reach core's tracker does not file the core work here instead.
 
 The core issues still open here under epic #361 close as that epic's 2026-12-20 reconciliation
 records; their successors are in core's tracker. Needs from core issues closed as superseded are
