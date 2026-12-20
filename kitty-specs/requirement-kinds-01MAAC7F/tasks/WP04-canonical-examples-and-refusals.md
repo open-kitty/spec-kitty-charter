@@ -15,6 +15,9 @@ requirement_refs:
 planning_base_branch: feat/requirement-kinds
 merge_target_branch: feat/requirement-kinds
 branch_strategy: Planning artifacts for this mission were generated on feat/requirement-kinds. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/requirement-kinds unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-requirement-kinds-01MAAC7F
+base_commit: 13082c15f197b5e1661a721d5515c421dfff5059
+created_at: '2026-12-20T20:43:03.122971+00:00'
 subtasks:
 - T016
 - T017
@@ -22,16 +25,42 @@ subtasks:
 - T019
 - T020
 phase: Phase 3 - Examples
+agent: claude
 history:
 - at: '2026-12-20T19:38:28Z'
   actor: system
   action: Prompt generated via /spec-kitty.tasks
 agent_profile: java-jenny
-role: implementer
-agent: claude
-model: ''
 authoritative_surface: service/packs/src/testFixtures/resources/
+create_intent:
+- service/packs/src/test/java/ai/speckitty/charter/packs/infra/storage/RequirementKindPlantsTest.java
+- service/packs/src/test/resources/roundtrip-fixtures/mission-type/glossaries/spec-kitty-core.glossary.yaml
+- service/packs/src/testFixtures/resources/planted/requirement-kinds-duplicate-prefix/expected.json
+- service/packs/src/testFixtures/resources/planted/requirement-kinds-duplicate-prefix/files/pack.yaml
+- service/packs/src/testFixtures/resources/planted/requirement-kinds-duplicate-prefix/files/drg/fragment.yaml
+- service/packs/src/testFixtures/resources/planted/requirement-kinds-duplicate-prefix/files/mission_type.graph.yaml
+- service/packs/src/testFixtures/resources/planted/requirement-kinds-duplicate-prefix/files/missions/rx/rx.mission-type.yaml
+- service/packs/src/testFixtures/resources/planted/requirement-kinds-duplicate-prefix/files/glossaries/core.glossary.yaml
+- service/packs/src/testFixtures/resources/planted/requirement-kinds-prefix-lower-case/expected.json
+- service/packs/src/testFixtures/resources/planted/requirement-kinds-prefix-lower-case/files/pack.yaml
+- service/packs/src/testFixtures/resources/planted/requirement-kinds-prefix-lower-case/files/drg/fragment.yaml
+- service/packs/src/testFixtures/resources/planted/requirement-kinds-prefix-lower-case/files/mission_type.graph.yaml
+- service/packs/src/testFixtures/resources/planted/requirement-kinds-prefix-lower-case/files/missions/rx/rx.mission-type.yaml
+- service/packs/src/testFixtures/resources/planted/requirement-kinds-prefix-lower-case/files/glossaries/core.glossary.yaml
+- service/packs/src/testFixtures/resources/planted/requirement-kinds-empty-list/expected.json
+- service/packs/src/testFixtures/resources/planted/requirement-kinds-empty-list/files/pack.yaml
+- service/packs/src/testFixtures/resources/planted/requirement-kinds-empty-list/files/drg/fragment.yaml
+- service/packs/src/testFixtures/resources/planted/requirement-kinds-empty-list/files/mission_type.graph.yaml
+- service/packs/src/testFixtures/resources/planted/requirement-kinds-empty-list/files/missions/rx/rx.mission-type.yaml
+- service/packs/src/testFixtures/resources/planted/requirement-kinds-term-unresolved/expected.json
+- service/packs/src/testFixtures/resources/planted/requirement-kinds-term-unresolved/files/pack.yaml
+- service/packs/src/testFixtures/resources/planted/requirement-kinds-term-unresolved/files/drg/fragment.yaml
+- service/packs/src/testFixtures/resources/planted/requirement-kinds-term-unresolved/files/mission_type.graph.yaml
+- service/packs/src/testFixtures/resources/planted/requirement-kinds-term-unresolved/files/missions/rx/rx.mission-type.yaml
+- service/packs/src/testFixtures/resources/planted/requirement-kinds-term-unresolved/files/glossaries/core.glossary.yaml
+- service/packs/src/testFixtures/resources/planted/requirement-kinds-term-unqualified-across-packs/expected.json
 execution_mode: code_change
+model: ''
 owned_files:
 - service/packs/src/testFixtures/resources/example-packs/built-in/missions/software-dev/software-dev.mission-type.yaml
 - service/packs/src/testFixtures/resources/example-packs/built-in/glossaries/spec-kitty-core.glossary.yaml
@@ -66,33 +95,7 @@ owned_files:
 - service/packs/src/test/resources/golden/composition.json
 - service/pack-validation/src/test/resources/golden/validate.json
 - service/packs/src/test/resources/facts/example-packs.json
-create_intent:
-- service/packs/src/test/java/ai/speckitty/charter/packs/infra/storage/RequirementKindPlantsTest.java
-- service/packs/src/test/resources/roundtrip-fixtures/mission-type/glossaries/spec-kitty-core.glossary.yaml
-- service/packs/src/testFixtures/resources/planted/requirement-kinds-duplicate-prefix/expected.json
-- service/packs/src/testFixtures/resources/planted/requirement-kinds-duplicate-prefix/files/pack.yaml
-- service/packs/src/testFixtures/resources/planted/requirement-kinds-duplicate-prefix/files/drg/fragment.yaml
-- service/packs/src/testFixtures/resources/planted/requirement-kinds-duplicate-prefix/files/mission_type.graph.yaml
-- service/packs/src/testFixtures/resources/planted/requirement-kinds-duplicate-prefix/files/missions/rx/rx.mission-type.yaml
-- service/packs/src/testFixtures/resources/planted/requirement-kinds-duplicate-prefix/files/glossaries/core.glossary.yaml
-- service/packs/src/testFixtures/resources/planted/requirement-kinds-prefix-lower-case/expected.json
-- service/packs/src/testFixtures/resources/planted/requirement-kinds-prefix-lower-case/files/pack.yaml
-- service/packs/src/testFixtures/resources/planted/requirement-kinds-prefix-lower-case/files/drg/fragment.yaml
-- service/packs/src/testFixtures/resources/planted/requirement-kinds-prefix-lower-case/files/mission_type.graph.yaml
-- service/packs/src/testFixtures/resources/planted/requirement-kinds-prefix-lower-case/files/missions/rx/rx.mission-type.yaml
-- service/packs/src/testFixtures/resources/planted/requirement-kinds-prefix-lower-case/files/glossaries/core.glossary.yaml
-- service/packs/src/testFixtures/resources/planted/requirement-kinds-empty-list/expected.json
-- service/packs/src/testFixtures/resources/planted/requirement-kinds-empty-list/files/pack.yaml
-- service/packs/src/testFixtures/resources/planted/requirement-kinds-empty-list/files/drg/fragment.yaml
-- service/packs/src/testFixtures/resources/planted/requirement-kinds-empty-list/files/mission_type.graph.yaml
-- service/packs/src/testFixtures/resources/planted/requirement-kinds-empty-list/files/missions/rx/rx.mission-type.yaml
-- service/packs/src/testFixtures/resources/planted/requirement-kinds-term-unresolved/expected.json
-- service/packs/src/testFixtures/resources/planted/requirement-kinds-term-unresolved/files/pack.yaml
-- service/packs/src/testFixtures/resources/planted/requirement-kinds-term-unresolved/files/drg/fragment.yaml
-- service/packs/src/testFixtures/resources/planted/requirement-kinds-term-unresolved/files/mission_type.graph.yaml
-- service/packs/src/testFixtures/resources/planted/requirement-kinds-term-unresolved/files/missions/rx/rx.mission-type.yaml
-- service/packs/src/testFixtures/resources/planted/requirement-kinds-term-unresolved/files/glossaries/core.glossary.yaml
-- service/packs/src/testFixtures/resources/planted/requirement-kinds-term-unqualified-across-packs/expected.json
+role: implementer
 tags: []
 task_type: implement
 ---
