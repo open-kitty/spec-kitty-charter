@@ -155,7 +155,7 @@ gated or required at finalize (`mission_finalize_validation.py:81-83`) and in th
    (or `pack_reference_pack_missing` when the pack is outside the closure); a bare term that resolves nowhere is accepted,
    never refused, and has no holder (no read reports it: the term mints no edge, as for an agent profile's references). This is the rule `see_also` and agent-profile references already follow
    (ADR-0053 decision 7, as amended 2026-11-03; `TermReferencesTest`). *Corrected 2026-12-20 at tasks: the first
-   wording said an unresolved bare term was refused; the compose reports it, and this design follows the existing rule
+   wording said an unresolved bare term was refused; the compose accepts it (no holder; no read reports it), and this design follows the existing rule
    rather than adding one.*
 
 ## 4. The charter-contract shape
