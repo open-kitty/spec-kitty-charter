@@ -3,7 +3,7 @@ okf_version: "0.2"
 title: For contract consumers
 description: Where the charter and packs contracts are published, which release to pin, how to generate a client, and why core writes declared ids through it.
 doc_status: draft
-updated: 2026-12-17T00:00:00Z
+updated: 2026-12-20T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -110,7 +110,7 @@ running service answers.
        }
    }
    dependencies {
-       implementation("org.open-kitty:charter-client:0.2.0-rc.5")
+       implementation("org.open-kitty:charter-client:0.2.0-rc.6")
    }
    ```
 
