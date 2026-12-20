@@ -11,6 +11,9 @@ requirement_refs:
 planning_base_branch: feat/requirement-kinds
 merge_target_branch: feat/requirement-kinds
 branch_strategy: Planning artifacts for this mission were generated on feat/requirement-kinds. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/requirement-kinds unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-requirement-kinds-01MAAC7F
+base_commit: 13082c15f197b5e1661a721d5515c421dfff5059
+created_at: '2026-12-20T20:43:03.597601+00:00'
 subtasks:
 - T011
 - T012
@@ -18,16 +21,18 @@ subtasks:
 - T014
 - T015
 phase: Phase 3 - Reads
+agent: claude
 history:
 - at: '2026-12-20T19:38:28Z'
   actor: system
   action: Prompt generated via /spec-kitty.tasks
 agent_profile: java-jenny
-role: implementer
-agent: claude
-model: ''
 authoritative_surface: contracts/charter/
+create_intent:
+- contracts/charter/schemas/RequirementKind.yaml
+- contracts/charter/changes/2026-12-20-requirement-kinds.md
 execution_mode: code_change
+model: ''
 owned_files:
 - contracts/charter/schemas/MissionType.yaml
 - contracts/charter/schemas/RequirementKind.yaml
@@ -39,9 +44,7 @@ owned_files:
 - service/missions-edge/src/main/java/ai/speckitty/charter/missions/infra/api/MissionBodies.java
 - service/missions-edge/src/test/java/ai/speckitty/charter/missions/infra/api/MissionTypeControllerTest.java
 - service/missions-edge/src/test/java/ai/speckitty/charter/missions/infra/api/EffectiveMissionTypesControllerTest.java
-create_intent:
-- contracts/charter/schemas/RequirementKind.yaml
-- contracts/charter/changes/2026-12-20-requirement-kinds.md
+role: implementer
 tags: []
 task_type: implement
 ---
