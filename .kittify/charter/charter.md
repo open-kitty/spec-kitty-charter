@@ -38,8 +38,8 @@ relayed; accepted by the Operator's statement on #817,
 <https://github.com/open-kitty/spec-kitty-charter/pull/817#issuecomment-7889338202>): targeted mutation
 testing, with review of its surviving mutants, is permitted in undertakings; the full run stays scheduled
 (ADR-0062).
-Proposed 2026-12-20 (K5::Custodian guidance of 2026-12-20, relayed by the Custodian Lab dispatcher;
-accepted at merge on the Operator's statement): a surviving mutant may also be resolved by simplifying,
+Amended 2026-12-20 (K5::Custodian guidance of 2026-12-20, relayed by the Custodian Lab dispatcher;
+accepted by the Operator's statement on #824, <https://github.com/open-kitty/spec-kitty-charter/pull/824#issuecomment-7892668172>): a surviving mutant may also be resolved by simplifying,
 removing or moving the code it shows to be unnecessary.
 
 ## What this repository is for
@@ -100,9 +100,9 @@ two.
   assertion strengthened or a behavior not yet pinned tested, equivalent with a reason, or accepted with an owner.
   Reading a survivor may instead show that the distinction it mutates is unnecessary, the code obsolete or the
   responsibility misplaced; then the outcome is to simplify, remove or move that code, and a test that fails only
-  because of that intentional deletion does not by itself show that a requirement was violated (proposed 2026-12-20,
-  K5::Custodian guidance of 2026-12-20, relayed by the Custodian Lab dispatcher; accepted at merge on the Operator's
-  statement). A new test whose only purpose is killing a mutant is never an allowed outcome (DIRECTIVE_041). A
+  because of that intentional deletion does not by itself show that a requirement was violated (amended 2026-12-20,
+  K5::Custodian guidance of 2026-12-20, relayed by the Custodian Lab dispatcher; accepted by the Operator's
+  statement on #824). A new test whose only purpose is killing a mutant is never an allowed outcome (DIRECTIVE_041). A
   whole-module or sharded run (`pitest` without a narrowing, `-PmutationGroups`, `checkMutationFloors`) stays with
   `mutation-testing.yml`'s weekly scheduled run or a manual dispatch, with one exception: a new module's first floor may
   come from one run scoped to that module. No brief, acceptance criterion, NFR or Definition of Done asks for a mutation
