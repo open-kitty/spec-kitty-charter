@@ -15,7 +15,8 @@ recorded in the mission's
 and in git history. Of the schemas added later, one has an outside source: `skill` is core's
 `skill.schema.yaml` at `581b5c46da` as JSON. The rest were designed here: `glossary` (ADR-0049, replacing
 the schema once authored from core's pydantic model), `preset`, `pack-manifest` and `pack-document`
-(ADR-0042), `toolguide-guide` (ADR-0043), `mission-type` with its two step schemas (ADR-0044), `step-enhancement` with its `prompt-fragment` companion (ADR-0053 decision 22
+(ADR-0042), `toolguide-guide` (ADR-0043), `mission-type` with its two step schemas (ADR-0044; a mission type may declare its
+[requirement kinds](#requirement-ids), ADR-0092), `step-enhancement` with its `prompt-fragment` companion (ADR-0053 decision 22
 and ADR-0066), and `anti-pattern` (ADR-0052 decision 8, as amended by ADR-0053 decision 30). Where a schema differs from core's behavior, the
 [divergence register](../../docs/conformance/divergence-register.md) says why.
 
@@ -134,6 +135,18 @@ structural edge on the same pair. A pack that writes a tension twice, against it
 artifact to itself is refused at load (`tension_duplicated`, `tension_orientation`, `tension_self`). `in_tension_with`,
 the former spelling, is not in the `Relation` enum. A tension is reconciled by an artifact with `reconciles_tension`
 edges to both sides.
+
+## Requirement IDs
+
+*Provisional: under review in the Keystone × Clockwork reconciliation (ADR-0092 decision 4 note).*
+
+A requirement ID names one requirement a Mission's specification declares. Its form is
+`[<mission-slug>#]<PREFIX>-<digits>[<suffix>]`: an optional qualifier naming the Mission that owns the ID, a prefix
+the mission type declares in `requirement_kinds`, a hyphen, one or more digits, and an optional single lower-case
+letter for a sub-requirement. The digits are kept as written, so width is part of the ID (`FR-001` is not `FR-1`). A
+qualified ID cites another Mission's requirement and is never counted as this Mission's own. A mission type that
+declares no kinds has no requirement IDs. The format is the same for every kind and every mission type; how a client
+recognises IDs in a document is the client's.
 
 ## Validate a file
 

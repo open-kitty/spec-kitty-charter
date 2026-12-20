@@ -326,6 +326,40 @@
       ],
       "title": "ExpectedOutputArtifact",
       "type": "object"
+    },
+    "RequirementKind": {
+      "title": "RequirementKind",
+      "description": "One kind of requirement ID: its prefix, the glossary term that defines it, and what coverage of its IDs means.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "prefix": {
+          "title": "Prefix",
+          "type": "string",
+          "pattern": "^[A-Z]{1,8}$",
+          "description": "The kind's prefix in an ID, upper case, unique within the mission type."
+        },
+        "term": {
+          "title": "Term",
+          "type": "string",
+          "pattern": "^(?!.*\\n)([a-z0-9]+(-[a-z0-9]+)*::)?term:(?=[a-z0-9-]{1,64}/)[a-z][a-z0-9]*(-[a-z0-9]+)*/(?=[a-z0-9-]{1,64}$)[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "description": "The glossary term that defines the kind: term:<context>/<term>, or <pack>::term:<context>/<term> for a term another pack holds."
+        },
+        "coverage": {
+          "title": "Coverage",
+          "enum": [
+            "gated",
+            "reported",
+            "untracked"
+          ],
+          "description": "gated: every ID of the kind must map to planned work, or planning does not finalize. reported: its coverage is reported, never blocks. untracked: declared and citable; its coverage is neither checked nor reported."
+        }
+      },
+      "required": [
+        "prefix",
+        "term",
+        "coverage"
+      ]
     }
   },
   "additionalProperties": false,
@@ -364,6 +398,15 @@
       "description": "Present when the type requires a substantive specification; absent means not required, never 'use a default'.",
       "title": "Requires Substantive Spec",
       "type": "boolean"
+    },
+    "requirement_kinds": {
+      "title": "Requirement Kinds",
+      "description": "The kinds of requirement ID a Mission of this type declares in its specification, in authored order. Absent means the type has none, never 'use a default'; an empty list is refused: omit the field. Each prefix appears once (a domain rule). The ID format is the packs contract's (README, 'Requirement IDs').",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/RequirementKind"
+      }
     },
     "path_conventions": {
       "$ref": "#/$defs/PathConventions"

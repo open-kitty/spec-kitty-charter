@@ -34,6 +34,13 @@ The work toward the next candidate (`0.1.0-rc.4`) or the final `0.1.0`, after th
   and does not execute it (#807; the Architect's answers S2 and S3 of 2026-12-19, recorded in Wayfinder). The
   schema's description no longer calls a skill thin or the schema unchanged from core's.
 
+### Added
+
+- `mission-type.schema.json`: an optional `requirement_kinds` list, each kind `{prefix, term, coverage}` (`coverage`:
+  `gated`, `reported` or `untracked`); absent means the type has no requirement kinds, an empty list is refused. The ID
+  format is stated once, in `README.md`, "Requirement IDs" (ADR-0092). The field is optional, so every existing file
+  stays valid.
+
 ## 0.1.0-rc.3
 
 The third release candidate, cut together with the charter contract release candidate `0.2.0-rc.4` and the
