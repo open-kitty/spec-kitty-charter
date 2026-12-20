@@ -367,8 +367,8 @@ Where the gate still differs from ADR-0036, on purpose and only towards false re
   profile), not path for path, because the store writes a new
   artefact at the pack root; any written file nothing pairs with fails the gate;
 - an absent field is not yet treated as its schema default;
-- the open maps are listed per kind in `MeaningComparator` (styleguide `tooling` and `structural_lint_config`, agent-profile
-  `excluding`), not derived from the schemas; a kind that brings an open map adds it there.
+- the open maps are listed per kind in `MeaningComparator` (styleguide `tooling` and `structural_lint_config`, guard
+  `config_schema`, policy `artifacts`), not derived from the schemas; a kind that brings an open map adds it there.
 
 The report, per kind and per file, is written per example pack to
 `service/pack-validation/build/reports/whole-pack/<pack>.md`. CI runs the gate

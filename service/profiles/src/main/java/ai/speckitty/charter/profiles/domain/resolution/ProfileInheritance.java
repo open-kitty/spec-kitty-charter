@@ -10,9 +10,9 @@ import java.util.Objects;
  * Inheritance along {@code specializes_from} (ruling D6 of ADR-0078): a chain folded root to leaf by per-field
  * replacement. A top-level field a descendant declares replaces the ancestor's, and a field it leaves absent is
  * inherited from the nearest ancestor that declares it. Identity fields ({@code profile-id}, {@code name},
- * {@code purpose}, {@code role}, {@code alt-roles}, {@code performer}, {@code routing-priority}), {@code applicability},
- * {@code schema-version} and {@code excluding} are never inherited: they are the leaf's (ADR-0078, amendment of
- * 2026-12-20, for the last two). The required {@code specialization} is always the leaf's own, since every profile declares it.
+ * {@code purpose}, {@code role}, {@code alt-roles}, {@code performer}, {@code routing-priority}), {@code applicability}
+ * and {@code schema-version} are never inherited: they are the leaf's (ADR-0078, amendment of 2026-12-20, for
+ * {@code schema-version}). The required {@code specialization} is always the leaf's own, since every profile declares it.
  *
  * <p>Each profile of the chain is expected to be merged with its own enhancers first ({@link ProfileEnhancementMerge}),
  * and a profile with several parents is expected to have them listed before it in closure order: the caller orders

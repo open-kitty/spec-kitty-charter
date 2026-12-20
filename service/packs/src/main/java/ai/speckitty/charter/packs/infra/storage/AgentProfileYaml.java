@@ -11,11 +11,9 @@ import ai.speckitty.charter.profiles.domain.AgentProfile;
 import ai.speckitty.charter.profiles.domain.Performer;
 import java.math.BigInteger;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import org.jspecify.annotations.Nullable;
 
 /**
  * The YAML form of the agent profile. Its keys are hyphenated as the schema spells them ({@code profile-id}), except
@@ -63,8 +61,7 @@ enum AgentProfileYaml implements YamlFormat<AgentProfileDso> {
                 artifactRefs(root, "tactic-references"),
                 artifactRefs(root, "toolguide-references"),
                 artifactRefs(root, "styleguide-references"),
-                selfReviewSteps(mapping(root, "self-review-protocol")),
-                excluding(root.get("excluding")));
+                selfReviewSteps(mapping(root, "self-review-protocol")));
     }
 
     @Override
@@ -138,7 +135,6 @@ enum AgentProfileYaml implements YamlFormat<AgentProfileDso> {
             protocol.put("steps", steps);
             out.present("self-review-protocol", protocol);
         }
-        profile.excluding().ifPresent(excluding -> out.present("excluding", excluding(excluding)));
         return out.dump();
     }
 
@@ -230,27 +226,6 @@ enum AgentProfileYaml implements YamlFormat<AgentProfileDso> {
         return steps;
     }
 
-    /** The {@code excluding} in the form it was authored; null and absent are undeclared. */
-    private static Optional<AgentProfileDso.Excluding> excluding(@Nullable Object value) {
-        if (value instanceof List<?> fields) {
-            List<String> names = new ArrayList<>();
-            fields.forEach(field -> YamlFields.text(field).ifPresent(names::add));
-            return Optional.of(new AgentProfileDso.Excluding.Fields(names));
-        }
-        if (value instanceof Map<?, ?> map) {
-            Map<String, List<String>> values = new LinkedHashMap<>();
-            map.forEach((field, removed) -> {
-                List<String> items = new ArrayList<>();
-                if (removed instanceof List<?> list) {
-                    list.forEach(item -> YamlFields.text(item).ifPresent(items::add));
-                }
-                values.put(String.valueOf(field), items);
-            });
-            return Optional.of(new AgentProfileDso.Excluding.Values(values));
-        }
-        return Optional.empty();
-    }
-
     // ---- writing -------------------------------------------------------------------------------------------------
 
     private static Map<String, Object> specialization(AgentProfileDso.Specialization specialization) {
@@ -327,17 +302,5 @@ enum AgentProfileYaml implements YamlFormat<AgentProfileDso> {
             out.add(entry);
         }
         return out;
-    }
-
-    /** The {@code excluding} as authored: the list form, or the map form with every entry, an empty one included. */
-    private static Object excluding(AgentProfileDso.Excluding excluding) {
-        return switch (excluding) {
-            case AgentProfileDso.Excluding.Fields fields -> new ArrayList<Object>(fields.fields());
-            case AgentProfileDso.Excluding.Values values -> {
-                Map<String, Object> out = YamlDumpEmitter.mapping();
-                values.values().forEach((field, removed) -> out.put(field, new ArrayList<Object>(removed)));
-                yield out;
-            }
-        };
     }
 }

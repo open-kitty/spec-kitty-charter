@@ -20,7 +20,6 @@ import ai.speckitty.charter.profiles.domain.AgentProfile;
 import ai.speckitty.charter.profiles.domain.ArtifactReference;
 import ai.speckitty.charter.profiles.domain.Collaboration;
 import ai.speckitty.charter.profiles.domain.DirectiveReference;
-import ai.speckitty.charter.profiles.domain.Exclusion;
 import ai.speckitty.charter.profiles.domain.Performer;
 import ai.speckitty.charter.profiles.domain.Specialization;
 import ai.speckitty.charter.profiles.domain.resolution.ProfileEnhancementMerge.Enhancer;
@@ -208,32 +207,6 @@ class ProfileEnhancementMergeTest {
     void aScalarTheBaseLeavesAbsentIsAdded() {
         assertThat(merge(enhancer().model(Optional.of("a-model")).build()).model())
                 .contains("a-model");
-    }
-
-    // ---- excluding (ruling D7)
-
-    @Test
-    void anEnhancerThatDeclaresExcludingIsRefusedNamingExcluding() {
-        assertRefused(
-                enhancer()
-                        .excluding(Optional.of(new Exclusion.WholeFields(List.of("capabilities"))))
-                        .build(),
-                "excluding");
-        assertRefused(
-                enhancer()
-                        .excluding(
-                                Optional.of(new Exclusion.FieldValues(Map.of("capabilities", List.of("code-review")))))
-                        .build(),
-                "excluding");
-    }
-
-    @Test
-    void anEmptyExcludingDeclaresNothingAndIsAccepted() {
-        assertThat(merge(enhancer()
-                                .excluding(Optional.of(new Exclusion.WholeFields(List.of())))
-                                .build())
-                        .excluding())
-                .isEmpty();
     }
 
     // ---- several enhancers

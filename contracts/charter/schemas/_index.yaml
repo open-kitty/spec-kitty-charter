@@ -102,8 +102,6 @@ files:
   - AgentProfileArtifactReference.yaml
   - AgentProfileCollaboration.yaml
   - AgentProfileDirectiveReference.yaml
-  - AgentProfileExcluding.yaml
-  - AgentProfileFieldValues.yaml
   - AgentProfileModeDefault.yaml
   - AgentProfileSelfReviewProtocol.yaml
   - AgentProfileSelfReviewStep.yaml

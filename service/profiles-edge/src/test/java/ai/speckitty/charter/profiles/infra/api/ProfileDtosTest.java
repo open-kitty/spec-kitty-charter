@@ -15,7 +15,6 @@ import ai.speckitty.charter.profiles.application.EdgeWords;
 import ai.speckitty.charter.profiles.application.GovernanceEntry;
 import ai.speckitty.charter.profiles.application.ProfileRead;
 import ai.speckitty.charter.profiles.domain.AgentProfile;
-import ai.speckitty.charter.profiles.domain.Exclusion;
 import ai.speckitty.charter.profiles.domain.SelfReviewStep;
 import ai.speckitty.charter.profiles.domain.SpecializationContext;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -24,7 +23,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -138,9 +136,6 @@ class ProfileDtosTest {
         }
         for (Map.Entry<String, JsonNode> property : properties.properties()) {
             String name = camel(property.getKey());
-            if (name.equals("excluding")) {
-                continue;
-            }
             // An applicability condition's mode key holds its values: the wire's values member.
             JsonNode member = wire.get(CONDITION_MODES.contains(name) ? "values" : name);
             JsonNode nested = definitionOf(root, property.getValue());
@@ -160,7 +155,7 @@ class ProfileDtosTest {
         assertSameShape(schema, schema, wire(FullProfile.full()), "", problems);
 
         assertThat(problems).isEmpty();
-        assertThat(names(schema.get("properties"))).hasSize(26);
+        assertThat(names(schema.get("properties"))).hasSize(25);
     }
 
     @Test
@@ -207,7 +202,7 @@ class ProfileDtosTest {
                 .collect(Collectors.toCollection(TreeSet::new));
 
         assertThat(names(wire(FullProfile.full()))).containsAll(accessors);
-        assertThat(accessors).as("accessors of the domain profile").hasSize(26);
+        assertThat(accessors).as("accessors of the domain profile").hasSize(25);
     }
 
     // ---- what each field says --------------------------------------------------------------------------------------
@@ -299,7 +294,7 @@ class ProfileDtosTest {
                         "initializationDeclaration");
         assertThat(names(wire.get("specialization"))).containsExactly("primaryFocus");
         for (String nullable :
-                List.of("avatarImage", "model", "effort", "specializationContext", "selfReviewProtocol", "excluding")) {
+                List.of("avatarImage", "model", "effort", "specializationContext", "selfReviewProtocol")) {
             assertThat(wire.has(nullable)).as(nullable + " is written").isTrue();
             assertThat(wire.get(nullable).isNull()).as(nullable + " is null").isTrue();
         }
@@ -377,54 +372,6 @@ class ProfileDtosTest {
                 .selfReviewStep(new SelfReviewStep("only", Optional.empty(), "gate"))
                 .build();
         assertThat(wire(oneStep).get("selfReviewProtocol").get("steps")).hasSize(1);
-    }
-
-    // ---- excluding: both authored forms
-    // ---------------------------------------------------------------------------------
-
-    @Test
-    void theArrayFormOfExcludingIsWholeFieldsInTheOrderWrittenAndFieldValuesIsNull() {
-        AgentProfile profile = FullProfile.builder()
-                .excluding(Optional.of(new Exclusion.WholeFields(List.of("tactic-references", "capabilities"))))
-                .build();
-
-        JsonNode excluding = wire(profile).get("excluding");
-
-        assertThat(names(excluding)).containsExactly("wholeFields", "fieldValues");
-        assertThat(excluding.get("wholeFields").get(0).asString()).isEqualTo("tactic-references");
-        assertThat(excluding.get("wholeFields").get(1).asString()).isEqualTo("capabilities");
-        assertThat(excluding.get("fieldValues").isNull()).isTrue();
-    }
-
-    @Test
-    void theObjectFormOfExcludingIsFieldValuesInTheOrderWrittenWithAnEmptyListKeptAndWholeFieldsIsNull() {
-        JsonNode excluding = wire(FullProfile.full()).get("excluding");
-
-        assertThat(excluding.get("wholeFields").isNull()).isTrue();
-        assertThat(excluding.get("fieldValues")).hasSize(2);
-        assertThat(excluding.get("fieldValues").get(0).get("field").asString()).isEqualTo("alt-roles");
-        assertThat(excluding.get("fieldValues").get(0).get("values").get(0).asString())
-                .isEqualTo("reviewer");
-        assertThat(excluding.get("fieldValues").get(1).get("field").asString()).isEqualTo("capabilities");
-        assertThat(excluding.get("fieldValues").get(1).get("values").isArray()).isTrue();
-        assertThat(excluding.get("fieldValues").get(1).get("values")).isEmpty();
-    }
-
-    @Test
-    void anEmptyArrayAndAnEmptyObjectOfExcludingAreDifferentOnTheWire() {
-        JsonNode emptyArray = wire(FullProfile.builder()
-                        .excluding(Optional.of(new Exclusion.WholeFields(List.of())))
-                        .build())
-                .get("excluding");
-        JsonNode emptyObject = wire(FullProfile.builder()
-                        .excluding(Optional.of(new Exclusion.FieldValues(new LinkedHashMap<>())))
-                        .build())
-                .get("excluding");
-
-        assertThat(emptyArray.get("wholeFields").isArray()).isTrue();
-        assertThat(emptyArray.get("fieldValues").isNull()).isTrue();
-        assertThat(emptyObject.get("wholeFields").isNull()).isTrue();
-        assertThat(emptyObject.get("fieldValues").isArray()).isTrue();
     }
 
     // ---- the envelope, the links and the governance

@@ -571,8 +571,8 @@ and toolguides.
 - **Augmentation** by another pack uses `enhances` (field-merge) or `overrides` (full
   replacement). A profile enhancer is a complete profile: its identity fields (`profile-id`, `name`, `purpose`,
   `role`, `alt-roles`, `performer`, `routing-priority`) are its own, and every other top-level field it declares
-  replaces the base's. A replacement that loses a list item, a sub-field or a value, or a non-empty `excluding`, is
-  refused with `profile_enhancement_drops_field` ([ADR-0078](/adr/0078-agent-profile-selection-performer-and-effective-profile/) decisions 5 and 7, #380). A step's merge stays add-only.
+  replaces the base's. A replacement that loses a list item, a sub-field or a value is refused with
+  `profile_enhancement_drops_field` ([ADR-0078](/adr/0078-agent-profile-selection-performer-and-effective-profile/) decision 5, #380). The former `excluding` field is retired (decision 7 as amended 2026-12-20). A step's merge stays add-only.
 - **Profile resolution** (R8, [ADR-0078](/adr/0078-agent-profile-selection-performer-and-effective-profile/) decision 6): `getEffectiveAgentProfile` answers the effective profile. Each
   profile on the in-force `specializes_from` chain is merged with its own in-force enhancers, and the chain is then
   folded root to leaf: a field a descendant declares replaces the ancestor's, a field it leaves absent is inherited,

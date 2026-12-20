@@ -3,7 +3,6 @@ package ai.speckitty.charter.profiles.infra.api;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ai.speckitty.charter.api.model.AgentProfile;
-import ai.speckitty.charter.api.model.AgentProfileExcluding;
 import ai.speckitty.charter.api.model.AgentProfileSpecialization;
 import ai.speckitty.charter.api.model.EffectiveAgentProfileRead;
 import ai.speckitty.charter.api.model.EffectiveGovernanceEntry;
@@ -36,7 +35,6 @@ class ProfileJsonTest {
         assertThat(written.get("effort").isNull()).isTrue();
         assertThat(written.get("specializationContext").isNull()).isTrue();
         assertThat(written.get("selfReviewProtocol").isNull()).isTrue();
-        assertThat(written.get("excluding").isNull()).isTrue();
     }
 
     @Test
@@ -64,14 +62,6 @@ class ProfileJsonTest {
 
         assertThat(written.has("when")).isFalse();
         assertThat(written.get("reason").asString()).isEqualTo("because");
-    }
-
-    @Test
-    void anExcludingWritesTheFormItDoesNotUseAsNull() {
-        JsonNode written = JSON.valueToTree(new AgentProfileExcluding(List.of("alt-roles"), null));
-
-        assertThat(written.get("wholeFields")).hasSize(1);
-        assertThat(written.get("fieldValues").isNull()).isTrue();
     }
 
     @Test

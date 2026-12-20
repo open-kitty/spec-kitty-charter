@@ -684,7 +684,8 @@ Under the ruling on #186 they are open-packs issues only. No core issue is draft
     retired file, 2026-11-11, #431)*;
   - `charter.schema.json` has `mission_type_activations`, and its `activated_*` set leaves out
     `anti_patterns`;
-  - the agent profile's `excluding` is an ad hoc union of an array, an object and `null`;
+  - the agent profile's `excluding` is an ad hoc union of an array, an object and `null` *(retired 2026-12-20,
+    ADR-0078 decision 7 as amended)*;
   - the graph shard requires `generated_at`, whose only value in the packs is `STATIC`.
 
 ## Open questions

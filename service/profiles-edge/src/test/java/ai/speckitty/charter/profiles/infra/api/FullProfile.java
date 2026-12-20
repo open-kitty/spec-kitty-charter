@@ -8,15 +8,12 @@ import ai.speckitty.charter.profiles.domain.AgentProfileIdentifier;
 import ai.speckitty.charter.profiles.domain.ArtifactReference;
 import ai.speckitty.charter.profiles.domain.Collaboration;
 import ai.speckitty.charter.profiles.domain.DirectiveReference;
-import ai.speckitty.charter.profiles.domain.Exclusion;
 import ai.speckitty.charter.profiles.domain.ModeDefault;
 import ai.speckitty.charter.profiles.domain.Performer;
 import ai.speckitty.charter.profiles.domain.SelfReviewStep;
 import ai.speckitty.charter.profiles.domain.Specialization;
 import ai.speckitty.charter.profiles.domain.SpecializationContext;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 /** A profile that sets every field the domain holds, with distinct values, for the mapping tests. */
@@ -75,16 +72,11 @@ final class FullProfile {
     }
 
     /**
-     * The profile with the object form of {@code excluding}.
+     * The profile with every field set.
      *
      * @return the profile
      */
     static AgentProfile full() {
-        Map<String, List<String>> values = new LinkedHashMap<>();
-        values.put("alt-roles", List.of("reviewer"));
-        values.put("capabilities", List.of());
-        return builder()
-                .excluding(Optional.of(new Exclusion.FieldValues(values)))
-                .build();
+        return builder().build();
     }
 }

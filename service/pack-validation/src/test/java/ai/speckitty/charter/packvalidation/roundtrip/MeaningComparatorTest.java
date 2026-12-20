@@ -73,8 +73,6 @@ class MeaningComparatorTest {
             // the twin: an open map's content is data, so an entry with an empty value is not nothing
             assertThat(compare("styleguide", "id: x\ntooling:\n  lint: []\n", "id: x\n"))
                     .isPresent();
-            assertThat(compare("agent-profile", "id: x\nexcluding:\n  alt-roles: []\n", "id: x\n"))
-                    .isPresent();
             assertThat(compare(
                             "policy", "schema_version: 1\nartifacts:\n  agent_profile:x: []\n", "schema_version: 1\n"))
                     .isPresent();

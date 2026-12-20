@@ -307,11 +307,6 @@ class PackDoctorMainTest {
                         "pack_reference_pack_missing",
                         "other-pack::styleguide:boring"),
                 arguments(
-                        "an exclusion outside the closure",
-                        "excluding:\n  directive-references:\n  - other-pack::O_001\n",
-                        "pack_reference_pack_missing",
-                        "other-pack::directive:O_001"),
-                arguments(
                         "an operating procedure, bare",
                         procedure("git-flow"),
                         "pack_reference_unqualified",

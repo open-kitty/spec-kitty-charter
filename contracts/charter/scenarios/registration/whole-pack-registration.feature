@@ -1959,6 +1959,35 @@ Feature: Registering a whole pack replaces the pack the service holds
       | procedures    |
       | relationships |
 
+  # bound by: storage-profile-guarantees WP03 (ADR-0078 decision 7 as amended 2026-12-20, Keystone D15): the agent
+  # profile's excluding is retired, with no reader of the old shape, so either of its former forms is an unknown key.
+  Scenario Outline: An agent profile that writes the retired excluding is refused as invalid
+    Given the archive "retired-field" is a copy of the archive "v1"
+    And the archive "retired-field" holds the file "agent_profiles/p.agent.yaml":
+      """
+      profile-id: p
+      name: P
+      role: implementer
+      purpose: Writes a retired field
+      specialization:
+        primary-focus: Writing
+      excluding: <excluding>
+      """
+    When I PUT "/packs/acme" with the archive "retired-field"
+    And I poll the registration until it ends
+    Then the field at "/state" is "refused"
+    And the field at "/problem/status" is 422
+    And the field at "/problem/code" is "validation_failed"
+    And the field at "/problem/violations/0/detail" contains "excluding"
+    When I PUT "/packs/acme" with the archive "v1"
+    And I poll the registration until it ends
+    Then the field at "/state" is "succeeded"
+
+    Examples: its two former forms
+      | excluding                 |
+      | [capabilities]            |
+      | {capabilities: [deploy]}  |
+
   # bound by: WP16 (finding 3: a preset with activated_kinds, and a preset item outside the id grammar)
   Scenario Outline: A preset the pack model no longer reads is refused as invalid, and a sound preset is accepted
     Given the archive "preset" is a copy of the archive "v1"

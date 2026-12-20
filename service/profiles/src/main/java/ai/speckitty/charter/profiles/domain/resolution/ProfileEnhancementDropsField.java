@@ -5,8 +5,8 @@ import java.io.Serial;
 import java.util.Objects;
 
 /**
- * An enhancement that would lose content of the profile it enhances (ruling D5), or that declares an
- * {@code excluding} (ruling D7): the enhancing pack and the top-level field that loses it. Registration answers it as
+ * An enhancement that would lose content of the profile it enhances (ruling D5): the enhancing pack and the top-level
+ * field that loses it. Registration answers it as
  * {@code profile_enhancement_drops_field} (422), and a read of content stored before the rule as the same code (500).
  */
 public final class ProfileEnhancementDropsField extends RuntimeException {
@@ -40,10 +40,8 @@ public final class ProfileEnhancementDropsField extends RuntimeException {
 
     private static String message(String pack, String field, String enhancer, String base) {
         String named = "The agent profile " + enhancer + " of pack " + pack + " enhances " + base;
-        return ProfileField.EXCLUDING.yamlName().equals(field)
-                ? named + " and declares excluding; an enhancement drops nothing of the profile it enhances"
-                : named + " and would drop part of its " + field
-                        + "; an enhancement keeps every list item, sub-field and value of the profile it enhances";
+        return named + " and would drop part of its " + field
+                + "; an enhancement keeps every list item, sub-field and value of the profile it enhances";
     }
 
     /**
