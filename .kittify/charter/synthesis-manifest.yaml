@@ -33,14 +33,14 @@ artifacts:
   provenance_path: 
     .kittify/charter/provenance/styleguide-python-style-guide.yaml
   slug: python-style-guide
-- content_hash: 7d3cf15475f564dd8f728454d5f7c3e8772f49ef5d8c587a54a7a00e05a1a792
+- content_hash: f6e23177560d2429644ad668f44b3c9e9dbb19117fd37573d5f1c5721a058e26
   kind: styleguide
   path: 
     .kittify/charter-packs/styleguide/quality-gates-style-guide.styleguide.yaml
   provenance_path: 
     .kittify/charter/provenance/styleguide-quality-gates-style-guide.yaml
   slug: quality-gates-style-guide
-- content_hash: d7667b05182cf0317f4e8e904564cd54000cfa06f5e90d4968fec8e29cfa02c3
+- content_hash: 587fd0118920bddf7364d757a5ab0013bd3805b0e88df9464b087672d80dcc5f
   kind: styleguide
   path: .kittify/charter-packs/styleguide/testing-style-guide.styleguide.yaml
   provenance_path: 
@@ -70,7 +70,7 @@ artifacts:
   provenance_path: 
     .kittify/charter/provenance/tactic-how-we-apply-directive-025.yaml
   slug: how-we-apply-directive-025
-- content_hash: cb0dd89e35643211f85d0d72a19b1ae55c8c689ddb8a6efafc9bf83dc7ce6709
+- content_hash: 0234f974bb39454b97d0250d6529c7b5d77aa0ee544468be8d01af982b7e5683
   kind: tactic
   path: .kittify/charter-packs/tactic/how-we-apply-directive-030.tactic.yaml
   provenance_path: 
@@ -106,7 +106,7 @@ artifacts:
   provenance_path: 
     .kittify/charter/provenance/tactic-how-we-apply-directive-051.yaml
   slug: how-we-apply-directive-051
-- content_hash: f2eed64ca6d2d95f024182c4a5e9232f1113871d45f6894ae1ac1327d41047c3
+- content_hash: 9305a64a9422f305d6d37e9ee0b55072fa72a8a312289a84caf31e8a9c5d220c
   kind: tactic
   path: 
     .kittify/charter-packs/tactic/how-we-apply-no-full-heavy-suites-in-mission.tactic.yaml
@@ -159,7 +159,7 @@ built_in_only: false
 bundle_content_hash: 
   sha256:d3a6eec9e9ee89ae3834e60c90c8decaa7013cbd7942c9d0e1ef23d8a7b05cf1
 created_at: '2026-10-29T05:38:46.605828+00:00'
-manifest_hash: 9717a40e14891f53c6b636256746181b3b182ef8776749f28db7a58180e5bdfe
+manifest_hash: fb30008380f3a63605840040bbc6da48ca3af8cf35294c9bdbf7f7f4e94b0eeb
 mission_id:
 run_id: 01M632NYF4MPBMM1R3M9M8V69Q
 schema_version: '3'
