@@ -5,12 +5,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ai.speckitty.charter.packs.domain.PackContents.SchemaViolation;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * The sanitized {@code mission-type} schema (ADR-0044 decision 3): a mission type in the sanitized shape validates, and
@@ -21,6 +24,12 @@ import org.junit.jupiter.params.provider.CsvSource;
 class MissionTypeSchemaTest {
 
     private static final String KIND = "mission-type";
+
+    /** The accepted fixture's requirement-kinds block, in the table's escaped form. */
+    private static final String KINDS = "requirement_kinds:\\n"
+            + "- prefix: DR\\n  term: term:spec-kitty-core/data-collection-requirement\\n  coverage: gated\\n"
+            + "- prefix: AR\\n  term: term:spec-kitty-core/analysis-requirement\\n  coverage: gated\\n"
+            + "- prefix: QR\\n  term: term:spec-kitty-core/quality-requirement\\n  coverage: gated\\n";
 
     private static String accepted() throws IOException {
         try (InputStream in = MissionTypeSchemaTest.class.getResourceAsStream(
@@ -89,6 +98,71 @@ class MissionTypeSchemaTest {
                 .containsExactly("maxLength /steps/0/description -");
     }
 
+    @Test
+    @DisplayName("a mission type without requirement_kinds validates: absent means the type has none")
+    void aMissionTypeWithoutRequirementKindsValidates() throws IOException {
+        String block = KINDS.replace("\\n", "\n");
+        String accepted = accepted();
+        assertThat(accepted).containsOnlyOnce(block);
+
+        assertThat(facts(accepted.replace(block, ""))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("a requirement kind whose term another pack holds validates")
+    void aPackQualifiedKindTermValidates() throws IOException {
+        String accepted = accepted();
+        String anchor = "term: term:spec-kitty-core/data-collection-requirement";
+        assertThat(accepted).containsOnlyOnce(anchor);
+
+        assertThat(facts(accepted.replace(anchor, "term: foundation::term:spec-kitty-core/success-criterion")))
+                .isEmpty();
+    }
+
+    @ParameterizedTest(name = "[{0}] validates")
+    @CsvSource(
+            delimiter = '|',
+            quoteCharacter = '~',
+            value = {
+                "eight-letter kind prefix | 'prefix: DR' >> 'prefix: ABCDEFGH'",
+                "reported kind coverage   | 'data-collection-requirement\\n  coverage: gated\\n'"
+                        + " >> 'data-collection-requirement\\n  coverage: reported\\n'",
+                "untracked kind coverage  | 'data-collection-requirement\\n  coverage: gated\\n'"
+                        + " >> 'data-collection-requirement\\n  coverage: untracked\\n'",
+            })
+    void eachAcceptedKindVariantValidates(String name, String change) throws IOException {
+        int arrow = change.indexOf(" >> ");
+        String from = unquote(change.substring(0, arrow));
+        String to = unquote(change.substring(arrow + " >> ".length()));
+        String original = accepted();
+        assertThat(original)
+                .as("the variant's anchor is in the accepted fixture once")
+                .containsOnlyOnce(from);
+
+        assertThat(facts(original.replace(from, to))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("the requirement-kind term pattern is the glossary see_also pattern")
+    void theRequirementKindTermPatternIsTheGlossarySeeAlsoPattern() {
+        JsonNode kindTerm = bundled("mission-type").at("/$defs/RequirementKind/properties/term/pattern");
+        JsonNode seeAlso = bundled("glossary").at("/$defs/Term/properties/see_also/items/pattern");
+
+        assertThat(kindTerm.isString()).as("the requirement-kind term pattern").isTrue();
+        assertThat(seeAlso.isString()).as("the glossary see_also pattern").isTrue();
+        assertThat(kindTerm.asString()).isEqualTo(seeAlso.asString());
+    }
+
+    private static JsonNode bundled(String kind) {
+        try (InputStream in =
+                MissionTypeSchemaTest.class.getResourceAsStream("/packs/schemas/" + kind + ".schema.json")) {
+            assertThat(in).isNotNull();
+            return JsonMapper.builder().build().readTree(in);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     @ParameterizedTest(name = "[{0}] is refused with: {2}")
     @CsvSource(
             delimiter = '|',
@@ -152,6 +226,26 @@ class MissionTypeSchemaTest {
                         + "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
                         + "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
                         + "' | maxLength /steps/0/description -",
+                "lower-case kind prefix   | 'prefix: DR' >> 'prefix: fr'" + " | pattern /requirement_kinds/0/prefix -",
+                "over-long kind prefix    | 'prefix: DR' >> 'prefix: ABCDEFGHI'"
+                        + " | pattern /requirement_kinds/0/prefix -",
+                "empty requirement kinds  | '" + KINDS + "' >> 'requirement_kinds: []\\n'"
+                        + " | minItems /requirement_kinds -",
+                "unknown kind member      | '- prefix: DR\\n' >> '- prefix: DR\\n  note: x\\n'"
+                        + " | additionalProperties /requirement_kinds/0 note",
+                "empty kind prefix        | 'prefix: DR' >> 'prefix: \"\"'"
+                        + " | pattern /requirement_kinds/0/prefix -",
+                "kind without prefix      | '- prefix: DR\\n  term: ' >> '- term: '"
+                        + " | required /requirement_kinds/0 prefix",
+                "kind without term        | '- prefix: DR\\n  term: term:spec-kitty-core/data-collection-requirement\\n'"
+                        + " >> '- prefix: DR\\n' | required /requirement_kinds/0 term",
+                "kind without coverage    | 'data-collection-requirement\\n  coverage: gated\\n'"
+                        + " >> 'data-collection-requirement\\n' | required /requirement_kinds/0 coverage",
+                "unknown kind coverage    | 'data-collection-requirement\\n  coverage: gated\\n'"
+                        + " >> 'data-collection-requirement\\n  coverage: blocking\\n'"
+                        + " | enum /requirement_kinds/0/coverage -",
+                "kind term not a term ref | 'term: term:spec-kitty-core/data-collection-requirement'"
+                        + " >> 'term: functional-requirement' | pattern /requirement_kinds/0/term -",
             })
     void eachTwinIsRefusedForItsOneChange(String name, String change, String expected) throws IOException {
         int arrow = change.indexOf(" >> ");
