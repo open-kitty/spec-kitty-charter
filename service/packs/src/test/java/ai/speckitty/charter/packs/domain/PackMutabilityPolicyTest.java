@@ -385,6 +385,36 @@ class PackMutabilityPolicyTest {
                 .doesNotThrowAnyException();
     }
 
+    // ADR-0065 D3: a built-in pack is read-only. The wired fixture configures q at the built-in level; every operation
+    // into q is refused registration_conflict before a closure is composed, and the org pack-a is the control.
+    @Test
+    void everyWriteIntoAPackServedAtTheBuiltInLevelIsRefusedRegistrationConflictBeforeTheClosureIsRead() {
+        List<String> factsRead = new ArrayList<>();
+        MutabilityCheck gate = wiredGate(() -> "sha256:same", factsRead);
+        Pack builtIn = Pack.builder()
+                .id(new PackIdentifier("q"))
+                .descriptor(new PackDescriptor(
+                        FixtureUlids.of("Q"), "1.0.0", Optional.empty(), "q", Optional.empty(), Optional.empty()))
+                .build();
+
+        for (Operation operation : Operation.values()) {
+            assertThatThrownBy(() -> authorize(gate, builtIn, operation, new Urn(NodeKind.DIRECTIVE, "Y")))
+                    .as("%s into the built-in q", operation)
+                    .isInstanceOfSatisfying(CharterRefusal.class, refusal -> {
+                        assertThat(refusal.code()).isEqualTo(RefusalCode.REGISTRATION_CONFLICT);
+                        assertThat(refusal.getMessage())
+                                .isEqualTo("A built-in pack is read-only; only org and project packs are changed.");
+                    });
+        }
+        assertThat(factsRead)
+                .as("the level is judged before the closure is composed")
+                .isEmpty();
+        assertThatCode(() ->
+                        authorize(gate, packWithDescriptor(), Operation.REGISTER, new Urn(NodeKind.DIRECTIVE, "Y")))
+                .as("positive control: the org pack-a on the same fixture")
+                .doesNotThrowAnyException();
+    }
+
     @Test
     void aPackChangeWhileTheGateReadsTheClosureAnswersStaleInputNeverAMixedAnswer() {
         AtomicInteger digests = new AtomicInteger();
