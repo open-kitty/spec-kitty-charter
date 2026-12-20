@@ -105,3 +105,7 @@ carry dated clarifications, marked with their date, that correct a reading of it
   five scenarios read through the service against real Open-Packs content (test-first on a book, a pin with a
   conditional overrider, review corroboration, unspecified and none-declared allowances, two independently published
   offerings), separating what the model can state, what the service serves and what an actor can act on.
+- [Operation Keystone: Charter architectural coherence, 2026-12-20](/plans/engineering-notes/keystone-architectural-coherence-2026-12-20/) —
+  whether the implementation, the rc.6 contract and service, the open undertakings and the plans realise Charter's
+  intended responsibilities: a reconciled conceptual model, classified discrepancies, guarantees to preserve, open
+  decisions for the Architect and a recommended sequence. For discussion; nothing decided.
