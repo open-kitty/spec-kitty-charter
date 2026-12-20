@@ -13,7 +13,7 @@
       "wp": null
     },
     "#443": {
-      "evidence_ref": "<link or commit>",
+      "evidence_ref": "open-packs#443 is Open Packs' own work after this release (declaring the kinds); cited as context, no work owed here",
       "fr": null,
       "nfr": null,
       "repo": null,
@@ -21,7 +21,7 @@
       "scope": null,
       "source_file": "spec.md",
       "title": "<fill at WP-implementation time>",
-      "verdict": "unknown",
+      "verdict": "not-applicable",
       "wp": null
     },
     "#807": {
