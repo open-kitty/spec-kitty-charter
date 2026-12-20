@@ -5,8 +5,8 @@
 
 **Planning answers.** The design is the engineering alignment. The Operator approved it on 2026-12-20 as drafted,
 including all eight decisions of its §11 ("Approve design + §11", relayed by the Custodian Lab dispatcher). No planning
-question remains open. **Implementation is gated on the Architect's ruling on ADR-0092** (spec C-002). ADR-0092 is
-drafted as Proposed at `docs/adr/0092-a-mission-type-declares-its-requirement-kinds.md`.
+question remains open. The Architect accepted ADR-0092 on 2026-12-20 ("Accept ADR-0092", relayed by the dispatcher), which meets spec
+C-002; implementation proceeds.
 
 ## Summary
 

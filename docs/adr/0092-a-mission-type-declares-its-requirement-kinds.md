@@ -1,9 +1,9 @@
 ---
 title: "ADR-0092: A mission type declares its requirement kinds"
-description: "A mission type declares its requirement kinds (prefix, term, coverage) in requirement_kinds; absent means none, and checking a spec stays Core's."
-doc_status: draft
+description: "Accepted 2026-12-20. A mission type declares its requirement kinds (prefix, term, coverage) in requirement_kinds; absent means none, and checking a spec stays Core's."
+doc_status: active
 updated: 2026-12-20T00:00:00Z
-decision_status: Proposed
+decision_status: Accepted
 decision_date: '2026-12-20'
 type: ADR
 kind: ADR
@@ -28,12 +28,12 @@ audience:
 
 ## Status
 
-**Proposed**, 2026-12-20, mission `requirement-kinds-01MAAC7F`, for issue
+**Accepted**, 2026-12-20, by the Architect ("Accept ADR-0092", given in a question dialog in the Custodian Lab
+dispatcher session and relayed by the dispatcher). Mission `requirement-kinds-01MAAC7F`, for issue
 [#826](https://github.com/open-kitty/spec-kitty-charter/issues/826) and
 [open-packs#443](https://github.com/open-kitty/open-packs/issues/443). The design
 (`kitty-specs/requirement-kinds-01MAAC7F/design.md`), including all eight of its §11 decisions, was approved by the
-Operator on 2026-12-20 ("Approve design + §11"), relayed by the Custodian Lab dispatcher; awaiting the Architect's
-ruling. Implementation waits for that ruling.
+Operator on 2026-12-20 ("Approve design + §11"), relayed by the Custodian Lab dispatcher.
 
 It **carries out** [ADR-0050](/adr/0050-mission-types-and-lifecycles-as-declared-state-machines/) decision 26 and
 [ADR-0053](/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions/) decision 24, which put requirement
