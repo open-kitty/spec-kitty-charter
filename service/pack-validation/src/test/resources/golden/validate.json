@@ -1574,6 +1574,36 @@
       "detail" : "missions/rx/rx.mission-type.yaml: the substep run of the step a of mission_type:rx delegates to tactic tdd, and no graph document holds action:rx/a scope tactic:tdd"
     } ]
   },
+  "planted/requirement-kinds-duplicate-prefix" : {
+    "findings" : [ {
+      "code" : "artifact_schema_error",
+      "severity" : "violation",
+      "file" : "missions/rx/rx.mission-type.yaml",
+      "place" : [ "requirement_kinds", "2", "prefix" ],
+      "detail" : "missions/rx/rx.mission-type.yaml: '/requirement_kinds/2/prefix' breaks schema keyword 'uniqueItems'"
+    } ]
+  },
+  "planted/requirement-kinds-empty-list" : {
+    "findings" : [ {
+      "code" : "artifact_schema_error",
+      "severity" : "violation",
+      "file" : "missions/rx/rx.mission-type.yaml",
+      "place" : [ "requirement_kinds" ],
+      "detail" : "missions/rx/rx.mission-type.yaml: 'requirement_kinds' needs at least 1 item(s)"
+    } ]
+  },
+  "planted/requirement-kinds-prefix-lower-case" : {
+    "findings" : [ {
+      "code" : "artifact_schema_error",
+      "severity" : "violation",
+      "file" : "missions/rx/rx.mission-type.yaml",
+      "place" : [ "requirement_kinds", "0", "prefix" ],
+      "detail" : "missions/rx/rx.mission-type.yaml: 'prefix' does not match its pattern"
+    } ]
+  },
+  "planted/requirement-kinds-term-unresolved" : {
+    "findings" : [ ]
+  },
   "planted/requires-core-invalid" : {
     "findings" : [ {
       "code" : "requires_core_invalid",

@@ -1,5 +1,5 @@
 schema_version: '1.0'
-manifest_hash: a0d806e5fa5f34c88f7f8f6041e9eab11f665aba7ca6fb4d58c5999e066a0faf
+manifest_hash: b7bfea73af2fab9c9bc01d5cc8f1e43bb82282deef7bf4535413fb94f1a55650
 constituents:
 - kind: agent_profile
   id: generic-agent
@@ -144,7 +144,7 @@ constituents:
 - kind: glossary
   id: spec-kitty-core
   path: glossaries/spec-kitty-core.glossary.yaml
-  content_hash: e0c94b2baef8d200da60c50c71af56fcdebc0328e98322b9fe474638f125b53c
+  content_hash: 10b8425145d822ced786f8e2bc27a72ff26a81f7409b4ad539fabb4e4babdab4
 - kind: guard
   id: spec-kitty-pre-review
   path: guards/spec-kitty-pre-review.guard.yaml
@@ -168,7 +168,7 @@ constituents:
 - kind: mission_type
   id: software-dev
   path: missions/software-dev/software-dev.mission-type.yaml
-  content_hash: 7b609488266130ae5fceff022b72d29e9a38ccaf9c3ee34d70e64ed14be61d09
+  content_hash: 7e753ff9546a4c494bb6e6ef896cafd7929f36ff4506b4b507126c763391b0be
 - kind: template
   id: software-dev/plan-template.md
   path: missions/software-dev/templates/plan-template.md
