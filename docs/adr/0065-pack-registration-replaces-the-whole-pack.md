@@ -57,12 +57,12 @@ pack (B8), so the written pack's own level was outside it.
 
 D3 is now stated once (`ReadOnlyLevel`) with its one answer, `409 registration_conflict`. The mutability check the
 service wires judges it for every write into a stored pack, so every per-artifact and relationship write and both
-`DELETE`s refuse a built-in pack and write nothing. The refusal comes where the check is consulted, once the write's own
-validation, existence and precondition checks pass. Those refusals answer before it, and none of them writes anything:
-among them a missing or stale `If-Match` (`428`, `412`), an unknown artifact or edge (`404`), a duplicate id on a
-`POST`, `artifact_referenced`, `relationship_not_registered` and the `422`s of a relationship write.
-Whether the rule should be judged earlier is a placement question left to the Architect. The whole-pack registration and the pack `DELETE` call the same rule
-where they called their own check before, so their answers and their order are unchanged. The contract's `409`
+`DELETE`s refuse a built-in pack and write nothing. A write that would also be refused on other grounds (a missing or stale
+`If-Match`, an unknown artifact or edge, invalid content) may be answered with that refusal instead; which refusal answers is not part of the contract
+(K5 guidance of 2026-12-20: internal validation order is not a public guarantee without a demonstrated consumer
+need), and nothing is written either way. Where the rule is judged is a placement question left to the Architect. The
+whole-pack registration and the pack `DELETE` call the same rule where they called their own check before, so their
+answers are unchanged. The contract's `409`
 descriptions of the newly guarded operations name the case. Whether D3 itself changes is the open question of
 [#773](https://github.com/open-kitty/spec-kitty-charter/issues/773), for the Architect; this note does not anticipate it.
 

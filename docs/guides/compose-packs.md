@@ -216,12 +216,9 @@ Registration is off by default (`charter.registration.enabled`). While it is off
 level are writable, and a built-in pack is read-only on every write (ADR-0065 D3): a registration of a pack that
 declares the built-in level, the removal of a built-in pack, and every per-artifact or relationship write and `DELETE`
 into a pack the service serves at the built-in level are refused `409 registration_conflict`, and nothing is written.
-That holds also for a built-in pack placed as files under the configuration root. A per-artifact or relationship write
-or `DELETE` is refused for the level once its own validation, existence and precondition checks pass: those refusals answer
-first, as before, and write nothing either. Among them are a missing or stale `If-Match` (`428`, `412`), an unknown
-artifact or edge (`404`), a duplicate id on a `POST`, `artifact_referenced`, `relationship_not_registered`, and the
-`422`s of a relationship write (a self-loop, a step enhancement or stray step link, a second tension, a
-`pack_reference_*` refusal). Replacing a stored built-in pack with an upload that declares `org` or
+That holds also for a built-in pack placed as files under the configuration root. When such a write would also be refused
+on other grounds (a missing or stale `If-Match`, an unknown artifact or edge, invalid content), that refusal may answer
+instead; which refusal answers is not part of the contract, and in every case nothing is written. Replacing a stored built-in pack with an upload that declares `org` or
 `project` is refused `422 validation_failed`, not `409`: a replace keeps the stored level (ADR-0065 D3). The operator
 settings are in [Building the service](/guides/service-build/#registering-packs).
 
