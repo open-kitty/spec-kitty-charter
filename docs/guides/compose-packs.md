@@ -21,6 +21,8 @@ related:
   - conformance/divergence-register
   - guides/service-build
   - guides/enforce-org-presets
+  - adr/0092-a-mission-type-declares-its-requirement-kinds
+  - changelog/2026-12-20-a-mission-type-declares-its-requirement-kinds
 audience:
   - profile: pack-author
     guidance_text: Follow this when your pack builds on another pack, references its artifacts, or meets a composition refusal.
@@ -139,6 +141,41 @@ holder, and a qualified one shows the pack it names. A reference no pack holds h
 It is a composed read. It resolves the compose and refuses with the same composition code as `GET /offering` when
 the compose is broken, while the pack-scoped read of the artifact itself still answers. The pack, the kind and the
 artifact are judged as for the artifact read (404).
+
+## Declare a mission type's requirement kinds
+
+A mission type declares the kinds of requirement ID its Missions' specifications use, in `requirement_kinds` in its
+`missions/<id>/<id>.mission-type.yaml` ([ADR-0092](/adr/0092-a-mission-type-declares-its-requirement-kinds/)). Each
+kind has a `prefix`, the glossary `term` that defines it, and a `coverage`, listed in the order you want them read.
+This is the declaration the foundation pack's software-dev type is to carry, with its own glossary holding these
+terms (ADR-0092, Consequences); a pack that does not hold them writes each one `<pack-name>::term:<context>/<term>`:
+
+```yaml
+requirement_kinds:
+  - { prefix: FR,  term: term:spec-kitty-core/functional-requirement,     coverage: gated }
+  - { prefix: NFR, term: term:spec-kitty-core/non-functional-requirement, coverage: untracked }
+  - { prefix: C,   term: term:spec-kitty-core/constraint,                 coverage: untracked }
+  - { prefix: SC,  term: term:spec-kitty-core/success-criterion,          coverage: reported }
+```
+
+- `coverage` says what coverage of the kind's IDs means. `gated`: every ID of the kind must map to planned work, or
+  planning does not finalize. `reported`: coverage is reported and never blocks. `untracked`: the kind is declared and
+  citable, and its coverage is neither checked nor reported.
+- Omit the field when the type's Missions use no requirement IDs. Absent means the type has no kinds, never a default
+  set. An empty list is refused.
+- A prefix is one to eight upper-case letters. A repeated prefix is refused, reported as `uniqueItems` at
+  `/requirement_kinds/<n>/prefix`.
+- A kind's `term` is judged as a reference, by the rule [above](#reference-another-packs-artifact) (ADR-0053 decision
+  7). It mints no edge. A bare `term:<context>/<term>` your own pack holds is yours. A term only another pack holds
+  is written `<pack-name>::term:<context>/<term>`: left bare, it is refused `pack_reference_unqualified`. A qualified
+  term whose pack does not hold it is refused `pack_reference_artifact_missing`, or `pack_reference_pack_missing`
+  when that pack is outside your `depends_on` closure. A bare term that no glossary holds is accepted, not refused; it has no holder.
+- The format of a requirement ID is the packs contract's, stated in one place: "Requirement IDs" in the
+  [packs contract README](https://github.com/open-kitty/spec-kitty-charter/blob/main/contracts/packs/README.md#requirement-ids).
+
+A consumer reads the kinds from `requirementKinds` on the mission-type reads, in the order the file lists them. An
+empty list means the type has no requirement kinds; it is never a cue to fall back to a built-in set. Whether a kind
+gates planning or is reported comes from its `coverage`, not from the mission type's id.
 
 ## Settle a sibling conflict
 
