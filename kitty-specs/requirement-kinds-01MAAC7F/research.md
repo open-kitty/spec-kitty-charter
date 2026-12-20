@@ -20,3 +20,16 @@ records the evidence for each, in brief.
 
 Squad: an architect lens on A, an implementer lens on A+B and an opposed lens, consolidated by the runner. Sources:
 Charter, Core 75477148 (read only), Open Packs 7965ea64 and Wayfinder.
+
+## Recorded for the Keystone × Clockwork reconciliation (no change now)
+
+From the #826 research pass (Op 01MAAN28, 2026-12-20), relayed by the dispatcher:
+
+- A kind requires an upper-case prefix (`^[A-Z]{1,8}$`), and the universal ID format is flagged under ADR-0092
+  decision 4's note.
+- The three `coverage` values mirror Core's current behaviours (finalize gating, the success-criteria report, neither).
+  Rewording `gated` is decision 2 text and is left to the reconciliation.
+- Wayfinder ruling J4 (2026-12-12, "investigate the requirement-kind use case") is effectively answered by design §2
+  and §8.
+- Timing (Operator, 2026-12-20): Core adopts in its 4.0 release work, after Saving Grace and not inside it.
+- Open Packs declares only after bumping its `charter.lock` pin to the rc.7 service (plan, Delivery step 2).

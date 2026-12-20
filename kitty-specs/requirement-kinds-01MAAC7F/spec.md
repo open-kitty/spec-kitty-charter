@@ -76,7 +76,7 @@ A pack author makes a mistake in the declaration and Charter refuses the pack, s
 A consumer such as Core reads one mission type's kinds and coverage, and the universal ID format, from Charter's
 published contracts, with nothing keyed on type names.
 
-**Why this priority**: it is what Core's adoption (targeted at 4.0.0, not blocking it) depends on.
+**Why this priority**: it is what Core's adoption (in its 4.0 release work, after Saving Grace) depends on.
 
 **Independent Test**: the packs contract README states the ID format once. The charter contract describes
 `requirementKinds` and its meaning when it is empty. A generated client exposes the field.
@@ -135,7 +135,7 @@ published contracts, with nothing keyed on type names.
 | C-004 | No new artifact kind | The declaration is a field of the mission type; no new artifact kind is added (C not needed). | Technical | High | Open |
 | C-005 | Canonical model | The charter's model is canonical: no default, no reader of an older shape, and tests and examples carry only the canonical shape, except the refusal fixtures. | Technical | High | Open |
 | C-006 | Research structure out of scope | The research document-structure rule ("Research Question & Scope" and its labels) is not modelled here (open-packs#412). | Business | Medium | Open |
-| C-007 | Not a 4.0.0 prerequisite | The work targets Core 4.0.0 but does not block it; it adds no release prerequisite. | Business | High | Open |
+| C-007 | Not a Saving Grace prerequisite | Core adopts the declaration in its 4.0 release work, after Saving Grace (Operator, 2026-12-20); this Mission adds no prerequisite to Saving Grace. | Business | High | Open |
 
 ### Key Entities
 

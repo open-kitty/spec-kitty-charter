@@ -26,6 +26,8 @@ audience:
 
 # ADR-0092: A mission type declares its requirement kinds
 
+<!-- cspell:ignore definetly -- verbatim in the Operator's quote -->
+
 ## Status
 
 **Accepted**, 2026-12-20, by the Architect ("Accept ADR-0092", given in a question dialog in the Custodian Lab
@@ -117,7 +119,7 @@ decision 11's table. Those records gain their amendment notes when this one is i
    `requires_substantive_spec`). Charter establishes, validates and serves the declaration. An executable check held
    by a pack asset is deferred until a trust decision for pack code
    ([#157](https://github.com/open-kitty/spec-kitty-charter/issues/157)), an asset runner
-   ([#340](https://github.com/open-kitty/spec-kitty-charter/issues/340)) and a place to attach a guard to a mission
+   ([open-kitty/spec-kitty#8379](https://github.com/open-kitty/spec-kitty/issues/8379), which absorbed charter #340) and a place to attach a guard to a mission
    type under ADR-0089 all exist.
 8. **The research document-structure rule is not kind content.** The required sections and labels of a research spec
    go to [open-packs#412](https://github.com/open-kitty/open-packs/issues/412). Until then they are Core's one
@@ -148,8 +150,8 @@ winner's list whole.
 - Open Packs must declare kinds: software-dev declares FR gated, NFR and C untracked and SC reported; research
   declares DR, AR and QR, all gated; documentation, qa and cave-dev are Open Packs' choice; plan declares nothing. The
   foundation glossary gains the defining terms, and `requirement-id` becomes generic.
-- Core's adoption is Core's work and is not done by this mission. The target is Core 4.0.0, without blocking it: if
-  the releases below are not ready in time, 4.0.0 ships with its interim keying and flips later.
+- Core's adoption is Core's work and is not done by this mission. It goes into Core's 4.0 release work, sequenced
+  after Operation Saving Grace and not inside it ("This definetly should go into 4.0, just not block Saving Grace. Note that Saving Grace is not the 4.0 release work in itself. It is a large part of it, but not the entire release.", Operator, 2026-12-20, relayed).
 
 ### Delivery order
 
@@ -157,7 +159,8 @@ winner's list whole.
    `0.1.0-rc.7`. The service is needed because its closed packs schema would refuse a pack that declares kinds.
 2. Open Packs declarations, after it pins packs contract `0.1.0-rc.4`; Charter then bumps `openPacksRef`. Core 4.0.0
    ignores the new key. Steps 1 and 2 make the declaration available; neither is Core's adoption.
-3. Core's adoption (its flip), a separate undertaking: targeted at Core 4.0.0, which does not wait for it.
+3. Core's adoption (its flip), a separate undertaking in Core's 4.0 release work, after Saving Grace (Operator,
+   2026-12-20). Saving Grace does not wait for it.
 
 ### Risks
 
@@ -174,7 +177,7 @@ winner's list whole.
 
 ### B, executable: an asset holds the check
 
-Rejected for now (decision 7). It needs an asset runner (core #2599, #340), a trust decision for pack code (#157), a
+Rejected for now (decision 7). It needs an asset runner (core #2599; core #8379, which absorbed charter #340), a trust decision for pack code (#157), a
 place to attach a guard to a mission type (ADR-0089, not built) and a sandbox. ADR-0054 decision 7 makes asset guards
 fail closed and refuses them from untrusted packs, so adopting B now would block research missions or put pack code on
 Core's path before the trust decision. It also inverts the responsibilities: a pack script would duplicate Core's
@@ -211,7 +214,8 @@ section rule is open-packs#412's.
 - Charter [#826](https://github.com/open-kitty/spec-kitty-charter/issues/826),
   [#164](https://github.com/open-kitty/spec-kitty-charter/issues/164),
   [#157](https://github.com/open-kitty/spec-kitty-charter/issues/157),
-  [#340](https://github.com/open-kitty/spec-kitty-charter/issues/340).
+  [#340](https://github.com/open-kitty/spec-kitty-charter/issues/340) (absorbed by
+  [open-kitty/spec-kitty#8379](https://github.com/open-kitty/spec-kitty/issues/8379)).
 - Open Packs [#443](https://github.com/open-kitty/open-packs/issues/443) and
   [#412](https://github.com/open-kitty/open-packs/issues/412).
 - Core #5956 (requirement kinds D1 to D5) and #2599 (asset runner).

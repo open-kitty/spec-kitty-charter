@@ -20,9 +20,8 @@ and Wayfinder `afaa9a3`.
   C (a new supporting kind) is not needed.
 - The research document-structure rule and Core's disagreeing readers are out of scope. Core keeps its interim
   `research` keying for that one rule until open-packs#412.
-- Delivery is one small additive Charter release, then the Open Packs declarations, then Core's flip. The target is
-  for Core 4.0.0 to adopt it (Operator, 2026-12-20: "target 4.0.0 without blocking it"); if it is not ready, Core
-  4.0.0 ships with its interim keying and flips later.
+- Delivery is one small additive Charter release, then the Open Packs declarations, then Core's flip. Core adopts it in
+  its 4.0 release work, sequenced after Saving Grace and not inside it ("This definetly should go into 4.0, just not block Saving Grace. Note that Saving Grace is not the 4.0 release work in itself. It is a large part of it, but not the entire release.", Operator, 2026-12-20, relayed).
 - The decision is recorded in ADR-0092, which amends ADR-0044 and carries out ADR-0050 d26 and ADR-0053 d24.
 
 ## 2. The model
@@ -249,7 +248,7 @@ The effective read (`getEffectiveMissionType`) answers the layer-merge winner's 
 
 **B as executable code (an asset holds the check).** Rejected for now. It needs four things that do not exist:
 
-1. an asset runner (core #2599, charter #340);
+1. an asset runner (core #2599; core #8379, which absorbed charter #340);
 2. a trust decision for pack code (charter #157; wayfinder#106, still an open question at `afaa9a3`);
 3. a place to attach a guard to a mission type (ADR-0089, accepted but not built);
 4. a sandbox.
@@ -328,9 +327,8 @@ excludes.
    `data-collection-requirement`, `analysis-requirement` and `quality-requirement`. `success-criterion` exists already.
    `requirement-id` becomes generic. Core 4.0.0 is unaffected: `mission_definition.py:294-308` reads named keys and
    ignores the new one.
-3. **Core's flip** (§8). The target is Core 4.0.0, if steps 1 and 2 land in time for it to pin the new packs and
-   contract releases; 4.0.0 does not wait for it. Until Core flips, it keeps its interim keying. Charter then bumps
-   `openPacksRef`.
+3. **Core's flip** (§8), in Core's 4.0 release work after Saving Grace ("This definetly should go into 4.0, just not block Saving Grace. Note that Saving Grace is not the 4.0 release work in itself. It is a large part of it, but not the entire release.", Operator, 2026-12-20, relayed). Until Core flips, it keeps its interim
+   keying. (Charter bumps `openPacksRef` after step 2.)
 
 ## 10. Records
 
@@ -342,7 +340,7 @@ excludes.
   4. One ID format, stated once in the packs README.
   5. Unique prefix, and term resolution as a reference.
   6. The ADR-0064 d11 row.
-  7. Checking a spec stays Core's interpretation, and executable B is deferred until #157, #340 and an ADR-0089
+  7. Checking a spec stays Core's interpretation, and executable B is deferred until #157, core #8379 (formerly #340) and an ADR-0089
      attachment exist.
   8. The research section rule is not kind content.
 

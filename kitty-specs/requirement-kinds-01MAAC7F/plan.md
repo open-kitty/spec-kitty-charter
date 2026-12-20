@@ -19,8 +19,8 @@ Charter:
 - round-trips it;
 - serves it on the mission-type reads as `requirementKinds`.
 
-Both contracts change additively. Core is not changed. Open Packs declares after the release, and Core adopts,
-targeted at 4.0.0 without blocking it.
+Both contracts change additively. Core is not changed. Open Packs declares after the release, and Core adopts
+in its 4.0 release work, after Saving Grace (Operator, 2026-12-20).
 
 ## Technical Context
 
@@ -219,11 +219,11 @@ No item needs further research.
    - The service ships first, because its closed schema would refuse a pack carrying the field.
    - The tags are the Operator's to cut.
 2. **Open Packs** (open-packs#443, not this Mission).
-   - It pins packs rc.4, then declares: software-dev FR, NFR, C and SC; research DR, AR and QR; plan nothing.
+   - It bumps its `charter.lock` pin to the rc.7 service and pins packs contract rc.4, then declares: software-dev FR, NFR, C and SC; research DR, AR and QR; plan nothing.
      documentation, qa and cave-dev are its choice.
    - It adds the six per-kind terms and a generic `requirement-id` to the foundation glossary.
    - Charter then bumps `openPacksRef`.
-3. **Core's adoption**, targeted at 4.0.0 without blocking it.
+3. **Core's adoption**, in Core's 4.0 release work, sequenced after Saving Grace and not inside it ("This definetly should go into 4.0, just not block Saving Grace. Note that Saving Grace is not the 4.0 release work in itself. It is a large part of it, but not the entire release.", Operator, 2026-12-20, relayed).
    - Core reads pack YAML directly, so its critical path is step 2, not the charter read. Core's reader ignores
      unknown keys, so step 2 does not disturb Core before it adopts.
    - Core's adoption (design §8):
@@ -234,7 +234,7 @@ No item needs further research.
      - treat absent as none;
      - retire the dead `requirement_kinds.py` / `org_requirement_kinds.py` / `manifest_loader` seam.
    - The research document-structure rule stays Core's interim until open-packs#412.
-   - If steps 1 and 2 are not in time, Core 4.0.0 ships with its interim `research` keying and adopts later.
+   - Saving Grace keeps its interim `research` keying; Core's adoption follows it within the 4.0 release work.
 
 ## Review
 
