@@ -1,6 +1,6 @@
 ---
 title: "Operation Keystone: Charter architectural coherence, 2026-12-20"
-description: Whether Charter's implementation, contracts, undertakings and plans realise its intended responsibilities, with discrepancies, open decisions and a sequence.
+description: Whether Charter's implementation, contracts, undertakings and plans realize its intended responsibilities, with discrepancies, open decisions and a sequence.
 doc_status: draft
 updated: 2026-12-20T00:00:00Z
 type: Plan
@@ -21,13 +21,16 @@ audience:
 
 # Operation Keystone: Charter architectural coherence, 2026-12-20
 
+<!-- cspell:ignore organisational -- verbatim quotations of Wayfinder, which is written in British English -->
+<!-- cspell:ignore writability acyclicity -- terms of the model under discussion -->
+
 *Research for discussion, not a decision.* Commissioned by the Operator, who is also the Architect, through the
 Cloud Kitty Root Dispatcher. Run as Spec Kitty Op `01MA9D5C6J4GJKEXF6NQ03F984` (architect-alphonso), read-only.
-Nothing in this page is accepted, and it marks nothing Accepted or active. It authorises no implementation.
+Nothing in this page is accepted, and it marks nothing Accepted or active. It authorizes no implementation.
 
 **Pinned revisions.** Charter `2a2fba2` (main). Wayfinder `01ab24c` (main), plus unmerged branches named where cited.
 Open Packs `5374705` (main). Core (spec-kitty) `0a610f50` (main), plus pull-request heads #8334 `f868ca5d` and #8373
-`393ee3c9`. Released artefacts: `contract-charter-v0.2.0-rc.6`, `service-v0.1.0-rc.6`, Open Packs `v0.2.1`, each checked
+`393ee3c9`. Released artifacts: `contract-charter-v0.2.0-rc.6`, `service-v0.1.0-rc.6`, Open Packs `v0.2.1`, each checked
 against its published digest.
 
 **Labels.** Each claim says which of these it rests on:
@@ -35,7 +38,7 @@ against its published digest.
 | Label | Meaning |
 |---|---|
 | CURRENT | Source on a main branch at the pinned revision |
-| RELEASE | A published release artefact, run or inspected |
+| RELEASE | A published release artifact, run or inspected |
 | PROSPECTIVE | Open issues, branches, pull requests, plans |
 | Decided | A recorded Architect decision or direction (in Wayfinder), or an accepted ADR |
 | Candidate | A recorded proposed reading, not a decision |
@@ -50,7 +53,7 @@ issues written before the December rulings.** Charter is not becoming a second C
 found nothing in Charter "that executes, tracks, verifies or records operational work"
 (`wayfinder@01ab24c:docs/plans/open-decisions.md`, "Responsibility leakage into Charter"), and this assessment agrees.
 
-- **Consultation, authority and definitions are realised well.** These are consulting without a Mission (ADR-0088), the
+- **Consultation, authority and definitions are realized well.** These are consulting without a Mission (ADR-0088), the
   service as the authoritative record of what is in force (ADR-0084), definitions identified by revision (ADR-0089), and
   skills that describe their invocation without running it (ADR-0091). The released rc.6 service registers, activates and
   consults on the documented journey with one exception (below). Its round-trip validation is not vacuous.
@@ -62,7 +65,7 @@ found nothing in Charter "that executes, tracks, verifies or records operational
   are in the released contract (#796). The released Python client fails on one of them and decodes another into the wrong
   shape. What the contract promises about openness and refusal statuses lives in generator flags and a vendor extension
   that generated clients cannot see, and the two clients already disagree.
-- **Built-in packs cannot be registered (ADR-0065 D3).** This leaves the Architect's B5 unrealised. "Read-only" is
+- **Built-in packs cannot be registered (ADR-0065 D3).** This leaves the Architect's B5 unrealized. "Read-only" is
   enforced on whole-pack writes but not on per-artifact writes and removals. Both are known (#773, Forward Bearings H3).
 - **The real duplication of governance knowledge is in Core, not in Charter.** Core's main still carries a 77,154-line
   local governance engine and cannot ask Charter at all. Both are being removed by work already in flight (Saving Grace;
@@ -90,7 +93,7 @@ required"). Until it is ruled, contract settlement has no fixed target, and ADR-
   | Domain semantics | architect-alphonso |
   | Internal data model | java-jenny |
   | REST contract and clients | paula-patterns |
-  | Open Packs journeys on released artefacts | researcher-robbie |
+  | Open Packs journeys on released artifacts | researcher-robbie |
   | Core integration and independent consumption | python-pedro |
   | Integrity and sequencing | planner-priti |
   | Opposed: necessity of mechanisms and of the proposed direction | randy-reducer |
@@ -99,7 +102,7 @@ required"). Until it is ruled, contract settlement has no fixed target, and ADR-
 - **First-hand checks.** The orchestrating session checked the load-bearing claims at source before using them. These are
   marked ✓ in section 7. Among them:
   - the 12 collisions in the released openapi;
-  - the released Python wheel's behaviour on the colliding and YAML reads;
+  - the released Python wheel's behavior on the colliding and YAML reads;
   - the missing level guard in the per-artifact write and removal services;
   - the absent one-per-pair rule in `GraphRules`;
   - Core #8373's calls;
@@ -115,7 +118,7 @@ required"). Until it is ruled, contract settlement has no fixed target, and ADR-
     standing labels and the constraints. Its findings are folded in.
   - `spec-kitty charter context` loaded only in bootstrap form in this checkout, because packs `internal` and `qa` named
     in `.kittify/config.yaml` are not on disk. Each lens worked from the directive list and the on-disk `charter.md`.
-  - No live Core-to-Charter run was made; Core's pull-request behaviour was read, not run.
+  - No live Core-to-Charter run was made; Core's pull-request behavior was read, not run.
   - The Java client was inspected, not executed.
   - Windows and macOS journeys were not run.
   - The GitHub API was available for the Charter repository only. Cross-repository facts come from git reads.
@@ -149,6 +152,7 @@ aggregator". It "does not enforce how consuming actors use that governance". "Se
 the same responsibility as executing enforcement."
 
 **Provisioning (Decided, disposition and answers of 19 December 2026).**
+
 - Charter is responsible for "accepting, validating, registering and establishing governance".
 - B5: the standard installation journey acquires and registers the foundation pack. Charter must also be able to run with
   other offerings or an empty catalogue.
@@ -158,6 +162,7 @@ the same responsibility as executing enforcement."
 **Relayed, 20 December 2026** (Wayfinder branch `research/operation-forward-bearings` `e11285a`,
 `docs/context/architect-disposition-2026-12-20-forward-bearings.md`; on an unmerged branch, relayed, "Not confirmed in a
 public record"):
+
 - "A pinned, published Charter release candidate is acceptable for qualifying Core 4.0.0."
 - "Foundation-pack provisioning automation is not a release prerequisite. A documented, qualified manual registration
   journey is sufficient."
@@ -167,17 +172,18 @@ public record"):
   establishment responsibilities."
 
 **Authority and contracts (Decided).**
+
 - "The Charter service is authoritative"; a local copy never competes.
 - Charter publishes an intended, governed contract and Core adapts to it (Wayfinder ADR-0004).
 - "A component owns its technical contract. A domain responsibility owns the semantic meaning" (Wayfinder ADR-0006).
 - **Open:** whether the existing service's contract *is* that contract.
 
-**Capability boundary (Interpretation, summarising the above).**
+**Capability boundary (Interpretation, summarizing the above).**
 
 | In Charter | Not in Charter |
 |---|---|
 | Hold and offer material; accept, validate, register packs | Author pack content (Open Packs) |
-| Record establishment by an authorised party, and what is in force | Decide who is entitled (organisational domain) |
+| Record establishment by an authorized party, and what is in force | Decide who is entitled (organizational domain) |
 | Resolve deterministically what applies, with force, source and revision | Apply, verify or enforce it (consumer, external controls) |
 | Hold recipes and lifecycle definitions | Advance a lifecycle, decide a transition (operational coordination) |
 | Keep what applied earlier reconstructible | Record what occurred (Events, operational history) |
@@ -185,7 +191,7 @@ public record"):
 
 ## 4. Reconciled conceptual model
 
-Wayfinder's concepts, mapped to Charter's realisation. Wayfinder says its model "is not a data model". The mapping is
+Wayfinder's concepts, mapped to Charter's realization. Wayfinder says its model "is not a data model". The mapping is
 this assessment's (Interpretation); each Charter element cites the ADR that decided it.
 
 ```mermaid
@@ -194,12 +200,12 @@ flowchart TB
         IM["Intellectual material"]
         AV["Available: offered, discoverable"]
         SEL["Selected: chosen for an arrangement<br/>(a proposal until established)"]
-        EST["Established: an authorised decision<br/>gives standing in a context"]
+        EST["Established: an authorized decision<br/>gives standing in a context"]
         INF["In force: presently governs the context"]
         APP["Applicable: pertains to this work"]
-        CTX["Context: organisation, project, narrower<br/>(narrower contexts: left to solution design)"]
+        CTX["Context: organization, project, narrower<br/>(narrower contexts: left to solution design)"]
     end
-    subgraph CH["Charter realisation (accepted Charter ADRs)"]
+    subgraph CH["Charter realization (accepted Charter ADRs)"]
         PK["Pack and its artifacts by kind<br/>ADR-0037, 0040, 0077"]
         REG["Registered offering<br/>whole-pack registration ADR-0065<br/>(built-in level refused: D3)"]
         GP["Governing preset: must-have items<br/>bind every closure holding the pack<br/>descriptors.md"]
@@ -212,7 +218,7 @@ flowchart TB
     PK --> AV
     AV -.-> REG
     SEL -.->|"no separate representation"| SELOP
-    EST -.->|"realised by the same act"| SELOP
+    EST -.->|"realized by the same act"| SELOP
     INF -.-> ACT
     GP -->|"puts items in force without<br/>an adopter's act"| INF
     APP -.-> CONS
@@ -224,23 +230,23 @@ flowchart TB
     class GP,SELOP,AC gap
 ```
 
-*Solid arrows: a direct realisation. Dashed arrows: a correspondence that is partial or implicit. Red-outlined
-elements are where the realisation departs from the intended model (K1, K7, K8).*
+*Solid arrows: a direct realization. Dashed arrows: a correspondence that is partial or implicit. Red-outlined
+elements are where the realization departs from the intended model (K1, K7, K8).*
 
 What fits, and what departs:
 
-| Wayfinder concept | Charter realisation | Fit |
+| Wayfinder concept | Charter realization | Fit |
 |---|---|---|
 | Available | `GET /offering`, registered and placed packs | Fits. An empty catalogue serves nothing (B5's empty-catalogue clause holds) |
 | Selected | Not represented apart from being in force; Core's interview holds selections before establishment | Departs (K8). Wayfinder leaves storage open, but its reading that an unestablished selection "is a proposal" has nowhere to live |
 | Established | `selectActivationArtifact` under scope A3, `activation:modify`; ADR-0087 names A2 "composition and establishment" | Ambiguous (K8). Two authorities both read as establishing |
 | In force | The activation document, plus a governing preset's must-have floor derived from pack closure | Partly departs (K1). The floor is set by the publisher, not the adopter |
 | Applicable | Consultation context with three-way applicability, `notListed`, `unadoptedRequirements` | Fits well. Preserve |
-| Context | `ActivationId`, opaque, with no binding to a project or organisation | Open (K8). Wayfinder: "each project must have an unambiguous authoritative governance provider" |
+| Context | `ActivationId`, opaque, with no binding to a project or organization | Open (K8). Wayfinder: "each project must have an unambiguous authoritative governance provider" |
 | Mission Type as advisory recipe | Mission types, steps and lifecycles as declared definitions (ADR-0050, 0089) | Fits. Charter "does not run a machine" |
 | Relationship (intellectual) | Graph documents, one structural relationship per unordered pair (ADR-0027) | Representation rule, not a domain invariant (K9). Wayfinder's vocabulary of intellectual relationships is open |
 
-## 5. Collaboration: intended and realised
+## 5. Collaboration: intended and realized
 
 ```mermaid
 flowchart LR
@@ -255,7 +261,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    subgraph Realised["Realised, CURRENT and RELEASE, with PROSPECTIVE marked"]
+    subgraph Realized["Realized, CURRENT and RELEASE, with PROSPECTIVE marked"]
         OPr["Open Packs v0.2.1"] -->|"org/project packs: registered<br/>built-in level (foundation): placed as files only"| CHr["Charter service rc.6"]
         OPr -->|"pinned subtree, packs/built-in.source.yaml"| CORE_LOCAL["Core main: src/charter<br/>77k lines, local engine"]
         CORE_LOCAL --> COr["Core main 0a610f50<br/>provider: CHARTER_CLIENT_MISSING"]
@@ -319,6 +325,7 @@ and the relayed 20 December disposition.
 
 **K1. A publisher's governing preset puts items in force for every adopter** — misplaced responsibility (HIGH for
 coherence; not on the 4.0.0 path).
+
 - ✓ `charter@2a2fba2:docs/architecture/descriptors.md`: "its must-have items are the required floor of every project
   whose closure holds the pack".
 - `required_*` is "Derived from the packs. Never stored in the document" (`offering-and-activation.md`).
@@ -328,13 +335,14 @@ coherence; not on the 4.0.0 path).
   difference between its 18 lines and the 19 items in force was not traced.
 - Wayfinder: "Publisher authority must not be conflated with adopter authority" (Decided,
   `architect-rulings-2026-12-12-afternoon-sheet-and-e7-journeys.md` J4).
-- The root is that organisation-level establishment has no representation except as pack content. Charter's levels
-  (ADR-0012, 0063) do enforce a decided rule, that a project cannot silently relax an organisational obligation. The open
+- The root is that organization-level establishment has no representation except as pack content. Charter's levels
+  (ADR-0012, 0063) do enforce a decided rule, that a project cannot silently relax an organizational obligation. The open
   question is who authors the floor, not whether a floor exists.
 - **Disposition:** decision D2. Meanwhile, consultation answers should say where a floor comes from; #782 is close to
   this.
 
 **K8. "Select" is establishment; there is no proposal state and no context binding** — ambiguous decision (MEDIUM).
+
 - A3 `activation:modify` runs `selectActivationArtifact`, which puts an item in force at once.
 - ADR-0087 calls A2 "composition and establishment".
 - `ActivationId` is opaque and may be client-chosen, and nothing binds an activation to a project.
@@ -345,7 +353,8 @@ coherence; not on the 4.0.0 path).
 
 **K9. One structural relationship per pair is stated but not refused, and its basis is in question** — ambiguous
 decision, then implementation defect (MEDIUM).
-- ADR-0027 D1 states the rule. D2 leaves enforcement to upstream normalisation in Open Packs (#808).
+
+- ADR-0027 D1 states the rule. D2 leaves enforcement to upstream normalization in Open Packs (#808).
 - ✓ `GraphRules.RULES` has `UNBOUND`, `ENDPOINT_NOT_ALLOWED`, `TENSION_CONSISTENCY` and `ANTI_PATTERN_WITHOUT_FILE`,
   and no cardinality rule.
 - A duplicate tension *is* refused (`RelationshipRegistrationService.refuseSecondTension`).
@@ -362,8 +371,9 @@ decision, then implementation defect (MEDIUM).
 
 ### Provision and registration
 
-**K2. Pack level decides registrability, so B5 is not realised** — ambiguous decision (HIGH for coherence; 4.0.0
+**K2. Pack level decides registrability, so B5 is not realized** — ambiguous decision (HIGH for coherence; 4.0.0
 bearing open).
+
 - ✓ `PackRegistrationService.java:430` refuses with "A built-in pack is read-only; only org and project packs are
   registered."
 - ✓ On rc.6, registering foundation returned a job in state `refused` with 409 `registration_conflict` (journey log).
@@ -376,6 +386,7 @@ bearing open).
 - **Disposition:** decision D3.
 
 **K3. "Read-only" is not enforced on per-artifact writes and removals** — implementation defect (MEDIUM; commissioned).
+
 - ✓ `DirectiveRegistrationService` and `ArtifactRemovalService` make no level check. The whole-pack, uninstall and
   summary paths each check it inline: three copies.
 - `docs/guides/compose-packs.md` overstates the protection.
@@ -391,6 +402,7 @@ bearing open).
 
 **K18. Open Packs consumption: two smaller seams** — documentation gap and Open Packs practice (LOW–MEDIUM; not
 Charter code).
+
 - No single guide covers "Open Packs release to Charter activation". Open Packs' consumer guide covers only Core's local
   path, and `run-the-service.md` is still `draft`.
 - Open Packs main and the released v0.2.1 foundation differ in 32 files under the same `pack_version: 3.13.0`. Neither
@@ -405,6 +417,7 @@ Charter code).
 
 **K4. Twelve route collisions in the released contract** — incompatible contract (HIGH for independent consumers; not
 on the 4.0.0 path).
+
 - ✓ `contract-charter-v0.2.0-rc.6:charter-openapi.yaml` (sha256 `9d0295d0…`): six literal per-kind reads shadow
   `getEffectiveArtifact` and six shadow `getPackArtifact`, for agent_profile, asset, glossary, mission_type,
   routing_catalog and skill.
@@ -418,6 +431,7 @@ on the 4.0.0 path).
 
 **K6. Compatibility and refusal knowledge lives where generated clients cannot see it** — incompatible contract and
 duplicated knowledge (MEDIUM).
+
 - The contract says objects are closed and enum tokens never change. Both clients are generated with
   `enumUnknownDefaultCase`, and the Java client's `TolerantClientNormalizer` opens closed objects.
 - Every consumer has to copy these settings (`docs/development/contract-consumers.md`).
@@ -430,6 +444,7 @@ duplicated knowledge (MEDIUM).
   These are contract hygiene within 0.x latitude.
 
 **K7. Two consultation reads run one walk** — duplicated knowledge (MEDIUM).
+
 - ✓ The rc.6 contract has `getEffectiveConsultationContext` (ADR-0088) and the mission-keyed `getEffectiveActionContext`.
 - Two askers of the same question can get differently shaped answers, which is the breach test of deterministic
   resolution.
@@ -438,6 +453,7 @@ duplicated knowledge (MEDIUM).
   retire it in the same breaking minor as K4. Do not grow both.
 
 **K15. The compatibility guarantee has never had a baseline** — missing capability, by sequencing (MEDIUM).
+
 - No final release of anything exists.
 - `contracts/lint/README.md`: "a candidate ... is never a baseline", so `checkContractCompatibility` has compared against
   nothing.
@@ -451,6 +467,7 @@ duplicated knowledge (MEDIUM).
 ### Inside the service
 
 **K10. Domain knowledge spread across copies** — duplicated knowledge and compensatory complexity (MEDIUM).
+
 - **Kind taxonomy, about eight representations:**
   - `ArtifactKind`;
   - `NodeKind`;
@@ -482,6 +499,7 @@ duplicated knowledge (MEDIUM).
 
 **K16. Pin honouring and reconstruction of what applied are declared, not delivered** — missing capability, already
 recorded (LOW).
+
 - ADR-0085 says so itself: "The service as built does not yet honor this".
 - A fingerprint cannot be resolved back to the guidance it covered. Wayfinder's "keep what applied earlier
   reconstructible" therefore holds only through the revision on the definitions.
@@ -491,9 +509,11 @@ recorded (LOW).
 
 **K11. Core holds a second governance authority on main** — misplaced responsibility (HIGH, CURRENT; resolved
 PROSPECTIVELY by Saving Grace and A2).
+
 - **Disposition:** nothing new. The risk is the order of the merges, which is Core's to manage.
 
 **K12. The prospective Core provider delivers ids only** — implementation defect in Core (MEDIUM, PROSPECTIVE).
+
 - #8373 `_action_guidance` calls the action context without `include=body`; ✓ `include` does not appear in the
   provider. The contract offers the bodies so that "a client assembling the context reads no item on its own".
 - `render_complete` then renders ids only. Considerations, tensions and `unadoptedRequirements` are dropped.
@@ -504,6 +524,7 @@ PROSPECTIVELY by Saving Grace and A2).
   with the A2 work.
 
 **K13. Two pieces of knowledge no contract owns** — ambiguous decision (MEDIUM; not a 4.0.0 gate).
+
 - **The workspace pointer:**
   - which activation a workspace consults, and how a consumer finds endpoint and token (`.kittify/charter/charter-service.json`,
     `SPEC_KITTY_CHARTER_URL`);
@@ -514,6 +535,7 @@ PROSPECTIVELY by Saving Grace and A2).
 ### Plans and records
 
 **K14. Plans and issues written before the December rulings still sequence the work** — stale records (MEDIUM).
+
 - `docs/plans/roadmap.md` (updated 2026-12-01), `milestones.md`, #13 and #128 still describe the proxy, shadow and
   per-operation switch. ADR-0021 retired those on 2026-12-12 (D3–D5).
 - #768's "Increment 1: Core CLI authoritative offering reads" predates the closeout, which made establish → consult the
@@ -532,6 +554,7 @@ PROSPECTIVELY by Saving Grace and A2).
 
 **K17. Prospective items that would take Charter past its boundary** — misplaced responsibility (MEDIUM,
 PROSPECTIVE).
+
 - **#516 (statement authority tags).** It would let authors grade statements to feed Core's action-packet compiler.
   Wayfinder holds that force comes from adoption, and that a decision is required "before force is represented beyond
   today's tokens".
@@ -551,18 +574,20 @@ PROSPECTIVE).
 - **Lens divergence.** The opposed lens rated #516 HIGH. Adjudicated as MEDIUM: it is an open issue, not work in
   progress, and holding it until D6 costs nothing.
 
-**K19. Charter's combination rule realises a choice Wayfinder keeps open** — ambiguous decision (MEDIUM; no
+**K19. Charter's combination rule realizes a choice Wayfinder keeps open** — ambiguous decision (MEDIUM; no
 implementation work).
+
 - Charter fixes how expectations from several levels combine: an override replaces the whole artifact, and the highest
   level wins (ADR-0012, ADR-0063, ADR-0053 d6, ADR-0059 D3).
 - Wayfinder decides that neither "most restrictive wins" nor "most specific wins" is universal, and records only a
   Candidate answer for how expectations combine (`open-decisions.md`, "How expectations from several contexts combine").
   The two quoted phrases are Wayfinder's own.
-- The levels do enforce a decided rule: a project preference cannot silently relax an organisational obligation.
+- The levels do enforce a decided rule: a project preference cannot silently relax an organizational obligation.
 - **Disposition:** decision D12. Record how Charter's rule corresponds to Wayfinder's candidate rules. Change nothing
   before it is ruled.
 
 **K20. One unreadable file refuses the whole offering** — ambiguous decision (MEDIUM).
+
 - The service fails closed, but more broadly than the failure. Charter's open question 36: "One file in any configured
   pack that does not load makes `GET /offering` answer 500 `pack_unreadable` for every pack". It is still open, and #777
   asks for an operator ruling on unreadable closures.
@@ -608,7 +633,7 @@ implementation work).
 - **Contract and releases.**
   - Contract-first generated clients, released with digests.
   - Declared `### Breaking` fragments.
-  - Clients that tolerate additions (the behaviour is right; only where it is declared needs changing).
+  - Clients that tolerate additions (the behavior is right; only where it is declared needs changing).
 - **On Core's side** (#8373, PROSPECTIVE): the major.minor check before the first read, fail-closed distinct outcomes,
   "not established" kept apart from "unavailable", and the recorded consumed definition (ADR-0007 I-1).
 
@@ -619,7 +644,7 @@ None is taken here. Ranked by how much coherence each unlocks.
 | # | Decision | For | Why it matters | Records |
 |---|---|---|---|---|
 | D1 | Is the Charter service's published contract the intended Charter contract Core adapts to, and where is it described? | Architect | Without it, contract settlement (K4, K6, K7) has no fixed target and ADR-0004 reads two ways | Wayfinder `open-decisions.md`, "The contracts Core adapts to" |
-| D2 | Establishment: does organisation-level establishment live in a pack's governing preset or in an adopter's record? Is an A3 `select` an act of establishment? Is a selection not yet in force represented? Does an activation bind to a context, and with what cardinality? | Architect | K1, K8. These decide what "establishment" means in the contract | Q9; J4; DA-22; ADR-0087 |
+| D2 | Establishment: does organization-level establishment live in a pack's governing preset or in an adopter's record? Is an A3 `select` an act of establishment? Is a selection not yet in force represented? Does an activation bind to a context, and with what cardinality? | Architect | K1, K8. These decide what "establishment" means in the contract | Q9; J4; DA-22; ADR-0087 |
 | D3 | ADR-0065 D3 against B5: which option of #773 applies? For 4.0.0: does placing files in the store count as the "documented, qualified manual registration journey"? | Architect | K2. If placement does not count, D3 is on the 4.0.0 path; if it does, it is not | #773; branch `ops/adr-0065-d3-review`; disposition of 20 Dec §3 (relayed) |
 | D4 | Addressing: one item path per scope, generic or per kind? Which is the consumer contract, hypermedia or generated templates? | Architect, then Charter | K4, K7 | ADR-0007, 0021, 0074; #796 |
 | D5 | Relationship identity: does one structural relationship per pair survive, or does it become one per direction with named acyclicity rules? | Architect | K9; #808 waits on it | ADR-0027; Op `01MA6DP2` (proposed) |
@@ -629,7 +654,7 @@ None is taken here. Ranked by how much coherence each unlocks.
 | D9 | Does ADR-0007 condition 4 (a route for a project's own governance material) bind 4.0.0? | Architect | #452's standing; Core's synthesizer is retired by Saving Grace | Wayfinder ADR-0007; disposition of 20 Dec §3 |
 | D10 | Are Open Packs release archives the canonical channel? May unreleased content keep a released `pack_version`? | Operator, Open Packs | K18 | — |
 | D11 | Amend ADR-0022 D6. Restate `charter.md`'s incorporation clause. Accept or not ADR-0091 (Charter) and ADR-0011 (Wayfinder) | Operator, Architect | K14; records that read Proposed while in use | — |
-| D12 | Is Charter's combination rule (whole-artifact override, highest level wins) accepted as the first realisation of Wayfinder's candidate combination rules? | Architect | K19 | Wayfinder "How expectations from several contexts combine"; ADR-0012, 0063 |
+| D12 | Is Charter's combination rule (whole-artifact override, highest level wins) accepted as the first realization of Wayfinder's candidate combination rules? | Architect | K19 | Wayfinder "How expectations from several contexts combine"; ADR-0012, 0063 |
 | D13 | What does a read say when part of the offering cannot be read? | Architect, Operator | K20; before the compatibility commitment | Charter open question 36; #777; Wayfinder roadmap §3 |
 
 ## 10. Recommended evolutionary sequence
@@ -638,6 +663,7 @@ Constraints respected: no new 4.0.0 gates, services, universal DTOs, validation 
 Grace and the A2 integration are not interrupted. Mutation-testing arrangements are out of scope.
 
 **Phase 0: now, in parallel, component-owned.**
+
 - **The built-in write guard (K3)**, once, at the shared write seam. Commissioned 20 Dec §8, relayed.
 - **Installation and "connect a consumer" guidance (K18).** One journey from an Open Packs release to a consulted
   charter, against rc.6. State that registration is off by default, and how a built-in pack enters while D3 stands.
@@ -651,12 +677,14 @@ Grace and the A2 integration are not interrupted. Mutation-testing arrangements 
 - **Ask the Architect for D1–D3**, and for D9 if it bears on 4.0.0.
 
 **Phase 1: A2 qualification, Core-owned.**
+
 - **Entry:** Core pins rc.6 by digest. It already avoids the shadowed read.
 - **Charter's part:** answer defects only. Do not cut a release candidate the A2 work would have to re-qualify against,
   unless a defect needs it.
 - **Settles:** Charter integration as Core's 4.0.0 gate (A2).
 
 **Phase 2: contract settlement, Charter, on main, as one breaking 0.x minor.**
+
 - **Entry:** D1 and D4 ruled; the A2 pin fixed.
 - **Content:**
   - #796 (one addressing model);
@@ -672,6 +700,7 @@ Grace and the A2 integration are not interrupted. Mutation-testing arrangements 
     contract examples change with it.
 
 **Phase 3: internal consolidation, opportunistically within #636.**
+
 - **Content:**
   - the derived served-kind set;
   - one slot predicate;
@@ -682,12 +711,14 @@ Grace and the A2 integration are not interrupted. Mutation-testing arrangements 
 - **Not** a separate undertaking.
 
 **Phase 4: first final release.**
+
 - **Entry:** phase 2 landed; #196 tag protection applied. The sequencing lens also proposes that the contract release
   carry build provenance, as the service release does; that is this assessment's recommendation, not a ruling.
 - **Settles:** the first real compatibility baseline. #128 is restated as the compatibility commitment of Wayfinder's R-4,
   not tied to a route switch.
 
 **Phase 5: after Core 4.0.0.**
+
 - Establishment as D2 rules it, including ADR-0007 condition 4 (#452 reframed as a route for a project's own material).
 - Pin honouring and reconstruction (ADR-0085, K16).
 - The R-1 lifecycle successor issue (from #338–#340).
@@ -745,6 +776,7 @@ Squad reports (the orchestrator's scratch, not committed). Each lens's report ha
 | Opposed | `opposed/report.md` |
 
 Earlier investigations this assessment builds on:
+
 - Wayfinder `docs/architecture/domain/charter-domain.md`, `docs/plans/open-decisions.md` (the contracts Core adapts to;
   responsibility leakage; enforcement vocabulary), ADR-0004, 0006, 0007, 0011.
 - The dispositions of 17 December (Event Horizon), 19 December (provisioning, A1–A3, B5) and 20 December (Forward
@@ -773,7 +805,8 @@ ADR-0064 decision 13 (accepted; amended 2026-11-12 and 2026-11-13) asks for two 
 2. **A mechanism.** "In the domain, a relationship is built through constructors typed by its endpoint kinds
    (generics), so a combination the model does not allow does not compile."
 
-ADR-0077 decision 5 realises both:
+ADR-0077 decision 5 realizes both:
+
 - "One source": `EndpointTable`.
 - "Typed by kind markers": a sealed marker type per kind, per-kind `KindRef` leaf factories, and one `Relationship`
   factory per rectangle of the table.
@@ -796,6 +829,7 @@ edge from Java code except a guard's derived `implemented_by` edge. The compile-
 became fully true, and it now guards one call site and itself.
 
 **What it costs.**
+
 - A second encoding of the endpoint table: the factory signatures and the marker hierarchy.
 - An agreement test (`EndpointTableAgreementTest`, 243 lines) that reflects over the factories to keep the two encodings
   equal.
@@ -818,6 +852,7 @@ guarantee, not a suggested mechanism.
 | **Redesign** (generate the factories from the table) | Adds a generator | Rejected: it adds machinery to preserve a mechanism no consumer needs |
 
 **What must be preserved under any option:**
+
 - the table as the single source;
 - the bridge as the one constructor path (the ArchUnit rule `RELATIONSHIP_IS_BOUND` in `HexagonalArchitectureTest`,
   adjusted to the classes that remain);
@@ -898,6 +933,7 @@ Core's union resolver, the field's only consumer, sits in the `src/charter` engi
 | **Retire (recommended)** | Remove `excluding` from the packs schema, the contract (`AgentProfile`, `AgentProfileExcluding`, `AgentProfileFieldValues`), the domain (`Exclusion`) and the decision-7 refusal path. Under the charter's model rules this is an outright replacement: no deprecation window and no legacy reader. Under ADR-0036's refusal of unknown keys, a pack that still authors the field is then refused at registration, and none does today. The break ships in a 0.x minor with a `### Breaking` fragment (ADR-0022) |
 
 **ADR basis for retiring:**
+
 - ADR-0078 decision 6 already meets the purpose;
 - decision 5 forbids the only other use;
 - decision 7 explicitly defers removal to "a later model pass";

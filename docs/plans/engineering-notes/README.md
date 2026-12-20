@@ -106,6 +106,6 @@ carry dated clarifications, marked with their date, that correct a reading of it
   conditional overrider, review corroboration, unspecified and none-declared allowances, two independently published
   offerings), separating what the model can state, what the service serves and what an actor can act on.
 - [Operation Keystone: Charter architectural coherence, 2026-12-20](/plans/engineering-notes/keystone-architectural-coherence-2026-12-20/) —
-  whether the implementation, the rc.6 contract and service, the open undertakings and the plans realise Charter's
+  whether the implementation, the rc.6 contract and service, the open undertakings and the plans realize Charter's
   intended responsibilities: a reconciled conceptual model, classified discrepancies, guarantees to preserve, open
   decisions for the Architect and a recommended sequence. For discussion; nothing decided.
