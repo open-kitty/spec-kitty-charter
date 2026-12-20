@@ -155,8 +155,9 @@ winner's list whole.
 
 1. One Charter release, cut together: packs contract `0.1.0-rc.4`, charter contract `0.2.0-rc.7`, service
    `0.1.0-rc.7`. The service is needed because its closed packs schema would refuse a pack that declares kinds.
-2. Open Packs declarations, after it pins packs contract `0.1.0-rc.4`. Core 4.0.0 ignores the new key.
-3. Core's flip, then Charter bumps `openPacksRef`.
+2. Open Packs declarations, after it pins packs contract `0.1.0-rc.4`; Charter then bumps `openPacksRef`. Core 4.0.0
+   ignores the new key. Steps 1 and 2 make the declaration available; neither is Core's adoption.
+3. Core's adoption (its flip), a separate undertaking: targeted at Core 4.0.0, which does not wait for it.
 
 ### Risks
 
