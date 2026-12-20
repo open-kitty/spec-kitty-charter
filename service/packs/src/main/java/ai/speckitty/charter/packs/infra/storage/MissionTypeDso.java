@@ -18,6 +18,7 @@ import java.util.Optional;
  * @param description the {@code description}
  * @param content the {@code content}, when present
  * @param requiresSubstantiveSpec whether {@code requires_substantive_spec: true} is written
+ * @param requirementKinds the {@code requirement_kinds}, in written order; empty when absent (ADR-0092)
  * @param pathConventions the {@code path_conventions} in written order, empty when absent
  * @param expectedOutputArtifacts the type's {@code expected_output_artifacts}
  * @param steps the {@code steps}, in order
@@ -30,6 +31,7 @@ record MissionTypeDso(
         String description,
         Optional<String> content,
         boolean requiresSubstantiveSpec,
+        List<Kind> requirementKinds,
         Map<String, String> pathConventions,
         List<Artifact> expectedOutputArtifacts,
         List<Step> steps,
@@ -44,6 +46,7 @@ record MissionTypeDso(
      * @param description the description
      * @param content the content, possibly empty
      * @param requiresSubstantiveSpec the flag
+     * @param requirementKinds the requirement kinds, possibly empty
      * @param pathConventions the conventions, possibly empty
      * @param expectedOutputArtifacts the type's outputs
      * @param steps the steps
@@ -55,6 +58,7 @@ record MissionTypeDso(
         Objects.requireNonNull(title, "title");
         Objects.requireNonNull(description, "description");
         Objects.requireNonNull(content, "content");
+        requirementKinds = List.copyOf(requirementKinds);
         pathConventions = Collections.unmodifiableMap(new LinkedHashMap<>(pathConventions));
         expectedOutputArtifacts = List.copyOf(expectedOutputArtifacts);
         steps = List.copyOf(steps);
@@ -76,10 +80,34 @@ record MissionTypeDso(
                 description,
                 content,
                 requiresSubstantiveSpec,
+                requirementKinds,
                 pathConventions,
                 expectedOutputArtifacts,
                 newSteps,
                 newOnDemandSteps);
+    }
+
+    /**
+     * A {@code requirement_kinds} entry, its members as written.
+     *
+     * @param prefix the {@code prefix}
+     * @param term the {@code term}, a term reference as written, qualifier included
+     * @param coverage the {@code coverage} token
+     */
+    record Kind(String prefix, String term, String coverage) {
+
+        /**
+         * Checks that every component is present.
+         *
+         * @param prefix the prefix
+         * @param term the term
+         * @param coverage the coverage
+         */
+        Kind {
+            Objects.requireNonNull(prefix, "prefix");
+            Objects.requireNonNull(term, "term");
+            Objects.requireNonNull(coverage, "coverage");
+        }
     }
 
     /**

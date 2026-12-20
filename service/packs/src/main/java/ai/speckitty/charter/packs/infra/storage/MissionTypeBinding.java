@@ -3,6 +3,7 @@ package ai.speckitty.charter.packs.infra.storage;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CostTier;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
+import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
 import ai.speckitty.charter.missions.domain.ArtifactClass;
 import ai.speckitty.charter.missions.domain.ExpectedArtifact;
 import ai.speckitty.charter.missions.domain.ExpectedInput;
@@ -10,6 +11,7 @@ import ai.speckitty.charter.missions.domain.MissionStep;
 import ai.speckitty.charter.missions.domain.MissionType;
 import ai.speckitty.charter.missions.domain.MissionTypeIdentifier;
 import ai.speckitty.charter.missions.domain.PathConventions;
+import ai.speckitty.charter.missions.domain.RequirementKind;
 import ai.speckitty.charter.missions.domain.StepDocument;
 import ai.speckitty.charter.missions.domain.StepSection;
 import ai.speckitty.charter.missions.domain.Substep;
@@ -168,6 +170,7 @@ enum MissionTypeBinding implements KindBinding<MissionTypeDso, MissionType> {
                 .content(dso.content().orElse(null))
                 .requiresSubstantiveSpec(dso.requiresSubstantiveSpec())
                 .pathConventions(conventionsOf(dso.pathConventions()));
+        dso.requirementKinds().forEach(k -> builder.requirementKind(requirementKind(k)));
         dso.expectedOutputArtifacts().forEach(a -> builder.expectedOutputArtifact(output(a)));
         dso.steps().forEach(s -> builder.step(step(dso.id(), s)));
         dso.onDemandSteps().forEach(s -> builder.onDemandStep(step(dso.id(), s)));
@@ -191,6 +194,9 @@ enum MissionTypeBinding implements KindBinding<MissionTypeDso, MissionType> {
                 type.description().orElseThrow(),
                 type.content(),
                 type.requiresSubstantiveSpec(),
+                type.requirementKinds().stream()
+                        .map(MissionTypeBinding::kindDso)
+                        .toList(),
                 conventions,
                 type.expectedOutputArtifacts().stream()
                         .map(MissionTypeBinding::artifactDso)
@@ -339,6 +345,23 @@ enum MissionTypeBinding implements KindBinding<MissionTypeDso, MissionType> {
             throw new IllegalArgumentException(where + ": its frontmatter holds only a description text");
         }
         return Optional.of(text);
+    }
+
+    /**
+     * A requirement kind as the domain holds it, its term kept as written (ADR-0092).
+     *
+     * @throws IllegalArgumentException when the term's qualifier is malformed or the coverage is no coverage token
+     */
+    private static RequirementKind requirementKind(MissionTypeDso.Kind kind) {
+        return new RequirementKind(
+                kind.prefix(),
+                PackQualifiedReference.parse(kind.term()),
+                RequirementKind.Coverage.ofToken(kind.coverage()));
+    }
+
+    private static MissionTypeDso.Kind kindDso(RequirementKind kind) {
+        return new MissionTypeDso.Kind(
+                kind.prefix(), kind.term().toString(), kind.coverage().token());
     }
 
     private static ExpectedInput input(MissionTypeDso.Artifact artifact) {
