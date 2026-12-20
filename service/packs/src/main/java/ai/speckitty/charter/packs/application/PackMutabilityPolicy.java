@@ -209,6 +209,7 @@ public final class PackMutabilityPolicy implements MutabilityCheck {
     public ClosureVerdict judge(Writes writes) {
         Objects.requireNonNull(writes, "writes");
         if (writes.writes().isEmpty()) {
+            // Nothing is written, so no level is judged either; every caller passes at least one write (ADR-0065 D3).
             return ClosureVerdict.PASSING;
         }
         Judging judging = switch (writes) {
