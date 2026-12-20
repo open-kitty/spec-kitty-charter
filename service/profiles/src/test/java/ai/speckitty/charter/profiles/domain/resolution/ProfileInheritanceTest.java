@@ -158,8 +158,8 @@ class ProfileInheritanceTest {
 
     /**
      * A field inherited from an ancestor of another pack names what it named there (#673): each bare reference of each
-     * list, and of the exclusion's values, is qualified with the ancestor's pack; one qualified with the leaf's pack is
-     * bare; one qualified with a third pack is kept.
+     * list is qualified with the ancestor's pack; one qualified with the leaf's pack is bare; one qualified with a third
+     * pack is kept. The ancestor's {@code excluding} is its own and stays behind.
      */
     @Test
     void aFieldInheritedFromAnotherPackNamesWhatItNamedThere() {
@@ -194,8 +194,8 @@ class ProfileInheritanceTest {
                 .containsExactly("built-in::s");
         assertThat(effective.collaboration().operatingProcedures()).containsExactly("built-in::review");
         assertThat(effective.excluding())
-                .contains(new Exclusion.FieldValues(Map.of(
-                        "directive-references", List.of("built-in::DIRECTIVE_003"), "capabilities", List.of("x"))));
+                .as("the root's excluding is its own and is not inherited (ADR-0078, amendment of 2026-12-20)")
+                .isEmpty();
         assertThat(effective.writtenReferences())
                 .extracting(Object::toString)
                 .contains("built-in::directive:DIRECTIVE_001", "directive:DIRECTIVE_038", "built-in::procedure:review");

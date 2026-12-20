@@ -2,8 +2,8 @@
 title: "ADR-0078: A role selects its profile, a profile names its performer, and the effective profile is resolved"
 description: "Slice G: profile selection by role under an activation and per step, role pins, the human performer, the effective profile with lineage, and the enhancement drop refusal."
 doc_status: active
-updated: 2026-12-16T00:00:00Z
-decision_status: Accepted, with Amendments 2026-11-26 to decisions 5 and 6 on agent-profile references (#673)
+updated: 2026-12-20T00:00:00Z
+decision_status: Accepted, with Amendments 2026-11-26 to decisions 5 and 6 on agent-profile references (#673); Amendment 2026-12-20 to decisions 5 to 7 (schema-version and excluding are the profile's own) ruled by the operator, recorded and pending acceptance
 decision_date: '2026-11-14'
 type: ADR
 kind: ADR
@@ -58,6 +58,27 @@ It **amends**, each with a dated note where it stands:
   agent-performed, and the two reserved codes are raised;
 - [ADR-0069](/adr/0069-a-profile-has-one-primary-role-and-optional-alt-roles/) decision 4: the order of its steps 1
   to 4 as ruled, and no fallback for `operator` (step 5).
+
+**Amendment 2026-12-20 (operator ruling; recorded, pending acceptance).** `schema-version` and `excluding` take no part
+in inheritance along `specializes_from` or in the enhancement loss check: each is the profile's own, as the identity
+fields are. Decisions 5, 6 and 7 are amended where they stand.
+
+- **Source.** The operator, as architect, ruled on 2026-12-20 in the Cloud Kitty Root Dispatcher session, answering
+  finding F4 of the mission `storage-profile-guarantees-01MA9NHX` (Operation Canary, disposition 6). The ruling was
+  relayed to that mission's session by the Root Dispatcher. This record has not been confirmed by the operator in the
+  session that wrote it.
+- **The ruling's rationale.** `schema-version` describes the representation of an authored artefact:
+  each artefact is interpreted by its own schema, and composition concerns domain content, not serialization
+  metadata. `excluding` is an authored composition instruction whose applicability is local to the profile that
+  declares it; it is not reusable profile content.
+- **Inheritance of the instruction against preservation of its effects.** The ruling distinguishes the two: resolving
+  a specialization must not resurrect content already excluded while its parent was resolved. Today no resolution
+  applies `excluding` (ADR-0032; the contract's `AgentProfile.excluding`: "recorded as written and never applied"), and
+  an enhancer that declares one is refused (decision 7). No content is therefore excluded while a parent is resolved,
+  and none can be resurrected. Whether `excluding` should ever take effect on a profile that is not an enhancer is an
+  open question, escalated with this amendment, not decided by it.
+- **No new mechanism.** The two fields join the identity fields' treatment in the one field table; no taxonomy,
+  compatibility path or metadata inheritance is added.
 
 Extended by [ADR-0088](/adr/0088-a-charter-is-consulted-without-a-mission/) (accepted 2026-12-16): an actor may state the agent profile it acts as when it consults a Charter, with or without a mission. The profile's governance walk here is the walk the consultation uses for that part, over a profile in force only. Stating a profile selects nothing and verifies no role: profile selection for a step stays as decided here.
 
@@ -160,6 +181,8 @@ Extended by [ADR-0088](/adr/0088-a-charter-is-consulted-without-a-mission/) (acc
      An enhancer is a complete profile.
    - Its identity fields are its own and never merged: `profile-id`, `name`, `purpose`, `role`, `alt-roles`,
      `performer`, `routing-priority`.
+     *Amended 2026-12-20 (operator ruling, pending acceptance; see Status): its `schema-version` is its own too, and
+     is never merged or checked for a loss.*
    - Every other top-level field it declares replaces the enhanced profile's. The replacement is refused when it
      loses base content: a list item missing (in any order), an object sub-field missing (recursively), or a scalar
      changed. The approved scenario stands as written, and PR-CHARTER-REFUSAL-001 is wired.
@@ -178,7 +201,8 @@ Extended by [ADR-0088](/adr/0088-a-charter-is-consulted-without-a-mission/) (acc
    - `getEffectiveAgentProfile` answers the effective profile. Each profile on the in-force `specializes_from` chain
      is merged with its own in-force enhancers (decision 5), and the chain is then folded root to leaf by per-field
      replacement: a top-level field the descendant declares replaces the ancestor's, and a field it leaves absent is
-     inherited. Identity fields are never inherited.
+     inherited. Identity fields are never inherited. *Amended 2026-12-20 (operator ruling, pending acceptance; see
+     Status): nor are `schema-version` and `excluding`.*
    - The answer gains the required `lineage`: the in-force ancestors, nearest first, each `{id, pack, depth}`, empty
      for a root. It comes from the governance walk's lineage step, extended once with the ordered chain; there is no
      second `specializes_from` traversal.
@@ -191,7 +215,8 @@ Extended by [ADR-0088](/adr/0088-a-charter-is-consulted-without-a-mission/) (acc
      what it named where it was written (ADR-0053 decision 7).*
 7. **`excluding` on an enhancer is a declared drop** *(operator, D7)*. A non-empty `excluding` on a profile that
    enhances another is refused with `profile_enhancement_drops_field`, naming `excluding`. On any other profile it stays
-   as authored. Removing the field from the schema is left to a later model pass.
+   as authored. *Amended 2026-12-20 (operator ruling, pending acceptance; see Status): it stays with the profile that
+   declares it, and a specialization does not inherit it.* Removing the field from the schema is left to a later model pass.
 8. **Records and delivery.** One pull request into `main`, held until slice F landed, then replayed onto it. The
    contract break ships in a 0.x minor (ADR-0022): one `### Breaking` fragment (`sentinel` to `performer`, and the
    effective profile's meaning) and `### Added` and `### Changed` fragments for the reads, codes and rules.
