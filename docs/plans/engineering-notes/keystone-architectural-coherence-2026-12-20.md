@@ -404,8 +404,10 @@ bearing open).
     replace or retire a pack".
   - What remains is the fidelity of a released pack: what is served under a pack id and version is what was registered
     for it. The D1–D4 research (Wayfinder PR #117, §8, G2) frames it so.
-  - The commissioned guard should be reframed accordingly. The research advises that PR #818, which keys the guard on
-    the level, should not land as written. That is the Lander's and the Operator's call, not this assessment's.
+  - The commissioned guard landed as PR #818 (merged 2026-12-20, `0ee331c33`), keyed on the level at the mutability
+    check. The Operator ruled to keep #818 and to decide it together with Wayfinder PR #117 (relayed). If the Architect
+    accepts #117's direction, a follow-up retires the per-artifact helper writes and #818's level check, and keeps #818's
+    scenarios as acceptance evidence.
 - **Questions, not work** (opposed lens, purpose before proxy):
   - Per-artifact writes (ADR-0026) sit beside whole-pack registration, which ADR-0065 D1 calls the path and the others
     "helpers". Does any intended responsibility or named consumer need them? If not, the guard protects a path that
@@ -696,8 +698,8 @@ Grace and the A2 integration are not interrupted. Mutation-testing arrangements 
 
 **Phase 0: now, in parallel, component-owned.**
 
-- **The built-in write guard (K3)**, once, at the shared write seam. Commissioned 20 Dec §8, relayed. Since D3 of the
-  same day, it is to be reframed as release fidelity rather than a level guard (see K3).
+- **The built-in write guard (K3)**, once, at the shared write seam. Commissioned 20 Dec §8, relayed; landed as #818.
+  Whether it stays a level guard or gives way to release fidelity is decided with Wayfinder PR #117 (see K3).
 - **Installation and "connect a consumer" guidance (K18).** One journey from an Open Packs release to a consulted
   charter, against rc.6. State that registration is off by default, and how a built-in pack enters while D3 stands.
   Commissioned 20 Dec §8, relayed.
@@ -762,7 +764,7 @@ Grace and the A2 integration are not interrupted. Mutation-testing arrangements 
 
 | Undertaking | Call | Reason |
 |---|---|---|
-| Built-in write guard (20 Dec §8) | Redirect, phase 0 | K3; at the shared seam, not a fourth inline check. Since D3, keyed on release fidelity, not on the pack level |
+| Built-in write guard (20 Dec §8), landed as #818 | Keep; decide with Wayfinder PR #117 | K3. If #117's direction is accepted, a follow-up retires the helper writes and the level check, keeping #818's scenarios as evidence (Operator ruling, relayed) |
 | Installation guidance, H2 (20 Dec §8) | Continue, phase 0 | K18 |
 | #773 ADR-0065 D3 | Continue as a decision (D3) | K2; options already drafted |
 | #796 route collisions | Continue, phase 2, after D4 | K4; widen to all 12 and the silent decode |
