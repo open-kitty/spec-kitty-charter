@@ -34,9 +34,10 @@ give it packs.
 
 | Platform | State |
 |---|---|
-| Linux x64 | **Qualified by a recorded walk-through** on 2026-12-20, of `service-v0.1.0-rc.6` with Open Packs `v0.2.1`, on Ubuntu 24.04 with Eclipse Temurin 25.0.5: every command on this page from [Get the service](#get-the-service) to [Register an org pack while the service runs](#register-an-org-pack-while-the-service-runs), except [Other sources of a registration](#other-sources-of-a-registration), and the registration of the example in [Add your project's own pack](#add-your-projects-own-pack). The record is `.kittify/evidence/01MA9CZG7MYJA9C2TCZAXVC5CR/install-walkthrough.md` in this repository. |
+| Linux x64 | **Qualified by a recorded walk-through** on 2026-12-20, of `service-v0.1.0-rc.6` with Open Packs `v0.2.1`, on Ubuntu 24.04 with Eclipse Temurin 25.0.5: every command on this page from [Get the service](#get-the-service) to [Register an org pack while the service runs](#register-an-org-pack-while-the-service-runs), except [Other sources of a registration](#other-sources-of-a-registration); also the registration of the example in [Add your project's own pack](#add-your-projects-own-pack). The record is `.kittify/evidence/01MA9CZG7MYJA9C2TCZAXVC5CR/install-walkthrough.md` in this repository. |
 | Linux arm64, Windows x64 | The jar's launch is qualified by the release's jar journey; **the user steps of this page are not yet qualified.** |
 | macOS arm64 | The release runs the jar journey and reports it, but it does not gate a release; **the user steps of this page are not yet qualified.** |
+| Any other platform (macOS x64, Windows arm64, ...) | **Not yet qualified**, neither the launch nor the user steps. |
 
 **What the jar journey covers, and what it does not.** On every release, the `jar-journey` jobs of `service.yml` start
 the jar the build produced, the very file that is then released (each journey records its SHA-256, and the release
@@ -90,7 +91,8 @@ second one, in the same directory.
      --source-ref "refs/tags/service-v$v" && echo verified
    ```
 
-   It exits 0 when the attestation holds. Without a terminal it may print nothing of its own, hence the `echo`.
+   It exits 0 when the attestation holds. Run without a terminal, as in the recorded walk-through, it printed nothing of
+   its own, hence the `echo`.
 
 3. Make a token of at least 32 characters, readable by you alone:
 
@@ -122,7 +124,8 @@ second one, in the same directory.
    contract, released as `contract-packs-v<version>`), and `packSchemaVersions` the `schema_version` each kind of pack
    file must declare. A pack must be written for that packs contract; one written for another version may be refused:
    `422 validation_failed` when you register it, `500 pack_unreadable` when a placed pack is read.
-   `service-v0.1.0-rc.6` answers `0.1.0-rc.6`, `0.2.0-rc.6` and `0.1.0-rc.3`:
+   `service-v0.1.0-rc.6` answers `serviceVersion` `0.1.0-rc.6`, `contractVersion` `0.2.0-rc.6` and
+   `packsContractVersion` `0.1.0-rc.3`:
 
    ```bash
    curl -sS -H "$auth" "$api/info" | jq '{serviceVersion, contractVersion, packsContractVersion}'
@@ -175,12 +178,15 @@ The foundation of Open Packs is the `built-in` pack: it holds no artifacts of it
 `foundation`, `writing`, `testing`, `refactoring`, `architecture` and `planning-analysis`, at the same release. All
 seven declare `pack_level: built-in`.
 
-**A built-in pack is placed, not registered.** Registration writes org and project packs only: a registration of a
-built-in pack is refused `409 registration_conflict`, "A built-in pack is read-only; only org and project packs are
-registered" ([ADR-0065](/adr/0065-pack-registration-replaces-the-whole-pack/) D3). So you give the service the
-foundation packs by copying them into its configuration root before you start it. Whether a released foundational
-offering may be registered instead is an open question for the Architect
+**A built-in pack is placed, not registered.** Registration writes org and project packs only
+([ADR-0065](/adr/0065-pack-registration-replaces-the-whole-pack/) D3). A registration of a built-in pack is accepted
+like any other, `202` with its state `pending`, and then ends `refused`, its `problem` a `409 registration_conflict`:
+"A built-in pack is read-only; only org and project packs are registered". So you give the service the foundation
+packs by copying them into its configuration root before you start it. Whether a released foundational offering may
+be registered instead is an open question for the Architect
 ([#773](https://github.com/open-kitty/spec-kitty-charter/issues/773)); until it is ruled, placement is the only way.
+Foundation-pack provisioning automation is not a release prerequisite; this documented manual journey is the
+qualified path.
 
 1. Download the seven archives of Open Packs `v0.2.1`, the release this page was qualified with, and check them:
 
@@ -214,7 +220,8 @@ offering may be registered instead is an open question for the Architect
    ```
 
 A later Open Packs release works the same way when it is written for the packs contract the service reads
-(`packsContractVersion` of `GET /info`); a release's notes say which it is written for.
+(`packsContractVersion` of `GET /info`). Check that before you place it: a pack written for another version may be
+refused (see [When something is refused](#when-something-is-refused)).
 
 ## Start a charter from a preset
 
@@ -402,15 +409,16 @@ to check the pack on your machine before you register it, and [Compose packs](/g
 references to other packs are written.
 
 The project pack that Spec Kitty core synthesizes into `.kittify/charter-packs` (4.0.0 release candidates) has an
-older shape: no `pack_version`, singular kind directories, a `graph.yaml` instead of `drg/fragment.yaml`, keys the
+older shape: no `pack_version`, singular kind directories, a single `graph.yaml` instead of the graph files the packs contract reads (`drg/fragment.yaml`, or `<kind>.graph.yaml`
+files at the pack root, as Open Packs ships them), keys the
 schemas do not declare (`procedures` on a directive) and unqualified references. The service refuses it with
 `validation_failed`, naming each fault. Rewrite it in the shape above; the service has no reader for the older one.
 
 ## From a source checkout
 
 In a checkout of this repository, `./gradlew :deployable:bootJar` builds the jar as
-`service/deployable/build/libs/deployable-<version>.jar`, and `scripts/usability/quickstart.sh` runs the same
-journey, placed and registered, over the charter's own example packs
+`service/deployable/build/libs/deployable-<version>.jar`, and `scripts/usability/quickstart.sh` runs a similar
+journey (placement, and registration from a filesystem source) over the charter's own example packs
 (`service/packs/src/testFixtures/resources/example-packs`), which exist only in a checkout. It needs bash 3.2 or later,
 Java 25 or later, `curl`, `jq`, `openssl` and `python3`. In a container you build, the same layout applies under the
 image's configuration root (`CHARTER_CONFIGROOT`); see [Run the service in a container](/guides/run-in-a-container/).
@@ -440,4 +448,4 @@ image's configuration root (`CHARTER_CONFIGROOT`); see [Run the service in a con
   [Give it the Open Packs foundation packs](#give-it-the-open-packs-foundation-packs)).
 - **`400` on `POST /packs`.** The body breaks the `PackSource` schema. The problem's `violations` name each breach at
   its JSON pointer, for example `/packId` with `missing_member`.
-- **`422` on `POST /activations`.** The activation document is refused; its `violations` name each refused part.
+- **`422` on `PUT /activations/{activationId}` or `POST /activations`.** The activation document is refused; its `violations` name each refused part.
