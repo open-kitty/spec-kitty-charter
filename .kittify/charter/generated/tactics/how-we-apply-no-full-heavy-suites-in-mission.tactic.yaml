@@ -35,7 +35,11 @@ steps:
     report and triages each surviving mutant in ADR-0062 decision 7's order: an
     existing test's assertion strengthened, or a test that pins a behavior not
     yet pinned; equivalent, with a one-line reason; or accepted, with the reason
-    and an owner. A new test whose only purpose is killing a mutant is never an
+    and an owner. Reading a survivor may instead show that the distinction it
+    mutates is unnecessary, the code obsolete or the responsibility misplaced:
+    then simplify, remove or move that code (proposed 2026-12-20, K5::Custodian
+    guidance); a test that fails only because of that intentional deletion does
+    not by itself show a violated requirement. A new test whose only purpose is killing a mutant is never an
     allowed outcome (DIRECTIVE_041). A whole-module or sharded run (pitest without
     a narrowing, -PmutationGroups, checkMutationFloors) stays with
     mutation-testing.yml's weekly scheduled run or a manual dispatch, with one

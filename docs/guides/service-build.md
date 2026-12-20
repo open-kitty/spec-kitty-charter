@@ -208,7 +208,9 @@ This is the targeted run an undertaking may make (charter, "How work lands"; ADR
 the classes the work changes or a review needs evidence about (never a wildcard or a mutation group: at its widest
 that is a whole-module run without its floor check), state the exact command in the pull request and where the triage
 is recorded, and triage each surviving mutant in
-`build/reports/pitest` in ADR-0062 decision 7's order before relying on it. A survivor of a module-scoped run may be
+`build/reports/pitest` in ADR-0062 decision 7's order before relying on it. A survivor may also show that the code it
+mutates is unnecessary or misplaced; then simplify, remove or move the code (ADR-0062, proposed amendment
+"survivors that show code to remove"). A survivor of a module-scoped run may be
 killed by another module's tests: read it, do not count it.
 
 **The mutation run.** `.github/workflows/mutation-testing.yml` runs on its schedule and on `workflow_dispatch` only;

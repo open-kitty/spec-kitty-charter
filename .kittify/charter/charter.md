@@ -38,6 +38,9 @@ relayed; accepted by the Operator's statement on #817,
 <https://github.com/open-kitty/spec-kitty-charter/pull/817#issuecomment-7889338202>): targeted mutation
 testing, with review of its surviving mutants, is permitted in undertakings; the full run stays scheduled
 (ADR-0062).
+Proposed 2026-12-20 (K5::Custodian guidance of 2026-12-20, relayed by the Custodian Lab dispatcher;
+accepted at merge on the Operator's statement): a surviving mutant may also be resolved by simplifying,
+removing or moving the code it shows to be unnecessary.
 
 ## What this repository is for
 
@@ -92,15 +95,19 @@ two.
   the Operator and Architect's disposition, section 6; ADR-0062). An undertaking may run a proportionate, targeted
   mutation run over the classes it changes, or the classes a review needs evidence about, on any module, with
   `-I service/packs/pit-targets.init.gradle`, naming each class (`-Dpit.classes=<fully qualified names>`), never a
-  wildcard or a mutation group; the pull request states the exact command and where the triage is recorded. It triages each surviving mutant that run reports, after reading the report, in ADR-0062
-  decision 7's order: an existing assertion strengthened or a behavior not yet pinned tested, equivalent with a reason,
-  or accepted with an owner. A new test whose only purpose is killing a mutant is never an allowed outcome
-  (DIRECTIVE_041). A whole-module or sharded run (`pitest` without a narrowing, `-PmutationGroups`,
-  `checkMutationFloors`) stays with `mutation-testing.yml`'s weekly scheduled run or a manual dispatch, with one
-  exception: a new module's first floor may come from one run scoped to that module. No brief, acceptance criterion, NFR
-  or Definition of Done asks for a mutation score, margin or floor, and a mutation score never stands in for assurance
-  of a behavioral guarantee. Floors and margins are measured and moved only from that workflow's report, in a follow-up
-  pull request.
+  wildcard or a mutation group; the pull request states the exact command and where the triage is recorded. It triages
+  each surviving mutant that run reports, after reading the report, in ADR-0062 decision 7's order: an existing
+  assertion strengthened or a behavior not yet pinned tested, equivalent with a reason, or accepted with an owner.
+  Reading a survivor may instead show that the distinction it mutates is unnecessary, the code obsolete or the
+  responsibility misplaced; then the outcome is to simplify, remove or move that code, and a test that fails only
+  because of that intentional deletion does not by itself show that a requirement was violated (proposed 2026-12-20,
+  K5::Custodian guidance of 2026-12-20, relayed by the Custodian Lab dispatcher; accepted at merge on the Operator's
+  statement). A new test whose only purpose is killing a mutant is never an allowed outcome (DIRECTIVE_041). A
+  whole-module or sharded run (`pitest` without a narrowing, `-PmutationGroups`, `checkMutationFloors`) stays with
+  `mutation-testing.yml`'s weekly scheduled run or a manual dispatch, with one exception: a new module's first floor may
+  come from one run scoped to that module. No brief, acceptance criterion, NFR or Definition of Done asks for a mutation
+  score, margin or floor, and a mutation score never stands in for assurance of a behavioral guarantee. Floors and
+  margins are measured and moved only from that workflow's report, in a follow-up pull request.
 - **Issues stay small** (operator, 2026-11-11; the detail is in
   `docs/development/issue-tracker.md`):
   - **Every finding is handled when the work lands** (operator, 2026-11-22, made proportionate
