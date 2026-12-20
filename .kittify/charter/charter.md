@@ -33,8 +33,9 @@ it; the runner sizes review without a fixed squad trigger, and the severity scal
 PROJECT_002's failures and the required gates in force. Amended 2026-12-13 (operator): review
 follows proportionate review and corroboration; independence is a characteristic of the
 assessment, not of the reviewer, and no separate session, model or profile is required merely to
-satisfy a nominal independence criterion. Amended 2026-12-20 (Operator and Architect disposition,
-section 6, relayed; proposed, accepted at merge on the Operator's statement on #817): targeted mutation
+satisfy a nominal independence criterion. Amended 2026-12-20 (Operator and Architect disposition, section 6,
+relayed; accepted by the Operator's statement on #817,
+https://github.com/open-kitty/spec-kitty-charter/pull/817#issuecomment-7889338202): targeted mutation
 testing, with review of its surviving mutants, is permitted in undertakings; the full run stays scheduled
 (ADR-0062).
 
