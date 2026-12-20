@@ -2,7 +2,7 @@
 title: "ADR-0038: The service keeps its files under one configuration root, a directory per domain"
 description: charter.config-root holds packs/ and activations/; every registered pack lives in packs/ at its declared level, so one layout serves a local machine and a hosted store.
 doc_status: active
-updated: 2026-11-06T00:00:00Z
+updated: 2026-12-20T00:00:00Z
 decision_status: Accepted; superseded in part by ADR-0041 (2026-10-28)
 decision_date: '2026-10-27'
 type: ADR
@@ -125,6 +125,8 @@ a local directory, a shared drive or, later, a database behind the same ports.
 - Removing a pack directory is no longer an error: the pack silently stops being served.
 - Merge order among org packs follows their directory names (built-in first, then by name), not a
   configured order.
+  *(Note 2026-12-20: whether a pack's level should place it anywhere in this order is open under the Keystone
+  handover's D3, "a pack is a pack" (Wayfinder); Charter's tests no longer pin it.)*
 
 ### Risks
 
@@ -242,6 +244,8 @@ that state never did, so the pack silently stopped being served.
     before.
   - A listing made while it already holds another pack's write lock only tries the lock, and skips
     the pack if the lock is held, so two packs cannot each wait on the other.
+  - *Narrowed 2026-11-11 by ADR-0073 decision 11 (#490): a listing never waits for a pack's lock.
+    It only tries it, and lists a pack whose lock is held through its aside copy.*
 - **Not every half-swapped pack is repaired.** Nothing is guessed in these cases:
   - zero aside copies;
   - several aside copies, which is warned once with the instruction to restore one by hand;
