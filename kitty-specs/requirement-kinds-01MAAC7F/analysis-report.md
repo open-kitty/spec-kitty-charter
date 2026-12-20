@@ -4,7 +4,7 @@ artifact_type: spec-kitty.analysis-report
 command: /spec-kitty.analyze
 mission_slug: requirement-kinds-01MAAC7F
 mission_id: 01MAAC7FGVAXSY4WVA3DVZFJME
-generated_at: '2026-12-20T20:37:48.564120+00:00'
+generated_at: '2026-12-20T20:38:55.864734+00:00'
 analyzer_agent: unknown
 input_artifacts:
   spec.md:
@@ -15,63 +15,59 @@ input_artifacts:
     sha256: 38ab9440dc7ad87d64ae31848de6d43c59515a72e1306bb1e12b30b0aacca812
   tasks.md:
     path: .worktrees/requirement-kinds-01MAAC7F-coord/kitty-specs/requirement-kinds-01MAAC7F/tasks.md
-    sha256: fe002887a02c957a54990a331a66de77f377858a5ab0a4882c0a6acce67a2d3d
+    sha256: 39804bd0ebe1e5e0b160c340d4764363e23e00727ccc21698c919b9661f5a72f
   charter:
     path: .kittify/charter/charter.yaml
     sha256: 78969118cd3893697d6eae119c7306a91003f27d64a8ddfdb4744d92c50e4503
 verdict: ready
 issue_counts:
+  medium: 0
   critical: 0
+  low: 1
   high: 0
-  low: 0
-  medium: 2
   info: 0
 findings:
-- id: M1
-  severity: medium
+- id: L7
+  severity: low
   category: inconsistency
-  summary: WP02 prompt (T010 step 3, DoD, Reviewer Guidance) still says an unresolved bare term is 'reported' and tells the implementer to pin that, contradicting the spec, design, ADR-0092 and WP04 (accepted, no holder, nothing reports it); WP02 awaits re-claim.
-- id: M2
-  severity: medium
-  category: inconsistency
-  summary: WP04 T018 and tasks.md still call the bare-term plant 'reported' (tasks.md:41, :100; WP04 L242, L279) and T018's plant bullet asks for a 'report finding' and an 'accepted plant with a report' right after saying nothing reports it.
+  summary: design.md section 3 rule 2's dated correction note (line 158) still says 'the compose reports it', two lines after the rule says no read reports an unresolved bare term.
 ---
 
-## Specification Analysis Report (re-run at fa5fc6074)
+## Specification Analysis Report (re-run at 95928fdca)
 
-Mission `requirement-kinds-01MAAC7F`. This run covers the planning artifacts only: spec.md, plan.md, design.md (the
+Mission `requirement-kinds-01MAAC7F`. The scope is the planning artifacts only: spec.md, plan.md, design.md (the
 Operator-approved source of truth), tasks.md, tasks/WP01 to WP05, data-model.md, quickstart.md, contracts/, ADR-0092
-and `.kittify/charter/charter.md`. Implementation evidence in the lanes, and review-cycle files, are out of scope.
+and the charter. Implementation evidence in the lanes is out of scope.
 
-Changes checked since the last report:
+Fold 95928fdca resolves M1 and M2:
 
-- **1c44dbba9.** Spec (US2 scenario 5, FR-006, SC-002), design section 3 rule 2 and section 5, plan IC-03 and IC-05,
-  data-model, quickstart, the contract fragments, WP04's Objective and Context, and ADR-0092's Clarification now say
-  the same thing: an unresolved bare kind term is accepted, not refused, and has no holder. The Clarification records
-  that the question put to the Architect said "reported".
-- **77630f4e1.** NFR-004 states that reference refusals carry no file or pointer. This is consistent with WP04 T019
-  and the DoD ("pointer where the refusal kind carries one") and with WP02 T010 step 4.
-- **fa5fc6074.** L4 (the tasks.md WP04 list line) and L5 (the plan's `accepted.mission-type.yaml` path) are fixed.
-- **Known and queued, not a finding.** Earlier L6: WP05's `compose-packs.md` and changelog wording still says
-  "reported". WP05's lane is approved, and the wording is queued for the closeout docs pass.
+- **M1.** WP02 T010 step 3, the DoD and the Reviewer Guidance now say the bare unresolved term is accepted, not
+  refused, with no holder and no diagnostic (the agent-profile variant of ADR-0053 d7).
+- **M2.** tasks.md lines 41 and 100 now say the same. So do WP04's T018 title, its plant bullet (no "report finding"
+  or "with a report" text left, and `expected.json` has no finding with the load accepted) and its Files line.
+
+A grep of spec, plan, tasks, the WP prompts, data-model, quickstart, design, the contract fragments and ADR-0092 finds
+no remaining "reported" for the unresolved bare term, except L7 below.
+
+**Known and queued, not a finding.** WP05's `compose-packs.md` and changelog wording still says "reported". WP05's
+lane is approved, and the wording is queued for the closeout docs pass.
 
 | ID | Category | Severity | Location(s) | Summary | Recommendation |
 |----|----------|----------|-------------|---------|----------------|
-| M1 | Inconsistency | MEDIUM | tasks/WP02-domain-and-storage.md:262-267 (T010 step 3), :285 (DoD), :305 (Reviewer Guidance) | The prompt still says "a bare term that no held context resolves is reported, not refused". It asks for a case where "the broken reference is reported as for `see_also`", and asks the reviewer to check it is "pinned as reported". This contradicts FR-006, US2 scenario 5, design section 3 rule 2 and ADR-0092's Clarification ("accepted ... has no holder; no read reports it"). WP02 awaits re-claim, so the next implementer and reviewer read the stale instruction. | Reword T010 step 3, the DoD bullet and the Reviewer Guidance to "accepted, not refused, with no holder; nothing reports it (the term mints no edge)". |
-| M2 | Inconsistency | MEDIUM | tasks.md:41 (T019 row), tasks.md:100 (WP04 goal); tasks/WP04-canonical-examples-and-refusals.md:242 (T018 title), :266-270, :279 | tasks.md still says "the bare term reported" and "an unresolved bare term reported". WP04's T018 title and Files line say "reported bare term". The T018 plant bullet says "nothing reports it", then quotes the see_also test's "reported", then asks for "the report finding, if validate mode emits one" and covers "an accepted plant with a report". The objective, context, T019 and DoD all say accepted with no holder. | Make the T018 title, bullet and Files line, the tasks.md T019 row and the WP04 goal say "accepted, no holder". Drop the "report finding" and "with a report" phrasing, and cite the agent-profile variant rather than the see_also quote. |
+| L7 | Inconsistency | LOW | design.md:157-159 | The dated note "*Corrected 2026-12-20 at tasks: ... the compose reports it ...*" contradicts the rule just above it ("no read reports it") and ADR-0092's Clarification. | Reword the note to "...; the compose accepts it with no holder, ...". It is a historical note in the approved design, so the edit changes wording, not the decision. |
 
 **Checks requested and found consistent**
 
-- *The correction.* Spec, design, ADR-0092, plan, data-model, quickstart and the contract fragments agree. WP02 (M1)
-  and parts of WP04 and tasks.md (M2) lag. WP05 is known and queued.
-- *owned_files.* They are disjoint across WP01 to WP05. The frontmatter changes since the last run only add lane
-  metadata (base_branch, base_commit, created_at) and the reviewer profile on WP01, WP02 and WP05. owned_files and
-  create_intent are unchanged in content.
+- *The correction.* The spec (US2 scenarios 4-5, FR-006, SC-002, NFR-004), design section 3 rule 2 and section 5,
+  ADR-0092 decision 5 Clarification, plan IC-03 and IC-05, data-model, quickstart, the contract fragments, WP02 T010
+  and WP04 T018 and T019 all say: refused when unqualified across packs or missing in a named pack; an unresolved bare
+  term is accepted, not refused, with no holder. NFR-004 (reference refusals carry no file or pointer) matches WP04
+  T019 and its DoD.
+- *owned_files.* They are disjoint across WP01 to WP05 and unchanged since the last run.
 - *Design and constraints.* No Core change, no executable check, no new artifact kind, and the canonical model only.
-  The refusal plants are the only non-canonical shapes, and nothing is excluded from round-trip or parity checks.
-- *Terminology.* `coverage` with `gated`, `reported` and `untracked`; `requirement_kinds` in the packs file;
-  `requirementKinds` on the read. The coverage value `reported` is unaffected. M1 and M2 concern only the old
-  "reported" wording for an unresolved term.
+  The four refusal plants are the only non-canonical shapes, and nothing is excluded from round-trip or parity checks.
+- *Terminology.* `coverage` with `gated`, `reported` and `untracked` (the coverage value is unaffected);
+  `requirement_kinds` in the packs file; `requirementKinds` on the read.
 - *Known transient red.* `ExamplePackCoverageTest` is red from WP01 until WP04, as tasks.md accepts.
 
 **Coverage Summary Table:**
@@ -79,7 +75,7 @@ Changes checked since the last report:
 | Requirement Key | Has Task? | Task IDs | Notes |
 |-----------------|-----------|----------|-------|
 | FR-001 to FR-005 | Yes | WP01, WP02, WP04 | |
-| FR-006 resolved-terms | Yes | WP02 (T010), WP04 (T018-T019) | M1, M2 wording |
+| FR-006 resolved-terms | Yes | WP02 (T010), WP04 (T018-T019) | |
 | FR-007 to FR-010 | Yes | WP02, WP03, WP04, WP01 | |
 | FR-011, FR-012 | Yes | WP05, WP03 | |
 | NFR-001, NFR-002, NFR-004 | Yes | WP01, WP02, WP04 | |
@@ -103,5 +99,6 @@ Changes checked since the last report:
 
 ## Next Actions
 
-- The verdict is ready. Fold M1 before WP02 is re-claimed and M2 before WP04 is claimed; each is a wording edit to
-  the prompt. Editing tasks.md makes this report stale, so re-run `/spec-kitty.analyze` afterwards.
+- The verdict is ready: implementation proceeds.
+- L7 is a one-phrase fold. It can go with the closeout docs pass alongside WP05's queued wording. Editing design.md
+  does not stale this report (its currency inputs are spec, plan, tasks and the charter).
