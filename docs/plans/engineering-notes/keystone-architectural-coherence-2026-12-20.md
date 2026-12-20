@@ -754,3 +754,96 @@ Earlier investigations this assessment builds on:
 - Forward Bearings consolidated (branch `ops/forward-bearings-dispatch`).
 - Charter Op branches `op/relationship-cardinality-investigation`, `ops/adr-0065-d3-review`, `ops/804-verify-rc6` and
   `ops/forward-bearings-charter`.
+
+## 13. Addendum: dead typed factories and unused accessors (Canary referral)
+
+*Added 2026-12-20 under Op `01MA9NEMEWM36NZYNATK8C1S53` (architect-alphonso), read-only.* The Root Dispatcher relayed a
+referral from the Operator's disposition of Operation Canary. Canary found that the typed factories in `KindRef` and
+`Relationship` (ADR-0064 D13), and some unused accessors, survive mutation only because nothing uses them. The question is
+whether they should continue to exist. No test coverage is to be written for them in the meantime. Evidence: Charter
+branch `op/canary-mutation-signal` `0e5c453`, `.kittify/evidence/01MA9CY3VG7TSPK54DVSB9GDSQ/`. Code read at `2a2fba2`.
+
+### What the decision asked for, and what the code delivers
+
+ADR-0064 decision 13 (accepted; amended 2026-11-12 and 2026-11-13) asks for two things:
+
+1. **A guarantee.** "Each relation names the kinds it may connect … The answer is part of the model, not a validation
+   table beside it." And: "A graph document that authors such an edge is refused when the pack is read or written, with
+   a named refusal."
+2. **A mechanism.** "In the domain, a relationship is built through constructors typed by its endpoint kinds
+   (generics), so a combination the model does not allow does not compile."
+
+ADR-0077 decision 5 realises both:
+- "One source": `EndpointTable`.
+- "Typed by kind markers": a sealed marker type per kind, per-kind `KindRef` leaf factories, and one `Relationship`
+  factory per rectangle of the table.
+- "One checked bridge": code that holds only URNs binds through `EndpointRule.bind`.
+
+The guarantee is delivered by the bridge: `GraphRules` `ENDPOINT_NOT_ALLOWED` at read and write, and
+`relationship_endpoint_not_allowed` on `putPackRelationship`.
+
+The mechanism protects almost nothing in production (✓ at `2a2fba2`):
+
+| Element | Production callers outside the kernel's own typing classes |
+|---|---|
+| 19 `KindRef` per-kind factories | `KindRef.guard` and `KindRef.asset`, both at `packs/domain/Guard.java:144` |
+| About 19 typed `Relationship` factories | `Relationship.implementedBy`, at the same line |
+| 32 sealed marker types (390 lines) and `KindTypes` (75 lines) | None. `KindTypes` is called only by `EndpointTableAgreementTest` and `KindRefTest` |
+
+The reason is ADR-0064's own decisions 1 and 2: relationships are authored only in a pack's graph documents. Every edge
+the service holds comes from data, as URNs, and binds through `EndpointRule` at run time. No production path builds an
+edge from Java code except a guard's derived `implemented_by` edge. The compile-time guarantee was decided before that
+became fully true, and it now guards one call site and itself.
+
+**What it costs.**
+- A second encoding of the endpoint table: the factory signatures and the marker hierarchy.
+- An agreement test (`EndpointTableAgreementTest`, 243 lines) that reflects over the factories to keep the two encodings
+  equal.
+- `KindRefTest` (72 lines).
+- Recurring mutation noise.
+- It is one of the roughly eight representations of the kind taxonomy counted in K10. The marker hierarchy and
+  `KindTypes` are two of them.
+
+**Classification.** Compensatory complexity and duplicated knowledge (K10 family). It is not a missing capability, and no
+guarantee depends on it. Under Wayfinder ADR-0006 this is Charter's technical representation, so the choice is Charter's
+to make. The recommendation below rests on the Wayfinder purpose-before-proxy directive (DIRECTIVE_056): keep the
+guarantee, not a suggested mechanism.
+
+### Options
+
+| Option | What changes | Assessment |
+|---|---|---|
+| **Keep** | Nothing | Pays the second encoding for a future in which Java code constructs edges. No such need is recorded. Under the Operator's direction, the survivors stay uncovered, so the weekly signal keeps reporting them |
+| **Retire (recommended)** | Delete the unused per-kind `KindRef` factories, the typed `Relationship` factories, the marker hierarchy and `KindTypes`, with their two tests. `Guard.java:144` binds through `EndpointRule` like every other edge, or keeps the one typed pair it uses. `EndpointTable` stays the single source, and `EndpointRule` the single checked bridge | Keeps the guarantee unchanged (refused at read and write, one table, named refusal). Removes one taxonomy encoding and one agreement test. Needs a superseding record amending ADR-0064 D13 and the "Typed by kind markers" bullet of ADR-0077 D5, replacing them outright, as the charter's model rules require |
+| **Redesign** (generate the factories from the table) | Adds a generator | Rejected: it adds machinery to preserve a mechanism no consumer needs |
+
+**What must be preserved under any option:**
+- the table as the single source;
+- the bridge as the one constructor path (the ArchUnit rule `RELATIONSHIP_IS_BOUND` in `HexagonalArchitectureTest`,
+  adjusted to the classes that remain);
+- the fixed fault order;
+- the named refusals;
+- refusal at read and write.
+
+The ADR-0077 alternative "per-relation record types, or one factory per relation" stays rejected. Retiring is not a
+return to it.
+
+### The unused accessors
+
+| Element | Finding | Recommendation |
+|---|---|---|
+| `GuardEntry.blocks()` (`missions/domain/GuardEntry.java`) | It applies the `blocking` default (`orElse(true)`), and nothing in production calls it. The record keeps `blocking` as authored (ADR-0036, equality of meaning), and ADR-0054 has the client apply the default when it runs the guard ("The client enforces", ADR-0054; decision 7, "Guards fail closed"; the glossary: "The charter declares it and the client runs it") | **Retire.** Computing a guard's effect is the consumer's side of ADR-0054. The service serves the flag as authored. No ADR is affected |
+| Identity-field shapes in `ProfileField` (`PROFILE_ID`, `ALT_ROLES` and others) | Never read, because `identity()` is checked first (Canary §2) | **Redesign, small.** Give a merge shape only to inherited fields, so the enum cannot hold a shape that is never applied. No ADR is affected. Keep Canary's separate, consequential finding apart: the non-identity shapes (`SPECIALIZATION_CONTEXT` and others) guard INV-02 inheritance. They are a real test gap, not dead code |
+| `Checks` returns that every caller discards (`routing`) | Equivalent mutants every week (Canary) | Outside this referral's ADR question. Canary already recommends retiring the return values. Agreed, no ADR basis needed |
+
+### Disposition
+
+- **For the Operator:** the typed factories are an accepted ADR's mechanism, so retiring them is a decision (D14 below).
+  The accessors need no decision beyond ordinary review.
+- **Meanwhile:** no tests for any of them, as the Operator directed. The work is small enough to fold into #636's
+  consolidation (phase 3 of section 10) or into the next change that touches the kernel's relationship code. It is not
+  a new undertaking.
+
+| # | Decision | For | Records |
+|---|---|---|---|
+| D14 | Retire the compile-time typed relationship construction (`KindRef` per-kind factories, typed `Relationship` factories, kind markers, `KindTypes`), amending ADR-0064 D13 and ADR-0077 D5 so that the table and the bridge alone carry the endpoint guarantee? | Operator | ADR-0064 D13; ADR-0077 D5; Canary Op `01MA9CY3` |
