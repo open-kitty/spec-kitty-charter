@@ -211,6 +211,7 @@ Feature: The per-artifact pack writes answer each refusal they declare
   Scenario Outline: <operation> into a built-in pack is 409 registration_conflict and writes nothing, and into qa it is written
     Given the built-in pack "core" with the file "pack.yaml":
       """
+      schema_version: "1.0"
       pack_id: 01ARWG13C000000000000000CR
       pack_version: 1.0.0
       parent_pack: null
@@ -261,6 +262,7 @@ Feature: The per-artifact pack writes answer each refusal they declare
   Scenario: putPackRelationship, deletePackRelationship and deletePackArtifact on a built-in pack are 409 registration_conflict and change nothing, and on qa they are done
     Given the built-in pack "core" with the file "pack.yaml":
       """
+      schema_version: "1.0"
       pack_id: 01ARWG13C000000000000000CR
       pack_version: 1.0.0
       parent_pack: null
@@ -326,6 +328,52 @@ Feature: The per-artifact pack writes answer each refusal they declare
     Then the response status is 204
     When I DELETE "/packs/qa/artifacts/directive/E" with the header "If-Match": "*"
     Then the response status is 204
+
+  # The order of the answers (ADR-0065 D3, note of 2026-12-20): the level is judged where the mutability check is
+  # consulted, once the write's own precondition passes. A stale If-Match on a built-in pack answers 412 as on any pack,
+  # and writes nothing; with * the same writes are refused 409 registration_conflict.
+  Scenario: A write into a built-in pack with a stale If-Match is 412 and writes nothing; with * it is 409 registration_conflict
+    Given the built-in pack "core" with the file "pack.yaml":
+      """
+      schema_version: "1.0"
+      pack_id: 01ARWG13C000000000000000CR
+      pack_version: 1.0.0
+      parent_pack: null
+      name: core
+      pack_level: built-in
+      """
+    And the built-in pack "core" with the file "directives/B.directive.yaml":
+      """
+      schema_version: '1.0'
+      id: B
+      title: B
+      intent: A directive of the built-in pack
+      enforcement: required
+      """
+    When I GET "/info"
+    And I remember the field "sourceFingerprint" of the response body
+    And I PUT "/packs/core/artifacts/directive/B" with If-Match "\"sha256:1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"" and the body:
+      """
+      {"schemaVersion": "1.0", "title": "B", "intent": "Reworded", "enforcement": "required"}
+      """
+    Then the response status is 412
+    And the problem has no code
+    When I DELETE "/packs/core/artifacts/directive/B" with the header "If-Match": "\"sha256:1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\""
+    Then the response status is 412
+    And the problem has no code
+    When I GET "/info"
+    Then the field "sourceFingerprint" of the response body is the remembered one
+    When I PUT "/packs/core/artifacts/directive/B" with If-Match "*" and the body:
+      """
+      {"schemaVersion": "1.0", "title": "B", "intent": "Reworded", "enforcement": "required"}
+      """
+    Then the response status is 409
+    And the problem code is "registration_conflict"
+    When I DELETE "/packs/core/artifacts/directive/B" with the header "If-Match": "*"
+    Then the response status is 409
+    And the problem code is "registration_conflict"
+    When I GET "/info"
+    Then the field "sourceFingerprint" of the response body is the remembered one
 
   Scenario Outline: <operation> with a list sent as null is 422 validation_failed, and without it the artifact is registered
     When I POST "/packs/qa/artifacts/<kind>" as JSON with the body:
