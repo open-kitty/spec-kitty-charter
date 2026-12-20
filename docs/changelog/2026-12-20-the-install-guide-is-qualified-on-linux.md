@@ -35,7 +35,8 @@ qualifies it, as the Operator and Architect asked on 2026-12-20.
   Their user steps are marked not yet qualified, and the guide gives no commands for them.
 - **Corrected:** the API root does not link the pack resources; the README's release state (rc.6 is the latest
   service and contract pre-release), its build requirements (no Open Packs checkout for `verifyAll`) and the
-  repository name `open-kitty/open-packs`; and the configuration-root comments of `application.yaml`.
+  repository name `open-kitty/open-packs`; the configuration-root comments of `application.yaml`; and the `ConfigRoot` Javadoc, which still
+  described packs as provisioned only by copying and no activation API as served.
 - **Unchanged:** the service, its contract and CI. No job or recurring gate was added.
 
 The record is `.kittify/evidence/01MA9CZG7MYJA9C2TCZAXVC5CR/install-walkthrough.md`.
