@@ -2094,6 +2094,34 @@
   since: 2026-11-13
   evidence:
     - "charter: planted plants r32-mission-step-unlinked, r33-authored-action-sequence and r34-authored-template-set; contracts/packs/schemas/charter.schema.json"
+
+- id: DIV-506
+  surface: The requirement kinds of a mission type
+  core: >-
+    Keys a Mission's requirement kinds on the mission type's id: the base FR, NFR, C and SC for
+    every type, and DR, AR and QR added for research
+    (src/specify_cli/requirement_mapping/grammar.py _kinds_for); which kinds gate finalization is
+    keyed the same way (src/specify_cli/cli/commands/agent/mission_finalize_validation.py). It does
+    not read a mission type's requirement_kinds field.
+  service: >-
+    Validates and serves the kinds a mission type declares in requirement_kinds (prefix, term,
+    coverage), as requirementKinds on the mission-type reads; absent means none, never a default
+    set, and an empty list is refused.
+  rationale: >-
+    Behavior follows the declared definition: names of kinds of work belong to whoever defines the
+    Mission Type, not to coordination (wayfinder INV-01). Charter establishes, validates and serves
+    the declaration; checking a specification against it stays Core's.
+  ruling: ADR-0092
+  status: open
+  since: 2026-12-20
+  note: >-
+    Core adopts in its 4.0 release work, after Saving Grace and not as part of it (design section
+    9, item 3; ADR-0092, Consequences); the research document-structure rule stays Core's interim
+    (open-packs#412).
+  evidence:
+    - "core: src/specify_cli/requirement_mapping/grammar.py:68-89 (_kinds_for); src/specify_cli/cli/commands/agent/mission_finalize_validation.py:81-83 and 720, at 75477148"
+    - "charter: contracts/packs/schemas/mission-type.schema.json (requirement_kinds, RequirementKind); service/missions/src/main/java/ai/speckitty/charter/missions/domain/MissionType.java"
+    - "charter: kitty-specs/requirement-kinds-01MAAC7F/design.md, sections 3, 4, 8 and 9"
 - id: DIV-601
   surface: What a pack registration does to the pack the service holds, and how it answers
   core: >-
