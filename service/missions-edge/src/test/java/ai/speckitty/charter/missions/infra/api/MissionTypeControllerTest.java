@@ -10,6 +10,7 @@ import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.CostTier;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
+import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.transport.HeaderNames;
 import ai.speckitty.charter.missions.application.HeldArtifact;
@@ -23,6 +24,7 @@ import ai.speckitty.charter.missions.domain.ExpectedArtifact;
 import ai.speckitty.charter.missions.domain.MissionStep;
 import ai.speckitty.charter.missions.domain.MissionType;
 import ai.speckitty.charter.missions.domain.MissionTypeIdentifier;
+import ai.speckitty.charter.missions.domain.RequirementKind;
 import ai.speckitty.charter.missions.domain.Substep;
 import ai.speckitty.charter.missions.domain.SubstepCandidate;
 import ai.speckitty.charter.missions.domain.SubstepDelegation;
@@ -63,6 +65,10 @@ class MissionTypeControllerTest {
 
                                 @Override
                                 public PackRead<MissionTypeHolding> revised(PackIdentifier pack, String type) {
+                                    if (type.equals("documentation")) {
+                                        MissionTypeHolding held = MissionTypeControllerTest.undeclared(pack);
+                                        return new PackRead<>(held, held.fingerprint(), REVISION);
+                                    }
                                     if (!type.equals("software-dev")) {
                                         throw new CharterRefusal(
                                                 RefusalCode.MISSION_TYPE_NOT_FOUND,
@@ -109,6 +115,43 @@ class MissionTypeControllerTest {
                 .andExpect(jsonPath("$.missionType.skeletons[2]._links.self").doesNotExist())
                 .andExpect(jsonPath("$.missionType.skeletons[3].name").value("z\\b.md"))
                 .andExpect(jsonPath("$.missionType.skeletons[3]._links.self").doesNotExist());
+    }
+
+    /** FR-008 (requirement-kinds): the declared kinds whole, in authored order, each term as the file writes it. */
+    @Test
+    void theMissionTypeAnswersItsRequirementKindsInAuthoredOrder() throws Exception {
+        mvc.perform(get("/api/v1/packs/main/artifacts/mission_type/software-dev"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.missionType.requirementKinds.length()").value(4))
+                .andExpect(jsonPath("$.missionType.requirementKinds[0].prefix").value("FR"))
+                .andExpect(jsonPath("$.missionType.requirementKinds[0].term")
+                        .value("term:spec-kitty-core/functional-requirement"))
+                .andExpect(
+                        jsonPath("$.missionType.requirementKinds[0].coverage").value("gated"))
+                .andExpect(jsonPath("$.missionType.requirementKinds[1].prefix").value("NFR"))
+                .andExpect(jsonPath("$.missionType.requirementKinds[1].term")
+                        .value("core::term:spec-kitty-core/non-functional-requirement"))
+                .andExpect(
+                        jsonPath("$.missionType.requirementKinds[1].coverage").value("untracked"))
+                .andExpect(jsonPath("$.missionType.requirementKinds[2].prefix").value("C"))
+                .andExpect(jsonPath("$.missionType.requirementKinds[2].term").value("term:spec-kitty-core/constraint"))
+                .andExpect(
+                        jsonPath("$.missionType.requirementKinds[2].coverage").value("untracked"))
+                .andExpect(jsonPath("$.missionType.requirementKinds[3].prefix").value("SC"))
+                .andExpect(jsonPath("$.missionType.requirementKinds[3].term")
+                        .value("term:spec-kitty-core/success-criterion"))
+                .andExpect(
+                        jsonPath("$.missionType.requirementKinds[3].coverage").value("reported"));
+    }
+
+    /** FR-002 (requirement-kinds): a type that declares no kind answers an empty list, never a default set. */
+    @Test
+    void aMissionTypeThatDeclaresNoKindAnswersAnEmptyList() throws Exception {
+        mvc.perform(get("/api/v1/packs/main/artifacts/mission_type/documentation"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.missionType.id").value("documentation"))
+                .andExpect(jsonPath("$.missionType.requirementKinds").isArray())
+                .andExpect(jsonPath("$.missionType.requirementKinds").isEmpty());
     }
 
     @Test
@@ -197,7 +240,7 @@ class MissionTypeControllerTest {
     }
 
     private static MissionTypeHolding holding(PackIdentifier pack) {
-        MissionType type = MissionType.builder()
+        MissionType type = declaringTheFourKinds(MissionType.builder())
                 .id(new MissionTypeIdentifier("software-dev"))
                 .packId(pack)
                 .schemaVersion("1.0")
@@ -255,6 +298,46 @@ class MissionTypeControllerTest {
                 Map.of("specify", new MissionTypeHolding.StepFiles(Optional.of(utf8("# Specify\n")), Optional.empty())),
                 FINGERPRINT,
                 Set.of(new HeldArtifact(ArtifactKind.DIRECTIVE, "D1")));
+    }
+
+    /** A mission type that declares no requirement kind. */
+    private static MissionTypeHolding undeclared(PackIdentifier pack) {
+        MissionType type = MissionType.builder()
+                .id(new MissionTypeIdentifier("documentation"))
+                .packId(pack)
+                .schemaVersion("1.0")
+                .title("Documentation")
+                .description("Document")
+                .step(new MissionStep(
+                        "gather",
+                        "Gather",
+                        Optional.empty(),
+                        Optional.empty(),
+                        Optional.empty(),
+                        Optional.empty(),
+                        Optional.empty(),
+                        List.of(),
+                        List.of(),
+                        List.of()))
+                .build();
+        return new MissionTypeHolding(type, List.of(), Map.of(), FINGERPRINT, Set.of());
+    }
+
+    /** The four software-dev kinds in authored order, NFR's term written pack-qualified. */
+    private static MissionType.Builder declaringTheFourKinds(MissionType.Builder builder) {
+        return builder.requirementKind(
+                        kind("FR", "term:spec-kitty-core/functional-requirement", RequirementKind.Coverage.GATED))
+                .requirementKind(kind(
+                        "NFR",
+                        "core::term:spec-kitty-core/non-functional-requirement",
+                        RequirementKind.Coverage.UNTRACKED))
+                .requirementKind(kind("C", "term:spec-kitty-core/constraint", RequirementKind.Coverage.UNTRACKED))
+                .requirementKind(
+                        kind("SC", "term:spec-kitty-core/success-criterion", RequirementKind.Coverage.REPORTED));
+    }
+
+    private static RequirementKind kind(String prefix, String term, RequirementKind.Coverage coverage) {
+        return new RequirementKind(prefix, PackQualifiedReference.parse(term), coverage);
     }
 
     private static StoredFile utf8(String text) {

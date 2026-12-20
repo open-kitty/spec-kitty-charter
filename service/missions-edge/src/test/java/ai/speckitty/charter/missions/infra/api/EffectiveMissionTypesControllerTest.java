@@ -1,6 +1,7 @@
 package ai.speckitty.charter.missions.infra.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.head;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -10,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import ai.speckitty.charter.api.ActivationApi;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
+import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.transport.HeaderNames;
 import ai.speckitty.charter.missions.application.ActivationMissionTypes;
@@ -25,6 +27,7 @@ import ai.speckitty.charter.missions.domain.ExpectedArtifact;
 import ai.speckitty.charter.missions.domain.MissionStep;
 import ai.speckitty.charter.missions.domain.MissionType;
 import ai.speckitty.charter.missions.domain.MissionTypeIdentifier;
+import ai.speckitty.charter.missions.domain.RequirementKind;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -138,6 +141,25 @@ class EffectiveMissionTypesControllerTest {
                         .value("/api/v1/activations/a-1/artifacts/mission_type/software-dev/skeletons/divio~1x.md"));
     }
 
+    /**
+     * FR-008 (requirement-kinds): proj's winning type declares FR, NFR, C and SC, main's replaced one FR and SC; the
+     * effective read answers the winner's list whole, in its order, never a merge of the two.
+     */
+    @Test
+    void theEffectiveMissionTypeAnswersTheWinnersRequirementKindsWhole() throws Exception {
+        mvc.perform(get("/api/v1/activations/a-1/artifacts/mission_type/software-dev"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.packId").value("proj"))
+                .andExpect(jsonPath("$.missionType.requirementKinds.length()").value(4))
+                .andExpect(jsonPath("$.missionType.requirementKinds[*].prefix").value(contains("FR", "NFR", "C", "SC")))
+                .andExpect(jsonPath("$.missionType.requirementKinds[*].coverage")
+                        .value(contains("gated", "untracked", "untracked", "reported")))
+                .andExpect(jsonPath("$.missionType.requirementKinds[0].term")
+                        .value("core::term:spec-kitty-core/functional-requirement"))
+                .andExpect(jsonPath("$.missionType.requirementKinds[3].term")
+                        .value("core::term:spec-kitty-core/success-criterion"));
+    }
+
     @Test
     void aStepLinksItsTypeAndItsSkeletonUnderTheActivation() throws Exception {
         mvc.perform(get("/api/v1/activations/a-1/artifacts/mission_type/software-dev/steps/specify"))
@@ -236,6 +258,10 @@ class EffectiveMissionTypesControllerTest {
                 .schemaVersion("1.0")
                 .title("Software Development")
                 .description("Build software")
+                .requirementKind(kind("FR", "functional-requirement", RequirementKind.Coverage.GATED))
+                .requirementKind(kind("NFR", "non-functional-requirement", RequirementKind.Coverage.UNTRACKED))
+                .requirementKind(kind("C", "constraint", RequirementKind.Coverage.UNTRACKED))
+                .requirementKind(kind("SC", "success-criterion", RequirementKind.Coverage.REPORTED))
                 .step(new MissionStep(
                         "specify",
                         "Specification",
@@ -271,6 +297,8 @@ class EffectiveMissionTypesControllerTest {
                 .schemaVersion("1.0")
                 .title("Software Development at main")
                 .description("Build software")
+                .requirementKind(kind("FR", "functional-requirement", RequirementKind.Coverage.REPORTED))
+                .requirementKind(kind("SC", "success-criterion", RequirementKind.Coverage.GATED))
                 .step(new MissionStep(
                         "review",
                         "Review at main",
@@ -294,6 +322,12 @@ class EffectiveMissionTypesControllerTest {
                 Map.of(),
                 FINGERPRINT,
                 Set.of());
+    }
+
+    /** A kind defined by a term of the built-in pack core, written pack-qualified. */
+    private static RequirementKind kind(String prefix, String termId, RequirementKind.Coverage coverage) {
+        return new RequirementKind(
+                prefix, PackQualifiedReference.parse("core::term:spec-kitty-core/" + termId), coverage);
     }
 
     private static StoredFile utf8(String text) {
