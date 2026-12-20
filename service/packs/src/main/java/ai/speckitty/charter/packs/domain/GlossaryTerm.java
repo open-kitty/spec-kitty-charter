@@ -1,6 +1,5 @@
 package ai.speckitty.charter.packs.domain;
 
-import ai.speckitty.charter.kernel.domain.IdentifierGrammar;
 import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
 import ai.speckitty.charter.kernel.domain.Urn;
@@ -49,7 +48,7 @@ public record GlossaryTerm(
                             "A term's see_also names terms only: each entry is a term:<context-id>/<term-id> URN,"
                                     + " bare or pack-qualified, each id a letter-first kebab slug of at most 64"
                                     + " characters.",
-                            references -> references.stream().allMatch(GlossaryTerm::namesATerm)));
+                            references -> references.stream().allMatch(PackQualifiedReference::namesATerm)));
 
     /**
      * Checks the fields and copies the lists.
@@ -98,27 +97,6 @@ public record GlossaryTerm(
      */
     public static Urn termUrn(GlossaryContextIdentifier context, TermIdentifier term) {
         return new Urn(NodeKind.TERM, context.value() + "/" + term.value());
-    }
-
-    /**
-     * Whether a reference's URN part is a term's address, {@code term:<context-id>/<term-id>}, each id a letter-first
-     * kebab slug of at most 64 characters ({@link IdentifierGrammar#isLetterFirstSlug}), as the schema's pattern says.
-     */
-    private static boolean namesATerm(PackQualifiedReference reference) {
-        return reference
-                .asUrn()
-                .filter(urn -> urn.kind() == NodeKind.TERM)
-                .map(Urn::id)
-                .filter(GlossaryTerm::isTermAddress)
-                .isPresent();
-    }
-
-    /** Whether a URN id is {@code <context-id>/<term-id>}, each segment a letter-first slug. */
-    private static boolean isTermAddress(String id) {
-        int slash = id.indexOf('/');
-        return slash > 0
-                && IdentifierGrammar.isLetterFirstSlug(id.substring(0, slash))
-                && IdentifierGrammar.isLetterFirstSlug(id.substring(slash + 1));
     }
 
     /**

@@ -1,0 +1,13 @@
+schema_version: '1.0'
+id: core
+name: Core
+description: The planted pack's glossary context.
+terms:
+- id: functional-requirement
+  name: functional requirement
+  definition: A behaviour the delivered system must provide.
+  status: active
+- id: success-criterion
+  name: success criterion
+  definition: A measurable outcome of a Mission.
+  status: active

@@ -1,0 +1,32 @@
+title: RequirementKind
+description: One requirement kind a mission type declares (mission-type.schema.json, RequirementKind).
+type: object
+additionalProperties: false
+required: [prefix, term, coverage]
+properties:
+  prefix:
+    type: string
+    pattern: '^[A-Z]{1,8}$'
+    description: The kind's prefix in a requirement ID, unique within the mission type.
+    x-source:
+      path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/RequirementKind.java
+      symbol: RequirementKind.prefix
+  term:
+    type: string
+    description: The glossary term that defines the kind, as the file writes it (term:<context>/<term>, optionally pack-qualified).
+    x-source:
+      path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/RequirementKind.java
+      symbol: RequirementKind.term
+  coverage:
+    type: string
+    enum: [gated, reported, untracked]
+    description: >-
+      What coverage of the kind's IDs means (mission-type.schema.json, RequirementKind.coverage). The value set may
+      widen while the contract is 0.x: a client refuses or skips a kind whose coverage it does not know, and never
+      crashes on it.
+    x-source:
+      path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/RequirementKind.java
+      symbol: RequirementKind.Coverage.token
+x-source:
+  path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/RequirementKind.java
+  symbol: RequirementKind

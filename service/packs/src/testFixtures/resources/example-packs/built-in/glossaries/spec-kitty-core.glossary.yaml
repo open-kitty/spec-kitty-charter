@@ -693,11 +693,23 @@ terms:
   status: active
 - id: requirement-id
   name: requirement id
-  definition: A stable identifier for one spec requirement -- a kind (FR, NFR, C, or SC), a digit string whose width is significant, an optional single lowercase letter suffix, and an optional mission-slug qualifier; canonical form is kind uppercase, digits verbatim, suffix lowercase. Not to be confused with an implementation-concern ID (a separate plan-level grammar) or a work package ID.
+  definition: An identifier naming one requirement a Mission's specification declares, of a kind its mission type declares in its requirement kinds. Its format is stated once, in the packs contract's "Requirement IDs" section. Not to be confused with an implementation-concern ID or a work package ID.
+  status: active
+- id: functional-requirement
+  name: functional requirement
+  definition: A requirement that states a behaviour or capability the delivered system must provide, observable by a user or by another system. Not to be confused with a non-functional requirement, which states a quality the system must have, or with a constraint, which limits how it may be built.
+  status: active
+- id: non-functional-requirement
+  name: non-functional requirement
+  definition: A requirement that states a quality the delivered system must have, such as performance, reliability, security or usability, measured against a stated threshold. Not to be confused with a functional requirement, which states what the system does.
+  status: active
+- id: constraint
+  name: constraint
+  definition: A requirement that limits how a Mission may meet its other requirements, such as a technology, standard, interface or process it must use or keep to. A constraint states no behaviour of its own. Not to be confused with a non-functional requirement, which states a quality of the result.
   status: active
 - id: success-criterion
   name: success criterion
-  definition: A measurable outcome a spec declares with the SC kind; it is a requirement id that is tracked (reported in finalize-tasks' informational success-criteria coverage) but not gating -- an undeclared SC ref cited on a work package still fails as unknown_spec_id. Not to be confused with a user story's acceptance scenario or a functional requirement, whose mapping is coverage-gated.
+  definition: A measurable outcome a Mission's specification declares, stating what must be observably true for the Mission to count as a success. Not to be confused with a user story's acceptance scenario, or with a functional requirement, which states a behaviour the delivered system must provide.
   status: active
 - id: qualified-citation
   name: qualified citation

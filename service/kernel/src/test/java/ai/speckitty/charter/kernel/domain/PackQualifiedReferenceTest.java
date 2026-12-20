@@ -136,4 +136,38 @@ class PackQualifiedReferenceTest {
                 .hasMessageContaining(PackIdentifier.GRAMMAR_DETAIL);
         assertThat(PackQualifiedReference.isPackName("Writing")).isFalse();
     }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"term:spec-kitty-core/constraint", "base::term:g/x2", "term:a/b"})
+    void aTermAddressNamesATerm(String written) {
+        assertThat(PackQualifiedReference.parse(written).namesATerm()).isTrue();
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "directive:D1",
+                "glossary_context:g",
+                "term:g",
+                "term:/x",
+                "term:g/",
+                "term:G/x",
+                "term:g/1x",
+                "term:g/x/y",
+                "term:nope"
+            })
+    void anythingElseNamesNoTerm(String written) {
+        assertThat(PackQualifiedReference.parse(written).namesATerm()).isFalse();
+    }
+
+    @Test
+    void aTermSegmentIsCappedAtTheLongestSlug() {
+        String atCap = "t" + "x".repeat(IdentifierGrammar.MAX_SLUG_LENGTH - 1);
+
+        assertThat(PackQualifiedReference.parse("term:g/" + atCap).namesATerm()).isTrue();
+        assertThat(PackQualifiedReference.parse("term:g/" + atCap + "x").namesATerm())
+                .isFalse();
+        assertThat(PackQualifiedReference.parse("term:" + atCap + "x/t").namesATerm())
+                .isFalse();
+    }
 }

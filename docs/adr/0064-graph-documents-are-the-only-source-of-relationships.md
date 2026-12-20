@@ -2,8 +2,8 @@
 title: "ADR-0064: Relationships are authored only in a pack's graph documents"
 description: "Operator ruling of 2026-11-05 on #240: graph documents are the only home of an edge, putPackRelationship its only write, and every edge-minting field is dropped."
 doc_status: active
-updated: 2026-11-26T00:00:00Z
-decision_status: Accepted, with Amendments 2026-11-07, 2026-11-12 and 2026-11-13 (ADR-0077), a note of 2026-11-14 on the glossary see_also, and a note of 2026-11-26 on agent-profile references (#673)
+updated: 2026-12-20T00:00:00Z
+decision_status: Accepted, with Amendments 2026-11-07, 2026-11-12 and 2026-11-13 (ADR-0077), a note of 2026-11-14 on the glossary see_also, a note of 2026-11-26 on agent-profile references (#673), and a note of 2026-12-20 on requirement-kind terms (ADR-0092)
 decision_date: '2026-11-05'
 type: ADR
 kind: ADR
@@ -22,6 +22,7 @@ related:
   - adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions
   - adr/0022-contract-versions-start-at-0-x
   - adr/0065-pack-registration-replaces-the-whole-pack
+  - adr/0092-a-mission-type-declares-its-requirement-kinds
   - architecture/logical-model
 audience:
   - profile: pack-author
@@ -226,6 +227,7 @@ such pair. Several later records kept their reference fields "until #189 rules o
     | mission-step-contract delegations | a runtime handoff. *Amended 2026-11-13 (ADR-0077): a substep's `delegates_to`, with a `scope` edge per candidate* |
     | lifecycle guards | a transition's guard |
     | per-value `impacts` | the artifact's value list ([ADR-0028](/adr/0028-impacts-is-a-value-list-and-tension-is-a-relationship/)) |
+    | mission-type requirement-kind `term` | the kind's defining vocabulary; judged as a reference (`writtenReferences`), mints no edge. *Added 2026-12-20, see the note below the table* |
 
     *Amended 2026-11-26 (operator, #673):* an agent profile's `directive-references` codes, its tactic,
     toolguide and styleguide reference ids and its `collaboration.operating-procedures` entries are each
@@ -236,6 +238,11 @@ such pair. Several later records kept their reference fields "until #189 rules o
     An agent profile can also be the source of a graph edge. That edge relates the profile to an
     artifact; the profile's references choose what it is handed. The two answer different questions, so
     they are not two homes for one edge.
+
+    *Amended 2026-12-20 ([ADR-0092](/adr/0092-a-mission-type-declares-its-requirement-kinds/) decision 6):* a
+    mission type's requirement-kind `term` is plain data judged as a reference, as an agent profile's references are
+    since 2026-11-26. No `vocabulary` relation is derived from it: no consumer needs the edge, and deriving it would
+    make the activation cascade carry glossary contexts behind every mission type.
 
 12. **Every "until #189 rules" deferral on edge authority resolves here.** The procedure, mission type
     and step references are dropped (decision 2). The `rejects` list of ADR-0052 decision 9 and ADR-0050
