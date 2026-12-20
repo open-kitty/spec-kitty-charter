@@ -61,6 +61,9 @@
       "last_event_id": "01MAAJ8E5RFSBE4860B0999DV9",
       "last_transition_at": "2026-12-20T20:28:28.728444+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review: RequirementKind + Coverage, MissionType.requirementKinds()/unique prefix/writtenReferences (no edge), DSO/YAML/binding round trip with uniqueItems at /requirement_kinds/<n>/prefix; term-reference cases pinned (bare-unresolved reported, CREATED). Tests: kernel 3147, missions 151, packs filtered 601 (2 known ExamplePackCoverageTest failures, requirement_kinds pointers only). spotlessCheck + checkstyle clean on kernel/missions/packs."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 26758,
