@@ -4,8 +4,9 @@
 - **Origin flow:** `specify`
 - **Slot key:** `specify.rules.absent_field`
 - **Input key:** `absent_field_meaning`
-- **Status:** `open`
+- **Status:** `resolved`
 - **Created:** `2026-12-20T18:44:37.765757+00:00`
+- **Resolved:** `2026-12-20T18:57:51.639640+00:00`
 - **Opened by:** `cli`
 - **Other answer:** `false`
 
@@ -21,7 +22,7 @@ When a mission type does not declare requirement kinds, what holds: the base fou
 
 ## Final answer
 
-_(none)_
+No default: absent means none; software-dev declares its four
 
 ## Rationale
 
@@ -30,3 +31,4 @@ _(none)_
 ## Change log
 
 - `2026-12-20T18:44:37.765757+00:00` - opened
+- `2026-12-20T18:57:51.639640+00:00` - resolved (final_answer="No default: absent means none; software-dev declares its four")

@@ -4,8 +4,9 @@
 - **Origin flow:** `specify`
 - **Slot key:** `specify.scope.per_kind`
 - **Input key:** `per_kind_content`
-- **Status:** `open`
+- **Status:** `resolved`
 - **Created:** `2026-12-20T18:44:39.759325+00:00`
+- **Resolved:** `2026-12-20T18:57:53.444174+00:00`
 - **Opened by:** `cli`
 - **Other answer:** `false`
 
@@ -22,7 +23,7 @@ What does each declared kind carry: prefix only; or prefix, its glossary term, a
 
 ## Final answer
 
-_(none)_
+Prefix + glossary term + coverage role
 
 ## Rationale
 
@@ -31,3 +32,4 @@ _(none)_
 ## Change log
 
 - `2026-12-20T18:44:39.759325+00:00` - opened
+- `2026-12-20T18:57:53.444174+00:00` - resolved (final_answer="Prefix + glossary term + coverage role")
