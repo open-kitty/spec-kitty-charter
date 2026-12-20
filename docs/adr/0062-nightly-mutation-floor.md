@@ -147,6 +147,10 @@ characters in mutator descriptions, so it is not well-formed XML.
    behavior no test pinned yet, found through the survivor; a test whose only purpose is the mutant is still never
    allowed (DIRECTIVE_041).*
 
+   *2026-12-20 (amendment of that date, "Survivors that show code to remove", proposed): reading a survivor may show
+   that the distinction it mutates is unnecessary, the code obsolete or the responsibility misplaced; then the outcome
+   is to simplify, remove or move that code, ahead of outcomes 1 to 3.*
+
    An equivalent verdict is recorded in a triage file beside the work that made it; this pull request's is
    `kitty-specs/test-mutation-floors-01M6NSDR/tasks/WP05-kernel-survivor-triage/triage.md`. Stock PIT, as configured
    here, cannot mark a mutant equivalent: the `EQUIVALENT` status comes only from PIT extensions. So an equivalent
@@ -604,3 +608,21 @@ PIT in mission work). No floor, group, shard, the PIT scope, the cron or the bud
     two strengthened assertions and a survivor triage. No group with a measured floor has fallen below it.
   - Options the evidence suggests, for Canary to weigh: (a) the run as it is; (b) a report-only run, with no floor and
     no alert, its survivors feeding targeted reviews; (c) dispatch only.
+
+## Amendment, 2026-12-20 (proposed): survivors that show code to remove
+
+Status: Proposed, accepted at merge on the Operator's statement, as an amendment of this accepted ADR. It rests on the
+K5::Custodian guidance of 2026-12-20, relayed by the Custodian Lab dispatcher, given after Operation Forward Bearings' review of the mutation work and not
+published as a record: "Challenge necessity before improving enforcement. A surviving mutant may mean an unnecessary
+distinction, obsolete code or a misplaced responsibility, not only a weak test. Tests failing after an intentional
+deletion don't by themselves prove a requirement was violated."
+
+- **A fourth outcome of decision 7.** Before strengthening a test, an undertaking that reads a survivor asks whether
+  the distinction the mutant removes is needed at all. If it is not, because the code is obsolete, the distinction
+  makes no observable difference, or the guarantee is held elsewhere, the outcome is to simplify, remove or move that
+  code. The survivor on the round trip's read-back (amendment of 2026-12-20 above) is an example of the third: a
+  module-scoped run flagged code whose guarantee `pack-validation`'s gate holds.
+- **A failing test after an intentional deletion.** A test that fails only because of that deletion is read, not
+  obeyed: it shows a requirement was violated only if it pins a behavior someone needs. Such a test is updated or
+  removed with the code, with the reason in the pull request.
+- **Unchanged.** Decision 7's order otherwise, DIRECTIVE_041, the targeted-run rule and the weekly run.
