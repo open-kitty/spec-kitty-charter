@@ -6,7 +6,7 @@ records the evidence for each, in brief.
 | Decision | Choice | Evidence |
 |---|---|---|
 | Carrier | A: a top-level `requirement_kinds` field | ADR-0050 d26, ADR-0053 d24. Templates and assets are opaque bytes (ADR-0040 d3; `Template.java`). Every Core reader works at mission level. |
-| Executable B | Deferred | No asset runner (core #2599, charter #340), no trust decision (#157, wayfinder#106), no mission-type guard attachment (ADR-0089 unbuilt), no sandbox. ADR-0054 d7 fail-closed. ADR-0007 §1: checking a spec is Core's interpretation. |
+| Executable B | Deferred | No asset runner (core #2599; core #8379, which absorbed charter #340), no trust decision (#157, wayfinder#106), no mission-type guard attachment (ADR-0089 unbuilt), no sandbox. ADR-0054 d7 fail-closed. ADR-0007 §1: checking a spec is Core's interpretation. |
 | B as data | Not needed | A declared check would live on the referrer, so it is just more fields on A, and no consumer needs them. |
 | C, a new kind | Not needed | Every per-kind behaviour reduces to prefix plus coverage. |
 | Coverage values | `gated`, `reported`, `untracked` | Core today: FR / DR, AR, QR gate finalize (`mission_finalize_validation.py:81-83, :720`); SC is reported only; NFR and C are neither. |

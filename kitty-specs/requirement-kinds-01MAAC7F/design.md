@@ -313,7 +313,8 @@ excludes.
    service `0.1.0-rc.7`, cut together. The service release is needed because its closed packs schema would refuse an
    Open Packs pack that declares kinds. Nothing else gates the release, so it can ship within days of approval. Note
    that packs `0.1.0-SNAPSHOT` already carries #807's `### Breaking` skill change, which rc.4 releases too.
-2. **Open Packs declarations**, after it pins packs contract `0.1.0-rc.4`:
+2. **Open Packs declarations**, after it bumps its `charter.lock` pin to the rc.7 service and pins packs contract
+   `0.1.0-rc.4`:
 
    | Type (pack) | Declares |
    |---|---|
@@ -325,8 +326,8 @@ excludes.
 
    The foundation glossary gains six terms: `functional-requirement`, `non-functional-requirement`, `constraint`,
    `data-collection-requirement`, `analysis-requirement` and `quality-requirement`. `success-criterion` exists already.
-   `requirement-id` becomes generic. Core 4.0.0 is unaffected: `mission_definition.py:294-308` reads named keys and
-   ignores the new one.
+   `requirement-id` becomes generic. Core's reader before its flip is unaffected: `mission_definition.py:294-308` reads
+   named keys and ignores the new one.
 3. **Core's flip** (§8), in Core's 4.0 release work after Saving Grace ("This definetly should go into 4.0, just not block Saving Grace. Note that Saving Grace is not the 4.0 release work in itself. It is a large part of it, but not the entire release.", Operator, 2026-12-20, relayed). Until Core flips, it keeps its interim
    keying. (Charter bumps `openPacksRef` after step 2.)
 
