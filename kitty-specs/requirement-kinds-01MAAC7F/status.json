@@ -52,7 +52,7 @@
     },
     "WP02": {
       "actor": "claude",
-      "agent": "claude::reviewer-renata",
+      "agent": null,
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
@@ -65,6 +65,7 @@
         "Ready for review: RequirementKind + Coverage, MissionType.requirementKinds()/unique prefix/writtenReferences (no edge), DSO/YAML/binding round trip with uniqueItems at /requirement_kinds/<n>/prefix; term-reference cases pinned (bare-unresolved reported, CREATED). Tests: kernel 3147, missions 151, packs filtered 601 (2 known ExamplePackCoverageTest failures, requirement_kinds pointers only). spotlessCheck + checkstyle clean on kernel/missions/packs."
       ],
       "provider": "__resolved_provider_absent__",
+      "review": null,
       "review_result": {
         "feedback_path": "kitty-specs/requirement-kinds-01MAAC7F/tasks/WP02-domain-and-storage/review-cycle-1.md",
         "reference": "review-cycle://requirement-kinds-01MAAC7F/WP02-domain-and-storage/review-cycle-1.md",
@@ -72,15 +73,15 @@
         "verdict": "changes_requested"
       },
       "role": "reviewer",
-      "shell_pid": 1994,
-      "shell_pid_created_at": "1797798591.08",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
       "subtasks": {
-        "T005": "done",
-        "T006": "done",
-        "T007": "done",
-        "T008": "done",
-        "T009": "done",
-        "T010": "done"
+        "T005": "planned",
+        "T006": "planned",
+        "T007": "planned",
+        "T008": "planned",
+        "T009": "planned",
+        "T010": "planned"
       }
     },
     "WP03": {
