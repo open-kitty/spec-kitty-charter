@@ -1,0 +1,209 @@
+schema_version: 1
+mission_id: 01MAAC7FGVAXSY4WVA3DVZFJME
+mission_slug: requirement-kinds-01MAAC7F
+mission_number: 31
+friendly_name: Requirement kinds declared by the Mission definition
+mission_type: software-dev
+target_branch: feat/requirement-kinds
+created_at: '2026-12-20T22:54:18.775031+00:00'
+created_by:
+  kind: runtime
+  id: spec-kitty-generator
+  display: Spec Kitty Generator
+provenance:
+  kind: runtime_post_completion
+  invoked_at: '2026-12-20T22:54:18.775031+00:00'
+  policy_resolved_from:
+    enabled: <default>
+    timing: <default>
+    failure_policy: <default>
+    write_record: <default>
+    generate_proposals: <default>
+    apply_proposals: <default>
+    permissions.write_record: <default>
+    permissions.inspect_mission_artifacts: <default>
+    permissions.propose_glossary_changes: <default>
+    permissions.propose_drg_changes: <default>
+    permissions.propose_doctrine_changes: <default>
+    permissions.apply_low_risk_changes: <default>
+    permissions.apply_structural_changes: <default>
+    precedence: <default>
+    generator: <default>
+policy_source:
+  enabled: <default>
+  timing: <default>
+  failure_policy: <default>
+  write_record: <default>
+  generate_proposals: <default>
+  apply_proposals: <default>
+  permissions.write_record: <default>
+  permissions.inspect_mission_artifacts: <default>
+  permissions.propose_glossary_changes: <default>
+  permissions.propose_drg_changes: <default>
+  permissions.propose_doctrine_changes: <default>
+  permissions.apply_low_risk_changes: <default>
+  permissions.apply_structural_changes: <default>
+  precedence: <default>
+  generator: <default>
+findings_status: has_findings
+helped: []
+not_helpful:
+- id: n-012
+  category: doc
+  summary: analysis-report.md records 1 finding(s)
+  evidence_refs:
+  - e-022
+  details: The analysis-report.md artifact for this mission records 1 finding(s) in its structured frontmatter. Review
+    them to understand documented issues and decisions.
+- id: n-004
+  category: process
+  summary: WP01 had 1 lane bounce(s) before approval
+  evidence_refs:
+  - e-014
+  details: WP WP01 moved backward across workflow lanes 1 time(s) outside the documented reviewer-feedback flow.
+- id: n-008
+  category: process
+  summary: WP01 required 1 --force override(s) during workflow
+  evidence_refs:
+  - e-018
+  details: WP WP01 required 1 operator-driven --force lane transition(s). Force overrides typically indicate the runtime
+    guard failed or the operator routed around it; investigate the underlying cause.
+- id: n-005
+  category: process
+  summary: WP03 had 1 lane bounce(s) before approval
+  evidence_refs:
+  - e-015
+  details: WP WP03 moved backward across workflow lanes 1 time(s) outside the documented reviewer-feedback flow.
+- id: n-009
+  category: process
+  summary: WP03 required 1 --force override(s) during workflow
+  evidence_refs:
+  - e-019
+  details: WP WP03 required 1 operator-driven --force lane transition(s). Force overrides typically indicate the runtime
+    guard failed or the operator routed around it; investigate the underlying cause.
+- id: n-006
+  category: process
+  summary: WP04 had 1 lane bounce(s) before approval
+  evidence_refs:
+  - e-016
+  details: WP WP04 moved backward across workflow lanes 1 time(s) outside the documented reviewer-feedback flow.
+- id: n-010
+  category: process
+  summary: WP04 required 1 --force override(s) during workflow
+  evidence_refs:
+  - e-020
+  details: WP WP04 required 1 operator-driven --force lane transition(s). Force overrides typically indicate the runtime
+    guard failed or the operator routed around it; investigate the underlying cause.
+- id: n-007
+  category: process
+  summary: WP05 had 1 lane bounce(s) before approval
+  evidence_refs:
+  - e-017
+  details: WP WP05 moved backward across workflow lanes 1 time(s) outside the documented reviewer-feedback flow.
+- id: n-011
+  category: process
+  summary: WP05 required 1 --force override(s) during workflow
+  evidence_refs:
+  - e-021
+  details: WP WP05 required 1 operator-driven --force lane transition(s). Force overrides typically indicate the runtime
+    guard failed or the operator routed around it; investigate the underlying cause.
+- id: n-001
+  category: review_loop
+  summary: WP01 required 1 rejection cycle(s) before approval
+  evidence_refs:
+  - e-011
+  details: WP WP01 was sent back to an earlier lane with documented review feedback 1 time(s).
+- id: n-002
+  category: review_loop
+  summary: WP02 required 1 rejection cycle(s) before approval
+  evidence_refs:
+  - e-012
+  details: WP WP02 was sent back to an earlier lane with documented review feedback 1 time(s).
+- id: n-003
+  category: review_loop
+  summary: WP05 required 1 rejection cycle(s) before approval
+  evidence_refs:
+  - e-013
+  details: WP WP05 was sent back to an earlier lane with documented review feedback 1 time(s).
+gaps: []
+proposals: []
+evidence_refs:
+- id: e-001
+  kind: file
+  path: kitty-specs/requirement-kinds-01MAAC7F/meta.json
+- id: e-002
+  kind: file
+  path: kitty-specs/requirement-kinds-01MAAC7F/spec.md
+- id: e-003
+  kind: file
+  path: kitty-specs/requirement-kinds-01MAAC7F/plan.md
+- id: e-004
+  kind: file
+  path: kitty-specs/requirement-kinds-01MAAC7F/tasks.md
+- id: e-005
+  kind: file
+  path: kitty-specs/requirement-kinds-01MAAC7F/tasks/WP01-packs-contract-requirement-kinds.md
+- id: e-006
+  kind: file
+  path: kitty-specs/requirement-kinds-01MAAC7F/tasks/WP02-domain-and-storage.md
+- id: e-007
+  kind: file
+  path: kitty-specs/requirement-kinds-01MAAC7F/tasks/WP03-charter-contract-and-reads.md
+- id: e-008
+  kind: file
+  path: kitty-specs/requirement-kinds-01MAAC7F/tasks/WP04-canonical-examples-and-refusals.md
+- id: e-009
+  kind: file
+  path: kitty-specs/requirement-kinds-01MAAC7F/tasks/WP05-records-and-docs.md
+- id: e-010
+  kind: file
+  path: kitty-specs/requirement-kinds-01MAAC7F/status.events.jsonl
+- id: e-011
+  kind: event_range
+  path: kitty-specs/requirement-kinds-01MAAC7F/status.events.jsonl
+  range: 01MAAT3FK4QCBBKQMKCDYMQ12E
+- id: e-012
+  kind: event_range
+  path: kitty-specs/requirement-kinds-01MAAC7F/status.events.jsonl
+  range: 01MAAJK2B21ZRHDNRT0GEVX7QT
+- id: e-013
+  kind: event_range
+  path: kitty-specs/requirement-kinds-01MAAC7F/status.events.jsonl
+  range: 01MAAH32H8QGYDWEAVPR4HVVFK
+- id: e-014
+  kind: event_range
+  path: kitty-specs/requirement-kinds-01MAAC7F/status.events.jsonl
+  range: 01MAAT1KGJ4RCHDY0GYX7GNB7A
+- id: e-015
+  kind: event_range
+  path: kitty-specs/requirement-kinds-01MAAC7F/status.events.jsonl
+  range: 01MAATA1QRHHJHKM29D17J2AQR
+- id: e-016
+  kind: event_range
+  path: kitty-specs/requirement-kinds-01MAAC7F/status.events.jsonl
+  range: 01MAAT7K5DR95ZYA2Q018ZHST9
+- id: e-017
+  kind: event_range
+  path: kitty-specs/requirement-kinds-01MAAC7F/status.events.jsonl
+  range: 01MAATAS967YG16JVS1BDQE6YW
+- id: e-018
+  kind: event_range
+  path: kitty-specs/requirement-kinds-01MAAC7F/status.events.jsonl
+  range: 01MAAT1KGJ4RCHDY0GYX7GNB7A
+- id: e-019
+  kind: event_range
+  path: kitty-specs/requirement-kinds-01MAAC7F/status.events.jsonl
+  range: 01MAATA1QRHHJHKM29D17J2AQR
+- id: e-020
+  kind: event_range
+  path: kitty-specs/requirement-kinds-01MAAC7F/status.events.jsonl
+  range: 01MAAT7K5DR95ZYA2Q018ZHST9
+- id: e-021
+  kind: event_range
+  path: kitty-specs/requirement-kinds-01MAAC7F/status.events.jsonl
+  range: 01MAATAS967YG16JVS1BDQE6YW
+- id: e-022
+  kind: file
+  path: kitty-specs/requirement-kinds-01MAAC7F/analysis-report.md
+generator_version: '1.0'
+provenance_history: []
