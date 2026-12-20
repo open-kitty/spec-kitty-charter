@@ -2,8 +2,8 @@
 title: "ADR-0044: Mission types consolidated into one sanitized shape"
 description: One mission-type file per type holds its steps as sub-items, with Markdown prompt and guideline companions; eight file families retired; a missions module.
 doc_status: active
-updated: 2026-12-18T00:00:00Z
-decision_status: Accepted (2026-10-31), with Amendments 2026-11-05 (ADR-0064), 2026-11-13 (ADR-0077) and 2026-12-17 (ADR-0089, accepted 2026-12-18); decisions 3 to 6 superseded in part by ADR-0050 (2026-11-02)
+updated: 2026-12-20T00:00:00Z
+decision_status: Accepted (2026-10-31), with Amendments 2026-11-05 (ADR-0064), 2026-11-13 (ADR-0077), 2026-12-17 (ADR-0089, accepted 2026-12-18) and 2026-12-20 (ADR-0092); decisions 3 to 6 superseded in part by ADR-0050 (2026-11-02)
 decision_date: '2026-10-30'
 type: ADR
 kind: ADR
@@ -15,6 +15,7 @@ related:
   - adr/0036-round-trip-fidelity-is-equality-of-meaning
   - adr/0035-charter-artifact-interface-lives-in-the-kernel
   - adr/0032-steps-name-roles-and-profile-selection-order
+  - adr/0092-a-mission-type-declares-its-requirement-kinds
 audience:
   - profile: charter-service-contributor
     guidance_text: Read this before changing how a mission type or its steps are read, written, validated or modelled, or before touching the missions module.
@@ -132,6 +133,15 @@ its relation to Work Packages. The original text stands, and decision 3 is annot
   ([ADR-0089](/adr/0089-the-mission-type-references-its-work-package-lifecycle/) decisions 1 to 7). The field names
   are proposed there; the schema work names them. No `submachine` field is added.
 
+### Amendment 2026-12-20 (ADR-0092): a mission type declares its requirement kinds
+
+[ADR-0092](/adr/0092-a-mission-type-declares-its-requirement-kinds/) was accepted on 2026-12-20 (Architect). It adds a
+field to the closed shape. The original text stands, and decision 3 is annotated:
+
+- decision 3: the mission type gains an optional top-level `requirement_kinds`, beside `requires_substantive_spec`: a
+  list of kinds, each `{prefix, term, coverage}`. Absent means the type has no requirement kinds, and an empty list is
+  refused. The rules are ADR-0092's.
+
 ## Context
 
 Issue #194 asks the whole-pack round trip to cover the mission tier. At `openPacksRef` `5df92a5d` three packs hold it
@@ -214,6 +224,10 @@ artifacts live on the mission step only. A mission type is a pack-manifest const
 *Amended 2026-12-17 ([ADR-0089](/adr/0089-the-mission-type-references-its-work-package-lifecycle/) decisions 1 to 7, accepted 2026-12-18): the type gains an optional `work_package_lifecycle`, and a step an
 optional `work_package_moves` and `completes_when`. The tables below do not list them yet; the schema work adds them
 with the field names it settles.*
+
+*Amended 2026-12-20 ([ADR-0092](/adr/0092-a-mission-type-declares-its-requirement-kinds/) decisions 1 to 3): the type
+gains an optional top-level `requirement_kinds`, a list of `{prefix, term, coverage}` beside
+`requires_substantive_spec`; absent means none, and an empty list is refused. The table below does not list it.*
 
 `contracts/packs/schemas/mission-type.schema.json`, closed at every level:
 

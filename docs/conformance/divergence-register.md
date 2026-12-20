@@ -2,7 +2,7 @@
 title: Divergence register
 description: The single register of every deliberate difference between the charter service and core, each with a stable id, the ruling behind it and the case or evidence that pins it.
 doc_status: draft
-updated: 2026-12-13T00:00:00Z
+updated: 2026-12-20T00:00:00Z
 type: API
 kind: Reference
 related:
@@ -824,6 +824,18 @@ over to the service. Core paths are at spec-kitty `c678037c`.
 - **Status:** open, since 2026-11-13
 - **Evidence:**
   - Charter: planted plants `r32-mission-step-unlinked`, `r33-authored-action-sequence` and `r34-authored-template-set`; `contracts/packs/schemas/charter.schema.json`
+
+### DIV-506: The requirement kinds of a mission type
+
+- **Core:** Keys a Mission's requirement kinds on the mission type's id: the base FR, NFR, C and SC for every type, and DR, AR and QR added for research (`src/specify_cli/requirement_mapping/grammar.py` `_kinds_for`); which kinds gate finalization is keyed the same way (`src/specify_cli/cli/commands/agent/mission_finalize_validation.py`). It does not read a mission type's `requirement_kinds` field.
+- **Service:** Validates and serves the kinds a mission type declares in `requirement_kinds` (`prefix`, `term`, `coverage`), as `requirementKinds` on the mission-type reads. Absent means none, never a default set, and an empty list is refused.
+- **Rationale:** Behavior follows the declared definition: names of kinds of work belong to whoever defines the Mission Type, not to coordination (wayfinder INV-01). Charter establishes, validates and serves the declaration; checking a specification against it stays Core's.
+- **Ruling:** [ADR-0092](/adr/0092-a-mission-type-declares-its-requirement-kinds/)
+- **Status:** open, since 2026-12-20. Core adopts in its 4.0 release work, after Saving Grace and not as part of it (design section 9, item 3; ADR-0092, Consequences); the research document-structure rule stays Core's interim ([open-packs#412](https://github.com/open-kitty/open-packs/issues/412)).
+- **Evidence:**
+  - Core: `src/specify_cli/requirement_mapping/grammar.py:68-89` (`_kinds_for`); `src/specify_cli/cli/commands/agent/mission_finalize_validation.py:81-83` and `:720`, at `75477148`
+  - Charter: `contracts/packs/schemas/mission-type.schema.json` (`requirement_kinds`, `RequirementKind`); `service/missions/src/main/java/ai/speckitty/charter/missions/domain/MissionType.java`
+  - Charter: `kitty-specs/requirement-kinds-01MAAC7F/design.md`, sections 3, 4, 8 and 9
 
 ## Registration (DIV-601..699, ADR-0065)
 
