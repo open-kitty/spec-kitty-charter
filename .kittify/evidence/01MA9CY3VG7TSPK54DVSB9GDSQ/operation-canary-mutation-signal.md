@@ -237,13 +237,28 @@ ban (`PackCommitStore` and `StorageRootLocations` carry #281 and #657-era growth
 
 ## 7. Alternatives for frequency and scope (evidence-informed)
 
-| Option | What it keeps | What it loses | Evidence |
+PR #817 (open, unmerged, head `90beeb81`) adds an ADR-0062 amendment headed "Evidence for Operation Canary, not a
+decision". It names three options: (a) the run as it is; (b) report-only, with no floor and no alert, its survivors
+feeding targeted reviews; (c) dispatch only. It also treats removing `infra.storage` as a narrowed form of (a). The
+same PR would permit targeted, triaged PIT runs in undertakings, replacing the 2026-11-20 ban. Its storage figures for
+19 Dec (89.7 %, 245 survived and 181 uncovered of 4,136) agree with this Op's reading. I read #817 as evidence only and
+did not comment on it.
+
+**What the evidence says about each option:**
+
+| Option | What it keeps | What it loses | Verdict on the evidence |
 |---|---|---|---|
-| A. Status quo (weekly, all modules, floors) | The "tests still run" backstop | Nothing new; churn continues. Likely red runs on activations, pack-doctor and routing from scope artefacts | Section 2; 14 amendments |
-| B. Weekly floors for small modules; storage taken out to manual dispatch (Forward Bearings R5) | Cheap backstop | Measurement of the riskiest code (crash repair, locks, cleanup). R5's "already gated" premise is false. | Section 2 storage table |
-| C. **Weekly floors kept as the backstop + a triaged, delta-reported review on a fixed cadence (e.g. monthly) + storage run on change** (path trigger or a scheduled job that skips when `infra/storage/**` is unchanged) **and before each GitHub release** | Backstop, a signal that gets read, storage measured when it moves | Some runner time; needs an owner | Recommended. Follows ADR-0062's own rule: "the run follows the cadence its findings are triaged at". |
-| D. Report-only (no floors) | Less churn | The only enforced test-adequacy threshold in the repository (JaCoCo and Sonar report only) | Opposed lens; `build-logic` has no coverage gate |
-| E. Retire | Runner time | The signal that found #386 and today's storage gaps | Not supported by the evidence |
+| **(a) As it is** (weekly, every module, floors and alert) | The coarse backstop: a module that stops testing, or loses a large block of tests, turns the run red | Nothing about the signal improves. The next red runs are likely to be scope artefacts (activations margin 9 mutants, pack-doctor 2, routing 2), which bring churn without a test-quality regression. Green reports stay unread. | Acceptable only with an owner and a delta (recommendations 5–7). On its own it is the arrangement that has produced no action since 20 Nov. |
+| **(a) narrowed: `infra.storage` out** (Forward Bearings R5) | Runner time (29–41 % per run) and shard churn | Measurement of the code that holds the consequential survivors: crash repair, lock release, failure cleanup. Its premise ("already gated per PR") is false for those paths. | Not supported. If storage leaves the weekly run, it should be for cost against value, with an automatic run on change and before release. Manual-only will not happen. |
+| **(b) Report-only, survivors feeding targeted reviews** | It matches where every useful outcome came from (survivors read in context), and it ends the floor and shard churn | The floors: the only *enforced* test-adequacy threshold (no JaCoCo or Sonar gate). However, the summary script already fails, and the alert fires, when a listed module or group has no report (ADR-0062, 2026-11-12 amendment). The "tests stopped running" backstop can survive without floors if that check and its alert stay. What is lost is detection of a large deletion of tests that still run. | **Viable, and the closest fit to the evidence, on two conditions.** First, keep the no-report check and its alert. Second, give the report an owner and a delta; otherwise "feeding targeted reviews" means nobody reads it. |
+| **(c) Dispatch only** | All scheduled runner time and churn | Drift visibility: the activations slide from 103 to 9 mutants of margin was visible only to a full run. The consequential storage gaps sit in code no current undertaking is changing, so targeted runs would not find them. Per the opposed lens, a manual-only run tends not to happen. | Not recommended as the only arrangement. It is sufficient only if targeted runs (#817) are routine and a periodic full sweep still happens, for example before each GitHub release. |
+| **(d) Recommended composite: (b) or (a), plus a cadence matched to triage** | Weekly or monthly full run, with the no-report alert. Floors optional, at the Operator's choice. A delta report against a durable equivalents and accepted record. A named triage owner per run or per month. Storage included, or run on change and before each release. Targeted runs per #817 for changed code. | Some runner time; an owner's time | Follows ADR-0062's own rule: "the run follows the cadence its findings are triaged at". Its value depends on the triage, not on the frequency. |
+| (e) Retire | Runner time | The signal that found #386 and today's storage and profile gaps | Not supported |
+
+**Between (a) and (b),** the evidence does not decide. Floors have turned a run red once, on a mis-set floor. Their
+margins hide single gaps, and they will soon turn runs red on scope artefacts. The case for keeping them is deterrence
+and a hard threshold, which six weeks of history cannot measure. If floors stay, fix the scope artefacts first
+(recommendation 7); otherwise the first red runs will teach people to ignore them.
 
 Whatever the cadence, it should follow triage capacity, not the reverse. No mutation-score target is recommended.
 
@@ -269,10 +284,12 @@ Whatever the cadence, it should follow triage capacity, not the reverse. No muta
 
 1. Who triages a green report's survivors, and at what cadence (recommendation 5)? Without an owner, every other choice
    is moot.
-2. Does the 2026-11-20 ban stay absolute, or is there a sanctioned narrowed-and-triaged run (recommendation 8)? Does it
-   cover research Ops (section 1, judgement call)?
-3. Forward Bearings R5 (take `infra.storage` out of the weekly run): decide it on cost against value, not on "already
-   gated", which does not hold. Option C keeps storage measured on change and before release.
+2. Whether to land #817's targeted-run amendment (recommendation 8), which the evidence supports, with a durable triage
+   record. Until it lands, whether the 2026-11-20 ban covers research Ops (section 1, judgement call). #817 states its
+   disposition is relayed and "not confirmed in a public record".
+3. Among #817's options: (b) report-only fits the evidence if the no-report alert and an owned delta stay. (a) needs
+   the same owner and delta, and a fix for scope artefacts first. (c) alone loses drift visibility. Decide Forward
+   Bearings R5 (take `infra.storage` out) on cost against value, not on "already gated", which does not hold.
 4. How to handle scope artefacts before they turn the run red: cross-module credit, or adapter exclusion
    (recommendation 7). activations has 9 mutants of margin, and pack-doctor and routing have 2.
 5. Whether to commission the Charter fixes in section 6 (1–4) as a Mission or as Ops. The storage items are
