@@ -1,0 +1,39 @@
+missions {'KILLED': 141, 'NO_COVERAGE': 30, 'SURVIVED': 8}
+NO_COVERAGE	MissionType	content	153	EmptyObjectReturnValsMutator	replaced return value with Optional.empty for ai/speckitty/charter/missions/domain/MissionType::content
+NO_COVERAGE	MissionType	description	135	EmptyObjectReturnValsMutator	replaced return value with Optional.empty for ai/speckitty/charter/missions/domain/MissionType::description
+SURVIVED	MissionType	hashCode	268	PrimitiveReturnsMutator	replaced int return with 0 for ai/speckitty/charter/missions/domain/MissionType::hashCode
+NO_COVERAGE	MissionType	packId	110	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/missions/domain/MissionType::packId
+NO_COVERAGE	MissionType	pathConventions	171	EmptyObjectReturnValsMutator	replaced return value with Optional.empty for ai/speckitty/charter/missions/domain/MissionType::pathConventions
+NO_COVERAGE	MissionType	requiresSubstantiveSpec	162	BooleanFalseReturnValsMutator	replaced boolean return with false for ai/speckitty/charter/missions/domain/MissionType::requiresSubstantiveSpec
+NO_COVERAGE	MissionType	requiresSubstantiveSpec	162	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/missions/domain/MissionType::requiresSubstantiveSpec
+NO_COVERAGE	MissionType	schemaVersion	115	EmptyObjectReturnValsMutator	replaced return value with Optional.empty for ai/speckitty/charter/missions/domain/MissionType::schemaVersion
+NO_COVERAGE	MissionType	stepModelTier	226	EmptyObjectReturnValsMutator	replaced return value with Optional.empty for ai/speckitty/charter/missions/domain/MissionType::stepModelTier
+NO_COVERAGE	MissionType	stepRole	221	EmptyObjectReturnValsMutator	replaced return value with Optional.empty for ai/speckitty/charter/missions/domain/MissionType::stepRole
+NO_COVERAGE	MissionType	title	144	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/missions/domain/MissionType::title
+NO_COVERAGE	MissionType	toString	273	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/missions/domain/MissionType::toString
+NO_COVERAGE	Lifecycle	description	154	EmptyObjectReturnValsMutator	replaced return value with Optional.empty for ai/speckitty/charter/missions/domain/Lifecycle::description
+NO_COVERAGE	Lifecycle	equals	315	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	Lifecycle	equals	315	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	Lifecycle	equals	315	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	Lifecycle	equals	315	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/missions/domain/Lifecycle::equals
+NO_COVERAGE	Lifecycle	hashCode	320	PrimitiveReturnsMutator	replaced int return with 0 for ai/speckitty/charter/missions/domain/Lifecycle::hashCode
+NO_COVERAGE	Lifecycle	id	124	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/missions/domain/Lifecycle::id
+NO_COVERAGE	Lifecycle	initial	172	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/missions/domain/Lifecycle::initial
+NO_COVERAGE	Lifecycle	label	149	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/missions/domain/Lifecycle::label
+NO_COVERAGE	Lifecycle	localId	139	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/missions/domain/Lifecycle::localId
+NO_COVERAGE	Lifecycle	packId	134	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/missions/domain/Lifecycle::packId
+NO_COVERAGE	Lifecycle	schemaVersion	144	EmptyObjectReturnValsMutator	replaced return value with Optional.empty for ai/speckitty/charter/missions/domain/Lifecycle::schemaVersion
+NO_COVERAGE	Lifecycle	states	181	EmptyObjectReturnValsMutator	replaced return value with Collections.emptyList for ai/speckitty/charter/missions/domain/Lifecycle::states
+NO_COVERAGE	Lifecycle	title	163	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/missions/domain/Lifecycle::title
+NO_COVERAGE	Lifecycle	toString	325	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/missions/domain/Lifecycle::toString
+SURVIVED	GuardReference	crossPack	84	BooleanFalseReturnValsMutator	replaced boolean return with false for ai/speckitty/charter/missions/domain/GuardReference::crossPack
+SURVIVED	GuardReference	parse	68	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	ExpectedArtifact	isRelativeInside	93	ConditionalsBoundaryMutator	changed conditional boundary
+NO_COVERAGE	MissionType$Builder	pathConventions	382	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/missions/domain/MissionType$Builder::pathConventions
+NO_COVERAGE	MissionType$Builder	requiresSubstantiveSpec	371	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/missions/domain/MissionType$Builder::requiresSubstantiveSpec
+SURVIVED	SubstepCandidate	&lt;init&gt;	65	VoidMethodCallMutator	removed call to ai/speckitty/charter/kernel/validation/ModularRuleset::guard
+SURVIVED	SubstepCandidate	parse	78	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	SubstepCandidate	parse	76	VoidMethodCallMutator	removed call to ai/speckitty/charter/kernel/validation/ModularRuleset::guard
+NO_COVERAGE	GuardEntry	&lt;init&gt;	28	NegateConditionalsMutator	negated conditional
+SURVIVED	GuardEntry	blocks	39	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/missions/domain/GuardEntry::blocks
+NO_COVERAGE	LifecycleTransition	describe	44	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/missions/domain/LifecycleTransition::describe

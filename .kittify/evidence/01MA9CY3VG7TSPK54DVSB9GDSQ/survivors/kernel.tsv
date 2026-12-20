@@ -1,0 +1,186 @@
+kernel {'SURVIVED': 48, 'KILLED': 734, 'NO_COVERAGE': 137, 'TIMED_OUT': 8}
+SURVIVED	Pep440Range	addCandidateTexts	255	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	Pep440Range	addCandidateTexts	250	NegateConditionalsMutator	negated conditional
+SURVIVED	Pep440Range	addCandidateTexts	255	NegateConditionalsMutator	negated conditional
+SURVIVED	Pep440Range	addCandidateTexts	262	VoidMethodCallMutator	removed call to java/util/Optional::ifPresent
+SURVIVED	Pep440Range	candidates	226	MathMutator	Replaced integer addition with subtraction
+SURVIVED	Pep440Range	compareRelease	365	ConditionalsBoundaryMutator	changed conditional boundary
+NO_COVERAGE	Pep440Range	isVersion	69	BooleanFalseReturnValsMutator	replaced boolean return with false for ai/speckitty/charter/kernel/domain/Pep440Range::isVersion
+NO_COVERAGE	Pep440Range	isVersion	69	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/kernel/domain/Pep440Range::isVersion
+SURVIVED	Pep440Range	lambda$candidates$0	224	PrimitiveReturnsMutator	replaced int return with 0 for ai/speckitty/charter/kernel/domain/Pep440Range::lambda$candidates$0
+NO_COVERAGE	Pep440Range	lambda$compile$1	160	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/Pep440Range::lambda$compile$1
+NO_COVERAGE	MarkdownScanner	closes	280	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	MarkdownScanner	closes	281	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/kernel/markdown/MarkdownScanner::closes
+SURVIVED	MarkdownScanner	heading	290	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	MarkdownScanner	heading	295	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	MarkdownScanner	heading	299	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	MarkdownScanner	heading	299	NegateConditionalsMutator	negated conditional
+SURVIVED	MarkdownScanner	headingProblem	244	EmptyObjectReturnValsMutator	replaced return value with Optional.empty for ai/speckitty/charter/kernel/markdown/MarkdownScanner::headingProblem
+SURVIVED	MarkdownScanner	isDeeperHeading	370	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	MarkdownScanner	isDeeperHeading	375	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	MarkdownScanner	isDeeperHeading	375	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	MarkdownScanner	isDeeperHeading	370	NegateConditionalsMutator	negated conditional
+SURVIVED	MarkdownScanner	isDeeperHeading	375	NegateConditionalsMutator	negated conditional
+SURVIVED	MarkdownScanner	isDeeperHeading	375	NegateConditionalsMutator	negated conditional
+SURVIVED	MarkdownScanner	isDeeperHeading	377	NegateConditionalsMutator	negated conditional
+SURVIVED	MarkdownScanner	isDeeperHeading	377	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	MarkdownScanner	isDeeperHeading	377	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	MarkdownScanner	isDeeperHeading	371	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/kernel/markdown/MarkdownScanner::isDeeperHeading
+SURVIVED	MarkdownScanner	opener	266	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	MarkdownScanner	opener	266	NegateConditionalsMutator	negated conditional
+SURVIVED	MarkdownScanner	unambiguousTitle	322	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	Relationship	applies	278	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/Relationship::applies
+NO_COVERAGE	Relationship	enhancesSame	360	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/Relationship::enhancesSame
+NO_COVERAGE	Relationship	enhancesStep	347	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/Relationship::enhancesStep
+NO_COVERAGE	Relationship	fromPack	462	EmptyObjectReturnValsMutator	replaced return value with Optional.empty for ai/speckitty/charter/kernel/domain/Relationship::fromPack
+NO_COVERAGE	Relationship	fromReference	480	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/Relationship::fromReference
+SURVIVED	Relationship	hashCode	572	MathMutator	Replaced integer addition with subtraction
+NO_COVERAGE	Relationship	implementedBy	420	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/Relationship::implementedBy
+NO_COVERAGE	Relationship	instantiates	314	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/Relationship::instantiates
+NO_COVERAGE	Relationship	qualified	220	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/Relationship::qualified
+NO_COVERAGE	Relationship	reconcilesTension	385	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/Relationship::reconcilesTension
+NO_COVERAGE	Relationship	refines	325	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/Relationship::refines
+NO_COVERAGE	Relationship	rejects	408	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/Relationship::rejects
+NO_COVERAGE	Relationship	requiresAsset	243	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/Relationship::requiresAsset
+NO_COVERAGE	Relationship	scope	290	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/Relationship::scope
+NO_COVERAGE	Relationship	specializesFrom	336	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/Relationship::specializesFrom
+NO_COVERAGE	Relationship	suggests	267	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/Relationship::suggests
+NO_COVERAGE	Relationship	tension	397	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/Relationship::tension
+NO_COVERAGE	Relationship	toString	577	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/kernel/domain/Relationship::toString
+NO_COVERAGE	Relationship	vocabulary	303	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/Relationship::vocabulary
+SURVIVED	EntityTags	anyMember	79	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	EntityTags	isQuoted	126	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	EntityTags	nextMember	112	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	EntityTags	nextMember	115	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	IdentifierGrammar	cap	169	ConditionalsBoundaryMutator	changed conditional boundary
+NO_COVERAGE	KindRef	agentProfile	152	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/KindRef::agentProfile
+NO_COVERAGE	KindRef	antiPattern	193	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/KindRef::antiPattern
+NO_COVERAGE	KindRef	asset	203	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/KindRef::asset
+NO_COVERAGE	KindRef	equals	269	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	KindRef	equals	269	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	KindRef	equals	269	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	KindRef	equals	269	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/kernel/domain/KindRef::equals
+NO_COVERAGE	KindRef	glossaryContext	162	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/KindRef::glossaryContext
+NO_COVERAGE	KindRef	guard	233	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/KindRef::guard
+NO_COVERAGE	KindRef	hashCode	274	PrimitiveReturnsMutator	replaced int return with 0 for ai/speckitty/charter/kernel/domain/KindRef::hashCode
+NO_COVERAGE	KindRef	lambda$toString$0	279	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/kernel/domain/KindRef::lambda$toString$0
+NO_COVERAGE	KindRef	lifecycle	243	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/KindRef::lifecycle
+NO_COVERAGE	KindRef	paradigm	132	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/KindRef::paradigm
+NO_COVERAGE	KindRef	stepEnhancement	253	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/KindRef::stepEnhancement
+NO_COVERAGE	KindRef	styleguide	112	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/KindRef::styleguide
+NO_COVERAGE	KindRef	tactic	102	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/KindRef::tactic
+NO_COVERAGE	KindRef	template	213	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/KindRef::template
+NO_COVERAGE	KindRef	term	173	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/KindRef::term
+NO_COVERAGE	KindRef	toString	279	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/kernel/domain/KindRef::toString
+NO_COVERAGE	KindRef	toolguide	122	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/KindRef::toolguide
+SURVIVED	PromptSlots$MarkerScan	next	215	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	PromptSlots$MarkerScan	next	221	MathMutator	Replaced integer addition with subtraction
+SURVIVED	PromptSlots$MarkerScan	next	222	MathMutator	Replaced integer addition with subtraction
+SURVIVED	MarkdownLines	blockProblem	53	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	MarkdownLines	headingProblem	28	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	MarkdownLines	headingProblem	28	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	PromptSlots	bounded	146	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	PromptSlots	trim	157	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	Pep440	parse	91	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	PackQualifiedReference	refusal	68	ConditionalsBoundaryMutator	changed conditional boundary
+NO_COVERAGE	PackQualifiedReference	typed	107	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/PackQualifiedReference::typed
+SURVIVED	Pep440Range$Parsed	parse	415	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	Pep440Range$Parsed	parse	417	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	SlotId	fits	84	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	SlotId	fits	85	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	EndpointRule	overridesSourceReason	131	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	EndpointRule	overridesSourceReason	131	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	Urn	compareTo	77	PrimitiveReturnsMutator	replaced int return with 0 for ai/speckitty/charter/kernel/domain/Urn::compareTo
+NO_COVERAGE	Urn	missionType	72	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/Urn::missionType
+SURVIVED	Urn	parseBare	48	ConditionalsBoundaryMutator	changed conditional boundary
+NO_COVERAGE	CharterRefusal	of	155	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/CharterRefusal::of
+NO_COVERAGE	FacetReference	&lt;init&gt;	34	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	FacetReference	idRefusal	77	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/kernel/domain/guidance/FacetReference::idRefusal
+NO_COVERAGE	FacetReference	isFacetId	67	ConditionalsBoundaryMutator	changed conditional boundary
+NO_COVERAGE	FacetReference	isFacetId	67	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	FacetReference	isFacetId	67	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	FacetReference	isFacetId	67	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/kernel/domain/guidance/FacetReference::isFacetId
+NO_COVERAGE	FacetReference	lambda$written$0	86	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/kernel/domain/guidance/FacetReference::lambda$written$0
+NO_COVERAGE	FacetReference	parse	49	ConditionalsBoundaryMutator	changed conditional boundary
+NO_COVERAGE	FacetReference	parse	57	MathMutator	Replaced integer addition with subtraction
+NO_COVERAGE	FacetReference	parse	49	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	FacetReference	parse	53	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	FacetReference	parse	50	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/guidance/FacetReference::parse
+NO_COVERAGE	FacetReference	parse	57	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/guidance/FacetReference::parse
+NO_COVERAGE	FacetReference	written	86	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/kernel/domain/guidance/FacetReference::written
+NO_COVERAGE	Considerations	&lt;init&gt;	86	VoidMethodCallMutator	removed call to java/util/Map::forEach
+NO_COVERAGE	Considerations	danglingAddresses	121	VoidMethodCallMutator	removed call to java/util/Collection::forEach
+NO_COVERAGE	Considerations	danglingAddresses	124	VoidMethodCallMutator	removed call to java/util/Collection::forEach
+NO_COVERAGE	Considerations	danglingAddresses	127	EmptyObjectReturnValsMutator	replaced return value with Collections.emptyList for ai/speckitty/charter/kernel/domain/guidance/Considerations::danglingAddresses
+NO_COVERAGE	Considerations	isEmpty	100	BooleanFalseReturnValsMutator	replaced boolean return with false for ai/speckitty/charter/kernel/domain/guidance/Considerations::isEmpty
+NO_COVERAGE	Considerations	isEmpty	100	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/kernel/domain/guidance/Considerations::isEmpty
+NO_COVERAGE	Considerations	lambda$danglingAddresses$0	121	VoidMethodCallMutator	removed call to java/util/List::forEach
+NO_COVERAGE	Considerations	lambda$danglingAddresses$1	121	VoidMethodCallMutator	removed call to java/util/Optional::ifPresent
+NO_COVERAGE	Considerations	lambda$danglingAddresses$2	124	VoidMethodCallMutator	removed call to java/util/List::forEach
+NO_COVERAGE	Considerations	lambda$danglingAddresses$3	126	VoidMethodCallMutator	removed call to java/util/stream/Stream::forEach
+NO_COVERAGE	Considerations	lambda$danglingAddresses$4	125	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	Considerations	lambda$danglingAddresses$4	125	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/kernel/domain/guidance/Considerations::lambda$danglingAddresses$4
+NO_COVERAGE	Considerations	lambda$new$0	87	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	Considerations	section	110	EmptyObjectReturnValsMutator	replaced return value with Collections.emptyList for ai/speckitty/charter/kernel/domain/guidance/Considerations::section
+SURVIVED	RelationType	derived	77	BooleanFalseReturnValsMutator	replaced boolean return with false for ai/speckitty/charter/kernel/domain/RelationType::derived
+SURVIVED	MarkdownScanner$FenceTracker	fenced	155	BooleanFalseReturnValsMutator	replaced boolean return with false for ai/speckitty/charter/kernel/markdown/MarkdownScanner$FenceTracker::fenced
+SURVIVED	EndpointRule$Fault	message	56	ConditionalsBoundaryMutator	changed conditional boundary
+NO_COVERAGE	Fingerprint	add	43	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/Fingerprint::add
+NO_COVERAGE	Fingerprint	add	53	VoidMethodCallMutator	removed call to java/security/MessageDigest::update
+NO_COVERAGE	Fingerprint	add	54	VoidMethodCallMutator	removed call to java/security/MessageDigest::update
+NO_COVERAGE	Fingerprint	add	55	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/Fingerprint::add
+NO_COVERAGE	Fingerprint	sha256	33	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/Fingerprint::sha256
+NO_COVERAGE	Fingerprint	value	64	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/kernel/domain/Fingerprint::value
+NO_COVERAGE	PackDescriptor	&lt;init&gt;	220	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	PackDescriptor	artifactSettledTwice	236	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	PackDescriptor	artifactSettledTwice	237	EmptyObjectReturnValsMutator	replaced return value with Optional.empty for ai/speckitty/charter/kernel/domain/PackDescriptor::artifactSettledTwice
+NO_COVERAGE	PackDescriptor	identity	245	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/kernel/domain/PackDescriptor::identity
+NO_COVERAGE	PackDescriptor	identity	247	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/kernel/domain/PackDescriptor::identity
+NO_COVERAGE	KindTypes	lambda$leafOf$1	73	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/KindTypes::lambda$leafOf$1
+NO_COVERAGE	Consideration$Basis	fromToken	58	EmptyObjectReturnValsMutator	replaced return value with Optional.empty for ai/speckitty/charter/kernel/domain/guidance/Consideration$Basis::fromToken
+NO_COVERAGE	Consideration$Basis	lambda$fromToken$0	59	BooleanFalseReturnValsMutator	replaced boolean return with false for ai/speckitty/charter/kernel/domain/guidance/Consideration$Basis::lambda$fromToken$0
+NO_COVERAGE	Consideration$Basis	lambda$fromToken$0	59	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/kernel/domain/guidance/Consideration$Basis::lambda$fromToken$0
+NO_COVERAGE	Consideration$Basis	token	48	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/kernel/domain/guidance/Consideration$Basis::token
+NO_COVERAGE	PackLevel	fromToken	37	EmptyObjectReturnValsMutator	replaced return value with Optional.empty for ai/speckitty/charter/kernel/domain/PackLevel::fromToken
+NO_COVERAGE	PackLevel	lambda$fromToken$0	37	BooleanFalseReturnValsMutator	replaced boolean return with false for ai/speckitty/charter/kernel/domain/PackLevel::lambda$fromToken$0
+NO_COVERAGE	PackLevel	lambda$fromToken$0	37	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/kernel/domain/PackLevel::lambda$fromToken$0
+NO_COVERAGE	PackLevel	token	27	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/kernel/domain/PackLevel::token
+NO_COVERAGE	Considerations$Section	fromToken	73	EmptyObjectReturnValsMutator	replaced return value with Optional.empty for ai/speckitty/charter/kernel/domain/guidance/Considerations$Section::fromToken
+NO_COVERAGE	Considerations$Section	lambda$fromToken$0	74	BooleanFalseReturnValsMutator	replaced boolean return with false for ai/speckitty/charter/kernel/domain/guidance/Considerations$Section::lambda$fromToken$0
+NO_COVERAGE	Considerations$Section	lambda$fromToken$0	74	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/kernel/domain/guidance/Considerations$Section::lambda$fromToken$0
+NO_COVERAGE	Considerations$Section	token	63	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/kernel/domain/guidance/Considerations$Section::token
+NO_COVERAGE	ApplicabilityCondition$Mode	fromToken	48	EmptyObjectReturnValsMutator	replaced return value with Optional.empty for ai/speckitty/charter/kernel/domain/guidance/ApplicabilityCondition$Mode::fromToken
+NO_COVERAGE	ApplicabilityCondition$Mode	lambda$fromToken$0	49	BooleanFalseReturnValsMutator	replaced boolean return with false for ai/speckitty/charter/kernel/domain/guidance/ApplicabilityCondition$Mode::lambda$fromToken$0
+NO_COVERAGE	ApplicabilityCondition$Mode	lambda$fromToken$0	49	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/kernel/domain/guidance/ApplicabilityCondition$Mode::lambda$fromToken$0
+NO_COVERAGE	ApplicabilityCondition$Mode	token	38	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/kernel/domain/guidance/ApplicabilityCondition$Mode::token
+NO_COVERAGE	ScopeMissingException	&lt;init&gt;	38	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	ScopeMissingException	reason	58	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/kernel/transport/ScopeMissingException::reason
+NO_COVERAGE	ScopeMissingException	scopes	49	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/kernel/transport/ScopeMissingException::scopes
+NO_COVERAGE	CharterArtifact	urn	123	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/CharterArtifact::urn
+NO_COVERAGE	CharterArtifact	writtenApplicability	104	EmptyObjectReturnValsMutator	replaced return value with Collections.emptyList for ai/speckitty/charter/kernel/domain/CharterArtifact::writtenApplicability
+NO_COVERAGE	CharterArtifact	writtenReferences	81	EmptyObjectReturnValsMutator	replaced return value with Collections.emptyList for ai/speckitty/charter/kernel/domain/CharterArtifact::writtenReferences
+NO_COVERAGE	RefusalCode	notFound	374	BooleanFalseReturnValsMutator	replaced boolean return with false for ai/speckitty/charter/kernel/domain/RefusalCode::notFound
+NO_COVERAGE	RefusalCode	notFound	374	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/kernel/domain/RefusalCode::notFound
+NO_COVERAGE	RefusalCode	token	361	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/kernel/domain/RefusalCode::token
+NO_COVERAGE	PromptSlots$Parse	faults	109	EmptyObjectReturnValsMutator	replaced return value with Collections.emptyList for ai/speckitty/charter/kernel/markdown/PromptSlots$Parse::faults
+NO_COVERAGE	PromptSlots$Parse	lambda$faults$0	109	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	PromptSlots$Parse	lambda$faults$0	109	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/kernel/markdown/PromptSlots$Parse::lambda$faults$0
+NO_COVERAGE	RetryLaterException	&lt;init&gt;	24	ConditionalsBoundaryMutator	changed conditional boundary
+NO_COVERAGE	RetryLaterException	&lt;init&gt;	24	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	RetryLaterException	retryAfterSeconds	36	PrimitiveReturnsMutator	replaced int return with 0 for ai/speckitty/charter/kernel/transport/RetryLaterException::retryAfterSeconds
+NO_COVERAGE	TermHolder	contextNotHeld	27	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/kernel/domain/TermHolder::contextNotHeld
+NO_COVERAGE	TermHolder	termNotHeld	39	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/kernel/domain/TermHolder::termNotHeld
+NO_COVERAGE	Allowances$Specified	&lt;init&gt;	73	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	Allowances$Specified	state	80	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/kernel/domain/guidance/Allowances$Specified::state
+NO_COVERAGE	PackOverride	&lt;init&gt;	27	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	PackOverride	&lt;init&gt;	30	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	MarkdownScanner$Refused	line	108	PrimitiveReturnsMutator	replaced int return with 0 for ai/speckitty/charter/kernel/markdown/MarkdownScanner$Refused::line
+NO_COVERAGE	RoleBearer	isRole	29	BooleanFalseReturnValsMutator	replaced boolean return with false for ai/speckitty/charter/kernel/domain/RoleBearer::isRole
+NO_COVERAGE	RoleBearer	isRole	29	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/kernel/domain/RoleBearer::isRole
+NO_COVERAGE	PackDependency	&lt;init&gt;	25	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	PackDependency	&lt;init&gt;	28	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	Consideration	&lt;init&gt;	82	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	PreconditionException	kind	43	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/transport/PreconditionException::kind
+NO_COVERAGE	Allowances$NoneDeclared	state	54	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/kernel/domain/guidance/Allowances$NoneDeclared::state
+NO_COVERAGE	Allowances$Unspecified	state	29	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/kernel/domain/guidance/Allowances$Unspecified::state
+NO_COVERAGE	PackPaths	none	34	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/kernel/domain/PackPaths::none

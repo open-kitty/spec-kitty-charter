@@ -1,0 +1,26 @@
+profiles {'KILLED': 314, 'SURVIVED': 18, 'NO_COVERAGE': 7}
+SURVIVED	ProfileField	lambda$collaboration$0	456	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/profiles/domain/resolution/ProfileField::lambda$collaboration$0
+SURVIVED	ProfileField	lambda$references$0	492	EmptyObjectReturnValsMutator	replaced return value with Collections.emptyMap for ai/speckitty/charter/profiles/domain/resolution/ProfileField::lambda$references$0
+SURVIVED	ProfileField	lambda$static$0	48	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/profiles/domain/resolution/ProfileField::lambda$static$0
+SURVIVED	ProfileField	lambda$static$10	87	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/profiles/domain/resolution/ProfileField::lambda$static$10
+SURVIVED	ProfileField	lambda$static$14	103	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/profiles/domain/resolution/ProfileField::lambda$static$14
+SURVIVED	ProfileField	lambda$static$2	55	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/profiles/domain/resolution/ProfileField::lambda$static$2
+SURVIVED	ProfileField	lambda$static$31	165	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/profiles/domain/resolution/ProfileField::lambda$static$31
+SURVIVED	ProfileField	lambda$static$33	173	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/profiles/domain/resolution/ProfileField::lambda$static$33
+SURVIVED	ProfileField	lambda$static$35	181	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/profiles/domain/resolution/ProfileField::lambda$static$35
+SURVIVED	ProfileField	lambda$static$36	183	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/profiles/domain/resolution/ProfileField::lambda$static$36
+SURVIVED	ProfileField	lambda$static$47	226	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/profiles/domain/resolution/ProfileField::lambda$static$47
+SURVIVED	ProfileField	lambda$static$48	229	VoidMethodCallMutator	removed call to java/util/List::forEach
+SURVIVED	ProfileField	lambda$static$8	79	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/profiles/domain/resolution/ProfileField::lambda$static$8
+SURVIVED	ProfileField	lambda$static$9	80	VoidMethodCallMutator	removed call to java/util/List::forEach
+NO_COVERAGE	ProfileField	loses	398	BooleanFalseReturnValsMutator	replaced boolean return with false for ai/speckitty/charter/profiles/domain/resolution/ProfileField::loses
+NO_COVERAGE	ProfileField	loses	404	BooleanFalseReturnValsMutator	replaced boolean return with false for ai/speckitty/charter/profiles/domain/resolution/ProfileField::loses
+SURVIVED	ProfileField	modeDefault	470	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/profiles/domain/resolution/ProfileField::modeDefault
+SURVIVED	ProfileField	rebased	363	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/profiles/domain/resolution/ProfileField::rebased
+NO_COVERAGE	ProfileField	selfReviewStep	497	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/profiles/domain/resolution/ProfileField::selfReviewStep
+SURVIVED	ProfileField	specializationContext	462	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/profiles/domain/resolution/ProfileField::specializationContext
+SURVIVED	AgentProfile	hashCode	618	PrimitiveReturnsMutator	replaced int return with 0 for ai/speckitty/charter/profiles/domain/AgentProfile::hashCode
+NO_COVERAGE	AgentProfile	toString	623	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/profiles/domain/AgentProfile::toString
+NO_COVERAGE	AgentProfile	writtenApplicability	434	EmptyObjectReturnValsMutator	replaced return value with Collections.emptyList for ai/speckitty/charter/profiles/domain/AgentProfile::writtenApplicability
+NO_COVERAGE	AgentProfile	writtenFor	589	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/profiles/domain/AgentProfile::writtenFor
+NO_COVERAGE	AgentProfile	writtenFor	593	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/profiles/domain/AgentProfile::writtenFor

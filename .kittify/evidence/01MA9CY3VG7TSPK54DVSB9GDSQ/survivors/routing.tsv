@@ -1,0 +1,6 @@
+routing {'KILLED': 74, 'SURVIVED': 5}
+SURVIVED	Checks	dateTime	52	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/routing/domain/Checks::dateTime
+SURVIVED	Checks	id	42	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/routing/domain/Checks::id
+SURVIVED	Checks	notNegative	71	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/routing/domain/Checks::notNegative
+SURVIVED	Checks	text	47	EmptyObjectReturnValsMutator	replaced return value with &quot;&quot; for ai/speckitty/charter/routing/domain/Checks::text
+SURVIVED	Checks	unit	66	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/routing/domain/Checks::unit
