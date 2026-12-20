@@ -37,7 +37,7 @@ other test may be red at any WP's hand-off.
 | T015 | Changelog fragment `contracts/charter/changes/2026-12-20-requirement-kinds.md` (`### Added` + consumer note) | WP03 | [P] |
 | T016 | Example pack: software-dev declares FR, NFR, C, SC; glossary terms; generic `requirement-id`; manifest restamp | WP04 | |
 | T017 | Round-trip research fixture declares DR, AR, QR, with a glossary that holds their terms | WP04 | |
-| T018 | Five plants: four refusals (duplicate prefix, `fr`, `[]`, unqualified cross-pack term) and a reported unresolved bare term | WP04 | |
+| T018 | Five plants: four refusals (duplicate prefix, `fr`, `[]`, unqualified cross-pack term) and an accepted unresolved bare term (no holder) | WP04 | |
 | T019 | `RequirementKindPlantsTest`: the refusals with their code and pointer, the bare term reported, each beside a clean control | WP04 | |
 | T020 | Refresh the snapshots the examples and plants move: goldens and `facts/example-packs.json` | WP04 | |
 | T021 | ADR-0044 amendment note; ADR-0064 decision 11 table row and dated note | WP05 | [P] |
