@@ -157,7 +157,7 @@ No item needs further research.
 
 ### IC-03 — Term resolution
 
-- **Purpose**: judge each kind's term as a reference by the existing rule (ADR-0053 d7): refused when unqualified across packs or qualified with a pack that does not hold it, reported when a bare term resolves nowhere.
+- **Purpose**: judge each kind's term as a reference by the existing rule (ADR-0053 d7): refused when unqualified across packs or qualified with a pack that does not hold it, accepted (no holder) when a bare term resolves nowhere.
 - **Relevant requirements**: FR-006; NFR-004.
 - **Affected surfaces**:
   - `MissionType.writtenReferences()` (overriding `kernel/domain/CharterArtifact.java`);
@@ -195,7 +195,7 @@ No item needs further research.
   - the example glossary: the terms `functional-requirement`, `non-functional-requirement` and `constraint`, plus the
     research terms where the fixture needs them, and a generic `requirement-id`;
   - five plants: four refusals (a duplicate prefix, `fr`, an unqualified cross-pack term, `[]`) and an unresolved bare
-    term that registers and is reported.
+    term that registers, accepted with no holder.
 - **Sequencing/depends-on**: IC-02, IC-03.
 - **Risks**: the whole-pack round trip and the drift guard must stay green; the example pack's digests will move.
 

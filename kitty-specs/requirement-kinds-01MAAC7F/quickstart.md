@@ -13,4 +13,4 @@
    `foundation::term:spec-kitty-core/…`.
 3. Register the pack, then read the mission type. Its `requirementKinds` lists the kinds in the order you wrote them.
    A duplicate prefix, a lower-case prefix, an empty list or an unqualified cross-pack term is refused, and the
-   refusal names the member at fault. A bare term no glossary holds is accepted and reported, as for any bare reference.
+   refusal names the member at fault. A bare term no glossary holds is accepted, not refused; it has no holder.

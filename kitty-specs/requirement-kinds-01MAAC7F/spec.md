@@ -68,7 +68,8 @@ A pack author makes a mistake in the declaration and Charter refuses the pack, s
    not hold it, **When** registered, **Then** it is refused with the reference code the compose uses for such
    references.
 5. **Given** a kind whose bare `term` resolves to no held glossary context, **When** registered, **Then** the
-   registration succeeds and the broken reference is reported, as for any bare reference (ADR-0053 decision 7).
+   registration succeeds; the term has no holder, as for an agent profile's references (ADR-0053 decision 7; no read
+   reports it, because the term mints no edge).
 
 ### User Story 3: a consumer learns the kinds and the ID format from the contract (Priority: P2)
 
@@ -107,7 +108,7 @@ published contracts, with nothing keyed on type names.
 | FR-003 | Refuse an empty declaration | As a pack author, I want an empty list of kinds refused, so that "none" has one spelling (omitting the field). | Medium | Open | build | no |
 | FR-004 | Unique prefixes | As a consumer, I want a repeated prefix within a mission type refused at registration, naming where it repeats, so that every ID maps to one kind. | High | Open | build | no |
 | FR-005 | Well-formed prefixes | As a consumer, I want a prefix that is not 1 to 8 upper-case letters refused, so that IDs match the one format. | Medium | Open | build | no |
-| FR-006 | Resolved terms | As a consumer, I want each kind's term judged as a reference by the existing rule (ADR-0053 decision 7): refused when it names another pack's term unqualified or qualifies a pack that does not hold it, and reported when a bare term resolves nowhere, so that every kind's meaning is traceable. | High | Open | build | no |
+| FR-006 | Resolved terms | As a consumer, I want each kind's term judged as a reference by the existing rule (ADR-0053 decision 7): refused when it names another pack's term unqualified or qualifies a pack that does not hold it, and accepted (no holder) when a bare term resolves nowhere, so that every kind's meaning is traceable. | High | Open | build | no |
 | FR-007 | Faithful round trip | As the operator, I want the declaration to survive the whole-pack round trip unchanged, in authored order, with nothing excluded from the comparison, so that Charter never alters what an author wrote. | High | Open | build | no |
 | FR-008 | Served on the mission-type reads | As a consumer, I want the pack and effective mission-type reads to answer the declared kinds (empty when none), the layer-merge winner's list whole, so that I can derive kinds and coverage from what Charter serves. | High | Open | build | no |
 | FR-009 | One ID format, stated once | As a consumer, I want the packs contract to state the requirement-ID format once, the same for every kind and mission type, so that recognition is uniform and kinds vary only by declaration (check: the packs README holds a "Requirement IDs" section, which it does not today). | Medium | Open | build | no |
@@ -150,7 +151,7 @@ published contracts, with nothing keyed on type names.
 - **SC-001**: A consumer derives a mission type's requirement kinds and their coverage from Charter's mission-type read
   alone, for both software-dev and research, with no reference to the type's id. — [build] · no-op passable: no
 - **SC-002**: Every one of the four planted invalid declarations is refused, the planted unresolved bare term is
-  reported and not refused, and every valid example is accepted and round-trips with 0 differences. — [build] · no-op
+  accepted, not refused, and every valid example is accepted and round-trips with 0 differences. — [build] · no-op
   passable: no
 - **SC-003**: The requirement-ID format is stated in exactly one place in the published contracts, where today it is
   stated in none. — [build] · no-op passable: no

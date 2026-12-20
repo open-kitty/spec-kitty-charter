@@ -98,7 +98,7 @@ gated or required at finalize (`mission_finalize_validation.py:81-83`) and in th
 2. **Term resolution.** A bare `term:` resolves in the mission type's own pack. A bare term that resolves only in another
    pack is refused `pack_reference_unqualified`; a qualified term whose pack does not hold it is refused
    `pack_reference_artifact_missing` (or `pack_reference_pack_missing` outside the closure); a bare term that resolves
-   nowhere is reported, never refused. This is the rule `see_also` and agent-profile references already follow (ADR-0053
+   nowhere is accepted, never refused; it has no holder. This is the rule `see_also` and agent-profile references already follow (ADR-0053
    decision 7).
 
 ## The charter-contract shape
