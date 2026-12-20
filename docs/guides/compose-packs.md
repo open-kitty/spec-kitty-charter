@@ -2,7 +2,7 @@
 title: Compose packs
 description: "Declare depends_on, qualify cross-pack references, settle a sibling conflict, register and remove packs, artifacts and edges, and fix each refusal."
 doc_status: draft
-updated: 2026-11-19T00:00:00Z
+updated: 2026-12-20T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -212,8 +212,11 @@ not held. An artifact, an edge, a preset item or a file the upload does not carr
 per-relationship writes stay for a small change.
 
 Registration is off by default (`charter.registration.enabled`). While it is off, every registration and both removals
-(`DELETE` of an artifact and of a relationship) answer `503 pack_source_unavailable`. Only the org and the project level are writable: a pack that declares the built-in level
-is refused `409`. The operator settings are in [Building the service](/guides/service-build/#registering-packs).
+(`DELETE` of an artifact and of a relationship) answer `503 pack_source_unavailable`. Only the org and the project
+level are writable, and a built-in pack is read-only on every write (ADR-0065 D3): a registration of a pack that
+declares the built-in level, the removal of a built-in pack, and every per-artifact or relationship write and `DELETE`
+into a pack the service serves at the built-in level are refused `409 registration_conflict`, and nothing is written.
+That holds also for a built-in pack placed as files under the configuration root. The operator settings are in [Building the service](/guides/service-build/#registering-packs).
 
 1. **Send the pack.** Either `PUT /packs/{packId}` with the pack directory as one archive (gzip tar or zip, at most
    32 MiB), or `POST /packs` with a source: an allowlisted https archive, a git repository and ref, or a path under a
@@ -349,7 +352,8 @@ needs an item. It refuses with:
 - `409 artifact_referenced`, while another artifact or pack refers to it. Another pack's preset item and a descriptor
   `overrides` entry count;
 - `409 governance_policy_violation`, when an ancestor of the pack holds and locks the id;
-- `409 registration_conflict`, when a graph document the author wrote names the artifact's node or an edge from it.
+- `409 registration_conflict`, when a graph document the author wrote names the artifact's node or an edge from it, or
+  when the pack is built-in, which is read-only.
 
 The artifact `DELETE` never rewrites an author's graph file. It does re-serialize a preset file when it removes a preset
 item, so comments and formatting in that file are lost.
@@ -363,6 +367,7 @@ removes only from `registered.graph.yaml`, the file `PUT /packs/{packId}/relatio
   change it.
 - `409 governance_policy_violation` when the edge's source is a locked artifact of an ancestor. A whole-pack replace is
   refused for dropping that edge, and so is the `DELETE`.
+- `409 registration_conflict` when the pack is built-in, which is read-only.
 - A reference that names a pack matches only an edge end that names the same pack. With the edges `A` to `base::X` and
   `A` to `other::X`, a `DELETE` naming `base::X` removes that one. A reference that names no pack matches by its URN.
   A reference that names a pack does not match an edge end written without one.
