@@ -5,6 +5,7 @@ Dispatcher from the Operator's F5 ruling. The source Mission storage-profile-gua
 amendment were not reachable here (no matching branch on origin). The F4 wording is taken from the relay.
 
 First-hand checks:
+
 - ADR-0032: `grep -c excluding` = 0. The deferral in Exclusion.java points at no design.
 - ADR-0078 decision 7 (line 192-194) and alternative "Remove `excluding` from the profile schema" (line 300-302);
   decision 5 (enhancer refused when it loses base content) and decision 6 (descendant-declared field replaces the

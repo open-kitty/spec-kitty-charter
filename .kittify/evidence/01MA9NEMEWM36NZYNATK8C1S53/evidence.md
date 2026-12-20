@@ -5,6 +5,7 @@ Dispatcher from the Operator's Canary disposition; Canary evidence: branch op/ca
 .kittify/evidence/01MA9CY3VG7TSPK54DVSB9GDSQ/operation-canary-mutation-signal.md (rows at lines 98-105, §3, §6 item 3).
 
 First-hand checks (commands run in the Charter checkout):
+
 - Production callers of KindRef per-kind factories outside KindRef/Relationship: 1 file, packs/domain/Guard.java:144
   (`Relationship.implementedBy(KindRef.guard(...), KindRef.asset(...))`).
 - Production callers of typed Relationship factories: the same single line.

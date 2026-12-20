@@ -2,6 +2,7 @@
 
 Op 01MAADDAPG1PAAEYBF2G07BZFJ (architect-alphonso). Relayed by the Root Dispatcher as data. Each point was checked at
 source before it was folded in:
+
 1. K19: ADR-0012 and ADR-0063 define mutability levels (open, extendable, locked). Precedence comes from ADR-0053 d6
    ("project over org over built-in"), with whole-artifact layer override (d6 amendment of 2026-11-05, ADR-0059).
    Corrected in K19 and in K1's citation.
