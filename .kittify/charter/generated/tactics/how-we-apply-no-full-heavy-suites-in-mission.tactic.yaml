@@ -1,8 +1,10 @@
 failure_modes:
 - Dispatch briefs that say "run everything" without naming the targeted tasks.
-- Briefs or work packages that ask a reviewer or implementer to run PIT or to
-  report a mutation score, margin or floor, outside the two exceptions of the
-  step above (a new module's first floor; PIT tuning work).
+- Briefs or work packages that ask a reviewer or implementer to run a
+  whole-module PIT run or to report a mutation score, margin or floor, outside
+  the step above's one exception (a new module's first floor).
+- A targeted run whose surviving mutants are not reviewed, or a score quoted in
+  place of what the survivors show.
 id: how-we-apply-no-full-heavy-suites-in-mission
 name: How We Apply NO_FULL_HEAVY_SUITES_IN_MISSION
 notes: The charter makes ./gradlew verifyAll the pre-merge gate; this tactic 
@@ -19,19 +21,23 @@ steps:
     pull request.
   title: Run the targeted set during mission work
 - description: >-
-    PIT runs only in mutation-testing.yml, in its weekly scheduled run (or a
-    manual dispatch) (ADR-0062). Implement, review, squad and closeout steps never run pitest or
-    checkMutationFloors, a narrowed run (pit-targets.init.gradle) or a
-    -PmutationGroups shard included. This overrides the open-packs testing
-    doctrine's "run it on the changed scope under review". Two exceptions, and
-    no other (operator, 2026-11-20): a new module may take one in-mission PIT
-    run, scoped to that module only, solely to set its first floor; and PIT
-    tuning work (#530, #531), where PIT is the subject, may run narrowed PIT
-    locally, with its confirmation run through workflow_dispatch.
-  title: Leave mutation testing to the weekly scheduled run (or a manual dispatch)
+    An undertaking may run proportionate, targeted mutation testing over the
+    classes it changes, or the classes a review needs evidence about, with
+    -I service/packs/pit-targets.init.gradle -Dpit.classes=... on any module
+    (Operator and Architect disposition, 2026-12-20, section 6; ADR-0062). It
+    reads the report and triages each surviving mutant in ADR-0062 decision 7's
+    order: an existing test's assertion strengthened, or a test that pins a
+    behavior not yet pinned; equivalent, with a one-line reason; or accepted,
+    with the reason and an owner. A whole-module or sharded run (pitest without
+    a narrowing, -PmutationGroups, checkMutationFloors) stays with
+    mutation-testing.yml's weekly scheduled run or a manual dispatch, with one
+    exception: a new module may take one run scoped to that module, solely to
+    set its first floor.
+  title: Run targeted mutation testing and review its survivors; leave whole-module runs to the workflow
 - description: >-
     A brief, acceptance criterion, NFR or Definition of Done never asks for a
-    mutation score, margin or floor. A module's floor and margin are measured
+    mutation score, margin or floor, and a score never stands in for what the
+    survivors show. A module's floor and margin are measured
     and moved only from the workflow's report, in a follow-up pull request after
     it; a reviewer cites that report or leaves the number out. The one exception
     is a new module's first floor: the work package that adds the module may ask

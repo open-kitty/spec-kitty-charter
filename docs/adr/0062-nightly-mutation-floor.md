@@ -2,7 +2,7 @@
 title: "ADR-0062: Weekly mutation floor"
 description: "The scheduled PIT run stops being an experiment: each mutated module and packs group has a fixed floor that turns the weekly run red, never a pull request."
 doc_status: active
-updated: 2026-12-19T00:00:00Z
+updated: 2026-12-20T00:00:00Z
 decision_status: Accepted
 decision_date: '2026-11-05'
 type: ADR
@@ -428,7 +428,8 @@ Status: Accepted, as an amendment of this accepted ADR. No floor is moved.
 - **Cadence.** The operator ruled that the mutation run stays weekly, on the cron it has today (`43 2 * * 1`), with
   `workflow_dispatch` for a manual run. This ADR and the documents that follow it say "weekly scheduled run (or a
   manual dispatch)" where they said "nightly". The file name and the ids of earlier amendments stay as they are.
-- **No PIT in mission work.** Implement, review, squad and closeout steps never run `pitest` or `checkMutationFloors`,
+- **No PIT in mission work.** *Superseded on 2026-12-20 by the amendment of that date, which permits targeted runs
+  with review of their survivors; a whole-module run or a shard stays out of mission work.* Implement, review, squad and closeout steps never run `pitest` or `checkMutationFloors`,
   a narrowed run (`pit-targets.init.gradle`) or a `-PmutationGroups` shard included, and no brief, acceptance criterion,
   NFR or Definition of Done asks for a mutation score, margin or floor, except a new module's first floor (exception 1
   below; charter, "How work lands"). Agent sessions had run PIT in mission
@@ -556,3 +557,42 @@ Status: Accepted, as an amendment of this accepted ADR, under the PIT-tuning exc
   lines) and `storage` (the rest: classes N to Z, other names, and the sub-packages `config` and `markdown`), shards
   packs-storage-a-m and packs-storage. The run has nine shards. Floors, the PIT scope, the cron and the 120/110-minute
   budget are unchanged.
+
+## Amendment, 2026-12-20 (Operator and Architect): targeted runs in undertakings; the weekly run unchanged
+
+<!-- cspell:ignore behavioural -- verbatim in the quoted disposition -->
+
+Status: Accepted, as an amendment of this accepted ADR, on the Operator and Architect's disposition of 2026-12-20,
+section 6, and the Operator's ruling of the same day, both relayed by the Custodian Lab dispatcher and not confirmed in
+a public record. The disposition: "Permit proportionate, targeted mutation testing during relevant undertakings,
+including review of surviving mutants. [...] Do not substitute mutation-score compliance for assurance of meaningful
+behavioural guarantees." The ruling: "Leave the existing arrangements untouched until Operation Canary has
+investigated the actual findings, their usefulness and our ability to act upon them. Do not reopen the frequency
+question prematurely." It amends the amendment of 2026-11-20 (no PIT in mission work). No floor, group, shard, the
+PIT scope, the cron or the budget changes.
+
+- **Targeted runs in undertakings** replace the 2026-11-20 rule that no PIT runs in mission work. An undertaking may
+  run PIT narrowed to the classes it changes, or that a review needs evidence about, on any module
+  (`-I service/packs/pit-targets.init.gradle -Dpit.classes=...`), and triages each surviving mutant in the report it
+  reads in decision 7's order: an existing test's assertion strengthened, or a test that pins a behavior not
+  yet pinned (never a test whose only purpose is the mutant, DIRECTIVE_041); equivalent, with a one-line reason; or
+  accepted, with an owner. A whole-module or sharded run stays with the scheduled or dispatched workflow, except a new
+  module's one run for its first floor. No brief, criterion or Definition of Done asks for a score, margin or floor.
+  The 2026-11-20 PIT-tuning exception is subsumed.
+- **A survivor is read, not scored.** A module-scoped run counts a mutant as surviving when only another module's
+  tests would kill it. The survivor on the round trip's read-back (`DomainRoundTrip.readBack` returning no refusals,
+  run 50496020565) looked like a hole in PROJECT_002's gate; `:packs`'s own tests do not reach it, and
+  `pack-validation`'s round-trip gate still turns an artefact a writer breaks red, with another reason.
+- **Evidence for Operation Canary, not a decision.** The weekly run, its scope (`infra.storage` included), its floors
+  and its frequency stay as they are until Operation Canary has investigated the findings, their usefulness and the
+  project's ability to act on them. What the reports and runs showed on 2026-12-20:
+  - `infra.storage`: every recorded score between 88.8 % and 91.1 % against its floor of 85 (89.7 % merged on
+    2026-12-19, 245 surviving and 181 uncovered of 4136 mutants); its survivor-driven tests came from narrowed runs in
+    #554 (`c3a1edd0f`, `7ae86198a`), not from the floor; its shards took 29 % to 41 % of each run's runner time
+    (2026-11-30 to 2026-12-19).
+  - In this workflow's runs (2026-11-16 to 2026-12-19) a floor turned a run red once, on 2026-11-23 and its
+    re-run of 2026-11-25: `:routing`'s first measurement (83.5 %) below a floor of 90 set before any run, which led to
+    two strengthened assertions and a survivor triage. No group with a measured floor has fallen below it.
+  - Options the evidence suggests, for Canary to weigh: (a) the run as it is; (b) a report-only run, with no floor and
+    no alert, its survivors feeding targeted reviews; (c) dispatch only. Removing `infra.storage` from the run is one
+    form of (a) narrowed.

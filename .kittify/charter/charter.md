@@ -20,7 +20,8 @@ legacy shapes get no compatibility. Amended 2026-11-11 (operator, ADR-0070): the
 runs over charter's own example packs; spec-kitty-open-packs proves its content against a pinned charter release.
 Amended 2026-11-11 (operator, issue triage Op 01M75XTFKEJG0AGWB78QZMCC12): rules for filing and
 closing issues. Amended 2026-11-20 (operator): mutation testing never runs in mission work; only the
-weekly scheduled run (or a manual dispatch) runs it (ADR-0062). Amended 2026-11-22 (operator): nits
+weekly scheduled run (or a manual dispatch) runs it (ADR-0062; superseded 2026-12-20, below).
+Amended 2026-11-22 (operator): nits
 and minors are folded before the merge. Amended 2026-11-25 (operator): reviews run in the child
 session (runner), with subagents, and every commit a Claude agent session makes ends with the
 trailer `Co-Authored-By: Claude <noreply@anthropic.com>`; no commit or PR names a model. Amended
@@ -32,7 +33,9 @@ it; the runner sizes review without a fixed squad trigger, and the severity scal
 PROJECT_002's failures and the required gates in force. Amended 2026-12-13 (operator): review
 follows proportionate review and corroboration; independence is a characteristic of the
 assessment, not of the reviewer, and no separate session, model or profile is required merely to
-satisfy a nominal independence criterion.
+satisfy a nominal independence criterion. Amended 2026-12-20 (Operator and Architect disposition,
+section 6, relayed): targeted mutation testing, with review of its surviving mutants, is permitted
+in undertakings; the full run stays scheduled (ADR-0062).
 
 ## What this repository is for
 
@@ -83,14 +86,17 @@ two.
   actually did, and the limitations that materially affect confidence in its conclusions, not
   ritual disclaimers.
 - A call made without review is logged as an open review item, never left implicit.
-- **No PIT in mission work: only `mutation-testing.yml`'s weekly scheduled run (or a manual dispatch) runs it**
-  (operator, 2026-11-20; ADR-0062). Implement, review, squad and closeout steps never run `pitest` or
-  `checkMutationFloors`, narrowed runs included, and no brief, acceptance criterion, NFR or Definition of Done asks for
-  a mutation score, margin or floor, except a new module's first floor (below). Apart from that first floor, floors and
-  margins are measured and moved only from that workflow's report, in a follow-up pull request. This overrides the
-  open-packs testing doctrine's "run it on the changed scope under review". Two exceptions, and no other (operator,
-  2026-11-20): a **new module** may take one in-mission PIT run, scoped to that module only, solely to set its first
-  floor; and **PIT tuning work** (#530, #531) may run narrowed PIT locally, confirmed through `workflow_dispatch`.
+- **Mutation testing is targeted, not a full-module run in mission work** (operator, 2026-11-20; amended 2026-12-20 by
+  the Operator and Architect's disposition, section 6; ADR-0062). An undertaking may run a proportionate, targeted
+  mutation run (`-I service/packs/pit-targets.init.gradle -Dpit.classes=...`, on any module) over the classes it
+  changes, or the classes a review needs evidence about, and it triages each surviving mutant that run reports, in
+  ADR-0062 decision 7's order, after reading the report: an existing assertion strengthened or a behavior not yet pinned
+  tested, equivalent with a reason, or accepted with an owner. A whole-module or sharded run (`pitest` without a
+  narrowing, `-PmutationGroups`) stays with `mutation-testing.yml`'s weekly scheduled run or a manual dispatch, with one
+  exception: a new module's first floor may come from one run scoped to that module. No brief, acceptance criterion, NFR
+  or Definition of Done asks for a mutation score, margin or floor, and a mutation score never stands in for assurance
+  of a behavioral guarantee. Floors and margins are measured and moved only from that workflow's report, in a follow-up
+  pull request.
 - **Issues stay small** (operator, 2026-11-11; the detail is in
   `docs/development/issue-tracker.md`):
   - **Every finding is handled when the work lands** (operator, 2026-11-22, made proportionate
