@@ -20,7 +20,7 @@ audience:
 **[Run the service](/guides/run-the-service/) is out of draft.** It installs the service from its published release
 and gives it [Open Packs](https://github.com/open-kitty/open-packs) content, where it used to need the example packs
 of a source checkout. A recorded walk-through on Linux x64, of `service-v0.1.0-rc.6` with Open Packs `v0.2.1`,
-qualifies it (Operator and Architect, 2026-12-20).
+qualifies it, as the Operator and Architect asked on 2026-12-20.
 
 - **The journey:** download the jar and `SHA256SUMS`, check them and the provenance attestation; start on an empty
   configuration root, whose offering is empty; place the Open Packs `built-in` pack and its six members; create an
