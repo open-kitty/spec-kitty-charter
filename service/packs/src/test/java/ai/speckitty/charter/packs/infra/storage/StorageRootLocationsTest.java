@@ -10,10 +10,6 @@ import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.validation.ConstraintBreachException;
 import ai.speckitty.charter.packs.application.PackWriteGeneration;
 import ai.speckitty.charter.packs.domain.ConfiguredPack;
-import ch.qos.logback.classic.Level;
-import ch.qos.logback.classic.Logger;
-import ch.qos.logback.classic.spi.ILoggingEvent;
-import ch.qos.logback.core.read.ListAppender;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -27,7 +23,6 @@ import java.util.concurrent.locks.ReentrantLock;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.slf4j.LoggerFactory;
 
 /**
  * The packs of the pack domain: which directories are packs, at which level, in which order. A link to a directory is
@@ -50,6 +45,7 @@ class StorageRootLocationsTest {
     /** Every pack of these tests declares this id; the tests never put two packs in one compose. */
     private static final String PACK_ID = "01ARWG13C000000000000000QA";
 
+    /** A test pack: a directory holding only a {@code pack.yaml} that names it and the level it declares. */
     private void pack(String name, String level) throws IOException {
         Files.createDirectories(packs.resolve(name));
         Files.writeString(
@@ -57,14 +53,20 @@ class StorageRootLocationsTest {
                 "pack_id: " + PACK_ID + "\npack_version: 1.0.0\nname: " + name + "\npack_level: " + level + "\n");
     }
 
+    /**
+     * Every directory is a pack at the level its own declaration names: the level is read, not inferred. Where a pack of
+     * a given level sits in the listing is deliberately not asserted: a pack's designation does not determine precedence
+     * (Keystone handover D3, Wayfinder, 2026-12-20). The listing's determinism is held by its sorted entry set and final
+     * sort, not by a test (spec G4 of storage-profile-guarantees-01MA9NHX).
+     */
     @Test
-    void everyDirectoryIsAPackAtTheLevelItDeclaresTheBuiltInOneFirst() throws IOException {
+    void everyDirectoryIsAPackAtTheLevelItDeclares() throws IOException {
         pack("qa", "org");
         pack("built-in", "built-in");
         pack("my-project", "project");
 
         assertThat(new StorageRootLocations(packs).all())
-                .containsExactly(
+                .containsExactlyInAnyOrder(
                         new PackLocation("built-in", PackLevel.BUILT_IN, packs.resolve("built-in")),
                         new PackLocation("my-project", PackLevel.PROJECT, packs.resolve("my-project")),
                         new PackLocation("qa", PackLevel.ORG, packs.resolve("qa")));
@@ -133,7 +135,7 @@ class StorageRootLocationsTest {
         StorageRootLocations locations = new StorageRootLocations(packs);
         DomainRepositoryService store = new DomainRepositoryService(locations, new YamlSerializationStrategy());
 
-        try (LogCapture log = new LogCapture()) {
+        try (StorageLogCapture log = new StorageLogCapture()) {
             assertThat(locations.all()).extracting(PackLocation::name).containsExactly("good-pack");
             assertThat(store.configured())
                     .containsExactly(new ConfiguredPack(new PackIdentifier("good-pack"), PackLevel.ORG));
@@ -155,7 +157,7 @@ class StorageRootLocationsTest {
         declaredPack("good-pack");
         StorageRootLocations locations = new StorageRootLocations(packs);
 
-        try (LogCapture log = new LogCapture()) {
+        try (StorageLogCapture log = new StorageLogCapture()) {
             assertThat(locations.all()).extracting(PackLocation::name).containsExactly("a-b", "good-pack");
             assertThat(log.warnings()).isEmpty();
         }
@@ -197,7 +199,7 @@ class StorageRootLocationsTest {
         link(packs.resolve("dangling"), elsewhere.resolve("gone"));
         StorageRootLocations locations = new StorageRootLocations(packs);
 
-        try (LogCapture log = new LogCapture()) {
+        try (StorageLogCapture log = new StorageLogCapture()) {
             // List twice: the warning fires on the first listing; the second listing proves it is not re-logged.
             locations.all();
             assertThat(locations.all()).extracting(PackLocation::name).containsExactly("qa");
@@ -219,7 +221,7 @@ class StorageRootLocationsTest {
         link(packs.resolve("one"), elsewhere.resolve("shared"));
         link(packs.resolve("two"), elsewhere.resolve("shared"));
 
-        try (LogCapture log = new LogCapture()) {
+        try (StorageLogCapture log = new StorageLogCapture()) {
             assertThat(new StorageRootLocations(packs).all())
                     .as("a commit to one name would change the pack under the other; neither is served")
                     .extracting(PackLocation::name)
@@ -242,7 +244,7 @@ class StorageRootLocationsTest {
 
         StorageRootLocations locations = new StorageRootLocations(packs);
 
-        try (LogCapture log = new LogCapture()) {
+        try (StorageLogCapture log = new StorageLogCapture()) {
             assertThat(locations.all())
                     .as("a commit to the outer pack would copy and replace the inner one; neither is served")
                     .extracting(PackLocation::name)
@@ -262,7 +264,7 @@ class StorageRootLocationsTest {
         Path activations = Files.createDirectories(packs.resolveSibling("activations"));
         link(packs.resolve("acts"), activations);
 
-        try (LogCapture log = new LogCapture()) {
+        try (StorageLogCapture log = new StorageLogCapture()) {
             assertThat(new StorageRootLocations(packs).all())
                     .extracting(PackLocation::name)
                     .containsExactly("qa");
@@ -279,7 +281,7 @@ class StorageRootLocationsTest {
         link(link, elsewhere.resolve("gone"));
         StorageRootLocations locations = new StorageRootLocations(packs);
 
-        try (LogCapture log = new LogCapture()) {
+        try (StorageLogCapture log = new StorageLogCapture()) {
             locations.all();
             Files.createDirectories(elsewhere.resolve("gone"));
             assertThat(locations.all()).extracting(PackLocation::name).containsExactly("flaky", "qa");
@@ -299,7 +301,7 @@ class StorageRootLocationsTest {
         link(packs.resolve("loop"), packs);
         link(packs.resolve("up"), packs.getParent());
 
-        try (LogCapture log = new LogCapture()) {
+        try (StorageLogCapture log = new StorageLogCapture()) {
             assertThat(new StorageRootLocations(packs).all())
                     .extracting(PackLocation::name)
                     .containsExactly("qa");
@@ -363,7 +365,7 @@ class StorageRootLocationsTest {
         link(packs.resolve("root"), packs.getParent());
         link(packs.resolve("home"), host);
 
-        try (LogCapture log = new LogCapture()) {
+        try (StorageLogCapture log = new StorageLogCapture()) {
             assertThat(new StorageRootLocations(packs).all())
                     .extracting(PackLocation::name)
                     .containsExactly("built-in");
@@ -384,7 +386,7 @@ class StorageRootLocationsTest {
             link(packs, target);
             StorageRootLocations locations = new StorageRootLocations(packs);
 
-            try (LogCapture log = new LogCapture()) {
+            try (StorageLogCapture log = new StorageLogCapture()) {
                 assertThat(locations.all())
                         .as("an activation directory is never served, nor written, as a pack (%s)", target)
                         .isEmpty();
@@ -402,7 +404,7 @@ class StorageRootLocationsTest {
         link(packs, host);
         StorageRootLocations locations = new StorageRootLocations(packs);
 
-        try (LogCapture log = new LogCapture()) {
+        try (StorageLogCapture log = new StorageLogCapture()) {
             assertThat(locations.all()).isEmpty();
             assertThat(locations.all()).isEmpty();
 
@@ -413,7 +415,7 @@ class StorageRootLocationsTest {
         }
         Files.delete(packs);
         link(packs, packs.getParent());
-        try (LogCapture log = new LogCapture()) {
+        try (StorageLogCapture log = new StorageLogCapture()) {
             assertThat(new StorageRootLocations(packs).all()).isEmpty();
             assertThat(log.warnings())
                     .singleElement()
@@ -448,7 +450,7 @@ class StorageRootLocationsTest {
         link(packs, elsewhere.resolve("gone"));
         StorageRootLocations locations = new StorageRootLocations(packs);
 
-        try (LogCapture log = new LogCapture()) {
+        try (StorageLogCapture log = new StorageLogCapture()) {
             assertThat(locations.all()).isEmpty();
             assertThat(locations.all()).isEmpty();
             Files.createDirectories(elsewhere.resolve("gone/qa"));
@@ -471,35 +473,12 @@ class StorageRootLocationsTest {
         SymbolicLinks.create(link, target);
     }
 
-    /** The warnings {@link StorageRootLocations} logs while open. */
-    private static final class LogCapture implements AutoCloseable {
-        private final Logger logger = (Logger) LoggerFactory.getLogger(StorageRootLocations.class);
-        private final ListAppender<ILoggingEvent> events = new ListAppender<>();
-
-        LogCapture() {
-            events.start();
-            logger.addAppender(events);
-        }
-
-        List<String> warnings() {
-            return events.list.stream()
-                    .filter(event -> event.getLevel() == Level.WARN)
-                    .map(ILoggingEvent::getFormattedMessage)
-                    .toList();
-        }
-
-        @Override
-        public void close() {
-            logger.detachAppender(events);
-        }
-    }
-
     @Test
     void anEmptyDirectoryIsACreatesReservationAndIsNotListed() throws IOException {
         pack("qa", "org");
         Files.createDirectories(packs.resolve("reserved"));
 
-        try (LogCapture log = new LogCapture()) {
+        try (StorageLogCapture log = new StorageLogCapture()) {
             assertThat(new StorageRootLocations(packs).all())
                     .extracting(PackLocation::name)
                     .as("an empty entry reads as no pack (#490, squad D7)")
@@ -549,7 +528,7 @@ class StorageRootLocationsTest {
                 lock.unlock();
             }
         });
-        try (LogCapture log = new LogCapture()) {
+        try (StorageLogCapture log = new StorageLogCapture()) {
             assertThat(held.await(30, TimeUnit.SECONDS)).isTrue();
             long started = System.nanoTime();
 

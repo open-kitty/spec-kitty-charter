@@ -41,8 +41,11 @@ import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -629,12 +632,20 @@ class PackCommitStoreTest {
                 },
                 new RegistryWriteLock(Duration.ofSeconds(5)),
                 generation);
+        wholePackStore(packs, new PackWriteGeneration()).replaceWhole(PACK, staged);
+        assertThat(packs.resolve(".history/pack-a.json"))
+                .as("a version history the failed write must leave as it is")
+                .isRegularFile();
         Map<String, String> before = snapshot(live);
+        Map<String, String> stored = storedFiles(packs);
 
         assertThatThrownBy(() -> store.replaceWhole(PACK, staged))
                 .isInstanceOfSatisfying(
                         CharterRefusal.class, r -> assertThat(r.code()).isEqualTo(RefusalCode.PACK_UNREADABLE));
         assertThat(snapshot(live)).as("a failed swap changes nothing").isEqualTo(before);
+        assertThat(storedFiles(packs))
+                .as("no stored file changed, the version history included (NFR-002)")
+                .isEqualTo(stored);
         assertThat(PackWriteGeneration.isSwapping(generation.registry())).isFalse();
         assertThat(noCommitResidue(packs)).isTrue();
 
@@ -705,15 +716,23 @@ class PackCommitStoreTest {
     void createRefusesATakenName(@TempDir Path host) throws IOException {
         Path packs = host.resolve("packs");
         Path live = PackFixtures.copyOf("pack-a", packs);
-        Map<String, String> before = snapshot(live);
         PackCommitStore store = wholePackStore(packs, new PackWriteGeneration());
         StagedPack staged = stagedFrom(host, "pack-a");
+        store.replaceWhole(PACK, staged);
+        assertThat(packs.resolve(".history/pack-a.json"))
+                .as("a version history the refused create must leave as it is")
+                .isRegularFile();
+        Map<String, String> before = snapshot(live);
+        Map<String, String> stored = storedFiles(packs);
 
         assertThatThrownBy(() -> store.create("pack-a", staged))
                 .isInstanceOfSatisfying(
                         CharterRefusal.class, r -> assertThat(r.code()).isEqualTo(RefusalCode.REGISTRATION_CONFLICT));
 
         assertThat(snapshot(live)).isEqualTo(before);
+        assertThat(storedFiles(packs))
+                .as("a create refused after it staged its copy and its history changes no stored file (NFR-002)")
+                .isEqualTo(stored);
         assertThat(noCommitResidue(packs)).isTrue();
     }
 
@@ -724,6 +743,7 @@ class PackCommitStoreTest {
         Files.createDirectories(packs);
         PackCommitStore store = wholePackStore(packs, new PackWriteGeneration());
         StagedPack missing = new StagedPack(host.resolve("not-there"));
+        Map<String, String> stored = storedFiles(packs);
 
         assertThatThrownBy(() -> store.create("fresh-pack", missing))
                 .isInstanceOfSatisfying(
@@ -731,6 +751,7 @@ class PackCommitStoreTest {
 
         assertThat(packs.resolve("fresh-pack")).doesNotExist();
         assertThat(noCommitResidue(packs)).isTrue();
+        assertThat(storedFiles(packs)).isEqualTo(stored);
         assertThat(PackWriteGeneration.isSwapping(PackWriteGeneration.shared().registry()))
                 .isFalse();
     }
@@ -769,14 +790,49 @@ class PackCommitStoreTest {
         return out;
     }
 
-    /** Whether the packs-root holds no staging ({@code .pack-commit-}) or aside ({@code .pack-old-}) residue. */
+    /**
+     * Whether the packs-root holds no residue of a write: no staging directory ({@code .pack-commit-} of a replace,
+     * {@code .pack-write-} of a create), no aside or discarded copy ({@code .pack-old-}, {@code .pack-discard-}), and no
+     * staged history ({@code .history/*.tmp-*}).
+     */
     private static boolean noCommitResidue(Path packsRoot) throws IOException {
         try (var entries = Files.list(packsRoot)) {
-            return entries.map(p -> String.valueOf(p.getFileName()))
-                    .noneMatch(name -> name.startsWith(".pack-commit-")
+            if (entries.map(p -> String.valueOf(p.getFileName()))
+                    .anyMatch(name -> name.startsWith(".pack-commit-")
+                            || name.startsWith(".pack-write-")
                             || name.startsWith(".pack-discard-")
-                            || name.contains(".pack-old-"));
+                            || name.contains(".pack-old-"))) {
+                return false;
+            }
         }
+        Path history = packsRoot.resolve(".history");
+        if (!Files.isDirectory(history)) {
+            return true;
+        }
+        try (var staged = Files.list(history)) {
+            return staged.map(p -> String.valueOf(p.getFileName())).noneMatch(name -> name.contains(".tmp-"));
+        }
+    }
+
+    /**
+     * Every regular file under the writable root, hidden entries and the version history included, relative path to the
+     * SHA-256 of its bytes: what "zero stored files changed" (NFR-002) compares.
+     */
+    private static Map<String, String> storedFiles(Path writableRoot) {
+        Map<String, String> out = new TreeMap<>();
+        try (Stream<Path> files = Files.walk(writableRoot)) {
+            for (Path file : files.filter(Files::isRegularFile).toList()) {
+                out.put(
+                        writableRoot.relativize(file).toString(),
+                        HexFormat.of()
+                                .formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file))));
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+        return out;
     }
 
     /** Every regular file under {@code dir}, relative path to UTF-8 content, for a byte-for-byte comparison. */
