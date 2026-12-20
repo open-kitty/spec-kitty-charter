@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "mission_slug": "storage-profile-guarantees-01MA9NHX",
+  "mission_id": "01MA9NHX4SD9BSKDX6XQE2PA0R",
+  "mission_branch": "kitty/mission-storage-profile-guarantees-01MA9NHX",
+  "target_branch": "main",
+  "lanes": [
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP01",
+        "WP02",
+        "WP03"
+      ],
+      "write_scope": [
+        "contracts/charter/**",
+        "contracts/packs/**",
+        "docs/adr/0038-one-configuration-root-a-directory-per-domain.md",
+        "docs/adr/0078-agent-profile-selection-performer-and-effective-profile.md",
+        "service/deployable/src/test/java/ai/speckitty/charter/deployable/ProfileCorpusTest.java",
+        "service/pack-validation/src/main/java/ai/speckitty/charter/packvalidation/roundtrip/MeaningComparator.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/AgentProfileBinding.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/AgentProfileDso.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/AgentProfileYaml.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/application/ProfileEnhancementImpactTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/infra/storage/AgentProfileYamlTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/infra/storage/InterruptedCommitRepairTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/infra/storage/PackCommitStoreTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/infra/storage/StorageLogCapture.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/infra/storage/StorageRootLocationsTest.java",
+        "service/profiles-edge/**",
+        "service/profiles/src/main/java/ai/speckitty/charter/profiles/domain/AgentProfile.java",
+        "service/profiles/src/main/java/ai/speckitty/charter/profiles/domain/Exclusion.java",
+        "service/profiles/src/main/java/ai/speckitty/charter/profiles/domain/resolution/**",
+        "service/profiles/src/test/java/ai/speckitty/charter/profiles/domain/AgentProfileEntityTest.java",
+        "service/profiles/src/test/java/ai/speckitty/charter/profiles/domain/resolution/**"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    }
+  ],
+  "computed_at": "2026-12-20T13:50:55.390731+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "e6f00d074fe25a9d207d35bd1f738210cf26399f"
+}

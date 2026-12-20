@@ -1,0 +1,18 @@
+{
+  "created_at": "2026-12-20T12:06:51.053104+00:00",
+  "flattened": false,
+  "friendly_name": "storage profile guarantees",
+  "mid8": "01MA9NHX",
+  "mission_base_sha": "1f9e74bc19f8f055636c1c1843b3740360677490",
+  "mission_branch": "kitty/mission-storage-profile-guarantees-01MA9NHX",
+  "mission_id": "01MA9NHX4SD9BSKDX6XQE2PA0R",
+  "mission_number": null,
+  "mission_slug": "storage-profile-guarantees-01MA9NHX",
+  "mission_type": "software-dev",
+  "purpose_context": "This mission advances storage profile guarantees on main so stakeholders can track the work from mission creation onward.",
+  "purpose_tldr": "storage profile guarantees",
+  "slug": "storage-profile-guarantees-01MA9NHX",
+  "target_branch": "main",
+  "topology": "single_branch",
+  "topology_source": "explicit"
+}
