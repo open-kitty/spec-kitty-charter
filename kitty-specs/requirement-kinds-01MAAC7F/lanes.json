@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "mission_slug": "requirement-kinds-01MAAC7F",
+  "mission_id": "01MAAC7FGVAXSY4WVA3DVZFJME",
+  "mission_branch": "kitty/mission-requirement-kinds-01MAAC7F",
+  "target_branch": "feat/requirement-kinds",
+  "lanes": [
+    {
+      "lane_id": "lane-a",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "contracts/packs/CHANGELOG.md",
+        "contracts/packs/README.md",
+        "contracts/packs/schemas/mission-type.schema.json",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/infra/storage/MissionTypeSchemaTest.java",
+        "service/packs/src/test/resources/schema-fixtures/mission-type/accepted.mission-type.yaml"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "artifact-rendering",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-e",
+      "wp_ids": [
+        "WP05"
+      ],
+      "write_scope": [
+        "docs/adr/0044-mission-types-consolidated-into-one-sanitized-shape.md",
+        "docs/adr/0064-graph-documents-are-the-only-source-of-relationships.md",
+        "docs/changelog/2026-12-20-a-mission-type-declares-its-requirement-kinds.md",
+        "docs/conformance/divergence-register.md",
+        "docs/conformance/divergences.yaml",
+        "docs/guides/compose-packs.md"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "artifact-rendering"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-b",
+      "wp_ids": [
+        "WP02"
+      ],
+      "write_scope": [
+        "service/missions/src/main/java/ai/speckitty/charter/missions/domain/MissionType.java",
+        "service/missions/src/main/java/ai/speckitty/charter/missions/domain/RequirementKind.java",
+        "service/missions/src/test/java/ai/speckitty/charter/missions/domain/MissionTypeTest.java",
+        "service/missions/src/test/java/ai/speckitty/charter/missions/domain/RequirementKindTest.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/MissionTypeBinding.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/MissionTypeDso.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/MissionTypeYaml.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/application/RequirementKindTermReferencesTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/infra/storage/RequirementKindsStorageTest.java"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "artifact-rendering",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-c",
+      "wp_ids": [
+        "WP03"
+      ],
+      "write_scope": [
+        "contracts/charter/changes/2026-12-20-requirement-kinds.md",
+        "contracts/charter/examples/Artifact.activation-mission-type.yaml",
+        "contracts/charter/examples/Artifact.mission-type.yaml",
+        "contracts/charter/scenarios/effective-mission-types.feature",
+        "contracts/charter/scenarios/mission-types.feature",
+        "contracts/charter/schemas/MissionType.yaml",
+        "contracts/charter/schemas/RequirementKind.yaml",
+        "service/missions-edge/src/main/java/ai/speckitty/charter/missions/infra/api/MissionBodies.java",
+        "service/missions-edge/src/test/java/ai/speckitty/charter/missions/infra/api/EffectiveMissionTypesControllerTest.java",
+        "service/missions-edge/src/test/java/ai/speckitty/charter/missions/infra/api/MissionTypeControllerTest.java"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "artifact-rendering"
+      ],
+      "depends_on_lanes": [
+        "lane-b"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-d",
+      "wp_ids": [
+        "WP04"
+      ],
+      "write_scope": [
+        "service/pack-validation/src/test/resources/golden/validate.json",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/infra/storage/RequirementKindPlantsTest.java",
+        "service/packs/src/test/resources/facts/example-packs.json",
+        "service/packs/src/test/resources/golden/composition.json",
+        "service/packs/src/test/resources/golden/surfaces.json",
+        "service/packs/src/test/resources/roundtrip-fixtures/mission-type/**",
+        "service/packs/src/testFixtures/resources/example-packs/built-in/glossaries/spec-kitty-core.glossary.yaml",
+        "service/packs/src/testFixtures/resources/example-packs/built-in/missions/software-dev/software-dev.mission-type.yaml",
+        "service/packs/src/testFixtures/resources/example-packs/built-in/pack-manifest.yaml",
+        "service/packs/src/testFixtures/resources/planted/requirement-kinds-duplicate-prefix/expected.json",
+        "service/packs/src/testFixtures/resources/planted/requirement-kinds-duplicate-prefix/files/drg/fragment.yaml",
+        "service/packs/src/testFixtures/resources/planted/requirement-kinds-duplicate-prefix/files/glossaries/core.glossary.yaml",
+        "service/packs/src/testFixtures/resources/planted/requirement-kinds-duplicate-prefix/files/mission_type.graph.yaml",
+        "service/packs/src/testFixtures/resources/planted/requirement-kinds-duplicate-prefix/files/missions/rx/rx.mission-type.yaml",
+        "service/packs/src/testFixtures/resources/planted/requirement-kinds-duplicate-prefix/files/pack.yaml",
+        "service/packs/src/testFixtures/resources/planted/requirement-kinds-empty-list/expected.json",
+        "service/packs/src/testFixtures/resources/planted/requirement-kinds-empty-list/files/drg/fragment.yaml",
+        "service/packs/src/testFixtures/resources/planted/requirement-kinds-empty-list/files/mission_type.graph.yaml",
+        "service/packs/src/testFixtures/resources/planted/requirement-kinds-empty-list/files/missions/rx/rx.mission-type.yaml",
+        "service/packs/src/testFixtures/resources/planted/requirement-kinds-empty-list/files/pack.yaml",
+        "service/packs/src/testFixtures/resources/planted/requirement-kinds-prefix-lower-case/expected.json",
+        "service/packs/src/testFixtures/resources/planted/requirement-kinds-prefix-lower-case/files/drg/fragment.yaml",
+        "service/packs/src/testFixtures/resources/planted/requirement-kinds-prefix-lower-case/files/glossaries/core.glossary.yaml",
+        "service/packs/src/testFixtures/resources/planted/requirement-kinds-prefix-lower-case/files/mission_type.graph.yaml",
+        "service/packs/src/testFixtures/resources/planted/requirement-kinds-prefix-lower-case/files/missions/rx/rx.mission-type.yaml",
+        "service/packs/src/testFixtures/resources/planted/requirement-kinds-prefix-lower-case/files/pack.yaml",
+        "service/packs/src/testFixtures/resources/planted/requirement-kinds-term-unqualified-across-packs/expected.json",
+        "service/packs/src/testFixtures/resources/planted/requirement-kinds-term-unresolved/expected.json",
+        "service/packs/src/testFixtures/resources/planted/requirement-kinds-term-unresolved/files/drg/fragment.yaml",
+        "service/packs/src/testFixtures/resources/planted/requirement-kinds-term-unresolved/files/glossaries/core.glossary.yaml",
+        "service/packs/src/testFixtures/resources/planted/requirement-kinds-term-unresolved/files/mission_type.graph.yaml",
+        "service/packs/src/testFixtures/resources/planted/requirement-kinds-term-unresolved/files/missions/rx/rx.mission-type.yaml",
+        "service/packs/src/testFixtures/resources/planted/requirement-kinds-term-unresolved/files/pack.yaml"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "artifact-rendering"
+      ],
+      "depends_on_lanes": [
+        "lane-b"
+      ],
+      "parallel_group": 2
+    }
+  ],
+  "computed_at": "2026-12-20T19:50:32.457723+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "888043014e953f02b0e36a81fae83011177c76e4"
+}
