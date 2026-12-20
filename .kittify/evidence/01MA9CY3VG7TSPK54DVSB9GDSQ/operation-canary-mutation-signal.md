@@ -10,6 +10,10 @@ PR was changed.
 > monthly owned review Op, a report-only sweep, retired floors and lightweight triage. #817 merged at 15:55Z
 > (`d1ba50792`). Sections 6, 7 and 9 are superseded by that disposition. They stand as the evidence and the options as
 > they were weighed before it, not as advice awaiting a decision. Sections 1–5 and 8 are unchanged.
+>
+> *Note added 2026-12-20, later the same evening: the disposition now has a public record, Wayfinder
+> [`docs/context/architect-direction-2026-12-20-canary-mutation-signal.md`](https://github.com/open-kitty/wayfinder/blob/beee520/docs/context/architect-direction-2026-12-20-canary-mutation-signal.md)
+> ("Operation Canary: the Operator's disposition, as relayed"). The line above is kept as written, as Op evidence.*
 
 ## Summary
 
