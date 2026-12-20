@@ -37,7 +37,7 @@
       "wp": null
     },
     "#826": {
-      "evidence_ref": "<link or commit>",
+      "evidence_ref": "The Mission delivers #826 across WP01-WP05 (design.md; ADR-0092)",
       "fr": null,
       "nfr": null,
       "repo": null,
@@ -45,8 +45,8 @@
       "scope": null,
       "source_file": "spec.md",
       "title": "<fill at WP-implementation time>",
-      "verdict": "unknown",
-      "wp": null
+      "verdict": "in-mission",
+      "wp": "WP01"
     }
   },
   "schema_version": 1
