@@ -1,7 +1,10 @@
 # Commands copied from docs/guides/run-the-service.md; harness lines marked "# harness".
+# Every java call is prefixed with `env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS` (harness), as smoke-service.sh does.
 set -u
+echo "JAVA_TOOL_OPTIONS set in the shell: ${JAVA_TOOL_OPTIONS:+yes}; _JAVA_OPTIONS set in the shell: ${_JAVA_OPTIONS:+yes}"   # harness
+JAVA_TOOL_OPTIONS set in the shell: yes; _JAVA_OPTIONS set in the shell: yes
 date -u; uname -srm; . /etc/os-release; echo "$PRETTY_NAME"   # harness
-Sun Dec 20 09:43:51 UTC 2026
+Sun Dec 20 09:57:18 UTC 2026
 Linux 6.18.44-fc-v3140 x86_64
 PRETTY_NAME="Ubuntu 24.04.5 LTS"
 NAME="Ubuntu"
@@ -17,7 +20,7 @@ PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-poli
 UBUNTU_CODENAME=noble
 LOGO=ubuntu-logo
 Ubuntu 24.04.5 LTS
-java -version 2>&1 | grep -v '^Picked up'                      # harness
+env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS java -version 2>&1     # harness
 openjdk version "25.0.5" 2026-10-20 LTS
 OpenJDK Runtime Environment Temurin-25.0.5+8 (build 25.0.5+8-LTS)
 OpenJDK 64-Bit Server VM Temurin-25.0.5+8 (build 25.0.5+8-LTS, mixed mode, sharing)
@@ -28,6 +31,8 @@ curl -fsSLO "$base/spec-kitty-charter-service-$v.jar"
 curl -fsSLO "$base/SHA256SUMS"
 sha256sum --check --ignore-missing SHA256SUMS
 spec-kitty-charter-service-0.1.0-rc.6.jar: OK
+gh attestation verify "spec-kitty-charter-service-$v.jar" --repo open-kitty/spec-kitty-charter --signer-workflow open-kitty/spec-kitty-charter/.github/workflows/service-release.yml --source-ref "refs/tags/service-v$v" > att.out 2> att.err; echo "exit=$? stdout_bytes=$(wc -c < att.out) stderr_bytes=$(wc -c < att.err)"   # harness: without a terminal
+exit=0 stdout_bytes=0 stderr_bytes=0
 gh attestation verify "spec-kitty-charter-service-$v.jar" --repo open-kitty/spec-kitty-charter \
   --signer-workflow open-kitty/spec-kitty-charter/.github/workflows/service-release.yml \
   --source-ref "refs/tags/service-v$v" && echo verified
@@ -36,7 +41,7 @@ verified
 ls -l token | cut -c1-10                                         # harness
 -rw-------
 ## Start it and check it (the service runs in the background here, in place of a second terminal)
-CHARTER_TOKEN="$(cat token)" java -jar spec-kitty-charter-service-0.1.0-rc.6.jar \
+CHARTER_TOKEN="$(cat token)" env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS java -jar spec-kitty-charter-service-0.1.0-rc.6.jar \
   --configRootLocation="$PWD/charter" --server.port=18080 > start-1.log 2>&1 &   # harness: & and log
 pid=$!; until curl -s -o /dev/null 127.0.0.1:18080; do sleep 1; done          # harness: wait
 grep -o 'Packs are read from.*' start-1.log                                    # harness
@@ -63,7 +68,7 @@ curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' -H "$auth" "http://127
 308 http://127.0.0.1:18080/api/v1/
 curl -sS -H "$auth" "$api/offering" | jq -c .packs
 []
-kill -INT $pid 2>/dev/null; kill -TERM $pid; wait $pid; echo "stopped: $?"     # harness: Ctrl-C
+kill -TERM $pid; wait $pid; echo "stopped: $?"                                 # harness: Ctrl-C
 stopped: 143
 ## Give it the Open Packs foundation packs
 op=https://github.com/open-kitty/open-packs/releases/download/v0.2.1
@@ -89,7 +94,7 @@ planning-analysis
 refactoring
 testing
 writing
-CHARTER_TOKEN="$(cat token)" java -jar spec-kitty-charter-service-0.1.0-rc.6.jar \
+CHARTER_TOKEN="$(cat token)" env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS java -jar spec-kitty-charter-service-0.1.0-rc.6.jar \
   --configRootLocation="$PWD/charter" --server.port=18080 > start-2.log 2>&1 &   # harness
 pid=$!; until curl -s -o /dev/null 127.0.0.1:18080; do sleep 1; done          # harness
 curl -sS -H "$auth" "$api/offering" | jq -c '[.packs[] | {packId, level}]'
@@ -114,6 +119,9 @@ curl -sS -H "$auth" "http://127.0.0.1:18080${href%%\{*}?kind=directive&state=act
 {"artifactId":"DIRECTIVE_024","state":"active","reason":"selected"}
 {"artifactId":"DIRECTIVE_028","state":"active","reason":"selected"}
 {"artifactId":"DIRECTIVE_030","state":"active","reason":"selected"}
+curl -sS -H "$auth" "$api/activations/my-project/mission-types/software-dev/actions/implement/profile-selection" \
+  | jq -c '[.candidates[] | {id, fit}]'                                         # harness: before any selection
+[{"id":"generic-agent","fit":"fallback"}]
 curl -sS -D sel.txt -o /dev/null -H "$auth" "$api/activations/my-project"
 rev=$(tr -d '\r' < sel.txt | awk -F': ' 'tolower($1)=="etag" {print $2}')
 curl -sS -H "$auth" -H "If-Match: $rev" -H 'Content-Type: application/json' -X PUT \
@@ -139,7 +147,7 @@ curl -sS -H "$auth" -H 'Content-Type: application/gzip' -X PUT --data-binary @do
 kill -TERM $pid; wait $pid; echo "stopped: $?"                                 # harness: Ctrl-C
 stopped: 143
 ## Register an org pack while the service runs
-CHARTER_TOKEN="$(cat token)" java -jar spec-kitty-charter-service-0.1.0-rc.6.jar \
+CHARTER_TOKEN="$(cat token)" env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS java -jar spec-kitty-charter-service-0.1.0-rc.6.jar \
   --configRootLocation="$PWD/charter" --server.port=18080 \
   --charter.registration.enabled=true > start-3.log 2>&1 &                     # harness
 pid=$!; until curl -s -o /dev/null 127.0.0.1:18080; do sleep 1; done          # harness
@@ -171,9 +179,10 @@ writing
 ## A built-in pack is refused registration (harness)
 curl -sS -D h2 -H "$auth" -H 'Content-Type: application/gzip' -X PUT --data-binary @downloads/foundation-v0.2.1.tar.gz "$api/packs/foundation" | jq .state
 "pending"
-s2=$(tr -d '\r' < h2 | awk -F': ' 'tolower($1)=="location" {print $2}'); sleep 2
-curl -sS -H "$auth" "http://127.0.0.1:18080$s2" | jq -c '{state, problem: (.problem | {status, code, detail})}'
-{"state":"running","problem":{"status":null,"code":null,"detail":null}}
+s2=$(tr -d '\r' < h2 | awk -F': ' 'tolower($1)=="location" {print $2}')
+until st=$(curl -sS -H "$auth" "http://127.0.0.1:18080$s2"); case "$(jq -r .state <<<"$st")" in pending|running) false;; *) true;; esac; do sleep 1; done
+jq -c '{state, problem: (.problem | {status, code, detail})}' <<<"$st"
+{"state":"refused","problem":{"status":409,"code":"registration_conflict","detail":"A built-in pack is read-only; only org and project packs are registered."}}
 ## Add your project's own pack
 mkdir -p my-project/directives
 cat > my-project/pack.yaml <<'YAML'
@@ -198,10 +207,25 @@ validation_criteria:
 YAML
 tar -czf my-project.tgz -C my-project .
 curl -sS -H "$auth" -H 'Content-Type: application/gzip' -X PUT --data-binary @my-project.tgz "$api/packs/my-project"
-{"registrationId":"01MA9DEHS6B1T4EFTM30VN72K8","state":"pending","packId":"my-project","acceptedAt":"2026-12-20T09:45:11.727564596Z","_links":{"self":{"href":"/api/v1/pack-registrations/01MA9DEHS6B1T4EFTM30VN72K8"}}}echo                                                                           # harness
+{"registrationId":"01MA9E66C35YQ7YBDPGNQJ6KAM","state":"pending","packId":"my-project","acceptedAt":"2026-12-20T09:58:06.474519013Z","_links":{"self":{"href":"/api/v1/pack-registrations/01MA9E66C35YQ7YBDPGNQJ6KAM"}}}echo                                                                           # harness
 
 sleep 3; curl -sS -H "$auth" "$api/packs/my-project" | jq -c '{packId, level, version}'   # harness
 {"packId":"my-project","level":"project","version":"0.1.0"}
+kill -TERM $pid; wait $pid; echo "stopped: $?"                                 # harness
+stopped: 143
+## After a restart (harness): the registered pack and the activation are still served
+CHARTER_TOKEN="$(cat token)" env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS java -jar spec-kitty-charter-service-0.1.0-rc.6.jar \
+  --configRootLocation="$PWD/charter" --server.port=18080 > start-4.log 2>&1 &   # harness
+pid=$!; until curl -s -o /dev/null 127.0.0.1:18080; do sleep 1; done          # harness
+grep -c 'Picked up' start-*.log                                                # harness: no JVM option variable was read
+start-1.log:0
+start-2.log:0
+start-3.log:0
+start-4.log:0
+curl -sS -H "$auth" "$api/packs/python" | jq -c '{packId, level, version}'
+{"packId":"python","level":"org","version":"3.0.0"}
+curl -sS -H "$auth" "$api/activations/my-project/mission-types/software-dev/actions/implement/context" | jq -c '[.artifacts[] | .artifactId]'
+["DIRECTIVE_001","DIRECTIVE_010","DIRECTIVE_024","DIRECTIVE_028","DIRECTIVE_030","acceptance-test-first"]
 kill -TERM $pid; wait $pid; echo "stopped: $?"                                 # harness
 stopped: 143
 sha256sum spec-kitty-charter-service-0.1.0-rc.6.jar downloads/*.tar.gz          # harness
@@ -214,19 +238,3 @@ a6784b22f7269d06ff8c4bb5618dd92d655c13565d0ff7406db5500e3ffc3a69  downloads/pyth
 5776d7fe238683863987e67e51a21ea7115dde4da3b0ed79f3c32ec6b94f4282  downloads/refactoring-v0.2.1.tar.gz
 7044526db59e1723e3559711d3c80aa86abb68c97b29fc9f6e30d1bf5ad8d4dc  downloads/testing-v0.2.1.tar.gz
 125bfe05308b647988564719bb9c7a3426079ac0c20a29b8980bbcbf8805613a  downloads/writing-v0.2.1.tar.gz
-## A built-in pack is refused registration (harness, re-run with a polling loop)
-auth="Authorization: Bearer $(cat token)"; api=http://127.0.0.1:18080/api/v1
-CHARTER_TOKEN="$(cat token)" java -jar spec-kitty-charter-service-0.1.0-rc.6.jar \
-  --configRootLocation="$PWD/charter" --server.port=18080 \
-  --charter.registration.enabled=true > start-4.log 2>&1 &
-pid=$!; until curl -s -o /dev/null 127.0.0.1:18080; do sleep 1; done
-curl -sS -D h2 -H "$auth" -H 'Content-Type: application/gzip' -X PUT --data-binary @downloads/foundation-v0.2.1.tar.gz "$api/packs/foundation" | jq .state
-"pending"
-s2=$(tr -d '\r' < h2 | awk -F': ' 'tolower($1)=="location" {print $2}')
-until st=$(curl -sS -H "$auth" "http://127.0.0.1:18080$s2"); [ "$(jq -r .state <<<"$st")" != running ] && [ "$(jq -r .state <<<"$st")" != pending ]; do sleep 1; done
-jq -c '{state, problem: (.problem | {status, code, detail})}' <<<"$st"
-{"state":"refused","problem":{"status":409,"code":"registration_conflict","detail":"A built-in pack is read-only; only org and project packs are registered."}}
-curl -sS -H "$auth" "$api/activations/my-project/mission-types/software-dev/actions/implement/context" | jq -c '[.artifacts[] | .artifactId]'
-["DIRECTIVE_001","DIRECTIVE_010","DIRECTIVE_024","DIRECTIVE_028","DIRECTIVE_030","acceptance-test-first"]
-kill -TERM $pid; wait $pid; echo "stopped: $?"
-stopped: 143
