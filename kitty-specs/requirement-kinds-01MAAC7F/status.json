@@ -62,7 +62,8 @@
       "last_transition_at": "2026-12-20T20:40:08.235932+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Ready for review: RequirementKind + Coverage, MissionType.requirementKinds()/unique prefix/writtenReferences (no edge), DSO/YAML/binding round trip with uniqueItems at /requirement_kinds/<n>/prefix; term-reference cases pinned (bare-unresolved reported, CREATED). Tests: kernel 3147, missions 151, packs filtered 601 (2 known ExamplePackCoverageTest failures, requirement_kinds pointers only). spotlessCheck + checkstyle clean on kernel/missions/packs."
+        "Ready for review: RequirementKind + Coverage, MissionType.requirementKinds()/unique prefix/writtenReferences (no edge), DSO/YAML/binding round trip with uniqueItems at /requirement_kinds/<n>/prefix; term-reference cases pinned (bare-unresolved reported, CREATED). Tests: kernel 3147, missions 151, packs filtered 601 (2 known ExamplePackCoverageTest failures, requirement_kinds pointers only). spotlessCheck + checkstyle clean on kernel/missions/packs.",
+        "Review cycle 1 folded in 9b25de542 (LOW 1-3, NIT 1); lane re-synced with mission head f3ed1a0d7. Tests: kernel 3147, missions 151, packs filtered 601 (2 known ExamplePackCoverageTest, requirement_kinds pointers only); spotless + checkstyle clean."
       ],
       "provider": "__resolved_provider_absent__",
       "review": null,
