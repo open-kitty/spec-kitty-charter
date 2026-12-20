@@ -1,0 +1,8 @@
+{
+  "event": "completed",
+  "invocation_id": "01MA97GP5Y1HSD4AGMN9RSE91Z",
+  "completed_at": "2026-12-20T08:05:49.254756+00:00",
+  "outcome": "done",
+  "closed_by": "agent",
+  "evidence_ref": ".kittify/evidence/01MA97GP5Y1HSD4AGMN9RSE91Z/forward-bearings-charter-addendum.md"
+}
