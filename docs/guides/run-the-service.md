@@ -44,7 +44,8 @@ the jar the build produced, the very file that is then released (each journey re
 checks it), with stock Temurin 25, and run `scripts/release/smoke-service.sh` under bash (Git Bash on Windows). It
 checks the launch, readiness on `GET /api/v1/info`, a governed read over a small smoke pack, registration of an
 uploaded pack, and termination and cleanup. A release requires it to pass on linux-x64, linux-arm64 and windows-x64; on
-`service-v0.1.0-rc.6` it passed on all four platforms, macOS arm64 included. It does not download the release, check its
+`service-v0.1.0-rc.6` it passed on all four platforms, macOS arm64 included (run
+[50561852706](https://github.com/open-kitty/spec-kitty-charter/actions/runs/50561852706)). It does not download the release, check its
 digests or attestations, use Open Packs content, or follow the steps of this page: on those platforms the user steps
 are not yet qualified, and commands may differ (the checksum tool on macOS, the shell on Windows). This page gives the
 Linux commands only.
@@ -319,10 +320,12 @@ is on; built-in packs never can (see above).
    curl -sS -D headers -H "$auth" -H 'Content-Type: application/gzip' -X PUT \
      --data-binary @downloads/python-v0.2.1.tar.gz "$api/packs/python" | jq .state
    status=$(tr -d '\r' < headers | awk -F': ' 'tolower($1)=="location" {print $2}')
-   curl -sS -H "$auth" "http://127.0.0.1:18080$status" | jq -c '{state, outcome: .result.outcome, problem}'
+   until s=$(curl -sS -H "$auth" "http://127.0.0.1:18080$status" | jq -c '{state, outcome: .result.outcome, problem}') \
+     && echo "$s" | grep -qE '"state":"(succeeded|refused)"'; do sleep 1; done; echo "$s"
    ```
 
-   The first answer is `"pending"`; the status then reads `{"state":"succeeded","outcome":"created","problem":null}`.
+   The first answer is `"pending"`, and the status reads `running` while the service works. The loop waits until it
+   ends: `{"state":"succeeded","outcome":"created","problem":null}`.
 
 4. Read the pack:
 
@@ -332,8 +335,21 @@ is on; built-in packs never can (see above).
    ```
 
    The offering now lists `python` as an org pack beside the seven built-in ones. The service stored it under
-   `charter/packs/python/`, so it is served after a restart too. To bring it into force, add `{"packId": "python"}` to
-   the activation's packs and select its artifacts.
+   `charter/packs/python/`, so it is served after a restart too.
+
+5. To bring it into force, add it to the activation's packs. `GET` answers the activation with its `config`; a `PUT`
+   takes the bare config, with `If-Match` on the revision:
+
+   ```bash
+   curl -sS -D act.txt -H "$auth" "$api/activations/my-project" \
+     | jq '.config | .packs += [{"packId": "python"}]' > config.json
+   rev=$(tr -d '\r' < act.txt | awk -F': ' 'tolower($1)=="etag" {print $2}')
+   curl -sS -H "$auth" -H "If-Match: $rev" -H 'Content-Type: application/json' -X PUT \
+     "$api/activations/my-project" -d @config.json -o /dev/null -w '%{http_code}\n'
+   ```
+
+   The answer is `200`, and the activation's packs are `built-in` and `python`. Then select the artifacts you want in
+   force, as above.
 
 ### Other sources of a registration
 
@@ -403,7 +419,8 @@ tar -czf my-project.tgz -C my-project .
 curl -sS -H "$auth" -H 'Content-Type: application/gzip' -X PUT --data-binary @my-project.tgz "$api/packs/my-project"
 ```
 
-Poll the registration until it `succeeded`, add `{"packId": "my-project"}` to the activation's packs, and select
+Poll the registration until it `succeeded` (the loop above), add `{"packId": "my-project"}` to the activation's packs
+(as for `python`), and select
 `PROJECT_001`; a consultation then lists it as applying through `project`. [Check packs](/guides/check-packs/) shows how
 to check the pack on your machine before you register it, and [Compose packs](/guides/compose-packs/) how its
 references to other packs are written.

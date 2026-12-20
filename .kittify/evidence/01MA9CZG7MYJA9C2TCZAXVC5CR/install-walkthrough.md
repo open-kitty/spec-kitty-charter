@@ -18,7 +18,7 @@ it.
 - **Environment of the JVM:** the session's shell sets `JAVA_TOOL_OPTIONS` (a proxy and a trust store) and
   `_JAVA_OPTIONS` (a diagnostic flag).
   - Every `java` call ran as `env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS java ...`, so the JVM read neither variable.
-    `smoke-service.sh` removes the same variables. The proof:
+    `smoke-service.sh` removes these and `JDK_JAVA_OPTIONS`, which this session does not set. The proof:
     - `java -version` printed no `Picked up` line.
     - The four service logs hold no `Picked up` line.
   - The downloads (`curl`, `gh`) went through the session's HTTPS proxy. The service itself made no outbound call.
@@ -198,3 +198,15 @@ does none of the following:
 - check digests or attestations;
 - use Open Packs content;
 - follow the guide.
+
+## Checked after the landing review (2026-12-20, 11:10 UTC)
+
+The landing squad asked for two commands the walk-through did not record. Both ran on the same released jar, with
+`env -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS`, over a copy of the walk-through's configuration root
+(port 18090):
+
+- **Adding a pack to an activation** (the guide's step 5 of "Register an org pack"): before, `.config.packs` was
+  `[{"packId":"built-in"}]`; the `PUT` of the bare config with `If-Match` answered `200`; after, it was
+  `[{"packId":"built-in"},{"packId":"python"}]`.
+- **The status poll loop** (step 3), with registration on: the `PUT` answered `"pending"`, and the loop printed
+  `{"state":"succeeded","outcome":"unchanged","problem":null}` (`unchanged`, since that copy already held `python`).

@@ -43,7 +43,7 @@ server:
 charter:
   # The one directory the service keeps its files under, with a subdirectory per domain:
   #   <root>/packs/<pack>/        every pack (built-in, org, project), at the level its pack.yaml declares
-  #   <root>/activations/         the activation documents (ADR-0020), written through the activation API
+  #   <root>/activations/<id>/    one directory per activation document (ADR-0020), written through the activation API
   # The same layout serves one user's machine or a shared, hosted store. A missing root is created at the start, to
   # take its lock (the container profile creates none); a missing packs directory serves no packs. A built-in pack is
   # provisioned by copying it into <root>/packs/; org and project packs may also be registered, once
