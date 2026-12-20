@@ -6,7 +6,7 @@ failure_modes:
 - A targeted run whose surviving mutants are not reviewed, or a score quoted in
   place of what the survivors show.
 - A "targeted" run whose -Dpit.classes is a wildcard, or that names a
-  mutation group: at its widest a whole-module run that skips
+  mutation group, which at its widest is a whole-module run that skips
   checkMutationFloors. Or a targeted run whose pull request does not state the
   exact command and where the triage is recorded.
 id: how-we-apply-no-full-heavy-suites-in-mission
