@@ -159,8 +159,9 @@ winner's list whole.
    `0.1.0-rc.7`. The service is needed because its closed packs schema would refuse a pack that declares kinds.
 2. Open Packs declarations, after it bumps its `charter.lock` pin to the rc.7 service and pins packs contract
    `0.1.0-rc.4`; Charter then bumps `openPacksRef`. Core's reader before its flip ignores the new key. Steps 1 and 2 make the declaration available; neither is Core's adoption.
-3. Core's adoption (its flip), a separate undertaking in Core's 4.0 release work, after Saving Grace (Operator,
-   2026-12-20). Saving Grace does not wait for it.
+3. Core's adoption (its flip), a separate undertaking in Core's 4.0 release work, after Saving Grace ("This
+   definetly should go into 4.0, just not block Saving Grace", Operator, 2026-12-20, relayed; quoted in full above).
+   Saving Grace does not wait for it.
 
 ### Risks
 
