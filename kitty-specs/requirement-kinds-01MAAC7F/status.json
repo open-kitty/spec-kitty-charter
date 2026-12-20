@@ -20,7 +20,7 @@
   "work_packages": {
     "WP01": {
       "actor": "claude",
-      "agent": "claude",
+      "agent": "claude::reviewer-renata",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
@@ -30,7 +30,8 @@
       "last_transition_at": "2026-12-20T20:14:05.147246+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Ready for review. Only red in :packs:test is ExamplePackCoverageTest (everySchemaPropertyHasAnExample and anExampleFieldRemovedFromACopyIsNamed), naming exactly the four requirement_kinds pointers; expected until WP04. QualifierParityTest census updated out of owned_files (mission-type 1 -> 2 qualifier sites)."
+        "Ready for review. Only red in :packs:test is ExamplePackCoverageTest (everySchemaPropertyHasAnExample and anExampleFieldRemovedFromACopyIsNamed), naming exactly the four requirement_kinds pointers; expected until WP04. QualifierParityTest census updated out of owned_files (mission-type 1 -> 2 qualifier sites).",
+        "Review passed (reviewer-renata, independent in-session subagent): schema fragment and $defs/RequirementKind match design s3 exactly (JSON-equal; after requires_substantive_spec; not required; term pattern equals glossary see_also); README 'Requirement IDs' verbatim and the only statement of the format; CHANGELOG ### Added per ADR-0022. MissionTypeSchemaTest 42/42, PackSchemasTest 88/88, :contracts:test 323/323, checkPacksChangelog green. ExamplePackCoverageTest red only for the four requirement_kinds pointers (two tests) until WP04. QualifierParityTest 1->2 justified, sole change. LOW to fold: prefix bounds not pinned from inside (no 8-letter accept, no empty refuse); coverage values reported/untracked never accepted. NIT: missing prefix/term required rows unpinned."
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
