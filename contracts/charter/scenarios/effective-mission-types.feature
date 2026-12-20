@@ -30,6 +30,10 @@
 # read from the step's place, the merged winner of action:<type>/<step>, and its skeleton links name that pack's reads,
 # which serve its version's skeletons. Written red first: run before the read changed, the scenario failed on the step
 # read's 404 action_not_found.
+#
+# requirement-kinds-01MAAC7F (FR-002, FR-008): the mission type answers requirementKinds, the layer-merge winner's list
+# whole: [] for proj's software-dev in the Background, which declares none, and the winner's four kinds in the scenario
+# that gives both versions a declaration.
 
 @contract @activations @mission-types
 Feature: A mission type, its steps and its skeletons are read under an activation, as the layer merge keeps them
@@ -195,6 +199,7 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
       {"schemaVersion": 2, "packs": [{"packId": "main"}, {"packId": "proj"}], "selected": {"mission_type": ["software-dev"]}}
       """
 
+  # requirement-kinds-01MAAC7F (FR-002): proj's winning software-dev declares no requirement kind, so requirementKinds is [].
   Scenario: The mission type the project overrides is answered from the project pack, with its links under the activation
     FR-007, US4 AS1, SC-001. proj replaces main's software-dev at the project level, so the answer is proj's: its title,
     its steps and its one skeleton; main's old-template.md, a skeleton of the copy that lost, is not listed. Every step
@@ -220,6 +225,7 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
           "description": "The project's software development",
           "requiresSubstantiveSpec": false,
           "expectedOutputArtifacts": [],
+          "requirementKinds": [],
           "steps": [
             {"id": "specify", "title": "Specification at project", "onDemand": false, "_links": {"self": {"href": "/api/v1/activations/a-1/artifacts/mission_type/software-dev/steps/specify"}}},
             {"id": "implement", "title": "Implementation", "onDemand": false, "_links": {"self": {"href": "/api/v1/activations/a-1/artifacts/mission_type/software-dev/steps/implement"}}}
@@ -246,6 +252,140 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
     Then the response status is 200
     When I GET "/activations/a-1/artifacts/mission_type/software-dev/skeletons/spec-template.md"
     Then the response status is 200
+
+  # requirement-kinds-01MAAC7F (FR-008): the effective read answers the layer-merge winner's requirement kinds whole.
+  Scenario: The winner's requirement kinds are answered whole under an activation, never merged with the replaced version's
+    FR-008, ADR-0092. main's software-dev declares FR (reported) and SC (gated); proj's, which wins the layer merge,
+    declares FR (gated), NFR, C and SC (reported). The effective read answers proj's four kinds in proj's order with
+    proj's coverage, never a union or a per-prefix merge with main's; the pack read of main's version is the control
+    that the losing declaration is there and differs. Each pack holds the glossary its kinds cite.
+    Given the org pack "main" with the file "glossaries/spec-kitty-core.glossary.yaml":
+      """
+      schema_version: '1.0'
+      id: spec-kitty-core
+      name: Spec Kitty core
+      description: The terms the requirement kinds cite.
+      terms:
+        - id: functional-requirement
+          name: functional requirement
+          definition: What the system must do.
+          status: active
+        - id: non-functional-requirement
+          name: non-functional requirement
+          definition: A quality the system must have.
+          status: active
+        - id: constraint
+          name: constraint
+          definition: A limit the solution must respect.
+          status: active
+        - id: success-criterion
+          name: success criterion
+          definition: A measurable outcome that shows the mission succeeded.
+          status: active
+      """
+    And the org pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
+      """
+      schema_version: '1.0'
+      id: software-dev
+      title: Software Development at org
+      description: The org's software development
+      requirement_kinds:
+      - prefix: SC
+        term: term:spec-kitty-core/success-criterion
+        coverage: gated
+      - prefix: FR
+        term: term:spec-kitty-core/functional-requirement
+        coverage: reported
+      steps:
+      - id: specify
+        title: Specification
+        prompt_path: steps/specify.prompt.md
+        guidelines_path: steps/specify.guidelines.md
+        expected_output_artifacts:
+        - artifact_key: input.spec.main
+          artifact_class: input
+          path_pattern: spec.md
+          blocking: true
+          template_path: templates/spec-template.md
+      """
+    And the project pack "proj" with the file "glossaries/spec-kitty-core.glossary.yaml":
+      """
+      schema_version: '1.0'
+      id: spec-kitty-core
+      name: Spec Kitty core
+      description: The terms the requirement kinds cite.
+      terms:
+        - id: functional-requirement
+          name: functional requirement
+          definition: What the system must do.
+          status: active
+        - id: non-functional-requirement
+          name: non-functional requirement
+          definition: A quality the system must have.
+          status: active
+        - id: constraint
+          name: constraint
+          definition: A limit the solution must respect.
+          status: active
+        - id: success-criterion
+          name: success criterion
+          definition: A measurable outcome that shows the mission succeeded.
+          status: active
+      """
+    And the project pack "proj" with the file "missions/software-dev/software-dev.mission-type.yaml":
+      """
+      schema_version: '1.0'
+      id: software-dev
+      title: Software Development at project
+      description: The project's software development
+      requirement_kinds:
+      - prefix: FR
+        term: term:spec-kitty-core/functional-requirement
+        coverage: gated
+      - prefix: NFR
+        term: term:spec-kitty-core/non-functional-requirement
+        coverage: untracked
+      - prefix: C
+        term: term:spec-kitty-core/constraint
+        coverage: untracked
+      - prefix: SC
+        term: term:spec-kitty-core/success-criterion
+        coverage: reported
+      steps:
+      - id: specify
+        title: Specification at project
+        prompt_path: steps/specify.prompt.md
+        expected_output_artifacts:
+        - artifact_key: input.spec.main
+          artifact_class: input
+          path_pattern: spec.md
+          blocking: true
+          template_path: templates/spec-template.md
+      - id: implement
+        title: Implementation
+        role: implementer
+      """
+    When I GET "/packs/main/artifacts/mission_type/software-dev"
+    Then the response status is 200
+    And the field at "/missionType/requirementKinds" holds exactly 2 items
+    And the field at "/missionType/requirementKinds/0/prefix" is "SC"
+    And the field at "/missionType/requirementKinds/1/prefix" is "FR"
+    When I GET "/activations/a-1/artifacts/mission_type/software-dev"
+    Then the response status is 200
+    And the field at "/packId" is "proj"
+    And the field at "/missionType/requirementKinds" holds exactly 4 items
+    And the field at "/missionType/requirementKinds/0/prefix" is "FR"
+    And the field at "/missionType/requirementKinds/0/term" is "term:spec-kitty-core/functional-requirement"
+    And the field at "/missionType/requirementKinds/0/coverage" is "gated"
+    And the field at "/missionType/requirementKinds/1/prefix" is "NFR"
+    And the field at "/missionType/requirementKinds/1/term" is "term:spec-kitty-core/non-functional-requirement"
+    And the field at "/missionType/requirementKinds/1/coverage" is "untracked"
+    And the field at "/missionType/requirementKinds/2/prefix" is "C"
+    And the field at "/missionType/requirementKinds/2/term" is "term:spec-kitty-core/constraint"
+    And the field at "/missionType/requirementKinds/2/coverage" is "untracked"
+    And the field at "/missionType/requirementKinds/3/prefix" is "SC"
+    And the field at "/missionType/requirementKinds/3/term" is "term:spec-kitty-core/success-criterion"
+    And the field at "/missionType/requirementKinds/3/coverage" is "reported"
 
   Scenario: A step of the winner is served with the holding pack's files
     US4 AS2. The specify step is proj's: its title and its prompt; proj stores no guidelines for it, so main's guidelines,

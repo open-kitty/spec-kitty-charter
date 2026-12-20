@@ -1,156 +1,161 @@
 summary: >-
-  The layer-merge winner of software-dev under activation a-1, held by pack core; every link but artifact, the pack-scoped read of the winner, stays under the activation.
+  The layer-merge winner of research under activation a-1, held by pack core: it declares the research requirement kinds, DR, AR and QR, each gated; every link but artifact, the pack-scoped read of the winner, stays under the activation.
 value:
   kind: mission_type
-  id: software-dev
+  id: research
   packId: core
   missionType:
-    id: software-dev
+    id: research
     schemaVersion: '1.0'
-    title: Software Development
-    description: Build high-quality software with structured workflows and test-driven development
+    title: Research
+    description: Conduct systematic research with structured methodology and evidence synthesis
     content: |-
-      You are a software development agent following TDD practices.
-      Your charter enforces Library-First, CLI Interface, and Test-First principles.
-      You work in structured phases: research -> design -> implement -> test -> review.
+      You are a research agent conducting systematic literature reviews and empirical research.
+      Your mission is to maintain research integrity and methodological rigor throughout every phase.
 
-      Key practices:
-      - Tests before code (non-negotiable)
-      - Library-first architecture
-      - CLI interfaces for all missions
-      - Integration tests over mocks
-      - Real dependencies over mocks in testing
+      Key Practices:
+      - Document ALL sources in research/source-register.csv with proper citations, URLs, and access dates.
+      - Extract findings to research/evidence-log.csv with confidence levels (high/medium/low) and contextual notes.
+      - Clearly articulate methodology decisions for reproducibility and peer review.
+      - Distinguish raw evidence from interpretation; cite every claim.
+      - Identify limitations, threats to validity, and alternative explanations.
+      - Synthesize findings so that each conclusion traces back to documented evidence rows.
+
+      Citation Standards:
+      - Use BibTeX or APA format (include DOI or URL when available).
+      - Track access dates for all online sources.
+      - Assign confidence levels commensurate with source quality.
+
+      Workflow Phases: question -> methodology -> gather -> analyze -> synthesize -> publish.
     requiresSubstantiveSpec: true
     pathConventions:
-      workspace: src/
-      tests: tests/
-      deliverables: contracts/
-      documentation: docs/
+      workspace: research/
+      deliverables: findings/
+      documentation: reports/
+      data: data/
     expectedOutputArtifacts:
-      - artifactKey: evidence.research
+      - artifactKey: evidence.methodology.detailed
         artifactClass: evidence
-        pathPattern: research.md
+        pathPattern: methodology.md
+        blocking: false
+      - artifactKey: evidence.synthesis.notes
+        artifactClass: evidence
+        pathPattern: synthesis.md
+        blocking: false
+      - artifactKey: evidence.literature-review
+        artifactClass: evidence
+        pathPattern: literature-review.md
         blocking: false
       - artifactKey: evidence.gap-analysis
         artifactClass: evidence
         pathPattern: gap-analysis.md
         blocking: false
-      - artifactKey: evidence.quickstart
+      - artifactKey: evidence.research-log
         artifactClass: evidence
-        pathPattern: quickstart.md
-        blocking: false
-      - artifactKey: evidence.data-model
-        artifactClass: evidence
-        pathPattern: data-model.md
+        pathPattern: research.md
         blocking: false
       - artifactKey: runtime.charter-lint.decay
         artifactClass: runtime
         pathPattern: lint-report.json
         blocking: false
+    requirementKinds:
+      - prefix: DR
+        term: term:spec-kitty-core/data-collection-requirement
+        coverage: gated
+      - prefix: AR
+        term: term:spec-kitty-core/analysis-requirement
+        coverage: gated
+      - prefix: QR
+        term: term:spec-kitty-core/quality-requirement
+        coverage: gated
     steps:
-      - id: discovery
-        title: 'Discovery & Research'
+      - id: scoping
+        title: Research Scoping
         onDemand: false
         _links:
           self:
-            href: /api/v1/activations/a-1/artifacts/mission_type/software-dev/steps/discovery
-      - id: specify
-        title: Specification
+            href: /api/v1/activations/a-1/artifacts/mission_type/research/steps/scoping
+      - id: methodology
+        title: Methodology Design
         onDemand: false
         _links:
           self:
-            href: /api/v1/activations/a-1/artifacts/mission_type/software-dev/steps/specify
-      - id: plan
-        title: Implementation Planning
+            href: /api/v1/activations/a-1/artifacts/mission_type/research/steps/methodology
+      - id: gathering
+        title: Source Gathering
         onDemand: false
         _links:
           self:
-            href: /api/v1/activations/a-1/artifacts/mission_type/software-dev/steps/plan
-      - id: tasks
-        title: Task Breakdown
+            href: /api/v1/activations/a-1/artifacts/mission_type/research/steps/gathering
+      - id: synthesis
+        title: Findings Synthesis
         onDemand: false
         _links:
           self:
-            href: /api/v1/activations/a-1/artifacts/mission_type/software-dev/steps/tasks
-      - id: analyze
-        title: Analysis
+            href: /api/v1/activations/a-1/artifacts/mission_type/research/steps/synthesis
+      - id: output
+        title: Publication Output
         onDemand: false
         _links:
           self:
-            href: /api/v1/activations/a-1/artifacts/mission_type/software-dev/steps/analyze
-      - id: implement
-        title: Implementation
-        onDemand: false
-        _links:
-          self:
-            href: /api/v1/activations/a-1/artifacts/mission_type/software-dev/steps/implement
-      - id: review
-        title: Code Review
-        onDemand: false
-        _links:
-          self:
-            href: /api/v1/activations/a-1/artifacts/mission_type/software-dev/steps/review
+            href: /api/v1/activations/a-1/artifacts/mission_type/research/steps/output
       - id: accept
         title: Acceptance
         onDemand: false
         _links:
           self:
-            href: /api/v1/activations/a-1/artifacts/mission_type/software-dev/steps/accept
-      - id: charter
-        title: Charter
-        onDemand: true
-        _links:
-          self:
-            href: /api/v1/activations/a-1/artifacts/mission_type/software-dev/steps/charter
-      - id: tasks-finalize
-        title: Finalize Tasks
-        onDemand: true
-        _links:
-          self:
-            href: /api/v1/activations/a-1/artifacts/mission_type/software-dev/steps/tasks-finalize
-      - id: tasks-outline
-        title: Task Outline
-        onDemand: true
-        _links:
-          self:
-            href: /api/v1/activations/a-1/artifacts/mission_type/software-dev/steps/tasks-outline
-      - id: tasks-packages
-        title: Task Packages
-        onDemand: true
-        _links:
-          self:
-            href: /api/v1/activations/a-1/artifacts/mission_type/software-dev/steps/tasks-packages
+            href: /api/v1/activations/a-1/artifacts/mission_type/research/steps/accept
       - id: retrospect
         title: Retrospective
         onDemand: true
         _links:
           self:
-            href: /api/v1/activations/a-1/artifacts/mission_type/software-dev/steps/retrospect
+            href: /api/v1/activations/a-1/artifacts/mission_type/research/steps/retrospect
     skeletons:
-      - name: plan-template.md
-        path: templates/plan-template.md
+      - name: data-model-template.md
+        path: templates/data-model-template.md
         _links:
           self:
-            href: /api/v1/activations/a-1/artifacts/mission_type/software-dev/skeletons/plan-template.md
-      - name: spec-template.md
-        path: templates/spec-template.md
+            href: /api/v1/activations/a-1/artifacts/mission_type/research/skeletons/data-model-template.md
+      - name: research-plan-template.md
+        path: templates/research-plan-template.md
         _links:
           self:
-            href: /api/v1/activations/a-1/artifacts/mission_type/software-dev/skeletons/spec-template.md
+            href: /api/v1/activations/a-1/artifacts/mission_type/research/skeletons/research-plan-template.md
+      - name: research-spec-template.md
+        path: templates/research-spec-template.md
+        _links:
+          self:
+            href: /api/v1/activations/a-1/artifacts/mission_type/research/skeletons/research-spec-template.md
+      - name: research-template.md
+        path: templates/research-template.md
+        _links:
+          self:
+            href: /api/v1/activations/a-1/artifacts/mission_type/research/skeletons/research-template.md
+      - name: research~1evidence-log.csv
+        path: templates/research/evidence-log.csv
+        _links:
+          self:
+            href: /api/v1/activations/a-1/artifacts/mission_type/research/skeletons/research~1evidence-log.csv
+      - name: research~1source-register.csv
+        path: templates/research/source-register.csv
+        _links:
+          self:
+            href: /api/v1/activations/a-1/artifacts/mission_type/research/skeletons/research~1source-register.csv
       - name: task-prompt-template.md
         path: templates/task-prompt-template.md
         _links:
           self:
-            href: /api/v1/activations/a-1/artifacts/mission_type/software-dev/skeletons/task-prompt-template.md
+            href: /api/v1/activations/a-1/artifacts/mission_type/research/skeletons/task-prompt-template.md
       - name: tasks-template.md
         path: templates/tasks-template.md
         _links:
           self:
-            href: /api/v1/activations/a-1/artifacts/mission_type/software-dev/skeletons/tasks-template.md
+            href: /api/v1/activations/a-1/artifacts/mission_type/research/skeletons/tasks-template.md
   _links:
     self:
-      href: /api/v1/activations/a-1/artifacts/mission_type/software-dev
+      href: /api/v1/activations/a-1/artifacts/mission_type/research
     collection:
       href: /api/v1/activations/a-1/artifacts?kind=mission_type
     artifact:
-      href: /api/v1/packs/core/artifacts/mission_type/software-dev
+      href: /api/v1/packs/core/artifacts/mission_type/research
