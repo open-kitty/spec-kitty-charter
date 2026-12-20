@@ -85,6 +85,12 @@ decision 11's table. Those records gain their amendment notes when this one is i
 4. **There is one requirement ID format, stated once,** in a "Requirement IDs" section of the packs contract README:
    `[<mission-slug>#]<PREFIX>-<digits>[<suffix>]`, the same for every kind and every mission type. The schema
    constrains only the prefix. How a client recognizes IDs in a document is the client's.
+
+   *Note 2026-12-20 (the decision stands as accepted): the Keystone × Clockwork architectural handover (Operator and
+   K4::Navigator, 2026-12-20; candidate direction, reconciliation pending) lists a "universal ID grammar" under
+   "reconsider contextual prescription" (its §5). The Operator ruled for this Mission "Proceed; flag for
+   reconciliation", relayed by the Custodian Lab dispatcher. The Keystone × Clockwork reconciliation will review this
+   decision's universal ID format against that section.*
 5. **Two domain rules hold beyond the schema.**
    - *Unique prefix.* A repeated prefix is refused like a schema error, reported as `uniqueItems` at
      `/requirement_kinds/<n>/prefix` (the [ADR-0067](/adr/0067-paradigms-and-styleguides-state-named-principles/)
