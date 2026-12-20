@@ -216,7 +216,12 @@ Registration is off by default (`charter.registration.enabled`). While it is off
 level are writable, and a built-in pack is read-only on every write (ADR-0065 D3): a registration of a pack that
 declares the built-in level, the removal of a built-in pack, and every per-artifact or relationship write and `DELETE`
 into a pack the service serves at the built-in level are refused `409 registration_conflict`, and nothing is written.
-That holds also for a built-in pack placed as files under the configuration root. The operator settings are in [Building the service](/guides/service-build/#registering-packs).
+That holds also for a built-in pack placed as files under the configuration root. A per-artifact or relationship write
+or `DELETE` is refused for the level once its own existence and precondition checks pass: a missing or stale
+`If-Match` (`428`, `412`), an unknown artifact or edge (`404`), a duplicate id on a `POST` and `artifact_referenced`
+answer as before, and write nothing either. Replacing a stored built-in pack with an upload that declares `org` or
+`project` is refused `422 validation_failed`, not `409`: a replace keeps the stored level (ADR-0065 D3). The operator
+settings are in [Building the service](/guides/service-build/#registering-packs).
 
 1. **Send the pack.** Either `PUT /packs/{packId}` with the pack directory as one archive (gzip tar or zip, at most
    32 MiB), or `POST /packs` with a source: an allowlisted https archive, a git repository and ref, or a path under a
