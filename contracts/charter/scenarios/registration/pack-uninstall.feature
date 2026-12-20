@@ -322,6 +322,7 @@ Feature: A registered pack is removed whole, or not at all
   Scenario: A stored pack whose pack.yaml declares the built-in level is neither removed nor changed piecemeal
     Given the stored pack "qa" has the file "pack.yaml":
       """
+      schema_version: "1.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -349,6 +350,7 @@ Feature: A registered pack is removed whole, or not at all
     And the field at "/directive/intent" is "The directive another pack may require"
     Given the stored pack "qa" has the file "pack.yaml":
       """
+      schema_version: "1.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
