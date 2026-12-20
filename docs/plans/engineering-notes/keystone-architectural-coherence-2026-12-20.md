@@ -847,3 +847,72 @@ return to it.
 | # | Decision | For | Records |
 |---|---|---|---|
 | D14 | Retire the compile-time typed relationship construction (`KindRef` per-kind factories, typed `Relationship` factories, kind markers, `KindTypes`), amending ADR-0064 D13 and ADR-0077 D5 so that the table and the bridge alone carry the endpoint guarantee? | Operator | ADR-0064 D13; ADR-0077 D5; Canary Op `01MA9CY3` |
+
+## 14. Addendum: the agent profile's `excluding` field (F5 referral)
+
+*Added 2026-12-20 under Op `01MA9SCT1GWN71FK9E5C9EV3ZC` (architect-alphonso), read-only.* The Root Dispatcher relayed a
+referral from the Operator's F5 ruling of 20 December, with ADR-0078's open question of whether the field should exist
+at all. The source is Charter Mission `storage-profile-guarantees-01MA9NHX`. Its ADR-0078 amendment, which records the
+F4 ruling ("schema-version and excluding are the profile's own and are never inherited"), is pending acceptance and
+was not read here (relayed). Code read at Charter `2a2fba2`.
+
+### What exists
+
+- **The schema and the contract carry it** (CURRENT, RELEASE). The packs schema `agent-profile.schema.json` declares
+  its two forms (a list of fields, or a map of values per field) with no description. The contract's
+  `AgentProfile.excluding` describes it as "What the profile drops from the profile it enhances" and adds: "It is
+  recorded as written and never applied here (ADR-0032)".
+- **The domain holds it as authored.** `profiles/domain/Exclusion.java`: "applying it is resolution, which is not this
+  slice's job yet (ADR-0032)".
+- **ADR-0032 has no design for it.** ADR-0032 decides role-based selection: steps name roles, a selection order, pins
+  and ties. ✓ The word does not occur in it. The deferral points at a resolution design that was never written.
+- **ADR-0078 refuses its one stated use** (decision 7). A non-empty `excluding` on an enhancer is refused with
+  `profile_enhancement_drops_field`. Removing the field was "Not chosen *(operator, D7)*: nobody has ruled on the field,
+  and removing it widens this slice." Decision 7 leaves removal "to a later model pass".
+- **No content uses it.** ✓ No agent profile on Open Packs main (`5374705`) or in the released v0.2.1 archives authors
+  it. The only matches are prose in two step prompts.
+
+### Why the field existed, and why its purpose is already met
+
+The field comes from Core's profile model (✓ `core@0a610f50:src/charter/offering/agent_profiles/repository.py`). There,
+a `specializes_from` chain is resolved by a **union merge** of list fields, root to leaf. A child cannot shed a value it
+inherits, so `_apply_excluding` removes fields or list values from the merged result afterwards. `excluding` was
+compensation for union inheritance.
+
+Charter's accepted resolution does not union, on either axis:
+
+| Axis | Charter's rule (ADR-0078, accepted) | What `excluding` would add |
+|---|---|---|
+| Specialization (`specializes_from`) | Decision 6: "a top-level field the descendant declares replaces the ancestor's, and a field it leaves absent is inherited" | Nothing. A descendant drops a value by declaring the field without it |
+| Enhancement (`enhances`) | Decision 5: a replacement "is refused when it loses base content". An enhancer only adds | A drop that decision 5 forbids, which is why decision 7 refuses it |
+
+Core's union resolver, the field's only consumer, sits in the `src/charter` engine that Saving Grace deletes
+(PROSPECTIVE, K11).
+
+### Options
+
+| Option | Assessment |
+|---|---|
+| **Implement** | Its purpose is already met on the specialization axis, and decision 5 forbids it on the enhancement axis. Implementing it would need a resolution rule that contradicts one of those two decisions, and would be new machinery. Not recommended |
+| **Keep inert** | It costs a field whose name and description promise an effect the service never produces. The contract then has to warn that it is "never applied", a refusal path names it, and a domain type, two schema forms and a generated client model carry it. That works against the intelligibility of returned governance, one of Charter's own decided duties (section 3). Consumers who read the published contract, Core included, could take it for an applied drop |
+| **Retire (recommended)** | Remove `excluding` from the packs schema, the contract (`AgentProfile`, `AgentProfileExcluding`, `AgentProfileFieldValues`), the domain (`Exclusion`) and the decision-7 refusal path. Under the charter's model rules this is an outright replacement: no deprecation window and no legacy reader. Under ADR-0036's refusal of unknown keys, a pack that still authors the field is then refused at registration, and none does today. The break ships in a 0.x minor with a `### Breaking` fragment (ADR-0022) |
+
+**ADR basis for retiring:**
+- ADR-0078 decision 6 already meets the purpose;
+- decision 5 forbids the only other use;
+- decision 7 explicitly defers removal to "a later model pass";
+- ADR-0032 contains nothing that would need it.
+
+The relayed F4 ruling (never inherited) is consistent with this and becomes moot once the field is gone.
+
+### Disposition
+
+- **For the Operator:** removing the field amends ADR-0078 decision 7 and closes its "Remove `excluding`" alternative. That
+  is decision D15.
+- **Timing:** it fits the breaking contract minor of phase 2 (section 10), or the Mission that owns ADR-0078's pending
+  amendment. It is not a new undertaking, and it needs no machinery.
+- **Meanwhile:** keep it inert, with no implementation and no new tests.
+
+| # | Decision | For | Records |
+|---|---|---|---|
+| D15 | Retire the agent profile's `excluding` field from the packs schema, the contract and the domain, amending ADR-0078 decision 7? | Operator | ADR-0078 decisions 5–7; ADR-0032; F4/F5 rulings (relayed); Mission `storage-profile-guarantees-01MA9NHX` |
