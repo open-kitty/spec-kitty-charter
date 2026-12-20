@@ -8,22 +8,26 @@ requirement_refs:
 planning_base_branch: feat/requirement-kinds
 merge_target_branch: feat/requirement-kinds
 branch_strategy: Planning artifacts for this mission were generated on feat/requirement-kinds. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/requirement-kinds unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-requirement-kinds-01MAAC7F
+base_commit: 45a7ade3efcf94abe473d7a94ed7f50bc9faad24
+created_at: '2026-12-20T19:58:03.430157+00:00'
 subtasks:
 - T021
 - T022
 - T023
 - T024
 phase: Phase 4 - Records
+agent: claude
 history:
 - at: '2026-12-20T19:38:28Z'
   actor: system
   action: Prompt generated via /spec-kitty.tasks
 agent_profile: curator-carla
-role: curator
-agent: claude
-model: ''
 authoritative_surface: docs/
+create_intent:
+- docs/changelog/2026-12-20-a-mission-type-declares-its-requirement-kinds.md
 execution_mode: code_change
+model: ''
 owned_files:
 - docs/adr/0044-mission-types-consolidated-into-one-sanitized-shape.md
 - docs/adr/0064-graph-documents-are-the-only-source-of-relationships.md
@@ -31,8 +35,7 @@ owned_files:
 - docs/conformance/divergence-register.md
 - docs/conformance/divergences.yaml
 - docs/changelog/2026-12-20-a-mission-type-declares-its-requirement-kinds.md
-create_intent:
-- docs/changelog/2026-12-20-a-mission-type-declares-its-requirement-kinds.md
+role: curator
 tags: []
 task_type: implement
 ---
