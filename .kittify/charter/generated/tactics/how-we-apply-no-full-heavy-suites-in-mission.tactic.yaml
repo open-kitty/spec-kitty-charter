@@ -29,16 +29,14 @@ steps:
     classes it changes, or the classes a review needs evidence about, on any
     module, with -I service/packs/pit-targets.init.gradle and
     -Dpit.classes=<fully qualified names>: named classes, never a wildcard or
-    a mutation group (Operator and
-    Architect disposition, 2026-12-20, section 6; ADR-0062). The pull request
+    a mutation group (ADR-0062). The pull request
     states the exact command and where the triage is recorded. It reads the
     report and triages each surviving mutant in ADR-0062 decision 7's order: an
     existing test's assertion strengthened, or a test that pins a behavior not
     yet pinned; equivalent, with a one-line reason; or accepted, with the reason
     and an owner. Reading a survivor may instead show that the distinction it
     mutates is unnecessary, the code obsolete or the responsibility misplaced:
-    then simplify, remove or move that code (amended 2026-12-20, K5::Custodian
-    guidance, accepted on #824); a test that fails only because of that intentional deletion does
+    then simplify, remove or move that code; a test that fails only because of that intentional deletion does
     not by itself show a violated requirement. A new test whose only purpose is killing a mutant is never an
     allowed outcome (DIRECTIVE_041). A whole-module or sharded run (pitest without
     a narrowing, -PmutationGroups, checkMutationFloors) stays with
