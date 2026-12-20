@@ -4,107 +4,88 @@ artifact_type: spec-kitty.analysis-report
 command: /spec-kitty.analyze
 mission_slug: requirement-kinds-01MAAC7F
 mission_id: 01MAAC7FGVAXSY4WVA3DVZFJME
-generated_at: '2026-12-20T19:57:07.042051+00:00'
+generated_at: '2026-12-20T20:37:48.564120+00:00'
 analyzer_agent: unknown
 input_artifacts:
   spec.md:
     path: .worktrees/requirement-kinds-01MAAC7F-coord/kitty-specs/requirement-kinds-01MAAC7F/spec.md
-    sha256: 5c202eba9cd2bd66526a0f097be620d03510bf21e49f6898035828ef01f01282
+    sha256: 87e6bfa31785f69e8ea9be90d2982dab44ef58d5df2592685edcd4955b7ce04b
   plan.md:
     path: .worktrees/requirement-kinds-01MAAC7F-coord/kitty-specs/requirement-kinds-01MAAC7F/plan.md
-    sha256: a9c61a1644c660344cf450367d1156a9ca2ad6380b66609a08a29dae43c3e167
+    sha256: 38ab9440dc7ad87d64ae31848de6d43c59515a72e1306bb1e12b30b0aacca812
   tasks.md:
     path: .worktrees/requirement-kinds-01MAAC7F-coord/kitty-specs/requirement-kinds-01MAAC7F/tasks.md
-    sha256: 09f32f1aad37945fa555b7a543344e671a1758ee3bdb68e96057787cfdede6cb
+    sha256: fe002887a02c957a54990a331a66de77f377858a5ab0a4882c0a6acce67a2d3d
   charter:
     path: .kittify/charter/charter.yaml
     sha256: 78969118cd3893697d6eae119c7306a91003f27d64a8ddfdb4744d92c50e4503
 verdict: ready
 issue_counts:
   critical: 0
-  medium: 0
-  low: 3
   high: 0
+  low: 0
+  medium: 2
   info: 0
 findings:
-- id: L4
-  severity: low
+- id: M1
+  severity: medium
   category: inconsistency
-  summary: tasks.md WP04 subtask list (line 106) still reads 'T018 Five planted refusals'; the index row and the WP04 prompt now say four refusals plus one reported bare term.
-- id: L5
-  severity: low
+  summary: WP02 prompt (T010 step 3, DoD, Reviewer Guidance) still says an unresolved bare term is 'reported' and tells the implementer to pin that, contradicting the spec, design, ADR-0092 and WP04 (accepted, no holder, nothing reports it); WP02 awaits re-claim.
+- id: M2
+  severity: medium
   category: inconsistency
-  summary: plan.md source tree places accepted.mission-type.yaml under service/packs/src/testFixtures/...; the file WP01 owns is service/packs/src/test/resources/schema-fixtures/mission-type/accepted.mission-type.yaml.
-- id: L6
-  severity: low
-  category: underspecification
-  summary: WP05 T022 has compose-packs.md say 'each term must resolve' and names only the unqualified refusal; it does not say a bare term that resolves nowhere is reported, not refused.
+  summary: WP04 T018 and tasks.md still call the bare-term plant 'reported' (tasks.md:41, :100; WP04 L242, L279) and T018's plant bullet asks for a 'report finding' and an 'accepted plant with a report' right after saying nothing reports it.
 ---
 
-## Specification Analysis Report (re-run after the fold commit 8d6cfa700)
+## Specification Analysis Report (re-run at fa5fc6074)
 
-Mission `requirement-kinds-01MAAC7F`. Inputs: spec.md, plan.md, design.md (the Operator-approved source of truth),
-tasks.md, tasks/WP01 to WP05, data-model.md, research.md, quickstart.md, contracts/, ADR-0092 (Accepted) and
-`.kittify/charter/charter.md`.
+Mission `requirement-kinds-01MAAC7F`. This run covers the planning artifacts only: spec.md, plan.md, design.md (the
+Operator-approved source of truth), tasks.md, tasks/WP01 to WP05, data-model.md, quickstart.md, contracts/, ADR-0092
+and `.kittify/charter/charter.md`. Implementation evidence in the lanes, and review-cycle files, are out of scope.
 
-All findings of the previous report (F1 to F5, L1 to L3) are resolved:
+Changes checked since the last report:
 
-- **F1 and F5.** WP04, tasks.md T018 and T019, the DoD and plan IC-05 now plant four refusals (duplicate prefix,
-  `fr`, `[]`, and the expected.json-only unqualified cross-pack plant) and `requirement-kinds-term-unresolved`. That
-  plant is a bare `term:core/no-such-term` its own glossary lacks; it registers and is reported, with a control. This
-  matches design section 5 and SC-002, and NFR-004's "planted refusal fixtures" are now the four refusals. The
-  fallback (prove the outcome in `RequirementKindPlantsTest` via `proven_by`) does not invent an outcome.
-- **F2 to F4.** plan IC-03, the contract fragments' rule 2, quickstart step 3 and data-model's `term` row now state
-  the ADR-0053 d7 rule, consistent with spec FR-006, US2 scenarios 4-5, design section 3 rule 2, ADR-0092's decision 5
-  clarification and WP02 T010.
-- **L1 to L3.** The spec and design status lines record ADR-0092 as Accepted. tasks.md names NFR-003, SC-004 and
-  C-001 to C-007 as met by arrangement. The plan's source tree lists divergences.yaml and WP01's files (see L5 for one
-  path).
+- **1c44dbba9.** Spec (US2 scenario 5, FR-006, SC-002), design section 3 rule 2 and section 5, plan IC-03 and IC-05,
+  data-model, quickstart, the contract fragments, WP04's Objective and Context, and ADR-0092's Clarification now say
+  the same thing: an unresolved bare kind term is accepted, not refused, and has no holder. The Clarification records
+  that the question put to the Architect said "reported".
+- **77630f4e1.** NFR-004 states that reference refusals carry no file or pointer. This is consistent with WP04 T019
+  and the DoD ("pointer where the refusal kind carries one") and with WP02 T010 step 4.
+- **fa5fc6074.** L4 (the tasks.md WP04 list line) and L5 (the plan's `accepted.mission-type.yaml` path) are fixed.
+- **Known and queued, not a finding.** Earlier L6: WP05's `compose-packs.md` and changelog wording still says
+  "reported". WP05's lane is approved, and the wording is queued for the closeout docs pass.
 
 | ID | Category | Severity | Location(s) | Summary | Recommendation |
 |----|----------|----------|-------------|---------|----------------|
-| L4 | Inconsistency | LOW | tasks.md:106 | The WP04 subtask list still reads "T018 Five planted refusals". | Reword it to "Five plants (four refusals, one reported bare term)". |
-| L5 | Inconsistency | LOW | plan.md source tree (the new accepted.mission-type.yaml line) | The path says `src/testFixtures/.../schema-fixtures/...`; the file is `service/packs/src/test/resources/schema-fixtures/mission-type/accepted.mission-type.yaml` (WP01 owned_files). | Correct the path. |
-| L6 | Underspecification | LOW | WP05 L133 (T022) | The guide bullet says "each `term` must resolve" and names only the unqualified refusal. A pack author could read an unresolved bare term as refused. | Add that a bare term no glossary holds registers and is reported (as quickstart step 3 now says). |
+| M1 | Inconsistency | MEDIUM | tasks/WP02-domain-and-storage.md:262-267 (T010 step 3), :285 (DoD), :305 (Reviewer Guidance) | The prompt still says "a bare term that no held context resolves is reported, not refused". It asks for a case where "the broken reference is reported as for `see_also`", and asks the reviewer to check it is "pinned as reported". This contradicts FR-006, US2 scenario 5, design section 3 rule 2 and ADR-0092's Clarification ("accepted ... has no holder; no read reports it"). WP02 awaits re-claim, so the next implementer and reviewer read the stale instruction. | Reword T010 step 3, the DoD bullet and the Reviewer Guidance to "accepted, not refused, with no holder; nothing reports it (the term mints no edge)". |
+| M2 | Inconsistency | MEDIUM | tasks.md:41 (T019 row), tasks.md:100 (WP04 goal); tasks/WP04-canonical-examples-and-refusals.md:242 (T018 title), :266-270, :279 | tasks.md still says "the bare term reported" and "an unresolved bare term reported". WP04's T018 title and Files line say "reported bare term". The T018 plant bullet says "nothing reports it", then quotes the see_also test's "reported", then asks for "the report finding, if validate mode emits one" and covers "an accepted plant with a report". The objective, context, T019 and DoD all say accepted with no holder. | Make the T018 title, bullet and Files line, the tasks.md T019 row and the WP04 goal say "accepted, no holder". Drop the "report finding" and "with a report" phrasing, and cite the agent-profile variant rather than the see_also quote. |
 
 **Checks requested and found consistent**
 
-- *The correction (ADR-0053 d7).* Spec, design, ADR-0092, plan, contract fragments, quickstart, data-model, WP02 and
-  WP04 agree. Only WP05's guide bullet is incomplete (L6).
-- *owned_files.* They are disjoint across WP01 to WP05, unchanged by the fold. Every file not marked for creation
-  exists, and they match `lanes.json`. WP04's `term-unresolved/files/glossaries/core.glossary.yaml` is still needed:
-  it is the context that lacks the term.
-- *Design and constraints.* No Core change, no executable check, no new artifact kind, and one canonical shape. Only
-  the plants are non-canonical, and nothing is excluded from round-trip or parity checks. The WP01 and WP03 fragments
-  match design sections 3 and 4.
+- *The correction.* Spec, design, ADR-0092, plan, data-model, quickstart and the contract fragments agree. WP02 (M1)
+  and parts of WP04 and tasks.md (M2) lag. WP05 is known and queued.
+- *owned_files.* They are disjoint across WP01 to WP05. The frontmatter changes since the last run only add lane
+  metadata (base_branch, base_commit, created_at) and the reviewer profile on WP01, WP02 and WP05. owned_files and
+  create_intent are unchanged in content.
+- *Design and constraints.* No Core change, no executable check, no new artifact kind, and the canonical model only.
+  The refusal plants are the only non-canonical shapes, and nothing is excluded from round-trip or parity checks.
 - *Terminology.* `coverage` with `gated`, `reported` and `untracked`; `requirement_kinds` in the packs file;
-  `requirementKinds` on the read.
-- *Known transient red.* `ExamplePackCoverageTest` is red from WP01 until WP04, as tasks.md accepts. Not a finding.
+  `requirementKinds` on the read. The coverage value `reported` is unaffected. M1 and M2 concern only the old
+  "reported" wording for an unresolved term.
+- *Known transient red.* `ExamplePackCoverageTest` is red from WP01 until WP04, as tasks.md accepts.
 
 **Coverage Summary Table:**
 
 | Requirement Key | Has Task? | Task IDs | Notes |
 |-----------------|-----------|----------|-------|
-| FR-001 declare-requirement-kinds | Yes | WP01 (T001-T002), WP02 (T005-T009) | |
-| FR-002 absent-means-none | Yes | WP01, WP02 (T006, T009), WP03 (T012, T014) | |
-| FR-003 refuse-empty-declaration | Yes | WP01 (T002), WP04 (T018-T019) | |
-| FR-004 unique-prefixes | Yes | WP02 (T006, T007, T009), WP04 (T018-T019) | |
-| FR-005 well-formed-prefixes | Yes | WP01 (T002), WP04 (T018-T019) | |
-| FR-006 resolved-terms | Yes | WP02 (T010), WP04 (T018-T019) | |
-| FR-007 faithful-round-trip | Yes | WP02 (T009), WP04 (T016-T017, T020) | |
-| FR-008 served-on-mission-type-reads | Yes | WP03 (T012, T014) | |
-| FR-009 one-id-format | Yes | WP01 (T003) | |
-| FR-010 canonical-examples | Yes | WP04 (T016-T017), WP03 (T013) | |
-| FR-011 recorded-decision | Yes | WP05 (T021) | |
-| FR-012 consumer-adoption-stated | Yes | WP03 (T015), WP05 (T022, T024) | |
-| NFR-001 additive-packs-change | Yes | WP01 | |
-| NFR-002 round-trip-fidelity | Yes | WP02, WP04 | |
-| NFR-003 small-release | By arrangement | tasks.md "Dependencies and lanes" | |
-| NFR-004 refusal-clarity | Yes | WP04 (T019), WP02 (T010) | |
-| SC-001 consumer-derives-kinds | Yes | WP03 | |
-| SC-002 refusals-and-round-trip | Yes | WP04 | |
-| SC-003 id-format-stated-once | Yes | WP01 (T003) | |
-| SC-004 no-change-outside-repo | By arrangement | tasks.md | |
+| FR-001 to FR-005 | Yes | WP01, WP02, WP04 | |
+| FR-006 resolved-terms | Yes | WP02 (T010), WP04 (T018-T019) | M1, M2 wording |
+| FR-007 to FR-010 | Yes | WP02, WP03, WP04, WP01 | |
+| FR-011, FR-012 | Yes | WP05, WP03 | |
+| NFR-001, NFR-002, NFR-004 | Yes | WP01, WP02, WP04 | |
+| NFR-003 | By arrangement | tasks.md | |
+| SC-001 to SC-003 | Yes | WP03, WP04, WP01 | |
+| SC-004 | By arrangement | tasks.md | |
 | C-001 to C-007 | By arrangement | WP rules, plan constraints | |
 
 **Charter Alignment Issues:** none.
@@ -115,13 +96,12 @@ All findings of the previous report (F1 to F5, L1 to L3) are resolved:
 
 - Total Requirements: 27 (12 FR, 4 NFR, 7 C, 4 SC)
 - Total Tasks: 24 subtasks in 5 work packages
-- Coverage: 100% (18 of 27 by explicit WP mapping; 9 named as met by arrangement)
+- Coverage: 100% (18 of 27 explicit, 9 by arrangement)
 - Ambiguity Count: 0
 - Duplication Count: 0
 - Critical Issues Count: 0
 
 ## Next Actions
 
-- The verdict is ready: implementation may proceed.
-- Folding L4 to L6 is a one-line edit each. L6 can instead be folded when WP05 is implemented. Editing tasks.md or
-  plan.md makes this report stale, so re-run `/spec-kitty.analyze` after any such edit.
+- The verdict is ready. Fold M1 before WP02 is re-claimed and M2 before WP04 is claimed; each is a wording edit to
+  the prompt. Editing tasks.md makes this report stale, so re-run `/spec-kitty.analyze` afterwards.
