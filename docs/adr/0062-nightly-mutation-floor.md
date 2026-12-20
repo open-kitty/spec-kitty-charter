@@ -143,7 +143,7 @@ characters in mutator descriptions, so it is not well-formed XML.
    A new test whose only purpose is killing a mutant is never an allowed outcome (DIRECTIVE_041). This pull request
    applies the order to `kernel.domain`: 14 survivors killed, 11 marked equivalent.
 
-   *2026-12-20 (amendment of that date, proposed): in a targeted run, outcome 1 also admits a test that pins a
+   *2026-12-20 (amendment of that date, accepted): in a targeted run, outcome 1 also admits a test that pins a
    behavior no test pinned yet, found through the survivor; a test whose only purpose is the mutant is still never
    allowed (DIRECTIVE_041).*
 
@@ -566,15 +566,17 @@ Status: Accepted, as an amendment of this accepted ADR, under the PIT-tuning exc
 
 <!-- cspell:ignore behavioural -- verbatim in the quoted disposition -->
 
-Status: Proposed, accepted at merge on the Operator's statement on #817, as an amendment of this accepted ADR. It
-rests on the Operator and Architect's disposition of 2026-12-20, section 6, and the Operator's ruling of the same day,
-both relayed by the Custodian Lab dispatcher and not confirmed in a public record; the Operator's statement at merge
-records that the ruling does not keep the 2026-11-20 mission-work rule. The disposition: "Permit proportionate,
-targeted mutation testing during relevant undertakings, including review of surviving mutants. [...] Do not substitute
-mutation-score compliance for assurance of meaningful behavioural guarantees." The ruling: "Leave the existing
-arrangements untouched until Operation Canary has investigated the actual findings, their usefulness and our ability
-to act upon them. Do not reopen the frequency question prematurely." It amends the amendment of 2026-11-20 (no PIT in
-mission work). No floor, group, shard, the PIT scope, the cron or the budget changes.
+Status: Accepted, as an amendment of this accepted ADR, by the Operator's statement on #817 of 2026-12-20
+(https://github.com/open-kitty/spec-kitty-charter/pull/817#issuecomment-7889338202): "I accept the ADR-0062 amendment
+and the charter wording in #817; targeted mutation testing in undertakings stays discretionary, and the weekly run is
+unchanged." It rests on the Operator and Architect's disposition of 2026-12-20, section 6, and the Operator's ruling
+of the same day, both relayed by the Custodian Lab dispatcher and not confirmed in a public record; the Operator's
+statement at merge records that the ruling does not keep the 2026-11-20 mission-work rule. The disposition: "Permit
+proportionate, targeted mutation testing during relevant undertakings, including review of surviving mutants. [...] Do
+not substitute mutation-score compliance for assurance of meaningful behavioural guarantees." The ruling: "Leave the
+existing arrangements untouched until Operation Canary has investigated the actual findings, their usefulness and our
+ability to act upon them. Do not reopen the frequency question prematurely." It amends the amendment of 2026-11-20 (no
+PIT in mission work). No floor, group, shard, the PIT scope, the cron or the budget changes.
 
 - **Targeted runs in undertakings** replace the 2026-11-20 rule that no PIT runs in mission work. An undertaking may
   run PIT narrowed to the classes it changes, or that a review needs evidence about, on any module, with
