@@ -567,7 +567,7 @@ Status: Accepted, as an amendment of this accepted ADR, under the PIT-tuning exc
 <!-- cspell:ignore behavioural -- verbatim in the quoted disposition -->
 
 Status: Accepted, as an amendment of this accepted ADR, by the Operator's statement on #817 of 2026-12-20
-(https://github.com/open-kitty/spec-kitty-charter/pull/817#issuecomment-7889338202): "I accept the ADR-0062 amendment
+([statement](https://github.com/open-kitty/spec-kitty-charter/pull/817#issuecomment-7889338202)): "I accept the ADR-0062 amendment
 and the charter wording in #817; targeted mutation testing in undertakings stays discretionary, and the weekly run is
 unchanged." It rests on the Operator and Architect's disposition of 2026-12-20, section 6, and the Operator's ruling
 of the same day, both relayed by the Custodian Lab dispatcher and not confirmed in a public record; the Operator's
