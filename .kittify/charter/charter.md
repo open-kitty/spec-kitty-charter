@@ -41,6 +41,9 @@ testing, with review of its surviving mutants, is permitted in undertakings; the
 Amended 2026-12-20 (K5::Custodian guidance of 2026-12-20, relayed by the Custodian Lab dispatcher;
 accepted by the Operator's statement on #824, <https://github.com/open-kitty/spec-kitty-charter/pull/824#issuecomment-7892668172>): a surviving mutant may also be resolved by simplifying,
 removing or moving the code it shows to be unnecessary.
+Amended 2026-12-20 (operator, #361; #768 R-2; accepted at merge on the Operator's statement
+on #827): core work is filed in core's tracker, `open-kitty/spec-kitty`; preparation for core's
+integration, including implementation planning, may proceed before the compatibility commitment.
 
 ## What this repository is for
 
@@ -154,7 +157,10 @@ contract and packs, as if core did not exist (operator, 2026-10-28; epic #186):
   only to exercise an error-handling path (an invalid pack or invalid content), never as a
   supported input. Fixtures, example packs and contract examples are updated with the model,
   never exempted from a parity or round-trip check.
-- Core changes when the service is incorporated into core; that work is planned then.
+- Core's integration is planned under epic #768. Preparation, contract refinement, baseline
+  selection and implementation planning may proceed before the compatibility commitment; the
+  authoritative transfer of a responsibility still relies on an established contract and a
+  qualified baseline (#768 R-2).
 - This repository's own org layer is lost under the as-is CLI, and that is accepted (operator,
   2026-11-05; open-packs #118). `.kittify/config.yaml` registers `packs/internal` and `packs/qa` by
   path, and once synced they declare `depends_on`, which CLI 4.0.0rc8 rejects. `charter status` and
