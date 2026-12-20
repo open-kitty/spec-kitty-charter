@@ -91,8 +91,7 @@ two.
   the Operator and Architect's disposition, section 6; ADR-0062). An undertaking may run a proportionate, targeted
   mutation run over the classes it changes, or the classes a review needs evidence about, on any module, with
   `-I service/packs/pit-targets.init.gradle`, naming each class (`-Dpit.classes=<fully qualified names>`), never a
-  package wildcard that covers a module's scope or a mutation group; the pull request states the exact command and where
-  the triage is recorded. It triages each surviving mutant that run reports, after reading the report, in ADR-0062
+  wildcard or a mutation group; the pull request states the exact command and where the triage is recorded. It triages each surviving mutant that run reports, after reading the report, in ADR-0062
   decision 7's order: an existing assertion strengthened or a behavior not yet pinned tested, equivalent with a reason,
   or accepted with an owner. A new test whose only purpose is killing a mutant is never an allowed outcome
   (DIRECTIVE_041). A whole-module or sharded run (`pitest` without a narrowing, `-PmutationGroups`,

@@ -21,10 +21,11 @@ narrowed to the classes it changes, or that a review needs evidence about, and t
 ([ADR-0062](/adr/0062-nightly-mutation-floor/), amendment of 2026-12-20).
 
 - **How.** `-I service/packs/pit-targets.init.gradle` on any module, with `-Dpit.classes` naming the classes, never a
-  package wildcard over a module's scope; the pull request states the command. Each survivor is triaged in ADR-0062
-  decision 7's order: an existing assertion strengthened or a behavior not yet pinned tested, equivalent with a
-  reason, or accepted with an owner. A test whose only purpose is the mutant is never allowed (DIRECTIVE_041). A survivor of a module-scoped run may be killed by another module's tests: read
-  it, do not count it.
+  wildcard or a mutation group; the pull request states the exact command and where the triage is recorded. Each
+  survivor is triaged in ADR-0062 decision 7's order: an existing assertion strengthened or a behavior not yet pinned
+  tested, equivalent with a reason, or accepted with an owner. A test whose only purpose is the mutant is never
+  allowed (DIRECTIVE_041). A survivor of a module-scoped run may be killed by another module's tests: read it, do not
+  count it.
 - **No numbers asked.** No brief, acceptance criterion or Definition of Done asks for a score, margin or floor. This
   replaces the rule of 2026-11-20 that no PIT ran in mission work, in the charter and in the charter-pack tactic and
   style guides agents load.

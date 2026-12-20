@@ -569,18 +569,19 @@ Status: Accepted, as an amendment of this accepted ADR, under the PIT-tuning exc
 Status: Proposed, accepted at merge on the Operator's statement on #817, as an amendment of this accepted ADR. It
 rests on the Operator and Architect's disposition of 2026-12-20, section 6, and the Operator's ruling of the same day,
 both relayed by the Custodian Lab dispatcher and not confirmed in a public record; the Operator's statement at merge
-records that the ruling does not keep the 2026-11-20 mission-work rule. The disposition: "Permit proportionate, targeted mutation testing during relevant undertakings,
-including review of surviving mutants. [...] Do not substitute mutation-score compliance for assurance of meaningful
-behavioural guarantees." The ruling: "Leave the existing arrangements untouched until Operation Canary has
-investigated the actual findings, their usefulness and our ability to act upon them. Do not reopen the frequency
-question prematurely." It amends the amendment of 2026-11-20 (no PIT in mission work). No floor, group, shard, the
-PIT scope, the cron or the budget changes.
+records that the ruling does not keep the 2026-11-20 mission-work rule. The disposition: "Permit proportionate,
+targeted mutation testing during relevant undertakings, including review of surviving mutants. [...] Do not substitute
+mutation-score compliance for assurance of meaningful behavioural guarantees." The ruling: "Leave the existing
+arrangements untouched until Operation Canary has investigated the actual findings, their usefulness and our ability
+to act upon them. Do not reopen the frequency question prematurely." It amends the amendment of 2026-11-20 (no PIT in
+mission work). No floor, group, shard, the PIT scope, the cron or the budget changes.
 
 - **Targeted runs in undertakings** replace the 2026-11-20 rule that no PIT runs in mission work. An undertaking may
   run PIT narrowed to the classes it changes, or that a review needs evidence about, on any module, with
-  `-I service/packs/pit-targets.init.gradle`, naming each class (`-Dpit.classes=<fully qualified names>`), never a package wildcard that covers a module's scope or a mutation group; the pull
-  request states the exact command and where the triage is recorded. It triages each surviving mutant in the report
-  it reads in decision 7's order (annotated above): an existing test's assertion strengthened, or a test that pins a behavior not
+  `-I service/packs/pit-targets.init.gradle`, naming each class (`-Dpit.classes=<fully qualified names>`), never a
+  wildcard or a mutation group; the pull request states the exact command and where the triage is recorded. It
+  triages each surviving mutant in the report it reads in decision 7's order (annotated above): an existing test's
+  assertion strengthened, or a test that pins a behavior not
   yet pinned (never a test whose only purpose is the mutant, DIRECTIVE_041); equivalent, with a one-line reason; or
   accepted, with an owner. A whole-module or sharded run stays with the scheduled or dispatched workflow, except a new
   module's one run for its first floor. No brief, criterion or Definition of Done asks for a score, margin or floor.
