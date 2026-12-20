@@ -36,7 +36,7 @@ class ProfileFieldTableTest {
     }
 
     @Test
-    void theIdentityFieldsAreTheSevenOfRulingD5AndTheApplicabilityOfI1() {
+    void theProfilesOwnFieldsAreTheSevenOfRulingD5TheApplicabilityOfI1AndTheTwoOfTheRulingOf20December() {
         assertThat(ProfileField.values().stream().filter(ProfileField::identity).map(ProfileField::yamlName))
                 .containsExactlyInAnyOrder(
                         "profile-id",
@@ -46,7 +46,9 @@ class ProfileFieldTableTest {
                         "alt-roles",
                         "performer",
                         "routing-priority",
-                        "applicability");
+                        "applicability",
+                        "schema-version",
+                        "excluding");
     }
 
     @Test

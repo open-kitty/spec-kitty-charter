@@ -13,7 +13,6 @@ import ai.speckitty.charter.profiles.domain.resolution.ProfileEnhancementMerge.E
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.stream.Stream;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -21,7 +20,9 @@ import org.junit.jupiter.params.provider.MethodSource;
 /**
  * Every row of the profile field table keeps the folds' guarantees (ADR-0078 decisions 5 to 7): along
  * {@code specializes_from} a non-identity field the descendant leaves absent is inherited and an identity field never
- * is, and an enhancer whose replacement of a non-identity field loses base content is refused naming that field. The
+ * is, and an enhancer whose replacement of a non-identity field loses base content is refused naming that field. Since
+ * ADR-0078's amendment of 2026-12-20, {@code schema-version} and {@code excluding} are the profile's own: a
+ * specialization carries neither its parent's schema version nor its parent's {@code excluding}. The
  * oracle is the profile's own accessor named by the row, never the row's shape, so a row whose shape or copy is wrong
  * fails here.
  */
@@ -40,24 +41,17 @@ class ProfileFieldPropertyTest {
             .role("implementer")
             .build();
 
-    /**
-     * Rows whose fold the design leaves open, put to the operator rather than pinned here: whether a specialization
-     * inherits its parent's {@code excluding} (ADR-0078 decision 7: "on any other profile it stays as authored"), and
-     * whether {@code schema-version} is inherited and an enhancer written at another schema version is a drop. An
-     * enhancer's {@code excluding} is refused (decision 7), which {@code ProfileEnhancementMergeTest} holds.
-     */
-    private static final Set<ProfileField> PENDING_RULING = Set.of(ProfileField.EXCLUDING, ProfileField.SCHEMA_VERSION);
-
     static Stream<ProfileField> rows() {
         return ProfileField.values().stream();
     }
 
-    static Stream<ProfileField> foldedRows() {
-        return rows().filter(field -> !PENDING_RULING.contains(field));
+    static Stream<ProfileField> mergedRows() {
+        return rows().filter(field -> !field.identity());
     }
 
-    static Stream<ProfileField> mergedRows() {
-        return foldedRows().filter(field -> !field.identity());
+    /** The profile's own rows an enhancer may declare; one that declares {@code excluding} is refused (decision 7). */
+    static Stream<ProfileField> ownRowsAnEnhancerMayDeclare() {
+        return rows().filter(ProfileField::identity).filter(field -> !field.equals(ProfileField.EXCLUDING));
     }
 
     /** The merged rows an enhancer may leave absent: every one but the required {@code specialization}. */
@@ -82,7 +76,7 @@ class ProfileFieldPropertyTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("foldedRows")
+    @MethodSource("rows")
     void aFieldTheChildLeavesAbsentIsInheritedUnlessItIsAnIdentityField(ProfileField field) {
         AgentProfile effective = ProfileInheritance.fold(List.of(PARENT, CHILD));
 
@@ -116,6 +110,23 @@ class ProfileFieldPropertyTest {
                     assertThat(refused.field()).isEqualTo(field.yamlName());
                     assertThat(refused.pack()).isEqualTo(new PackIdentifier("org-extra"));
                 });
+    }
+
+    /**
+     * A field that is the profile's own is never merged nor checked for a loss: an enhancer that declares another value,
+     * {@code schema-version} among them (ADR-0078, amendment of 2026-12-20), is accepted and the base keeps its own.
+     */
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("ownRowsAnEnhancerMayDeclare")
+    void anEnhancersOwnFieldIsNeverMergedNorRefused(ProfileField field) {
+        AgentProfile.Builder builder = minimal("implementer-ivan-org", "org-extra", PARENT.specialization());
+        field.copy(builder, OTHER);
+        AgentProfile enhancing = builder.build();
+
+        AgentProfile merged = ProfileEnhancementMerge.merge(
+                PARENT, List.of(new Enhancer(enhancing, new PackIdentifier("org-extra"))));
+
+        assertThat(valueOf(merged, field)).isEqualTo(valueOf(PARENT, field));
     }
 
     @ParameterizedTest(name = "{0}")
