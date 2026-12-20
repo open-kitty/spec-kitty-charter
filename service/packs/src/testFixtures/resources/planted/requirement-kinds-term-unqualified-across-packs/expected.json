@@ -1,0 +1,8 @@
+{
+  "covers": [
+    "FR-006"
+  ],
+  "proven_by": [
+    "packs:RequirementKindPlantsTest#aBareTermOnlyAnotherPackHoldsIsRefusedUnqualified"
+  ]
+}

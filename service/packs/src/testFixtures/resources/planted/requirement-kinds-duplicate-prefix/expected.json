@@ -1,0 +1,30 @@
+{
+  "covers": [
+    "FR-004"
+  ],
+  "configuredLevel": "org",
+  "findings": [
+    {
+      "code": "artifact_schema_error",
+      "severity": "violation",
+      "file": "missions/rx/rx.mission-type.yaml",
+      "place": [
+        "requirement_kinds",
+        "2",
+        "prefix"
+      ]
+    }
+  ],
+  "load": {
+    "level": "org",
+    "loads": false,
+    "violations": [
+      {
+        "file": "missions/rx/rx.mission-type.yaml",
+        "pointer": "/requirement_kinds/2/prefix",
+        "kind": "artifact_schema_error",
+        "says": "'/requirement_kinds/2/prefix' breaks schema keyword 'uniqueItems'"
+      }
+    ]
+  }
+}
