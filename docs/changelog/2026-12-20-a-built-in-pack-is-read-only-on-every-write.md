@@ -30,9 +30,12 @@ both `DELETE`s, as the comment of 2026-12-19 on
 - **The fix.** The rule is stated once (`ReadOnlyLevel`) and the mutability check judges it for every write into a
   stored pack: `registerPack` and `putPack` of a directive, a paradigm, a styleguide or a toolguide,
   `putPackRelationship`, `deletePackRelationship` and `deletePackArtifact` now answer `409 registration_conflict` and
-  write nothing. The registration and the pack `DELETE` call the same rule; their answers are unchanged.
+  write nothing, once their own existence and precondition checks pass: a missing or stale `If-Match`, an unknown
+  artifact or edge, a duplicate id on a `POST` and `artifact_referenced` answer as before. The registration and the
+  pack `DELETE` call the same rule; their answers are unchanged.
 - **The contract.** The code and the status were already declared on each operation; the `409` descriptions now name
-  the case. No shape changes, and writes into org and project packs are unchanged.
+  the case. No shape changes, and writes into org and project packs are unchanged. The contract fragment files it
+  under `### Breaking`: a consumer that changed a built-in pack piecemeal stops doing so.
 - **Not decided here.** Whether D3 itself changes is the Architect's question on #773. The ADR gains a dated note
   ([ADR-0065](/adr/0065-pack-registration-replaces-the-whole-pack/), note of 2026-12-20), and
   [Compose packs](/guides/compose-packs/) states the rule for every write.
