@@ -9,38 +9,7 @@ It is NEVER a charter-resolving input, and `charter generate` NEVER overwrites
 it. Keep it in step with charter.yaml's governance and activation sections.
 -->
 
-Interviewed with the operator on 2026-10-18. Amended 2026-10-27 (operator): the round-trip
-rule of PROJECT_002 reads as equality of meaning (ADR-0036). Amended 2026-10-28: rules for
-orchestrating cloud sessions, and the rewrite is designed without regard to core. Amended
-2026-10-29 (operator): until the service is incorporated into core, PROJECT_002's first two
-failures are judged against the charter's own model, contract and packs (epic #186). Amended
-2026-11-05 (operator): the whole-pack round trip is a gate before merge (epic #186). Amended
-2026-11-10 (operator, charter #456 to #458): the charter's model is the canonical data model, and
-legacy shapes get no compatibility. Amended 2026-11-11 (operator, ADR-0070): the round-trip gate
-runs over charter's own example packs; spec-kitty-open-packs proves its content against a pinned charter release.
-Amended 2026-11-11 (operator, issue triage Op 01M75XTFKEJG0AGWB78QZMCC12): rules for filing and
-closing issues. Amended 2026-11-20 (operator): mutation testing never runs in mission work; only the
-weekly scheduled run (or a manual dispatch) runs it (ADR-0062; superseded 2026-12-20, below).
-Amended 2026-11-22 (operator): nits
-and minors are folded before the merge. Amended 2026-11-25 (operator): reviews run in the child
-session (runner), with subagents, and every commit a Claude agent session makes ends with the
-trailer `Co-Authored-By: Claude <noreply@anthropic.com>`; no commit or PR names a model. Amended
-2026-12-08 (operator, #699): the "Purpose before proxy" directive binds this repository's work and
-wins over conflicting text; the fold rule, review squads, review labels and test-first are
-reconciled with it. Amended 2026-12-11 (operator, #699): the directive's text is read from the
-foundation pack (DIRECTIVE_056), and a finding below HIGH is deferred only when its size warrants
-it; the runner sizes review without a fixed squad trigger, and the severity scale leaves
-PROJECT_002's failures and the required gates in force. Amended 2026-12-13 (operator): review
-follows proportionate review and corroboration; independence is a characteristic of the
-assessment, not of the reviewer, and no separate session, model or profile is required merely to
-satisfy a nominal independence criterion. Amended 2026-12-20 (Operator and Architect disposition, section 6,
-relayed; accepted by the Operator's statement on #817,
-<https://github.com/open-kitty/spec-kitty-charter/pull/817#issuecomment-7889338202>): targeted mutation
-testing, with review of its surviving mutants, is permitted in undertakings; the full run stays scheduled
-(ADR-0062).
-Amended 2026-12-20 (K5::Custodian guidance of 2026-12-20, relayed by the Custodian Lab dispatcher;
-accepted by the Operator's statement on #824, <https://github.com/open-kitty/spec-kitty-charter/pull/824#issuecomment-7892668172>): a surviving mutant may also be resolved by simplifying,
-removing or moving the code it shows to be unnecessary.
+These are the conventions in force. How they came about is in git history and the ADRs.
 
 ## What this repository is for
 
@@ -59,12 +28,13 @@ DTOs from it.
 
 Until the service is incorporated into core, core is not a consumer of the service or its
 contract, so both are judged against the charter's own model, contract and packs, not core's
-current behavior (operator ruling, epic #186, 2026-10-28). When the service is incorporated
+current behavior (epic #186). When the service is incorporated
 into core, the oracle and core-compatibility clauses return; that work is planned then.
 
 Also: pack YAML always round-trips without loss of meaning, proven on charter's own example packs
 (ADR-0070; ADR-0036: the same
-meaning, not the same bytes, so formatting and comments may change), and no unverified
+meaning, not the same bytes, so formatting and comments may change);
+`spec-kitty-open-packs` proves its content against a pinned charter release. No unverified
 dependency enters the build. None of these is traded for speed, and no exception is granted for the first
 two.
 
@@ -73,8 +43,8 @@ two.
 - Non-trivial work runs as a spec-kitty mission; a small ad-hoc fix runs as an Op. Both
   land by pull request.
 - Contract, architecture and domain changes get **adversarial review proportionate to their
-  risk** at the plan point and before merge, then operator approval (amended 2026-12-08). The
-  review follows **proportionate review and corroboration** (operator, 2026-12-13). Its purpose
+  risk** at the plan point and before merge, then operator approval. The
+  review follows **proportionate review and corroboration**. Its purpose
   is to improve confidence in the correctness, suitability and consequences of a contribution,
   and the runner selects the review arrangement in proportion to the consequences, uncertainty
   and nature of the work. Where more assurance is warranted, the runner considers deriving
@@ -91,8 +61,7 @@ two.
   actually did, and the limitations that materially affect confidence in its conclusions, not
   ritual disclaimers.
 - A call made without review is logged as an open review item, never left implicit.
-- **Mutation testing is targeted, not a full-module run in mission work** (operator, 2026-11-20; amended 2026-12-20 by
-  the Operator and Architect's disposition, section 6; ADR-0062). An undertaking may run a proportionate, targeted
+- **Mutation testing is targeted, not a full-module run in mission work** (ADR-0062). An undertaking may run a proportionate, targeted
   mutation run over the classes it changes, or the classes a review needs evidence about, on any module, with
   `-I service/packs/pit-targets.init.gradle`, naming each class (`-Dpit.classes=<fully qualified names>`), never a
   wildcard or a mutation group; the pull request states the exact command and where the triage is recorded. It triages
@@ -100,18 +69,16 @@ two.
   assertion strengthened or a behavior not yet pinned tested, equivalent with a reason, or accepted with an owner.
   Reading a survivor may instead show that the distinction it mutates is unnecessary, the code obsolete or the
   responsibility misplaced; then the outcome is to simplify, remove or move that code, and a test that fails only
-  because of that intentional deletion does not by itself show that a requirement was violated (amended 2026-12-20,
-  K5::Custodian guidance of 2026-12-20, relayed by the Custodian Lab dispatcher; accepted by the Operator's
-  statement on #824). A new test whose only purpose is killing a mutant is never an allowed outcome (DIRECTIVE_041). A
+  because of that intentional deletion does not by itself show that a requirement was violated. A new test whose only purpose is killing a mutant is never an allowed outcome (DIRECTIVE_041). A
   whole-module or sharded run (`pitest` without a narrowing, `-PmutationGroups`, `checkMutationFloors`) stays with
   `mutation-testing.yml`'s weekly scheduled run or a manual dispatch, with one exception: a new module's first floor may
   come from one run scoped to that module. No brief, acceptance criterion, NFR or Definition of Done asks for a mutation
   score, margin or floor, and a mutation score never stands in for assurance of a behavioral guarantee. Floors and
   margins are measured and moved only from that workflow's report, in a follow-up pull request.
-- **Issues stay small** (operator, 2026-11-11; the detail is in
+- **Issues stay small** (the detail is in
   `docs/development/issue-tracker.md`):
-  - **Every finding is handled when the work lands** (operator, 2026-11-22, made proportionate
-    2026-12-08, 2026-12-11; "deferred nits and minors tend to cause big problems later on"). The
+  - **Every finding is handled when the work lands** ("deferred nits and minors tend to cause
+    big problems later on"). The
     scale:
     - **HIGH** (critical or major): a correctness, data, security or contract risk, or a
       PROJECT_002 failure. Fixed before the merge; never deferred.
@@ -134,17 +101,17 @@ two.
   - An auto-filed follow-up carries the `follow-up` label and expires after 21 days without a
     milestone or assignee.
   - Pack content is filed in `spec-kitty-open-packs`, and core work in core's tracker,
-    `open-kitty/spec-kitty` (operator, 2026-12-19; #361).
+    `open-kitty/spec-kitty` (#361).
   - The native issue type is the only kind carrier.
 
 ## Designing during the rewrite
 
 While the charter service is rewritten, work is designed against this repository's own model,
-contract and packs, as if core did not exist (operator, 2026-10-28; epic #186):
+contract and packs, as if core did not exist (epic #186):
 
 - No compatibility with core's current formats or behavior, and no "core first" ordering.
 - No core issues as prerequisites; pack divergences are fixed in `spec-kitty-open-packs`.
-- **The charter's model is the canonical data model** (operator, 2026-11-10; charter #456 to #458).
+- **The charter's model is the canonical data model** (charter #456 to #458).
   The shapes packs carry today grew incrementally and were never redesigned; they are not set in
   stone. A change defines the rationalized shape and replaces the old one outright: no deprecation
   window, no reading of the old shape beside the new one. `spec-kitty-open-packs` follows the
@@ -158,8 +125,8 @@ contract and packs, as if core did not exist (operator, 2026-10-28; epic #186):
   selection and implementation planning may proceed before the compatibility commitment; the
   authoritative transfer of a responsibility still relies on an established contract and a
   qualified baseline (#768 R-2).
-- This repository's own org layer is lost under the as-is CLI, and that is accepted (operator,
-  2026-11-05; open-packs #118). `.kittify/config.yaml` registers `packs/internal` and `packs/qa` by
+- This repository's own org layer is lost under the as-is CLI, and that is accepted
+  (open-packs #118). `.kittify/config.yaml` registers `packs/internal` and `packs/qa` by
   path, and once synced they declare `depends_on`, which CLI 4.0.0rc8 rejects. `charter status` and
   `charter context` still exit 0; `doctor charter-packs` exits 1 and names the fault.
 
@@ -176,21 +143,19 @@ When a session hands Missions to child cloud sessions, it follows these rules. T
   replaces the placeholders before merge.
 - An ADR number is chosen when the ADR is written, against `main` and the open PRs.
 - A session the permission classifier blocks is replaced, not retried.
-- No reviewer sessions (operator, 2026-11-25): the child session (runner) runs its own adversarial
+- No reviewer sessions: the child session (runner) runs its own adversarial
   review with in-session subagents, handles each finding by severity ("How work lands"), confirms
   how each was handled and posts the review as an "Adversarial review (in-session subagents)"
-  comment (amended 2026-12-08). The comment describes the review actually performed and the
-  limitations that materially affect confidence in it ("How work lands", amended 2026-12-13).
+  comment. The comment describes the review actually performed and the
+  limitations that materially affect confidence in it ("How work lands").
 - Every commit a Claude agent session makes in this repository ends with the trailer
-  `Co-Authored-By: Claude <noreply@anthropic.com>`, with no model name (operator, 2026-11-25). No
-  commit message or PR body names a model. This replaces the earlier rule, set in session briefs,
-  of adding no Co-Authored-By trailer.
+  `Co-Authored-By: Claude <noreply@anthropic.com>`, with no model name. No
+  commit message or PR body names a model.
 
 ## Purpose before proxy
 
-The operator adopted this directive on 2026-12-08 (#699) as binding on all work in this
-repository. It wins over any conflicting text here, in `AGENTS.md` and in the docs, and that text
-was amended with it. The integrity protections, PROJECT_002's non-negotiable failures, the
+This directive binds all work in this repository (#699). It wins over any conflicting text here,
+in `AGENTS.md` and in the docs. The integrity protections, PROJECT_002's non-negotiable failures, the
 required `CI gate / gate` check and the release requirements stay in force.
 
 The directive's text lives in one place: `DIRECTIVE_056` ("Purpose Before Proxy") in the
@@ -216,7 +181,7 @@ How it reads against the rules above:
   (Spotless) and Checkstyle, with Error Prone, NullAway and doclint beside them. What each
   gate covers: `docs/guides/service-build.md`.
 - The **whole-pack round trip** (`:pack-validation:wholePackRoundTrip`), required through `CI gate / gate` for every
-  pull request that changes the contracts, the service or the build (operator ruling, 2026-11-05; epic #186).
+  pull request that changes the contracts, the service or the build (epic #186).
 - The docs checks: `check_docs.py` (all eight), markdownlint-cli2 and cspell.
 
 ## Practices in force
@@ -224,7 +189,7 @@ How it reads against the rules above:
 - **BDD / specification by example:** scenarios first; `contracts/charter/scenarios/`
   drives the implementation.
 - **Test first** where it gives useful feedback, design discovery or defect reproduction
-  (amended 2026-12-08, "Purpose before proxy"); the pull request reports the actual sequence.
+  ("Purpose before proxy"); the pull request reports the actual sequence.
   Tests are held to the same quality bar as production code: no fake green, outcome assertions,
   tests as scaffold rather than friction, and no test added only to move a count or a score.
 - **Domain-driven design** in core's charter vocabulary.
@@ -240,7 +205,7 @@ Everything else in the offering stays available, but not in force.
 
 - `charter consistency-check` reports the two activated glossary packs as missing from
   the compiled catalog: `generate` does not compile glossary packs.
-- Some generated artifacts still read the wording from before the 2026-12-08 amendment: mandated
+- Some generated artifacts still read older wording that this file replaced: mandated
   squads, the "dropped" disposition and absolute test-first. They are the PROJECT_001 directive
   and its tactic, `review-policy-tactic`, `how-we-apply-directive-001`,
   `how-we-apply-directive-034`, and the quality-gates and testing style guides. The DIRECTIVE_034
@@ -248,4 +213,4 @@ Everything else in the offering stays available, but not in force.
   there (`tdd_required` stays).
   This file's text governs. This repository owns the model and the approach, open-packs owns the
   content, and core's tooling follows: the generated artifacts align when open-packs carries the
-  amendment and core regenerates them, not through a change here.
+  current wording and core regenerates them, not through a change here.
