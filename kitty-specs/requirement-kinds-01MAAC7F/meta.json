@@ -1,0 +1,47 @@
+{
+  "accept_commit": "4ac19f93ef333db9c76897e7c7589110716c99cb",
+  "acceptance_history": [
+    {
+      "accept_commit": "4ac19f93ef333db9c76897e7c7589110716c99cb",
+      "acceptance_mode": "pr",
+      "accepted_at": "2026-12-20T22:33:53.386802+00:00",
+      "accepted_by": "system",
+      "accepted_from_commit": "f934dd9741673886fdd37f6b1df5bf214d1b0c07"
+    }
+  ],
+  "acceptance_mode": "pr",
+  "accepted_at": "2026-12-20T22:33:53.386802+00:00",
+  "accepted_by": "system",
+  "accepted_from_commit": "f934dd9741673886fdd37f6b1df5bf214d1b0c07",
+  "coordination_branch": "kitty/mission-requirement-kinds-01MAAC7F",
+  "create_return_branch": "feat/requirement-kinds",
+  "created_at": "2026-12-20T18:43:06.652645+00:00",
+  "flattened": false,
+  "friendly_name": "Requirement kinds declared by the Mission definition",
+  "mid8": "01MAAC7F",
+  "mission_base_sha": "888043014e953f02b0e36a81fae83011177c76e4",
+  "mission_branch": "kitty/mission-requirement-kinds-01MAAC7F",
+  "mission_id": "01MAAC7FGVAXSY4WVA3DVZFJME",
+  "mission_number": 31,
+  "mission_slug": "requirement-kinds-01MAAC7F",
+  "mission_type": "software-dev",
+  "pr_bound": true,
+  "purpose_context": "Core decides which requirement-reference kinds a Mission uses (FR, NFR, C, SC, plus DR, AR, QR for research) from the Mission Type id, against the principle that behaviour follows the declared definition. Charter models, designs and serves this as definition content authored in Open Packs, so Core can consume it through the contract (spec-kitty-charter#826, open-packs#443).",
+  "purpose_tldr": "Let a Mission definition declare the requirement kinds its Missions use, so Core stops deciding them from the type id research.",
+  "slug": "requirement-kinds-01MAAC7F",
+  "status_phase": "1",
+  "target_branch": "feat/requirement-kinds",
+  "topology": "lanes_with_coord",
+  "topology_decision": {
+    "code_lane_count": 5,
+    "from": "single_branch",
+    "rule": "lanes_with_coord",
+    "target_protected": false,
+    "to": "lanes_with_coord",
+    "wp_count": 5
+  },
+  "topology_settled": true,
+  "topology_source": "default",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-20T19:58:02.634777+00:00"
+}
