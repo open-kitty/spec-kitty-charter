@@ -21,7 +21,7 @@ audience:
 
 # Operation Keystone: Charter architectural coherence, 2026-12-20
 
-<!-- cspell:ignore organisational -- verbatim quotations of Wayfinder, which is written in British English -->
+<!-- cspell:ignore organisational authorised -- verbatim quotations of Wayfinder, which is written in British English -->
 <!-- cspell:ignore writability acyclicity -- terms of the model under discussion -->
 
 *Research for discussion, not a decision.* Commissioned by the Operator, who is also the Architect, through the
@@ -335,9 +335,11 @@ coherence; not on the 4.0.0 path).
   difference between its 18 lines and the 19 items in force was not traced.
 - Wayfinder: "Publisher authority must not be conflated with adopter authority" (Decided,
   `architect-rulings-2026-12-12-afternoon-sheet-and-e7-journeys.md` J4).
-- The root is that organization-level establishment has no representation except as pack content. Charter's levels
-  (ADR-0012, 0063) do enforce a decided rule, that a project cannot silently relax an organizational obligation. The open
-  question is who authors the floor, not whether a floor exists.
+- The root is that organization-level establishment has no representation except as pack content. Charter's pack
+  levels do carry a decided rule, that a project cannot silently relax an organizational obligation: the preset floor
+  and cross-level precedence. The open question is who authors the floor, not whether a floor exists. *(Corrected
+  2026-12-20: an earlier draft cited ADR-0012 and ADR-0063 here; those define mutability levels, not pack levels. See
+  K19.)*
 - **Disposition:** decision D2. Meanwhile, consultation answers should say where a floor comes from; #782 is close to
   this.
 
@@ -391,8 +393,19 @@ bearing open).
   summary paths each check it inline: three copies.
 - `docs/guides/compose-packs.md` overstates the protection.
 - The 20 December disposition (§8, relayed) commissions this fix.
-- **Disposition:** fix once, at the shared write seam. Do not add a fourth inline copy. The fix should not wait for D3:
-  under either option, piecemeal writes to a built-in-level pack stay refused.
+- **Disposition:** fix once, at the shared write seam. Do not add a fourth inline copy.
+- **Since 20 December** (relayed; Keystone disposition D3, "A pack is a pack", recorded in Wayfinder PR #117 as "Agreed
+  architectural direction; repository reconciliation pending"). This assessment's earlier disposition, "the fix should
+  not wait for D3: under either option, piecemeal writes to a built-in-level pack stay refused", is overtaken. D3 rules
+  that the built-in, organizational and personal designations "must not intrinsically determine" mutability or
+  registration behavior. So a guard keyed on the pack level is not the direction.
+  - The guarantee to keep is narrower. Ordinary consumers already cannot write any pack, because every pack write takes
+    `offering:publish` (ADR-0087), and D3 allows that "An authorised provisioning operation may legitimately install,
+    replace or retire a pack".
+  - What remains is the fidelity of a released pack: what is served under a pack id and version is what was registered
+    for it. The D1–D4 research (Wayfinder PR #117, §8, G2) frames it so.
+  - The commissioned guard should be reframed accordingly. The research advises that PR #818, which keys the guard on
+    the level, should not land as written. That is the Lander's and the Operator's call, not this assessment's.
 - **Questions, not work** (opposed lens, purpose before proxy):
   - Per-artifact writes (ADR-0026) sit beside whole-pack registration, which ADR-0065 D1 calls the path and the others
     "helpers". Does any intended responsibility or named consumer need them? If not, the guard protects a path that
@@ -421,6 +434,11 @@ on the 4.0.0 path).
 - ✓ `contract-charter-v0.2.0-rc.6:charter-openapi.yaml` (sha256 `9d0295d0…`): six literal per-kind reads shadow
   `getEffectiveArtifact` and six shadow `getPackArtifact`, for agent_profile, asset, glossary, mission_type,
   routing_catalog and skill.
+- ✓ Four more URLs are split between two path entries: the literal per-kind `PUT` paths for directive, paradigm,
+  styleguide and toolguide share their URL with the generic `{kind}` path's `GET` and `DELETE`. These are not
+  same-method collisions, but a client has to know which template answers which method for one URL. *(Added
+  2026-12-20 from the D1–D4 research, Wayfinder PR #117, §8; checked against the rc.6 openapi.)* Its candidate remedy is
+  one operation per URL and method.
 - ✓ In the released wheel `openkitty_charter_client 0.2.0rc6` (sha256 `6b95b0f9…`), `get_effective_artifact` with
   `mission_type` fails validation. With `agent_profile` it decodes the profile body as `EffectiveArtifactRead`, a type
   that has no field for the profile's governance and lineage.
@@ -577,12 +595,20 @@ PROSPECTIVE).
 **K19. Charter's combination rule realizes a choice Wayfinder keeps open** — ambiguous decision (MEDIUM; no
 implementation work).
 
-- Charter fixes how expectations from several levels combine: an override replaces the whole artifact, and the highest
-  level wins (ADR-0012, ADR-0063, ADR-0053 d6, ADR-0059 D3).
+- Charter fixes how expectations from several pack levels combine. Across levels "the layer merge applies (project over
+  org over built-in)" (ADR-0053 d6), and a layer override "takes the place of the whole artifact" (ADR-0053 d6,
+  amendment of 2026-11-05, after ADR-0059).
+- *Corrected 2026-12-20:* an earlier draft also cited ADR-0012 and ADR-0063 here. Those define mutability levels
+  (`open`, `extendable`, `locked`), which a pack author sets per artifact. They say what a later pack may do with it,
+  and they do not read the pack level.
 - Wayfinder decides that neither "most restrictive wins" nor "most specific wins" is universal, and records only a
   Candidate answer for how expectations combine (`open-decisions.md`, "How expectations from several contexts combine").
   The two quoted phrases are Wayfinder's own.
-- The levels do enforce a decided rule: a project preference cannot silently relax an organizational obligation.
+- Pack levels carry a decided rule: a project preference cannot silently relax an organizational obligation. The
+  guarantee they carry is narrower than precedence in general: the preset floor and cross-level precedence.
+- **Since 20 December** (relayed, D3): pack designations "must not intrinsically determine" precedence or governance
+  resolution, so the combination rule can no longer rest on the level. The D1–D4 research names the preset floor along
+  lineage as the correction that keeps the guarantee once levels go (Wayfinder PR #117, §8, G1).
 - **Disposition:** decision D12. Record how Charter's rule corresponds to Wayfinder's candidate rules. Change nothing
   before it is ruled.
 
@@ -641,6 +667,12 @@ implementation work).
 
 None is taken here. Ranked by how much coherence each unlocks.
 
+**Since 20 December** (relayed): the Operator and K4 gave dispositions on D1–D4: contract authority; activation and
+contextual consultation; "A pack is a pack"; resource addressing. They are recorded in Wayfinder PR #117
+(`docs/context/architect-disposition-2026-12-20-keystone-d1-d4.md`) with the status "Agreed architectural direction;
+repository reconciliation pending". This page does not restate them or mark anything Accepted. Their reconciliation
+research is in the same PR (`docs/research/keystone-dispositions-2026-12/`). D5–D15 remain open.
+
 | # | Decision | For | Why it matters | Records |
 |---|---|---|---|---|
 | D1 | Is the Charter service's published contract the intended Charter contract Core adapts to, and where is it described? | Architect | Without it, contract settlement (K4, K6, K7) has no fixed target and ADR-0004 reads two ways | Wayfinder `open-decisions.md`, "The contracts Core adapts to" |
@@ -664,7 +696,8 @@ Grace and the A2 integration are not interrupted. Mutation-testing arrangements 
 
 **Phase 0: now, in parallel, component-owned.**
 
-- **The built-in write guard (K3)**, once, at the shared write seam. Commissioned 20 Dec §8, relayed.
+- **The built-in write guard (K3)**, once, at the shared write seam. Commissioned 20 Dec §8, relayed. Since D3 of the
+  same day, it is to be reframed as release fidelity rather than a level guard (see K3).
 - **Installation and "connect a consumer" guidance (K18).** One journey from an Open Packs release to a consulted
   charter, against rc.6. State that registration is off by default, and how a built-in pack enters while D3 stands.
   Commissioned 20 Dec §8, relayed.
@@ -729,7 +762,7 @@ Grace and the A2 integration are not interrupted. Mutation-testing arrangements 
 
 | Undertaking | Call | Reason |
 |---|---|---|
-| Built-in write guard (20 Dec §8) | Continue, phase 0 | K3; at the shared seam, not a fourth inline check |
+| Built-in write guard (20 Dec §8) | Redirect, phase 0 | K3; at the shared seam, not a fourth inline check. Since D3, keyed on release fidelity, not on the pack level |
 | Installation guidance, H2 (20 Dec §8) | Continue, phase 0 | K18 |
 | #773 ADR-0065 D3 | Continue as a decision (D3) | K2; options already drafted |
 | #796 route collisions | Continue, phase 2, after D4 | K4; widen to all 12 and the silent decode |
