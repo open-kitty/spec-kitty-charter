@@ -1,0 +1,53 @@
+{
+  "rows": {
+    "#164": {
+      "evidence_ref": "Superseded by #826 and closed 2026-12-20 (Operator); cited for history only",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": "spec.md",
+      "title": "<fill at WP-implementation time>",
+      "verdict": "not-applicable",
+      "wp": null
+    },
+    "#443": {
+      "evidence_ref": "open-packs#443 is Open Packs' own work after this release (declaring the kinds); cited as context, no work owed here",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": "spec.md",
+      "title": "<fill at WP-implementation time>",
+      "verdict": "not-applicable",
+      "wp": null
+    },
+    "#807": {
+      "evidence_ref": "Already merged; cited only because packs rc.4 releases it too",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": "spec.md",
+      "title": "<fill at WP-implementation time>",
+      "verdict": "not-applicable",
+      "wp": null
+    },
+    "#826": {
+      "evidence_ref": "WP01-WP05 approved; aggregate review LAND; acceptance 4ac19f93e; closed by the landing PR",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": "spec.md",
+      "title": "<fill at WP-implementation time>",
+      "verdict": "fixed",
+      "wp": "WP01"
+    }
+  },
+  "schema_version": 1
+}
