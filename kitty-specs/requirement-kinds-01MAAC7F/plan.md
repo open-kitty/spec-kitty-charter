@@ -99,7 +99,7 @@ docs/guides/compose-packs.md                              # declaring kinds
 docs/conformance/divergence-register.md                   # Core keys kinds by type id until its flip
 docs/conformance/divergences.yaml                         # the register's data twin (DivergenceRegisterTest)
 service/packs/src/test/.../MissionTypeSchemaTest.java     # WP01: the schema's pinned fields
-service/packs/src/testFixtures/.../schema-fixtures/mission-type/accepted.mission-type.yaml  # WP01
+service/packs/src/test/resources/schema-fixtures/mission-type/accepted.mission-type.yaml  # WP01
 docs/changelog/<date>-a-mission-type-declares-its-requirement-kinds.md
 ```
 

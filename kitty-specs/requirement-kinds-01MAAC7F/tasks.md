@@ -103,7 +103,7 @@ FR-005, FR-006, FR-010; NFR-002, NFR-004; SC-002). **Priority**: P2. **Prompt**:
 
 T016 Example pack software-dev, glossary, manifest restamp (WP04)
 T017 Round-trip research fixture (WP04)
-T018 Five planted refusals (WP04)
+T018 Five plants: four refusals and an accepted unresolved bare term (WP04)
 T019 `RequirementKindPlantsTest` (WP04)
 T020 Goldens and facts snapshot (WP04)
 
