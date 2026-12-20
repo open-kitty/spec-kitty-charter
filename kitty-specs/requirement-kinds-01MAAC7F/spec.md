@@ -123,7 +123,7 @@ published contracts, with nothing keyed on type names.
 | NFR-001 | Additive packs change | 0 existing valid mission-type files become invalid under the new packs schema (the field is optional). | Compatibility | High | Open |
 | NFR-002 | Round-trip fidelity | The whole-pack round trip reports 0 differences for every example pack carrying the declaration. | Reliability | High | Open |
 | NFR-003 | Small release | The change ships in one Charter release (packs contract, charter contract and service together) with no dependency on any other open undertaking. | Delivery | High | Open |
-| NFR-004 | Refusal clarity | 100% of the planted refusal fixtures are refused with a stated code, and with the JSON path of the offending member where the refusal kind carries one (schema and unique-prefix refusals; reference refusals name the file). | Usability | Medium | Open |
+| NFR-004 | Refusal clarity | 100% of the planted refusal fixtures are refused with a stated code, and with the JSON path of the offending member where the refusal kind carries one (schema and unique-prefix refusals). Reference refusals carry no file or pointer: their detail names the referring pack and the reference, as for every other reference (existing behaviour, not changed here). | Usability | Medium | Open |
 
 ### Constraints
 
