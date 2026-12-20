@@ -13,28 +13,31 @@ requirement_refs:
 planning_base_branch: feat/requirement-kinds
 merge_target_branch: feat/requirement-kinds
 branch_strategy: Planning artifacts for this mission were generated on feat/requirement-kinds. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/requirement-kinds unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-requirement-kinds-01MAAC7F
+base_commit: 5c78b39bfbb069b90605623422b181d50568675f
+created_at: '2026-12-20T19:58:14.976328+00:00'
 subtasks:
 - T001
 - T002
 - T003
 - T004
 phase: Phase 1 - Contract
+agent: claude
 history:
 - at: '2026-12-20T19:38:28Z'
   actor: system
   action: Prompt generated via /spec-kitty.tasks
 agent_profile: java-jenny
-role: implementer
-agent: claude
-model: ''
 authoritative_surface: contracts/packs/
 execution_mode: code_change
+model: ''
 owned_files:
 - contracts/packs/schemas/mission-type.schema.json
 - contracts/packs/README.md
 - contracts/packs/CHANGELOG.md
 - service/packs/src/test/java/ai/speckitty/charter/packs/infra/storage/MissionTypeSchemaTest.java
 - service/packs/src/test/resources/schema-fixtures/mission-type/accepted.mission-type.yaml
+role: implementer
 tags: []
 task_type: implement
 ---
