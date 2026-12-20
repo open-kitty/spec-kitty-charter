@@ -90,10 +90,10 @@
       "shell_pid": 32482,
       "shell_pid_created_at": "1797797321.2",
       "subtasks": {
-        "T021": "planned",
-        "T022": "planned",
-        "T023": "planned",
-        "T024": "planned"
+        "T021": "done",
+        "T022": "done",
+        "T023": "done",
+        "T024": "done"
       }
     }
   }
