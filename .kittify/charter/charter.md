@@ -133,8 +133,8 @@ two.
     the parent epic.
   - An auto-filed follow-up carries the `follow-up` label and expires after 21 days without a
     milestone or assignee.
-  - Pack content is filed in `spec-kitty-open-packs`, and core work is not filed here until
-    incorporation.
+  - Pack content is filed in `spec-kitty-open-packs`, and core work in core's tracker,
+    `open-kitty/spec-kitty` (operator, 2026-12-19; #361).
   - The native issue type is the only kind carrier.
 
 ## Designing during the rewrite

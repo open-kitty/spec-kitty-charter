@@ -40,7 +40,8 @@ Read `docs/development/issue-tracker.md` before you file or close an issue. In s
   (boy-scout rule), or when the operator asks.
 - At every closeout and landing, close the issues the work delivered (`Closes #N`, or close them
   with evidence) and tick the parent epic.
-- Pack content goes to `spec-kitty-open-packs`; core work is not filed here until incorporation.
+- Pack content goes to `spec-kitty-open-packs`; core work goes to core's tracker,
+  `open-kitty/spec-kitty` (operator, 2026-12-19; #361).
 
 ## Orchestration rules for agents (operator, 2026-11-25)
 
