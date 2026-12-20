@@ -143,6 +143,10 @@ characters in mutator descriptions, so it is not well-formed XML.
    A new test whose only purpose is killing a mutant is never an allowed outcome (DIRECTIVE_041). This pull request
    applies the order to `kernel.domain`: 14 survivors killed, 11 marked equivalent.
 
+   *2026-12-20 (amendment of that date, proposed): in a targeted run, outcome 1 also admits a test that pins a
+   behavior no test pinned yet, found through the survivor; a test whose only purpose is the mutant is still never
+   allowed (DIRECTIVE_041).*
+
    An equivalent verdict is recorded in a triage file beside the work that made it; this pull request's is
    `kitty-specs/test-mutation-floors-01M6NSDR/tasks/WP05-kernel-survivor-triage/triage.md`. Stock PIT, as configured
    here, cannot mark a mutant equivalent: the `EQUIVALENT` status comes only from PIT extensions. So an equivalent
@@ -562,9 +566,10 @@ Status: Accepted, as an amendment of this accepted ADR, under the PIT-tuning exc
 
 <!-- cspell:ignore behavioural -- verbatim in the quoted disposition -->
 
-Status: Accepted, as an amendment of this accepted ADR, on the Operator and Architect's disposition of 2026-12-20,
-section 6, and the Operator's ruling of the same day, both relayed by the Custodian Lab dispatcher and not confirmed in
-a public record. The disposition: "Permit proportionate, targeted mutation testing during relevant undertakings,
+Status: Proposed, accepted at merge on the Operator's statement on #817, as an amendment of this accepted ADR. It
+rests on the Operator and Architect's disposition of 2026-12-20, section 6, and the Operator's ruling of the same day,
+both relayed by the Custodian Lab dispatcher and not confirmed in a public record; the Operator's statement at merge
+records that the ruling does not keep the 2026-11-20 mission-work rule. The disposition: "Permit proportionate, targeted mutation testing during relevant undertakings,
 including review of surviving mutants. [...] Do not substitute mutation-score compliance for assurance of meaningful
 behavioural guarantees." The ruling: "Leave the existing arrangements untouched until Operation Canary has
 investigated the actual findings, their usefulness and our ability to act upon them. Do not reopen the frequency
@@ -572,9 +577,10 @@ question prematurely." It amends the amendment of 2026-11-20 (no PIT in mission 
 PIT scope, the cron or the budget changes.
 
 - **Targeted runs in undertakings** replace the 2026-11-20 rule that no PIT runs in mission work. An undertaking may
-  run PIT narrowed to the classes it changes, or that a review needs evidence about, on any module
-  (`-I service/packs/pit-targets.init.gradle -Dpit.classes=...`), and triages each surviving mutant in the report it
-  reads in decision 7's order: an existing test's assertion strengthened, or a test that pins a behavior not
+  run PIT narrowed to the classes it changes, or that a review needs evidence about, on any module, with
+  `-I service/packs/pit-targets.init.gradle`, naming each class (`-Dpit.classes=<fully qualified names>`), never a package wildcard that covers a module's scope or a mutation group; the pull
+  request states the exact command and where the triage is recorded. It triages each surviving mutant in the report
+  it reads in decision 7's order (annotated above): an existing test's assertion strengthened, or a test that pins a behavior not
   yet pinned (never a test whose only purpose is the mutant, DIRECTIVE_041); equivalent, with a one-line reason; or
   accepted, with an owner. A whole-module or sharded run stays with the scheduled or dispatched workflow, except a new
   module's one run for its first floor. No brief, criterion or Definition of Done asks for a score, margin or floor.
@@ -594,5 +600,4 @@ PIT scope, the cron or the budget changes.
     re-run of 2026-11-25: `:routing`'s first measurement (83.5 %) below a floor of 90 set before any run, which led to
     two strengthened assertions and a survivor triage. No group with a measured floor has fallen below it.
   - Options the evidence suggests, for Canary to weigh: (a) the run as it is; (b) a report-only run, with no floor and
-    no alert, its survivors feeding targeted reviews; (c) dispatch only. Removing `infra.storage` from the run is one
-    form of (a) narrowed.
+    no alert, its survivors feeding targeted reviews; (c) dispatch only.

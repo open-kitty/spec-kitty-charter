@@ -1,5 +1,10 @@
 # Op 01MA9CQW: infra.storage leaves the weekly mutation run (disposition 2026-12-20, section 6)
 
+> **Superseded by Op 01MA9FCX.** The weekly-run change this Op made was reverted per the Operator's ruling of
+> 2026-12-20; the weekly run is unchanged. Corrected figures (Op 01MA9E6R): the storage part scored 88.8 %, not 88.9
+> (2037 of 2292, printed truncated), and the share of runner time was 29-41 %. The `readBack` reading below is
+> corrected in ADR-0062's amendment of 2026-12-20. The commit hashes name the pre-rewrite history.
+
 Draft PR #817, branch ci/mutation-storage-out-of-weekly, commit 367ba0cd6.
 
 ## Disclosure

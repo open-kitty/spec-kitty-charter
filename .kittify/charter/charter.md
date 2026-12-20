@@ -34,8 +34,9 @@ PROJECT_002's failures and the required gates in force. Amended 2026-12-13 (oper
 follows proportionate review and corroboration; independence is a characteristic of the
 assessment, not of the reviewer, and no separate session, model or profile is required merely to
 satisfy a nominal independence criterion. Amended 2026-12-20 (Operator and Architect disposition,
-section 6, relayed): targeted mutation testing, with review of its surviving mutants, is permitted
-in undertakings; the full run stays scheduled (ADR-0062).
+section 6, relayed; proposed, accepted at merge on the Operator's statement on #817): targeted mutation
+testing, with review of its surviving mutants, is permitted in undertakings; the full run stays scheduled
+(ADR-0062).
 
 ## What this repository is for
 
@@ -88,11 +89,14 @@ two.
 - A call made without review is logged as an open review item, never left implicit.
 - **Mutation testing is targeted, not a full-module run in mission work** (operator, 2026-11-20; amended 2026-12-20 by
   the Operator and Architect's disposition, section 6; ADR-0062). An undertaking may run a proportionate, targeted
-  mutation run (`-I service/packs/pit-targets.init.gradle -Dpit.classes=...`, on any module) over the classes it
-  changes, or the classes a review needs evidence about, and it triages each surviving mutant that run reports, in
-  ADR-0062 decision 7's order, after reading the report: an existing assertion strengthened or a behavior not yet pinned
-  tested, equivalent with a reason, or accepted with an owner. A whole-module or sharded run (`pitest` without a
-  narrowing, `-PmutationGroups`) stays with `mutation-testing.yml`'s weekly scheduled run or a manual dispatch, with one
+  mutation run over the classes it changes, or the classes a review needs evidence about, on any module, with
+  `-I service/packs/pit-targets.init.gradle`, naming each class (`-Dpit.classes=<fully qualified names>`), never a
+  package wildcard that covers a module's scope or a mutation group; the pull request states the exact command and where
+  the triage is recorded. It triages each surviving mutant that run reports, after reading the report, in ADR-0062
+  decision 7's order: an existing assertion strengthened or a behavior not yet pinned tested, equivalent with a reason,
+  or accepted with an owner. A new test whose only purpose is killing a mutant is never an allowed outcome
+  (DIRECTIVE_041). A whole-module or sharded run (`pitest` without a narrowing, `-PmutationGroups`,
+  `checkMutationFloors`) stays with `mutation-testing.yml`'s weekly scheduled run or a manual dispatch, with one
   exception: a new module's first floor may come from one run scoped to that module. No brief, acceptance criterion, NFR
   or Definition of Done asks for a mutation score, margin or floor, and a mutation score never stands in for assurance
   of a behavioral guarantee. Floors and margins are measured and moved only from that workflow's report, in a follow-up

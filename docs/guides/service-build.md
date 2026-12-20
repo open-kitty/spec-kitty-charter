@@ -204,8 +204,10 @@ fail the check too.
 **Narrowing a run.** `service/packs/pit-targets.init.gradle` narrows PIT to the classes and tests named with
 `-Dpit.classes` and `-Dpit.tests`, for one work package's classes; its header has the full command. A narrowed run is
 not a floor measurement: it skips `checkMutationFloors`, and the `floors.json` left from an earlier run may be stale.
-This is the targeted run an undertaking may make (charter, "How work lands"; ADR-0062 amendment of 2026-12-20): scope
-it to the classes the work changes or a review needs evidence about, and triage each surviving mutant in
+This is the targeted run an undertaking may make (charter, "How work lands"; ADR-0062 amendment of 2026-12-20): name
+the classes the work changes or a review needs evidence about (never a package wildcard over a module's scope or a
+mutation group, which is a whole-module run without its floor check), state the exact command in the pull request,
+and triage each surviving mutant in
 `build/reports/pitest` in ADR-0062 decision 7's order before relying on it. A survivor of a module-scoped run may be
 killed by another module's tests: read it, do not count it.
 
