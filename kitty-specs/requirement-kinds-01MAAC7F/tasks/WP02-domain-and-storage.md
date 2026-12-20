@@ -13,6 +13,9 @@ requirement_refs:
 planning_base_branch: feat/requirement-kinds
 merge_target_branch: feat/requirement-kinds
 branch_strategy: Planning artifacts for this mission were generated on feat/requirement-kinds. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/requirement-kinds unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-requirement-kinds-01MAAC7F
+base_commit: 91d3fdc676ae87097b2f9a62cef8b3a2827734ed
+created_at: '2026-12-20T20:17:35.680077+00:00'
 subtasks:
 - T005
 - T006
@@ -21,16 +24,20 @@ subtasks:
 - T009
 - T010
 phase: Phase 2 - Domain
+agent: claude
 history:
 - at: '2026-12-20T19:38:28Z'
   actor: system
   action: Prompt generated via /spec-kitty.tasks
 agent_profile: java-jenny
-role: implementer
-agent: claude
-model: ''
 authoritative_surface: service/missions/src/main/java/ai/speckitty/charter/missions/domain/
+create_intent:
+- service/missions/src/main/java/ai/speckitty/charter/missions/domain/RequirementKind.java
+- service/missions/src/test/java/ai/speckitty/charter/missions/domain/RequirementKindTest.java
+- service/packs/src/test/java/ai/speckitty/charter/packs/infra/storage/RequirementKindsStorageTest.java
+- service/packs/src/test/java/ai/speckitty/charter/packs/application/RequirementKindTermReferencesTest.java
 execution_mode: code_change
+model: ''
 owned_files:
 - service/missions/src/main/java/ai/speckitty/charter/missions/domain/RequirementKind.java
 - service/missions/src/main/java/ai/speckitty/charter/missions/domain/MissionType.java
@@ -41,11 +48,7 @@ owned_files:
 - service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/MissionTypeBinding.java
 - service/packs/src/test/java/ai/speckitty/charter/packs/infra/storage/RequirementKindsStorageTest.java
 - service/packs/src/test/java/ai/speckitty/charter/packs/application/RequirementKindTermReferencesTest.java
-create_intent:
-- service/missions/src/main/java/ai/speckitty/charter/missions/domain/RequirementKind.java
-- service/missions/src/test/java/ai/speckitty/charter/missions/domain/RequirementKindTest.java
-- service/packs/src/test/java/ai/speckitty/charter/packs/infra/storage/RequirementKindsStorageTest.java
-- service/packs/src/test/java/ai/speckitty/charter/packs/application/RequirementKindTermReferencesTest.java
+role: implementer
 tags: []
 task_type: implement
 ---
