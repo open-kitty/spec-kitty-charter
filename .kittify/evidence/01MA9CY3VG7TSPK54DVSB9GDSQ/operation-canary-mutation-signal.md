@@ -4,6 +4,13 @@
 **Date:** 2026-12-20. **Nature:** read-only research. No schedule, threshold, exclusion, policy, product code, issue or
 PR was changed.
 
+> **Status (2026-12-20, evening): evidence, not recommendations.** Since this report was written, the Operator has
+> disposed of Operation Canary. The disposition was relayed through the Custodian Lab and the Root Dispatcher and has
+> no public record of its own. PR #823 implements its disposition 6, and the landing review of #819 summarises it as a
+> monthly owned review Op, a report-only sweep, retired floors and lightweight triage. #817 merged at 15:55Z
+> (`d1ba50792`). Sections 6, 7 and 9 are superseded by that disposition. They stand as the evidence and the options as
+> they were weighed before it, not as advice awaiting a decision. Sections 1–5 and 8 are unchanged.
+
 ## Summary
 
 - **The signal is real but goes unread.** Survivors in the current reports point to unguarded consumer-facing behaviour
@@ -188,7 +195,7 @@ The practice-and-history lens independently re-checked the addendum's counts:
 Implementation maturity is not the explanation. The consequential storage gaps are in code that changed after the
 ban (`PackCommitStore` and `StorageRootLocations` carry #281 and #657-era growth).
 
-## 6. Recommendations
+## 6. Improvement options the evidence supported (superseded by the disposition; kept as evidence)
 
 ### To Charter itself (product and test suite)
 
@@ -237,7 +244,7 @@ ban (`PackCommitStore` and `StorageRootLocations` carry #281 and #657-era growth
 
 ## 7. Alternatives for frequency and scope (evidence-informed)
 
-PR #817 (open, unmerged, head `90beeb81`) adds an ADR-0062 amendment headed "Evidence for Operation Canary, not a
+PR #817 (open and unmerged when this section was written, head `90beeb81`; merged 2026-12-20T15:55Z as `d1ba50792`) adds an ADR-0062 amendment headed "Evidence for Operation Canary, not a
 decision". It names three options: (a) the run as it is; (b) report-only, with no floor and no alert, its survivors
 feeding targeted reviews; (c) dispatch only. It also treats removing `infra.storage` as a narrowed form of (a). The
 same PR would permit targeted, triaged PIT runs in undertakings, replacing the 2026-11-20 ban. Its storage figures for
@@ -252,7 +259,7 @@ did not comment on it.
 | **(a) narrowed: `infra.storage` out** (Forward Bearings R5) | Runner time (29–41 % per run) and shard churn | Measurement of the code that holds the consequential survivors: crash repair, lock release, failure cleanup. Its premise ("already gated per PR") is false for those paths. | Not supported. If storage leaves the weekly run, it should be for cost against value, with an automatic run on change and before release. Manual-only will not happen. |
 | **(b) Report-only, survivors feeding targeted reviews** | It matches where every useful outcome came from (survivors read in context), and it ends the floor and shard churn | The floors: the only *enforced* test-adequacy threshold (no JaCoCo or Sonar gate). However, the summary script already fails, and the alert fires, when a listed module or group has no report (ADR-0062, 2026-11-12 amendment). The "tests stopped running" backstop can survive without floors if that check and its alert stay. What is lost is detection of a large deletion of tests that still run. | **Viable, and the closest fit to the evidence, on two conditions.** First, keep the no-report check and its alert. Second, give the report an owner and a delta; otherwise "feeding targeted reviews" means nobody reads it. |
 | **(c) Dispatch only** | All scheduled runner time and churn | Drift visibility: the activations slide from 103 to 9 mutants of margin was visible only to a full run. The consequential storage gaps sit in code no current undertaking is changing, so targeted runs would not find them. Per the opposed lens, a manual-only run tends not to happen. | Not recommended as the only arrangement. It is sufficient only if targeted runs (#817) are routine and a periodic full sweep still happens, for example before each GitHub release. |
-| **(d) Recommended composite: (b) or (a), plus a cadence matched to triage** | Weekly or monthly full run, with the no-report alert. Floors optional, at the Operator's choice. A delta report against a durable equivalents and accepted record. A named triage owner per run or per month. Storage included, or run on change and before each release. Targeted runs per #817 for changed code. | Some runner time; an owner's time | Follows ADR-0062's own rule: "the run follows the cadence its findings are triaged at". Its value depends on the triage, not on the frequency. |
+| **(d) The composite this Op proposed before the disposition: (b) or (a), plus a cadence matched to triage** | Weekly or monthly full run, with the no-report alert. Floors optional, at the Operator's choice. A delta report against a durable equivalents and accepted record. A named triage owner per run or per month. Storage included, or run on change and before each release. Targeted runs per #817 for changed code. | Some runner time; an owner's time | Follows ADR-0062's own rule: "the run follows the cadence its findings are triaged at". Its value depends on the triage, not on the frequency. |
 | (e) Retire | Runner time | The signal that found #386 and today's storage and profile gaps | Not supported |
 
 **Between (a) and (b),** the evidence does not decide. Floors have turned a run red once, on a mis-set floor. Their
@@ -280,7 +287,7 @@ Whatever the cadence, it should follow triage capacity, not the reverse. No muta
   (`ProfileField` alt-roles: the analyst was right). I verified the storage claims and every storage survivor in
   section 2 against the source.
 
-## 9. Decisions for the Operator
+## 9. Decisions that were open for the Operator when this report was written (since disposed of; see the status note)
 
 1. Who triages a green report's survivors, and at what cadence (recommendation 5)? Without an owner, every other choice
    is moot.
