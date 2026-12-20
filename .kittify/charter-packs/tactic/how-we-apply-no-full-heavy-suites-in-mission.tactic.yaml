@@ -5,8 +5,10 @@ failure_modes:
   the step above's one exception (a new module's first floor).
 - A targeted run whose surviving mutants are not reviewed, or a score quoted in
   place of what the survivors show.
-- A "targeted" run whose -Dpit.classes is a package wildcard over a module's
-  scope: a whole-module run that skips checkMutationFloors.
+- A "targeted" run whose -Dpit.classes is a wildcard, or that names a
+  mutation group: at its widest a whole-module run that skips
+  checkMutationFloors. Or a targeted run whose pull request does not state the
+  exact command and where the triage is recorded.
 id: how-we-apply-no-full-heavy-suites-in-mission
 name: How We Apply NO_FULL_HEAVY_SUITES_IN_MISSION
 notes: The charter makes ./gradlew verifyAll the pre-merge gate; this tactic 
@@ -26,8 +28,8 @@ steps:
     An undertaking may run proportionate, targeted mutation testing over the
     classes it changes, or the classes a review needs evidence about, on any
     module, with -I service/packs/pit-targets.init.gradle and
-    -Dpit.classes=<fully qualified names>: named classes, never a package
-    wildcard that covers a module's scope or a mutation group (Operator and
+    -Dpit.classes=<fully qualified names>: named classes, never a wildcard or
+    a mutation group (Operator and
     Architect disposition, 2026-12-20, section 6; ADR-0062). The pull request
     states the exact command and where the triage is recorded. It reads the
     report and triages each surviving mutant in ADR-0062 decision 7's order: an
