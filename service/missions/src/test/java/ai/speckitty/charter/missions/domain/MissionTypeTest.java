@@ -6,8 +6,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
+import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.kernel.validation.ConstraintBreachException;
+import ai.speckitty.charter.missions.domain.RequirementKind.Coverage;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -322,5 +324,76 @@ class MissionTypeTest {
         assertThat(research().build()).hasSameHashCodeAs(research().build());
         assertThat(research().build())
                 .isNotEqualTo(research().id(new MissionTypeIdentifier("plan")).build());
+    }
+
+    private static RequirementKind kind(String prefix, String term, Coverage coverage) {
+        return new RequirementKind(prefix, PackQualifiedReference.parse(term), coverage);
+    }
+
+    @Test
+    @DisplayName("a type that declares no requirement kind has none, and writes no reference")
+    void noRequirementKindIsNone() {
+        MissionType type = research().build();
+
+        assertThat(type.requirementKinds()).isEmpty();
+        assertThat(type.writtenReferences()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("requirement kinds come back in the order added")
+    void requirementKindsKeepTheirOrder() {
+        MissionType type = research()
+                .requirementKind(kind("FR", "term:spec-kitty-core/functional-requirement", Coverage.GATED))
+                .requirementKind(kind("NFR", "term:spec-kitty-core/non-functional-requirement", Coverage.UNTRACKED))
+                .requirementKind(kind("C", "term:spec-kitty-core/constraint", Coverage.UNTRACKED))
+                .requirementKind(kind("SC", "term:spec-kitty-core/success-criterion", Coverage.REPORTED))
+                .build();
+
+        assertThat(type.requirementKinds()).extracting(RequirementKind::prefix).containsExactly("FR", "NFR", "C", "SC");
+        assertThat(type.requirementKinds()).isUnmodifiable();
+        assertThat(type.requirementKinds())
+                .extracting(RequirementKind::coverage)
+                .containsExactly(Coverage.GATED, Coverage.UNTRACKED, Coverage.UNTRACKED, Coverage.REPORTED);
+    }
+
+    @Test
+    @DisplayName("a requirement-kind prefix that stands twice is refused; distinct prefixes are accepted")
+    void requirementKindPrefixesAreUnique() {
+        assertThatCode(() -> research()
+                        .requirementKind(kind("FR", "term:g/a", Coverage.GATED))
+                        .requirementKind(kind("FRX", "term:g/b", Coverage.GATED))
+                        .build())
+                .doesNotThrowAnyException();
+        assertThatThrownBy(() -> research()
+                        .requirementKind(kind("FR", "term:g/a", Coverage.GATED))
+                        .requirementKind(kind("NFR", "term:g/b", Coverage.UNTRACKED))
+                        .requirementKind(kind("FR", "term:g/c", Coverage.REPORTED))
+                        .build())
+                .isInstanceOf(ConstraintBreachException.class)
+                .hasMessageContaining("A requirement-kind prefix stands once in a mission type: FR repeats.");
+    }
+
+    @Test
+    @DisplayName("a null requirement kind is refused by the builder")
+    void aNullRequirementKindIsRefused() {
+        assertThatThrownBy(() -> research().requirementKind(null))
+                .isInstanceOf(NullPointerException.class)
+                .hasMessageContaining("requirementKind");
+    }
+
+    @Test
+    @DisplayName("each kind's term is a written reference, in order and once; the type derives no relationship")
+    void requirementKindTermsAreWrittenReferencesWithNoEdge() {
+        MissionType type = research()
+                .requirementKind(kind("FR", "term:spec-kitty-core/functional-requirement", Coverage.GATED))
+                .requirementKind(kind("SC", "base::term:spec-kitty-core/success-criterion", Coverage.REPORTED))
+                .requirementKind(kind("NFR", "term:spec-kitty-core/functional-requirement", Coverage.UNTRACKED))
+                .build();
+
+        assertThat(type.writtenReferences())
+                .extracting(PackQualifiedReference::toString)
+                .containsExactly(
+                        "term:spec-kitty-core/functional-requirement", "base::term:spec-kitty-core/success-criterion");
+        assertThat(type.derivedRelationships()).isEmpty();
     }
 }

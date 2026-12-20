@@ -176,6 +176,7 @@ class MissionTypeBindingTest {
                 fixture.description(),
                 Optional.empty(),
                 false,
+                List.of(),
                 Map.of(),
                 List.of(),
                 fixture.steps(),
@@ -196,7 +197,7 @@ class MissionTypeBindingTest {
         PackFixtures.copyOf(PACK, host);
         MissionTypeDso fixture = read().dsos(MissionTypeBinding.INSTANCE).getFirst();
         MissionTypeDso escaping = new MissionTypeDso(
-                id, "1.0", "T", "D", Optional.empty(), false, Map.of(), List.of(), List.of(), List.of());
+                id, "1.0", "T", "D", Optional.empty(), false, List.of(), Map.of(), List.of(), List.of(), List.of());
         FilesystemPackStore store = new FilesystemPackStore(host, strategy);
 
         assertThatThrownBy(() -> store.write(PACK_DIRECTORY, MissionTypeBinding.INSTANCE, escaping))
@@ -205,7 +206,17 @@ class MissionTypeBindingTest {
 
         // The accepted neighbour: the same shape under a valid new id is written at its place and reads back.
         MissionTypeDso neighbour = new MissionTypeDso(
-                "neighbour", "1.0", "T", "D", Optional.empty(), false, Map.of(), List.of(), fixture.steps(), List.of());
+                "neighbour",
+                "1.0",
+                "T",
+                "D",
+                Optional.empty(),
+                false,
+                List.of(),
+                Map.of(),
+                List.of(),
+                fixture.steps(),
+                List.of());
         store.write(PACK_DIRECTORY, MissionTypeBinding.INSTANCE, neighbour);
         assertThat(read().dsos(MissionTypeBinding.INSTANCE))
                 .extracting(MissionTypeDso::id)
@@ -824,6 +835,7 @@ class MissionTypeBindingTest {
                 .content(type.content().orElse(null))
                 .requiresSubstantiveSpec(type.requiresSubstantiveSpec())
                 .pathConventions(type.pathConventions().orElse(null));
+        type.requirementKinds().forEach(builder::requirementKind);
         type.expectedOutputArtifacts().forEach(builder::expectedOutputArtifact);
         steps.forEach(builder::step);
         onDemand.forEach(builder::onDemandStep);
