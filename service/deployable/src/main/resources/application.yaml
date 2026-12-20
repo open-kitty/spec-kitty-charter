@@ -42,9 +42,11 @@ server:
   port: 0
 charter:
   # The one directory the service keeps its files under, with a subdirectory per domain:
-  #   <root>/packs/<pack>/        every registered pack (built-in, org, project), at the level its pack.yaml declares
-  #   <root>/activations/<id>/    reserved for the activation documents (ADR-0020); no activation API yet
-  # The same layout serves one user's machine or a shared, hosted store. Nothing is created: a missing root serves no
-  # packs; provision packs by copying them into <root>/packs/ until registration of new packs is served. Override with
+  #   <root>/packs/<pack>/        every pack (built-in, org, project), at the level its pack.yaml declares
+  #   <root>/activations/         the activation documents (ADR-0020), written through the activation API
+  # The same layout serves one user's machine or a shared, hosted store. A missing root is created at the start, to
+  # take its lock (the container profile creates none); a missing packs directory serves no packs. A built-in pack is
+  # provisioned by copying it into <root>/packs/; org and project packs may also be registered, once
+  # charter.registration.enabled is on (ADR-0065). Override with
   # --configRootLocation <path> (or --configRootLocation=<path>, or any Spring property source for charter.config-root).
   config-root: ${configRootLocation:${user.home}/.spec-kitty/charter}

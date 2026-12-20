@@ -12,14 +12,17 @@ contract**, released and versioned on its own.
 ## Status: pre-release
 
 The service and its contract are built and released as pre-releases. A person can run the service on
-their own, register open-packs content and read guidance from it. Core's CLI still runs its own Python charter
+their own, give it [Open Packs](https://github.com/open-kitty/open-packs) content and read guidance from it:
+[Run the service](docs/guides/run-the-service.md) installs it from its release. The foundation packs are placed in
+its configuration root, because a built-in pack cannot be registered; org and project packs can be registered once
+registration, off by default, is switched on. Core's CLI still runs its own Python charter
 ([`open-kitty/spec-kitty`](https://github.com/open-kitty/spec-kitty), `src/charter/`) and does not call this
 service yet.
 
 | Part | What it is | State |
 |---|---|---|
-| [`contracts/charter/`](contracts/charter/openapi.yaml) | OpenAPI 3.1 contract, the single source of every charter data transfer object (DTO), and its [contract scenarios](contracts/charter/scenarios/), checked by the charter's own [lint ruleset](contracts/lint/README.md), bundle and breaking-change check | `0.2.0-SNAPSHOT` on `main`, 80 operations on 71 paths; pre-release `contract-charter-v0.2.0-rc.5` |
-| [`service/`](service/) | Hexagonal Java 25 / Spring Boot 4 service, loopback and a bearer token by default; Gradle convention plugins in [`build-logic/`](build-logic/) | Offering reads, pack registration (off by default), activations, effective reads and mission-type step context are built; latest pre-release `service-v0.1.0-rc.4`, and the next, `service-v0.1.0-rc.6`, is the first without native executables; the service is distributed as a jar only, which needs Java 25 or later (qualified on Temurin 25), with the pack validator jar ([ADR-0090](docs/adr/0090-the-service-is-distributed-as-a-jar-native-image-retired.md)) |
+| [`contracts/charter/`](contracts/charter/openapi.yaml) | OpenAPI 3.1 contract, the single source of every charter data transfer object (DTO), and its [contract scenarios](contracts/charter/scenarios/), checked by the charter's own [lint ruleset](contracts/lint/README.md), bundle and breaking-change check | `0.2.0-SNAPSHOT` on `main`, 81 operations on 72 paths; latest pre-release `contract-charter-v0.2.0-rc.6` |
+| [`service/`](service/) | Hexagonal Java 25 / Spring Boot 4 service, loopback and a bearer token by default; Gradle convention plugins in [`build-logic/`](build-logic/) | Offering reads, pack registration (off by default), activations, effective reads and mission-type step context are built; latest pre-release `service-v0.1.0-rc.6`, the first without native executables; the service is distributed as a jar only, which needs Java 25 or later (qualified on Temurin 25), with the pack validator jar ([ADR-0090](docs/adr/0090-the-service-is-distributed-as-a-jar-native-image-retired.md)) |
 | [Divergence register](docs/conformance/divergence-register.md) | Where the service answers differently from core's Python charter on purpose | Kept up to date. Until the service is incorporated into core, the service is judged against the charter's own model, contract and packs ([`charter.md`](.kittify/charter/charter.md)) |
 | Python charter | Stays in core behind `charter.offering.api` ([ADR-0008](docs/adr/0008-rewrite-and-replace-against-bdd-and-openapi-contracts.md)) | not moved here |
 | [`docs/`](docs/README.md) | Context, architecture, decisions and plans | maintained |
@@ -66,11 +69,14 @@ service yet.
 
 It runs the charter's own contract checks, contract generation, formatting
 (palantir-java-format), Checkstyle, Error Prone with NullAway, Javadoc with doclint, unit
-tests, the architecture rules, the contract scenarios, the open-packs round-trip, and the
-aggregated Javadoc and coverage reports. Mutation testing (PIT) runs in a weekly scheduled run (or a manual dispatch), not here. It
-needs Java 25, the full Git history and a `spec-kitty-open-packs` checkout beside this one
-(or `-PopenPacksDir=<path>`, absolute or relative to the repository root). `packs/internal` and `packs/qa` are not
-committed: run `./gradlew syncPacks` once per worktree to fetch them from the pinned open-packs commit. Details: [Building the service](docs/guides/service-build.md).
+tests, the architecture rules, the contract scenarios, the whole-pack round trip over the charter's own example packs,
+and the aggregated Javadoc and coverage reports. Mutation testing (PIT) runs in a weekly scheduled run (or a manual
+dispatch), not here. It needs Java 25 and the full Git history, and no Open Packs checkout
+([ADR-0070](docs/adr/0070-charter-tests-own-example-packs-not-open-packs-content.md)). An
+[`open-kitty/open-packs`](https://github.com/open-kitty/open-packs) checkout beside this one, in
+`../spec-kitty-open-packs` (or `-PopenPacksDir=<path>`, absolute or relative to the repository root), is needed only
+for this repository's own governance and for the drift test: `packs/internal` and `packs/qa` are not committed, so run
+`./gradlew syncPacks` once per worktree to fetch them from the pinned open-packs commit. Details: [Building the service](docs/guides/service-build.md).
 
 ### Host requirement: git 2.43.0 or later
 
