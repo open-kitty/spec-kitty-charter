@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Quickstart run (journey J11): a consumer with only the service jar goes from nothing to a running charter service
-# with packs and an activation, following docs/guides/run-the-service.md step by step, in a fresh temporary directory.
+# Quickstart run (journey J11): the journey of docs/guides/run-the-service.md, from the service jar to a running service
+# with packs and an activation, over the charter's example packs (not Open Packs), in a fresh temporary directory.
 #
 #   scripts/usability/quickstart.sh [--jar <path>] [--path a|b|both] [--keep]
 #
