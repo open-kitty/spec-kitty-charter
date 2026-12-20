@@ -92,6 +92,12 @@ decision 11's table. Those records gain their amendment notes when this one is i
    - *The term resolves as a reference* (ADR-0053 decision 7). A bare `term:` resolves in the type's own pack; a term
      another pack holds must be qualified, or it is refused `pack_reference_unqualified`; a term no held context
      resolves is `pack_reference_artifact_missing`.
+
+     *Clarification 2026-12-20 (the decision is unchanged: the term follows the existing reference rule): that rule
+     refuses a bare term that resolves only in another pack (`pack_reference_unqualified`) and a qualified term whose
+     pack does not hold it (`pack_reference_artifact_missing`, or `pack_reference_pack_missing` outside the closure);
+     a bare term that resolves nowhere is reported, never refused, as for `see_also` (`TermReferencesTest`). The
+     wording above overstated it.*
 6. **ADR-0064 decision 11's table gains a row:** "mission-type requirement-kind `term`: the kind's defining
    vocabulary; judged as a reference (`writtenReferences`), mints no edge". It is plain data judged as a reference, as
    an agent profile's references are since the amendment of 2026-11-26. No `vocabulary` relation is derived from it.

@@ -256,16 +256,13 @@ derived.
    - with kinds declared, the composed closure shows **no** `vocabulary` link from `mission_type:<id>`
      (`EdgeIndex.of(...).writtenLinks()` as in `TermReferencesTest.writtenLinks`), and the mission type's terms are
      among the pack's compose-fact `references()`.
-3. **Verify, then escalate if needed: a bare term that no held context resolves.** Today the compose does not refuse a
-   bare reference that resolves nowhere: `TermReferencesTest.rigWithBase` registers a pack whose `see_also` and
-   `vocabulary` edge name `term:g/nope` and gets `CREATED` ("a broken bare term reference is reported, never
-   refused"), and `PackCompositionResolver.referenceFaults` raises no fault for an unresolved bare reference. The spec
-   (FR-006; User Story 2, scenario 4) and design section 3 rule 2 say such a kind's term is refused
-   `pack_reference_artifact_missing`. Write the case and observe the outcome. If the pack registers, **stop and
-   escalate to the Operator** (in plain text, with the observed outcome and the two options: a requirement-kind rule
-   that refuses an unresolved bare term, which design section 5's "no new checker" did not foresee; or accept
-   "reported, not refused" for the bare case and amend the spec and design). Do not add a checker, and do not weaken
-   the test, without that ruling. Record the ruling in the WP's hand-off and in the test's javadoc.
+3. **A bare term that no held context resolves is reported, not refused** (resolved 2026-12-20, before
+   implementation). The approved design meant the term to follow the existing reference rule (ADR-0053 decision 7),
+   which refuses an unqualified cross-pack term and a qualified term its pack does not hold, and reports a bare term that
+   resolves nowhere (`TermReferencesTest.rigWithBase`: "a broken bare term reference is reported, never refused").
+   The spec (FR-006, User Story 2 scenarios 4-5), design section 3 rule 2 and ADR-0092 (a Clarification) now say so.
+   Write the case: the pack registers (`CREATED`) and the broken reference is reported as for `see_also`. Add no new
+   checker.
 4. NFR-004 asks for the JSON path of the offending member. Record what pointer the reference refusal carries (the
    file only, or a member path). If it carries none, note it in the hand-off for the Operator; do not invent one.
 
@@ -282,7 +279,7 @@ green (the second unchanged).
   `requires_substantive_spec`, omit it when empty, keep order and the written term text, and report a repeated prefix
   as `uniqueItems` at `/requirement_kinds/<n>/prefix`.
 - The compose judges each term as a reference: unqualified across packs and missing-in-named-pack are refused with
-  the existing codes. The bare-unresolved case has an Operator ruling recorded, and the test matches it.
+  the existing codes. The bare-unresolved case is reported, not refused, and the test pins that.
 - `./gradlew :missions:test :packs:test` green except the known `ExamplePackCoverageTest` gap on the
   `requirement_kinds` pointers.
 - Each subtask recorded with `spec-kitty agent tasks mark-status T0xx --status done`.
@@ -302,4 +299,4 @@ green (the second unchanged).
 - Check `derivedRelationships()` is untouched and a test proves no `vocabulary` link from the mission type.
 - Check the violation pointer and keyword against `GlossaryYaml.rules`.
 - Check the writer's key position and the omit-empty case.
-- Check the bare-unresolved outcome was escalated, not papered over.
+- Check the bare-unresolved case is pinned as reported, not refused, and no new checker was added.

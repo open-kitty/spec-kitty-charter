@@ -127,10 +127,8 @@ of the offending member. Regenerate, and read, every snapshot those changes move
   differences), NFR-004 (100% of plants refused with a code and the member's JSON path), SC-002.
 - Plan IC-05; design section 5 ("Example packs and fixtures, in the canonical shape only"); design section 3 for the
   two declarations.
-- WP01 (schema) and WP02 (domain, YAML form, `uniqueItems` rule, reference judgement) are done. WP02's hand-off
-  records the Operator's ruling on a **bare term that no held context resolves** (today the compose registers such a
-  pack and only reports the broken reference; see WP02, T010 step 3). Read that ruling before T018: it decides what
-  the `requirement-kinds-term-unresolved` plant expects.
+- WP01 (schema) and WP02 (domain, YAML form, `uniqueItems` rule, reference judgement) are done. A **bare term that no held context
+  resolves** is reported, not refused (resolved 2026-12-20; WP02 T010 step 3, spec User Story 2 scenario 5).
 - This WP turns `ExamplePackCoverageTest.everySchemaPropertyHasAnExample` green again (it has named the
   `requirement_kinds` pointers since WP01).
 - The snapshot files that move with example packs and plants, and how each is regenerated:
@@ -264,11 +262,10 @@ section 11 decision 3).
    - `requirement-kinds-empty-list`: `requirement_kinds: []`. Expect `artifact_schema_error` at
      `["requirement_kinds"]` (FR-003).
    - `requirement-kinds-term-unresolved`: a kind whose term names a term the pack's glossary context does not hold.
-     What it expects follows WP02's recorded ruling: if the Operator ruled the bare case refused, it carries the
-     refusal code and pointer the ruling chose; if the ruling keeps "reported, not refused" for a bare term, make this
-     plant a qualified reference to a dependency that does not hold the term (refused
-     `pack_reference_artifact_missing`) and record the ruling in `expected.json`'s `covers`/notes. Never invent an
-     outcome the code does not produce.
+     A bare unresolved term is reported, not refused, so make this plant a qualified
+     reference to a dependency that does not hold the term (refused `pack_reference_artifact_missing`), and cover the
+     bare case (registers, reported) in a test beside it. Record both in `expected.json`'s `covers`/notes. Never
+     invent an outcome the code does not produce.
    - `requirement-kinds-term-unqualified-across-packs`: needs two packs, which a plant's single `files/` tree cannot
      hold. Make it a plant with only `expected.json` (`covers`, `proven_by`), as `planted/c1-identity` does, naming the
      `RequirementKindPlantsTest` method that proves it (T019).

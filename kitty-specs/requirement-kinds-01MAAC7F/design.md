@@ -150,10 +150,13 @@ gated or required at finalize (`mission_finalize_validation.py:81-83`) and in th
 1. **Unique prefix.** A repeated prefix is refused like a schema error, reported as `uniqueItems` at
    `/requirement_kinds/<n>/prefix` (the ADR-0067 precedent for principle names). The upper-case-only pattern makes
    uniqueness sound for Core's case-insensitive matching.
-2. **Term resolution.** A bare `term:` resolves in the mission type's own pack. A term another pack holds must be
-   qualified, or it is refused `pack_reference_unqualified`. A term no held context resolves is
-   `pack_reference_artifact_missing`. This is the rule `see_also` and agent-profile references already follow (ADR-0053
-   decision 7).
+2. **Term resolution.** A bare `term:` resolves in the type's own pack. A bare term that resolves only in another pack is refused
+   `pack_reference_unqualified`; a qualified term whose pack does not hold it is refused `pack_reference_artifact_missing`
+   (or `pack_reference_pack_missing` when the pack is outside the closure); a bare term that resolves nowhere is reported,
+   never refused. This is the rule `see_also` and agent-profile references already follow
+   (ADR-0053 decision 7, as amended 2026-11-03; `TermReferencesTest`). *Corrected 2026-12-20 at tasks: the first
+   wording said an unresolved bare term was refused; the compose reports it, and this design follows the existing rule
+   rather than adding one.*
 
 ## 4. The charter-contract shape
 
@@ -237,7 +240,8 @@ The effective read (`getEffectiveMissionType`) answers the layer-merge winner's 
   - `contracts/charter/examples/Artifact.mission-type.yaml` and the `mission-types.feature` and
     `effective-mission-types.feature` scenarios carry `requirementKinds`, one of them `[]`.
   - Planted refusals under `testFixtures/resources/planted/`: a duplicate prefix, a malformed prefix (`fr`), an
-    unresolved term, an unqualified cross-pack term, and an empty list. These are the only non-canonical shapes, as
+    unqualified cross-pack term, and an empty list, all refused; and an unresolved bare term, which is reported, not
+    refused (§3 rule 2). These are the only non-canonical shapes, as
     error-handling tests.
 - `packs/qa` is synced from Open Packs; its declaration arrives with an `openPacksRef` bump.
 
