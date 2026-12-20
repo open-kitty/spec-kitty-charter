@@ -13,9 +13,7 @@ import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.kernel.domain.guidance.ApplicabilityCondition;
 import ai.speckitty.charter.kernel.domain.guidance.FacetReference;
 import ai.speckitty.charter.kernel.validation.ConstraintBreachException;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -59,7 +57,7 @@ class AgentProfileEntityTest {
     /**
      * The built-in {@code java-jenny} profile as the pack authors it (abridged texts), every list with more than one
      * entry so order counts. The fields she does not declare (avatar, model, effort, toolguide and
-     * styleguide references, excluding) carry plausible values so that every field of the schema is set.
+     * styleguide references) carry plausible values so that every field of the schema is set.
      */
     private static AgentProfile.Builder javaJenny() {
         return AgentProfile.builder()
@@ -113,8 +111,7 @@ class AgentProfileEntityTest {
                 .selfReviewStep(new SelfReviewStep(
                         "acceptance-review",
                         Optional.empty(),
-                        "each acceptance criterion from the specification has a corresponding passing test"))
-                .excluding(Optional.of(new Exclusion.WholeFields(List.of("capabilities", "mode-defaults"))));
+                        "each acceptance criterion from the specification has a corresponding passing test"));
     }
 
     private static void hasJennysTexts(AgentProfile p) {
@@ -214,10 +211,7 @@ class AgentProfileEntityTest {
                                         "acceptance-review",
                                         Optional.empty(),
                                         "each acceptance criterion from the specification has a corresponding"
-                                                + " passing test")))
-                .as("excluding, as authored")
-                .satisfies(p -> assertThat(p.excluding())
-                        .contains(new Exclusion.WholeFields(List.of("capabilities", "mode-defaults"))));
+                                                + " passing test")));
     }
 
     @Test
@@ -310,7 +304,6 @@ class AgentProfileEntityTest {
         assertThat(profile.initializationDeclaration()).isEmpty();
         assertThat(profile.collaboration()).isEqualTo(Collaboration.NONE);
         assertThat(profile.specializationContext()).isEqualTo(SpecializationContext.NONE);
-        assertThat(profile.excluding()).isEmpty();
     }
 
     @Test
@@ -378,19 +371,6 @@ class AgentProfileEntityTest {
         assertThat(profile.derivedRelationships())
                 .as("selection data mints no edge")
                 .isEmpty();
-    }
-
-    @Test
-    @DisplayName("an excluding value of a reference list is a written reference of the list's kind (#673)")
-    void writesItsExclusionsOfReferenceLists() {
-        AgentProfile profile = valid("p")
-                .excluding(Optional.of(new Exclusion.FieldValues(Map.of(
-                        "directive-references", List.of("ghost::DIRECTIVE_009"), "alt-roles", List.of("reviewer")))))
-                .build();
-
-        assertThat(profile.writtenReferences())
-                .extracting(Object::toString)
-                .containsExactly("ghost::directive:DIRECTIVE_009");
     }
 
     @Test
@@ -477,24 +457,6 @@ class AgentProfileEntityTest {
     @DisplayName("a blank profile id is rejected")
     void blankIdRejected() {
         assertThatThrownBy(() -> new AgentProfileIdentifier(" ")).isInstanceOf(ConstraintBreachException.class);
-    }
-
-    @Test
-    @DisplayName("the map form of excluding keeps key order and an entry with no values")
-    void exclusionKeepsItsData() {
-        Map<String, List<String>> values = new LinkedHashMap<>();
-        values.put("capabilities", List.of("deploy"));
-        values.put("alt-roles", List.of());
-
-        Exclusion.FieldValues exclusion = new Exclusion.FieldValues(values);
-
-        assertThat(exclusion.values())
-                .containsExactly(Map.entry("capabilities", List.of("deploy")), Map.entry("alt-roles", List.of()));
-        assertThat(valid("p")
-                        .excluding(Optional.of(new Exclusion.WholeFields(List.of("capabilities"))))
-                        .build()
-                        .excluding())
-                .contains(new Exclusion.WholeFields(List.of("capabilities")));
     }
 
     @Test

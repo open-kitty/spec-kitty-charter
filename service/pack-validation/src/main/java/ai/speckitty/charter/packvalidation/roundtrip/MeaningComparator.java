@@ -29,7 +29,8 @@ import org.jspecify.annotations.Nullable;
  *   <li>maps compare by key set, then per key; lists are sequences, so order and repetition count;
  *   <li>for a declared field, an absent field, an explicit {@code null}, an empty list or map, and an object whose
  *       own fields are all of these mean the same, at any depth (E2, E16); inside an open map (styleguide
- *       {@code tooling} and {@code structural_lint_config}, agent-profile {@code excluding}) they are data and differ
+ *       {@code tooling} and {@code structural_lint_config}, guard {@code config_schema}, policy {@code artifacts}) they
+ *       are data and differ
  *       (E14). Only the top-level open maps listed in {@code OPEN_MAPS} are known: an open map elsewhere (the
  *       descriptor root, a nested {@code activation_context}) is compared as declared fields until the open maps are
  *       derived from the schemas;
@@ -68,7 +69,6 @@ public final class MeaningComparator {
     /** ADR-0036's open maps per gate kind: top-level keys whose content is data, not fields. */
     private static final Map<String, Set<String>> OPEN_MAPS = Map.of(
             "styleguide", Set.of("tooling", "structural_lint_config"),
-            "agent-profile", Set.of("excluding"),
             "guard", Set.of("config_schema"),
             "policy", Set.of("artifacts"));
 

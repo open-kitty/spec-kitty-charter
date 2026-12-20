@@ -181,8 +181,7 @@ count, as at registration.
    - a guard's `implemented_by`;
    - a glossary term's `see_also`;
    - an agent profile's `directive-references` codes, its `tactic-references`, `toolguide-references` and
-     `styleguide-references` ids, its `collaboration.operating-procedures`, and each `excluding` value
-     under one of those lists' keys.
+     `styleguide-references` ids, and its `collaboration.operating-procedures`.
 
    A profile's entry names an artifact of its list's kind by the artifact's id: bare when the artifact is in the
    profile's own pack, `<pack>::<id>` when it is in another pack, and the kind may be written out

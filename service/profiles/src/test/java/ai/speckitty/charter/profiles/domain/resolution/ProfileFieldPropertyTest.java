@@ -21,8 +21,8 @@ import org.junit.jupiter.params.provider.MethodSource;
  * Every row of the profile field table keeps the folds' guarantees (ADR-0078 decisions 5 to 7): along
  * {@code specializes_from} a non-identity field the descendant leaves absent is inherited and an identity field never
  * is, and an enhancer whose replacement of a non-identity field loses base content is refused naming that field. Since
- * ADR-0078's amendment of 2026-12-20, {@code schema-version} and {@code excluding} are the profile's own: a
- * specialization carries neither its parent's schema version nor its parent's {@code excluding}. The
+ * ADR-0078's amendment of 2026-12-20, {@code schema-version} is the profile's own: a specialization does not carry its
+ * parent's, and an enhancer's other schema version is neither merged nor refused. The
  * oracle is the profile's own accessor named by the row, never the row's shape, so a row whose shape or copy is wrong
  * fails here.
  */
@@ -49,9 +49,8 @@ class ProfileFieldPropertyTest {
         return rows().filter(field -> !field.identity());
     }
 
-    /** The profile's own rows an enhancer may declare; one that declares {@code excluding} is refused (decision 7). */
-    static Stream<ProfileField> ownRowsAnEnhancerMayDeclare() {
-        return rows().filter(ProfileField::identity).filter(field -> !field.equals(ProfileField.EXCLUDING));
+    static Stream<ProfileField> ownRows() {
+        return rows().filter(ProfileField::identity);
     }
 
     /** The merged rows an enhancer may leave absent: every one but the required {@code specialization}. */
@@ -117,7 +116,7 @@ class ProfileFieldPropertyTest {
      * {@code schema-version} among them (ADR-0078, amendment of 2026-12-20), is accepted and the base keeps its own.
      */
     @ParameterizedTest(name = "{0}")
-    @MethodSource("ownRowsAnEnhancerMayDeclare")
+    @MethodSource("ownRows")
     void anEnhancersOwnFieldIsNeverMergedNorRefused(ProfileField field) {
         AgentProfile.Builder builder = minimal("implementer-ivan-org", "org-extra", PARENT.specialization());
         field.copy(builder, OTHER);

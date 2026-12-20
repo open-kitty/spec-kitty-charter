@@ -8,7 +8,6 @@ import ai.speckitty.charter.profiles.domain.AgentProfileIdentifier;
 import ai.speckitty.charter.profiles.domain.ArtifactReference;
 import ai.speckitty.charter.profiles.domain.Collaboration;
 import ai.speckitty.charter.profiles.domain.DirectiveReference;
-import ai.speckitty.charter.profiles.domain.Exclusion;
 import ai.speckitty.charter.profiles.domain.ModeDefault;
 import ai.speckitty.charter.profiles.domain.Performer;
 import ai.speckitty.charter.profiles.domain.SelfReviewStep;
@@ -132,8 +131,6 @@ final class Profiles {
                 .toolguideReference(new ArtifactReference("toolguide-" + tag, "Toolguide " + tag))
                 .styleguideReference(new ArtifactReference("styleguide-" + tag, "Styleguide " + tag))
                 .selfReviewStep(new SelfReviewStep("Step " + tag, Optional.of("check-" + tag), "Gate " + tag))
-                .excluding(
-                        Optional.of(new Exclusion.FieldValues(Map.of("tactic-references", List.of("excluded-" + tag)))))
                 .build();
     }
 

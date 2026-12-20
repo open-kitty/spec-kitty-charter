@@ -4,8 +4,6 @@ import ai.speckitty.charter.api.model.AgentProfile;
 import ai.speckitty.charter.api.model.AgentProfileArtifactReference;
 import ai.speckitty.charter.api.model.AgentProfileCollaboration;
 import ai.speckitty.charter.api.model.AgentProfileDirectiveReference;
-import ai.speckitty.charter.api.model.AgentProfileExcluding;
-import ai.speckitty.charter.api.model.AgentProfileFieldValues;
 import ai.speckitty.charter.api.model.AgentProfileModeDefault;
 import ai.speckitty.charter.api.model.AgentProfileSelfReviewProtocol;
 import ai.speckitty.charter.api.model.AgentProfileSelfReviewStep;
@@ -22,7 +20,6 @@ import ai.speckitty.charter.profiles.application.ProfileRead;
 import ai.speckitty.charter.profiles.domain.ArtifactReference;
 import ai.speckitty.charter.profiles.domain.Collaboration;
 import ai.speckitty.charter.profiles.domain.DirectiveReference;
-import ai.speckitty.charter.profiles.domain.Exclusion;
 import ai.speckitty.charter.profiles.domain.ModeDefault;
 import ai.speckitty.charter.profiles.domain.SelfReviewStep;
 import ai.speckitty.charter.profiles.domain.Specialization;
@@ -190,7 +187,6 @@ public class ProfileDtos {
                 artifactReferences(profile.toolguideReferences()),
                 artifactReferences(profile.styleguideReferences()),
                 selfReviewProtocol(profile.selfReviewSteps()),
-                profile.excluding().map(ProfileDtos::excluding).orElse(null),
                 profile.applicability().stream()
                         .map(condition -> new ai.speckitty.charter.api.model.ApplicabilityCondition(
                                 condition.facet().written(),
@@ -262,19 +258,6 @@ public class ProfileDtos {
                 .map(step -> new AgentProfileSelfReviewStep(
                         step.name(), step.command().orElse(null), step.gate()))
                 .toList());
-    }
-
-    /** Exactly one of the two authored forms is set, the other is {@code null}, in the order the file wrote them. */
-    private static AgentProfileExcluding excluding(Exclusion exclusion) {
-        return switch (exclusion) {
-            case Exclusion.WholeFields whole -> new AgentProfileExcluding(whole.fields(), null);
-            case Exclusion.FieldValues values ->
-                new AgentProfileExcluding(
-                        null,
-                        values.values().entrySet().stream()
-                                .map(entry -> new AgentProfileFieldValues(entry.getKey(), entry.getValue()))
-                                .toList());
-        };
     }
 
     private String href(String... segments) {

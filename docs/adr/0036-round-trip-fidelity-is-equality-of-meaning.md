@@ -2,8 +2,8 @@
 title: "ADR-0036: Round-trip fidelity is equality of meaning, and unknown fields are refused"
 description: What the whole-pack round trip compares per file kind, how an unknown field is refused, the canonical CRG edge, and how pack inconsistencies go upstream.
 doc_status: active
-updated: 2026-11-18T00:00:00Z
-decision_status: Accepted; extended in part by ADR-0039 (2026-10-27); superseded in part by ADR-0040 (2026-10-27, proposed) and ADR-0042 (2026-10-28); per-kind rows added by ADR-0043 (2026-10-29, proposed); mission rows superseded by ADR-0044 (2026-10-30, accepted 2026-10-31); decision 4 amended by ADR-0064 (2026-11-05); decisions 3 and 6 and the per-kind table amended 2026-11-11 (#451, #431); the round trip made main code by ADR-0075 (2026-11-15, #555); the graph-shard and charter rows superseded in part by #554 open case 6 (2026-11-16)
+updated: 2026-12-20T00:00:00Z
+decision_status: Accepted; extended in part by ADR-0039 (2026-10-27); superseded in part by ADR-0040 (2026-10-27, proposed) and ADR-0042 (2026-10-28); per-kind rows added by ADR-0043 (2026-10-29, proposed); mission rows superseded by ADR-0044 (2026-10-30, accepted 2026-10-31); decision 4 amended by ADR-0064 (2026-11-05); decisions 3 and 6 and the per-kind table amended 2026-11-11 (#451, #431); the round trip made main code by ADR-0075 (2026-11-15, #555); the graph-shard and charter rows superseded in part by #554 open case 6 (2026-11-16); the agent-profile row amended 2026-12-20 (excluding retired, ADR-0078)
 decision_date: '2026-10-27'
 type: ADR
 kind: ADR
@@ -418,7 +418,7 @@ below.)*
 | `**/*.toolguide.yaml` | toolguide | YAML | none | yes |
 | `**/*.paradigm.yaml` | paradigm | YAML | none | yes |
 | `**/*.procedure.yaml` | procedure | YAML | none | yes |
-| `**/*.agent.yaml` | agent-profile | YAML; the object form of `excluding` is an open map | none | yes |
+| `**/*.agent.yaml` | agent-profile | YAML; no open map (`excluding`, its open map, was retired on 2026-12-20, ADR-0078 decision 7) | none | yes |
 | `**/*.step-contract.yaml` | mission-step-contract *(retired 2026-11-13, [ADR-0077](/adr/0077-kind-taxonomy-and-step-authority/): refused as a retired file kind)* | YAML | none | yes |
 | `**/*.asset.yaml` | asset | YAML; the payload it names compares by bytes | none | yes |
 | *(Superseded in part by ADR-0040, 2026-10-27, on the row above: the payload is an `asset-payload` file of the `bytes` form under `assets/`, classified by its own rule whether or not a sidecar names it; a sidecar whose payload is missing is refused.)* | | | | |

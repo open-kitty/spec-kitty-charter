@@ -1249,8 +1249,8 @@ x-refusal:
         otherwise: 500
     description: >-
       an agent profile that enhances another would drop part of it: a list item, a sub-field or a value of a top-level
-      field it declares is missing or changed, or it declares a non-empty excluding (rulings D5 and D7, #380). Identity
-      fields are the enhancer's own and never merged. The detail names the enhancing pack first and the field. A write
+      field it declares is missing or changed (ruling D5, #380). Identity fields and the schema version are the
+      enhancer's own and never merged. The detail names the enhancing pack first and the field. A write
       judged over the closures its pack joins answers 422; a read of content stored before the rule answers 500, the
       stored packs being at fault
   routing_catalog_not_in_force:

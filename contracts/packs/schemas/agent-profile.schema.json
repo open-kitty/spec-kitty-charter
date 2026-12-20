@@ -519,30 +519,6 @@
       ],
       "default": null
     },
-    "excluding": {
-      "anyOf": [
-        {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        {
-          "additionalProperties": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "type": "object"
-        },
-        {
-          "type": "null"
-        }
-      ],
-      "default": null,
-      "title": "Excluding"
-    },
     "applicability": {
       "description": "Where the artifact pertains (I-1, D1): a conjunction of conditions over pack-declared facets; left out, it pertains everywhere. Conditions may scope any guidance, obligations included, and never confer or relax a force.",
       "items": {

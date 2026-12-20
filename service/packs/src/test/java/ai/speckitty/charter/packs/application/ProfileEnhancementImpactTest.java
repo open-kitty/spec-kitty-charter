@@ -97,16 +97,6 @@ class ProfileEnhancementImpactTest {
     }
 
     @Test
-    void anEnhancerThatDeclaresExcludingIsRefused(@TempDir Path host) {
-        Rig rig = new Rig(host);
-
-        CharterRefusal refused = refusedOrg(rig, SAME_SPECIALIZATION + "excluding:\n  - capabilities\n");
-
-        assertDrops(refused, "excluding");
-        assertThat(refused.getMessage()).contains("declares excluding");
-    }
-
-    @Test
     void anEnhancerThatOnlyAddsIsStored(@TempDir Path host) {
         Rig rig = new Rig(host);
 

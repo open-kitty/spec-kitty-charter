@@ -180,8 +180,6 @@ styleguide-references:
 toolguide-references:
   - id: efficient-local-tooling
     rationale: Searches and edits the repository with the fast local tools.
-excluding:
-  - frontend
 model: model-x
 effort: high
 avatar-image: avatars/java-jenny.png

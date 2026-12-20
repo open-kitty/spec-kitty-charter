@@ -228,7 +228,6 @@ class ProfileCorpusTest {
         wire.put("toolguideReferences", references(yaml, "toolguide-references"));
         wire.put("styleguideReferences", references(yaml, "styleguide-references"));
         wire.put("selfReviewProtocol", expectedProtocol(map(yaml, "self-review-protocol")));
-        wire.put("excluding", expectedExcluding(yaml.get("excluding")));
         return wire;
     }
 
@@ -275,32 +274,6 @@ class ProfileCorpusTest {
                             out.put("name", s.get("name"));
                             out.put("command", s.get("command"));
                             out.put("gate", s.get("gate"));
-                            return out;
-                        })
-                        .toList());
-        return wire;
-    }
-
-    private static Object expectedExcluding(Object excluding) {
-        Map<String, Object> wire = new LinkedHashMap<>();
-        if (excluding == null) {
-            return null;
-        }
-        if (excluding instanceof List<?> fields) {
-            wire.put("wholeFields", fields);
-            wire.put("fieldValues", null);
-            return wire;
-        }
-        @SuppressWarnings("unchecked")
-        Map<String, Object> values = (Map<String, Object>) excluding;
-        wire.put("wholeFields", null);
-        wire.put(
-                "fieldValues",
-                values.entrySet().stream()
-                        .map(entry -> {
-                            Map<String, Object> out = new LinkedHashMap<>();
-                            out.put("field", entry.getKey());
-                            out.put("values", entry.getValue() == null ? List.of() : entry.getValue());
                             return out;
                         })
                         .toList());

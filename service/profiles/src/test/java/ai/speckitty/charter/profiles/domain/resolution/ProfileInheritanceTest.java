@@ -12,13 +12,11 @@ import ai.speckitty.charter.profiles.domain.AgentProfileIdentifier;
 import ai.speckitty.charter.profiles.domain.ArtifactReference;
 import ai.speckitty.charter.profiles.domain.Collaboration;
 import ai.speckitty.charter.profiles.domain.DirectiveReference;
-import ai.speckitty.charter.profiles.domain.Exclusion;
 import ai.speckitty.charter.profiles.domain.ModeDefault;
 import ai.speckitty.charter.profiles.domain.Performer;
 import ai.speckitty.charter.profiles.domain.Specialization;
 import ai.speckitty.charter.profiles.domain.SpecializationContext;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -159,7 +157,7 @@ class ProfileInheritanceTest {
     /**
      * A field inherited from an ancestor of another pack names what it named there (#673): each bare reference of each
      * list is qualified with the ancestor's pack; one qualified with the leaf's pack is bare; one qualified with a third
-     * pack is kept. The ancestor's {@code excluding} is its own and stays behind.
+     * pack is kept.
      */
     @Test
     void aFieldInheritedFromAnotherPackNamesWhatItNamedThere() {
@@ -171,8 +169,6 @@ class ProfileInheritanceTest {
                 .styleguideReference(new ArtifactReference("s", "why"))
                 .collaboration(
                         new Collaboration(List.of(), List.of(), List.of(), List.of(), List.of("review"), List.of()))
-                .excluding(Optional.of(new Exclusion.FieldValues(
-                        Map.of("directive-references", List.of("DIRECTIVE_003"), "capabilities", List.of("x")))))
                 .build();
         AgentProfile leaf =
                 Profiles.minimal("leaf", "org-base", Profiles.REVIEW).build();
@@ -193,9 +189,6 @@ class ProfileInheritanceTest {
                 .extracting(ArtifactReference::id)
                 .containsExactly("built-in::s");
         assertThat(effective.collaboration().operatingProcedures()).containsExactly("built-in::review");
-        assertThat(effective.excluding())
-                .as("the root's excluding is its own and is not inherited (ADR-0078, amendment of 2026-12-20)")
-                .isEmpty();
         assertThat(effective.writtenReferences())
                 .extracting(Object::toString)
                 .contains("built-in::directive:DIRECTIVE_001", "directive:DIRECTIVE_038", "built-in::procedure:review");

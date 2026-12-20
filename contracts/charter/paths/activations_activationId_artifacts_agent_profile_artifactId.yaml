@@ -137,9 +137,8 @@ get:
         The configured packs cannot be read, do not compose or merge, or changed while the read was answered, as
         OfferingUnreadable describes for every effective read (pack_unreadable, the composition codes,
         prompt_slot_missing, stale_input and internal_error); or an in-force enhancement of a profile of the chain
-        would drop part of the profile it enhances (profile_enhancement_drops_field, rulings D5 and D7): a list item,
-        a sub-field or a value of a top-level field it declares is missing or changed, or it declares a non-empty
-        excluding. That content was stored before the rule that refuses it at registration (422), so the stored packs
+        would drop part of the profile it enhances (profile_enhancement_drops_field, ruling D5): a list item, a
+        sub-field or a value of a top-level field it declares is missing or changed. That content was stored before the rule that refuses it at registration (422), so the stored packs
         are at fault, not the request. Its detail names the enhancing pack, the profiles and the field, and its packs
         member lists the enhancing pack first. The answer is never partial. A refusal carries no source fingerprint
         header.

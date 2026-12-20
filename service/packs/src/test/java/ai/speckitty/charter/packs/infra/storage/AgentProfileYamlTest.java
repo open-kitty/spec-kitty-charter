@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
 import ai.speckitty.charter.packs.domain.PackContents.FileRead;
 import ai.speckitty.charter.profiles.domain.AgentProfile;
-import ai.speckitty.charter.profiles.domain.Exclusion;
 import ai.speckitty.charter.profiles.domain.Performer;
 import java.util.List;
 import java.util.Map;
@@ -157,7 +156,6 @@ class AgentProfileYamlTest {
                   gate: green
                 - name: s2
                   gate: reviewed
-            excluding: [capabilities]
             applicability:
               - facet: language
                 any_of: [java]
@@ -211,23 +209,21 @@ class AgentProfileYamlTest {
     }
 
     @Test
-    @DisplayName("excluding is written as authored in both forms, an empty value list included")
-    void excludingKeepsItsForm() {
-        roundTrip(MINIMAL + "excluding: [capabilities, alt-roles]\n");
-        String map = MINIMAL + """
-                excluding:
-                  capabilities: [deploy]
-                  alt-roles: []
-                """;
+    @DisplayName("the retired excluding is refused as unknown in both its former forms (ADR-0078 decision 7, D15)")
+    void theRetiredExcludingKeyIsUnreadable() {
+        for (String excluding : List.of("excluding: [capabilities]\n", "excluding:\n  capabilities: [deploy]\n")) {
+            FileRead<AgentProfileDso> read =
+                    YAML.read(AgentProfileBinding.INSTANCE, MINIMAL + excluding, "p.agent.yaml");
 
-        roundTrip(map);
-
-        AgentProfile entity = AgentProfileBinding.INSTANCE.toEntity(new PackIdentifier("p"), read(map));
-        assertThat(entity.excluding())
-                .contains(new Exclusion.FieldValues(Map.of("capabilities", List.of("deploy"), "alt-roles", List.of())));
-        assertThat(MEANING.compareTexts("agent-profile", map, MINIMAL + "excluding: {capabilities: [deploy]}\n"))
-                .as("inside the open map an empty list is data")
-                .isPresent();
+            assertThat(read).as(excluding).isInstanceOf(FileRead.Unreadable.class);
+            assertThat(((FileRead.Unreadable<AgentProfileDso>) read).violations())
+                    .as("refused for the unknown key alone")
+                    .singleElement()
+                    .satisfies(violation -> {
+                        assertThat(violation.keyword()).isEqualTo("additionalProperties");
+                        assertThat(violation.property()).contains("excluding");
+                    });
+        }
     }
 
     @Test

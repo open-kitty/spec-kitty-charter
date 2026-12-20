@@ -223,7 +223,6 @@ Feature: A pack's agent profile is read with its governance
           "toolguideReferences": [],
           "styleguideReferences": [],
           "selfReviewProtocol": null,
-          "excluding": null,
           "applicability": []
         },
         "governance": [],
@@ -485,44 +484,6 @@ Feature: A pack's agent profile is read with its governance
     When I GET "/packs/house/artifacts/agent_profile/java-jenny"
     Then the response status is 404
     And the problem code is "artifact_not_found"
-
-  Scenario: A profile is read with both authored forms of excluding, as written
-    Given the built-in pack "built-in" with the file "agent_profiles/drops-fields.agent.yaml":
-      """
-      profile-id: drops-fields
-      name: Drops fields
-      role: implementer
-      purpose: Drop whole fields.
-      specialization:
-        primary-focus: Dropping
-      excluding:
-        - tactic-references
-        - styleguide-references
-      """
-    And the built-in pack "built-in" with the file "agent_profiles/drops-values.agent.yaml":
-      """
-      profile-id: drops-values
-      name: Drops values
-      role: implementer
-      purpose: Drop values.
-      specialization:
-        primary-focus: Dropping
-      excluding:
-        alt-roles:
-          - reviewer
-        capabilities: []
-      """
-    When I GET "/packs/built-in/artifacts/agent_profile/drops-fields"
-    Then the response status is 200
-    And the field at "/agentProfile/excluding/wholeFields/1" is "styleguide-references"
-    And the field at "/agentProfile/excluding/fieldValues" is null
-    When I GET "/packs/built-in/artifacts/agent_profile/drops-values"
-    Then the response status is 200
-    And the field at "/agentProfile/excluding/wholeFields" is null
-    And the field at "/agentProfile/excluding/fieldValues/0/field" is "alt-roles"
-    And the field at "/agentProfile/excluding/fieldValues/0/values/0" is "reviewer"
-    And the field at "/agentProfile/excluding/fieldValues/1/field" is "capabilities"
-    And the field at "/agentProfile/excluding/fieldValues/1/values/0" is absent
 
   Scenario: A profile the pack does not hold is artifact_not_found
     When I GET "/packs/built-in/artifacts/agent_profile/nobody"
