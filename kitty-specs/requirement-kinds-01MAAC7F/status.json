@@ -1,20 +1,20 @@
 {
-  "event_count": 19,
-  "last_event_id": "01MAAHDFG57XZMY3T7A9A7KP2W",
-  "materialized_at": "2026-12-20T20:13:45.349370+00:00",
+  "event_count": 20,
+  "last_event_id": "01MAAHE2TV7GY9MD3RE5PNMVWN",
+  "materialized_at": "2026-12-20T20:14:05.147246+00:00",
   "mission_number": "",
   "mission_slug": "requirement-kinds-01MAAC7F",
   "mission_type": "software-dev",
   "schema_version": 2,
   "summary": {
-    "approved": 1,
+    "approved": 2,
     "blocked": 0,
     "canceled": 0,
     "claimed": 0,
     "done": 0,
     "for_review": 0,
     "in_progress": 0,
-    "in_review": 1,
+    "in_review": 0,
     "planned": 3
   },
   "work_packages": {
@@ -25,14 +25,20 @@
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
-      "lane": "in_review",
-      "last_event_id": "01MAAHCSVJZ6XMZKKT8FYZ08MQ",
-      "last_transition_at": "2026-12-20T20:13:23.187042+00:00",
+      "lane": "approved",
+      "last_event_id": "01MAAHE2TV7GY9MD3RE5PNMVWN",
+      "last_transition_at": "2026-12-20T20:14:05.147246+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "Ready for review. Only red in :packs:test is ExamplePackCoverageTest (everySchemaPropertyHasAnExample and anExampleFieldRemovedFromACopyIsNamed), naming exactly the four requirement_kinds pointers; expected until WP04. QualifierParityTest census updated out of owned_files (mission-type 1 -> 2 qualifier sites)."
       ],
       "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "kitty-specs/requirement-kinds-01MAAC7F/tasks/WP01-packs-contract-requirement-kinds/review-cycle-1.md",
+        "reference": "review-cycle://requirement-kinds-01MAAC7F/WP01-packs-contract-requirement-kinds/review-cycle-1.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
       "role": "reviewer",
       "shell_pid": 17652,
       "shell_pid_created_at": "1797797598.55",
