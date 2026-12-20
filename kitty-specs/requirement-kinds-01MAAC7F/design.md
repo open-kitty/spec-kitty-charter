@@ -3,8 +3,8 @@
 Mission `requirement-kinds-01MAAC7F` (charter #826, superseding #164; open-packs #443).
 
 **Approved by the Operator on 2026-12-20, as drafted, including all eight decisions of §11** ("Approve design + §11",
-given in a question dialog in the Custodian Lab dispatcher session and relayed by the dispatcher). ADR-0092 stays
-Proposed: implementation waits for the Architect's ruling on it.
+given in a question dialog in the Custodian Lab dispatcher session and relayed by the dispatcher). The Architect
+accepted ADR-0092 on 2026-12-20 (relayed).
 Grounded in Charter `kitty/mission-requirement-kinds-01MAAC7F`, Core `75477148` (read only), Open Packs `7965ea64`
 and Wayfinder `afaa9a3`.
 

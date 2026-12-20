@@ -95,9 +95,10 @@ gated or required at finalize (`mission_finalize_validation.py:81-83`) and in th
 1. **Unique prefix.** A repeated prefix is refused like a schema error, reported as `uniqueItems` at
    `/requirement_kinds/<n>/prefix` (the ADR-0067 precedent for principle names). The upper-case-only pattern makes
    uniqueness sound for Core's case-insensitive matching.
-2. **Term resolution.** A bare `term:` resolves in the mission type's own pack. A term another pack holds must be
-   qualified, or it is refused `pack_reference_unqualified`. A term no held context resolves is
-   `pack_reference_artifact_missing`. This is the rule `see_also` and agent-profile references already follow (ADR-0053
+2. **Term resolution.** A bare `term:` resolves in the mission type's own pack. A bare term that resolves only in another
+   pack is refused `pack_reference_unqualified`; a qualified term whose pack does not hold it is refused
+   `pack_reference_artifact_missing` (or `pack_reference_pack_missing` outside the closure); a bare term that resolves
+   nowhere is reported, never refused. This is the rule `see_also` and agent-profile references already follow (ADR-0053
    decision 7).
 
 ## The charter-contract shape

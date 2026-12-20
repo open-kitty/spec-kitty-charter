@@ -117,9 +117,10 @@ If no profile is specified, run `spec-kitty agent profile list` and select the b
 
 Make Charter's example packs and fixtures show the model as it is: the example `built-in` pack's software-dev
 mission type declares FR, NFR, C and SC; its glossary holds a term for each kind and a generic `requirement-id`; the
-round-trip research fixture declares DR, AR and QR. Plant five refusals (a duplicate prefix, a lower-case prefix
-`fr`, an empty list, an unresolved term, an unqualified cross-pack term), each refused with its code and the pointer
-of the offending member. Regenerate, and read, every snapshot those changes move.
+round-trip research fixture declares DR, AR and QR. Plant four refusals (a duplicate prefix, a lower-case prefix
+`fr`, an empty list, an unqualified cross-pack term), each refused with its code and, where the refusal kind carries
+one, the pointer of the offending member; and one plant whose bare term resolves nowhere, which registers and is
+reported, not refused (ADR-0053 d7; spec User Story 2 scenario 5; design section 3 rule 2). Regenerate, and read, every snapshot those changes move.
 
 ## Context
 
@@ -238,7 +239,7 @@ section 11 decision 3).
 **Validation**: `./gradlew :packs:test --tests '*MissionType*' --tests '*KindBindings*' --tests '*PackRootSpelling*'
 --tests '*ArtifactReadService*'` green; the type writes back byte for byte.
 
-### Subtask T018: Five planted refusals
+### Subtask T018: Five plants: four refusals and one reported bare term
 
 **Purpose**: one fault per plant, error-handling fixtures (the only non-canonical shapes).
 
@@ -261,18 +262,21 @@ section 11 decision 3).
      `["requirement_kinds", "0", "prefix"]` (FR-005).
    - `requirement-kinds-empty-list`: `requirement_kinds: []`. Expect `artifact_schema_error` at
      `["requirement_kinds"]` (FR-003).
-   - `requirement-kinds-term-unresolved`: a kind whose term names a term the pack's glossary context does not hold.
-     A bare unresolved term is reported, not refused, so make this plant a qualified
-     reference to a dependency that does not hold the term (refused `pack_reference_artifact_missing`), and cover the
-     bare case (registers, reported) in a test beside it. Record both in `expected.json`'s `covers`/notes. Never
-     invent an outcome the code does not produce.
+   - `requirement-kinds-term-unresolved`: one kind whose **bare** term (`term:core/no-such-term`) the plant's own glossary
+     context `core` does not hold. It is **not** a refusal: validate mode and the load accept it and the broken
+     reference is reported, as for any bare reference (`TermReferencesTest`: "a broken bare term reference is reported,
+     never refused"). Write `expected.json` from what validate mode and the load actually answer (the report finding,
+     if validate mode emits one; `load` accepted). If the planted-fixture harness cannot express an accepted plant
+     with a report, keep the plant's files and `expected.json` and prove the outcome in `RequirementKindPlantsTest`
+     instead, naming the method in `proven_by`; record which you did in the hand-off. Never invent an outcome the code
+     does not produce.
    - `requirement-kinds-term-unqualified-across-packs`: needs two packs, which a plant's single `files/` tree cannot
      hold. Make it a plant with only `expected.json` (`covers`, `proven_by`), as `planted/c1-identity` does, naming the
      `RequirementKindPlantsTest` method that proves it (T019).
 3. Fill `findings` and `load` from what validate mode and the load actually answer (run the plant once and read the
    output; then write `expected.json`), checking each answer is the intended single fault.
 
-**Files**: five plant directories (about 10 files in all).
+**Files**: five plant directories (about 10 files in all); four are refusals, one is the reported bare term.
 
 **Validation**: `HeldSetAgreementTest`, `TreeCensusTest`, `PlantedFixtures`-based rule tests (`MissionTypeRulesTest`
 and siblings) and `PlantedParityTest` (`:pack-doctor`) pick the plants up; all green after T020's goldens.
@@ -286,11 +290,12 @@ control (NFR-004, SC-002).
 1. Create `service/packs/src/test/java/.../packs/infra/storage/RequirementKindPlantsTest.java` modelled on
    `MissionTypePlantsTest` (its `planted(host, name)`, `validate(...)`, `WholePackStore.load`, `StagedReads.contents`
    and `assertClean` helpers; copy what you need, do not edit that class).
-2. For each of the first four plants: validate mode gives exactly the expected finding (code, file
-   `missions/rx/rx.mission-type.yaml`, place); the load refuses with the expected pointer; the registration's staged
-   load refuses `VALIDATION_FAILED` with one violation at that pointer (or the reference code, for the term plant).
-   Then the control: the same pack with the fault repaired (a third distinct prefix, `FR`, the field omitted, the term
-   added to the glossary) validates, loads and registers clean.
+2. For the duplicate-prefix, lower-case and empty-list plants: validate mode gives exactly the expected finding (code,
+   file `missions/rx/rx.mission-type.yaml`, place); the load refuses with the expected pointer; the registration's
+   staged load refuses `VALIDATION_FAILED` with one violation at that pointer. Then the control: the same pack with
+   the fault repaired (a third distinct prefix, `FR`, the field omitted) validates, loads and registers clean.
+   For the unresolved bare term: the pack validates, loads and registers (`CREATED`), and the broken reference is
+   reported as for `see_also`; its control (the term added to the glossary) registers with no report.
 3. The cross-pack plant: register a `base` pack holding the term and a `derived` pack whose mission type cites it
    bare, with `depends_on` on `base` (the `TermReferencesTest` rig); expect `PACK_REFERENCE_UNQUALIFIED` naming the
    term; the control `base::term:...` registers. The method's name is the one the plant's `proven_by` cites.
@@ -322,8 +327,8 @@ control (NFR-004, SC-002).
 
 - The example software-dev type declares FR, NFR, C, SC; the research fixture DR, AR, QR; both round-trip with 0
   differences; the example glossary holds the kind terms and a generic `requirement-id`; the manifest is restamped.
-- Five plants exist under `planted/requirement-kinds-*`; each is refused with its code and pointer, beside a clean
-  control; the unresolved-term plant follows WP02's recorded ruling.
+- Five plants exist under `planted/requirement-kinds-*`: four are refused with their code (and pointer where the
+  refusal kind carries one), beside a clean control; the unresolved bare term registers and is reported, not refused.
 - Goldens and facts are regenerated, their diffs explained in the hand-off.
 - `./gradlew :packs:test :pack-validation:test :pack-doctor:test` green, with `ExamplePackCoverageTest` green again.
 - Each subtask recorded with `spec-kitty agent tasks mark-status T0xx --status done`.

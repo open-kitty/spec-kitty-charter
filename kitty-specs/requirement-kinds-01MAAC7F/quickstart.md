@@ -12,4 +12,5 @@
 2. Make sure the pack, or a pack it depends on, holds each term. Qualify a term another pack holds:
    `foundation::term:spec-kitty-core/…`.
 3. Register the pack, then read the mission type. Its `requirementKinds` lists the kinds in the order you wrote them.
-   A duplicate prefix, a lower-case prefix or an unresolved term is refused, and the refusal names the member at fault.
+   A duplicate prefix, a lower-case prefix, an empty list or an unqualified cross-pack term is refused, and the
+   refusal names the member at fault. A bare term no glossary holds is accepted and reported, as for any bare reference.

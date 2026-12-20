@@ -97,6 +97,9 @@ docs/adr/0092-a-mission-type-declares-its-requirement-kinds.md  # Proposed, then
 docs/adr/0044-*.md, docs/adr/0064-*.md                    # amendment notes
 docs/guides/compose-packs.md                              # declaring kinds
 docs/conformance/divergence-register.md                   # Core keys kinds by type id until its flip
+docs/conformance/divergences.yaml                         # the register's data twin (DivergenceRegisterTest)
+service/packs/src/test/.../MissionTypeSchemaTest.java     # WP01: the schema's pinned fields
+service/packs/src/testFixtures/.../schema-fixtures/mission-type/accepted.mission-type.yaml  # WP01
 docs/changelog/<date>-a-mission-type-declares-its-requirement-kinds.md
 ```
 
@@ -154,7 +157,7 @@ No item needs further research.
 
 ### IC-03 — Term resolution
 
-- **Purpose**: make each kind's term a validated reference, refused when unresolved or unqualified across packs.
+- **Purpose**: judge each kind's term as a reference by the existing rule (ADR-0053 d7): refused when unqualified across packs or qualified with a pack that does not hold it, reported when a bare term resolves nowhere.
 - **Relevant requirements**: FR-006; NFR-004.
 - **Affected surfaces**:
   - `MissionType.writtenReferences()` (overriding `kernel/domain/CharterArtifact.java`);
@@ -191,7 +194,8 @@ No item needs further research.
   - the round-trip research fixture (DR/AR/QR);
   - the example glossary: the terms `functional-requirement`, `non-functional-requirement` and `constraint`, plus the
     research terms where the fixture needs them, and a generic `requirement-id`;
-  - five planted refusals: a duplicate prefix, `fr`, an unresolved term, an unqualified cross-pack term, and `[]`.
+  - five plants: four refusals (a duplicate prefix, `fr`, an unqualified cross-pack term, `[]`) and an unresolved bare
+    term that registers and is reported.
 - **Sequencing/depends-on**: IC-02, IC-03.
 - **Risks**: the whole-pack round trip and the drift guard must stay green; the example pack's digests will move.
 

@@ -2,7 +2,7 @@
 
 **Mission Branch**: `feat/requirement-kinds`
 **Created**: 2026-12-20
-**Status**: Draft; the design is approved by the Operator, and ADR-0092 awaits the Architect's ruling
+**Status**: Approved design (Operator, 2026-12-20); ADR-0092 Accepted by the Architect (2026-12-20); in implementation
 **Input**: charter #826 (supersedes #164), open-packs #443. Approved design:
 [design.md](design.md) (Operator, 2026-12-20, "Approve design + §11", relayed by the Custodian Lab dispatcher).
 
