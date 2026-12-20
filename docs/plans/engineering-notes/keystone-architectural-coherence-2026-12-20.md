@@ -159,9 +159,9 @@ the same responsibility as executing enforcement."
 - A2: "Successful Charter integration is a release gate for Core 4.0.0". Provisioning automation, service lifecycle
   management and an installer are not.
 
-**Relayed, 20 December 2026** (Wayfinder branch `research/operation-forward-bearings` `e11285a`,
-`docs/context/architect-disposition-2026-12-20-forward-bearings.md`; on an unmerged branch, relayed, "Not confirmed in a
-public record"):
+**Relayed, 20 December 2026** (`docs/context/architect-disposition-2026-12-20-forward-bearings.md`, a relayed source
+record; read first on Wayfinder branch `research/operation-forward-bearings` `e11285a` and since merged to Wayfinder
+`main`, `6a0f91b`):
 
 - "A pinned, published Charter release candidate is acceptable for qualifying Core 4.0.0."
 - "Foundation-pack provisioning automation is not a release prerequisite. A documented, qualified manual registration
@@ -418,13 +418,16 @@ bearing open).
 **K18. Open Packs consumption: two smaller seams** — documentation gap and Open Packs practice (LOW–MEDIUM; not
 Charter code).
 
-- No single guide covers "Open Packs release to Charter activation". Open Packs' consumer guide covers only Core's local
-  path, and `run-the-service.md` is still `draft`.
+- When this was written, no single guide covered "Open Packs release to Charter activation", and `run-the-service.md`
+  was `draft`. *Since 20 December:* Charter #816 took the guide out of draft (`active`) and qualified it on Linux x64
+  against rc.6 and Open Packs v0.2.1: download and verify, place the built-in packs, activate, apply a preset, consult,
+  register an org pack. What remains is the "connect a consumer" journey. Open Packs' consumer guide still covers only
+  Core's local path.
 - Open Packs main and the released v0.2.1 foundation differ in 32 files under the same `pack_version: 3.13.0`. Neither
   pack-doctor nor the service can tell them apart.
 - Charter's git source has no subpath, so the Open Packs monorepo is not reachable through it. Release archives work (RELEASE).
 - **Disposition:**
-  - the guide is part of the commissioned installation-guidance item;
+  - the guide is part of the commissioned installation-guidance item; #816 landed its qualifying part;
   - version discipline belongs to Open Packs;
   - a git subpath is not needed if release archives are the canonical channel (decision D10).
 
@@ -551,6 +554,15 @@ PROSPECTIVELY by Saving Grace and A2).
   - Wayfinder's candidate reading assigns the unavailability key to "the pointer schema's owner, not Core" (D-3a).
 - **The executable meaning of step ids:** R-1, Charter #338–#340.
 - **Disposition:** decisions D7 and D8.
+- **Since 20 December:** Operation Clockwork's findings for Keystone (Wayfinder `main`,
+  `docs/research/operation-clockwork-2026-12/implementation-archaeology.md` §9) differ on two points. They are recorded
+  here, not folded in.
+  - Clockwork observed that the lane machine takes no step as input: a step named `implement` makes the "next" loop
+    iterate over work packages and, on Saving Grace's lane, marks the Mission "code producing". This page's "step ids
+    imply work packages, lanes and the commit gate" (section 5) runs those together.
+  - "R-1" carries two senses. In Wayfinder's roadmap it is the ruling on Core's release gate, and §8 is the future
+    undertaking. Saving Grace's register uses it for "no lifecycle transfer in 4.0". D8 below and phase 5 use it for the
+    question of whether step and lifecycle semantics enter the contract, which is closer to the second.
 
 ### Plans and records
 
@@ -669,7 +681,8 @@ implementation work).
 
 None is taken here. Ranked by how much coherence each unlocks.
 
-**Since 20 December** (relayed): the Operator and K4 gave dispositions on D1–D4: contract authority; activation and
+**Since 20 December** (relayed): the Operator and the Architect's delegate (named "K4" in the source record; not
+discrepancy K4 on this page) gave dispositions on D1–D4: contract authority; activation and
 contextual consultation; "A pack is a pack"; resource addressing. They are recorded in Wayfinder PR #117
 (`docs/context/architect-disposition-2026-12-20-keystone-d1-d4.md`) with the status "Agreed architectural direction;
 repository reconciliation pending". This page does not restate them or mark anything Accepted. Their reconciliation
@@ -702,7 +715,8 @@ Grace and the A2 integration are not interrupted. Mutation-testing arrangements 
   Whether it stays a level guard or gives way to release fidelity is decided with Wayfinder PR #117 (see K3).
 - **Installation and "connect a consumer" guidance (K18).** One journey from an Open Packs release to a consulted
   charter, against rc.6. State that registration is off by default, and how a built-in pack enters while D3 stands.
-  Commissioned 20 Dec §8, relayed.
+  Commissioned 20 Dec §8, relayed. *Since 20 December:* #816 landed the qualified install guide; the "connect a
+  consumer" journey remains.
 - **Housekeeping of stale records (K14).**
   - Re-author #768's increment 1 as establish → consult → deliver.
   - Redirect #128 and #13.
@@ -765,7 +779,7 @@ Grace and the A2 integration are not interrupted. Mutation-testing arrangements 
 | Undertaking | Call | Reason |
 |---|---|---|
 | Built-in write guard (20 Dec §8), landed as #818 | Keep; decide with Wayfinder PR #117 | K3. If #117's direction is accepted, a follow-up retires the helper writes and the level check, keeping #818's scenarios as evidence (Operator ruling, relayed) |
-| Installation guidance, H2 (20 Dec §8) | Continue, phase 0 | K18 |
+| Installation guidance, H2 (20 Dec §8) | Continue, phase 0 | K18. #816 landed and qualified the install guide; the "connect a consumer" journey remains |
 | #773 ADR-0065 D3 | Continue as a decision (D3) | K2; options already drafted |
 | #796 route collisions | Continue, phase 2, after D4 | K4; widen to all 12 and the silent decode |
 | #724, #130, #133 | Continue, phase 2 | K6 |
@@ -815,10 +829,13 @@ Earlier investigations this assessment builds on:
 - Wayfinder `docs/architecture/domain/charter-domain.md`, `docs/plans/open-decisions.md` (the contracts Core adapts to;
   responsibility leakage; enforcement vocabulary), ADR-0004, 0006, 0007, 0011.
 - The dispositions of 17 December (Event Horizon), 19 December (provisioning, A1–A3, B5) and 20 December (Forward
-  Bearings, relayed, unmerged branch).
+  Bearings, relayed; now on Wayfinder `main`).
 - Senses of Skill (`docs/research/senses-of-skill-2026-12`) and Charter PR #811 / ADR-0091.
 - Open Reach (Wayfinder PR #97, branch `pr-97`).
 - Forward Bearings consolidated (branch `ops/forward-bearings-dispatch`).
+- Operation Clockwork's findings for Keystone (Wayfinder `main` `6a0f91b`,
+  `docs/research/operation-clockwork-2026-12/implementation-archaeology.md` §9), received after this page was written;
+  see K13.
 - Charter Op branches `op/relationship-cardinality-investigation`, `ops/adr-0065-d3-review`, `ops/804-verify-rc6` and
   `ops/forward-bearings-charter`.
 
@@ -829,6 +846,9 @@ referral from the Operator's disposition of Operation Canary. Canary found that 
 `Relationship` (ADR-0064 D13), and some unused accessors, survive mutation only because nothing uses them. The question is
 whether they should continue to exist. No test coverage is to be written for them in the meantime. Evidence: Charter
 branch `op/canary-mutation-signal` `0e5c453`, `.kittify/evidence/01MA9CY3VG7TSPK54DVSB9GDSQ/`. Code read at `2a2fba2`.
+The same day, Charter #824 added an accepted amendment to ADR-0062, "Survivors that show code to remove": a survivor may
+show that a distinction is unnecessary, and then the outcome is "to simplify, remove or move that code". This addendum's
+recommendations are of that kind; it changes nothing about mutation testing.
 
 ### What the decision asked for, and what the code delivers
 
@@ -986,4 +1006,4 @@ The relayed F4 ruling (never inherited) is consistent with this and becomes moot
 
 | # | Decision | For | Records |
 |---|---|---|---|
-| D15 | Retire the agent profile's `excluding` field from the packs schema, the contract and the domain, amending ADR-0078 decision 7? | Operator | ADR-0078 decisions 5–7; ADR-0032; F4/F5 rulings (relayed); Mission `storage-profile-guarantees-01MA9NHX` |
+| D15 | Retire the agent profile's `excluding` field from the packs schema, the contract and the domain, amending ADR-0078 decision 7? | Operator | ADR-0078 decisions 5–7; ADR-0032; F4/F5 rulings (relayed); Mission `storage-profile-guarantees-01MA9NHX`; Charter PR #823 (open), which proposes retiring it |
