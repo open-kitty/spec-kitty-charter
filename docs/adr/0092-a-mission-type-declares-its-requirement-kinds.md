@@ -97,7 +97,9 @@ decision 11's table. Those records gain their amendment notes when this one is i
      refuses a bare term that resolves only in another pack (`pack_reference_unqualified`) and a qualified term whose
      pack does not hold it (`pack_reference_artifact_missing`, or `pack_reference_pack_missing` outside the closure);
      a bare term that resolves nowhere is reported, never refused, as for `see_also` (`TermReferencesTest`). The
-     wording above overstated it.*
+     wording above overstated it. The Architect confirmed this on 2026-12-20 ("Accept: follow the existing rule",
+     given in a question dialog in the Custodian Lab dispatcher session and relayed by the dispatcher); no new checker
+     is added.*
 6. **ADR-0064 decision 11's table gains a row:** "mission-type requirement-kind `term`: the kind's defining
    vocabulary; judged as a reference (`writtenReferences`), mints no edge". It is plain data judged as a reference, as
    an agent profile's references are since the amendment of 2026-11-26. No `vocabulary` relation is derived from it.
