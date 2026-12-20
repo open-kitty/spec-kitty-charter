@@ -329,10 +329,10 @@ Feature: The per-artifact pack writes answer each refusal they declare
     When I DELETE "/packs/qa/artifacts/directive/E" with the header "If-Match": "*"
     Then the response status is 204
 
-  # The order of the answers (ADR-0065 D3, note of 2026-12-20): the level is judged where the mutability check is
-  # consulted, once the write's own precondition passes. A stale If-Match on a built-in pack answers 412 as on any pack,
-  # and writes nothing; with * the same writes are refused 409 registration_conflict.
-  Scenario: A write into a built-in pack with a stale If-Match is 412 and writes nothing; with * it is 409 registration_conflict
+  # ADR-0065 D3: with If-Match * the precondition holds, and a write into a built-in pack is refused 409
+  # registration_conflict and writes nothing. Which refusal answers a request that would also be refused on other grounds
+  # (a stale If-Match, say) is not part of the contract, so no scenario pins it (K5 guidance, 2026-12-20).
+  Scenario: A write into a built-in pack with If-Match * is refused 409 registration_conflict and writes nothing
     Given the built-in pack "core" with the file "pack.yaml":
       """
       schema_version: "1.0"
@@ -352,18 +352,7 @@ Feature: The per-artifact pack writes answer each refusal they declare
       """
     When I GET "/info"
     And I remember the field "sourceFingerprint" of the response body
-    And I PUT "/packs/core/artifacts/directive/B" with If-Match "\"sha256:1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\"" and the body:
-      """
-      {"schemaVersion": "1.0", "title": "B", "intent": "Reworded", "enforcement": "required"}
-      """
-    Then the response status is 412
-    And the problem has no code
-    When I DELETE "/packs/core/artifacts/directive/B" with the header "If-Match": "\"sha256:1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f\""
-    Then the response status is 412
-    And the problem has no code
-    When I GET "/info"
-    Then the field "sourceFingerprint" of the response body is the remembered one
-    When I PUT "/packs/core/artifacts/directive/B" with If-Match "*" and the body:
+    And I PUT "/packs/core/artifacts/directive/B" with If-Match "*" and the body:
       """
       {"schemaVersion": "1.0", "title": "B", "intent": "Reworded", "enforcement": "required"}
       """
