@@ -144,6 +144,29 @@ public record PackQualifiedReference(Optional<String> packName, String urn) {
     }
 
     /**
+     * Whether the URN part is a term's address, {@code term:<context-id>/<term-id>}, each id a letter-first kebab slug
+     * of at most {@value IdentifierGrammar#MAX_SLUG_LENGTH} characters ({@link IdentifierGrammar#isLetterFirstSlug}), as
+     * the schemas' term pattern says: the one check of "names a term" for a glossary term's {@code see_also} and a
+     * mission type's requirement-kind {@code term} (ADR-0092).
+     *
+     * @return {@code true} when the reference, bare or pack-qualified, names a term
+     */
+    public boolean namesATerm() {
+        return asUrn().filter(parsed -> parsed.kind() == NodeKind.TERM)
+                .map(Urn::id)
+                .filter(PackQualifiedReference::isTermAddress)
+                .isPresent();
+    }
+
+    /** Whether a URN id is {@code <context-id>/<term-id>}, each segment a letter-first slug. */
+    private static boolean isTermAddress(String id) {
+        int slash = id.indexOf('/');
+        return slash > 0
+                && IdentifierGrammar.isLetterFirstSlug(id.substring(0, slash))
+                && IdentifierGrammar.isLetterFirstSlug(id.substring(slash + 1));
+    }
+
+    /**
      * Whether the reference names a pack.
      *
      * @return {@code true} when the reference is pack-qualified

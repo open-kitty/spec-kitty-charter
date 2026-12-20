@@ -1,0 +1,17 @@
+schema_version: '1.0'
+id: spec-kitty-core
+name: Spec Kitty core
+description: The terms the research mission type's requirement kinds reference.
+terms:
+- id: data-collection-requirement
+  name: data-collection requirement
+  definition: A requirement that states which data or sources a research Mission must gather, and the conditions under which they are collected. Not to be confused with an analysis requirement, which states what is done with the data.
+  status: active
+- id: analysis-requirement
+  name: analysis requirement
+  definition: A requirement that states how a research Mission must analyse what it gathers, and which questions the analysis must answer. Not to be confused with a data-collection requirement, which states what is gathered.
+  status: active
+- id: quality-requirement
+  name: quality requirement
+  definition: A requirement that states a standard a research Mission's evidence and findings must meet, such as rigour, reproducibility or source quality. Not to be confused with a non-functional requirement of a software system.
+  status: active
