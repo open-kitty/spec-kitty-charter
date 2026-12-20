@@ -38,7 +38,7 @@ other test may be red at any WP's hand-off.
 | T016 | Example pack: software-dev declares FR, NFR, C, SC; glossary terms; generic `requirement-id`; manifest restamp | WP04 | |
 | T017 | Round-trip research fixture declares DR, AR, QR, with a glossary that holds their terms | WP04 | |
 | T018 | Five plants: four refusals (duplicate prefix, `fr`, `[]`, unqualified cross-pack term) and an accepted unresolved bare term (no holder) | WP04 | |
-| T019 | `RequirementKindPlantsTest`: the refusals with their code and pointer, the bare term reported, each beside a clean control | WP04 | |
+| T019 | `RequirementKindPlantsTest`: the refusals with their code and pointer, the bare term accepted with no holder, each beside a clean control | WP04 | |
 | T020 | Refresh the snapshots the examples and plants move: goldens and `facts/example-packs.json` | WP04 | |
 | T021 | ADR-0044 amendment note; ADR-0064 decision 11 table row and dated note | WP05 | [P] |
 | T022 | `docs/guides/compose-packs.md`: declaring requirement kinds | WP05 | [P] |
@@ -97,7 +97,7 @@ scenario answer; the breaking-change gate's treatment of an added response membe
 ## WP04 - Canonical examples, refusal fixtures and the snapshots they move
 
 **Goal**: the example packs and fixtures show the model as it is (software-dev FR, NFR, C, SC; research DR, AR, QR),
-and five plants prove each invalid declaration is refused with its code and pointer and an unresolved bare term reported (FR-003, FR-004,
+and five plants prove each invalid declaration is refused with its code and pointer and an unresolved bare term accepted with no holder (FR-003, FR-004,
 FR-005, FR-006, FR-010; NFR-002, NFR-004; SC-002). **Priority**: P2. **Prompt**:
 `tasks/WP04-canonical-examples-and-refusals.md`. **Concern**: IC-05.
 

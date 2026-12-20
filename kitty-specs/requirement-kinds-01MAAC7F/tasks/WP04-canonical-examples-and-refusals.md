@@ -239,7 +239,7 @@ section 11 decision 3).
 **Validation**: `./gradlew :packs:test --tests '*MissionType*' --tests '*KindBindings*' --tests '*PackRootSpelling*'
 --tests '*ArtifactReadService*'` green; the type writes back byte for byte.
 
-### Subtask T018: Five plants: four refusals and one reported bare term
+### Subtask T018: Five plants: four refusals and one accepted bare term
 
 **Purpose**: one fault per plant, error-handling fixtures (the only non-canonical shapes).
 
@@ -264,10 +264,9 @@ section 11 decision 3).
      `["requirement_kinds"]` (FR-003).
    - `requirement-kinds-term-unresolved`: one kind whose **bare** term (`term:core/no-such-term`) the plant's own glossary
      context `core` does not hold. It is **not** a refusal: validate mode and the load accept it and the term has
-     no holder; nothing reports it, because the term mints no edge (as for an agent profile's references) (`TermReferencesTest`: "a broken bare term reference is reported,
-     never refused"). Write `expected.json` from what validate mode and the load actually answer (the report finding,
-     if validate mode emits one; `load` accepted). If the planted-fixture harness cannot express an accepted plant
-     with a report, keep the plant's files and `expected.json` and prove the outcome in `RequirementKindPlantsTest`
+     no holder; nothing reports it, because the term mints no edge (as for an agent profile's references). Write
+     `expected.json` from what validate mode and the load actually answer (no finding; `load` accepted). If the
+     planted-fixture harness cannot express an accepted plant, keep the plant's files and `expected.json` and prove the outcome in `RequirementKindPlantsTest`
      instead, naming the method in `proven_by`; record which you did in the hand-off. Never invent an outcome the code
      does not produce.
    - `requirement-kinds-term-unqualified-across-packs`: needs two packs, which a plant's single `files/` tree cannot
@@ -276,7 +275,7 @@ section 11 decision 3).
 3. Fill `findings` and `load` from what validate mode and the load actually answer (run the plant once and read the
    output; then write `expected.json`), checking each answer is the intended single fault.
 
-**Files**: five plant directories (about 10 files in all); four are refusals, one is the reported bare term.
+**Files**: five plant directories (about 10 files in all); four are refusals, one is the accepted bare term.
 
 **Validation**: `HeldSetAgreementTest`, `TreeCensusTest`, `PlantedFixtures`-based rule tests (`MissionTypeRulesTest`
 and siblings) and `PlantedParityTest` (`:pack-doctor`) pick the plants up; all green after T020's goldens.
