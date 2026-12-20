@@ -20,6 +20,7 @@ import ai.speckitty.charter.packs.domain.PackDescriptorRepository;
 import ai.speckitty.charter.packs.domain.PackReading;
 import ai.speckitty.charter.packs.domain.PackReadout;
 import ai.speckitty.charter.packs.domain.PackRoot;
+import ai.speckitty.charter.packs.domain.ReadOnlyLevel;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -424,11 +425,8 @@ public final class PackRegistrationService {
     // ---- step 3: the identity ------------------------------------------------------------------------------------
 
     private Optional<Stored> checkIdentity(Upload upload, StagedPackViews.View view) {
-        if (upload.level() == PackLevel.BUILT_IN) {
-            throw new CharterRefusal(
-                    RefusalCode.REGISTRATION_CONFLICT,
-                    "A built-in pack is read-only; only org and project packs are registered.");
-        }
+        // ADR-0065 D3, the rule every write path shares; judged here, first, so its answer keeps its order.
+        ReadOnlyLevel.require(upload.level(), ReadOnlyLevel.Write.REGISTERED);
         List<ConfiguredPack> configured = view.catalog().configured();
         requireNoCaseTwin(upload.packId());
         Optional<ConfiguredPack> named = configured.stream()

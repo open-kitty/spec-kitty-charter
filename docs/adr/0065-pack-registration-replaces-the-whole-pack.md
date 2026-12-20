@@ -2,8 +2,8 @@
 title: "ADR-0065: Registering a pack replaces the whole pack"
 description: Registering a whole pack replaces the known pack, removals included; per-artifact writes are helpers; removal is by DELETE; registration is asynchronous and impact-checked.
 doc_status: active
-updated: 2026-12-13T00:00:00Z
-decision_status: Accepted; D1 and D12 amended 2026-11-11 (excluded files are not held; readers read the aside copy during a swap, #451, #490); D1 extended 2026-11-15 (an unmodelled file is not held, #554); D2, D4 and D9 amended 2026-11-19 (ADR-0081, #517); D10's git floor lowered to 2.43.0 2026-12-13 (journey J11), pending operator approval
+updated: 2026-12-20T00:00:00Z
+decision_status: Accepted; D1 and D12 amended 2026-11-11 (excluded files are not held; readers read the aside copy during a swap, #451, #490); D1 extended 2026-11-15 (an unmodelled file is not held, #554); D2, D4 and D9 amended 2026-11-19 (ADR-0081, #517); D10's git floor lowered to 2.43.0 2026-12-13 (journey J11), pending operator approval; note of 2026-12-20 on where D3 is enforced (no new decision)
 decision_date: '2026-11-07'
 type: ADR
 kind: ADR
@@ -43,6 +43,28 @@ rulings of the phase A delta squad:
 
 It supersedes ADR-0026 decision 2 and amends ADR-0005 decision 1, ADR-0019 decision 2, ADR-0063 and ADR-0064
 decision 4, as [Amends](#amends) sets out.
+
+### Clarification 2026-12-20: where D3 is enforced
+
+This clarification records an implementation fact; it makes no new decision, and D3's meaning is unchanged. It follows the
+Operator and Architect disposition of 2026-12-20, §8(1), relayed by the Custodian Lab dispatcher (not published as a record). Until 2026-12-20,
+D3 was enforced only by the whole-pack registration (its identity step) and, from ADR-0081, by `DELETE /packs/{packId}`.
+The per-artifact and relationship writes and both `DELETE`s of D4 had no level check, so a built-in pack placed as files
+under the configuration root took piecemeal edits. The cause: the rule was written into the registration's identity
+step as a property of the staged pack, before the mutability check of ADR-0012 became the seam every pack write
+consults (#556), and it was never moved there. That check judged only the levels along the closure without the written
+pack (B8), so the written pack's own level was outside it.
+
+D3 is now stated once (`ReadOnlyLevel`) with its one answer, `409 registration_conflict`. The mutability check the
+service wires judges it for every write into a stored pack, so every per-artifact and relationship write and both
+`DELETE`s refuse a built-in pack and write nothing. A write that would also be refused on other grounds (a missing or stale
+`If-Match`, an unknown artifact or edge, invalid content) may be answered with that refusal instead; which refusal answers is not part of the contract
+(K5 guidance of 2026-12-20: internal validation order is not a public guarantee without a demonstrated consumer
+need), and nothing is written either way. Where the rule is judged is a placement question left to the Architect. The
+whole-pack registration and the pack `DELETE` call the same rule where they called their own check before, so their
+answers are unchanged. The contract's `409`
+descriptions of the newly guarded operations name the case. Whether D3 itself changes is the open question of
+[#773](https://github.com/open-kitty/spec-kitty-charter/issues/773), for the Architect; this note does not anticipate it.
 
 ### Amendment 2026-11-19 (#517, ADR-0081): the version order, the pack removal and the history
 
@@ -153,6 +175,9 @@ This replaces the "two sources claiming one pack id are refused" scenario: a sec
 replaces, under the identity checks of D3. PR-PACK-REGISTER-004 is already superseded by ADR-0053 decision 6.
 
 ### D3. Only org and project packs are writable
+
+*(Noted 2026-12-20: the rule is now judged on every write into a stored pack, not only on a registration and a
+pack removal. See the note under Status.)*
 
 The `pack_level` of the staged pack must be `org` or `project`; built-in is read-only (`409 registration_conflict`).
 On a replace the level and the `pack_id` must equal the stored pack's (`422`). For a new pack, no configured pack may
