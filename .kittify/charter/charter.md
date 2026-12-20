@@ -41,9 +41,6 @@ testing, with review of its surviving mutants, is permitted in undertakings; the
 Amended 2026-12-20 (K5::Custodian guidance of 2026-12-20, relayed by the Custodian Lab dispatcher;
 accepted by the Operator's statement on #824, <https://github.com/open-kitty/spec-kitty-charter/pull/824#issuecomment-7892668172>): a surviving mutant may also be resolved by simplifying,
 removing or moving the code it shows to be unnecessary.
-Amended 2026-12-20 (operator, #361; #768 R-2; accepted at merge on the Operator's statement
-on #827): core work is filed in core's tracker, `open-kitty/spec-kitty`; preparation for core's
-integration, including implementation planning, may proceed before the compatibility commitment.
 
 ## What this repository is for
 
