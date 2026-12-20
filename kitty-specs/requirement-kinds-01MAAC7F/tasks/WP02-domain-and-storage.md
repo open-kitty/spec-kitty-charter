@@ -29,7 +29,7 @@ history:
 - at: '2026-12-20T19:38:28Z'
   actor: system
   action: Prompt generated via /spec-kitty.tasks
-agent_profile: java-jenny
+agent_profile: reviewer-renata
 authoritative_surface: service/missions/src/main/java/ai/speckitty/charter/missions/domain/
 create_intent:
 - service/missions/src/main/java/ai/speckitty/charter/missions/domain/RequirementKind.java
@@ -48,7 +48,7 @@ owned_files:
 - service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/MissionTypeBinding.java
 - service/packs/src/test/java/ai/speckitty/charter/packs/infra/storage/RequirementKindsStorageTest.java
 - service/packs/src/test/java/ai/speckitty/charter/packs/application/RequirementKindTermReferencesTest.java
-role: implementer
+role: reviewer
 tags: []
 task_type: implement
 ---
