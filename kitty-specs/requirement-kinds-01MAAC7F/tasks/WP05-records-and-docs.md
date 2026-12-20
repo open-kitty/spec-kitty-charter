@@ -22,7 +22,7 @@ history:
 - at: '2026-12-20T19:38:28Z'
   actor: system
   action: Prompt generated via /spec-kitty.tasks
-agent_profile: reviewer-renata
+agent_profile: curator-carla
 authoritative_surface: docs/
 create_intent:
 - docs/changelog/2026-12-20-a-mission-type-declares-its-requirement-kinds.md
@@ -35,7 +35,7 @@ owned_files:
 - docs/conformance/divergence-register.md
 - docs/conformance/divergences.yaml
 - docs/changelog/2026-12-20-a-mission-type-declares-its-requirement-kinds.md
-role: reviewer
+role: curator
 tags: []
 task_type: implement
 ---
