@@ -27,7 +27,7 @@ history:
 - at: '2026-12-20T19:38:28Z'
   actor: system
   action: Prompt generated via /spec-kitty.tasks
-agent_profile: java-jenny
+agent_profile: reviewer-renata
 authoritative_surface: contracts/packs/
 execution_mode: code_change
 model: ''
@@ -37,7 +37,7 @@ owned_files:
 - contracts/packs/CHANGELOG.md
 - service/packs/src/test/java/ai/speckitty/charter/packs/infra/storage/MissionTypeSchemaTest.java
 - service/packs/src/test/resources/schema-fixtures/mission-type/accepted.mission-type.yaml
-role: implementer
+role: reviewer
 tags: []
 task_type: implement
 ---
