@@ -28,58 +28,58 @@ DTOs from it.
 
 Until the service is incorporated into core, core is not a consumer of the service or its
 contract, so both are judged against the charter's own model, contract and packs, not core's
-current behavior (epic #186). When the service is incorporated
-into core, the oracle and core-compatibility clauses return; that work is planned then.
+current behavior (operator ruling, epic #186). When the service is incorporated into core, the
+oracle and core-compatibility clauses return; that work is planned then.
 
 Also: pack YAML always round-trips without loss of meaning, proven on charter's own example packs
-(ADR-0070; ADR-0036: the same
-meaning, not the same bytes, so formatting and comments may change);
-`spec-kitty-open-packs` proves its content against a pinned charter release. No unverified
-dependency enters the build. None of these is traded for speed, and no exception is granted for the first
-two.
+(ADR-0070; ADR-0036: the same meaning, not the same bytes, so formatting and comments may change),
+and no unverified dependency enters the build. None of these is traded for speed, and no exception
+is granted for the first two.
 
 ## How work lands
 
 - Non-trivial work runs as a spec-kitty mission; a small ad-hoc fix runs as an Op. Both
   land by pull request.
-- Contract, architecture and domain changes get **adversarial review proportionate to their
-  risk** at the plan point and before merge, then operator approval. The
-  review follows **proportionate review and corroboration**. Its purpose
-  is to improve confidence in the correctness, suitability and consequences of a contribution,
-  and the runner selects the review arrangement in proportion to the consequences, uncertainty
-  and nature of the work. Where more assurance is warranted, the runner considers deriving
-  conclusions directly from the relevant evidence, reproducing reported behavior or experimental
-  findings, challenging assumptions and competing interpretations, applying complementary
-  disciplinary perspectives, and separating production, assessment and acceptance. A separately
-  reproduced behavioral result is useful corroboration even when the same model family performed
-  both executions. Independence is a characteristic of an assessment and its relationship to the
-  work, not of the reviewer: separate actors, sessions, profiles, models, organizations and
-  evidence sources may reduce correlated errors, anchoring and conflicts of interest, but none
-  establishes independence merely by being different. No different model, profile or session is
-  required merely to satisfy a nominal independence criterion, and complete independence is not a
-  prerequisite for useful assurance. The review states how it was arranged and why, what it
-  actually did, and the limitations that materially affect confidence in its conclusions, not
-  ritual disclaimers.
+- Contract, architecture and domain changes get **adversarial review proportionate to their risk**
+  at the plan point and before merge, then operator approval. The review follows **proportionate
+  review and corroboration**. Its purpose is to improve confidence in the correctness, suitability
+  and consequences of a contribution, and the runner selects the review arrangement in proportion
+  to the consequences, uncertainty and nature of the work. Where more assurance is warranted, the
+  runner considers deriving conclusions directly from the relevant evidence, reproducing reported
+  behavior or experimental findings, challenging assumptions and competing interpretations,
+  applying complementary disciplinary perspectives, and separating production, assessment and
+  acceptance. A separately reproduced behavioral result is useful corroboration even when the same
+  model family performed both executions. Independence is a characteristic of an assessment and
+  its relationship to the work, not of the reviewer: separate actors, sessions, profiles, models,
+  organizations and evidence sources may reduce correlated errors, anchoring and conflicts of
+  interest, but none establishes independence merely by being different. No different model,
+  profile or session is required merely to satisfy a nominal independence criterion, and complete
+  independence is not a prerequisite for useful assurance. The review states how it was arranged
+  and why, what it actually did, and the limitations that materially affect confidence in its
+  conclusions, not ritual disclaimers.
 - A call made without review is logged as an open review item, never left implicit.
-- **Mutation testing is targeted, not a full-module run in mission work** (ADR-0062). An undertaking may run a proportionate, targeted
-  mutation run over the classes it changes, or the classes a review needs evidence about, on any module, with
-  `-I service/packs/pit-targets.init.gradle`, naming each class (`-Dpit.classes=<fully qualified names>`), never a
-  wildcard or a mutation group; the pull request states the exact command and where the triage is recorded. It triages
-  each surviving mutant that run reports, after reading the report, in ADR-0062 decision 7's order: an existing
-  assertion strengthened or a behavior not yet pinned tested, equivalent with a reason, or accepted with an owner.
-  Reading a survivor may instead show that the distinction it mutates is unnecessary, the code obsolete or the
-  responsibility misplaced; then the outcome is to simplify, remove or move that code, and a test that fails only
-  because of that intentional deletion does not by itself show that a requirement was violated. A new test whose only purpose is killing a mutant is never an allowed outcome (DIRECTIVE_041). A
-  whole-module or sharded run (`pitest` without a narrowing, `-PmutationGroups`, `checkMutationFloors`) stays with
-  `mutation-testing.yml`'s weekly scheduled run or a manual dispatch, with one exception: a new module's first floor may
-  come from one run scoped to that module. No brief, acceptance criterion, NFR or Definition of Done asks for a mutation
-  score, margin or floor, and a mutation score never stands in for assurance of a behavioral guarantee. Floors and
-  margins are measured and moved only from that workflow's report, in a follow-up pull request.
-- **Issues stay small** (the detail is in
-  `docs/development/issue-tracker.md`):
-  - **Every finding is handled when the work lands** ("deferred nits and minors tend to cause
-    big problems later on"). The
-    scale:
+- **Mutation testing is targeted, not a full-module run in mission work** (ADR-0062). An
+  undertaking may run a proportionate, targeted mutation run over the classes it changes, or the
+  classes a review needs evidence about, on any module, with
+  `-I service/packs/pit-targets.init.gradle`, naming each class
+  (`-Dpit.classes=<fully qualified names>`), never a wildcard or a mutation group; the pull
+  request states the exact command and where the triage is recorded. It triages each surviving
+  mutant that run reports, after reading the report, in ADR-0062 decision 7's order: an existing
+  assertion strengthened or a behavior not yet pinned tested, equivalent with a reason, or
+  accepted with an owner. Reading a survivor may instead show that the distinction it mutates is
+  unnecessary, the code obsolete or the responsibility misplaced; then the outcome is to simplify,
+  remove or move that code, and a test that fails only because of that intentional deletion does
+  not by itself show that a requirement was violated. A new test whose only purpose is killing a
+  mutant is never an allowed outcome (DIRECTIVE_041). A whole-module or sharded run (`pitest`
+  without a narrowing, `-PmutationGroups`, `checkMutationFloors`) stays with
+  `mutation-testing.yml`'s weekly scheduled run or a manual dispatch, with one exception: a new
+  module's first floor may come from one run scoped to that module. No brief, acceptance
+  criterion, NFR or Definition of Done asks for a mutation score, margin or floor, and a mutation
+  score never stands in for assurance of a behavioral guarantee. Floors and margins are measured
+  and moved only from that workflow's report, in a follow-up pull request.
+- **Issues stay small** (the detail is in `docs/development/issue-tracker.md`):
+  - **Every finding is handled when the work lands** ("deferred nits and minors tend to cause big
+    problems later on"). The scale:
     - **HIGH** (critical or major): a correctness, data, security or contract risk, or a
       PROJECT_002 failure. Fixed before the merge; never deferred.
     - **MEDIUM**: a defect or a maintenance cost that matters but is not HIGH. Fixed before the
@@ -117,6 +117,7 @@ contract and packs, as if core did not exist (epic #186):
   window, no reading of the old shape beside the new one. `spec-kitty-open-packs` follows the
   model to stay valid; core aligns once the API is functional and released, through the generated
   client.
+- `spec-kitty-open-packs` proves its content against a pinned charter release (ADR-0070).
 - **Tests and examples carry only the canonical shape.** An old or invalid shape appears in a test
   only to exercise an error-handling path (an invalid pack or invalid content), never as a
   supported input. Fixtures, example packs and contract examples are updated with the model,
@@ -125,10 +126,10 @@ contract and packs, as if core did not exist (epic #186):
   selection and implementation planning may proceed before the compatibility commitment; the
   authoritative transfer of a responsibility still relies on an established contract and a
   qualified baseline (#768 R-2).
-- This repository's own org layer is lost under the as-is CLI, and that is accepted
-  (open-packs #118). `.kittify/config.yaml` registers `packs/internal` and `packs/qa` by
-  path, and once synced they declare `depends_on`, which CLI 4.0.0rc8 rejects. `charter status` and
-  `charter context` still exit 0; `doctor charter-packs` exits 1 and names the fault.
+- This repository's own org layer is lost under the as-is CLI, and that is accepted (open-packs
+  #118). `.kittify/config.yaml` registers `packs/internal` and `packs/qa` by path, and once synced
+  they declare `depends_on`, which CLI 4.0.0rc8 rejects. `charter status` and `charter context`
+  still exit 0; `doctor charter-packs` exits 1 and names the fault.
 
 ## Orchestrating cloud sessions
 
@@ -143,14 +144,14 @@ When a session hands Missions to child cloud sessions, it follows these rules. T
   replaces the placeholders before merge.
 - An ADR number is chosen when the ADR is written, against `main` and the open PRs.
 - A session the permission classifier blocks is replaced, not retried.
-- No reviewer sessions: the child session (runner) runs its own adversarial
-  review with in-session subagents, handles each finding by severity ("How work lands"), confirms
-  how each was handled and posts the review as an "Adversarial review (in-session subagents)"
-  comment. The comment describes the review actually performed and the
-  limitations that materially affect confidence in it ("How work lands").
+- No reviewer sessions: the child session (runner) runs its own adversarial review with in-session
+  subagents, handles each finding by severity ("How work lands"), confirms how each was handled
+  and posts the review as an "Adversarial review (in-session subagents)" comment. The comment
+  describes the review actually performed and the limitations that materially affect confidence in
+  it ("How work lands").
 - Every commit a Claude agent session makes in this repository ends with the trailer
-  `Co-Authored-By: Claude <noreply@anthropic.com>`, with no model name. No
-  commit message or PR body names a model.
+  `Co-Authored-By: Claude <noreply@anthropic.com>`, with no model name. No commit message or PR
+  body names a model. This holds over any session brief that says to add no trailer.
 
 ## Purpose before proxy
 
@@ -180,8 +181,9 @@ How it reads against the rules above:
 - The **Java style check** on hand-written sources, wired into `verifyAll`: palantir-java-format
   (Spotless) and Checkstyle, with Error Prone, NullAway and doclint beside them. What each
   gate covers: `docs/guides/service-build.md`.
-- The **whole-pack round trip** (`:pack-validation:wholePackRoundTrip`), required through `CI gate / gate` for every
-  pull request that changes the contracts, the service or the build (epic #186).
+- The **whole-pack round trip** (`:pack-validation:wholePackRoundTrip`), required through
+  `CI gate / gate` for every pull request that changes the contracts, the service or the build
+  (operator ruling, epic #186).
 - The docs checks: `check_docs.py` (all eight), markdownlint-cli2 and cspell.
 
 ## Practices in force
