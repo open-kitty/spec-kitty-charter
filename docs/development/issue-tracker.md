@@ -3,7 +3,7 @@ okf_version: "0.2"
 title: Keep the issue tracker small
 description: When a Mission, an Op or a review squad files an issue, how it handles a finding by severity, how a closeout closes what it delivered, and where pack and core work is tracked.
 doc_status: draft
-updated: 2026-12-08T00:00:00Z
+updated: 2026-12-20T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -71,15 +71,18 @@ the label and gets a milestone.
 A fix that lands in pack YAML, doctrine wording, a pack manifest or open-packs CI is filed in
 `spec-kitty/spec-kitty-open-packs`, not here. A session without write access there writes the
 draft into its Mission research directory with an `open-packs#TBD-<slug>` placeholder, as
-`charter.md` describes, and the orchestrator files it. File an issue here only when the service or
-the contract must change too.
+`charter.md` describes, and the orchestrator files it. When the service or the contract must
+change too, file that part here.
 
-## Rule 5: core work is not tracked here until incorporation
+## Rule 5: core work is tracked in core's tracker
 
-Until the service is incorporated into core, core changes are planned at incorporation
-(`charter.md`, "Designing during the rewrite"). Record a core consequence in the design record,
-[pack-ecosystem work breakdown](/plans/pack-ecosystem-work-breakdown/), not as an issue. The core
-issues that already exist are parked under epic #361 in the Post-cutover milestone.
+Core work is filed in core's tracker, `open-kitty/spec-kitty`, not here (operator, 2026-12-19;
+#361). When the service or the contract must change too, file that part here. A session that
+cannot reach core's tracker does not file the core work here instead.
+
+The core issues still open here under epic #361 close as that epic's 2026-12-20 reconciliation
+records; their successors are in core's tracker. Needs from core issues closed as superseded are
+recorded on #768.
 
 ## Rule 6: break an epic down when it is scheduled
 
