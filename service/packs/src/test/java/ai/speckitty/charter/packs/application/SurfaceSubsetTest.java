@@ -122,6 +122,20 @@ class SurfaceSubsetTest {
     private static final Set<String> NEWER_LINK_PLANTS = Set.of("planted/pack-entry-linked-file");
 
     /**
+     * Plants added after the frozen baseline for the requirement kinds (ADR-0092): three refused at the member at fault,
+     * and the unresolved bare term, which is accepted. The baseline predates them, so each row answers no more than
+     * validate mode, at validate mode's places.
+     */
+    private static final Set<String> NEWER_REQUIREMENT_KIND_PLANTS = Set.of(
+            "planted/requirement-kinds-duplicate-prefix",
+            "planted/requirement-kinds-prefix-lower-case",
+            "planted/requirement-kinds-empty-list",
+            "planted/requirement-kinds-term-unresolved");
+
+    /** The requirement-kind plant the registration accepts: a bare term that no held context resolves (ADR-0092). */
+    private static final String ACCEPTED_REQUIREMENT_KIND_PLANT = "planted/requirement-kinds-term-unresolved";
+
+    /**
      * The row of the plant whose sidecar's payload path the landing fixed (W1, a fixed fixture defect) that names the
      * payload before the landing: the plant with a descriptor. The bare plant answered its descriptor's refusal alone.
      */
@@ -256,6 +270,31 @@ class SurfaceSubsetTest {
                 }));
     }
 
+    /**
+     * Judges a row the frozen baseline predates, a newer example pack or requirement-kind plant: an example pack refuses
+     * nothing, and a plant answers at validate mode's places.
+     *
+     * @return whether the row is one the baseline predates, so the reverse subset has nothing more to compare
+     */
+    private static boolean newerThanTheBaseline(String key, List<Fault> faults) {
+        boolean example = NEWER_EXAMPLES.contains(key);
+        if (!example && !NEWER_REQUIREMENT_KIND_PLANTS.contains(key)) {
+            return false;
+        }
+        assertThat(BEFORE.has(key)).as("%s is newer than the baseline", key).isFalse();
+        if (example) {
+            assertThat(faults).as("%s is a canonical example pack", key).isEmpty();
+        } else if (ACCEPTED_REQUIREMENT_KIND_PLANT.equals(key)) {
+            assertThat(faults)
+                    .as("%s is accepted, not refused, with no holder", key)
+                    .isEmpty();
+        } else {
+            assertThat(faults).as("%s is refused at the member at fault", key).isNotEmpty();
+            assertPlacesAreValidateModes(key, faults);
+        }
+        return true;
+    }
+
     static List<Subject> subjects() {
         return GoldenSubjects.subjects();
     }
@@ -309,9 +348,7 @@ class SurfaceSubsetTest {
         assertThat(descriptor)
                 .as("%s answers the descriptor's refusal, among every fault, exactly on an S8 row", key)
                 .isEqualTo(s8);
-        if (NEWER_EXAMPLES.contains(key)) {
-            assertThat(BEFORE.has(key)).as("%s is newer than the baseline", key).isFalse();
-            assertThat(faults).as("%s is a canonical example pack", key).isEmpty();
+        if (newerThanTheBaseline(key, faults)) {
             return;
         }
         if (ROOT_TWINS.contains(key)) {

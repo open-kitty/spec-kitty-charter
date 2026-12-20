@@ -2339,6 +2339,71 @@
       }
     }
   },
+  "planted/requirement-kinds-duplicate-prefix" : {
+    "registration" : {
+      "refused" : {
+        "code" : "validation_failed",
+        "detail" : "The pack cannot be registered: 1 fault(s), the first at missions/rx/rx.mission-type.yaml#/requirement_kinds/2/prefix.",
+        "violations" : [ {
+          "pointer" : "missions/rx/rx.mission-type.yaml#/requirement_kinds/2/prefix",
+          "code" : "artifact_schema_error",
+          "detail" : "missions/rx/rx.mission-type.yaml: '/requirement_kinds/2/prefix' breaks schema keyword 'uniqueItems'"
+        } ]
+      }
+    },
+    "composeRead" : {
+      "refused" : {
+        "code" : "pack_unreadable",
+        "detail" : "the file missions/rx/rx.mission-type.yaml of qa cannot be read: '/requirement_kinds/2/prefix' breaks schema keyword 'uniqueItems'"
+      }
+    }
+  },
+  "planted/requirement-kinds-empty-list" : {
+    "registration" : {
+      "refused" : {
+        "code" : "validation_failed",
+        "detail" : "The pack cannot be registered: 1 fault(s), the first at missions/rx/rx.mission-type.yaml#/requirement_kinds.",
+        "violations" : [ {
+          "pointer" : "missions/rx/rx.mission-type.yaml#/requirement_kinds",
+          "code" : "artifact_schema_error",
+          "detail" : "missions/rx/rx.mission-type.yaml: 'requirement_kinds' needs at least 1 item(s)"
+        } ]
+      }
+    },
+    "composeRead" : {
+      "refused" : {
+        "code" : "pack_unreadable",
+        "detail" : "the file missions/rx/rx.mission-type.yaml of qa cannot be read: 'requirement_kinds' needs at least 1 item(s)"
+      }
+    }
+  },
+  "planted/requirement-kinds-prefix-lower-case" : {
+    "registration" : {
+      "refused" : {
+        "code" : "validation_failed",
+        "detail" : "The pack cannot be registered: 1 fault(s), the first at missions/rx/rx.mission-type.yaml#/requirement_kinds/0/prefix.",
+        "violations" : [ {
+          "pointer" : "missions/rx/rx.mission-type.yaml#/requirement_kinds/0/prefix",
+          "code" : "artifact_schema_error",
+          "detail" : "missions/rx/rx.mission-type.yaml: 'prefix' does not match its pattern"
+        } ]
+      }
+    },
+    "composeRead" : {
+      "refused" : {
+        "code" : "pack_unreadable",
+        "detail" : "the file missions/rx/rx.mission-type.yaml of qa cannot be read: 'prefix' does not match its pattern"
+      }
+    }
+  },
+  "planted/requirement-kinds-term-unresolved" : {
+    "registration" : {
+      "accepted" : {
+        "diagnostics" : [ ]
+      }
+    },
+    "composeRead" : "readable"
+  },
   "planted/requires-core-invalid" : {
     "registration" : {
       "refused" : {
