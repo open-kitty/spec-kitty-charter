@@ -44,10 +44,10 @@ rulings of the phase A delta squad:
 It supersedes ADR-0026 decision 2 and amends ADR-0005 decision 1, ADR-0019 decision 2, ADR-0063 and ADR-0064
 decision 4, as [Amends](#amends) sets out.
 
-### Note 2026-12-20: where D3 is enforced
+### Clarification 2026-12-20: where D3 is enforced
 
-This note records an implementation fact; it makes no new decision, and D3's meaning is unchanged. It follows the
-Operator and Architect disposition of 2026-12-20, §8(1), relayed by the Custodian Lab dispatcher. Until 2026-12-20,
+This clarification records an implementation fact; it makes no new decision, and D3's meaning is unchanged. It follows the
+Operator and Architect disposition of 2026-12-20, §8(1), relayed by the Custodian Lab dispatcher (not published as a record). Until 2026-12-20,
 D3 was enforced only by the whole-pack registration (its identity step) and, from ADR-0081, by `DELETE /packs/{packId}`.
 The per-artifact and relationship writes and both `DELETE`s of D4 had no level check, so a built-in pack placed as files
 under the configuration root took piecemeal edits. The cause: the rule was written into the registration's identity
@@ -58,8 +58,9 @@ pack (B8), so the written pack's own level was outside it.
 D3 is now stated once (`ReadOnlyLevel`) with its one answer, `409 registration_conflict`. The mutability check the
 service wires judges it for every write into a stored pack, so every per-artifact and relationship write and both
 `DELETE`s refuse a built-in pack and write nothing. The refusal comes where the check is consulted, once the write's own
-existence and precondition checks pass: a missing or stale `If-Match` (`428`, `412`), an unknown artifact or edge
-(`404`), a duplicate id on a `POST` and `artifact_referenced` answer before it, and none of them writes anything.
+validation, existence and precondition checks pass. Those refusals answer before it, and none of them writes anything:
+among them a missing or stale `If-Match` (`428`, `412`), an unknown artifact or edge (`404`), a duplicate id on a
+`POST`, `artifact_referenced`, `relationship_not_registered` and the `422`s of a relationship write.
 Whether the rule should be judged earlier is a placement question left to the Architect. The whole-pack registration and the pack `DELETE` call the same rule
 where they called their own check before, so their answers and their order are unchanged. The contract's `409`
 descriptions of the newly guarded operations name the case. Whether D3 itself changes is the open question of

@@ -212,6 +212,35 @@ Feature: Registering a whole pack replaces the pack the service holds
     Then the field at "/directive/title" is "A changed without a new version"
 
   # bound by: WP16 (US1 AS6, first clause)
+  # ADR-0065 D3 and compose-packs.md: a replace keeps the stored level, so an upload that declares org over a pack stored
+  # at the built-in level is refused 422 validation_failed (the identity check of a replace), not 409, and nothing is
+  # written: GET /info's sourceFingerprint and the stored directive are unchanged.
+  Scenario: An upload that declares org over a pack stored at the built-in level is refused 422, and nothing is written
+    When I PUT "/packs/acme" with the archive "v1"
+    And I poll the registration until it ends
+    Given the stored pack "acme" has the file "pack.yaml":
+      """
+      schema_version: "1.0"
+      pack_id: 01M4P01D5TWB5FKZGNNQG3943R
+      pack_version: 1.0.0
+      parent_pack: null
+      name: acme
+      pack_level: built-in
+      """
+    When I GET "/info"
+    And I remember the field "sourceFingerprint" of the response body
+    And I PUT "/packs/acme" with the archive "v1"
+    And I poll the registration until it ends
+    Then the field at "/state" is "refused"
+    And the field at "/problem/status" is 422
+    And the field at "/problem/code" is "validation_failed"
+    And the field at "/problem/detail" contains "a replace keeps the level"
+    When I GET "/info"
+    Then the field "sourceFingerprint" of the response body is the remembered one
+    When I GET "/packs/acme/artifacts/directive/A"
+    Then the response status is 200
+    And the field at "/directive/title" is "A at version 1"
+
   Scenario: A stale If-Match is refused at once and no registration exists
     When I PUT "/packs/acme" with the archive "v1"
     And I poll the registration until it ends
