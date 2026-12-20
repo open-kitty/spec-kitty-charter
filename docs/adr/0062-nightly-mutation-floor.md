@@ -147,7 +147,7 @@ characters in mutator descriptions, so it is not well-formed XML.
    behavior no test pinned yet, found through the survivor; a test whose only purpose is the mutant is still never
    allowed (DIRECTIVE_041).*
 
-   *2026-12-20 (amendment of that date, "Survivors that show code to remove", proposed): reading a survivor may show
+   *2026-12-20 (amendment of that date, "Survivors that show code to remove", accepted): reading a survivor may show
    that the distinction it mutates is unnecessary, the code obsolete or the responsibility misplaced; then the outcome
    is to simplify, remove or move that code, ahead of outcomes 1 to 3.*
 
@@ -609,9 +609,10 @@ PIT in mission work). No floor, group, shard, the PIT scope, the cron or the bud
   - Options the evidence suggests, for Canary to weigh: (a) the run as it is; (b) a report-only run, with no floor and
     no alert, its survivors feeding targeted reviews; (c) dispatch only.
 
-## Amendment, 2026-12-20 (proposed): survivors that show code to remove
+## Amendment, 2026-12-20 (K5::Custodian): survivors that show code to remove
 
-Status: Proposed, accepted at merge on the Operator's statement, as an amendment of this accepted ADR. It rests on the
+Status: Accepted, as an amendment of this accepted ADR, by the Operator's
+[statement on #824](https://github.com/open-kitty/spec-kitty-charter/pull/824#issuecomment-7892668172) of 2026-12-20: "Accept, push and merge." It rests on the
 K5::Custodian guidance of 2026-12-20, relayed by the Custodian Lab dispatcher, given after Operation Forward Bearings' review of the mutation work and not
 published as a record: "Challenge necessity before improving enforcement. A surviving mutant may mean an unnecessary
 distinction, obsolete code or a misplaced responsibility, not only a weak test. Tests failing after an intentional

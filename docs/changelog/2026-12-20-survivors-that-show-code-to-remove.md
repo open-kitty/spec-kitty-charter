@@ -1,7 +1,7 @@
 ---
 okf_version: "0.2"
 title: Survivors that show code to remove
-description: A surviving mutant may be resolved by simplifying, removing or moving the code it shows to be unnecessary, proposed for the Operator's acceptance.
+description: A surviving mutant may be resolved by simplifying, removing or moving the code it shows to be unnecessary, accepted by the Operator on #824.
 doc_status: active
 updated: 2026-12-20T00:00:00Z
 type: Changelog
@@ -16,7 +16,7 @@ audience:
 
 # 2026-12-20 — Survivors that show code to remove
 
-A proposed amendment of [ADR-0062](/adr/0062-nightly-mutation-floor/), for the Operator's acceptance at merge, on the
+An amendment of [ADR-0062](/adr/0062-nightly-mutation-floor/), accepted by the Operator on #824, on the
 K5::Custodian guidance of 2026-12-20: "Challenge necessity before improving enforcement."
 
 - **A fourth outcome.** Reading a surviving mutant may show that the distinction it mutates is unnecessary, the code
