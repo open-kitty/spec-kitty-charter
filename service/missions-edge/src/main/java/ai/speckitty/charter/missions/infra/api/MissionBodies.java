@@ -14,6 +14,7 @@ import ai.speckitty.charter.api.model.MissionSubstepDelegation;
 import ai.speckitty.charter.api.model.MissionSubstepDelegationCandidate;
 import ai.speckitty.charter.api.model.MissionSubstepInput;
 import ai.speckitty.charter.api.model.MissionType;
+import ai.speckitty.charter.api.model.RequirementKind;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.transport.HeaderNames;
 import ai.speckitty.charter.missions.application.Fingerprinted;
@@ -77,6 +78,9 @@ final class MissionBodies {
                         type.requiresSubstantiveSpec(),
                         type.expectedOutputArtifacts().stream()
                                 .map(MissionBodies::output)
+                                .toList(),
+                        type.requirementKinds().stream()
+                                .map(MissionBodies::requirementKind)
                                 .toList(),
                         view.steps().stream()
                                 .map(step -> new MissionStepSummary(
@@ -249,6 +253,14 @@ final class MissionBodies {
                         artifact.pathPattern(),
                         artifact.blocking())
                 .templatePath(artifact.templatePath().orElse(null));
+    }
+
+    /** A requirement kind as declared: its term as the file writes it, a pack-qualified one kept qualified. */
+    private static RequirementKind requirementKind(ai.speckitty.charter.missions.domain.RequirementKind kind) {
+        return new RequirementKind(
+                kind.prefix(),
+                kind.term().toString(),
+                RequirementKind.CoverageEnum.fromValue(kind.coverage().token()));
     }
 
     private static MissionPathConventions conventions(PathConventions conventions) {

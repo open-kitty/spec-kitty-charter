@@ -1,5 +1,5 @@
 summary: >-
-  Mission type software-dev of open-packs a2a9379 in the envelope: 8 steps, then 5 on-demand steps, then its 4 skeletons, each linked to its read.
+  Mission type software-dev of open-packs a2a9379 in the envelope, with the 4 requirement kinds ADR-0092 gives it (Open Packs declares them later), its 8 steps, then 5 on-demand steps, then its 4 skeletons, each linked to its read.
 value:
   kind: mission_type
   id: software-dev
@@ -47,6 +47,19 @@ value:
         artifactClass: runtime
         pathPattern: lint-report.json
         blocking: false
+    requirementKinds:
+      - prefix: FR
+        term: term:spec-kitty-core/functional-requirement
+        coverage: gated
+      - prefix: NFR
+        term: term:spec-kitty-core/non-functional-requirement
+        coverage: untracked
+      - prefix: C
+        term: term:spec-kitty-core/constraint
+        coverage: untracked
+      - prefix: SC
+        term: term:spec-kitty-core/success-criterion
+        coverage: reported
     steps:
       - id: discovery
         title: 'Discovery & Research'

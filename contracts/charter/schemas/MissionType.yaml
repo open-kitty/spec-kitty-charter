@@ -14,6 +14,7 @@ required:
   - description
   - requiresSubstantiveSpec
   - expectedOutputArtifacts
+  - requirementKinds
   - steps
   - skeletons
 properties:
@@ -63,6 +64,16 @@ properties:
     x-source:
       path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/MissionType.java
       symbol: MissionType.expectedOutputArtifacts
+  requirementKinds:
+    type: array
+    description: >-
+      The requirement kinds the mission type declares, in stored order; empty when it declares none, which means its
+      Missions have no requirement IDs, never a default set.
+    items:
+      $ref: RequirementKind.yaml
+    x-source:
+      path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/MissionType.java
+      symbol: MissionType.requirementKinds
   steps:
     type: array
     description: >-

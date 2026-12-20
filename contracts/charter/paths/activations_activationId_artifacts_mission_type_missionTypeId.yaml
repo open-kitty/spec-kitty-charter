@@ -46,7 +46,7 @@ get:
           schema:
             $ref: ../schemas/Artifact.yaml
           examples:
-            software-dev:
+            research:
               $ref: ../examples/Artifact.activation-mission-type.yaml
     '400':
       $ref: ../../_shared/responses/Problem.yaml
