@@ -11,6 +11,27 @@ pull request assembles into the top version section (`changes/README.md`, ADR-00
 
 ## 0.2.0-rc.7
 
+What changes for a consumer of the charter contract:
+
+- **Mission types declare their requirement kinds.** A mission type can say which requirement ID prefixes its
+  specifications use, which glossary term defines each, and whether coverage of that kind is gated, reported or
+  untracked. The mission-type reads answer them as `requirementKinds` (ADR-0092). An empty list means the type has
+  none, never a cue to fall back to a built-in set.
+- **Wrapper skills describe their invocation as structure.** `expandsTo` names either a command of the instrument that
+  consumes the skill or any program, with a list of arguments, in place of the `target` and `args` strings. Charter
+  describes the invocation; it never runs it.
+- **Agent profiles lose `excluding` and own their `schemaVersion`.** The field `excluding`, recorded but never applied,
+  is removed; a specialization drops an inherited value by declaring the field without it. A profile's
+  `schemaVersion` is no longer inherited, and an enhancer written at another schema version is no longer refused.
+- **A built-in pack is read-only on every write.** Writes of single artifacts and relationships into a built-in pack
+  are now refused with `409 registration_conflict`, as whole-pack writes already were.
+
+To move from `0.2.0-rc.6`: regenerate your client from this contract, or take the one published with it, because a
+client generated from `0.2.0-rc.6` cannot parse the agent profiles and mission types this release answers; pair it with
+a service of `0.1.0-rc.7` or later. Re-register any stored pack whose agent profiles still write `excluding`. Read
+`consumerCommand` or `program` with `arguments` instead of `target` and `args`. Change a built-in pack only by
+replacing its files. Core 4.0.0 stays qualified against service `0.1.0-rc.6` with client `0.2.0rc6` only.
+
 The seventh release candidate, cut together with the service release candidate `0.1.0-rc.7`, which bundles it and
 the packs contract `0.1.0-rc.4`, cut in the same pull request. It collects the 5 changes made since `0.2.0-rc.6`. The
 `### Breaking` below lists what breaks a consumer of `0.2.0-rc.6`. A client generated from `0.2.0-rc.6` or earlier

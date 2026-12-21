@@ -16,6 +16,16 @@ while the major is 0 a minor may break and a patch may not, and a minor bump ove
 
 ## 0.1.0-rc.4
 
+What changes for a pack author or a reader of packs:
+
+- **A mission type may declare its requirement kinds** (`requirement_kinds`): each kind's ID prefix, the glossary
+  term that defines it and how its coverage is treated (`gated`, `reported` or `untracked`). Leave it out for none; an
+  empty list is refused (ADR-0092).
+- **A wrapper skill's `expands_to` is structured:** a `consumer_command` (with an optional `instrument`) or a
+  `program`, with optional `arguments`. `target` and `args` are gone, and a pack that writes them is refused.
+- **An agent profile no longer takes `excluding`:** a profile that writes it is refused. Remove the key and
+  re-register any pack stored with it.
+
 The fourth release candidate, cut together with the charter contract release candidate `0.2.0-rc.7` and the
 service release candidate `0.1.0-rc.7`, which bundles it. It collects the changes made since `0.1.0-rc.3`. The
 `### Breaking` below lists what breaks against `0.1.0-rc.3`; a consumer that moves its pin from that candidate
