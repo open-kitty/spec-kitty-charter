@@ -28,9 +28,6 @@ name: service-release
 # who can publish (required before the first final tag, while a release candidate may be tagged before it: operator
 # ruling, 2026-11-25).
 #
-# The build it calls (service.yml) also checks out spec-kitty-open-packs at the commit pinned in gradle.properties
-# (openPacksRef) to sync packs/internal and packs/qa for governance; no test reads it, and it is never part of an asset.
-#
 # A manual run (workflow_dispatch) is a rehearsal: it judges the chosen ref under the tag it is given, builds the
 # assets and uploads them as the workflow artifact `service-release`. It never creates a release; on a ref whose
 # version is not that tag's it shows the refusal. service.yml rehearses the gate and the asset set on every change
