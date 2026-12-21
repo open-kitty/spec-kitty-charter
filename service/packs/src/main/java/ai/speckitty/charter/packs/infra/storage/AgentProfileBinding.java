@@ -7,7 +7,6 @@ import ai.speckitty.charter.profiles.domain.AgentProfileIdentifier;
 import ai.speckitty.charter.profiles.domain.ArtifactReference;
 import ai.speckitty.charter.profiles.domain.Collaboration;
 import ai.speckitty.charter.profiles.domain.DirectiveReference;
-import ai.speckitty.charter.profiles.domain.Exclusion;
 import ai.speckitty.charter.profiles.domain.ModeDefault;
 import ai.speckitty.charter.profiles.domain.Performer;
 import ai.speckitty.charter.profiles.domain.SelfReviewStep;
@@ -95,8 +94,7 @@ enum AgentProfileBinding implements KindBinding<AgentProfileDso, AgentProfile> {
                         context.filePatterns(),
                         context.domainKeywords(),
                         context.writingStyle(),
-                        context.complexityPreference()))
-                .excluding(dso.excluding().map(AgentProfileBinding::exclusion));
+                        context.complexityPreference()));
         builder.role(dso.role());
         dso.altRoles().forEach(builder::altRole);
         dso.capabilities().forEach(builder::capability);
@@ -167,8 +165,7 @@ enum AgentProfileBinding implements KindBinding<AgentProfileDso, AgentProfile> {
                 artifactRefs(profile.styleguideReferences()),
                 profile.selfReviewSteps().stream()
                         .map(step -> new AgentProfileDso.SelfReviewStep(step.name(), step.command(), step.gate()))
-                        .toList(),
-                profile.excluding().map(AgentProfileBinding::excluding));
+                        .toList());
     }
 
     /** An integer field as the domain holds it; a value beyond {@code int} has no domain counterpart. */
@@ -190,19 +187,5 @@ enum AgentProfileBinding implements KindBinding<AgentProfileDso, AgentProfile> {
         return refs.stream()
                 .map(ref -> new AgentProfileDso.ArtifactRef(ref.id(), ref.rationale()))
                 .toList();
-    }
-
-    private static Exclusion exclusion(AgentProfileDso.Excluding excluding) {
-        return switch (excluding) {
-            case AgentProfileDso.Excluding.Fields fields -> new Exclusion.WholeFields(fields.fields());
-            case AgentProfileDso.Excluding.Values values -> new Exclusion.FieldValues(values.values());
-        };
-    }
-
-    private static AgentProfileDso.Excluding excluding(Exclusion exclusion) {
-        return switch (exclusion) {
-            case Exclusion.WholeFields fields -> new AgentProfileDso.Excluding.Fields(fields.fields());
-            case Exclusion.FieldValues values -> new AgentProfileDso.Excluding.Values(values.values());
-        };
     }
 }

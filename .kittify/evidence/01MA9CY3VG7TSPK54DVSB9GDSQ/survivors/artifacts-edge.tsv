@@ -1,0 +1,7 @@
+artifacts-edge {'KILLED': 125, 'SURVIVED': 3, 'NO_COVERAGE': 3}
+SURVIVED	RoutingCatalogBodies	effective	159	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	RoutingCatalogBodies	effective	160	VoidMethodCallMutator	removed call to ai/speckitty/charter/api/model/EffectiveRoutingCatalogRead::setConditionallyOverriddenBy
+NO_COVERAGE	EffectiveBodies	&lt;init&gt;	82	MathMutator	Replaced integer subtraction with addition
+NO_COVERAGE	EffectiveBodies	skill	187	VoidMethodCallMutator	removed call to ai/speckitty/charter/api/model/EffectiveSkillRead::setConditionallyOverriddenBy
+SURVIVED	EffectiveBodies	skill	192	VoidMethodCallMutator	removed call to ai/speckitty/charter/api/model/EffectiveSkillRead::setNode
+SURVIVED	EffectiveBodies	suggestion	293	VoidMethodCallMutator	removed call to java/util/Optional::ifPresent

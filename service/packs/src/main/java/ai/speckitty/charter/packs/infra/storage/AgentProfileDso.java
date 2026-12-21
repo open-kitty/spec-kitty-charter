@@ -1,10 +1,7 @@
 package ai.speckitty.charter.packs.infra.storage;
 
 import ai.speckitty.charter.kernel.domain.guidance.ApplicabilityCondition;
-import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -43,7 +40,6 @@ import java.util.Optional;
  * @param toolguideReferences the {@code toolguide-references}, in authored order
  * @param styleguideReferences the {@code styleguide-references}, in authored order
  * @param selfReviewSteps the {@code steps} of the {@code self-review-protocol}, in authored order
- * @param excluding the {@code excluding}, when declared
  */
 record AgentProfileDso(
         String profileId,
@@ -70,8 +66,7 @@ record AgentProfileDso(
         List<ArtifactRef> tacticReferences,
         List<ArtifactRef> toolguideReferences,
         List<ArtifactRef> styleguideReferences,
-        List<SelfReviewStep> selfReviewSteps,
-        Optional<Excluding> excluding) {
+        List<SelfReviewStep> selfReviewSteps) {
 
     /**
      * Checks that the required fields are present and copies the lists.
@@ -101,7 +96,6 @@ record AgentProfileDso(
      * @param toolguideReferences the toolguide references
      * @param styleguideReferences the styleguide references
      * @param selfReviewSteps the self-review steps
-     * @param excluding the exclusion
      */
     AgentProfileDso {
         Objects.requireNonNull(profileId, "profileId");
@@ -129,7 +123,6 @@ record AgentProfileDso(
         toolguideReferences = List.copyOf(toolguideReferences);
         styleguideReferences = List.copyOf(styleguideReferences);
         selfReviewSteps = List.copyOf(selfReviewSteps);
-        Objects.requireNonNull(excluding, "excluding");
     }
 
     /**
@@ -309,44 +302,6 @@ record AgentProfileDso(
             Objects.requireNonNull(name, "name");
             Objects.requireNonNull(command, "command");
             Objects.requireNonNull(gate, "gate");
-        }
-    }
-
-    /** The {@code excluding}, in one of its two forms. */
-    sealed interface Excluding {
-
-        /**
-         * The list form.
-         *
-         * @param fields the field names, in authored order
-         */
-        record Fields(List<String> fields) implements Excluding {
-            /**
-             * Copies the list.
-             *
-             * @param fields the field names
-             */
-            public Fields {
-                fields = List.copyOf(fields);
-            }
-        }
-
-        /**
-         * The map form: an open map, kept as data with its key order.
-         *
-         * @param values the values per field name
-         */
-        record Values(Map<String, List<String>> values) implements Excluding {
-            /**
-             * Copies the map and its lists, keeping the key order.
-             *
-             * @param values the values per field name
-             */
-            public Values {
-                Map<String, List<String>> copy = new LinkedHashMap<>();
-                values.forEach((field, removed) -> copy.put(field, List.copyOf(removed)));
-                values = Collections.unmodifiableMap(copy);
-            }
         }
     }
 }

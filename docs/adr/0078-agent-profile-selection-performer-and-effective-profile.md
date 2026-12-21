@@ -2,8 +2,8 @@
 title: "ADR-0078: A role selects its profile, a profile names its performer, and the effective profile is resolved"
 description: "Slice G: profile selection by role under an activation and per step, role pins, the human performer, the effective profile with lineage, and the enhancement drop refusal."
 doc_status: active
-updated: 2026-12-16T00:00:00Z
-decision_status: Accepted, with Amendments 2026-11-26 to decisions 5 and 6 on agent-profile references (#673)
+updated: 2026-12-20T00:00:00Z
+decision_status: Accepted, with Amendments 2026-11-26 to decisions 5 and 6 on agent-profile references (#673); Amendments 2026-12-20 to decisions 5 to 7 (schema-version is the profile's own, accepted by the operator 2026-12-20; excluding retired, accepted by the operator 2026-12-20)
 decision_date: '2026-11-14'
 type: ADR
 kind: ADR
@@ -58,6 +58,38 @@ It **amends**, each with a dated note where it stands:
   agent-performed, and the two reserved codes are raised;
 - [ADR-0069](/adr/0069-a-profile-has-one-primary-role-and-optional-alt-roles/) decision 4: the order of its steps 1
   to 4 as ruled, and no fallback for `operator` (step 5).
+
+**Amendments 2026-12-20.** Three operator rulings of 2026-12-20, each given in the Cloud Kitty Root Dispatcher session
+and relayed by the Root Dispatcher to the session of the mission `storage-profile-guarantees-01MA9NHX` (Operation
+Canary, disposition 6), which wrote this record. The operator then accepted the `schema-version` amendment in that
+session on 2026-12-20 ("Accept the schema-version amendment"), and confirmed the retirement of `excluding` there too
+(D15, confirmed in answer to the mission session's question). The F5 ruling stands on the relay.
+
+- **`schema-version` is the profile's own** (ruling on finding F4; accepted by the operator on 2026-12-20 in the
+  mission's session). It takes no part in
+  inheritance along `specializes_from` or in the enhancement loss check, as the identity fields do not. The ruling's
+  rationale: `schema-version` describes the representation of an authored artefact; each artefact is interpreted by
+  its own schema, and composition concerns domain content, not serialization metadata. Decisions 5 and 6 are amended
+  where they stand. No taxonomy, compatibility path or metadata inheritance is added: the field joins the identity
+  fields' treatment in the one field table.
+- **`excluding` had no operational effect** (ruling on finding F5). No resolution applied it (the contract's
+  `AgentProfile.excluding`: "recorded as written and never applied"; ADR-0032, the design the domain deferred to, never
+  mentions it), its description gave the profile it enhances as its target, and decision 7 refused it on every
+  enhancer: its stated applicability and that prohibition left it no use. The operator ruled: "Keep "excluding" inert.
+  Do not introduce exclusion or removal semantics within this Mission. [...] Consider retirement of the field as a
+  legitimate alternative. Its presence in the existing schema does not establish a requirement for its future
+  implementation." The F4 ruling had also made it the profile's own and never inherited; that ruling is moot now.
+- **`excluding` is retired** (Keystone decision D15, accepted by the operator: "Accept D15, retire excluding", relayed, then confirmed
+  in the mission's session on 2026-12-20; the
+  assessment is Charter PR #822, section 14). The field is removed from the packs schema, the contract
+  (`AgentProfile.excluding`, `AgentProfileExcluding`, `AgentProfileFieldValues`), the domain and decision 7's refusal
+  path, with no reader of the old shape: a profile that writes it is refused as an unknown key (ADR-0036). Its purpose,
+  shedding inherited content, is met by decision 6 (a declared field replaces the inherited one), and decision 5
+  forbids it on the enhancement axis. Outside the service, only core's union resolver uses it: it
+  applies `excluding` to profile files on disk (`_apply_excluding`), in the engine Saving Grace deletes; nothing in core
+  reads the contract's `excluding` types. The break ships on the contract's 0.2 line (operator, 2026-12-20,
+  relayed), with a `### Breaking` fragment that names the clients it breaks (ADR-0022). Decision 7 and the alternative "Remove `excluding` from the profile schema" are amended where
+  they stand.
 
 Extended by [ADR-0088](/adr/0088-a-charter-is-consulted-without-a-mission/) (accepted 2026-12-16): an actor may state the agent profile it acts as when it consults a Charter, with or without a mission. The profile's governance walk here is the walk the consultation uses for that part, over a profile in force only. Stating a profile selects nothing and verifies no role: profile selection for a step stays as decided here.
 
@@ -160,6 +192,8 @@ Extended by [ADR-0088](/adr/0088-a-charter-is-consulted-without-a-mission/) (acc
      An enhancer is a complete profile.
    - Its identity fields are its own and never merged: `profile-id`, `name`, `purpose`, `role`, `alt-roles`,
      `performer`, `routing-priority`.
+     *Amended 2026-12-20 (operator ruling on F4, accepted; see Status): its `schema-version` is its own
+     too, and is never merged or checked for a loss.*
    - Every other top-level field it declares replaces the enhanced profile's. The replacement is refused when it
      loses base content: a list item missing (in any order), an object sub-field missing (recursively), or a scalar
      changed. The approved scenario stands as written, and PR-CHARTER-REFUSAL-001 is wired.
@@ -172,13 +206,14 @@ Extended by [ADR-0088](/adr/0088-a-charter-is-consulted-without-a-mission/) (acc
      reference of the enhanced profile names its own pack's artifact, so an enhancer of another pack keeps it by
      writing it qualified with that pack (`built-in::DIRECTIVE_001`); written bare, it names the enhancer's own pack
      and drops it. An `excluding` value under one of those lists' keys is compared by what it names too, and is judged
-     as a reference.*
+     as a reference.* *Amended 2026-12-20: `excluding` is retired (decision 7; see Status).*
 6. **R8 is a contract operation: the effective profile is merged, then inherited** *(operator, D6; differs from the
    recommendation)*.
    - `getEffectiveAgentProfile` answers the effective profile. Each profile on the in-force `specializes_from` chain
      is merged with its own in-force enhancers (decision 5), and the chain is then folded root to leaf by per-field
      replacement: a top-level field the descendant declares replaces the ancestor's, and a field it leaves absent is
-     inherited. Identity fields are never inherited.
+     inherited. Identity fields are never inherited. *Amended 2026-12-20 (operator ruling on F4,
+     accepted; see Status): nor is `schema-version`.*
    - The answer gains the required `lineage`: the in-force ancestors, nearest first, each `{id, pack, depth}`, empty
      for a root. It comes from the governance walk's lineage step, extended once with the ordered chain; there is no
      second `specializes_from` traversal.
@@ -191,7 +226,9 @@ Extended by [ADR-0088](/adr/0088-a-charter-is-consulted-without-a-mission/) (acc
      what it named where it was written (ADR-0053 decision 7).*
 7. **`excluding` on an enhancer is a declared drop** *(operator, D7)*. A non-empty `excluding` on a profile that
    enhances another is refused with `profile_enhancement_drops_field`, naming `excluding`. On any other profile it stays
-   as authored. Removing the field from the schema is left to a later model pass.
+   as authored. *Amended 2026-12-20 (operator, accepting Keystone decision D15; see Status): `excluding` is retired from
+   the packs schema, the contract and the domain, and this refusal path with it. A profile that writes it is refused as
+   an unknown key.*
 8. **Records and delivery.** One pull request into `main`, held until slice F landed, then replayed onto it. The
    contract break ships in a 0.x minor (ADR-0022): one `### Breaking` fragment (`sentinel` to `performer`, and the
    effective profile's meaning) and `### Added` and `### Changed` fragments for the reads, codes and rules.
@@ -299,7 +336,8 @@ The recommendation. Not chosen *(operator, D6)*.
 
 ### Remove `excluding` from the profile schema
 
-Not chosen *(operator, D7)*: nobody has ruled on the field, and removing it widens this slice.
+Not chosen *(operator, D7)*: nobody has ruled on the field, and removing it widens this slice. *Amended 2026-12-20:
+chosen later, when the operator accepted Keystone decision D15 (see Status).*
 
 ## References
 

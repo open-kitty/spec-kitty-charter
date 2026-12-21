@@ -54,7 +54,7 @@ post:
       $ref: ../responses/PackNotFound.yaml
     '409':
       description: >-
-        The registration conflicts with the pack's current state: registration_conflict, a duplicate id; or
+        The registration conflicts with the pack's current state: registration_conflict, a duplicate id or the pack is built-in, which is read-only (ADR-0065 D3); or
         governance_policy_violation, a write the mutability level of the pack that owns the artifact does not permit (ADR-0012).
       headers:
         Charter-Contract-Version:

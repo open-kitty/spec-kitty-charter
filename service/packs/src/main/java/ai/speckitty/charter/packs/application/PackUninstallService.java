@@ -3,13 +3,13 @@ package ai.speckitty.charter.packs.application;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.kernel.transport.PreconditionException;
 import ai.speckitty.charter.packs.domain.ConfiguredPack;
 import ai.speckitty.charter.packs.domain.ImpactCheck;
 import ai.speckitty.charter.packs.domain.PackCompositionFacts;
+import ai.speckitty.charter.packs.domain.ReadOnlyLevel;
 import java.nio.file.Path;
 import java.util.LinkedHashSet;
 import java.util.Objects;
@@ -134,11 +134,8 @@ public final class PackUninstallService {
         StagedPackViews.Session session = views.session();
         StagedPackViews.View stored = session.stored();
         ConfiguredPack configured = configuredOf(stored, name);
-        if (configured.level() == PackLevel.BUILT_IN) {
-            throw new CharterRefusal(
-                    RefusalCode.REGISTRATION_CONFLICT,
-                    "A built-in pack is read-only; only org and project packs are removed.");
-        }
+        // ADR-0065 D3: a whole-pack removal does not consult the mutability check, so it judges the shared rule itself.
+        ReadOnlyLevel.require(configured.level(), ReadOnlyLevel.Write.REMOVED);
         store.requireRemovable(name);
         PackRevision revision = RemovalPrecondition.require(store, name, ifMatch, trail);
         Optional<PackDescriptor> descriptor = descriptorOf(stored, name);

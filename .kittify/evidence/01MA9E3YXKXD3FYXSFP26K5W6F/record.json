@@ -1,0 +1,8 @@
+{
+  "event": "completed",
+  "invocation_id": "01MA9E3YXKXD3FYXSFP26K5W6F",
+  "completed_at": "2026-12-20T10:02:11.856306+00:00",
+  "outcome": "done",
+  "closed_by": "agent",
+  "evidence_ref": ".kittify/evidence/01MA9CZG7MYJA9C2TCZAXVC5CR/install-walkthrough.md"
+}

@@ -204,6 +204,14 @@ fail the check too.
 **Narrowing a run.** `service/packs/pit-targets.init.gradle` narrows PIT to the classes and tests named with
 `-Dpit.classes` and `-Dpit.tests`, for one work package's classes; its header has the full command. A narrowed run is
 not a floor measurement: it skips `checkMutationFloors`, and the `floors.json` left from an earlier run may be stale.
+This is the targeted run an undertaking may make (charter, "How work lands"; ADR-0062 amendment of 2026-12-20): name
+the classes the work changes or a review needs evidence about (never a wildcard or a mutation group: at its widest
+that is a whole-module run without its floor check), state the exact command in the pull request and where the triage
+is recorded, and triage each surviving mutant in
+`build/reports/pitest` in ADR-0062 decision 7's order before relying on it. A survivor may also show that the code it
+mutates is unnecessary or misplaced; then simplify, remove or move the code (ADR-0062, amendment of 2026-12-20
+"survivors that show code to remove"). A survivor of a module-scoped run may be
+killed by another module's tests: read it, do not count it.
 
 **The mutation run.** `.github/workflows/mutation-testing.yml` runs on its schedule and on `workflow_dispatch` only;
 the schedule is the operator's to set. PIT runs in nine shards, each on its own runner with a 120-minute timeout, 110
@@ -359,8 +367,8 @@ Where the gate still differs from ADR-0036, on purpose and only towards false re
   profile), not path for path, because the store writes a new
   artefact at the pack root; any written file nothing pairs with fails the gate;
 - an absent field is not yet treated as its schema default;
-- the open maps are listed per kind in `MeaningComparator` (styleguide `tooling` and `structural_lint_config`, agent-profile
-  `excluding`), not derived from the schemas; a kind that brings an open map adds it there.
+- the open maps are listed per kind in `MeaningComparator` (styleguide `tooling` and `structural_lint_config`, guard
+  `config_schema`, policy `artifacts`), not derived from the schemas; a kind that brings an open map adds it there.
 
 The report, per kind and per file, is written per example pack to
 `service/pack-validation/build/reports/whole-pack/<pack>.md`. CI runs the gate

@@ -21,6 +21,12 @@ The work toward the next candidate (`0.1.0-rc.4`) or the final `0.1.0`, after th
 
 ### Breaking
 
+- `agent-profile.schema.json`: `excluding` is removed, with no reader of the old shape: a profile that writes it is
+  refused as an unknown key (ADR-0036). It was never applied, and an enhancer that declared one was refused; a
+  specialization drops an inherited value by declaring the field without it (ADR-0078 decision 6). The Operator accepted
+  its retirement on 2026-12-20 (Keystone decision D15; ADR-0078 decision 7 as amended). A pack already stored with `excluding` on an
+  agent profile no longer reads, and is re-registered without it; no profile on Open Packs main or in its released
+  archives writes it.
 - `skill.schema.json`: a wrapper skill's `expands_to` holds exactly one of `consumer_command` (a command of the
   instrument that consumes the skill, with an optional `instrument` naming it) or `program` (any program), and an
   optional `arguments` list of opaque items. `target` (`builtin:<name>` or `cli:spec-kitty <args>`) and `args` are

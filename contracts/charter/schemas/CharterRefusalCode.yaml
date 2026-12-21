@@ -38,8 +38,9 @@ description: >-
   and action_not_found by the step reads for a step the type does not hold, since a step is
   the action action:<type>/<step>. The references read of a mission_type answers mission_type_not_found as the
   not-found code of its kind. skeleton_not_found (404) is answered by the
-  skeleton reads for a name that does not decode to a skeleton of the type. pack_level_mismatch is no longer raised: no operation
-  loads and judges a pack's level any more. drg_schema_error is raised as a violation code of a refused
+  skeleton reads for a name that does not decode to a skeleton of the type. pack_level_mismatch is no longer raised: no
+  operation refuses a pack for declaring a level other than the one asked for any more (a built-in pack's read-only
+  level is refused registration_conflict, ADR-0065 D3). drg_schema_error is raised as a violation code of a refused
   registration (validation_failed), as the definition of raised below counts it: a graph document (a root
   *.graph.yaml shard or drg/fragment.yaml) that cannot be read, breaks its schema or breaks a graph rule (a
   fragment node whose body_path leaves the pack root, #254) is a violation per fault at its pack-relative file, and a registration lists every such fault beside the pack's other faults, not the first
@@ -1248,8 +1249,8 @@ x-refusal:
         otherwise: 500
     description: >-
       an agent profile that enhances another would drop part of it: a list item, a sub-field or a value of a top-level
-      field it declares is missing or changed, or it declares a non-empty excluding (rulings D5 and D7, #380). Identity
-      fields are the enhancer's own and never merged. The detail names the enhancing pack first and the field. A write
+      field it declares is missing or changed (ruling D5, #380). Identity fields and the schema version are the
+      enhancer's own and never merged. The detail names the enhancing pack first and the field. A write
       judged over the closures its pack joins answers 422; a read of content stored before the rule answers 500, the
       stored packs being at fault
   routing_catalog_not_in_force:

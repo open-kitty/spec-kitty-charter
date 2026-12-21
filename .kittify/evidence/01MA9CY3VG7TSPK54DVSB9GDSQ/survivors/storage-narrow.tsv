@@ -1,0 +1,71 @@
+packs {'KILLED': 312, 'SURVIVED': 52, 'NO_COVERAGE': 18, 'TIMED_OUT': 4}
+SURVIVED	PackCommitStore	create	763	VoidMethodCallMutator	removed call to ai/speckitty/charter/packs/infra/storage/PackCommitStore::deleteTree
+SURVIVED	PackCommitStore	create	764	VoidMethodCallMutator	removed call to ai/speckitty/charter/packs/infra/storage/PackCommitStore::discard
+SURVIVED	PackCommitStore	create	767	VoidMethodCallMutator	removed call to ai/speckitty/charter/packs/infra/storage/PackCommitStore::deleteTree
+SURVIVED	PackCommitStore	create	768	VoidMethodCallMutator	removed call to ai/speckitty/charter/packs/infra/storage/PackCommitStore::discard
+SURVIVED	PackCommitStore	discard	647	VoidMethodCallMutator	removed call to ai/speckitty/charter/packs/infra/storage/PackCommitStore$HistoryWrite::discard
+SURVIVED	PackCommitStore	hideStaleAsides	888	MathMutator	Replaced bitwise OR with AND
+SURVIVED	PackCommitStore	hideStaleAsides	888	NegateConditionalsMutator	negated conditional
+SURVIVED	PackCommitStore	hideStaleAsides	890	BooleanFalseReturnValsMutator	replaced boolean return with false for ai/speckitty/charter/packs/infra/storage/PackCommitStore::hideStaleAsides
+NO_COVERAGE	PackCommitStore	hideStaleAsides	884	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/packs/infra/storage/PackCommitStore::hideStaleAsides
+SURVIVED	PackCommitStore	hideStaleAsides	890	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/packs/infra/storage/PackCommitStore::hideStaleAsides
+NO_COVERAGE	PackCommitStore	isEmptyDirectory	337	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/packs/infra/storage/PackCommitStore::isEmptyDirectory
+SURVIVED	PackCommitStore	lambda$swapBracketed$0	740	VoidMethodCallMutator	removed call to ai/speckitty/charter/packs/application/PackWriteGeneration::moved
+NO_COVERAGE	PackCommitStore	lambda$writableRoot$0	528	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/packs/infra/storage/PackCommitStore::lambda$writableRoot$0
+NO_COVERAGE	PackCommitStore	moveOver	820	VoidMethodCallMutator	removed call to java/lang/Exception::addSuppressed
+SURVIVED	PackCommitStore	place	456	EmptyObjectReturnValsMutator	replaced return value with Collections.emptyList for ai/speckitty/charter/packs/infra/storage/PackCommitStore::place
+NO_COVERAGE	PackCommitStore	placeBracketed	785	VoidMethodCallMutator	removed call to ai/speckitty/charter/packs/infra/storage/PackCommitStore::release
+NO_COVERAGE	PackCommitStore	replaceWhole	671	VoidMethodCallMutator	removed call to ai/speckitty/charter/packs/infra/storage/PackCommitStore::deleteTree
+NO_COVERAGE	PackCommitStore	replaceWhole	672	VoidMethodCallMutator	removed call to ai/speckitty/charter/packs/infra/storage/PackCommitStore::discard
+SURVIVED	PackCommitStore	replaceWhole	676	VoidMethodCallMutator	removed call to ai/speckitty/charter/packs/infra/storage/PackCommitStore::discard
+NO_COVERAGE	PackCommitStore	restoreInterruptedSwap	857	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/packs/infra/storage/PackCommitStore::restoreInterruptedSwap
+SURVIVED	PackCommitStore	restoreInterruptedSwap	861	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/packs/infra/storage/PackCommitStore::restoreInterruptedSwap
+SURVIVED	PackCommitStore	underPackLock	544	VoidMethodCallMutator	removed call to java/util/Optional::ifPresent
+SURVIVED	StorageRootLocations	all	168	VoidMethodCallMutator	removed call to java/util/List::sort
+SURVIVED	StorageRootLocations	hideStale	297	NegateConditionalsMutator	negated conditional
+SURVIVED	StorageRootLocations	hideStale	297	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/packs/infra/storage/StorageRootLocations::hideStale
+NO_COVERAGE	StorageRootLocations	ifUnlocked	263	VoidMethodCallMutator	removed call to ai/speckitty/charter/packs/infra/storage/StorageRootLocations::warnUnrepaired
+SURVIVED	StorageRootLocations	ifUnlocked	266	VoidMethodCallMutator	removed call to java/util/concurrent/locks/ReentrantLock::unlock
+NO_COVERAGE	StorageRootLocations	ifUnlocked	264	EmptyObjectReturnValsMutator	replaced return value with Optional.empty for ai/speckitty/charter/packs/infra/storage/StorageRootLocations::ifUnlocked
+SURVIVED	StorageRootLocations	lambda$all$4	168	BooleanTrueReturnValsMutator	replaced Boolean return with True for ai/speckitty/charter/packs/infra/storage/StorageRootLocations::lambda$all$4
+SURVIVED	StorageRootLocations	lambda$directoryOf$0	413	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/packs/infra/storage/StorageRootLocations::lambda$directoryOf$0
+SURVIVED	StorageRootLocations	lambda$hideStale$0	296	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/packs/infra/storage/StorageRootLocations::lambda$hideStale$0
+NO_COVERAGE	StorageRootLocations	lambda$mayRestore$0	310	NegateConditionalsMutator	negated conditional
+SURVIVED	StorageRootLocations	lambda$mayRestore$0	310	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/packs/infra/storage/StorageRootLocations::lambda$mayRestore$0
+SURVIVED	StorageRootLocations	lambda$repairInterrupted$2	225	BooleanFalseReturnValsMutator	replaced Boolean return with False for ai/speckitty/charter/packs/infra/storage/StorageRootLocations::lambda$repairInterrupted$2
+SURVIVED	StorageRootLocations	lambda$repairInterrupted$2	225	BooleanTrueReturnValsMutator	replaced Boolean return with True for ai/speckitty/charter/packs/infra/storage/StorageRootLocations::lambda$repairInterrupted$2
+NO_COVERAGE	StorageRootLocations	levelIn	523	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/packs/infra/storage/StorageRootLocations::levelIn
+SURVIVED	StorageRootLocations	realDomain	367	VoidMethodCallMutator	removed call to java/util/concurrent/atomic/AtomicReference::set
+SURVIVED	StorageRootLocations	repairInterrupted	200	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	StorageRootLocations	restore	285	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	StorageRootLocations	restore	285	NegateConditionalsMutator	negated conditional
+SURVIVED	StorageRootLocations	restore	286	VoidMethodCallMutator	removed call to ai/speckitty/charter/packs/infra/storage/StorageRootLocations::warnUnrepaired
+SURVIVED	StorageRootLocations	restore	278	BooleanFalseReturnValsMutator	replaced boolean return with false for ai/speckitty/charter/packs/infra/storage/StorageRootLocations::restore
+SURVIVED	StorageRootLocations	restore	291	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/packs/infra/storage/StorageRootLocations::restore
+SURVIVED	StorageRootLocations	warnUnrepaired	315	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	StorageRootLocations	writableRoot	121	NullReturnValsMutator	replaced return value with null for ai/speckitty/charter/packs/infra/storage/StorageRootLocations::writableRoot
+SURVIVED	ScalarWriter	lambda$doubleQuoted$0	150	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	ScalarWriter	lambda$literal$0	50	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/packs/infra/storage/ScalarWriter::lambda$literal$0
+SURVIVED	ScalarWriter	lambda$plainSafe$0	117	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	ScalarWriter	lambda$plainSafe$0	117	NegateConditionalsMutator	negated conditional
+SURVIVED	ScalarWriter	lambda$plainSafe$0	117	BooleanTrueReturnValsMutator	replaced boolean return with true for ai/speckitty/charter/packs/infra/storage/ScalarWriter::lambda$plainSafe$0
+SURVIVED	ScalarWriter	lineBreakSuffix	84	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	ScalarWriter	literal	44	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	ScalarWriter	literal	62	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	ScalarWriter	plainSafe	114	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	ScalarWriter	plainSafe	117	NegateConditionalsMutator	negated conditional
+SURVIVED	ScalarWriter	plainSafe	122	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	ScalarWriter	plainSafe	122	NegateConditionalsMutator	negated conditional
+SURVIVED	ScalarWriter	printable	167	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	ScalarWriter	printable	167	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	ScalarWriter	printable	167	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	ScalarWriter	printable	167	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	ScalarWriter	printable	167	ConditionalsBoundaryMutator	changed conditional boundary
+SURVIVED	ScalarWriter	printable	167	ConditionalsBoundaryMutator	changed conditional boundary
+NO_COVERAGE	ScalarWriter	rereadsAsValue	130	NegateConditionalsMutator	negated conditional
+NO_COVERAGE	ScalarWriter	rereadsAsValue	130	NegateConditionalsMutator	negated conditional
+SURVIVED	ScalarWriter	write	26	ConditionalsBoundaryMutator	changed conditional boundary
+NO_COVERAGE	PackCommitStore$1	swap	172	VoidMethodCallMutator	removed call to ai/speckitty/charter/packs/infra/storage/PackCommitStore$1::swap
+NO_COVERAGE	PackCommitStore$1	swap	195	VoidMethodCallMutator	removed call to java/lang/Exception::addSuppressed
+SURVIVED	PackCommitStore$1	swap	201	VoidMethodCallMutator	removed call to ai/speckitty/charter/packs/infra/storage/PackCommitStore$SwapPhases::afterHide
+SURVIVED	PackCommitStore$HistoryWrite	discard	630	VoidMethodCallMutator	removed call to ai/speckitty/charter/packs/infra/storage/VersionHistoryStore::discard

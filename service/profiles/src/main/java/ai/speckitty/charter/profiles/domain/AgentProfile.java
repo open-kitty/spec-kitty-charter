@@ -12,7 +12,6 @@ import ai.speckitty.charter.kernel.validation.Constraints;
 import ai.speckitty.charter.kernel.validation.ModularRuleset;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -26,8 +25,8 @@ import org.jspecify.annotations.Nullable;
  * <p>It holds every field the schema declares. A field with a schema default is optional and empty when the profile
  * does not declare it, so a profile is written back as it was authored and no default is invented; the default it
  * stands for is named on each accessor. Lists keep their authored order and duplicates. Lineage is not a field: it is a
- * {@code specializes_from} edge of the pack's graph, and resolving {@code enhances}, {@code overrides} or
- * {@link #excluding()} is not done here (ADR-0032). Build one with {@link #builder()}.
+ * {@code specializes_from} edge of the pack's graph, and resolving {@code enhances} or {@code overrides} is not done
+ * here (ADR-0032). Build one with {@link #builder()}.
  */
 public final class AgentProfile implements CharterArtifact, RoleBearer, ModelBearer {
 
@@ -48,23 +47,13 @@ public final class AgentProfile implements CharterArtifact, RoleBearer, ModelBea
     /**
      * The rule text of a profile whose selection reference is no reference (#673): a pack it names is no pack id (the
      * schema's qualifier pattern does not cap its length), or it writes another kind than its list's (a stored or
-     * API-built profile, or an {@code excluding} value, which the schema does not pattern).
+     * API-built profile).
      */
     public static final String REFERENCES_WELL_FORMED =
-            "Each reference of an agent profile's directive, tactic, toolguide and styleguide references, operating"
-                    + " procedures and excluding values of those lists names its pack, when it names one, by a pack id of at most "
+            "Each reference of an agent profile's directive, tactic, toolguide and styleguide references and operating"
+                    + " procedures names its pack, when it names one, by a pack id of at most "
                     + PackIdentifier.MAX_LENGTH
                     + " characters, and writes no kind but its list's.";
-
-    /**
-     * The kind each tactic-like reference list's entries name, by the list's schema name (#673): the key an {@code
-     * excluding} declaration removes values of such a list under.
-     */
-    public static final Map<String, NodeKind> REFERENCE_LISTS = Map.of(
-            "directive-references", NodeKind.DIRECTIVE,
-            "tactic-references", NodeKind.TACTIC,
-            "toolguide-references", NodeKind.TOOLGUIDE,
-            "styleguide-references", NodeKind.STYLEGUIDE);
 
     /** The reserved role of a fallback profile (ADR-0068 decision 4); it never earns a role fit. */
     public static final String GENERIC_ROLE = RoleBearer.GENERIC;
@@ -130,7 +119,6 @@ public final class AgentProfile implements CharterArtifact, RoleBearer, ModelBea
     private final List<ArtifactReference> toolguideReferences;
     private final List<ArtifactReference> styleguideReferences;
     private final List<SelfReviewStep> selfReviewSteps;
-    private final Optional<Exclusion> excluding;
 
     private AgentProfile(Builder builder) {
         this.id = Objects.requireNonNull(builder.id, "id");
@@ -159,7 +147,6 @@ public final class AgentProfile implements CharterArtifact, RoleBearer, ModelBea
         this.toolguideReferences = List.copyOf(builder.toolguideReferences);
         this.styleguideReferences = List.copyOf(builder.styleguideReferences);
         this.selfReviewSteps = List.copyOf(builder.selfReviewSteps);
-        this.excluding = builder.excluding;
         RULES.guard(this);
     }
 
@@ -480,26 +467,16 @@ public final class AgentProfile implements CharterArtifact, RoleBearer, ModelBea
     }
 
     /**
-     * The {@code excluding} declaration, as authored, when declared.
-     *
-     * @return the exclusion, or empty
-     */
-    public Optional<Exclusion> excluding() {
-        return excluding;
-    }
-
-    /**
      * The references the profile writes in its selection data (ADR-0064 decision 11; #673): each {@code
      * directive-references} code, each {@code tactic-references}, {@code toolguide-references} and {@code
-     * styleguide-references} id, each {@code collaboration.operating-procedures} entry, and each {@code excluding} value
-     * under one of those lists' keys, in that order. Each names
+     * styleguide-references} id, and each {@code collaboration.operating-procedures} entry, in that order. Each names
      * an artifact of the kind its list implies, by its id: bare inside the profile's own pack, {@code <pack>::<id>}
      * across packs, or with the kind written out ({@code <pack>::directive:DIRECTIVE_001}). They are judged as every
      * other reference is, and mint no edge: {@link #derivedRelationships()} stays empty.
      *
      * <p>A profile holds no entry that is not such a reference: the pack schema refuses one in a list, and {@link
-     * #REFERENCES_WELL_FORMED} refuses the rest: a pack name over the pack-id cap, an {@code excluding} value that is
-     * none, and one that writes another kind than its list's (a stored or API-built profile).
+     * #REFERENCES_WELL_FORMED} refuses the rest: a pack name over the pack-id cap, and one that writes another kind than
+     * its list's (a stored or API-built profile).
      *
      * @return the references, duplicates removed, in the order written
      */
@@ -513,8 +490,7 @@ public final class AgentProfile implements CharterArtifact, RoleBearer, ModelBea
 
     /**
      * The entries of the profile's selection data, each with the kind its list names (#673), in the order {@link
-     * #writtenReferences()} gives, then each {@code excluding} value under a reference list's key ({@link
-     * #REFERENCE_LISTS}): the one place a reference list is mapped to its kind.
+     * #writtenReferences()} gives: the one place a reference list is mapped to its kind.
      *
      * @return the entries as written, duplicates kept
      */
@@ -527,14 +503,6 @@ public final class AgentProfile implements CharterArtifact, RoleBearer, ModelBea
         collaboration
                 .operatingProcedures()
                 .forEach(procedure -> entries.add(new SelectionEntry(NodeKind.PROCEDURE, procedure)));
-        if (excluding.orElse(null) instanceof Exclusion.FieldValues values) {
-            values.values().forEach((field, removed) -> {
-                NodeKind kind = REFERENCE_LISTS.get(field);
-                if (kind != null) {
-                    removed.forEach(value -> entries.add(new SelectionEntry(kind, value)));
-                }
-            });
-        }
         return List.copyOf(entries);
     }
 
@@ -651,7 +619,6 @@ public final class AgentProfile implements CharterArtifact, RoleBearer, ModelBea
         private final List<ArtifactReference> toolguideReferences = new ArrayList<>();
         private final List<ArtifactReference> styleguideReferences = new ArrayList<>();
         private final List<SelfReviewStep> selfReviewSteps = new ArrayList<>();
-        private Optional<Exclusion> excluding = Optional.empty();
 
         private Builder() {}
 
@@ -938,17 +905,6 @@ public final class AgentProfile implements CharterArtifact, RoleBearer, ModelBea
          */
         public Builder selfReviewStep(SelfReviewStep value) {
             this.selfReviewSteps.add(Objects.requireNonNull(value, "selfReviewStep"));
-            return this;
-        }
-
-        /**
-         * Sets the declared exclusion.
-         *
-         * @param value the exclusion, or empty when not declared
-         * @return this builder
-         */
-        public Builder excluding(Optional<Exclusion> value) {
-            this.excluding = Objects.requireNonNull(value, "excluding");
             return this;
         }
 

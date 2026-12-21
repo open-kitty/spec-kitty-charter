@@ -6,7 +6,6 @@ import ai.speckitty.charter.profiles.domain.AgentProfile;
 import ai.speckitty.charter.profiles.domain.ArtifactReference;
 import ai.speckitty.charter.profiles.domain.Collaboration;
 import ai.speckitty.charter.profiles.domain.DirectiveReference;
-import ai.speckitty.charter.profiles.domain.Exclusion;
 import ai.speckitty.charter.profiles.domain.ModeDefault;
 import ai.speckitty.charter.profiles.domain.SelfReviewStep;
 import ai.speckitty.charter.profiles.domain.Specialization;
@@ -22,7 +21,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The one table of an agent profile's top-level fields, as the schema names them, that both folds read: whether the
- * field is an identity field (ruling D5: never merged, never inherited), its value as a plain shape for the loss check,
+ * field is the profile's own (never merged, never inherited: the identity fields of ruling D5, {@code applicability},
+ * and since the amendment of 2026-12-20 {@code schema-version}), its value as a plain shape for the loss check,
  * and how a builder takes it from a profile. A field of {@link AgentProfile} that this table does not list fails
  * {@code ProfileFieldTableTest}, so a new schema field cannot silently skip the folds.
  *
@@ -32,7 +32,8 @@ import org.jspecify.annotations.Nullable;
  *
  * @param yamlName the field's name in the schema
  * @param javaField the name of the {@link AgentProfile} field that holds it
- * @param identity whether the field is the profile's own: never merged by an enhancer, never inherited (ruling D5)
+ * @param identity whether the field is the profile's own: never merged by an enhancer, never inherited (ruling D5,
+ *     and ADR-0078's amendment of 2026-12-20 for {@code schema-version})
  * @param shape the field's value as a shape; {@code null} when the profile does not declare it
  * @param copy sets the field on a builder from a profile
  */
@@ -47,11 +48,14 @@ record ProfileField(
     static final ProfileField PROFILE_ID =
             new ProfileField("profile-id", "id", true, profile -> profile.id().value(), (to, from) -> to.id(from.id()));
 
-    /** {@code schema-version}. */
+    /**
+     * {@code schema-version}: the profile's own, never merged and never inherited (ADR-0078, amendment of 2026-12-20). It
+     * says how the file is written, not what the profile holds, so composition never reads it as content.
+     */
     static final ProfileField SCHEMA_VERSION = new ProfileField(
             "schema-version",
             "schemaVersion",
-            false,
+            true,
             profile -> scalar(profile.schemaVersion()),
             (to, from) -> to.schemaVersion(from.schemaVersion()));
 
@@ -228,15 +232,6 @@ record ProfileField(
                     .toList()),
             (to, from) -> from.selfReviewSteps().forEach(to::selfReviewStep));
 
-    /** {@code excluding}. */
-    static final ProfileField EXCLUDING = new ProfileField(
-            "excluding",
-            "excluding",
-            false,
-            profile ->
-                    profile.excluding().map(value -> exclusion(profile, value)).orElse(null),
-            (to, from) -> to.excluding(from.excluding()));
-
     /** Every row, in schema order. */
     private static final List<ProfileField> ROWS = List.of(
             PROFILE_ID,
@@ -263,8 +258,7 @@ record ProfileField(
             TACTIC_REFERENCES,
             TOOLGUIDE_REFERENCES,
             STYLEGUIDE_REFERENCES,
-            SELF_REVIEW_PROTOCOL,
-            EXCLUDING);
+            SELF_REVIEW_PROTOCOL);
 
     /**
      * Every row, in schema order.
@@ -307,12 +301,7 @@ record ProfileField(
 
     /** The fields whose entries are selection references (#673), which {@link #rebased} rewrites. */
     private static final List<ProfileField> REFERENCE_FIELDS = List.of(
-            DIRECTIVE_REFERENCES,
-            TACTIC_REFERENCES,
-            TOOLGUIDE_REFERENCES,
-            STYLEGUIDE_REFERENCES,
-            COLLABORATION,
-            EXCLUDING);
+            DIRECTIVE_REFERENCES, TACTIC_REFERENCES, TOOLGUIDE_REFERENCES, STYLEGUIDE_REFERENCES, COLLABORATION);
 
     /**
      * {@code source} as a profile of {@code reader}'s pack writes it (#673): each bare selection reference, which names an
@@ -353,27 +342,7 @@ record ProfileField(
                         .map(procedure -> source.writtenFor(reader, NodeKind.PROCEDURE, procedure))
                         .toList(),
                 collaboration.canonicalVerbs()));
-        builder.excluding(source.excluding().map(exclusion -> rebased(source, reader, exclusion)));
         return builder.build();
-    }
-
-    /** An exclusion whose values of a reference list are written as {@code reader}'s pack writes them. */
-    private static Exclusion rebased(AgentProfile source, PackIdentifier reader, Exclusion exclusion) {
-        if (!(exclusion instanceof Exclusion.FieldValues values)) {
-            return exclusion;
-        }
-        Map<String, List<String>> rebased = new LinkedHashMap<>();
-        values.values().forEach((field, removed) -> {
-            NodeKind kind = AgentProfile.REFERENCE_LISTS.get(field);
-            rebased.put(
-                    field,
-                    kind == null
-                            ? removed
-                            : removed.stream()
-                                    .map(value -> source.writtenFor(reader, kind, value))
-                                    .toList());
-        });
-        return new Exclusion.FieldValues(rebased);
     }
 
     private static ArtifactReference rebased(
@@ -495,30 +464,5 @@ record ProfileField(
 
     private static @Nullable Object selfReviewStep(SelfReviewStep value) {
         return object(fields("name", value.name(), "command", scalar(value.command()), "gate", value.gate()));
-    }
-
-    /**
-     * An exclusion's shape, each value under a reference list's key as what it names ({@link AgentProfile#named}), so a
-     * bare and a qualified exclusion of one artifact are one shape (#673).
-     */
-    private static @Nullable Object exclusion(AgentProfile profile, Exclusion value) {
-        return switch (value) {
-            case Exclusion.WholeFields whole -> list(whole.fields());
-            case Exclusion.FieldValues values -> {
-                Map<String, @Nullable Object> byField = new LinkedHashMap<>();
-                values.values().forEach((field, removed) -> {
-                    NodeKind kind = AgentProfile.REFERENCE_LISTS.get(field);
-                    byField.put(
-                            field,
-                            list(
-                                    kind == null
-                                            ? removed
-                                            : removed.stream()
-                                                    .map(entry -> profile.named(kind, entry))
-                                                    .toList()));
-                });
-                yield object(byField);
-            }
-        };
     }
 }

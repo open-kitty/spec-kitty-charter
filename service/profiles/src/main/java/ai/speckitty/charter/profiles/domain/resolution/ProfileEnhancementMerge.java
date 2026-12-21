@@ -10,11 +10,11 @@ import java.util.Objects;
 /**
  * The profile enhancement merge (ruling D5 of ADR-0078, #380): a profile merged with its in-force enhancers, in closure
  * order, the nearest pack last. An enhancer is a complete profile, so its identity fields ({@code profile-id},
- * {@code name}, {@code purpose}, {@code role}, {@code alt-roles}, {@code performer}, {@code routing-priority}) are its own
- * and never merged. Every other top-level field it declares replaces the value so far, and the replacement is refused
+ * {@code name}, {@code purpose}, {@code role}, {@code alt-roles}, {@code performer}, {@code routing-priority}), its
+ * {@code applicability} and its {@code schema-version} are its own and never merged, nor checked for a loss (ADR-0078,
+ * amendment of 2026-12-20, for {@code schema-version}). Every other top-level field it declares replaces the value so far, and the replacement is refused
  * with {@link ProfileEnhancementDropsField} when it loses content of that value: a list item missing (in any order), an
- * object sub-field missing or losing content (recursively), or a scalar changed. An enhancer that declares a non-empty
- * {@code excluding} is refused the same way, naming {@code excluding} (ruling D7): it is a declared drop.
+ * object sub-field missing or losing content (recursively), or a scalar changed.
  *
  * <p>The fields are walked from the one table {@link ProfileField}, so a new schema field cannot skip the merge.
  */
@@ -49,7 +49,7 @@ public final class ProfileEnhancementMerge {
      * @param inClosureOrder its in-force enhancers, in closure order, the nearest pack last
      * @return the merged profile; {@code base}'s content when there is no enhancer
      * @throws ProfileEnhancementDropsField naming the first enhancer, in that order, and the first field, in schema
-     *     order, whose replacement loses base content, or {@code excluding} for an enhancer that declares one
+     *     order, whose replacement loses base content
      */
     public static AgentProfile merge(AgentProfile base, List<Enhancer> inClosureOrder) {
         Objects.requireNonNull(base, "base");
@@ -57,11 +57,8 @@ public final class ProfileEnhancementMerge {
         Map<ProfileField, AgentProfile> sources = new LinkedHashMap<>();
         for (Enhancer enhancer : inClosureOrder) {
             AgentProfile enhancing = enhancer.profile();
-            if (ProfileField.EXCLUDING.declaredBy(enhancing)) {
-                throw refusal(enhancer, ProfileField.EXCLUDING, base);
-            }
             for (ProfileField field : ProfileField.values()) {
-                if (field.identity() || field.equals(ProfileField.EXCLUDING) || !field.declaredBy(enhancing)) {
+                if (field.identity() || !field.declaredBy(enhancing)) {
                     continue;
                 }
                 AgentProfile current = sources.getOrDefault(field, base);

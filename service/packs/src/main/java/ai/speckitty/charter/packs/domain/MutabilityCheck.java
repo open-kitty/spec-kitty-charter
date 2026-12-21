@@ -8,7 +8,11 @@ import java.util.Objects;
  * Port: the mutability check of ADR-0012 (#556, ADR-0075 slice 7, D5), the seam every pack write consults before it
  * mutates a pack and before the impact check judges the write. It judges all the writes of one request at once, over
  * one read of the closure, and names every write the levels along the closure refuse, each one
- * {@code governance_policy_violation} fault, in the order given. Its refusal ({@code 409}) ends the write.
+ * {@code governance_policy_violation} fault, in the order given. Its refusal ({@code 409}) ends the write. {@link Live}
+ * writes into a stored pack at the built-in level are refused whole, {@code 409 registration_conflict} ({@link
+ * ReadOnlyLevel}, ADR-0065 D3): the written pack's own level is judged here too, because this is the check every such
+ * write consults. {@link Staged} writes rely on the whole-pack registration's identity step, which judges the staged
+ * pack's declared level before this check runs.
  */
 @FunctionalInterface
 public interface MutabilityCheck {
@@ -122,7 +126,8 @@ public interface MutabilityCheck {
      * @param writes the writes of one request
      * @return one {@code governance_policy_violation} fault per refused write, in the order given; passing when every
      *     write is permitted
-     * @throws ai.speckitty.charter.kernel.domain.CharterRefusal when the closure cannot be read to judge them
+     * @throws ai.speckitty.charter.kernel.domain.CharterRefusal when the closure cannot be read to judge them, or
+     *     {@code registration_conflict} when {@link Live} writes go into a pack at the built-in level
      */
     ClosureVerdict judge(Writes writes);
 }

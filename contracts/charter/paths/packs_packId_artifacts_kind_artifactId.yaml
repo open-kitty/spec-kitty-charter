@@ -204,7 +204,7 @@ delete:
         the artifact (packs names the referring packs, at most 100, and violations name every referring artifact), and
         for a mission type an edge that names one of its action nodes or skeletons;
         governance_policy_violation, an ancestor of the pack holds the id and locks it (the REMOVE operation of the
-        write gate); or registration_conflict, the artifact is written in the pack's author-written graph documents
+        write gate); or registration_conflict, the pack is built-in, which is read-only (ADR-0065 D3), or the artifact is written in the pack's author-written graph documents
         (a source shard or drg/fragment.yaml), or for a mission type one of its skeletons or action nodes is, which a
         DELETE never rewrites; a mission type's own step links and the scope edges from its own step actions do not
         count, as they go with it. Nothing is written.

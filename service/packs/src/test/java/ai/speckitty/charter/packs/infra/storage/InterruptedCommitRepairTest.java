@@ -398,6 +398,126 @@ class InterruptedCommitRepairTest {
         assertThat(Files.isSymbolicLink(link)).isTrue();
     }
 
+    @Test
+    void theRepairDoesNotRestoreOverALiveDirectoryThatIsThere() throws IOException {
+        Path live = PackFixtures.copyOf("pack-a", packs);
+        Map<String, String> committed = snapshot(live);
+        Path stale = Files.move(
+                PackFixtures.copyOf("pack-a", Files.createDirectories(host.resolve("elsewhere"))),
+                packs.resolve("pack-a" + CRASHED));
+        Files.writeString(stale.resolve("stale.txt"), "an older state");
+        Map<String, String> asideCopy = snapshot(stale);
+
+        assertThat(PackCommitStore.restoreInterruptedSwap(live)).isFalse();
+
+        assertThat(snapshot(live)).isEqualTo(committed);
+        assertThat(snapshot(stale)).isEqualTo(asideCopy);
+    }
+
+    @Test
+    void theRepairReportsNoRestoreWhenThereIsNoAsideCopy() throws IOException {
+        Path live = PackFixtures.copyOf("pack-a", packs);
+        PackCommitStore.deleteTree(live);
+
+        assertThat(PackCommitStore.restoreInterruptedSwap(live)).isFalse();
+
+        assertThat(live).doesNotExist();
+    }
+
+    @Test
+    void aHalfSwappedLinkedPackWithNoAsideCopyStaysUnservedAndNothingIsCreated() throws IOException {
+        Path vendor = Files.createDirectories(packs.resolve(".vendor"));
+        Path target = Files.move(PackFixtures.copyOf("pack-a", vendor), vendor.resolve("real-pack-a"))
+                .toRealPath();
+        Path link = SymbolicLinks.create(packs.resolve("pack-a"), target);
+        PackCommitStore.deleteTree(target);
+        StorageRootLocations locations = new StorageRootLocations(packs);
+
+        assertThat(locations.all())
+                .as("a missing pack with no aside copy is not served")
+                .isEmpty();
+        assertThat(target).as("nothing is created in its place").doesNotExist();
+        assertThat(Files.isSymbolicLink(link)).isTrue();
+        assertLockFreeForAnotherThread(link);
+    }
+
+    @Test
+    void severalAsideCopiesAreWarnedOnceAndThePackStaysUnservedWithItsLockFree() throws IOException {
+        Path live = PackFixtures.copyOf("pack-a", packs);
+        StorageRootLocations locations = new StorageRootLocations(packs);
+        crash(locations);
+        Path other = Files.move(
+                PackFixtures.copyOf("pack-a", Files.createDirectories(host.resolve("elsewhere"))),
+                packs.resolve("pack-a.pack-old-other"));
+        Map<String, String> crashedCopy = snapshot(packs.resolve("pack-a" + CRASHED));
+        Map<String, String> otherCopy = snapshot(other);
+
+        try (StorageLogCapture log = new StorageLogCapture()) {
+            assertThat(locations.all()).isEmpty();
+            assertThat(locations.all()).as("listed again, still not served").isEmpty();
+
+            assertThat(log.warnings())
+                    .filteredOn(warning -> warning.contains("pack-a"))
+                    .as("warned once, however often the domain is listed, with the instruction to restore one by hand")
+                    .singleElement()
+                    .satisfies(warning -> assertThat(warning).contains("by hand"));
+        }
+        assertThat(live).doesNotExist();
+        assertThat(snapshot(packs.resolve("pack-a" + CRASHED)))
+                .as("neither aside copy is moved or changed")
+                .isEqualTo(crashedCopy);
+        assertThat(snapshot(other)).isEqualTo(otherCopy);
+        assertLockFreeForAnotherThread(live);
+    }
+
+    @Test
+    void aListingThatRestoresAPackLeavesItsWriteLockFreeForAnotherThread() throws IOException {
+        Path live = PackFixtures.copyOf("pack-a", packs);
+        StorageRootLocations locations = new StorageRootLocations(packs);
+        crash(locations);
+
+        assertThat(locations.all()).extracting(PackLocation::name).containsExactly("pack-a");
+
+        assertThat(live).isDirectory();
+        assertLockFreeForAnotherThread(live);
+    }
+
+    @Test
+    void aListingThatHidesAStaleAsideCopyLeavesTheWriteLockFreeForAnotherThread() throws IOException {
+        Path live = PackFixtures.copyOf("pack-a", packs);
+        Files.move(
+                PackFixtures.copyOf("pack-a", Files.createDirectories(host.resolve("elsewhere"))),
+                packs.resolve("pack-a.pack-old-stale"));
+        StorageRootLocations locations = new StorageRootLocations(packs);
+
+        assertThat(locations.all()).extracting(PackLocation::name).containsExactly("pack-a");
+
+        assertThat(hidden(packs)).as("the stale copy was hidden").hasSize(1);
+        assertLockFreeForAnotherThread(live);
+    }
+
+    /**
+     * Takes the pack's write lock from a thread other than the listing's: the lock is re-entrant, so a hold the listing's
+     * thread leaked would not stop that thread itself, only another one, as a registration on another thread is.
+     */
+    private static void assertLockFreeForAnotherThread(Path entry) {
+        ReentrantLock lock = PackWriteLocks.of(entry);
+        assertThat(lock.isHeldByCurrentThread())
+                .as("the listing's thread holds no lock")
+                .isFalse();
+        CompletableFuture<Boolean> taken = CompletableFuture.supplyAsync(() -> {
+            boolean got = lock.tryLock();
+            if (got) {
+                lock.unlock();
+            }
+            return got;
+        });
+        assertThat(taken)
+                .as("another thread takes the pack's write lock at once")
+                .succeedsWithin(HANG_CAP)
+                .isEqualTo(true);
+    }
+
     // ---- helpers -------------------------------------------------------------------------------------------------
 
     private static List<String> hidden(Path directory) throws IOException {

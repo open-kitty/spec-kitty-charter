@@ -1,12 +1,16 @@
 package ai.speckitty.charter.profiles.domain.resolution;
 
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
+import ai.speckitty.charter.kernel.domain.guidance.ApplicabilityCondition;
+import ai.speckitty.charter.kernel.domain.guidance.FacetReference;
 import ai.speckitty.charter.profiles.domain.AgentProfile;
 import ai.speckitty.charter.profiles.domain.AgentProfileIdentifier;
 import ai.speckitty.charter.profiles.domain.ArtifactReference;
 import ai.speckitty.charter.profiles.domain.Collaboration;
 import ai.speckitty.charter.profiles.domain.DirectiveReference;
 import ai.speckitty.charter.profiles.domain.ModeDefault;
+import ai.speckitty.charter.profiles.domain.Performer;
+import ai.speckitty.charter.profiles.domain.SelfReviewStep;
 import ai.speckitty.charter.profiles.domain.Specialization;
 import ai.speckitty.charter.profiles.domain.SpecializationContext;
 import java.util.LinkedHashMap;
@@ -80,6 +84,54 @@ final class Profiles {
                 .directiveReference(D001)
                 .directiveReference(D030)
                 .tacticReference(new ArtifactReference("code-review-incremental", "Read intent first"));
+    }
+
+    /**
+     * A profile that declares every field of the table, each with a value built from {@code tag}, so two tags give two
+     * profiles whose every field differs: each a losing replacement of the other's. The schema version is one of the two
+     * the schema allows, so two profiles take the two.
+     */
+    static AgentProfile everyField(String id, String pack, String tag, String schemaVersion) {
+        return minimal(
+                        id,
+                        pack,
+                        new Specialization(
+                                "Focus " + tag,
+                                Optional.of("Awareness " + tag),
+                                Optional.of("Avoid " + tag),
+                                Optional.of("Priority " + tag)))
+                .schemaVersion(Optional.of(schemaVersion))
+                .description(Optional.of("Description " + tag))
+                .altRole("alt-" + tag)
+                .avatarImage(Optional.of("avatars/" + tag + ".png"))
+                .capability("capability-" + tag)
+                .routingPriority(Optional.of(10 + tag.length()))
+                .maxConcurrentTasks(Optional.of(2 + tag.length()))
+                .model(Optional.of("model-" + tag))
+                .effort(Optional.of("effort-" + tag))
+                .collaboration(new Collaboration(
+                        List.of("hands-off-" + tag),
+                        List.of("works-with-" + tag),
+                        List.of("escalates-" + tag),
+                        List.of("output-" + tag),
+                        List.of("input-" + tag),
+                        List.of("canonical-verb-" + tag)))
+                .modeDefault(new ModeDefault("mode-" + tag, "Mode " + tag, "Use " + tag))
+                .initializationDeclaration(Optional.of("I am " + tag + "."))
+                .performer(Optional.of(Performer.AGENT))
+                .specializationContext(new SpecializationContext(
+                        List.of("src/" + tag + "/**"),
+                        List.of("keyword-" + tag),
+                        List.of("style-" + tag),
+                        List.of("complexity-" + tag)))
+                .applicability(new ApplicabilityCondition(
+                        FacetReference.parse("language"), ApplicabilityCondition.Mode.ANY_OF, List.of(tag)))
+                .directiveReference(new DirectiveReference("DIRECTIVE_9" + tag.length(), "Directive " + tag, "Why"))
+                .tacticReference(new ArtifactReference("tactic-" + tag, "Tactic " + tag))
+                .toolguideReference(new ArtifactReference("toolguide-" + tag, "Toolguide " + tag))
+                .styleguideReference(new ArtifactReference("styleguide-" + tag, "Styleguide " + tag))
+                .selfReviewStep(new SelfReviewStep("Step " + tag, Optional.of("check-" + tag), "Gate " + tag))
+                .build();
     }
 
     /** The profile's content: every field the table lists, by schema name, as its shape; absent fields are left out. */
