@@ -22,9 +22,10 @@
   the source pack: a write into the source pack is done under it, the notices name the affected activations, and the
   source reads `modified` (ADR-0094, DC12).
 - A pack domain linked out of the configuration root is read-only through the service on every write (#285, ADR-0038
-  as amended): a create into it, and its dry run, is refused `422 validation_failed`, and `deletePack` and its dry run
-  of a pack in it `409 registration_conflict`, as a replace and the granular writes already refused it `500
-  pack_unreadable`. Nothing is written.
+  as amended): a create into it, and its dry run, is refused `422 validation_failed`; the dry run of a replace of a
+  pack in it is refused `500 pack_unreadable`, the replace's own answer, where it predicted success; and `deletePack`
+  and its dry run of a pack in it are refused `409 registration_conflict`. The replace itself and the granular writes
+  were already refused `500 pack_unreadable`. Nothing is written.
 - The prose of `getPack`, `getPackDocument`, `PackDocumentNotFound`, `OfferingPack.registrationState`,
   `CharterRefusalCode` (`registration_conflict`) and the write paths' `409` answers no longer names a level.
 - The scenarios in `registration/foundation-packs-register-ordinarily.feature` pin it, with charter's example pack
