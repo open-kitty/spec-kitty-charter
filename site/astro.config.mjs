@@ -51,8 +51,13 @@ export default defineConfig({
     sidebar: { titleIsIndex: true },
     // Print layer (0.8.0): a printed page drops the screen chrome and prints light in dark mode.
     print: true,
-    // Starlight escape hatch: show a clickable anchor on every heading (since 0.4.0).
-    starlight: { markdown: { headingLinks: true } },
+    starlight: {
+      // Show a clickable anchor on every heading (since 0.4.0).
+      markdown: { headingLinks: true },
+      // An "Edit page" link on each authored page. The base ends in the site folder, so a page's
+      // ../docs/… path leads to docs/… in the repository.
+      editLink: { baseUrl: 'https://github.com/open-kitty/spec-kitty-charter/edit/main/site/' },
+    },
     // The charter contract as API reference pages at <base>/reference/api/main/, with the raw file and its
     // .sha256 beside it. The bundle is staged by scripts/stage-docs-inputs.mjs. It is unreleased (0.x).
     openapi: {

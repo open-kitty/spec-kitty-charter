@@ -75,7 +75,10 @@ blocks start collapsed by default. A hub with more than 50 pages, today the chan
 decision records, shows one "N pages" entry in the sidebar instead of every page; its hub page
 lists them all, and previous/next follow the hub's order. Pages print without the screen chrome,
 and on white in dark mode. Authored, published pages link to their source file on
-GitHub and to their JSON, OKF and Atom representations.
+GitHub and to their JSON, OKF and Atom representations, and carry an "Edit page" link to the
+same file. The generated glossary pages carry it too
+([doc-kitty #150](https://github.com/open-kitty/doc-kitty/issues/150)); edit
+`site/.contextive/definitions.yaml` instead (see [Glossary](#glossary)).
 
 `llms.txt` lists every operation in the charter OpenAPI contract and advertises the generic
 `doc-kitty-mcp --site …` command, naming the `@open-kitty/doc-kitty-mcp` package on GitHub Packages and
