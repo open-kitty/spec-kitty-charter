@@ -14,12 +14,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Maps the notices of a granular write (ADR-0093) to the contract's {@code PackRegistrationNotices}, the shape a
- * whole-pack registration answers: the per-artifact writes carry it in {@code Artifact.notices}, the relationship write
- * in {@code RelationshipRegistered.notices}, and the two {@code DELETE}s in {@code PackContentRemoved}. Notices name
- * activatable kinds only: an entry of another kind (a template, an asset, a guard, a lifecycle) is left out of the
- * answer and logged at WARN with its URN (operator ruling; widening the kinds is issue #417), as the registration's
- * mapping leaves it out.
+ * Maps the notices of a write to the contract's {@code PackRegistrationNotices}: a whole-pack registration carries them
+ * in {@code PackRegistration.notices}, and the granular writes (ADR-0093) in the same shape, the per-artifact writes in
+ * {@code Artifact.notices}, the relationship write in {@code RelationshipRegistered.notices}, and the two
+ * {@code DELETE}s in {@code PackContentRemoved}. Notices name activatable kinds only: an entry of another kind (a
+ * template, an asset, a guard, a lifecycle) is left out of the answer and logged at WARN with its URN (operator ruling;
+ * widening the kinds is issue #417).
  */
 final class PackNoticesMapper {
 
@@ -66,7 +66,7 @@ final class PackNoticesMapper {
     private static Optional<ArtifactReference> reference(Urn urn) {
         Optional<ArtifactReference> reference = kindOf(urn).map(kind -> new ArtifactReference(kind, urn.id()));
         if (reference.isEmpty()) {
-            LOG.warn("write notice for {} left out: its kind is not an activatable kind (issue #417)", urn);
+            LOG.warn("notice for {} left out: its kind is not an activatable kind (issue #417)", urn);
         }
         return reference;
     }

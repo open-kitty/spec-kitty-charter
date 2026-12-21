@@ -60,7 +60,7 @@ class PackRegistrationMapperNoticesTest {
 
     @Test
     void aNoticeOnATemplateIsNotInTheResponseAndIsLoggedWithItsUrn() {
-        Logger logger = (Logger) LoggerFactory.getLogger(PackRegistrationMapper.class);
+        Logger logger = (Logger) LoggerFactory.getLogger(PackNoticesMapper.class);
         ListAppender<ILoggingEvent> events = new ListAppender<>();
         events.start();
         logger.addAppender(events);
@@ -98,7 +98,7 @@ class PackRegistrationMapperNoticesTest {
 
     @Test
     void anActivatableEntryIsKeptAndNothingIsLogged() {
-        Logger logger = (Logger) LoggerFactory.getLogger(PackRegistrationMapper.class);
+        Logger logger = (Logger) LoggerFactory.getLogger(PackNoticesMapper.class);
         ListAppender<ILoggingEvent> events = new ListAppender<>();
         events.start();
         logger.addAppender(events);
