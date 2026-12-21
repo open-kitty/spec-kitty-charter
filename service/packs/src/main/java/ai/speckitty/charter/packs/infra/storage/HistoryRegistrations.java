@@ -1,8 +1,6 @@
 package ai.speckitty.charter.packs.infra.storage;
 
-import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.packs.application.PackRegistrations;
 import ai.speckitty.charter.packs.application.PackRevision;
 import ai.speckitty.charter.packs.application.PackRevisions;
@@ -64,15 +62,6 @@ public final class HistoryRegistrations implements PackRegistrations {
         if (entry.isEmpty()) {
             return RegistrationState.unrecorded();
         }
-        PackRevision revision = current.get();
-        try {
-            return RegistrationState.of(revision, entry);
-        } catch (IllegalArgumentException notARevision) {
-            throw new CharterRefusal(
-                    RefusalCode.PACK_UNREADABLE,
-                    "The version history of the pack " + pack.value() + " holds an entry for pack_version "
-                            + packVersion + " whose revision is not sha256: and 64 hex digits.",
-                    notARevision);
-        }
+        return RegistrationState.judged(pack, packVersion, current.get(), entry);
     }
 }

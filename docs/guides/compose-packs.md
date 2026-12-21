@@ -319,13 +319,15 @@ A replacement moves the version forward ([ADR-0081](/adr/0081-pack-uninstall-and
   `registeredRevision`). It **restores** the pack: every other check of a replacement runs, and the job ends `replaced`
   with `previousVersion` equal to `version` ([ADR-0093](/adr/0093-a-stored-pack-says-whether-it-is-the-content-recorded-for-its-version/)).
 - A restore over a `modified` pack **discards the changes** the per-artifact and relationship writes made, and they
-  cannot be recovered from the service: the history keeps only the first revision recorded for a version. The result
-  does not say that the replaced pack was `modified`, and a change of bodies only names no activation, so its notices
-  can be empty. `If-Match` is optional, so a sync or a CI job that re-sends the registered archive discards a hotfix
-  silently. To protect the changes, read the pack's `registrationState` before you send, or send `If-Match` with the
+  cannot be recovered from the service: the history keeps only the first revision recorded for a version. A change of
+  bodies only names no activation, so its notices can be empty, but the result says what it replaced:
+  `previousRegistrationState` is `modified`, and `previousRevision` names the revision whose changes were discarded.
+  `If-Match` is optional, so a sync or a CI job that re-sends the registered archive still discards a hotfix; check
+  `previousRegistrationState` in its result to find out. To protect the changes, read the pack's `registrationState` before you send, or send `If-Match` with the
   revision you last read: the service compares it with the stored pack's current revision, so after a granular write
   a stale one is refused `412`.
-- A replace reports the version it moved from as `previousVersion`.
+- A replace reports the version it moved from as `previousVersion`, and the revision and `registrationState` of the
+  pack it replaced as `previousRevision` and `previousRegistrationState`.
 - The service keeps every `(pack_version, revision)` a pack name was registered with, in a history beside the packs.
   A version the history holds with other content is refused `409 pack_version_conflict`, whether or not it is the
   stored one. Labels match by PEP 440 equality, so `1.1` and `1.1.0` are one label.

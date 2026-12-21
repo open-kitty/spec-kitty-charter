@@ -79,6 +79,8 @@ Feature: A registration can be judged without being made
     Then the field at "/state" is "succeeded"
     And the field at "/result/outcome" is "replaced"
     And the field at "/result/previousVersion" is "1.1.0"
+    And the field at "/result/previousRegistrationState" is "registered"
+    And the field at "/result/previousRevision" is the remembered "revision"
     And the field at "/result/dryRun" is true
     When I GET "/packs/acme"
     Then the field at "/version" is "1.1.0"

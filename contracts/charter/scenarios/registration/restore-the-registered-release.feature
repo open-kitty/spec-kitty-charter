@@ -1,7 +1,8 @@
 # The restore of a pack's registered release (ADR-0093, amending ADR-0081 D2; Wayfinder #120 gap 3): a registration at
 # the stored pack_version whose content is the revision the service recorded for that version is accepted as replaced,
-# with previousVersion equal to version, and the pack reads registered again. Every other registration at the same
-# version is refused as before. A pack placed as files has its canonical revision recorded before the service's first
+# with previousVersion equal to version, and the pack reads registered again. The result reports what the restore
+# replaced: previousRegistrationState modified and previousRevision, the revision whose granular changes it discarded
+# (ruling (b), 2026-12-21). Every other registration at the same version is refused as before. A pack placed as files has its canonical revision recorded before the service's first
 # write to it, so uploading its files restores it.
 # Mission pack-modified-since-registered-01MABJMV, FR-005 to FR-007, SC-002.
 
@@ -42,17 +43,21 @@ Feature: The registered release of a modified pack can be restored at its versio
     Then the response status is 201
     When I GET "/packs/acme"
     Then the field at "/registrationState" is "modified"
-    When I PUT "/packs/acme" with the archive "v1"
+    When I remember the field "/revision" of the response body
+    And I PUT "/packs/acme" with the archive "v1"
     And I poll the registration until it ends
     Then the field at "/state" is "succeeded"
     And the field at "/result/outcome" is "replaced"
     And the field at "/result/version" is "1.1.0"
     And the field at "/result/previousVersion" is "1.1.0"
     And the field at "/result/registrationState" is "registered"
+    And the field at "/result/previousRegistrationState" is "modified"
+    And the field at "/result/previousRevision" is the remembered "/revision"
     When I GET "/packs/acme"
     Then the response status is 200
     And the field at "/registrationState" is "registered"
     And the field "revision" of the response body is the remembered one
+    And the field at "/previousRegistrationState" is absent
     When I GET "/packs/acme/artifacts/directive/B"
     Then the response status is 404
 
@@ -122,6 +127,7 @@ Feature: The registered release of a modified pack can be restored at its versio
     And the field at "/result/version" is "1.5.0"
     And the field at "/result/previousVersion" is "1.5.0"
     And the field at "/result/registrationState" is "registered"
+    And the field at "/result/previousRegistrationState" is "modified"
     When I GET "/packs/acme"
     Then the field at "/registrationState" is "registered"
     And the field at "/registeredRevision" is the remembered one

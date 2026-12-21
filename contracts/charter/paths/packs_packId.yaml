@@ -46,8 +46,8 @@ put:
     outcome replaced, previousVersion equal to version and registrationState registered. A restore over a pack whose
     registrationState is modified discards the changes the per-artifact and relationship writes made, and they cannot
     be recovered from the service, since the version history keeps only the first revision recorded for a version;
-    the result does not say that the replaced pack was modified, and a change of bodies only names no activation. To
-    protect them, read the pack's registrationState first, or send If-Match with the revision last read: it is
+    a change of bodies only names no activation, so the result says so in previousRegistrationState modified, with
+    previousRevision the revision it discarded (ADR-0093, ruling (b)). To protect them, read the pack's registrationState first, or send If-Match with the revision last read: it is
     compared with the stored pack's current revision, so after a granular write a stale one is refused 412. Whether an
     upload restores
     is read from the version history before the version order is judged, so a version history that cannot be read
@@ -56,7 +56,8 @@ put:
     is not newer than the stored one by PEP 440 precedence, the same version included, is refused 409
     pack_version_conflict (a label that names other content is judged before the preconditions, an older version after
     them, so a stale precondition is 412 first), and the result of a replace
-    reports the version it moved from as previousVersion. A version the name was registered with before keeps naming its
+    reports the version it moved from as previousVersion, and the revision and registrationState of the pack it
+    replaced as previousRevision and previousRegistrationState. A version the name was registered with before keeps naming its
     content, after a deletePack too (ADR-0065 D9). With dryRun=true the job judges the pack as the registration would and
     writes nothing: it ends succeeded with the outcome it would have had and dryRun true, or refused with the same
     problem. If-Match, a quoted pack revision, is optional: absent means the last writer wins on the whole pack, and a

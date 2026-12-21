@@ -149,7 +149,9 @@ class PackRegistrationServiceTest {
                 rig.stage(Packs.of(ORG_PACK, "pack-x", "1.0.0.post1", "org").directive("DIRECTIVE_001", "Other"));
         RegistrationOutcome moved = rig.register("pack-x", post, Preconditions.none());
         assertThat(moved.outcome()).isEqualTo(Outcome.REPLACED);
-        assertThat(moved.previousVersion()).contains("1.0.0+a");
+        assertThat(moved.replaced())
+                .map(PackRegistrationService.Replaced::version)
+                .contains("1.0.0+a");
     }
 
     // ---- a fault in the upload is a 422 that names the file, whatever refuses it ---------------------------------
