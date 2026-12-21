@@ -2,8 +2,8 @@
 title: "ADR-0012: The owning pack declares a mutability level per artifact: open, extendable or locked"
 description: A Charter Pack author sets what later packs may do with each artifact it introduces; the levels replace the consumer-side replaceable-builtins allowlist.
 doc_status: active
-updated: 2026-11-05T00:00:00Z
-decision_status: Accepted; superseded in part by ADR-0030 and ADR-0031 (2026-10-26)
+updated: 2026-12-21T00:00:00Z
+decision_status: Accepted; superseded in part by ADR-0030 and ADR-0031 (2026-10-26); decision 1's Deactivate column annotated 2026-12-21 (an extendable artifact may be deactivated; Wayfinder #120 gap 6, ADR-0093)
 decision_date: '2026-10-19'
 type: ADR
 kind: ADR
@@ -13,6 +13,8 @@ related:
   - architecture/resolution-model
   - architecture/logical-model
   - architecture/descriptors
+  - adr/0030-removal-is-distinct-from-deactivation
+  - adr/0093-a-stored-pack-says-whether-it-is-the-content-recorded-for-its-version
 audience:
   - profile: pack-author
     guidance_text: Read this for how you declare what other packs may override, extend or deactivate in your pack.
@@ -91,6 +93,14 @@ introduces. Today:
    migrating declared levels.
 
    *Superseded in part by ADR-0030: a derived pack may also remove an `open` or `extendable` artifact pack-wide; only `locked` is fully protected.*
+
+   *Annotated 2026-12-21 (Wayfinder #120 gap 6; [ADR-0093](/adr/0093-a-stored-pack-says-whether-it-is-the-content-recorded-for-its-version/)):
+   the Deactivate column is superseded by ADR-0030 decision 1. Deactivation is the project's activation choice,
+   refused only for a `locked` or required target (W25: `DocumentRules.checkWrite`, `ActivationExclusionService`); an
+   `extendable` artifact may be deactivated. This is Charter's own resolution of a question Wayfinder leaves to
+   Charter. It is made now under the order of the Architect's ruling C of 2026-12-21 ("Accept, implement now", given in
+   the Custodian Lab dispatcher session and relayed by the dispatcher) to fix the gap 6 records; the ruling does not
+   decide the content. The service already behaved this way, and no code changes.*
 2. **Declared in a pack-root policy file that `pack.yaml` references.** The policy file holds
    a default level per kind and entries per artifact URN. `pack.yaml` names the file, so a
    reader finds every concern file of a pack from the main pack file. An artifact the file does

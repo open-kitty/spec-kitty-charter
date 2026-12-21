@@ -2,7 +2,7 @@
 title: "ADR-0085: Governance is live: a pack update applies at once, unless the active charter pins a version"
 description: "Accepted. Supersedes in part ADR-0033 d7 as the default stance: an unpinned active charter follows a pack update at once; a deliberate pin stays the operator's choice."
 doc_status: active
-updated: 2026-12-05T00:00:00Z
+updated: 2026-12-21T00:00:00Z
 decision_status: Accepted
 decision_date: '2026-12-05'
 type: ADR
@@ -145,6 +145,11 @@ explicitly here. A deliberate pin is not opt-in by default. It is an operator's 
      had is therefore not retrievable from it.
    - So today a cited fingerprint cannot be resolved back to the guidance it named. That is a gap against the stated
      goal. This record names the gap and selects nothing to close it.
+
+     *(Noted 2026-12-21: [ADR-0093](/adr/0093-a-stored-pack-says-whether-it-is-the-content-recorded-for-its-version/)
+     decision 5 amends ADR-0081 decision 9, so the history no longer serves label reuse only: it is also the baseline
+     of `registrationState` and the restore. It still keeps a digest per version and not the content, so the gap named
+     here stands. The decision is unchanged.)*
 6. **Running Mission definitions stay open.**
    - ADR-0033 decision 4 (one active charter, no per-Mission charter) stands for governance.
    - It does not decide whether a running Mission's definition can change. That stays open (Wayfinder D-07).
