@@ -100,7 +100,10 @@ The text of D4 and D9 below is kept as decided on 2026-11-07; read it with this 
 
 - **D2.** The version is an order, not a label: a replacement whose `pack_version` is not newer than the stored one by
   PEP 440 precedence, the same version included, is refused `409 pack_version_conflict`, unless it sends the stored
-  content (`unchanged`). Ruling B1's "label, not an order" is reversed by the operator.
+  content (`unchanged`). Ruling B1's "label, not an order" is reversed by the operator. *(Since 2026-12-21 the stored
+  version is also accepted with the content the history recorded for it, which restores the pack:
+  [ADR-0093](/adr/0093-a-stored-pack-says-whether-it-is-the-content-recorded-for-its-version/) decision 4, which
+  amends ADR-0081 decision 2.)*
 - **D4.** A third `DELETE`, `DELETE /packs/{packId}`, removes a registered pack whole, refused
   `409 pack_has_dependents` while a pack, an activation that names it, or another pack's artifact depends on it.
   `?dryRun=true` judges it, and both registrations, without writing.
