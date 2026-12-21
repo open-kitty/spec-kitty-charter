@@ -6,6 +6,7 @@ This follows the rulings of 2026-12-21 and Charter's recommended calls (design Â
    `pack.yaml`:
 
    ```yaml
+   schema_version: "2.0"          # required; there is no pack_level
    depends_on:
      - { pack_id: 01M75HSYR9S9KPA372PHGT0EX3, range: ">=1.2,<2" }
    overrides:
@@ -30,7 +31,8 @@ This follows the rulings of 2026-12-21 and Charter's recommended calls (design Â
    if the contest stays unsettled. Two unrelated settlers that name the same member agree, and both pass. If a contestant's copy is `extendable` or `locked`, no settlement can displace it
    (design DC-5): keep only one of the holders in the closure, or ask its author to open it.
 
-4. **Where a pack is placed** (built-in, org or project) changes nothing. A project pack that used to replace an org
+4. **There is no pack level.** Delete `pack_level` from your `pack.yaml`; a pack that still declares it is refused. The
+   foundation packs are ordinary packs that Open Packs publishes and recommends for initial provisioning. A project pack that used to replace an org
    artifact without depending on it is now refused. Add `depends_on` and a replacement entry.
 
 5. **Presets.** To let your copy of a preset id that a pack you build on also holds supply the selection, declare

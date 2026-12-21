@@ -142,6 +142,29 @@
       "status": "resolved",
       "step_id": null,
       "summary_json": null
+    },
+    {
+      "created_at": "2026-12-21T18:11:52.900828Z",
+      "decision_id": "01MACWV1E4YM7F1YW4ZVJEM7HB",
+      "final_answer": "Operator, 21 Dec, in this session, relayed by the dispatcher: \"A pack is a pack. We are retiring the semantic distinctions between built-in, organisational, project and personal packs. ... The entire pack-level concept is being retired as a driver of domain behaviour.\" Instruction: reconcile S2 against it; investigate retiring pack-level semantics throughout; retain guarantees through integrity, dependency, activation and authorisation; no new tier; prefer coherent removal; no unnecessary compatibility machinery. Recorded as R9 (design 14.1). Whether S2 is widened or a separate Mission is DC-19.",
+      "input_key": "r9_pack_level_retired",
+      "mission_id": "01MACFJ0Q7R9M5YH2TR0JG3C16",
+      "mission_slug": "composition-without-levels-01MACFJ0",
+      "opened_by": "cli",
+      "options": [
+        "Retire it altogether (contract, implementation, stored material, descriptors, docs)",
+        "Composition only; keep a label"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "R9: does S2 retire the pack level altogether, beyond composition?",
+      "rationale": null,
+      "resolved_at": "2026-12-21T18:11:56.076623Z",
+      "resolved_by": null,
+      "slot_key": "plan.scope.pack-level",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
     }
   ],
   "mission_id": "01MACFJ0Q7R9M5YH2TR0JG3C16",

@@ -2,7 +2,7 @@
 
 **Mission Branch**: `kitty/mission-composition-without-levels-01MACFJ0` (target `feat/keystone-s2-levels-out`)
 **Created**: 2026-12-21
-**Status**: Design at the plan point. Revised after two independent reviews. DC-2, DC-5, DC-6, DC-7 and DC-14 were ruled by the Architect and the Operator on 2026-12-21 (dialog, relayed). Charter's own calls await the dispatcher, and implementation waits for S1.
+**Status**: Design at the plan point. Revised after two independent reviews. DC-2, DC-5, DC-6, DC-7 and DC-14 were ruled by the Architect and the Operator on 2026-12-21 (dialog, relayed). The Operator's ruling of the same day retires the pack level altogether (design §14, Decided), which widens this Mission. The remaining calls await the dispatcher and the Operator, and implementation waits for S1.
 **Input**: Keystone step S2 (Operation Keystone, `docs/plans/engineering-notes/keystone-architectural-coherence-2026-12-20.md`
 §15): the Architect's rulings A and B (with the refinement "Dependency order; applied only"), answer 1 (a1) and answer 5
 (a5) of 21 December 2026, given in question dialogs in the Custodian Lab dispatcher session and relayed by the
@@ -20,8 +20,9 @@ dispatcher; recorded in Wayfinder (`docs/context/architect-rulings-2026-12-21-ke
   the version it was written against; unordered holders are refused until a pack that builds on all of them settles
   the contest. A preset's selection follows the same order, with an explicit entry for a dependent's copy, and its
   required floor is the union of every governing preset copy in the closure (DC-2, DC-7, Decided).
-- **Rule that always holds:** the pack level (built-in, org, project) decides nothing in composition, and no tie is
-  broken by depth, distance, listing order, closure order, location or registration date.
+- **Rule that always holds:** a pack is a pack. There is no pack level: it decides nothing, and it no longer exists in
+  the descriptor, the contract, storage or the docs. No tie is broken by depth, distance, listing order, closure order,
+  location or registration date.
 - **Boundary:** this Mission changes how packs compose and the shapes that carry it. It does not retire #818's
   `ReadOnlyLevel` (S1), add the upstream-revision notice (S3), prove an upstream release (#773) or change the
   one-relationship-per-pair rule (D5).
@@ -141,10 +142,11 @@ names both packs and says to declare `depends_on` and a replacement entry.
    composed, **Then** it is refused `pack_sibling_conflict` (before this Mission `p` won).
 2. **Given** `p` now depends on `o` and declares a replacement entry, **When** composed, **Then** `p`'s copy wins.
 
-### User Story 5: consumers read composition with no level in it (Priority: P2)
+### User Story 5: there is no pack level (Priority: P1)
 
-A client generated from the charter contract reads replacements without a level and meets no `pack_level_violation`.
-A pack author's descriptor no longer needs `pack_level` beside `depends_on`.
+A client generated from the charter contract has no `PackLevel` and no `level` member anywhere, and meets no
+level refusal or diagnostic. A pack author's descriptor has no `pack_level`, and declares `schema_version: "2.0"`.
+A stored pack that still declares `pack_level` is refused with a remedy (design §14.4).
 
 **Why this priority**: the contracts must state the model; a consumer adapts to the release it adopts (D1).
 
@@ -154,7 +156,12 @@ consumer and a pack author must change.
 
 **Acceptance Scenarios**:
 
-1. **Given** a descriptor with `depends_on` and no `pack_level`, **When** validated, **Then** it is valid.
+1. **Given** a descriptor with `schema_version: "2.0"`, `depends_on` and no `pack_level`, **When** validated, **Then**
+   it is valid.
+1a. **Given** a stored pack whose `pack.yaml` declares `pack_level`, **When** a closure holding it is read, **Then** it
+   is refused `pack_unreadable` at `/pack_level`, and the detail says to register the release that omits it or delete
+   the line. **When** the release without it is registered, **Then** it replaces the stored pack.
+1b. **Given** any read of the charter contract, **When** a client reads it, **Then** no member names a level.
 2. **Given** a pack that depends on a pack configured farther from built-in, **When** composed, **Then** it is not
    refused (no level rule).
 
@@ -192,7 +199,7 @@ consumer and a pack author must change.
 | FR-005 | Explicit replacement | As a pack author, I want to replace an artifact of a pack I build on only by an `overrides` entry that names the artifact, the replaced pack by `pack_id` and the version label I wrote it against, so that a whole replacement is always intended and traceable (a1, Q8). | High | Open | build | no |
 | FR-006 | Bare redefinition refused | As an operator, I want a holder that builds on another holder of the same id without a replacement entry naming it refused with the same compose refusal as an unsettled contest (`pack_sibling_conflict`), naming both packs, so that no copy wins silently (a1). | High | Open | build | no |
 | FR-007 | Inherited integrity | As an organisation that locks content, I want every replacement judged by the existing gate (only an `open` artifact along the closure without the replacing pack may be replaced, C21), and a settlement allowed to displace only an `open` copy (DC-5, Decided), with a refusal that says when no settlement can pass, so that composition never loosens a protection. | High | Open | build | no |
-| FR-008 | No level ordering | As a consumer, I want no answer ordered or decided by pack level: not the winner, contests, settlements, presets, the closure order's ties, the overrider order that decides marks (dependency order, then URN: DC-14, Decided), the `satisfiedBy` order, the graph projection's order, the prompt-fragment order or the closure fingerprint. Check: a composition suite run with every pack's level permuted gives identical answers. | High | Open | build | no |
+| FR-008 | No level ordering | As a consumer, I want no answer ordered or decided by pack level: not the winner, contests, settlements, presets, the closure order's ties, the overrider order that decides marks (dependency order, then URN: DC-14, Decided), the `satisfiedBy` order, the graph projection's order, the prompt-fragment order or the closure fingerprint. Check: no level remains to order or decide by (NFR-006), and the order-independence runs (NFR-003) give identical answers. | High | Open | build | no |
 | FR-009 | Level rule retired | As a pack author, I want to depend on any pack, wherever it is placed, and to declare `depends_on` without `pack_level`; `pack_level_violation` no longer exists. | High | Open | build | no |
 | FR-010 | Replacements without level | As a consumer, I want each replaced version in the contract named by its pack only, with no level, so that nothing in an answer reads as precedence by level. | Medium | Open | build | no |
 | FR-011 | Preset selection by dependency and entry | As an operator, I want a preset's applied selection to be the copy of the holder that builds on every other holder, that holder to need an explicit preset replacement entry for each copy it directly replaces (refused `pack_sibling_conflict` without one), and two unordered holders of a preset id refused with no settlement available (B, refinement "Dependency order"; DC-7). | High | Open | build | no |
@@ -203,6 +210,12 @@ consumer and a pack author must change.
 | FR-016 | Records replaced | As the Architect, I want a new ADR recording the rulings (R-points) apart from Charter's design calls (DC-points), superseding ADR-0048 d5, d7, d10 and its 2026-11-18 amendment, ADR-0053 d6 (with ADR-0059 decision 3's grain), and replacing rules C5, C10, C14 to C18, C21, C29, C31 and C34 and the resolution model's level text. Check: the ADR exists and every listed record carries a supersession note. | High | Open | build | no |
 | FR-017 | Stale texts retired | As a reader, I want the "Until #358 / #357" texts in the descriptor schema, the generated glossary entry "Overrides edge" and DIV-219 rewritten or retired with the new rule. Check: none of those texts remains. | Medium | Open | build | no |
 | FR-018 | Breaking change stated | As a consumer and a pack author, I want `### Breaking` fragments for both contracts that say what changes and what to do, including that a project pack which replaced an org artifact without depending on it is now refused. | High | Open | build | no |
+| FR-020 | No level in the contract | As a consumer, I want `PackLevel` and the `level` member of every response schema (17 today), `pack_level_mismatch` and `pack_level_missing` removed, so that nothing in an answer presents a tier (R9). | High | Open | build | no |
+| FR-021 | No level in the descriptor | As a pack author, I want `pack_level` removed from the descriptor schema and `schema_version: "2.0"` required (DC-12), so that a descriptor carries no tier and old shapes are refused, not read. | High | Open | build | no |
+| FR-022 | No level in storage | As an operator, I want a pack served by its directory alone, listed by configured id, with no level read from `pack.yaml`, and a replace that keeps only the `pack_id`, so that placement carries no tier. | High | Open | build | no |
+| FR-023 | Level checks retired | As a pack author, I want the level diagnostics and refusals (`PACK_LEVEL_MISSING` and its violation twin, `PACK_LEVEL_MISMATCH`, `ORG_FRAGMENT_MISSING`, the set check's `NO_LEVEL`) retired, and pack-doctor's `--pack <dir>[:<level>]` to take no level. | Medium | Open | build | no |
+| FR-024 | Stored level refused clearly | As an operator, I want a stored pack that declares `pack_level` refused `pack_unreadable` with a remedy, and replaceable by registering the release that omits it, with no migration and no reader of the field (DC-20). | High | Open | build | no |
+| FR-025 | Level-free records and names | As a reader, I want the docs, guides, glossary, diagrams and the `org-fragment` file kind (DC-21) free of tier vocabulary, the guides speaking of the foundation packs as ordinary packs. Check: no current doc presents a pack level. | Medium | Open | build | no |
 | FR-019 | Notices follow the floor | As an operator, I want the registration and granular-write notices (`PackRegistrationNotices`) to judge the floor by FR-012's rule and say so, with no level in their text. | Medium | Open | build | no |
 
 ### Non-Functional Requirements
@@ -213,7 +226,8 @@ consumer and a pack author must change.
 | NFR-002 | Round-trip fidelity | The whole-pack round trip reports 0 differences for every example pack, each new member compared. | Reliability | High | Open |
 | NFR-003 | Order independence | For 100% of the composition scenarios this Mission adds or changes, reversing the configured packs' order and the roots' order gives byte-identical answers. | Reliability | High | Open |
 | NFR-004 | Refusal clarity | 100% of the planted refusal fixtures are refused with their stated code, naming the packs the detail names, and with a detail that gives a remedy that can succeed: what to declare, or, where integrity makes a contest unsettleable (DC-5), that no settlement can pass and what to change instead. | Usability | Medium | Open |
-| NFR-005 | One break | The packs contract and the charter contract each change in exactly one minor, released together with the service; the descriptor shape changes once. | Delivery | High | Open |
+| NFR-005 | One break | The packs contract and the charter contract each change in exactly one minor, released together with the service; the descriptor shape changes once, composition and level retirement together. | Delivery | High | Open |
+| NFR-006 | Level gone | After the change, 0 occurrences of `PackLevel`, `pack_level` or `PACK_LEVEL` remain in main code, the contracts, the example packs and current docs, outside the refusal fixture of the retired field and historical records. | Reliability | High | Open |
 
 ### Constraints
 
@@ -223,7 +237,8 @@ consumer and a pack author must change.
 | C-002 | One breaking change | A, B, a1 and a5 land together, so the descriptor breaks once. | Delivery | High | Open |
 | C-003 | No tie-breaks | No depth, distance, closure-order, listing-order, location, level or registration-date tie-break (ruling A). | Technical | High | Open |
 | C-004 | Canonical model | No legacy reader of the old descriptor shape and no deprecation window; tests and examples carry only the new shape, except refusal fixtures. | Technical | High | Open |
-| C-005 | Out of scope | S1, Mission C, the S3 upstream-revision notice, #773's digest and the D5 relationships Mission are not done here. | Business | High | Open |
+| C-005 | Out of scope | S1, Mission C, the S3 upstream-revision notice, #773's digest and the D5 relationships Mission are not done here. Open Packs' and Core's own changes are theirs (design §14.6). | Business | High | Open |
+| C-010 | No new tier | No classification replaces the level; guarantees stay with integrity, dependency, activation and authorisation (R9). | Technical | High | Open |
 | C-006 | No new refusal | No new refusal code or shape (a1: "the same compose refusal as a5"). | Technical | High | Open |
 | C-007 | No preset settlement | No `overrides` settlement of a preset contest unless a journey needs it (Charter's call). | Technical | Medium | Open |
 | C-008 | No Core changes | Core is not changed; it adopts the release through the generated client. | Business | High | Open |
@@ -231,9 +246,8 @@ consumer and a pack author must change.
 
 ### Key Entities
 
-- **Pack descriptor** (`pack.yaml`): `depends_on` no longer requires `pack_level`, which remains a placement label;
-  `overrides` entries take two forms, replacement and settlement, each naming a pack by `pack_id` and an
-  authored-against version. `schema_version` is unchanged (DC-12).
+- **Pack descriptor** (`pack.yaml`): `schema_version: "2.0"`; no `pack_level`; `overrides` entries take three forms
+  (replacement, preset replacement, settlement), each naming a pack by `pack_id` and an authored-against version.
 - **Holder, winner, contest, settler**: derived, never stored (domain language above).
 - **Replaced version** (`LayerOverride` in the contract): the artifact, the winning pack and the replaced pack, with no
   level.
@@ -243,14 +257,15 @@ consumer and a pack author must change.
 
 ### Measurable Outcomes
 
-- **SC-001**: For every composition scenario, permuting the levels at which packs are configured changes no answer.
+- **SC-001**: For every composition scenario, the answer follows from dependency and the explicit entries alone: no pack
+  level exists to permute, and reversing the packs' and roots' order changes no answer.
   — [build] · no-op passable: no
 - **SC-002**: Every planted closure of User Stories 1, 2 and 4 gives its stated winner or refusal, and every planted
   invalid entry is refused with an existing code. — [build] · no-op passable: no
 - **SC-003**: A dependent's copy of a preset never removes an item from the floor that a copy it builds on requires, in
   100% of the floor scenarios. — [build] · no-op passable: no
-- **SC-004**: The published contracts contain no level in any composition decision: `LayerOverrideSide.level`,
-  `pack_level_violation` and the `depends_on`-requires-`pack_level` clause are gone. — [build] · no-op passable: no
+- **SC-004**: The published contracts contain no pack level at all: no `PackLevel`, no `level` member, no level code,
+  and no `pack_level` in the descriptor (NFR-006). — [build] · no-op passable: no
 - **SC-005**: 0 Open Packs packs are refused by the new composition rules at release (NFR-001). — [ratchet] · no-op
   passable: yes (positive control: the planted bare-redefinition fixture is refused in the same run)
 
@@ -260,7 +275,10 @@ consumer and a pack author must change.
 - Open Packs stays free of shared ids, `overrides` and `parent_pack` until the release (verified at `65469d02`: 747
   artifact URNs, none shared, also case-folded; preset ids distinct; no `overrides`, no `parent_pack`, no graph
   `overrides` edge). It is re-verified by full URN before landing.
-- Charter's calls in design §11 are approved before tasks are generated.
+- The open calls in design §11 (DC-19, DC-20 and DC-22 the Operator's; the rest the dispatcher's) are answered before
+  tasks are generated.
+- Open Packs releases packs without `pack_level` promptly after Charter's release, and deployments upgrade both
+  together (design §14.6). Core's use of the level is not verified here.
 - The rulings' provenance is as design §9 labels it. R5, R6's "same compose refusal … no new shape", R8 and the
   2026-12-21 rulings on DC-2, DC-5, DC-6, DC-7 and DC-14 are relayed dialog answers, not yet recorded in Wayfinder.
   DC-2 supersedes R5's "applied only".

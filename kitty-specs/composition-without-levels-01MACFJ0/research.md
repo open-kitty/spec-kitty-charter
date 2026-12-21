@@ -81,6 +81,19 @@ composing-packs page), and its answer 1 reads "refused or surfaced". The design 
   (`PackRegistrationService:464-467`), and `OrgFragmentRules:37-46` and `LevelRules` read it.
 - 29 feature files carry 135 `depends_on` entries (DC-4); 71 Java test files construct a level (DC-3).
 
+## The pack-level inventory (the Operator's ruling of 2026-12-21)
+
+Design §14.2 holds the inventory, measured on the mission branch after merging `origin/main` `9fbba9043` and on Open
+Packs `e193c039`. In brief:
+
+- 37 main files name `PackLevel`; 190 test files hold 1,302 constants.
+- 17 charter schemas `$ref` `PackLevel.yaml`; 25 examples carry 46 `level:` members.
+- 585 `pack_level:` lines are in 91 feature files, plus 91 test resources and 13 scripts.
+- Open Packs: 19 of 19 packs declare `pack_level` (7 `built-in`, 12 `org`), 18 declare `depends_on`, and
+  `charter_service_check.py` and the cross-pack house rule read the level.
+- Storage is already flat (`<config-root>/packs/<name>`); the version history and activations carry no level.
+- Core could not be checked: there is no local clone.
+
 ## Not researched further
 
 - **The S3 notice.** It is out of scope. S2 only provides its input, the authored-against versions.
