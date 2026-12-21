@@ -214,6 +214,7 @@ public final class PackCommitStore implements WholePackWriteStore {
     private final RegistryWriteLock registryLock;
     private final PackWriteGeneration generation;
     private final WholePackStore wholePack;
+    private final CanonicalRevision canonical;
 
     /**
      * A commit store that swaps directories atomically.
@@ -245,6 +246,7 @@ public final class PackCommitStore implements WholePackWriteStore {
         this.strategy = Objects.requireNonNull(strategy, "strategy");
         this.rename = Objects.requireNonNull(rename, "rename");
         this.wholePack = new WholePackStore(strategy);
+        this.canonical = new CanonicalRevision(new FileSystemPackInspector(strategy), wholePack);
         this.registryLock = Objects.requireNonNull(registryLock, "registryLock");
         this.generation = Objects.requireNonNull(generation, "generation");
     }
@@ -287,8 +289,9 @@ public final class PackCommitStore implements WholePackWriteStore {
     /**
      * Commits a removal as one atomic directory swap and returns its new revision: the files go, the registered shard and
      * the files given (presets, and the graph documents a removed mission type's own step links are dropped from) are
-     * written whole, and nothing else of the pack is rewritten. The version history is not touched:
-     * a removal registers no version (IC-16). The caller holds the registry lock and the pack's lock, and has checked the
+     * written whole, and nothing else of the pack is rewritten. A removal registers no version (IC-16): the version
+     * history only gains the pair the stored pack has before the write, when it knows nothing of its version
+     * ({@link #healHistoryWhereWritable}). The caller holds the registry lock and the pack's lock, and has checked the
      * {@code If-Match} under them.
      *
      * @param pack the pack to commit
@@ -376,6 +379,8 @@ public final class PackCommitStore implements WholePackWriteStore {
             ManifestMembership.stamp(staging, directory -> wholePack.derivedManifest(pack, directory), strategy);
             requireNoNewViolation(resolved.name, liveDir, staging);
             PackRevision revision = revisionOf(staging, pack.value());
+            // The baseline goes in last before the swap, so a write refused above records nothing (ADR-0093).
+            healHistoryWhereWritable(liveDir, pack.value());
             rename.swap(staging, liveDir, () -> generation.moved(resolved.name));
             staging = null; // swapped into place; there is nothing left to clean up
             return revision;
@@ -583,33 +588,54 @@ public final class PackCommitStore implements WholePackWriteStore {
 
         /**
          * Stages the history after the tree is stored. The pair the stored pack has now (the live directory, when there is
-         * one) goes in first when the history knows nothing of its {@code pack_version}, so that a publish lost after an
-         * earlier swap heals here and a version label the stored pack holds is never free to reuse (IC-16). A version the
-         * history already holds is left with the revision it was registered with: a per-artifact write moved the stored
-         * revision, which registers nothing. A stored pack that cannot be read has no pair to give.
+         * one) goes in first when the history knows nothing of its {@code pack_version} ({@link #healed}), so that a
+         * publish lost after an earlier swap heals here and a version label the stored pack holds is never free to reuse
+         * (IC-16).
          */
         static HistoryWrite stage(
-                Path writableRoot, String packId, Path tree, PackRevision revision, @Nullable Path live)
+                Path writableRoot,
+                String packId,
+                Path tree,
+                PackRevision revision,
+                @Nullable Path live,
+                CanonicalRevision canonical)
                 throws IOException {
             VersionHistoryStore store = new VersionHistoryStore(writableRoot);
             List<PackVersionHistory.Entry> history = store.read(packId);
             if (live != null) {
-                Optional<PackVersionHistory.Entry> stored = storedPair(live, packId);
-                if (stored.isPresent()) {
-                    history = PackVersionHistory.healed(history, stored.get());
-                }
+                history = healed(history, live, packId, canonical);
             }
             PackVersionHistory.Entry entry =
                     new PackVersionHistory.Entry(packVersionOf(tree), revision.token(), Instant.now());
             return new HistoryWrite(store, packId, store.stage(packId, PackVersionHistory.appended(history, entry)));
         }
 
-        private static Optional<PackVersionHistory.Entry> storedPair(Path live, String packId) {
+        /**
+         * The history with the pair the stored pack has now, when the history knows nothing of its {@code pack_version}
+         * ({@link PackVersionHistory#healed}). The revision is the pack's canonical one ({@link CanonicalRevision}), so
+         * uploading its files restores the version; a pack with no canonical form gives its raw revision, which keeps
+         * the label taken. A version the history already holds is left with the revision it was recorded with: a
+         * per-artifact write moved the stored revision, which registers nothing, and the canonical form is not computed.
+         * A stored pack whose version or revision cannot be read has no pair to give.
+         */
+        static List<PackVersionHistory.Entry> healed(
+                List<PackVersionHistory.Entry> history, Path live, String packId, CanonicalRevision canonical) {
+            String version;
             try {
-                return Optional.of(new PackVersionHistory.Entry(
-                        packVersionOf(live), revisionOf(live, packId).token(), Instant.now()));
+                version = packVersionOf(live);
             } catch (IOException | RuntimeException unreadable) {
-                return Optional.empty();
+                return history;
+            }
+            if (PackVersionHistory.registeredFor(history, version).isPresent()) {
+                return history;
+            }
+            try {
+                return PackVersionHistory.healed(
+                        history,
+                        new PackVersionHistory.Entry(
+                                version, canonical.of(live, packId).token(), Instant.now()));
+            } catch (IOException | RuntimeException unreadable) {
+                return history;
             }
         }
 
@@ -662,7 +688,7 @@ public final class PackCommitStore implements WholePackWriteStore {
             copy = Files.createTempDirectory(parent, ".pack-commit-");
             copyTree(staged.directory(), copy);
             PackRevision revision = revisionOf(copy, pack.value());
-            history = HistoryWrite.stage(writableRoot(), pack.value(), copy, revision, liveDir);
+            history = HistoryWrite.stage(writableRoot(), pack.value(), copy, revision, liveDir, canonical);
             swapBracketed(resolved.name, copy, liveDir); // keyed by the configured name, as every write is
             copy = null; // swapped into place; there is nothing left to clean up
             history.publishAfterSwap();
@@ -681,7 +707,8 @@ public final class PackCommitStore implements WholePackWriteStore {
     /**
      * Removes a pack's live directory whole (ADR-0081 D8, D9). The caller holds the registry lock and the pack's own,
      * and brackets the call with the write generation. The version history is kept, with the pair the stored pack has
-     * now healed into it, so its label is never free to take other content. Any stale aside copy is hidden first, and
+     * now healed into it (its canonical revision, or its raw one when it has none), so its label is never free to take
+     * other content. Any stale aside copy is hidden first, and
      * the live directory is renamed straight to a hidden discard name in one step, so a concurrent read sees the pack or
      * no pack, and the crash repair of #281 finds no aside copy to restore. The discarded tree is then deleted; a delete
      * that fails half-way leaves inert hidden residue, as a swap's does.
@@ -719,17 +746,30 @@ public final class PackCommitStore implements WholePackWriteStore {
         deleteTree(discard);
     }
 
-    /** Puts the stored pair into the history when the history knows nothing of its version (IC-16, ADR-0081 D9). */
+    /**
+     * Puts the stored pair into the history when the history knows nothing of its version (IC-16, ADR-0081 D9,
+     * ADR-0093), with the pack's canonical revision ({@link HistoryWrite#healed}). A history that cannot be read refuses
+     * the write, {@code pack_unreadable}, before the pack changes.
+     */
     private void healHistory(Path live, String packId) {
         VersionHistoryStore history = new VersionHistoryStore(writableRoot());
-        Optional<PackVersionHistory.Entry> stored = HistoryWrite.storedPair(live, packId);
-        if (stored.isEmpty()) {
-            return;
-        }
         List<PackVersionHistory.Entry> before = history.read(packId);
-        List<PackVersionHistory.Entry> healed = PackVersionHistory.healed(before, stored.get());
+        List<PackVersionHistory.Entry> healed = HistoryWrite.healed(before, live, packId, canonical);
         if (!healed.equals(before)) {
             history.publish(packId, history.stage(packId, healed));
+        }
+    }
+
+    /**
+     * The heal of a per-artifact or relationship write (ADR-0093): before the first service write to a pack whose
+     * version the history does not know (a pack placed as files), its pair goes in, so the pack reads {@code modified}
+     * after the write and uploading its files restores it. It runs after the write is judged and immediately before the
+     * swap, so a refused write records nothing; a swap that then fails leaves the baseline recorded and the pack as it
+     * was. A fixed set of locations has no history, and the heal is skipped.
+     */
+    private void healHistoryWhereWritable(Path live, String packId) {
+        if (locations.writeRoot().isPresent()) {
+            healHistory(live, packId);
         }
     }
 
@@ -754,7 +794,7 @@ public final class PackCommitStore implements WholePackWriteStore {
             staging = Files.createTempDirectory(root, ".pack-write-");
             copyTree(staged.directory(), staging);
             PackRevision revision = revisionOf(staging, packId);
-            history = HistoryWrite.stage(root, packId, staging, revision, null);
+            history = HistoryWrite.stage(root, packId, staging, revision, null, canonical);
             placeBracketed(packId, staging, destination);
             staging = null; // moved into place; nothing left to clean up
             history.publishAfterSwap();
@@ -969,7 +1009,7 @@ public final class PackCommitStore implements WholePackWriteStore {
      * copied through (D6), and a special file is never opened (R-ad): the copy is refused naming it, so a write never
      * stores what a link led to and never waits on a FIFO.
      */
-    private static void copyTree(Path source, Path target) throws IOException {
+    static void copyTree(Path source, Path target) throws IOException {
         Files.walkFileTree(source, new SimpleFileVisitor<>() {
             @Override
             public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) throws IOException {

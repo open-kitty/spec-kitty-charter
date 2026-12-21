@@ -313,11 +313,7 @@ public final class PackRegistrationService {
         Objects.requireNonNull(preconditions, "preconditions");
         requireValidPackId(packId);
         // The slow steps run before any lock: the one read and its judgement (step 2) and the revision (step 4).
-        ReadUpload read = readUpload(reading, loader, packId, staged);
-        // The files the read lists as not held leave the staged tree before its revision and the commit (FR-005).
-        loader.removeNotHeld(staged, read.read().notHeld());
-        // #110: the manifest the service will hold is derived from the tree and stamped before the revision.
-        loader.stampManifest(staged, read.read());
+        ReadUpload read = new PackCanonicalForm(reading, loader).apply(packId, staged);
         PackRevision revision = store.revisionOf(staged);
         Upload upload = new Upload(packId, staged, read.contents(), read.diagnostics(), revision, preconditions, mode);
         return store.exclusively(packId, () -> decide(upload, beforeCommit));
@@ -386,14 +382,18 @@ public final class PackRegistrationService {
         // The registry lock is held, so nothing a session has read goes stale before it is dropped.
         StagedPackViews.View view = views.session().stored();
         Optional<Stored> stored = checkIdentity(upload, view);
-        Optional<RegistrationOutcome> unchanged = applyVersionRule(upload, stored);
-        if (unchanged.isPresent()) {
-            return unchanged.get();
+        VersionRule rule = applyVersionRule(upload, stored);
+        if (rule.unchanged().isPresent()) {
+            return rule.unchanged().get();
         }
         checkPreconditions(upload.preconditions(), stored);
         // The order runs after the preconditions: a client that named what it replaces, and lost a race to another
         // writer, learns that from its precondition (412), not from the version the winner left (ADR-0081 D2).
-        stored.ifPresent(replaced -> requireNewer(upload, replaced.descriptor().packVersion()));
+        // A restore keeps the stored version, so the order does not apply to it (ADR-0093).
+        if (!rule.restore()) {
+            stored.ifPresent(
+                    replaced -> requireNewer(upload, replaced.descriptor().packVersion()));
+        }
         Before before = beforeOf(stored);
         PackRefusals.require(
                 gate.judge(new MutabilityCheck.Staged(upload.contents().pack(), writesOf(upload.contents(), before))));
@@ -523,27 +523,56 @@ public final class PackRegistrationService {
     // ---- steps 5 and 6: the version rule and the preconditions ---------------------------------------------------
 
     /**
-     * The same revision is a no-op, whatever the precondition says. The stored version with another revision is a
-     * conflict, and so is a version the name was registered at before with another revision, stored or not (IC-16,
-     * ADR-0065 D9): a label never names two contents, and that is judged before the preconditions. That a replacement
-     * moves the version forward (ADR-0081 D2) is judged after them ({@link #requireNewer}).
+     * What the version rule decided before the preconditions.
+     *
+     * @param unchanged the answer when the upload is the stored content, which ends the registration; empty otherwise
+     * @param restore whether the upload restores the stored version's registered content (ADR-0093), which the
+     *     forward order of ADR-0081 D2 does not apply to
      */
-    private Optional<RegistrationOutcome> applyVersionRule(Upload upload, Optional<Stored> stored) {
+    private record VersionRule(Optional<RegistrationOutcome> unchanged, boolean restore) {
+
+        static final VersionRule REPLACEMENT = new VersionRule(Optional.empty(), false);
+        static final VersionRule RESTORE = new VersionRule(Optional.empty(), true);
+    }
+
+    /**
+     * The same revision is a no-op, whatever the precondition says. The stored version with the content the history
+     * recorded for it is a restore (ADR-0093). The stored version with any other revision is a conflict, and so is a
+     * version the name was registered at before with another revision, stored or not (IC-16, ADR-0065 D9): a label never
+     * names two contents, and that is judged before the preconditions. That a replacement moves the version forward
+     * (ADR-0081 D2) is judged after them ({@link #requireNewer}).
+     */
+    private VersionRule applyVersionRule(Upload upload, Optional<Stored> stored) {
         if (stored.isPresent() && stored.get().revision().equals(upload.revision())) {
-            return Optional.of(outcome(Outcome.UNCHANGED, upload, upload.revision()));
+            return new VersionRule(Optional.of(outcome(Outcome.UNCHANGED, upload, upload.revision())), false);
         }
-        if (stored.isPresent()
+        List<PackVersionHistory.Entry> history = store.versionHistory(upload.packId());
+        boolean restore = stored.isPresent() && restores(upload, stored.get(), history);
+        if (!restore
+                && stored.isPresent()
                 && PackVersionHistory.sameLabel(
                         stored.get().descriptor().packVersion(),
                         upload.descriptor().packVersion())) {
             requireNewer(upload, stored.get().descriptor().packVersion());
         }
         PackVersionHistory.requireNotReused(
-                upload.packId(),
-                store.versionHistory(upload.packId()),
-                upload.descriptor().packVersion(),
-                upload.revision());
-        return Optional.empty();
+                upload.packId(), history, upload.descriptor().packVersion(), upload.revision());
+        return restore ? VersionRule.RESTORE : VersionRule.REPLACEMENT;
+    }
+
+    /**
+     * Whether the upload restores the stored version (ADR-0093, amending ADR-0081 D2): it carries the stored
+     * {@code pack_version}, by PEP 440 equality, and the revision the history recorded for that version, which the
+     * stored pack no longer has (a per-artifact or relationship write moved it). Only the stored version is restored; an
+     * older version's recorded content is still a downgrade.
+     */
+    private static boolean restores(Upload upload, Stored stored, List<PackVersionHistory.Entry> history) {
+        String storedVersion = stored.descriptor().packVersion();
+        return PackVersionHistory.sameLabel(storedVersion, upload.descriptor().packVersion())
+                && PackVersionHistory.registeredFor(history, storedVersion)
+                        .filter(entry ->
+                                entry.revision().equals(upload.revision().token()))
+                        .isPresent();
     }
 
     /**
@@ -558,7 +587,8 @@ public final class PackRegistrationService {
         }
         String detail = version.equals(storedVersion)
                 ? "The pack " + upload.packId() + " is stored at pack_version " + storedVersion
-                        + " with another revision; send a newer pack_version, or the content that is stored."
+                        + " with another revision; send a newer pack_version, or the content that is stored, or the"
+                        + " content it was registered with."
                 : "The pack " + upload.packId() + " is stored at pack_version " + storedVersion
                         + ", and the upload's pack_version " + version
                         + " is not newer; a replacement moves the version forward, or sends the content that is stored.";

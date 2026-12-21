@@ -41,10 +41,14 @@ put:
     artifact, a changed pack_level or pack_id, a closure that no longer composes, a relation rule
     broken), the 412 of a revision that moved after the 202, and a timeout or a full disk (the codes are declared on
     getPackRegistration). A replacement moves the version forward (ADR-0081 D2): an identical re-send (the same
-    revision) ends succeeded with outcome unchanged; otherwise a pack_version that is not newer than the stored one by
-    PEP 440 precedence, the same version included, is refused 409 pack_version_conflict (a label that names other
-    content is judged before the preconditions, an older version after them, so a stale precondition is 412 first),
-    and the result of a replace
+    revision) ends succeeded with outcome unchanged; the stored pack_version with the content its registeredRevision
+    names restores it (ADR-0093): the registration runs every other check as a replacement and ends succeeded with
+    outcome replaced, previousVersion equal to version and registrationState registered. Whether an upload restores
+    is read from the version history before the version order is judged, so a version history that cannot be read
+    refuses any upload that is not the stored content with 500 pack_unreadable, the same version included; otherwise a pack_version that
+    is not newer than the stored one by PEP 440 precedence, the same version included, is refused 409
+    pack_version_conflict (a label that names other content is judged before the preconditions, an older version after
+    them, so a stale precondition is 412 first), and the result of a replace
     reports the version it moved from as previousVersion. A version the name was registered with before keeps naming its
     content, after a deletePack too (ADR-0065 D9). With dryRun=true the job judges the pack as the registration would and
     writes nothing: it ends succeeded with the outcome it would have had and dryRun true, or refused with the same
@@ -165,7 +169,11 @@ delete:
     the rest), and nothing is written. The dependents are what guards the removal: an activation names its root packs
     (ruling B3-4, #704), so a closure that holds the pack is rooted at it or at a pack that reaches it over depends_on or
     parent_pack, and each is a dependent. With none, no closure holds the pack and nothing is composed without it. The
-    pack's version history is kept (ADR-0065 D9), for the label-reuse rule only. With dryRun=true the request
+    pack's version history is kept (ADR-0065 D9): the label-reuse rule reads it, and so do the registrationState and the
+    restore of a pack later stored at a recorded version (ADR-0093). Before the removal it records the pack's own
+    pack_version when it holds no entry for it. A version history that cannot be read is never read as empty: it
+    refuses the removal with 500 pack_unreadable and the pack stays whole, even when the pack's own files cannot be
+    read. With dryRun=true the request
     is judged the same way and nothing is written: a removal that would succeed or would be refused by its dependents
     answers 200 with a PackImpact; every earlier answer keeps its status.
   tags:
@@ -266,8 +274,11 @@ get:
     one that matches no configured pack, by name or by declared pack_id, is 404 pack_not_found, and so is a built-in
     pack, which is read-only and has no registration summary (PackRegistration.level is org or project). A configured pack whose
     directory is missing or that has no readable pack.yaml, or a pack holding a file the fingerprint covers that cannot
-    be read, is 500 pack_unreadable. The answer is verified against the source fingerprint and carries it. The pack
-    collection, GET /packs, is not declared.
+    be read, is 500 pack_unreadable. The answer is verified against the source fingerprint and carries it. The ETag
+    is the revision alone, and does not cover registrationState or registeredRevision: two answers with one ETag can
+    differ in them, as when the service first records a placed pack's version before a write, or records a
+    registration's version only after its swap. A cache keyed by the ETag revalidates them with a fresh read; getPack
+    takes no If-None-Match, so no 304 answers a stale body. The pack collection, GET /packs, is not declared.
   tags:
   - Registration
   responses:
@@ -293,6 +304,8 @@ get:
           examples:
             stored:
               $ref: ../examples/PackRegistration.stored.yaml
+            modified:
+              $ref: ../examples/PackRegistration.modified.yaml
     '400':
       $ref: ../../_shared/responses/Problem.yaml
     '401':
