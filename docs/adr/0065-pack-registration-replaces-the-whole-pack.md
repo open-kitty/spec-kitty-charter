@@ -88,9 +88,10 @@ Operator approved on 2026-12-21 ("200 with notices, reverse DM", relayed by the 
     of 2026-12-21; the artifact and relationship `DELETE`s answer `200 PackContentRemoved`; `deletePack` still answers
     `204`.* The rest of that decision, that a relationship `DELETE` removes only a registered edge, stands.
 - **D9.** The history keeps the label rule, and is also the baseline that `registrationState` and the restore read
-  (ADR-0081 decision 2 as amended). Every service write, the per-artifact and relationship writes and both `DELETE`s
-  included, records the pack's canonical revision before it changes a pack whose version the history does not know. A
-  history that cannot be read refuses that write `500 pack_unreadable`.
+  (ADR-0081 decision 2 as amended). Every service write records the pack's canonical revision when the history does
+  not know the pack's version. The per-artifact and relationship writes and every `DELETE` record it before they change
+  the pack; a whole-pack registration stages it with its own entry and publishes both after the swap. A history that
+  cannot be read refuses that write `500 pack_unreadable`.
 
 The text of D4 and D9 below is kept as decided on 2026-11-07; read it with this amendment and the one of 2026-11-19.
 
@@ -362,8 +363,9 @@ pack_version_conflict`, whether or not that version is the stored one. A `DELETE
 history.
 
 *(Amended 2026-12-21, ADR-0093 decision 5: the history is also the baseline of `registrationState` and the restore,
-and every service write records the pack's canonical revision before it changes an unrecorded version. See the
-amendment under Status.)*
+and every service write records the pack's canonical revision for an unrecorded version: before it changes the pack,
+or, for a whole-pack registration, staged with its own entry and published after the swap. See the amendment under
+Status.)*
 
 ### D10. Three source kinds, and their host requirements
 
