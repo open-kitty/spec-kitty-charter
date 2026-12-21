@@ -3,7 +3,7 @@ title: "ADR-0081: A registered pack is removed whole, its writes have a dry run,
 description: "#517: DELETE /packs/{packId} with a dependents check, a dry run of the delete and of both registrations, and a PEP 440 version order on a replace. Amends ADR-0065 D2, D4 and D9."
 doc_status: active
 updated: 2026-12-21T00:00:00Z
-decision_status: Accepted; D2 and D9 amended 2026-12-21 (ADR-0093; the registered content restores at the stored version; the history also records the baseline)
+decision_status: Accepted; D2 and D9 amended 2026-12-21 (ADR-0093; the registered content restores at the stored version; the history also records the baseline); D8 amended 2026-12-21 (ADR-0094; the level refuses no removal, and a pack domain linked out of the configuration root is read-only on the removal)
 decision_date: '2026-11-19'
 type: ADR
 kind: ADR
@@ -13,6 +13,7 @@ related:
   - adr/0070-charter-tests-own-example-packs-not-open-packs-content
   - adr/0075-one-pack-validation-module-on-the-kernel-rule-vocabulary-and-pack-check
   - adr/0093-a-stored-pack-says-whether-it-is-the-content-recorded-for-its-version
+  - adr/0094-the-pack-level-decides-no-write-registration-or-read
 audience:
   - profile: contract-consumer
     guidance_text: Read this for how a pack is uninstalled, what refuses it, what a dry run answers, and which pack_version a replacement may carry.
@@ -55,6 +56,20 @@ for D9. The restore at the stored version only is ADR-0093's design call DC5, wh
   see the new pack before the record; a publish lost then is logged, and the next write records the entry.
 
 The text of D2 and D9 below is kept as decided on 2026-11-19; read it with this amendment.
+
+### Amendment 2026-12-21 (ADR-0094): the removal refuses no level
+
+[ADR-0094](/adr/0094-the-pack-level-decides-no-write-registration-or-read/) amends decision 8, on the Architect's
+ruling C ("then #818's level guard is retired") and the Operator's direction of 2026-12-21 ("A pack is a pack").
+
+- **D8.** "A built-in pack" leaves the `409 registration_conflict` list: the removal refuses a pack in a read-only
+  location or a pack whose entry is a link, whatever level it declares. The location and link refusal stays, with its
+  code (ADR-0094's DC5).
+- **The linked-out pack domain.** When the whole pack domain is a link out of the configuration root (#285; ADR-0038 as
+  amended 2026-10-31), the removal now consults the read-only rule over the pack's real directory and refuses it
+  `409 registration_conflict`. Before, only the level guard stopped such a removal, and only for a pack that declared
+  `pack_level: built-in`. This is Charter's correction under D8's own "the service never deletes outside its writable
+  root", not a new rule.
 
 ## Context
 
@@ -147,8 +162,11 @@ delete is how an operator clears a pack that no longer reads.
 - `503 pack_source_unavailable` while registration is off, before anything is judged;
 - `404 pack_not_found` for an identifier no configured pack matches, so a repeated delete changes nothing;
 - `If-Match` required (`428` absent, `412` stale, `*` accepted);
-- `409 registration_conflict` for a built-in pack, a pack in a read-only location, or a pack whose entry is a link (the
-  service never deletes outside its writable root; the operator removes the link);
+- `409 registration_conflict` for a pack in a read-only location, or a pack whose entry is a link (the service never
+  deletes outside its writable root; the operator removes the link);
+  *(Amended 2026-12-21, ADR-0094: "a built-in pack" no longer appears in this list, and a pack in a pack domain linked
+  out of the configuration root is in a read-only location. As decided on 2026-11-19 the item read "for a built-in
+  pack, a pack in a read-only location, or a pack whose entry is a link".)*
 - then the dependents (decision 7) and the strict compose (decision 6).
 
 It resolves the pack under the registry lock and takes the resolved directory's lock (D12), hides any stale aside copy,

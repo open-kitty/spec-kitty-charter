@@ -3,7 +3,7 @@ title: "ADR-0065: Registering a pack replaces the whole pack"
 description: Registering a whole pack replaces the known pack, removals included; per-artifact writes are helpers; removal is by DELETE; registration is asynchronous and impact-checked.
 doc_status: active
 updated: 2026-12-21T00:00:00Z
-decision_status: Accepted; D1 and D12 amended 2026-11-11 (excluded files are not held; readers read the aside copy during a swap, #451, #490); D1 extended 2026-11-15 (an unmodelled file is not held, #554); D2, D4 and D9 amended 2026-11-19 (ADR-0081, #517); D10's git floor lowered to 2.43.0 2026-12-13 (journey J11), pending operator approval; note of 2026-12-20 on where D3 is enforced (no new decision); D4 and D9 amended 2026-12-21 (ADR-0093; the artifact and relationship DELETEs answer 200 with notices, superseding DM-01M6TQ62HXYF362GAFS2BZ3PGF; the history also records the baseline); note of 2026-12-21: D3 retires in Keystone step S1
+decision_status: Accepted; D1 and D12 amended 2026-11-11 (excluded files are not held; readers read the aside copy during a swap, #451, #490); D1 extended 2026-11-15 (an unmodelled file is not held, #554); D2, D4 and D9 amended 2026-11-19 (ADR-0081, #517); D10's git floor lowered to 2.43.0 2026-12-13 (journey J11), pending operator approval; note of 2026-12-20 on where D3 is enforced (no new decision); D4 and D9 amended 2026-12-21 (ADR-0093; the artifact and relationship DELETEs answer 200 with notices, superseding DM-01M6TQ62HXYF362GAFS2BZ3PGF; the history also records the baseline); note of 2026-12-21: D3 retires in Keystone step S1; D3's read-only rule superseded 2026-12-21 by ADR-0094 (its identity clauses kept)
 decision_date: '2026-11-07'
 type: ADR
 kind: ADR
@@ -17,6 +17,7 @@ related:
   - adr/0063-pack-mutability-policy-file
   - adr/0081-pack-uninstall-and-the-version-order
   - adr/0093-a-stored-pack-says-whether-it-is-the-content-recorded-for-its-version
+  - adr/0094-the-pack-level-decides-no-write-registration-or-read
 audience:
   - profile: charter-service-contributor
     guidance_text: Read this before changing a registration or DELETE path, the registration job, the impact check or the version history.
@@ -67,6 +68,26 @@ whole-pack registration and the pack `DELETE` call the same rule where they call
 answers are unchanged. The contract's `409`
 descriptions of the newly guarded operations name the case. Whether D3 itself changes is the open question of
 [#773](https://github.com/open-kitty/spec-kitty-charter/issues/773), for the Architect; this note does not anticipate it.
+*(Noted 2026-12-21: the question is answered. [ADR-0094](/adr/0094-the-pack-level-decides-no-write-registration-or-read/)
+supersedes D3's read-only rule and retires `ReadOnlyLevel`; #773 closes, and its proof of the upstream release is
+tracked in Wayfinder's [open decisions](https://github.com/open-kitty/wayfinder/blob/main/docs/plans/open-decisions.md#provisioning-the-foundation-pack-and-product-composition).
+This clarification is kept as written.)*
+
+### Amendment 2026-12-21 (ADR-0094): D3's read-only rule is superseded
+
+[ADR-0094](/adr/0094-the-pack-level-decides-no-write-registration-or-read/) supersedes D3's first sentence, "built-in
+is read-only (`409 registration_conflict`)", and the title's restriction. It rests on the Architect's ruling C
+("then #818's level guard is retired"), Keystone D3 ("A pack is a pack") and the Operator's direction and rulings of
+2026-12-21. The operator decision `DM-01M6R1GQYFZ6Q6DFSWNDVTE9X1` that D3 cites is superseded with it, acknowledged by
+the Operator (ADR-0094's DC11).
+
+- **The level decides no write, registration or read.** A pack that declares `pack_level: built-in` is registered,
+  written per artifact or relationship, removed and read as any pack. A local change shows as `modified` (ADR-0093).
+- **Kept:** a replace keeps the `pack_id` and the declared level (`422`); a new pack takes no configured `pack_id` or
+  name (`409`); `<config-root>/packs` is the one writable root (ADR-0094's DC4, with the question its decision 3
+  raises for S2).
+- The clarification of 2026-12-20 and the note of 2026-12-21 on D3 are kept as written; they describe the rule this
+  amendment retires.
 
 ### Amendment 2026-12-21 (ADR-0093): the removals' answer, and the history's baseline
 
@@ -215,6 +236,10 @@ pack removal. See the note under Status.)*
 answer the question of #773 in direction: the pack level decides neither registration nor mutability. This decision retires
 together with `ReadOnlyLevel` once a modified pack shows on read, in step S1 of [Operation Keystone, section 15](/plans/engineering-notes/keystone-architectural-coherence-2026-12-20/#15-addendum-the-keystone-rulings-of-20-and-21-december-and-the-follow-up-sequence). Until then the rule above is what
 the service does.)*
+
+*(Superseded in part 2026-12-21 by [ADR-0094](/adr/0094-the-pack-level-decides-no-write-registration-or-read/): the
+first sentence below and the title's restriction no longer hold; the level decides no write, registration or read. The
+identity clauses that follow it stand. See the amendment under Status.)*
 
 The `pack_level` of the staged pack must be `org` or `project`; built-in is read-only (`409 registration_conflict`).
 On a replace the level and the `pack_id` must equal the stored pack's (`422`). For a new pack, no configured pack may
