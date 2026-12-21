@@ -8,7 +8,7 @@
 # directories and line endings are not part of it (the bytes are taken as stored). A symbolic link or other
 # non-regular entry in a tree is refused.
 algorithm: tree-sha256-v1
-commit: 1692a3b1dde022c871f09dab34637d2f9d6723f3
+commit: 24f86e0f8324b71d98515ca7d05d2b90d7510be2
 trees:
-  packs/internal: bf8956d23a329cdd2c6a12603e55364233e14009bb1b413832025a2c1fb7cf68
-  packs/qa: 67bc6100a1a5cbfe949fc876384e4d11851b94de7bbdb5b9bf78df29a7f03710
+  packs/internal: a96e8372012c49069ef3726a2fe253f73fd3cf41fe6b3da6f1a4403e49b3ad22
+  packs/qa: bdafbee63abb48a092c2e740797c729fb3cb592622d716c38c535a8b0c930abd
