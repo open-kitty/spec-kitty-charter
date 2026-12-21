@@ -15,6 +15,7 @@ import ai.speckitty.charter.packs.domain.DirectiveIdentifier;
 import ai.speckitty.charter.packs.domain.Enforcement;
 import ai.speckitty.charter.packs.infra.storage.CommitStorePackWriteStore;
 import ai.speckitty.charter.packs.infra.storage.FileSystemPackSources;
+import ai.speckitty.charter.packs.infra.storage.StagedPackViewFactory;
 import ai.speckitty.charter.packs.infra.storage.YamlSerializationStrategy;
 import java.nio.file.Path;
 import java.util.List;
@@ -116,6 +117,56 @@ class DownstreamLockOverSourceTest {
                 .as("the downstream activation's closure, rooted at the team pack, is judged with the source's write")
                 .isTrue();
         assertThat(written.notices().activationsAffected())
+                .as("the notices carry the activations the slice named, the downstream one included")
+                .containsExactly("a-1");
+    }
+
+    /** The deployment's artifact removal over the rig's packs, judged by the deployment's gate and the impact check. */
+    private static ArtifactRemovalService removals(Rig rig) {
+        ConsistentRead read = new ConsistentRead(new FileSystemPackSources(rig.locations), rig.generation);
+        PackMutabilityPolicy gate = new PackMutabilityPolicy(
+                new OfferingReadService(rig.repository, rig.repository, rig.repository, read),
+                rig.repository,
+                rig.repository,
+                read);
+        CommitStorePackWriteStore store = new CommitStorePackWriteStore(
+                rig.locations, new YamlSerializationStrategy(), rig.commits, rig.lock, rig.generation, rig.impact);
+        return new ArtifactRemovalService(
+                rig.repository,
+                store,
+                gate,
+                new InboundReferences(rig.repository, rig.repository, rig.repository),
+                new StagedPackViewFactory(rig.locations, new YamlSerializationStrategy()),
+                rig.impact);
+    }
+
+    @Test
+    void aDeletionOfTheLockedArtifactFromTheSourceIsDoneUnderADownstreamLockAndItsNoticesNameTheDownstreamActivation(
+            @TempDir Path host) {
+        Rig rig = new Rig(host);
+        rig.register("source", rig.stage(source()), Preconditions.none());
+        rig.register("enterprise", rig.stage(enterprise()), Preconditions.none());
+        rig.register("team", rig.stage(team()), Preconditions.none());
+        rig.activations.add(List.of("team"));
+        rig.affected.add("a-1");
+        rig.asked.clear();
+
+        PackWriteStore.Committed removed =
+                removals(rig).remove(new PackIdentifier("source"), "directive", "PRACTICE", "*");
+
+        assertThat(rig.filesOf(rig.packs.resolve("source")))
+                .as("the enterprise lock does not judge a deletion from the pack it builds on (B8)")
+                .doesNotContainKey("directives/PRACTICE.directive.yaml");
+        assertThat(rig.asked)
+                .as("the impact check asked the activations slice once")
+                .hasSize(1);
+        ActivationImpact.ClosureChange downstream =
+                rig.asked.getFirst().of(List.of("team")).orElseThrow();
+        assertThat(downstream.after().holds(ArtifactKind.DIRECTIVE, "PRACTICE"))
+                .as(
+                        "the downstream activation's closure, rooted at the team pack, is judged without the locked artifact")
+                .isFalse();
+        assertThat(removed.notices().activationsAffected())
                 .as("the notices carry the activations the slice named, the downstream one included")
                 .containsExactly("a-1");
     }
