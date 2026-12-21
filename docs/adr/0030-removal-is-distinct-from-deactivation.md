@@ -2,8 +2,8 @@
 title: "ADR-0030: Removal by a derived pack is distinct from deactivation by a project"
 description: A derived pack may remove open and extendable artifacts pack-wide, never locked ones; deactivation stays per project; role locks and pins live in the pack-root policy file.
 doc_status: active
-updated: 2026-11-15T00:00:00Z
-decision_status: Accepted, with Amendment 2026-11-14 (ADR-0078, the role pin's shape)
+updated: 2026-12-21T00:00:00Z
+decision_status: Accepted, with Amendment 2026-11-14 (ADR-0078, the role pin's shape); Context noted 2026-12-21 (an extendable artifact may be deactivated; ADR-0093)
 decision_date: '2026-10-26'
 type: ADR
 kind: ADR
@@ -13,6 +13,7 @@ related:
   - adr/0026-write-surface-is-functional-registration
   - adr/0032-steps-name-roles-and-profile-selection-order
   - adr/0078-agent-profile-selection-performer-and-effective-profile
+  - adr/0093-a-stored-pack-says-whether-it-is-the-content-recorded-for-its-version
   - context/conceptual-model
 audience:
   - profile: governance-lead
@@ -56,6 +57,20 @@ and each point is annotated:
 ADR-0012 gave each level three operations: override, enhance, deactivate. `extendable` allowed
 enhance only. ADR-0026 said removing an artifact from force is deactivation, an activation concern.
 Both treat "this artifact is gone" as one act.
+
+*Note 2026-12-21 (Wayfinder #120 gap 6; [ADR-0093](/adr/0093-a-stored-pack-says-whether-it-is-the-content-recorded-for-its-version/)):
+"`extendable` allowed enhance only" restates ADR-0012's table as it stood; it is not a decision of this ADR. Read
+against the resolution that an `extendable` artifact may be deactivated, clause by clause:*
+
+- *override: still refused for `extendable`.*
+- *enhance: still allowed for `extendable`.*
+- *deactivate: allowed for `extendable` since 2026-12-21. Decision 1 makes deactivation the project's choice, and the
+  service refuses it only for a `locked` or required target (W25). The resolution is Charter's own, of a question
+  Wayfinder #123 leaves to Charter, recorded under the order of the Architect's ruling C to fix the gap 6 records; the
+  Architect did not rule on its content.*
+- *removal, which the sentence predates: allowed for `extendable` by decision 3.*
+
+*The decisions below are unchanged.*
 
 The concept session separated two acts with different owners and reach:
 
