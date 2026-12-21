@@ -165,6 +165,78 @@
       "status": "resolved",
       "step_id": null,
       "summary_json": null
+    },
+    {
+      "created_at": "2026-12-21T18:16:53.523832Z",
+      "decision_id": "01MACX470KE54X5W63AAP7B7BP",
+      "final_answer": "Operator, 21 Dec, question dialog in the dispatcher session, relayed by the dispatcher: \"One Mission, separate retirement lane\". S2 is widened with WP07 and WP08, delivered as one pull request and one release.",
+      "input_key": "dc19_widen_s2",
+      "mission_id": "01MACFJ0Q7R9M5YH2TR0JG3C16",
+      "mission_slug": "composition-without-levels-01MACFJ0",
+      "opened_by": "cli",
+      "options": [
+        "(a) one Mission, separate retirement lane",
+        "(b) a separate Mission in the same minor"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "DC-19: widen S2 to retire the pack level, or a separate Mission?",
+      "rationale": null,
+      "resolved_at": "2026-12-21T18:16:56.021967Z",
+      "resolved_by": null,
+      "slot_key": "plan.scope.mission",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-21T18:16:58.570577Z",
+      "decision_id": "01MACX4BYA1R58WBFKGNPF9ZV1",
+      "final_answer": "Operator, 21 Dec, question dialog in the dispatcher session, relayed by the dispatcher (against the recommendation (a)): \"Leave it migrated as a label, similar to the pack description: no impact, but convenient. it can be handy for display purposes.\" A stored or authored pack_level is neither refused nor stripped; it stays a free, non-semantic display label like the pack description; nothing in composition, precedence, registration, access or integrity may read it.",
+      "input_key": "dc20_stored_pack_level",
+      "mission_id": "01MACFJ0Q7R9M5YH2TR0JG3C16",
+      "mission_slug": "composition-without-levels-01MACFJ0",
+      "opened_by": "cli",
+      "options": [
+        "(a) refuse with a remedy",
+        "(b) one-shot migration",
+        "(c) ignore for one release",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "DC-20: what happens to a stored or authored pack_level?",
+      "rationale": null,
+      "resolved_at": "2026-12-21T18:17:01.379385Z",
+      "resolved_by": null,
+      "slot_key": "plan.stored.pack-level",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-21T18:17:03.897984Z",
+      "decision_id": "01MACX4H4SB403CPXH94TC7Z26",
+      "final_answer": "Operator, 21 Dec, question dialog in the dispatcher session, relayed by the dispatcher: \"Rename it in the Open Packs follow-up\". The Open Packs aggregator named built-in gets a new name, which Open Packs proposes, in its follow-up release (S4). Charter example pack naming is not changed by this ruling.",
+      "input_key": "dc22_built_in_names",
+      "mission_id": "01MACFJ0Q7R9M5YH2TR0JG3C16",
+      "mission_slug": "composition-without-levels-01MACFJ0",
+      "opened_by": "cli",
+      "options": [
+        "(a) keep the names",
+        "(b) rename",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "DC-22: the packs named built-in",
+      "rationale": null,
+      "resolved_at": "2026-12-21T18:17:06.348604Z",
+      "resolved_by": null,
+      "slot_key": "plan.naming.built-in",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
     }
   ],
   "mission_id": "01MACFJ0Q7R9M5YH2TR0JG3C16",

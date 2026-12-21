@@ -94,6 +94,19 @@ Packs `e193c039`. In brief:
 - Storage is already flat (`<config-root>/packs/<name>`); the version history and activations carry no level.
 - Core could not be checked: there is no local clone.
 
+## Under DC-20 (2026-12-21)
+
+The Operator kept `pack_level` as a free display label (DC-20). Re-derivation, with evidence:
+
+- The descriptor has no `description` field; a pack's description is its `README.md`, the pack document, which is free
+  text (`pack-document.schema.json:5`). "Like the description" therefore reads as free text.
+- Open Packs' tooling stays green under DC-21 (b) and DC-23 (a):
+  - `validate_pack_schemas.py:223` fetches schemas by name;
+  - `charter_service_check.py:430` compares the offering's `level` with `pack_level`;
+  - `charter_pack_doctor.py:295` passes `--pack <dir>` with no level.
+- Review H1, verified: `descriptorOf` in `PackRegistrationService` returns empty for an unreadable stored pack, so
+  `requireFreePackId` and `requireFreeName` skip it.
+
 ## Not researched further
 
 - **The S3 notice.** It is out of scope. S2 only provides its input, the authored-against versions.

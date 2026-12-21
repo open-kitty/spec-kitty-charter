@@ -42,16 +42,17 @@ Line numbers are at `827475117` unless stated.
 - **The level decides and orders nothing in composition.** It is taken out of every place that orders or decides by it
   in composition and in the reads (§7): the six sites the evaluation named, and 13 more found by this design and the
   code review.
-- **The pack level is retired altogether (§14).** It leaves the descriptor (`pack_level`), the charter contract
-  (`PackLevel` and the `level` member of 17 schemas), storage placement, the identity check, every level diagnostic and
-  refusal, the fixtures and the docs. Nothing replaces it: integrity, dependency, activation and authorisation already
-  carry every guarantee (§14.3). Stored packs that declare `pack_level` are refused with a remedy, not migrated
-  (§14.4).
+- **The pack level is retired as a concept (§14).** Nothing reads it for composition, precedence, placement,
+  registration, access or integrity. `PackLevel`, the level codes and diagnostics, and level placement all go.
+  - Per DC-20 (Decided), the authored `pack_level` stays as an optional, free-text display label, like a pack's
+    description. It is passed through, and answered once on `OfferingPack` (DC-23).
+  - Stored packs and fixtures keep it: nothing is migrated or refused.
+  - Integrity, dependency, activation and authorisation carry every guarantee (§14.3).
 - **Both contracts take a `### Breaking` minor.** The behaviour changes for packs users write: an unrelated project
   pack that replaced an org artifact is now refused, and a dependent that redefines an id now needs an entry.
 - **Open Packs** holds no shared id, no `overrides` entry and no `parent_pack` (re-verified by full URN), so no outcome
-  changes. Its S4 work is to remove `pack_level` from all 19 packs, set `schema_version: "2.0"`, and rewrite its
-  level-reading checks and tier docs (§14.6).
+  changes and no pack needs editing. Its S4 work is to retire one house rule, rewrite its tier docs and level checks, and
+  rename its `built-in` aggregator (DC-22; §14.6).
 - **The record is a new ADR,** ADR-0095, provisional: its number is chosen when it is written. It separates the
   ruled points (R1 to R8, each labelled Decided or Relayed, and the five calls Decided by dialog) from Charter's own
   design calls.
@@ -303,51 +304,61 @@ schema cannot express.
 - `depends_on` gains nothing in S2 (DC-4 (a)). Whether, and at what grain, other relationships carry an authored-against
   version is S3's design, under a8.
 
-**`pack_level` is removed** (the Operator's ruling, §14; DC-3 re-derived to (c)).
+**`pack_level` becomes an optional, free-text label** (R9 with DC-20; DC-3 re-derived to (b)):
 
-- The property, its `allOf` (`:159-175`) and every description that names it (`:5`, `:57`, `:86`) go.
-- The closed schema then refuses a descriptor that declares `pack_level`, at `/pack_level`, with the remedy text of
-  §14.4.
-- Every placement use goes with it:
-  - the configuration root serves a pack by its directory alone (`StorageRootLocations.java:509-523`);
-  - the replace-keeps-level clause goes (`PackRegistrationService.java:464-467`; S1 DC4's level half);
-  - `OrgFragmentRules` and `LevelRules` go;
-  - every read's `level` member goes (§5).
-- `PACK_LEVEL_MISSING` and its violation twin, `PACK_LEVEL_MISMATCH`, and their contract codes `pack_level_missing` and
-  `pack_level_mismatch` go.
-- The planted core verdict `planted/core-verdicts.json:1181-1213` is kept as the record of Core's verdict. Its parity
-  expectation records the deliberate difference, and a divergence entry is added.
+```json
+"pack_level": {
+  "title": "Pack Level",
+  "type": "string",
+  "minLength": 1,
+  "maxLength": 64,
+  "pattern": "^[^\\n]*$",
+  "description": "An optional, free-text label for display, like a pack's description. It decides nothing: not composition, precedence, placement, registration, access or integrity (ADR-0095). Any single-line text is accepted; built-in, org and project carry no meaning."
+}
+```
 
-**`schema_version` (DC-12, re-derived to (a): require `"2.0"`).** Today it is not required (`:154-158`), and an
-unversioned descriptor is "the legacy shape" (`:8-9`; `PackDescriptor.java:23`, `:79`).
+- The enum goes, and so does the conditional requirement with `depends_on` (`:159-175`), which was semantic.
+- Every existing value stays valid. Only typos are no longer caught, and that is harmless because nothing reads the
+  field.
+- The label is passed through: read, stored, round-tripped and written as authored (`Precedence.java:26` keeps its place
+  in the field order).
+- Every behavioural reader goes:
+  - placement (`StorageRootLocations.java:509-523`);
+  - the identity check's level clause (`PackRegistrationService.java:464-467`);
+  - `LevelRules`, `OrgFragmentRules`, `PackSetCheck`'s `NO_LEVEL`, and pack-doctor's `--pack <dir>[:<level>]`;
+  - `PACK_LEVEL_MISSING` and its violation twin, `PACK_LEVEL_MISMATCH`, and their contract codes `pack_level_missing`
+    and `pack_level_mismatch`.
+- The planted core verdict `planted/core-verdicts.json:1181-1213` is kept as the record of Core's verdict, its parity
+  expectation records the difference, and a divergence entry is added.
 
-- **Why (a) now.** Retiring `pack_level` changes every existing descriptor anyway: every Charter fixture block and every
-  Open Packs pack loses a line. Requiring `schema_version: "2.0"` in the same edit costs no extra file.
-- **What it removes.** The last reader of an old descriptor shape: the unversioned path, which today only admits
-  ADR-0066's legacy slot text with a warning. This is the coherent removal the ruling prefers.
-- **The refusal is clear.** An old descriptor is refused naming `schema_version`, and the detail adds the `pack_level`
-  remedy of §14.4.
-- **A check is needed before the release.** The 9 unversioned Open Packs packs must hold no legacy slot text, which
-  would then be refused `prompt_slot_not_empty`. WP05 checks it, and S4 fixes any found.
-- **The cost.** About 574 scenario blocks and 83 test-resource files gain one line. They are the files that lose
-  `pack_level` anyway.
+**`schema_version` (DC-12, re-derived to (b): unchanged).**
+
+- **Why (a) fell.** (a) rested on "every descriptor is edited anyway". Under DC-20, no descriptor is edited for the
+  level.
+- **(a) would also block upgrades.** A mandatory `"2.0"` would make every stored descriptor invalid. A replace reads the
+  stored descriptor strictly (`PackRegistrationService.java:470-473` → `DomainRepositoryService.java:325`), so every
+  pack's upgrade would hang on DC-24's raw-identity path (review H1).
+- **Under (b) no reader of an old shape is added.** The only invalid old shape is a settlement entry without `version`,
+  refused by the closed schema.
+- The unversioned ADR-0066 slot path stays a recorded follow-up (§9).
 
 **Descriptions retired.**
 
 - The top-level description's "Until #358 … Until #357 …" (`:5`) and the `overrides` description (`:86`) are rewritten.
   They say what the entries mean now.
-- The `pack_level` paragraph goes with the property.
+- The `pack_level` description becomes the label text above.
 
 **`org-fragment`.** The file kind of any pack's `drg/fragment.yaml` is named, and described, as an "organisation-tier"
-fragment (`org-fragment.schema.json`, `file-kinds.yaml:170`, `classifier-cases.yaml:55`). It is renamed under DC-21.
+fragment (`org-fragment.schema.json`, `file-kinds.yaml:170`, `classifier-cases.yaml:55`). Under DC-21 (b), its
+descriptions drop the tier and its name stays, so Open Packs' schema fetch is not broken.
 
-**Classification: packs contract, `### Breaking`.** These change in one minor:
+**Classification: packs contract, `### Breaking`.**
 
-- the `overrides` item shape;
-- the removal of `pack_level`;
-- the required `schema_version: "2.0"`;
-- the file-kind rename (DC-21);
-- the composition outcomes.
+- **Breaking:** the `overrides` item shape (a1). An old `{artifact, member}` entry is refused, and new composition
+  outcomes follow (bare redefinitions, unrelated contests and preset entries are refused).
+- **Not Breaking:** `pack_level` loosening from a conditionally required enum to an optional free string. Under
+  ADR-0022 a loosening that keeps every valid file valid is `### Changed`.
+- **No pack that is valid today becomes invalid for its label.**
 
 ## 5. The charter-contract shape
 
@@ -359,21 +370,24 @@ fragment (`org-fragment.schema.json`, `file-kinds.yaml:170`, `classifier-cases.y
 | `CharterRefusalCode.yaml` | `pack_level_violation` is removed from the enum (`:323`), the compose list (`:246`) and `x-refusal` (`:660`). The `artifact_required` floor text (`:80-85`) is rewritten to §6's floor. `pack_sibling_conflict` and `override_not_permitted` get descriptions without level. |
 | `ActivationConfig.yaml` | No new member (DC-2, Decided). The description of `packs` drops "two packs of one level". |
 | `PackRegistrationNotices.yaml` (as Mission C leaves it) | `floorAdded` and `floorRemoved` describe §6's floor. The level text goes. |
-| `PackLevel.yaml` | Removed, with its `_index.yaml` entry (the Operator's ruling, §14) |
-| The `level` member of the 17 schemas that `$ref` it | Removed from `OfferingPack`, `LayerOverrideSide`, `PackDoctorReport`, `ModelRecommendationCatalog`, `VocabularyTerm`, `ConsultedAgentProfile` and the 11 effective reads (`EffectiveArtifact`, `EffectiveArtifactRead`, `EffectiveAgentProfileRead`, `EffectiveAssetRead`, `EffectiveContextArtifact`, `EffectiveGlossaryContextRead`, `EffectiveGlossaryTermRead`, `EffectiveGovernanceEntry`, `EffectivePromptFragment`, `EffectiveRoutingCatalogRead`, `EffectiveSkillRead`). Each keeps its `packId`, which carries provenance |
+| `PackLevel.yaml` | Removed, with its `_index.yaml` entry (R9) |
+| The `level` member of the 17 schemas that `$ref` it | Under DC-23 (a): on `OfferingPack`, `level` stays as an **optional string** that mirrors the pack's label as authored, absent when none is declared, and described as display-only. On the other 16 schemas (`LayerOverrideSide`, `PackDoctorReport`, `ModelRecommendationCatalog`, `VocabularyTerm`, `ConsultedAgentProfile` and the 11 effective reads) it is removed; each keeps `packId`, which leads to the pack and its label |
 | `PackRegistration.level` | Removed. That is S1's DC2 as the Operator answered it; if S1 has landed it, there is nothing left here |
 | `CharterRefusalCode` `pack_level_mismatch`, `DiagnosticCode` `pack_level_missing` | Removed, with their texts |
-| 25 examples with 46 `level:` members | The members go |
+| 25 examples with 46 `level:` members | The members go, except on `OfferingPack` (in the `Offering` and `ActivationPackList` examples), where they stay as labels |
+| The `charter-closure/v1` closure tag, documented as "configured id and level" in 18 files (`ActivationSkippedReport.yaml:37-43`, `ActivationTensions.yaml:40`, …) | `charter-closure/v2`, over the configured ids and the packs' fingerprints, with no level (DC-25) |
 | `paths/offering.yaml`, `responses/OfferingUnreadable.yaml`, `_shared/schemas/Problem.yaml` | Any `pack_level_violation` example or mention goes. |
 | Docs naming `pack_level_violation` | `docs/development/http-status-codes.md`, `docs/api/service-contract.md`, `docs/guides/compose-packs.md`, and the glossary source `site/.contextive/definitions.yaml`, from which `docs/glossary/governance/README.md` is regenerated. `docs/architecture/pack-registration-distribution.md` too, if it names it at implementation time. |
 
 **Classification: charter contract, `### Breaking`.**
 
-- A schema (`PackLevel`) and the `level` member of 17 response schemas are removed, and so are the enum values
-  `pack_level_violation`, `pack_level_mismatch` and `pack_level_missing`.
+- A schema (`PackLevel`) and the `level` member of 16 response schemas are removed, and `OfferingPack.level` becomes an
+  optional string. The enum values `pack_level_violation`, `pack_level_mismatch` and `pack_level_missing` go. The
+  closure tag becomes `charter-closure/v2`.
 - Composition outcomes change: closures that composed now refuse (§8).
-- **Consumer note:** "Regenerate your client. `PackLevel` and every `level` member are gone; a pack is identified by
-  `packId`. A replaced version carries no level. `pack_level_violation` is no longer
+- **Consumer note:** "Regenerate your client. `PackLevel` is gone. A pack is identified by `packId`, and
+  `OfferingPack.level` is an optional display label with no meaning. Entity tags of closure reads change once
+  (`charter-closure/v2`). A replaced version carries no level. `pack_level_violation` is no longer
   raised. A closure in which a pack replaced another's artifact without depending on it, or redefined an id without a
   replacement entry, is refused `pack_sibling_conflict`. So is a dependent's copy of a preset without a preset
   replacement entry. Unordered settlers that agree now pass. Environment marks name overriders in dependency order,
@@ -450,7 +464,7 @@ The rows marked "also found" were not in the commission's list: (D) found by thi
 | `PackCompositionResolver.compose` order (`:405-414`) (R) | Contests judged before cycles | Cycles first; no per-id rule over a cyclic closure |
 | `LEVEL_VIOLATION`, `levelViolation`, `rank` (`:176`, `:1220`, `:1248`, `:1259-1283`); `RefusalCode.PACK_LEVEL_VIOLATION`; `PackCodes:107`; `RefusalHandler:57`, `:503`; pack-doctor `Problems` | Refuses depending on a pack farther from built-in | Retired |
 | `STABLE_ORDER` (`PackCompositionResolver.java:52-54`; C5) (D) | Ties broken by level, then configured id | Configured id only; a one-time change of closure order and fold order |
-| `ClosureQueries.closureFingerprint` (`:323-324`) (R) | Digests each pack's level | Drops the level; with the order change, a one-time fingerprint change (#823 G4) |
+| `ClosureQueries.closureFingerprint` (`:323-324`) (R) | Digests each pack's level | Drops the level; the tag becomes `charter-closure/v2` (DC-25) |
 | `ClosureQueries.winningPresets` (`:477-491`) and `ClosureView.floor` (`:358`) (R) | The last holder in merge order; the per-closure floor | §6 |
 | `EdgeIndexRules.forbiddenLayerOverride` (`EdgeIndexRules.java:53-82`) | Message "at <level>", "replaced by a later level"; overrides come from the level winner | The gate is unchanged (C21); the text is without level; the replacements come from §3 |
 | `InForceResolution.inRuledOrder` (`:532-542`, used at `:424`, `:528`, `:635`) (R) | Overriders ordered by winning pack's level, then URN (#439); `EnvironmentMarking.judge` (`:128-131`, `:146`) takes the **first** applicable or undetermined overrider, so the order **decides** which overrider a mark names | Dependency order (an overrider of a pack built on comes first), then URN (DC-14, Decided; amends #439) |
@@ -462,8 +476,8 @@ The rows marked "also found" were not in the commission's list: (D) found by thi
 | `PackSetCheck` (`:47`, `:86`, `:160-167`) (D) | The set check runs only when every pack has a level (`NO_LEVEL`) | The precondition and `NO_LEVEL` go |
 | `LayerOverride.Side`; `MergedSnapshot.LayerOverride.Side.level` (`MergedSnapshot.java:113`); `ClosureViewSession.java:809` (R) | Carries the level | Carries the pack only |
 | `WireTokenParityTest:257-260` (R) | Pins the level on the wire | Follows the contract |
-| `MergedClosure.Winner.level`, `EffectiveHeldWinner`, the effective read `level` members | The winner's level, descriptive | Removed (§14) |
-| `StorageRootLocations.java:168`, `:509-523`; `PackLocation`; `ConfiguredPack`; `PackRoot`; `PackRegistrationService.java:464-467`; `OrgFragmentRules:37-46`; `LevelRules`; pack-doctor `Arguments` | Storage placement and its checks | Removed: a pack is served by its directory; the listing is ordered by configured id; the identity check keeps `pack_id` only (§14) |
+| `MergedClosure.Winner.level`, `EffectiveHeldWinner`, the effective read `level` members | The winner's level, descriptive | Removed (§14, DC-23) |
+| `StorageRootLocations.java:168`, `:509-523`; `PackLocation`; `ConfiguredPack`; `PackRoot`; `PackRegistrationService.java:464-467`; `OrgFragmentRules:37-46`; `LevelRules`; pack-doctor `Arguments` | Storage placement and its checks | Removed: a pack is served by its directory; the listing is ordered by configured id; the identity check keeps `pack_id` only. The label passes through (§14) |
 
 ## 8. Behaviour changes for existing packs
 
@@ -532,14 +546,14 @@ The two graph `overrides` edges are C27 relations between different ids and are 
   - The example packs and Open Packs hold no same-id preset copy (preset ids distinct), so they need none.
 - The 29 feature files with 135 `depends_on` entries need no change under DC-4 (a). Under DC-4 (b) they would each need
   `authored_against`.
-- **Level retirement (§14.2):**
-  - 91 feature files lose 585 `pack_level:` lines and gain `schema_version: "2.0"` where unversioned;
-  - 91 test resources (8 example packs, 40 planted, 43 others) and 71 Java test files that embed `pack_level` change
-    likewise;
-  - 190 Java test files lose `PackLevel` (1,302 constants);
-  - 13 scripts and fixtures under `scripts/`, 25 contract examples and `client-java/AdditiveMinorTest`.
-  The planted fixtures of the retired level codes are removed. A `pack_level` fixture is added as the refusal of the
-  retired field (error handling).
+- **Level retirement (§14.2), under DC-20:**
+  - no feature file, test resource, example pack, script fixture or Open Packs pack changes for `pack_level`: the
+    585 lines stay as labels;
+  - 190 Java test files lose `PackLevel` (1,302 constants, mostly `ConfiguredPack(id, level)`), by WP08's script;
+  - about 23 contract examples lose `level`, and `client-java/AdditiveMinorTest` changes;
+  - `scripts/ci/generated-client/exercise.py:147-158` stops reading `read.level`;
+  - `docs/guides/check-packs.md` drops its 5 `--pack …:<level>` examples.
+  The planted fixtures of the retired level codes are removed.
 - The `pack_level_violation` scenarios and `golden/composition.json` entries are removed with the rule. There is no
   fixture of the retired code.
 - The `PACK_LEVEL_MISSING` plant in `planted/core-verdicts.json` is kept (§4).
@@ -606,8 +620,9 @@ dispatcher; Decision Moments in `decisions/`):
 
 - **DC-0** (dialog Q4, Relayed) is already answered: the authored-against form is a version label. Charter's own call
   is that settling a preset contest through `overrides` waits for a journey.
-- **DC-1, DC-4, DC-8 to DC-13 and DC-15 to DC-22** are as §11 states. DC-3 is settled by R9. DC-19, DC-20 and DC-22
-  are the Operator's; the rest are open review items until the pre-merge review.
+- **Decided by dialog later on 21 December:** DC-19, DC-20 and DC-22 (§11).
+- **Open:** DC-1, DC-3, DC-4, DC-8 to DC-13, DC-15 to DC-18, DC-21 and DC-23 to DC-25, as §11 states. DC-3, DC-12,
+  DC-23 and DC-24 go to the Operator; the rest are open review items until the pre-merge review.
 
 **Supersedes, by clause:**
 
@@ -623,10 +638,10 @@ dispatcher; Decision Moments in `decisions/`):
 - **ADR-0053 d6:** "A compose is one `depends_on` closure at one level", "Across levels the layer merge applies" and its
   amendment's "unique within a level … across levels … a legitimate layer override" are superseded. "Pack ids and pack
   names are unique across a compose without exception", on which d7's qualified references rely, **stands**.
-- **ADR-0053 d8:** superseded whole. There is no `pack_level`.
+- **ADR-0053 d8:** superseded. `pack_level` is an optional label that decides nothing, and nothing reads a configured
+  level.
 - **ADR-0038 d3:** the configuration root serving a pack "at the `pack_level` its `pack.yaml` declares" is superseded. A
   pack is served by its directory.
-- **ADR-0066's unversioned legacy slot path:** retired by DC-12 (a).
 - **S1's ADR-0094, DC4's level half** ("a replace keeps the level"): superseded. The `pack_id` half stands.
 - **The level vocabulary in the records** (ADR-0005, 0011, 0037, 0042, 0049, 0050, 0065, 0070, 0075): a dated note
   points to ADR-0095. The text is kept, as records.
@@ -677,7 +692,9 @@ announce that S2 replaces them.
 
 **Recorded follow-ups** (named here; the dispatcher files them, not this Mission):
 
-- None for the level: it is retired in this Mission (§14). The unversioned legacy slot path goes too (DC-12 (a)).
+- The unversioned descriptor's legacy slot path (ADR-0066). It is a reader of an old shape that predates S2 (DC-12 (b)).
+- The silent skip of unreadable stored packs in `requireFreePackId` and `requireFreeName` (MEDIUM), only if DC-24 (a)
+  is not approved (§14.4).
 
 **Wayfinder, flagged for Cloud Kitty.** A note to the Navigator asking it to:
 
@@ -689,8 +706,8 @@ announce that S2 replaces them.
 - record answer 5's refinement: unordered settlers that agree pass (DC-6);
 - check the DC-7 reconciliation of §6 against ruling B as recorded, and report any contradiction. This design found
   none;
-- record the Operator's ruling retiring the pack level (§14.1) against D3, whose "may be descriptive labels" Charter now
-  does not use.
+- record the Operator's ruling retiring the pack level (§14.1) and DC-20, which keeps `pack_level` as D3's
+  "descriptive label".
 
 ## 10. Sequencing and dependencies
 
@@ -763,7 +780,18 @@ Moment in `decisions/`.
   - An overrider of a pack built on comes first, then the URN. It amends the operator ruling of 2026-11-12 on #439.
   - Among related packs, the marks keep today's results. Among unrelated packs, they follow the URN.
 
-### Calls still open (DC-19, DC-20 and DC-22 for the Operator; the rest for the dispatcher)
+- **DC-19, the Mission's shape. Operator: "One Mission, separate retirement lane".** S2 is widened with WP07 and WP08,
+  delivered as one pull request and one release (`01MACX470KE54X5W63AAP7B7BP`). The lanes are serial (§14.5).
+- **DC-20, a stored or authored `pack_level`. Operator: "Leave it migrated as a label, similar to the pack description:
+  no impact, but convenient. it can be handy for display purposes."** This departs from Charter's recommendation, which
+  was to refuse it.
+  - The field is neither refused nor stripped. It stays a free, non-semantic display label.
+  - Nothing in composition, precedence, registration, access or integrity may read it (`01MACX4BYA1R58WBFKGNPF9ZV1`).
+  - DC-3, DC-12, DC-21 and DC-23 are re-derived under it.
+- **DC-22, packs named `built-in`. Operator: "Rename it in the Open Packs follow-up".** Open Packs' aggregator gets a new
+  name, which Open Packs proposes, in S4 (§14.6; `01MACX4H4SB403CPXH94TC7Z26`). Charter's example pack keeps its name.
+
+### Calls still open (DC-3, DC-12 and DC-23 for the Operator, as they shape DC-20; the rest for the dispatcher)
 
 1. **DC-1, the shape of the explicit entries.** Charter decides.
    - (a) Two forms in the one `overrides` list (§4).
@@ -771,9 +799,13 @@ Moment in `decisions/`.
    - (c) One form with a `role` field.
    - **Recommend (a).** The rulings call both "an overrides entry". `replaces` names the loser and `member` the winner,
      so the direction is explicit.
-2. **DC-3, `pack_level`.** **Settled by the Operator's ruling (R9):** (c), retire the level altogether, in this
-   Mission (§14). The earlier recommendation (a), keeping it as a placement label, is withdrawn: it would be the
-   accommodation the ruling rejects.
+2. **DC-3, the shape of the `pack_level` label.** The Operator decides, as it carries out DC-20.
+   - (a) Keep the closed enum (`built-in`, `org`, `project`), optional. It keeps validation, but it keeps a tier
+     vocabulary in the contract, which "a pack is a pack" argues against.
+   - (b) A free, single-line string of 1 to 64 characters, optional, with no meaning, like the description.
+   - (c) Remove the field. That is ruled out by DC-20.
+   - **Recommend (b).** It is "similar to the pack description", and every existing value stays valid. Only typo
+     detection is lost, which is harmless for a field nothing reads.
 3. **DC-4, authored-against on `depends_on`.** Charter decides, under a8.
    - (a) Not in S2. S3 designs the grain.
    - (b) A required `authored_against` on each `depends_on` entry.
@@ -797,12 +829,13 @@ Moment in `decisions/`.
     - The closure order ties by configured id. Prompt fragments follow the enhancing pack's closure order (dependencies
       first), then the enhancement id. `satisfiedBy`, `overriddenBy` and the graph projection are ordered by URN.
     - **Recommend as stated.**
-8. **DC-12, `schema_version`.** Charter decides (§4); re-derived under R9.
-   - (a) Require `"2.0"`. Every descriptor changes anyway when `pack_level` goes, so the cost is one line in files
-     already edited. It retires the unversioned legacy slot path, which is the last old-shape reader.
-   - (b) Leave it unchanged.
-   - **Recommend (a).** The earlier (b) rested on the edit being small; under R9, every descriptor is edited anyway.
-     It needs a pre-release check that the 9 unversioned Open Packs packs hold no legacy slot text.
+8. **DC-12, `schema_version`.** The Operator decides, as it follows DC-20 (§4).
+   - (a) Require `"2.0"`. Every stored descriptor then becomes invalid, and the strict replace path would block each
+     upgrade unless DC-24 (a) carries all of them (review H1). Open Packs would edit all 19 packs.
+   - (b) Leave it unchanged. No pack becomes invalid for its label or version, and the ADR-0066 unversioned path stays
+     a recorded follow-up.
+   - **Recommend (b).** Under DC-20 the descriptor change is small, and (a) would turn a loosening into a forced edit of
+     every pack.
 9. **DC-13, entries that do not count.** Charter decides.
     - (a) Ignored, never refused alone. When a contest stays unsettled, they are named. This covers a settler that no
       longer builds on every contestant, a member not in the contest, and a contest that has ended.
@@ -834,34 +867,29 @@ Moment in `decisions/`.
       - The authored-against label is each settler's provenance. S3's notice reads each entry's label on its own.
       - (b) would refuse two settlers that put the same copy in force only because they were written against different
         releases of it, which is a refusal by proxy.
-14. **DC-19, widen S2 or a separate Mission.** The Operator decides ("Determine whether the existing S2 undertaking is
-    sufficient before proposing a separate Mission").
-    - (a) Widen S2 to retire the level altogether, in one Mission with a composition lane and a retirement lane, one
-      pull request and one release.
-    - (b) A separate "retire the pack level" Mission in the same minor.
-    - **Recommend (a)** (§14.5). The same classes and fixtures, one descriptor break, one Open Packs edit, one client
-      regeneration, and no transitional label. The cost is a large but mechanical retirement lane.
-15. **DC-20, stored packs that declare `pack_level`.** The Operator decides: it affects every deployment.
-    - (a) Refuse them `pack_unreadable` at `/pack_level` with the remedy text: register the release that omits it, or
-      delete the line. Packs outside a closure are not judged.
-    - (b) A one-shot startup migration that rewrites stored `pack.yaml` files. This is machinery, it changes authored
-      content, and every pack would then read `modified`.
-    - (c) Ignore the field for one release. That is a deprecation window and a legacy reader.
-    - **Recommend (a)** (§14.4). WP02 must prove that a whole-pack registration can replace such an unreadable stored
-      pack.
-16. **DC-21, the file kind `org-fragment`.** Charter decides; it affects Open Packs' schema fetch.
-    - (a) Rename the kind and schema to a level-free name (`drg-fragment`, `drg-fragment.schema.json`), and drop
-      "organisation-tier" from its descriptions. This is in the same packs-contract break.
-    - (b) Keep the name and only rewrite the descriptions.
-    - **Recommend (a).** The name states a tier that no longer exists, and the contract breaks once anyway.
-17. **DC-22, packs named `built-in`.** The Operator decides naming, and Open Packs owns its content.
-    - (a) Keep the names. A name is an identity, not a level: Open Packs' distribution pack and Charter's example pack
-      keep `built-in` and their `pack_id`.
-    - (b) Rename them, for example Open Packs' to a distribution name, keeping the `pack_id`. Every activation and
-      qualifier naming it changes.
-    - **Recommend (a) for this Mission.** Open Packs may rename its distribution in its own release. Charter's example
-      pack is renamed only if the Operator asks, because the change is pure churn with no behaviour.
-
+14. **DC-21, the file kind `org-fragment`.** Charter decides; re-derived under DC-20.
+    - (a) Rename it to `drg-fragment`. This breaks Open Packs' schema fetch (`validate_pack_schemas.py:223`) until S4.
+    - (b) Keep the name and drop "organisation-tier" from its descriptions.
+    - **Recommend (b)**, now. It is a name, not a tier (the review's reading), and keeping it leaves Open Packs green
+      through the release, in the spirit of "no impact".
+15. **DC-23, the label in the charter contract.** The Operator decides ("handy for display").
+    - (a) `OfferingPack.level` stays as an optional string mirroring the label; the 16 other `level` members and
+      `PackLevel.yaml` go.
+    - (b) Every one of the 17 `level` members stays as an optional string mirroring the holding pack's label.
+    - (c) Drop the label from every read; a client reads `pack.yaml` itself.
+    - (d) Keep the `PackLevel` enum. That entrenches the tiers, and is rejected.
+    - **Recommend (a).** The label is a pack's attribute, so it is answered once, on the pack, and every per-artifact
+      read already carries `packId`. It keeps Open Packs' `charter_service_check.py` green. A generated client breaks
+      once either way, since the enum goes.
+16. **DC-24, the identity of a stored pack whose descriptor is invalid.** Charter decides; the Architect is informed.
+    - (a) Read only the raw `pack_id` and `name` from the YAML tree. This lets a replace go over an old settlement entry
+      (review H1), and it closes the silent skip in `requireFreePackId` and `requireFreeName` (a MEDIUM defect).
+    - (b) Keep the strict read. Such packs cannot be replaced, and the skip stays as a filed follow-up.
+    - **Recommend (a).** It reads identity, not the old shape's meaning, so it is no legacy reader.
+17. **DC-25, the closure tag.** Charter decides.
+    - (a) `charter-closure/v2`, with the level out of the digest, documented in the 18 places.
+    - (b) Keep `v1` with changed inputs.
+    - **Recommend (a).** A tag that names its inputs must change when they do (review M1).
 
 ## 12. Risks
 
@@ -872,17 +900,16 @@ Moment in `decisions/`.
 - **DC-7 adds an entry for every dependent preset copy.** Packs that today specialise a preset by `parent_pack` or
   dependency are refused until they declare one. No Charter example pack or Open Packs pack does.
 - **DC-14 changes marks among unrelated packs** (URN order where levels decided before).
-- **Fixture churn is large** under R9: about 190 Java test files, 91 feature files and 91 resources. It is mechanical
-  and is kept in its own lane (§14.5).
-- **Every deployment's stored packs are refused** until they are replaced by an Open Packs release without
-  `pack_level` (DC-20). The service and the packs must be upgraded together.
+- **Fixture churn** under R9 and DC-20 is about 190 Java test files, changed by a reproducible script, plus about 23
+  contract examples. Authored `pack_level` lines stay (§14.5).
+- **A user pack with an old settlement entry** is invalid after the release. DC-24 keeps it replaceable.
 - **Core's behaviour is not verified here** (§14.6).
 - **One-time order and fingerprint changes** (closure order, `closureFingerprint`, #823 G4). They are stated.
 - **The merge and the compose must agree.** One settlement function serves both, as today.
 
 ## 13. Reviews at the plan point
 
-Three reviews were held. The first was the planner's own; the other two were independent and were run by the
+Four reviews were held. The first was the planner's own; the other three were independent and were run by the
 dispatcher.
 
 **1. The planner's self-review**, in two passes: a code lens and a dispositions lens.
@@ -936,10 +963,25 @@ Nothing is deferred. After these reviews the Architect and the Operator ruled on
 (§11). DC-6 and DC-7 depart from Charter's recommendations and are carried out as ruled. Charter's own calls remain
 for the dispatcher.
 
-**The widening under R9 (§14) has had no independent review.** It was checked only by this session's own consistency
-pass over §3 to §14, the fragments and the plan, and by re-running the inventory counts. The counts are grep-based: they
-measure where the level is named, not every behaviour that depends on it. Core's use of the level was not checked, for
-want of a clone. An independent review of §14 is warranted before tasks.
+**4. Independent review of the R9 reconciliation**, at `dbf2ebd63`.
+
+- **Read:** one reviewer, run by the dispatcher, read the code and records statically. It ran nothing.
+- **Verdict:** revise before approval.
+- **Limits:** it was written before DC-20, so each finding was weighed against that ruling. This session received its
+  findings as relayed by the dispatcher.
+- **What it endorsed:** DC-19 (a), with the serial order and a re-runnable script; the integrity analysis; and the
+  inventory, except the readers it added.
+
+| Finding | Sev. | Handling |
+|---|---|---|
+| H1: refusing stored `pack_level` blocks the upgrade (strict replace read); unreadable packs are skipped by `requireFreePackId`/`requireFreeName` | HIGH | Under DC-20 no pack is refused for its label. DC-12 returns to (b), because a mandatory `"2.0"` would recreate H1 for every pack (stated in §4). The remaining case, an old settlement entry, is covered by DC-24 (a). The silent skip is a MEDIUM defect regardless, fixed by DC-24 (a) or filed (§14.4) |
+| M1: the `charter-closure/v1` digest is documented with the level in 18 places | MEDIUM | `charter-closure/v2` (DC-25, §5, §7) |
+| M2: the lanes cannot run in parallel; the replace test is placed in two WPs | MEDIUM | Serial order WP01 → WP02 → WP03/WP04 → WP07 → WP08 → WP05 → WP06; the test is in WP07 (§14.5, plan) |
+| M3: read-only-location packs have no remedy under refusal | MEDIUM | Moot: nothing is refused (§14.4) |
+| M4: missed readers (`exercise.py`, `Precedence.java:26`, both `ConfigRoot`s, `ReportWriter.java:90`) | MEDIUM | Classified in §14.2: `Precedence` is pass-through; the `ConfigRoot` javadocs are placement; `ReportWriter` and `exercise.py` are display, changed by DC-23 |
+| L1/L2: the refusal pointer conflicts; NFR-006's zero count | LOW | The refusal is gone. NFR-006 is rewritten: nothing behavioural reads `pack_level`, and `MutabilityLevel` is out of scope |
+| L3: Open Packs' release track goes red once S2 merges; the bump is manual | LOW | Re-derived: no red window under DC-20, DC-21 (b) and DC-23 (a). The review's process (S4 green against the S2 PR head, merged after the tag, minimum release named) is adopted anyway (§14.6) |
+| NIT: Core can be partly verified | NIT | The Core row is updated from the review's reading of rc9 (§14.2, §14.6), marked as not checked in this session |
 
 ## 14. Retiring the pack level (the Operator's ruling of 21 December 2026)
 
@@ -973,26 +1015,41 @@ The ruling also answered S1's calls in this session:
 - S1's DC2: `level` is removed from `PackRegistration`, not widened to admit `built-in`.
 - The docs speak of "registering the foundation packs", which are ordinary packs.
 
+**DC-20, Decided later the same day (question dialog in the dispatcher session, relayed by the dispatcher; Decision
+Moment `01MACX4BYA1R58WBFKGNPF9ZV1`):** "Leave it migrated as a label, similar to the pack description: no impact, but
+convenient. it can be handy for display purposes."
+
+- A stored or authored `pack_level` is neither refused nor stripped.
+- It stays as a free, non-semantic display label, like a pack's description (its `README.md`, the pack document).
+- Nothing in composition, precedence, registration, access or integrity may read it.
+
+So the pack level is retired as a **concept**: no tier, no behaviour, no placement, no `PackLevel` vocabulary. Its
+authored field survives as a label, which D3 explicitly allows ("They may be descriptive labels"). §14.2 to §14.6 are
+re-derived under that answer.
+
 ### 14.2 Inventory
 
 Measured on the mission branch after merging `origin/main` at `9fbba9043` (with ADR-0093 and #840), and on Open Packs
-`origin/main` `e193c039`.
+`origin/main` `e193c039`. Rows marked (R) were added by the independent review of `dbf2ebd63` (§13). The last column
+gives each row's fate under DC-20.
 
-| Class | Where | Count |
-|---|---|---|
-| **Composition and precedence** | `LayerMerge` (`levelWinners`, presets, floor); `PackCompositionResolver` (`contests`, `settle`/`isDistribution`, `presetContests`, `STABLE_ORDER`, `LEVEL_VIOLATION`, `rank`); `EdgeIndexRules` text; `InForceResolution.inRuledOrder`; `EffectiveReadService.outOfForce`; `EffectiveSet` orders; `GraphProjection`; `EffectivePromptQuery.ORDER`; `ClosureQueries.winningPresets` and `closureFingerprint`; `ActivationImpactAdapter.differs` (compares a winner's level) | 14 classes (§7) |
-| **Placement and storage** | `StorageRootLocations` (the level read from `pack_level` at `:509-523`, org without one; built-in sorted first at `:168`); `PackLocation.level`; `ConfiguredPack.level`; `PackRoot.configuredLevel`; `DomainRoundTrip:539`; pack-doctor `Arguments` (`--pack <dir>[:<level>]`, "each at the level its pack.yaml declares") | 6 classes, 35 `configured().level()`-style reads in main code across 13 files |
-| **Registration and access** | `ReadOnlyLevel` and its 3 call sites; `PackSummaryQuery:159` (built-in is `404`); `PackRegistrationService.requireSameIdentity` (`:464-467`, "a replace keeps the level", S1 DC4); `PackRegistration.level` and `PackRegistrationMapper` (S1 DC2) | 5 classes; S1 removes 3 of them |
-| **Mutability and integrity** | Only through `ReadOnlyLevel` in `MutabilityCheck` (S1). Integrity is already level-free: C21 and C22 work by builds-on (A15) | 0 after S1 |
-| **Provenance and display** | The `level` member in 17 charter schemas that `$ref` `PackLevel.yaml` (`OfferingPack`, `LayerOverrideSide`, `PackDoctorReport`, `ModelRecommendationCatalog`, `VocabularyTerm`, `ConsultedAgentProfile`, and 11 effective reads); domain carriers `MergedClosure.Winner`, `EffectiveHeldWinner`, `EffectiveArtifactRead`, `EffectivePrompt.Fragment`, `MergedSnapshot`, `VocabularyTerm`, `ActivationArtifacts`, `EffectiveProfileRead`, the routing catalogue, and their mappers | 17 schemas and about 14 classes |
-| **Diagnostics** | `PACK_LEVEL_MISSING` (warning, 11 uses), `PACK_LEVEL_MISSING_VIOLATION` (3), `PACK_LEVEL_MISMATCH` (8); `ORG_FRAGMENT_MISSING` (`OrgFragmentRules`: "an org pack is its fragment"); `PackSetCheck`'s `NO_LEVEL` precondition; `DiagnosticCode.pack_level_missing`; `planted/core-verdicts.json`'s parity plants | 4 codes, 4 classes |
-| **Contract shape** | Charter: `PackLevel.yaml` with 17 refs and `_index`; `PackRegistration.level` (S1); `CharterRefusalCode` `pack_level_violation` and `pack_level_mismatch` (7 mentions); `DiagnosticCode` `pack_level_missing`; 25 examples with 46 `level:` members. Packs: `pack_level` and its `allOf` in `pack-descriptor.schema.json` (`:45`, `:57`, `:173`), and the description at `:5`; the file kind `org-fragment` (`org-fragment.schema.json`, `file-kinds.yaml:170`, `classifier-cases.yaml:55`), which is any pack's `drg/fragment.yaml` but is named and described as "organisation-tier" | 1 + 17 + 3 charter schemas; 2 packs schemas |
-| **Stored material** | The configuration root is **already flat**: `<config-root>/packs/<name>`, with no level folders (`StorageRootLocations`, class javadoc). The level is read from each stored `pack.yaml`. Version history is keyed by the configured pack id (ADR-0093). Activations store `PackPin {packId, version?}`, with no level. `closureFingerprint` digests the level, which is derived and not stored | Every stored `pack.yaml` that declares `pack_level` |
-| **Authored descriptors** | Charter example packs: 8 of 8 declare it (`built-in`, `org` ×5, `project` ×2). Test resources: 91 files (8 example packs, 40 planted, 43 others). Scenario packs: 585 `pack_level:` lines in 91 feature files. 71 Java test files embed `pack_level`. 13 scripts and fixtures under `scripts/` (release smoke config root, usability demos). Open Packs: 19 of 19 packs (7 `built-in`, 12 `org`), and the distribution pack is *named* `built-in` (`pack_id 01ARWG13C000000000000000FG`), as Charter's example pack is | about 175 files in Charter, 19 in Open Packs |
-| **Tests (code)** | 190 Java test files name `PackLevel` (1,302 constants: 843 `ORG`, 227 `BUILT_IN`, 215 `PROJECT`); `client-java/AdditiveMinorTest` | 191 files |
-| **Docs and records** | 63 docs files outside the generated glossary, among them 15 ADRs (0005, 0011, 0037, 0038, 0042, 0048, 0049, 0050, 0053, 0059, 0065, 0066, 0070, 0075 and the README). The rules doc has 81 "level" mentions, the resolution model 27, the logical model 29 and `descriptors.md` 17. 8 diagrams. The glossary source has the "Pack Level" and "Layer override" entries. Historical `kitty-specs/` (100 files) and evidence are records and are not edited | 63 files and the glossary source |
-| **Open Packs readers** | `scripts/ci/charter_service_check.py` (`:16-21`, `:430-450`, `:545`: asserts the offering's `level` equals `pack_level`, picks the registrable packs by level, and builds the built-in scratch root); `validate-packs.sh` and `validate_pack_schemas.py`'s house rule "an id re-declared by a pack of another level" (ADR-0053 d6); docs (`overview.md` tiers, `contracts/index.md`, `glossary`'s "Pack tier", `organisations/index.md`, `compose-packs.md`, `author-a-charter-pack.md`, `packs/index.md`, `validate-a-pack.md`) | 3 scripts, about 8 docs |
-| **Core** | Not checkable here: there is no local clone of `open-kitty/spec-kitty`. Known from records: Core has its own `kernel.pack_tiers.PackTier` (named in the descriptor schema's description), reads pack YAML directly (`mission_definition.py`, per the requirement-kinds design), and will read the service through the generated client | unverified |
+| Class | Where | Count | Fate under DC-20 |
+|---|---|---|---|
+| **Composition and precedence** | `LayerMerge`, `PackCompositionResolver` (contests, `settle`, `presetContests`, `STABLE_ORDER`, `LEVEL_VIOLATION`, `rank`), `EdgeIndexRules` text, `InForceResolution.inRuledOrder`, `EffectiveReadService.outOfForce`, `EffectiveSet` orders, `GraphProjection`, `EffectivePromptQuery.ORDER`, `ClosureQueries.winningPresets`, `ActivationImpactAdapter.differs` | 14 classes (§7) | Goes |
+| **Closure digest** (R) | `ClosureQueries.closureFingerprint` (`:323-324`) digests each pack's level. The `charter-closure/v1` tag is documented as "configured id and level" in 18 contract and doc files (for example `ActivationSkippedReport.yaml:37-43`, `ActivationTensions.yaml:40`) | 1 class, 18 files | The level goes, and the tag becomes `charter-closure/v2` (DC-25) |
+| **Placement and storage** | `StorageRootLocations` (the level from `pack_level` at `:509-523`, org by default; built-in first at `:168`), `PackLocation`, `ConfiguredPack`, `PackRoot`, `DomainRoundTrip:539`, pack-doctor `Arguments` (`--pack <dir>[:<level>]`), pack-doctor `ConfigRoot.java:16`, `:49` and packs `ConfigRoot.java:12`, `:18` (javadoc, R) | 8 classes | Goes. A pack is served by its directory and listed by configured id |
+| **Registration and access** | `ReadOnlyLevel` and its 3 call sites, `PackSummaryQuery:159`, `PackRegistrationService.requireSameIdentity`'s level clause (`:464-467`, S1 DC4), `PackRegistration.level` | 5 classes | S1 removes most; S2 removes the identity check's level clause |
+| **Mutability and integrity** | Only via `ReadOnlyLevel` (S1); C21 and C22 act by builds-on | 0 after S1 | Nothing reads it. `MutabilityLevel` (open, extendable, locked) is integrity, not a pack level, and is out of scope |
+| **Descriptor pass-through** | `PackDescriptor.declaredLevel`, `PackDescriptorReader`, `PackDescriptorDso`, `YamlSerializationStrategy:127`, `Precedence.java:26` (the field order on write, R), `DomainRoundTrip` | 6 classes | **Stays as pass-through**: the label is read, stored, round-tripped and written as authored, typed as a free string (DC-3) |
+| **Display** | The `level` member of 17 charter schemas that `$ref` `PackLevel.yaml`, the carriers `MergedClosure.Winner`, `EffectiveHeldWinner`, `EffectiveArtifactRead`, `EffectivePrompt.Fragment`, `MergedSnapshot`, `VocabularyTerm`, `ActivationArtifacts`, `EffectiveProfileRead`, the routing catalogue and their mappers; pack-doctor `ReportWriter.java:90` (R); `scripts/ci/generated-client/exercise.py:147-158`, run by `service.yml:257` (R) | 17 schemas, about 15 classes, 1 CI script | `PackLevel` goes. The label is answered once, on `OfferingPack`, as an optional string; the per-artifact reads drop `level` (DC-23) |
+| **Diagnostics** | `PACK_LEVEL_MISSING` (11 uses), `PACK_LEVEL_MISSING_VIOLATION` (3), `PACK_LEVEL_MISMATCH` (8), `ORG_FRAGMENT_MISSING`, `PackSetCheck`'s `NO_LEVEL`, `DiagnosticCode.pack_level_missing`, `planted/core-verdicts.json` plants | 4 codes, 4 classes | Goes. A label can be neither missing nor mismatched |
+| **Contract shape** | Charter: `PackLevel.yaml`, its 17 refs and `_index`; `CharterRefusalCode` `pack_level_violation` and `pack_level_mismatch`; `DiagnosticCode` `pack_level_missing`; 25 examples with 46 `level:` members. Packs: `pack_level` (`:45`), its conditional requirement (`:159-175`), the descriptions (`:5`, `:57`, `:86`), and the kind name `org-fragment` | — | `PackLevel` and the 3 codes go. `pack_level` becomes an optional free-string label. The kind name stays (DC-21) |
+| **Stored material** | Flat configuration root; the version history and activations carry no level; stored `pack.yaml` files declare `pack_level` | every stored pack | **Nothing to migrate and nothing refused**: the label stays valid |
+| **Authored descriptors** | Charter example packs 8 of 8; 91 test resources; 585 `pack_level:` lines in 91 feature files; 71 Java tests embedding it; 13 scripts; Open Packs 19 of 19 | — | **Unchanged**: harmless labels |
+| **Tests (code)** | 190 Java test files name `PackLevel` (1,302 constants), mostly through `ConfiguredPack(id, level)`; `client-java/AdditiveMinorTest` | 191 files | Mechanical change (the constructor and enum go), by a reproducible script (§14.5) |
+| **Docs and records** | 63 docs files (15 ADRs), the glossary source, 8 diagrams, and `docs/guides/check-packs.md`'s 5 `--pack …:<level>` examples | 63 files | Rewritten: no tiers. `pack_level` is described as a label |
+| **Open Packs readers** | `charter_service_check.py` (`:16-21`, `:430-450`, `:545`); the cross-pack house rule "an id re-declared by a pack of another level"; about 8 docs | 3 scripts, about 8 docs | §14.6 |
+| **Core** | rc9: `charter/offering/packs/pack_descriptor.py:88` is `extra="forbid"` and models no `schema_version` and no `depends_on`, so it **already cannot read Open Packs' current packs**; its org loader (`org_pack_loader.py:654-666`) tolerates an absent `pack_level` (the review's reading of Core, not checked in this session: no local clone) | — | §14.6 |
 
 ### 14.3 What replaces each role
 
@@ -1000,97 +1057,113 @@ No new tier is introduced.
 
 | Role | Replaced by | Guarantee lost? |
 |---|---|---|
-| Precedence, contests, settlement, preset selection, the floor | Dependency (`buildsOn`) and explicit entries (§3, §6), under integrity (C21, DC-5) | **Unrelated packs no longer win by level**, which is the intended change (§8). Nothing protected is lost: C21 and C22 already act along builds-on |
-| `LEVEL_VIOLATION` (a built-in pack may not depend on an org pack) | Nothing. Dependency direction is the author's; cycles are still refused (C6) | The guarantee that a "foundation" pack never depends on an extension. It was a tier rule, not an integrity one, and nothing relies on it |
-| Placement (where storage serves a pack, "at the level its pack.yaml declares") | Nothing. The location is the pack's directory, and storage writability is ADR-0081's read-only location check (D3's "genuine read-only guarantee"; S1 DC7) | None: the layout is already flat |
-| The built-in sort order in the listing (`:168`) | The configured id | None |
-| A replace keeps the level (S1 DC4) | Its `pack_id` clause stays. The level clause goes with the level | None: a level change is no longer a change of anything |
-| Registration and access by level | Authorisation (ADR-0087 scopes), the read-only location, and `registrationState` (ADR-0093) | None (S1) |
-| Display of a pack's tier | `packId` on every read already gives provenance, and `registrationState` says what was recorded. "Recommended for initial provisioning" is Open Packs' publication, not a Charter field | Consumers lose a display hint. No domain guarantee |
-| `PACK_LEVEL_MISMATCH`, `PACK_LEVEL_MISSING` and its violation twin, `NO_LEVEL` | Nothing: there is no level to mismatch or miss | None |
-| `ORG_FRAGMENT_MISSING` ("an org pack is its fragment") | Nothing. Whether a pack contributes a graph is its author's choice | A warning for org packs with no graph. It is no domain guarantee |
-| The file-kind name `org-fragment` | A level-free name (DC-21) | None |
+| Precedence, contests, settlement, preset selection, the floor | Dependency and explicit entries (§3, §6), under integrity (C21, DC-5) | No protected guarantee. Unrelated packs no longer win by level, by intent (§8) |
+| `LEVEL_VIOLATION` | Nothing. The dependency direction is the author's; cycles are still refused | "A foundation pack never depends on an extension": a tier rule nothing relies on (endorsed by the review) |
+| Placement and the built-in sort | The pack's directory, and the configured id for order. Storage writability stays ADR-0081's read-only location (D3's "genuine read-only guarantee") | None |
+| A replace keeps the level (S1 DC4) | Its `pack_id` half stays | None: the label may change on a replace, like any authored text |
+| The closure digest's level input | Nothing. The pack's own fingerprint already covers its `pack.yaml`, label included | None. The tag version changes (DC-25) |
+| Display of a tier | The label, as authored, on `OfferingPack` (DC-23) | None |
+| The level diagnostics and `ORG_FRAGMENT_MISSING` | Nothing | Warnings only |
+| The Open Packs house rule on re-declaration across levels | The bare-redefinition refusal (a1, §3), which the compose now makes | None (endorsed by the review) |
 
-### 14.4 Stored material: existing configuration roots
+### 14.4 Stored material
 
-- **No layout changes.** The configuration root is flat, the version history has no level, and activations carry no
-  level. Nothing needs moving.
-- **What changes is that every stored `pack.yaml` declares `pack_level`.** Open Packs declares it on every pack, and
-  Charter's packs did. The closed schema without the field refuses it.
-- **Recommended (DC-20 (a)): refuse it clearly, with no migration and no reader of the old field.**
-  - The pack is refused `pack_unreadable` with a schema violation at `/pack_level`.
-  - Its detail says: "`pack_level` is retired (ADR-0095); register the pack's release that omits it, or delete the
-    line".
-  - Packs outside the activation's closure are not judged (C4), so only the packs in use must be updated.
-- **The normal remedy is to register the Open Packs release that omits the field.** Registration replaces the whole
-  pack, so a pack's content reads `registered` again.
-- **Deleting the line by hand leaves the pack reading `modified`** (ADR-0093), which is accurate: it no longer is the
-  recorded content.
-- **One thing must be verified before the release.** Whole-pack registration must be able to replace a stored pack that
-  has become unreadable because of this field. It must not have to read the old descriptor's level. This is WP02's
-  test; S1's identity check already drops the level clause.
-- **Rejected:**
-  - (b) a startup migration that rewrites stored `pack.yaml` files. It is machinery, it rewrites authored content, and
-    it would mark every pack `modified`.
-  - (c) ignoring `pack_level` for a release. That is a deprecation window and a legacy reader, which the charter
-    forbids.
+**Nothing is migrated and nothing is refused** (DC-20). Stored `pack.yaml` files keep `pack_level`, which stays valid as
+a label. The configuration root is flat, and the version history and activations have no level. ADR-0081's read-only
+location (`StorageRootLocations.java:326-334`) gives no remedy for a refused pack, but no pack is refused for its label
+(review M3, moot).
 
-### 14.5 Sufficiency: widen S2, or a separate Mission?
+**Two things can still make a stored descriptor invalid, and the design must not create a dead end:**
 
-**Recommendation: widen S2 (DC-19 (a)).** One Mission, in two lanes, lands in one pull request and one release.
+1. **An old settlement entry `{artifact, member}` with no `version` (a1).** It is refused by the closed schema. Open
+   Packs has none; a user-written pack may.
+   - A replace reads the stored descriptor strictly (`PackRegistrationService.java:470-473` →
+     `DomainRepositoryService.java:325`), so such a pack could not be replaced by its corrected release (review H1).
+   - **DC-24 (recommended (a)):** the identity check of a replace reads only the stored pack's raw `pack_id` and `name`
+     fields from the YAML tree when its descriptor is invalid, as storage already reads fields without the schema. It
+     never reads the old shape's meaning, so it is no legacy reader.
+2. **A mandatory `schema_version: "2.0"`** would make **every** stored descriptor invalid and every upgrade depend on
+   that path. DC-12 therefore returns to (b), leaving `schema_version` unchanged.
 
-**Why one Mission:**
+**A defect outside S2's design (review H1, second half).** `requireFreePackId` and `requireFreeName`
+(`PackRegistrationService.java:505-543`, via `descriptorOf`) silently skip a stored pack whose descriptor is unreadable.
+An upload can then take that pack's `pack_id` or name, and the two collide as `pack_duplicate_id` once the stored pack
+is repaired.
 
-- **The same files.** The composition logic and the level removal touch the same classes (`LayerMerge`,
-  `PackCompositionResolver`, `ConfiguredPack`, `LayerOverride`, `MergedClosure`) and the same fixtures: every scenario
-  pack that S2 must restate with `depends_on` and entries also loses `pack_level`.
-- **Two Missions would collide.** They would edit about 175 Charter fixture files twice, and conflict on them.
-- **One break.** The contracts break once per release, and the descriptor breaks once.
-- **Open Packs edits every `pack.yaml` once,** not once for S2 and again for the removal.
-- **Core regenerates its client once.**
-- **No transitional state.** A separate Mission would leave the level as a meaningless label in between: an
-  accommodation the ruling asks to avoid (the earlier DC-3 (a)).
+- It is a defect regardless of S2: MEDIUM.
+- DC-24's raw-field identity read fixes it too, so S2 fixes it in WP07 if DC-24 (a) is approved.
+- Otherwise it is filed as a follow-up.
 
-**The cost** is size. About 190 Java test files change mechanically: `ConfiguredPack(id, level)` becomes
-`ConfiguredPack(id)`, and a `PackLevel` argument goes. Risk is contained by the lanes:
+### 14.5 Sufficiency (DC-19, Decided: "One Mission, separate retirement lane")
 
-- **Composition lane** (WP02 and WP03): the risky logic, reviewed in depth.
-- **Retirement lane:** mechanical removal, checked by compilation, the round trip and the scenarios. It touches no
-  rule.
+S2 is widened with WP07 and WP08, delivered as one pull request and one release (Decision Moment
+`01MACX470KE54X5W63AAP7B7BP`). The reasons in favour stand:
 
-**The alternative, DC-19 (b),** is a separate "retire the pack level" Mission landing in the same minor. It is
-justified only if S2's review must be kept small. It doubles the fixture passes, and it needs both Missions merged
-before the release is cut.
+- the same classes and fixtures;
+- one descriptor change;
+- one Open Packs follow-up;
+- one client regeneration.
+
+Under DC-20 the lane is smaller: authored `pack_level` lines stay, so no feature file or test resource is edited for the
+level.
+
+**Order (review M2).** The lanes are serial, not parallel, because WP02 to WP04 rewrite classes that read the level
+until WP07 removes it:
+
+**WP01 → WP02 → WP03 and WP04 → WP07 → WP08 → WP05 → WP06 (records, last).**
+
+The replace-over-an-invalid-descriptor test (DC-24) belongs to WP07.
+
+**Review shape** (endorsed by the review):
+
+- Each work package is a separately reviewable commit.
+- WP08's mechanical change is produced by a script committed with it (for example `ConfiguredPack(id, PackLevel.X)` →
+  `ConfiguredPack(id)`), which a reviewer can re-run and diff.
 
 ### 14.6 Open Packs and Core
 
-**Order (the canonical-model rule: Charter defines the model, and Open Packs follows):**
+**What the Charter release changes for Open Packs under the recommended calls:**
 
-1. **Charter releases** the packs contract minor (`### Breaking`: `pack_level` removed; the `overrides` forms;
-   `schema_version` per DC-12), the charter contract minor (`PackLevel` and every `level` member removed), and the
-   service, together.
-   - Open Packs cannot drop `pack_level` before that. The pinned schema requires it beside `depends_on`, and 18 of its
-     19 packs declare `depends_on`.
-2. **Open Packs follows (S4)**, as soon as possible after the release, in one release of its own:
-   - bump `charter.lock`;
-   - delete `pack_level` from all 19 `pack.yaml` files;
-   - set `schema_version` per DC-12;
-   - rewrite `charter_service_check.py`: no level assertion; every pack is registrable (after S1); no built-in
-     scratch root;
-   - retire the cross-pack house rule "an id re-declared by a pack of another level". pack-doctor judges contests and
-     bare redefinitions now;
-   - rewrite the tier docs as "packs, some of which we publish and recommend for initial provisioning (the foundation
-     packs)".
-   - **The `built-in` distribution pack's name** is Open Packs' content, and a name is not a level (DC-22).
-   - The Charter Mission drafts this as `open-packs#TBD-s4-retire-pack-level` in `research/`, and the dispatcher files
-     it.
-3. **Deployments upgrade the service and the packs together.** A service of this release refuses the packs of an older
-   Open Packs release that declare `pack_level` (§14.4).
+- Every Open Packs pack stays valid: `pack_level` is still allowed, `schema_version` is unchanged, and no pack has an
+  `overrides` entry, a shared id or a same-id preset copy.
+- `validate_pack_schemas.py` keeps fetching `org-fragment.schema.json` (DC-21 (b)).
+- `charter_service_check.py`'s assertion that the offering's `level` equals `pack_level` keeps holding, because
+  `OfferingPack.level` mirrors the label (DC-23 (a)).
+- pack-doctor is called with `--pack <dir>`, with no level suffix (`charter_pack_doctor.py:295`).
+- **So no red window is expected.** The review's L3 concern (Open Packs' release track goes red by construction once S2
+  merges) arose from the refusal design and from renames. Under DC-20, DC-21 (b) and DC-23 (a) it does not arise. If
+  the Operator chooses otherwise on DC-21 or DC-23, it returns.
+- **The S4 bump is still manual** (`charter.lock`), and the review's process is adopted anyway:
+  1. Open Packs prepares S4 green against the S2 pull-request head (`charter-track` supports `pull/<n>/head`).
+  2. It merges S4 right after Charter's tag.
+  3. Charter's release notes name the minimum Open Packs release.
 
-**Core** (not verified locally; the dispatcher or Core owners confirm):
+**What Open Packs should still change (S4, `open-packs#TBD-s4-retire-pack-level`):**
 
-- Core regenerates its client. `PackLevel` and every `level` member are gone, and so is `pack_level_violation`.
-- Core stops reading `pack_level` from `pack.yaml` and retires its own `PackTier` as a driver of behaviour, by the same
-  ruling.
-- Core adopts the explicit `overrides` forms if it composes packs itself (Q5 forbids it to rebuild composition).
-- This is filed in Core's tracker (`open-kitty/spec-kitty`), by the dispatcher.
+- retire the cross-pack house rule "an id re-declared by a pack of another level", which the bare-redefinition refusal
+  replaces;
+- rewrite the tier docs (`overview.md`, `contracts/index.md`, the glossary's "Pack tier", `organisations/index.md`,
+  `compose-packs.md`, `author-a-charter-pack.md`, `packs/index.md`, `validate-a-pack.md`), so that `pack_level` is a
+  display label and "the foundation packs" are ordinary packs;
+- drop the level comparisons and level-based selections in `charter_service_check.py` (S1 already makes every pack
+  registrable);
+- **rename the aggregator pack named `built-in`** (DC-22, Decided: "Rename it in the Open Packs follow-up", Decision
+  Moment `01MACX4H4SB403CPXH94TC7Z26`). Open Packs proposes the new name and keeps the `pack_id`.
+
+**What Open Packs need not change:** the `pack_level` lines in its 19 packs, and `schema_version`.
+
+**Core:**
+
+- **Reading `pack_level` stays harmless.** The field remains in `pack.yaml` as a label, and Core's org loader already
+  tolerates its absence (review NIT).
+- **Core's own `PackTier`,** if it drives behaviour, is Core's to retire under the same ruling. Nothing in Charter's
+  release forces it.
+- **Core must regenerate its client:**
+  - the `PackLevel` enum is gone;
+  - `OfferingPack.level` becomes an optional string;
+  - the per-artifact reads have no `level`;
+  - `pack_level_violation`, `pack_level_mismatch` and `pack_level_missing` are gone;
+  - the closure tag is `charter-closure/v2`.
+- **Core's rc9 descriptor model already cannot read Open Packs' packs** (`extra="forbid"`, no `schema_version` or
+  `depends_on`). That is Core's existing gap, not S2's.
+- The Core item is filed in `open-kitty/spec-kitty` by the dispatcher.

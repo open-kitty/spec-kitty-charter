@@ -7,8 +7,11 @@
 **Planning answers.** The design is the engineering alignment, and planning stops here (the plan point). Two things are
 needed before tasks:
 
-1. **The answers to the open calls in design §11.** The Operator decides DC-19 (widen S2, recommended), DC-20 (stored
-   `pack_level`) and DC-22 (names); the dispatcher approves the rest. The Architect and the Operator ruled on DC-2, DC-5,
+1. **The answers to the open calls in design §11.**
+   - The Operator decided DC-19 ("One Mission, separate retirement lane"), DC-20 (keep `pack_level` as a display label)
+     and DC-22 (Open Packs renames its aggregator).
+   - The Operator decides DC-3, DC-12 and DC-23, which shape DC-20.
+   - The dispatcher approves the rest. The Architect and the Operator ruled on DC-2, DC-5,
    DC-6, DC-7 and DC-14 on 2026-12-21: question dialogs in the Custodian Lab dispatcher session, relayed by the
    dispatcher, with Decision Moments in `decisions/`. The Operator's ruling of the same day retires the pack level
    (R9, design §14.1).
@@ -29,10 +32,10 @@ Charter replaces level ordering with dependency precedence, in one breaking chan
   was authored against (a1). A bare same-id redefinition is refused `pack_sibling_conflict`.
 - **Presets.** The selection follows dependency order, and a dependent's copy needs an explicit preset replacement
   entry (DC-7). The floor is the union of every governing preset copy in the closure (DC-2), and nothing new is stored.
-- **Level.** The pack level is retired altogether (R9). It leaves the descriptor (`pack_level`; `schema_version: "2.0"`
-  becomes required), the charter contract (`PackLevel`, the `level` member of 17 schemas, the level codes), storage
-  placement, the identity check, the diagnostics, pack-doctor, the fixtures and the docs. Stored packs that declare it
-  are refused with a remedy (DC-20).
+- **Level.** The pack level is retired as a concept (R9). Nothing behavioural reads it, and `PackLevel`, the level codes
+  and diagnostics, level placement and the identity check's level clause go. The authored `pack_level` stays as an
+  optional free-text display label (DC-20), passed through and answered on `OfferingPack.level` (DC-23). Nothing
+  stored is migrated or refused.
 
 Both contracts take a `### Breaking` minor, released with the service.
 
@@ -72,20 +75,20 @@ Both contracts take a `### Breaking` minor, released with the service.
   - about 19 scenario files plus the 7 preset scenarios;
   - 2 example-pack changes;
   - 9 planted refusal fixtures.
-- **Retirement lane:**
+- **Retirement lane (under DC-20):**
   - 37 main files name `PackLevel`, and 13 more read a configured level;
-  - 18 charter schemas (`PackLevel` and the 17 that refer to it), 2 packs schemas, and 25 examples;
-  - 190 Java test files with 1,302 `PackLevel` constants, and 71 that embed `pack_level`;
-  - 91 feature files with 585 `pack_level` lines;
-  - 91 test resources and 13 scripts and fixtures;
-  - `client-java/AdditiveMinorTest`.
+  - 18 charter schemas, `pack-descriptor.schema.json`, about 23 examples, and the `charter-closure` tag in 18 files;
+  - 190 Java test files with 1,302 constants, changed by a script;
+  - `client-java`, `scripts/ci/generated-client/exercise.py`, and `check-packs.md`'s 5 examples.
+  - **No** feature file, test resource, example pack or Open Packs pack changes for `pack_level`: its 585 lines stay
+    as labels.
 - **Records:** 1 ADR, and 63 docs files plus the glossary source and 8 diagrams.
 
 ## Charter Check
 
 | Rule (`.kittify/charter/charter.md`) | How this plan meets it |
 |---|---|
-| The model is canonical: no legacy reader, no deprecation window; Open Packs follows | `pack_level` and the old `overrides` form are refused, not read; stored packs are refused with a remedy, not migrated (DC-20). `schema_version: "2.0"` is required and the unversioned path retires (DC-12 (a)). Open Packs follows in S4 (design §14.6). |
+| The model is canonical: no legacy reader, no deprecation window; Open Packs follows | The old `overrides` form is refused, not read. `pack_level` is, in the model, a free display label (DC-20): it is passed through, and no reader gives it meaning. A replace over an invalid stored descriptor reads only its identity (DC-24), never the old shape. Open Packs follows in S4 (design §14.6). |
 | Tests and examples carry only the canonical shape | The example packs and scenarios carry the new entries. Only planted fixtures carry invalid shapes. No member is excluded from a round trip. |
 | PROJECT_002: round-trip fidelity | Every new member is compared (FR-014, NFR-002). |
 | Contract changes follow ADR-0022 | Both contracts take a `### Breaking` minor with a consumer note (design §4, §5). |
@@ -157,17 +160,17 @@ docs/changelog/<date>-composition-without-levels.md; the Keystone page §15 (at 
 | WP03 | Presets and the floor | The preset winner by dependency with the preset replacement entry required (DC-7; `LayerMerge`, `ClosureQueries.winningPresets`); `presetContests` on `buildsOn`; the closure-wide union floor without levels (DC-2; `RequiredFloor`, `ClosureView.floor` and the other floor sites of design §6); the notices text | WP02 |
 | WP04 | Reads and the charter contract | `LayerOverrideSide`, `MergedSnapshot`, `ClosureViewSession`, `EffectiveReadMapper`, `WireTokenParityTest` and the contract example; `CharterRefusalCode`; the level descriptions; the deciding overrider order, dependency then URN (`InForceResolution.inRuledOrder`, `EffectiveReadService`, `conditionallyOverriddenBy`; DC-14); the `satisfiedBy` and `GraphProjection` order; `EffectivePromptQuery` (DC-11); `closureFingerprint`; `PackSetCheck`; dropping `PACK_LEVEL_MISSING`; the charter fragment; scenarios | WP02 (WP03 for the notices) |
 | WP05 | Canonical examples and scenarios | The example packs (design §8); scenario packs restated with `depends_on` and entries, and those whose subject is now a refused contest (for example `layer-merge.feature:26-87`); the 7 same-id preset scenarios in 5 feature files (design §8: entries where related, refusals where not) and about 5 preset unit-test classes; agreeing and disagreeing settler scenarios (DC-6); the 9 planted fixtures; `golden/composition.json`; the `core-verdicts.json` parity expectation; the whole-pack round trip; the NFR-003 and SC-001 runs | WP02, WP03, WP04 |
-| WP07 | Retire the level: contract and domain | `PackLevel.yaml` and the 17 `level` members; `pack_level_mismatch` and `pack_level_missing`; the `PackLevel` enum; `ConfiguredPack`, `PackLocation` and `PackRoot` without a level; `StorageRootLocations` placement and listing; the identity check's level half; the read carriers and mappers; `LevelRules`, `OrgFragmentRules`, `PackSetCheck`'s `NO_LEVEL`; pack-doctor `Arguments`; the `org-fragment` rename (DC-21); the stored-`pack_level` refusal and its replace path (DC-20, with a test that whole-pack registration replaces it) | WP01 (shares the descriptor) |
-| WP08 | Retire the level: fixtures and tests | Mechanical: 190 Java test files; 91 feature files (drop `pack_level`, add `schema_version: "2.0"`); 91 test resources; 13 scripts and fixtures; 25 contract examples; `client-java`; `core-verdicts.json` parity expectation; the `pack_level` refusal fixture; the check that the 9 unversioned Open Packs packs hold no legacy slot text | WP07; done before WP05 so that the scenario packs are edited once |
+| WP07 | Retire the level: contract and domain | `PackLevel` and its 16 per-artifact `level` members (DC-23 (a): `OfferingPack.level` stays as an optional string); `pack_level_mismatch` and `pack_level_missing`; `pack_level` as an optional free label (DC-3) with its conditional requirement gone; the label passed through (reader, DSO, writer, round trip); `ConfiguredPack`, `PackLocation` and `PackRoot` without a level; `StorageRootLocations` placement and listing; the identity check's level half; the read carriers and mappers; `LevelRules`, `OrgFragmentRules`, `PackSetCheck`'s `NO_LEVEL`; pack-doctor `Arguments`, `ConfigRoot` and `ReportWriter`; `charter-closure/v2` (DC-25); `org-fragment` descriptions (DC-21 (b)); the raw-identity read of an invalid stored descriptor and its replace test (DC-24) | WP03 and WP04 |
+| WP08 | Retire the level: tests | A committed, re-runnable script for the 190 Java test files (`ConfiguredPack(id, PackLevel.X)` → `ConfiguredPack(id)`, and the `PackLevel` imports); about 23 contract examples; `client-java`; `exercise.py`; the `core-verdicts.json` parity expectation; a planted fixture proving the label changes no answer | WP07 |
 | WP06 | Records | ADR-0095 (R-points labelled Decided or Relayed); the clause-level supersessions and amendments of design §9; the rules doc; resolution and logical models; `descriptors.md`; the status-code and service-contract docs; the glossary source and its regenerated `docs/glossary/`; DIV-218, DIV-219, DIV-225 and the new entry; the compose guide; the changelog; the draft Open Packs S4 issue and the Wayfinder note in `research/` | design approval; final text after WP05 |
 
 **Lanes.**
 
-- **Composition:** WP01, then WP02, then WP03 and WP04 in parallel, then WP05.
-- **Retirement:** WP07 (after WP01), then WP08. WP08 lands before WP05's scenario rewrite, so every scenario pack is
-  edited once.
+- **Serial order** (review M2), since WP02 to WP04 rewrite classes that read the level until WP07 removes it:
+  **WP01 → WP02 → WP03 and WP04 → WP07 → WP08 → WP05 → WP06.** Only WP03 and WP04 may run in parallel.
+- Each work package is a separately reviewable commit.
 - **Records:** WP06 can start once the ADR is accepted, covers both lanes, and closes last. It includes the level
-  vocabulary in the 63 docs files and the draft Open Packs issue `open-packs#TBD-s4-retire-pack-level`.
+  vocabulary in the 63 docs files and the draft Open Packs issue `open-packs#TBD-s4-retire-pack-level` (house rule, tier docs, level checks, the aggregator rename of DC-22).
 - **Review:** the composition lane is reviewed in depth. The retirement lane is checked by compilation, the round trip,
   the scenarios and NFR-006's count.
 
@@ -182,21 +185,23 @@ docs/changelog/<date>-composition-without-levels.md; the Keystone page §15 (at 
 - **The ADR number** is chosen when it is written, against `main` and the open PRs.
 - **The D5 relationships Mission** may join the same minor.
 
-### If one of Charter's §11 answers differs from the recommendation
+### If an open §11 answer differs from the recommendation
 
 | Call and answer | Effect |
 |---|---|
 | DC-1 (b) or (c) | WP01 and WP02 change the entry carrier; the algorithm is the same |
-| DC-4 (b) | WP01 adds `depends_on.authored_against`; WP05 changes 29 feature files (135 entries), the example packs and the planted fixtures |
-| DC-12 (b) | WP01 keeps `schema_version` optional; the ADR-0066 unversioned slot path stays as a recorded follow-up |
-| DC-19 (b) | WP07 and WP08 become a separate Mission in the same minor; both Missions merge before the release is cut |
-| DC-20 (b) | WP07 adds a startup migration rewriting stored `pack.yaml` (not recommended) |
-| DC-21 (b) | WP07 keeps the kind name and rewrites its descriptions only |
-| DC-22 (b) | WP08 renames Charter's example pack `built-in`, and every scenario and activation naming it |
-| DC-13 (b) | WP02 keeps refusing entries that do not count, including when a contest ends |
+| DC-3 (a) | WP07 keeps `pack_level` as an optional closed enum; the tier vocabulary stays in the packs contract |
+| DC-4 (b) | WP01 adds `depends_on.authored_against`; 29 feature files (135 entries), the example packs and the planted fixtures change |
+| DC-12 (a) | Every stored descriptor becomes invalid until it is edited; DC-24 (a) becomes mandatory for every upgrade; Open Packs edits 19 packs; about 660 `pack.yaml` blocks change |
+| DC-13 (b) | WP02 keeps refusing entries that do not count |
 | DC-16 (b) | WP02 and WP04 add a refusal code |
-| DC-17 (b) | WP01 uses `artifact: preset:<id>` and WP02 adds a URN kind for presets |
-| DC-18 (b) | WP02 also compares the authored-against versions when settlers are unordered |
+| DC-17 (b) | WP01 uses `artifact: preset:<id>` |
+| DC-18 (b) | WP02 also compares authored-against versions |
+| DC-21 (a) | WP07 renames the kind; Open Packs' schema fetch breaks until S4 (a red window) |
+| DC-23 (b) | WP07 keeps a string `level` on all 17 schemas |
+| DC-23 (c) | WP07 drops `OfferingPack.level` too; Open Packs' `charter_service_check.py` goes red until S4 |
+| DC-24 (b) | A pack with an old settlement entry cannot be replaced; the uniqueness skip is filed as a follow-up |
+| DC-25 (b) | The closure tag stays `v1` with changed inputs |
 
 ## Complexity Tracking
 

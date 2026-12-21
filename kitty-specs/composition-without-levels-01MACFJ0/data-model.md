@@ -7,16 +7,17 @@ presets is stored (DC-2).
 
 | Member | Type | Rule |
 |---|---|---|
-| `schema_version` | required const `"2.0"` | DC-12 (a): older and unversioned descriptors are refused |
+| `schema_version` | unchanged | DC-12 (b) |
 | `depends_on[]` | `{pack_id, range}` | Unchanged (DC-4 (a)) |
 | `overrides[]` (replacement) | `{artifact, replaces, version}` | The declaring pack holds `artifact` and builds on `replaces`, which holds it. `(artifact, replaces)` is unique in the descriptor |
 | `overrides[]` (preset replacement) | `{preset, replaces, version}` | The declaring pack holds a copy of preset `preset` and builds on `replaces`, which holds one. `(preset, replaces)` is unique (DC-7, DC-17) |
 | `overrides[]` (settlement) | `{artifact, member, version}` | The declaring pack holds no copy of `artifact`. `(artifact, member)` is unique, so one pack may settle a holder contest and a change contest of one id; never beside a replacement on the same artifact |
-| `pack_level` | removed | R9: a pack is a pack. A stored descriptor declaring it is refused with a remedy (DC-20) |
+| `pack_level` | optional free-text label (1 to 64 characters, single line) | DC-20 and DC-3: display only, like the description; passed through; read by nothing behavioural |
 
 ## Configured pack
 
-`ConfiguredPack(id)`: the configured identifier only. There is no level. Storage serves a pack by its directory, and
+`ConfiguredPack(id)`: the configured identifier only. There is no configured level. The authored label travels with
+the descriptor and is answered on `OfferingPack.level` (DC-23). Storage serves a pack by its directory, and
 lists packs by configured id.
 
 ## Derived per artifact id `u` in an acyclic closure `C`
