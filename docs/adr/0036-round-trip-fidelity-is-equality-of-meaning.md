@@ -3,7 +3,7 @@ title: "ADR-0036: Round-trip fidelity is equality of meaning, and unknown fields
 description: What the whole-pack round trip compares per file kind, how an unknown field is refused, the canonical CRG edge, and how pack inconsistencies go upstream.
 doc_status: active
 updated: 2026-12-21T00:00:00Z
-decision_status: Accepted; extended in part by ADR-0039 (2026-10-27); superseded in part by ADR-0040 (2026-10-27, proposed) and ADR-0042 (2026-10-28); per-kind rows added by ADR-0043 (2026-10-29, proposed); mission rows superseded by ADR-0044 (2026-10-30, accepted 2026-10-31); decision 4 amended by ADR-0064 (2026-11-05); decisions 3 and 6 and the per-kind table amended 2026-11-11 (#451, #431); the round trip made main code by ADR-0075 (2026-11-15, #555); the graph-shard and charter rows superseded in part by #554 open case 6 (2026-11-16); the agent-profile row amended 2026-12-20 (excluding retired, ADR-0078); note of 2026-12-21 on Keystone D5
+decision_status: Accepted; extended in part by ADR-0039 (2026-10-27); superseded in part by ADR-0040 (2026-10-27, proposed) and ADR-0042 (2026-10-28); per-kind rows added by ADR-0043 (2026-10-29, proposed); mission rows superseded by ADR-0044 (2026-10-30, accepted 2026-10-31); decision 4 amended by ADR-0064 (2026-11-05); decisions 3 and 6 and the per-kind table amended 2026-11-11 (#451, #431); the round trip made main code by ADR-0075 (2026-11-15, #555); the graph-shard and charter rows superseded in part by #554 open case 6 (2026-11-16); the agent-profile row amended 2026-12-20 (excluding retired, ADR-0078); note of 2026-12-21 on Keystone D5; note of 2026-12-21 on openPacksRef's retirement (ADR-0070)
 decision_date: '2026-10-27'
 type: ADR
 kind: ADR
@@ -358,6 +358,11 @@ edge in the wrong orientation, or a multi-document file. When the round trip fin
    (`packs/internal/PROVENANCE.md`).
 
 Until then the file sits on the gate's self-expiring known-failure list (open question 1, answered).
+
+*Noted 2026-12-21: `openPacksRef` is retired with the governance sync
+([ADR-0070](/adr/0070-charter-tests-own-example-packs-not-open-packs-content/), decision 5, amendment of 2026-12-21,
+pending the Architect's sign-off). Since ADR-0070 the round trip over open-packs content runs in open-packs, at its
+own pin of a charter release, so steps 2 and 4 no longer name a pin in this repository.*
 
 ### 6. Kinds without a schema yet
 

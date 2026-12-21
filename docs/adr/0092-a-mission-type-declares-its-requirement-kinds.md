@@ -2,7 +2,7 @@
 title: "ADR-0092: A mission type declares its requirement kinds"
 description: "Accepted 2026-12-20. A mission type declares its requirement kinds (prefix, term, coverage) in requirement_kinds; absent means none, and checking a spec stays Core's."
 doc_status: active
-updated: 2026-12-20T00:00:00Z
+updated: 2026-12-21T00:00:00Z
 decision_status: Accepted
 decision_date: '2026-12-20'
 type: ADR
@@ -158,10 +158,18 @@ winner's list whole.
 1. One Charter release, cut together: packs contract `0.1.0-rc.4`, charter contract `0.2.0-rc.7`, service
    `0.1.0-rc.7`. The service is needed because its closed packs schema would refuse a pack that declares kinds.
 2. Open Packs declarations, after it bumps its `charter.lock` pin to the rc.7 service and pins packs contract
-   `0.1.0-rc.4`; Charter then bumps `openPacksRef`. Core's reader before its flip ignores the new key. Steps 1 and 2 make the declaration available; neither is Core's adoption.
+   `0.1.0-rc.4`. Core's reader before its flip ignores the new key. Steps 1 and 2 make the declaration available; neither is Core's adoption.
 3. Core's adoption (its flip), a separate undertaking in Core's 4.0 release work, after Saving Grace ("This
    definetly should go into 4.0, just not block Saving Grace", Operator, 2026-12-20, relayed; quoted in full above).
    Saving Grace does not wait for it.
+
+*Note 2026-12-21: step 2 no longer ends with Charter bumping `openPacksRef`. The Operator retired Charter's governance
+sync of Open Packs, and `openPacksRef` with it
+([ADR-0070](/adr/0070-charter-tests-own-example-packs-not-open-packs-content/), amendment of 2026-12-21, pending the
+Architect's sign-off). The order is: the Charter release; then Open Packs declares
+([open-packs#443](https://github.com/open-kitty/open-packs/issues/443), merged as
+[open-packs#450](https://github.com/open-kitty/open-packs/pull/450)); then Core adopts
+([spec-kitty#8389](https://github.com/open-kitty/spec-kitty/issues/8389)).*
 
 ### Risks
 

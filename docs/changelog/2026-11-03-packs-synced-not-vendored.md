@@ -38,7 +38,7 @@ The operator ruled that vendored copies cause drift. This repository no longer c
   `:packs:openPacksRoundTrip`. `VendoredPacksTest` is gone: the copies are produced from the pin, so the drifted-copy
   failure it guarded cannot recur, and the lockfile check fails a pin bump that does not update the digests.
 - **Pin bump.** One commit: `openPacksRef`, then `./gradlew syncPacks -PupdatePacksLock=true`, then commit the
-  lockfile. [Syncing the packs](/guides/service-build/#syncing-the-packs) has the steps.
+  lockfile. [Retired 2026-12-21](/changelog/2026-12-21-the-open-packs-governance-sync-is-retired/).
 
 **Unchanged:** `.kittify/config.yaml` and the agent-profile manifest keep their `packs/...` paths; they resolve once
 the packs are synced.

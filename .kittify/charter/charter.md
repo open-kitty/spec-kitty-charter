@@ -128,10 +128,9 @@ contract and packs, as if core did not exist (epic #186):
   selection and implementation planning may proceed before the compatibility commitment; the
   authoritative transfer of a responsibility still relies on an established contract and a
   qualified baseline (#768 R-2).
-- This repository's own org layer is lost under the as-is CLI, and that is accepted (open-packs
-  #118). `.kittify/config.yaml` registers `packs/internal` and `packs/qa` by path, and once synced
-  they declare `depends_on`, which CLI 4.0.0rc8 rejects. `charter status` and `charter context`
-  still exit 0; `doctor charter-packs` exits 1 and names the fault.
+- This repository neither syncs nor registers Open Packs' internal and qa packs:
+  `.kittify/config.yaml` configures no org pack, and nothing here pins an Open Packs commit.
+  Charter's tests read charter's own example packs (ADR-0070).
 
 ## Orchestrating cloud sessions
 
