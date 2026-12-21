@@ -8,15 +8,18 @@ import java.util.Optional;
  * The mutability level the owning pack declares for an artifact (ADR-0012): what a later pack may do with it. A level
  * is a set of allowed operations, so a finer flag can be added later without migrating declared levels.
  *
- * <p>ADR-0012 §Decision 1 states the levels over its three operations &mdash; <em>override</em> (replace or change an
- * existing artifact's fields), <em>enhance</em> (author an {@code enhances} relation) and <em>deactivate</em>:
+ * <p>The levels over ADR-0012 §Decision 1's three operations &mdash; <em>override</em> (replace or change an existing
+ * artifact's fields), <em>enhance</em> (author an {@code enhances} relation) and <em>deactivate</em>:
  *
  * <pre>
  *   level       override   enhance   deactivate
  *   open        yes        yes       yes
- *   extendable  no         yes       no
+ *   extendable  no         yes       yes
  *   locked      no         no        no
  * </pre>
+ *
+ * <p>ADR-0012 decision 1's Deactivate column is superseded by ADR-0030 decision 1: deactivation is the project's
+ * activation choice, and only a {@code locked} or required target refuses it (W25; ADR-0093).
  *
  * <p>and the four registration operations over the levels:
  *
@@ -51,7 +54,7 @@ import java.util.Optional;
 public enum MutabilityLevel {
     /** Override, enhance and deactivate are all allowed. The default for any artifact no policy names. */
     OPEN("open"),
-    /** Enhance is allowed; override and deactivate are refused. */
+    /** Enhance and deactivate are allowed; override is refused. */
     EXTENDABLE("extendable"),
     /** No override, enhance or deactivate. ADR-0012 names this the level the drafts called {@code enforced}. */
     LOCKED("locked");
