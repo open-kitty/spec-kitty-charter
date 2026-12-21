@@ -4,8 +4,10 @@ These carry out the rulings of 2026-12-21 (DC-2, DC-5, DC-6, DC-7, DC-14) and Ch
 
 ## Packs contract: `pack-descriptor.schema.json`
 
-`schema_version` is unchanged (DC-12 (b)). An old `overrides` entry (`{artifact, member}`, with no `version`) is
-refused by the closed schema, and a replace over such a stored pack reads only its raw `pack_id` and `name` (DC-24). `depends_on` is unchanged (DC-4 (a)); S3 decides any further
+`schema_version` becomes required, with the const `"2.0"` (DC-12, Decided): `"required": ["schema_version", "pack_id",
+"name", "pack_version"]`. Its description: "The descriptor shape's version, \"2.0\": overrides entries are replacements,
+preset replacements or settlements; pack_level is a free label (ADR-0095). A descriptor of another version, or none, is
+refused." A replace over a stored pre-2.0 pack reads only its raw `pack_id`, `name` and `pack_version` (DC-24). `depends_on` is unchanged (DC-4 (a)); S3 decides any further
 authored-against versions.
 
 The `overrides` item: the three forms of design §4 (`oneOf` Replacement, Preset replacement and Settlement). The preset
@@ -40,7 +42,8 @@ goes:
 }
 ```
 
-The file kind `org-fragment` keeps its name, and its descriptions drop "organisation-tier" (DC-21 (b)).
+The file kind `org-fragment` becomes `drg-fragment` (DC-21, Decided): `drg-fragment.schema.json`, `file-kinds.yaml`,
+the classifier case, and descriptions without "organisation-tier".
 
 ## Charter contract
 
@@ -121,9 +124,13 @@ description of `packs` drops "two packs of one level".
 
 - "An `overrides` entry in `pack-descriptor.schema.json` is a replacement (`artifact`, `replaces`, `version`), a preset
   replacement (`preset`, `replaces`, `version`) or a settlement (`artifact`, `member`, `version`); the old
-  `{artifact, member}` entry is refused."
+  `{artifact, member}` entry is refused. `schema_version` is required and is `2.0`: every earlier descriptor is
+  refused. The file kind `org-fragment` is now `drg-fragment`. `pack_level` is an optional free-text display label
+  (at most 64 characters) that decides nothing, no longer required with `depends_on`."
 
-and under `### Changed`:
+The charter fragment's `### Breaking` entry adds the consequence:
 
-- "`pack_level` is an optional free-text display label that decides nothing; it is no longer required with
-  `depends_on`. Every existing descriptor stays valid."
+- "After upgrading the service, every stored pack must be re-registered at schema_version 2.0 (at a newer
+  pack_version), dependencies first, or re-placed by its operator if it sits in a read-only location, before any
+  closure holding it is read. Until then such closures answer pack_unreadable, and the detail names the remedy. Open
+  Packs' minimum release for this service is named in the release notes."

@@ -7,12 +7,12 @@ presets is stored (DC-2).
 
 | Member | Type | Rule |
 |---|---|---|
-| `schema_version` | unchanged | DC-12 (b) |
+| `schema_version` | required const `"2.0"` | DC-12: earlier or absent versions are refused with a remedy (design §14.4) |
 | `depends_on[]` | `{pack_id, range}` | Unchanged (DC-4 (a)) |
 | `overrides[]` (replacement) | `{artifact, replaces, version}` | The declaring pack holds `artifact` and builds on `replaces`, which holds it. `(artifact, replaces)` is unique in the descriptor |
 | `overrides[]` (preset replacement) | `{preset, replaces, version}` | The declaring pack holds a copy of preset `preset` and builds on `replaces`, which holds one. `(preset, replaces)` is unique (DC-7, DC-17) |
 | `overrides[]` (settlement) | `{artifact, member, version}` | The declaring pack holds no copy of `artifact`. `(artifact, member)` is unique, so one pack may settle a holder contest and a change contest of one id; never beside a replacement on the same artifact |
-| `pack_level` | optional free-text label (1 to 64 characters, single line) | DC-20 and DC-3: display only, like the description; passed through; read by nothing behavioural |
+| `pack_level` | optional free-text label (1 to 64 characters, single line) | DC-20 and DC-3 (Decided): display only, like the description; passed through; read by nothing behavioural |
 
 ## Configured pack
 
@@ -52,3 +52,9 @@ lists packs by configured id.
   and each displacement passes the integrity gate.
 - A dependent's copy of a preset never removes a must-have item that a copy below it requires, and it applies only
   with an explicit entry.
+
+## Stored identity of an invalid descriptor (DC-24)
+
+When a stored `pack.yaml` fails the schema, the registration and removal paths read only the raw `pack_id`, `name`
+and `pack_version` scalars, each a string as written or absent. They serve the identity, uniqueness and version gates
+of a replace (design §14.4), and nothing else.

@@ -100,7 +100,7 @@ The Operator kept `pack_level` as a free display label (DC-20). Re-derivation, w
 
 - The descriptor has no `description` field; a pack's description is its `README.md`, the pack document, which is free
   text (`pack-document.schema.json:5`). "Like the description" therefore reads as free text.
-- Open Packs' tooling stays green under DC-21 (b) and DC-23 (a):
+- Open Packs' tooling (relevant to the red window of design §14.6, after DC-12 and DC-21 were decided):
   - `validate_pack_schemas.py:223` fetches schemas by name;
   - `charter_service_check.py:430` compares the offering's `level` with `pack_level`;
   - `charter_pack_doctor.py:295` passes `--pack <dir>` with no level.

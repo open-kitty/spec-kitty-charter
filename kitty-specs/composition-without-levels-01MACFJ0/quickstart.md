@@ -6,6 +6,7 @@ This follows the rulings of 2026-12-21 and Charter's recommended calls (design Â
    `pack.yaml`:
 
    ```yaml
+   schema_version: "2.0"          # required (DC-12)
    depends_on:
      - { pack_id: 01M75HSYR9S9KPA372PHGT0EX3, range: ">=1.2,<2" }
    overrides:

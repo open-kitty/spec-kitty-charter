@@ -147,7 +147,7 @@ names both packs and says to declare `depends_on` and a replacement entry.
 
 A client generated from the charter contract has no `PackLevel` enum and meets no level refusal or diagnostic. It finds
 a pack's authored label, if any, on `OfferingPack.level` only (DC-23). A pack author may write any `pack_level` label,
-or none; it changes nothing. Stored packs keep theirs (DC-20).
+or none; it changes nothing (DC-20). Every descriptor declares `schema_version: "2.0"` (DC-12).
 
 **Why this priority**: the contracts must state the model; a consumer adapts to the release it adopts (D1).
 
@@ -160,8 +160,10 @@ consumer and a pack author must change.
 1. **Given** a descriptor with `depends_on` and no `pack_level`, **When** validated, **Then** it is valid.
 1a. **Given** two closures identical except that one pack's `pack_level` reads `built-in` in one and `my favourite` in
    the other, **When** both are composed and read, **Then** every answer is the same except `OfferingPack.level`.
-1b. **Given** a stored pack whose `pack.yaml` declares `pack_level: org`, **When** the release is installed, **Then** it
-   reads as before, with no refusal and no rewrite.
+1b. **Given** a stored pack whose `pack.yaml` is not `schema_version: "2.0"`, **When** a closure holding it is read,
+   **Then** it is refused `pack_unreadable` at `/schema_version`, with a detail naming the remedy (register its 2.0
+   release at a newer `pack_version`, or remove it). **When** its 2.0 release is registered, dependencies first,
+   **Then** it replaces the stored pack, and the label it declares is kept as written.
 2. **Given** a pack that depends on a pack configured farther from built-in, **When** composed, **Then** it is not
    refused (no level rule).
 
@@ -211,11 +213,11 @@ consumer and a pack author must change.
 | FR-017 | Stale texts retired | As a reader, I want the "Until #358 / #357" texts in the descriptor schema, the generated glossary entry "Overrides edge" and DIV-219 rewritten or retired with the new rule. Check: none of those texts remains. | Medium | Open | build | no |
 | FR-018 | Breaking change stated | As a consumer and a pack author, I want `### Breaking` fragments for both contracts that say what changes and what to do, including that a project pack which replaced an org artifact without depending on it is now refused. | High | Open | build | no |
 | FR-020 | No tier in the contract | As a consumer, I want the `PackLevel` enum, the `level` member of the per-artifact reads, and `pack_level_violation`, `pack_level_mismatch` and `pack_level_missing` removed, and a pack's authored label answered only on `OfferingPack.level` as an optional string (DC-23). | High | Open | build | no |
-| FR-021 | The label in the descriptor | As a pack author, I want `pack_level` to be an optional free-text label (DC-3) with no requirement beside `depends_on`, and `schema_version` unchanged (DC-12), so that every existing descriptor stays valid. | High | Open | build | no |
+| FR-021 | The descriptor version and label | As a pack author, I want `schema_version: "2.0"` required (DC-12), `pack_level` an optional free-text label of at most 64 characters with no requirement beside `depends_on` (DC-3), and the fragment kind named `drg-fragment` (DC-21). | High | Open | build | no |
 | FR-022 | No level in storage | As an operator, I want a pack served by its directory alone, listed by configured id, with no level read from `pack.yaml`, a replace that keeps only the `pack_id`, and the label passed through as authored. | High | Open | build | no |
 | FR-023 | Level checks retired | As a pack author, I want the level diagnostics and refusals (`PACK_LEVEL_MISSING` and its violation twin, `PACK_LEVEL_MISMATCH`, `ORG_FRAGMENT_MISSING`, the set check's `NO_LEVEL`) retired, and pack-doctor's `--pack <dir>[:<level>]` to take no level. | Medium | Open | build | no |
-| FR-024 | Nothing migrated | As an operator, I want stored packs that declare `pack_level` to stay valid, with no migration and no refusal (DC-20), and a stored pack with an invalid descriptor to remain replaceable by its identity (DC-24). | High | Open | build | no |
-| FR-025 | Level-free records | As a reader, I want the docs, guides, glossary and diagrams free of tier vocabulary, the guides speaking of the foundation packs as ordinary packs, and `pack_level` described as a label. | Medium | Open | build | no |
+| FR-024 | A clear upgrade path | As an operator, I want a stored pre-2.0 descriptor refused `pack_unreadable` with a named remedy, its 2.0 release registrable over it through every replace gate (DC-24: raw `pack_id`, `name` and `pack_version` only; a fault caused only by another pack's pre-2.0 descriptor does not refuse), uniqueness to hold over unreadable packs, and read-only locations re-provisioned by their operator (design §14.4). | High | Open | build | no |
+| FR-025 | Level-free records | As a reader, I want the docs, guides, glossary and diagrams free of tier vocabulary, the guides speaking of the foundation packs as ordinary packs, `pack_level` described as a label, and the upgrade's remedy stated in the Breaking fragment. | Medium | Open | build | no |
 | FR-026 | Closure tag | As a consumer, I want the closure tag to become `charter-closure/v2`, with no level among its inputs (DC-25). | Medium | Open | build | no |
 | FR-027 | Level-free assurance | As the operator, I want every test, gate, fixture, CI check and parity check that asserts a level semantic rewritten to the guarantee it protects or retired (R10; design §14.7). Check: no assertion depends on a pack's level or label. | High | Open | build | no |
 | FR-028 | Fingerprint determinism without level order | As a consumer of entity tags, I want the configured-packs fingerprint and listing to stay deterministic whatever the file system's order, to change exactly when the packs or their files change, and to give no label a position (#823 G4, preserved; design §14.8). | High | Open | build | no |
@@ -249,7 +251,7 @@ consumer and a pack author must change.
 
 ### Key Entities
 
-- **Pack descriptor** (`pack.yaml`): `schema_version` unchanged; `pack_level` an optional free label; `overrides`
+- **Pack descriptor** (`pack.yaml`): `schema_version: "2.0"` required; `pack_level` an optional free label; `overrides`
   entries take three forms (replacement, preset replacement, settlement), each naming a pack by `pack_id` and an
   authored-against version.
 - **Holder, winner, contest, settler**: derived, never stored (domain language above).
@@ -281,8 +283,9 @@ consumer and a pack author must change.
   `overrides` edge). It is re-verified by full URN before landing.
 - The open calls in design §11 (DC-3, DC-12 and DC-23 the Operator's; the rest the dispatcher's) are answered before
   tasks are generated.
-- Open Packs needs no pack edit for the release. Its S4 follow-up retires a house rule, rewrites tier docs and level
-  checks, and renames its `built-in` aggregator (DC-22). Core's use of the level is not verified here.
+- Open Packs moves all 19 packs to `schema_version: "2.0"` in S4, released right after Charter's tag, with the
+  `drg-fragment` rename, the aggregator rename (DC-22), the house-rule retirement and its docs. Until S4 is released, a
+  service of this release refuses Open Packs' packs (design §14.6). Core's use of the level is not verified here.
 - The rulings' provenance is as design §9 labels it. R5, R6's "same compose refusal … no new shape", R8 and the
   2026-12-21 rulings on DC-2, DC-5, DC-6, DC-7 and DC-14 are relayed dialog answers, not yet recorded in Wayfinder.
   DC-2 supersedes R5's "applied only".
