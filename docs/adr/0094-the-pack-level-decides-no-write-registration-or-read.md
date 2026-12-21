@@ -204,7 +204,11 @@ domain are `### Changed`. No refusal code is added or removed. The packs contrac
 - **The level's remaining uses are S2's.** The default level of a pack that declares none, the identity clause of
   decision 3, storage placement and listing order, composition (the layer merge and `pack_level_violation`),
   `OfferingPack.level` and the effective reads' `level`, the placement diagnostics of `pack-doctor`, and the
-  descriptor's `pack_level`. None refuses a write, registration or read by class.
+  descriptor's `pack_level`. None refuses a pack for the class it declares, but two still refuse by level until S2:
+  `pack_level_violation`, which the composition (`PackCompositionResolver`) raises when a pack depends on, or takes as
+  parent, a pack further from built-in than its own level, and which refuses such a registration and every composed
+  read of a closure that holds one; and decision 3's identity clause, which refuses a replace that changes the declared
+  level.
 - **Proving the upstream release waits (R7).** It is tracked in Wayfinder's
   [open decisions](https://github.com/open-kitty/wayfinder/blob/main/docs/plans/open-decisions.md#provisioning-the-foundation-pack-and-product-composition)
   ("Still open on pack composition"), not in #773.
