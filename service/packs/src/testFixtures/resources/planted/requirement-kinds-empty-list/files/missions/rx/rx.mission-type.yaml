@@ -1,0 +1,8 @@
+schema_version: '1.0'
+id: rx
+title: Rx
+description: A mission type.
+requirement_kinds: []
+steps:
+- id: a
+  title: A

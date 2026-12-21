@@ -25,6 +25,19 @@ Feature: A pack's mission types are read with their steps and skeletons
       description: Build high-quality software with structured workflows and test-driven development
       content: You are a software development agent following TDD practices.
       requires_substantive_spec: true
+      requirement_kinds:
+      - prefix: FR
+        term: term:spec-kitty-core/functional-requirement
+        coverage: gated
+      - prefix: NFR
+        term: term:spec-kitty-core/non-functional-requirement
+        coverage: untracked
+      - prefix: C
+        term: term:spec-kitty-core/constraint
+        coverage: untracked
+      - prefix: SC
+        term: term:spec-kitty-core/success-criterion
+        coverage: reported
       path_conventions:
         workspace: src/
         tests: tests/
@@ -128,6 +141,30 @@ Feature: A pack's mission types are read with their steps and skeletons
 
       1. State the goal.
       """
+    And the org pack "main" with the file "glossaries/spec-kitty-core.glossary.yaml":
+      """
+      schema_version: '1.0'
+      id: spec-kitty-core
+      name: Spec Kitty core
+      description: The terms software-dev's requirement kinds cite.
+      terms:
+        - id: functional-requirement
+          name: functional requirement
+          definition: What the system must do.
+          status: active
+        - id: non-functional-requirement
+          name: non-functional requirement
+          definition: A quality the system must have.
+          status: active
+        - id: constraint
+          name: constraint
+          definition: A limit the solution must respect.
+          status: active
+        - id: success-criterion
+          name: success criterion
+          definition: A measurable outcome that shows the mission succeeded.
+          status: active
+      """
     And the org pack "main" with the file "directives/guard.directive.yaml":
       """
       schema_version: '1.0'
@@ -159,6 +196,7 @@ Feature: A pack's mission types are read with their steps and skeletons
         relation: scope
       """
 
+  # requirement-kinds-01MAAC7F (FR-008): the answer carries the declared requirement kinds whole, in authored order.
   Scenario: A mission type is read in the envelope, its steps then its on-demand steps, then its skeletons, each linked
     FR-002, US1 AS1. The directive read is the control that the fixture pack loads. The missionType member holds the
     stored fields; a field the file does not declare (path conventions it does not name, a blocking it does not say) is
@@ -189,6 +227,12 @@ Feature: A pack's mission types are read with their steps and skeletons
           "pathConventions": {"workspace": "src/", "tests": "tests/"},
           "expectedOutputArtifacts": [
             {"artifactKey": "evidence.research", "artifactClass": "evidence", "pathPattern": "research.md", "blocking": false}
+          ],
+          "requirementKinds": [
+            {"prefix": "FR", "term": "term:spec-kitty-core/functional-requirement", "coverage": "gated"},
+            {"prefix": "NFR", "term": "term:spec-kitty-core/non-functional-requirement", "coverage": "untracked"},
+            {"prefix": "C", "term": "term:spec-kitty-core/constraint", "coverage": "untracked"},
+            {"prefix": "SC", "term": "term:spec-kitty-core/success-criterion", "coverage": "reported"}
           ],
           "steps": [
             {"id": "specify", "title": "Specification", "onDemand": false, "_links": {"self": {"href": "/api/v1/packs/main/artifacts/mission_type/software-dev/steps/specify"}}},
@@ -233,6 +277,19 @@ Feature: A pack's mission types are read with their steps and skeletons
       mission_type:documentation
       mission_type:software-dev
       """
+
+  # requirement-kinds-01MAAC7F (FR-002): a mission type that declares no requirement kind answers an empty list.
+  Scenario: A mission type that declares no requirement kinds answers an empty list, never a default set
+    FR-002, ADR-0092. documentation's file has no requirement_kinds, so its Missions have no requirement IDs: the read
+    answers requirementKinds as an empty list, never the kinds of software-dev or another built-in set. software-dev,
+    from the same pack, is the control that declared kinds are answered.
+    When I GET "/packs/main/artifacts/mission_type/documentation"
+    Then the response status is 200
+    And the field at "/missionType/id" is "documentation"
+    And the field at "/missionType/requirementKinds" holds exactly 0 items
+    When I GET "/packs/main/artifacts/mission_type/software-dev"
+    Then the response status is 200
+    And the field at "/missionType/requirementKinds" holds exactly 4 items
 
   Scenario: A step in sequence is served with its prompt and guidelines byte for byte and its links
     FR-003, US1 AS3. The prompt is the stored file, its frontmatter and the bare spdd slot markers included; the

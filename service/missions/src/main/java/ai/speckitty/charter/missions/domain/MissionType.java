@@ -4,6 +4,7 @@ import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.CostTier;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
+import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
 import ai.speckitty.charter.kernel.domain.StepRoles;
 import ai.speckitty.charter.kernel.validation.Constraints;
 import ai.speckitty.charter.kernel.validation.ModularRuleset;
@@ -22,7 +23,11 @@ import org.jspecify.annotations.Nullable;
  * they have the same identity, whatever their other fields hold.
  *
  * <p>It owns its steps: the order of {@link #steps()} is the run order, and the order of {@link #onDemandSteps()} is
- * kept as authored but is not a run order. Step ids are unique across both. Build one with {@link #builder()}.
+ * kept as authored but is not a run order. Step ids are unique across both.
+ *
+ * <p>It also declares the kinds of requirement ID its Missions use ({@link #requirementKinds()}, ADR-0092), each prefix
+ * once. Each kind's term is a reference the compose judges ({@link #writtenReferences()}); the type derives no
+ * relationship to it. Build one with {@link #builder()}.
  */
 public final class MissionType implements CharterArtifact, StepRoles {
 
@@ -46,6 +51,10 @@ public final class MissionType implements CharterArtifact, StepRoles {
     private static final ModularRuleset<List<String>> KEY_RULES = ModularRuleset.<List<String>>emptyRules()
             .must(Constraints.of(
                     "An artifact key stands once in a mission type's expected outputs.", MissionStep::unique));
+    private static final String PREFIX_ONCE = "A requirement-kind prefix stands once in a mission type";
+    private static final ModularRuleset<List<String>> PREFIX_RULES = ModularRuleset.<List<String>>emptyRules()
+            .must(Constraints.of(PREFIX_ONCE + ".", MissionStep::unique)
+                    .detailedBy(prefixes -> PREFIX_ONCE + ": " + firstRepeat(prefixes) + " repeats."));
 
     private final MissionTypeIdentifier id;
     private final PackIdentifier packId;
@@ -54,6 +63,7 @@ public final class MissionType implements CharterArtifact, StepRoles {
     private final String description;
     private final Optional<String> content;
     private final boolean requiresSubstantiveSpec;
+    private final List<RequirementKind> requirementKinds;
     private final Optional<PathConventions> pathConventions;
     private final List<ExpectedArtifact> expectedOutputArtifacts;
     private final List<MissionStep> steps;
@@ -67,6 +77,7 @@ public final class MissionType implements CharterArtifact, StepRoles {
         this.description = Objects.requireNonNull(builder.description, "description");
         this.content = Optional.ofNullable(builder.content);
         this.requiresSubstantiveSpec = builder.requiresSubstantiveSpec;
+        this.requirementKinds = List.copyOf(builder.requirementKinds);
         this.pathConventions = Optional.ofNullable(builder.pathConventions);
         this.expectedOutputArtifacts = List.copyOf(builder.expectedOutputArtifacts);
         this.steps = List.copyOf(builder.steps);
@@ -74,6 +85,8 @@ public final class MissionType implements CharterArtifact, StepRoles {
         KEY_RULES.guard(expectedOutputArtifacts.stream()
                 .map(ExpectedArtifact::artifactKey)
                 .toList());
+        PREFIX_RULES.guard(
+                requirementKinds.stream().map(RequirementKind::prefix).toList());
         RULES.guard(this);
     }
 
@@ -160,6 +173,28 @@ public final class MissionType implements CharterArtifact, StepRoles {
      */
     public boolean requiresSubstantiveSpec() {
         return requiresSubstantiveSpec;
+    }
+
+    /**
+     * The kinds of requirement ID a Mission of this type declares in its specification (ADR-0092).
+     *
+     * @return the kinds, in authored order, each prefix once; empty when the type declares none, which means its
+     *     Missions have no requirement IDs, never a default set
+     */
+    public List<RequirementKind> requirementKinds() {
+        return requirementKinds;
+    }
+
+    /**
+     * The references the type writes outside its pack's graph documents: each requirement kind's term (ADR-0092), so
+     * the compose judges it as every other reference is (ADR-0053 decision 7). They mint no edge: {@link
+     * #derivedRelationships()} stays empty, so no {@code vocabulary} relationship is derived (ADR-0064 decision 11).
+     *
+     * @return the terms, duplicates removed, in authored order; empty when the type declares no kind
+     */
+    @Override
+    public List<PackQualifiedReference> writtenReferences() {
+        return requirementKinds.stream().map(RequirementKind::term).distinct().toList();
     }
 
     /**
@@ -273,6 +308,12 @@ public final class MissionType implements CharterArtifact, StepRoles {
         return "MissionType[" + id.value() + "]";
     }
 
+    /** The first value that stands again in a list, as the breach of {@link #PREFIX_RULES} names it. */
+    private static String firstRepeat(List<String> values) {
+        Set<String> seen = new HashSet<>();
+        return values.stream().filter(value -> !seen.add(value)).findFirst().orElse("");
+    }
+
     private static boolean stepIdsAreUnique(MissionType type) {
         Set<String> ids = new HashSet<>();
         return Stream.concat(type.steps.stream(), type.onDemandSteps.stream()).allMatch(step -> ids.add(step.id()));
@@ -287,6 +328,7 @@ public final class MissionType implements CharterArtifact, StepRoles {
         private @Nullable String description;
         private @Nullable String content;
         private boolean requiresSubstantiveSpec;
+        private final List<RequirementKind> requirementKinds = new ArrayList<>();
         private @Nullable PathConventions pathConventions;
         private final List<ExpectedArtifact> expectedOutputArtifacts = new ArrayList<>();
         private final List<MissionStep> steps = new ArrayList<>();
@@ -368,6 +410,17 @@ public final class MissionType implements CharterArtifact, StepRoles {
          */
         public Builder requiresSubstantiveSpec(boolean value) {
             this.requiresSubstantiveSpec = value;
+            return this;
+        }
+
+        /**
+         * Appends one kind of requirement ID the type declares.
+         *
+         * @param value the kind
+         * @return this builder
+         */
+        public Builder requirementKind(RequirementKind value) {
+            this.requirementKinds.add(Objects.requireNonNull(value, "requirementKind"));
             return this;
         }
 

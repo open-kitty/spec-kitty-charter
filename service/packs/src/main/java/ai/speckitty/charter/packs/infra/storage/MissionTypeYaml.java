@@ -6,16 +6,24 @@ import static ai.speckitty.charter.packs.infra.storage.YamlFields.required;
 import static ai.speckitty.charter.packs.infra.storage.YamlFields.strings;
 
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
+import ai.speckitty.charter.packs.domain.PackContents.SchemaViolation;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * The YAML form of the mission type, in the sanitized shape only (ADR-0044). The schema has already refused unknown and
  * retired keys before {@link #read(Map)} runs, so this format reads no retired spelling and has no fallback for one.
- * It writes keys in schema order and leaves out every empty optional list (S16).
+ * It writes keys in schema order: {@code schema_version, id, title, description, content, requires_substantive_spec,
+ * requirement_kinds, path_conventions, expected_output_artifacts, steps, on_demand_steps}, each requirement kind as
+ * {@code prefix, term, coverage}; it leaves out every empty optional list (S16), so an absent {@code requirement_kinds}
+ * stays absent. The rule the schema cannot state, a requirement-kind prefix repeated within the type (ADR-0092), is
+ * reported as a {@code uniqueItems} violation at the repeat's prefix, so validate mode and the load refuse the same file
+ * with a pointer.
  */
 enum MissionTypeYaml implements YamlFormat<MissionTypeDso> {
     /** The format. */
@@ -24,6 +32,8 @@ enum MissionTypeYaml implements YamlFormat<MissionTypeDso> {
     /** The keys of {@code path_conventions}, in schema order. */
     private static final List<String> CONVENTIONS =
             List.of("workspace", "tests", "deliverables", "documentation", "data");
+
+    private static final String REQUIREMENT_KINDS = "requirement_kinds";
 
     @Override
     public ArtifactKind kind() {
@@ -50,10 +60,41 @@ enum MissionTypeYaml implements YamlFormat<MissionTypeDso> {
                 required(root, "description"),
                 optional(root, "content"),
                 Boolean.TRUE.equals(root.get("requires_substantive_spec")),
+                kinds(root),
                 conventions,
                 artifacts(root, "expected_output_artifacts"),
                 steps(root, "steps"),
                 steps(root, "on_demand_steps"));
+    }
+
+    private static List<MissionTypeDso.Kind> kinds(Map<?, ?> root) {
+        List<MissionTypeDso.Kind> kinds = new ArrayList<>();
+        for (Map<?, ?> k : mappings(root, REQUIREMENT_KINDS)) {
+            kinds.add(new MissionTypeDso.Kind(required(k, "prefix"), required(k, "term"), required(k, "coverage")));
+        }
+        return kinds;
+    }
+
+    /** Each requirement-kind prefix that stands again, reported once, at its first repeat (ADR-0092). */
+    @Override
+    public List<SchemaViolation> rules(Map<?, ?> root, String file) {
+        List<Map<?, ?>> kinds = mappings(root, REQUIREMENT_KINDS);
+        Set<String> seen = new HashSet<>();
+        Set<String> reported = new HashSet<>();
+        List<SchemaViolation> violations = new ArrayList<>();
+        for (int i = 0; i < kinds.size(); i++) {
+            String prefix = required(kinds.get(i), "prefix");
+            if (!seen.add(prefix) && reported.add(prefix)) {
+                violations.add(new SchemaViolation(
+                        file,
+                        List.of(REQUIREMENT_KINDS, String.valueOf(i), "prefix"),
+                        "uniqueItems",
+                        Optional.empty(),
+                        Optional.of(prefix),
+                        Map.of()));
+            }
+        }
+        return violations;
     }
 
     private static List<MissionTypeDso.Step> steps(Map<?, ?> root, String key) {
@@ -122,6 +163,7 @@ enum MissionTypeYaml implements YamlFormat<MissionTypeDso> {
         if (type.requiresSubstantiveSpec()) {
             out.present("requires_substantive_spec", true);
         }
+        out.mappings(REQUIREMENT_KINDS, writeKinds(type.requirementKinds()));
         if (!type.pathConventions().isEmpty()) {
             out.present("path_conventions", new LinkedHashMap<String, Object>(type.pathConventions()));
         }
@@ -129,6 +171,18 @@ enum MissionTypeYaml implements YamlFormat<MissionTypeDso> {
                 .mappings("steps", writeSteps(type.steps()))
                 .mappings("on_demand_steps", writeSteps(type.onDemandSteps()))
                 .dump();
+    }
+
+    private static List<Map<String, Object>> writeKinds(List<MissionTypeDso.Kind> kinds) {
+        List<Map<String, Object>> written = new ArrayList<>();
+        for (MissionTypeDso.Kind kind : kinds) {
+            Map<String, Object> out = YamlDumpEmitter.mapping();
+            out.put("prefix", kind.prefix());
+            out.put("term", kind.term());
+            out.put("coverage", kind.coverage());
+            written.add(out);
+        }
+        return written;
     }
 
     private static List<Map<String, Object>> writeSteps(List<MissionTypeDso.Step> steps) {

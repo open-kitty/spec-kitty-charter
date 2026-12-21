@@ -1,0 +1,17 @@
+schema_version: '1.0'
+id: rx
+title: Rx
+description: A mission type.
+requirement_kinds:
+- prefix: FR
+  term: term:core/functional-requirement
+  coverage: gated
+- prefix: SC
+  term: term:core/success-criterion
+  coverage: reported
+- prefix: FR
+  term: term:core/functional-requirement
+  coverage: untracked
+steps:
+- id: a
+  title: A

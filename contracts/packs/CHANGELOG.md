@@ -14,10 +14,22 @@ while the major is 0 a minor may break and a patch may not, and a minor bump ove
 `contracts/packs/README.md` ("Releasing the packs contract") has the procedure, and
 `docs/guides/pin-the-packs-contract.md` how a consumer pins and checks a release.
 
-## 0.1.0-SNAPSHOT
+## 0.1.0-rc.4
 
-The work toward the next candidate (`0.1.0-rc.4`) or the final `0.1.0`, after the release candidate
-`0.1.0-rc.3`.
+What changes for a pack author or a reader of packs:
+
+- **A mission type may declare its requirement kinds** (`requirement_kinds`): each kind's ID prefix, the glossary
+  term that defines it and how its coverage is treated (`gated`, `reported` or `untracked`). Leave it out for none; an
+  empty list is refused (ADR-0092).
+- **A wrapper skill's `expands_to` is structured:** a `consumer_command` (with an optional `instrument`) or a
+  `program`, with optional `arguments`. `target` and `args` are gone, and a pack that writes them is refused.
+- **An agent profile no longer takes `excluding`:** a profile that writes it is refused. Remove the key and
+  re-register any pack stored with it.
+
+The fourth release candidate, cut together with the charter contract release candidate `0.2.0-rc.7` and the
+service release candidate `0.1.0-rc.7`, which bundles it. It collects the changes made since `0.1.0-rc.3`. The
+`### Breaking` below lists what breaks against `0.1.0-rc.3`; a consumer that moves its pin from that candidate
+(Open Packs' pin and doc-kitty's vendored snapshot among them) applies them in the same change.
 
 ### Breaking
 
@@ -33,6 +45,13 @@ The work toward the next candidate (`0.1.0-rc.4`) or the final `0.1.0`, after th
   removed, with no reader of the old shape: a pack that writes them is refused. The charter describes the invocation
   and does not execute it (#807; the Architect's answers S2 and S3 of 2026-12-19, recorded in Wayfinder). The
   schema's description no longer calls a skill thin or the schema unchanged from core's.
+
+### Added
+
+- `mission-type.schema.json`: an optional `requirement_kinds` list, each kind `{prefix, term, coverage}` (`coverage`:
+  `gated`, `reported` or `untracked`); absent means the type has no requirement kinds, an empty list is refused. The ID
+  format is stated once, in `README.md`, "Requirement IDs" (ADR-0092). The field is optional, so every existing file
+  stays valid.
 
 ## 0.1.0-rc.3
 

@@ -14,6 +14,19 @@ content: |-
   - Integration tests over mocks
   - Real dependencies over mocks in testing
 requires_substantive_spec: true
+requirement_kinds:
+- prefix: FR
+  term: term:spec-kitty-core/functional-requirement
+  coverage: gated
+- prefix: NFR
+  term: term:spec-kitty-core/non-functional-requirement
+  coverage: untracked
+- prefix: C
+  term: term:spec-kitty-core/constraint
+  coverage: untracked
+- prefix: SC
+  term: term:spec-kitty-core/success-criterion
+  coverage: reported
 path_conventions:
   workspace: src/
   tests: tests/
