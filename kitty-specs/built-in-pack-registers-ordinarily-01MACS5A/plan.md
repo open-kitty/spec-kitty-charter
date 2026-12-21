@@ -1,0 +1,151 @@
+# Implementation Plan: A built-in pack registers like any other pack
+
+**Branch**: `feat/keystone-s1-retire-level-guard` (planning on `kitty/mission-built-in-pack-registers-ordinarily-01MACS5A`) | **Date**: 2026-12-21 | **Spec**: [spec.md](spec.md) | **Design**: [design.md](design.md)
+**Input**: Mission specification from `kitty-specs/built-in-pack-registers-ordinarily-01MACS5A/spec.md`
+
+**Planning answers.** The design is the engineering alignment. The rulings fix R1 to R7 (design §0): the Architect's
+ruling C ("then #818's level guard is retired") with the evaluation it accepts (the read-only-location check stays),
+Keystone D3, and dispositions Q2 to Q4. Charter's own calls, DC1 to DC10, are put to the dispatcher, the Architect and
+the Operator in design §11 and are not yet answered. Tasks wait for those answers.
+
+## Summary
+
+- **Retire the level guard.** Delete `ReadOnlyLevel` and its three calls (registration, uninstall, mutability check).
+  A built-in pack is registered, replaced, written per artifact and removed like any pack.
+- **Lift the read refusal.** `getPack` and `getPackDocument` answer a built-in pack, with ADR-0093's
+  `registrationState`. `PackRegistration.level` admits `built-in`.
+- **Keep the storage check.** The three read-only-location checks (registration, commit, removal) are unchanged.
+- **Integrity.** Unchanged; it never read the level (design §4).
+- **Records.** A new ADR (provisionally ADR-0094) supersedes ADR-0065 D3's read-only rule and the operator decision
+  `DM-01M6R1GQYFZ6Q6DFSWNDVTE9X1`, and amends ADR-0081 D8.
+
+## Technical Context
+
+**Language/Version**: Java 25 (the service); OpenAPI 3.1 and YAML (the charter contract); Gherkin (contract scenarios).
+**Primary Dependencies**: the existing modules `packs`, `charter-api` (generated); no new dependency.
+**Storage**: unchanged; nothing new is persisted.
+**Testing**:
+- unit tests beside `PackMutabilityPolicyTest`, `PackRegistrationServiceTest`, `PackSummaryQueryTest`,
+  `PackDocumentQueryTest`, `StorageRootLocationsTest` and `LinkedPackCommitTest`;
+- the contract scenarios;
+- `./gradlew verifyAll` on Java 25, which includes the whole-pack round trip.
+
+**Target Platform**: the Charter service jar, with the charter contract.
+**Project Type**: an existing multi-module service plus its contract.
+**Performance Goals**: NFR-004 (no added compose or listing).
+**Constraints**: spec C-001 to C-006.
+**Scale/Scope**:
+- 1 class deleted, about 6 service classes touched;
+- 1 schema changed (`PackRegistration.level`), about 16 path, schema and response descriptions reworded, 1 example
+  added;
+- 2 contract fragments, 1 release changelog entry;
+- 5 feature files rewritten in part, 1 new feature file;
+- 1 ADR, plus notes on 3 ADRs and the rules page.
+
+## Charter Check
+
+| Rule (`.kittify/charter/charter.md`) | How this plan meets it |
+|---|---|
+| The model is canonical; no legacy reader; no deprecation window | The guard goes outright: no flag, no transition rule, no read of the old behaviour |
+| Tests and examples use only the canonical shape | The #818 scenarios are rewritten to the new behaviour; refusal scenarios stay only for refusals that remain (the storage check, the identity check) |
+| PROJECT_002: round-trip fidelity | No pack file or packs-contract schema changes (NFR-003) |
+| Contract changes follow ADR-0022 | A `### Breaking` fragment (the response enum value) and a `### Changed` fragment (the lifted refusals), design §6 |
+| Proportionate adversarial review at the plan point and before merge | Plan point: design §14. Before merge: an in-session review sized to a contract change with one Breaking item and a removed guard |
+| Purpose before proxy | Each change traces to a ruling (design §0); nothing is added to stand in for the guard (DC7) |
+| Mutation testing is targeted (ADR-0062) | Optional, on `PackSummaryQuery`, `PackUninstallService` and `PackMutabilityPolicy`, survivors triaged; no score asked |
+| ADR number chosen against `main` and open PRs | Provisional ADR-0094; S2 also names it provisionally (design §8.1) |
+| Issues | Nothing filed; #773 per design §11 DC9 |
+
+No violations, so Complexity Tracking is not needed.
+
+## Project Structure
+
+### Documentation (this mission)
+
+```
+kitty-specs/built-in-pack-registers-ordinarily-01MACS5A/
+├── spec.md
+├── design.md          # the design at the plan point, with its review (§14)
+├── plan.md            # this file
+├── research.md        # Phase 0: evidence for each decision
+├── data-model.md      # Phase 1: what is removed and what changes
+├── contracts/         # Phase 1: the fragments as drafted
+├── quickstart.md      # Phase 1: register, edit, see, restore, remove a built-in pack
+└── checklists/requirements.md
+```
+
+### Source Code (repository root)
+
+```
+service/packs/.../domain/ReadOnlyLevel.java                                   # deleted
+service/packs/.../domain/MutabilityCheck.java                                 # javadoc
+service/packs/.../application/PackMutabilityPolicy.java                       # the call, javadoc
+service/packs/.../application/PackRegistrationService.java                    # the call
+service/packs/.../application/PackUninstallService.java                       # the call, javadoc
+service/packs/.../application/PackSummaryQuery.java, PackDocumentQuery.java   # the read refusal, javadoc
+contracts/charter/schemas/PackRegistration.yaml                               # level -> PackLevel
+contracts/charter/schemas/CharterRefusalCode.yaml, OfferingPack.yaml          # prose
+contracts/charter/paths/packs_packId*.yaml, responses/PackDocumentNotFound.yaml   # prose
+contracts/charter/examples/PackRegistration.built-in.yaml                     # new
+contracts/charter/changes/<date>-*.md                                         # two fragments
+contracts/charter/scenarios/pack-write-refusals.feature, pack-document.feature
+contracts/charter/scenarios/registration/{pack-uninstall,whole-pack-registration,registration-state}.feature
+contracts/charter/scenarios/registration/built-in-pack-registration.feature   # new
+docs/adr/0094-*.md (new); docs/adr/0065-*.md, 0081-*.md, 0093-*.md (notes)
+docs/architecture/composition-and-activation-rules.md                         # G1
+docs/guides/run-the-service.md, compose-packs.md; docs/development/http-status-codes.md
+docs/changelog/<date>-a-built-in-pack-registers-like-any-pack.md
+docs/plans/engineering-notes/keystone-architectural-coherence-2026-12-20.md   # one dated line
+```
+
+## Phase 0: research
+
+`research.md` records each decision with its evidence. No item needs further research before tasks.
+
+## Phase 1: design artefacts
+
+- `data-model.md`: nothing persisted; the rule removed; the enum widened.
+- `contracts/`: the fragments as drafted (design §6).
+- `quickstart.md`: register the foundation, edit, see `modified`, restore, remove.
+
+## Implementation Concern Map
+
+### IC-01: The writes (WP01)
+
+- **Purpose:** no write path refuses by level; the storage check stays.
+- **Relevant requirements:** FR-001 to FR-003, FR-005 to FR-009.
+- **Affected surfaces:** `ReadOnlyLevel` and its three calls; the javadocs; `PackRegistration.level`; the write
+  paths' prose; the `### Breaking` fragment; three feature files; the storage-check tests at the built-in level.
+- **Sequencing:** first. WP02 needs the enum.
+
+### IC-02: The reads and the journey (WP02)
+
+- **Purpose:** no read hides a pack by its level; the #773 journey and the integrity pair are pinned.
+- **Relevant requirements:** FR-004, FR-007, FR-009.
+- **Affected surfaces:** `PackSummaryQuery.stored`; the read prose; the `### Changed` fragment; two feature files;
+  the new `built-in-pack-registration.feature`.
+- **Sequencing:** after WP01.
+
+### IC-03: Records and docs (WP03)
+
+- **Purpose:** no record says a built-in pack is read-only; the ruled points and the design calls are kept apart.
+- **Relevant requirements:** FR-010, FR-011.
+- **Affected surfaces:** ADR-0094; notes on ADR-0065, ADR-0081, ADR-0093; G1; the guides; the status-code reference;
+  the release changelog entry; one line in Keystone §15.
+- **Sequencing:** last, for the wording.
+
+## Delivery
+
+- One PR from `feat/keystone-s1-retire-level-guard` to `main`, for the Operator to merge. It refers to #773 and #818,
+  and closes #773 if the Operator answers DC9 (a).
+- The release that carries it is the Operator's to cut, after rc.7, with ADR-0093's changes.
+- Open Packs: nothing to do. Core: nothing until it reads the service.
+
+## Review
+
+- **Plan point.** Design §14.
+- **Before merge:**
+  - an in-session adversarial review sized to a contract change with one Breaking item and a removed guard, with a
+    code lens and a dispositions lens;
+  - findings handled by severity;
+  - the "Adversarial review (in-session subagents)" PR comment.

@@ -157,7 +157,7 @@ by the storage check, with the storage check's own answer and detail, and nothin
 | ID | Title | Requirement | Category | Priority | Status |
 |----|-------|-------------|----------|----------|--------|
 | NFR-001 | No new guard | The change adds 0 refusal codes, 0 new checks and 0 stored fields, and removes 1 rule (`ReadOnlyLevel`) and its 3 call sites plus the 1 read refusal. | Simplicity | High | Open |
-| NFR-002 | Integrity independence | 0 classes of the integrity model (`MutabilityPolicySource`, `PerPackPolicy`, `ScopedPolicies`, `EdgeIndexRules`, the activation lock and floor checks) read `PackLevel` before or after the change. | Reliability | High | Open |
+| NFR-002 | Integrity independence | 0 classes of the integrity model (`MutabilityPolicySource`, `PerPackPolicy`, `ScopedPolicies`, `EdgeIndexRules`, the activation lock and floor checks in `DocumentRules`) read `PackLevel` before or after the change. | Reliability | High | Open |
 | NFR-003 | Round trip | The whole-pack round trip reports 0 differences over the example packs. No pack file and no packs-contract schema changes. | Reliability | High | Open |
 | NFR-004 | No added cost | A write or a read adds 0 composes and 0 listings to what it does today (the guard's listing lookup is removed). | Performance | Medium | Open |
 | NFR-005 | One release, no consumer change needed to ship | The change ships in one Charter release and needs 0 changes in Core or Open Packs to ship. | Delivery | High | Open |
@@ -184,7 +184,7 @@ by the storage check, with the storage check's own answer and detail, and nothin
 
 ### Measurable Outcomes
 
-- **SC-001**: Of the 15 pack write and read operations that refuse a built-in pack today (13 writes, `getPack`,
+- **SC-001**: Of the 16 pack write and read operations that refuse a built-in pack today (14 writes, `getPack`,
   `getPackDocument`), 0 refuse it after the change, and each answers a built-in pack exactly as it answers the same
   request on an org pack. — [build] · no-op passable: no
 - **SC-002**: The foundation journey of #773 (a built-in pack registered from an archive into an empty root, then an
