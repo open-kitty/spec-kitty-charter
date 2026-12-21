@@ -95,12 +95,17 @@ introduces. Today:
    *Superseded in part by ADR-0030: a derived pack may also remove an `open` or `extendable` artifact pack-wide; only `locked` is fully protected.*
 
    *Annotated 2026-12-21 (Wayfinder #120 gap 6; [ADR-0093](/adr/0093-a-stored-pack-says-whether-it-is-the-content-recorded-for-its-version/)):
-   the Deactivate column is superseded by ADR-0030 decision 1. Deactivation is the project's activation choice,
-   refused only for a `locked` or required target (W25: `DocumentRules.checkWrite`, `ActivationExclusionService`); an
-   `extendable` artifact may be deactivated. This is Charter's own resolution of a question Wayfinder leaves to
-   Charter. It is made now under the order of the Architect's ruling C of 2026-12-21 ("Accept, implement now", given in
-   the Custodian Lab dispatcher session and relayed by the dispatcher) to fix the gap 6 records; the ruling does not
-   decide the content. The service already behaved this way, and no code changes.*
+   an `extendable` artifact may be deactivated, so the Deactivate column's "no" for `extendable` no longer holds.
+   Deactivation is the project's activation choice, refused only for a `locked` or required target (W25:
+   `DocumentRules.checkWrite`, `ActivationExclusionService`). The basis is Charter's own resolution. Wayfinder #123's
+   open decisions list the deactivation of an `extendable` artifact as open and "Charter's to resolve", and Charter
+   resolves it as allowed. It is recorded now under the order of the Architect's ruling C of 2026-12-21 ("Accept,
+   implement now", given in the Custodian Lab dispatcher session and relayed by the dispatcher) to fix the gap 6
+   records; the ruling does not decide the content, and the dispatcher relayed on 2026-12-21 that this Charter call
+   stands and is not to be credited to the Architect. ADR-0030 does not decide it: its decision 1 only separates a
+   derived pack's removal from a project's deactivation, which it makes the project's choice, and that text agrees
+   with the resolution; its Context's "`extendable` allowed enhance only" restates this table, and a dated note there
+   reconciles it. The service already behaved this way, and no code changes.*
 2. **Declared in a pack-root policy file that `pack.yaml` references.** The policy file holds
    a default level per kind and entries per artifact URN. `pack.yaml` names the file, so a
    reader finds every concern file of a pack from the main pack file. An artifact the file does
