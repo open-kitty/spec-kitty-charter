@@ -15,5 +15,5 @@
 # whole "refused: ..." detail is stable across runs.
 #
 # Self-expiring: a listed file that round-trips fails the gate (UNEXPECTEDLY_GREEN). Remove its entry in the change
-# that fixes the file.
+# that makes the open-packs fix in the example pack.
 known_failures: []

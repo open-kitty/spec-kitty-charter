@@ -3,7 +3,7 @@ title: "ADR-0070: Charter tests its own example packs; open-packs proves its con
 description: "The contract tests stop reading pinned open-packs content: charter-owned example packs carry the round trip, and open-packs validates its packs against a charter release."
 doc_status: active
 updated: 2026-12-21T00:00:00Z
-decision_status: 'Accepted; decision 4 amended 2026-11-13 (the round trip over open-packs content runs in open-packs, #509); charter''s drift watch removed 2026-11-19 (#604); decision 5 amended 2026-12-21, the governance sync retired (amendment pending the Architect''s sign-off)'
+decision_status: 'Accepted; decision 4 amended 2026-11-13 (the round trip over open-packs content runs in open-packs, #509); charter''s drift watch removed 2026-11-19 (#604); decision 5 amended 2026-12-21, the governance sync retired (amendment accepted by the Architect 2026-12-21)'
 decision_date: '2026-11-11'
 type: ADR
 kind: ADR
@@ -72,11 +72,12 @@ gate on its own pull requests. Decision 4 carries a note where it changes; the r
   hand-written manifests of `built-in`, `foundation` and `writing`, so the pull request that moves the lock past #542
   also regenerates or drops them (spec-kitty-open-packs#250). Charter's model is canonical, so the pack follows it.
 
-### Amendment 2026-12-21: the governance sync is retired (pending the Architect's sign-off)
+### Amendment 2026-12-21: the governance sync is retired
 
 Decided by the Operator on 2026-12-21 ("Retire the sync"), first-hand in the Lab lander's session and relayed by the
-dispatcher. This amendment's wording is **pending the Architect's sign-off**; it is not accepted. Decision 5 carries a
-note where it changes; the rest of the decision text is unchanged.
+dispatcher. The amendment's wording was **accepted** by the Architect on 2026-12-21 ("Accept as drafted", in a
+question dialog in the Custodian Lab dispatcher session, relayed by the dispatcher). Decision 5 carries a note where it
+changes; the rest of the decision text is unchanged.
 
 - **Why.** Decisions 1 to 3 already took `openPacksRef` out of every test and build input; it fed only decision 5's
   sync of `packs/internal` and `packs/qa` into this repository's org layer. That org layer was already lost under the
@@ -125,9 +126,9 @@ note where it changes; the rest of the decision text is unchanged.
    charter `main` on demand; a nightly run against charter `main` follows in spec-kitty-open-packs#311.*
 5. **The governance sync stays.** `syncPacks` keeps feeding `packs/internal` and `packs/qa` to this repository's own
    governance from the pin; it is not a test input, and its pin may lag a contract change without blocking it.
-   *Amended 2026-12-21, pending the Architect's sign-off: the governance sync is retired by the Operator's decision
-   (amendment above). `openPacksRef`, `syncPacks` and the lockfile are removed, and this repository no longer syncs or
-   registers `packs/internal` and `packs/qa`.*
+   *Amended 2026-12-21, accepted by the Architect the same day: the governance sync is retired by the Operator's
+   decision (amendment above). `openPacksRef`, `syncPacks` and the lockfile are removed, and this repository no longer
+   syncs or registers `packs/internal` and `packs/qa`.*
 
 ## Consequences
 

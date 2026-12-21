@@ -310,10 +310,11 @@ service defect (expected red) nor a file the gate does not compare (an exclusion
 To list a file:
 
 1. File the issue in spec-kitty-open-packs, as
-   [ADR-0036 decision 5](/adr/0036-round-trip-fidelity-is-equality-of-meaning/) describes.
+   [ADR-0036 decision 5](/adr/0036-round-trip-fidelity-is-equality-of-meaning/) describes; the gate accepts only
+   that form of `issue`.
 2. Add the entry to `known-failures.yaml`.
-3. When the fix lands in the example pack, remove the entry in the same change. Until you do, the gate fails with
-   `UNEXPECTEDLY_GREEN`: the list expires by itself.
+3. When the open-packs fix merges, make the same fix in the example pack and remove the entry in the same change.
+   Until you do, the gate fails with `UNEXPECTEDLY_GREEN` once the file round-trips: the list expires by itself.
 
 The gate fails on:
 
@@ -352,10 +353,10 @@ leaves its guide unowned. Migrate instead
 ([ADR-0043](/adr/0043-sanitized-artifact-shapes-procedures-and-toolguide-guides/) decision 6):
 
 1. Change the schema and the binding here first.
-2. Convert the pinned files with the service's own writer, through a throwaway test-scope harness
+2. Convert the example packs' files with the service's own writer, through a throwaway test-scope harness
    that checks the result field by field, never by hand.
-3. Land the output in the same change that removes the harness. spec-kitty-open-packs migrates its own packs
-   against a charter release (ADR-0070 decision 3).
+3. Land the converted example packs in the same change that removes the harness. spec-kitty-open-packs migrates its
+   own packs against a charter release (ADR-0070 decision 3).
 
 The gate is red for that class between the first step and the last; keep that window to one pull
 request.
