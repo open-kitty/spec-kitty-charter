@@ -1,0 +1,21 @@
+{
+  "create_return_branch": "feat/keystone-s1-retire-level-guard",
+  "created_at": "2026-12-21T17:07:36.739015+00:00",
+  "flattened": false,
+  "friendly_name": "A built-in pack registers like any other pack",
+  "mid8": "01MACS5A",
+  "mission_base_sha": "9fbba904319e2dfbc8944a8bef0e69ac3e147d01",
+  "mission_branch": "kitty/mission-built-in-pack-registers-ordinarily-01MACS5A",
+  "mission_id": "01MACS5AY2D343KAP3ZNTXWJZZ",
+  "mission_number": null,
+  "mission_slug": "built-in-pack-registers-ordinarily-01MACS5A",
+  "mission_type": "software-dev",
+  "pr_bound": true,
+  "purpose_context": "Keystone step S1. The Architect's ruling C of 21 December 2026 (\"then #818's level guard is retired\"), relayed by the dispatcher, with Keystone D3 (\"A pack is a pack\") and dispositions Q2 to Q4. Keystone C (ADR-0093, #835) now shows a local modification on read, so the level guard's job is done. A built-in pack then registers through ordinary registration (#773's option (a)); ADR-0081's read-only-location check is a storage concern and stays. S2 depends on it.",
+  "purpose_tldr": "Retire #818's ReadOnlyLevel and ADR-0065 D3 so a built-in pack is registered, replaced, written, removed and read like any pack; the read-only location check stays.",
+  "slug": "built-in-pack-registers-ordinarily-01MACS5A",
+  "target_branch": "feat/keystone-s1-retire-level-guard",
+  "topology": "single_branch",
+  "topology_settled": false,
+  "topology_source": "default"
+}
