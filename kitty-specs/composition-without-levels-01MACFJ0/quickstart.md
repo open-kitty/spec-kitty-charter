@@ -1,0 +1,36 @@
+# Quickstart: replacing and settling without levels
+
+This assumes design §11's recommended answers.
+
+1. **To replace an artifact of a pack you build on,** hold your own copy with the same id. Then declare in your
+   `pack.yaml`:
+
+   ```yaml
+   schema_version: "2.0"
+   depends_on:
+     - { pack_id: 01M75HSYR9S9KPA372PHGT0EX3, range: ">=1.2,<2", authored_against: "1.2.0" }
+   overrides:
+     - { artifact: directive:DIRECTIVE_010, replaces: 01M75HSYR9S9KPA372PHGT0EX3, version: "1.2.0" }
+   ```
+
+   The artifact must be `open` along the closure, or the replacement is refused `override_not_permitted`.
+
+2. **Without the `overrides` entry, the closure is refused** `pack_sibling_conflict`: "redefines an artifact of a pack
+   it builds on without a replacement entry". Where you build on two packs that both hold the id, name each of them.
+
+3. **When two packs you depend on both hold one id** and neither depends on the other, the closure is refused unless you
+   settle it. To settle it, do not hold a copy yourself, and declare:
+
+   ```yaml
+   overrides:
+     - { artifact: tactic:t, member: <pack_id of the pack whose copy you want>, version: "2.0.0" }
+   ```
+
+   If another pack that does not build on yours also settles it, the closure is refused until a pack that builds on both
+   of you settles it.
+
+4. **Where a pack is placed** (built-in, org or project) changes nothing. A project pack that used to replace an org
+   artifact without depending on it is now refused. Add `depends_on` and a replacement entry.
+
+5. **Presets.** Your copy of a preset id that a pack you build on also holds supplies the selection when it is applied.
+   The floor still requires every must-have item of both copies, and only for presets the activation applied.
