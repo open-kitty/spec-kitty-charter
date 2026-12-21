@@ -2,57 +2,76 @@
 
 Mission `pack-modified-since-registered-01MABJMV`. Wayfinder #120, gap 3 (and the gap 6 record fix).
 
-**Status: draft at the plan point, for the Operator's approval before tasks.**
+**Status: draft at the plan point, for the Operator's approval before tasks.** Two independent reviews have been
+folded in (§14).
 
 **Input:** the Architect's ruling of 2026-12-21, "Accept, implement now". It was given in question dialogs in the
 Custodian Lab dispatcher session and relayed by the dispatcher. It accepts Charter's evaluation (Op
-`01MABHPG6NFSV28P73QN89GMMH`, `synthesis.md` §C and gap 6). The ruling fixes five points:
+`01MABHPG6NFSV28P73QN89GMMH`, `synthesis.md` §C and gap 6).
 
-1. Derive "modified since registered" on read, with no stored flag and no version bump.
-2. `requireNewer` accepts an upload that matches the history entry.
-3. Granular writes return `activationsAffected`.
-4. Amend ADR-0081 decision 9.
-5. Annotate ADR-0012 decision 1 and the `MutabilityLevel` javadoc (gap 6).
+**What the ruling fixes** (R1 to R5):
 
-This design settles the shape of each.
+- **R1.** Derive "modified since registered" on read, with no stored flag and no version bump.
+- **R2.** `requireNewer` accepts an upload that matches the history entry, so the registered release can be restored
+  at the same version.
+- **R3.** Granular writes return `activationsAffected`, as whole-pack registration does.
+- **R4.** Amend ADR-0081 decision 9.
+- **R5.** Annotate ADR-0012 decision 1 and the `MutabilityLevel` javadoc (gap 6, records only).
+
+**What this design decides on its own** (DC1 to DC7). These are open review items and Operator questions (§11), not
+part of the ruling:
+
+- **DC1.** The read's field names and shape: the tri-state `registrationState` plus `registeredRevision`.
+- **DC2.** The heal on granular writes, from the pack's canonical form (§2.4).
+- **DC3.** The `DELETE`s answer `200` with a body.
+- **DC4.** The full notices object (floor, locks and activations), not `activationsAffected` alone.
+- **DC5.** Restore at the stored version only. This is an interpretation of R2.
+- **DC6.** An unreadable history refuses the reads.
+- **DC7.** The registration state joins the `ActivationPackList` entity tag.
 
 **Grounded in:**
 
-- Charter `origin/main` at `c9d2afee8`.
+- Charter `origin/main` at `c9d2afee8`; line numbers are at that commit.
 - Wayfinder #120 at `e14d0c9`: `docs/context/architect-disposition-2026-12-20-keystone-q1-q4.md`, Q2 to Q4.
 - The evaluation's `synthesis.md`, `architect-lens.md` and `opposed-lens.md`.
 
-Line numbers are at `c9d2afee8`.
-
 ## 1. Decision summary
 
-- **Derived state.** A stored pack is *modified since registered* when its revision differs from the revision the
-  version history records for its stored `pack_version` (its *registered revision*). Nothing new is stored. The history
-  already holds the pair (IC-16, ADR-0065 D9).
-- **Where it shows.** Two members are added to the pack shapes:
-  - `modifiedSinceRegistered` (boolean, required);
-  - `registeredRevision` (sha256 digest, present only when the history records the stored version).
+- **Derived state (R1).** The *registered revision* of a stored pack is the revision the service first recorded in the
+  version history for the pack's `pack_version`. It was recorded either at the version's registration, or before the
+  service's first write to a pack placed as files. The pack's state is:
+  - `modified` when its revision differs from the registered revision;
+  - `registered` when it equals it;
+  - `unrecorded` when the history holds no entry for the version.
 
-  They are added to `PackRegistration`, which covers `getPack` and the registration result, and to `OfferingPack`,
-  which covers the offering and an activation's packs read (`ActivationPackList`). The effective artifact reads do not
-  carry them.
-- **Unrecorded is not modified.** A pack whose version the history does not record is answered `false`, with no
-  `registeredRevision`. That is a built-in pack, or a pack placed as files and never written through the service.
-  A granular write records the baseline first: before it changes a pack, it heals the stored pair into the history
-  with the existing `healed` rule, as a registration and a pack `DELETE` already do. From then on, the edit shows.
-- **Restore.** A registration at the stored `pack_version` whose revision equals the registered revision is accepted
-  as a replacement (`replaced`). Every other same-version or older registration is still refused
+  Nothing new is stored. The registered revision is a record of what the service saw. It is not a claim that the pack
+  is an upstream release; proving that is #773.
+- **Where it shows (DC1).** `PackRegistration` (`getPack` and the registration result) and `OfferingPack` (the
+  offering and `listActivationPacks`) gain two members:
+  - `registrationState` (`unrecorded | registered | modified`, required);
+  - `registeredRevision` (sha256 digest, present unless `unrecorded`).
+
+  No answer reads `false` for "unknown". The effective artifact reads do not carry them.
+- **The baseline for packs placed as files (DC2).** Before a granular write changes a pack whose version is
+  unrecorded, it records the pack's canonical revision in the history. That is the revision a registration of the
+  pack's files would have. From then on, the edit shows, and the release can be restored by uploading those files.
+- **Restore (R2, DC5).** A registration at the stored `pack_version` whose revision equals the registered revision is
+  a replacement (`replaced`). Every other same-version or older registration is still refused
   `409 pack_version_conflict`.
-- **Notices on granular writes.** The granular writes answer the registration's `PackRegistrationNotices`, with
-  `activationsAffected`, judged by the same code with the closures the write's impact check already composes:
-  - the four per-artifact `POST`/`PUT` answers (`Artifact.notices`);
+- **Notices on granular writes (R3, DC3, DC4).** The granular writes answer the registration's
+  `PackRegistrationNotices`, judged by the same code over the closures the write's impact check already composes:
+  - the per-artifact `POST`/`PUT` answers (`Artifact.notices`);
   - the relationship `PUT` (`RelationshipRegistered.notices`);
-  - the two `DELETE`s, which answer `200` with a body in place of `204` (Breaking; §11 D3).
-- **Records.** One new ADR, ADR-0093, which amends ADR-0081 D2 and D9 and ADR-0065 D4 and D9. ADR-0012 decision 1 and
-  the `MutabilityLevel` javadoc get the gap 6 annotation.
-- **Consumers.** Nothing changes for Open Packs. Core needs nothing until it reads the field. A generated client needs
-  a service of this release, because the new boolean is required (the rc.5 precedent). The change is independent of
-  rc.7.
+  - the two `DELETE`s, which answer `200 PackContentRemoved` in place of `204` (Breaking; it reverses
+    `DM-01M6TQ62HXYF362GAFS2BZ3PGF`, §11 D3).
+- **Records (R4, R5).** ADR-0093 records the ruled points and the design calls apart. It amends ADR-0081 D2 and D9
+  and ADR-0065 D4 and D9. ADR-0012 decision 1 is annotated, and the `MutabilityLevel` javadoc is rewritten to the rule
+  in force.
+- **Consumers.**
+  - Open Packs: nothing to do.
+  - Core: nothing until it reads the field.
+  - A generated client needs a service of this release, because the new member is required.
+  - The change is independent of rc.7.
 
 ## 2. The model
 
@@ -60,165 +79,190 @@ Line numbers are at `c9d2afee8`.
 
 - `PackVersionHistory.Entry(packVersion, revision, registeredAt)` (`application/PackVersionHistory.java:32`). The store
   is `<writable root>/.history/<packId>.json` (`infra/storage/VersionHistoryStore.java:38-46`).
-- A whole-pack create or replace stages the new pair and publishes it after the swap. First it heals the live pair,
-  when the history has no entry for the live pair's version (`PackCommitStore.java:582-605`, `HistoryWrite.stage`).
-- A pack `DELETE` heals the live pair and keeps the history (`PackCommitStore.java:710-734`, `healHistory`).
-- A granular write (`commitEdited`, `PackCommitStore.java:357-389`; both `commit` and `remove` use it) does not touch
-  the history. Its javadoc says why: "a per-artifact write moved the stored revision, which registers nothing"
-  (`:584-590`; `PackVersionHistory.healed`, `:92-107`).
-- `requireNotReused` refuses another revision under a held label (`:58-70`), and `appended` never records a pair twice
-  (`:79-90`). So a label has at most one revision in the history, matched by PEP 440 equality (`sameLabel`,
-  `:118-126`). "The history's revision for the stored version" is therefore well defined.
+- **A whole-pack create or replace** stages the new pair and publishes it *after* the swap (`PackCommitStore.java:666-668`,
+  `:757-760`). A failed publish is only logged (`:616-623`), and the next registration heals it. Before staging, the
+  write heals the live pair when the history has no entry for its version (`HistoryWrite.stage`, `:591-605`).
+- **A pack `DELETE`** heals the live pair and keeps the history (`:710-734`).
+- **A granular write** (`commitEdited`, `:357-389`, which both `commit` and `remove` use) does not touch the history:
+  "a per-artifact write moved the stored revision, which registers nothing" (`:584-590`; `healed`, `:92-107`).
+- **Uniqueness.** `requireNotReused` (`:58-70`) and `appended` (`:79-90`) keep at most one revision per label, matched
+  by PEP 440 equality (`sameLabel`, `:118-126`). A history file can hold two entries for one label only in two cases:
+  legacy text that is not a PEP 440 version, compared as text; or a hand edit. Then the **oldest entry** (the first
+  recorded) is the registered revision, as IC-16's "first registration names the label" reads.
 
 ### 2.2 The derivation
 
 ```
-registered(pack) = the history entry e with sameLabel(e.packVersion, stored.pack_version), if any
-registeredRevision = registered(pack).revision            (absent when there is no entry)
-modifiedSinceRegistered = registered(pack) present and registered(pack).revision != currentRevision(pack)
+entry           = the oldest history entry e with sameLabel(e.packVersion, stored.pack_version), if any
+registeredRevision = entry.revision                       (absent when there is no entry)
+registrationState  = unrecorded  if no entry
+                     registered  if entry.revision == currentRevision(pack)
+                     modified    otherwise
 ```
 
-- `currentRevision` is the revision every pack read already answers as its `ETag` (`PackRevisions`). It is the same
-  digest the history records: both are `revisionOf` over the stored tree (`PackCommitStore.java:664`, `:756`, `:908`).
-  The upload's revision is comparable too: the registration stamps the manifest before it digests the staged tree
-  (`PackRegistrationService.java:319-321`), which is why `UNCHANGED` works (`:532`).
-- The derivation is a pure function beside `requireNotReused`: `PackVersionHistory.registeredFor(history, version)`,
-  and a value `RegistrationState(Optional<PackRevision> registered, boolean modified)`.
+- `currentRevision` is the pack read's revision (`PackRevisions`). It is the same digest the history records: both are
+  `revisionOf` over the stored tree (`:664`, `:756`, `:908`). An upload's revision is comparable, because the
+  registration drops the files it does not hold and stamps the manifest before it digests (`PackRegistrationService.java:316-321`).
+  That is why `UNCHANGED` works (`:532`).
+- The derivation is a pure function beside `requireNotReused`:
+  - `PackVersionHistory.registeredFor(history, version)`;
+  - a value `RegistrationState(State state, Optional<PackRevision> registered)`.
 
 ### 2.3 The cases
 
-| Pack | History entry for the stored version | Answer |
+| Pack | History entry for the stored version | `registrationState` |
 |---|---|---|
-| Registered, never written since | yes, equal | `false`, `registeredRevision` = revision |
-| Registered, then a granular write | yes, differs | `true`, `registeredRevision` = the release |
-| Registered, written, then the release re-registered (§4) | yes, equal | `false` |
-| Registered, then a newer version registered | yes, for the new version | `false` |
-| Built-in pack (every write refused, #818; never registered) | none | `false`, no `registeredRevision`, on the offering and the activation's packs read; `getPack` refuses a built-in pack (`pack_not_found`) as today |
-| Org or project pack placed as files, never written through the service | none | `false`, no `registeredRevision` |
-| The same, after its first granular write (§2.4) | yes, the pre-write pair | `true` |
-| Registered before the history existed (pre-IC-16), never written since | none until the next write heals it | `false`, no `registeredRevision` |
-| Files edited on disk outside the service, same `pack_version` | yes, differs | `true` (out-of-band edits show too) |
-| Files edited on disk, `pack_version` changed to an unrecorded label | none | `false`, no `registeredRevision` |
-| No writable root configured (a read-only deployment) | none can exist | `false`, no `registeredRevision` |
+| Registered, never written since | yes, equal | `registered` |
+| Registered, then a granular write | yes, differs | `modified` |
+| Registered, written, then the release re-registered (§4) | yes, equal | `registered` |
+| Registered, then a newer version registered | yes, for the new version | `registered` |
+| Built-in pack (every write refused, #818; never registered) | none | `unrecorded`, on the offering and the activation's packs read. `getPack` refuses a built-in pack (`pack_not_found`) as today |
+| Org or project pack placed as files, never written through the service | none | `unrecorded` |
+| The same, after its first granular write (§2.4) | yes, its canonical pre-write revision | `modified` |
+| Placed at a version that a since-deleted registration of the same name recorded (a pack `DELETE` keeps the history, `:713`) | yes, that registration's | `registered` if the files are that content, else `modified`. IC-16 holds: the label already names that content, and a registration of other content under it is refused as well |
+| Registered before the history existed (pre-IC-16), never written since | none until a write heals it | `unrecorded` |
+| Files edited on disk outside the service, same `pack_version` | yes, differs | `modified` (out-of-band edits show too) |
+| Files edited on disk, `pack_version` changed to an unrecorded label | none | `unrecorded` |
+| No writable root configured (a fixed set of locations) | none can exist | `unrecorded` |
+| In the window between a create or replace's swap and its history publish, or after a lost publish | the earlier history | `unrecorded`, or the earlier version's state, until published or healed |
 
-`false` with no `registeredRevision` means *unrecorded*: the service knows of no registration of this version. It is
-not a claim that the pack is a release; proving that is #773. A consumer that needs "is this the registered content"
-tests `registeredRevision` present and `modifiedSinceRegistered` false.
+### 2.4 A granular write records its baseline first (DC2)
 
-### 2.4 A granular write records its baseline first
+Without this step, a pack placed as files reads `unrecorded` forever, however often it is edited through the service.
+That covers every Open Packs pack a project syncs by path, the population gap 3 names (opposed lens: "every Open Packs
+pack declared `pack_level: org`").
 
-Without this step, a pack placed as files reads `false` forever, however often it is edited through the service. That
-covers every Open Packs pack a project syncs by path, which is exactly the population gap 3 names (opposed lens:
-"every Open Packs pack declared `pack_level: org`").
+**The rule.**
 
-The rule:
+- In `commitEdited`, after `requireNoNewViolation` has passed and the edited copy's revision is computed, and
+  immediately before `rename.swap` (`:377-379`), the write heals the history from the live directory. This is the
+  place `removeWhole` heals (`:711`). A write the revalidation refuses publishes nothing.
+- The heal writes an entry only when the history has no entry for the live version (`PackVersionHistory.healed`).
+- When there is no writable root (`writableRoot()` refuses, `:523-528`), the heal is skipped. This is the case for the
+  fixtures `CommitStores`, `SlowSwapCommitStores`, `PresetRoundTripTest` and `ScenarioLocations`, and for any fixed set
+  of locations. The pack then stays `unrecorded`.
+- The history is keyed as `replaceWhole` keys it (`pack.value()`; `PackLocator` matches the configured name exactly).
 
-- Before `commitEdited` stages its copy, under the locks the write already holds, it calls the existing `healHistory`
-  on the live directory.
-- That writes the live pair only when the history has no entry for the live version (`PackVersionHistory.healed`).
-- It is the rule a registration (`HistoryWrite.stage`) and a pack `DELETE` (`removeWhole`) already apply. After this
-  change, every service write heals the history before it changes a pack.
+**The revision it records is the canonical one.** The live files can differ from what a registration of them stores:
+the registration drops files the read does not hold and stamps the manifest (`PackRegistrationService.java:316-321`),
+and the revision covers the manifest and the README (`PackFileSet.java:317-327`). If the heal recorded the raw
+`revisionOf(live)`, uploading the same files would produce another revision, and the baseline could never be
+restored.
 
-This keeps "no stored flag":
+So the heal derives the canonical revision instead, by the registration's own steps:
 
-- It writes an IC-16 entry the service already keeps, and only for a version the history does not know.
-- It never records the edited revision. That was the explicit hazard in `healed`'s javadoc, and it stays avoided.
+1. copy the live tree beside it;
+2. drop the files the read does not hold;
+3. stamp the manifest;
+4. digest the result.
 
-Two failure cases:
+This costs one read of the pack, once per unrecorded version. If the live pack cannot be read, there is no canonical
+form and no entry is written: the pack stays `unrecorded`, and the write proceeds as today. Two further points:
 
-- **A heal that fails.** The write fails before anything is swapped, so the pack is unchanged.
-- **A heal that succeeds, then a swap that fails.** The pack is unchanged, and the entry is still true of it, as for a
-  removal.
+- The canonical revision is the one `registeredRevision` answers. The state is `modified` after the write in either
+  case.
+- The two existing heal sites (`HistoryWrite.stage` and `removeWhole`) record the raw live revision, which has the same
+  restorability limit. They change to the same shared function in WP02, in this Mission's domain.
 
-Because the heal is published before the swap, a swap that then fails leaves the history changed and the pack not:
-an unrecorded pack gains its `registeredRevision`, and `modifiedSinceRegistered` stays `false`. The derived state is
-unchanged, so a cached `ActivationPackList` (whose `ETag` covers the files, not the history) serves at most a body
-without the new `registeredRevision`. That is accepted. Healing after the swap would be worse: a lost publish would let
-the next write record the *edited* revision as the baseline, which is the hazard `healed` exists to prevent.
+**This keeps "no stored flag" (R1).** It writes an IC-16 entry the service already keeps, only for a version the
+history does not know, and never the edited revision. That was the hazard in `healed`'s javadoc, and it stays avoided.
 
-A history file that cannot be read now also refuses a granular write (`500 pack_unreadable`), as it refuses a
-registration. That is the store's own rule: never read as empty (`VersionHistoryStore.java:11-12`).
+**Failure cases.**
 
-## 3. Where it appears: the read shapes
+- A heal that fails refuses the write before the swap, so the pack is unchanged. An unreadable history file now refuses
+  a granular write (`500 pack_unreadable`), as it refuses a registration. That is the store's own rule: never read as
+  empty (`VersionHistoryStore.java:11-12`).
+- A heal that succeeds, then a swap that fails, leaves the history changed and the pack not. An unrecorded pack becomes
+  `registered` or stays as it was. The entity tag of §3.2 includes the state, so no cached read answers a stale body.
+
+## 3. Where it appears: the read shapes (DC1)
 
 ### 3.1 `PackRegistration` (getPack and the registration result)
 
-Two members, after `revision`; `modifiedSinceRegistered` joins `required`:
+Two members, after `revision`; `registrationState` joins `required`:
 
 ```yaml
+  registrationState:
+    type: string
+    enum: [unrecorded, registered, modified]
+    description: >-
+      Whether the stored pack is the content the service recorded for its pack_version: registered when the revision
+      equals registeredRevision; modified when it differs, as after a per-artifact or relationship write or an edit of
+      the files; unrecorded when the service holds no record of this pack_version (a pack placed as files and never
+      written through the service, or a version whose record was never written). It says what the service recorded,
+      not whether the pack is an upstream release. Re-registering the content registeredRevision names, at the same
+      pack_version, restores it (ADR-0093). In the result of a registration whose outcome is created or replaced it
+      is registered; unchanged answers the stored pack's state.
+    x-derived:
+      rule: unrecorded without a version-history entry for the stored pack_version; registered when that entry's
+        revision equals revision; modified otherwise.
+      inputs:
+      - the version history of the pack
+      - the stored files of the pack
   registeredRevision:
     allOf:
     - $ref: Sha256Digest.yaml
     description: >-
-      The revision the pack's version history records for its pack_version (IC-16): the content that version was
-      registered with. Absent when the history records no registration of this version (a pack placed as files and
-      never written through the service). Equal to revision unless modifiedSinceRegistered.
+      The revision the service first recorded for the pack's pack_version (IC-16): at its registration, or before the
+      service's first write to a pack placed as files. Absent when registrationState is unrecorded.
     x-derived:
-      rule: The revision of the version history's entry whose pack_version equals the stored pack_version by PEP 440
-        equality.
+      rule: The revision of the oldest version-history entry whose pack_version equals the stored pack_version by
+        PEP 440 equality.
       inputs:
       - the version history of the pack
       - the pack.yaml of the pack
-  modifiedSinceRegistered:
-    type: boolean
-    description: >-
-      Whether the stored pack differs from the content its pack_version was registered with: true when
-      registeredRevision is present and differs from revision, as after a per-artifact or relationship write or an
-      edit of the files. False when they are equal or when registeredRevision is absent. Re-registering the content of
-      registeredRevision at the same pack_version restores it (ADR-0093). In the result of a registration whose
-      outcome is created or replaced it is false; unchanged answers the stored pack's state.
-    x-derived:
-      rule: registeredRevision is present and differs from revision.
-      inputs:
-      - the version history of the pack
-      - the stored files of the pack
 ```
 
-The `version` member's description is amended as well. Today it reads "...refused pack_version_conflict unless it
-sends the stored content, which is unchanged". It gains: "...or, at the stored version, the content registeredRevision
-names, which restores it (replaced)".
-
-A dry run answers what the write would leave: `false` for created and replaced, and the stored state for unchanged.
+- **`version`.** The member's description is amended. Today it reads "...refused pack_version_conflict unless it sends
+  the stored content, which is unchanged". It gains: "...or, at the stored version, the content registeredRevision
+  names, which restores it (replaced)".
+- **A dry run** answers what the write would leave: `registered` for created and replaced, and the stored state for
+  unchanged.
+- **The ETag of `getPack`.** It stays the revision, because it is the value an `If-Match` names. Its gap: two answers
+  with one revision can differ in `registrationState` and `registeredRevision`, for example around a heal or a lost
+  publish. `getPack` takes no `If-None-Match`, so no `304` can serve a stale body. The gap is documented in the
+  operation's description.
 
 ### 3.2 `OfferingPack` (the offering and `ActivationPackList`)
 
-The same two members, with the same meaning. `modifiedSinceRegistered` joins `required`. Both carry `x-source`, as
-the shape's other members do:
+The same two members, with the same meaning. `registrationState` joins `required`. Both carry `x-source`, as the
+shape's other members do:
 
 - `OfferingReadService.OfferingEntry.registration`;
 - for the activation read, `ClosureSnapshot.PackEntry.registration`, mapped by `ActivationMapper.offeringPack`.
 
-`OfferingPack` carries no `revision`, so the boolean is what a lister reads. `registeredRevision` is there so that
-"unrecorded" and "registered and unchanged" are told apart without a second read.
+Three further points:
 
-- **The offering.** Built-in packs are listed, unrecorded: `false`, no `registeredRevision`.
+- **The offering** lists built-in packs as `unrecorded`. `getOffering` takes no `If-None-Match`.
 - **The closure snapshot.** `OfferingReadService.entriesOf` is static, and the closure snapshot maps its compose with
-  it. The state is filled in from the read port, inside the same verified read. A snapshot that is cached by the
-  packs' fingerprint stays valid, for the reason below.
-- **The ETag of `ActivationPackList`.** It covers "the fingerprint of the closure's packs". It needs no new input:
-  - every history write the service makes accompanies a change of the pack's files (a registration, a granular write,
-    whose heal precedes its swap) or the pack's removal;
-  - an out-of-band edit of the history file alone is not a service write.
+  it. The state is filled from the read port inside the same verified read, and is not cached with the compose.
+- **The entity tag of `ActivationPackList` (DC7).** Today it is `closureTag(activation revision, closure fingerprint)`
+  (`ActivationService.java:390`). It answers `304` on `If-None-Match`. The history changes without the files in three
+  cases:
+  - between a registration's swap and its publish, or after a lost publish (`:614-623`);
+  - after a heal followed by a failed swap;
+  - after a restore, which brings back an earlier revision whose recorded state may have changed.
+
+  So the tag gains the closure's registration states: a digest over each pack's `(registrationState,
+  registeredRevision)`. `ActivationPackListETag.yaml`'s description says so.
 
 ### 3.3 Not on the effective reads
 
 `HoldingPack`, `EffectiveArtifact` and the other effective reads do not carry the state:
 
-- A client joins a holder's `packId` to the activation's packs read, which carries it.
-- Putting it on every holder would repeat one pack fact on every artifact. That is the minimal and additive cut the
-  commission asks for.
+- A client joins a holder's `packId` to the activation's packs read.
+- Repeating one pack fact on every artifact is not the minimal, additive cut the commission asks for.
 
-## 4. The restore rule
+## 4. The restore rule (R2, DC5)
 
 ### 4.1 Today (evidence)
 
 - `applyVersionRule` (`PackRegistrationService.java:531-547`):
   - the same revision as stored is `UNCHANGED` (`:532-534`);
-  - the same label as stored calls `requireNewer` (`:535-540`), which refuses an equal version: "send a newer
-    pack_version, or the content that is stored" (`:554-566`);
+  - the same label as stored calls `requireNewer` (`:535-540`), which refuses an equal version (`:554-566`);
   - then `requireNotReused` (`:541-545`), which would *accept* the registered revision.
-- `requireNewer` runs a second time after the preconditions, for every replacement (`:396`). Both call sites must
-  admit a restore. This is a finding: the evaluation names only `:531-566`.
+- `requireNewer` runs a second time after the preconditions, for every replacement (`:396`). Both call sites must admit
+  a restore. The evaluation named only `:531-566`.
 
 ### 4.2 The rule
 
@@ -227,12 +271,15 @@ A replacement is a **restore** when all of these hold:
 - a pack is stored;
 - the upload's `pack_version` is the stored one by `sameLabel`;
 - the upload's revision differs from the stored revision (otherwise it is `UNCHANGED`);
-- the history's entry for that label has the upload's revision.
+- the registered revision of that label (§2.2) equals the upload's revision.
+
+The upload's revision is computed by the registration's canonical steps, as the registered revision is (§2.4), so
+uploading the files that were registered, or that were placed before the first write, matches.
 
 A restore skips `requireNewer` at both sites. Everything else runs as for any replacement:
 
-- the preconditions (`If-Match`, `If-None-Match`);
-- the mutability gate over the staged writes;
+- the preconditions;
+- the mutability gate;
 - the inbound-reference scan;
 - the impact check and its notices;
 - the commit, whose history write appends nothing (`appended` holds the pair).
@@ -241,23 +288,25 @@ The outcome is `replaced`, and `previousVersion` equals `version`.
 
 **Still refused, unchanged:**
 
-- the same version with any other content (`409 pack_version_conflict`, the same detail);
-- an older version, including an older version's registered content (ADR-0081 D2: a restore is at the stored version
-  only);
-- a label the history holds with another revision (`requireNotReused`);
-- a same-version upload when the history does not record the version. Here the service knows no release to restore,
-  and with §2.4 this happens only for a pack the service never wrote.
+- the same version with any other content;
+- an older version, its registered content included;
+- a label the history holds with another revision;
+- a same-version upload when the version is unrecorded.
+
+**DC5 is an interpretation.** R2 says "restored at the same version". This design reads that as *the stored version
+only*, keeping ADR-0081 D2's forward order. Restoring an older version's registered content over a newer stored
+version would be a downgrade, which D2 refuses and the ruling did not address (§11 D5).
 
 **Order of checks.** The restore test reads the history that `applyVersionRule` already reads, before the
-preconditions, so ADR-0081 D2's order holds. The refusal detail of `requireNewer` for the equal case gains: "...or the
-content that is stored, or the content it was registered with".
+preconditions, so D2's order holds. The `requireNewer` detail for the equal case gains: "...or the content that is
+stored, or the content it was registered with".
 
 ### 4.3 Why not a new outcome `restored`
 
-Adding an enum value to `outcome` would break every generated client that switches over it exhaustively. `replaced`
-with `previousVersion == version` already says it, and the scenario pins it.
+Adding an enum value to `outcome` would break every generated client that switches over it. `replaced` with
+`previousVersion == version` already says it, and the scenario pins it.
 
-## 5. Granular writes answer the registration's notices
+## 5. Granular writes answer the registration's notices (R3, DC3, DC4)
 
 ### 5.1 Today (evidence)
 
@@ -265,28 +314,26 @@ with `previousVersion == version` already says it, and the scenario pins it.
   - `CommitStorePackWriteStore.requireClosuresCompose`, `:320-338`;
   - `ArtifactRemovalService`, `:183-184`;
   - `RelationshipRemovalService`, `:184`.
-- `ClosureImpactCheck.judge` passes `namingActivations = false` for a `Write` and `true` for a `Registration`
-  (`ClosureImpactCheck.java:166-170`, `:321-330`). The floor and lock notices are computed for both, and the granular
-  paths discard them (`noticesOrRefuse` results unused).
-- `ClosureImpactCheckActivationsAffectedTest.aPerArtifactWriteDoesNotAskTheActivationsSliceBecauseItsAnswerDeclaresNoNotices`
-  (`:107`) pins today's choice. That test changes with the model.
-- `ActivationImpactAdapter.activationsAffected` names an activation when its in-force set, or a winner's pack, level
-  or policy, differs over the closures the check composed. A body or an enforcement change names none ("a directive's
-  enforcement is pack content, as a body is").
+- `ClosureImpactCheck.judge` passes `namingActivations = false` for a `Write` (`:166-170`, `:321-330`). The floor and
+  lock notices are computed, and then discarded.
+- An artifact `DELETE` drops the preset items that name the artifact from the facts (`WriteFacts.withoutArtifact`), so
+  `floorRemoved` is real.
+- `ClosureImpactCheckActivationsAffectedTest:107` pins today's choice. That test changes with the model.
+- `ActivationImpactAdapter.differs` names an activation when its in-force set, or a winner's pack, level or policy,
+  differs. A body or an enforcement change names none.
 
 ### 5.2 The design
 
-- `judge(Write)` names activations (`true`). The answer is the same `Notices` a registration gets:
-  - `floorAdded` and `floorRemoved` are non-empty when an artifact `DELETE` removes a preset item (ADR-0065 D4);
-  - `locksAdded` and `locksRemoved` are normally empty;
-  - `activationsAffected` is judged by the same rule.
-- The semantics are identical to a registration's. A body-only change names no activation, and the pack reads as
-  modified since registered (§2). Widening the notice to body changes would change registrations too; it is out of
-  scope (§11 D5).
-- The notices are carried out of the write:
-  - `PackWriteStore.commit` and `PackRemovalStore.remove` return them with the revision;
-  - each service's `Registered` or removal result carries them;
-  - after the commit, the write calls `ImpactCheck.committed(packId, notices)`, as a registration does
+- **`judge(Write)` names activations.** The answer is the whole `Notices`, as a registration's is (DC4): the floor
+  lists, the lock lists and `activationsAffected`. R3 names only `activationsAffected`. The floor and lock lists come
+  at no cost, and an artifact `DELETE`'s `floorRemoved` is a change of force a client otherwise cannot see. The
+  alternative is `activationsAffected` alone (§11 D4).
+- **The semantics are the registration's.** A body-only change names no activation; the read shows `modified` instead
+  (§11 D6).
+- **The notices are carried out of the write.**
+  - `PackWriteStore.commit` and `PackRemovalStore.remove` return them with the revision.
+  - The services' results carry them.
+  - After the commit, `ImpactCheck.committed(packId, notices)` is called, as for a registration
     (`PackRegistrationService.java:806`).
 
 ### 5.3 The contract shape
@@ -297,30 +344,31 @@ with `previousVersion == version` already says it, and the scenario pins it.
 | `putPackRelationship` | `201`/`200` `RelationshipRegistered` | with `notices` (required) |
 | `deletePackArtifact` | `204`, no body, `ETag` | `200` `PackContentRemoved`, `ETag` |
 | `deletePackRelationship` | `204`, no body, `ETag` | `200` `PackContentRemoved`, `ETag` |
+| `deletePack` (whole pack) | `204` | unchanged: not a granular write, and it has no closure to judge (`judgeRemoval`) |
 
-- **`Artifact.notices`** (optional, `$ref: PackRegistrationNotices.yaml`): "Only in the answer of a per-artifact write,
-  and always there". `Artifact` is the envelope the item reads share, which already varies members by read (`node`,
-  `diagnostics`).
-- **`RelationshipRegistered.notices`** (required): the shape is a write answer only.
-- **`PackContentRemoved`** (new):
+- **`Artifact.notices`** (optional, `$ref: PackRegistrationNotices.yaml`): only in the answer of a per-artifact write,
+  and always there.
+- **`RelationshipRegistered.notices`**: required.
+- **`PackContentRemoved`** (new): `required: [notices, _links]`. `notices` is a `PackRegistrationNotices`, and
+  `_links.artifacts` is the pack's artifact list. Its description: "The answer of deletePackArtifact or
+  deletePackRelationship: what the removal changed of the floor, the locks and the activations in force. The ETag is
+  the pack's new revision."
+- **`PackRegistrationNotices`** keeps its name and shape. Its description names every carrier:
+  - the registration result;
+  - `PackImpact` (a dry run of `deletePack`, `PackImpact.yaml:65`);
+  - `Artifact`, `RelationshipRegistered` and `PackContentRemoved`.
 
-  ```yaml
-  title: PackContentRemoved
-  description: >-
-    The answer of DELETE of an artifact (deletePackArtifact) or of a registered edge (deletePackRelationship): what the
-    removal changed of the floor, the locks and the activations in force. The ETag is the pack's new revision.
-  type: object
-  additionalProperties: false
-  required: [notices, _links]
-  properties:
-    notices:
-      $ref: PackRegistrationNotices.yaml
-    _links:
-      $ref: Links.yaml   # artifacts: the pack's artifact list, as RelationshipRegistered
-  ```
+**Why `200`, and the alternatives (§11 D3).**
 
-- **`PackRegistrationNotices`** keeps its name and shape. Its description changes from "Only in the result of a
-  succeeded registration" to "In the result of a succeeded registration and in the answer of every granular write".
+- **`204` kept, with no notices on the `DELETE`s.** This does not meet R3 for the removals, which are the granular
+  writes most likely to change force, unless the Architect narrows R3.
+- **`Prefer: return=representation` (RFC 7240).** `204` stays the default and `200 PackContentRemoved` answers on
+  request. That is non-breaking (Added). But a client that does not ask learns nothing, against Q4's "no change of
+  force silent", and the operation gets two answer shapes, which the canonical-model rule avoids.
+- **`200` always.** Recommended. It reverses the operator's Decision Moment `DM-01M6TQ62HXYF362GAFS2BZ3PGF`, recorded in
+  ADR-0065 D4 ("answers `204`"). It also amends D4's "A `DELETE` does not consult activations" (`0065:214`): the
+  removal now names the activations it affects. It still neither refuses nor changes an activation. The Operator
+  acknowledges the reversal, as for ADR-0081's reversal of B1.
 
 ## 6. Contract impact
 
@@ -328,265 +376,311 @@ with `previousVersion == version` already says it, and the scenario pins it.
 
 | Change | Class | Why |
 |---|---|---|
-| `modifiedSinceRegistered` (required) and `registeredRevision` on `PackRegistration` and `OfferingPack` | Added | A new response member, required as in the rc.5 `packsContractVersion` and rc.7 `requirementKinds` precedents. Consumer note below. |
-| `Artifact.notices`, `RelationshipRegistered.notices`, `PackContentRemoved` | Added | New response members and a new schema |
-| A same-version registration of the registered content now succeeds (`replaced`) | Changed | A refusal is lifted. No shape change, and a client that sent it got `409` before |
+| `registrationState` (required) and `registeredRevision` on `PackRegistration` and `OfferingPack` | Added | A new response member, required as in the rc.5 `packsContractVersion` and rc.7 `requirementKinds` precedents. Consumer note |
+| `Artifact.notices`, `RelationshipRegistered.notices` (required), `PackContentRemoved` | Added | New members and a new schema. Consumer note for the required one |
+| A same-version registration of the registered content succeeds (`replaced`) | Changed | A refusal is lifted, with no shape change |
 | `deletePackArtifact`, `deletePackRelationship`: `200` with a body in place of `204` | Breaking | A response status is removed |
-| Description edits: `PackRegistration.version`, `deletePack` ("for the label-reuse rule only"), `PackRegistrationNotices` | Changed (prose) | Folded into the fragments above |
+| `ActivationPackListETag` covers the registration states | Changed | An opaque tag's inputs change, and consumers never parse it |
+| Prose: `PackRegistration.version`, `getPack` (the ETag gap), `deletePack` ("for the label-reuse rule only"), `PackRegistrationNotices` | Changed | Folded into the fragments below |
 
-The packs contract is unchanged, since no pack file changes. NFR-004 holds trivially.
+The packs contract is unchanged, since no pack file changes. The `### Breaking` lands in `0.2.0-SNAPSHOT`, which already
+holds Breaking fragments (for example `2026-12-20-built-in-pack-read-only-on-every-write.md`). Its next candidate is
+therefore already a breaking minor under ADR-0022 D2.
 
 ### 6.2 Fragments under `contracts/charter/changes/`
 
-One `###` block per file (`changes/README.md`):
+One `###` block per file:
 
-- `<date>-pack-modified-since-registered.md`, `### Added`. The consumer note: "A client generated from this contract
-  refuses a PackRegistration or OfferingPack answer without `modifiedSinceRegistered`, so it needs a service of this
-  release or later. False with no `registeredRevision` means the service records no registration of that version,
-  not that the pack is a release."
-- `<date>-restore-the-registered-release.md`, `### Changed`.
-- `<date>-granular-removals-answer-notices.md`, `### Breaking`. What a consumer changes: "deletePackArtifact and
-  deletePackRelationship answer 200 with a PackContentRemoved body; read the ETag as before; a client that tested for
-  204 tests for 200".
+- `<date>-pack-registration-state.md`, `### Added` (WP01). Consumer note: "A client generated from this contract
+  refuses a PackRegistration or OfferingPack answer without `registrationState`, so it needs a service of this release
+  or later. `unrecorded` means the service holds no record of that version; no value says a pack is an upstream
+  release."
+- `<date>-granular-writes-answer-notices.md`, `### Added` (WP03). Consumer note: "A client generated from this contract
+  refuses a RelationshipRegistered answer without `notices`, so it needs a service of this release or later."
+- `<date>-restore-the-registered-release.md`, `### Changed` (WP02). It also covers the `ActivationPackList` tag
+  (WP01's line).
+- `<date>-granular-removals-answer-notices.md`, `### Breaking` (WP03). What a consumer changes: "test for 200 where it
+  tested for 204, and read the ETag as before".
 
 ### 6.3 Examples, all in the canonical shape
 
-- **Updated:**
-  - `Offering.three-levels.yaml`: a built-in entry unrecorded, an org entry registered and unchanged, and one modified;
-  - `ActivationPackList.two-packs.yaml`;
-  - `PackRegistration.stored.yaml`;
-  - `PackRegistrationStatus.succeeded.yaml` and `.dry-run.yaml`;
+- **WP01.**
+  - `Offering.three-levels.yaml`: built-in `unrecorded`, one org pack `registered`, one `modified`.
+  - `ActivationPackList.two-packs.yaml`.
+  - `PackRegistration.stored.yaml`.
+  - `PackRegistrationStatus.succeeded.yaml` and `.dry-run.yaml`.
+  - New: `PackRegistration.modified.yaml`.
+- **WP03.**
   - `RelationshipRegistered.requires.yaml` and `.tension.yaml`.
-- **New:**
-  - `Artifact.directive-written.yaml`: the write answer with `notices`. The item reads keep `Artifact.directive.yaml`,
-    without `notices`;
-  - `PackContentRemoved.directive.yaml`;
-  - `PackRegistration.modified.yaml`.
+  - New: `Artifact.directive-written.yaml`. The item reads keep `Artifact.directive.yaml`, without `notices`.
+  - New: `PackContentRemoved.directive.yaml`.
 
 ### 6.4 Scenarios (`contracts/charter/scenarios/`)
 
-- **New: `registration/modified-since-registered.feature`.**
-  - Register `v1`. `getPack` reads false, with `registeredRevision` equal to the revision.
-  - Then a per-artifact `PUT`: `getPack`, `/offering` and the activation's packs read true, with
-    `registeredRevision` unchanged.
-  - Restore `v1`: `replaced`, `previousVersion` equal to `version`, and false.
-  - The same version with other content is still `409`, and the stored pack is unchanged.
-  - A built-in pack and a placed pack are unrecorded.
-  - A placed pack's first granular write makes it modified.
-- **New: `pack-write-notices.feature`.** With one activation over the pack:
-  - a per-artifact `DELETE` of an in-force directive names it;
-  - a body-only `PUT` names none, while the pack reads modified;
+- **WP01: `registration/registration-state.feature`.** Register `v1`: `getPack` reads `registered`. A per-artifact `PUT`
+  follows: `getPack`, `/offering` and the activation's packs read `modified`, with `registeredRevision` unchanged. A
+  built-in pack and a placed pack read `unrecorded`. The activation's packs `ETag` changes when only the state
+  changes.
+- **WP02: `registration/restore-the-registered-release.feature`.**
+  - Restore `v1`: `replaced`, `previousVersion` equal to `version`, then `registered`.
+  - The same version with other content: still `409`.
+  - A placed pack's first granular write makes it `modified`, and uploading its placed files restores it.
+- **WP03: `pack-write-notices.feature`.** With one activation over the pack:
+  - an artifact `DELETE` of an in-force directive names it;
+  - a body-only `PUT` names none;
   - a relationship `PUT` that changes nothing in force answers empty lists;
   - an artifact `DELETE` that removes a preset item answers `floorRemoved`.
-- **Updated: about 33 steps.** They expect `204` from `deletePackArtifact` or `deletePackRelationship` (7 feature
-  files); they expect `200`, and the ETag steps stay.
-- **Unchanged:** `version-order.feature`'s and `whole-pack-registration.feature`'s same-version refusals. They send
-  other content, so they still hold.
+- **WP03: updated steps.** About 33 steps in up to 7 feature files expect `204` from the two `DELETE`s. They change to
+  `200`, and the ETag steps stay.
+- **Unchanged:** the same-version refusals in `version-order.feature` and `whole-pack-registration.feature`. They send
+  other content.
 
 ## 7. Charter changes, at the design level
 
-| Concern | Change |
-|---|---|
-| Pure rule | `PackVersionHistory.registeredFor(history, version)`. `RegistrationState` (application): `of(currentRevision, Optional<Entry>)`, and `REGISTERED_NOW(revision)` for created and replaced |
-| Read port | A new read port `PackRegistrations.registration(PackIdentifier, String packVersion)` → `RegistrationState` (`PackRevisions` is a `@FunctionalInterface` and stays one), implemented by the commit store over `VersionHistoryStore`. It reads the history first and computes the revision only when an entry exists (NFR-002). With no writable root it answers unrecorded |
-| `getPack` | `PackSummaryQuery.Summary` gains the state. `PackRegistrationMapper` maps it |
-| Registration result | `RegistrationOutcome` carries the state (§3.1) |
-| Offering | `OfferingReadService.OfferingEntry` gains `registration`. `OfferingController.pack` maps it |
-| Activation packs | `ClosureSnapshot.PackEntry` gains `registration`, filled through `PacksAvailability`. `ActivationMapper.offeringPack` maps it |
-| Restore | `PackRegistrationService.applyVersionRule` computes `restore` once. `requireNewer` is skipped at `:396` and `:539` for it. The detail wording changes |
-| Heal on granular write | `PackCommitStore.commitEdited` calls `healHistory(liveDir, resolved.name)` after the `If-Match` check and before staging. The history is keyed by the configured name (`resolved.name`), as a registration and a pack `DELETE` key it, never by an identifier a route may also accept |
-| Notices | `ClosureImpactCheck.judge(Write)` names activations. `PackWriteStore.commit` and `PackRemovalStore.remove` return notices. The registration services and the removal services carry them. Controllers map them to `Artifact.notices`, `RelationshipRegistered.notices` and `PackContentRemoved`. `ActivationImpact` javadoc: "a registration" becomes "a write" |
-| Tests that change with the model | `ClosureImpactCheckActivationsAffectedTest:107`, which now asks. `PackVersionHistoryTest:265`, which gains the restore without a removal. The `204` expectations |
+| Concern | Change | WP |
+|---|---|---|
+| Pure rule | `PackVersionHistory.registeredFor` (oldest matching entry); `RegistrationState` | 01 |
+| Read port | A new `PackRegistrations.registration(PackIdentifier, packVersion)`, over `VersionHistoryStore`. It reads the history first, computes the revision only when an entry exists, and answers `unrecorded` with no writable root (NFR-002) | 01 |
+| `getPack`, registration result, offering, activation packs | `PackSummaryQuery.Summary`, `RegistrationOutcome`, `OfferingEntry` and `ClosureSnapshot.PackEntry` carry the state; the mappers map it | 01 |
+| `ActivationPackList` tag | `ActivationService` adds the states' digest to `closureTag` | 01 |
+| Canonical heal | A shared `canonicalRevisionOf(live)` (copy, drop unheld files, stamp manifest, digest). Used by the new heal in `commitEdited` (before `rename.swap`, skipped without a writable root) and by the two existing heal sites | 02 |
+| Restore | `applyVersionRule` computes `restore` once; `requireNewer` is skipped at `:396` and `:539` for it | 02 |
+| Notices | `judge(Write)` names activations; the stores, services and controllers carry them; the `ActivationImpact` javadoc changes "a registration" to "a write" | 03 |
+| Tests that change with the model | `ClosureImpactCheckActivationsAffectedTest:107`; `PackVersionHistoryTest:265` (the restore without a removal); the `204` expectations | 02, 03 |
 
 No pack-content reader or writer changes, so the whole-pack round trip is untouched (NFR-004). Mutation testing, if
 run, is targeted at `PackVersionHistory`, `RegistrationState` and `PackRegistrationService` (ADR-0062).
 
 ## 8. Records
 
-### 8.1 A new ADR, ADR-0093, rather than amendments alone
+### 8.1 A new ADR, ADR-0093
 
-**Recommendation: a new ADR**, "A stored pack shows whether it is modified since registered, and its registered
-release can be restored". Three reasons:
+**Recommendation: a new ADR**, "A stored pack says whether it is the content recorded for its version, and that
+content can be restored". The reasons:
 
-- The change adds a contract-visible concept, the registered revision.
-- It changes three accepted decisions across two ADRs: ADR-0081 D2 and D9, and ADR-0065 D4 and D9.
+- It adds a contract-visible concept.
+- It changes ADR-0081 D2 and D9 and ADR-0065 D4 and D9.
 - Its rationale (Q2's "must not misrepresent", Q4's "availability is not adoption", IC-16) would otherwise be split
-  across three amendment notes.
+  across notes.
 
-ADR-0081 itself was written this way: a new ADR that amends ADR-0065. 0093 is free against `main` and the open PRs
-(#831 holds 0092; checked 2026-12-21). The number is provisional, and is confirmed against `main` and the open PRs
-when the ADR is written (charter, "Orchestrating cloud sessions").
+ADR-0081 itself was written this way. The number 0093 is provisional, and is confirmed against `main` and the open PRs
+when the ADR is written.
 
-Decisions:
+**Its Status separates the ruled from the designed**, following ADR-0081's precedent:
 
-1. "Modified since registered" is derived on read from the version history and the stored revision. Nothing is stored
-   and no version is bumped.
-2. Unrecorded is not modified. Every service write heals the history before it changes a pack.
-3. The two members on `PackRegistration` and `OfferingPack`, and not on the effective reads.
-4. The restore (amends ADR-0081 D2).
-5. The history serves label reuse *and* is the registered baseline of the reads and the restore. This amends ADR-0081
-   D9 ("for label reuse only") and ADR-0065 D9.
-6. Granular writes answer the registration's notices, and the two `DELETE`s answer `200` (amends ADR-0065 D4's
-   "answers 204").
+- **Ruled** by the Architect on 2026-12-21: "Accept, implement now", given in question dialogs in the Custodian Lab
+  dispatcher session and relayed by the dispatcher. That covers R1 to R5.
+- **Design calls DC1 to DC7.** They were made without that ruling. They are listed as open review items, and are
+  settled by the Operator's answers to §11 and the pre-merge review.
+- The ADR also records the Operator's acknowledgement of the `DM-01M6TQ62HXYF362GAFS2BZ3PGF` reversal.
+
+**Decisions:**
+
+1. The registration state is derived on read from the history and the stored revision. Nothing is stored, and no
+   version is bumped.
+2. `unrecorded` is stated, never read as unmodified. Every service write heals the history from the pack's canonical
+   form before it changes the pack.
+3. The two members on `PackRegistration` and `OfferingPack`, not on the effective reads, and in the activation packs
+   tag.
+4. The restore at the stored version (amends ADR-0081 D2).
+5. The history serves label reuse *and* records the baseline of the reads and the restore. This amends ADR-0081 D9
+   ("for label reuse only") and ADR-0065 D9.
+6. Granular writes answer the registration's notices, and the two `DELETE`s answer `200`. This amends ADR-0065 D4's
+   "answers 204" and "does not consult activations".
 7. Out of scope: #818's guard, A and B, gaps 4 and 5, and #773.
-
-**Status.** The ADR cites the Architect's answer as given: "Accept, implement now", 2026-12-21, in the dispatcher
-session, relayed by the dispatcher. That ruling accepted the recommendation. The field names, the heal and the `200`
-are this design's. Whether ADR-0093 is written Accepted on the ruling plus the Operator's approval of this design, or
-Proposed for the Architect, is §11 D1.
 
 ### 8.2 Amendment notes
 
-- **ADR-0081.** An "Amendment 2026-12-2x (ADR-0093)" section annotating D2 (a restore at the stored version) and D9
-  ("for label reuse only" becomes "for label reuse and as the registered baseline"). `decision_status` and `related`
-  are updated, in the ADR-0044/0092 style.
-- **ADR-0065.** The same, for D4 (the `DELETE` answers) and D9.
+Each note cites the Architect's ruling directly: "Accept, implement now", 2026-12-21, given in the Custodian Lab
+dispatcher session and relayed by the dispatcher. The design calls are attributed to ADR-0093 and the Operator's
+approval.
 
-### 8.3 Gap 6, records only
+- **ADR-0081:** an "Amendment 2026-12-2x (ADR-0093)" section annotating D2 and D9. `decision_status` and `related` are
+  updated.
+- **ADR-0065:** the same, for D4 (the `DELETE` answers, the activations sentence, the reversed Decision Moment) and D9.
+
+### 8.3 Gap 6, records only (R5)
 
 - **ADR-0012 decision 1.** An italic annotation under the table, beside the existing ADR-0030 note: "*Annotated
-  2026-12-2x (Wayfinder #120 gap 6, the Architect's ruling of 2026-12-21): the Deactivate column is superseded by
-  ADR-0030 decision 1. Deactivation is the project's activation choice, refused only for a `locked` or required
-  target (W25, `DocumentRules.floorRefusal`); an `extendable` artifact may be deactivated.*"
-- **`MutabilityLevel` javadoc** (`domain/MutabilityLevel.java:10-20`). A javadoc is living documentation, not a
-  decision record, so it states the rule in force: `deactivate` reads `yes` for `extendable`. A note says that ADR-0012
-  decision 1's column is superseded by ADR-0030 decision 1 (only a `locked` or required target refuses deactivation).
-  The second table, the four registration operations the code implements, is unchanged.
-- No code or test changes for gap 6.
+  2026-12-2x (Wayfinder #120 gap 6; the Architect's ruling of 2026-12-21, relayed by the dispatcher): the Deactivate
+  column is superseded by ADR-0030 decision 1. Deactivation is the project's activation choice, refused only for a
+  `locked` or required target (W25, `DocumentRules.floorRefusal`); an `extendable` artifact may be deactivated.*"
+- **`MutabilityLevel` javadoc** (`domain/MutabilityLevel.java:10-20`). It is rewritten, not annotated: a javadoc is
+  living documentation. It states the rule in force (`deactivate` is `yes` for `extendable`), and adds one sentence:
+  ADR-0012 decision 1's column is superseded by ADR-0030 decision 1. The second table is unchanged.
+- No code or test changes.
 
 ### 8.4 Docs
 
-- **DIV-602 and its `divergences.yaml` twin.** Two changes:
-  - "a re-send ... after a per-artifact PUT moved the revision is 409" becomes "is a restore (`replaced`)";
-  - the derived state is added.
-- **`contracts/charter/paths/packs_packId.yaml` `deletePack`:** "for the label-reuse rule only" is replaced.
-- **`docs/guides/compose-packs.md`, `docs/architecture/composition-and-activation-rules.md`:** a short note on the
-  derived state and the restore.
-- **`docs/changelog/<date>-a-pack-modified-since-registered-says-so.md`.**
+- **DIV-602 and its `divergences.yaml` twin.** The re-send after a per-artifact `PUT` is now a restore, and the
+  registration state is added.
+- **`deletePack`:** "for the label-reuse rule only" is replaced.
+- **The guides:** `docs/guides/compose-packs.md` and `docs/architecture/composition-and-activation-rules.md` get a
+  short note.
+- **The changelog:** `docs/changelog/<date>-a-pack-modified-since-registered-says-so.md`.
+
+### 8.5 Issues
+
+No tracking issue is filed (issue rules: only a deferred MEDIUM, an out-of-domain defect, or an Operator request). The
+PR refers to wayfinder#120 (gaps 3 and 6), #818 and #773.
 
 ## 9. Consequences for Open Packs and Core, and rc.7
 
-- **Open Packs.** Nothing to do. It registers whole packs, which read `false`. Its org packs are now protected by
-  honesty, not prevention: a project's local edit of them shows. It regenerates nothing, because the packs contract
-  is unchanged.
-- **Core.** It reads pack YAML directly today, so nothing changes for it. When it consumes the service through the
-  generated client:
+- **Open Packs.** Nothing to do, and the packs contract is unchanged. Its packs read `registered` when registered
+  whole. When placed by a project, they read `unrecorded` until the project's first edit through the service, and
+  `modified` after it.
+- **Core.** It reads pack YAML today, so nothing changes for it. When it consumes the generated client:
   - it regenerates;
-  - it may show `modifiedSinceRegistered` beside a pack's version;
+  - it may show `registrationState`;
   - it reads the `DELETE`s' `200`.
 
-  Under Q5's lens, Core must not recompute the state itself. It reads it.
-- **#818.** `ReadOnlyLevel` is untouched. Retiring it is the next Mission, and that change's fragment says that "a
-  built-in pack changes only by replacing its files" no longer holds. After that retirement, built-in packs gain this
-  protection through §2.4 with no further change.
-- **rc.7.** Nothing here gates rc.7 or conflicts with it. This change lands on `main` after the Operator's merge and
-  ships in a later candidate the Operator cuts (C-006).
+  It does not recompute the state (Q5's lens).
+- **#818.** `ReadOnlyLevel` is untouched. After its retirement (the next Mission), built-in packs gain this through
+  §2.4 with no further change.
+- **rc.7.** Nothing here gates rc.7 or conflicts with it. The release is later, and the Operator's.
 
 ## 10. Alternatives considered
 
-- **A stored provenance flag.** Rejected by the ruling: it can drift from the content and is easily confused with
-  authorization.
-- **A version bump on every granular write.** Rejected by the ruling:
-  - it rewrites `pack.yaml`;
-  - `1.0+local` sorts above `1.0`;
-  - pins drop.
-- **A tri-state enum (`registered | modified | unrecorded`)** in place of the boolean and the revision. It is more
-  explicit, but the boolean is what most readers test, the revision is what a restore needs, and the commission named
-  the pair. Kept as an Operator option (§11 D2).
-- **Only the boolean on `OfferingPack`.** It cannot tell unrecorded from unchanged without a `getPack` per pack.
-- **No heal on granular writes (§2.4).** Simpler, but every pack placed as files reads `false` after any edit. That
-  leaves the gap open for the packs it most concerns.
-- **Keep the `DELETE`s at `204`, with notices only on the writes that already answer a body.** Not breaking, but
-  the removals are the writes most likely to change force, so FR-008 would fail where it matters. A response header
-  carrying the list was rejected too: it would be a second shape for the same notices.
-- **Rename `PackRegistrationNotices` to `PackWriteNotices`.** That is canonical naming, but it is a breaking rename
-  of a generated type for no change of meaning. Kept as a NIT for the Operator.
-- **A new outcome `restored`.** Rejected (§4.3).
-- **The state on the effective reads.** Rejected (§3.3).
+- **A stored provenance flag; a version bump.** Rejected by the ruling.
+- **A boolean `modifiedSinceRegistered` plus `registeredRevision`.** It was the first draft. A required `false` would
+  also mean "unknown" for an unrecorded pack, which lets that pack read as unmodified, against Q2's honesty.
+- **Omitting the field when unrecorded.** It is honest, but a reader must infer meaning from absence. The tri-state
+  says it.
+- **No heal on granular writes.** Placed packs would stay `unrecorded` after any edit.
+- **A heal from the raw live revision.** Often unrestorable (§2.4). The limit could be stated instead (§11 D2).
+- **The `DELETE`s: `204` kept, or `Prefer: return=representation`.** See §5.3.
+- **Renaming `PackRegistrationNotices` to `PackWriteNotices`.** Breaking for no change of meaning. Not done.
+- **A new outcome `restored`; the state on the effective reads.** Rejected (§4.3, §3.3).
 
 ## 11. Decisions for the Operator
 
-1. **ADR-0093's status.** Recommended: written Accepted, citing the Architect's ruling and the Operator's approval of
-   this design. The alternative is Proposed, for the Architect to accept the text.
-2. **The read shape.** Recommended: `modifiedSinceRegistered` (required) plus `registeredRevision` (optional) on both
-   shapes. The alternative is a tri-state `registration` enum.
-3. **The `DELETE`s answer `200 PackContentRemoved` (Breaking).** Recommended. The alternative is `204` kept, with
-   FR-008 narrowed to the writes that answer a body.
-4. **The heal on granular writes (§2.4).** Recommended. It is needed for packs placed as files, and it adds a
-   history-file failure mode to granular writes.
-5. **The notice semantics stay the registration's.** A body-only change names no activation, and the read shows the
-   modification instead. Widening the notice is a separate decision.
-6. **An unreadable history file refuses the read** (`500 pack_unreadable`, the store's rule), for `getPack`, the
-   offering and the activation's packs. The alternative is to answer it unrecorded. That never blocks a read, but it
-   can hide a modification.
-7. **The tracking issue.** No charter issue exists for this Mission. The dispatcher files one (or names one) for the
-   PR's `Closes`.
+1. **ADR-0093's status.**
+   - Recommended: Accepted. The ruled points cite the Architect, and DC1 to DC7 are listed as open review items settled
+     by these answers.
+   - Alternative: Proposed, for the Architect to accept the text.
+2. **The heal (DC2).**
+   - Recommended: heal from the canonical form at all three heal sites. It adds a failure mode when the history is
+     unreadable, and skips with no writable root.
+   - Alternatives: heal from the raw revision, with the restorability limit stated; or no heal, so placed packs stay
+     `unrecorded`.
+3. **The `DELETE`s (DC3).**
+   - Recommended: `200 PackContentRemoved` always, Breaking. This reverses `DM-01M6TQ62HXYF362GAFS2BZ3PGF`, and your
+     acknowledgement is asked.
+   - Alternative: `Prefer: return=representation`, non-breaking but silent by default.
+   - Alternative: `204` kept without notices, which fails R3 for removals unless the Architect narrows it.
+4. **The notices object (DC4).**
+   - Recommended: the full `PackRegistrationNotices`.
+   - Alternative: `activationsAffected` only, the letter of R3.
+5. **Restore at the stored version only (DC5).**
+   - Recommended, as an interpretation of R2 that keeps ADR-0081 D2.
+   - Alternative: also restore an older version's registered content, a downgrade, which needs the Architect.
+6. **The notice semantics.**
+   - Recommended: the registration's. A body-only change names no activation, and the read shows `modified`.
+7. **An unreadable history file (DC6).**
+   - Recommended: it refuses the reads (`500 pack_unreadable`), as the store's rule has it.
+   - Alternative: answer `unrecorded`, which never blocks a read but can hide a modification.
+8. **The read shape (DC1).**
+   - Recommended: the tri-state `registrationState` plus `registeredRevision`.
+   - Alternative: the boolean pair, with `unrecorded` folded into `false`.
 
 ## 12. Risks
 
-- **Read cost on the offering.** One revision per recorded pack per read. `CompositionFactsCache` already digests every
-  pack per read, so the order of cost is unchanged. NFR-002 bounds it, and a revision cache keyed by `digestOf` is
-  allowed if a measurement asks for it.
-- **The Breaking `204` to `200`.** About 33 scenario steps and any hand-written client that tests `204` must change.
-  Core has no such client today.
-- **Heal on a pre-IC-16 pack.** A pack registered before the history existed, and edited through the service before
-  this release, has its *edited* content recorded as the baseline at its next granular write. Its earlier edit is not
-  shown. This cannot be recovered from data the service holds, and is accepted.
-- **A pin on a modified version still matches.** That is unchanged, and visible now. Revision pins are gap 4.
+- **Read cost.** One revision per recorded pack per read. `CompositionFactsCache` already digests each pack per read, so
+  NFR-002 bounds the cost. A revision cache keyed by `digestOf` is allowed if a measurement asks.
+- **Heal cost.** One canonical read per unrecorded version, on its first granular write only.
+- **The Breaking `204` to `200`.** About 33 scenario steps, and any client that tests for `204`. Core has none today.
+- **A pre-IC-16 pack edited before this release.** Its edited content becomes the baseline at its next write. This
+  cannot be recovered and is accepted.
+- **A pin on a modified version still matches.** It is now visible. Revision pins are gap 4.
 
 ## 13. Work-package outline (no tasks.md yet)
 
-| WP | Scope | Requirements |
-|---|---|---|
-| WP01 | The derived state on read: the rule, the port, `getPack`, the registration result, the offering, the activation's packs; the `Added` fragment; examples; `modified-since-registered.feature` (read scenarios) | FR-001 to FR-004, FR-009; NFR-001, NFR-002 |
-| WP02 | The history write side: the heal on granular writes and the restore rule; the `Changed` fragment; the restore scenarios | FR-005 to FR-007, FR-009 |
-| WP03 | Notices on granular writes: the impact check names activations, the plumbing, `Artifact.notices`, `RelationshipRegistered.notices`, `PackContentRemoved`, the `DELETE`s at `200`; the `Breaking` fragment; `pack-write-notices.feature`; the `204` steps | FR-008, FR-009; NFR-003 |
-| WP04 | Records and docs: ADR-0093; the ADR-0081 and ADR-0065 amendments; the ADR-0012 and `MutabilityLevel` gap 6 annotation; DIV-602 and its twin; the `deletePack` prose; the guides; the release changelog | FR-010 to FR-012 |
+| WP | Scope | Requirements | Depends on |
+|---|---|---|---|
+| WP01 | The registration state on read: the rule, the port, the four read sites, the `ActivationPackList` tag; its `Added` fragment and its line in the `Changed` fragment; the read examples; `registration-state.feature` | FR-001 to FR-004, FR-009; NFR-001, NFR-002 | none |
+| WP02 | The history write side: the canonical heal at all three sites, and the restore; the `Changed` fragment; `restore-the-registered-release.feature` (with the placed-pack scenarios) | FR-005 to FR-007, FR-009 | WP01 |
+| WP03 | Notices on granular writes: the impact check, the plumbing, the three schemas plus `PackContentRemoved`, the `DELETE`s at `200`; its `Added` and `Breaking` fragments; its examples; `pack-write-notices.feature`; the `204` steps | FR-008, FR-009; NFR-003 | none |
+| WP04 | Records and docs: ADR-0093; the ADR-0081 and ADR-0065 notes; the ADR-0012 annotation; the `MutabilityLevel` rewrite; DIV-602; the prose; the guides; the changelog | FR-010 to FR-012 | WP01 to WP03 (wording) |
 
-WP02 depends on WP01's `RegistrationState`. WP03 is independent of both. WP04 follows the others' wording. The four
-WPs land as one PR into `feat/pack-modified-since-registered`.
+They land as one PR into `feat/pack-modified-since-registered`.
 
 ## 14. Adversarial review at the plan point
 
-### How it was arranged, and its limitations
+### How it was arranged
 
-- **The brief asked for two in-session subagents:**
-  - one checking the design against the code;
-  - one checking it against the dispositions and the charter.
-- **What was available.** This planning agent had no subagent tool. An attempt to start two headless reviewer
-  processes in the container was blocked by the session's permission classifier. A blocked action is not retried, and
-  no reviewer session was created (charter: no reviewer sessions).
-- **What was done instead.** The author ran the two lenses as two separate passes after drafting. Each pass re-read
-  its evidence, not the design's summary of it:
-  - the code lens read `PackVersionHistory`, `VersionHistoryStore`, `PackCommitStore`, `PackRegistrationService`,
-    `ClosureImpactCheck`, `ArtifactRemovalService`, `WriteFacts`, `CommitStorePackWriteStore`,
-    `ActivationImpactAdapter`, `OfferingReadService` and `PacksAvailability`, and the contract paths, schemas, examples
-    and scenarios;
-  - the dispositions lens read the Q2 to Q4 disposition, the evaluation's three files, the charter, `AGENTS.md`, and
-    ADR-0012, ADR-0030, ADR-0065 and ADR-0081.
-- **Material limitations:**
-  - Production and assessment were not separated: the reviewer is the author, so anchoring on the design's own
-    framing is likely. The findings are the ones a re-read found, not an independent search.
-  - No code was run. The claims about behaviour (revision comparability, notices for writes) rest on reading.
-  - **The Operator should treat this as a self-review.** An independent pass before tasks, or at the latest the
-    before-merge review, is recommended. That review should probe §2.4 (the heal), §4 (the restore) and §5.3 (the
-    `DELETE`s) in particular.
+1. **The author's pass.** This planning agent had no subagent tool, and an attempt to start headless reviewer
+   processes was blocked by the session's permission classifier (not retried). The author re-read the evidence in two
+   passes, one per lens, and folded findings A1 to A9 below. It is a self-review: not separated from production, and
+   anchored on the draft.
+2. **Two independent reviews, arranged by the coordinating session and relayed to this agent.**
+   - **The code lens** checked the design's claims against the code at `c9d2afee8`, citing file and line:
+     - the history's write and publish paths;
+     - the registration's canonicalization;
+     - the revision's file set;
+     - the heal's placement and fixtures;
+     - the entity tags;
+     - the work-package split.
+
+     Verdict: needs changes, with no HIGH.
+   - **The dispositions lens** checked the design against the Architect's ruling, the Wayfinder Q2 to Q4
+     dispositions, the evaluation, the charter's issue and model rules, and ADR-0065, ADR-0081 and ADR-0022. Verdict:
+     sound, with the MEDIUMs to fix before tasks.
+
+**Limitations.**
+
+- This agent saw the two reviews' findings as relayed, not their transcripts. How each was run, whether either ran
+  code, and what each did not read is not known here. Their findings cite file and line, not executions.
+- Both reviews, like the author, are the same model family.
+- Nothing has been run. The behavioural claims (revision comparability, the canonical heal, the notices for writes) rest
+  on reading and are to be proven by the WPs' tests.
 
 ### Findings and how each was handled
 
-| # | Lens | Sev. | Finding | Handling |
-|---|---|---|---|---|
-| 1 | code | MEDIUM | The heal on a granular write was keyed by `pack.value()`. The history is keyed by the configured name; a route identifier must never key it | Fixed: §7 keys it by `resolved.name` |
-| 2 | code | MEDIUM | `requireNewer` runs twice (`:396` and `:539`). The evaluation cited only the first range | Folded into §4.1 and §7 before review, and confirmed |
-| 3 | dispositions | MEDIUM | The restore changes ADR-0081 **D2**, and the `DELETE` answers change ADR-0065 **D4**. The ruling names only D9 | Folded into §8 and research "Findings", and confirmed. ADR-0093 amends D2, D9 (ADR-0081) and D4, D9 (ADR-0065) |
-| 4 | dispositions | MEDIUM | Two elements go beyond the five ruled points: the heal on granular writes and the Breaking `204` to `200`. They must not pass as ruled | Each is an Operator decision (§11 D3, D4). Spec FR-005 and SC-003 name their dependency |
-| 5 | code | LOW | A heal published before a swap that then fails changes the history without the files. A cached `ActivationPackList` can then serve a body without the new `registeredRevision` | Documented in §2.4 as accepted, with why healing after the swap is worse |
-| 6 | code | LOW | NFR-003 said nothing about the activation store. Naming activations reads the stored activations once more, as a registration does | Fixed in NFR-003 |
-| 7 | code | LOW | The closure snapshot builds its entries with the static `entriesOf`, so the state cannot come from it | Fixed: §3.2 says the state is filled from the read port in the same verified read, and why a fingerprint-keyed snapshot stays valid |
-| 8 | dispositions | LOW | Annotating the `MutabilityLevel` javadoc would keep a wrong table in living documentation | Fixed: §8.3 has the javadoc state the rule in force, with a note on ADR-0012's superseded column |
-| 9 | code | NIT | `getPack` refuses built-in packs, so "unrecorded" is answered for them only by the listing reads | Fixed in the §2.3 table and spec Story 1, scenario 3 |
-| 10 | dispositions | NIT | The charter has the ADR number chosen when the ADR is written | Fixed: §8.1 marks 0093 as provisional |
-| 11 | dispositions | (checked, no finding) | Q2: no staging, publication service or version framework is added. "Registered", not "published" or "upstream", is the term, so registration and publication stay distinct. #773 stays out. Q4: the notices make a change of force visible on every path, and pins stay gap 4. The canonical model holds: no dual status, no legacy reader, examples carry the new member | none |
-| 12 | code | (checked, no finding) | Revisions are comparable: the history and the stored revision are both `revisionOf` over the stored tree, and the upload is stamped before its digest. The restore appends nothing to the history (`healed` and `appended` hold the pair). An artifact `DELETE`'s facts drop preset items (`WriteFacts.withoutArtifact`), so `floorRemoved` is real | none |
+**Code lens.**
 
-No HIGH was found. No finding is deferred. Open Operator decisions are §11 D1 to D7.
+| # | Sev. | Finding | Handling |
+|---|---|---|---|
+| C-M1 | MEDIUM | §3.2's "the tag needs no new input" was false: a registration publishes after the swap, a lost publish is only logged, and a restore brings back an earlier tag | Fixed: §3.2, the `ActivationPackList` tag covers the states (DC7). `getPack` keeps the revision as `ETag`, and the gap is documented (§3.1). §2.3 has a row for the window |
+| C-M2 | MEDIUM | A healed baseline from the raw live files is often unrestorable (canonicalization; the manifest and README are in the revision) | Fixed: §2.4 heals from the canonical form at all three heal sites. §4.2 corrected. The alternative and its stated limit are §11 D2 |
+| C-M3 | MEDIUM | The heal would fail every granular write with no writable root | Fixed: §2.4 skips the heal, and the pack stays `unrecorded` |
+| C-M4 | MEDIUM | A heal before staging publishes history for a write the revalidation then refuses | Fixed: §2.4 heals immediately before `rename.swap`, as `removeWhole` does |
+| C-L1 | LOW | A kept history from a deleted registration becomes the baseline of a pack later placed at that version | Fixed: a §2.3 row |
+| C-L2 | LOW | `Prefer: return=representation` was not weighed, and `deletePack` stays `204` | Fixed: §5.3, §10, §11 D3 |
+| C-L3 | LOW | The WPs overlapped: fragments, examples and a scenario crossed WP01, WP02 and WP03 | Fixed: §6.2 to §6.4 assign each to one WP, and §13 states the dependencies |
+| C-N1 | NIT | `PackRegistrationNotices`' description must name `PackImpact` | Fixed: §5.3 |
+| C-N2 | NIT | The consumer note must name `RelationshipRegistered.notices` | Fixed: §6.2, in WP03's `Added` fragment |
+| C-N3 | NIT | Check that the Breaking fragment lands in an already-breaking section | Checked: `0.2.0-SNAPSHOT` already holds Breaking fragments (§6.1) |
+| C-N4 | NIT | Say which entry wins for duplicates | Fixed: the oldest (§2.1, §2.2) |
+| C-N5 | NIT | The self-review's finding A1 had a wrong premise | Corrected: A1 is withdrawn below. The heal keys as `replaceWhole` does (§2.4) |
+
+**Dispositions lens.**
+
+| # | Sev. | Finding | Handling |
+|---|---|---|---|
+| D-M1 | MEDIUM | `registeredRevision` is what the service first recorded, not "the content it was registered with", and must not imply an upstream release | Fixed: §1, §3.1, the fragments |
+| D-M2 | MEDIUM | A required `false` meaning "unknown" goes against Q2's honesty | Fixed: the tri-state `registrationState` is recommended (DC1, §11 D8), and the boolean is moved to §10 |
+| D-M3 | MEDIUM | `204` to `200` reverses `DM-01M6TQ62HXYF362GAFS2BZ3PGF`, and D4's "does not consult activations" must be amended | Fixed: named in §5.3 and §8, acknowledgement asked in §11 D3, and D4 amended in §8.1 and §8.2 |
+| D-M4 | MEDIUM | ADR-0093 must separate the ruled points from the design calls | Fixed: R1 to R5 against DC1 to DC7 in the preamble, §8.1's Status listing DC1 to DC7 as open review items, and §11 D1 |
+| D-L5 | LOW | No tracking issue is needed; the PR refers to wayfinder#120, #818 and #773 | Fixed: §8.5; the old D7 is dropped; spec Assumptions updated |
+| D-L6 | LOW | Restore at the stored version only is an interpretation | Fixed: §4.2 (DC5), §11 D5 |
+| D-L7 | LOW | The absolute ETag claim in §3.2 is false | Fixed with C-M1 |
+| D-N1 | NIT | The spec's Outcome said "every pack read", but the effective reads are excluded | Fixed in spec.md |
+| D-N2 | NIT | The javadoc is rewritten, not annotated | Fixed: §8.3 |
+| D-N3 | NIT | The amendment notes must cite the Architect's ruling directly | Fixed: §8.2 |
+| D-Q | (missing questions) | The full notices object, and restore at the stored version only | Added: §11 D4 and D5 |
+
+**The author's pass** (kept, as corrected).
+
+| # | Sev. | Finding | Handling |
+|---|---|---|---|
+| A1 | — | Claimed the heal must key by `resolved.name` | **Withdrawn** (C-N5). `replaceWhole` keys by `pack.value()`, and `PackLocator` matches the configured name exactly |
+| A2 | MEDIUM | `requireNewer` runs twice (`:396`, `:539`) | Folded: §4.1 |
+| A3 | MEDIUM | The restore and the `DELETE`s also amend ADR-0081 D2 and ADR-0065 D4 | Folded: §8 |
+| A4 | MEDIUM | The heal and the `200` go beyond the ruling | Folded and widened by D-M4: DC1 to DC7 |
+| A5 | LOW | A heal followed by a failed swap changes the history alone | Superseded by C-M1 (DC7) |
+| A6 | LOW | NFR-003 must count the extra activation-store read | Folded in spec.md |
+| A7 | LOW | The static `entriesOf` cannot supply the state | Folded: §3.2 |
+| A8 | LOW | Rewrite the javadoc, not annotate it | Folded: §8.3 (also D-N2) |
+| A9 | NIT | Built-in packs are answered only by the listing reads, and the ADR number is provisional | Folded: §2.3, §8.1 |
+
+No HIGH was found by any review. Nothing is deferred. Every open choice is in §11.
