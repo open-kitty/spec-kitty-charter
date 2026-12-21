@@ -2162,10 +2162,11 @@
     pack_version whose content is the revision the history recorded for that version: it runs every
     other check of a replacement and ends replaced with previousVersion equal to version (ADR-0093). A
     replace reports previousVersion. The service keeps every (pack_version, revision) a pack name was
-    registered with, in the same swap as the pack, and every DELETE keeps the history. Before a
-    registration, a per-artifact or relationship write, or a DELETE changes a pack whose pack_version
-    the history does not hold, the service records the pack's canonical revision, the one a registration
-    of its files would store, so that uploading those files restores it. A version the history holds
+    registered with, in the same swap as the pack, and every DELETE keeps the history. When the history
+    does not hold a pack's pack_version, the service records the pack's canonical revision, the one a
+    registration of its files would store, so that uploading those files restores it: a per-artifact or
+    relationship write and a DELETE record it before they change the pack, and a registration stages it
+    with its own entry and publishes both after the swap. A version the history holds
     with another revision is refused 409 pack_version_conflict, whether or not it is the stored version;
     labels match by PEP 440 equality. After a pack DELETE a re-install may take any version the history
     does not hold with other content. PackRegistration and OfferingPack answer the stored pack's

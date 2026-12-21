@@ -49,8 +49,10 @@ for D9. The restore at the stored version only is ADR-0093's design call DC5, wh
   `replaced` with `previousVersion` equal to `version`. Every other same-version or older registration is still
   refused `409 pack_version_conflict`, the registered content of an older version included.
 - **D9.** The history no longer serves label reuse only. It is also the baseline that `registrationState` and the
-  restore read, and every service write records the pack's canonical revision in it, before it changes a pack whose
-  version the history does not know.
+  restore read, and every service write records the pack's canonical revision in it when the history does not know
+  the pack's version. A per-artifact or relationship write and a `DELETE` record it before they change the pack. A
+  whole-pack registration stages it with its own entry and publishes both after the swap, so for a moment a reader can
+  see the new pack before the record; a publish lost then is logged, and the next write records the entry.
 
 The text of D2 and D9 below is kept as decided on 2026-11-19; read it with this amendment.
 
