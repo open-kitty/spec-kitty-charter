@@ -236,6 +236,11 @@ domain are `### Changed`. No refusal code is added or removed. The packs contrac
 - **The removal of such a pack in a read-only location answers the location's detail**, with the same code.
 - **A create or removal in a linked-out pack domain is refused** where it succeeded before for a pack at another
   level.
+- **A replace in a linked-out pack domain answers `500 pack_unreadable` where it answered `unchanged` or `412`.** The
+  location check runs before the identity, the version rule's `unchanged` answer and the preconditions, so an identical
+  re-send and a stale `If-Match` of a pack in such a domain are refused `500 pack_unreadable`, as is their dry run.
+  Nothing is staged or written. The order of the location check against the others is not contracted; whether it
+  should change is a design question tracked in [#844](https://github.com/open-kitty/spec-kitty-charter/issues/844).
 
 ## Alternatives considered
 

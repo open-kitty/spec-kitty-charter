@@ -344,6 +344,11 @@ A replacement moves the version forward ([ADR-0081](/adr/0081-pack-uninstall-and
   `500 pack_unreadable`: an `unchanged` result reports the pack's registration state, which comes from the history.
   Any other upload that passes the earlier checks (the location, the pack identity and validation, which keep their
   own refusals), a different one with the same `pack_version` among them, is refused `500 pack_unreadable`.
+- The location is judged first, before the pack identity, the `unchanged` answer and the preconditions. A replace of
+  a pack in a pack domain linked out of the configuration root, which is read-only through the service (ADR-0094), is
+  refused `500 pack_unreadable`, also when it re-sends the stored pack or sends a stale `If-Match`: it answers neither
+  `unchanged` nor `412`. Nothing is written. Whether that order should change is open
+  ([#844](https://github.com/open-kitty/spec-kitty-charter/issues/844)).
 
 To go back to older content, publish it under a newer version, or remove the pack and register the older version.
 The history still holds that version, so the older version is accepted only with the very content it was registered
