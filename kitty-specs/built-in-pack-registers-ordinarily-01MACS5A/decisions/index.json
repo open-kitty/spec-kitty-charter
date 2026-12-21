@@ -1,0 +1,122 @@
+{
+  "entries": [
+    {
+      "created_at": "2026-12-21T18:06:18.165088Z",
+      "decision_id": "01MACWGTHN6MZKTJ531GVM9FAM",
+      "final_answer": "Accept DC7, DC12, DC4 (the Architect, 2026-12-21, question dialogs in the Custodian Lab dispatcher session, relayed by the dispatcher).",
+      "input_key": "design_architect_calls",
+      "mission_id": "01MACS5AY2D343KAP3ZNTXWJZZ",
+      "mission_slug": "built-in-pack-registers-ordinarily-01MACS5A",
+      "opened_by": "cli",
+      "options": [
+        "Accept DC7, DC12, DC4",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "Design \u00a711, for the Architect: DC7 (storage check only; the Charter-mediated read-only offering stays open, option d), DC12 (a downstream lock over a built-in artifact does not freeze its source, option a), DC4 (a replace keeps its level and pack_id, option a): accept as recommended?",
+      "rationale": null,
+      "resolved_at": "2026-12-21T18:06:20.105522Z",
+      "resolved_by": null,
+      "slot_key": "plan.design.architect-calls",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-21T18:06:21.871713Z",
+      "decision_id": "01MACWGY5F0TA3R54GYN1ZJX48",
+      "final_answer": "Accept DC11, DC5, DC8, DC9 (the Operator, 2026-12-21, question dialogs in the Custodian Lab dispatcher session, relayed by the dispatcher).",
+      "input_key": "design_operator_calls",
+      "mission_id": "01MACS5AY2D343KAP3ZNTXWJZZ",
+      "mission_slug": "built-in-pack-registers-ordinarily-01MACS5A",
+      "opened_by": "cli",
+      "options": [
+        "Accept DC11, DC5, DC8, DC9",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "Design \u00a711, for the Operator: DC11 (acknowledge superseding DM-01M6R1GQYFZ6Q6DFSWNDVTE9X1 and rule G1), DC5 (keep the three storage codes), DC8 (guides document registration; next candidate qualifies it), DC9 (close #773 with re-pointing): accept as recommended?",
+      "rationale": null,
+      "resolved_at": "2026-12-21T18:06:23.886482Z",
+      "resolved_by": null,
+      "slot_key": "plan.design.operator-calls",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-21T18:06:25.792078Z",
+      "decision_id": "01MACWH200S6QF2XE4BYQ4PCH1",
+      "final_answer": "Proceed (the Operator, 2026-12-21, in the Forward Bearings charter session): \"A pack is a pack. We are retiring the semantic distinctions between built-in, organisational, project and personal packs. These are historical artefacts of CLI-bundled distribution, not meaningful domain classifications. This is not merely the deprecation of the 'built-in' enum value. The entire pack-level concept is being retired as a driver of domain behaviour. Provenance, ownership, access, authored integrity, mutability, registration and adoption are separate concerns. Precedence follows dependency relationships, subject to authored integrity restrictions.\" Ruling 1: \"Proceed with retiring the obsolete registration restriction. Do not perpetuate or extend special registration semantics for foundation packs.\" Ruling 4: \"Retain legitimate guarantees through the already established integrity, dependency, activation and authorisation mechanisms. Do not replace the historical classification with another tier system.\"",
+      "input_key": "operator_direction",
+      "mission_id": "01MACS5AY2D343KAP3ZNTXWJZZ",
+      "mission_slug": "built-in-pack-registers-ordinarily-01MACS5A",
+      "opened_by": "cli",
+      "options": [
+        "Proceed",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "The Operator's direction on S1 and pack levels, and S1 ruling 1: proceed with retiring the registration restriction?",
+      "rationale": null,
+      "resolved_at": "2026-12-21T18:06:28.151351Z",
+      "resolved_by": null,
+      "slot_key": "plan.design.operator-direction",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-21T18:06:30.144723Z",
+      "decision_id": "01MACWH680M627SW25F2CH7QCS",
+      "final_answer": "Remove level from the registration result (the Operator, 2026-12-21, in the Forward Bearings charter session): \"Approve removing 'level' from the registration result rather than widening its accepted vocabulary. Record the contract change appropriately.\" PackRegistration.level is removed, a Breaking change (a removed response member, ADR-0022).",
+      "input_key": "dc2_registration_level",
+      "mission_id": "01MACS5AY2D343KAP3ZNTXWJZZ",
+      "mission_slug": "built-in-pack-registers-ordinarily-01MACS5A",
+      "opened_by": "cli",
+      "options": [
+        "Widen to PackLevel",
+        "Remove level from the registration result",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "DC2: PackRegistration.level, widen it to admit built-in, or remove it?",
+      "rationale": null,
+      "resolved_at": "2026-12-21T18:06:32.013798Z",
+      "resolved_by": null,
+      "slot_key": "plan.design.dc2-level",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-21T18:06:34.222384Z",
+      "decision_id": "01MACWHA7EVQRQP71W16H5ZQXC",
+      "final_answer": "As the foundation packs, ordinary packs (the Operator, 2026-12-21, in the Forward Bearings charter session): \"Refer to registering the foundation packs. They are ordinary packs that we happen to publish and recommend for initial provisioning.\"",
+      "input_key": "docs_wording",
+      "mission_id": "01MACS5AY2D343KAP3ZNTXWJZZ",
+      "mission_slug": "built-in-pack-registers-ordinarily-01MACS5A",
+      "opened_by": "cli",
+      "options": [
+        "As the foundation packs, ordinary packs",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "How do the docs and records refer to the packs that declare pack_level built-in?",
+      "rationale": null,
+      "resolved_at": "2026-12-21T18:06:36.540783Z",
+      "resolved_by": null,
+      "slot_key": "plan.design.documentation",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    }
+  ],
+  "mission_id": "01MACS5AY2D343KAP3ZNTXWJZZ",
+  "version": 1
+}

@@ -40,12 +40,31 @@ class PackSummaryQueryTest {
             registrations);
 
     @Test
-    void aBuiltInPackIsNotFoundBecauseItHasNoRegistrationSummary() {
-        assertThatThrownBy(() -> query.summary("built-in-pack"))
-                .isInstanceOfSatisfying(CharterRefusal.class, refusal -> {
-                    assertThat(refusal.code()).isEqualTo(RefusalCode.PACK_NOT_FOUND);
-                    assertThat(refusal.getMessage()).contains("built-in");
-                });
+    void aPackThatDeclaresTheBuiltInLevelIsSummarisedAsEveryPackIs() {
+        // ADR-0094: the level decides no read; a foundation pack is read as any pack, unrecorded until registered.
+        PackIdentifier builtIn = new PackIdentifier("built-in-pack");
+        PackRevision revision = PackRevision.compute(List.of("placed"));
+        PackDescriptor descriptor = mock(PackDescriptor.class);
+        when(descriptor.packVersion()).thenReturn("1.0.0");
+        when(descriptors.get(builtIn)).thenReturn(descriptor);
+        when(revisions.currentRevision(builtIn)).thenReturn(revision);
+        RegistrationState unrecorded = new RegistrationState(RegistrationState.State.UNRECORDED, Optional.empty());
+        when(registrations.registration(builtIn, "1.0.0", revision)).thenReturn(unrecorded);
+
+        PackSummaryQuery.Summary summary = query.summary("built-in-pack").value();
+
+        assertThat(summary.pack()).isEqualTo(builtIn);
+        assertThat(summary.descriptor()).isSameAs(descriptor);
+        assertThat(summary.revision()).isEqualTo(revision);
+        assertThat(summary.registration()).isEqualTo(unrecorded);
+    }
+
+    @Test
+    void anUnknownPackIsNotFoundAndNoRevisionIsComputed() {
+        assertThatThrownBy(() -> query.summary("nobody"))
+                .isInstanceOfSatisfying(
+                        CharterRefusal.class,
+                        refusal -> assertThat(refusal.code()).isEqualTo(RefusalCode.PACK_NOT_FOUND));
         verifyNoInteractions(revisions);
     }
 

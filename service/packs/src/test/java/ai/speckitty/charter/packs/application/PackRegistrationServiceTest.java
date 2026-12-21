@@ -14,6 +14,7 @@ import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.kernel.domain.Relationship;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.kernel.transport.PreconditionException;
+import ai.speckitty.charter.packs.application.PackRegistrationService.Mode;
 import ai.speckitty.charter.packs.application.PackRegistrationService.Outcome;
 import ai.speckitty.charter.packs.application.PackRegistrationService.Preconditions;
 import ai.speckitty.charter.packs.application.PackRegistrationService.RegistrationOutcome;
@@ -53,6 +54,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * The whole-pack registration flow of IC-04, one test per step's refusal and the happy paths (FR-001, FR-002, FR-003,
@@ -537,17 +539,58 @@ class PackRegistrationServiceTest {
     // ---- the identity checks (step 3) ----------------------------------------------------------------------------
 
     @Test
-    void aBuiltInPackIsRefusedAsAConflictAndAnOrgPackIsAccepted(@TempDir Path host) {
+    void aPackThatDeclaresPackLevelBuiltInIsCreatedAsAnyPack(@TempDir Path host) {
+        // A pack is a pack: the level a pack declares refuses no registration.
         Rig rig = new Rig(host);
         StagedPack builtIn = rig.stage(Packs.of(ORG_PACK, "pack-x", "1.0.0", "built-in"));
 
-        assertThat(refusalOf(() -> rig.register("pack-x", builtIn, Preconditions.none())))
-                .isEqualTo(RefusalCode.REGISTRATION_CONFLICT);
-        assertThat(rig.packs.resolve("pack-x")).doesNotExist();
-
-        StagedPack control = rig.stage(Packs.of(ORG_PACK, "pack-x", "1.0.0", "project"));
-        assertThat(rig.register("pack-x", control, Preconditions.none()).outcome())
+        assertThat(rig.register("pack-x", builtIn, Preconditions.none()).outcome())
                 .isEqualTo(Outcome.CREATED);
+        assertThat(rig.packs.resolve("pack-x").resolve("pack.yaml")).content().contains("pack_level: built-in");
+        assertThat(rig.register("pack-x", builtIn, Preconditions.none()).outcome())
+                .as("the same files again are the stored pack")
+                .isEqualTo(Outcome.UNCHANGED);
+    }
+
+    // A dry run answers what the registration would (packs_packId.yaml): a replace in a pack domain linked from outside
+    // the configuration root is refused by the replace's own storage check, 500 pack_unreadable, dry or not, whatever
+    // level the pack declares (ADR-0038 as amended 2026-10-31). The same dry run in a domain inside it is a replace.
+    @ParameterizedTest(name = "a pack that declares pack_level {0}")
+    @ValueSource(strings = {"built-in", "org"})
+    void aDryRunReplaceInALinkedOutPackDomainIsRefusedAsTheReplaceIs(String level, @TempDir Path host)
+            throws IOException {
+        Path config = Files.createDirectories(host.resolve("config"));
+        Path shared = Files.createDirectories(host.resolve("shared-packs"));
+        Files.createSymbolicLink(config.resolve("packs"), shared);
+        Rig rig = new Rig(config);
+        rig.install("pack-x", Packs.of(ORG_PACK, "pack-x", "1.0.0", level).directive("D1", "D1"));
+        StagedPack upload =
+                rig.stage(Packs.of(ORG_PACK, "pack-x", "2.0.0", level).directive("D1", "D1"));
+        String stored = Files.readString(shared.resolve("pack-x/pack.yaml"));
+
+        CharterRefusal dryRun =
+                refusal(() -> rig.service.register("pack-x", upload, Preconditions.none(), () -> {}, Mode.DRY_RUN));
+        CharterRefusal real = refusal(() -> rig.register("pack-x", upload, Preconditions.none()));
+
+        assertThat(dryRun.code()).isEqualTo(RefusalCode.PACK_UNREADABLE);
+        assertThat(dryRun.getMessage())
+                .isEqualTo("pack pack-x is linked from outside the configuration root; it is read-only through the"
+                        + " service");
+        assertThat(real.code()).as("the real replace's answer").isEqualTo(dryRun.code());
+        assertThat(real.getMessage()).isEqualTo(dryRun.getMessage());
+        assertThat(Files.readString(shared.resolve("pack-x/pack.yaml")))
+                .as("nothing is written")
+                .isEqualTo(stored);
+
+        Rig inRoot = new Rig(host.resolve("in-root"));
+        inRoot.install("pack-x", Packs.of(ORG_PACK, "pack-x", "1.0.0", level).directive("D1", "D1"));
+        StagedPack control =
+                inRoot.stage(Packs.of(ORG_PACK, "pack-x", "2.0.0", level).directive("D1", "D1"));
+        assertThat(inRoot.service
+                        .register("pack-x", control, Preconditions.none(), () -> {}, Mode.DRY_RUN)
+                        .outcome())
+                .as("control: the same dry run inside the configuration root")
+                .isEqualTo(Outcome.REPLACED);
     }
 
     @Test

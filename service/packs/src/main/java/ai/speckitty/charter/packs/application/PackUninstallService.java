@@ -9,7 +9,6 @@ import ai.speckitty.charter.kernel.transport.PreconditionException;
 import ai.speckitty.charter.packs.domain.ConfiguredPack;
 import ai.speckitty.charter.packs.domain.ImpactCheck;
 import ai.speckitty.charter.packs.domain.PackCompositionFacts;
-import ai.speckitty.charter.packs.domain.ReadOnlyLevel;
 import java.nio.file.Path;
 import java.util.LinkedHashSet;
 import java.util.Objects;
@@ -23,10 +22,10 @@ import org.springframework.stereotype.Service;
  * The removal of a registered pack whole, {@code DELETE /packs/{packId}} (ADR-0081 D1, D5 to D9): the pack is removed,
  * or nothing changes. Everything runs under the registry lock and then the pack's own, in this order: the pack is
  * resolved by its configured name or its declared {@code pack_id} ({@code 404 pack_not_found}), {@code If-Match} is
- * required ({@code 428}), the pack must be a removable org or project pack ({@code 409 registration_conflict}), the
- * {@code If-Match} must name its revision ({@code 412}, {@code *} passes), nothing may depend on it
- * ({@code 409 pack_has_dependents}), which is all that guards it: an activation names its root packs (ruling B3-4,
- * #704), so a closure that holds the pack is rooted at it or at one of its dependents. A dry
+ * required ({@code 428}), the pack must be removable, a plain directory the service stores
+ * ({@code 409 registration_conflict}), the {@code If-Match} must name its revision ({@code 412}, {@code *} passes),
+ * nothing may depend on it ({@code 409 pack_has_dependents}), which is all that guards it: an activation names its root
+ * packs (ruling B3-4, #704), so a closure that holds the pack is rooted at it or at one of its dependents. A dry
  * run judges the same steps on the same session and stops before the removal. A pack whose own {@code pack.yaml} cannot
  * be read is still removed: it is judged by its configured name, and any other pack the judgement needs fails it
  * closed ({@code 500 pack_unreadable}).
@@ -134,8 +133,6 @@ public final class PackUninstallService {
         StagedPackViews.Session session = views.session();
         StagedPackViews.View stored = session.stored();
         ConfiguredPack configured = configuredOf(stored, name);
-        // ADR-0065 D3: a whole-pack removal does not consult the mutability check, so it judges the shared rule itself.
-        ReadOnlyLevel.require(configured.level(), ReadOnlyLevel.Write.REMOVED);
         store.requireRemovable(name);
         PackRevision revision = RemovalPrecondition.require(store, name, ifMatch, trail);
         Optional<PackDescriptor> descriptor = descriptorOf(stored, name);

@@ -315,11 +315,10 @@ Feature: A registered pack is removed whole, or not at all
     When I GET "/packs/fixed"
     Then the response status is 200
 
-  # ADR-0065 D3: a built-in pack is read-only. A pack placed under the configuration root whose pack.yaml declares the
-  # built-in level is served at that level, and neither the removal of the whole pack nor a per-artifact write or
-  # DELETE changes it; GET /info's sourceFingerprint shows that nothing was written. The control is the same pack once
-  # its pack.yaml declares org again: the same DELETE removes the artifact.
-  Scenario: A stored pack whose pack.yaml declares the built-in level is neither removed nor changed piecemeal
+  # A pack is a pack: a pack placed under the configuration root whose pack.yaml declares pack_level built-in is
+  # written piecemeal and removed as any pack (Mission built-in-pack-registers-ordinarily-01MACS5A, superseding
+  # ADR-0065 D3's first sentence).
+  Scenario: A stored pack whose pack.yaml declares pack_level built-in is changed piecemeal and removed, as any pack
     Given the stored pack "qa" has the file "pack.yaml":
       """
       schema_version: "1.0"
@@ -329,35 +328,36 @@ Feature: A registered pack is removed whole, or not at all
       name: qa
       pack_level: built-in
       """
-    When I GET "/info"
-    And I remember the field "sourceFingerprint" of the response body
-    And I DELETE "/packs/qa" with the header "If-Match": "*"
-    Then the response status is 409
-    And the problem code is "registration_conflict"
     When I send PUT "/packs/qa/artifacts/directive/D1" as JSON with the body:
       """
       {"schemaVersion": "1.0", "title": "D1", "intent": "Reworded", "enforcement": "required"}
       """
-    Then the response status is 409
-    And the problem code is "registration_conflict"
-    When I DELETE "/packs/qa/artifacts/directive/D1" with the header "If-Match": "*"
-    Then the response status is 409
-    And the problem code is "registration_conflict"
-    When I GET "/info"
-    Then the field "sourceFingerprint" of the response body is the remembered one
-    When I GET "/packs/qa/artifacts/directive/D1"
     Then the response status is 200
-    And the field at "/directive/intent" is "The directive another pack may require"
-    Given the stored pack "qa" has the file "pack.yaml":
+    When I GET "/packs/qa/artifacts/directive/D1"
+    Then the field at "/directive/intent" is "Reworded"
+    When I DELETE "/packs/qa/artifacts/directive/D1" with the header "If-Match": "*"
+    Then the response status is 200
+    When I DELETE "/packs/qa" with the header "If-Match": "*"
+    Then the response status is 204
+    When I GET "/packs/qa/artifacts/directive/D1"
+    Then the response status is 404
+
+  # The location check judges the pack's location, never its level (ADR-0081 D8): a pack in a fixed location that
+  # declares pack_level built-in is refused as the org pack in one is.
+  Scenario: A pack in a fixed location is not removed, whatever level it declares
+    Given the built-in pack "fixed" with the file "pack.yaml":
       """
-      schema_version: "1.0"
-      pack_id: 01M4P01D5TWB5FKZGNNQG3943R
+      pack_id: 01M4P01D5TWB5FKZGNNQG3943V
       pack_version: 1.0.0
       parent_pack: null
-      name: qa
-      pack_level: org
+      name: fixed
+      pack_level: built-in
       """
-    When I DELETE "/packs/qa/artifacts/directive/D1" with the header "If-Match": "*"
+    When I DELETE "/packs/fixed" with the header "If-Match": "*"
+    Then the response status is 409
+    And the problem code is "registration_conflict"
+    And the field at "/detail" contains "is in a read-only location"
+    When I GET "/packs/fixed/artifacts?kind=directive"
     Then the response status is 200
 
   Scenario: A pack whose own pack.yaml cannot be read can still be removed, judged by its configured name

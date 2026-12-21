@@ -486,6 +486,7 @@ public final class PackCommitStore implements WholePackWriteStore {
             if (Files.isSymbolicLink(entry)) {
                 throw invalidLocation(packId, "is a link that does not resolve");
             }
+            requireOwnedDomain(root, packId);
             return; // nothing stored there: a create takes the entry
         }
         if (Files.isSymbolicLink(entry) || !Files.isDirectory(entry, LinkOption.NOFOLLOW_LINKS)) {
@@ -499,6 +500,9 @@ public final class PackCommitStore implements WholePackWriteStore {
             throw new CharterRefusal(
                     RefusalCode.PACK_UNREADABLE, "cannot resolve the pack directory " + packId, unresolved);
         }
+        // A replace: judged here by the one gate replaceWhole applies, with its answer, so a dry run, which stops
+        // before replaceWhole, answers what the replace would (ADR-0038 as amended 2026-10-31).
+        DomainRepositoryService.writableRealDirectory(locations, entry, new PackIdentifier(packId));
     }
 
     @Override
@@ -517,6 +521,27 @@ public final class PackCommitStore implements WholePackWriteStore {
         } catch (IOException unlisted) {
             throw new CharterRefusal(RefusalCode.PACK_UNREADABLE, "cannot list the pack domain", unlisted);
         }
+    }
+
+    /**
+     * A create writes its entry into the pack domain's real directory, so it is refused when {@link Locations} keeps that
+     * directory read-only (ADR-0038 as amended 2026-10-31): a pack domain linked from outside the configuration root is
+     * the operator's, and the service never writes there. A domain that does not exist yet is made inside the
+     * configuration root by the create.
+     */
+    private void requireOwnedDomain(Path root, String packId) {
+        if (!Files.exists(root)) {
+            return;
+        }
+        Path entry;
+        try {
+            entry = root.toRealPath().resolve(packId);
+        } catch (IOException unresolved) {
+            throw new CharterRefusal(RefusalCode.PACK_UNREADABLE, "cannot resolve the pack domain", unresolved);
+        }
+        locations.whyReadOnly(entry).ifPresent(why -> {
+            throw invalidLocation(packId, why);
+        });
     }
 
     private static CharterRefusal invalidLocation(String packId, String why) {
@@ -789,6 +814,7 @@ public final class PackCommitStore implements WholePackWriteStore {
         Path destination = root.resolve(packId);
         @Nullable Path staging = null;
         @Nullable HistoryWrite history = null;
+        requireOwnedDomain(root, packId);
         try {
             Files.createDirectories(root);
             staging = Files.createTempDirectory(root, ".pack-write-");

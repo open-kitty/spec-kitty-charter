@@ -456,6 +456,11 @@ from ready to held, is a breaking change of the contract.
 - `pack-write-notices.feature`: the notices of the granular writes (ADR-0093): an artifact `DELETE` names the
   activation whose in-force set it changes and the must-have item it takes off the floor, a body-only `PUT` names
   none, and a relationship `PUT` and its `DELETE` that change nothing in force answer empty lists. `@contract`.
+- `registration/foundation-packs-register-ordinarily.feature`: the foundation packs register as ordinary packs
+  (ADR-0094, #773), with charter's example pack `built-in` standing in for a foundation pack and `org-base` built on it:
+  registered into an empty root, written per artifact (`modified` on `getPack`, the offering and the activation's
+  packs), restored by its release, its own lock not binding it while `org-base` cannot override it, removed once no
+  pack depends on it; and the same pack placed as files, `unrecorded`, then `modified`, then restored. `@contract`.
 - `mission-types.feature`: the mission type, step and skeleton reads (#99, #100, #96), and the `DELETE` of a mission
   type with its step files and skeletons as one removal, refused `409` while an edge names one of its action nodes
   (D10), but for its own step links and the scope edges from its own step actions, which go with it. Another pack's
@@ -552,6 +557,9 @@ vocabulary above.
 - `When I DELETE "<path>" without If-Match`: a `DELETE` with no `If-Match` field, which a revision write answers `428`.
 - `Given the stored pack "<pack>" has the file "<path>":` (a doc string): overwrites a file of a pack a registration
   stored, under the scenario's `packs` domain, behind the service's back, as an operator's hand or a failing disk would.
+- `Given the example pack "<name>" of the charter is placed in the pack domain`: copies one of charter's example packs
+  (ADR-0070) to the scenario's `packs` domain as `packs/<name>`, as an operator places files; the service holds no record
+  of it until it registers it or first writes into it (`registration/foundation-packs-register-ordinarily.feature`).
 
 ## Tags
 

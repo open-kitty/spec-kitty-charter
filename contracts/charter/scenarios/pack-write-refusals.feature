@@ -7,7 +7,6 @@ Feature: The per-artifact pack writes answer each refusal they declare
   control:
   - a write to a pack no configured pack names: 404 pack_not_found;
   - a write the mutability policy of an ancestor pack does not permit: 409 governance_policy_violation (ADR-0012);
-  - a write into a built-in pack, which is read-only: 409 registration_conflict (ADR-0065 D3), and nothing is written;
   - a list sent as null: 422 validation_failed;
   - a relationship whose type does not allow its endpoint kinds: 422 validation_failed with the violation
     relationship_endpoint_not_allowed at /type (ADR-0064 decision 13);
@@ -205,10 +204,11 @@ Feature: The per-artifact pack writes answer each refusal they declare
       | putPackStyleguide | styleguide/lk | {"schemaVersion": "1.0", "title": "lk", "scope": "code", "principles": [{"name": "Reworded", "description": "Reworded."}]} |
       | putPackToolguide  | toolguide/lk  | {"schemaVersion": "1.0", "tool": "lk", "title": "lk", "guide": "## Overview\\n\\nReworded.", "summary": "Reworded."} |
 
-  # ADR-0065 D3: a built-in pack is read-only, to the per-artifact writes as to the whole-pack registration and the
-  # uninstall. The mutability check every pack write consults refuses it; GET /info's sourceFingerprint, which digests
-  # every pack file, shows that nothing was written. The same write into the org pack qa is the control.
-  Scenario Outline: <operation> into a built-in pack is 409 registration_conflict and writes nothing, and into qa it is written
+  # A pack is a pack: the level a pack declares refuses no write into it (Mission
+  # built-in-pack-registers-ordinarily-01MACS5A, superseding ADR-0065 D3's first sentence). A write into core, which
+  # declares pack_level built-in, is done as the same write into the org pack qa; GET /info's sourceFingerprint, which
+  # digests every pack file, shows that it was written.
+  Scenario Outline: <operation> into a pack that declares pack_level built-in is written, as into qa
     Given the built-in pack "core" with the file "pack.yaml":
       """
       schema_version: "1.0"
@@ -223,7 +223,7 @@ Feature: The per-artifact pack writes answer each refusal they declare
       schema_version: '1.0'
       id: B
       title: B
-      intent: A directive of the built-in pack
+      intent: A directive of the pack
       enforcement: required
       """
     When I GET "/info"
@@ -232,13 +232,11 @@ Feature: The per-artifact pack writes answer each refusal they declare
       """
       <body>
       """
-    Then the response status is 409
-    And the problem code is "registration_conflict"
+    Then the response status is <core>
     When I GET "/info"
-    Then the field "sourceFingerprint" of the response body is the remembered one
-    When I GET "/packs/core/artifacts/directive/B"
+    Then the field "sourceFingerprint" of the response body differs from the remembered one
+    When I GET "/packs/core/artifacts/<written>"
     Then the response status is 200
-    And the field at "/directive/intent" is "A directive of the built-in pack"
     When I send <method> "/packs/qa/artifacts/<path>" as JSON with the body:
       """
       <body>
@@ -246,20 +244,21 @@ Feature: The per-artifact pack writes answer each refusal they declare
     Then the response status is 201
 
     Examples:
-      | operation              | method | path         | body                                                                                                                  |
-      | registerPackDirective  | POST   | directive    | {"id": "N", "schemaVersion": "1.0", "title": "N", "intent": "New", "enforcement": "required"}                       |
-      | putPackDirective       | PUT    | directive/N  | {"schemaVersion": "1.0", "title": "N", "intent": "New", "enforcement": "required"}                                  |
-      | putPackDirective       | PUT    | directive/B  | {"schemaVersion": "1.0", "title": "B", "intent": "Reworded", "enforcement": "required"}                             |
-      | registerPackParadigm   | POST   | paradigm     | {"id": "n", "schemaVersion": "1.0", "name": "N", "summary": "New"}                                                  |
-      | putPackParadigm        | PUT    | paradigm/n   | {"schemaVersion": "1.0", "name": "N", "summary": "New"}                                                             |
-      | registerPackStyleguide | POST   | styleguide   | {"id": "n", "schemaVersion": "1.0", "title": "N", "scope": "code", "principles": [{"name": "New", "description": "New."}]} |
-      | putPackStyleguide      | PUT    | styleguide/n | {"schemaVersion": "1.0", "title": "N", "scope": "code", "principles": [{"name": "New", "description": "New."}]}     |
-      | registerPackToolguide  | POST   | toolguide    | {"id": "n", "schemaVersion": "1.0", "tool": "n", "title": "N", "guide": "## Overview\\n\\nNew.", "summary": "New."}  |
-      | putPackToolguide       | PUT    | toolguide/n  | {"schemaVersion": "1.0", "tool": "n", "title": "N", "guide": "## Overview\\n\\nNew.", "summary": "New."}             |
+      | operation              | method | path         | written      | core | body                                                                                                                  |
+      | registerPackDirective  | POST   | directive    | directive/N  | 201  | {"id": "N", "schemaVersion": "1.0", "title": "N", "intent": "New", "enforcement": "required"}                       |
+      | putPackDirective       | PUT    | directive/N  | directive/N  | 201  | {"schemaVersion": "1.0", "title": "N", "intent": "New", "enforcement": "required"}                                  |
+      | putPackDirective       | PUT    | directive/B  | directive/B  | 200  | {"schemaVersion": "1.0", "title": "B", "intent": "Reworded", "enforcement": "required"}                             |
+      | registerPackParadigm   | POST   | paradigm     | paradigm/n   | 201  | {"id": "n", "schemaVersion": "1.0", "name": "N", "summary": "New"}                                                  |
+      | putPackParadigm        | PUT    | paradigm/n   | paradigm/n   | 201  | {"schemaVersion": "1.0", "name": "N", "summary": "New"}                                                             |
+      | registerPackStyleguide | POST   | styleguide   | styleguide/n | 201  | {"id": "n", "schemaVersion": "1.0", "title": "N", "scope": "code", "principles": [{"name": "New", "description": "New."}]} |
+      | putPackStyleguide      | PUT    | styleguide/n | styleguide/n | 201  | {"schemaVersion": "1.0", "title": "N", "scope": "code", "principles": [{"name": "New", "description": "New."}]}     |
+      | registerPackToolguide  | POST   | toolguide    | toolguide/n  | 201  | {"id": "n", "schemaVersion": "1.0", "tool": "n", "title": "N", "guide": "## Overview\\n\\nNew.", "summary": "New."}  |
+      | putPackToolguide       | PUT    | toolguide/n  | toolguide/n  | 201  | {"schemaVersion": "1.0", "tool": "n", "title": "N", "guide": "## Overview\\n\\nNew.", "summary": "New."}             |
 
-  # ADR-0065 D3, for the relationship write and both DELETEs: the built-in pack keeps its edge and its artifact, and the
-  # same writes on the org pack qa are the control.
-  Scenario: putPackRelationship, deletePackRelationship and deletePackArtifact on a built-in pack are 409 registration_conflict and change nothing, and on qa they are done
+  # The relationship write and both DELETEs into a pack that declares pack_level built-in are done as on the org pack
+  # qa: the edge replaces the one registered in its slot (the same unordered pair), it is removed, and the artifact is
+  # removed.
+  Scenario: putPackRelationship, deletePackRelationship and deletePackArtifact on a pack that declares pack_level built-in are done, as on qa
     Given the built-in pack "core" with the file "pack.yaml":
       """
       schema_version: "1.0"
@@ -274,7 +273,7 @@ Feature: The per-artifact pack writes answer each refusal they declare
       schema_version: '1.0'
       id: B
       title: B
-      intent: The source of the built-in pack's edge
+      intent: The source of the pack's edge
       enforcement: required
       """
     And the built-in pack "core" with the file "directives/C.directive.yaml":
@@ -282,7 +281,7 @@ Feature: The per-artifact pack writes answer each refusal they declare
       schema_version: '1.0'
       id: C
       title: C
-      intent: The target of the built-in pack's edge
+      intent: The target of the pack's edge
       enforcement: required
       """
     And the built-in pack "core" with the file "registered.graph.yaml":
@@ -300,25 +299,21 @@ Feature: The per-artifact pack writes answer each refusal they declare
         target: directive:C
         relation: requires
       """
-    When I GET "/info"
-    And I remember the field "sourceFingerprint" of the response body
-    And I PUT "/packs/core/relationships" with If-Match "*" and the body:
+    When I PUT "/packs/core/relationships" with If-Match "*" and the body:
       """
       {"from": "directive:C", "to": "directive:B", "type": "suggests"}
       """
-    Then the response status is 409
-    And the problem code is "registration_conflict"
-    When I DELETE "/packs/core/relationships?from=directive:B&to=directive:C" with the header "If-Match": "*"
-    Then the response status is 409
-    And the problem code is "registration_conflict"
-    When I DELETE "/packs/core/artifacts/directive/B" with the header "If-Match": "*"
-    Then the response status is 409
-    And the problem code is "registration_conflict"
-    When I GET "/info"
-    Then the field "sourceFingerprint" of the response body is the remembered one
-    When I GET "/packs/core/artifacts/directive/B/references"
     Then the response status is 200
-    And the field at "/items/0/urn" is "directive:C"
+    When I GET "/packs/core/artifacts/directive/C/references"
+    Then the field at "/items/0/urn" is "directive:B"
+    When I DELETE "/packs/core/relationships?from=directive:C&to=directive:B" with the header "If-Match": "*"
+    Then the response status is 200
+    When I DELETE "/packs/core/artifacts/directive/B" with the header "If-Match": "*"
+    Then the response status is 200
+    When I GET "/packs/core/artifacts/directive/B"
+    Then the response status is 404
+    When I GET "/packs/core/artifacts/directive/C"
+    Then the response status is 200
     When I PUT "/packs/qa/relationships" with If-Match "*" and the body:
       """
       {"from": "directive:D", "to": "directive:E", "type": "requires"}
@@ -329,10 +324,8 @@ Feature: The per-artifact pack writes answer each refusal they declare
     When I DELETE "/packs/qa/artifacts/directive/E" with the header "If-Match": "*"
     Then the response status is 200
 
-  # ADR-0065 D3: with If-Match * the precondition holds, and a write into a built-in pack is refused 409
-  # registration_conflict and writes nothing. Which refusal answers a request that would also be refused on other grounds
-  # (a stale If-Match, say) is not part of the contract, so no scenario pins it (K5 guidance, 2026-12-20).
-  Scenario: A write into a built-in pack with If-Match * is refused 409 registration_conflict and writes nothing
+  # With If-Match * the precondition holds, and a write into a pack that declares pack_level built-in is done.
+  Scenario: A write into a pack that declares pack_level built-in with If-Match * is done
     Given the built-in pack "core" with the file "pack.yaml":
       """
       schema_version: "1.0"
@@ -347,22 +340,20 @@ Feature: The per-artifact pack writes answer each refusal they declare
       schema_version: '1.0'
       id: B
       title: B
-      intent: A directive of the built-in pack
+      intent: A directive of the pack
       enforcement: required
       """
-    When I GET "/info"
-    And I remember the field "sourceFingerprint" of the response body
-    And I PUT "/packs/core/artifacts/directive/B" with If-Match "*" and the body:
+    When I PUT "/packs/core/artifacts/directive/B" with If-Match "*" and the body:
       """
       {"schemaVersion": "1.0", "title": "B", "intent": "Reworded", "enforcement": "required"}
       """
-    Then the response status is 409
-    And the problem code is "registration_conflict"
+    Then the response status is 200
+    When I GET "/packs/core/artifacts/directive/B"
+    Then the field at "/directive/intent" is "Reworded"
     When I DELETE "/packs/core/artifacts/directive/B" with the header "If-Match": "*"
-    Then the response status is 409
-    And the problem code is "registration_conflict"
-    When I GET "/info"
-    Then the field "sourceFingerprint" of the response body is the remembered one
+    Then the response status is 200
+    When I GET "/packs/core/artifacts/directive/B"
+    Then the response status is 404
 
   Scenario Outline: <operation> with a list sent as null is 422 validation_failed, and without it the artifact is registered
     When I POST "/packs/qa/artifacts/<kind>" as JSON with the body:

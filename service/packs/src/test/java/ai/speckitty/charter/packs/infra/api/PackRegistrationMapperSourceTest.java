@@ -44,7 +44,6 @@ class PackRegistrationMapperSourceTest {
                         "acme",
                         Optional.of(PackLevel.ORG),
                         Optional.empty()),
-                PackLevel.ORG,
                 PackRevision.compute(List.of("x")),
                 ImpactCheck.Notices.NONE,
                 List.of(),

@@ -9,7 +9,6 @@ import ai.speckitty.charter.api.model.PackRegistrationStatus;
 import ai.speckitty.charter.api.model.PackSourceRecord;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.packs.application.PackDocumentQuery;
 import ai.speckitty.charter.packs.application.PackRegistrationService;
@@ -110,7 +109,6 @@ final class PackRegistrationMapper {
         PackRegistration body = stored(
                 outcome.pack().value(),
                 outcome.descriptor(),
-                outcome.level(),
                 outcome.revision(),
                 outcome.hasDocument(),
                 registrationOf(outcome));
@@ -176,7 +174,6 @@ final class PackRegistrationMapper {
         return stored(
                 summary.pack().value(),
                 summary.descriptor(),
-                summary.level(),
                 summary.revision(),
                 summary.hasDocument(),
                 summary.registration());
@@ -198,7 +195,6 @@ final class PackRegistrationMapper {
     private PackRegistration stored(
             String packId,
             PackDescriptor descriptor,
-            PackLevel level,
             PackRevision revision,
             boolean hasDocument,
             RegistrationState registration) {
@@ -214,7 +210,6 @@ final class PackRegistrationMapper {
                 descriptor.packId(),
                 descriptor.name(),
                 descriptor.packVersion(),
-                PackRegistration.LevelEnum.fromValue(level.token()),
                 revision.token(),
                 PackRegistration.RegistrationStateEnum.fromValue(
                         registration.state().token()),

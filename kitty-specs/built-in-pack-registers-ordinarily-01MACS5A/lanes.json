@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "mission_slug": "built-in-pack-registers-ordinarily-01MACS5A",
+  "mission_id": "01MACS5AY2D343KAP3ZNTXWJZZ",
+  "mission_branch": "kitty/mission-built-in-pack-registers-ordinarily-01MACS5A",
+  "target_branch": "feat/keystone-s1-retire-level-guard",
+  "lanes": [
+    {
+      "lane_id": "lane-a",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "contracts/charter/changes/2026-12-21-the-registration-result-answers-no-level.md",
+        "contracts/charter/examples/PackRegistration.modified.yaml",
+        "contracts/charter/examples/PackRegistration.stored.yaml",
+        "contracts/charter/examples/PackRegistrationStatus.dry-run.yaml",
+        "contracts/charter/examples/PackRegistrationStatus.restored.yaml",
+        "contracts/charter/examples/PackRegistrationStatus.succeeded.yaml",
+        "contracts/charter/paths/packs_packId.yaml",
+        "contracts/charter/paths/packs_packId_artifacts_directive.yaml",
+        "contracts/charter/paths/packs_packId_artifacts_directive_artifactId.yaml",
+        "contracts/charter/paths/packs_packId_artifacts_kind_artifactId.yaml",
+        "contracts/charter/paths/packs_packId_artifacts_paradigm.yaml",
+        "contracts/charter/paths/packs_packId_artifacts_paradigm_artifactId.yaml",
+        "contracts/charter/paths/packs_packId_artifacts_styleguide.yaml",
+        "contracts/charter/paths/packs_packId_artifacts_styleguide_artifactId.yaml",
+        "contracts/charter/paths/packs_packId_artifacts_toolguide.yaml",
+        "contracts/charter/paths/packs_packId_artifacts_toolguide_artifactId.yaml",
+        "contracts/charter/paths/packs_packId_relationships.yaml",
+        "contracts/charter/scenarios/pack-write-refusals.feature",
+        "contracts/charter/scenarios/registration/pack-uninstall.feature",
+        "contracts/charter/scenarios/registration/whole-pack-registration.feature",
+        "contracts/charter/schemas/CharterRefusalCode.yaml",
+        "contracts/charter/schemas/PackRegistration.yaml",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/application/PackMutabilityPolicy.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/application/PackRegistrationService.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/application/PackRemovalStore.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/application/PackUninstallService.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/application/WholePackWriteStore.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/domain/MutabilityCheck.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/domain/ReadOnlyLevel.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/api/PackRegistrationMapper.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/CommitStorePackWriteStore.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/PackCommitStore.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/application/PackRegistrationServiceTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/application/PackUninstallServiceTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/domain/PackMutabilityPolicyTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/infra/api/PackRegistrationMapper*Test.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/infra/storage/LinkedPackDomainWritesTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/infra/storage/PackCommitStoreTest.java"
+      ],
+      "predicted_surfaces": [
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-b",
+      "wp_ids": [
+        "WP02"
+      ],
+      "write_scope": [
+        "contracts/charter/changes/2026-12-21-the-pack-level-decides-no-write-or-read.md",
+        "contracts/charter/paths/packs_packId_doc.yaml",
+        "contracts/charter/responses/PackDocumentNotFound.yaml",
+        "contracts/charter/scenarios/pack-document.feature",
+        "contracts/charter/scenarios/registration/foundation-packs-register-ordinarily.feature",
+        "contracts/charter/scenarios/registration/registration-state.feature",
+        "contracts/charter/schemas/OfferingPack.yaml",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/application/PackDocumentQuery.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/application/PackSummaryQuery.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/application/DownstreamLockOverSourceTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/application/PackDocumentQueryTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/application/PackSummaryQueryTest.java"
+      ],
+      "predicted_surfaces": [
+        "artifact-rendering",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-c",
+      "wp_ids": [
+        "WP03"
+      ],
+      "write_scope": [
+        "docs/adr/0065-pack-registration-replaces-the-whole-pack.md",
+        "docs/adr/0081-pack-uninstall-and-the-version-order.md",
+        "docs/adr/0093-a-stored-pack-says-whether-it-is-the-content-recorded-for-its-version.md",
+        "docs/adr/0094-the-pack-level-decides-no-write-registration-or-read.md",
+        "docs/architecture/composition-and-activation-rules.md",
+        "docs/changelog/2026-12-21-the-pack-level-decides-no-write-registration-or-read.md",
+        "docs/development/http-status-codes.md",
+        "docs/guides/compose-packs.md",
+        "docs/guides/run-the-service.md",
+        "docs/plans/engineering-notes/keystone-architectural-coherence-2026-12-20.md"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-b"
+      ],
+      "parallel_group": 2
+    }
+  ],
+  "computed_at": "2026-12-21T18:13:35.802127+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "9fbba904319e2dfbc8944a8bef0e69ac3e147d01"
+}

@@ -208,8 +208,9 @@ public interface PackRemovalStore extends PackRevisions {
     void removeWhole(PackIdentifier pack);
 
     /**
-     * Refuses a pack that {@link #removeWhole} would not remove: one in a read-only location, or a linked pack (ADR-0081
-     * P9). A removal judges it before its revision, so a dry run answers it too.
+     * Refuses a pack that {@link #removeWhole} would not remove: one in a read-only location, a pack domain linked from
+     * outside the configuration root included, or a linked pack (ADR-0081 P9, D8). A removal judges it before its
+     * revision, so a dry run answers it too.
      *
      * @param pack the pack's identity
      * @throws ai.speckitty.charter.kernel.domain.CharterRefusal {@code registration_conflict}

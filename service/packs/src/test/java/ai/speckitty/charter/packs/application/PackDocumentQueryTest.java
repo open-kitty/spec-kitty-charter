@@ -86,13 +86,17 @@ class PackDocumentQueryTest {
     }
 
     @Test
-    void aBuiltInPackIsNotFoundBecauseItIsReadOnlyAndHasNoRegistrationSummary() {
-        assertThatThrownBy(() -> query.document("built-in-pack"))
-                .isInstanceOfSatisfying(CharterRefusal.class, refusal -> {
-                    assertThat(refusal.code()).isEqualTo(RefusalCode.PACK_NOT_FOUND);
-                    assertThat(refusal.getMessage()).contains("built-in");
-                });
-        verifyNoInteractions(documents);
+    void theDocumentOfAPackThatDeclaresTheBuiltInLevelIsReadAsEveryPacksIs() {
+        // ADR-0094: the level decides no read.
+        when(descriptors.get(BUILT_IN)).thenReturn(mock(PackDescriptor.class));
+        when(revisions.currentRevision(BUILT_IN)).thenReturn(REVISION);
+        when(documents.document(BUILT_IN)).thenReturn(Optional.of(DOCUMENT));
+
+        var verified = query.document("built-in-pack");
+
+        assertThat(verified.value().pack()).isEqualTo(BUILT_IN);
+        assertThat(verified.value().document()).isEqualTo(DOCUMENT);
+        assertThat(verified.value().revision()).isEqualTo(REVISION);
     }
 
     @Test

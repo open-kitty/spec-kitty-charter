@@ -3,7 +3,7 @@ title: "ADR-0093: A stored pack says whether it is the content recorded for its 
 description: "Accepted (R1–R5, ruling C; ruling (b)); DC1–DC7 open review items. A pack's registrationState is derived on read; its recorded content restores; granular writes answer notices."
 doc_status: active
 updated: 2026-12-21T00:00:00Z
-decision_status: Accepted
+decision_status: Accepted; decision 1's reference to #773 re-pointed and decision 7 noted 2026-12-21 (ADR-0094)
 decision_date: '2026-12-21'
 type: ADR
 kind: ADR
@@ -13,6 +13,7 @@ related:
   - adr/0012-pack-mutability-policy
   - adr/0030-removal-is-distinct-from-deactivation
   - adr/0022-contract-versions-start-at-0-x
+  - adr/0094-the-pack-level-decides-no-write-registration-or-read
 audience:
   - profile: contract-consumer
     guidance_text: Read this for what registrationState and registeredRevision say, how a modified pack is restored, and what the granular writes now answer.
@@ -95,8 +96,10 @@ records. The design is `kitty-specs/pack-modified-since-registered-01MABJMV/desi
      the version, at a registration or before its first write to a pack placed as files. It is not a claim about
      where the content came from.
    - **It is closed to release proof.** None of its three values says, or will say, that a pack is the upstream
-     release. Proving that is [#773](https://github.com/open-kitty/spec-kitty-charter/issues/773), which the ruling
-     defers ("Proving the upstream release (#773 digest) waits").
+     release. Proving that is an open decision in Wayfinder's
+     [open decisions](https://github.com/open-kitty/wayfinder/blob/main/docs/plans/open-decisions.md#provisioning-the-foundation-pack-and-product-composition) ("Still open on pack composition"), which the ruling defers ("Proving the upstream release
+     (#773 digest) waits"). *(Re-pointed 2026-12-21, ADR-0094's DC9: this read "Proving that is
+     [#773](https://github.com/open-kitty/spec-kitty-charter/issues/773)"; #773 closes with ADR-0094.)*
    - **It is not Q8's authored-against version.** Keystone ruling Q8 asks a dependent to declare the source pack and
      the version it depends on, the version the dependent was authored against. That is a fact a dependent declares
      about its source. `registrationState` is a fact the service observed about one stored pack. Neither stands in for
@@ -153,6 +156,9 @@ records. The design is `kitty-specs/pack-modified-since-registered-01MABJMV/desi
      needs no escalation.
 7. **Out of scope.** Retiring #818's level guard, the Architect's rulings A and B, Wayfinder #120 gaps 4 and 5, and
    #773's proof of the upstream release.
+   *(Noted 2026-12-21: [ADR-0094](/adr/0094-the-pack-level-decides-no-write-registration-or-read/) retires #818's
+   level guard, in Keystone step S1. The proof of the upstream release stays open, tracked in Wayfinder's
+   [open decisions](https://github.com/open-kitty/wayfinder/blob/main/docs/plans/open-decisions.md#provisioning-the-foundation-pack-and-product-composition).)*
 
 The contract follows (ADR-0022, 0.x): the states, the notices and the report of the replaced pack are `### Added`;
 the restore and the prose are `### Changed`; the two `DELETE`s' `200` is `### Breaking`. The packs contract is
