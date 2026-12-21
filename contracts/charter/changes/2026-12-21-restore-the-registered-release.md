@@ -21,7 +21,8 @@
   - a registration at the stored version with content other than the stored one, which `409
     pack_version_conflict` answered: whether it restores is read from the history before the version order;
   - a `deletePack` of a pack whose own files cannot be read, which was removed;
-  - a per-artifact or relationship write, which did not read the history: it records the baseline before the write.
+  - a per-artifact or relationship write, `deletePackArtifact` and `deletePackRelationship` among them, which did not
+    read the history: it records the baseline before the write.
 
   Nothing is written in any of them.
 - The `getPack` description states that its `ETag`, the revision, does not cover `registrationState` or
