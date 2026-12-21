@@ -1,0 +1,7 @@
+{"event": "started", "invocation_id": "01MAD23W4JA9T6C1VX6QR1KKFN", "profile_id": "curator-carla", "action": "classify", "request_text": "Upgrade the docs site from @open-kitty/doc-toolkit 0.8.2 to 0.9.0 (bump doc-toolkit, astro, Node; adopt relevant 0.8.3-0.9.0 features; stop at a draft PR)", "actor": "claude", "mode_of_work": "task_execution", "governance_context_hash": "682c7c5944551782", "governance_context_available": true, "router_confidence": "domain_keyword", "started_at": "2026-12-21T19:44:07.003594+00:00"}
+{"event": "completed", "invocation_id": "01MAD23W4JA9T6C1VX6QR1KKFN", "completed_at": "2026-12-21T20:23:17.612870+00:00", "outcome": "done", "closed_by": "agent"}
+{"event": "artifact_link", "invocation_id": "01MAD23W4JA9T6C1VX6QR1KKFN", "at": "2026-12-21T20:23:17.619811+00:00", "kind": "artifact", "ref": "site/package.json"}
+{"event": "artifact_link", "invocation_id": "01MAD23W4JA9T6C1VX6QR1KKFN", "at": "2026-12-21T20:23:17.621699+00:00", "kind": "artifact", "ref": "site/astro.config.mjs"}
+{"event": "artifact_link", "invocation_id": "01MAD23W4JA9T6C1VX6QR1KKFN", "at": "2026-12-21T20:23:17.623642+00:00", "kind": "artifact", "ref": "site/src/llms-preamble.md"}
+{"event": "artifact_link", "invocation_id": "01MAD23W4JA9T6C1VX6QR1KKFN", "at": "2026-12-21T20:23:17.625272+00:00", "kind": "artifact", "ref": "docs/changelog/2026-12-21-docsite-doc-toolkit-0-9-0.md"}
+{"event": "commit_link", "invocation_id": "01MAD23W4JA9T6C1VX6QR1KKFN", "at": "2026-12-21T20:23:17.626691+00:00", "sha": "3affd32936743429968f5efca3bff2013ce3d274"}
