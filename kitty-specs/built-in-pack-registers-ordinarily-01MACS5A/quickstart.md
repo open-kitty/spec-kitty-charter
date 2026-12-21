@@ -10,5 +10,5 @@
    the pack reads `registered` again.
 5. **Remove it.** `DELETE /packs/built-in` with `If-Match`: `204` when nothing depends on it, `409
    pack_has_dependents` while a pack or an activation does.
-6. **A pack the service does not own** (linked from outside the configuration root, or outside the writable root) is
+6. **A pack the service does not own** (linked from outside the configuration root, in a pack domain linked out, or outside the writable root) is
    refused on every write path, whatever its level, as before.

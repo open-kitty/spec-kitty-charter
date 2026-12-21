@@ -3,10 +3,11 @@
 **Branch**: `feat/keystone-s1-retire-level-guard` (planning on `kitty/mission-built-in-pack-registers-ordinarily-01MACS5A`) | **Date**: 2026-12-21 | **Spec**: [spec.md](spec.md) | **Design**: [design.md](design.md)
 **Input**: Mission specification from `kitty-specs/built-in-pack-registers-ordinarily-01MACS5A/spec.md`
 
-**Planning answers.** The design is the engineering alignment. The rulings fix R1 to R7 (design §0): the Architect's
-ruling C ("then #818's level guard is retired") with the evaluation it accepts (the read-only-location check stays),
-Keystone D3, and dispositions Q2 to Q4. Charter's own calls, DC1 to DC10, are put to the dispatcher, the Architect and
-the Operator in design §11 and are not yet answered. Tasks wait for those answers.
+**Planning answers.** The design is the engineering alignment, revised after two independent reviews (design §14).
+The rulings fix R1 and R4 to R7 (design §0): the Architect's ruling C ("then #818's level guard is retired"), Keystone
+D3, and dispositions Q2 to Q4. R2 (the read-only-location check stays) and R3 (the order) are Charter's readings. Charter's
+own calls, DC1 to DC12, are put to the dispatcher, the Architect and the Operator in design §11 and are not yet
+answered. Tasks wait for those answers.
 
 ## Summary
 
@@ -14,9 +15,11 @@ the Operator in design §11 and are not yet answered. Tasks wait for those answe
   A built-in pack is registered, replaced, written per artifact and removed like any pack.
 - **Lift the read refusal.** `getPack` and `getPackDocument` answer a built-in pack, with ADR-0093's
   `registrationState`. `PackRegistration.level` admits `built-in`.
-- **Keep the storage check.** The three read-only-location checks (registration, commit, removal) are unchanged.
+- **Keep the storage check, and close its gap.** The three read-only-location checks keep their codes. The create and
+  the removal also consult the read-only rule of a pack domain linked from outside the configuration root (#285),
+  which today only the level guard covers for `deletePack` of a built-in pack (design §3.3).
 - **Integrity.** Unchanged; it never read the level (design §4).
-- **Records.** A new ADR (provisionally ADR-0094) supersedes ADR-0065 D3's read-only rule and the operator decision
+- **Records.** A new ADR, ADR-0094, supersedes ADR-0065 D3's read-only rule and the operator decision
   `DM-01M6R1GQYFZ6Q6DFSWNDVTE9X1`, and amends ADR-0081 D8.
 
 ## Technical Context
@@ -53,7 +56,7 @@ the Operator in design §11 and are not yet answered. Tasks wait for those answe
 | Proportionate adversarial review at the plan point and before merge | Plan point: design §14. Before merge: an in-session review sized to a contract change with one Breaking item and a removed guard |
 | Purpose before proxy | Each change traces to a ruling (design §0); nothing is added to stand in for the guard (DC7) |
 | Mutation testing is targeted (ADR-0062) | Optional, on `PackSummaryQuery`, `PackUninstallService` and `PackMutabilityPolicy`, survivors triaged; no score asked |
-| ADR number chosen against `main` and open PRs | Provisional ADR-0094; S2 also names it provisionally (design §8.1) |
+| ADR number chosen against `main` and open PRs | S1 lands first and takes ADR-0094; S2's moves to ADR-0095 (design §8.1); confirmed when written |
 | Issues | Nothing filed; #773 per design §11 DC9 |
 
 No violations, so Complexity Tracking is not needed.
@@ -83,6 +86,7 @@ service/packs/.../application/PackMutabilityPolicy.java                       # 
 service/packs/.../application/PackRegistrationService.java                    # the call
 service/packs/.../application/PackUninstallService.java                       # the call, javadoc
 service/packs/.../application/PackSummaryQuery.java, PackDocumentQuery.java   # the read refusal, javadoc
+service/packs/.../infra/storage/CommitStorePackWriteStore.java, PackCommitStore.java  # the domain-link fix
 contracts/charter/schemas/PackRegistration.yaml                               # level -> PackLevel
 contracts/charter/schemas/CharterRefusalCode.yaml, OfferingPack.yaml          # prose
 contracts/charter/paths/packs_packId*.yaml, responses/PackDocumentNotFound.yaml   # prose
@@ -114,8 +118,10 @@ docs/plans/engineering-notes/keystone-architectural-coherence-2026-12-20.md   # 
 
 - **Purpose:** no write path refuses by level; the storage check stays.
 - **Relevant requirements:** FR-001 to FR-003, FR-005 to FR-009.
-- **Affected surfaces:** `ReadOnlyLevel` and its three calls; the javadocs; `PackRegistration.level`; the write
-  paths' prose; the `### Breaking` fragment; three feature files; the storage-check tests at the built-in level.
+- **Affected surfaces:** `ReadOnlyLevel` and its three calls; the javadocs; the domain-link fix in
+  `CommitStorePackWriteStore.requireRemovableEntry` / `removeWhole` and `PackCommitStore.requireWritableLocation` /
+  `create`, with its tests; `PackRegistration.level`; the write paths' prose; the `### Breaking` fragment; three
+  feature files; the storage-check tests at the built-in level; the switch-gate report.
 - **Sequencing:** first. WP02 needs the enum.
 
 ### IC-02: The reads and the journey (WP02)
@@ -123,15 +129,16 @@ docs/plans/engineering-notes/keystone-architectural-coherence-2026-12-20.md   # 
 - **Purpose:** no read hides a pack by its level; the #773 journey and the integrity pair are pinned.
 - **Relevant requirements:** FR-004, FR-007, FR-009.
 - **Affected surfaces:** `PackSummaryQuery.stored`; the read prose; the `### Changed` fragment; two feature files;
-  the new `built-in-pack-registration.feature`.
+  the new `built-in-pack-registration.feature` (the #773 and the placed-pack journeys); the downstream-lock test.
 - **Sequencing:** after WP01.
 
 ### IC-03: Records and docs (WP03)
 
 - **Purpose:** no record says a built-in pack is read-only; the ruled points and the design calls are kept apart.
 - **Relevant requirements:** FR-010, FR-011.
-- **Affected surfaces:** ADR-0094; notes on ADR-0065, ADR-0081, ADR-0093; G1; the guides; the status-code reference;
-  the release changelog entry; one line in Keystone §15.
+- **Affected surfaces:** ADR-0094 (with the open read-only offering); notes on ADR-0065, ADR-0081, ADR-0093 (the #773
+  re-pointing); G1; the guides; the status-code reference; the release changelog entry; Keystone §15 (S1 done, and
+  "Still waiting"); a draft Wayfinder note in `research/`.
 - **Sequencing:** last, for the wording.
 
 ## Delivery

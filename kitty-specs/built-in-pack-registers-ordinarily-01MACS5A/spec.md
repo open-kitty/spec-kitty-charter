@@ -11,8 +11,8 @@ ADR-0093) has landed. Design: [design.md](design.md).
 ## Intent Summary
 
 The commission is the confirmed intent: it names the objective, the rulings, the scope and what stays. So discovery
-ran in brief-intake mode, with no further question. The rulings fix the points R1 to R7 (design §0). The design's own
-choices (DC1 to DC10) go to the dispatcher, the Architect and the Operator at the plan point (design §11), not to a
+ran in brief-intake mode, with no further question. The rulings fix R1 and R4 to R7; R2 and R3 are Charter's readings
+(design §0). The design's own choices (DC1 to DC12) go to the dispatcher, the Architect and the Operator at the plan point (design §11), not to a
 discovery interview.
 
 - **Primary actor:** an operator or a product installer that provisions packs, such as the foundation pack, through
@@ -86,6 +86,11 @@ activation's packs.
 3. **Given** a built-in pack with an artifact its own `policy.yaml` locks, **When** the pack itself writes that
    artifact, **Then** the write is allowed, as for any pack (a pack's own policy never binds it, B8); **and when** a
    pack built on it overrides that artifact, **Then** that is still refused, by the lock (Q3).
+4. **Given** an org pack that locks an artifact of the built-in pack it builds on, **When** the built-in pack's copy is
+   written, **Then** the write is allowed and the notices name the affected activations; the org pack's dependents
+   still cannot override it (design §4, DC12, for the Architect).
+5. **Given** a built-in pack placed as files, reading `unrecorded`, **When** a granular write changes it, **Then** it
+   reads `modified`; **and when** the same files are uploaded at the same version, **Then** it reads `registered`.
 
 ### User Story 3: an operator removes a built-in pack (Priority: P2)
 
@@ -121,10 +126,15 @@ by the storage check, with the storage check's own answer and detail, and nothin
 2. **Given** a built-in pack linked from outside the configuration root, **When** a per-artifact write targets it,
    **Then** it is refused by the storage check (`500 pack_unreadable`, "read-only through the service"), and nothing
    is written.
-3. **Given** the same packs at the org level, **Then** every answer is the same: the check does not read the level.
+3. **Given** a pack domain that is itself a link to a directory outside the configuration root, **When** a pack in it
+   is removed or a new pack is created in it, **Then** it is refused by the storage check, and nothing outside the
+   configuration root is written or deleted.
+4. **Given** the same packs at the org level, **Then** every answer is the same: the check does not read the level.
 
 ### Edge Cases
 
+- **Where built-in packs sit by default:** in the writable `<config-root>/packs`, so no storage check applies and
+  every lifted refusal is visible (design §3.1).
 - **A pack placed as files that declares `built-in`:** it reads `unrecorded` until its first service write, which
   records its baseline (ADR-0093 decision 2), as any placed pack.
 - **A registration that declares `built-in` over a stored org pack:** refused `422` by the identity check (a replace
@@ -145,7 +155,7 @@ by the storage check, with the storage check's own answer and detail, and nothin
 | FR-003 | Removal ignores the level | As an operator, I want `DELETE /packs/{packId}` of a built-in pack judged exactly as for any pack (dependents, compose, location), so that a built-in pack can be uninstalled. | High | Open | build | no |
 | FR-004 | Reads ignore the level | As a client, I want `getPack` and `getPackDocument` to answer a built-in pack as any pack, with its level, revision and registration state, so that no read hides a pack by its level. | High | Open | build | no |
 | FR-005 | The level is answered on the pack read | As a client, I want `PackRegistration.level` to admit `built-in`, so that the read and the registration result can name a built-in pack. | High | Open | build | no |
-| FR-006 | The storage check stays | As a deployer, I want a pack in a read-only location refused by the storage check on every write path, with today's codes and details, at every level, so that the service never writes a directory it does not own. | High | Open | ratchet | yes |
+| FR-006 | The storage check holds on every path | As a deployer, I want a pack in a read-only location refused by the storage check on every write path, with today's codes and details, at every level, so that the service never writes a directory it does not own. That includes a pack in a pack domain linked from outside the configuration root, which the create and the removal do not check today (design §3.3). | High | Open | build | no |
 | FR-007 | Integrity is unchanged | As a pack author, I want my `locked` and `extendable` artifacts protected from the packs built on mine exactly as today, so that retiring the level guard changes no integrity guarantee (Q3). | High | Open | ratchet | yes |
 | FR-008 | The guard is gone, not hidden | As a maintainer, I want `ReadOnlyLevel` and every call to it deleted, with no replacement rule keyed on the level, so that no write or read path can refuse by level. | High | Open | build | no |
 | FR-009 | Contract and scenarios follow | As a consumer, I want the contract's prose, the changed enum, the scenarios and the changelog fragments to describe the new behaviour, and to say that rc.7's "a built-in pack changes only by replacing its files" no longer holds, so that a generated client and a reader learn it from the contract (ADR-0022). | High | Open | build | no |
@@ -166,7 +176,7 @@ by the storage check, with the storage check's own answer and detail, and nothin
 
 | ID | Title | Constraint | Category | Priority | Status |
 |----|-------|------------|----------|----------|--------|
-| C-001 | Rulings | The ruled points R1 to R7 (design §0) are fixed. Charter's design calls DC1 to DC10 await the answers of design §11, and stay open review items for the pre-merge review. | Governance | High | Open |
+| C-001 | Rulings | The ruled points R1 and R4 to R7 (design §0) are fixed; R2 and R3 are Charter's readings. Charter's design calls DC1 to DC12 await the answers of design §11, and stay open review items for the pre-merge review. | Governance | High | Open |
 | C-002 | The storage check stays | ADR-0081's read-only-location check (D8, P9) and ADR-0038's read-only link rule are unchanged, in code, code and detail. | Technical | High | Open |
 | C-003 | Out of scope | Composition and precedence by level, `pack_level_violation`, `PackLevel` itself (S2); #773's proof of the upstream release (waits, dialog Q7); first-start provisioning (#773 option 3); a renamed level (#773 option 2); a non-level read-only marker. | Business | High | Open |
 | C-004 | Canonical model | One behaviour, no transition flag and no legacy reader. Tests and examples carry the canonical shape; a refusal test stays only where it tests a refusal that remains. | Technical | High | Open |
@@ -189,9 +199,9 @@ by the storage check, with the storage check's own answer and detail, and nothin
   request on an org pack. — [build] · no-op passable: no
 - **SC-002**: The foundation journey of #773 (a built-in pack registered from an archive into an empty root, then an
   org pack that depends on it) passes in 1 contract scenario. — [build] · no-op passable: no
-- **SC-003**: A pack in a read-only location is refused on 3 of 3 storage-checked paths (registration, granular write,
-  removal) at both the built-in and the org level, with the same code and detail as today. — [ratchet] · no-op
-  passable: yes
+- **SC-003**: A pack in a read-only location, a linked-out pack domain included, is refused on 4 of 4 write paths
+  (create, replace, granular write, removal) at both the built-in and the org level, with each path's code. — [build]
+  · no-op passable: no
 - **SC-004**: After one granular write to a built-in pack, 3 of 3 pack reads answer `modified`. — [build] · no-op
   passable: no
 - **SC-005**: 0 records in this repository's ADRs, guides, contract prose and status-code reference still say a
@@ -203,4 +213,7 @@ by the storage check, with the storage check's own answer and detail, and nothin
 - Open Packs needs no change: its seven built-in packs keep `pack_level: built-in`, and may now be registered.
 - Core reads pack YAML today and is unaffected until it reads the service. A client generated from this contract
   reads `built-in` in `PackRegistration.level`.
-- Issues: the PR refers to #773 and #818, and closes #773 if the Operator so answers (design §11). No issue is filed.
+- Issues: the PR refers to #773 and #818, and closes #773 if the Operator so answers (design §11 DC9), re-pointing its
+  references to Wayfinder's open decisions. #773's questions 4 and 5 go to Keystone §15 and "Not done". No issue is
+  filed.
+- Unserved after S1: no Charter-mediated read-only offering exists (design §11 DC7); it stays open.

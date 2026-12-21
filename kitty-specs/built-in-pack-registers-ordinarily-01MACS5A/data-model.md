@@ -17,6 +17,7 @@ unchanged in shape; they now apply to built-in packs through every read and writ
 |---|---|---|
 | `PackRegistration.level` (charter contract) | inline `enum: [org, project]`, "never built-in, which is read-only" | `$ref: PackLevel.yaml` (`built-in`, `org`, `project`); "on a replace it equals the stored pack's" stays |
 | `PackSummaryQuery.Summary` | never built for a built-in pack | built for every configured pack; `level` may be `BUILT_IN` |
+| `requireRemovableEntry` / `removeWhole`, `requireWritableLocation` / `create` (storage) | compare real paths only; a pack domain linked out of the configuration root passes | also consult `Locations.whyReadOnly` over the real directory, as `writableRealDirectory` does (design §3.3) |
 
 ## Unchanged, and relied on
 
