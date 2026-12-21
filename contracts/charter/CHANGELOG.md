@@ -9,11 +9,80 @@ here too.
 A contract change does not edit this file: it adds a fragment under `changes/`, which the release
 pull request assembles into the top version section (`changes/README.md`, ADR-0047).
 
-## 0.2.0-SNAPSHOT
+## 0.2.0-rc.7
 
-The work toward the next candidate (`0.2.0-rc.7`) or the final `0.2.0`, after the release candidate
-`0.2.0-rc.6`. What changes is recorded in the fragments under `changes/`, assembled here at
-release; the `### Breaking` of each candidate lists what it breaks against the one before.
+The seventh release candidate, cut together with the service release candidate `0.1.0-rc.7`, which bundles it and
+the packs contract `0.1.0-rc.4`, cut in the same pull request. It collects the 5 changes made since `0.2.0-rc.6`. The
+`### Breaking` below lists what breaks a consumer of `0.2.0-rc.6`. A client generated from `0.2.0-rc.6` or earlier
+does not read what this contract answers (an agent profile without `excluding`, a wrapper skill's structured
+`expandsTo`, a mission type's `requirementKinds`), so regenerate it from `0.2.0-rc.7`; a client generated from
+`0.2.0-rc.7` needs a service of `0.1.0-rc.7` or later. Like `0.2.0-rc.6`, its
+release publishes the Java client `charter-client-0.2.0-rc.7.jar` with its sources and the Python client
+`openkitty_charter_client-0.2.0rc7-py3-none-any.whl`, each with a `.sha256`.
+
+### Breaking
+
+- A built-in pack is read-only on every write, as ADR-0065 D3 decides: the per-artifact writes (`registerPack` and
+  `putPack` of a directive, a paradigm, a styleguide or a toolguide), `putPackRelationship`, `deletePackRelationship`
+  and `deletePackArtifact` now refuse a pack storage serves at the built-in level with `409 registration_conflict`
+  and write nothing, the answer the whole-pack registration and `deletePack` already gave. Before, only those two
+  refused it, so a built-in pack placed as files under the configuration root took piecemeal edits. Each operation
+  already declared `409` and the code; the descriptions of their `409` now name the case. No shape changes, and no
+  write into an org or project pack changes. A write that would
+  also be refused on other grounds (a missing or stale If-Match, an unknown pack, artifact or edge, invalid content) may be
+  answered with that refusal instead; which refusal answers is not part of the contract, and nothing is written either
+  way. A consumer that
+  changed a built-in pack's artifacts or registered edges through these writes stops doing so: a built-in pack changes
+  only by replacing its files where it is placed. The scenarios in `pack-write-refusals.feature` and
+  `registration/pack-uninstall.feature` pin it.
+
+- `AgentProfile.excluding` and the schemas `AgentProfileExcluding` and `AgentProfileFieldValues` are removed, with no
+  reader of the old shape. The field was recorded and never applied, and an enhancer that declared one was refused; a
+  specialization drops an inherited value by declaring the field without it (ADR-0078 decision 6). A pack whose agent
+  profile writes `excluding` is now refused as an unknown key (packs contract, `agent-profile.schema.json`), and
+  `profile_enhancement_drops_field` no longer names `excluding`. The Operator accepted the retirement on 2026-12-20
+  (Keystone decision D15; ADR-0078 decision 7 as amended). No compatibility path is kept. What it changes:
+  - **Generated clients.** A client generated from contract `0.2.0-rc.6` or earlier requires `AgentProfile.excluding`,
+    so it fails to parse any agent profile body a service on this contract answers. The contract stays on the 0.2
+    line, and a major.minor handshake does not tell the two apart: regenerate the client from this contract, or
+    upgrade to a client published with it.
+  - **Stored material.** A pack already stored with `excluding` on an agent profile no longer reads: re-register it
+    without the field. No profile on Open Packs main or in its released archives writes it.
+  - **Consumer qualification.** Core 4.0.0 is qualified only against Charter `service-v0.1.0-rc.6` with client
+    `0.2.0rc6`; this change is not part of that qualified pairing.
+
+- A wrapper skill's `expandsTo` (`SkillExpansion`) is a structured description of an invocation (#807; the
+  Architect's answers S2 and S3 of 2026-12-19, recorded in Wayfinder; mission
+  skill-kind-reconciliation-01MA6EVB). `target` (a `builtin:<name>` or `cli:spec-kitty <args>` string) and
+  `args` are removed. `expandsTo` now holds exactly one of `consumerCommand`, a command of the instrument that
+  consumes the skill, with an optional `instrument` naming that instrument, or `program`, any program; and
+  `arguments`, a list of opaque items, left out when the file writes none. Charter describes the invocation and does
+  not execute it; it states no placeholder syntax and keeps no list of instruments, commands or programs. A consumer
+  reads `consumerCommand` (and `instrument`) or `program`, with `arguments`, in place of `target` and `args`. The
+  scenarios in `skills.feature` and `artifacts.feature` and the example `Artifact.skill-wrapper.yaml` carry the new
+  shape.
+
+### Added
+
+- `MissionType` (`getPackMissionType`, `getEffectiveMissionType`) answers `requirementKinds`, required and possibly
+  empty: the requirement kinds the mission type declares, each `{prefix, term, coverage}` (`RequirementKind`), in
+  stored order; the effective read answers the layer-merge winner's list whole (ADR-0092). A client generated from
+  this contract refuses a MissionType answer without `requirementKinds`, so it needs a service of this release or
+  later. Read an empty list as "no requirement kinds", never as a cue to fall back to a built-in set. The `coverage`
+  value set (`gated`, `reported`, `untracked`) may widen while the contract is 0.x: refuse or skip a kind whose
+  coverage you do not know, never crash on it. Read the member through `getEffectiveMissionType`, the literal read
+  that answers it: #796 is still open, and a generated client that builds `getEffectiveArtifact` with
+  `kind=mission_type` reaches the same URL and fails to decode the mission-type envelope, this member included.
+- The scenarios check it: `scenarios/mission-types.feature` reads software-dev's four declared kinds whole in
+  authored order and documentation's empty list, and `scenarios/effective-mission-types.feature` reads the
+  layer-merge winner's list whole under an activation, never merged with the replaced version's, and `[]` for a
+  winner that declares none.
+
+### Changed
+
+- The effective agent profile (`getEffectiveAgentProfile`) answers the profile's own `schemaVersion`: a
+  specialization no longer inherits it from its ancestors, and an enhancer written at another schema version is no
+  longer refused with `profile_enhancement_drops_field` (ADR-0078, amendment of 2026-12-20).
 
 ## 0.2.0-rc.6
 
