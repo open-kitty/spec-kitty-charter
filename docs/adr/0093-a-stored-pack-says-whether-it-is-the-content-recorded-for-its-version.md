@@ -1,6 +1,6 @@
 ---
 title: "ADR-0093: A stored pack says whether it is the content recorded for its version, and that content can be restored"
-description: "Accepted 2026-12-21. A stored pack's registrationState is derived on read; its recorded content restores at the same version; granular writes answer notices."
+description: "Accepted (R1–R5, ruling C); DC1–DC7 open review items. A pack's registrationState is derived on read; its recorded content restores; granular writes answer notices."
 doc_status: active
 updated: 2026-12-21T00:00:00Z
 decision_status: Accepted
