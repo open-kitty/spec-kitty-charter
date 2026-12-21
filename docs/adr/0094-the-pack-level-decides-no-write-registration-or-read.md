@@ -1,6 +1,6 @@
 ---
 title: "ADR-0094: The pack level decides no write, registration or read"
-description: "Accepted (ruling C, Keystone D3, the Operator's rulings); DC1–DC12 open review items. No write, registration or read refuses a pack for its level."
+description: "Accepted (ruling C, Keystone D3, the Operator's rulings); DC1–DC12 open review items. No write, registration or read refuses a pack for the class it declares."
 doc_status: active
 updated: 2026-12-21T00:00:00Z
 decision_status: Accepted
