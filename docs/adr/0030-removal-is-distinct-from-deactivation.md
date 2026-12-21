@@ -64,10 +64,10 @@ against the resolution that an `extendable` artifact may be deactivated, clause 
 
 - *override: still refused for `extendable`.*
 - *enhance: still allowed for `extendable`.*
-- *deactivate: allowed for `extendable` since 2026-12-21. Decision 1 makes deactivation the project's choice, and the
-  service refuses it only for a `locked` or required target (W25). The resolution is Charter's own, of a question
-  Wayfinder #123 leaves to Charter, recorded under the order of the Architect's ruling C to fix the gap 6 records; the
-  Architect did not rule on its content.*
+- *deactivate: allowed for `extendable`, as the service already behaved; recorded as such on 2026-12-21. Decision 1
+  makes deactivation the project's choice, and the service refuses it only for a `locked` or required target (W25). The
+  resolution is Charter's own, of a question Wayfinder #123 leaves to Charter, recorded under the order of the
+  Architect's ruling C to fix the gap 6 records; the Architect did not rule on its content.*
 - *removal, which the sentence predates: allowed for `extendable` by decision 3.*
 
 *The decisions below are unchanged.*
