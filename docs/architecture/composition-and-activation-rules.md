@@ -25,6 +25,7 @@ related:
   - adr/0063-pack-mutability-policy-file
   - adr/0083-one-answer-on-every-surface-preset-items-stale-manifests-and-pack-doctor
   - adr/0093-a-stored-pack-says-whether-it-is-the-content-recorded-for-its-version
+  - adr/0094-the-pack-level-decides-no-write-registration-or-read
   - conformance/divergence-register
 audience:
   - profile: charter-service-contributor
@@ -564,11 +565,14 @@ an enhancement in force before it stores`.
 Registration writes pack content. The per-artifact registrations are built (ADR-0026); the whole-pack registration
 and `DELETE` were ruled on 2026-11-06 and are built in PR A (ADR-0065); the status of each rule below says how far.
 
-**G1 Writable levels.** A registration or deletion of `p` requires `lv(p) ∈ {O, R}`; `lv(p) = B` is
-`409 registration_conflict`.
-The built-in level is read-only.
-*Source:* decision `DM-01M6R1GQYFZ6Q6DFSWNDVTE9X1`; research R1. **Built (PR A)** for a registration: `PackRegistrationService`
-refuses an upload at the built-in level with `409 registration_conflict`.
+**G1 Writable levels.** *Superseded 2026-12-21 by
+[ADR-0094](/adr/0094-the-pack-level-decides-no-write-registration-or-read/), with decision
+`DM-01M6R1GQYFZ6Q6DFSWNDVTE9X1`, acknowledged by the Operator (ADR-0094's DC11). No registration, write, removal or
+read of `p` depends on `lv(p)`; every pack meets the same rules (G2 to G9, and the storage checks of ADR-0081
+decision 8 and ADR-0038). Retired in code: `ReadOnlyLevel` and its three calls.* As ruled on 2026-11-06 it read: a
+registration or deletion of `p` requires `lv(p) ∈ {O, R}`; `lv(p) = B` is `409 registration_conflict`, and the built-in
+level is read-only.
+*Source:* decision `DM-01M6R1GQYFZ6Q6DFSWNDVTE9X1`; research R1; superseded by ADR-0094. **Retired (S1).**
 
 **G2 Full replacement.** After `PUT /packs/{cid}` with archive `Z` succeeds: `stored(cid) = Z`, so every artifact,
 edge, preset and file absent from `Z` is absent from the pack.
@@ -1619,7 +1623,7 @@ activations it affects (G20), and every stored deny entry that the floor overrid
 | C36 Edge shape | A8, A11, A12 | Built (registration PR A; the merge-time refusal PR B) |
 | C37 Step enhancement target held | ADR-0066 d7, d8; OD-9; slice C FR-002; squad A5 | Built (slice C) |
 | C38 Slot declared, in force only | ADR-0066 d2, d7, d8; OD-1 (B), OD-4 (i); slice C FR-001, FR-006; R7 | Built (slice C) |
-| G1 Writable levels | `DM-01M6R1GQYF` | Built (PR A) for a registration |
+| G1 Writable levels | `DM-01M6R1GQYF`; superseded by ADR-0094 | Superseded 2026-12-21; retired in code (S1) |
 | G2 Full replacement | operator 2026-11-06; `DM-01M6R0TA37` | Built (PR A) |
 | G3 Version rule | `DM-01M6R0TCAG`; B1 | Built (PR A) |
 | G4 Fixed identity | spec FR-003; `DM-01M6R2X0H0` | Built (PR A) |

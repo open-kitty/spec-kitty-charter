@@ -303,7 +303,7 @@ Procedure `example-mapping-workshop`. Turns a behavior request into concrete rul
 
 ## Foundation pack
 
-The slimmed base pack the other packs build on: the cross-cutting directives, paradigms, glossary, base templates and assets, the shipped mission types, and the base agent profiles. `built-in` aggregates it (ADR-0048).
+The slimmed base pack the other packs build on: the cross-cutting directives, paradigms, glossary, base templates and assets, the shipped mission types, and the base agent profiles. `built-in` aggregates it (ADR-0048). The foundation packs, `built-in` and the packs it depends on, are ordinary packs that Open Packs publishes and recommends for initial provisioning; they are registered, written and read as any pack (ADR-0094).
 
 **Meta:**
 
