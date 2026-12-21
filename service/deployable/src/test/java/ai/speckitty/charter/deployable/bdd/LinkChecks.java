@@ -21,7 +21,9 @@ import tools.jackson.databind.JsonNode;
  *       when the contract has a {@code GET} for the request path, {@code _links.self.href} is the server prefix plus
  *       the request path, plus the query for a {@code GET} with one. Otherwise a 201 with a {@code Location} names its
  *       resource there and its {@code self} is that path; any other answer (the relationships {@code PUT}) has no
- *       {@code self}.
+ *       {@code self}. The answer of {@code deletePackArtifact} or {@code deletePackRelationship} may carry no
+ *       {@code self}: what it removed is gone (ADR-0093, {@code PackContentRemoved}); a {@code self} it carries is held
+ *       to the rule above, and every other {@code DELETE}, the dry run of {@code deletePack} among them, keeps it.
  *   <li><b>Resolution.</b> Every link, at any depth, has an {@code href} under the server prefix that, with its query
  *       and a trailing form-style query expression ({@code {?kind}}) cut off, matches a path template of the contract
  *       that defines the link's {@code method} ({@code GET} when absent). A path variable expression that is a whole
@@ -40,6 +42,11 @@ final class LinkChecks {
     private static final String HREF = "href";
     private static final int CREATED = 201;
     private static final int ACCEPTED = 202;
+
+    /** The paths of the two {@code DELETE}s that answer {@code PackContentRemoved} (ADR-0093). */
+    private static final Set<String> REMOVES_CONTENT =
+            Set.of("/packs/{packId}/artifacts/{kind}/{artifactId}", "/packs/{packId}/relationships");
+
     private static final Pattern FORM_QUERY = Pattern.compile("\\{\\?[A-Za-z0-9_]+\\*?(,[A-Za-z0-9_]+\\*?)*}$");
     private static final Pattern SEGMENT_VARIABLE = Pattern.compile("(?<=/)\\{[A-Za-z0-9_]+}(?=/|$)");
 
@@ -114,6 +121,9 @@ final class LinkChecks {
 
     private void checkSelf(Answer answer, String what, List<String> violations) {
         JsonNode self = answer.body().path(LINKS).path("self");
+        if (self.isMissingNode() && removesContent(answer)) {
+            return; // what the DELETE removed is gone, so its answer need not link it (ADR-0093)
+        }
         String expected = expectedSelf(answer);
         if (expected == null) {
             if (!self.isMissingNode()) {
@@ -123,6 +133,18 @@ final class LinkChecks {
         } else if (!expected.equals(href(self))) {
             violations.add(what + ": _links.self.href must be " + expected + ", not " + self.path(HREF));
         }
+    }
+
+    /**
+     * Whether the answer is that of {@code deletePackArtifact} or {@code deletePackRelationship}, whose
+     * {@code PackContentRemoved} links no {@code self}: what it removed is gone (ADR-0093). Every other {@code DELETE}
+     * with a body, the dry run of {@code deletePack} among them, keeps the rule.
+     */
+    private boolean removesContent(Answer answer) {
+        return answer.method().equals("delete")
+                && contract.operationTemplate("delete", answer.path())
+                        .filter(REMOVES_CONTENT::contains)
+                        .isPresent();
     }
 
     private void checkLocation(Answer answer, String what, List<String> violations) {

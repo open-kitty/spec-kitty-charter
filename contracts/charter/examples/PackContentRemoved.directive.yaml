@@ -1,0 +1,16 @@
+summary: >-
+  The removal of directive GUARD from the pack qa. A governing preset of qa required it, so it leaves the floor, and the
+  activation a-1, rooted at qa, had it in force.
+value:
+  notices:
+    floorAdded: []
+    floorRemoved:
+      - kind: directive
+        artifactId: GUARD
+    locksAdded: []
+    locksRemoved: []
+    activationsAffected:
+      - a-1
+  _links:
+    artifacts:
+      href: /api/v1/packs/qa/artifacts

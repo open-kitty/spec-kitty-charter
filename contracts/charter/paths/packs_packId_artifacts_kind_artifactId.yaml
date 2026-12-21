@@ -96,7 +96,8 @@ delete:
   description: >-
     Removes the artifact, its companion files, its outgoing edges from registered.graph.yaml and every preset item of
     the pack that names it (a preset key left empty is deleted, since every preset list needs at least one item), and
-    answers 204 with an ETag, the pack's new revision (ADR-0065 D4, FR-005). A DELETE never rewrites a file the author
+    answers 200 with a PackContentRemoved body, its notices, and an ETag, the pack's new revision (ADR-0065 D4, FR-005;
+    ADR-0093, which supersedes decision DM-01M6TQ62HXYF362GAFS2BZ3PGF's 204). A DELETE never rewrites a file the author
     wrote. It is synchronous: it reads no source and does one bounded compose. It requires If-Match on the pack
     revision, as every sub-resource write does: absent is 428, a stale revision is 412, checked under the registry
     lock. The pack is judged first: an identifier that matches no configured pack is 404 pack_not_found; then a slug
@@ -129,8 +130,12 @@ delete:
     closures that contain the pack, after the removal, no longer compose or break a rule, the answer is 422 with the
     composition code or one of override_not_permitted, enhances_cycle, conflicting_relations, self_override and
     override_cycle, naming the packs, and nothing is written. A refused DELETE changes nothing: no file, edge or preset
-    item is removed. A DELETE does not consult activations: a saved selection of the removed artifact reads as stale and
-    is dropped on the next write. The version history is kept.
+    item is removed. A DELETE neither refuses nor changes an activation: a saved selection of the removed artifact reads
+    as stale and is dropped on the next write. Its notices name the stored activations whose in-force set it changes,
+    and the must-have items and locks it removes, by the rule a whole-pack registration's notices follow (ADR-0093).
+    The version history is kept, and before the removal it records the pack's canonical revision when it holds no
+    entry for the pack's pack_version (ADR-0093); a version history that cannot be read refuses the removal 500
+    pack_unreadable, and nothing is written.
     While charter.registration.enabled is off (the default) the answer is 503 pack_source_unavailable before the pack, the
     path or If-Match is judged (ADR-0065 D13).
   tags:
@@ -141,8 +146,9 @@ delete:
   - $ref: ../parameters/ArtifactId.yaml
   - $ref: ../parameters/IfMatch.yaml
   responses:
-    '204':
-      description: The artifact was removed; no body. The ETag is the pack's new revision.
+    '200':
+      description: >-
+        The artifact was removed. The body is a PackContentRemoved: what the removal changed of the floor, the locks and the activations in force (ADR-0093). The ETag is the pack's new revision.
       headers:
         Charter-Contract-Version:
           $ref: ../headers/CharterContractVersion.yaml
@@ -154,6 +160,13 @@ delete:
           schema:
             type: string
             pattern: ^"sha256:[0-9a-f]{64}"$
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/PackContentRemoved.yaml
+          examples:
+            directive:
+              $ref: ../examples/PackContentRemoved.directive.yaml
     '400':
       $ref: ../../_shared/responses/Problem.yaml
     '401':

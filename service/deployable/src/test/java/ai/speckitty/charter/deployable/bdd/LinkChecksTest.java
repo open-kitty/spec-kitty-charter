@@ -203,6 +203,36 @@ class LinkChecksTest {
     }
 
     @Test
+    void aDeleteThatRemovedWhatItsUriNamesMayCarryNoSelfAndASelfItCarriesIsStillItsUri() {
+        String removed = """
+                {"notices": {"floorAdded": [], "floorRemoved": [], "locksAdded": [], "locksRemoved": [],
+                             "activationsAffected": []},
+                 "_links": {"artifacts": {"href": "/api/v1/packs/qa/artifacts"}}}""";
+        String linkingThePack = """
+                {"notices": {"floorAdded": [], "floorRemoved": [], "locksAdded": [], "locksRemoved": [],
+                             "activationsAffected": []},
+                 "_links": {"self": {"href": "/api/v1/packs/qa"},
+                            "artifacts": {"href": "/api/v1/packs/qa/artifacts"}}}""";
+        assertThat(check("delete", ITEM, null, 200, null, removed))
+                .as("deletePackArtifact removed the resource its URI names, so its answer links no self (ADR-0093)")
+                .isEmpty();
+        assertThat(check("delete", ITEM, null, 200, null, linkingThePack))
+                .as("the control: a self a DELETE answer carries, as a dry run's does, is still its request URI")
+                .anySatisfy(violation -> assertThat(violation).contains("self").contains("/api/v1" + ITEM));
+    }
+
+    @Test
+    void aDryRunOfDeletePackStillNeedsItsSelf() {
+        String impact = """
+                {"packId": "qa", "operation": "delete", "outcome": "deleted", "revision": "sha256:00",
+                 "_links": {}}""";
+        assertThat(check("delete", "/packs/qa", "dryRun=true", 200, null, impact))
+                .as(
+                        "only the two DELETEs that answer PackContentRemoved may omit self; deletePack's dry run links the pack")
+                .anySatisfy(violation -> assertThat(violation).contains("self").contains("/api/v1/packs/qa"));
+    }
+
+    @Test
     void anAnswerWhoseUriHasNoGetCarriesNoSelf() {
         String registered = """
                 {"relationship": {"from": "directive:A", "to": "procedure:p", "type": "requires"},

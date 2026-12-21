@@ -6,6 +6,12 @@ value:
     type: requires
     rationale: null
     when: null
+  notices:
+    floorAdded: []
+    floorRemoved: []
+    locksAdded: []
+    locksRemoved: []
+    activationsAffected: []
   _links:
     artifacts:
       href: /api/v1/packs/qa/artifacts

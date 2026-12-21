@@ -358,7 +358,7 @@ Feature: A registered pack is removed whole, or not at all
       pack_level: org
       """
     When I DELETE "/packs/qa/artifacts/directive/D1" with the header "If-Match": "*"
-    Then the response status is 204
+    Then the response status is 200
 
   Scenario: A pack whose own pack.yaml cannot be read can still be removed, judged by its configured name
     Given the stored pack "qa" has the file "pack.yaml":

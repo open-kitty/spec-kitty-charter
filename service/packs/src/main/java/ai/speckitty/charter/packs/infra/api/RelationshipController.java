@@ -24,7 +24,8 @@ import org.springframework.web.bind.annotation.RestController;
  * stale one a {@code 412}, neither a refusal code (ADR-0020); {@link RefusalHandler} answers both. A {@code from} that does not resolve within the pack is
  * a {@code 409} refusal.
  *
- * <p>The answer is a {@code RelationshipRegistered} (R-13): the registered edge, unchanged, and {@code _links} holding
+ * <p>The answer is a {@code RelationshipRegistered} (R-13): the registered edge, unchanged, its {@code notices} (what the
+ * write changed of the floor, the locks and the activations in force, ADR-0093), and {@code _links} holding
  * {@code artifacts}, the list of the pack's artifacts, built by {@link Hypermedia}. It has no {@code self} and no
  * {@code Location}: the relationships path has no {@code GET}.
  */
@@ -56,6 +57,7 @@ public class RelationshipController implements RelationshipsApi {
                 .eTag(result.revision().token())
                 .body(new RelationshipRegistered(
                         RelationshipWire.toWire(draft),
+                        PackNoticesMapper.notices(result.notices()),
                         Hypermedia.wire(Map.of(Relation.ARTIFACTS, links.link("packs", packId, "artifacts")))));
     }
 }

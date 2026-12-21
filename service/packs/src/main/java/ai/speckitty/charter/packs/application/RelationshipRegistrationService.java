@@ -11,6 +11,7 @@ import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.kernel.domain.Relationship;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.kernel.transport.PreconditionException;
+import ai.speckitty.charter.packs.domain.ImpactCheck;
 import ai.speckitty.charter.packs.domain.MissionStepLinkRule;
 import ai.speckitty.charter.packs.domain.MutabilityCheck;
 import ai.speckitty.charter.packs.domain.Pack;
@@ -73,8 +74,10 @@ public final class RelationshipRegistrationService {
      * @param created {@code true} when the slot (the pair and its pair class) was not registered before, in either
      *     orientation
      * @param target the registered edge's {@code from} URN
+     * @param notices what the write changed of the floor, the locks and the activations in force, judged as a
+     *     registration's notices are (ADR-0093)
      */
-    public record Registered(PackRevision revision, boolean created, Urn target) {}
+    public record Registered(PackRevision revision, boolean created, Urn target, ImpactCheck.Notices notices) {}
 
     /**
      * Registers a standalone relationship edge, idempotent on the unordered {@code {from, to}} pair (FR-009). The
@@ -158,9 +161,9 @@ public final class RelationshipRegistrationService {
             // Identity is the slot (pair and pair class): a tension on a pair with a requires is a new slot.
             boolean created = existing.stream().noneMatch(relationship::equals);
             List<Relationship> merged = RelationshipMerge.upsert(existing, relationship);
-            PackRevision revision =
+            PackWriteStore.Committed committed =
                     writeStore.commit(pack, ifMatch, PackWriteStore.Change.relationships(current, merged));
-            return new Registered(revision, created, relationship.from());
+            return new Registered(committed.revision(), created, relationship.from(), committed.notices());
         });
     }
 

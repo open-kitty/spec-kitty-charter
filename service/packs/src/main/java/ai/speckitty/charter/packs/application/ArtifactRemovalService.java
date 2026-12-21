@@ -115,14 +115,15 @@ public final class ArtifactRemovalService {
      * @param kindToken the kind's token as the request names it
      * @param artifactId the artifact's id
      * @param ifMatch the {@code If-Match} precondition, required
-     * @return the revision after the removal
+     * @return the revision after the removal, and what it changed of the floor, the locks and the activations in force
      * @throws CharterRefusal {@code pack_not_found}, {@code kind_not_found} or the not-found code of the kind (404);
      *     {@code artifact_referenced}, {@code governance_policy_violation} or {@code registration_conflict} (409); a
      *     composition code or a relation code of the impact check (422); {@code pack_unreadable}
      * @throws ai.speckitty.charter.kernel.transport.PreconditionException {@code MISSING} (428) or {@code STALE} (412)
      * @throws RegistryWriteLock.RegistryBusyException when the registry lock was not free in time (503)
      */
-    public PackRevision remove(PackIdentifier pack, String kindToken, String artifactId, @Nullable String ifMatch) {
+    public PackWriteStore.Committed remove(
+            PackIdentifier pack, String kindToken, String artifactId, @Nullable String ifMatch) {
         return remove(pack, kindToken, artifactId, ifMatch, RevisionTrail.NONE);
     }
 
@@ -135,12 +136,12 @@ public final class ArtifactRemovalService {
      * @param ifMatch the {@code If-Match} precondition, required
      * @param trail told the stored revision once the {@code If-Match} check has read it, and once more when the removal
      *     changed the pack; a refusal never tells it a move
-     * @return the revision after the removal
+     * @return the revision after the removal, and what it changed of the floor, the locks and the activations in force
      * @throws CharterRefusal as for {@link #remove(PackIdentifier, String, String, String)}
      * @throws ai.speckitty.charter.kernel.transport.PreconditionException {@code MISSING} (428) or {@code STALE} (412)
      * @throws RegistryWriteLock.RegistryBusyException when the registry lock was not free in time (503)
      */
-    public PackRevision remove(
+    public PackWriteStore.Committed remove(
             PackIdentifier pack, String kindToken, String artifactId, @Nullable String ifMatch, RevisionTrail trail) {
         Objects.requireNonNull(pack, "pack");
         Objects.requireNonNull(kindToken, "kindToken");
@@ -149,7 +150,7 @@ public final class ArtifactRemovalService {
         return store.exclusively(pack, () -> removeUnderLocks(pack, kindToken, artifactId, ifMatch, trail));
     }
 
-    private PackRevision removeUnderLocks(
+    private PackWriteStore.Committed removeUnderLocks(
             PackIdentifier pack, String kindToken, String artifactId, @Nullable String ifMatch, RevisionTrail trail) {
         Pack current = packs.load(pack);
         Urn artifact = requireHeld(current, pack, kindToken, artifactId);
@@ -180,7 +181,7 @@ public final class ArtifactRemovalService {
                         .map(each -> new MutabilityCheck.Write(MutabilityCheck.Operation.REMOVE, each))
                         .toList())));
         requireNotAuthored(authored, removed, packName);
-        PackRefusals.noticesOrRefuse(
+        ImpactCheck.Notices notices = PackRefusals.noticesOrRefuse(
                 impact.judge(new ImpactCheck.Write(pack, facts -> without(facts, removed, gone), Optional.empty())));
         // By identity, not equals: slot equality would also drop another edge of the same pair and class.
         Set<Relationship> leaving = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -190,7 +191,9 @@ public final class ArtifactRemovalService {
         PackRevision after = store.remove(
                 pack, PackRemovalStore.Removal.ofArtifacts(removed, retained, rewritten(current, removed), dropped));
         trail.moved(before, after);
-        return after;
+        // After the swap and still under the locks, as a registration tells it (ADR-0093).
+        impact.committed(pack.value(), notices);
+        return new PackWriteStore.Committed(after, notices);
     }
 
     /**

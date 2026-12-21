@@ -53,8 +53,9 @@ public class ParadigmController implements ParadigmsApi {
         String id = requireId(body.getId());
         ai.speckitty.charter.packs.domain.Paradigm paradigm = assemble(pack, id, body);
         ParadigmRegistrationService.Registered result = registrations.registerParadigm(pack, paradigm, false, null);
-        Artifact written =
-                ArtifactDtos.envelope(ArtifactKind.PARADIGM, pack, id, links).paradigm(ArtifactDtos.paradigm(paradigm));
+        Artifact written = ArtifactDtos.envelope(ArtifactKind.PARADIGM, pack, id, links)
+                .paradigm(ArtifactDtos.paradigm(paradigm))
+                .notices(PackNoticesMapper.notices(result.notices()));
         return ResponseEntity.created(ArtifactDtos.location(written))
                 .eTag(result.revision().token())
                 .body(written);
@@ -69,7 +70,8 @@ public class ParadigmController implements ParadigmsApi {
         return ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK)
                 .eTag(result.revision().token())
                 .body(ArtifactDtos.envelope(ArtifactKind.PARADIGM, pack, artifactId, links)
-                        .paradigm(ArtifactDtos.paradigm(paradigm)));
+                        .paradigm(ArtifactDtos.paradigm(paradigm))
+                        .notices(PackNoticesMapper.notices(result.notices())));
     }
 
     // ---- DTO -> domain -------------------------------------------------------------------------------------------

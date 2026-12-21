@@ -81,7 +81,8 @@ public class StyleguideController implements StyleguidesApi {
         StyleguideRegistrationService.Registered result =
                 registrations.registerStyleguide(pack, styleguide, false, null);
         Artifact written = ArtifactDtos.envelope(ArtifactKind.STYLEGUIDE, pack, id, links)
-                .styleguide(ArtifactDtos.styleguide(styleguide));
+                .styleguide(ArtifactDtos.styleguide(styleguide))
+                .notices(PackNoticesMapper.notices(result.notices()));
         return ResponseEntity.created(ArtifactDtos.location(written))
                 .eTag(result.revision().token())
                 .body(written);
@@ -108,7 +109,8 @@ public class StyleguideController implements StyleguidesApi {
         return ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK)
                 .eTag(result.revision().token())
                 .body(ArtifactDtos.envelope(ArtifactKind.STYLEGUIDE, pack, artifactId, links)
-                        .styleguide(ArtifactDtos.styleguide(styleguide)));
+                        .styleguide(ArtifactDtos.styleguide(styleguide))
+                        .notices(PackNoticesMapper.notices(result.notices())));
     }
 
     // ---- DTO -> domain -------------------------------------------------------------------------------------------

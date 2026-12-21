@@ -23,10 +23,12 @@ import ai.speckitty.charter.packs.application.ConsistentRead;
 import ai.speckitty.charter.packs.application.PackArchiveReader;
 import ai.speckitty.charter.packs.application.PackRevision;
 import ai.speckitty.charter.packs.application.PackSummaryQuery;
+import ai.speckitty.charter.packs.application.PackWriteStore;
 import ai.speckitty.charter.packs.application.RegistrationJobs;
 import ai.speckitty.charter.packs.application.RelationshipRemovalService;
 import ai.speckitty.charter.packs.application.RevisionTrail;
 import ai.speckitty.charter.packs.application.ServiceInfoQuery;
+import ai.speckitty.charter.packs.domain.ImpactCheck;
 import ai.speckitty.charter.packs.infra.storage.FileSystemPackSources;
 import ai.speckitty.charter.web.RefusalHandler;
 import java.time.Clock;
@@ -41,7 +43,8 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 /**
- * The HTTP contract of the two {@code DELETE}s (IC-06): {@code 204} with the new revision as the {@code ETag}, and each
+ * The HTTP contract of the two {@code DELETE}s (IC-06): {@code 200} with a {@code PackContentRemoved} body, the removal's
+ * notices and the link to the pack's artifacts (ADR-0093), and the new revision as the {@code ETag}, and each
  * refusal with its status and code; every outcome is entered in the audit log once (NFR-010, IC-18), by the audit filter
  * over the answer, whichever rule refused.
  */
@@ -64,7 +67,8 @@ class PackRemovalControllerTest {
                     mock(PackArchiveReader.class),
                     mock(PackRegistrationMapper.class),
                     PackSourceIntake.none(),
-                    new PackRemovalController(artifacts, relationships, mock(PackUninstallController.class)),
+                    new PackRemovalController(
+                            artifacts, relationships, mock(PackUninstallController.class), new Hypermedia("/api/v1")),
                     mock(PackDocumentController.class)))
             .addInterceptors(new RegistrationAdmission(registration, mock(RegistrationJobs.class), info))
             .setControllerAdvice(new RefusalHandler())
@@ -76,10 +80,29 @@ class PackRemovalControllerTest {
         return request.header("If-Match", "*");
     }
 
-    /** What the services do on a removal that changed the pack: tell the trail, then answer the new revision. */
-    private static PackRevision movedFrom(RevisionTrail trail) {
+    /** What the removal changed in force: a must-have item off the floor, and one activation's in-force set. */
+    private static final ImpactCheck.Notices REMOVED = new ImpactCheck.Notices(
+            List.of(), List.of("directive:D1"), List.of(), List.of("directive:D1"), List.of("a-1"));
+
+    /**
+     * What the services do on a removal that changed the pack: tell the trail, then answer the new revision and the
+     * notices.
+     */
+    private static PackWriteStore.Committed movedFrom(RevisionTrail trail) {
         trail.moved(BEFORE, REVISION);
-        return REVISION;
+        return new PackWriteStore.Committed(REVISION, REMOVED);
+    }
+
+    /** The body both {@code DELETE}s answer: the notices, and the link to the pack's artifacts. */
+    private static void answersTheNotices(org.springframework.test.web.servlet.ResultActions result) throws Exception {
+        result.andExpect(jsonPath("$.notices.floorAdded").isEmpty())
+                .andExpect(jsonPath("$.notices.floorRemoved[0].kind").value("directive"))
+                .andExpect(jsonPath("$.notices.floorRemoved[0].artifactId").value("D1"))
+                .andExpect(jsonPath("$.notices.locksAdded").isEmpty())
+                .andExpect(jsonPath("$.notices.locksRemoved[0].artifactId").value("D1"))
+                .andExpect(jsonPath("$.notices.activationsAffected[0]").value("a-1"))
+                .andExpect(jsonPath("$._links.artifacts.href").value("/api/v1/packs/qa/artifacts"))
+                .andExpect(jsonPath("$._links.self").doesNotExist());
     }
 
     private void artifactRemovalAnswers(Throwable failure) {
@@ -99,16 +122,16 @@ class PackRemovalControllerTest {
     }
 
     @Test
-    void deletingAnArtifactAnswers204WithTheNewRevisionAsTheETag() throws Exception {
+    void deletingAnArtifactAnswers200WithItsNoticesAndTheNewRevisionAsTheETag() throws Exception {
         when(artifacts.remove(eq(new PackIdentifier("qa")), eq("directive"), eq("D1"), eq("*"), any()))
                 .thenAnswer(invocation -> movedFrom(invocation.getArgument(4)));
 
-        mvc.perform(withIfMatch(delete(ARTIFACT)))
-                .andExpect(status().isNoContent())
-                .andExpect(header().string("ETag", "\"" + REVISION.token() + "\""));
+        answersTheNotices(mvc.perform(withIfMatch(delete(ARTIFACT)))
+                .andExpect(status().isOk())
+                .andExpect(header().string("ETag", "\"" + REVISION.token() + "\"")));
 
         assertThat(entries).singleElement().satisfies(entry -> {
-            assertThat(entry.outcome()).isEqualTo("succeeded:204");
+            assertThat(entry.outcome()).isEqualTo("succeeded:200");
             assertThat(entry.operation()).isEqualTo("deletePackArtifact");
             assertThat(entry.packId()).isEqualTo("qa");
             assertThat(entry.revisionBefore())
@@ -139,7 +162,7 @@ class PackRemovalControllerTest {
     }
 
     @Test
-    void deletingARelationshipAnswers204WithTheNewRevisionAsTheETag() throws Exception {
+    void deletingARelationshipAnswers200WithItsNoticesAndTheNewRevisionAsTheETag() throws Exception {
         when(relationships.remove(
                         eq(new PackIdentifier("qa")),
                         eq(PackQualifiedReference.parse("directive:D1")),
@@ -149,12 +172,12 @@ class PackRemovalControllerTest {
                         any()))
                 .thenAnswer(invocation -> movedFrom(invocation.getArgument(5)));
 
-        mvc.perform(withIfMatch(delete(RELATIONSHIP)))
-                .andExpect(status().isNoContent())
-                .andExpect(header().string("ETag", "\"" + REVISION.token() + "\""));
+        answersTheNotices(mvc.perform(withIfMatch(delete(RELATIONSHIP)))
+                .andExpect(status().isOk())
+                .andExpect(header().string("ETag", "\"" + REVISION.token() + "\"")));
 
         assertThat(entries).singleElement().satisfies(entry -> {
-            assertThat(entry.outcome()).isEqualTo("succeeded:204");
+            assertThat(entry.outcome()).isEqualTo("succeeded:200");
             assertThat(entry.operation()).isEqualTo("deletePackRelationship");
             assertThat(entry.revisionBefore())
                     .as("the revision the delete found")
@@ -252,7 +275,7 @@ class PackRemovalControllerTest {
                         any()))
                 .thenAnswer(invocation -> movedFrom(invocation.getArgument(5)));
 
-        mvc.perform(withIfMatch(delete(RELATIONSHIP + "&relation=tension"))).andExpect(status().isNoContent());
+        mvc.perform(withIfMatch(delete(RELATIONSHIP + "&relation=tension"))).andExpect(status().isOk());
     }
 
     @Test

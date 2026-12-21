@@ -32,6 +32,15 @@ public interface ImpactCheck {
     Impact judge(PackChange change);
 
     /**
+     * Tells the check that a judged write was stored: called after the commit, under the locks, with the notices the
+     * judge answered. A registration and a write to one stored pack call it alike (ADR-0093). The default does nothing.
+     *
+     * @param packId the name the pack is stored under
+     * @param notices what the write changed
+     */
+    default void committed(String packId, Notices notices) {}
+
+    /**
      * What the check answers.
      *
      * @param verdict every fault, in the order judged; passing when the write holds

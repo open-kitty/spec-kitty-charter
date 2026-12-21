@@ -21,6 +21,7 @@ import ai.speckitty.charter.packs.domain.ClosureVerdict;
 import ai.speckitty.charter.packs.domain.Directive;
 import ai.speckitty.charter.packs.domain.DirectiveIdentifier;
 import ai.speckitty.charter.packs.domain.Enforcement;
+import ai.speckitty.charter.packs.domain.ImpactCheck;
 import ai.speckitty.charter.packs.domain.MutabilityCheck;
 import ai.speckitty.charter.packs.domain.MutabilityLevel;
 import ai.speckitty.charter.packs.domain.MutabilityPolicySource;
@@ -62,6 +63,10 @@ import org.junit.jupiter.params.provider.CsvSource;
  * write proves the fixture itself is sound.
  */
 class RelationshipRegistrationServiceTest {
+
+    /** The notices the fake store answers for every write: what the write changed in force (ADR-0093). */
+    private static final ImpactCheck.Notices WRITTEN = new ImpactCheck.Notices(
+            List.of("directive:FLOOR"), List.of(), List.of("directive:LOCKED"), List.of(), List.of("a-1"));
 
     private static final PackIdentifier PACK = new PackIdentifier("pack-a");
     private final FakeStore store = new FakeStore();
@@ -105,6 +110,9 @@ class RelationshipRegistrationServiceTest {
                 RelationshipDraft.of(Relationship.of(b, a, RelationType.SUGGESTS)),
                 store.currentRevision(PACK).token());
         assertThat(reverse.created()).isFalse();
+        assertThat(reverse.notices())
+                .as("the notices the store judged the write with")
+                .isEqualTo(WRITTEN);
         assertThat(store.relationships(PACK)).hasSize(1);
         assertThat(store.relationships(PACK).getFirst().type()).isEqualTo(RelationType.SUGGESTS);
     }
@@ -1068,11 +1076,11 @@ class RelationshipRegistrationServiceTest {
         }
 
         @Override
-        public PackRevision commit(PackIdentifier pack, String ifMatch, PackWriteStore.Change change) {
+        public Committed commit(PackIdentifier pack, String ifMatch, PackWriteStore.Change change) {
             packs.put(pack, change.revalidated());
             change.relationships().ifPresent(persisted -> edges.put(pack, new ArrayList<>(persisted)));
             commits++;
-            return currentRevision(pack);
+            return new Committed(currentRevision(pack), WRITTEN);
         }
 
         List<Relationship> relationships(PackIdentifier pack) {
