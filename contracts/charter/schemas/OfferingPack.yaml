@@ -85,8 +85,8 @@ properties:
       Whether the pack is the content the service recorded for its pack_version, as PackRegistration's
       registrationState says: registered when its revision equals registeredRevision; modified when it differs, as
       after a per-artifact or relationship write or an edit of the files; unrecorded when the service holds no record
-      of this pack_version, which a built-in pack and a pack placed as files and never written through the service
-      are. It says what the service recorded, not whether the pack is an upstream release (ADR-0093).
+      of this pack_version, as for a pack placed as files and never registered or written through the service, whatever
+      level it declares. It says what the service recorded, not whether the pack is an upstream release (ADR-0093).
     x-source:
       path: service/packs/src/main/java/ai/speckitty/charter/packs/application/RegistrationState.java
       symbol: RegistrationState.state
