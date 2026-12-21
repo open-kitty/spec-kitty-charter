@@ -16,7 +16,7 @@ These are the conventions in force. How they came about is in git history and th
 The Java 25 charter offering service that replaces core's Python charter by rewrite
 (ADR-0008), and the charter contract it serves (`contracts/charter/`, ADR-0002). This
 repository owns and publishes that contract for each release; core and other consumers adopt a
-released contract through its generated client.
+released contract through the appropriate instruments, generated clients included.
 
 ## What must never go wrong
 
@@ -212,7 +212,8 @@ Everything else in the offering stays available, but not in force.
 - Some generated artifacts still read older wording that this file replaced: mandated
   squads, the "dropped" disposition, absolute test-first and a core oracle whose compatibility
   clauses return at incorporation. They are the PROJECT_001 and PROJECT_002 directives, their
-  tactics and PROJECT_002's summary in `charter.yaml`, `review-policy-tactic`,
+  tactics, PROJECT_002's summary in `charter.yaml`, the interview answers in
+  `interview/answers.yaml`, the "core's oracle behavior" of `how-we-apply-directive-010`, `review-policy-tactic`,
   `how-we-apply-directive-001`, `how-we-apply-directive-034`, and the quality-gates and testing
   style guides. The DIRECTIVE_034 summary in `charter.yaml` also reads test-first as absolute; it
   is open-packs content and changes there (`tdd_required` stays).
