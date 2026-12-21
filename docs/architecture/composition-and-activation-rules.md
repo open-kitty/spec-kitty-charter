@@ -940,10 +940,11 @@ stored deny entry on the floor is tolerated and kept by every write except a dea
 *Source:* ADR-0059 D4; DIV-204; activation mission finding F1; `DocumentRules.checkWrite`,
 `ActivationExclusionService`. **Built.** Relaxed by W26 (built, PR C). The deactivate refuses before the walk and the
 document it computes, cascade included, is judged again before it is stored (`ActivationWrites.commit`).
-> *Resolved 2026-12-21 (Wayfinder #120 gap 6; ADR-0093):* an `extendable` artifact may be deactivated. ADR-0012 d1's
-> Deactivate column is superseded by ADR-0030 decision 1, as its annotation and `MutabilityLevel`'s javadoc now say:
-> deactivation is the project's choice, refused only for a `locked` or required target, as this rule does. This is
-> Charter's own resolution, made under the order of the Architect's ruling C of 2026-12-21 to fix these records.
+> *Resolved 2026-12-21 (Wayfinder #120 gap 6; ADR-0093):* an `extendable` artifact may be deactivated, against
+> ADR-0012 d1's Deactivate column, as its annotation, a dated note on ADR-0030's Context and `MutabilityLevel`'s
+> javadoc now say: deactivation is the project's choice (ADR-0030 decision 1), refused only for a `locked` or required
+> target, as this rule does. This is Charter's own resolution of a question Wayfinder #123 leaves to Charter, made
+> under the order of the Architect's ruling C of 2026-12-21 to fix these records; the Architect did not rule on it.
 
 **W26 Relaxed required rule.** A new deny entry on `T ∈ Req(C) ∖ Lk(C)` is accepted iff
 `∃E ∈ Eff(D', M): ov⁺(E, T)` (E4–E8, over the document `D'` as it will be stored after the write); `T ∈ Lk(C)` always

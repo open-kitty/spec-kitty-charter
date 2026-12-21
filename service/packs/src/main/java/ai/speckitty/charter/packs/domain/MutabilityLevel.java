@@ -18,8 +18,11 @@ import java.util.Optional;
  *   locked      no         no        no
  * </pre>
  *
- * <p>ADR-0012 decision 1's Deactivate column is superseded by ADR-0030 decision 1: deactivation is the project's
- * activation choice, and only a {@code locked} or required target refuses it (W25; ADR-0093).
+ * <p>ADR-0012 decision 1's table refused <em>deactivate</em> for {@code extendable}. Charter resolved that question,
+ * which Wayfinder #123 leaves to Charter, as allowed (2026-12-21, recorded under the Architect's ruling C's order to
+ * fix the gap 6 records, which did not decide the content; ADR-0093): deactivation is the project's activation choice,
+ * as ADR-0030 decision 1 has it, and only a {@code locked} or required target refuses it (W25). ADR-0012's annotation
+ * and a dated note on ADR-0030's Context record it.
  *
  * <p>The four registration operations over the levels:
  *
@@ -54,7 +57,7 @@ import java.util.Optional;
 public enum MutabilityLevel {
     /** Override, enhance and deactivate are all allowed. The default for any artifact no policy names. */
     OPEN("open"),
-    /** Enhance and deactivate are allowed; override is refused. */
+    /** Enhance and deactivate are allowed (deactivate by Charter's resolution of 2026-12-21); override is refused. */
     EXTENDABLE("extendable"),
     /** No override, enhance or deactivate. ADR-0012 names this the level the drafts called {@code enforced}. */
     LOCKED("locked");

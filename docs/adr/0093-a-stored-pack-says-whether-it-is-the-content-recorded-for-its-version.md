@@ -39,10 +39,12 @@ records. The design is `kitty-specs/pack-modified-since-registered-01MABJMV/desi
     same version.
   - **R3.** Granular writes return `activationsAffected`, as a whole-pack registration does.
   - **R4.** ADR-0081 decision 9 is amended.
-  - **R5.** The gap 6 records are fixed now: ADR-0012 decision 1 and the `MutabilityLevel` javadoc. The ruling orders
-    the fix. What the corrected records say, that an `extendable` artifact may be deactivated, is Charter's own
-    resolution of a question Wayfinder leaves to Charter. It is carried out under that order, and the Architect did
-    not rule on its content.
+  - **R5.** The gap 6 records are fixed now: ADR-0012 decision 1, the `MutabilityLevel` javadoc, and a dated note on
+    ADR-0030's Context. The ruling orders the fix. What the corrected records say, that an `extendable` artifact may
+    be deactivated, is Charter's own resolution of a question Wayfinder #123's open decisions leave to Charter
+    ("Charter's to resolve"). It is carried out under that order; the Architect did not rule on its content, and the
+    dispatcher relayed on 2026-12-21 that this Charter call stands and is not to be credited to the Architect. ADR-0030
+    decision 1 does not decide it: it separates removal from deactivation, and its text on deactivation agrees.
 - **DC1 to DC7 are this Mission's design calls**, made without that ruling. The Operator approved them on 2026-12-21
   ("Approve all as recommended"; for the `DELETE`s, "200 with notices, reverse DM"), in the same session, relayed by
   the dispatcher (Decision Moments `01MABM210RS73KMXRTFBG8JY6W` and `01MABM251HFXPH9D0TXGB7YQA1`). They are **open
