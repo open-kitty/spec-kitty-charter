@@ -217,6 +217,8 @@ consumer and a pack author must change.
 | FR-024 | Nothing migrated | As an operator, I want stored packs that declare `pack_level` to stay valid, with no migration and no refusal (DC-20), and a stored pack with an invalid descriptor to remain replaceable by its identity (DC-24). | High | Open | build | no |
 | FR-025 | Level-free records | As a reader, I want the docs, guides, glossary and diagrams free of tier vocabulary, the guides speaking of the foundation packs as ordinary packs, and `pack_level` described as a label. | Medium | Open | build | no |
 | FR-026 | Closure tag | As a consumer, I want the closure tag to become `charter-closure/v2`, with no level among its inputs (DC-25). | Medium | Open | build | no |
+| FR-027 | Level-free assurance | As the operator, I want every test, gate, fixture, CI check and parity check that asserts a level semantic rewritten to the guarantee it protects or retired (R10; design §14.7). Check: no assertion depends on a pack's level or label. | High | Open | build | no |
+| FR-028 | Fingerprint determinism without level order | As a consumer of entity tags, I want the configured-packs fingerprint and listing to stay deterministic whatever the file system's order, to change exactly when the packs or their files change, and to give no label a position (#823 G4, preserved; design §14.8). | High | Open | build | no |
 | FR-019 | Notices follow the floor | As an operator, I want the registration and granular-write notices (`PackRegistrationNotices`) to judge the floor by FR-012's rule and say so, with no level in their text. | Medium | Open | build | no |
 
 ### Non-Functional Requirements

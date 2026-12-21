@@ -237,6 +237,29 @@
       "status": "resolved",
       "step_id": null,
       "summary_json": null
+    },
+    {
+      "created_at": "2026-12-21T18:23:23.217408Z",
+      "decision_id": "01MACXG3JH8B5DJJ2WR6ZQ0DD6",
+      "final_answer": "Operator, 21 Dec, relayed by the dispatcher: \"Proceed with the existing S1-S4 arrangements, ensuring S2 eliminates semantic pack levels throughout the implementation, contracts, documentation and assurance machinery. In particular, reassess #823 strengthened built-in-first ordering test against its underlying fingerprint determinism guarantee. Preserve the guarantee, not the historical ordering. No additional remediation undertaking is commissioned. We are pausing further architectural modelling until Saving Grace lands and Operation Crossroads returns its findings.\" Recorded as R10 (design 14.7, 14.8).",
+      "input_key": "r10_assurance_and_ordering",
+      "mission_id": "01MACFJ0Q7R9M5YH2TR0JG3C16",
+      "mission_slug": "composition-without-levels-01MACFJ0",
+      "opened_by": "cli",
+      "options": [
+        "Retire level semantics everywhere, assurance included; preserve the fingerprint determinism guarantee, not the ordering",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "R10: does S2 also retire level semantics from the assurance machinery, and what happens to #823's built-in-first ordering test?",
+      "rationale": null,
+      "resolved_at": "2026-12-21T18:23:26.046832Z",
+      "resolved_by": null,
+      "slot_key": "plan.scope.assurance",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
     }
   ],
   "mission_id": "01MACFJ0Q7R9M5YH2TR0JG3C16",

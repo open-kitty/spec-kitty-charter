@@ -4,7 +4,9 @@ Mission `composition-without-levels-01MACFJ0`: Keystone step S2, which is ruling
 widened by the Operator's ruling of 21 December 2026 to retire the pack level altogether (§14). It lands as one
 breaking change.
 
-**Status: a design at the plan point, revised after two independent reviews (§13).** The Architect and the Operator
+**Status: a design at the plan point, revised after three independent reviews (§13).** The Operator's direction of
+21 December (R10, §14.7) keeps the S1 to S4 arrangements and pauses further architectural modelling until Saving Grace
+lands and Operation Crossroads reports, so this design adds no question beyond S1 to S4. The Architect and the Operator
 ruled on DC-2, DC-5, DC-6, DC-7 and DC-14 on 21 December (§11, Decided by dialog). Charter's own calls go to the
 dispatcher. The Operator's ruling of the same day ("A pack is a pack … The entire pack-level concept is being retired as
 a driver of domain behaviour", §14.1) widens the scope (§14) and is Decided. Implementation waits for S1.
@@ -596,6 +598,9 @@ The R-points:
   composition is refused and surfaced until a common dependent settles it. No new rule." **Refined by DC-6**:
   unordered settlers that agree pass.
 - **R8 (dialog Q3, Relayed).** The stable id of a named pack is the ULID `pack_id`.
+- **R10 (the Operator's direction of 21 December 2026, relayed by the dispatcher, Decided).** S2 "eliminates semantic
+  pack levels throughout the implementation, contracts, documentation and assurance machinery". It also reassesses
+  #823's built-in-first ordering test: "Preserve the guarantee, not the historical ordering" (§14.7, §14.8).
 - **R9 (the Operator's ruling of 21 December 2026, given in this session, Decided).** "A pack is a pack. … The entire
   pack-level concept is being retired as a driver of domain behaviour" (quoted in full in §14.1), with the instruction
   to retire pack-level semantics throughout and keep the guarantees through integrity, dependency, activation and
@@ -642,6 +647,9 @@ dispatcher; Decision Moments in `decisions/`):
   level.
 - **ADR-0038 d3:** the configuration root serving a pack "at the `pack_level` its `pack.yaml` declares" is superseded. A
   pack is served by its directory.
+- **ADR-0038 line 126** ("built-in first, then by name"): superseded. The listing is ordered by name (§14.8).
+- **#823's G4** (`storage-profile-guarantees-01MA9NHX`): the determinism guarantee is kept and its built-in-first
+  position is retired, with a dated note (§14.8).
 - **S1's ADR-0094, DC4's level half** ("a replace keeps the level"): superseded. The `pack_id` half stands.
 - **The level vocabulary in the records** (ADR-0005, 0011, 0037, 0042, 0049, 0050, 0065, 0070, 0075): a dated note
   points to ADR-0095. The text is kept, as records.
@@ -1167,3 +1175,92 @@ The replace-over-an-invalid-descriptor test (DC-24) belongs to WP07.
 - **Core's rc9 descriptor model already cannot read Open Packs' packs** (`extra="forbid"`, no `schema_version` or
   `depends_on`). That is Core's existing gap, not S2's.
 - The Core item is filed in `open-kitty/spec-kitty` by the dispatcher.
+
+### 14.7 Assurance machinery (the Operator's direction of 21 December, R10)
+
+Given later on 21 December and relayed by the dispatcher. **Decided.**
+
+> "Proceed with the existing S1–S4 arrangements, ensuring S2 eliminates semantic pack levels throughout the
+> implementation, contracts, documentation and assurance machinery. In particular, reassess #823's strengthened
+> built-in-first ordering test against its underlying fingerprint determinism guarantee. Preserve the guarantee, not
+> the historical ordering. No additional remediation undertaking is commissioned. We are pausing further architectural
+> modelling until Saving Grace lands and Operation Crossroads returns its findings."
+
+S2 therefore adds no design question beyond S1 to S4. The calls below are Charter's, and none goes to the Operator.
+
+**Inventory of the assurance machinery that asserts level semantics** (grep-based, on the mission branch):
+
+| Machinery | Where | Count | Fate |
+|---|---|---|---|
+| Unit tests whose names assert a level outcome | Methods naming a level, `BuiltIn`, `OrgPack`, `ProjectPack` and the like | 146 methods in 76 files | **Composition outcomes** (a project copy over an org copy, same-level contests) are rewritten to the dependency guarantee they protect, in WP02 to WP05. **Placement and level reads** are rewritten to the label pass-through, or retired with the level. **Level diagnostics** are retired with their codes |
+| Tests that only construct a level | `ConfiguredPack(id, PackLevel.X)` and the like | 190 files, 1,302 constants | WP08's script, with no assertion change |
+| Refusal and code tables | `ReservedRefusalCodesTest`, `PackCodesCoverageTest`, `PlacementCodesCoverageTest`, `PackCodes`, `RefusalHandler` status table | 5 | The retired codes leave the tables. The tests still guard the table's agreement with the contract |
+| Architecture rules | `HexagonalArchitectureTest:2159-2172`, which fixes where `PACK_LEVEL_MISSING` and `PACK_LEVEL_MISMATCH` may be named | 2 rules | Retired with the codes |
+| Wire and contract parity | `WireTokenParityTest:257-260` (the level on the wire); `scripts/ci/generated-client/exercise.py:147-158`, run by `service.yml:257` | 2 | Rewritten to `OfferingPack.level` as an optional label, and the per-artifact reads with no `level` (DC-23) |
+| Golden and corpus parity | `CompositionGoldenTest` with `golden/composition.json` (7 level entries), `GraphFaultParityTest`, `DoctrineValidationParityTest`, `MissionTypeCorpusTest`, `MissionTypeHoldingCorpusTest` | 5 tests | The level entries leave the golden file; the corpora keep `pack_level` lines as labels |
+| Core-parity plants | `PlantedParityTest` with `planted/core-verdicts.json` (`PACK_LEVEL_MISSING` at `:1181-1213`) | 1 plant | Kept as Core's recorded verdict; the expectation records Charter's deliberate difference, with a divergence entry |
+| Contract scenarios | 9 feature files assert a level in answers; 3 assert a level code | 9 files | Level answers are rewritten to the label on `OfferingPack` or dropped; level-code scenarios are retired |
+| CI | `service.yml:319-361` (pack-doctor runs "each at its declared level", comments); `exercise.py` (above) | 2 places | The comments and the call are rewritten; pack-doctor takes no level |
+| Divergence register | `docs/conformance/divergences.yaml`, read by `DivergenceRegisterTest`: DIV-218, DIV-219 and DIV-225, plus the level entries | about 4 entries | Reworded or retired (§9) |
+| Listing order | `StorageRootLocations.java:168` (built-in first) and ADR-0038 line 126 ("built-in first, then by name"); `StorageRootLocationsTest` (`everyDirectoryIsAPackAtTheLevelItDeclares`, and `:338`'s `containsExactly` with built-in first) | 1 sort, 2 tests | §14.8 |
+
+### 14.8 #823's built-in-first ordering and the fingerprint determinism guarantee
+
+**What #823 pinned.** Mission `storage-profile-guarantees-01MA9NHX` (#823, merged 2026-12-20) stated G4: "The pack
+domain's listing has one deterministic order: built-in packs first, then by name, whatever order the file system lists
+entries in" (`spec.md:32`).
+
+- **Why it mattered.** The listing order feeds the configured-packs fingerprint (`FileSystemPackSources.fingerprint`,
+  which folds packs in listing order and is used in entity tags) and first-match lookups (`PackSummaryQuery.configuredAs`).
+- **How F6 re-scoped it.** #823's own F6 re-scoped it under D3: the test reads each pack's declared level without
+  asserting position, a determinism test was tried and dropped, and the built-in-first sort was left for D3's
+  reconciliation.
+- **What remains.** The sort (`StorageRootLocations.java:168`), and one test that still lists built-in first (`:338`,
+  where built-in happens to be first by name too).
+
+**The guarantee it protects** (G4, as #823 re-scoped it): the configured-packs fingerprint and every lookup over the
+listing are deterministic.
+
+- The same set of packs with the same content gives the same fingerprint and the same first match, whatever order the
+  file system lists the entries in.
+- The fingerprint changes when, and only when, the set of packs or a fingerprinted file of one of them changes.
+
+**The change (WP07):**
+
+- **The sort is by configured id only** (code points). The level, or the label, has no position. ADR-0038 line 126 is
+  superseded.
+- **The configured-packs fingerprint changes once in value**, because the fold order changes. Its inputs are otherwise
+  the same, and entity tags derived from it change once. This is stated in the changelog as `### Changed` (Charter's
+  call).
+- **The label stays as data.** `pack_level` is part of `pack.yaml`'s bytes, so editing it changes that pack's content
+  fingerprint, as editing its `README.md` would. That is a content change, rightly seen, and it reads `modified` under
+  ADR-0093.
+  - The label has no separate input and no position in any digest.
+  - The closure digest's explicit per-pack level input goes, and the tag becomes `charter-closure/v2` (DC-25). The
+    activation's closure tag therefore depends on the label only through the pack's own content.
+  - An activation's tag already changes when any pack file changes, so a display label changes no tag beyond that.
+
+**The new test (WP07, replacing the level-order assertion).** It is a property test over `StorageRootLocations` and
+`FileSystemPackSources`, with a test seam that feeds the directory entries in a chosen order. That avoids #823's
+finding that the file system lists in a fixed order.
+
+1. **Order independence.** For a set of packs whose `pack_level` labels are drawn from {absent, `built-in`, `org`,
+   `project`, free text}, every permutation of the entry order gives:
+   - the same `all()`, sorted by configured id;
+   - the same `fingerprint()` and `fingerprintOf(...)`.
+2. **No label position.** A pack labelled `built-in` and named `zz` lists after `aa`. Relabelling packs without
+   changing their names leaves the order unchanged.
+3. **Sensitivity.** Changing one fingerprinted file, adding a pack, removing a pack or renaming a pack changes the
+   fingerprint. Restoring the content restores it.
+4. **Closure tag.** The same property holds for `charter-closure/v2` over a closure: listing order and roots order
+   change nothing, and a content change changes it.
+
+**Retired:**
+
+- the built-in-first sort;
+- `everyDirectoryIsAPackAtTheLevelItDeclares`, rewritten as "every directory is a pack, served by its name, its label
+  passed through";
+- `:338`'s positional `containsExactly`, which is restated as order-by-name.
+
+The `storage-profile-guarantees-01MA9NHX` record gets a dated note pointing here: G4's guarantee is kept and its
+level position is retired.
