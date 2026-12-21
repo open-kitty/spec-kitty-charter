@@ -45,7 +45,8 @@ put:
     names restores it (ADR-0093): the registration runs every other check as a replacement and ends succeeded with
     outcome replaced, previousVersion equal to version and registrationState registered. Whether an upload restores
     is read from the version history before the version order is judged, so a version history that cannot be read
-    refuses any upload that is not the stored content with 500 pack_unreadable, the same version included; otherwise a pack_version that
+    refuses any upload that is not the stored content with 500 pack_unreadable, the same version included; otherwise a
+    pack_version that
     is not newer than the stored one by PEP 440 precedence, the same version included, is refused 409
     pack_version_conflict (a label that names other content is judged before the preconditions, an older version after
     them, so a stale precondition is 412 first), and the result of a replace
