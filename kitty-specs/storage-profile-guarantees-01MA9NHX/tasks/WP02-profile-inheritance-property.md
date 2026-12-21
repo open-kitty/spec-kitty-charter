@@ -40,3 +40,14 @@ profile's accessor named by `javaField` as the oracle.
 
 Subtasks: T008 to T011 of `tasks.md`. Acceptance: FR-005; the property fails when a row's shape or copy is broken by
 hand (SC-001); `./gradlew verifyAll` green (NFR-004).
+
+## Ownership drift (recorded 2026-12-21)
+
+The Operator's ruling on F4 came after tasks were finalized; applying it needed the ADR-0078 amendment and the contract's `AgentProfile` text and fragment, which this work package did not list. The files this work package changed outside `owned_files`:
+
+- `contracts/charter/changes/2026-12-20-profile-own-schema-version-and-excluding.md` (renamed to `2026-12-20-profile-own-schema-version.md` by WP03)
+- `contracts/charter/schemas/AgentProfile.yaml`
+- `docs/adr/0078-agent-profile-selection-performer-and-effective-profile.md`
+
+The list is left as finalized: ownership serves to keep concurrent lanes apart, this single-branch Mission is merged,
+and widening it now would overlap other work packages' lists. This section is the record of the actual footprint.
