@@ -459,8 +459,9 @@ from ready to held, is a breaking change of the contract.
 - `registration/foundation-packs-register-ordinarily.feature`: the foundation packs register as ordinary packs
   (ADR-0094, #773), with charter's example pack `built-in` standing in for a foundation pack and `org-base` built on it:
   registered into an empty root, written per artifact (`modified` on `getPack`, the offering and the activation's
-  packs), restored by its release, its own lock not binding it while `org-base` cannot override it, removed once no
-  pack depends on it; and the same pack placed as files, `unrecorded`, then `modified`, then restored. `@contract`.
+  packs), restored by its release, its own lock not binding it while `org-base` cannot override it, written under an
+  org pack's lock over one of its directives with the notices naming the activation (DC12), removed once no pack
+  depends on it; and the same pack placed as files, `unrecorded`, then `modified`, then restored. `@contract`.
 - `mission-types.feature`: the mission type, step and skeleton reads (#99, #100, #96), and the `DELETE` of a mission
   type with its step files and skeletons as one removal, refused `409` while an edge names one of its action nodes
   (D10), but for its own step links and the scope edges from its own step actions, which go with it. Another pack's
