@@ -80,7 +80,7 @@ put:
       $ref: ../responses/PackNotFound.yaml
     '409':
       description: >-
-        The registration conflicts with the pack's current state: registration_conflict, the pack is built-in, which is read-only (ADR-0065 D3); or governance_policy_violation, a write the mutability level of the pack that owns the artifact does not permit (ADR-0012).
+        The registration conflicts with the pack's current state: governance_policy_violation, a write the mutability level of the pack that owns the artifact does not permit (ADR-0012).
       headers:
         Charter-Contract-Version:
           $ref: ../headers/CharterContractVersion.yaml

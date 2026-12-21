@@ -48,7 +48,6 @@ class PackRegistrationMapperNoticesTest {
                                 "acme",
                                 Optional.of(PackLevel.ORG),
                                 Optional.empty()),
-                        PackLevel.ORG,
                         PackRevision.compute(List.of("x")),
                         notices,
                         List.of(),

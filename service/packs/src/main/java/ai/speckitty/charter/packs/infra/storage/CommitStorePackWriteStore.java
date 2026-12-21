@@ -453,25 +453,39 @@ public final class CommitStorePackWriteStore implements PackWriteStore, PackRemo
     }
 
     /**
-     * A pack is removed only as a plain directory directly under the writable root (ADR-0081 P9): a pack in a read-only
-     * location is the operator's, and a linked pack is removed by removing its link, so the service never deletes outside
-     * its writable root.
+     * A pack is removed only as a plain directory directly under the writable root whose real directory the service owns
+     * (ADR-0081 P9, D8): a pack in a read-only location is the operator's, a pack domain linked from outside the
+     * configuration root is one ({@link Locations#whyReadOnly}, ADR-0038 as amended 2026-10-31), and a linked pack is
+     * removed by removing its link, so the service never deletes outside its writable root.
      */
     private void requireRemovableEntry(PackIdentifier pack, Path directory) {
         Optional<Path> root = locations.writeRoot();
         Path parent = directory.getParent();
         boolean underRoot = root.isPresent() && parent != null && sameDirectory(parent, root.get());
         if (!underRoot) {
-            throw new CharterRefusal(
-                    RefusalCode.REGISTRATION_CONFLICT,
-                    "The pack " + pack.value()
-                            + " is in a read-only location; only a pack the service stores is removed.");
+            throw inReadOnlyLocation(pack);
         }
         if (Files.isSymbolicLink(directory)) {
             throw new CharterRefusal(
                     RefusalCode.REGISTRATION_CONFLICT,
                     "The pack " + pack.value() + " is a link; remove the link to remove it.");
         }
+        Path real;
+        try {
+            real = directory.toRealPath();
+        } catch (IOException unresolved) {
+            throw new CharterRefusal(
+                    RefusalCode.PACK_UNREADABLE, "pack " + pack.value() + " cannot be resolved", unresolved);
+        }
+        if (locations.whyReadOnly(real).isPresent()) {
+            throw inReadOnlyLocation(pack);
+        }
+    }
+
+    private static CharterRefusal inReadOnlyLocation(PackIdentifier pack) {
+        return new CharterRefusal(
+                RefusalCode.REGISTRATION_CONFLICT,
+                "The pack " + pack.value() + " is in a read-only location; only a pack the service stores is removed.");
     }
 
     /** Whether two paths name one directory, links and relative spellings resolved. */

@@ -68,11 +68,12 @@ Feature: Registering a whole pack replaces the pack the service holds
     And the field at "/state" is "succeeded"
     And the field at "/result/outcome" is "created"
     And the field at "/result/version" is "1.0.0"
-    And the field at "/result/level" is "org"
+    And the field at "/result/level" is absent
     And the field at "/problem" is absent
     When I GET "/packs/acme"
     Then the response status is 200
     And the response header "ETag" is the quoted field "/revision"
+    And the field at "/level" is absent
     When I GET "/packs/acme/artifacts/directive/A"
     Then the response status is 200
     And the field at "/directive/title" is "A at version 1"
@@ -944,8 +945,9 @@ Feature: Registering a whole pack replaces the pack the service holds
       | 01M4P01D5TWB5FKZGNNQG3943R | project |
       | 01M4P01D5TWB5FKZGNNQG3943S | org     |
 
-  # bound by: WP16 (ADR-0065 D3: the built-in level is read-only)
-  Scenario: A pack declaring the built-in level is refused as a conflict
+  # A pack is a pack: the level a pack declares refuses no registration (Mission
+  # built-in-pack-registers-ordinarily-01MACS5A, superseding ADR-0065 D3's first sentence).
+  Scenario: A pack that declares pack_level built-in is created as any pack
     Given the archive "built-in" is a copy of the archive "v1"
     And the archive "built-in" holds the file "pack.yaml":
       """
@@ -957,14 +959,16 @@ Feature: Registering a whole pack replaces the pack the service holds
       """
     When I PUT "/packs/acme" with the archive "built-in"
     And I poll the registration until it ends
-    Then the field at "/state" is "refused"
-    And the field at "/problem/status" is 409
-    And the field at "/problem/code" is "registration_conflict"
-    When I GET "/packs/acme"
-    Then the response status is 404
-    When I PUT "/packs/acme" with the archive "v1"
+    Then the field at "/state" is "succeeded"
+    And the field at "/result/outcome" is "created"
+    And the field at "/result/level" is absent
+    When I GET "/packs/acme/artifacts/directive/A"
+    Then the response status is 200
+    And the field at "/directive/title" is "A at version 1"
+    When I PUT "/packs/acme" with the archive "built-in"
     And I poll the registration until it ends
     Then the field at "/state" is "succeeded"
+    And the field at "/result/outcome" is "unchanged"
 
   # bound by: WP16 (PR-PACK-REGISTER-003 reversed: a second registration of a pack id replaces, ADR-0065 D1)
    @promise:PR-PACK-REGISTER-003

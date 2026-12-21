@@ -172,10 +172,14 @@ public interface WholePackWriteStore {
 
     /**
      * Checks that a pack named {@code packId} would be stored where the service writes: the entry
-     * {@code <writable root>/<packId>} is no link, and its real path, taken without following links, is that path.
+     * {@code <writable root>/<packId>} is no link, and its real path, taken without following links, is that path; and
+     * the directory written is not read-only, as one in a pack domain linked from outside the configuration root is
+     * (ADR-0038 as amended 2026-10-31): for a create the pack domain's real directory, for a replace the stored pack's,
+     * judged as the replace itself judges it, so a dry run answers what the replace would.
      *
      * @param packId the name the pack is stored under
-     * @throws ai.speckitty.charter.kernel.domain.CharterRefusal {@code VALIDATION_FAILED} (422) when it would not
+     * @throws ai.speckitty.charter.kernel.domain.CharterRefusal {@code VALIDATION_FAILED} (422) when it would not, or
+     *     {@code PACK_UNREADABLE} (500) for a replace of a stored pack the service keeps read-only
      */
     void requireWritableLocation(String packId);
 
