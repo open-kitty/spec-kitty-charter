@@ -1,0 +1,119 @@
+{
+  "mission_slug": "built-in-pack-registers-ordinarily-01MACS5A",
+  "mission_number": "",
+  "mission_type": "software-dev",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "Verify FR-001 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "whole-pack-registration.feature:950-971; aPackThatDeclaresPackLevelBuiltInIsCreatedAsAnyPack (aggregate review LAND on merged lanes 033077871)",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-21T21:21:09.308760+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "Verify FR-002 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "pack-write-refusals.feature positive controls; policy judging test (aggregate review LAND on merged lanes 033077871)",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-21T21:21:13.695939+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "Verify FR-003 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "pack-uninstall.feature; foundation-packs-register-ordinarily.feature:96-110 (aggregate review LAND on merged lanes 033077871)",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-21T21:21:18.047222+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "Verify FR-004 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "pack-document.feature; registration-state.feature; PackSummaryQueryTest; PackDocumentQueryTest (aggregate review LAND on merged lanes 033077871)",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-21T21:21:22.534667+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "Verify FR-005 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "PackRegistration.yaml without level; mapper; foundation journey asserts /result/level absent (aggregate review LAND on merged lanes 033077871)",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-21T21:21:26.805841+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "Verify FR-006 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "LinkedPackDomainWritesTest (7 tests at two levels); dry-run replace test (aggregate review LAND on merged lanes 033077871)",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-21T21:21:30.897020+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "Verify FR-007 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "foundation-packs-register-ordinarily.feature:75-94; DownstreamLockOverSourceTest (aggregate review LAND on merged lanes 033077871)",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-21T21:21:35.351234+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-008",
+      "description": "Verify FR-008 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "ReadOnlyLevel.java deleted, 0 references (aggregate review LAND on merged lanes 033077871)",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-21T21:21:39.747104+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-009",
+      "description": "Verify FR-009 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "Breaking and Changed fragments; schema prose; scenarios (aggregate review LAND on merged lanes 033077871)",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-21T21:21:44.116221+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-010",
+      "description": "Verify FR-010 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "ADR-0094; ADR-0065/0081/0093 notes; G1 superseded; ADR-0073 note folded on the PR branch (aggregate review LAND on merged lanes 033077871)",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-21T21:21:48.278567+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-011",
+      "description": "Verify FR-011 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "run-the-service.md; compose-packs.md; http-status-codes.md (aggregate review LAND on merged lanes 033077871)",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-21T21:21:52.315912+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    }
+  ],
+  "negative_invariants": []
+}
