@@ -361,7 +361,7 @@ Until then the file sits on the gate's self-expiring known-failure list (open qu
 
 *Noted 2026-12-21: `openPacksRef` is retired with the governance sync
 ([ADR-0070](/adr/0070-charter-tests-own-example-packs-not-open-packs-content/), decision 5, amendment of 2026-12-21,
-pending the Architect's sign-off). Since ADR-0070 the round trip over open-packs content runs in open-packs, at its
+accepted by the Architect the same day). Since ADR-0070 the round trip over open-packs content runs in open-packs, at its
 own pin of a charter release, so steps 2 and 4 no longer name a pin in this repository.*
 
 ### 6. Kinds without a schema yet

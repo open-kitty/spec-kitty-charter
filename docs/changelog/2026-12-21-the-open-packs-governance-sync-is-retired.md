@@ -28,7 +28,7 @@ CLI.
 - **CI:** `service.yml`, `sonar.yml`, `mutation-testing.yml` and `timing-nightly.yml` no longer check out Open Packs or
   sync the packs. The Sonar summary drops its pack-sync row.
 - **Config:** `.kittify/config.yaml` registers no org pack.
-- **Records:** ADR-0070 decision 5 carries an amendment that waits on the Architect's sign-off. ADR-0092's delivery
+- **Records:** ADR-0070 decision 5 carries an amendment, accepted by the Architect. ADR-0092's delivery
   order no longer has Charter bump `openPacksRef`, and ADR-0036 carries a note. The charter states the present state.
 - **Unchanged:** charter's tests read charter's own example packs, and a local drift test still takes
   `-PopenPacksDir=<path>`.

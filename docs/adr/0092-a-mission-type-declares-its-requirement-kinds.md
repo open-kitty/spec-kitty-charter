@@ -165,8 +165,8 @@ winner's list whole.
 
 *Note 2026-12-21: step 2 no longer ends with Charter bumping `openPacksRef`. The Operator retired Charter's governance
 sync of Open Packs, and `openPacksRef` with it
-([ADR-0070](/adr/0070-charter-tests-own-example-packs-not-open-packs-content/), amendment of 2026-12-21, pending the
-Architect's sign-off). The order is: the Charter release; then Open Packs declares
+([ADR-0070](/adr/0070-charter-tests-own-example-packs-not-open-packs-content/), amendment of 2026-12-21, accepted by
+the Architect the same day). The order is: the Charter release; then Open Packs declares
 ([open-packs#443](https://github.com/open-kitty/open-packs/issues/443), merged as
 [open-packs#450](https://github.com/open-kitty/open-packs/pull/450)); then Core adopts
 ([spec-kitty#8389](https://github.com/open-kitty/spec-kitty/issues/8389)).*

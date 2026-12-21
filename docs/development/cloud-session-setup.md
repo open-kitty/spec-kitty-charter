@@ -341,9 +341,6 @@ spec-kitty --version
   `scripts/docs/check_docs.py`: every `related:` entry must be the slug of a real page.
   `adr/README` is not one (PR #246 failed on it). Run the site build, or check that each slug maps
   to a file under `docs/`.
-- **A sibling checkout is dirty with mode-only changes.** A local tool can make scripts
-  executable, which the build reads as a dirty `spec-kitty-open-packs` checkout. Restore the modes
-  (`git diff --summary` lists them; `git checkout -- <path>` restores them); do not commit them.
 - **Maven Central answers HTTP 429.** Several sessions in one environment share an address. Use
   the [Maven Central mirror](#optional-resolve-maven-central-through-a-mirror) in the setup script.
 
