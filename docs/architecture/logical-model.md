@@ -2,7 +2,7 @@
 title: Logical model
 description: How each concept of the conceptual model is represented — packs, levels, artifact kinds, the CRG, activation, mission types, profiles and deployment.
 doc_status: draft
-updated: 2026-12-18T00:00:00Z
+updated: 2026-12-21T00:00:00Z
 type: Architecture
 kind: Explanation
 related:
@@ -193,7 +193,7 @@ whose closure composes.
   artifact and a sibling that enhances it do not conflict (ADR-0048 d9, A14). There is no "last loaded wins": the refusal
   is `pack_sibling_conflict`, and exactly one `overrides` entry settles it (rule C15; an entry naming two different
   siblings leaves it refused). Since PR B the merge puts the named member's version in force (#357, DIV-218); until #358
-  any pack of the compose may declare the edge (DIV-219).
+  any pack of the compose may declare the edge (DIV-219) (stale, noted 2026-12-21: #358 is closed, and only the distribution pack settles, ADR-0048 Amendment 2026-11-18 and C15; Keystone ruling A and answer 5 replace that rule in step S2 of [Operation Keystone, section 15](/plans/engineering-notes/keystone-architectural-coherence-2026-12-20/#15-addendum-the-keystone-rulings-of-20-and-21-december-and-the-follow-up-sequence)).
 - **Qualified reference.** A reference to an artifact of another pack is written `<pack-name>::<urn>`
   ([qualified reference](/glossary/charter/#qualified-reference)). The pack is provenance, not identity: the
   artifact's URN stays bare, and the qualifier is provenance on the edge. A reference is an edge end in a graph
