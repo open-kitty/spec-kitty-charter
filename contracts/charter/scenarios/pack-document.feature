@@ -287,7 +287,8 @@ Feature: A pack's document is read as Markdown or as JSON
     Then the response status is 500
     And the problem code is "pack_unreadable"
 
-  Scenario: A built-in pack has no document read: 404 pack_not_found
+  Scenario: The document of a pack that declares pack_level built-in is read as any pack's (ADR-0094)
+    The level decides no read: a foundation pack, which Charter's example packs stand in for, is read as every pack.
     Given the built-in pack "baseline" with the file "pack.yaml":
       """
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
@@ -301,8 +302,14 @@ Feature: A pack's document is read as Markdown or as JSON
       # Baseline
       """
     When I GET "/packs/baseline/doc" accepting "text/markdown"
-    Then the response status is 404
-    And the problem code is "pack_not_found"
+    Then the response status is 200
+    And the response body is the text:
+      """
+      # Baseline
+      """
+    When I GET "/packs/baseline/doc" accepting "application/json"
+    Then the response status is 200
+    And the field at "/title" is "Baseline"
 
   Scenario Outline: An Accept that names neither form is 406 with no code, the shared headers and Vary
     When I GET "/packs/docs/doc" accepting "<accept>"
