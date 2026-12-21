@@ -1,6 +1,6 @@
 # Quickstart: replacing and settling without levels
 
-This assumes design §11's recommended answers, revised after the independent reviews.
+This follows the rulings of 2026-12-21 and Charter's recommended calls (design §11).
 
 1. **To replace an artifact of a pack you build on,** hold your own copy with the same id. Then declare in your
    `pack.yaml`:
@@ -27,12 +27,12 @@ This assumes design §11's recommended answers, revised after the independent re
 
    If another pack that does not build on yours also settles it, the closure is refused until a pack that builds on both
    of you settles it. A settlement from a pack that does not build on both contestants does not count; it is named only
-   if the contest stays unsettled. If a contestant's copy is `extendable` or `locked`, no settlement can displace it
+   if the contest stays unsettled. Two unrelated settlers that name the same member agree, and both pass. If a contestant's copy is `extendable` or `locked`, no settlement can displace it
    (design DC-5): keep only one of the holders in the closure, or ask its author to open it.
 
 4. **Where a pack is placed** (built-in, org or project) changes nothing. A project pack that used to replace an org
    artifact without depending on it is now refused. Add `depends_on` and a replacement entry.
 
-5. **Presets.** Your copy of a preset id that a pack you build on also holds supplies the selection when it is applied.
-   The floor still requires every must-have item of both copies (and, if the Architect confirms "applied only" in
-   design DC-2, only for presets the activation applied).
+5. **Presets.** To let your copy of a preset id that a pack you build on also holds supply the selection, declare
+   `{preset: <id>, replaces: <that pack's pack_id>, version: "<its version>"}`. Without it, the closure is refused.
+   The floor still requires every must-have item of every governing copy in the closure, applied or not.

@@ -1,6 +1,6 @@
 # Contract fragments (design §4 and §5, as drafted at the plan point)
 
-These assume design §11's recommendations (revised after the independent reviews). A fragment marked with a DC changes with that call's answer.
+These carry out the rulings of 2026-12-21 (DC-2, DC-5, DC-6, DC-7, DC-14) and Charter's recommended calls (design §11). A fragment marked with a DC changes with that call's answer.
 
 ## Packs contract: `pack-descriptor.schema.json`
 
@@ -8,7 +8,8 @@ These assume design §11's recommendations (revised after the independent review
 refused by the closed schema, versioned or not. `depends_on` is unchanged (DC-4 (a)); S3 decides any further
 authored-against versions.
 
-The `overrides` item: the two forms of design §4 (`oneOf` Replacement and Settlement). The new definition:
+The `overrides` item: the three forms of design §4 (`oneOf` Replacement, Preset replacement and Settlement). The preset
+replacement form is `{preset, replaces, version}` (DC-7, DC-17). The new definition:
 
 ```json
 "VersionLabel": {
@@ -59,26 +60,14 @@ per replaced version. A version a settlement displaced has no record; the winner
 
 - `pack_level_violation` is removed from the enum, from the compose-refusal list and from `x-refusal`.
 - `pack_sibling_conflict` reads: "Two or more holders of an artifact or preset id, or changers of an artifact, that none
-  builds on all of, with no counting settlement; a holder that redefines an artifact of a pack it builds on without a
-  replacement entry; a structurally invalid replacement or settlement entry (DC-16); or two settlers that neither
-  builds on the other (ADR-0094)."
+  builds on all of, with no counting settlement; a holder that redefines an artifact or a preset of a pack it builds on
+  without a replacement entry; a structurally invalid entry (DC-16); or unordered settlers that do not agree on the
+  member (ADR-0094)."
 - The `artifact_required` floor text: "The requirement is the union of the must-have items of every copy in the closure
-  of each governing preset" (DC-2 (b)); under (a), "of each preset the activation applied".
+  of each governing preset" (DC-2).
 
-`ActivationConfig.yaml`, **only if DC-2 (a) is chosen** (the recommendation is (b), which changes nothing here):
-
-```yaml
-  presets:
-    type: array
-    uniqueItems: true
-    items:
-      type: string
-      minLength: 1
-    description: >-
-      The presets the activation applied, by id; their copies' must-have items are its required floor (ADR-0094).
-      Applying a preset adds its id; a create or replace may set the list. Absent means none applied. Canonical form:
-      deduplicated and sorted by code point; an empty list is left out.
-```
+`ActivationConfig.yaml` gains no member (DC-2, Decided: every governing copy in the closure binds). Only the
+description of `packs` drops "two packs of one level".
 
 ## Changelog fragments
 
@@ -93,11 +82,14 @@ per replaced version. A version a settlement displaced has no record; the winner
   which a pack replaced another's artifact without depending on it, or redefined an id without an entry, is now
   refused, and a dependency cycle is reported before any contest. `LayerOverrideSide.level` is removed.
   `pack_level_violation` is no longer raised. The required floor is the union of every governing preset copy of the
-  closure, so a dependent's copy no longer drops its parent's must-have items. Consumers: regenerate the client.
+  closure, so a dependent's copy no longer drops its parent's must-have items, and a dependent's copy of a preset
+  needs a preset replacement entry. Unordered settlers that agree on the member pass. Environment marks name
+  overriders in dependency order, then URN. Consumers: regenerate the client.
 ```
 
 `contracts/packs/CHANGELOG.md`, under `0.1.0-SNAPSHOT`, `### Breaking`:
 
-- "An `overrides` entry in `pack-descriptor.schema.json` is a replacement (`artifact`, `replaces`, `version`) or a
-  settlement (`artifact`, `member`, `version`); the old `{artifact, member}` entry is refused. `pack_level` is no
+- "An `overrides` entry in `pack-descriptor.schema.json` is a replacement (`artifact`, `replaces`, `version`), a preset
+  replacement (`preset`, `replaces`, `version`) or a settlement (`artifact`, `member`, `version`); the old
+  `{artifact, member}` entry is refused. `pack_level` is no
   longer required with `depends_on`; it is a placement label, and `pack_level_missing` is no longer reported."
