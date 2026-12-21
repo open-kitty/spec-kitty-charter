@@ -16,6 +16,11 @@ post:
     envelope the item read answers (GET /packs/{packId}/artifacts/toolguide/{artifactId}), with the same
     _links, and the path of Location is its _links.self.href. Registration is not yet advertised by a link: no
     answer carries an edit link.
+    The answer carries notices, what the write changed of the floor, the locks and the activations in force, judged by
+    the rule a whole-pack registration's notices follow; a body-only change names no activation (ADR-0093). Before the
+    write changes a pack whose pack_version the version history does not hold, it records the pack's canonical revision
+    there (ADR-0093); a version history that cannot be read refuses the write 500 pack_unreadable, and nothing is
+    written.
   tags:
     - Toolguides
   parameters:
