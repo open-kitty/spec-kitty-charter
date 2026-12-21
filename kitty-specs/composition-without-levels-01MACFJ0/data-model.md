@@ -7,13 +7,13 @@ activation's applied presets.
 
 | Member | Type | Rule |
 |---|---|---|
-| `schema_version` | const `"2.0"` | An older value is refused (DC-12) |
-| `depends_on[]` | `{pack_id, range, authored_against}` | `authored_against` is a version label, under DC-4 (b). `pack_level` is no longer required beside it |
+| `schema_version` | unchanged | DC-12 (b): the closed schema itself refuses the old `overrides` form |
+| `depends_on[]` | `{pack_id, range}` | Unchanged (DC-4 (a)). `pack_level` is no longer required beside it |
 | `overrides[]` (replacement) | `{artifact, replaces, version}` | The declaring pack holds `artifact` and builds on `replaces`, which holds it. `(artifact, replaces)` is unique in the descriptor |
-| `overrides[]` (settlement) | `{artifact, member, version}` | The declaring pack holds no copy of `artifact`. At most one per artifact, and never beside a replacement on the same artifact |
-| `pack_level` | optional label | Where storage places the pack. It decides nothing (DC-3 (a)) |
+| `overrides[]` (settlement) | `{artifact, member, version}` | The declaring pack holds no copy of `artifact`. `(artifact, member)` is unique, so one pack may settle a holder contest and a change contest of one id; never beside a replacement on the same artifact |
+| `pack_level` | optional label | Where storage places the pack; a replace keeps it. It decides nothing in composition (DC-3 (a)); `pack_level_missing` is gone |
 
-## Derived per artifact id `u` in a closure `C`
+## Derived per artifact id `u` in an acyclic closure `C`
 
 | Entity | Definition |
 |---|---|
@@ -22,18 +22,20 @@ activation's applied presets.
 | contestants `T(u)` | The maximal holders, `{h ∈ H | ¬∃h' ∈ H. h < h'}` |
 | winner | The single member of `T(u)` when `|T| = 1` |
 | directly replaced copies of `h` | `{q ∈ H | q < h ∧ ¬∃r ∈ H. q < r < h}`. Each needs a replacement entry from `h` |
-| valid settlers `S(u)` | The declarers of a settlement on `u` naming a member of `T`, each building on every member of `T` |
+| maximal changers `Tc(u)` | The packs whose artifacts `overrides`-edge `u` that no other such pack builds on; a separate contest when `|Tc| ≥ 2` |
+| counting settlers `S(u)` | The declarers of a settlement on `u` naming a member of `T` (or `Tc`), each building on every member of it. Other settlements are ignored, and named only if the contest stays unsettled |
 | deciding settler | The single maximal member of `S(u)` (a5); otherwise the closure is refused |
-| replaced version (`LayerOverride`) | `{artifact, winner: {packId}, loser: {packId}}`, one per copy the winner replaces |
+| replaced version (`LayerOverride`) | `{artifact, winner: {packId}, loser: {packId}}`, one per copy not in force that a replacement entry replaced; the winner side names the copy in force. A copy displaced by a settlement has none |
+| step `action:M/s` | Follows `M`: from `M`'s winner or settled member when it holds `s`, else from the maximal holder of `s` below it, else none |
 
 ## Presets
 
 | Entity | Definition |
 |---|---|
 | applied copy of preset `π` | The copy of the holder that builds on every other holder of `π`. Two unordered holders are refused |
-| applied presets `applied(D)` | The ids activation `D` records (DC-2 (a)) |
-| floor `Req₀(D, C)` | `⋃ {must(c) | c a copy in C of π, π ∈ applied(D), gov(c)}` |
-| `Req(D, C)` | `Req₀ ∩ H(C)`. The rest is reported as `requiredNotHeld` |
+| floor `Req₀(C)` (DC-2 (b), recommended) | `⋃ {must(c) | c a copy in C of a preset, gov(c)}`: every governing copy, no level |
+| floor `Req₀(D, C)` (DC-2 (a)) | `⋃ {must(c) | c a copy in C of π, π ∈ applied(D), gov(c)}`, with `applied(D)` stored on the activation |
+| `Req` | `Req₀ ∩ H(C)`. The rest is reported as `requiredNotHeld` |
 
 ## Invariants
 

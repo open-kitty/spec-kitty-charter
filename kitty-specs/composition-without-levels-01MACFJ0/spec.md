@@ -2,7 +2,7 @@
 
 **Mission Branch**: `kitty/mission-composition-without-levels-01MACFJ0` (target `feat/keystone-s2-levels-out`)
 **Created**: 2026-12-21
-**Status**: Design at the plan point, awaiting the dispatcher's and the Architect's answers to [design.md](design.md) §11
+**Status**: Design at the plan point, revised after two independent reviews; awaiting the answers to [design.md](design.md) §11 (dispatcher, Architect, Operator)
 **Input**: Keystone step S2 (Operation Keystone, `docs/plans/engineering-notes/keystone-architectural-coherence-2026-12-20.md`
 §15): the Architect's rulings A and B (with the refinement "Dependency order; applied only"), answer 1 (a1) and answer 5
 (a5) of 21 December 2026, given in question dialogs in the Custodian Lab dispatcher session and relayed by the
@@ -18,8 +18,8 @@ dispatcher; recorded in Wayfinder (`docs/context/architect-rulings-2026-12-21-ke
 - **Outcome:** which copy is in force follows only what the packs declare about each other: the copy of the pack that
   builds on every other holder wins; a whole replacement is an explicit `overrides` entry naming what it replaces and
   the version it was written against; unordered holders are refused until a pack that builds on all of them settles
-  the contest. A preset's selection follows the same order, and its required floor is the union of every copy of the
-  presets the activation applied.
+  the contest. A preset's selection follows the same order, and its required floor is a union of preset copies: of
+  every governing copy in the closure, or only of the presets the activation applied (relayed refinement R5; DC-2).
 - **Rule that always holds:** the pack level (built-in, org, project) decides nothing in composition, and no tie is
   broken by depth, distance, listing order, closure order, location or registration date.
 - **Boundary:** this Mission changes how packs compose and the shapes that carry it. It does not retire #818's
@@ -38,8 +38,8 @@ dispatcher; recorded in Wayfinder (`docs/context/architect-rulings-2026-12-21-ke
 | settlement | An `overrides` entry by which a pack that builds on every contestant names the contestant whose copy is in force | "distribution pack" (no longer a derived role) |
 | settler | The pack that declares a settlement | |
 | authored-against version | The `pack_version` label of the named pack that the entry was written against | "pinned version", "selected version" (separate facts, Q8) |
-| applied preset | A preset id the activation applied, as the activation records it | "governing preset in the closure" |
-| floor | The must-have items of the applied presets' copies, plus the locked set (rules C31, C32) | |
+| applied preset | Only under DC-2 (a): a preset id the activation applied, as the activation records it | "governing preset in the closure" |
+| floor | The must-have items of the governing preset copies (every one in the closure, or the applied ones only: DC-2), plus the locked set (rules C31, C32) | |
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -91,14 +91,15 @@ any listing order.
    choice is in force.
 4. **Given** `dist-a` and `dist-b` both settle it and neither builds on the other, **When** composed, **Then** it is
    refused `pack_sibling_conflict`, naming both settlers, until a pack that builds on both settles it.
-5. **Given** a pack that builds on only `beta` declares a settlement naming beta, **When** composed, **Then** it is
-   refused `pack_sibling_conflict`, naming that pack first.
+5. **Given** a pack that builds on only `beta` declares a settlement naming beta and no other settlement exists,
+   **When** composed, **Then** the entry does not count and the closure is refused `pack_sibling_conflict` as unsettled,
+   naming that entry and why it did not count (design DC-13). Beside a counting settlement, it is ignored.
 
-### User Story 3: a preset's selection follows dependency, and its floor is the union of what was applied (Priority: P1)
+### User Story 3: a preset's selection follows dependency, and its floor is a union of copies (Priority: P1)
 
 A dependent pack holds its own copy of a preset its dependency holds. Applying the preset uses the dependent's
 selection. The must-have items of every copy of that preset in the closure stay required, so the dependent cannot drop
-an upstream must-have. A governing preset the activation never applied requires nothing.
+an upstream must-have. Whether a governing preset the activation never applied also binds is DC-2.
 
 **Why this priority**: ruling B and its refinement. Today a `parent_pack` child's copy drops its parent's must-haves
 (decision `01M6ZCXAJ9MTTF9XJSR89F3NYG`), which ruling B ends, and the floor counts every governing preset of the closure.
@@ -115,7 +116,8 @@ dependency's copy requires and see it refused.
 3. **Given** two packs that neither builds on the other hold preset `p`, **When** composed, **Then** it is refused
    `pack_sibling_conflict` naming both, and no `overrides` entry can settle it.
 4. **Given** a governing preset the activation did not apply, **When** the activation denies one of its must-have items,
-   **Then** the write is accepted.
+   **Then** the write is refused under design DC-2 (b) (every governing copy of the closure binds), and accepted under
+   DC-2 (a) (only applied presets bind). Which holds is the Architect's answer to DC-2.
 
 ### User Story 4: a project pack that replaced an org artifact without depending on it learns how to fix it (Priority: P2)
 
@@ -161,10 +163,14 @@ consumer and a pack author must change.
   it does not settle.
 - **Steps.** A step `action:M/s` shares its mission type's winner, replacement and settlement (today's Q5 rule, now
   keyed on dependency).
-- **A settlement whose contest has ended** (the contestants became ordered after an upstream change). The entry settles
-  nothing; it is not refused (as today), and S3's notice is where a stale entry would surface.
+- **An entry that does not count** (its contest ended, its member is no contestant, or its declarer no longer builds on
+  every contestant after another pack changed). It is ignored, never refused alone; it is named only when the contest
+  stays unsettled (DC-13).
+- **A dependency cycle** beside a same-id contest. The cycle is refused first; no per-id rule runs over a cyclic closure.
+- **A step a replacing mission type does not hold.** It stays in force from the copy below, as a step of the winning
+  mission type (DIV-243); entries name the mission type, never a step.
 - **`parent_pack`.** A builds-on edge exactly like `depends_on` for precedence (ADR-0048 d5 superseded).
-- **A preset id applied but no longer held** by any pack of the closure. It requires nothing and is reported, as an id
+- **A preset id applied (DC-2 (a)) but no longer held** by any pack of the closure. It requires nothing and is reported, as an id
   with no holder is today.
 - **Listing order.** Every answer is the same for any order of the configured packs and of the activation's roots.
 
@@ -175,18 +181,18 @@ consumer and a pack author must change.
 | ID | Title | User Story | Priority | Status | Delivery | No-op passable? |
 |----|-------|------------|----------|--------|----------|-----------------|
 | FR-001 | Winner by dependency | As a pack author, I want the copy of the holder that builds on every other holder of an id to be in force, whatever level each pack is placed at, so that precedence follows what I declare (ruling A). | High | Open | build | no |
-| FR-002 | Contest of unordered holders | As an operator, I want a closure in which two or more holders of an id do not all sit below one of them refused `pack_sibling_conflict`, naming the contestants, unless it is settled, so that no unrelated pack wins by order. The same holds for two packs whose artifacts both `overrides`-edge one target. | High | Open | build | no |
-| FR-003 | Only a common dependent settles | As an operator, I want a contest settled only by a settlement entry from a pack that builds on every contestant and holds no copy, naming a contestant; an entry from any other pack naming a contestant is refused, naming that pack first. | High | Open | build | no |
+| FR-002 | Contest of unordered holders | As an operator, I want a closure in which two or more holders of an id do not all sit below one of them refused `pack_sibling_conflict`, naming the contestants, unless it is settled, so that no unrelated pack wins by order. The same holds, as a separate contest, for unordered packs whose artifacts both `overrides`-edge one target. These rules run only over an acyclic closure; a cycle is refused first. | High | Open | build | no |
+| FR-003 | Only a common dependent settles | As an operator, I want a contest settled only by a settlement entry from a pack that builds on every contestant and holds no copy, naming a contestant. Any other settlement entry does not count: it is ignored, and named in the refusal when the contest stays unsettled. A settlement declared by a holder is refused. | High | Open | build | no |
 | FR-004 | Settling between settlers | As an operator, I want two or more valid settlements of one contest decided by the settler that builds on every other settler, and the closure refused, naming the settlers, when no settler does, until a pack that builds on all of them settles it (a5). | High | Open | build | no |
 | FR-005 | Explicit replacement | As a pack author, I want to replace an artifact of a pack I build on only by an `overrides` entry that names the artifact, the replaced pack by `pack_id` and the version label I wrote it against, so that a whole replacement is always intended and traceable (a1, Q8). | High | Open | build | no |
 | FR-006 | Bare redefinition refused | As an operator, I want a holder that builds on another holder of the same id without a replacement entry naming it refused with the same compose refusal as an unsettled contest (`pack_sibling_conflict`), naming both packs, so that no copy wins silently (a1). | High | Open | build | no |
-| FR-007 | Inherited integrity | As an organisation that locks content, I want every replacement judged by the existing gate (only an `open` artifact along the closure without the replacing pack may be replaced, C21), and a settlement judged as design §11 DC-5 decides, so that composition never loosens a protection. | High | Open | build | no |
-| FR-008 | No level ordering | As a consumer, I want no answer ordered or decided by pack level: not the winner, contests, settlements, presets, the closure order's ties, the overrider and `satisfiedBy` orders, the graph projection's order or the prompt-fragment order. Check: a composition suite run with every pack's level permuted gives identical answers. | High | Open | build | no |
+| FR-007 | Inherited integrity | As an organisation that locks content, I want every replacement judged by the existing gate (only an `open` artifact along the closure without the replacing pack may be replaced, C21), and a settlement judged as design §11 DC-5 decides (the Architect's call), so that composition never loosens a protection. | High | Open | build | no |
+| FR-008 | No level ordering | As a consumer, I want no answer ordered or decided by pack level: not the winner, contests, settlements, presets, the closure order's ties, the overrider order that decides marks (design DC-14), the `satisfiedBy` order, the graph projection's order, the prompt-fragment order or the closure fingerprint. Check: a composition suite run with every pack's level permuted gives identical answers. | High | Open | build | no |
 | FR-009 | Level rule retired | As a pack author, I want to depend on any pack, wherever it is placed, and to declare `depends_on` without `pack_level`; `pack_level_violation` no longer exists. | High | Open | build | no |
 | FR-010 | Replacements without level | As a consumer, I want each replaced version in the contract named by its pack only, with no level, so that nothing in an answer reads as precedence by level. | Medium | Open | build | no |
 | FR-011 | Preset selection by dependency | As an operator, I want a preset's applied selection to be the copy of the holder that builds on every other holder, and two unordered holders of a preset id refused `pack_sibling_conflict` with no settlement available (B, refinement "Dependency order"). | High | Open | build | no |
-| FR-012 | Union floor of applied presets | As an organisation, I want the required floor to be the union of the must-have items of every copy in the closure of each preset the activation applied, so that a dependent's copy never drops an upstream must-have and a preset that was never applied requires nothing (B, refinement "applied only"). | High | Open | build | no |
-| FR-013 | Knowing what was applied | As an operator, I want Charter to know which presets an activation applied from what it stores about that activation, never by inference from the selection, so that the floor of FR-012 is computable on every read and write. | High | Open | build | no |
+| FR-012 | Union floor | As an organisation, I want the required floor to be the union of the must-have items of preset copies, so that a dependent's copy never drops an upstream must-have (B). Whether it covers every governing copy of the closure or only the presets the activation applied (R5, relayed) is design DC-2, the Architect's call. | High | Open | build | no |
+| FR-013 | Knowing what was applied (only under DC-2 (a)) | As an operator, if the floor covers only applied presets, I want Charter to know which presets an activation applied from what it stores about that activation, never by inference from the selection, and un-applying to need `activation:compose`, so that the floor of FR-012 is computable on every read and write. Void under DC-2 (b). | High | Open | build | no |
 | FR-014 | Faithful round trip | As the operator, I want every new descriptor member to survive the whole-pack round trip unchanged, with nothing excluded from the comparison, and the example packs to carry both entry forms. | High | Open | build | no |
 | FR-015 | Reused refusals only | As a consumer, I want every new refusal to use an existing code (`pack_sibling_conflict`, `override_not_permitted`), with no new code and no new refusal shape, and `pack_level_violation` removed. | Medium | Open | build | no |
 | FR-016 | Records replaced | As the Architect, I want a new ADR recording the rulings (R-points) apart from Charter's design calls (DC-points), superseding ADR-0048 d5, d7, d10 and its 2026-11-18 amendment, ADR-0053 d6 (with ADR-0059 decision 3's grain), and replacing rules C5, C10, C14 to C18, C21, C29, C31 and C34 and the resolution model's level text. Check: the ADR exists and every listed record carries a supersession note. | High | Open | build | no |
@@ -201,7 +207,7 @@ consumer and a pack author must change.
 | NFR-001 | Open Packs unaffected by the rules | Re-checked by full URN at the release candidate: 0 Open Packs packs are refused by the new composition rules (shared ids, contests, presets). Descriptor-shape changes Open Packs must make (S4) are listed in the plan, not counted here. | Compatibility | High | Open |
 | NFR-002 | Round-trip fidelity | The whole-pack round trip reports 0 differences for every example pack, each new member compared. | Reliability | High | Open |
 | NFR-003 | Order independence | For 100% of the composition scenarios this Mission adds or changes, reversing the configured packs' order and the roots' order gives byte-identical answers. | Reliability | High | Open |
-| NFR-004 | Refusal clarity | 100% of the planted refusal fixtures are refused with their stated code, naming the packs the detail names, and with a detail that says what to declare. | Usability | Medium | Open |
+| NFR-004 | Refusal clarity | 100% of the planted refusal fixtures are refused with their stated code, naming the packs the detail names, and with a detail that gives a remedy that can succeed: what to declare, or, where integrity makes a contest unsettleable (DC-5), that no settlement can pass and what to change instead. | Usability | Medium | Open |
 | NFR-005 | One break | The packs contract and the charter contract each change in exactly one minor, released together with the service; the descriptor shape changes once. | Delivery | High | Open |
 
 ### Constraints
@@ -216,16 +222,17 @@ consumer and a pack author must change.
 | C-006 | No new refusal | No new refusal code or shape (a1: "the same compose refusal as a5"). | Technical | High | Open |
 | C-007 | No preset settlement | No `overrides` settlement of a preset contest unless a journey needs it (Charter's call). | Technical | Medium | Open |
 | C-008 | No Core changes | Core is not changed; it adopts the release through the generated client. | Business | High | Open |
-| C-009 | Rulings first | Implementation starts only after the dispatcher answers design §11 and the Architect accepts the new ADR. | Governance | High | Open |
+| C-009 | Rulings first | Implementation starts only after design §11 is answered (by the dispatcher, the Architect and the Operator as each call names) and the Architect accepts the new ADR. | Governance | High | Open |
 
 ### Key Entities
 
-- **Pack descriptor** (`pack.yaml`): `depends_on` no longer requires `pack_level`; `overrides` entries take two forms,
-  replacement and settlement, each naming a pack by `pack_id` and an authored-against version.
+- **Pack descriptor** (`pack.yaml`): `depends_on` no longer requires `pack_level`, which remains a placement label;
+  `overrides` entries take two forms, replacement and settlement, each naming a pack by `pack_id` and an
+  authored-against version. `schema_version` is unchanged (DC-12).
 - **Holder, winner, contest, settler**: derived, never stored (domain language above).
 - **Replaced version** (`LayerOverride` in the contract): the artifact, the winning pack and the replaced pack, with no
   level.
-- **Applied preset**: a preset id an activation applied, held with the activation (design §6, DC-2).
+- **Applied preset**: only under DC-2 (a), a preset id an activation applied, held with the activation (design §6).
 
 ## Success Criteria *(mandatory)*
 
@@ -248,5 +255,7 @@ consumer and a pack author must change.
 - Open Packs stays free of shared ids, `overrides` and `parent_pack` until the release (verified at `65469d02`: 747
   artifact URNs, none shared, also case-folded; preset ids distinct; no `overrides`, no `parent_pack`, no graph
   `overrides` edge). It is re-verified by full URN before landing.
-- The design calls in design §11 are answered before tasks are generated; the spec's FR-007, FR-013 and the descriptor
-  details follow those answers.
+- The design calls in design §11 are answered before tasks are generated; FR-007, FR-012, FR-013, US3 scenario 4 and
+  the descriptor details follow those answers.
+- The rulings' provenance is as design §9 labels it: R5, R6's "same compose refusal … no new shape" and R8 are relayed
+  dialog answers not yet recorded in Wayfinder.

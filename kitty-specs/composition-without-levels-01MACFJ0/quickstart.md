@@ -1,14 +1,13 @@
 # Quickstart: replacing and settling without levels
 
-This assumes design §11's recommended answers.
+This assumes design §11's recommended answers, revised after the independent reviews.
 
 1. **To replace an artifact of a pack you build on,** hold your own copy with the same id. Then declare in your
    `pack.yaml`:
 
    ```yaml
-   schema_version: "2.0"
    depends_on:
-     - { pack_id: 01M75HSYR9S9KPA372PHGT0EX3, range: ">=1.2,<2", authored_against: "1.2.0" }
+     - { pack_id: 01M75HSYR9S9KPA372PHGT0EX3, range: ">=1.2,<2" }
    overrides:
      - { artifact: directive:DIRECTIVE_010, replaces: 01M75HSYR9S9KPA372PHGT0EX3, version: "1.2.0" }
    ```
@@ -27,10 +26,13 @@ This assumes design §11's recommended answers.
    ```
 
    If another pack that does not build on yours also settles it, the closure is refused until a pack that builds on both
-   of you settles it.
+   of you settles it. A settlement from a pack that does not build on both contestants does not count; it is named only
+   if the contest stays unsettled. If a contestant's copy is `extendable` or `locked`, no settlement can displace it
+   (design DC-5): keep only one of the holders in the closure, or ask its author to open it.
 
 4. **Where a pack is placed** (built-in, org or project) changes nothing. A project pack that used to replace an org
    artifact without depending on it is now refused. Add `depends_on` and a replacement entry.
 
 5. **Presets.** Your copy of a preset id that a pack you build on also holds supplies the selection when it is applied.
-   The floor still requires every must-have item of both copies, and only for presets the activation applied.
+   The floor still requires every must-have item of both copies (and, if the Architect confirms "applied only" in
+   design DC-2, only for presets the activation applied).

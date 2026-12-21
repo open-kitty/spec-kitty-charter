@@ -27,8 +27,8 @@ the facts verified for it. The design calls are in [design.md](design.md) §11.
 | Integrity | Replacement judged by C21; a settlement gated under DC-5 | R1, "subject to inherited integrity". C22 and A15 scope a lock to what the declarer builds on, and a settler builds on every contestant. DIV-219 records the settlement gap as "Recorded, not ruled" |
 | Level ordering removed | Every site in design §7 | R3, D3. The evaluation named six sites; this design found five more: `STABLE_ORDER`, `EffectivePromptQuery.ORDER`, the `EffectiveSet` orders, `PackSetCheck`'s `NO_LEVEL`, and the change contests |
 | Preset selection | Dependency winner; unordered holders refused; no settlement | R5. C-007: "settling a preset contest through overrides waits until a journey needs it" |
-| Floor | Union of every copy of each applied preset | R4, R5. Today's floor is per level, with relaxation (`LayerMerge.java:189-202`; C31). Under R5 it needs the applied set, which no document stores (ADR-0020 ruling 3, `docs/adr/0020-offering-and-activations.md:215`, `:626`) |
-| Refusal codes | `pack_sibling_conflict` and `override_not_permitted` only; `pack_level_violation` removed | R6: "no new shape". Both codes exist with their statuses (`CharterRefusalCode.yaml:660-663`, `:765-768`) |
+| Floor | Union of preset copies; reach is DC-2 (recommended: every governing copy of the closure) | R4, R5. Today's floor is per level, with relaxation (`LayerMerge.java:189-202`; C31). Under R5 it needs the applied set, which no document stores (ADR-0020 ruling 3, `docs/adr/0020-offering-and-activations.md:215`, `:626`) |
+| Refusal codes | `pack_sibling_conflict` and `override_not_permitted` only; `pack_level_violation` removed | R6 (relayed): "no new shape" for bare redefinition; reuse for invalid entries is Charter's DC-16. Both codes exist with their statuses (`CharterRefusalCode.yaml:660-663`, `:765-768`) |
 | Classification | Breaking, both contracts | ADR-0022: the 0.x line may break on a minor. Members and an enum value are removed, and composition outcomes change |
 
 ## Verified facts
@@ -54,9 +54,30 @@ This agrees with the evaluation's opposed lens at `7965ea64`. It must be re-run 
 
 **Test surface:**
 
-- 179 test classes name a `PackLevel` constant.
+- 179 test classes name a `PackLevel` constant (71 construct one, per the code review).
 - 88 scenario files and 91 test resources declare `pack_level`.
 - 19 scenario files touch overrides, contests or the level rule.
+
+## Provenance of the rulings
+
+R1 to R4 and R7 are recorded in Wayfinder `d01c443` (the rulings record; answers 1 and 5). R5 ("Dependency order;
+applied only"), R6's "refused … same compose refusal … no new shape" and R8 are dialog answers relayed by the
+dispatcher. Wayfinder still lists preset precedence and the applied-only reach as open (`open-decisions.md`; the
+composing-packs page), and its answer 1 reads "refused or surfaced". The design labels each R-point (design §9).
+
+## Facts added by the independent code review (verified at `827475117`)
+
+- `schema_version` is not required (`pack-descriptor.schema.json:154-158`); an unversioned descriptor is the legacy
+  shape (`:8-9`; `PackDescriptor.java:23`, `:79`). 574 of 582 scenario `pack.yaml` blocks and 83 of 91 test-resource
+  `pack.yaml` files are unversioned; 10 of 19 Open Packs packs declare it.
+- `InForceResolution.inRuledOrder` (`:532-542`) orders overriders by level, and `EnvironmentMarking.judge` takes the
+  first applicable overrider, so the order decides marks (DC-14).
+- The compose judges contests before cycles (`PackCompositionResolver.java:405-414`).
+- The floor is per closure at `ClosureSnapshot:20,296`, `InForceResolution:182`, `DocumentRules:425-449`,
+  `ActivationExclusionService:111-116`, `ClosureImpactCheck:80` and `ClosureQueries:358` (DC-2).
+- `pack_level` places packs (`StorageRootLocations:509-523`), a replace may not change it
+  (`PackRegistrationService:464-467`), and `OrgFragmentRules:37-46` and `LevelRules` read it.
+- 29 feature files carry 135 `depends_on` entries (DC-4); 71 Java test files construct a level (DC-3).
 
 ## Not researched further
 
