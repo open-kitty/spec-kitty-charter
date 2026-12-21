@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "mission_slug": "pack-modified-since-registered-01MABJMV",
+  "mission_id": "01MABJMVPEJ2MSEHQ5QAJ5WMQ5",
+  "mission_branch": "kitty/mission-pack-modified-since-registered-01MABJMV",
+  "target_branch": "feat/pack-modified-since-registered",
+  "lanes": [
+    {
+      "lane_id": "lane-a",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "contracts/charter/changes/2026-12-21-pack-registration-state.md",
+        "contracts/charter/examples/ActivationPackList.two-packs.yaml",
+        "contracts/charter/examples/Offering.three-levels.yaml",
+        "contracts/charter/examples/PackRegistration.modified.yaml",
+        "contracts/charter/examples/PackRegistration.stored.yaml",
+        "contracts/charter/examples/PackRegistrationStatus.dry-run.yaml",
+        "contracts/charter/examples/PackRegistrationStatus.succeeded.yaml",
+        "contracts/charter/headers/ActivationPackListETag.yaml",
+        "contracts/charter/scenarios/registration/registration-state.feature",
+        "contracts/charter/schemas/OfferingPack.yaml",
+        "contracts/charter/schemas/PackRegistration.yaml",
+        "service/activations/src/main/java/ai/speckitty/charter/activations/application/ActivationService.java",
+        "service/activations/src/main/java/ai/speckitty/charter/activations/domain/ClosureSnapshot.java",
+        "service/activations/src/main/java/ai/speckitty/charter/activations/infra/api/ActivationMapper.java",
+        "service/activations/src/main/java/ai/speckitty/charter/activations/infra/packs/PacksAvailability.java",
+        "service/activations/src/test/java/ai/speckitty/charter/activations/application/ActivationServiceTest.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/application/OfferingReadService.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/application/PackRegistrations.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/application/PackSummaryQuery.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/application/PackVersionHistory.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/application/RegistrationState.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/api/OfferingController.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/api/PackRegistrationMapper.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/HistoryRegistrations.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/application/OfferingReadServiceTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/application/PackSummaryQueryTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/application/RegistrationStateTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/infra/api/OfferingControllerTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/infra/storage/HistoryRegistrationsTest.java"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "artifact-rendering"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-c",
+      "wp_ids": [
+        "WP03"
+      ],
+      "write_scope": [
+        "contracts/charter/changes/2026-12-21-granular-removals-answer-notices.md",
+        "contracts/charter/changes/2026-12-21-granular-writes-answer-notices.md",
+        "contracts/charter/examples/Artifact.directive-written.yaml",
+        "contracts/charter/examples/PackContentRemoved.directive.yaml",
+        "contracts/charter/examples/RelationshipRegistered.requires.yaml",
+        "contracts/charter/examples/RelationshipRegistered.tension.yaml",
+        "contracts/charter/paths/packs_packId_artifacts_kind_artifactId.yaml",
+        "contracts/charter/paths/packs_packId_relationships.yaml",
+        "contracts/charter/scenarios/mission-types.feature",
+        "contracts/charter/scenarios/pack-removal.feature",
+        "contracts/charter/scenarios/pack-write-notices.feature",
+        "contracts/charter/scenarios/pack-write-refusals.feature",
+        "contracts/charter/scenarios/registration/pack-uninstall.feature",
+        "contracts/charter/schemas/Artifact.yaml",
+        "contracts/charter/schemas/PackContentRemoved.yaml",
+        "contracts/charter/schemas/PackRegistrationNotices.yaml",
+        "contracts/charter/schemas/RelationshipRegistered.yaml",
+        "contracts/charter/schemas/_index.yaml",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/application/ActivationImpact.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/application/ArtifactRemovalService.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/application/ClosureImpactCheck.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/application/DirectiveRegistrationService.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/application/PackWriteStore.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/application/ParadigmRegistrationService.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/application/RelationshipRegistrationService.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/application/RelationshipRemovalService.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/application/StyleguideRegistrationService.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/application/ToolguideRegistrationService.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/api/DirectiveController.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/api/PackNoticesMapper.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/api/PackRemovalController.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/api/ParadigmController.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/api/RelationshipController.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/api/StyleguideController.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/api/ToolguideController.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/CommitStorePackWriteStore.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/application/ArtifactRemovalServiceTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/application/ClosureImpactCheckActivationsAffectedTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/application/DirectiveRegistrationServiceTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/application/ParadigmRegistrationServiceTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/application/PerArtifactImpactTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/application/RelationshipRegistrationServiceTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/application/RelationshipRemovalServiceTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/application/StyleguideRegistrationServiceTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/application/ToolguideRegistrationServiceTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/infra/api/DirectiveControllerTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/infra/api/PackRemovalControllerTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/infra/api/ParadigmControllerTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/infra/api/RelationshipControllerTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/infra/api/StyleguideControllerTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/infra/api/ToolguideControllerTest.java"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "artifact-rendering",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-b",
+      "wp_ids": [
+        "WP02"
+      ],
+      "write_scope": [
+        "contracts/charter/changes/2026-12-21-restore-the-registered-release.md",
+        "contracts/charter/paths/packs_packId.yaml",
+        "contracts/charter/scenarios/registration/restore-the-registered-release.feature",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/application/PackRegistrationService.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/CanonicalRevision.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/PackCommitStore.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/application/PackRegistrationServiceTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/application/PackVersionHistoryTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/infra/storage/CanonicalHealTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/infra/storage/PackCommitStoreTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/infra/storage/PackRemoveWholeTest.java"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "artifact-rendering",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-d",
+      "wp_ids": [
+        "WP04"
+      ],
+      "write_scope": [
+        "docs/adr/0012-pack-mutability-policy.md",
+        "docs/adr/0065-pack-registration-replaces-the-whole-pack.md",
+        "docs/adr/0081-pack-uninstall-and-the-version-order.md",
+        "docs/adr/0093-a-stored-pack-says-whether-it-is-the-content-recorded-for-its-version.md",
+        "docs/architecture/composition-and-activation-rules.md",
+        "docs/changelog/2026-12-21-a-pack-modified-since-registered-says-so.md",
+        "docs/conformance/divergence-register.md",
+        "docs/conformance/divergences.yaml",
+        "docs/guides/compose-packs.md",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/domain/MutabilityLevel.java"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "artifact-rendering",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-b",
+        "lane-c"
+      ],
+      "parallel_group": 2
+    }
+  ],
+  "computed_at": "2026-12-21T06:23:52.922793+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "f9f1d888990d041f0956dc1c31c40e522849e61c"
+}
