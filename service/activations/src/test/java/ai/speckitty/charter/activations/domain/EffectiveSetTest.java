@@ -756,8 +756,8 @@ class EffectiveSetTest {
         PackCatalogRepository catalog = () -> List.of(configured);
         ConsistentRead read = new ConsistentRead(() -> "sha256:" + "1".repeat(64));
         OfferingReadService offering = new OfferingReadService(catalog, repository, pack -> facts, read);
-        var session =
-                new PacksAvailability(new ClosureQueries(offering, catalog, read)).session(List.of(configured.id()));
+        var session = PacksAvailability.withoutHistory(new ClosureQueries(offering, catalog, read))
+                .session(List.of(configured.id()));
         ActivationDocument document = ActivationDocument.builder()
                 .packs(List.of(PackRef.of(new PackIdentifier("alpha"))))
                 .selected(ArtifactKind.STEP_ENHANCEMENT, List.of("x"))

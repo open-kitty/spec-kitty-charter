@@ -1,0 +1,41 @@
+{
+  "rows": {
+    "#120": {
+      "evidence_ref": "Cited as the source of gaps 3 and 6; this Mission owes that tracker no work",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": "spec.md",
+      "title": "open-kitty/wayfinder#120 (Keystone Q1-Q4 reconciliation; a research PR, not a Charter issue)",
+      "verdict": "not-applicable",
+      "wp": null
+    },
+    "#773": {
+      "evidence_ref": "Out of scope: the Architect ruled the #773 digest waits (Q7); design keeps registrationState closed to release proof",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": "spec.md",
+      "title": "Upstream release digest",
+      "verdict": "not-applicable",
+      "wp": null
+    },
+    "#818": {
+      "evidence_ref": "Retiring ReadOnlyLevel is S1, the next undertaking after this Mission merges",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": "spec.md",
+      "title": "Built-in pack read-only level guard (merged PR)",
+      "verdict": "not-applicable",
+      "wp": null
+    }
+  },
+  "schema_version": 1
+}

@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -200,6 +201,29 @@ public record ClosureSnapshot(
         return Optional.empty();
     }
 
+    /**
+     * This snapshot with each pack's registration state, as the closure read answers it (ADR-0093). Only that read asks
+     * for the states, so a snapshot a walk is built from carries none (NFR-002).
+     *
+     * @param registrationOf the state of a pack of the closure
+     * @return a copy whose every pack carries its state
+     */
+    public ClosureSnapshot withRegistrations(Function<PackEntry, Registration> registrationOf) {
+        Objects.requireNonNull(registrationOf, "registrationOf");
+        return new ClosureSnapshot(
+                packs.stream()
+                        .map(pack -> pack.withRegistration(registrationOf.apply(pack)))
+                        .toList(),
+                held,
+                requiredBy,
+                lockedBy,
+                presets,
+                fingerprint,
+                closureFingerprint,
+                unknownPacks,
+                facets);
+    }
+
     private static <K> Map<K, Set<String>> copyOfSets(Map<K, ? extends Set<String>> sets) {
         return sets.entrySet().stream()
                 .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, e -> Set.copyOf(e.getValue())));
@@ -216,6 +240,9 @@ public record ClosureSnapshot(
      * @param dependsOn the dependencies the compose resolved for it
      * @param parentPackId the configured id of the closure pack its {@code parent_pack} names; empty when it extends
      *     none
+     * @param registration whether the pack is the content the service recorded for its version (ADR-0093): present
+     *     when the closure read asked for it ({@link ClosureSnapshot#withRegistrations}), empty in the snapshot a walk
+     *     is built from, which never answers it
      */
     public record PackEntry(
             String packId,
@@ -224,7 +251,8 @@ public record ClosureSnapshot(
             String name,
             String version,
             List<Dependency> dependsOn,
-            Optional<String> parentPackId) {
+            Optional<String> parentPackId,
+            Optional<Registration> registration) {
 
         /**
          * Copies the dependencies.
@@ -236,6 +264,7 @@ public record ClosureSnapshot(
          * @param version the version
          * @param dependsOn the dependencies
          * @param parentPackId the configured id of its parent
+         * @param registration its registration state, when the read asked for it
          */
         public PackEntry {
             Objects.requireNonNull(packId, "packId");
@@ -245,6 +274,47 @@ public record ClosureSnapshot(
             Objects.requireNonNull(version, "version");
             dependsOn = List.copyOf(dependsOn);
             Objects.requireNonNull(parentPackId, "parentPackId");
+            Objects.requireNonNull(registration, "registration");
+        }
+
+        /**
+         * A pack as a walk's snapshot holds it: no registration state was read.
+         *
+         * @param packId the configured id
+         * @param descriptorPackId the declared {@code pack_id}
+         * @param level the level token
+         * @param name the name
+         * @param version the version
+         * @param dependsOn the dependencies
+         * @param parentPackId the configured id of its parent
+         */
+        public PackEntry(
+                String packId,
+                String descriptorPackId,
+                String level,
+                String name,
+                String version,
+                List<Dependency> dependsOn,
+                Optional<String> parentPackId) {
+            this(packId, descriptorPackId, level, name, version, dependsOn, parentPackId, Optional.empty());
+        }
+
+        /**
+         * This pack with its registration state.
+         *
+         * @param state the state
+         * @return a copy that carries it
+         */
+        public PackEntry withRegistration(Registration state) {
+            return new PackEntry(
+                    packId,
+                    descriptorPackId,
+                    level,
+                    name,
+                    version,
+                    dependsOn,
+                    parentPackId,
+                    Optional.of(Objects.requireNonNull(state, "state")));
         }
 
         /**
@@ -265,6 +335,49 @@ public record ClosureSnapshot(
                 String version,
                 List<Dependency> dependsOn) {
             this(packId, descriptorPackId, level, name, version, dependsOn, Optional.empty());
+        }
+    }
+
+    /**
+     * Whether a pack is the content the service recorded for its {@code pack_version} (ADR-0093), as the packs slice
+     * derives it from the version history: the contract's {@code registrationState} and {@code registeredRevision}.
+     *
+     * @param state {@code unrecorded}, {@code registered} or {@code modified}
+     * @param registeredRevision the revision recorded for the version; empty exactly when the state is
+     *     {@code unrecorded}
+     */
+    public record Registration(String state, Optional<String> registeredRevision) {
+
+        /** The states, by their wire tokens. */
+        private static final Set<String> STATES = Set.of("unrecorded", "registered", "modified");
+
+        /**
+         * Checks the state and the invariant.
+         *
+         * @param state the state token
+         * @param registeredRevision the recorded revision
+         * @throws IllegalArgumentException when the state is no state, or the revision is absent for a recorded state or
+         *     present for an unrecorded one
+         */
+        public Registration {
+            Objects.requireNonNull(state, "state");
+            Objects.requireNonNull(registeredRevision, "registeredRevision");
+            if (!STATES.contains(state)) {
+                throw new IllegalArgumentException("no registration state is '" + state + "'");
+            }
+            if (state.equals("unrecorded") != registeredRevision.isEmpty()) {
+                throw new IllegalArgumentException(
+                        "a registered revision is absent exactly when the state is unrecorded");
+            }
+        }
+
+        /**
+         * The state of a pack the service holds no record of.
+         *
+         * @return unrecorded
+         */
+        public static Registration unrecorded() {
+            return new Registration("unrecorded", Optional.empty());
         }
     }
 

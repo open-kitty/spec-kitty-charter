@@ -15,6 +15,7 @@ import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.packs.application.ConsistentRead;
 import ai.speckitty.charter.packs.application.PackArchiveReader;
 import ai.speckitty.charter.packs.application.PackDocumentQuery;
+import ai.speckitty.charter.packs.application.PackRegistrations;
 import ai.speckitty.charter.packs.application.PackRevision;
 import ai.speckitty.charter.packs.application.PackSummaryQuery;
 import ai.speckitty.charter.packs.application.RegistrationJobs;
@@ -61,7 +62,8 @@ class PackDocumentControllerTest {
     }
 
     private static MockMvc mvc(PackDocumentQuery query) {
-        PackRegistrationMapper mapper = new PackRegistrationMapper(new Hypermedia("/api/v1"), new RefusalHandler());
+        PackRegistrationMapper mapper =
+                new PackRegistrationMapper(new Hypermedia("/api/v1"), new RefusalHandler(), PackRegistrations.NONE);
         ServiceInfoQuery info =
                 new ServiceInfoQuery("worktree-1", new ConsistentRead(new FileSystemPackSources(List::of)));
         return MockMvcBuilders.standaloneSetup(new PackRegistrationController(

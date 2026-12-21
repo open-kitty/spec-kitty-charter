@@ -75,8 +75,7 @@ dispatch), not here. It needs Java 25 and the full Git history, and no Open Pack
 ([ADR-0070](docs/adr/0070-charter-tests-own-example-packs-not-open-packs-content.md)). An
 [`open-kitty/open-packs`](https://github.com/open-kitty/open-packs) checkout beside this one, in
 `../spec-kitty-open-packs` (or `-PopenPacksDir=<path>`, absolute or relative to the repository root), is needed only
-for this repository's own governance and for the drift test: `packs/internal` and `packs/qa` are not committed, so run
-`./gradlew syncPacks` once per worktree to fetch them from the pinned open-packs commit. Details: [Building the service](docs/guides/service-build.md).
+for the drift test. Details: [Building the service](docs/guides/service-build.md).
 
 ### Host requirement: git 2.43.0 or later
 

@@ -7,6 +7,7 @@ import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.kernel.transport.PreconditionException;
 import ai.speckitty.charter.kernel.validation.ConstraintBreachException;
 import ai.speckitty.charter.packs.domain.Directive;
+import ai.speckitty.charter.packs.domain.ImpactCheck;
 import ai.speckitty.charter.packs.domain.MutabilityCheck;
 import ai.speckitty.charter.packs.domain.Pack;
 import ai.speckitty.charter.packs.domain.PackRepository;
@@ -57,8 +58,10 @@ public final class DirectiveRegistrationService {
      * @param revision the revision of the committed state, for the {@code ETag}
      * @param created {@code true} when the write created a net-new component, {@code false} when it replaced one
      * @param target the registered component's URN
+     * @param notices what the write changed of the floor, the locks and the activations in force, judged as a
+     *     registration's notices are (ADR-0093)
      */
-    public record Registered(PackRevision revision, boolean created, Urn target) {}
+    public record Registered(PackRevision revision, boolean created, Urn target, ImpactCheck.Notices notices) {}
 
     /**
      * Registers a directive into the pack (POST create or PUT create-or-replace).
@@ -97,8 +100,8 @@ public final class DirectiveRegistrationService {
                     directive.urn())));
             Pack mutated = revalidated(current, directive);
             PackWriteStore.Change change = PackWriteStore.Change.artifact(mutated, directive);
-            PackRevision revision = writeStore.commit(pack, ifMatch, change);
-            return new Registered(revision, !exists, directive.urn());
+            PackWriteStore.Committed committed = writeStore.commit(pack, ifMatch, change);
+            return new Registered(committed.revision(), !exists, directive.urn(), committed.notices());
         });
     }
 

@@ -1,0 +1,41 @@
+summary: >-
+  A restore over a modified pack: the registered release sent again at the stored version replaced the pack that a
+  per-artifact write had changed, and the result reports the discarded revision.
+value:
+  registrationId: 01M6TQ62HXYF362GAFS2BZ3PGJ
+  state: succeeded
+  packId: acme-review-pack
+  acceptedAt: '2026-12-21T10:00:00Z'
+  finishedAt: '2026-12-21T10:00:02Z'
+  result:
+    packId: acme-review-pack
+    descriptorPackId: 01M4P01D5TWB5FKZGNNQG3943R
+    name: acme-review-pack
+    version: 1.1.0
+    previousVersion: 1.1.0
+    previousRevision: 'sha256:3333333333333333333333333333333333333333333333333333333333333333'
+    previousRegistrationState: modified
+    level: org
+    revision: 'sha256:0000000000000000000000000000000000000000000000000000000000000000'
+    registrationState: registered
+    registeredRevision: 'sha256:0000000000000000000000000000000000000000000000000000000000000000'
+    outcome: replaced
+    notices:
+      floorAdded: []
+      floorRemoved: []
+      locksAdded: []
+      locksRemoved: []
+    diagnostics: []
+    _links:
+      self:
+        href: /api/v1/packs/acme-review-pack
+      artifacts:
+        href: /api/v1/packs/acme-review-pack/artifacts{?kind}
+        templated: true
+      presets:
+        href: /api/v1/packs/acme-review-pack/presets
+  _links:
+    self:
+      href: /api/v1/pack-registrations/01M6TQ62HXYF362GAFS2BZ3PGJ
+    pack:
+      href: /api/v1/packs/acme-review-pack

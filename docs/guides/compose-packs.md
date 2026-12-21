@@ -2,7 +2,7 @@
 title: Compose packs
 description: "Declare depends_on, qualify cross-pack references, settle a sibling conflict, register and remove packs, artifacts and edges, and fix each refusal."
 doc_status: draft
-updated: 2026-12-20T00:00:00Z
+updated: 2026-12-21T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -23,6 +23,8 @@ related:
   - guides/enforce-org-presets
   - adr/0092-a-mission-type-declares-its-requirement-kinds
   - changelog/2026-12-20-a-mission-type-declares-its-requirement-kinds
+  - adr/0093-a-stored-pack-says-whether-it-is-the-content-recorded-for-its-version
+  - changelog/2026-12-21-a-pack-modified-since-registered-says-so
 audience:
   - profile: pack-author
     guidance_text: Follow this when your pack builds on another pack, references its artifacts, or meets a composition refusal.
@@ -313,21 +315,53 @@ A replacement moves the version forward ([ADR-0081](/adr/0081-pack-uninstall-and
 - Otherwise the replacement's `pack_version` must be newer than the stored one. An older or equal version is refused
   `409 pack_version_conflict`, and the detail names both versions. A local segment (`+local`) does not order: `1.0+a`
   to `1.0+b` with other content is refused.
-- A replace reports the version it moved from as `previousVersion`.
+- One same-version upload is accepted: the content the history recorded for the stored version (its
+  `registeredRevision`). It **restores** the pack: every other check of a replacement runs, and the job ends `replaced`
+  with `previousVersion` equal to `version` ([ADR-0093](/adr/0093-a-stored-pack-says-whether-it-is-the-content-recorded-for-its-version/)).
+- A restore over a `modified` pack **discards the changes** the per-artifact and relationship writes made, and they
+  cannot be recovered from the service: the history keeps only the first revision recorded for a version. A change of
+  bodies only names no activation, so its notices can be empty, but the result says what it replaced:
+  `previousRegistrationState` is `modified`, and `previousRevision` names the revision whose changes were discarded.
+  `If-Match` is optional, so a sync or a CI job that re-sends the registered archive still discards a hotfix; check
+  `previousRegistrationState` in its result to find out. To protect the changes, read the pack's `registrationState` before you send, or send `If-Match` with the
+  revision you last read: the service compares it with the stored pack's current revision, so after a granular write
+  a stale one is refused `412`.
+- A replace reports the version it moved from as `previousVersion`, and the revision and `registrationState` of the
+  pack it replaced as `previousRevision` and `previousRegistrationState`.
 - The service keeps every `(pack_version, revision)` a pack name was registered with, in a history beside the packs.
   A version the history holds with other content is refused `409 pack_version_conflict`, whether or not it is the
   stored one. Labels match by PEP 440 equality, so `1.1` and `1.1.0` are one label.
 - An older version is judged after the `If-Match` and `If-None-Match` preconditions, so a stale precondition answers
   `412` first. The label rules (the same version, or one the history holds, with other content) run before them.
-- The label rule runs before the `If-Match` precondition. A re-send of an archive with the same `pack_version`, after
-  a per-artifact `PUT` moved the revision, answers `409 pack_version_conflict`, not `412`. The `412` race needs a new
-  version.
-- When the service restores a lost history entry, the entry carries the time of the repair, not of the lost
-  registration. It restores only a `pack_version` the history does not hold at all.
+- The label rule runs before the `If-Match` precondition. After a per-artifact `PUT` moved the revision, a re-send of
+  the registered archive is a restore, and a re-send of other content with the same `pack_version` answers
+  `409 pack_version_conflict`, not `412`. The `412` race needs a new version.
+- When the service records a lost history entry, the entry carries the time of the repair, not of the lost
+  registration. It records only a `pack_version` the history does not hold at all.
+- A version history that cannot be read is never read as empty. A re-send of the stored content is still judged
+  `unchanged`, since that is decided before the history is read, but reading its result answers
+  `500 pack_unreadable`: an `unchanged` result reports the pack's registration state, which comes from the history.
+  Any other upload that passes the earlier checks (the location, the pack identity and validation, which keep their
+  own refusals), a different one with the same `pack_version` among them, is refused `500 pack_unreadable`.
 
 To go back to older content, publish it under a newer version, or remove the pack and register the older version.
 The history still holds that version, so the older version is accepted only with the very content it was registered
 with.
+
+## Whether a pack is the content registered for its version
+
+`getPack`, the registration result, the offering and an activation's packs read answer `registrationState` and
+`registeredRevision` for each pack ([ADR-0093](/adr/0093-a-stored-pack-says-whether-it-is-the-content-recorded-for-its-version/)):
+
+- `registered`: the stored revision is the one the service first recorded for the pack's `pack_version`;
+- `modified`: it differs, after a per-artifact or relationship write, or an edit of the files on disk;
+- `unrecorded`: the service holds no record of the version, as for a built-in pack, or a pack placed as files and never
+  written through the service. `registeredRevision` is then absent.
+
+The state records what the service observed, not that the pack is an upstream release. Before its first write into a
+pack whose version it has no record of, the service records the revision a registration of the pack's files would
+store. A pack placed as files therefore reads `modified` after its first edit through the service, and uploading its
+original files restores it. Without a writable root, the service records nothing and the pack stays `unrecorded`.
 
 ## Removing a pack
 
@@ -342,8 +376,8 @@ with.
 - A built-in pack, a pack in a read-only location, or a linked pack cannot be removed (`409 registration_conflict`).
 - A pack whose own `pack.yaml` no longer reads can still be removed; it is judged by its configured name. Any other
   pack that cannot be read refuses the delete `500 pack_unreadable`, since it might depend on the pack.
-- The version history survives the delete. A re-install may take any version the history does not hold with other
-  content.
+- The version history survives the delete, and the delete first records the pack's version in it if it held none. A
+  re-install may take any version the history does not hold with other content.
 
 ## Dry runs
 
@@ -382,8 +416,12 @@ are not applied.
 ## Remove from a pack
 
 Two `DELETE`s remove one thing from a pack without sending the pack again. Both are synchronous and need `If-Match`: a
-quoted pack revision or `*`. Without it the answer is `428`, with a stale revision `412`. Both answer `204` and the new
-revision as the `ETag`, and both are strict as above (`422`).
+quoted pack revision or `*`. Without it the answer is `428`, with a stale revision `412`. Both answer `200` with a
+`PackContentRemoved` body and the new revision as the `ETag`, and both are strict as above (`422`). The body's
+`notices` say what the removal changed: the must-have items and locks it removed and the stored activations whose
+in-force set it changes, judged as a registration's notices are. A removal never refuses or changes an activation.
+Its `_links` holds only `artifacts`, since what it removed is gone. The per-artifact and relationship writes answer the
+same `notices`; a change of an artifact's body alone names no activation.
 
 `DELETE /packs/{packId}/artifacts/{kind}/{artifactId}` removes the artifact, its companion files, its registered edges
 and the preset items of the pack that name it. A preset key left with no item is deleted, because every preset list

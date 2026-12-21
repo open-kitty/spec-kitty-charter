@@ -1,11 +1,13 @@
 package ai.speckitty.charter.packs.infra.api;
 
+import ai.speckitty.charter.api.model.PackContentRemoved;
 import ai.speckitty.charter.api.model.PackImpact;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
 import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.packs.application.ArtifactRemovalService;
 import ai.speckitty.charter.packs.application.PackRevision;
+import ai.speckitty.charter.packs.application.PackWriteStore;
 import ai.speckitty.charter.packs.application.RelationshipRemovalService;
 import ai.speckitty.charter.packs.application.RevisionTrail;
 import ai.speckitty.charter.web.InvalidParameter;
@@ -21,10 +23,12 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 
 /**
  * The inbound adapter of the {@code DELETE}s of a pack (ADR-0065 D4, IC-06; ADR-0081 D8): {@code deletePackArtifact},
- * {@code deletePackRelationship}, and {@code deletePack}, which {@link PackUninstallController} answers. Both operations carry the contract's {@code Registration} tag, so the generated
- * interface is {@code RegistrationApi}, which {@link PackRegistrationController} implements; its two methods hand the
- * request here, where the answer is made. Each is synchronous and answers {@code 204} with the pack's new revision as
- * its {@code ETag}. What refuses a removal is the services' and is answered by the refusal handler: a missing
+ * {@code deletePackRelationship}, and {@code deletePack}, which {@link PackUninstallController} answers. Both
+ * operations carry the contract's {@code Registration} tag, so the generated interface is {@code RegistrationApi}, which
+ * {@link PackRegistrationController} implements; its two methods hand the request here, where the answer is made. Each
+ * is synchronous and answers {@code 200} with a {@code PackContentRemoved} body, what the removal changed of the floor,
+ * the locks and the activations in force (ADR-0093), and the pack's new revision as its {@code ETag}; {@code deletePack}
+ * still answers {@code 204}. What refuses a removal is the services' and is answered by the refusal handler: a missing
  * {@code If-Match} is a plain {@code 428}, a stale one a plain {@code 412}.
  */
 @Component
@@ -33,6 +37,7 @@ final class PackRemovalController {
     private final ArtifactRemovalService artifacts;
     private final RelationshipRemovalService relationships;
     private final PackUninstallController packs;
+    private final Hypermedia links;
 
     /**
      * An adapter over the removal use cases.
@@ -40,37 +45,39 @@ final class PackRemovalController {
      * @param artifacts the removal of an artifact
      * @param relationships the removal of a registered relationship
      * @param packs the removal of a pack whole
+     * @param links the link builder of the answers
      */
     @Autowired
     PackRemovalController(
-            ArtifactRemovalService artifacts, RelationshipRemovalService relationships, PackUninstallController packs) {
+            ArtifactRemovalService artifacts,
+            RelationshipRemovalService relationships,
+            PackUninstallController packs,
+            Hypermedia links) {
         this.artifacts = Objects.requireNonNull(artifacts, "artifacts");
         this.relationships = Objects.requireNonNull(relationships, "relationships");
         this.packs = Objects.requireNonNull(packs, "packs");
+        this.links = Objects.requireNonNull(links, "links");
     }
 
     ResponseEntity<PackImpact> deletePack(String packId, @Nullable String ifMatch, boolean dryRun) {
         return packs.delete(packId, ifMatch, dryRun);
     }
 
-    ResponseEntity<Void> deleteArtifact(String packId, String kind, String artifactId, @Nullable String ifMatch) {
+    ResponseEntity<PackContentRemoved> deleteArtifact(
+            String packId, String kind, String artifactId, @Nullable String ifMatch) {
         AuditContext audit = AuditContext.of(currentRequest());
-        PackRevision revision = artifacts.remove(new PackIdentifier(packId), kind, artifactId, ifMatch, trailOf(audit));
-        return noContent(revision);
+        PackIdentifier pack = new PackIdentifier(packId);
+        return removed(pack, artifacts.remove(pack, kind, artifactId, ifMatch, trailOf(audit)));
     }
 
-    ResponseEntity<Void> deleteRelationship(
+    ResponseEntity<PackContentRemoved> deleteRelationship(
             String packId, String from, String to, @Nullable String relation, @Nullable String ifMatch) {
         Optional<RelationType> type = relationOf(relation);
         AuditContext audit = AuditContext.of(currentRequest());
-        PackRevision revision = relationships.remove(
-                new PackIdentifier(packId),
-                reference("from", from),
-                reference("to", to),
-                type,
-                ifMatch,
-                trailOf(audit));
-        return noContent(revision);
+        PackIdentifier pack = new PackIdentifier(packId);
+        PackWriteStore.Committed committed =
+                relationships.remove(pack, reference("from", from), reference("to", to), type, ifMatch, trailOf(audit));
+        return removed(pack, committed);
     }
 
     /**
@@ -114,8 +121,11 @@ final class PackRemovalController {
         throw new IllegalStateException("no servlet request is being handled");
     }
 
-    private static ResponseEntity<Void> noContent(PackRevision revision) {
-        return ResponseEntity.noContent().eTag(revision.token()).build();
+    /** The answer of a removal: {@code 200}, its notices and the link to the pack's artifacts, and the new revision. */
+    private ResponseEntity<PackContentRemoved> removed(PackIdentifier pack, PackWriteStore.Committed committed) {
+        return ResponseEntity.ok()
+                .eTag(committed.revision().token())
+                .body(PackNoticesMapper.removed(pack, committed.notices(), links));
     }
 
     /** A query parameter that is no reference is a malformed request: a {@code 400} whose detail names it (#411). */

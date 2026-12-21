@@ -9,6 +9,7 @@ import ai.speckitty.charter.kernel.domain.PackIdentifier;
 import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.packs.application.PackRegistrationService.Outcome;
 import ai.speckitty.charter.packs.application.PackRegistrationService.RegistrationOutcome;
+import ai.speckitty.charter.packs.application.PackRegistrations;
 import ai.speckitty.charter.packs.application.PackRevision;
 import ai.speckitty.charter.packs.domain.ImpactCheck;
 import ai.speckitty.charter.web.RefusalHandler;
@@ -29,7 +30,7 @@ import org.slf4j.LoggerFactory;
 class PackRegistrationMapperNoticesTest {
 
     private final PackRegistrationMapper mapper =
-            new PackRegistrationMapper(new Hypermedia("/api/v1"), new RefusalHandler());
+            new PackRegistrationMapper(new Hypermedia("/api/v1"), new RefusalHandler(), PackRegistrations.NONE);
 
     private PackRegistration resultWith(ImpactCheck.Notices notices) {
         return resultWith(notices, false);
@@ -59,7 +60,7 @@ class PackRegistrationMapperNoticesTest {
 
     @Test
     void aNoticeOnATemplateIsNotInTheResponseAndIsLoggedWithItsUrn() {
-        Logger logger = (Logger) LoggerFactory.getLogger(PackRegistrationMapper.class);
+        Logger logger = (Logger) LoggerFactory.getLogger(PackNoticesMapper.class);
         ListAppender<ILoggingEvent> events = new ListAppender<>();
         events.start();
         logger.addAppender(events);
@@ -97,7 +98,7 @@ class PackRegistrationMapperNoticesTest {
 
     @Test
     void anActivatableEntryIsKeptAndNothingIsLogged() {
-        Logger logger = (Logger) LoggerFactory.getLogger(PackRegistrationMapper.class);
+        Logger logger = (Logger) LoggerFactory.getLogger(PackNoticesMapper.class);
         ListAppender<ILoggingEvent> events = new ListAppender<>();
         events.start();
         logger.addAppender(events);

@@ -10,7 +10,8 @@ put:
     it; a tension and the one structural relationship of its pair are two slots, and neither replaces the
     other. A new slot answers 201 and a replaced one 200, each with an ETag revision (ADR-0018 D10 as amended) and a
     RelationshipRegistered body: the edge as the request wrote it as relationship, and _links holding artifacts, the
-    list of the pack's artifacts. There is no self link and no Location: this path has no GET. A tension (type
+    list of the pack's artifacts, and notices, what the write changed of the floor, the locks and the activations in
+    force (ADR-0093). There is no self link and no Location: this path has no GET. A tension (type
     tension) is stored in its stored orientation, the side the pack holds as from, and when it holds both sides or
     neither, the smaller bare URN; its from may be pack-qualified when the pack holds neither side, each side the pack
     does not hold must resolve as to does, the governance gate judges each side, and a pair another graph document of
@@ -26,7 +27,9 @@ put:
     packs member names the pack registered into first. The whole pack is committed atomically and
     answers an ETag revision. A relationship write is a sub-resource write: it requires an If-Match
     precondition (none supplied is 428), and a stale precondition is 412. Both 412 and 428 are plain
-    Problem bodies, not refusal codes.
+    Problem bodies, not refusal codes. Before the write changes a pack whose pack_version the version history does
+    not hold, it records the pack's canonical revision there (ADR-0093); a version history that cannot be read
+    refuses the write 500 pack_unreadable, and nothing is written.
   tags:
     - Relationships
   parameters:
@@ -174,8 +177,10 @@ delete:
   description: >-
     Removes the edge of the unordered {from, to} pair, of the relation the optional relation parameter names or of every
     pair class when it is absent, only from registered.graph.yaml, the shard putPackRelationship
-    writes, and answers 204 with an ETag, the pack's new revision (ADR-0065 D4, FR-006; decision
-    DM-01M6TQ62HXYF362GAFS2BZ3PGF). A DELETE never rewrites a file the author wrote. The removed edge is gated as a
+    writes, and answers 200 with a PackContentRemoved body, its notices, and an ETag, the pack's new revision
+    (ADR-0065 D4, FR-006; ADR-0093, which supersedes decision DM-01M6TQ62HXYF362GAFS2BZ3PGF's 204). Its notices name the
+    stored activations whose in-force set the removal changes, by the rule a whole-pack registration's notices follow.
+    A DELETE never rewrites a file the author wrote. The removed edge is gated as a
     RELATIONSHIP write on its from (409 governance_policy_violation), as a whole-pack replace that drops it is. from and
     to are required query parameters, each a PackQualifiedReference, in either orientation: a URN may hold a slash
     (action:<type>/<step>), so the pair is not a path segment. It is synchronous and requires If-Match on the pack revision, as every
@@ -186,11 +191,14 @@ delete:
     such a pair is 412 or 428; deletePackArtifact judges the path (kind, then artifact) before If-Match. 409
     relationship_not_registered answers a pair the pack holds only outside registered.graph.yaml (the author wrote the
     edge in a source shard or drg/fragment.yaml), or a derived relation (a guard's implemented_by, ADR-0064 D7), and a
-    pair held both in registered.graph.yaml and in an author-written document: the author wrote it, and a 204 that left
-    the edge in force would mislead. The fixed reason says to register the whole pack; nothing is written. PR A is
+    pair held both in registered.graph.yaml and in an author-written document: the author wrote it, and a success that
+    left the edge in force would mislead. The fixed reason says to register the whole pack; nothing is written. PR A is
     strict: when a closure that contains the pack, after the removal, no longer composes or breaks a rule, the answer
     is 422 with the composition code or one of override_not_permitted, enhances_cycle, conflicting_relations,
-    self_override and override_cycle, naming the packs, and nothing is written. The version history is kept.
+    self_override and override_cycle, naming the packs, and nothing is written. The version history is kept, and
+    before the removal it records the pack's canonical revision when it holds no entry for the pack's pack_version
+    (ADR-0093); a version history that cannot be read refuses the removal 500 pack_unreadable, and nothing is
+    written.
     A removal that would leave a pack the registration's full read refuses, such as deleting the only registered
     enhances edge of a step enhancement, is 422 validation_failed with one violation per fault it would add, at its
     file (prompt_fragment_invalid there), and nothing is written (#605).
@@ -232,8 +240,10 @@ delete:
       $ref: ../schemas/Relation.yaml
   - $ref: ../parameters/IfMatch.yaml
   responses:
-    '204':
-      description: The registered edge was removed; no body. The ETag is the pack's new revision.
+    '200':
+      description: >-
+        The registered edge was removed. The body is a PackContentRemoved: what the removal changed of the floor, the
+        locks and the activations in force (ADR-0093). The ETag is the pack's new revision.
       headers:
         Charter-Contract-Version:
           $ref: ../headers/CharterContractVersion.yaml
@@ -245,6 +255,13 @@ delete:
           schema:
             type: string
             pattern: ^"sha256:[0-9a-f]{64}"$
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/PackContentRemoved.yaml
+          examples:
+            requires:
+              $ref: ../examples/PackContentRemoved.requires.yaml
     '400':
       $ref: ../../_shared/responses/Problem.yaml
     '401':

@@ -40,8 +40,11 @@ import ai.speckitty.charter.packs.application.ConsistentRead;
 import ai.speckitty.charter.packs.application.EdgeIndex;
 import ai.speckitty.charter.packs.application.OfferingReadService;
 import ai.speckitty.charter.packs.application.OfferingReadService.OfferingEntry;
+import ai.speckitty.charter.packs.application.PackRegistrations;
+import ai.speckitty.charter.packs.application.PackRevision;
 import ai.speckitty.charter.packs.application.ReachRequest;
 import ai.speckitty.charter.packs.application.ReachResult;
+import ai.speckitty.charter.packs.application.RegistrationState;
 import ai.speckitty.charter.packs.application.UnknownRootException;
 import ai.speckitty.charter.packs.domain.ConfiguredPack;
 import ai.speckitty.charter.packs.domain.InForceStates;
@@ -199,6 +202,42 @@ class PacksAvailabilityTest {
                         List.of(governing),
                         MutabilityPolicySource.empty());
         return merging.mergeInputs();
+    }
+
+    @Test
+    void theClosureReadAddsEachPacksRegistrationStateAtTheVersionTheReadFoundAndAWalkReadsNone() {
+        List<String> asked = new ArrayList<>();
+        PackRevision registered = PackRevision.compute(List.of("beta"));
+        PackRegistrations registrations = new PackRegistrations() {
+            @Override
+            public RegistrationState registration(PackIdentifier pack, String packVersion) {
+                asked.add(pack.value() + "@" + packVersion);
+                return pack.value().equals("beta")
+                        ? new RegistrationState(RegistrationState.State.MODIFIED, Optional.of(registered))
+                        : RegistrationState.unrecorded();
+            }
+
+            @Override
+            public RegistrationState registration(PackIdentifier pack, String packVersion, PackRevision revision) {
+                throw new AssertionError("the closure read reads the stored pack's state");
+            }
+        };
+        PacksAvailability reading = new PacksAvailability(closures, registrations);
+        closures.answers(ALPHA_ROOTS, view());
+
+        ClosureSnapshot listed = reading.packList(ALPHA_ROOTS);
+
+        assertThat(asked).containsExactly("beta@1.0.0", "alpha@2.0.0");
+        assertThat(listed.pack("beta").orElseThrow().registration())
+                .contains(new ClosureSnapshot.Registration("modified", Optional.of(registered.token())));
+        assertThat(listed.pack("alpha").orElseThrow().registration())
+                .contains(ClosureSnapshot.Registration.unrecorded());
+
+        asked.clear();
+        ClosureSnapshot walked = reading.session(ALPHA_ROOTS).snapshot();
+        assertThat(asked).as("a walk's snapshot reads no state (NFR-002)").isEmpty();
+        assertThat(walked.packs())
+                .allSatisfy(pack -> assertThat(pack.registration()).isEmpty());
     }
 
     @Test
@@ -704,7 +743,7 @@ class PacksAvailabilityTest {
             roots.put(name, Files.createDirectories(dir.resolve(name)));
             Files.writeString(roots.get(name).resolve("pack.yaml"), "name: " + name + "\n");
         }
-        PacksAvailability real = new PacksAvailability(closureQueriesOver(roots));
+        PacksAvailability real = PacksAvailability.withoutHistory(closureQueriesOver(roots));
         Revision revision = ActivationDocument.builder()
                 .packs(List.of(PackRef.of(new PackIdentifier("alpha"))))
                 .build()

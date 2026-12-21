@@ -22,7 +22,6 @@ name: Mutation testing
 #   can be proven without breaking a floor.
 # - The summary script's own unit tests run after PIT, whatever its result, so a broken summary turns the run red
 #   but can never stop PIT from running. Pull requests run the same tests (docs-cleanliness.yml, through ci.yml).
-# spec-kitty-open-packs is checked out at the pin and synced, as in service.yml, for governance; the tests read the example packs (ADR-0070).
 
 # The schedule is the operator's to set (ADR-0062): a mutation result is worth a run only when someone acts on it, so
 # the run follows the cadence its findings are triaged at. Names here say what runs, never when (2026-11-12).
@@ -109,25 +108,6 @@ jobs:
         with:
           persist-credentials: false
 
-      # The pin lives in gradle.properties only (openPacksRef); Gradle reads it too.
-      - name: Read the open-packs pin
-        id: open-packs-pin
-        run: |
-          ref="$(grep '^openPacksRef=' gradle.properties | cut -d= -f2-)"
-          if ! grep -Eq '^[0-9a-f]{40}$' <<<"$ref"; then
-            echo "::error::openPacksRef in gradle.properties must be 40 lowercase hex characters, but is '$ref'"
-            exit 1
-          fi
-          echo "ref=$ref" >> "$GITHUB_OUTPUT"
-
-      - name: Check out spec-kitty-open-packs
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-        with:
-          repository: open-kitty/open-packs
-          ref: ${{ steps.open-packs-pin.outputs.ref }}
-          path: .open-packs
-          persist-credentials: false
-
       - name: Set up Java 25
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
@@ -136,11 +116,6 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
-
-      # packs/internal and packs/qa are not committed: sync them from the checkout above and verify their digests
-      # against packs/open-packs.lock.yaml, as service.yml does.
-      - name: Sync and verify the packs
-        run: ./gradlew syncPacks -PopenPacksDir="$GITHUB_WORKSPACE/.open-packs"
 
       # --continue: a module below its floor does not stop the others, so every module reports.
       # -PrequireSymlinks=true: the link tests fail, rather than skip, on a runner that cannot make links (#286).

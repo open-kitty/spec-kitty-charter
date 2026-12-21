@@ -1,4 +1,6 @@
-summary: The stored pack acme-review-pack, with its revision as the ETag of the read.
+summary: >-
+  The stored pack acme-review-pack, with its revision as the ETag of the read: the content registered for its
+  version.
 value:
   packId: acme-review-pack
   descriptorPackId: 01M4P01D5TWB5FKZGNNQG3943R
@@ -6,6 +8,8 @@ value:
   version: 1.1.0
   level: org
   revision: 'sha256:0000000000000000000000000000000000000000000000000000000000000000'
+  registrationState: registered
+  registeredRevision: 'sha256:0000000000000000000000000000000000000000000000000000000000000000'
   _links:
     self:
       href: /api/v1/packs/acme-review-pack

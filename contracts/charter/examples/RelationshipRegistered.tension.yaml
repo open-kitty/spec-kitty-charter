@@ -8,6 +8,12 @@ value:
     type: tension
     rationale: a change that grows beyond its goal against the smallest viable diff
     when: null
+  notices:
+    floorAdded: []
+    floorRemoved: []
+    locksAdded: []
+    locksRemoved: []
+    activationsAffected: []
   _links:
     artifacts:
       href: /api/v1/packs/acme/artifacts

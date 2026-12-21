@@ -2,7 +2,7 @@
 title: Set up a Claude Code cloud session
 description: Prepare a Claude Code cloud environment for this repository — Java 25, allowed domains, per-session steps — and run several cloud sessions in parallel.
 doc_status: draft
-updated: 2026-12-17T00:00:00Z
+updated: 2026-12-21T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -214,13 +214,7 @@ From the repository root:
    checkout's build (`uv run spec-kitty` in the core checkout) as the product under test, and keeps
    the released CLI on `PATH` as its instrument.
 
-2. **Check out `spec-kitty-open-packs` at the pinned commit.** The build reads it from
-   `../spec-kitty-open-packs` (or `-PopenPacksDir=<path>`: an absolute path, or one relative to the
-   repository root) and stops on a checkout that is missing, not clean or not at `openPacksRef` in
-   `gradle.properties`. It names the directory it looked in, and for an unclean or unpinned
-   checkout it prints the command that fixes it. Then run `./gradlew syncPacks` once: `packs/internal` and `packs/qa`
-   are not committed, and the sync copies them from that checkout at the pin and verifies their digests.
-3. **Fetch the full history and tags.** The contract's breaking-change check compares against the
+2. **Fetch the full history and tags.** The contract's breaking-change check compares against the
    last released contract tag: `git fetch --unshallow --tags origin` (or `git fetch --tags` when
    the clone is already complete).
 
@@ -347,9 +341,6 @@ spec-kitty --version
   `scripts/docs/check_docs.py`: every `related:` entry must be the slug of a real page.
   `adr/README` is not one (PR #246 failed on it). Run the site build, or check that each slug maps
   to a file under `docs/`.
-- **A sibling checkout is dirty with mode-only changes.** A local tool can make scripts
-  executable, which the build reads as a dirty `spec-kitty-open-packs` checkout. Restore the modes
-  (`git diff --summary` lists them; `git checkout -- <path>` restores them); do not commit them.
 - **Maven Central answers HTTP 429.** Several sessions in one environment share an address. Use
   the [Maven Central mirror](#optional-resolve-maven-central-through-a-mirror) in the setup script.
 

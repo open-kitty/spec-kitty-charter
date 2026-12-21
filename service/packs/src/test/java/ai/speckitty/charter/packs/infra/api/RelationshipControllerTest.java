@@ -21,6 +21,7 @@ import ai.speckitty.charter.packs.application.SinglePackCompose;
 import ai.speckitty.charter.packs.domain.Directive;
 import ai.speckitty.charter.packs.domain.DirectiveIdentifier;
 import ai.speckitty.charter.packs.domain.Enforcement;
+import ai.speckitty.charter.packs.domain.ImpactCheck;
 import ai.speckitty.charter.packs.domain.Pack;
 import ai.speckitty.charter.packs.fixtures.FixtureUlids;
 import ai.speckitty.charter.packs.infra.storage.NodelessPacks;
@@ -39,6 +40,10 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
  * edge and the link to the pack's artifacts, no {@code self}), and the 412/428/409 refusals, and the body bound (#323).
  */
 class RelationshipControllerTest {
+
+    /** The notices the fake store answers for every write: what the write changed in force (ADR-0093). */
+    private static final ImpactCheck.Notices WRITTEN = new ImpactCheck.Notices(
+            List.of("directive:FLOOR"), List.of(), List.of("directive:LOCKED"), List.of(), List.of("a-1"));
 
     private static final PackIdentifier PACK = new PackIdentifier("pack-a");
 
@@ -76,6 +81,12 @@ class RelationshipControllerTest {
                 .andExpect(jsonPath("$.relationship.to").value("procedure:p"))
                 .andExpect(jsonPath("$.relationship.type").value("requires"))
                 .andExpect(jsonPath("$._links.artifacts.href").value("/api/v1/packs/pack-a/artifacts"))
+                .andExpect(jsonPath("$.notices.floorAdded[0].kind").value("directive"))
+                .andExpect(jsonPath("$.notices.floorAdded[0].artifactId").value("FLOOR"))
+                .andExpect(jsonPath("$.notices.floorRemoved").isEmpty())
+                .andExpect(jsonPath("$.notices.locksAdded[0].artifactId").value("LOCKED"))
+                .andExpect(jsonPath("$.notices.locksRemoved").isEmpty())
+                .andExpect(jsonPath("$.notices.activationsAffected[0]").value("a-1"))
                 .andExpect(jsonPath("$._links.self").doesNotExist());
     }
 
@@ -279,13 +290,13 @@ class RelationshipControllerTest {
         }
 
         @Override
-        public PackRevision commit(PackIdentifier id, String ifMatch, Change change) {
+        public Committed commit(PackIdentifier id, String ifMatch, Change change) {
             change.relationships().ifPresent(persisted -> {
                 edges.clear();
                 edges.addAll(persisted);
             });
             commits++;
-            return currentRevision(id);
+            return new Committed(currentRevision(id), WRITTEN);
         }
     }
 }

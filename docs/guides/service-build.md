@@ -2,7 +2,7 @@
 title: Building the service
 description: How to build and test the charter service, what each verification task checks, how to change the contract or a dependency, and how a release is cut.
 doc_status: active
-updated: 2026-12-18T00:00:00Z
+updated: 2026-12-21T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -37,13 +37,8 @@ How to build the charter service and run every check CI runs.
 - **No open-packs checkout for the build.** `verifyAll` and every required check read the charter-owned example packs
   in `service/packs/src/testFixtures/resources/example-packs` ([ADR-0070](/adr/0070-charter-tests-own-example-packs-not-open-packs-content/)).
   A `spec-kitty-open-packs` checkout (by default beside this repository, `../spec-kitty-open-packs`, or anywhere with
-  `-PopenPacksDir=<path>`, absolute or relative to the repository root) is needed only for two things:
-  `./gradlew syncPacks`, for this repository's own Spec Kitty governance, and a local run of the
-  [open-packs drift test](#the-open-packs-drift-test).
-- **The synced packs**, once per worktree, for governance only: `./gradlew syncPacks`. `packs/internal` and `packs/qa`
-  are not committed; they are copied from the open-packs checkout at the `openPacksRef` pin in `gradle.properties` and
-  checked against `packs/open-packs.lock.yaml`. They are needed for this repository's own Spec Kitty governance
-  (`.kittify/config.yaml` and the `qa-*` agent profiles), not for `verifyAll`. See [Syncing the packs](#syncing-the-packs).
+  `-PopenPacksDir=<path>`, absolute or relative to the repository root) is needed only for a local run of the
+  [open-packs drift test](#the-open-packs-drift-test). This repository neither syncs nor registers Open Packs' packs.
 - **The full Git history and tags.** The breaking-change check compares the contract with its
   last released version (see [the released baseline](https://github.com/open-kitty/spec-kitty-charter/blob/main/contracts/lint/README.md#the-released-baseline)) and refuses a shallow clone. In a clone
   you cannot deepen, pass `-PcontractBaseline=none` to skip that check on purpose; CI
@@ -220,8 +215,8 @@ parts, `-PmutationGroups=domain+application/domain`, `/domain.a-o`, `/domain.rul
 `/storage.rules`; `infra.storage` in two, `-PmutationGroups=infra.storage/storage` and `/storage.a-m`; and
 `-PmutationGroups=infra.fetch,infra.archive`) and every other module. A part's shard never checks the floor: the summary
 job merges a group's parts and scores it once, and fails when it is below its floor. A shard mutates and scores only its groups, so
-each group's score is the one a whole-module run gives, and writes `floors-<shard>.json`. Each shard syncs the packs at
-the pin, then runs `./gradlew mutationModules <its tasks> --continue`. `mutationModules` writes the modules that apply
+each group's score is the one a whole-module run gives, and writes `floors-<shard>.json`. Each shard runs
+`./gradlew mutationModules <its tasks> --continue`. `mutationModules` writes the modules that apply
 `charter.mutation-conventions`, with their floor groups (#388). A summary job then runs, whatever the shards' results:
 it runs the summary script's unit tests, merges the shards' reports, and
 `scripts/ci/mutation_summary.py --modules` turns every module's floors files into a job-summary table (score,
@@ -240,35 +235,6 @@ pins the mutation workflow's triggers and that no other workflow runs PIT (#387)
 **A surviving mutant** is triaged in this order: kill it by strengthening an existing test's assertion; mark it
 equivalent, with a one-line reason; or accept it, naming an owner. Never add a test whose only purpose is killing a
 mutant (DIRECTIVE_041).
-
-## Syncing the packs
-
-This repository does not commit copies of open-packs content, so they cannot drift. The packs that the repository's own
-Spec Kitty governance uses (`.kittify/config.yaml` lists `packs/internal` and `packs/qa`) are synced:
-
-```bash
-git clone https://github.com/open-kitty/open-packs.git ../spec-kitty-open-packs   # once
-./gradlew syncPacks                           # once per worktree; sync, then verify
-./gradlew syncPacks -PcheckPacks=true         # verify the synced trees only
-./gradlew syncPacks -PopenPacksDir=<path>     # another checkout, absolute or relative to the repository root
-```
-
-`syncPacks` runs `scripts/packs/sync_packs.py`, which also runs as a bare `python3 scripts/packs/sync_packs.py`. It reads
-`packs/internal` and `packs/qa` at `openPacksRef` with `git archive`, never from the checkout's working tree, so a dirty
-checkout cannot leak in. It then compares each tree's digest with `packs/open-packs.lock.yaml`, whose header defines the
-algorithm. A mismatch fails and leaves the synced trees as they were. The tests read the charter-owned example packs and
-need neither the checkout nor a synced copy; CI runs the sync to guard the lockfile.
-
-Bumping the pin is one commit:
-
-1. Change `openPacksRef` in `gradle.properties`.
-2. Run `./gradlew syncPacks -PupdatePacksLock=true`, which syncs and rewrites the lockfile's commit and digests.
-3. Run `./gradlew verifyAll`. Never weaken an expectation to make a bump green.
-
-`verifyAll` itself does not run the sync, so step 2's run is the local lock check; CI repeats it before its own
-`verifyAll`. Use `-PcheckPacks=true` when you only want to re-verify the synced trees against the lockfile.
-
-Neither `packs/internal` nor `packs/qa` is edited here; a change goes to spec-kitty-open-packs and arrives with a pin bump.
 
 ## The open-packs drift test
 
@@ -344,10 +310,11 @@ service defect (expected red) nor a file the gate does not compare (an exclusion
 To list a file:
 
 1. File the issue in spec-kitty-open-packs, as
-   [ADR-0036 decision 5](/adr/0036-round-trip-fidelity-is-equality-of-meaning/) describes.
+   [ADR-0036 decision 5](/adr/0036-round-trip-fidelity-is-equality-of-meaning/) describes; the gate accepts only
+   that form of `issue`.
 2. Add the entry to `known-failures.yaml`.
-3. When the fix merges, move `openPacksRef` to the commit with the fix and remove the entry in the same change. Until
-   you do, the gate fails with `UNEXPECTEDLY_GREEN`: the list expires by itself.
+3. When the open-packs fix merges, make the same fix in the example pack and remove the entry in the same change.
+   Until you do, the gate fails with `UNEXPECTEDLY_GREEN` once the file round-trips: the list expires by itself.
 
 The gate fails on:
 
@@ -386,10 +353,10 @@ leaves its guide unowned. Migrate instead
 ([ADR-0043](/adr/0043-sanitized-artifact-shapes-procedures-and-toolguide-guides/) decision 6):
 
 1. Change the schema and the binding here first.
-2. Convert the pinned files with the service's own writer, through a throwaway test-scope harness
+2. Convert the example packs' files with the service's own writer, through a throwaway test-scope harness
    that checks the result field by field, never by hand.
-3. Land the output in spec-kitty-open-packs, generated on its `main`, and move `openPacksRef` to it
-   in the same change that removes the harness.
+3. Land the converted example packs in the same change that removes the harness. spec-kitty-open-packs migrates its
+   own packs against a charter release (ADR-0070 decision 3).
 
 The gate is red for that class between the first step and the last; keep that window to one pull
 request.
@@ -536,7 +503,7 @@ turned on ([#367](https://github.com/open-kitty/spec-kitty-charter/issues/367),
 04:23 UTC every day, and on a manual run from `main`. It never runs on a pull request.
 
 It is report-only. It is not part of `CI gate / gate`, and a red build, scan or quality gate never
-turns the run red. With the token, each run writes a job summary, a table of the outcome of the pack sync, the
+turns the run red. With the token, each run writes a job summary, a table of the outcome of the
 build, the coverage report, the scan and the quality gate. The quality-gate verdict appears in that
 table and on SonarCloud.
 

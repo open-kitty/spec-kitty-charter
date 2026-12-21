@@ -594,7 +594,7 @@ Feature: A pack's mission types are read with their steps and skeletons
     And the response header "ETag" appears once
     And the response header "ETag" is the remembered header
     When I DELETE "/packs/main/artifacts/tactic/discard" with the header "If-Match": "*"
-    Then the response status is 204
+    Then the response status is 200
     When I GET "/packs/main/artifacts/mission_type/software-dev"
     Then the response status is 200
     And the response header "ETag" appears once
@@ -649,7 +649,7 @@ Feature: A pack's mission types are read with their steps and skeletons
     When I GET "/packs/main"
     And I remember the ETag
     And I DELETE "/packs/main/artifacts/mission_type/documentation" with the remembered ETag
-    Then the response status is 204
+    Then the response status is 200
     And the response header "ETag" appears once
     And the pack "main" holds no file "missions/documentation/documentation.mission-type.yaml"
     And the pack "main" holds no file "missions/documentation/steps/discover.prompt.md"
@@ -712,7 +712,7 @@ Feature: A pack's mission types are read with their steps and skeletons
     When I GET "/packs/main/artifacts/mission_type/documentation"
     Then the response status is 200
     When I DELETE "/packs/main/artifacts/tactic/discard" with the header "If-Match": "*"
-    Then the response status is 204
+    Then the response status is 200
 
   Scenario Outline: A mission type id that is no slug is a 400 Problem without a code that says why (<case>)
     #411: the detail names the path parameter, its value (cut after 64 code points) and the rule it breaks.
