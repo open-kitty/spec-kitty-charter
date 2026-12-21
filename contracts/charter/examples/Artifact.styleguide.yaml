@@ -1,4 +1,6 @@
-summary: A styleguide in the envelope, as a registration answers it; the other four kind members are absent.
+summary: >-
+  A styleguide in the envelope, as a per-artifact write answers it, with its notices: the write changed nothing in
+  force. The other kind members are absent.
 value:
   kind: styleguide
   id: java-style
@@ -27,6 +29,12 @@ value:
       rationale: null
       qualifications: null
       alternatives: null
+  notices:
+    floorAdded: []
+    floorRemoved: []
+    locksAdded: []
+    locksRemoved: []
+    activationsAffected: []
   _links:
     self:
       href: /api/v1/packs/qa/artifacts/styleguide/java-style

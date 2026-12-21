@@ -21,8 +21,10 @@ description: >-
   document or the packs involved; prompt_slot_missing, when a step enhancement in force fills a slot the prompt in force
   of its step does not declare (C38, ADR-0066 decision 8), naming the enhancement, its pack, the slot, the step and the
   pack that holds the prompt in force; stale_input, when the packs or the project configuration changed while the read
-  was answered, which may be retried; and internal_error, an unexpected failure, which may be retried. A refusal carries
-  no source fingerprint header.
+  was answered, which may be retried; and internal_error, an unexpected failure, which may be retried. A per-artifact
+  or relationship write, and either of their DELETEs, also refuses pack_unreadable when the pack's version history
+  cannot be read: it records the pack's baseline there before it writes (ADR-0093), and nothing is written. A refusal
+  carries no source fingerprint header.
 headers:
   Charter-Contract-Version:
     $ref: ../headers/CharterContractVersion.yaml

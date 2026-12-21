@@ -92,6 +92,7 @@ files:
   - PackDocumentRead.yaml
   - PackImpact.yaml
   - PackImpactProblem.yaml
+  - PackContentRemoved.yaml
   - PackRegistration.yaml
   - PackRegistrationStatus.yaml
   - PackSource.yaml

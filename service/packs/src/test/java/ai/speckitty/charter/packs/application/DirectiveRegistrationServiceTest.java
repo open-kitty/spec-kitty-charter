@@ -13,6 +13,7 @@ import ai.speckitty.charter.kernel.transport.PreconditionException;
 import ai.speckitty.charter.packs.domain.Directive;
 import ai.speckitty.charter.packs.domain.DirectiveIdentifier;
 import ai.speckitty.charter.packs.domain.Enforcement;
+import ai.speckitty.charter.packs.domain.ImpactCheck;
 import ai.speckitty.charter.packs.domain.MutabilityCheck;
 import ai.speckitty.charter.packs.domain.Pack;
 import ai.speckitty.charter.packs.infra.storage.NodelessPacks;
@@ -31,6 +32,10 @@ import org.junit.jupiter.api.Test;
  */
 class DirectiveRegistrationServiceTest {
 
+    /** The notices the fake store answers for every write: what the write changed in force (ADR-0093). */
+    private static final ImpactCheck.Notices WRITTEN = new ImpactCheck.Notices(
+            List.of("directive:FLOOR"), List.of(), List.of("directive:LOCKED"), List.of(), List.of("a-1"));
+
     private static final PackIdentifier PACK = new PackIdentifier("pack-a");
     private final FakeStore store = new FakeStore();
     private final MutabilityCheck policy = new PackMutabilityPolicy();
@@ -45,6 +50,9 @@ class DirectiveRegistrationServiceTest {
         DirectiveRegistrationService.Registered result = service.registerDirective(PACK, submitted, false, null);
 
         assertThat(result.created()).isTrue();
+        assertThat(result.notices())
+                .as("the notices the store judged the write with")
+                .isEqualTo(WRITTEN);
         assertThat(result.target()).isEqualTo(submitted.urn());
         Directive persisted = directiveIn(PACK, "GUARD");
         assertThat(persisted.title()).isEqualTo(submitted.title());
@@ -173,14 +181,14 @@ class DirectiveRegistrationServiceTest {
         }
 
         @Override
-        public PackRevision commit(PackIdentifier pack, String ifMatch, PackWriteStore.Change change) {
+        public Committed commit(PackIdentifier pack, String ifMatch, PackWriteStore.Change change) {
             packs.put(pack, change.revalidated());
             change.relationships().ifPresent(persisted -> {
                 edges.put(pack, new ArrayList<>(persisted));
                 relationshipChanges++;
             });
             commits++;
-            return currentRevision(pack);
+            return new Committed(currentRevision(pack), WRITTEN);
         }
     }
 }

@@ -120,10 +120,11 @@ public class ToolguideController implements ToolguidesApi {
                 .body(written(pack, artifactId, result));
     }
 
-    /** The written toolguide in the envelope the item read answers, with its links. */
+    /** The written toolguide in the envelope the item read answers, with its links and the write's notices (ADR-0093). */
     private Artifact written(PackIdentifier pack, String id, ToolguideRegistrationService.Registered result) {
         return ArtifactDtos.envelope(ArtifactKind.TOOLGUIDE, pack, id, links)
-                .toolguide(ArtifactDtos.toolguide(result.toolguide(), guides));
+                .toolguide(ArtifactDtos.toolguide(result.toolguide(), guides))
+                .notices(PackNoticesMapper.notices(result.notices()));
     }
 
     // ---- DTO -> domain -------------------------------------------------------------------------------------------

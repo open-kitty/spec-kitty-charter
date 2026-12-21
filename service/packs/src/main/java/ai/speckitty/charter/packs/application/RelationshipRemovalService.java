@@ -31,7 +31,7 @@ import org.springframework.stereotype.Service;
  * {@code registered.graph.yaml}, the shard {@code PUT /packs/{packId}/relationships} writes, and never rewrites a file the
  * author wrote: a pair the author wrote into a source shard or {@code drg/fragment.yaml}, one a component derives (a
  * guard's {@code implemented_by}, ADR-0064 D7) and one held both there and in the registered shard are
- * {@code 409 relationship_not_registered}, and nothing changes, since a {@code 204} that left the edge in force would
+ * {@code 409 relationship_not_registered}, and nothing changes, since a success that left the edge in force would
  * mislead. It runs under the registry write lock and then the pack's own, and is strict as every removal is: a result that
  * leaves a closure the pack joins unable to compose, or breaking a relation rule, is refused {@code 422}
  * (DM-01M6TQ67C9ZTNGZB9CY28JS54F).
@@ -68,7 +68,7 @@ public final class RelationshipRemovalService {
      * @param from one end of the pair
      * @param to the other end
      * @param ifMatch the {@code If-Match} precondition, required
-     * @return the revision after the removal
+     * @return the revision after the removal, and what it changed of the floor, the locks and the activations in force
      * @throws CharterRefusal {@code pack_not_found} or {@code relationship_not_found} (404);
      *     {@code relationship_not_registered} (409); {@code validation_failed} with the violation
      *     {@value MissionStepLinkRule#CODE} at {@code /to} when the edge is the last that links a mission type's step
@@ -76,7 +76,7 @@ public final class RelationshipRemovalService {
      * @throws ai.speckitty.charter.kernel.transport.PreconditionException {@code MISSING} (428) or {@code STALE} (412)
      * @throws RegistryWriteLock.RegistryBusyException when the registry lock was not free in time (503)
      */
-    public PackRevision remove(
+    public PackWriteStore.Committed remove(
             PackIdentifier pack, PackQualifiedReference from, PackQualifiedReference to, @Nullable String ifMatch) {
         return remove(pack, from, to, Optional.empty(), ifMatch, RevisionTrail.NONE);
     }
@@ -90,13 +90,13 @@ public final class RelationshipRemovalService {
      * @param ifMatch the {@code If-Match} precondition, required
      * @param trail told the stored revision once the {@code If-Match} check has read it, and once more when the removal
      *     changed the pack; a refusal never tells it a move
-     * @return the revision after the removal
+     * @return the revision after the removal, and what it changed of the floor, the locks and the activations in force
      * @throws CharterRefusal as for {@link #remove(PackIdentifier, PackQualifiedReference, PackQualifiedReference,
      *     String)}
      * @throws ai.speckitty.charter.kernel.transport.PreconditionException {@code MISSING} (428) or {@code STALE} (412)
      * @throws RegistryWriteLock.RegistryBusyException when the registry lock was not free in time (503)
      */
-    public PackRevision remove(
+    public PackWriteStore.Committed remove(
             PackIdentifier pack,
             PackQualifiedReference from,
             PackQualifiedReference to,
@@ -119,13 +119,13 @@ public final class RelationshipRemovalService {
      * @param relation the relation of the edge to remove; empty for every edge of the pair
      * @param ifMatch the {@code If-Match} precondition, required
      * @param trail told the revisions found and left
-     * @return the revision after the removal
+     * @return the revision after the removal, and what it changed of the floor, the locks and the activations in force
      * @throws CharterRefusal as for {@link #remove(PackIdentifier, PackQualifiedReference, PackQualifiedReference,
      *     String)}
      * @throws ai.speckitty.charter.kernel.transport.PreconditionException {@code MISSING} (428) or {@code STALE} (412)
      * @throws RegistryWriteLock.RegistryBusyException when the registry lock was not free in time (503)
      */
-    public PackRevision remove(
+    public PackWriteStore.Committed remove(
             PackIdentifier pack,
             PackQualifiedReference from,
             PackQualifiedReference to,
@@ -140,7 +140,7 @@ public final class RelationshipRemovalService {
         return store.exclusively(pack, () -> removeUnderLocks(pack, from, to, relation, ifMatch, trail));
     }
 
-    private PackRevision removeUnderLocks(
+    private PackWriteStore.Committed removeUnderLocks(
             PackIdentifier pack,
             PackQualifiedReference from,
             PackQualifiedReference to,
@@ -181,11 +181,13 @@ public final class RelationshipRemovalService {
         List<Relationship> retained = registered.stream().filter(asked.negate()).toList();
         refuseUnlinkingAStep(pack, current.descriptor().name(), named, retained);
         refuseUnscopingACandidate(pack, current, named, retained);
-        PackRefusals.noticesOrRefuse(impact.judge(new ImpactCheck.Write(
+        ImpactCheck.Notices notices = PackRefusals.noticesOrRefuse(impact.judge(new ImpactCheck.Write(
                 pack, facts -> WriteFacts.withRegisteredEdges(facts, registered, retained), Optional.empty())));
         PackRevision after = store.remove(pack, PackRemovalStore.Removal.ofRelationship(retained));
         trail.moved(before, after);
-        return after;
+        // After the swap and still under the locks, as a registration tells it (ADR-0093).
+        impact.committed(pack.value(), notices);
+        return new PackWriteStore.Committed(after, notices);
     }
 
     /**
