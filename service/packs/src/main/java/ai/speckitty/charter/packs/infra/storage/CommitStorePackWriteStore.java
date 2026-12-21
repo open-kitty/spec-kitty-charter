@@ -64,7 +64,7 @@ import org.springframework.stereotype.Service;
  * operator ruling DM-01M6VG6GC40AKYYFRR35SV8HVW): no registration service can leave the check out, and a closure that
  * would no longer compose refuses the write with its code before anything is staged. Before that, a write or a removal
  * of a kind the reference closure judges is refused with {@code registration_conflict} when the pack it leaves would not
- * close (#355, {@link #requireReferencesClose}).
+ * close (#355, {@link #requireReferencesClose}). The notices of that judgment are the write's answer (ADR-0093).
  */
 @Service
 public final class CommitStorePackWriteStore implements PackWriteStore, PackRemovalStore {
@@ -266,15 +266,20 @@ public final class CommitStorePackWriteStore implements PackWriteStore, PackRemo
     }
 
     @Override
-    public PackRevision commit(PackIdentifier pack, @Nullable String ifMatch, Change change) {
+    public Committed commit(PackIdentifier pack, @Nullable String ifMatch, Change change) {
         @Nullable String shard = change.relationships().map(RelationshipShard::write).orElse(null);
         @Nullable CharterArtifact artifact = change.artifact().orElse(null);
         return exclusivelyAt(pack, location -> {
             change.artifact()
                     .filter(written -> REFERENCE_KINDS.contains(written.kind()))
                     .ifPresent(written -> requireReferencesClose(change.revalidated()));
-            requireClosuresCompose(pack, change);
-            return generation.bracket(location.name(), () -> commitStore.commit(pack, ifMatch, artifact, shard));
+            ImpactCheck.Notices notices = requireClosuresCompose(pack, change);
+            PackRevision revision =
+                    generation.bracket(location.name(), () -> commitStore.commit(pack, ifMatch, artifact, shard));
+            // After the swap and still under the locks, as a registration tells it (ADR-0093). The pack is named as the
+            // impact check judged it, by its registered id, as the removal services name it.
+            impact.committed(pack.value(), notices);
+            return new Committed(revision, notices);
         });
     }
 
@@ -315,12 +320,12 @@ public final class CommitStorePackWriteStore implements PackWriteStore, PackRemo
     /**
      * Judges the closures the pack joins as the pack will be after the write: the artifact it adds or replaces held, and
      * the registered relationships it leaves in place of the stored ones. Runs under the registry lock and the pack's
-     * own, so what the check reads cannot change before the swap.
+     * own, so what the check reads cannot change before the swap. Answers the notices the write is judged with.
      */
-    private void requireClosuresCompose(PackIdentifier pack, Change change) {
+    private ImpactCheck.Notices requireClosuresCompose(PackIdentifier pack, Change change) {
         List<Relationship> registeredBefore =
                 change.relationships().isPresent() ? registeredRelationships(pack) : List.of();
-        PackRefusals.noticesOrRefuse(impact.judge(new ImpactCheck.Write(
+        return PackRefusals.noticesOrRefuse(impact.judge(new ImpactCheck.Write(
                 pack,
                 facts -> {
                     PackCompositionFacts written = change.artifact()

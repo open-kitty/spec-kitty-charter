@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
+import ai.speckitty.charter.packs.application.PackRevision;
 import ai.speckitty.charter.packs.application.PackVersionHistory;
 import ai.speckitty.charter.packs.fixtures.FixtureUlids;
 import java.io.IOException;
@@ -54,6 +55,62 @@ class PackRemoveWholeTest {
                 .extracting(PackVersionHistory.Entry::packVersion)
                 .hasSize(1);
         assertThat(locations.all()).noneMatch(location -> location.name().equals("pack-a"));
+    }
+
+    @Test
+    void theHealedRevisionIsTheCanonicalOneSoUploadingTheFilesMatchesIt(@TempDir Path host) throws IOException {
+        Path live = installed(host);
+        PackCommitStore store =
+                new PackCommitStore(new StorageRootLocations(live.getParent()), new YamlSerializationStrategy());
+        PackRevision canonical = new CanonicalRevision(
+                        new FileSystemPackInspector(new YamlSerializationStrategy()),
+                        new WholePackStore(new YamlSerializationStrategy()))
+                .canonicalOf(live, "pack-a")
+                .orElseThrow();
+
+        store.removeWhole(live, "pack-a");
+
+        assertThat(store.versionHistory("pack-a"))
+                .extracting(PackVersionHistory.Entry::revision)
+                .as("the revision a registration of the removed files would have had (ADR-0093)")
+                .containsExactly(canonical.token());
+    }
+
+    @Test
+    void aPackThatCannotBeReadIsHealedWithItsRawRevisionSoItsLabelStaysTaken(@TempDir Path host) throws IOException {
+        Path live = installed(host);
+        // A tactic that does not read: a registration of these files is refused, so they have no canonical form.
+        Files.writeString(live.resolve("broken-tactic.tactic.yaml"), "id: [unclosed\n");
+        PackCommitStore store =
+                new PackCommitStore(new StorageRootLocations(live.getParent()), new YamlSerializationStrategy());
+        PackRevision raw = PackCommitStore.revisionOf(live, "pack-a");
+
+        store.removeWhole(live, "pack-a");
+
+        assertThat(live).doesNotExist();
+        assertThat(store.versionHistory("pack-a"))
+                .extracting(PackVersionHistory.Entry::packVersion, PackVersionHistory.Entry::revision)
+                .as("the raw revision is recorded, so the label is never free to take other content (IC-16)")
+                .containsExactly(org.assertj.core.groups.Tuple.tuple("1.2.3", raw.token()));
+    }
+
+    @Test
+    void aHistoryThatCannotBeReadRefusesTheRemovalEvenOfAPackThatCannotBeReadAndLeavesItWhole(@TempDir Path host)
+            throws IOException {
+        Path live = installed(host);
+        Files.writeString(live.resolve("broken-tactic.tactic.yaml"), "id: [unclosed\n");
+        Path history = Files.createDirectories(live.getParent().resolve(".history"));
+        Files.writeString(history.resolve("pack-a.json"), "{ not json");
+        PackCommitStore store =
+                new PackCommitStore(new StorageRootLocations(live.getParent()), new YamlSerializationStrategy());
+
+        CharterRefusal refused = catchThrowableOfType(CharterRefusal.class, () -> store.removeWhole(live, "pack-a"));
+
+        assertThat(refused.code())
+                .as("the history is read before the pack is, and is never read as empty (ADR-0093, D7)")
+                .isEqualTo(RefusalCode.PACK_UNREADABLE);
+        assertThat(live.resolve("pack.yaml")).as("the pack is whole").isRegularFile();
+        assertThat(history.resolve("pack-a.json")).hasContent("{ not json");
     }
 
     @Test

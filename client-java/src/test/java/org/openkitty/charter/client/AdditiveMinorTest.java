@@ -15,7 +15,8 @@ class AdditiveMinorTest {
 
     private static final String PACK = """
             {"packId": "acme", "descriptorPackId": "acme", "level": "%s", "name": "Acme", "version": "1.0.0",
-             "dependsOn": [], "_links": {"artifacts": {"href": "/api/v1/packs/acme/artifacts"}}%s}""";
+             "dependsOn": [], "registrationState": "unrecorded",
+             "_links": {"artifacts": {"href": "/api/v1/packs/acme/artifacts"}}%s}""";
 
     @Test
     void aKnownAnswerDecodesAsDeclared() throws IOException {

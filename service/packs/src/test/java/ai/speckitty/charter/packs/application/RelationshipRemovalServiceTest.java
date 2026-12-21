@@ -76,7 +76,7 @@ class RelationshipRemovalServiceTest {
         }
 
         PackRevision remove(String from, String to) {
-            return service.remove(QA, reference(from), reference(to), "*");
+            return service.remove(QA, reference(from), reference(to), "*").revision();
         }
 
         Map<String, String> files() {
@@ -108,6 +108,29 @@ class RelationshipRemovalServiceTest {
     }
 
     @Test
+    void aRemovalAnswersTheNoticesOfItsImpactCheckAndTellsTheCheckOnceStored(@TempDir Path host) {
+        Rig rig = new Rig(host);
+        rig.register("qa", rig.stage(qa().registeredEdge("D1", "D2")), Preconditions.none());
+        rig.activations.add(List.of("qa"));
+        rig.affected.add("a-1");
+        rig.asked.clear();
+        rig.registered.clear();
+        Removals removals = new Removals(rig);
+
+        PackWriteStore.Committed removed =
+                removals.service.remove(QA, reference("directive:D1"), reference("directive:D2"), "*");
+
+        assertThat(removed.revision()).isEqualTo(rig.writeStore.currentRevision(QA));
+        assertThat(removed.notices().activationsAffected())
+                .as("what the activations slice named, as for a registration (ADR-0093)")
+                .containsExactly("a-1");
+        assertThat(removed.notices().floorAdded()).isEmpty();
+        assertThat(removed.notices().floorRemoved()).isEmpty();
+        assertThat(rig.asked).as("asked once, before the commit").hasSize(1);
+        assertThat(rig.registered).as("told once, after the swap").containsExactly("qa");
+    }
+
+    @Test
     void theTrailIsToldTheRevisionTheDeleteFoundAndTheOneItLeftAndNothingOnARefusal(@TempDir Path host) {
         Rig rig = new Rig(host);
         rig.register("qa", rig.stage(qa().registeredEdge("D1", "D2")), Preconditions.none());
@@ -125,12 +148,14 @@ class RelationshipRemovalServiceTest {
                 .isEqualTo(RefusalCode.RELATIONSHIP_NOT_FOUND);
         assertThat(trail).as("a refused delete tells the trail nothing").isEmpty();
 
-        PackRevision after = removals.service.remove(
-                QA,
-                reference("directive:D1"),
-                reference("directive:D2"),
-                "*",
-                (b, a) -> trail.add(new PackRevision[] {b, a}));
+        PackRevision after = removals.service
+                .remove(
+                        QA,
+                        reference("directive:D1"),
+                        reference("directive:D2"),
+                        "*",
+                        (b, a) -> trail.add(new PackRevision[] {b, a}))
+                .revision();
 
         assertThat(trail).singleElement().satisfies(moved -> {
             assertThat(moved[0]).as("found").isEqualTo(stored);
@@ -211,7 +236,7 @@ class RelationshipRemovalServiceTest {
 
         assertThat(refusal(() -> removals.remove("directive:D1", "directive:D2"))
                         .code())
-                .as("the author wrote it, and a 204 that left the edge in force would mislead")
+                .as("the author wrote it, and a success that left the edge in force would mislead")
                 .isEqualTo(RefusalCode.RELATIONSHIP_NOT_REGISTERED);
 
         assertThat(removals.files()).isEqualTo(before);

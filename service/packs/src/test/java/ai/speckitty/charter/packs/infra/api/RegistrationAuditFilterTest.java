@@ -150,7 +150,7 @@ class RegistrationAuditFilterTest {
         MockFilterChain chain = new MockFilterChain() {
             @Override
             public void doFilter(jakarta.servlet.ServletRequest rq, jakarta.servlet.ServletResponse rs) {
-                ((MockHttpServletResponse) rs).setStatus(204);
+                ((MockHttpServletResponse) rs).setStatus(200);
             }
         };
 
@@ -158,7 +158,7 @@ class RegistrationAuditFilterTest {
 
         assertThat(entries)
                 .singleElement()
-                .satisfies(entry -> assertThat(entry.outcome()).isEqualTo("succeeded:204"));
+                .satisfies(entry -> assertThat(entry.outcome()).isEqualTo("succeeded:200"));
     }
 
     @Test

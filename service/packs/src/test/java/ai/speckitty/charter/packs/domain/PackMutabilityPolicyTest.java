@@ -494,11 +494,11 @@ class PackMutabilityPolicyTest {
         }
 
         @Override
-        public PackRevision commit(PackIdentifier pack, String ifMatch, Change change) {
+        public Committed commit(PackIdentifier pack, String ifMatch, Change change) {
             packs.put(pack, change.revalidated());
             change.relationships().ifPresent(persisted -> edges.put(pack, new ArrayList<>(persisted)));
             commits++;
-            return currentRevision(pack);
+            return new Committed(currentRevision(pack), ImpactCheck.Notices.NONE);
         }
     }
 

@@ -1,0 +1,54 @@
+{
+  "entries": [
+    {
+      "created_at": "2026-12-21T06:19:10.232778Z",
+      "decision_id": "01MABM210RS73KMXRTFBG8JY6W",
+      "final_answer": "Approve all as recommended (Operator, 2026-12-21, question dialogs in the Custodian Lab dispatcher session, relayed by the dispatcher): ADR-0093 Accepted with DC1-DC7 as open review items; three-state registrationState plus registeredRevision; record the canonical revision before the first service write (approved as a design call beyond the ruling); one full notices shape; restore at the stored version only; notices follow the registration's rule; an unreadable history refuses 500 pack_unreadable.",
+      "input_key": "design_operator_questions",
+      "mission_id": "01MABJMVPEJ2MSEHQ5QAJ5WMQ5",
+      "mission_slug": "pack-modified-since-registered-01MABJMV",
+      "opened_by": "architect-alphonso",
+      "options": [
+        "Approve all as recommended",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "Design \u00a711: ADR-0093 status (D1), the heal from the canonical form (D2), the full notices object (D4), restore at the stored version only (D5), the notice rule (D6), an unreadable history (D7), the three-state read shape (D8): approve as recommended?",
+      "rationale": null,
+      "resolved_at": "2026-12-21T06:19:12.414053Z",
+      "resolved_by": null,
+      "slot_key": "plan.design.operator-questions",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-21T06:19:14.353107Z",
+      "decision_id": "01MABM251HFXPH9D0TXGB7YQA1",
+      "final_answer": "200 with notices, reverse DM (Operator, 2026-12-21, relayed by the dispatcher): the per-artifact and relationship DELETEs answer 200 PackContentRemoved, Breaking; this supersedes DM-01M6TQ62HXYF362GAFS2BZ3PGF (ADR-0065 D4 'answers 204'). Whole-pack deletePack stays 204. Releases after rc.7.",
+      "input_key": "delete_answer",
+      "mission_id": "01MABJMVPEJ2MSEHQ5QAJ5WMQ5",
+      "mission_slug": "pack-modified-since-registered-01MABJMV",
+      "opened_by": "architect-alphonso",
+      "options": [
+        "200 with notices, reverse DM",
+        "Prefer: return=representation",
+        "204 kept",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "Design \u00a711 D3: deletePackArtifact and deletePackRelationship answer 200 PackContentRemoved (Breaking, reversing DM-01M6TQ62HXYF362GAFS2BZ3PGF), Prefer: return=representation, or 204 kept?",
+      "rationale": null,
+      "resolved_at": "2026-12-21T06:19:16.204247Z",
+      "resolved_by": null,
+      "slot_key": "plan.design.delete-answer",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    }
+  ],
+  "mission_id": "01MABJMVPEJ2MSEHQ5QAJ5WMQ5",
+  "version": 1
+}

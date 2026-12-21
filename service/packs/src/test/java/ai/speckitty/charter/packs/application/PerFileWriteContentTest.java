@@ -97,7 +97,8 @@ class PerFileWriteContentTest {
                 rig.repository,
                 read);
         return new RelationshipRemovalService(rig.repository, rig.writeStore, gate, rig.impact)
-                .remove(ORG, PackQualifiedReference.parse(from), PackQualifiedReference.parse(to), "*");
+                .remove(ORG, PackQualifiedReference.parse(from), PackQualifiedReference.parse(to), "*")
+                .revision();
     }
 
     @Test

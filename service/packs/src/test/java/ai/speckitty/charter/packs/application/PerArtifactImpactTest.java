@@ -2,21 +2,27 @@ package ai.speckitty.charter.packs.application;
 
 import static ai.speckitty.charter.packs.application.PackRegistrationServiceTest.refusal;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.kernel.domain.Relationship;
 import ai.speckitty.charter.kernel.domain.Urn;
+import ai.speckitty.charter.kernel.transport.PreconditionException;
 import ai.speckitty.charter.packs.application.PackRegistrationService.Preconditions;
 import ai.speckitty.charter.packs.application.PackRegistrationServiceTest.Packs;
 import ai.speckitty.charter.packs.application.PackRegistrationServiceTest.Rig;
 import ai.speckitty.charter.packs.domain.Directive;
 import ai.speckitty.charter.packs.domain.DirectiveIdentifier;
 import ai.speckitty.charter.packs.domain.Enforcement;
+import ai.speckitty.charter.packs.infra.storage.CommitStorePackWriteStore;
 import ai.speckitty.charter.packs.infra.storage.FileSystemPackSources;
+import ai.speckitty.charter.packs.infra.storage.YamlSerializationStrategy;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -40,6 +46,11 @@ class PerArtifactImpactTest {
         final Rig rig;
 
         Writes(Rig rig) {
+            this(rig, rig.writeStore);
+        }
+
+        /** The services over another write store, such as one {@link #judgedBy the rig's impact check} judges. */
+        Writes(Rig rig, PackWriteStore store) {
             this.rig = rig;
             ConsistentRead read = new ConsistentRead(new FileSystemPackSources(rig.locations), rig.generation);
             PackMutabilityPolicy gate = new PackMutabilityPolicy(
@@ -47,9 +58,18 @@ class PerArtifactImpactTest {
                     rig.repository,
                     rig.repository,
                     read);
-            this.directives = new DirectiveRegistrationService(rig.repository, rig.writeStore, gate);
+            this.directives = new DirectiveRegistrationService(rig.repository, store, gate);
             this.relationships =
-                    new RelationshipRegistrationService(rig.repository, rig.writeStore, gate, (source, target) -> {});
+                    new RelationshipRegistrationService(rig.repository, store, gate, (source, target) -> {});
+        }
+
+        /**
+         * The deployment's write store over the rig's packs, judged by the rig's impact check, which composes the
+         * activations a test plants and tells the activations slice what was committed (ADR-0093).
+         */
+        static CommitStorePackWriteStore judgedBy(Rig rig) {
+            return new CommitStorePackWriteStore(
+                    rig.locations, new YamlSerializationStrategy(), rig.commits, rig.lock, rig.generation, rig.impact);
         }
 
         String revisionOf(String pack) {
@@ -148,6 +168,67 @@ class PerArtifactImpactTest {
                 RelationType.OVERRIDES,
                 Optional.empty(),
                 Optional.empty());
+    }
+
+    @Test
+    void aPutThatChangesWhatIsInForceAnswersTheActivationsItNamesAndTellsTheCheckOnce(@TempDir Path host) {
+        Rig rig = new Rig(host);
+        rig.register("base", rig.stage(ClosureImpactCheckTest.base("1.0.0")), Preconditions.none());
+        rig.activations.add(List.of("base"));
+        rig.affected.add("a-1");
+        rig.asked.clear();
+        rig.registered.clear();
+        Writes writes = new Writes(rig, Writes.judgedBy(rig));
+
+        DirectiveRegistrationService.Registered written = writes.directives.registerDirective(
+                new PackIdentifier("base"), directive("base", "BASE_NEW"), false, null);
+
+        assertThat(written.notices().activationsAffected())
+                .as("the answer carries what the activations slice named, as a registration's does (ADR-0093)")
+                .containsExactly("a-1");
+        assertThat(rig.asked).as("asked once, before the commit").hasSize(1);
+        ActivationImpact.ClosureChange change =
+                rig.asked.getFirst().of(List.of("base")).orElseThrow();
+        assertThat(change.before().orElseThrow().holds(ArtifactKind.DIRECTIVE, "BASE_NEW"))
+                .as("the closure before the write does not hold the new directive")
+                .isFalse();
+        assertThat(change.after().holds(ArtifactKind.DIRECTIVE, "BASE_NEW"))
+                .as("the closure after the write does")
+                .isTrue();
+        assertThat(rig.registered).as("told once, after the swap").containsExactly("base");
+    }
+
+    @Test
+    void aWriteTheImpactCheckRefusesOrAStaleWriteTellsTheCheckNothing(@TempDir Path host) {
+        Rig rig = new Rig(host);
+        rig.register("base", rig.stage(ClosureImpactCheckTest.base("1.0.0")), Preconditions.none());
+        rig.register("mid", rig.stage(mid()), Preconditions.none());
+        rig.registered.clear();
+        CommitStorePackWriteStore store = Writes.judgedBy(rig);
+        Writes writes = new Writes(rig, store);
+        PackIdentifier mid = new PackIdentifier("mid");
+        String before = store.currentRevision(mid).token();
+
+        assertThat(refusal(() -> writes.directives.registerDirective(mid, directive("mid", "OPEN_ONE"), false, null))
+                        .code())
+                .isEqualTo(RefusalCode.PACK_SIBLING_CONFLICT);
+        assertThat(rig.registered)
+                .as("a refused write stores nothing and tells nothing")
+                .isEmpty();
+
+        writes.directives.registerDirective(mid, directive("mid", "MID_TWO"), false, null);
+        assertThat(rig.registered)
+                .as("the control: a stored write tells it once")
+                .containsExactly("mid");
+
+        Directive three = directive("mid", "MID_THREE");
+        assertThatThrownBy(() -> store.commit(
+                        mid,
+                        before,
+                        PackWriteStore.Change.artifact(rig.repository.load(mid).with(three), three)))
+                .as("the If-Match names the revision before MID_TWO")
+                .isInstanceOf(PreconditionException.class);
+        assertThat(rig.registered).as("a stale write tells nothing").containsExactly("mid");
     }
 
     @Test

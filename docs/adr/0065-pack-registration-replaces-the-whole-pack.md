@@ -2,8 +2,8 @@
 title: "ADR-0065: Registering a pack replaces the whole pack"
 description: Registering a whole pack replaces the known pack, removals included; per-artifact writes are helpers; removal is by DELETE; registration is asynchronous and impact-checked.
 doc_status: active
-updated: 2026-12-20T00:00:00Z
-decision_status: Accepted; D1 and D12 amended 2026-11-11 (excluded files are not held; readers read the aside copy during a swap, #451, #490); D1 extended 2026-11-15 (an unmodelled file is not held, #554); D2, D4 and D9 amended 2026-11-19 (ADR-0081, #517); D10's git floor lowered to 2.43.0 2026-12-13 (journey J11), pending operator approval; note of 2026-12-20 on where D3 is enforced (no new decision)
+updated: 2026-12-21T00:00:00Z
+decision_status: Accepted; D1 and D12 amended 2026-11-11 (excluded files are not held; readers read the aside copy during a swap, #451, #490); D1 extended 2026-11-15 (an unmodelled file is not held, #554); D2, D4 and D9 amended 2026-11-19 (ADR-0081, #517); D10's git floor lowered to 2.43.0 2026-12-13 (journey J11), pending operator approval; note of 2026-12-20 on where D3 is enforced (no new decision); D4 and D9 amended 2026-12-21 (ADR-0093; the artifact and relationship DELETEs answer 200 with notices, superseding DM-01M6TQ62HXYF362GAFS2BZ3PGF; the history also records the baseline)
 decision_date: '2026-11-07'
 type: ADR
 kind: ADR
@@ -15,6 +15,8 @@ related:
   - adr/0030-removal-is-distinct-from-deactivation
   - adr/0061-one-replica-per-deployment
   - adr/0063-pack-mutability-policy-file
+  - adr/0081-pack-uninstall-and-the-version-order
+  - adr/0093-a-stored-pack-says-whether-it-is-the-content-recorded-for-its-version
 audience:
   - profile: charter-service-contributor
     guidance_text: Read this before changing a registration or DELETE path, the registration job, the impact check or the version history.
@@ -66,6 +68,32 @@ answers are unchanged. The contract's `409`
 descriptions of the newly guarded operations name the case. Whether D3 itself changes is the open question of
 [#773](https://github.com/open-kitty/spec-kitty-charter/issues/773), for the Architect; this note does not anticipate it.
 
+### Amendment 2026-12-21 (ADR-0093): the removals' answer, and the history's baseline
+
+[ADR-0093](/adr/0093-a-stored-pack-says-whether-it-is-the-content-recorded-for-its-version/) amends two decisions
+here. The Architect ruled "Accept, implement now", 2026-12-21, given in question dialogs in the Custodian Lab
+dispatcher session and relayed by the dispatcher: R3 (granular writes return `activationsAffected`) bears on D4, and
+R1 and R4 on D9. The `200` answer and the full notices object are ADR-0093's design calls DC3 and DC4, which the
+Operator approved on 2026-12-21 ("200 with notices, reverse DM", relayed by the dispatcher; Decision Moment
+`01MABM251HFXPH9D0TXGB7YQA1`) and which stay open review items.
+
+- **D4.**
+  - The artifact `DELETE` and the relationship `DELETE` answer `200 PackContentRemoved` in place of `204`: the
+    registration's notices (the floor lists, the lock lists and `activationsAffected`) and `_links.artifacts`. The
+    `ETag` is unchanged.
+  - "A `DELETE` does not consult activations" now reads: a `DELETE` names the activations it affects; it never
+    refuses or changes one. A saved selection of a removed artifact still reads as stale and is dropped on the next
+    write.
+  - *`DM-01M6TQ62HXYF362GAFS2BZ3PGF` (answers `204`) is superseded by ADR-0093 decision 6, on the Operator's reversal
+    of 2026-12-21; the artifact and relationship `DELETE`s answer `200 PackContentRemoved`; `deletePack` still answers
+    `204`.* The rest of that decision, that a relationship `DELETE` removes only a registered edge, stands.
+- **D9.** The history keeps the label rule, and is also the baseline that `registrationState` and the restore read
+  (ADR-0081 decision 2 as amended). Every service write, the per-artifact and relationship writes and both `DELETE`s
+  included, records the pack's canonical revision before it changes a pack whose version the history does not know. A
+  history that cannot be read refuses that write `500 pack_unreadable`.
+
+The text of D4 and D9 below is kept as decided on 2026-11-07; read it with this amendment and the one of 2026-11-19.
+
 ### Amendment 2026-11-19 (#517, ADR-0081): the version order, the pack removal and the history
 
 [ADR-0081](/adr/0081-pack-uninstall-and-the-version-order/) amends three decisions here:
@@ -77,7 +105,7 @@ descriptions of the newly guarded operations name the case. Whether D3 itself ch
   `409 pack_has_dependents` while a pack, an activation that names it, or another pack's artifact depends on it.
   `?dryRun=true` judges it, and both registrations, without writing.
 - **D9.** A pack `DELETE` keeps the history, healed with the stored pair, for the label-reuse rule only; labels match by
-  PEP 440 equality.
+  PEP 440 equality. *(Since 2026-12-21 the history also records the baseline; see the amendment above.)*
 
 The text of D2, D4 and D9 below is kept as decided on 2026-11-07; read it with this amendment.
 
@@ -214,6 +242,10 @@ artifact_referenced`, answered before the compose.
 A `DELETE` does not consult activations. A saved selection of a removed artifact reads as stale and is dropped on the
 next write. A `DELETE` keeps the version history (D9).
 
+*(Amended 2026-12-21, ADR-0093 decision 6: both `DELETE`s answer `200 PackContentRemoved` with the registration's
+notices, superseding `DM-01M6TQ62HXYF362GAFS2BZ3PGF`'s `204`; a `DELETE` names the activations it affects and never
+refuses or changes one. See the amendment under Status.)*
+
 ### D5. The write gate gains a REMOVE operation, and runs over a staged closure
 
 The operations the mutability gate judges are `REGISTER`, `REPLACE` and `RELATIONSHIP`; `REMOVE` joins them. It is
@@ -325,6 +357,10 @@ stands, and the clauses it names are read as follows.
 same swap as the pack. A registration whose version appears in the history with another revision is `409
 pack_version_conflict`, whether or not that version is the stored one. A `DELETE` of an artifact or an edge keeps the
 history.
+
+*(Amended 2026-12-21, ADR-0093 decision 5: the history is also the baseline of `registrationState` and the restore,
+and every service write records the pack's canonical revision before it changes an unrecorded version. See the
+amendment under Status.)*
 
 ### D10. Three source kinds, and their host requirements
 

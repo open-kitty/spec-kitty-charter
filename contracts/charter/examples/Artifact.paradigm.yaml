@@ -1,4 +1,6 @@
-summary: A paradigm in the envelope, as a registration answers it; the other four kind members are absent.
+summary: >-
+  A paradigm in the envelope, as a per-artifact write answers it, with its notices: the write changed nothing in
+  force. The other kind members are absent.
 value:
   kind: paradigm
   id: layered
@@ -8,6 +10,12 @@ value:
     schemaVersion: '1.0'
     name: Layered architecture
     summary: Keep the layers apart.
+  notices:
+    floorAdded: []
+    floorRemoved: []
+    locksAdded: []
+    locksRemoved: []
+    activationsAffected: []
   _links:
     self:
       href: /api/v1/packs/qa/artifacts/paradigm/layered

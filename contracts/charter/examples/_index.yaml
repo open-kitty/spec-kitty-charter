@@ -47,6 +47,8 @@ files:
   - CharterRefusal.pack_document_not_found.yaml
   - PackImpact.deleted.yaml
   - PackImpact.refused.yaml
+  - PackContentRemoved.directive.yaml
+  - PackContentRemoved.requires.yaml
   - PackRegistration.stored.yaml
   - PackRegistrationStatus.accepted.yaml
   - PackRegistrationStatus.succeeded.yaml

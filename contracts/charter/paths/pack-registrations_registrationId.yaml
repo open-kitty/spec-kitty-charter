@@ -26,7 +26,10 @@ get:
     with carry their status for getPackRegistration in the operations map of their x-refusal entry (CharterRefusalCode),
     the eleven pack composition codes as 422 in place of 500; registerPackFromArchive and registerPackFromSource declare
     only their synchronous answers. The status is read from the registration jobs, not from a pack file, so
-    the answer carries no Charter-Source-Fingerprint (decision DM-01M6TV6VDNHNCVWRHHC74WATV0).
+    the answer carries no Charter-Source-Fingerprint (decision DM-01M6TV6VDNHNCVWRHHC74WATV0). The one exception is
+    the registrationState of an unchanged result, which is read from the pack's version history on each read of the
+    status (ADR-0093): it can differ between two reads, and a version history that cannot be read answers 500
+    pack_unreadable.
   tags:
   - Registration
   responses:

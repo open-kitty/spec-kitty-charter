@@ -18,8 +18,8 @@ import org.junit.jupiter.api.io.TempDir;
  * The activations a registration affects (IC-15, FR-027, B4): the impact check of a whole-pack registration gives the
  * activations slice the closures it composed anyway, before and after the write, for the root set of each stored
  * activation, and serves what the slice names as {@code notices.activationsAffected}. A root set whose closure does not
- * hold the pack is none of the registration's concern, the closure of a pack that did not exist has no before, and the
- * per-artifact writes, whose answers declare no notices, do not ask.
+ * hold the pack is none of the registration's concern, and the closure of a pack that did not exist has no before. A
+ * per-artifact or relationship write, or the removal of one, asks the same way (ADR-0093).
  */
 class ClosureImpactCheckActivationsAffectedTest {
 
@@ -104,15 +104,22 @@ class ClosureImpactCheckActivationsAffectedTest {
     }
 
     @Test
-    void aPerArtifactWriteDoesNotAskTheActivationsSliceBecauseItsAnswerDeclaresNoNotices(@TempDir Path host) {
+    void aPerArtifactWriteAsksTheActivationsSliceAndAnswersWhatItNames(@TempDir Path host) {
         Rig rig = new Rig(host);
         rig.register("base", rig.stage(base("1.0.0")), Preconditions.none());
         rig.activations.add(List.of("base"));
         rig.asked.clear();
+        rig.affected.addAll(List.of("a-1"));
 
-        rig.impact.judge(new ImpactCheck.Write(
+        ImpactCheck.Impact impact = rig.impact.judge(new ImpactCheck.Write(
                 new ai.speckitty.charter.kernel.domain.PackIdentifier("base"), facts -> facts, Optional.empty()));
 
-        assertThat(rig.asked).isEmpty();
+        assertThat(impact.notices().activationsAffected())
+                .as("a write answers the registration's notices, judged by the same rule")
+                .containsExactly("a-1");
+        assertThat(rig.asked)
+                .as("asked once, with the closures the write composed")
+                .hasSize(1);
+        assertThat(rig.asked.getFirst().of(List.of("base"))).isPresent();
     }
 }

@@ -9,6 +9,8 @@ import ai.speckitty.charter.api.model.RefusalPack;
 import ai.speckitty.charter.api.model.RefusalViolation;
 import ai.speckitty.charter.api.model.ResolvedDependency;
 import ai.speckitty.charter.packs.application.OfferingReadService;
+import ai.speckitty.charter.packs.application.PackRegistrations;
+import ai.speckitty.charter.packs.application.RegistrationState;
 import ai.speckitty.charter.web.RefusalHandler;
 import java.util.EnumMap;
 import java.util.List;
@@ -21,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * {@code GET /offering}: the configured packs of {@link OfferingReadService} whose closure composes, in its order, each
- * with the link to its artifacts, the packs whose closure does not, each with its refusal, and the fingerprint the
+ * with its registration state (ADR-0093) and the link to its artifacts, the packs whose closure does not, each with its refusal, and the fingerprint the
  * read verified; and {@code GET /offering/kinds}, the kind taxonomy of
  * {@link KindTaxonomyAnswer}, one controller because the contract tags both {@code Offering}. A refusal the service
  * throws is answered by {@link RefusalHandler}. Every link is built by {@link Hypermedia}: the answer's {@code self}
@@ -32,6 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class OfferingController implements OfferingApi {
 
     private final OfferingReadService reads;
+    private final PackRegistrations registrations;
     private final KindTaxonomyAnswer kinds;
     private final Hypermedia links;
 
@@ -39,21 +42,26 @@ public class OfferingController implements OfferingApi {
      * A controller over the offering use case and the kind taxonomy.
      *
      * @param reads the offering read
+     * @param registrations the registration state read
      * @param kinds the kind taxonomy's answer
      * @param links the link builder
      */
-    OfferingController(OfferingReadService reads, KindTaxonomyAnswer kinds, Hypermedia links) {
+    OfferingController(
+            OfferingReadService reads, PackRegistrations registrations, KindTaxonomyAnswer kinds, Hypermedia links) {
         this.reads = reads;
+        this.registrations = registrations;
         this.kinds = kinds;
         this.links = links;
     }
 
     @Override
     public ResponseEntity<Offering> getOffering() {
-        var verified = reads.offering();
-        List<OfferingPack> packs =
-                verified.value().entries().stream().map(this::pack).toList();
-        List<OfferingRefusedClosure> refused = verified.value().refused().stream()
+        var verified = reads.registeredOffering(registrations);
+        OfferingReadService.RegisteredOffering offering = verified.value();
+        List<OfferingPack> packs = offering.offering().entries().stream()
+                .map(entry -> pack(entry, offering.registrationOf(entry)))
+                .toList();
+        List<OfferingRefusedClosure> refused = offering.offering().refused().stream()
                 .map(OfferingController::refused)
                 .toList();
         Map<Relation, Hypermedia.LinkValue> own = new EnumMap<>(Relation.class);
@@ -100,9 +108,9 @@ public class OfferingController implements OfferingApi {
                         .toList());
     }
 
-    private OfferingPack pack(OfferingReadService.OfferingEntry entry) {
+    private OfferingPack pack(OfferingReadService.OfferingEntry entry, RegistrationState registration) {
         String id = entry.id().value();
-        return new OfferingPack(
+        OfferingPack pack = new OfferingPack(
                 id,
                 entry.descriptorPackId().value(),
                 OfferingPack.LevelEnum.fromValue(entry.level().token()),
@@ -111,6 +119,10 @@ public class OfferingController implements OfferingApi {
                 entry.dependencies().stream()
                         .map(edge -> new ResolvedDependency(edge.to(), edge.range(), edge.version()))
                         .toList(),
+                OfferingPack.RegistrationStateEnum.fromValue(
+                        registration.state().token()),
                 Hypermedia.wire(Map.of(Relation.ARTIFACTS, links.link("packs", id, "artifacts"))));
+        registration.registered().ifPresent(revision -> pack.setRegisteredRevision(revision.token()));
+        return pack;
     }
 }

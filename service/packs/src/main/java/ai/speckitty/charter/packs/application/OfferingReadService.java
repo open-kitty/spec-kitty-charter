@@ -213,6 +213,67 @@ public final class OfferingReadService {
     }
 
     /**
+     * The configured packs in the merge order, each served pack with its registration state (ADR-0093), read in the
+     * same verified read as the offering, so the state is judged on the packs the offering lists. The states are not
+     * part of any compose, and nothing caches them: each call reads them again.
+     *
+     * @param registrations the registration state read
+     * @return the offering with each served pack's state, and the verified fingerprint
+     * @throws CharterRefusal as {@link #offering()} refuses, and with {@code PACK_UNREADABLE} when a pack's version
+     *     history cannot be read
+     */
+    public ConsistentRead.Verified<RegisteredOffering> registeredOffering(PackRegistrations registrations) {
+        Objects.requireNonNull(registrations, "registrations");
+        return read.read(STALE, () -> RegisteredOffering.of(perClosure(), registrations));
+    }
+
+    /**
+     * The offering with the registration state of each pack it serves (ADR-0093): one state per served pack, read
+     * once (NFR-002). A refused closure has no entry, so no state.
+     *
+     * @param offering the offering
+     * @param registrations each served pack's state, by the identifier it is configured under
+     */
+    public record RegisteredOffering(Offering offering, Map<PackIdentifier, RegistrationState> registrations) {
+
+        /**
+         * Checks that every served pack has its state.
+         *
+         * @param offering the offering
+         * @param registrations the states
+         * @throws IllegalArgumentException when a served pack has no state
+         */
+        public RegisteredOffering {
+            Objects.requireNonNull(offering, "offering");
+            registrations = Map.copyOf(Objects.requireNonNull(registrations, "registrations"));
+            for (OfferingEntry entry : offering.entries()) {
+                if (!registrations.containsKey(entry.id())) {
+                    throw new IllegalArgumentException(
+                            "the served pack " + entry.id().value() + " has no state");
+                }
+            }
+        }
+
+        private static RegisteredOffering of(Offering offering, PackRegistrations registrations) {
+            Map<PackIdentifier, RegistrationState> states = new LinkedHashMap<>();
+            for (OfferingEntry entry : offering.entries()) {
+                states.put(entry.id(), registrations.registration(entry.id(), entry.version()));
+            }
+            return new RegisteredOffering(offering, states);
+        }
+
+        /**
+         * The registration state of a served pack.
+         *
+         * @param entry a pack the offering serves
+         * @return its state
+         */
+        public RegistrationState registrationOf(OfferingEntry entry) {
+            return Objects.requireNonNull(registrations.get(entry.id()), "a served pack has a state");
+        }
+    }
+
+    /**
      * The offering as one read answers it (ruling B3-3, #704): the packs whose own closure composes, and the packs
      * whose closure does not, each with its refusal.
      *

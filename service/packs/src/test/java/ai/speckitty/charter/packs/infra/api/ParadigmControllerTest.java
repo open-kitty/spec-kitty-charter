@@ -18,6 +18,7 @@ import ai.speckitty.charter.packs.application.PackRevision;
 import ai.speckitty.charter.packs.application.PackWriteStore;
 import ai.speckitty.charter.packs.application.PackWriteStore.Change;
 import ai.speckitty.charter.packs.application.ParadigmRegistrationService;
+import ai.speckitty.charter.packs.domain.ImpactCheck;
 import ai.speckitty.charter.packs.domain.Pack;
 import ai.speckitty.charter.packs.domain.Paradigm;
 import ai.speckitty.charter.packs.domain.ParadigmIdentifier;
@@ -39,6 +40,10 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
  * {@code ArtifactControllerTest}'s; the rules are the services' own tests.
  */
 class ParadigmControllerTest {
+
+    /** The notices the fake store answers for every write: what the write changed in force (ADR-0093). */
+    private static final ImpactCheck.Notices WRITTEN = new ImpactCheck.Notices(
+            List.of("directive:FLOOR"), List.of(), List.of("directive:LOCKED"), List.of(), List.of("a-1"));
 
     private static final PackIdentifier PACK = new PackIdentifier("pack-a");
 
@@ -67,7 +72,13 @@ class ParadigmControllerTest {
                 .andExpect(jsonPath("$.packId").value("pack-a"))
                 .andExpect(jsonPath("$.paradigm.id").value("hexagonal"))
                 .andExpect(jsonPath("$._links.self.href").value("/api/v1/packs/pack-a/artifacts/paradigm/hexagonal"))
-                .andExpect(jsonPath("$._links.collection.href").value("/api/v1/packs/pack-a/artifacts?kind=paradigm"));
+                .andExpect(jsonPath("$._links.collection.href").value("/api/v1/packs/pack-a/artifacts?kind=paradigm"))
+                .andExpect(jsonPath("$.notices.floorAdded[0].kind").value("directive"))
+                .andExpect(jsonPath("$.notices.floorAdded[0].artifactId").value("FLOOR"))
+                .andExpect(jsonPath("$.notices.floorRemoved").isEmpty())
+                .andExpect(jsonPath("$.notices.locksAdded[0].artifactId").value("LOCKED"))
+                .andExpect(jsonPath("$.notices.locksRemoved").isEmpty())
+                .andExpect(jsonPath("$.notices.activationsAffected[0]").value("a-1"));
     }
 
     @Test
@@ -214,10 +225,10 @@ class ParadigmControllerTest {
         }
 
         @Override
-        public PackRevision commit(PackIdentifier id, String ifMatch, Change change) {
+        public Committed commit(PackIdentifier id, String ifMatch, Change change) {
             this.pack = change.revalidated();
             commits++;
-            return currentRevision(id);
+            return new Committed(currentRevision(id), WRITTEN);
         }
     }
 }

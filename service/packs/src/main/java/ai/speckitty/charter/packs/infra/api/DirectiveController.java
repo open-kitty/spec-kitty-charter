@@ -26,8 +26,8 @@ import org.springframework.web.bind.annotation.RestController;
  * /packs/{packId}/artifacts/directive} and {@code PUT /packs/{packId}/artifacts/directive/{artifactId}} (ADR-0026
  * functional registration; no {@code DELETE}/{@code PATCH}). A directive is read through the generic
  * {@link ArtifactController}; each write answers the written directive in the same {@code Artifact} envelope, with the
- * item read's links, and the path of a 201's {@code Location} is its {@code self}. The writes delegate to
- * {@link DirectiveRegistrationService}. A refusal the services throw is answered by {@link RefusalHandler}; so is a
+ * item read's links and the write's notices (ADR-0093), and the path of a 201's {@code Location} is its {@code self}.
+ * The writes delegate to {@link DirectiveRegistrationService}. A refusal the services throw is answered by {@link RefusalHandler}; so is a
  * stale {@code If-Match} precondition, as a plain {@code 412} problem (not a refusal code), per ADR-0020.
  *
  * <p>Bodies are the generated contract DTOs only; a storage DSO is never exposed (C-002).
@@ -68,7 +68,8 @@ public class DirectiveController implements DirectivesApi {
                 GuidanceDtos.guidance(body.getApplicability(), body.getConsiderations()));
         DirectiveRegistrationService.Registered result = registrations.registerDirective(pack, directive, false, null);
         Artifact written = ArtifactDtos.envelope(ArtifactKind.DIRECTIVE, pack, id, links)
-                .directive(ArtifactDtos.directive(directive));
+                .directive(ArtifactDtos.directive(directive))
+                .notices(PackNoticesMapper.notices(result.notices()));
         return ResponseEntity.created(ArtifactDtos.location(written))
                 .eTag(result.revision().token())
                 .body(written);
@@ -95,7 +96,8 @@ public class DirectiveController implements DirectivesApi {
         return ResponseEntity.status(result.created() ? HttpStatus.CREATED : HttpStatus.OK)
                 .eTag(result.revision().token())
                 .body(ArtifactDtos.envelope(ArtifactKind.DIRECTIVE, pack, artifactId, links)
-                        .directive(ArtifactDtos.directive(directive)));
+                        .directive(ArtifactDtos.directive(directive))
+                        .notices(PackNoticesMapper.notices(result.notices())));
     }
 
     // ---- DTO -> domain -------------------------------------------------------------------------------------------

@@ -58,6 +58,16 @@ class ArtifactRemovalServiceTest {
             activated_tactics:
               - id: t
             """;
+    /** A governing preset: D2 is a must-have item, so it is on the floor. */
+    private static final String FLOOR = """
+            schema_version: "1.0"
+            id: floor
+            description: The floor.
+            activated_directives:
+              - id: D2
+                must_have: true
+            """;
+
     private static final String DEPENDS_ON_QA = "depends_on:\n  - pack_id: " + QA_ID + "\n    range: '>=1.0'\n";
 
     /** The org pack {@code qa}: three directives, a tactic and a preset that names a directive and the tactic. */
@@ -120,6 +130,10 @@ class ArtifactRemovalServiceTest {
         }
 
         PackRevision remove(String pack, String kind, String id) {
+            return removed(pack, kind, id).revision();
+        }
+
+        PackWriteStore.Committed removed(String pack, String kind, String id) {
             return service.remove(new PackIdentifier(pack), kind, id, "*");
         }
 
@@ -165,6 +179,40 @@ class ArtifactRemovalServiceTest {
     }
 
     @Test
+    void aRemovalAnswersTheNoticesOfItsImpactCheckAndTellsTheCheckOnceStored(@TempDir Path host) {
+        Rig rig = new Rig(host);
+        rig.register("qa", rig.stage(qa().file("presets/floor.yaml", FLOOR)), Preconditions.none());
+        rig.activations.add(List.of("qa"));
+        rig.affected.add("a-1");
+        rig.registered.clear();
+        Removals removals = new Removals(rig);
+
+        PackWriteStore.Committed removed = removals.removed("qa", "directive", "D2");
+
+        assertThat(removed.revision()).isEqualTo(rig.writeStore.currentRevision(QA));
+        assertThat(removed.notices().floorRemoved())
+                .as("the governing preset's must-have item went with the artifact (ADR-0093)")
+                .containsExactly("directive:D2");
+        assertThat(removed.notices().floorAdded()).isEmpty();
+        assertThat(removed.notices().activationsAffected())
+                .as("what the activations slice named, as for a registration")
+                .containsExactly("a-1");
+        assertThat(rig.registered).as("told once, after the swap").containsExactly("qa");
+    }
+
+    @Test
+    void aRefusedRemovalTellsTheCheckNothing(@TempDir Path host) {
+        Rig rig = new Rig(host);
+        rig.register("qa", rig.stage(qa().registeredEdge("D1", "D3")), Preconditions.none());
+        rig.registered.clear();
+        Removals removals = new Removals(rig);
+
+        assertThat(refusal(() -> removals.remove("qa", "directive", "D3")).code())
+                .isEqualTo(RefusalCode.ARTIFACT_REFERENCED);
+        assertThat(rig.registered).as("nothing was stored").isEmpty();
+    }
+
+    @Test
     void theTrailIsToldTheRevisionTheDeleteFoundAndTheOneItLeftAndNothingOnARefusal(@TempDir Path host) {
         Rig rig = new Rig(host);
         rig.register("qa", rig.stage(qa().registeredEdge("D1", "D3")), Preconditions.none());
@@ -179,8 +227,9 @@ class ArtifactRemovalServiceTest {
                 .isEqualTo(RefusalCode.ARTIFACT_REFERENCED);
         assertThat(trail).as("a refused delete tells the trail nothing").isEmpty();
 
-        PackRevision after =
-                removals.service.remove(QA, "directive", "D1", "*", (b, a) -> trail.add(new PackRevision[] {b, a}));
+        PackRevision after = removals.service
+                .remove(QA, "directive", "D1", "*", (b, a) -> trail.add(new PackRevision[] {b, a}))
+                .revision();
 
         assertThat(trail).singleElement().satisfies(moved -> {
             assertThat(moved[0]).as("found").isEqualTo(stored);
@@ -349,8 +398,9 @@ class ArtifactRemovalServiceTest {
         PackRevision before = rig.writeStore.currentRevision(QA);
         List<PackRevision[]> trail = new ArrayList<>();
 
-        PackRevision after = removals.service.remove(
-                QA, "mission_type", "documentation", "*", (b, a) -> trail.add(new PackRevision[] {b, a}));
+        PackRevision after = removals.service
+                .remove(QA, "mission_type", "documentation", "*", (b, a) -> trail.add(new PackRevision[] {b, a}))
+                .revision();
 
         assertThat(after).isNotEqualTo(before).isEqualTo(rig.writeStore.currentRevision(QA));
         assertThat(trail).as("one removal, one move of the revision").hasSize(1);
@@ -1205,7 +1255,9 @@ class ArtifactRemovalServiceTest {
         assertThat(rig.repository.load(QA).artifacts(ArtifactKind.AGENT_PROFILE))
                 .hasSize(1);
 
-        PackRevision after = removals.service.remove(QA, "agent_profile", "jenny", before.token());
+        PackRevision after = removals.service
+                .remove(QA, "agent_profile", "jenny", before.token())
+                .revision();
 
         assertThat(after).isNotEqualTo(before).isEqualTo(rig.writeStore.currentRevision(QA));
         assertThat(removals.filesOf("qa"))
@@ -1289,7 +1341,9 @@ class ArtifactRemovalServiceTest {
         PackRevision before = rig.writeStore.currentRevision(QA);
         assertThat(rig.repository.load(QA).artifacts(ArtifactKind.PROCEDURE)).hasSize(1);
 
-        PackRevision after = removals.service.remove(QA, "procedure", "landing", before.token());
+        PackRevision after = removals.service
+                .remove(QA, "procedure", "landing", before.token())
+                .revision();
 
         assertThat(after).isNotEqualTo(before).isEqualTo(rig.writeStore.currentRevision(QA));
         assertThat(removals.filesOf("qa"))

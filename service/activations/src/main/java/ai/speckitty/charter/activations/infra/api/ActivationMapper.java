@@ -432,7 +432,10 @@ public class ActivationMapper {
     }
 
     private OfferingPack offeringPack(ClosureSnapshot.PackEntry entry) {
-        return new OfferingPack(
+        ClosureSnapshot.Registration registration = entry.registration()
+                .orElseThrow(() -> new IllegalStateException(
+                        "The closure read carries the registration state of the pack " + entry.packId() + "."));
+        OfferingPack pack = new OfferingPack(
                 entry.packId(),
                 entry.descriptorPackId(),
                 OfferingPack.LevelEnum.fromValue(entry.level()),
@@ -441,7 +444,10 @@ public class ActivationMapper {
                 entry.dependsOn().stream()
                         .map(edge -> new ResolvedDependency(edge.descriptorPackId(), edge.range(), edge.version()))
                         .toList(),
+                OfferingPack.RegistrationStateEnum.fromValue(registration.state()),
                 Map.of("artifacts", link(href("packs", entry.packId(), "artifacts"))));
+        registration.registeredRevision().ifPresent(pack::setRegisteredRevision);
+        return pack;
     }
 
     private static PackRef packRef(PackPin pin) {

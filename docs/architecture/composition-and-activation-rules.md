@@ -2,7 +2,7 @@
 title: Composition and activation rules
 description: Every composition, registration, activation-write and effective-read rule as sets, relations, closures and invariants, each with its source and build status.
 doc_status: draft
-updated: 2026-12-13T00:00:00Z
+updated: 2026-12-21T00:00:00Z
 type: Architecture
 kind: Reference
 related:
@@ -24,6 +24,7 @@ related:
   - adr/0061-one-replica-per-deployment
   - adr/0063-pack-mutability-policy-file
   - adr/0083-one-answer-on-every-surface-preset-items-stale-manifests-and-pack-doctor
+  - adr/0093-a-stored-pack-says-whether-it-is-the-content-recorded-for-its-version
   - conformance/divergence-register
 audience:
   - profile: charter-service-contributor
@@ -572,6 +573,12 @@ otherwise `z` replaces `s` and `hist(cid)(ver(z)) := rev(z)`.
 Any version may replace; one version always means one content, also after it was replaced.
 *Source:* decision `DM-01M6R0TCAGHF27RKCB20QSCN8W`; spec FR-002; research R4; B1, decision
 `DM-01M6RA9BKJY7X9BFV93QW1KM1T`. **Built (PR A).**
+*Note 2026-12-21 (ADR-0093):* with ADR-0081 d2's forward order, `ver(z) = ver(s) ∧ rev(z) = hist(cid)(ver(s)) ≠ rev(s)`
+restores `z` (`replaced`, `previousVersion = ver(s)`); any other `ver(z) ≤ ver(s)` with `rev(z) ≠ rev(s)` is still `409`. The registration
+state of a stored pack is `unrecorded` when `hist(cid)(ver(s)) = ⊥`, `registered` when it equals `rev(s)`, and `modified`
+otherwise; where two entries share a label, the oldest is `hist`'s value. Before any service write changes a pack with
+`hist(cid)(ver(s)) = ⊥`, the service sets it to the canonical revision of the stored files, the one a registration of
+them would store. **Built.**
 
 **G4 Fixed identity.** On a replace: `pid(z) = pid(s) ∧ lv(z) = lv(s)`, else `422`. On a create: `pid(z)` and
 `name(z)` are unused in `P`, else `409 registration_conflict`.
@@ -703,6 +710,9 @@ A pack upgrade that moves the floor is never silent.
 follow the A1 rule, the union across the levels, as the reads do (decisions `01M6YKZRM7VF19A57E40D59N81`, `01M6ZCXAJ9MTTF9XJSR89F3NYG`), and
 `activationsAffected` also counts a change of the version in force of an artifact. The `Unheld` items
 are not in the notices; the effective skipped report lists them as `requiredNotHeld`.
+*Note 2026-12-21 (ADR-0093):* the per-artifact and relationship writes and both `DELETE`s (G10, G11) report the same
+notices by the same rule, so a change of an artifact's body alone names no activation; the two `DELETE`s answer `200
+PackContentRemoved` in place of `204`. They still change no activation (G18). **Built.**
 
 **G21 Repair writes.** A registration into `p` whose closure `C({p})` does not compose today is let through when the
 closure composes after it (G8 holds for the new state); one that leaves it broken is refused as before.
@@ -920,9 +930,10 @@ stored deny entry on the floor is tolerated and kept by every write except a dea
 *Source:* ADR-0059 D4; DIV-204; activation mission finding F1; `DocumentRules.checkWrite`,
 `ActivationExclusionService`. **Built.** Relaxed by W26 (built, PR C). The deactivate refuses before the walk and the
 document it computes, cascade included, is judged again before it is stored (`ActivationWrites.commit`).
-> ⚠ **Unclear:** ADR-0012 d1's table forbids deactivating an `extendable` artifact, and `MutabilityLevel`'s javadoc
-> repeats it, but the activation writes refuse only `locked` (and required) targets. ADR-0030 and the logical model
-> treat deactivation as a project's choice, not a mutability operation.
+> *Resolved 2026-12-21 (Wayfinder #120 gap 6; ADR-0093):* an `extendable` artifact may be deactivated. ADR-0012 d1's
+> Deactivate column is superseded by ADR-0030 decision 1, as its annotation and `MutabilityLevel`'s javadoc now say:
+> deactivation is the project's choice, refused only for a `locked` or required target, as this rule does. This is
+> Charter's own resolution, made under the order of the Architect's ruling C of 2026-12-21 to fix these records.
 
 **W26 Relaxed required rule.** A new deny entry on `T ∈ Req(C) ∖ Lk(C)` is accepted iff
 `∃E ∈ Eff(D', M): ov⁺(E, T)` (E4–E8, over the document `D'` as it will be stored after the write); `T ∈ Lk(C)` always

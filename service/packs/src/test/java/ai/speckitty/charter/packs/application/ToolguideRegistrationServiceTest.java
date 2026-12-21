@@ -13,6 +13,7 @@ import ai.speckitty.charter.kernel.transport.PreconditionException;
 import ai.speckitty.charter.packs.application.GuideFetchRefusal.Reason;
 import ai.speckitty.charter.packs.application.ToolguideRegistrationService.GuideSource;
 import ai.speckitty.charter.packs.domain.Guide;
+import ai.speckitty.charter.packs.domain.ImpactCheck;
 import ai.speckitty.charter.packs.domain.MutabilityCheck;
 import ai.speckitty.charter.packs.domain.Pack;
 import ai.speckitty.charter.packs.domain.Toolguide;
@@ -36,6 +37,10 @@ import org.junit.jupiter.api.Test;
  */
 class ToolguideRegistrationServiceTest {
 
+    /** The notices the fake store answers for every write: what the write changed in force (ADR-0093). */
+    private static final ImpactCheck.Notices WRITTEN = new ImpactCheck.Notices(
+            List.of("directive:FLOOR"), List.of(), List.of("directive:LOCKED"), List.of(), List.of("a-1"));
+
     private static final PackIdentifier PACK = new PackIdentifier("pack-a");
     private static final URI GUIDE_URI = URI.create("https://guides.example.org/git.guide.md");
     private static final String OVERVIEW = "How to use the tool.";
@@ -56,6 +61,9 @@ class ToolguideRegistrationServiceTest {
         ToolguideRegistrationService.Registered result = register(PACK, "git", "2026-02-02", false, null);
 
         assertThat(result.created()).isTrue();
+        assertThat(result.notices())
+                .as("the notices the store judged the write with")
+                .isEqualTo(WRITTEN);
         assertThat(result.target()).isEqualTo(submitted.urn());
         Toolguide persisted = toolguideIn(PACK, "git");
         assertThat(persisted.tool()).isEqualTo(submitted.tool());
@@ -391,11 +399,11 @@ class ToolguideRegistrationServiceTest {
         }
 
         @Override
-        public PackRevision commit(PackIdentifier pack, String ifMatch, PackWriteStore.Change change) {
+        public Committed commit(PackIdentifier pack, String ifMatch, PackWriteStore.Change change) {
             packs.put(pack, change.revalidated());
             change.relationships().ifPresent(persisted -> edges.put(pack, List.copyOf(persisted)));
             commits++;
-            return currentRevision(pack);
+            return new Committed(currentRevision(pack), WRITTEN);
         }
 
         List<Relationship> relationships(PackIdentifier pack) {

@@ -2,8 +2,8 @@
 title: "ADR-0081: A registered pack is removed whole, its writes have a dry run, and a replacement moves its version forward"
 description: "#517: DELETE /packs/{packId} with a dependents check, a dry run of the delete and of both registrations, and a PEP 440 version order on a replace. Amends ADR-0065 D2, D4 and D9."
 doc_status: active
-updated: 2026-11-20T00:00:00Z
-decision_status: Accepted
+updated: 2026-12-21T00:00:00Z
+decision_status: Accepted; D2 and D9 amended 2026-12-21 (ADR-0093; the registered content restores at the stored version; the history also records the baseline)
 decision_date: '2026-11-19'
 type: ADR
 kind: ADR
@@ -12,6 +12,7 @@ related:
   - adr/0022-contract-versions-start-at-0-x
   - adr/0070-charter-tests-own-example-packs-not-open-packs-content
   - adr/0075-one-pack-validation-module-on-the-kernel-rule-vocabulary-and-pack-check
+  - adr/0093-a-stored-pack-says-whether-it-is-the-content-recorded-for-its-version
 audience:
   - profile: contract-consumer
     guidance_text: Read this for how a pack is uninstalled, what refuses it, what a dry run answers, and which pack_version a replacement may carry.
@@ -34,6 +35,24 @@ Decision 2 reverses [ADR-0065](/adr/0065-pack-registration-replaces-the-whole-pa
 The design calls of the Mission's plan (P1 to P10) were made without a ruling and are open review items for the
 pre-merge review: the shape change of the activations port, the dry run's answer shapes, and the refusal of a linked
 pack.
+
+### Amendment 2026-12-21 (ADR-0093): the restore and the baseline
+
+[ADR-0093](/adr/0093-a-stored-pack-says-whether-it-is-the-content-recorded-for-its-version/) amends two decisions
+here. Both rest on the Architect's ruling "Accept, implement now", 2026-12-21, given in question dialogs in the
+Custodian Lab dispatcher session and relayed by the dispatcher: R2 ("restoring the release is allowed") for D2, and R4
+for D9. The restore at the stored version only is ADR-0093's design call DC5, which the Operator approved on
+2026-12-21 (relayed by the dispatcher) and which stays an open review item.
+
+- **D2.** A registration at the stored `pack_version` whose content is the revision the history recorded for that
+  version restores it: the version order is skipped, every other check of a replacement runs, and the outcome is
+  `replaced` with `previousVersion` equal to `version`. Every other same-version or older registration is still
+  refused `409 pack_version_conflict`, the registered content of an older version included.
+- **D9.** The history no longer serves label reuse only. It is also the baseline that `registrationState` and the
+  restore read, and every service write records the pack's canonical revision in it, before it changes a pack whose
+  version the history does not know.
+
+The text of D2 and D9 below is kept as decided on 2026-11-19; read it with this amendment.
 
 ## Context
 
@@ -72,6 +91,9 @@ answer as before.
   so a client that named what it replaces, and lost a race to another writer, reads its `412`.
 - `pack_version` is already a PEP 440 version at read (`pack_version_invalid`), so the two versions always order.
 - The rule applies to `PUT /packs/{packId}` and `POST /packs` alike.
+
+*(Amended 2026-12-21, ADR-0093 decision 4: at the stored version, the content the history recorded for it restores
+the pack, `replaced`; see the amendment under Status.)*
 
 ### 3. (Withdrawn)
 
@@ -137,6 +159,9 @@ discarded tree.
 A pack `DELETE` keeps the version history, after healing the stored pair into it. After a delete there is no stored
 version to be newer than: a re-install may take any version the history does not hold with other content. Labels in the
 history are matched by PEP 440 equality, so `1.1`, `1.1.0` and `1.1.0+x` name one label.
+
+*(Amended 2026-12-21, ADR-0093 decision 5: the history also records the baseline that the registration state and the
+restore read, not label reuse only; see the amendment under Status.)*
 
 ### 10. Records
 
