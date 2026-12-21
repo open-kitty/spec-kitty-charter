@@ -57,7 +57,7 @@ directive through the per-artifact path, read it again (modified, registered rev
    packs read, **Then** each answer says it is modified since registered, and `getPack` names the registered revision,
    which differs from the revision.
 3. **Given** a built-in pack, or an org pack placed as files and never written through the service, **When** it is
-   read, **Then** it is not modified since registered and carries no registered revision (unrecorded).
+   listed by the offering (and, for the placed pack, read by `getPack`), **Then** it is not modified since registered and carries no registered revision (unrecorded).
 4. **Given** an org pack placed as files with no history entry, **When** a granular write changes it, **Then** the
    pack as it stood before the write becomes the registered revision of its version, and the pack now reads as
    modified since registered.
@@ -139,7 +139,7 @@ an `extendable` artifact; only `locked` (and a required item) refuses it.
 | FR-002 | On the offering and the activation's packs read | As a client, I want every offering entry and every pack of an activation's closure to answer the same two facts, so that I see a modification wherever I list packs. | High | Open | build | no |
 | FR-003 | Derived, never stored | As the Architect, I want the state derived on read from the stored revision and the version history, with no stored flag, no new file and no version bump, so that it cannot drift from the content. | High | Open | build | no |
 | FR-004 | Unrecorded is not modified | As a client, I want a pack whose version the history does not record (a built-in pack, or one never written through the service) answered as not modified and with no registered revision, so that "unrecorded" is distinguishable from "registered and unchanged". | Medium | Open | build | no |
-| FR-005 | A granular write records the baseline first | As the operator, I want a granular write to a pack whose version the history does not record to record the pack as it stood before the write (the existing heal rule), so that a pack placed as files reads as modified after its first edit through the service. | High | Open | build | no |
+| FR-005 | A granular write records the baseline first | As the operator, I want a granular write to a pack whose version the history does not record to record the pack as it stood before the write (the existing heal rule), so that a pack placed as files reads as modified after its first edit through the service (subject to the Operator's design §11 D4). | High | Open | build | no |
 | FR-006 | Restore at the same version | As an operator, I want a registration at the stored `pack_version` whose content equals the registered revision accepted as a replacement, so that the registered release can be restored without a delete. | High | Open | build | no |
 | FR-007 | Other same-version content still refused | As a client, I want every other same-version or older registration refused `409 pack_version_conflict` as today, so that IC-16 and the forward order (ADR-0081 D2) hold. | High | Open | ratchet | yes |
 | FR-008 | Granular writes return notices | As a client, I want the per-artifact writes, the per-artifact `DELETE`, the relationship write and the relationship `DELETE` to answer the registration's notices (`PackRegistrationNotices`), `activationsAffected` included, judged by the same rule, so that no change of force is silent. | High | Open | build | no |
@@ -154,7 +154,7 @@ an `extendable` artifact; only `locked` (and a required item) refuses it.
 |----|-------|-------------|----------|----------|--------|
 | NFR-001 | Additive read | 0 existing members of `OfferingPack` or `PackRegistration` change meaning or become absent; the two new members are additions. | Compatibility | High | Open |
 | NFR-002 | Read cost | A pack read computes the state with at most 1 history-file read per listed pack in the writable root and at most 1 revision per pack whose history records its version; 0 additional composes. | Performance | High | Open |
-| NFR-003 | Write cost | Naming activations on a granular write adds 0 composes and 0 listings of the configured locations to what the write's impact check already does (`PerArtifactImpactTest`'s listing bound holds). | Performance | High | Open |
+| NFR-003 | Write cost | Naming activations on a granular write adds 0 composes and 0 listings of the configured locations to what the write's impact check already does (`PerArtifactImpactTest`'s listing bound holds); it reads the stored activations once more, as a registration does. | Performance | High | Open |
 | NFR-004 | Round trip | The whole-pack round trip reports 0 differences over the example packs; no pack file or packs-contract schema changes. | Reliability | High | Open |
 | NFR-005 | One release, no consumer change | The change ships in one Charter release and needs 0 changes in Core or Open Packs to ship. | Delivery | High | Open |
 
@@ -184,7 +184,7 @@ an `extendable` artifact; only `locked` (and a required item) refuses it.
   activation's packs) say it is modified since registered; before the write, 0 of 3 do. — [build] · no-op passable: no
 - **SC-002**: The registered release is restored at its own version in 1 registration, with no delete, and every
   other same-version content is still refused. — [build] · no-op passable: no
-- **SC-003**: 4 of 4 granular write operations families (artifact write, artifact delete, relationship write,
+- **SC-003** (with design §11 D3 as recommended): 4 of 4 granular write operation families (artifact write, artifact delete, relationship write,
   relationship delete) answer the activations they affect, and 0 answer one they do not. — [build] · no-op passable: no
 - **SC-004**: 0 records in this repository still say the version history serves label reuse only, or that an
   `extendable` artifact cannot be deactivated. — [build] · no-op passable: no
