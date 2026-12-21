@@ -25,7 +25,10 @@
   as amended): a create into it, and its dry run, is refused `422 validation_failed`; the dry run of a replace of a
   pack in it is refused `500 pack_unreadable`, the replace's own answer, where it predicted success; and `deletePack`
   and its dry run of a pack in it are refused `409 registration_conflict`. The replace itself and the granular writes
-  were already refused `500 pack_unreadable`. Nothing is written.
+  were already refused `500 pack_unreadable`. Nothing is written. The location is judged before the identity, the
+  `unchanged` answer and the preconditions, so a replace of a pack in such a domain that re-sends the stored pack
+  (`unchanged` before) or sends a stale `If-Match` (`412` before) is now refused `500 pack_unreadable` too, and so is
+  its dry run. Whether that order should change is not contracted; #844 tracks it.
 - The prose of `getPack`, `getPackDocument`, `PackDocumentNotFound`, `OfferingPack.registrationState`,
   `CharterRefusalCode` (`registration_conflict`) and the write paths' `409` answers no longer names a level.
 - The scenarios in `registration/foundation-packs-register-ordinarily.feature` pin it, with charter's example pack
