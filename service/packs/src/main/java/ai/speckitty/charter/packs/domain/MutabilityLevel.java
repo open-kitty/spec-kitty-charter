@@ -21,7 +21,7 @@ import java.util.Optional;
  * <p>ADR-0012 decision 1's Deactivate column is superseded by ADR-0030 decision 1: deactivation is the project's
  * activation choice, and only a {@code locked} or required target refuses it (W25; ADR-0093).
  *
- * <p>and the four registration operations over the levels:
+ * <p>The four registration operations over the levels:
  *
  * <pre>
  *   level       REGISTER   REPLACE   RELATIONSHIP   REMOVE
