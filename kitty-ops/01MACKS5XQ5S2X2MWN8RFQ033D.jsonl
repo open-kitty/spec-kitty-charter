@@ -1,0 +1,4 @@
+{"event": "started", "invocation_id": "01MACKS5XQ5S2X2MWN8RFQ033D", "profile_id": "implementer-ivan", "action": "generate", "request_text": "Bump openPacksRef to open-packs 24f86e0f (open-packs #450, requirement kinds #443) per ADR-0092's delivery order; resync packs lock; small PR.", "actor": "claude", "mode_of_work": "task_execution", "governance_context_hash": "8b4f8febf3fafbac", "governance_context_available": true, "started_at": "2026-12-21T15:33:37.001333+00:00"}
+{"event": "completed", "invocation_id": "01MACKS5XQ5S2X2MWN8RFQ033D", "completed_at": "2026-12-21T15:52:13.273840+00:00", "outcome": "done", "closed_by": "agent"}
+{"event": "artifact_link", "invocation_id": "01MACKS5XQ5S2X2MWN8RFQ033D", "at": "2026-12-21T15:52:13.276589+00:00", "kind": "artifact", "ref": "gradle.properties"}
+{"event": "commit_link", "invocation_id": "01MACKS5XQ5S2X2MWN8RFQ033D", "at": "2026-12-21T15:52:13.277394+00:00", "sha": "0e4fd5f11"}
