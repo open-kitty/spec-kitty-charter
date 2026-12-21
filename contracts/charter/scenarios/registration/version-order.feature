@@ -65,12 +65,16 @@ Feature: A replacement moves the pack's version forward
     When I PUT "/packs/acme" with the archive "v1"
     And I poll the registration until it ends
     Then the field at "/result/previousVersion" is absent
-    When I PUT "/packs/acme" with the archive "newer"
+    And the field at "/result/previousRegistrationState" is absent
+    When I remember the field "/result/revision" of the response body
+    And I PUT "/packs/acme" with the archive "newer"
     And I poll the registration until it ends
     Then the field at "/state" is "succeeded"
     And the field at "/result/outcome" is "replaced"
     And the field at "/result/version" is "1.2.0"
     And the field at "/result/previousVersion" is "1.1.0"
+    And the field at "/result/previousRegistrationState" is "registered"
+    And the field at "/result/previousRevision" is the remembered "/result/revision"
     When I GET "/packs/acme"
     Then the field at "/version" is "1.2.0"
     And the field at "/previousVersion" is absent

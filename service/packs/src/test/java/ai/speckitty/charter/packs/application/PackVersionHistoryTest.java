@@ -320,13 +320,19 @@ class PackVersionHistoryTest {
                 .registration(new PackIdentifier("pack-x"), version);
     }
 
+    private static Optional<PackRegistrationService.Replaced> replaced(
+            String version, PackRevision revision, RegistrationState.State state) {
+        return Optional.of(new PackRegistrationService.Replaced(version, revision, state));
+    }
+
     @Test
     void theRegisteredContentRestoresTheStoredVersionAfterAPerArtifactWriteWithoutARemoval(@TempDir Path host) {
         Rig rig = new Rig(host);
         PackIdentifier pack = new PackIdentifier("pack-x");
         PackRegistrationService.RegistrationOutcome first =
                 rig.register("pack-x", rig.stage(pack("1.0.0", "First")), Preconditions.none());
-        rig.writeStore.exclusively(pack, () -> rig.commits.commit(pack, null, toolguide(pack), null));
+        PackRevision modified =
+                rig.writeStore.exclusively(pack, () -> rig.commits.commit(pack, null, toolguide(pack), null));
         assertThat(stateOf(rig, "1.0.0").state()).isEqualTo(RegistrationState.State.MODIFIED);
         List<Entry> recorded = rig.commits.versionHistory("pack-x");
 
@@ -340,7 +346,9 @@ class PackVersionHistoryTest {
                 rig.register("pack-x", rig.stage(pack("1.0.0", "First")), Preconditions.none());
 
         assertThat(restored.outcome()).isEqualTo(Outcome.REPLACED);
-        assertThat(restored.previousVersion()).contains("1.0.0");
+        assertThat(restored.replaced())
+                .as("the restore reports that it replaced a modified pack, and the revision whose changes it discarded")
+                .isEqualTo(replaced("1.0.0", modified, RegistrationState.State.MODIFIED));
         assertThat(restored.revision()).isEqualTo(first.revision());
         assertThat(rig.writeStore.currentRevision(pack)).isEqualTo(first.revision());
         assertThat(stateOf(rig, "1.0.0").state()).isEqualTo(RegistrationState.State.REGISTERED);
@@ -371,7 +379,9 @@ class PackVersionHistoryTest {
                 PackRegistrationService.Mode.DRY_RUN);
 
         assertThat(judged.outcome()).isEqualTo(Outcome.REPLACED);
-        assertThat(judged.previousVersion()).contains("1.0.0");
+        assertThat(judged.replaced())
+                .as("a dry run reports what the restore would discard")
+                .isEqualTo(replaced("1.0.0", moved, RegistrationState.State.MODIFIED));
         assertThat(rig.writeStore.currentRevision(pack))
                 .as("a dry run writes nothing")
                 .isEqualTo(moved);
@@ -409,7 +419,8 @@ class PackVersionHistoryTest {
                 .as("a refused registration records nothing")
                 .isEmpty();
 
-        rig.writeStore.exclusively(pack, () -> rig.commits.commit(pack, null, toolguide(pack), null));
+        PackRevision written =
+                rig.writeStore.exclusively(pack, () -> rig.commits.commit(pack, null, toolguide(pack), null));
 
         RegistrationState afterWrite = stateOf(rig, "1.0.0");
         assertThat(afterWrite.state()).isEqualTo(RegistrationState.State.MODIFIED);
@@ -421,11 +432,67 @@ class PackVersionHistoryTest {
                 rig.register("pack-x", rig.stage(pack("1.0.0", "First")), Preconditions.none());
 
         assertThat(restored.outcome()).isEqualTo(Outcome.REPLACED);
-        assertThat(restored.previousVersion()).contains("1.0.0");
+        assertThat(restored.replaced()).isEqualTo(replaced("1.0.0", written, RegistrationState.State.MODIFIED));
         assertThat(Optional.of(restored.revision()))
                 .as("the healed revision is the revision a registration of the same files has")
                 .isEqualTo(afterWrite.registered());
         assertThat(stateOf(rig, "1.0.0").state()).isEqualTo(RegistrationState.State.REGISTERED);
+    }
+
+    @Test
+    void aReplaceOfARegisteredPackReportsRegisteredAtTheRevisionItReplaced(@TempDir Path host) {
+        Rig rig = new Rig(host);
+        PackRegistrationService.RegistrationOutcome first =
+                rig.register("pack-x", rig.stage(pack("1.0.0", "First")), Preconditions.none());
+
+        PackRegistrationService.RegistrationOutcome second =
+                rig.register("pack-x", rig.stage(pack("2.0.0", "Second")), Preconditions.none());
+
+        assertThat(first.replaced()).as("a create replaced nothing").isEmpty();
+        assertThat(second.outcome()).isEqualTo(Outcome.REPLACED);
+        assertThat(second.replaced())
+                .isEqualTo(replaced("1.0.0", first.revision(), RegistrationState.State.REGISTERED));
+        assertThat(rig.register("pack-x", rig.stage(pack("2.0.0", "Second")), Preconditions.none())
+                        .replaced())
+                .as("an unchanged registration replaced nothing")
+                .isEmpty();
+    }
+
+    @Test
+    void aReplaceOfAPackPlacedAsFilesReportsUnrecordedAtTheRevisionItReplaced(@TempDir Path host) {
+        Rig rig = new Rig(host);
+        PackIdentifier pack = new PackIdentifier("pack-x");
+        rig.install("pack-x", pack("1.0.0", "First"));
+        PackRevision placed = rig.writeStore.currentRevision(pack);
+
+        PackRegistrationService.RegistrationOutcome judged = rig.service.register(
+                "pack-x",
+                rig.stage(pack("2.0.0", "Second")),
+                Preconditions.none(),
+                () -> {},
+                PackRegistrationService.Mode.DRY_RUN);
+        PackRegistrationService.RegistrationOutcome second =
+                rig.register("pack-x", rig.stage(pack("2.0.0", "Second")), Preconditions.none());
+
+        assertThat(judged.replaced()).isEqualTo(replaced("1.0.0", placed, RegistrationState.State.UNRECORDED));
+        assertThat(second.replaced()).isEqualTo(replaced("1.0.0", placed, RegistrationState.State.UNRECORDED));
+    }
+
+    @Test
+    void aHistoryEntryWhoseRevisionIsNoDigestRefusesAReplaceUnreadableAndChangesNothing(@TempDir Path host)
+            throws IOException {
+        Rig rig = new Rig(host);
+        PackRegistrationService.RegistrationOutcome first =
+                rig.register("pack-x", rig.stage(pack("1.0.0", "First")), Preconditions.none());
+        Files.writeString(
+                historyFile(rig),
+                Files.readString(historyFile(rig)).replace(first.revision().token(), "hand-edited"));
+        java.util.Map<String, String> before = rig.filesOf(rig.packs.resolve("pack-x"));
+
+        assertThat(refusalOf(() -> rig.register("pack-x", rig.stage(pack("2.0.0", "Second")), Preconditions.none())))
+                .as("the state of the pack the replace would discard cannot be judged, as the pack read cannot")
+                .isEqualTo(RefusalCode.PACK_UNREADABLE);
+        assertThat(rig.filesOf(rig.packs.resolve("pack-x"))).isEqualTo(before);
     }
 
     private static Toolguide toolguide(PackIdentifier pack) {
