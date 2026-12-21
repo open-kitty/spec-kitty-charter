@@ -15,11 +15,14 @@ import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.packs.application.PackDocumentQuery;
+import ai.speckitty.charter.packs.application.PackRegistrationService;
 import ai.speckitty.charter.packs.application.PackRegistrationService.RegistrationOutcome;
+import ai.speckitty.charter.packs.application.PackRegistrations;
 import ai.speckitty.charter.packs.application.PackRevision;
 import ai.speckitty.charter.packs.application.PackSummaryQuery;
 import ai.speckitty.charter.packs.application.PackUninstallService;
 import ai.speckitty.charter.packs.application.RegistrationJobs;
+import ai.speckitty.charter.packs.application.RegistrationState;
 import ai.speckitty.charter.packs.domain.Diagnostic;
 import ai.speckitty.charter.packs.domain.ImpactCheck;
 import ai.speckitty.charter.web.RefusalHandler;
@@ -42,7 +45,9 @@ import org.springframework.stereotype.Component;
  * {@code PackRegistrationStatus} the {@code 202} and the status read answer, the {@code PackRegistration} of a succeeded
  * registration and of {@code GET /packs/{packId}}, and the problem of a refused one. The status carries the links the
  * relation table allows: {@code self}, and {@code pack} once the registration succeeded. A stored pack links
- * {@code self}, {@code artifacts}, {@code doc} when it holds a document, and {@code presets}.
+ * {@code self}, {@code artifacts}, {@code doc} when it holds a document, and {@code presets}. Both carry the pack's
+ * registration state (ADR-0093): a created or replaced pack is the content its registration recorded, a dry run
+ * included, and an unchanged one answers the state of the content the job found stored.
  */
 @Component
 final class PackRegistrationMapper {
@@ -56,17 +61,20 @@ final class PackRegistrationMapper {
 
     private final Hypermedia links;
     private final RefusalHandler refusals;
+    private final PackRegistrations registrations;
 
     /**
-     * A mapper over the link builder and the refusal renderer.
+     * A mapper over the link builder, the refusal renderer and the registration state read.
      *
      * @param links the link builder
      * @param refusals the renderer of refusals, which owns their statuses
+     * @param registrations the registration state read, for the result of a registration that changed nothing
      */
     @Autowired
-    PackRegistrationMapper(Hypermedia links, RefusalHandler refusals) {
+    PackRegistrationMapper(Hypermedia links, RefusalHandler refusals, PackRegistrations registrations) {
         this.links = Objects.requireNonNull(links, "links");
         this.refusals = Objects.requireNonNull(refusals, "refusals");
+        this.registrations = Objects.requireNonNull(registrations, "registrations");
     }
 
     /**
@@ -110,7 +118,8 @@ final class PackRegistrationMapper {
                 outcome.descriptor(),
                 outcome.level(),
                 outcome.revision(),
-                outcome.hasDocument());
+                outcome.hasDocument(),
+                registrationOf(outcome));
         if (!source.isEmpty()) {
             body.setSource(sourceRecord(source));
         }
@@ -151,13 +160,27 @@ final class PackRegistrationMapper {
         return record;
     }
 
+    /**
+     * The registration state a registration's result answers: registered at the stored revision for a created or
+     * replaced pack (a dry run's would-be write included), and for an unchanged one the state of the content the job
+     * found stored, judged on its revision without reading the pack again.
+     */
+    private RegistrationState registrationOf(RegistrationOutcome outcome) {
+        if (outcome.outcome() == PackRegistrationService.Outcome.UNCHANGED) {
+            return registrations.registration(
+                    outcome.pack(), outcome.descriptor().packVersion(), outcome.revision());
+        }
+        return RegistrationState.registeredNow(outcome.revision());
+    }
+
     PackRegistration summary(PackSummaryQuery.Summary summary) {
         return stored(
                 summary.pack().value(),
                 summary.descriptor(),
                 summary.level(),
                 summary.revision(),
-                summary.hasDocument());
+                summary.hasDocument(),
+                summary.registration());
     }
 
     /**
@@ -174,7 +197,12 @@ final class PackRegistrationMapper {
     }
 
     private PackRegistration stored(
-            String packId, PackDescriptor descriptor, PackLevel level, PackRevision revision, boolean hasDocument) {
+            String packId,
+            PackDescriptor descriptor,
+            PackLevel level,
+            PackRevision revision,
+            boolean hasDocument,
+            RegistrationState registration) {
         Map<Relation, Hypermedia.LinkValue> own = new EnumMap<>(Relation.class);
         own.put(Relation.SELF, links.link(PACKS, packId));
         own.put(Relation.ARTIFACTS, links.templated("{?kind}", PACKS, packId, ARTIFACTS));
@@ -182,14 +210,18 @@ final class PackRegistrationMapper {
             own.put(Relation.DOC, links.link(PACKS, packId, DOC));
         }
         own.put(Relation.PRESETS, links.link(PACKS, packId, PRESETS));
-        return new PackRegistration(
+        PackRegistration body = new PackRegistration(
                 packId,
                 descriptor.packId(),
                 descriptor.name(),
                 descriptor.packVersion(),
                 PackRegistration.LevelEnum.fromValue(level.token()),
                 revision.token(),
+                PackRegistration.RegistrationStateEnum.fromValue(
+                        registration.state().token()),
                 Hypermedia.wire(own));
+        registration.registered().ifPresent(registered -> body.setRegisteredRevision(registered.token()));
+        return body;
     }
 
     private static PackRegistrationNotices notices(ImpactCheck.Notices notices) {

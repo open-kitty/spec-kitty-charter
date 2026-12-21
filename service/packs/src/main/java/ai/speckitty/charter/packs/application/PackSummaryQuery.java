@@ -16,8 +16,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
- * The read of one stored pack as a summary (FR-039): its identity, version, level and revision, verified against the
- * source fingerprint as every read is. The identifier is judged as every pack path judges it: a configured name, or
+ * The read of one stored pack as a summary (FR-039): its identity, version, level, revision and registration state
+ * (ADR-0093), verified against the source fingerprint as every read is. The identifier is judged as every pack path judges it: a configured name, or
  * the {@code pack_id} a pack declares.
  */
 @Service
@@ -31,13 +31,16 @@ public final class PackSummaryQuery {
      * @param level the level it is stored at
      * @param revision the revision of its stored tree
      * @param hasDocument whether the pack holds a document ({@code README.md}), which the {@code doc} link is present for
+     * @param registration whether the pack is the content recorded for its {@code pack_version}, read in the same
+     *     verified read
      */
     public record Summary(
             PackIdentifier pack,
             PackDescriptor descriptor,
             PackLevel level,
             PackRevision revision,
-            boolean hasDocument) {
+            boolean hasDocument,
+            RegistrationState registration) {
 
         /**
          * Checks the fields.
@@ -47,12 +50,14 @@ public final class PackSummaryQuery {
          * @param level the level
          * @param revision the revision
          * @param hasDocument whether the pack holds a document
+         * @param registration the registration state
          */
         public Summary {
             Objects.requireNonNull(pack, "pack");
             Objects.requireNonNull(descriptor, "descriptor");
             Objects.requireNonNull(level, "level");
             Objects.requireNonNull(revision, "revision");
+            Objects.requireNonNull(registration, "registration");
         }
     }
 
@@ -61,6 +66,7 @@ public final class PackSummaryQuery {
     private final PackDescriptorRepository descriptors;
     private final PackRevisions revisions;
     private final PackDocumentRepository documents;
+    private final PackRegistrations registrations;
 
     /**
      * A query over the stored packs.
@@ -70,6 +76,7 @@ public final class PackSummaryQuery {
      * @param descriptors their descriptors
      * @param revisions their revisions
      * @param documents their documents, for whether a pack holds one
+     * @param registrations their registration states
      */
     @Autowired
     public PackSummaryQuery(
@@ -77,12 +84,14 @@ public final class PackSummaryQuery {
             PackCatalogRepository catalog,
             PackDescriptorRepository descriptors,
             PackRevisions revisions,
-            PackDocumentRepository documents) {
+            PackDocumentRepository documents,
+            PackRegistrations registrations) {
         this.read = Objects.requireNonNull(read, "read");
         this.catalog = Objects.requireNonNull(catalog, "catalog");
         this.descriptors = Objects.requireNonNull(descriptors, "descriptors");
         this.revisions = Objects.requireNonNull(revisions, "revisions");
         this.documents = Objects.requireNonNull(documents, "documents");
+        this.registrations = Objects.requireNonNull(registrations, "registrations");
     }
 
     /**
@@ -91,8 +100,8 @@ public final class PackSummaryQuery {
      * @param identifier the registered id, the configured name
      * @return the summary and the fingerprint the read verified
      * @throws CharterRefusal {@code PACK_NOT_FOUND} when no configured pack has the identifier, or the pack is a built-in
-     *     one, which is read-only and has no registration summary; {@code PACK_UNREADABLE} when it cannot be read;
-     *     {@code STALE_INPUT} when the packs changed during the read
+     *     one, which is read-only and has no registration summary; {@code PACK_UNREADABLE} when it or its version
+     *     history cannot be read; {@code STALE_INPUT} when the packs changed during the read
      */
     public ConsistentRead.Verified<Summary> summary(String identifier) {
         Objects.requireNonNull(identifier, "identifier");
@@ -102,12 +111,15 @@ public final class PackSummaryQuery {
     private Summary summaryOf(String identifier) {
         Described described = described(identifier);
         ConfiguredPack configured = described.pack();
+        PackRevision revision = revisions.currentRevision(configured.id());
         return new Summary(
                 configured.id(),
                 described.descriptor(),
                 configured.level(),
-                revisions.currentRevision(configured.id()),
-                documents.holdsDocument(configured.id()));
+                revision,
+                documents.holdsDocument(configured.id()),
+                registrations.registration(
+                        configured.id(), described.descriptor().packVersion(), revision));
     }
 
     /**

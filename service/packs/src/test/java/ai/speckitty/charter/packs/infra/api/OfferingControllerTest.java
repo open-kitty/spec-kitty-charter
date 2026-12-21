@@ -15,6 +15,9 @@ import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.packs.application.ConsistentRead;
 import ai.speckitty.charter.packs.application.KindTaxonomyReadService;
 import ai.speckitty.charter.packs.application.OfferingReadService;
+import ai.speckitty.charter.packs.application.PackRegistrations;
+import ai.speckitty.charter.packs.application.PackRevision;
+import ai.speckitty.charter.packs.application.RegistrationState;
 import ai.speckitty.charter.packs.domain.ConfiguredPack;
 import ai.speckitty.charter.packs.domain.PackCompositionFacts;
 import ai.speckitty.charter.packs.domain.PackDescriptorRepository;
@@ -47,19 +50,25 @@ class OfferingControllerTest {
     private static final String FINGERPRINT = "Charter-Source-Fingerprint";
     /**
      * The application's mapper as far as these answers need it: a link's absent members are left out, and so are a kind
-     * row's.
+     * row's and a pack's.
      */
     private static final JsonMapper JSON = JsonMapper.builder()
             .addModule(new ProblemJson().problemJsonModule())
             .addModule(new ArtifactJson().artifactJsonModule())
+            .addModule(new PackRegistrationJson().packRegistrationJsonModule())
             .build();
 
     private static MockMvc mvc(List<ConfiguredPack> packs, PackDescriptorRepository descriptors) {
+        return mvc(packs, descriptors, PackRegistrations.NONE);
+    }
+
+    private static MockMvc mvc(
+            List<ConfiguredPack> packs, PackDescriptorRepository descriptors, PackRegistrations registrations) {
         OfferingReadService reads = new OfferingReadService(
                 () -> packs, descriptors, pack -> PackCompositionFacts.NONE, new ConsistentRead(() -> DIGEST));
         Hypermedia links = new Hypermedia("/api/v1");
         KindTaxonomyAnswer kinds = new KindTaxonomyAnswer(new KindTaxonomyReadService(), links, JSON);
-        return MockMvcBuilders.standaloneSetup(new OfferingController(reads, kinds, links))
+        return MockMvcBuilders.standaloneSetup(new OfferingController(reads, registrations, kinds, links))
                 .setControllerAdvice(new RefusalHandler(), new ProblemHandler(), new KindTaxonomyETag(kinds))
                 .setMessageConverters(new JacksonJsonHttpMessageConverter(JSON))
                 .build();
@@ -114,6 +123,44 @@ class OfferingControllerTest {
                 .andExpect(jsonPath("$._links.self.href").value("/api/v1/offering"))
                 .andExpect(jsonPath("$._links.self.templated").doesNotExist())
                 .andExpect(jsonPath("$._links.kinds.href").value("/api/v1/offering/kinds"));
+    }
+
+    @Test
+    void eachPackAnswersItsRegistrationStateAndTheRegisteredRevisionUnlessUnrecorded() throws Exception {
+        PackRevision registered = PackRevision.compute(List.of("registered"));
+        Map<String, RegistrationState> states = Map.of(
+                "built", RegistrationState.unrecorded(),
+                "qa", RegistrationState.registeredNow(registered),
+                "mine", new RegistrationState(RegistrationState.State.MODIFIED, Optional.of(registered)));
+        PackRegistrations registrations = new PackRegistrations() {
+            @Override
+            public RegistrationState registration(PackIdentifier pack, String packVersion) {
+                assertThat(packVersion).as("the version the pack.yaml declares").isEqualTo("2.0.0");
+                return states.get(pack.value());
+            }
+
+            @Override
+            public RegistrationState registration(PackIdentifier pack, String packVersion, PackRevision revision) {
+                throw new AssertionError("the offering reads the stored pack's state");
+            }
+        };
+        List<ConfiguredPack> packs = List.of(
+                new ConfiguredPack(new PackIdentifier("built"), PackLevel.BUILT_IN),
+                new ConfiguredPack(new PackIdentifier("qa"), PackLevel.ORG),
+                new ConfiguredPack(new PackIdentifier("mine"), PackLevel.PROJECT));
+
+        mvc(packs, named("2.0.0"), registrations)
+                .perform(get("/api/v1/offering"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.packs[0].packId").value("built"))
+                .andExpect(jsonPath("$.packs[0].registrationState").value("unrecorded"))
+                .andExpect(jsonPath("$.packs[0].registeredRevision").doesNotExist())
+                .andExpect(jsonPath("$.packs[1].packId").value("qa"))
+                .andExpect(jsonPath("$.packs[1].registrationState").value("registered"))
+                .andExpect(jsonPath("$.packs[1].registeredRevision").value(registered.token()))
+                .andExpect(jsonPath("$.packs[2].packId").value("mine"))
+                .andExpect(jsonPath("$.packs[2].registrationState").value("modified"))
+                .andExpect(jsonPath("$.packs[2].registeredRevision").value(registered.token()));
     }
 
     @Test
