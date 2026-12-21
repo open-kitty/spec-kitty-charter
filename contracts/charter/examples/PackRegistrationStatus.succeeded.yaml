@@ -13,6 +13,8 @@ value:
     previousVersion: 1.0.0
     level: org
     revision: 'sha256:0000000000000000000000000000000000000000000000000000000000000000'
+    registrationState: registered
+    registeredRevision: 'sha256:0000000000000000000000000000000000000000000000000000000000000000'
     outcome: replaced
     notices:
       floorAdded: []

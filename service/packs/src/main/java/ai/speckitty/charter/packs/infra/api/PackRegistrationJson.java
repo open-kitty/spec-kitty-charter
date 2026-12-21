@@ -1,5 +1,6 @@
 package ai.speckitty.charter.packs.infra.api;
 
+import ai.speckitty.charter.api.model.OfferingPack;
 import ai.speckitty.charter.api.model.PackDocumentRead;
 import ai.speckitty.charter.api.model.PackImpact;
 import ai.speckitty.charter.api.model.PackImpactProblem;
@@ -16,8 +17,10 @@ import tools.jackson.databind.JacksonModule;
 import tools.jackson.databind.module.SimpleModule;
 
 /**
- * How the whole-pack registration models, the pack document read's and a pack removal's dry run serialize: a member the schema neither requires nor allows to be {@code null}
- * (the outcome of a read of the stored pack, the end time of a running job) is omitted, never written as {@code null},
+ * How the whole-pack registration models, the pack document read's, a pack removal's dry run and the pack shape of the
+ * offering and the activation's packs ({@code OfferingPack}) serialize: a member the schema neither requires nor allows
+ * to be {@code null} (the outcome of a read of the stored pack, the end time of a running job, the registered revision
+ * of an unrecorded pack) is omitted, never written as {@code null},
  * by the contract rule {@code NullOmissionTest} checks against the schemas. The rule reaches the generated DTOs only
  * through the mix-in. The status, the stored pack and the problem of a refused registration are answered by the
  * registration controller.
@@ -36,6 +39,7 @@ public class PackRegistrationJson {
     @Bean
     public JacksonModule packRegistrationJsonModule() {
         return new SimpleModule("charter-pack-registration-json")
+                .setMixInAnnotation(OfferingPack.class, OmitAbsentMembers.class)
                 .setMixInAnnotation(PackDocumentRead.class, OmitAbsentMembers.class)
                 .setMixInAnnotation(PackImpact.class, OmitAbsentMembers.class)
                 .setMixInAnnotation(PackImpactProblem.class, OmitAbsentMembers.class)

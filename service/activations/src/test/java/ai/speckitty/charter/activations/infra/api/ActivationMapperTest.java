@@ -225,22 +225,26 @@ class ActivationMapperTest {
     }
 
     @Test
-    void theClosureMapsToTheOfferingsPackShapeWithTheOfferingsLinks() {
+    void theClosureMapsToTheOfferingsPackShapeWithTheOfferingsLinksAndRegistrationStates() {
+        String registered = "sha256:" + "1".repeat(64);
         ClosureSnapshot snapshot = new ClosureSnapshot(
-                List.of(
-                        new ClosureSnapshot.PackEntry("beta", "PID-B", "org", "beta-pack", "1.0.0", List.of()),
-                        new ClosureSnapshot.PackEntry(
-                                "alpha",
-                                "PID-A",
-                                "built-in",
-                                "alpha-pack",
-                                "2.0.0",
-                                List.of(new ClosureSnapshot.Dependency("PID-B", ">=1.0", "1.0.0")))),
-                Map.of(),
-                Map.of(),
-                Map.of(),
-                Map.of(),
-                "sha256:f");
+                        List.of(
+                                new ClosureSnapshot.PackEntry("beta", "PID-B", "org", "beta-pack", "1.0.0", List.of()),
+                                new ClosureSnapshot.PackEntry(
+                                        "alpha",
+                                        "PID-A",
+                                        "built-in",
+                                        "alpha-pack",
+                                        "2.0.0",
+                                        List.of(new ClosureSnapshot.Dependency("PID-B", ">=1.0", "1.0.0")))),
+                        Map.of(),
+                        Map.of(),
+                        Map.of(),
+                        Map.of(),
+                        "sha256:f")
+                .withRegistrations(pack -> pack.packId().equals("beta")
+                        ? new ClosureSnapshot.Registration("modified", Optional.of(registered))
+                        : ClosureSnapshot.Registration.unrecorded());
 
         ActivationPackList list = mapper.toPackList("project", snapshot);
 
@@ -255,7 +259,12 @@ class ActivationMapperTest {
         assertThat(alpha.getDependsOn()).containsExactly(new ResolvedDependency("PID-B", ">=1.0", "1.0.0"));
         assertThat(alpha.getLinks()).containsOnlyKeys("artifacts");
         assertThat(alpha.getLinks().get("artifacts").getHref()).isEqualTo("/api/v1/packs/alpha/artifacts");
+        assertThat(alpha.getRegistrationState()).isEqualTo(OfferingPack.RegistrationStateEnum.UNRECORDED);
+        assertThat(alpha.getRegisteredRevision()).isNull();
         assertThat(list.getPacks().getFirst().getDependsOn()).isEmpty();
+        assertThat(list.getPacks().getFirst().getRegistrationState())
+                .isEqualTo(OfferingPack.RegistrationStateEnum.MODIFIED);
+        assertThat(list.getPacks().getFirst().getRegisteredRevision()).isEqualTo(registered);
         assertThat(Optional.ofNullable(alpha.getLinks().get("artifacts").getMethod()))
                 .isEmpty();
     }

@@ -71,12 +71,12 @@ Feature: The offering lists the configured packs in force
       """
       {
         "packs": [
-          {"packId": "a-zeta", "descriptorPackId": "01ARWG13C0000000000000ZETA", "level": "built-in", "name": "zeta-pack", "version": "1.0.0", "dependsOn": [], "_links": {"artifacts": {"href": "/api/v1/packs/a-zeta/artifacts"}}},
-          {"packId": "alpha", "descriptorPackId": "01ARWG13C000000000000A1PHA", "level": "built-in", "name": "alpha-pack", "version": "1.0.0", "dependsOn": [], "_links": {"artifacts": {"href": "/api/v1/packs/alpha/artifacts"}}},
-          {"packId": "b-zulu", "descriptorPackId": "01ARWG13C0000000000000MEGA", "level": "org", "name": "zulu-pack", "version": "1.0.0", "dependsOn": [], "_links": {"artifacts": {"href": "/api/v1/packs/b-zulu/artifacts"}}},
-          {"packId": "bravo", "descriptorPackId": "01ARWG13C000000000000BRAV0", "level": "org", "name": "bravo-pack", "version": "1.0.0", "dependsOn": [], "_links": {"artifacts": {"href": "/api/v1/packs/bravo/artifacts"}}},
-          {"packId": "c-kilo", "descriptorPackId": "01ARWG13C0000000000000K110", "level": "project", "name": "kilo-pack", "version": "1.0.0", "dependsOn": [], "_links": {"artifacts": {"href": "/api/v1/packs/c-kilo/artifacts"}}},
-          {"packId": "charlie", "descriptorPackId": "01ARWG13C0000000000CHAR11E", "level": "project", "name": "charlie-pack", "version": "1.0.0", "dependsOn": [], "_links": {"artifacts": {"href": "/api/v1/packs/charlie/artifacts"}}}
+          {"packId": "a-zeta", "descriptorPackId": "01ARWG13C0000000000000ZETA", "level": "built-in", "name": "zeta-pack", "version": "1.0.0", "dependsOn": [], "registrationState": "unrecorded", "_links": {"artifacts": {"href": "/api/v1/packs/a-zeta/artifacts"}}},
+          {"packId": "alpha", "descriptorPackId": "01ARWG13C000000000000A1PHA", "level": "built-in", "name": "alpha-pack", "version": "1.0.0", "dependsOn": [], "registrationState": "unrecorded", "_links": {"artifacts": {"href": "/api/v1/packs/alpha/artifacts"}}},
+          {"packId": "b-zulu", "descriptorPackId": "01ARWG13C0000000000000MEGA", "level": "org", "name": "zulu-pack", "version": "1.0.0", "dependsOn": [], "registrationState": "unrecorded", "_links": {"artifacts": {"href": "/api/v1/packs/b-zulu/artifacts"}}},
+          {"packId": "bravo", "descriptorPackId": "01ARWG13C000000000000BRAV0", "level": "org", "name": "bravo-pack", "version": "1.0.0", "dependsOn": [], "registrationState": "unrecorded", "_links": {"artifacts": {"href": "/api/v1/packs/bravo/artifacts"}}},
+          {"packId": "c-kilo", "descriptorPackId": "01ARWG13C0000000000000K110", "level": "project", "name": "kilo-pack", "version": "1.0.0", "dependsOn": [], "registrationState": "unrecorded", "_links": {"artifacts": {"href": "/api/v1/packs/c-kilo/artifacts"}}},
+          {"packId": "charlie", "descriptorPackId": "01ARWG13C0000000000CHAR11E", "level": "project", "name": "charlie-pack", "version": "1.0.0", "dependsOn": [], "registrationState": "unrecorded", "_links": {"artifacts": {"href": "/api/v1/packs/charlie/artifacts"}}}
         ],
         "refusedClosures": [],
         "_links": {"self": {"href": "/api/v1/offering"}, "kinds": {"href": "/api/v1/offering/kinds"}}

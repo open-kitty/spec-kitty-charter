@@ -47,4 +47,19 @@ public interface AvailablePacks {
     default ClosureSnapshot snapshot(List<PackIdentifier> packIds) {
         return session(packIds).snapshot();
     }
+
+    /**
+     * The closure as the closure read answers it (listActivationPacks): the {@linkplain #snapshot snapshot}, each pack
+     * with its registration state (ADR-0093). It is the one read that asks for the states, so no walk pays for them
+     * (NFR-002). The default answers the snapshot as it is, for a fake whose packs already carry their states.
+     *
+     * @param packIds the registered ids of the packs the closure is rooted at, never empty
+     * @return the closure; {@linkplain ClosureSnapshot#unresolved unresolved}, naming the ids, when a root names no
+     *     configured pack
+     * @throws ai.speckitty.charter.kernel.domain.CharterRefusal as {@link #session} does, and with
+     *     {@code pack_unreadable} when a pack's version history cannot be read
+     */
+    default ClosureSnapshot packList(List<PackIdentifier> packIds) {
+        return snapshot(packIds);
+    }
 }

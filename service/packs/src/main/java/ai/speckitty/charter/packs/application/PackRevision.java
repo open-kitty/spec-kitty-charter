@@ -6,6 +6,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.List;
 import java.util.Objects;
+import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -24,6 +25,9 @@ public final class PackRevision {
 
     /** The domain-separation tag: it never appears in the read-path fingerprint's input, so the digests diverge. */
     private static final byte[] DOMAIN_TAG = "charter-pack-revision\u0000v1\n".getBytes(StandardCharsets.UTF_8);
+
+    /** The shape of a revision token: {@code sha256:} and 64 lower-case hex digits. */
+    private static final Pattern TOKEN = Pattern.compile("sha256:[0-9a-f]{64}");
 
     private final String token;
 
@@ -70,6 +74,21 @@ public final class PackRevision {
             digest.update(bytes);
         }
         return new PackRevision("sha256:" + hex(digest.digest()));
+    }
+
+    /**
+     * The revision a token names, as a record of an earlier revision holds it (the version history, IC-16).
+     *
+     * @param token the token, {@code sha256:} and 64 lower-case hex digits
+     * @return the revision
+     * @throws IllegalArgumentException when the token is not of that shape
+     */
+    public static PackRevision ofToken(String token) {
+        Objects.requireNonNull(token, "token");
+        if (!TOKEN.matcher(token).matches()) {
+            throw new IllegalArgumentException("a pack revision is sha256: and 64 lower-case hex digits");
+        }
+        return new PackRevision(token);
     }
 
     /**

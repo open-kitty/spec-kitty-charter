@@ -1,6 +1,8 @@
 description: >-
-  A strong entity tag of the closure read, in double quotes: opaque; it covers the activation's revision and the
-  fingerprint of the closure's packs, so it changes when either does. Consumers compare it and never parse it.
+  A strong entity tag of the closure read, in double quotes: opaque; it covers the activation's revision, the
+  fingerprint of the closure's packs and each pack's registrationState and registeredRevision, so it changes when any
+  of them does, a state that changes while the files do not included (ADR-0093). Consumers compare it and never parse
+  it.
 required: true
 schema:
   type: string

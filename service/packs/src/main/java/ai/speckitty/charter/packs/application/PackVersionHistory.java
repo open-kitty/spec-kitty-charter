@@ -7,6 +7,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * The version history of a pack name (IC-16, FR-026, B1): every {@code (pack_version, revision)} pair the name was
@@ -104,6 +105,23 @@ public final class PackVersionHistory {
         Objects.requireNonNull(stored, "stored");
         boolean known = history.stream().anyMatch(entry -> sameLabel(entry.packVersion(), stored.packVersion()));
         return known ? history : appended(history, stored);
+    }
+
+    /**
+     * The entry that names a {@code pack_version}'s registered content: the oldest entry whose label equals the version
+     * by PEP 440 equality ({@link #sameLabel}). IC-16 keeps one revision per label, so there is at most one; a history
+     * that holds more (legacy text that is not a PEP 440 version, or a hand edit) is read as the first registration
+     * naming the label, which is the oldest.
+     *
+     * @param history the history, oldest first
+     * @param packVersion the {@code pack_version} of the stored pack
+     * @return the entry; empty when the history holds no entry for the version
+     */
+    public static Optional<Entry> registeredFor(List<Entry> history, String packVersion) {
+        Objects.requireNonNull(packVersion, "packVersion");
+        return history.stream()
+                .filter(entry -> sameLabel(entry.packVersion(), packVersion))
+                .findFirst();
     }
 
     /**

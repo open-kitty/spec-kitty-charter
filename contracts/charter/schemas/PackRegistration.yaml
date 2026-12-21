@@ -15,6 +15,7 @@ required:
 - version
 - level
 - revision
+- registrationState
 - _links
 properties:
   packId:
@@ -51,7 +52,8 @@ properties:
     minLength: 1
     description: 'The pack_version the pack''s pack.yaml declares, a PEP 440 version. A replacement moves it forward
       (ADR-0081 D2): a replacement whose version is not newer than the stored one by PEP 440 precedence, the same version
-      included, is refused pack_version_conflict unless it sends the stored content, which is unchanged.'
+      included, is refused pack_version_conflict unless it sends the stored content, which is unchanged, or, at the
+      stored version, the content registeredRevision names, which restores it (replaced).'
     x-derived:
       rule: The pack_version of the pack's descriptor.
       inputs:
@@ -85,6 +87,38 @@ properties:
       rule: The pack revision over the stored tree, as every pack write answers it.
       inputs:
       - the stored files of the pack
+  registrationState:
+    type: string
+    enum:
+    - unrecorded
+    - registered
+    - modified
+    description: >-
+      Whether the stored pack is the content the service recorded for its pack_version: registered when the revision
+      equals registeredRevision; modified when it differs, as after a per-artifact or relationship write or an edit of
+      the files; unrecorded when the service holds no record of this pack_version (a pack placed as files and never
+      written through the service, or a version whose record was never written). It says what the service recorded,
+      not whether the pack is an upstream release. Re-registering the content registeredRevision names, at the same
+      pack_version, restores it (ADR-0093). In the result of a registration whose outcome is created or replaced it
+      is registered; unchanged answers the stored pack's state.
+    x-derived:
+      rule: unrecorded without a version-history entry for the stored pack_version; registered when that entry's
+        revision equals revision; modified otherwise.
+      inputs:
+      - the version history of the pack
+      - the stored files of the pack
+  registeredRevision:
+    allOf:
+    - $ref: Sha256Digest.yaml
+    description: >-
+      The revision the service first recorded for the pack's pack_version (IC-16): at its registration, or before the
+      service's first write to a pack placed as files. Absent when registrationState is unrecorded.
+    x-derived:
+      rule: The revision of the oldest version-history entry whose pack_version equals the stored pack_version by
+        PEP 440 equality.
+      inputs:
+      - the version history of the pack
+      - the pack.yaml of the pack
   outcome:
     type: string
     enum:

@@ -205,7 +205,7 @@ final class EffectiveReadFixture {
                 pack -> factsOf(Integer.parseInt(pack.value().substring(1)), withTensions),
                 read,
                 cache);
-        PacksAvailability packs = new PacksAvailability(new ClosureQueries(offering, catalog, read));
+        PacksAvailability packs = PacksAvailability.withoutHistory(new ClosureQueries(offering, catalog, read));
         InMemoryActivationRepository repository = new InMemoryActivationRepository();
         repository.create(new ActivationId("a-1"), activation(withTensions));
         return StandaloneActivationMvc.over(repository, packs);

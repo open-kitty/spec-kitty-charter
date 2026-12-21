@@ -8,6 +8,7 @@ import ai.speckitty.charter.kernel.domain.PackIdentifier;
 import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.packs.application.PackRegistrationService.Outcome;
 import ai.speckitty.charter.packs.application.PackRegistrationService.RegistrationOutcome;
+import ai.speckitty.charter.packs.application.PackRegistrations;
 import ai.speckitty.charter.packs.application.PackRevision;
 import ai.speckitty.charter.packs.application.RegistrationJobs;
 import ai.speckitty.charter.packs.application.RegistrationJobs.Kind;
@@ -30,7 +31,7 @@ class PackRegistrationMapperSourceTest {
 
     private static final Instant NOW = Instant.parse("2026-11-07T10:00:00Z");
     private final PackRegistrationMapper mapper =
-            new PackRegistrationMapper(new Hypermedia("/api/v1"), new RefusalHandler());
+            new PackRegistrationMapper(new Hypermedia("/api/v1"), new RefusalHandler(), PackRegistrations.NONE);
 
     private static RegistrationOutcome outcome() {
         return new RegistrationOutcome(
