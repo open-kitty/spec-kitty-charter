@@ -72,8 +72,8 @@ properties:
     - $ref: Sha256Digest.yaml
     description: >-
       Only in the result of a registration whose outcome is replaced: the revision of the stored pack it replaced, the
-      content the replace discarded. A dry run reports the revision the write would discard. Absent when the outcome is
-      created or unchanged, and on getPack.
+      content the replace discarded, whatever previousRegistrationState says, unrecorded included. A dry run reports the
+      revision the write would discard. Absent when the outcome is created or unchanged, and on getPack.
     x-derived:
       rule: The pack revision over the stored tree, read under the locks before the replace.
       inputs:
