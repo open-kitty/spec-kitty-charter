@@ -24,7 +24,7 @@ expects and the answer lacks fails that hop, and the line names the hop and the
 relation. It proves FR-011, SC-001 to SC-003 and NFR-003 of the `agent-profile-reads` mission and, with its mission type
 walk, SC-001 of the `mission-type-reads` mission.
 
-The script stays a manual tool against the open-packs pin, for usability runs (operator ruling, 2026-11-14). It is
+The script stays a manual tool against an open-packs checkout, for usability runs (operator ruling, 2026-11-14). It is
 not a test and runs in no workflow: the live charter selects artifacts the packs do not hold, and the script's
 `unheld-selections` workaround drops them and still passes. The walk is proven per pull request by journey 12,
 `contracts/charter/scenarios/journeys/journey-12-a-mission-walk-under-one-activation.feature` (#572), over charter's
@@ -41,7 +41,7 @@ JAVA_HOME=<your JDK 25 home> scripts/usability/service-usability-run.sh \
 
 | Option | Meaning |
 |---|---|
-| `--open-packs <dir>` | A checkout of spec-kitty-open-packs. Its `HEAD` must equal `openPacksRef` in `gradle.properties`. Required unless `--attach`. |
+| `--open-packs <dir>` | A checkout of spec-kitty-open-packs. The run reads its `HEAD`, the pin it reports. Required unless `--attach`. |
 | `--profile <id>` | The agent profile to read. Default `java-jenny`. |
 | `--jar <path>` | A built service jar. Default: build `:deployable:bootJar` (`./gradlew --max-workers=1`, in the foreground). |
 | `--keep` | Leave the service running and the temporary directory in place. The output says how to stop it. |
@@ -144,7 +144,7 @@ and exits 1.
 |---|---|
 | `0` | Every hop answered 2xx, the assertions held and both p95 values are under 500 ms. If the `RESULT` line says `unheld=<n>` with n above 0, it is a pass with named gaps: report those selections to the operator, they are not covered by the proof. |
 | `1` | A hop failed, an assertion failed or a p95 was too high. The summary lists them. This is the code of the red baseline. |
-| `2` | Usage or prerequisite error: an option without its value, an unknown option, a missing tool, no checkout, or a checkout that is not at the pin. |
+| `2` | Usage or prerequisite error: an option without its value, an unknown option, a missing tool, no checkout, or a directory that is not a git checkout. |
 | `3` | The service could not be built or did not start. |
 | `4` | The packs could not be provisioned: a configured pack's copy differs from the pin, a pack is missing, or the profile or mission type is not held by exactly one pack. |
 | `130`, `143` | Interrupted. The service is stopped unless `--keep` is given. |

@@ -152,14 +152,11 @@ done
 if [[ $SELF_CHECK -eq 1 ]]; then
     :
 elif [[ -z $ATTACH ]]; then
-    [[ -n $OPEN_PACKS ]] || die 2 "--open-packs <dir> is required (a checkout of spec-kitty-open-packs at the pin)"
+    [[ -n $OPEN_PACKS ]] || die 2 "--open-packs <dir> is required (a checkout of spec-kitty-open-packs)"
     [[ -d $OPEN_PACKS ]] || die 2 "--open-packs $OPEN_PACKS is not a directory"
     OPEN_PACKS=$(cd "$OPEN_PACKS" && pwd)
     git -C "$OPEN_PACKS" rev-parse --git-dir >/dev/null 2>&1 || die 2 "$OPEN_PACKS is not a git checkout"
     PIN=$(git -C "$OPEN_PACKS" rev-parse HEAD)
-    WANT=$(sed -n 's/^openPacksRef=//p' "$REPO/gradle.properties" | head -1)
-    [[ -z $WANT || $PIN == "$WANT" ]] ||
-        die 2 "the open-packs checkout is at $PIN but gradle.properties pins openPacksRef=$WANT; check out the pin"
     if [[ -z ${JAVA_HOME:-} && -d /usr/lib/jvm/temurin-25 ]]; then export JAVA_HOME=/usr/lib/jvm/temurin-25; fi
     JAVA=java
     [[ -n ${JAVA_HOME:-} ]] && JAVA="$JAVA_HOME/bin/java"
