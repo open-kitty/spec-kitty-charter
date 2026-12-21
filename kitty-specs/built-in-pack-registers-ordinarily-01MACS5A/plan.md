@@ -8,7 +8,7 @@ and to the rulings of 2026-12-21. The rulings fix R1 and R4 to R8 (design §0): 
 level guard is retired"), Keystone D3, dispositions Q2 to Q4, and the Operator's direction and rulings in the Forward
 Bearings charter session (DC2: remove `PackRegistration.level`; the foundation packs are ordinary packs). R2 and R3 are
 Charter's readings. The Architect accepted DC4, DC7 and DC12; the Operator accepted DC5, DC8, DC9 and DC11; DC1, DC3,
-DC6 and DC10 are Charter's calls as recommended, awaiting the dispatcher's approval (design §11).
+DC6 and DC10, Charter's calls as recommended, were accepted by the Operator's "Proceed with S1" (design §11).
 
 ## Summary
 

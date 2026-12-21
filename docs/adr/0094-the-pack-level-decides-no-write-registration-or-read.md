@@ -99,21 +99,24 @@ review, as ADR-0093's did, whether or not it was answered.
 
 | # | Call | Answer |
 |---|---|---|
-| DC1 | `getPack` and `getPackDocument` serve every configured pack | Recommended; awaiting the dispatcher |
+| DC1 | `getPack` and `getPackDocument` serve every configured pack | The Operator: accepted by "Proceed with S1" |
 | DC2 | The registration result loses `level` | The Operator: removed (R8.2) |
-| DC3 | One `### Breaking` and one `### Changed` fragment, one release changelog entry | Recommended; awaiting the dispatcher |
+| DC3 | One `### Breaking` and one `### Changed` fragment, one release changelog entry | The Operator: accepted by "Proceed with S1" |
 | DC4 | Keep ADR-0065 D3's identity clauses: a replace keeps the level and the `pack_id`; one writable root | The Architect: "Accept DC7, DC12, DC4"; a question is raised (decision 3) |
 | DC5 | Keep the three storage refusal codes | The Operator: "Accept DC11, DC5, DC8, DC9" |
-| DC6 | This ADR, with notes on ADR-0065, ADR-0081 and ADR-0093 | Recommended; awaiting the dispatcher |
+| DC6 | This ADR, with notes on ADR-0065, ADR-0081 and ADR-0093 | The Operator: accepted by "Proceed with S1" |
 | DC7 | The read-only guarantee kept is the storage check only; the Charter-mediated read-only offering stays open, option (d) | The Architect: accepted |
 | DC8 | The guides describe registering the foundation packs; the next candidate's qualification covers it | The Operator: accepted, worded per R8.3 |
 | DC9 | Close #773, re-pointing its references to Wayfinder's open decisions | The Operator: accepted |
-| DC10 | The #818 scenarios rewritten as positive controls; the journeys and the storage-check tests added | Recommended; awaiting the dispatcher |
+| DC10 | The #818 scenarios rewritten as positive controls; the journeys and the storage-check tests added | The Operator: accepted by "Proceed with S1" |
 | DC11 | The Operator acknowledges superseding `DM-01M6R1GQYFZ6Q6DFSWNDVTE9X1` and rule G1 | The Operator: accepted |
 | DC12 | A downstream lock over another pack's artifact does not freeze the source pack's copy | The Architect: accepted |
 
 The Architect's answer is Decision Moment `01MACWGTHN6MZKTJ531GVM9FAM` ("Accept DC7, DC12, DC4", relayed). The
-Operator's is Decision Moment `01MACWGY5F0TA3R54GYN1ZJX48` ("Accept DC11, DC5, DC8, DC9", relayed).
+Operator's is Decision Moment `01MACWGY5F0TA3R54GYN1ZJX48` ("Accept DC11, DC5, DC8, DC9", relayed). DC1, DC3, DC6 and
+DC10 were presented as recommended with the other S1 calls; the Operator accepted them with "Proceed with S1" (21
+December, in the Forward Bearings charter session; relayed by the dispatcher), the message that also gave the DC2
+ruling and the wording ruling (R8).
 
 ### Supersedes and amends
 
