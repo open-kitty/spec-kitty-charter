@@ -12,9 +12,9 @@
 Feature: The foundation packs are registered, written, restored, read and removed as any pack
   An operator registers the foundation pack set into an empty service, then a pack built on it. A granular write into
   the foundation pack is done and the pack reads modified wherever packs are listed; sending its release again restores
-  it. Its own locks do not bind it, while a pack built on it still cannot override what it locks. It is removed once no
-  pack depends on it. A foundation pack placed as files reads unrecorded until the service first writes into it or
-  registers its files.
+  it. Its own locks do not bind it, while a pack built on it still cannot override what it locks, and a lock an org pack
+  declares over one of its directives does not stop a write into it. It is removed once no pack depends on it. A
+  foundation pack placed as files reads unrecorded until the service first writes into it or registers its files.
 
   Background:
     Given registration is switched on
@@ -92,6 +92,83 @@ Feature: The foundation packs are registered, written, restored, read and remove
       """
     Then the response status is 409
     And the problem code is "governance_policy_violation"
+
+  # The downstream lock (ADR-0094, DC12, accepted by the Architect): a lock an org pack declares over an artifact of the
+  # foundation pack judges the packs built on the org pack, never the foundation pack: a pack built on the org pack
+  # cannot override the directive, while a write into the foundation pack is done under the lock, the foundation pack
+  # reads modified, and the notices name the activation whose in-force set the write changes. The locked directive is
+  # one the foundation pack gains first, so that no reference refuses its removal.
+  Scenario: An org pack's lock over a foundation directive does not stop a write into the foundation pack, whose notices name the activation
+    Given the example pack "built-in" is registered from the filesystem source
+    When I POST "/packs/built-in/artifacts/directive" as JSON with the body:
+      """
+      {"id": "PRACTICE", "schemaVersion": "1.0", "title": "The practice", "intent": "A foundation practice", "enforcement": "required"}
+      """
+    Then the response status is 201
+    Given the archive "enterprise" holds the file "pack.yaml":
+      """
+      pack_id: 01M4P01D5TWB5FKZGNNQG3943E
+      pack_version: 1.0.0
+      parent_pack: null
+      name: enterprise
+      pack_level: org
+      mutability_policy: policy.yaml
+      depends_on:
+        - pack_id: 01ARWG13C000000000000000FG
+          range: '>=1.0,<2'
+      """
+    And the archive "enterprise" holds the file "policy.yaml":
+      """
+      schema_version: 1
+      artifacts:
+        directive:PRACTICE: locked
+      """
+    When I PUT "/packs/enterprise" with the archive "enterprise"
+    And I poll the registration until it ends
+    Then the field at "/state" is "succeeded"
+    Given the archive "team" holds the file "pack.yaml":
+      """
+      pack_id: 01M4P01D5TWB5FKZGNNQG3943T
+      pack_version: 1.0.0
+      parent_pack: null
+      name: team
+      pack_level: project
+      depends_on:
+        - pack_id: 01M4P01D5TWB5FKZGNNQG3943E
+          range: '>=1.0,<2'
+      """
+    And the archive "team" holds the file "directives/PRACTICE.directive.yaml":
+      """
+      schema_version: '1.0'
+      id: PRACTICE
+      title: The practice
+      intent: The team's override
+      enforcement: required
+      """
+    When I PUT "/packs/team" with the archive "team"
+    And I poll the registration until it ends
+    Then the field at "/state" is "refused"
+    And the field at "/problem/code" is "governance_policy_violation"
+    When I PUT "/activations/a-1" with the body:
+      """
+      {"schemaVersion": 2, "packs": [{"packId": "enterprise"}], "selected": {"directive": ["PRACTICE"]}}
+      """
+    Then the response status is 201
+    When I PUT "/packs/built-in/artifacts/directive/PRACTICE" with If-Match "*" and the body:
+      """
+      {"schemaVersion": "1.0", "title": "The practice", "intent": "Reworded under the lock", "enforcement": "required"}
+      """
+    Then the response status is 200
+    And the field at "/directive/intent" is "Reworded under the lock"
+    When I GET "/packs/built-in"
+    Then the response status is 200
+    And the field at "/registrationState" is "modified"
+    When I DELETE "/packs/built-in/artifacts/directive/PRACTICE" with the header "If-Match": "*"
+    Then the response status is 200
+    And the field at "/notices/activationsAffected" holds exactly the ids:
+      """
+      a-1
+      """
 
   Scenario: The foundation pack is not removed while a pack depends on it, and is removed once none does
     Given the example pack "built-in" is registered from the filesystem source
