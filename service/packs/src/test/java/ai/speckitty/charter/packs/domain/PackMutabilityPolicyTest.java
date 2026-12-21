@@ -385,12 +385,15 @@ class PackMutabilityPolicyTest {
                 .doesNotThrowAnyException();
     }
 
-    // ADR-0065 D3: a built-in pack is read-only. The wired fixture configures q at the built-in level; every operation
-    // into q is refused registration_conflict before a closure is composed, and the org pack-a is the control.
+    // A pack is a pack: a write into a pack is judged by the policies of the packs it builds on, whatever level it
+    // declares. The wired fixture configures q at the built-in level and q locks directive:X; q's own lock never binds
+    // q (B8), so every operation into q on X is judged over q's closure and passes, while the same write into the org
+    // pack-a, which builds on q, is refused by q's lock.
     @Test
-    void everyWriteIntoAPackServedAtTheBuiltInLevelIsRefusedRegistrationConflictBeforeTheClosureIsRead() {
+    void aWriteIntoAPackIsJudgedByThePoliciesOfThePacksItBuildsOnWhateverLevelItDeclares() {
         List<String> factsRead = new ArrayList<>();
         MutabilityCheck gate = wiredGate(() -> "sha256:same", factsRead);
+        Urn locked = new Urn(NodeKind.DIRECTIVE, "X");
         Pack builtIn = Pack.builder()
                 .id(new PackIdentifier("q"))
                 .descriptor(new PackDescriptor(
@@ -398,21 +401,16 @@ class PackMutabilityPolicyTest {
                 .build();
 
         for (Operation operation : Operation.values()) {
-            assertThatThrownBy(() -> authorize(gate, builtIn, operation, new Urn(NodeKind.DIRECTIVE, "Y")))
-                    .as("%s into the built-in q", operation)
-                    .isInstanceOfSatisfying(CharterRefusal.class, refusal -> {
-                        assertThat(refusal.code()).isEqualTo(RefusalCode.REGISTRATION_CONFLICT);
-                        assertThat(refusal.getMessage())
-                                .isEqualTo("A built-in pack is read-only; only org and project packs are changed.");
-                    });
+            assertThatCode(() -> authorize(gate, builtIn, operation, locked))
+                    .as("%s into q, configured at the built-in level", operation)
+                    .doesNotThrowAnyException();
         }
-        assertThat(factsRead)
-                .as("the level is judged before the closure is composed")
-                .isEmpty();
-        assertThatCode(() ->
-                        authorize(gate, packWithDescriptor(), Operation.REGISTER, new Urn(NodeKind.DIRECTIVE, "Y")))
-                .as("positive control: the org pack-a on the same fixture")
-                .doesNotThrowAnyException();
+        assertThat(factsRead).as("q's closure was read to judge the writes").contains("q");
+        assertThatThrownBy(() -> authorize(gate, packWithDescriptor(), Operation.REPLACE, locked))
+                .as("control: the org pack-a builds on q, whose lock binds it")
+                .isInstanceOfSatisfying(
+                        CharterRefusal.class,
+                        refusal -> assertThat(refusal.code()).isEqualTo(RefusalCode.GOVERNANCE_POLICY_VIOLATION));
     }
 
     @Test

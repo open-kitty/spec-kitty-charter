@@ -18,7 +18,6 @@ import ai.speckitty.charter.packs.domain.PackDescriptorRepository;
 import ai.speckitty.charter.packs.domain.PackGraph;
 import ai.speckitty.charter.packs.domain.PackOrigins;
 import ai.speckitty.charter.packs.domain.PerPackPolicy;
-import ai.speckitty.charter.packs.domain.ReadOnlyLevel;
 import ai.speckitty.charter.packs.domain.ScopedPolicies;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -45,11 +44,8 @@ import org.springframework.stereotype.Component;
  * the write exceeds is refused with {@link RefusalCode#GOVERNANCE_POLICY_VIOLATION} (409), naming the pack that set it.
  * The level&rarr;operation mapping is documented on {@link MutabilityLevel}.
  *
- * <p>The written pack's own level (ADR-0065 D3): a write into a stored pack that storage serves at the built-in level
- * is refused whole, {@code 409 registration_conflict}, before its closure is composed ({@link ReadOnlyLevel}). It is
- * judged here because every write into a stored pack consults this check, the per-artifact and relationship writes and
- * both {@code DELETE}s, so no write path can leave it out. A staged pack's declared level is judged by the whole-pack
- * registration's identity step, which answers it before this check runs.
+ * <p>The written pack's own level decides nothing: a write into a pack is judged by the policies of the packs it builds
+ * on, whatever level it declares.
  *
  * <p>Lock scope (A15, decision {@code DM-01M6RA97220XBR7RR447FE2JXD}, rule C22): a pack's declaration counts only for
  * what the pack or a pack it builds on ({@code depends_on} and {@code parent_pack}, transitively) holds. A pack may lock
@@ -209,7 +205,7 @@ public final class PackMutabilityPolicy implements MutabilityCheck {
     public ClosureVerdict judge(Writes writes) {
         Objects.requireNonNull(writes, "writes");
         if (writes.writes().isEmpty()) {
-            // Nothing is written, so no level is judged either; every caller passes at least one write (ADR-0065 D3).
+            // Nothing is written, so nothing is judged; every caller passes at least one write.
             return ClosureVerdict.PASSING;
         }
         Judging judging = switch (writes) {
@@ -328,9 +324,8 @@ public final class PackMutabilityPolicy implements MutabilityCheck {
 
     /**
      * The configured pack a write addresses: the one configured as the pack's identifier, its registered id (#583,
-     * D3). A pack that is not configured is refused {@code pack_not_found}, as on every other read, and a pack storage
-     * serves at the built-in level is read-only ({@link ReadOnlyLevel}, ADR-0065 D3): {@code registration_conflict},
-     * judged from the same listing, before its closure is composed.
+     * D3). A pack that is not configured is refused {@code pack_not_found}, as on every other read, before its closure
+     * is composed.
      */
     private static PackIdentifier writableRootOf(PackCatalogRepository catalog, Pack pack) {
         ConfiguredPack configured = catalog.configured().stream()
@@ -338,7 +333,6 @@ public final class PackMutabilityPolicy implements MutabilityCheck {
                 .findFirst()
                 .orElseThrow(() -> new CharterRefusal(
                         RefusalCode.PACK_NOT_FOUND, "Pack " + pack.id().value() + " was not found."));
-        ReadOnlyLevel.require(configured.level(), ReadOnlyLevel.Write.CHANGED);
         return configured.id();
     }
 

@@ -98,6 +98,22 @@ class PackUninstallServiceTest {
     }
 
     @Test
+    void aPackThatDeclaresPackLevelBuiltInIsRemovedAsAnyPack(@TempDir Path host) {
+        // A pack is a pack: the level a pack declares refuses no removal.
+        Rig rig = new Rig(host);
+        PackRevision revision = rig.register(
+                        "qa",
+                        rig.stage(Packs.of(QA_ID, "qa", "1.0.0", "built-in").directive("D1", "D1")),
+                        Preconditions.none())
+                .revision();
+
+        PackUninstallService.Outcome outcome = uninstall(rig, "qa", revision.token(), Mode.COMMIT);
+
+        assertThat(outcome.refused()).isEmpty();
+        assertThat(rig.packs.resolve("qa")).doesNotExist();
+    }
+
+    @Test
     void aRemovalJudgesInOneSessionTheImpactCheckSharesNoSecond(@TempDir Path host) {
         // #556 (squad A3), #517 NFR-001: the uninstall and the impact check judge in the one session the uninstall
         // opened, so each stored pack's descriptor is read once per delete.
