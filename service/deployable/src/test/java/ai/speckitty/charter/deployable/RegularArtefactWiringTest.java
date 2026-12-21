@@ -20,6 +20,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * WP10 consolidation (NFR-004, C-001/C-002, SC-004): the regular-artefact read and registration surface is wired into
@@ -97,7 +98,11 @@ class RegularArtefactWiringTest {
         assertThat(get.statusCode()).as(get.body()).isEqualTo(200);
         assertThat(JSON.readTree(get.body()).path("id").asString()).isEqualTo("ROUNDTRIP");
         assertThat(JSON.readTree(get.body()).at("/directive/title").asString()).isEqualTo("Round trip");
-        assertThat(JSON.readTree(put.body())).isEqualTo(JSON.readTree(get.body()));
+        // A write answers what a read answers, plus the notices of what it changed in force (ADR-0093).
+        ObjectNode written = (ObjectNode) JSON.readTree(put.body());
+        assertThat(written.has("notices")).as("a write carries its notices").isTrue();
+        written.remove("notices");
+        assertThat(written).isEqualTo(JSON.readTree(get.body()));
     }
 
     private HttpResponse<String> send(String method, String path, String body) throws Exception {
