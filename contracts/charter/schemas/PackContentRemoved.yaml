@@ -1,0 +1,16 @@
+title: PackContentRemoved
+description: >-
+  The answer of deletePackArtifact or deletePackRelationship: what the removal changed of the floor, the locks and the
+  activations in force, judged by the rule a whole-pack registration's notices are judged by (ADR-0093). The ETag is
+  the pack's new revision. _links holds artifacts, the list of the pack's artifacts; it holds no self, since what was
+  removed is gone. It is a response schema only.
+type: object
+additionalProperties: false
+required:
+  - notices
+  - _links
+properties:
+  notices:
+    $ref: PackRegistrationNotices.yaml
+  _links:
+    $ref: Links.yaml

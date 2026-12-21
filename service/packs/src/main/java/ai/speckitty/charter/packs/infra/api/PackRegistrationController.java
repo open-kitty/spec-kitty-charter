@@ -1,6 +1,7 @@
 package ai.speckitty.charter.packs.infra.api;
 
 import ai.speckitty.charter.api.RegistrationApi;
+import ai.speckitty.charter.api.model.PackContentRemoved;
 import ai.speckitty.charter.api.model.PackDocumentRead;
 import ai.speckitty.charter.api.model.PackImpact;
 import ai.speckitty.charter.api.model.PackRegistration;
@@ -107,13 +108,13 @@ public class PackRegistrationController implements RegistrationApi {
     }
 
     @Override
-    public ResponseEntity<Void> deletePackArtifact(
+    public ResponseEntity<PackContentRemoved> deletePackArtifact(
             String packId, String kind, String artifactId, @Nullable String ifMatch) {
         return removals.deleteArtifact(packId, kind, artifactId, ifMatch);
     }
 
     @Override
-    public ResponseEntity<Void> deletePackRelationship(
+    public ResponseEntity<PackContentRemoved> deletePackRelationship(
             String packId, String from, String to, @Nullable String relation, @Nullable String ifMatch) {
         return removals.deleteRelationship(packId, from, to, relation, ifMatch);
     }

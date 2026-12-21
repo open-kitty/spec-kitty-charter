@@ -4,6 +4,7 @@ import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
 import ai.speckitty.charter.kernel.domain.Relationship;
 import ai.speckitty.charter.kernel.transport.PreconditionException;
+import ai.speckitty.charter.packs.domain.ImpactCheck;
 import ai.speckitty.charter.packs.domain.Pack;
 import java.util.List;
 import java.util.Objects;
@@ -79,6 +80,26 @@ public interface PackWriteStore extends PackRevisions {
     }
 
     /**
+     * What one committed write answers: the revision it left, and the notices the impact check judged it with, the
+     * floor, lock and activation changes a registration answers too (ADR-0093).
+     *
+     * @param revision the revision of the committed state, for the {@code ETag}
+     * @param notices what the write changed of the floor, the locks and the activations in force
+     */
+    record Committed(PackRevision revision, ImpactCheck.Notices notices) {
+        /**
+         * Checks the parts.
+         *
+         * @param revision the revision
+         * @param notices the notices
+         */
+        public Committed {
+            Objects.requireNonNull(revision, "revision");
+            Objects.requireNonNull(notices, "notices");
+        }
+    }
+
+    /**
      * The revision of the pack's committed state as it stands now, for the {@code ETag} a read answers with and the
      * {@code If-Match} a write is matched against.
      *
@@ -130,17 +151,19 @@ public interface PackWriteStore extends PackRevisions {
 
     /**
      * Atomically commits one registration's {@link Change}, writing only its artefact and (when present) its
-     * relationship set, and returns the new revision. The {@code If-Match} is compared with the live revision under
-     * the pack's write lock, so a precondition checked earlier cannot go stale before the swap.
+     * relationship set, and returns the new revision with the notices of the impact check the write was judged by. The
+     * {@code If-Match} is compared with the live revision under the pack's write lock, so a precondition checked earlier
+     * cannot go stale before the swap.
      *
      * @param pack the pack's identity
      * @param ifMatch the {@code If-Match} the registration presented, or null when it presented none
      * @param change what the registration changes (its aggregate's invariants are already guarded by its builder)
-     * @return the revision of the committed state
+     * @return the revision of the committed state, and what the write changed of the floor, the locks and the
+     *     activations in force
      * @throws PreconditionException {@link PreconditionException.Kind#STALE} when {@code ifMatch} no longer matches
      *     the live revision; nothing is written
      * @throws ai.speckitty.charter.kernel.domain.CharterRefusal with {@code PACK_UNREADABLE} when the commit fails;
      *     in every failure case the live pack directory is unchanged (NFR-002)
      */
-    PackRevision commit(PackIdentifier pack, @Nullable String ifMatch, Change change);
+    Committed commit(PackIdentifier pack, @Nullable String ifMatch, Change change);
 }

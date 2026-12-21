@@ -6,6 +6,7 @@ import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.kernel.transport.PreconditionException;
 import ai.speckitty.charter.kernel.validation.ConstraintBreachException;
+import ai.speckitty.charter.packs.domain.ImpactCheck;
 import ai.speckitty.charter.packs.domain.MutabilityCheck;
 import ai.speckitty.charter.packs.domain.Pack;
 import ai.speckitty.charter.packs.domain.PackRepository;
@@ -58,8 +59,10 @@ public final class ParadigmRegistrationService {
      * @param revision the revision of the committed state, for the {@code ETag}
      * @param created {@code true} when the write created a net-new paradigm, {@code false} when it replaced one
      * @param target the registered paradigm's URN
+     * @param notices what the write changed of the floor, the locks and the activations in force, judged as a
+     *     registration's notices are (ADR-0093)
      */
-    public record Registered(PackRevision revision, boolean created, Urn target) {}
+    public record Registered(PackRevision revision, boolean created, Urn target, ImpactCheck.Notices notices) {}
 
     /**
      * Registers a paradigm into the pack (POST create or PUT create-or-replace).
@@ -98,8 +101,8 @@ public final class ParadigmRegistrationService {
                     paradigm.urn())));
             Pack mutated = revalidated(current, paradigm);
             PackWriteStore.Change change = PackWriteStore.Change.artifact(mutated, paradigm);
-            PackRevision revision = writeStore.commit(pack, ifMatch, change);
-            return new Registered(revision, !exists, paradigm.urn());
+            PackWriteStore.Committed committed = writeStore.commit(pack, ifMatch, change);
+            return new Registered(committed.revision(), !exists, paradigm.urn(), committed.notices());
         });
     }
 

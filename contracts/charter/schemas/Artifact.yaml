@@ -17,6 +17,10 @@ description: >-
   declares neither field, or no graph shard declares it; an absent node with node_attribution_indeterminate means the
   node cannot be known. An inline body never carries diagnostics: an effective read composes its pack whole and refuses
   a pack with a graph document that cannot be read (pack_unreadable), so no body is served in that state.
+  The notices member is only in the answer of a per-artifact write (registerPack and putPack of a directive, a
+  paradigm, a styleguide or a toolguide), and always there: what the write changed of the floor, the locks and the
+  activations in force, judged by the rule a whole-pack registration's notices are judged by (ADR-0093). A body-only
+  change names no activation. No read carries it.
 type: object
 additionalProperties: false
 required:
@@ -116,6 +120,8 @@ properties:
         - schemas/PackGovernanceEntry.yaml
   node:
     $ref: ArtifactNode.yaml
+  notices:
+    $ref: PackRegistrationNotices.yaml
   diagnostics:
     type: array
     minItems: 1

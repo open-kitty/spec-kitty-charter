@@ -4,14 +4,19 @@ description: >-
   of what a client can read next. _links holds artifacts, the list of the pack's artifacts. It holds no self: the
   relationships path has no GET. It is a response schema only; the request body stays RelationshipRegistration,
   which carries no _links. A tension is stored in its stored orientation (ADR-0045 decision 1), which may be the
-  other way round from the request, so the answer can differ from the stored edge in orientation only.
+  other way round from the request, so the answer can differ from the stored edge in orientation only. notices is what
+  the write changed of the floor, the locks and the activations in force, judged by the rule a whole-pack registration's
+  notices are judged by (ADR-0093); a write that changes nothing in force answers empty lists.
 type: object
 additionalProperties: false
 required:
   - relationship
+  - notices
   - _links
 properties:
   relationship:
     $ref: RelationshipRegistration.yaml
+  notices:
+    $ref: PackRegistrationNotices.yaml
   _links:
     $ref: Links.yaml

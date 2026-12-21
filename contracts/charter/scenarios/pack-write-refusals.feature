@@ -325,9 +325,9 @@ Feature: The per-artifact pack writes answer each refusal they declare
       """
     Then the response status is 201
     When I DELETE "/packs/qa/relationships?from=directive:D&to=directive:E" with the header "If-Match": "*"
-    Then the response status is 204
+    Then the response status is 200
     When I DELETE "/packs/qa/artifacts/directive/E" with the header "If-Match": "*"
-    Then the response status is 204
+    Then the response status is 200
 
   # ADR-0065 D3: with If-Match * the precondition holds, and a write into a built-in pack is refused 409
   # registration_conflict and writes nothing. Which refusal answers a request that would also be refused on other grounds
@@ -390,7 +390,7 @@ Feature: The per-artifact pack writes answer each refusal they declare
     Then the response status is 400
     And the problem has no code
     When I DELETE "/packs/qa/artifacts/directive/E" with the header "If-Match": "*"
-    Then the response status is 204
+    Then the response status is 200
 
   Scenario: deletePackArtifact from a pack in the broken closure of a stored activation is 422, and is accepted once the closure is whole
     The activation names qa and the org pack rival. Once it is stored, rival comes to hold D as qa does: the closure
@@ -428,7 +428,7 @@ Feature: The per-artifact pack writes answer each refusal they declare
     When I DELETE "/activations/a-1" with the header "If-Match": "*"
     Then the response status is 204
     When I DELETE "/packs/qa/artifacts/directive/E" with the header "If-Match": "*"
-    Then the response status is 204
+    Then the response status is 200
 
   Scenario Outline: <operation> that meets a busy registry is 503 with Retry-After, and succeeds once it is free
     Given the pack registry is held by another write

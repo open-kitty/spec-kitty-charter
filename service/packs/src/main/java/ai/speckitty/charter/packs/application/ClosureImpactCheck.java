@@ -164,8 +164,8 @@ public final class ClosureImpactCheck implements ImpactCheck {
     public Impact judge(StagedPackViews.Session session, PackChange change) {
         Objects.requireNonNull(session, "session");
         return switch (Objects.requireNonNull(change, "change")) {
-            case Registration registration -> judgeWrite(session, registration.replacement(), true);
-            case Write write -> judgeWrite(session, written(session, write), false);
+            case Registration registration -> judgeWrite(session, registration.replacement());
+            case Write write -> judgeWrite(session, written(session, write));
             case Removal removal -> judgeRemoval(session, removal);
         };
     }
@@ -225,7 +225,7 @@ public final class ClosureImpactCheck implements ImpactCheck {
      * single-root closure that passed, then, only when nothing failed, the activations slice's gate. Only a closure
      * that passed gives its notices and its change.
      */
-    private Impact judgeWrite(StagedPackViews.Session session, Replacement replacement, boolean namingActivations) {
+    private Impact judgeWrite(StagedPackViews.Session session, Replacement replacement) {
         StagedPackViews.View staged = session.with(replacement);
         ClosureRoots.Found found =
                 ClosureRoots.of(staged, replacement.descriptor().packId(), rootSets(activations.activationRoots()));
@@ -247,7 +247,7 @@ public final class ClosureImpactCheck implements ImpactCheck {
         if (!judged.faults().halted()) {
             placeOwnClosureFaults(found, judged, staged);
         }
-        return concluded(found, judged, namingActivations);
+        return concluded(found, judged);
     }
 
     /**
@@ -317,16 +317,18 @@ public final class ClosureImpactCheck implements ImpactCheck {
         return new Judged(changes, diff, faults, composed, own);
     }
 
-    /** The answer once the closures are judged: the faults, or else the activations' gate and the notices. */
-    private Impact concluded(ClosureRoots.Found found, Judged judged, boolean namingActivations) {
+    /**
+     * The answer once the closures are judged: the faults, or else the activations' gate and the notices. A registration
+     * and a write to one stored pack name the activations alike (ADR-0093): the notices are judged by one rule.
+     */
+    private Impact concluded(ClosureRoots.Found found, Judged judged) {
         if (!judged.faults().isEmpty()) {
             return new Impact(judged.faults().verdict(), Notices.NONE);
         }
         ActivationImpact.ClosureChanges joined =
                 roots -> found.holding().apply(roots).map(judged.changes()::get);
         activations.requireComposable(joined);
-        List<String> affected = namingActivations ? activations.activationsAffected(joined) : List.of();
-        return new Impact(ClosureVerdict.PASSING, judged.diff().notices(affected));
+        return new Impact(ClosureVerdict.PASSING, judged.diff().notices(activations.activationsAffected(joined)));
     }
 
     /**
@@ -526,11 +528,12 @@ public final class ClosureImpactCheck implements ImpactCheck {
     }
 
     /**
-     * Tells the activations slice that a registration was stored, under the locks.
+     * Tells the activations slice that a write was stored, under the locks: a registration, or a write to one stored pack.
      *
      * @param packId the name the pack is stored under
-     * @param notices what the registration changed
+     * @param notices what the write changed
      */
+    @Override
     public void committed(String packId, Notices notices) {
         activations.registered(packId, notices);
     }

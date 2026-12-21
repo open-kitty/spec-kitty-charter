@@ -1,0 +1,12 @@
+summary: >-
+  The removal of a registered requires edge from the pack qa, which changed nothing in force.
+value:
+  notices:
+    floorAdded: []
+    floorRemoved: []
+    locksAdded: []
+    locksRemoved: []
+    activationsAffected: []
+  _links:
+    artifacts:
+      href: /api/v1/packs/qa/artifacts

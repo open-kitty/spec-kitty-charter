@@ -10,6 +10,7 @@ import ai.speckitty.charter.kernel.domain.PackIdentifier;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.Relationship;
 import ai.speckitty.charter.kernel.transport.PreconditionException;
+import ai.speckitty.charter.packs.domain.ImpactCheck;
 import ai.speckitty.charter.packs.domain.MutabilityCheck;
 import ai.speckitty.charter.packs.domain.Pack;
 import ai.speckitty.charter.packs.domain.Styleguide;
@@ -32,6 +33,10 @@ import org.junit.jupiter.api.Test;
  */
 class StyleguideRegistrationServiceTest {
 
+    /** The notices the fake store answers for every write: what the write changed in force (ADR-0093). */
+    private static final ImpactCheck.Notices WRITTEN = new ImpactCheck.Notices(
+            List.of("directive:FLOOR"), List.of(), List.of("directive:LOCKED"), List.of(), List.of("a-1"));
+
     private static final PackIdentifier PACK = new PackIdentifier("pack-a");
     private static final PackIdentifier OTHER = new PackIdentifier("other-pack");
     private final FakeStore store = new FakeStore();
@@ -47,6 +52,9 @@ class StyleguideRegistrationServiceTest {
         StyleguideRegistrationService.Registered result = service.registerStyleguide(PACK, submitted, false, null);
 
         assertThat(result.created()).isTrue();
+        assertThat(result.notices())
+                .as("the notices the store judged the write with")
+                .isEqualTo(WRITTEN);
         assertThat(result.target()).isEqualTo(submitted.urn());
         Styleguide persisted = styleguideIn(PACK, "java-style");
         assertThat(persisted.title()).isEqualTo(submitted.title());
@@ -202,11 +210,11 @@ class StyleguideRegistrationServiceTest {
         }
 
         @Override
-        public PackRevision commit(PackIdentifier pack, String ifMatch, PackWriteStore.Change change) {
+        public Committed commit(PackIdentifier pack, String ifMatch, PackWriteStore.Change change) {
             packs.put(pack, change.revalidated());
             change.relationships().ifPresent(persisted -> edges.put(pack, new ArrayList<>(persisted)));
             commits++;
-            return currentRevision(pack);
+            return new Committed(currentRevision(pack), WRITTEN);
         }
     }
 }

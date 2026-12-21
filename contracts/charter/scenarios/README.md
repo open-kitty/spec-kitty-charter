@@ -451,7 +451,11 @@ from ready to held, is a breaking change of the contract.
   own file because it names the retired kind's files, which `RetiredNamesScanTest` admits only where the retirement is
   pinned. `@contract`.
 - `pack-removal.feature`: the artifact `DELETE` and the relationship `DELETE` (ADR-0065 D4, FR-005, FR-006), their
-  `404`, `409`, `412`, `422` and `428` answers, each with a control. `@contract`, bound by WP19.
+  `404`, `409`, `412`, `422` and `428` answers, each with a control. `@contract`, bound by WP19. Both answer `200`
+  with a `PackContentRemoved` body (ADR-0093).
+- `pack-write-notices.feature`: the notices of the granular writes (ADR-0093): an artifact `DELETE` names the
+  activation whose in-force set it changes and the must-have item it takes off the floor, a body-only `PUT` names
+  none, and a relationship `PUT` and its `DELETE` that change nothing in force answer empty lists. `@contract`.
 - `mission-types.feature`: the mission type, step and skeleton reads (#99, #100, #96), and the `DELETE` of a mission
   type with its step files and skeletons as one removal, refused `409` while an edge names one of its action nodes
   (D10), but for its own step links and the scope edges from its own step actions, which go with it. Another pack's

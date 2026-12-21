@@ -94,7 +94,7 @@ Feature: One artifact or one registered relationship is removed from a pack
     When I GET "/packs/qa"
     And I remember the ETag
     And I DELETE "/packs/qa/artifacts/directive/D1" with the remembered ETag
-    Then the response status is 204
+    Then the response status is 200
     And the response header "ETag" appears once
     When I GET "/packs/qa"
     Then the response status is 200
@@ -129,7 +129,7 @@ Feature: One artifact or one registered relationship is removed from a pack
     When I GET "/packs/qa"
     And I remember the ETag
     And I DELETE "/packs/qa/artifacts/directive/D1" with the remembered ETag
-    Then the response status is 204
+    Then the response status is 200
     When I POST "/packs/qa/artifacts/directive" as JSON with the body:
       """
       {"id": "D1", "schemaVersion": "1.0", "title": "D1 again", "intent": "Registered anew", "enforcement": "required"}
@@ -157,7 +157,7 @@ Feature: One artifact or one registered relationship is removed from a pack
     Then the response status is 200
     And I remember the ETag
     When I DELETE "/packs/qa/artifacts/agent_profile/jenny" with the remembered ETag
-    Then the response status is 204
+    Then the response status is 200
     And the response header "ETag" appears once
     When I GET "/packs/qa/artifacts/agent_profile/jenny"
     Then the response status is 404
@@ -186,7 +186,7 @@ Feature: One artifact or one registered relationship is removed from a pack
     Then the response status is 200
     And I remember the ETag
     When I DELETE "/packs/qa/artifacts/procedure/refactoring" with the remembered ETag
-    Then the response status is 204
+    Then the response status is 200
     When I GET "/packs/qa/artifacts/procedure/refactoring"
     Then the response status is 404
     And the problem code is "artifact_not_found"
@@ -250,11 +250,11 @@ Feature: One artifact or one registered relationship is removed from a pack
     When I GET "/packs/qa/artifacts/procedure/refactoring"
     Then the response status is 200
     When I DELETE "/packs/qa/artifacts/directive/D2" with the remembered ETag
-    Then the response status is 204
+    Then the response status is 200
     When I GET "/packs/qa"
     And I remember the ETag
     And I DELETE "/packs/qa/artifacts/procedure/refactoring" with the remembered ETag
-    Then the response status is 204
+    Then the response status is 200
     When I GET "/packs/qa/artifacts/procedure/refactoring"
     Then the response status is 404
     And the problem code is "artifact_not_found"
@@ -267,7 +267,7 @@ Feature: One artifact or one registered relationship is removed from a pack
     When I GET "/packs/qa"
     And I remember the ETag
     And I DELETE "/packs/qa/artifacts/directive/D3" with the remembered ETag
-    Then the response status is 204
+    Then the response status is 200
 
     Examples: the pack, the kind, the artifact
       | path                                   | code                |
@@ -373,7 +373,7 @@ Feature: One artifact or one registered relationship is removed from a pack
       tactic:t
       """
     When I DELETE "/packs/qa/artifacts/directive/D3" with the header "If-Match": "*"
-    Then the response status is 204
+    Then the response status is 200
 
   # bound by: WP19 (US2 AS2, A10: a preset item of another pack is a referrer)
   Scenario: An artifact another pack's preset names is not deleted, and the preset is named
@@ -405,7 +405,7 @@ Feature: One artifact or one registered relationship is removed from a pack
     When I GET "/packs/qa/artifacts/directive/D1"
     Then the response status is 200
     When I DELETE "/packs/qa/artifacts/directive/D3" with the header "If-Match": "*"
-    Then the response status is 204
+    Then the response status is 200
 
   # bound by: WP19 (US2 AS2, operator Q2: an artifact of the same pack that targets it is a referrer, one the same
   # request removes is not)
@@ -423,11 +423,11 @@ Feature: One artifact or one registered relationship is removed from a pack
     And the problem code is "artifact_referenced"
     And the field at "/violations/0/detail" contains "directive:D2"
     When I DELETE "/packs/qa/artifacts/directive/D2" with the remembered ETag
-    Then the response status is 204
+    Then the response status is 200
     When I GET "/packs/qa"
     And I remember the ETag
     And I DELETE "/packs/qa/artifacts/directive/D1" with the remembered ETag
-    Then the response status is 204
+    Then the response status is 200
 
   # bound by: WP19 (decision DM-01M6TR1KDAJ64GMJD6AYNZKT59: an artifact the author wrote into a graph document)
   Scenario: An artifact an author-written graph document names is not deleted, and no file is rewritten
@@ -449,7 +449,7 @@ Feature: One artifact or one registered relationship is removed from a pack
     When I GET "/packs/qa/artifacts/directive/D1"
     Then the response status is 200
     When I DELETE "/packs/qa/artifacts/directive/D3" with the header "If-Match": "*"
-    Then the response status is 204
+    Then the response status is 200
 
   # bound by: WP19 (US2 AS4's precondition half: 428 without If-Match, 412 with a stale one, each changing nothing)
   Scenario: A delete needs the pack revision: none is 428, a stale one is 412, the current one is accepted
@@ -464,7 +464,7 @@ Feature: One artifact or one registered relationship is removed from a pack
     When I GET "/packs/qa"
     And I remember the ETag
     And I DELETE "/packs/qa/artifacts/directive/D3" with the remembered ETag
-    Then the response status is 204
+    Then the response status is 200
     When I GET "/packs/qa/artifacts/directive/D3"
     Then the response status is 404
 
@@ -485,7 +485,7 @@ Feature: One artifact or one registered relationship is removed from a pack
     Then the response status is 200
     Given registration is switched on
     When I DELETE "/packs/qa/artifacts/directive/D3" with the header "If-Match": "*"
-    Then the response status is 204
+    Then the response status is 200
 
   # bound by: WP19 (US2 AS3: a registered edge is removed, in either orientation; the artifacts stay)
   Scenario Outline: A registered relationship is removed, whichever end the request names first
@@ -499,7 +499,7 @@ Feature: One artifact or one registered relationship is removed from a pack
     When I GET "/packs/qa"
     And I remember the ETag
     And I DELETE "/packs/qa/relationships?from=<from>&to=<to>" with the remembered ETag
-    Then the response status is 204
+    Then the response status is 200
     And the response header "ETag" appears once
     When I GET "/packs/qa/artifacts/directive/D1/references"
     Then the response status is 200
@@ -550,7 +550,7 @@ Feature: One artifact or one registered relationship is removed from a pack
     And I DELETE "/packs/qa/relationships?from=directive:D1&to=directive:D2&relation=in_tension_with" with the remembered ETag
     Then the response status is 400
     When I DELETE "/packs/qa/relationships?from=directive:D1&to=directive:D2&relation=tension" with the remembered ETag
-    Then the response status is 204
+    Then the response status is 200
     And the file "registered.graph.yaml" of the pack "qa" does not contain "relation: tension"
     And the file "registered.graph.yaml" of the pack "qa" contains "relation: requires"
     When I DELETE "/packs/qa/relationships?from=directive:D1&to=directive:D2&relation=tension" with the header "If-Match": "*"
@@ -591,7 +591,7 @@ Feature: One artifact or one registered relationship is removed from a pack
       """
     Then the response status is 201
     When I DELETE "/packs/qa/relationships?from=directive:D1&to=directive:D2&relation=requires" with the header "If-Match": "*"
-    Then the response status is 204
+    Then the response status is 200
     And the file "registered.graph.yaml" of the pack "qa" contains "relation: tension"
     And the file "registered.graph.yaml" of the pack "qa" does not contain "relation: requires"
 
@@ -617,7 +617,7 @@ Feature: One artifact or one registered relationship is removed from a pack
     And the field at "/detail" contains "relation parameter"
     And the file "registered.graph.yaml" of the pack "qa" contains "relation: tension"
     When I DELETE "/packs/qa/relationships?from=directive:D1&to=directive:D2&relation=tension" with the header "If-Match": "*"
-    Then the response status is 204
+    Then the response status is 200
     And the file "registered.graph.yaml" of the pack "qa" does not contain "relation: tension"
 
   Scenario: The old spelling in_tension_with is an unknown relation type, and nothing is written
@@ -785,7 +785,7 @@ Feature: One artifact or one registered relationship is removed from a pack
       """
     Then the response status is 201
     When I DELETE "/packs/qa/relationships?from=directive:D1&to=directive:D2" with the header "If-Match": "*"
-    Then the response status is 204
+    Then the response status is 200
 
   # bound by: WP19 (a relationship DELETE needs the revision too, and a pair with no edge is 404)
   Scenario: A relationship delete needs the pack revision, and a pair with no edge is not found
@@ -854,7 +854,7 @@ Feature: One artifact or one registered relationship is removed from a pack
     When I DELETE "/activations/a-1" with the header "If-Match": "*"
     Then the response status is 204
     When I DELETE "/packs/qa/relationships?from=directive:D2&to=directive:D3" with the header "If-Match": "*"
-    Then the response status is 204
+    Then the response status is 200
 
   # The control of the scenario above (squad finding Q5): the strict 422 pins a closure that was already broken, so it
   # holds only when the broken closure is one the pack belongs to. This activation lists the one pack "rival" and not
@@ -924,7 +924,7 @@ Feature: One artifact or one registered relationship is removed from a pack
           range: '>=1.0'
       """
     When I DELETE "/packs/qa/relationships?from=directive:D2&to=directive:D3" with the header "If-Match": "*"
-    Then the response status is 204
+    Then the response status is 200
 
   # FR-005 (operator ruling DM-01M7B1YH1GF15RD0G4ZPSA8KW9): a substep's delegation candidate needs a scope edge from its
   # step's action, so the last such edge is not removed while the substep delegates to the candidate, and nothing is
@@ -982,7 +982,7 @@ Feature: One artifact or one registered relationship is removed from a pack
     When I GET "/info"
     Then the field "sourceFingerprint" of the response body is the remembered one
     When I DELETE "/packs/qa/relationships?from=action:rx/a&to=directive:D2" with the header "If-Match": "*"
-    Then the response status is 204
+    Then the response status is 200
 
   # #605 (operator ruling of 2026-11-18): a removal is judged on the whole pack it leaves, with the registration's full
   # read. A step enhancement needs exactly one enhances edge, so deleting its only one, held in registered.graph.yaml, is
@@ -1092,7 +1092,7 @@ Feature: One artifact or one registered relationship is removed from a pack
     When I GET "/info"
     Then the field "sourceFingerprint" of the response body is the remembered one
     When I DELETE "/packs/enhancer/relationships?from=directive:D1&to=directive:D2" with the header "If-Match": "*"
-    Then the response status is 204
+    Then the response status is 200
 
   # bound by: the landing fix pass of slice F (operator ruling DM-01M7DTNBMQ6Y88RKJWD3ZFH6G6)
   Scenario: A mission type whose substeps delegate is removed with its step links and its scope edges
@@ -1150,7 +1150,7 @@ Feature: One artifact or one registered relationship is removed from a pack
     When I GET "/packs/qa"
     And I remember the ETag
     And I DELETE "/packs/qa/artifacts/mission_type/rx" with the remembered ETag
-    Then the response status is 204
+    Then the response status is 200
     And the pack "qa" holds no file "missions/rx/rx.mission-type.yaml"
     And the file "mission_type.graph.yaml" of the pack "qa" does not contain "action:rx"
     And the file "mission_type.graph.yaml" of the pack "qa" does not contain "mission_type:rx"
@@ -1225,7 +1225,7 @@ Feature: One artifact or one registered relationship is removed from a pack
     When I GET "/packs/qa"
     And I remember the ETag
     And I DELETE "/packs/qa/artifacts/mission_type/rx" with the remembered ETag
-    Then the response status is 204
+    Then the response status is 200
     And the pack "qa" holds no file "missions/rx/rx.mission-type.yaml"
     And the file "registered.graph.yaml" of the pack "qa" does not contain "action:rx"
     And the file "registered.graph.yaml" of the pack "qa" contains "directive:D2"

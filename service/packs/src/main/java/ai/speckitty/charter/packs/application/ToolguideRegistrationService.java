@@ -9,6 +9,7 @@ import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.kernel.transport.PreconditionException;
 import ai.speckitty.charter.kernel.validation.ConstraintBreachException;
 import ai.speckitty.charter.packs.domain.Guide;
+import ai.speckitty.charter.packs.domain.ImpactCheck;
 import ai.speckitty.charter.packs.domain.MutabilityCheck;
 import ai.speckitty.charter.packs.domain.Pack;
 import ai.speckitty.charter.packs.domain.PackRepository;
@@ -119,8 +120,11 @@ public final class ToolguideRegistrationService {
      * @param created {@code true} when the write created a net-new toolguide, {@code false} when it replaced one
      * @param target the registered toolguide's URN
      * @param toolguide the registered toolguide, with the guide that was stored
+     * @param notices what the write changed of the floor, the locks and the activations in force, judged as a
+     *     registration's notices are (ADR-0093)
      */
-    public record Registered(PackRevision revision, boolean created, Urn target, Toolguide toolguide) {}
+    public record Registered(
+            PackRevision revision, boolean created, Urn target, Toolguide toolguide, ImpactCheck.Notices notices) {}
 
     /**
      * Registers a toolguide into the pack (POST create or PUT create-or-replace). The refusals that need no guide are
@@ -178,9 +182,9 @@ public final class ToolguideRegistrationService {
             Pack current = admitted(pack, toolguide.id(), replace, ifMatch);
             boolean exists = exists(current, toolguide.id());
             Pack mutated = revalidated(current, toolguide);
-            PackRevision revision =
+            PackWriteStore.Committed committed =
                     writeStore.commit(pack, ifMatch, PackWriteStore.Change.artifact(mutated, toolguide));
-            return new Registered(revision, !exists, toolguide.urn(), toolguide);
+            return new Registered(committed.revision(), !exists, toolguide.urn(), toolguide, committed.notices());
         });
     }
 

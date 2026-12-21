@@ -6,7 +6,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Port: what the registration impact check asks of the activations slice (IC-15, FR-025, FR-027). {@code packs} declares
+ * Port: what the impact check of a pack write asks of the activations slice (IC-15, FR-025, FR-027). {@code packs} declares
  * it and {@code activations.infra} implements it, so the dependency keeps its direction (C-002).
  */
 @FunctionalInterface
@@ -63,24 +63,24 @@ public interface ActivationImpact {
     }
 
     /**
-     * Tells the activations slice that a registration was stored and what it did to the floor and the locks. Called after
+     * Tells the activations slice that a write was stored and what it did to the floor and the locks. Called after
      * the commit, under the locks. The default does nothing, and the activations slice has nothing to add: the
      * activations whose in-force set changed were named before the commit, by {@link #activationsAffected}.
      *
      * @param packId the name the pack is stored under
-     * @param notices the floor and lock changes of the registration
+     * @param notices the floor and lock changes of the write
      */
     default void registered(String packId, ImpactCheck.Notices notices) {}
 
     /**
-     * The closure of one root set, before and after the registration being judged, as the impact check composed it.
+     * The closure of one root set, before and after the write being judged, as the impact check composed it.
      *
      * @param before the closure before the write; empty when it did not exist or cannot be composed
      * @param after the closure with the write in place
      */
     record ClosureChange(Optional<ClosureView> before, ClosureView after) {}
 
-    /** The closures a registration joins, by the root set of an activation. */
+    /** The closures a write joins, by the root set of an activation. */
     @FunctionalInterface
     interface ClosureChanges {
 
@@ -88,18 +88,19 @@ public interface ActivationImpact {
          * The closure an activation's root set composes, before and after.
          *
          * @param roots the activation's {@code packs} as configured identifiers in the order written
-         * @return the closure; empty when it does not hold the written pack (the activation is none of the registration's
+         * @return the closure; empty when it does not hold the written pack (the activation is none of the write's
          *     concern) or when its roots cannot be composed
          */
         Optional<ClosureChange> of(List<String> roots);
     }
 
     /**
-     * The ids of the stored activations whose in-force set the registration changes (FR-027, B4): those whose closure
+     * The ids of the stored activations whose in-force set the write changes (FR-027, B4): those whose closure
      * holds the written pack and whose set of artifacts in force differs between the two closures. Called by the impact
-     * check of a whole-pack registration, before the commit and under the locks, with the closures it composed anyway.
+     * check of a write (a whole-pack registration, a per-artifact or relationship write, or the removal of one), before
+     * the commit and under the locks, with the closures it composed anyway.
      *
-     * @param closures the closures the registration joins
+     * @param closures the closures the write joins
      * @return the activation ids, sorted and without a duplicate; the default names none
      */
     default List<String> activationsAffected(ClosureChanges closures) {
