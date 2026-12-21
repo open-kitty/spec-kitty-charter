@@ -86,16 +86,16 @@ pre-merge review, as ADR-0093's were.
 
 | # | Call | Decides | Answer |
 |---|---|---|---|
-| DC1 | `getPack` and `getPackDocument` serve every configured pack | Dispatcher | Recommended (a); awaiting approval |
+| DC1 | `getPack` and `getPackDocument` serve every configured pack | Operator | **Decided:** accepted ("Proceed with S1") |
 | DC2 | The registration result loses `level` | Operator | **Decided:** removed (R8.2) |
-| DC3 | One `### Breaking` and one `### Changed` fragment, one release changelog entry | Dispatcher | Recommended (a); awaiting approval |
+| DC3 | One `### Breaking` and one `### Changed` fragment, one release changelog entry | Operator | **Decided:** accepted ("Proceed with S1") |
 | DC4 | Keep ADR-0065 D3's identity clauses: a replace keeps the level and the `pack_id`; one writable root | Architect | **Decided:** accepted; a question raised (§5.1) |
 | DC5 | Keep the three storage refusal codes | Operator | **Decided:** accepted |
-| DC6 | ADR-0094 records the retirement; notes on ADR-0065, ADR-0081, ADR-0093 | Dispatcher | Recommended (a); awaiting approval |
+| DC6 | ADR-0094 records the retirement; notes on ADR-0065, ADR-0081, ADR-0093 | Operator | **Decided:** accepted ("Proceed with S1") |
 | DC7 | The read-only guarantee kept is the storage check only; the Charter-mediated read-only offering stays open | Architect | **Decided:** accepted, option (d) |
 | DC8 | The guides describe registering the foundation packs; the next candidate's qualification covers it | Operator | **Decided:** accepted, worded per R8.3 |
 | DC9 | Close #773, re-pointing its references to Wayfinder's open decisions | Operator | **Decided:** accepted |
-| DC10 | Rewrite the #818 scenarios as positive controls; add the journeys and the storage-check tests | Dispatcher | Recommended (a); awaiting approval |
+| DC10 | Rewrite the #818 scenarios as positive controls; add the journeys and the storage-check tests | Operator | **Decided:** accepted ("Proceed with S1") |
 | DC11 | The Operator acknowledges superseding `DM-01M6R1GQYFZ6Q6DFSWNDVTE9X1` and rule G1 | Operator | **Decided:** accepted |
 | DC12 | A downstream lock over another pack's artifact does not freeze the source pack's copy (§4) | Architect | **Decided:** accepted |
 
@@ -492,7 +492,9 @@ moved lines; the new scenario file; DC4's question (§5.1).
   Record the contract change appropriately." `PackRegistration.level` is removed (`### Breaking`). The widening the
   design recommended is not taken.
 
-**Awaiting the dispatcher** (recommended as below; recorded as Charter's calls and open review items):
+**Accepted by the Operator's "Proceed with S1"** (2026-12-21, in the Forward Bearings charter session; relayed by the
+dispatcher). The dispatcher had presented every S1 call, these four as recommended below; the same message gave the
+DC2 ruling and the wording ruling. They stay open review items:
 
 - **DC1 (a).** `getPack` and `getPackDocument` serve every configured pack (D3 names "access").
 - **DC3 (a).** One `### Breaking` and one `### Changed` fragment, one release changelog entry.

@@ -24,9 +24,8 @@ no other tier (R8.4).
 | WP02 | The reads and the journeys | WP01 (the removed member, the shared mapper) |
 | WP03 | Records and docs | WP01, WP02, for their final wording |
 
-**Before implementation.** DC1, DC3, DC6 and DC10 are Charter's calls, written here as recommended and awaiting the
-dispatcher's approval (design §11). The WPs implement them as recommended; if the dispatcher answers otherwise, amend
-the affected WP before it is claimed. DC4's question (design §5.1) is raised for S2 and does not change WP01: the
+**Before implementation.** DC1, DC3, DC6 and DC10 are Charter's calls, written here as recommended; the Operator
+accepted them with "Proceed with S1" (design §11). The WPs implement them as recommended. DC4's question (design §5.1) is raised for S2 and does not change WP01: the
 replace's level clause stays.
 
 The owned files are disjoint. Each WP lands with every test it touches green; no transient red is accepted.
