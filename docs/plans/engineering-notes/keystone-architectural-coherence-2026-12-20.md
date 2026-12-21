@@ -1036,9 +1036,10 @@ main at `40c66b7e1`.
   `.kittify/evidence/01MABHPG6NFSV28P73QN89GMMH/synthesis.md`).
 - **a1, a3, a5 and a8** are the Architect's answers 1, 3, 5 and 8 of 21 December
   (`docs/context/architect-answers-2026-12-21-keystone-reconciliation.md` in the same PR).
-- **Dialog Q1 to Q9** are the Architect's answers of 21 December to nine questions Charter put, given in question
-  dialogs in the Custodian Lab dispatcher session and relayed by the dispatcher (**Relayed**). They are not the
-  handover's Q1 to Q8.
+- **Dialog Q1 to Q9** are the answers of 21 December to nine questions Charter put, given in question dialogs in the
+  Custodian Lab dispatcher session and relayed by the dispatcher (**Relayed**). They are the Architect's, except three:
+  Q1 (extendable deactivation) is Charter's own resolution, and Q4 (the authored-against form) and the notice
+  mechanism of Q8 are Charter's calls. They are not the handover's Q1 to Q8.
 
 ### What is now decided
 
@@ -1049,8 +1050,8 @@ main at `40c66b7e1`.
 | D5 | Retire the universal one-relationship-per-pair rule, with no one-per-direction rule in its place. A cardinality, symmetry or acyclicity rule needs a reason in the relationship's own meaning | Decided |
 | D6 | No five-value statement-authority taxonomy (#516) at present | Decided |
 | D9 | Project-authored material enters through ordinary registration and activation; no synthesizer, special project-pack representation, translation or migration for 4.0.0 | Decided |
-| A | "The winner is the holder that builds on every other holder (depends_on ∪ parent_pack), subject to inherited integrity." Unordered holders are a contest, settled only by an `overrides` entry from a common dependent. Incomparable settlers are refused. No depth or order tie-breaks. Level ordering is removed | Decided |
-| B | The required-presence floor is the union of the preset copies. It ends the `parent_pack` relaxation of decision `01M6ZCXAJ9MTTF9XJSR89F3NYG`, which is superseded. Refined by dialog Q5 and Q6, "Dependency order; applied only": dependency order decides which copy's selection applies, settled through `overrides` only when a journey needs it, and the union covers only the presets the activation applied | Decided; refinement Relayed |
+| A | "The winner is the holder that builds on every other holder (depends_on ∪ parent_pack), subject to inherited integrity." Unordered holders are a contest, settled only by an `overrides` entry from a common dependent; incomparable holders with no settling override are refused. No depth or order tie-breaks. Level ordering is removed | Decided |
+| B | The required-presence floor is the union of the preset copies. It ends the `parent_pack` relaxation of decision `01M6ZCXAJ9MTTF9XJSR89F3NYG`, which is superseded. Refined by dialog Q5 and Q6, "Dependency order; applied only": dependency order decides which copy's selection applies, and the union covers only the presets the activation applied. Charter's call, not in the answer: settling a preset contest through `overrides` waits until a journey needs it | Decided; refinement Relayed |
 | C | A pack read derives "modified since registered" (`registrationState`); `requireNewer` accepts restoring the matching release; granular writes return notices; ADR-0081 d9 is amended. Being built by Mission `pack-modified-since-registered-01MABJMV` (ADR-0093 to come). This page does not restate its design | Decided |
 | a1, dialog Q2 | A whole replacement is an explicit override naming its target and the version it was authored against. A bare same-id redefinition is refused, with the same compose refusal as a5 and no new shape | Decided; Q2 Relayed |
 | a5 | When two `overrides` entries settle one contest, the one that builds on the other wins; if neither does, the composition is refused and surfaced until a common dependent settles it | Decided |
@@ -1072,7 +1073,7 @@ main at `40c66b7e1`.
 | D6 | Answered by D6. #516 is closed (see "Issues" below) |
 | D7, D8 | Answered by D7 and D8. K13 is read with them; nothing in this follow-up changes Charter for them |
 | D9 | Answered by D9. #452 is reframed (see "Issues" below) |
-| D10 | Partly. Its second half (may unreleased content keep a released `pack_version`) is answered on read by ruling C: a modified pack shows as modified. Whether release archives are the canonical channel stays open, with #773's proof (dialog Q7) |
+| D10 | Open, partly informed. Ruling C bears on its second half (may unreleased content keep a released `pack_version`): a modified pack shows as modified on read. Neither half is decided; whether release archives are the canonical channel stays open, with #773's proof (dialog Q7) |
 | D11 | ADR-0022 D6 and the charter's text: done in this pass. Accepting ADR-0091 stays the Operator's |
 | D12 | Answered by Q1, A, a1 and a5. The combination rule is dependency specificity under authored integrity, with whole replacement only by explicit override. Realized in S2 |
 | D13 | Open, unchanged. The handover asks that it be checked against the rulings, not assumed resolved |
@@ -1139,7 +1140,7 @@ Waiting ────────────── #773's proof of the upstream 
   - ADR-0081's read-only location check is a storage concern and stays.
 - **S2. A, B, a1 and a5 as one breaking change.** a1 changes the `overrides` shape that A's settlement reads, and a5
   is A's settler rule. Landing A first and a1 later would break the descriptor twice and need a transitional same-id
-  rule, which Q5 allows only by demonstrated necessity. Contents:
+  rule that nothing calls for. Contents:
   1. Remove level ordering: `levelWinners`, the level filter in `isDistribution`, and the other places listed above.
      `LayerOverrideSide.level` leaves the contract.
   2. Retire `LEVEL_VIOLATION` (ADR-0048 d7) and the `pack_level`-with-`depends_on` requirement.
@@ -1148,7 +1149,8 @@ Waiting ────────────── #773's proof of the upstream 
   4. `overrides` names its target and the version it was authored against (a1), as a version label against the ULID
      `pack_id` (dialog Q3, Q4). A bare same-id redefinition is refused with the compose refusal of a5.
   5. The floor is the union of the applied presets' copies (B, dialog Q6). Which copy's selection applies follows
-     dependency order (dialog Q5); settling a preset contest through `overrides` waits for a journey that needs it.
+     dependency order (dialog Q5). Charter's call: settling a preset contest through `overrides` waits for a journey
+     that needs it.
   6. Supersede the records the table assigns to S2. Rewrite C15, C17, C18, C21, C29, C31 and C34 and the
      `PackRegistrationNotices` floor text.
   7. Fixtures, example packs and contract examples change with the model ("Tests and examples carry only the canonical
@@ -1174,8 +1176,10 @@ Waiting ────────────── #773's proof of the upstream 
   a fourth `registrationState` value.
 - **Gaps 4 and 5:** pins, retained revisions and ranges (ADR-0085), and removal by a derived pack (ADR-0030 d7). Taken
   on demand, when a journey needs them.
-- **§9 D10's first half, D13 and D14.**
-- **#826:** a 4.0.0 target, not a release condition (a3).
+- **§9 D10, D13 and D14.**
+
+Issue #826 is closed, delivered by #831. Under a3, its contract carrying the requirement kinds is a 4.0.0 target, not a
+release condition.
 
 ### Issues
 

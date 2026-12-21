@@ -22,8 +22,7 @@ audience:
   Each released contract is authoritative for that release. Consumers adopt a release through the generated client,
   and a qualified released candidate may serve Core's present release. 1.0.0 is still the Operator's call, but it no
   longer waits on a switched route.
-- **The charter** drops the core oracle and the core-compatibility clauses that were to return at incorporation. The
-  Operator accepts this text at merge.
+- **The charter** drops the core oracle and the core-compatibility clauses that were to return at incorporation.
 - **Records the rulings overtake** carry dated notes and keep describing what the service does until the behavior
   changes:
   - the level ordering and the settler rule (ADR-0048, ADR-0053, the resolution model, C15, C17, C18, C21 and C34);

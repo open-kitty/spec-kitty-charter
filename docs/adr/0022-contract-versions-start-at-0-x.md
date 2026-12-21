@@ -30,8 +30,9 @@ audience:
 
 ## Status
 
-**Accepted** — 2026-10-27 (provisional since 2026-10-24), proposed 2026-10-20 and merged with #123. Decider: Stijn Dejongh (operator). Decision D1 is **(ruled)**;
-the others are **(default)** and stand as decided until revisited. D1 and D2 are built (#129).
+**Accepted** — 2026-10-27 (provisional since 2026-10-24), proposed 2026-10-20 and merged with #123. Decider: Stijn Dejongh (operator). Decision D1 is **(ruled)**,
+and D6 is **(ruled)** since 2026-12-21 on the Architect's answer "Amend D6" (see the amendment below); the others are
+**(default)** and stand as decided until revisited. D1 and D2 are built (#129).
 It is ratified as of 2026-10-27.
 
 This record amends:
@@ -54,7 +55,8 @@ handover of 21 December, recorded in Wayfinder PR #123). D1 holds that Charter o
 contract for each release, that consumers adopt supported releases through instruments such as generated clients, and
 that "A qualified released Charter RC may satisfy the present Core release journey". The replaced D6 tied 1.0.0 to
 the first route switched to the service and to the 4.x cutover, both of which belonged to the proxy that ADR-0021
-retired on 2026-12-12. The other decisions are unchanged. The follow-up is recorded in
+retired on 2026-12-12. D6's evidence list keeps its items that D1 does not overtake; only the proxy item is replaced
+by a consumer's adoption of a released contract. The other decisions are unchanged. The follow-up is recorded in
 [Operation Keystone, section 15](/plans/engineering-notes/keystone-architectural-coherence-2026-12-20/#15-addendum-the-keystone-rulings-of-20-and-21-december-and-the-follow-up-sequence).
 
 ## Context
@@ -152,6 +154,8 @@ exists for.
 - **1.0.0 is minted on the operator's call**, when the contract is judged stable. The evidence the call should rest
   on:
   - a consumer has adopted a released contract through its generated client;
+  - the cutover read inventory (#94) is decided, and each read is in the contract or excluded;
+  - the activation set (ADR-0020) and the hosted-first reshape are in the contract;
   - the last two minors held no `### Breaking` subsection;
   - the open questions that ADR-0019 and ADR-0020 leave for "before 1.0.0" are ruled.
 
@@ -225,7 +229,7 @@ How the decisions above read while that holds:
   coming at the latest before the first final release becomes a baseline under D2, and when D3's handshake has a
   client.
 
-The text above this note is unchanged.
+The text above this note is unchanged, except D6, which was replaced on 2026-12-21.
 
 ## Consequences
 
@@ -248,9 +252,8 @@ The text above this note is unchanged.
 
 ### Risks
 
-- **0.x becomes permanent.** Mitigation: each release's contract is authoritative for that release (D6), so a
-  consumer pins a release rather than waiting, and the stronger commitment comes before the first final release
-  becomes a baseline (note of 2026-12-12).
+- **0.x becomes permanent.** Mitigation: D6's evidence list makes the operator's call reviewable, and the stronger
+  compatibility commitment is due before the first final release becomes a baseline (note of 2026-12-12).
 - **A breaking minor surprises core.** Mitigation: the `### Breaking` subsection names the seam
   change, and the handshake refuses a mismatched minor instead of answering with a different
   shape.
