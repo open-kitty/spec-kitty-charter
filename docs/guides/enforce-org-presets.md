@@ -2,7 +2,7 @@
 title: Enforce presets on an organization's projects
 description: "How an org pack puts artifacts in force for every project with a governing preset and locks them with policy.yaml, and how to convert an org-charter.yaml."
 doc_status: draft
-updated: 2026-11-12T00:00:00Z
+updated: 2026-12-21T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -36,7 +36,8 @@ The pack's other faults show only once the key is removed. There is no fallback 
 | You want | Write | The service answers |
 |---|---|---|
 | An artifact always in force for every project whose closure holds the pack | A **governing preset**: an item with `must_have: true` in `presets/<id>.yaml` | The item is on the closure's **required floor**: it is in force, and a deactivation of it is `409 artifact_required`, naming the requiring pack in `requiredBy` |
-| An artifact (or a whole kind) no project may change or deactivate | `policy.yaml` with level `locked` (or `extendable`, which still allows extending) | A deactivation of a locked artifact is `409 artifact_locked`; any write to it (replace, extend or relate) is `409 governance_policy_violation` |
+| An artifact (or a whole kind) no project may change or deactivate | `policy.yaml` with level `locked` | A deactivation of a locked artifact is `409 artifact_locked`; any write to it (replace, extend or relate) is `409 governance_policy_violation` |
+| An artifact (or a whole kind) no pack may replace, but others may extend | `policy.yaml` with level `extendable` | A replace is `409 governance_policy_violation`; extending and relating are allowed, and a project may still deactivate it ([ADR-0012](/adr/0012-pack-mutability-policy/) decision 1, as annotated) |
 | A one-step way for a project to select a set | Any preset, governing or not | `PUT /activations/{activationId}/presets/{presetId}` selects its items |
 
 A preset with at least one must-have item is a governing preset; one with none is a convenience preset. Nothing else
