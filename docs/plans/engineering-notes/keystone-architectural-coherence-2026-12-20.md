@@ -1140,9 +1140,10 @@ Waiting ────────────── the proof of the upstream rel
   - ADR-0081's read-only location check is a storage concern and stays.
   - *Done 2026-12-21, Mission `built-in-pack-registers-ordinarily-01MACS5A`
     ([ADR-0094](/adr/0094-the-pack-level-decides-no-write-registration-or-read/)).* `ReadOnlyLevel` is retired with
-    ADR-0065 D3's read-only rule; the level decides no write, registration or read; the registration result answers no
-    level (the Operator's DC2); the foundation packs register as ordinary packs; a pack domain linked out of the
-    configuration root is read-only on the create and the removal too. The Operator's direction of 2026-12-21 ("The
+    ADR-0065 D3's read-only rule; the level no longer decides access (no registration, write, removal or read is
+    refused because a pack declares a level); the registration result answers no level (the Operator's DC2); the
+    foundation packs register as ordinary packs; a pack domain linked out of the configuration root is read-only on the
+    create and the removal too. The Operator's direction of 2026-12-21 ("The
     entire pack-level concept is being retired as a driver of domain behaviour") widens S2: the level's remaining
     uses, ADR-0065 D3's kept identity clause among them (ADR-0094 decision 3), are S2's. S2's ADR is ADR-0095.
 - **S2. A, B, a1 and a5 as one breaking change.** a1 changes the `overrides` shape that A's settlement reads, and a5

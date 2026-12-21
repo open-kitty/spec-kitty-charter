@@ -1,6 +1,6 @@
 ---
-title: "ADR-0094: The pack level decides no write, registration or read"
-description: "Accepted (ruling C, Keystone D3, the Operator's rulings); DC1–DC12 open review items. No write, registration or read refuses a pack for the class it declares."
+title: "ADR-0094: The pack level no longer decides access"
+description: "Accepted. No registration, write, removal or read is refused for a declared level; until S2 a replace keeps its level (DC4) and composition refuses pack_level_violation."
 doc_status: active
 updated: 2026-12-21T00:00:00Z
 decision_status: Accepted
@@ -28,7 +28,7 @@ audience:
 
 <!-- cspell:ignore authorised authorisation organisational artefacts behaviour writability -- verbatim quotations of the rulings, in British English -->
 
-# ADR-0094: The pack level decides no write, registration or read
+# ADR-0094: The pack level no longer decides access
 
 ## Status
 
@@ -147,11 +147,13 @@ Operator's is Decision Moment `01MACWGY5F0TA3R54GYN1ZJX48` ("Accept DC11, DC5, D
 
 ## Decision
 
-1. **The level decides no write, registration or read.** `ReadOnlyLevel` and its three calls are deleted: the
-   registration's identity step, the pack removal and the mutability check. `getPack` and `getPackDocument` serve
-   every configured pack (DC1). Every pack is registered, replaced, written per artifact or relationship, removed and
-   read by the same rules, the foundation packs included. Nothing keyed on the level or on another tier takes the
-   guard's place (R8.4).
+1. **The level no longer decides access.** No registration, write, removal or read is refused because a pack declares
+   a level. `ReadOnlyLevel` and its three calls are deleted: the registration's identity step, the pack removal and
+   the mutability check. `getPack` and `getPackDocument` serve every configured pack (DC1). Every pack is registered,
+   replaced, written per artifact or relationship, removed and read by the same rules, the foundation packs included.
+   Nothing keyed on the level or on another tier takes the guard's place (R8.4). Two level rules remain until S2
+   (Open): a replace may not change its declared level (decision 3, DC4), and the composition still refuses
+   `pack_level_violation`.
 2. **The registration result answers no level (DC2).** `PackRegistration.level` is removed from the contract, the
    mapper and the records that carried it only for it. No replacement member is offered. A consumer that needs the
    level a pack declares reads its descriptor, or `OfferingPack.level`, for as long as those carry it (S2).

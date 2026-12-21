@@ -1,6 +1,8 @@
 ### Changed
 
-- The level a pack declares decides no registration, write, removal or read (ADR-0094; #773). A pack that declares
+- The level a pack declares no longer decides access: no registration, write, removal or read is refused because a
+  pack declares a level (ADR-0094; #773). Two level rules remain until S2: a replace may not change its declared level
+  (`422`, ADR-0094's DC4), and the composition still refuses `pack_level_violation`. A pack that declares
   `pack_level: built-in` was refused `409 registration_conflict` by 14 operations, and `404 pack_not_found` by two
   reads; each now answers it as any pack. The foundation packs are ordinary packs that are published and recommended
   for initial provisioning, and they are registered, written, removed and read as any pack. No refusal code is added

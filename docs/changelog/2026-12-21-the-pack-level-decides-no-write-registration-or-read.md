@@ -1,6 +1,6 @@
 ---
 okf_version: "0.2"
-title: The pack level decides no write, registration or read
+title: The pack level no longer decides access
 description: The foundation packs register, change, are removed and are read as any pack; the registration result answers no level; a linked-out pack domain is read-only on every write.
 doc_status: active
 updated: 2026-12-21T00:00:00Z
@@ -22,7 +22,7 @@ audience:
     guidance_text: Read this for why a pack that declares pack_level built-in is now registered and written like any pack.
 ---
 
-# 2026-12-21 — The pack level decides no write, registration or read
+# 2026-12-21 — The pack level no longer decides access
 
 **A pack that declared `pack_level: built-in` could not be registered, written, removed or read through the service,
 so the foundation packs could only be placed as files.** Ruling C and the Operator's direction ("A pack is a pack")
