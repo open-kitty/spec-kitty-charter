@@ -80,7 +80,8 @@ same file. The generated glossary pages carry it too
 ([doc-kitty #150](https://github.com/open-kitty/doc-kitty/issues/150)); edit
 `site/.contextive/definitions.yaml` instead (see [Glossary](#glossary)).
 
-`llms.txt` lists every operation in the charter OpenAPI contract and advertises the generic
+`llms.txt` opens with a note that the site documents `main`, not a release
+(`site/src/llms-preamble.md`). It lists every operation in the charter OpenAPI contract and advertises the generic
 `doc-kitty-mcp --site …` command, naming the `@open-kitty/doc-kitty-mcp` package on GitHub Packages and
 linking the steps to build it from source. That MCP server is a client-side stdio process that reads the
 published artifacts; the docsite neither deploys nor requires a separate MCP service. The
