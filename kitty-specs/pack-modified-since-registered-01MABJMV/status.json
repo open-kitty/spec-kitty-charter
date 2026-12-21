@@ -1,0 +1,162 @@
+{
+  "event_count": 46,
+  "last_event_id": "01MAC3NRGDARZT69B7YSWH6YRQ",
+  "materialized_at": "2026-12-21T10:52:05.517969+00:00",
+  "mission_number": "32",
+  "mission_slug": "pack-modified-since-registered-01MABJMV",
+  "mission_type": "software-dev",
+  "schema_version": 2,
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 4,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "merge",
+      "agent": "claude::reviewer-renata",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude::java-jenny",
+      "lane": "done",
+      "last_event_id": "01MAC3NHFG9TPMZCP1VZ28EHP2",
+      "last_transition_at": "2026-12-21T10:51:58.320728+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Registration state on every pack read; tests and scenarios green",
+        "Cycle 1 fixed: M1 test, L1 recorded, L2 prose, NIT",
+        "Cycle 2: M1 test kills the mutant, L1 recorded in design 3.2, L2 and NIT fixed"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "kitty-specs/pack-modified-since-registered-01MABJMV/tasks/WP01-registration-state-on-read/review-cycle-2.md",
+        "reference": "review-cycle://pack-modified-since-registered-01MABJMV/WP01-registration-state-on-read/review-cycle-2.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 8875,
+      "shell_pid_created_at": "1797843195.5",
+      "subtasks": {
+        "T001": "done",
+        "T002": "done",
+        "T003": "done",
+        "T004": "done",
+        "T005": "done",
+        "T006": "done"
+      }
+    },
+    "WP02": {
+      "actor": "merge",
+      "agent": "claude::reviewer-renata",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude::java-jenny",
+      "lane": "done",
+      "last_event_id": "01MAC3NNY4395JABJ6C0YMDZHQ",
+      "last_transition_at": "2026-12-21T10:52:02.885023+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Canonical heal at the three sites (commitEdited before rename.swap, skipped without a writable root; HistoryWrite.stage; removeWhole) with a raw fallback; restore skips requireNewer at both sites; Changed fragment, restore-the-registered-release.feature, packs_packId.yaml prose. Commits 10e32625d, 4d3ab4372.",
+        "Approved: no HIGH/MEDIUM. Fold before merge: LOW undocumented/untested unreadable-history 500 orderings; NITs (infra->application static, comment wrap, tag fragment class).",
+        "Fold review LOW and NITs",
+        "Folds 0281fcc2a d1025382f",
+        "Delta review passed (0281fcc2a, d1025382f): both new unreadable-history tests pin 500 pack_unreadable with nothing written; PackCanonicalForm is a behaviour-preserving extraction of canonicalize (no callers left), HexagonalArchitectureTest 100/100; fragment and deletePack/PUT prose state the refusals; design 6.1/6.2/13 agree. NIT: packs_packId.yaml:48 new line is 136 chars, unwrapped."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "reference": "auto-approval:WP02:20261221",
+        "reviewer": "Claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 28980,
+      "shell_pid_created_at": "1797849084.27",
+      "subtasks": {
+        "T007": "done",
+        "T008": "done",
+        "T009": "done",
+        "T010": "done",
+        "T011": "done"
+      }
+    },
+    "WP03": {
+      "actor": "merge",
+      "agent": "claude::reviewer-renata",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude::java-jenny",
+      "lane": "done",
+      "last_event_id": "01MAC3NKRFEBP81Y369KD64ZZF",
+      "last_transition_at": "2026-12-21T10:52:00.655446+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Notices on granular writes; DELETEs answer 200 PackContentRemoved",
+        "Changes requested: M1 PUT-path notices untested",
+        "Review cycle 1 fixed: M1, L1, L2, NITs",
+        "Cycle 2 passed: M1, L1, L2, NITs fixed; full contract suite green"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "kitty-specs/pack-modified-since-registered-01MABJMV/tasks/WP03-granular-write-notices/review-cycle-2.md",
+        "reference": "review-cycle://pack-modified-since-registered-01MABJMV/WP03-granular-write-notices/review-cycle-2.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 15937,
+      "shell_pid_created_at": "1797840587.47",
+      "subtasks": {
+        "T012": "done",
+        "T013": "done",
+        "T014": "done",
+        "T015": "done",
+        "T016": "done",
+        "T017": "done"
+      }
+    },
+    "WP04": {
+      "actor": "merge",
+      "agent": "claude::reviewer-renata",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude::curator-carla",
+      "lane": "done",
+      "last_event_id": "01MAC3NRGDARZT69B7YSWH6YRQ",
+      "last_transition_at": "2026-12-21T10:52:05.517969+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "ADR-0093 (R1-R5 ruled; DC1-DC7 open review items; DM supersession; hypermedia rule; registrationState wording fixes a1 and comparator), ADR-0081/0065/0012 amendments, MutabilityLevel javadoc, DIV-602, guides, changelog; unreadable-history 500 contract prose and two SC-004 records outside owned_files, justified in commit 574a46dac. Docs checks, cspell, markdownlint, :contracts:check, :packs:compileJava/checkstyleMain/spotlessCheck, DivergenceRegisterTest pass.",
+        "Review passed, no HIGH/MEDIUM. Attribution (R1-R5 Architect; DC1-DC7 Operator, open review items; DM supersession on ADR-0065 D4 incl. activations sentence; gap 6 credited to Charter under ruling C's order), the three registrationState wording points, the hypermedia rule and LinkChecks exemption verified. LOW: ADR-0093:142-143 says WP03's review 'ruled' - a reviewer finds, it does not rule. NITs: ADR-0093 Status never names ruling C while ADR-0012:101 and composition rules:936 do; compose-packs.md:332 says 'the registration is refused' though an identical re-send answers unchanged; per-artifact POST/PUT path prose omits the baseline/500 that putPackRelationship states (OfferingUnreadable covers it). Docs checks 8/8, markdownlint 0, cspell no new words in changed lines, contracts:check, DivergenceRegisterTest 3/3."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "kitty-specs/pack-modified-since-registered-01MABJMV/tasks/WP04-records-and-docs/review-cycle-1.md",
+        "reference": "review-cycle://pack-modified-since-registered-01MABJMV/WP04-records-and-docs/review-cycle-1.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 30818,
+      "shell_pid_created_at": "1797849112.01",
+      "subtasks": {
+        "T018": "done",
+        "T019": "done",
+        "T020": "done",
+        "T021": "done"
+      }
+    }
+  }
+}
