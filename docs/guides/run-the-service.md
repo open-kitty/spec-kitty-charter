@@ -2,7 +2,7 @@
 title: Run the service
 description: Install the charter service from its release, give it the Open Packs foundation packs, and read the effective guidance of an activation; packs placed or registered.
 doc_status: active
-updated: 2026-12-20T00:00:00Z
+updated: 2026-12-21T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -34,7 +34,7 @@ give it packs.
 
 | Platform | State |
 |---|---|
-| Linux x64 | **Qualified by a recorded walk-through** on 2026-12-20, of `service-v0.1.0-rc.6` with Open Packs `v0.2.1`, on Ubuntu 24.04 with Eclipse Temurin 25.0.5: every command on this page from [Get the service](#get-the-service) to [Register an org pack while the service runs](#register-an-org-pack-while-the-service-runs), except [Other sources of a registration](#other-sources-of-a-registration); also the registration of the example in [Add your project's own pack](#add-your-projects-own-pack). The record is `.kittify/evidence/01MA9CZG7MYJA9C2TCZAXVC5CR/install-walkthrough.md` in this repository. |
+| Linux x64 | **Qualified by a recorded walk-through** on 2026-12-21, of `service-v0.1.0-rc.7` with Open Packs `v0.2.1`, on Ubuntu 24.04 with Eclipse Temurin 25.0.5+8: every command on this page from [Get the service](#get-the-service) to [Register an org pack while the service runs](#register-an-org-pack-while-the-service-runs), except [Other sources of a registration](#other-sources-of-a-registration); also the registration of the example in [Add your project's own pack](#add-your-projects-own-pack). The record is `.kittify/evidence/01MAC8TF4X84EYJ34HH095NB60/install-walkthrough.md` in this repository; the earlier one, of `service-v0.1.0-rc.6`, is `.kittify/evidence/01MA9CZG7MYJA9C2TCZAXVC5CR/install-walkthrough.md`. |
 | Linux arm64, Windows x64 | The jar's launch is qualified by the release's jar journey; **the user steps of this page are not yet qualified.** |
 | macOS arm64 | The release runs the jar journey and reports it, but it does not gate a release; **the user steps of this page are not yet qualified.** |
 | Any other platform (macOS x64, Windows arm64, ...) | **Not yet qualified**, neither the launch nor the user steps. |
@@ -44,8 +44,8 @@ the jar the build produced, the very file that is then released (each journey re
 checks it), with stock Temurin 25, and run `scripts/release/smoke-service.sh` under bash (Git Bash on Windows). It
 checks the launch, readiness on `GET /api/v1/info`, a governed read over a small smoke pack, registration of an
 uploaded pack, and termination and cleanup. A release requires it to pass on linux-x64, linux-arm64 and windows-x64; on
-`service-v0.1.0-rc.6` it passed on all four platforms, macOS arm64 included (run
-[50561852706](https://github.com/open-kitty/spec-kitty-charter/actions/runs/50561852706)). It does not download the release, check its
+`service-v0.1.0-rc.7` it passed on all four platforms, macOS arm64 included (run
+[50794577780](https://github.com/open-kitty/spec-kitty-charter/actions/runs/50794577780)). It does not download the release, check its
 digests or attestations, use Open Packs content, or follow the steps of this page: on those platforms the user steps
 are not yet qualified, and commands may differ (the checksum tool on macOS, the shell on Windows). This page gives the
 Linux commands only.
@@ -74,14 +74,14 @@ second one, in the same directory.
    ([Release a service version](/guides/service-build/#release-a-service-version)):
 
    ```bash
-   v=0.1.0-rc.6
+   v=0.1.0-rc.7
    base=https://github.com/open-kitty/spec-kitty-charter/releases/download/service-v$v
    curl -fsSLO "$base/spec-kitty-charter-service-$v.jar"
    curl -fsSLO "$base/SHA256SUMS"
    sha256sum --check --ignore-missing SHA256SUMS
    ```
 
-   The last command prints `spec-kitty-charter-service-0.1.0-rc.6.jar: OK`.
+   The last command prints `spec-kitty-charter-service-0.1.0-rc.7.jar: OK`.
 
 2. Optionally, check that the release workflow built the jar from the release's tag. `gh` must be signed in
    (`gh auth login`):
@@ -107,7 +107,7 @@ second one, in the same directory.
    `127.0.0.1` only. Without `--server.port` it takes a free port and logs it (`Tomcat started on port ...`):
 
    ```bash
-   CHARTER_TOKEN="$(cat token)" java -jar spec-kitty-charter-service-0.1.0-rc.6.jar \
+   CHARTER_TOKEN="$(cat token)" java -jar spec-kitty-charter-service-0.1.0-rc.7.jar \
      --configRootLocation="$PWD/charter" --server.port=18080
    ```
 
@@ -125,8 +125,8 @@ second one, in the same directory.
    contract, released as `contract-packs-v<version>`), and `packSchemaVersions` the `schema_version` each kind of pack
    file must declare. A pack must be written for that packs contract; one written for another version may be refused:
    `422 validation_failed` when you register it, `500 pack_unreadable` when a placed pack is read.
-   `service-v0.1.0-rc.6` answers `serviceVersion` `0.1.0-rc.6`, `contractVersion` `0.2.0-rc.6` and
-   `packsContractVersion` `0.1.0-rc.3`:
+   `service-v0.1.0-rc.7` answers `serviceVersion` `0.1.0-rc.7`, `contractVersion` `0.2.0-rc.7` and
+   `packsContractVersion` `0.1.0-rc.4`:
 
    ```bash
    curl -sS -H "$auth" "$api/info" | jq '{serviceVersion, contractVersion, packsContractVersion}'
@@ -189,7 +189,14 @@ be registered instead is an open question for the Architect
 Foundation-pack provisioning automation is not a release prerequisite; this documented manual journey is the
 qualified path.
 
-1. Download the seven archives of Open Packs `v0.2.1`, the release this page was qualified with, and check them:
+**Which Open Packs release.** No Open Packs release is written for packs contract `0.1.0-rc.4`, the one
+`service-v0.1.0-rc.7` reads. Open Packs `v0.2.1`, the latest release, is proven against an unreleased charter commit
+that precedes packs contract `0.1.0-rc.3` (its `charter.lock.yaml`). It is the release this page was qualified with:
+`service-v0.1.0-rc.7` serves its packs with no refusal and no warning, and [`pack-doctor`](/guides/check-packs/) of
+`service-v0.1.0-rc.7` finds no violation in them. None of its packs writes what packs contract `0.1.0-rc.4` refuses
+(`excluding` on an agent profile, `target` and `args` in a skill's `expands_to`).
+
+1. Download the seven archives of Open Packs `v0.2.1` and check them:
 
    ```bash
    op=https://github.com/open-kitty/open-packs/releases/download/v0.2.1
@@ -296,7 +303,7 @@ is on; built-in packs never can (see above).
 1. Stop the service and start it again with registration on:
 
    ```bash
-   CHARTER_TOKEN="$(cat token)" java -jar spec-kitty-charter-service-0.1.0-rc.6.jar \
+   CHARTER_TOKEN="$(cat token)" java -jar spec-kitty-charter-service-0.1.0-rc.7.jar \
      --configRootLocation="$PWD/charter" --server.port=18080 \
      --charter.registration.enabled=true
    ```

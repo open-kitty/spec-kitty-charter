@@ -1,0 +1,358 @@
+# Commands copied from docs/guides/run-the-service.md (rc.7 edition); harness lines marked "# harness".
+# Every java call is prefixed with `env -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS` (harness), as smoke-service.sh does.
+set -u
+date -u; uname -srm; . /etc/os-release; echo "$PRETTY_NAME"   # harness
+Mon Dec 21 12:24:29 UTC 2026
+Linux 6.18.44-fc-v3140 x86_64
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=noble
+LOGO=ubuntu-logo
+Ubuntu 24.04.5 LTS
+env -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS java -version 2>&1     # harness
+openjdk version "25.0.5" 2026-10-20 LTS
+OpenJDK Runtime Environment Temurin-25.0.5+8 (build 25.0.5+8-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.5+8 (build 25.0.5+8-LTS, mixed mode, sharing)
+## Get the service
+v=0.1.0-rc.7
+base=https://github.com/open-kitty/spec-kitty-charter/releases/download/service-v$v
+curl -fsSLO "$base/spec-kitty-charter-service-$v.jar"
+curl -fsSLO "$base/SHA256SUMS"
+sha256sum --check --ignore-missing SHA256SUMS
+spec-kitty-charter-service-0.1.0-rc.7.jar: OK
+gh attestation verify "spec-kitty-charter-service-$v.jar" --repo open-kitty/spec-kitty-charter --signer-workflow open-kitty/spec-kitty-charter/.github/workflows/service-release.yml --source-ref "refs/tags/service-v$v" > att.out 2> att.err; echo "exit=$? stdout_bytes=$(wc -c < att.out) stderr_bytes=$(wc -c < att.err)"   # harness: without a terminal
+exit=0 stdout_bytes=0 stderr_bytes=0
+gh attestation verify "spec-kitty-charter-service-$v.jar" --repo open-kitty/spec-kitty-charter \
+  --signer-workflow open-kitty/spec-kitty-charter/.github/workflows/service-release.yml \
+  --source-ref "refs/tags/service-v$v" && echo verified
+verified
+(umask 077 && openssl rand -hex 32 > token)
+ls -l token | cut -c1-10                                         # harness
+-rw-------
+## Start it and check it (the service runs in the background here, in place of a second terminal)
+CHARTER_TOKEN="$(cat token)" env -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS java -jar spec-kitty-charter-service-0.1.0-rc.7.jar \
+  --configRootLocation="$PWD/charter" --server.port=18080 > start-1.log 2>&1 &   # harness: & and log
+pid=$!; until curl -s -o /dev/null 127.0.0.1:18080; do sleep 1; done          # harness: wait
+grep -o 'Tomcat started on port [0-9]*' start-1.log                            # harness
+Tomcat started on port 18080
+grep -o 'Packs are read from.*' start-1.log                                    # harness
+Packs are read from <dir>/charter/packs/<pack>/ (charter.config-root <dir>/charter, set with --configRootLocation=<dir> or CHARTER_CONFIGROOT). It does not exist yet, so no pack is served: copy each pack directory into it, or register packs with registration on (charter.registration.enabled=true).
+auth="Authorization: Bearer $(cat token)"
+api=http://127.0.0.1:18080/api/v1
+curl -sS -H "$auth" "$api/info" | jq '{serviceVersion, contractVersion, packsContractVersion}'
+{
+  "serviceVersion": "0.1.0-rc.7",
+  "contractVersion": "0.2.0-rc.7",
+  "packsContractVersion": "0.1.0-rc.4"
+}
+curl -sS -H "$auth" "$api/info" | jq -c .packSchemaVersions                    # harness
+[{"schema":"anti-pattern","schemaVersion":"1.0"},{"schema":"directive","schemaVersion":"1.0"},{"schema":"facets","schemaVersion":"1.0"},{"schema":"glossary","schemaVersion":"1.0"},{"schema":"graph-shard","schemaVersion":"1.0"},{"schema":"guard","schemaVersion":"1.0"},{"schema":"lifecycle","schemaVersion":"1.0"},{"schema":"mission-type","schemaVersion":"1.0"},{"schema":"pack-descriptor","schemaVersion":"1.0"},{"schema":"pack-manifest","schemaVersion":"1.0"},{"schema":"paradigm","schemaVersion":"1.0"},{"schema":"policy","schemaVersion":"1"},{"schema":"preset","schemaVersion":"1.0"},{"schema":"procedure","schemaVersion":"1.0"},{"schema":"skill","schemaVersion":"1.0"},{"schema":"step-enhancement","schemaVersion":"1.0"},{"schema":"styleguide","schemaVersion":"1.0"},{"schema":"tactic","schemaVersion":"1.0"},{"schema":"toolguide","schemaVersion":"1.0"}]
+curl -sS -H "$auth" "$api/" | jq '._links | keys'
+[
+  "activations",
+  "artifacts",
+  "info",
+  "kinds",
+  "offering",
+  "self",
+  "service-desc"
+]
+curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' -H "$auth" "http://127.0.0.1:18080/api/v1"   # harness: the 308
+308 http://127.0.0.1:18080/api/v1/
+curl -sS -H "$auth" "$api/offering" | jq -c .packs
+[]
+kill -TERM $pid; wait $pid; echo "stopped: $?"                                 # harness: Ctrl-C
+stopped: 143
+## Give it the Open Packs foundation packs
+op=https://github.com/open-kitty/open-packs/releases/download/v0.2.1
+mkdir -p downloads
+for p in built-in foundation writing testing refactoring architecture planning-analysis; do
+  (cd downloads && curl -fsSLO "$op/$p-v0.2.1.tar.gz" && curl -fsSLO "$op/$p-v0.2.1.tar.gz.sha256")
+done
+(cd downloads && sha256sum --check *.sha256)
+architecture-v0.2.1.tar.gz: OK
+built-in-v0.2.1.tar.gz: OK
+foundation-v0.2.1.tar.gz: OK
+planning-analysis-v0.2.1.tar.gz: OK
+refactoring-v0.2.1.tar.gz: OK
+testing-v0.2.1.tar.gz: OK
+writing-v0.2.1.tar.gz: OK
+mkdir -p charter/packs
+for a in downloads/*-v0.2.1.tar.gz; do tar -xzf "$a" -C charter/packs; done
+ls charter/packs
+architecture
+built-in
+foundation
+planning-analysis
+refactoring
+testing
+writing
+CHARTER_TOKEN="$(cat token)" env -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS java -jar spec-kitty-charter-service-0.1.0-rc.7.jar \
+  --configRootLocation="$PWD/charter" --server.port=18080 > start-2.log 2>&1 &   # harness
+pid=$!; until curl -s -o /dev/null 127.0.0.1:18080; do sleep 1; done          # harness
+curl -sS -H "$auth" "$api/offering" | jq -c '[.packs[] | {packId, level}]'
+[{"packId":"foundation","level":"built-in"},{"packId":"testing","level":"built-in"},{"packId":"refactoring","level":"built-in"},{"packId":"writing","level":"built-in"},{"packId":"architecture","level":"built-in"},{"packId":"planning-analysis","level":"built-in"},{"packId":"built-in","level":"built-in"}]
+curl -sS -H "$auth" "$api/offering" | jq -c '[.packs[] | {packId, version}]'   # harness: pack versions
+[{"packId":"foundation","version":"3.13.0"},{"packId":"testing","version":"3.13.0"},{"packId":"refactoring","version":"3.13.0"},{"packId":"writing","version":"3.13.0"},{"packId":"architecture","version":"3.13.0"},{"packId":"planning-analysis","version":"3.13.0"},{"packId":"built-in","version":"5.13.0"}]
+## Start a charter from a preset
+curl -sS -H "$auth" -H 'If-None-Match: *' -H 'Content-Type: application/json' -X PUT "$api/activations/my-project" \
+  -d '{"schemaVersion": 2, "packs": [{"packId": "built-in"}]}' -D created.txt -o /dev/null
+head -1 created.txt
+HTTP/1.1 201 
+rev=$(tr -d '\r' < created.txt | awk -F': ' 'tolower($1)=="etag" {print $2}')
+curl -sS -H "$auth" -H "If-Match: $rev" -H 'Content-Type: application/json' -X PUT \
+  "$api/activations/my-project/presets/minimal" -d '{}' | jq -c '[.applied[] | "\(.kind) \(.artifactId)"]'
+["directive DIRECTIVE_001","directive DIRECTIVE_010","directive DIRECTIVE_024","directive DIRECTIVE_028","directive DIRECTIVE_030","mission_type software-dev","tactic acceptance-test-first"]
+curl -sS -H "$auth" "$api/activations/my-project/mission-types/software-dev/actions/implement/context" \
+  | jq -c '[.artifacts[] | .artifactId]'
+["DIRECTIVE_001","DIRECTIVE_010","DIRECTIVE_024","DIRECTIVE_028","DIRECTIVE_030","acceptance-test-first"]
+href=$(curl -sS -H "$auth" "$api/activations/my-project" | jq -r '._links.artifacts.href')
+curl -sS -H "$auth" "http://127.0.0.1:18080${href%%\{*}?kind=directive&state=active" \
+  | jq -c '.items[] | {artifactId, state, reason}'
+{"artifactId":"DIRECTIVE_001","state":"active","reason":"selected"}
+{"artifactId":"DIRECTIVE_010","state":"active","reason":"selected"}
+{"artifactId":"DIRECTIVE_024","state":"active","reason":"selected"}
+{"artifactId":"DIRECTIVE_028","state":"active","reason":"selected"}
+{"artifactId":"DIRECTIVE_030","state":"active","reason":"selected"}
+curl -sS -H "$auth" "$api/activations/my-project/mission-types/software-dev/actions/implement/profile-selection" \
+  | jq -c '[.candidates[] | {id, fit}]'                                         # harness: before any selection
+[{"id":"generic-agent","fit":"fallback"}]
+curl -sS -D sel.txt -o /dev/null -H "$auth" "$api/activations/my-project"
+rev=$(tr -d '\r' < sel.txt | awk -F': ' 'tolower($1)=="etag" {print $2}')
+curl -sS -H "$auth" -H "If-Match: $rev" -H 'Content-Type: application/json' -X PUT \
+  "$api/activations/my-project/selections/agent_profile/implementer-ivan" -d '{}' | jq .applied
+[
+  {
+    "kind": "agent_profile",
+    "artifactId": "implementer-ivan",
+    "change": "added"
+  }
+]
+curl -sS -H "$auth" "$api/activations/my-project/mission-types/software-dev/actions/implement/profile-selection" \
+  | jq '[.candidates[] | {id, fit}]'
+[
+  {
+    "id": "implementer-ivan",
+    "fit": "primary"
+  }
+]
+curl -sS -H "$auth" "$api/activations/my-project/artifacts/agent_profile/implementer-ivan" -o prof.json -w '%{http_code}\n'   # harness: a governed read of an agent profile (rc.7 drops excluding)
+200
+jq -c '{id: (.artifactId // .id), schemaVersion: (.body.schemaVersion // .schemaVersion // null), has_excluding: ([.. | objects | has("excluding")] | any)}' prof.json   # harness
+{"id":"implementer-ivan","schemaVersion":null,"has_excluding":false}
+## Registration is off by default (harness: shows the 503 before the restart)
+curl -sS -H "$auth" -H 'Content-Type: application/gzip' -X PUT --data-binary @downloads/foundation-v0.2.1.tar.gz "$api/packs/foundation" | jq -c '{status, code, detail}'   # harness
+{"status":503,"code":"pack_source_unavailable","detail":"Registration is switched off: set charter.registration.enabled=true (env CHARTER_REGISTRATION_ENABLED=true)."}
+kill -TERM $pid; wait $pid; echo "stopped: $?"                                 # harness: Ctrl-C
+stopped: 143
+## Register an org pack while the service runs
+CHARTER_TOKEN="$(cat token)" env -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS java -jar spec-kitty-charter-service-0.1.0-rc.7.jar \
+  --configRootLocation="$PWD/charter" --server.port=18080 \
+  --charter.registration.enabled=true > start-3.log 2>&1 &                     # harness
+pid=$!; until curl -s -o /dev/null 127.0.0.1:18080; do sleep 1; done          # harness
+(cd downloads && curl -fsSLO "$op/python-v0.2.1.tar.gz" && curl -fsSLO "$op/python-v0.2.1.tar.gz.sha256" \
+  && sha256sum --check python-v0.2.1.tar.gz.sha256)
+python-v0.2.1.tar.gz: OK
+curl -sS -D headers -H "$auth" -H 'Content-Type: application/gzip' -X PUT \
+  --data-binary @downloads/python-v0.2.1.tar.gz "$api/packs/python" | jq .state
+"pending"
+status=$(tr -d '\r' < headers | awk -F': ' 'tolower($1)=="location" {print $2}')
+until s=$(curl -sS -H "$auth" "http://127.0.0.1:18080$status" | jq -c '{state, outcome: .result.outcome, problem}') \
+  && echo "$s" | grep -qE '"state":"(succeeded|refused)"'; do sleep 1; done; echo "$s"
+{"state":"succeeded","outcome":"created","problem":null}
+curl -sS -H "$auth" "$api/packs/python" | jq -c '{packId, level, version}'
+{"packId":"python","level":"org","version":"3.0.0"}
+curl -sS -H "$auth" "$api/packs/python/artifacts" | jq -c '[.items[] | {kind, id}]'
+[{"kind":"styleguide","id":"python-conventions"},{"kind":"toolguide","id":"python-mutation-tools"},{"kind":"toolguide","id":"python-review-checks"},{"kind":"toolguide","id":"python-supply-chain"},{"kind":"agent_profile","id":"python-pedro"}]
+curl -sS -H "$auth" "$api/offering" | jq -c '[.packs[] | {packId, level}]'      # harness
+[{"packId":"foundation","level":"built-in"},{"packId":"testing","level":"built-in"},{"packId":"refactoring","level":"built-in"},{"packId":"writing","level":"built-in"},{"packId":"architecture","level":"built-in"},{"packId":"planning-analysis","level":"built-in"},{"packId":"built-in","level":"built-in"},{"packId":"python","level":"org"}]
+ls charter/packs                                                               # harness
+architecture
+built-in
+foundation
+planning-analysis
+python
+refactoring
+testing
+writing
+curl -sS -D act.txt -H "$auth" "$api/activations/my-project" \
+  | jq '.config | .packs += [{"packId": "python"}]' > config.json
+rev=$(tr -d '\r' < act.txt | awk -F': ' 'tolower($1)=="etag" {print $2}')
+curl -sS -H "$auth" -H "If-Match: $rev" -H 'Content-Type: application/json' -X PUT \
+  "$api/activations/my-project" -d @config.json -o /dev/null -w '%{http_code}\n'
+200
+curl -sS -H "$auth" "$api/activations/my-project" | jq -c .config.packs        # harness
+[{"packId":"built-in"},{"packId":"python"}]
+## A built-in pack is refused registration (harness)
+curl -sS -D h2 -H "$auth" -H 'Content-Type: application/gzip' -X PUT --data-binary @downloads/foundation-v0.2.1.tar.gz "$api/packs/foundation" | jq .state
+"pending"
+s2=$(tr -d '\r' < h2 | awk -F': ' 'tolower($1)=="location" {print $2}')
+until st=$(curl -sS -H "$auth" "http://127.0.0.1:18080$s2"); case "$(jq -r .state <<<"$st")" in pending|running) false;; *) true;; esac; do sleep 1; done
+jq -c '{state, problem: (.problem | {status, code, detail})}' <<<"$st"
+{"state":"refused","problem":{"status":409,"code":"registration_conflict","detail":"A built-in pack is read-only; only org and project packs are registered."}}
+## Add your project's own pack
+mkdir -p my-project/directives
+cat > my-project/pack.yaml <<'YAML'
+schema_version: '1.0'
+pack_id: 01MA0E0000P0JECT0CA1PACK00
+pack_version: 0.1.0
+name: my-project
+pack_level: project
+depends_on:
+- pack_id: 01M75HSYR9S9KPA372PHGT0EX3   # foundation's pack_id, from its pack.yaml
+  range: ==3.13.0
+YAML
+cat > my-project/directives/project-001-mission-scope.directive.yaml <<'YAML'
+id: PROJECT_001
+schema_version: '1.0'
+title: Mission Type Scope Directive
+intent: |
+  Define the primary mission scope and core user outcome that this project optimizes for.
+enforcement: required
+validation_criteria:
+- Every feature specification references the mission type.
+YAML
+tar -czf my-project.tgz -C my-project .
+curl -sS -H "$auth" -H 'Content-Type: application/gzip' -X PUT --data-binary @my-project.tgz "$api/packs/my-project"
+{"registrationId":"01MAC916QMBE77YDCHG75E4YB6","state":"pending","packId":"my-project","acceptedAt":"2026-12-21T12:25:43.417398601Z","_links":{"self":{"href":"/api/v1/pack-registrations/01MAC916QMBE77YDCHG75E4YB6"}}}echo                                                                           # harness
+
+for i in $(seq 30); do curl -sS -H "$auth" "$api/packs/my-project" | jq -e .packId >/dev/null 2>&1 && break; sleep 1; done   # harness: wait until it is served
+curl -sS -H "$auth" "$api/packs/my-project" | jq -c '{packId, level, version}' # harness
+{"packId":"my-project","level":"project","version":"0.1.0"}
+kill -TERM $pid; wait $pid; echo "stopped: $?"                                 # harness
+stopped: 143
+## Termination and cleanup (harness): the process ended, the port is released, a new start on the same root is accepted
+kill -0 $pid 2>/dev/null && echo "process alive" || echo "process ended"       # harness
+process ended
+curl -s -o /dev/null --max-time 2 127.0.0.1:18080; echo "curl to the port after stop: exit $?"   # harness: 7 = refused
+curl to the port after stop: exit 7
+## After a restart (harness): the registered pack and the activation are still served
+CHARTER_TOKEN="$(cat token)" env -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS java -jar spec-kitty-charter-service-0.1.0-rc.7.jar \
+  --configRootLocation="$PWD/charter" --server.port=18080 > start-4.log 2>&1 &   # harness
+pid=$!; until curl -s -o /dev/null 127.0.0.1:18080; do sleep 1; done          # harness
+grep -c 'Picked up' start-*.log                                                # harness: no JVM option variable was read
+start-1.log:0
+start-2.log:0
+start-3.log:0
+start-4.log:0
+grep -h -E ' (WARN|ERROR) ' start-*.log | sed -E 's/^[^ ]+ +//' | cut -c1-240 || echo "no WARN or ERROR line"   # harness: version or contract warnings
+WARN 15918 --- [deployable] [mcat-handler-17] a.speckitty.charter.web.RefusalHandler   : Refusal pack_source_unavailable: Registration is switched off: set charter.registration.enabled=true (env CHARTER_REGISTRATION_ENABLED=true).
+curl -sS -H "$auth" "$api/packs/python" | jq -c '{packId, level, version}'
+{"packId":"python","level":"org","version":"3.0.0"}
+curl -sS -H "$auth" "$api/activations/my-project/mission-types/software-dev/actions/implement/context" | jq -c '[.artifacts[] | .artifactId]'
+["DIRECTIVE_001","DIRECTIVE_010","DIRECTIVE_024","DIRECTIVE_028","DIRECTIVE_030","acceptance-test-first"]
+kill -TERM $pid; wait $pid; echo "stopped: $?"                                 # harness
+stopped: 143
+sha256sum spec-kitty-charter-service-0.1.0-rc.7.jar downloads/*.tar.gz          # harness
+c0bb087088462a73507c434b454df0c3fb71978a11fce8fa74d5e18975fe0f1a  spec-kitty-charter-service-0.1.0-rc.7.jar
+6ded2f69a3dae832c1075fb146bdd08c5dae14ee852fb503c7ff2b4a62aaac86  downloads/architecture-v0.2.1.tar.gz
+9e14f8184b2a15923c63fd93a33a65afe4b3f917008d23c4beb3cadea741159d  downloads/built-in-v0.2.1.tar.gz
+c8ce86d9a3cc294f1e356fe702ba769876038bc0a5bc3d49131b70030036f630  downloads/foundation-v0.2.1.tar.gz
+83d0a0df50276060d166a1bc9bd10e8a4d60754892eda384a7d6d9bc09684fea  downloads/planning-analysis-v0.2.1.tar.gz
+a6784b22f7269d06ff8c4bb5618dd92d655c13565d0ff7406db5500e3ffc3a69  downloads/python-v0.2.1.tar.gz
+5776d7fe238683863987e67e51a21ea7115dde4da3b0ed79f3c32ec6b94f4282  downloads/refactoring-v0.2.1.tar.gz
+7044526db59e1723e3559711d3c80aa86abb68c97b29fc9f6e30d1bf5ad8d4dc  downloads/testing-v0.2.1.tar.gz
+125bfe05308b647988564719bb9c7a3426079ac0c20a29b8980bbcbf8805613a  downloads/writing-v0.2.1.tar.gz
+
+# ---- Second script, same working directory, right after the walk-through (all harness) ----
+# The released assets, and pack-doctor over the Open Packs v0.2.1 packs (all harness: beyond the guide).
+set -u
+## gh release download, into a fresh directory
+mkdir gh-assets && cd gh-assets
+gh release download service-v0.1.0-rc.7 --repo open-kitty/spec-kitty-charter 2>&1 | cut -c1-120; echo "exit=${PIPESTATUS[0]}"
+non-200 OK status code: 403 Forbidden body: "{\"message\":\"GitHub GraphQL is not available from Claude Code sessions; u
+exit=1
+## The same five assets with curl from the release's download URLs, into the same fresh directory
+base=https://github.com/open-kitty/spec-kitty-charter/releases/download/service-v0.1.0-rc.7
+for f in spec-kitty-charter-service-0.1.0-rc.7.jar spec-kitty-charter-service-0.1.0-rc.7.jar.sha256 pack-doctor-0.1.0-rc.7.jar pack-doctor-0.1.0-rc.7.jar.sha256 SHA256SUMS; do curl -fsSLO "$base/$f"; done
+ls -1
+SHA256SUMS
+pack-doctor-0.1.0-rc.7.jar
+pack-doctor-0.1.0-rc.7.jar.sha256
+spec-kitty-charter-service-0.1.0-rc.7.jar
+spec-kitty-charter-service-0.1.0-rc.7.jar.sha256
+sha256sum --check SHA256SUMS
+pack-doctor-0.1.0-rc.7.jar: OK
+spec-kitty-charter-service-0.1.0-rc.7.jar: OK
+for f in *.sha256; do sha256sum --check "$f"; done
+pack-doctor-0.1.0-rc.7.jar: OK
+spec-kitty-charter-service-0.1.0-rc.7.jar: OK
+gh attestation verify pack-doctor-0.1.0-rc.7.jar --repo open-kitty/spec-kitty-charter \
+  --signer-workflow open-kitty/spec-kitty-charter/.github/workflows/service-release.yml \
+  --source-ref refs/tags/service-v0.1.0-rc.7 && echo verified
+verified
+cmp spec-kitty-charter-service-0.1.0-rc.7.jar ../spec-kitty-charter-service-0.1.0-rc.7.jar && echo "same jar as the walk-through's download"
+same jar as the walk-through's download
+sha256sum pack-doctor-0.1.0-rc.7.jar
+c03f057c25116751f8858ea225af1089d1a54b830eb13e540a0926ba69483090  pack-doctor-0.1.0-rc.7.jar
+cd ..
+## pack-doctor over the configuration root of the walk-through (seven built-in packs, python, my-project)
+ls charter/packs
+architecture
+built-in
+foundation
+my-project
+planning-analysis
+python
+refactoring
+testing
+writing
+env -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS java -jar gh-assets/pack-doctor-0.1.0-rc.7.jar validate --config-root ./charter --round-trip --full > pd.out 2> pd.err; echo "exit=$?"
+exit=0
+grep -c 'Picked up' pd.err
+0
+tail -n 20 pd.out; head -20 pd.err
+    "level" : "built-in",
+    "path" : "./charter/packs/refactoring"
+  }, {
+    "name" : "testing",
+    "level" : "built-in",
+    "path" : "./charter/packs/testing"
+  }, {
+    "name" : "writing",
+    "level" : "built-in",
+    "path" : "./charter/packs/writing"
+  } ],
+  "problems" : [ ],
+  "summary" : {
+    "packs" : 9,
+    "violations" : 0,
+    "warnings" : 17,
+    "notices" : 0,
+    "exit_code" : 0
+  }
+}
+warning: foundation: file_not_held agent_profiles/README.md: agent_profiles/README.md: not held (Author aid: Markdown that no files rule models (#451). Not pack content: not held, not served, not refused.)
+warning: foundation: file_not_held missions/README.md: missions/README.md: not held (Orientation notes on the pack's mission types. Not pack content.)
+warning: foundation: file_not_held missions/plan/README.md: missions/plan/README.md: not held (Orientation notes beside the mission type they describe. Not pack content.)
+warning: foundation: file_not_held missions/plan/templates/.gitkeep: missions/plan/templates/.gitkeep: not held (Hidden files under a mission type's templates/ are not pack content and not templates (#194).)
+warning: foundation: file_not_held missions/plan/templates/README.md: missions/plan/templates/README.md: not held (Orientation notes beside the mission templates they describe. Not pack content and not templates.)
+warning: foundation: file_not_held missions/research/README.md: missions/research/README.md: not held (Orientation notes beside the mission type they describe. Not pack content.)
+warning: foundation: file_not_held missions/research/templates/README.md: missions/research/templates/README.md: not held (Orientation notes beside the mission templates they describe. Not pack content and not templates.)
+warning: foundation: file_not_held missions/research/templates/research/README.md: missions/research/templates/research/README.md: not held (Orientation notes beside the mission templates they describe. Not pack content and not templates.)
+warning: foundation: file_not_held missions/software-dev/README.md: missions/software-dev/README.md: not held (Orientation notes beside the mission type they describe. Not pack content.)
+warning: foundation: file_not_held missions/software-dev/templates/README.md: missions/software-dev/templates/README.md: not held (Orientation notes beside the mission templates they describe. Not pack content and not templates.)
+warning: writing: file_not_held assets/README.md: assets/README.md: not held (Orientation notes beside the assets they describe. Not pack content and not an asset payload (operator ruling R4, #193).)
+warning: writing: file_not_held assets/audiences/README.md: assets/audiences/README.md: not held (Orientation notes beside the assets they describe. Not pack content and not an asset payload (operator ruling R4, #193).)
+warning: writing: file_not_held missions/documentation/README.md: missions/documentation/README.md: not held (Orientation notes beside the mission type they describe. Not pack content.)
+warning: writing: file_not_held missions/documentation/templates/README.md: missions/documentation/templates/README.md: not held (Orientation notes beside the mission templates they describe. Not pack content and not templates.)
+warning: writing: file_not_held missions/documentation/templates/divio/README.md: missions/documentation/templates/divio/README.md: not held (Orientation notes beside the mission templates they describe. Not pack content and not templates.)
+warning: writing: file_not_held missions/documentation/templates/generators/README.md: missions/documentation/templates/generators/README.md: not held (Orientation notes beside the mission templates they describe. Not pack content and not templates.)
+warning: writing: file_not_held styleguides/writing/README.md: styleguides/writing/README.md: not held (Author aid: Markdown that no files rule models (#451). Not pack content: not held, not served, not refused.)
+## The fields packs contract rc.4 removes or reshapes, in the v0.2.1 archives
+mkdir -p scan && for a in downloads/*-v0.2.1.tar.gz; do tar -xzf "$a" -C scan; done
+grep -rlE '^\s*excluding:' scan | wc -l
+0
+grep -rlE '^\s*expands_to:' scan | wc -l
+0
+grep -rlE '^\s*requirement_kinds:' scan | wc -l
+0

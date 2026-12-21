@@ -59,3 +59,23 @@ Saving Grace deletes. No Core code reads the contract's `AgentProfileExcluding` 
 
 Ownership: the changes inside `service/profiles/.../domain/resolution/` (the `ProfileField` row, the decision-7
 refusal path and their tests) fall under WP02's surface, which this work package depends on; the rest is listed above.
+
+## Ownership drift (recorded 2026-12-21)
+
+The retirement reached further than its list: the docs that described `excluding` as live (found by its review), the kernel refusal-code javadoc, two tests in other modules, Charter's own example profile and its restamped manifest, and the docs changelog entry. The files this work package changed outside `owned_files`:
+
+- `docs/adr/0036-round-trip-fidelity-is-equality-of-meaning.md`
+- `docs/adr/0042-pack-level-files-sanitized-shapes-and-the-derived-manifest.md`
+- `docs/architecture/logical-model.md`
+- `docs/changelog/2026-12-20-agent-profile-excluding-retired.md`
+- `docs/guides/check-packs.md`
+- `docs/guides/service-build.md`
+- `service/kernel/src/main/java/ai/speckitty/charter/kernel/domain/RefusalCode.java`
+- `service/pack-doctor/src/test/java/ai/speckitty/charter/packdoctor/PackDoctorMainTest.java`
+- `service/pack-validation/src/test/java/ai/speckitty/charter/packvalidation/roundtrip/MeaningComparatorTest.java`
+- `service/packs/src/testFixtures/resources/example-packs/built-in/agent_profiles/java-jenny.agent.yaml`
+- `service/packs/src/testFixtures/resources/example-packs/built-in/pack-manifest.yaml`
+- the resolution package (`service/profiles/src/{main,test}/java/.../domain/resolution/`, nine files), WP02's surface, as noted above
+
+The list is left as finalized: ownership serves to keep concurrent lanes apart, this single-branch Mission is merged,
+and widening it now would overlap other work packages' lists. This section is the record of the actual footprint.

@@ -2,8 +2,8 @@
 title: "ADR-0065: Registering a pack replaces the whole pack"
 description: Registering a whole pack replaces the known pack, removals included; per-artifact writes are helpers; removal is by DELETE; registration is asynchronous and impact-checked.
 doc_status: active
-updated: 2026-12-20T00:00:00Z
-decision_status: Accepted; D1 and D12 amended 2026-11-11 (excluded files are not held; readers read the aside copy during a swap, #451, #490); D1 extended 2026-11-15 (an unmodelled file is not held, #554); D2, D4 and D9 amended 2026-11-19 (ADR-0081, #517); D10's git floor lowered to 2.43.0 2026-12-13 (journey J11), pending operator approval; note of 2026-12-20 on where D3 is enforced (no new decision)
+updated: 2026-12-21T00:00:00Z
+decision_status: Accepted; D1 and D12 amended 2026-11-11 (excluded files are not held; readers read the aside copy during a swap, #451, #490); D1 extended 2026-11-15 (an unmodelled file is not held, #554); D2, D4 and D9 amended 2026-11-19 (ADR-0081, #517); D10's git floor lowered to 2.43.0 2026-12-13 (journey J11), pending operator approval; note of 2026-12-20 on where D3 is enforced (no new decision); note of 2026-12-21: D3 retires in Keystone step S1
 decision_date: '2026-11-07'
 type: ADR
 kind: ADR
@@ -178,6 +178,11 @@ replaces, under the identity checks of D3. PR-PACK-REGISTER-004 is already super
 
 *(Noted 2026-12-20: the rule is now judged on every write into a stored pack, not only on a registration and a
 pack removal. See the note under Status.)*
+
+*(Noted 2026-12-21: Keystone disposition D3 ("A pack is a pack") and the Architect's ruling C of 2026-12-21
+answer the question of #773 in direction: the pack level decides neither registration nor mutability. This decision retires
+together with `ReadOnlyLevel` once a modified pack shows on read, in step S1 of [Operation Keystone, section 15](/plans/engineering-notes/keystone-architectural-coherence-2026-12-20/#15-addendum-the-keystone-rulings-of-20-and-21-december-and-the-follow-up-sequence). Until then the rule above is what
+the service does.)*
 
 The `pack_level` of the staged pack must be `org` or `project`; built-in is read-only (`409 registration_conflict`).
 On a replace the level and the `pack_id` must equal the stored pack's (`422`). For a new pack, no configured pack may
