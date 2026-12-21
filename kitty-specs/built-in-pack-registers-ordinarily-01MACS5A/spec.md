@@ -164,7 +164,7 @@ location the service does not own; today the level guard alone stops one such re
 | ID | Title | Requirement | Category | Priority | Status |
 |----|-------|-------------|----------|----------|--------|
 | NFR-001 | No new guard | The change adds 0 refusal codes, 0 tier or classification checks and 0 stored fields; it removes 1 rule (`ReadOnlyLevel`), its 3 call sites, 1 read refusal and 1 response member. | Simplicity | High | Open |
-| NFR-002 | Integrity independence | 0 classes of the integrity model (`MutabilityPolicySource`, `PerPackPolicy`, `ScopedPolicies`, `EdgeIndexRules`, the activation lock and floor checks in `DocumentRules`) read `PackLevel` before or after the change. | Reliability | High | Open |
+| NFR-002 | Integrity independence | 0 classes of the integrity model (`MutabilityPolicySource`, `PerPackPolicy`, `ScopedPolicies`, `EdgeIndexRules`, the activation lock and floor checks in `DocumentRules`) decides by `PackLevel` before or after the change: no decision reads the pack level. `EdgeIndexRules` reads it only for the text of its `override_not_permitted` message (`EdgeIndexRules.java:69,72`), a residual use that S2 retires. | Reliability | High | Open |
 | NFR-003 | Round trip | The whole-pack round trip reports 0 differences over the example packs. No pack file and no packs-contract schema changes. | Reliability | High | Open |
 | NFR-004 | No added cost | A write or a read adds 0 composes and 0 listings to what it does today. | Performance | Medium | Open |
 | NFR-005 | One release | The change ships in one Charter release and needs 0 changes in Core or Open Packs to ship. | Delivery | High | Open |
