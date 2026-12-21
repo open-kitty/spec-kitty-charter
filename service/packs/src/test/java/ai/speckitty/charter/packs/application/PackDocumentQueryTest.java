@@ -44,7 +44,8 @@ class PackDocumentQueryTest {
                     new ConfiguredPack(BUILT_IN, PackLevel.BUILT_IN)),
             descriptors,
             revisions,
-            documents);
+            documents,
+            PackRegistrations.NONE);
     private final PackDocumentQuery query =
             new PackDocumentQuery(new ConsistentRead(() -> FINGERPRINT), summaries, documents, revisions);
 
@@ -142,7 +143,8 @@ class PackDocumentQueryTest {
                 () -> List.of(new ConfiguredPack(ORG, PackLevel.ORG), new ConfiguredPack(BARE, PackLevel.PROJECT)),
                 descriptors,
                 revisions,
-                documents);
+                documents,
+                PackRegistrations.NONE);
 
         assertThat(withDescriptors.summary("org-pack").value().hasDocument()).isTrue();
         assertThat(withDescriptors.summary("bare-pack").value().hasDocument()).isFalse();

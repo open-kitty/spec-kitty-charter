@@ -15,6 +15,7 @@ import ai.speckitty.charter.packs.application.ConsistentRead;
 import ai.speckitty.charter.packs.application.PackArchiveReader;
 import ai.speckitty.charter.packs.application.PackRegistrationService;
 import ai.speckitty.charter.packs.application.PackRegistrationService.Preconditions;
+import ai.speckitty.charter.packs.application.PackRegistrations;
 import ai.speckitty.charter.packs.application.PackSourceFetcher;
 import ai.speckitty.charter.packs.application.PackSourceKind;
 import ai.speckitty.charter.packs.application.PackSourceRequest;
@@ -108,7 +109,7 @@ class PackSourceRegistrationTest {
                 jobs,
                 mock(PackSummaryQuery.class),
                 mock(PackArchiveReader.class),
-                new PackRegistrationMapper(new Hypermedia("/api/v1"), new RefusalHandler()),
+                new PackRegistrationMapper(new Hypermedia("/api/v1"), new RefusalHandler(), PackRegistrations.NONE),
                 intake,
                 mock(PackRemovalController.class),
                 mock(PackDocumentController.class));

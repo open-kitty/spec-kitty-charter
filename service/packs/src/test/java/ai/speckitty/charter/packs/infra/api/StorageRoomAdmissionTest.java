@@ -12,6 +12,7 @@ import ai.speckitty.charter.packs.application.AuditLog;
 import ai.speckitty.charter.packs.application.ConsistentRead;
 import ai.speckitty.charter.packs.application.PackArchiveReader;
 import ai.speckitty.charter.packs.application.PackRegistrationService;
+import ai.speckitty.charter.packs.application.PackRegistrations;
 import ai.speckitty.charter.packs.application.PackSummaryQuery;
 import ai.speckitty.charter.packs.application.RegistrationJobs;
 import ai.speckitty.charter.packs.application.ServiceInfoQuery;
@@ -85,7 +86,7 @@ class StorageRoomAdmissionTest {
                 jobs,
                 mock(PackSummaryQuery.class),
                 reader,
-                new PackRegistrationMapper(new Hypermedia("/api/v1"), new RefusalHandler()),
+                new PackRegistrationMapper(new Hypermedia("/api/v1"), new RefusalHandler(), PackRegistrations.NONE),
                 PackSourceIntake.none(),
                 mock(PackRemovalController.class),
                 mock(PackDocumentController.class));

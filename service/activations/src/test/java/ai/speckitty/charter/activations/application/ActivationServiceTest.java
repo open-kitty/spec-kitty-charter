@@ -2,6 +2,7 @@ package ai.speckitty.charter.activations.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 import ai.speckitty.charter.activations.domain.ActivationDocument;
 import ai.speckitty.charter.activations.domain.ActivationId;
@@ -39,18 +40,29 @@ class ActivationServiceTest {
     private static final ActivationId ID = new ActivationId("a-1");
 
     private final InMemoryActivationRepository repository = new InMemoryActivationRepository();
+    private static final ClosureSnapshot.Registration REGISTERED =
+            new ClosureSnapshot.Registration("registered", Optional.of("sha256:" + "1".repeat(64)));
+    private static final ClosureSnapshot.Registration MODIFIED =
+            new ClosureSnapshot.Registration("modified", Optional.of("sha256:" + "1".repeat(64)));
+
     private FakeAvailablePacks packs;
     private ActivationService service;
 
     @BeforeEach
     void setUp() {
-        packs = new FakeAvailablePacks(ClosureSnapshots.snapshot()
+        packs = new FakeAvailablePacks(closure("sha256:first", REGISTERED));
+        service = new ActivationService(repository, packs, new ActivationIdMint());
+    }
+
+    /** The closure of alpha, at a fingerprint, with alpha's registration state as the closure read answers it. */
+    private static ClosureSnapshot closure(String fingerprint, ClosureSnapshot.Registration alpha) {
+        return ClosureSnapshots.snapshot()
                 .pack("alpha", "1.0.0")
                 .held(ArtifactKind.DIRECTIVE, "D1", "D2")
                 .requiredBy("directive:D1", "alpha")
-                .fingerprint("sha256:first")
-                .build());
-        service = new ActivationService(repository, packs, new ActivationIdMint());
+                .fingerprint(fingerprint)
+                .build()
+                .withRegistrations(pack -> alpha);
     }
 
     private static ActivationDocument.Built selecting(String... ids) {
@@ -843,20 +855,20 @@ class ActivationServiceTest {
     // ---- the closure read
 
     @Test
-    void packsAnswersTheClosureUnderATagOverTheRevisionAndTheFingerprint() {
+    void packsAnswersTheClosureUnderATagOverTheRevisionTheFingerprintAndTheRegistrationStates() {
         StoredActivation current = stored(ActivationDocument.builder()
                 .packs(List.of(PackRef.of(new PackIdentifier("alpha"))))
                 .build());
 
         ActivationService.Read<ClosureSnapshot> read = service.packs(ID, null);
 
-        String etag = ActivationService.closureTag(current.revision(), "sha256:first");
+        String etag = ActivationService.closureTag(current.revision(), closure("sha256:first", REGISTERED));
         assertThat(etag).matches("sha256:[0-9a-f]{64}");
         assertThat(read).isInstanceOfSatisfying(ActivationService.Read.Found.class, found -> {
             assertThat(found.etag()).isEqualTo(etag);
             assertThat(((ClosureSnapshot) found.value()).packs())
-                    .extracting(ClosureSnapshot.PackEntry::packId)
-                    .containsExactly("alpha");
+                    .extracting(ClosureSnapshot.PackEntry::packId, ClosureSnapshot.PackEntry::registration)
+                    .containsExactly(tuple("alpha", Optional.of(REGISTERED)));
         });
         assertThat(packs.lastRoots()).isEqualTo(List.of(new PackIdentifier("alpha")));
         assertThat(packs.calls()).isEqualTo(1);
@@ -865,24 +877,40 @@ class ActivationServiceTest {
     @Test
     void packsAnswersNotModifiedUntilTheDocumentOrThePacksChange() {
         StoredActivation current = stored(selecting("D1"));
-        String etag = ActivationService.closureTag(current.revision(), "sha256:first");
+        String etag = ActivationService.closureTag(current.revision(), closure("sha256:first", REGISTERED));
 
         assertThat(service.packs(ID, "\"" + etag + "\"")).isEqualTo(new ActivationService.Read.NotModified<>(etag));
 
-        packs.answer(ClosureSnapshots.snapshot()
-                .pack("alpha", "1.0.0")
-                .fingerprint("sha256:second")
-                .build());
+        packs.answer(closure("sha256:second", REGISTERED));
         assertThat(service.packs(ID, "\"" + etag + "\"")).isInstanceOf(ActivationService.Read.Found.class);
 
-        packs.answer(ClosureSnapshots.snapshot()
-                .pack("alpha", "1.0.0")
-                .fingerprint("sha256:first")
-                .held(ArtifactKind.DIRECTIVE, "D1")
-                .build());
+        packs.answer(closure("sha256:first", REGISTERED));
         service.put(ID, selecting("D1", "D1"), null, null);
         assertThat(service.packs(ID, "\"" + etag + "\"")).isInstanceOf(ActivationService.Read.NotModified.class);
         assertThat(packs.calls()).isEqualTo(4);
+    }
+
+    @Test
+    void packsAnswersAnotherTagWhenOnlyARegistrationStateChanges() {
+        // A history published after a swap, or a restore, changes a state while the files stay (decision DC7).
+        stored(selecting("D1"));
+        ActivationService.Read<ClosureSnapshot> registered = service.packs(ID, null);
+        String etag = ((ActivationService.Read.Found<ClosureSnapshot>) registered).etag();
+
+        packs.answer(closure("sha256:first", MODIFIED));
+
+        assertThat(service.packs(ID, "\"" + etag + "\""))
+                .isInstanceOfSatisfying(
+                        ActivationService.Read.Found.class,
+                        found -> assertThat(found.etag()).isNotEqualTo(etag));
+        packs.answer(closure("sha256:first", ClosureSnapshot.Registration.unrecorded()));
+        assertThat(service.packs(ID, "\"" + etag + "\""))
+                .as("unrecorded is a state of its own")
+                .isInstanceOf(ActivationService.Read.Found.class);
+        packs.answer(closure("sha256:first", REGISTERED));
+        assertThat(service.packs(ID, "\"" + etag + "\""))
+                .as("the control: the same state again")
+                .isEqualTo(new ActivationService.Read.NotModified<>(etag));
     }
 
     @Test

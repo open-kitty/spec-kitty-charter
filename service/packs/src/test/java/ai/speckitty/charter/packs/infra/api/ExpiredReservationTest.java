@@ -13,6 +13,7 @@ import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.packs.application.ConsistentRead;
 import ai.speckitty.charter.packs.application.PackArchiveReader;
+import ai.speckitty.charter.packs.application.PackRegistrations;
 import ai.speckitty.charter.packs.application.PackSourceFetcher;
 import ai.speckitty.charter.packs.application.PackSourceKind;
 import ai.speckitty.charter.packs.application.PackSourceRequest;
@@ -72,7 +73,7 @@ class ExpiredReservationTest {
                 jobs,
                 mock(PackSummaryQuery.class),
                 mock(PackArchiveReader.class),
-                new PackRegistrationMapper(new Hypermedia("/api/v1"), new RefusalHandler()),
+                new PackRegistrationMapper(new Hypermedia("/api/v1"), new RefusalHandler(), PackRegistrations.NONE),
                 PackSourceIntake.none(),
                 mock(PackRemovalController.class),
                 mock(PackDocumentController.class));
@@ -118,7 +119,7 @@ class ExpiredReservationTest {
                 jobs,
                 mock(PackSummaryQuery.class),
                 mock(PackArchiveReader.class),
-                new PackRegistrationMapper(new Hypermedia("/api/v1"), new RefusalHandler()),
+                new PackRegistrationMapper(new Hypermedia("/api/v1"), new RefusalHandler(), PackRegistrations.NONE),
                 intake,
                 mock(PackRemovalController.class),
                 mock(PackDocumentController.class));

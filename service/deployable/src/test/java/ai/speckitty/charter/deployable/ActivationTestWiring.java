@@ -65,7 +65,8 @@ public class ActivationTestWiring {
         held.put(ArtifactKind.MISSION_TYPE, Set.copyOf(MISSION_TYPES));
         return new ClosureSnapshot(
                 List.of(new ClosureSnapshot.PackEntry(
-                        "fixture", "01M4P01D5TWB5FKZGNNQG3943F", "org", "fixture-pack", "1.0.0", List.of())),
+                                "fixture", "01M4P01D5TWB5FKZGNNQG3943F", "org", "fixture-pack", "1.0.0", List.of())
+                        .withRegistration(ClosureSnapshot.Registration.unrecorded())),
                 held,
                 Map.of("directive:" + REQUIRED, List.of("fixture")),
                 Map.of(),

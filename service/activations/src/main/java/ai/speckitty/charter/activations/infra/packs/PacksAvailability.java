@@ -26,6 +26,9 @@ import ai.speckitty.charter.packs.application.ArtifactReadService;
 import ai.speckitty.charter.packs.application.ClosureQueries;
 import ai.speckitty.charter.packs.application.ClosureView;
 import ai.speckitty.charter.packs.application.OfferingReadService.OfferingEntry;
+import ai.speckitty.charter.packs.application.PackRegistrations;
+import ai.speckitty.charter.packs.application.PackRevision;
+import ai.speckitty.charter.packs.application.RegistrationState;
 import ai.speckitty.charter.packs.application.UnknownRootException;
 import ai.speckitty.charter.packs.domain.Preset;
 import ai.speckitty.charter.packs.domain.PresetItem;
@@ -66,6 +69,10 @@ import org.springframework.stereotype.Component;
  * <p>The same read answers {@link PacksSession#merged} and {@link PacksSession#inForce} ({@link ClosureViewSession}): the
  * layer merge is built from the facts the read holds, on the first question and not before, and never reads again
  * (NFR-007).
+ *
+ * <p>The closure read ({@link #packList}) adds each pack's registration state (ADR-0093) from
+ * {@link PackRegistrations}, right after the verified read of the closure and for the version that read found; no
+ * walk's snapshot reads it (NFR-002).
  */
 @Component
 public class PacksAvailability implements AvailablePacks {
@@ -77,15 +84,29 @@ public class PacksAvailability implements AvailablePacks {
     }
 
     private final Closures closures;
+    private final PackRegistrations registrations;
 
     /**
      * The adapter over the packs slice.
      *
      * @param closures the verified closure read
+     * @param registrations the registration state read
      */
     @Autowired
-    public PacksAvailability(ClosureQueries closures) {
-        this(Objects.requireNonNull(closures, "closures")::snapshot);
+    public PacksAvailability(ClosureQueries closures, PackRegistrations registrations) {
+        this(Objects.requireNonNull(closures, "closures")::snapshot, registrations);
+    }
+
+    /**
+     * The adapter over the packs slice with no version history, as a set of locations with no writable root has none:
+     * every pack the closure read lists is {@code unrecorded}. The wiring never uses it; a read composed without the
+     * registry does.
+     *
+     * @param closures the verified closure read
+     * @return the adapter, whose closure read answers every pack {@code unrecorded}
+     */
+    public static PacksAvailability withoutHistory(ClosureQueries closures) {
+        return new PacksAvailability(closures, PackRegistrations.NONE);
     }
 
     /**
@@ -94,7 +115,18 @@ public class PacksAvailability implements AvailablePacks {
      * @param closures the closure read
      */
     PacksAvailability(Closures closures) {
+        this(closures, PackRegistrations.NONE);
+    }
+
+    /**
+     * The adapter over any closure read and registration state read.
+     *
+     * @param closures the closure read
+     * @param registrations the registration state read
+     */
+    PacksAvailability(Closures closures, PackRegistrations registrations) {
         this.closures = Objects.requireNonNull(closures, "closures");
+        this.registrations = Objects.requireNonNull(registrations, "registrations");
     }
 
     @Override
@@ -110,6 +142,18 @@ public class PacksAvailability implements AvailablePacks {
         } catch (UnknownRootException unknownRoot) {
             return new Unresolved(ClosureSnapshot.unresolved(new LinkedHashSet<>(unknownRoot.unknownIds())));
         }
+    }
+
+    @Override
+    public ClosureSnapshot packList(List<PackIdentifier> packIds) {
+        return snapshot(packIds)
+                .withRegistrations(pack ->
+                        registrationOf(registrations.registration(new PackIdentifier(pack.packId()), pack.version())));
+    }
+
+    private static ClosureSnapshot.Registration registrationOf(RegistrationState state) {
+        return new ClosureSnapshot.Registration(
+                state.state().token(), state.registered().map(PackRevision::token));
     }
 
     /** The session of roots of which some name no configured pack: no closure, so every walk reaches nothing. */

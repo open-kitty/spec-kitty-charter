@@ -366,8 +366,10 @@ public class ActivationService {
     }
 
     /**
-     * The closure read (#360): the packs the stored document builds on, from one snapshot. Its entity tag is
-     * {@code sha256:} over the revision and the snapshot's fingerprint, so it changes when either does.
+     * The closure read (#360): the packs the stored document builds on, from one snapshot, each with its registration
+     * state (ADR-0093). Its entity tag is {@code sha256:} over the revision, the snapshot's fingerprint and the packs'
+     * registration states, so it changes when any of them does: a state can change while the files do not, as when a
+     * registration's history is published after its swap (decision DC7).
      *
      * @param id the activation's id
      * @param ifNoneMatch the {@code If-None-Match} header, verbatim; null when absent
@@ -380,14 +382,14 @@ public class ActivationService {
      */
     public Read<ClosureSnapshot> packs(ActivationId id, @Nullable String ifNoneMatch) {
         StoredActivation stored = found(id);
-        ClosureSnapshot snapshot = packs.snapshot(packIdsOf(stored.document()));
+        ClosureSnapshot snapshot = packs.packList(packIdsOf(stored.document()));
         if (!snapshot.resolved()) {
             throw new CharterRefusal(
                     RefusalCode.PACK_UNREADABLE,
                     "The activation builds on " + String.join(", ", snapshot.unknownPacks())
                             + ", which no pack is configured as any more.");
         }
-        String etag = closureTag(stored.revision(), snapshot.fingerprint());
+        String etag = closureTag(stored.revision(), snapshot);
         return EntityTags.noneMatch(ifNoneMatch, etag)
                 ? new Read.NotModified<>(etag)
                 : new Read.Found<>(snapshot, etag);
@@ -542,11 +544,32 @@ public class ActivationService {
                 which + " is not at the revision the request names, or does not exist; read it again.");
     }
 
-    /** The closure read's entity tag, unquoted: {@code sha256:} over the revision and the fingerprint. */
-    static String closureTag(Revision revision, String fingerprint) {
+    /**
+     * The closure read's entity tag, unquoted: {@code sha256:} over the revision, the fingerprint, and each pack's id,
+     * registration state and registered revision in closure order.
+     *
+     * @param revision the stored document's revision
+     * @param snapshot the closure as the closure read answers it
+     * @return the tag
+     * @throws IllegalStateException when a pack of the snapshot carries no registration state, which the closure read
+     *     always reads
+     */
+    static String closureTag(Revision revision, ClosureSnapshot snapshot) {
+        StringBuilder input = new StringBuilder(revision.token()).append('\n').append(snapshot.fingerprint());
+        for (ClosureSnapshot.PackEntry pack : snapshot.packs()) {
+            ClosureSnapshot.Registration registration = pack.registration()
+                    .orElseThrow(() -> new IllegalStateException(
+                            "The closure read carries the registration state of the pack " + pack.packId() + "."));
+            input.append('\n')
+                    .append(pack.packId())
+                    .append(' ')
+                    .append(registration.state())
+                    .append(' ')
+                    .append(registration.registeredRevision().orElse("-"));
+        }
         try {
-            byte[] digest = MessageDigest.getInstance("SHA-256")
-                    .digest((revision.token() + "\n" + fingerprint).getBytes(StandardCharsets.UTF_8));
+            byte[] digest =
+                    MessageDigest.getInstance("SHA-256").digest(input.toString().getBytes(StandardCharsets.UTF_8));
             return "sha256:" + HexFormat.of().formatHex(digest);
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("Every Java platform provides SHA-256.", e);

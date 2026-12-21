@@ -153,6 +153,68 @@ class OfferingReadServiceTest {
     }
 
     @Test
+    void theRegisteredOfferingReadsOneStatePerServedPackAndNoneForARefusedClosure() {
+        holding.put("v1", List.of("directive:C1"));
+        holding.put("v3", List.of("directive:C1"));
+        List<ConfiguredPack> packs = List.of(
+                configured("v1", PackLevel.ORG),
+                configured("v3", PackLevel.ORG),
+                declared("w", PackLevel.ORG, withDependencies("w", "v1", "v3")));
+        List<String> asked = new ArrayList<>();
+        PackRevision registered = PackRevision.compute(List.of("v1"));
+        PackRegistrations registrations = new PackRegistrations() {
+            @Override
+            public RegistrationState registration(PackIdentifier pack, String packVersion) {
+                asked.add(pack.value() + "@" + packVersion);
+                return pack.value().equals("v1")
+                        ? RegistrationState.registeredNow(registered)
+                        : RegistrationState.unrecorded();
+            }
+
+            @Override
+            public RegistrationState registration(PackIdentifier pack, String packVersion, PackRevision revision) {
+                throw new AssertionError("the offering reads the stored pack's state");
+            }
+        };
+
+        OfferingReadService.RegisteredOffering offering =
+                service(packs).registeredOffering(registrations).value();
+
+        assertThat(asked)
+                .as("one read per served pack, at its pack.yaml's version")
+                .containsExactly("v1@1.0.2", "v3@1.0.2");
+        assertThat(offering.offering().refused())
+                .extracting(closure -> closure.root().value())
+                .containsExactly("w");
+        assertThat(offering.offering().entries())
+                .extracting(offering::registrationOf)
+                .containsExactly(RegistrationState.registeredNow(registered), RegistrationState.unrecorded());
+    }
+
+    @Test
+    void theRegistrationStatesAreReadInsideTheVerifiedReadSoAChangeWhileTheyAreReadIsStale() {
+        AtomicInteger moved = new AtomicInteger();
+        ConsistentRead read = new ConsistentRead(() -> moved.get() == 0 ? D1 : D2);
+        PackRegistrations movingWhileRead = new PackRegistrations() {
+            @Override
+            public RegistrationState registration(PackIdentifier pack, String packVersion) {
+                moved.incrementAndGet();
+                return RegistrationState.unrecorded();
+            }
+
+            @Override
+            public RegistrationState registration(PackIdentifier pack, String packVersion, PackRevision revision) {
+                throw new AssertionError("the offering reads the stored pack's state");
+            }
+        };
+
+        assertThat(refusalOf(() -> service(List.of(configured("qa", PackLevel.ORG)), read)
+                                .registeredOffering(movingWhileRead))
+                        .code())
+                .isEqualTo(RefusalCode.STALE_INPUT);
+    }
+
+    @Test
     void theAnswerCarriesTheFingerprintItVerified() {
         AtomicInteger digests = new AtomicInteger();
         ConsistentRead read = new ConsistentRead(() -> {
