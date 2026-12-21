@@ -253,7 +253,7 @@ per-relationship writes stay for a small change.
 
 Registration is off by default (`charter.registration.enabled`). While it is off, every registration and both removals
 (`DELETE` of an artifact and of a relationship) answer `503 pack_source_unavailable`. The level a pack declares
-decides no registration, write, removal or read
+no longer decides access: no registration, write, removal or read is refused because a pack declares a level
 ([ADR-0094](/adr/0094-the-pack-level-decides-no-write-registration-or-read/)): every pack, the foundation packs
 included, is registered, written per artifact or relationship, removed and read by the same rules below. The
 location still does: a pack the service does not own, because its entry is a link or its directory lies outside the

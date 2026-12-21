@@ -81,7 +81,8 @@ is read-only (`409 registration_conflict`)", and the title's restriction. It res
 2026-12-21. The operator decision `DM-01M6R1GQYFZ6Q6DFSWNDVTE9X1` that D3 cites is superseded with it, acknowledged by
 the Operator (ADR-0094's DC11).
 
-- **The level decides no write, registration or read.** A pack that declares `pack_level: built-in` is registered,
+- **The level no longer decides access.** No registration, write, removal or read is refused because a pack declares
+  a level; a replace's level clause (kept below) and `pack_level_violation` remain until S2. A pack that declares `pack_level: built-in` is registered,
   written per artifact or relationship, removed and read as any pack. A local change shows as `modified` (ADR-0093).
 - **Kept:** a replace keeps the `pack_id` and the declared level (`422`); a new pack takes no configured `pack_id` or
   name (`409`); `<config-root>/packs` is the one writable root (ADR-0094's DC4, with the question its decision 3
@@ -238,7 +239,7 @@ together with `ReadOnlyLevel` once a modified pack shows on read, in step S1 of 
 the service does.)*
 
 *(Superseded in part 2026-12-21 by [ADR-0094](/adr/0094-the-pack-level-decides-no-write-registration-or-read/): the
-first sentence below and the title's restriction no longer hold; the level decides no write, registration or read. The
+first sentence below and the title's restriction no longer hold; the level no longer decides access. The
 identity clauses that follow it stand. See the amendment under Status.)*
 
 The `pack_level` of the staged pack must be `org` or `project`; built-in is read-only (`409 registration_conflict`).
