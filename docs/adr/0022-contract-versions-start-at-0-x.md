@@ -2,8 +2,8 @@
 title: "ADR-0022: The contract is published as 0.x while it iterates, and 1.0.0 is minted once it is stable"
 description: Proposes publishing the charter contract as 0.x with core's generated client as the feedback loop, breaking only on a 0.x minor, and minting 1.0.0 once stable.
 doc_status: active
-updated: 2026-12-17T00:00:00Z
-decision_status: Accepted
+updated: 2026-12-21T00:00:00Z
+decision_status: Accepted; D6 replaced 2026-12-21 (Keystone D1)
 decision_date: '2026-10-24'
 type: ADR
 kind: ADR
@@ -45,6 +45,17 @@ This record amends:
   boundary (D2);
 - [ADR-0021](/adr/0021-contract-first-seam-generated-client-and-routing-proxy/) decision 6: core
   waits on 0.1.0, not on 1.0.0 (D5).
+
+### Amendment 2026-12-21: D6 follows Keystone D1
+
+The Architect answered "Amend D6" on 2026-12-21, in a question dialog in the Custodian Lab dispatcher session, relayed
+by the dispatcher. D6 is replaced outright to match Keystone disposition D1 (contract authority; the consolidated
+handover of 21 December, recorded in Wayfinder PR #123). D1 holds that Charter owns and publishes its technical
+contract for each release, that consumers adopt supported releases through instruments such as generated clients, and
+that "A qualified released Charter RC may satisfy the present Core release journey". The replaced D6 tied 1.0.0 to
+the first route switched to the service and to the 4.x cutover, both of which belonged to the proxy that ADR-0021
+retired on 2026-12-12. The other decisions are unchanged. The follow-up is recorded in
+[Operation Keystone, section 15](/plans/engineering-notes/keystone-architectural-coherence-2026-12-20/#15-addendum-the-keystone-rulings-of-20-and-21-december-and-the-follow-up-sequence).
 
 ## Context
 
@@ -127,22 +138,22 @@ This cuts the time core waits for its first client from "the whole reshape" to "
 Rejected: publishing nothing until the reshape is done, which delays the feedback this record
 exists for.
 
-### D6. 1.0.0 is minted on the operator's call, against stated evidence (default)
+### D6. Each release's contract is authoritative for that release, and 1.0.0 is minted on the operator's call
 
-The operator decides. The evidence the decision should rest on:
+*Replaced 2026-12-21 (see [the amendment](#amendment-2026-12-21-d6-follows-keystone-d1)).*
 
-- core's seam routes every charter read and the activation operations through the generated client
-  and the proxy;
-- the cutover read inventory (#94) is decided, and each read is in the contract or excluded;
-- the activation set (ADR-0020) and the hosted-first reshape are in the contract;
-- the last two minors held no `### Breaking` subsection;
-- the open questions that ADR-0019 and ADR-0020 leave for "before 1.0.0" are ruled.
-
-**The first route switched to the service needs 1.0.0** (ADR-0021 D5). Shadow routes may run on
-0.x; production answers from the service run on a stable contract. So 1.0.0 is inside the 4.x
-cutover milestone.
-
-*Amended 2026-12-12 ([ADR-0021](/adr/0021-contract-first-seam-generated-client-and-routing-proxy/#amendment-2026-12-12-the-proxy-and-the-shadow-are-retired-as-the-target-architecture)): "shadow routes" and the "route switched" belong to the retired proxy; the stable-contract reasoning stands for any production consumer of the service.*
+- **Each released contract is authoritative for that release.** A released contract, candidate or final, is the
+  authoritative technical contract for interaction with that release. It is not an immutable architectural
+  commitment: a later minor may change it under D2.
+- **Consumers adopt a release.** Core and other consumers adopt a supported release through the appropriate
+  instrument, the generated client included, and pin it (D3). Where the published contract fails to represent the
+  intended semantics, the contract is corrected here, not compensated for in a consumer.
+- **No consumer waits for 1.0.0.** A qualified, released candidate may satisfy Core's present release journey.
+- **1.0.0 is minted on the operator's call**, when the contract is judged stable. The evidence the call should rest
+  on:
+  - a consumer has adopted a released contract through its generated client;
+  - the last two minors held no `### Breaking` subsection;
+  - the open questions that ADR-0019 and ADR-0020 leave for "before 1.0.0" are ruled.
 
 ### D7. The URL prefix stays `/api/v1` (default)
 
@@ -230,14 +241,16 @@ The text above this note is unchanged.
 
 - Every breaking minor costs core a regeneration and an adapter change, in step with this
   repository.
-- 1.0.0 is a judgment call, so it can slip. D6's evidence list makes the call reviewable.
+- 1.0.0 is a judgment call, so it can slip. D6's evidence list makes the call reviewable, and no consumer waits for
+  it (D6).
 - The release gate needs a change for 0.x (D2), and the contract, its CHANGELOG and several
   documents change their version.
 
 ### Risks
 
-- **0.x becomes permanent.** Mitigation: 1.0.0 is on the cutover's path (D6), so the cutover cannot
-  finish without it.
+- **0.x becomes permanent.** Mitigation: each release's contract is authoritative for that release (D6), so a
+  consumer pins a release rather than waiting, and the stronger commitment comes before the first final release
+  becomes a baseline (note of 2026-12-12).
 - **A breaking minor surprises core.** Mitigation: the `### Breaking` subsection names the seam
   change, and the handshake refuses a mismatched minor instead of answering with a different
   shape.
