@@ -2,7 +2,8 @@ title: OfferingPack
 description: >-
   One configured pack as the offering names it: its id, the pack_id its pack.yaml declares, the level it is configured at, the name and
   the version its pack.yaml gives, the dependencies the compose resolved for it, whether it is the content
-  the service recorded for its version, and the link to its artifacts. There is no self link: reading one pack (GET /packs/{packId}) is not part of this
+  the service recorded for its version, and the link to its artifacts. There is no self link: reading one pack (GET
+  /packs/{packId}) is not part of this
   version. Every listed pack has a readable pack.yaml: a configured pack without one is not a
   readable canonical pack and refuses the offering with pack_unreadable (operator ruling of
   2026-10-31).

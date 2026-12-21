@@ -148,7 +148,8 @@ delete:
   responses:
     '200':
       description: >-
-        The artifact was removed. The body is a PackContentRemoved: what the removal changed of the floor, the locks and the activations in force (ADR-0093). The ETag is the pack's new revision.
+        The artifact was removed. The body is a PackContentRemoved: what the removal changed of the floor, the locks and
+        the activations in force (ADR-0093). The ETag is the pack's new revision.
       headers:
         Charter-Contract-Version:
           $ref: ../headers/CharterContractVersion.yaml
