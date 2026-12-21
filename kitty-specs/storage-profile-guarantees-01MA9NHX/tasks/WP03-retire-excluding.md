@@ -75,7 +75,7 @@ The retirement reached further than its list: the docs that described `excluding
 - `service/pack-validation/src/test/java/ai/speckitty/charter/packvalidation/roundtrip/MeaningComparatorTest.java`
 - `service/packs/src/testFixtures/resources/example-packs/built-in/agent_profiles/java-jenny.agent.yaml`
 - `service/packs/src/testFixtures/resources/example-packs/built-in/pack-manifest.yaml`
-- the resolution package (`service/profiles/src/{main,test}/java/.../domain/resolution/`, eleven files), WP02's surface, as noted above
+- the resolution package (`service/profiles/src/{main,test}/java/.../domain/resolution/`, nine files), WP02's surface, as noted above
 
 The list is left as finalized: ownership serves to keep concurrent lanes apart, this single-branch Mission is merged,
 and widening it now would overlap other work packages' lists. This section is the record of the actual footprint.
