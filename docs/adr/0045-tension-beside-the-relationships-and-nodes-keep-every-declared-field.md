@@ -2,8 +2,8 @@
 title: "ADR-0045: A tension is a relationship of its own pair class, served under an activation, and a graph node keeps every declared field"
 description: Decides how the model, packs and contract hold a tension, how the effective reads serve it with its reconcilers, and which fields a graph node keeps.
 doc_status: active
-updated: 2026-12-13T00:00:00Z
-decision_status: "Accepted 2026-11-18 (operator rulings on #602; G1 to G3 on 2026-11-19); decisions 1, 2, 5 and 6 of the 2026-10-31 proposal replaced"
+updated: 2026-12-21T00:00:00Z
+decision_status: "Accepted 2026-11-18 (operator rulings on #602; G1 to G3 on 2026-11-19); decisions 1, 2, 5 and 6 of the 2026-10-31 proposal replaced; note of 2026-12-21 on Keystone D5"
 decision_date: '2026-11-18'
 type: ADR
 kind: ADR
@@ -80,6 +80,7 @@ the relationship appear[s] in the domain, the pack files and the contract").
   structural relationship per pair. Beside it, at most one tension per pair (ADR-0028 decision 3).
   `Relationship.samePair` stays the pair test; a new `sameSlot` (pair and class) is the identity
   `RelationshipMerge` replaces on, so a tension never replaces a `requires` on the same pair, nor the reverse.
+  *Noted 2026-12-21: Keystone disposition D5 (relationship identity and cardinality) retires the universal one-relationship-per-pair rule and adds no one-per-direction rule in its place; a rule on cardinality, symmetry or cycles needs a reason in the relationship's own meaning. The rule stays what the service does until the D5 relationships Mission supersedes it ([Operation Keystone, section 15](/plans/engineering-notes/keystone-architectural-coherence-2026-12-20/#15-addendum-the-keystone-rulings-of-20-and-21-december-and-the-follow-up-sequence)).*
 - **Stored orientation** (ruling G1 (b), 2026-11-19, extended the same day). A tension is stored with the side its
   pack owns as `source`. When the pack owns both sides, or neither, the lexicographically smaller **bare** URN is the
   `source` (ADR-0036 decision 4); the pack qualifier is provenance and takes no part in the comparison. A pack may so

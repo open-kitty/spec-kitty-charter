@@ -83,6 +83,12 @@ read and carries a **⚠ Unclear** note. The prose pages remain the design: [Log
 > C31 and G9 as dated amendments: a write is refused when a preset item fails its own-closure rule, and the reads keep
 > the floor as A10 left it.
 >
+> **Keystone rulings of 2026-12-21.** The Architect's rulings A and B, and answers 1 and 5, remove the pack level from
+> precedence and from the floor: the winner is the holder that builds on every other holder (`depends_on` ∪
+> `parent_pack`); unordered holders are a contest that only an `overrides` entry from a common dependent settles; the
+> floor is the union of the applied presets' copies. C15, C17, C18, C21, C29, C31 and C34 still state what the service
+> does, and step S2 of [Operation Keystone, section 15](/plans/engineering-notes/keystone-architectural-coherence-2026-12-20/#15-addendum-the-keystone-rulings-of-20-and-21-december-and-the-follow-up-sequence) replaces them.
+>
 > *Note 2026-11-12:* #439 is ruled (option (b)): `satisfiedBy` and `overriddenBy` name every overrider in force, by level
 > then URN, so no tie is left (E9).
 
@@ -398,6 +404,8 @@ items still count (C31). Two copies at one level are refused (C34), except a chi
 (operator decision `01M6ZCXAJ9MTTF9XJSR89F3NYG`, A1: within a level the replacing copy wins and the replaced copy
 requires nothing).
 *Source:* ADR-0053 d6 (applied to presets); activation mission Assumptions; `ClosureQueries.winningPresets`. **Built.**
+*Noted 2026-12-21:* under Keystone ruling B, as refined, dependency order decides which copy's selection applies, and
+operator decision `01M6ZCXAJ9MTTF9XJSR89F3NYG` is superseded. Replaced in Keystone step S2.
 
 **C30 Governing preset.** `gov(π) ⇔ must(π) ≠ ∅`.
 A preset with at least one must-have item governs; nothing else declares it.
@@ -405,6 +413,8 @@ A preset with at least one must-have item governs; nothing else declares it.
 
 **C31 Required set.** `Req₀(C) = ⋃ {must(π) | π ∈ Pre(p), p ∈ C, gov(π)}` over the copy in force at each **level** of each preset id (A1);
 `Req(C) = Req₀(C) ∩ H(C)`; `Unheld(C) = Req₀(C) ∖ Req(C)` is never put in force; reported in `requiredNotHeld` (PR B). Never stored.
+*Noted 2026-12-21:* under Keystone ruling B the floor is the union of the copies of the presets the activation
+applied, with no level, and a replaced copy keeps its must-have items. Replaced in Keystone step S2.
 The requirement of a governing preset id is the union, across the levels (built-in, org, project), of the must-have
 items of the copy in force at each level. Within one level the copy of the pack last in closure order replaces the
 others, a child pack's copy its parent's, and a replaced copy requires nothing. A later level can only tighten the

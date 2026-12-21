@@ -14,9 +14,9 @@ These are the conventions in force. How they came about is in git history and th
 ## What this repository is for
 
 The Java 25 charter offering service that replaces core's Python charter by rewrite
-(ADR-0008), and the charter contract it serves (`contracts/charter/`, ADR-0002). Core's
-Python charter stays in core as the oracle; core vendors the contract and generates its
-DTOs from it.
+(ADR-0008), and the charter contract it serves (`contracts/charter/`, ADR-0002). This
+repository owns and publishes that contract for each release; core and other consumers adopt a
+released contract through the appropriate instruments, generated clients included.
 
 ## What must never go wrong
 
@@ -26,10 +26,12 @@ DTOs from it.
    follow the contract's own versioning rules (ADR-0022: the 0.x line may break on a minor,
    with a `### Breaking` CHANGELOG entry; no released contract is broken incompatibly).
 
-Until the service is incorporated into core, core is not a consumer of the service or its
-contract, so both are judged against the charter's own model, contract and packs, not core's
-current behavior (operator ruling, epic #186). When the service is incorporated into core, the
-oracle and core-compatibility clauses return; that work is planned then.
+Each released contract is authoritative for interaction with that release, not a permanent
+architectural commitment (Keystone D1; ADR-0022 D6). A consumer adapts to the release it adopts,
+and a qualified released candidate may serve core's present release. Where the published contract
+fails to represent the charter's model, the contract is corrected here, not compensated for in a
+consumer. Both failures above are judged against the charter's own model, contract and packs,
+never against core's behavior.
 
 Also: pack YAML always round-trips without loss of meaning, proven on charter's own example packs
 (ADR-0070; ADR-0036: the same meaning, not the same bytes, so formatting and comments may change),
@@ -208,11 +210,13 @@ Everything else in the offering stays available, but not in force.
 - `charter consistency-check` reports the two activated glossary packs as missing from
   the compiled catalog: `generate` does not compile glossary packs.
 - Some generated artifacts still read older wording that this file replaced: mandated
-  squads, the "dropped" disposition and absolute test-first. They are the PROJECT_001 directive
-  and its tactic, `review-policy-tactic`, `how-we-apply-directive-001`,
-  `how-we-apply-directive-034`, and the quality-gates and testing style guides. The DIRECTIVE_034
-  summary in `charter.yaml` also reads test-first as absolute; it is open-packs content and changes
-  there (`tdd_required` stays).
+  squads, the "dropped" disposition, absolute test-first and a core oracle whose compatibility
+  clauses return at incorporation. They are the PROJECT_001 and PROJECT_002 directives, their
+  tactics, PROJECT_002's summary in `charter.yaml`, the interview answers in
+  `interview/answers.yaml`, the "core's oracle behavior" of `how-we-apply-directive-010`, `review-policy-tactic`,
+  `how-we-apply-directive-001`, `how-we-apply-directive-034`, and the quality-gates and testing
+  style guides. The DIRECTIVE_034 summary in `charter.yaml` also reads test-first as absolute; it
+  is open-packs content and changes there (`tdd_required` stays).
   This file's text governs. This repository owns the model and the approach, open-packs owns the
   content, and core's tooling follows: the generated artifacts align when open-packs carries the
   current wording and core regenerates them, not through a change here.
