@@ -139,7 +139,7 @@ records. The design is `kitty-specs/pack-modified-since-registered-01MABJMV/desi
    - **The hypermedia rule.** The answer of `deletePackArtifact` and `deletePackRelationship` carries no `self`,
      because the resource is gone. Its only link is `_links.artifacts`, the pack's artifact list. LinkChecks exempts
      exactly those two `DELETE`s; every other `DELETE` with a body, the dry run of `deletePack` among them, keeps the
-     `self` rule. This follows from the shape the Operator approved (design §5.3), and WP03's review ruled that it
+     `self` rule. This follows from the shape the Operator approved (design §5.3), and WP03's review found that it
      needs no escalation.
 7. **Out of scope.** Retiring #818's level guard, the Architect's rulings A and B, Wayfinder #120 gaps 4 and 5, and
    #773's proof of the upstream release.
