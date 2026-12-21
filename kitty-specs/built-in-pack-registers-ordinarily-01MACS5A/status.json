@@ -1,0 +1,124 @@
+{
+  "event_count": 29,
+  "last_event_id": "01MAD7R3Y1GTXM1J1E75QBTNDA",
+  "materialized_at": "2026-12-21T21:22:31.489402+00:00",
+  "mission_number": "33",
+  "mission_slug": "built-in-pack-registers-ordinarily-01MACS5A",
+  "mission_type": "software-dev",
+  "schema_version": 2,
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 3,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "merge",
+      "agent": "claude::reviewer-renata",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude::java-jenny",
+      "lane": "done",
+      "last_event_id": "01MAD7R0QQFW2CVTX22QA224NZ",
+      "last_transition_at": "2026-12-21T21:22:28.215057+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "ReadOnlyLevel retired; H1 storage fix (create 422, removal 409 via Locations.whyReadOnly) with LinkedPackDomainWritesTest red-then-green; PackRegistration.level removed; #818 write scenarios are positive controls; Breaking fragment. :packs:test 7876/0, contract suite 1874/0, switch gate: every op ready except 2 pre-existing holds. Note: getPack prose drops the level 404 ahead of WP02's PackSummaryQuery change.",
+        "M1: dry-run replace in linked-out domain passes",
+        "Cycle 1 M1 fixed: the location step judges a stored pack's real directory with replaceWhole's gate, so a dry-run replace in a linked-out domain answers 500 pack_unreadable as the real replace does. Tests at built-in and org; mutant killed. :packs:test 7878/0; spotless and checkstyle green; no scenario changed.",
+        "Cycle 2: M1 fixed; LOW goes under Not done"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "kitty-specs/built-in-pack-registers-ordinarily-01MACS5A/tasks/WP01-the-writes/review-cycle-2.md",
+        "reference": "review-cycle://built-in-pack-registers-ordinarily-01MACS5A/WP01-the-writes/review-cycle-2.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 10808,
+      "shell_pid_created_at": "1797883116.55",
+      "subtasks": {
+        "T001": "done",
+        "T002": "done",
+        "T003": "done",
+        "T004": "done",
+        "T005": "done",
+        "T006": "done"
+      }
+    },
+    "WP02": {
+      "actor": "merge",
+      "agent": "claude::reviewer-renata",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude::java-jenny",
+      "lane": "done",
+      "last_event_id": "01MAD7R2BYE73R7DFJDJD1JQAM",
+      "last_transition_at": "2026-12-21T21:22:29.886161+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Reads serve every pack (Summary.level gone); read prose and scenarios; foundation-packs-register-ordinarily.feature (#773 journey, integrity pair, removal, placed journey); DC12 DownstreamLockOverSourceTest; Changed fragment. Out-of-map: one BDD step (PackRemovalSteps) and its README line. Targeted gate and unfiltered CharterContractSuite green.",
+        "Review passed; one LOW, one NIT for Not done"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "kitty-specs/built-in-pack-registers-ordinarily-01MACS5A/tasks/WP02-the-reads-and-the-journeys/review-cycle-1.md",
+        "reference": "review-cycle://built-in-pack-registers-ordinarily-01MACS5A/WP02-the-reads-and-the-journeys/review-cycle-1.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 1403,
+      "shell_pid_created_at": "1797886257.06",
+      "subtasks": {
+        "T007": "done",
+        "T008": "done",
+        "T009": "done",
+        "T010": "done",
+        "T011": "done"
+      }
+    },
+    "WP03": {
+      "actor": "merge",
+      "agent": "claude::reviewer-renata",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude::curator-carla",
+      "lane": "done",
+      "last_event_id": "01MAD7R3Y1GTXM1J1E75QBTNDA",
+      "last_transition_at": "2026-12-21T21:22:31.489402+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "ADR-0094; notes on ADR-0065/0081/0093; G1 superseded; guides per DC8 (run-the-service stays qualified on placement); status codes, glossary, changelog; Keystone §15 re-pointed (#773 Q4, Q5 listed). Docs checks, cspell, markdownlint, :contracts:check pass. Glossary pages hand-mirrored: the generator could not be run (no GitHub Packages token).",
+        "Review passed; ADR-0073 D9 note to fold at closeout"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "kitty-specs/built-in-pack-registers-ordinarily-01MACS5A/tasks/WP03-records-and-docs/review-cycle-1.md",
+        "reference": "review-cycle://built-in-pack-registers-ordinarily-01MACS5A/WP03-records-and-docs/review-cycle-1.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 12589,
+      "shell_pid_created_at": "1797887355.95",
+      "subtasks": {
+        "T012": "done",
+        "T013": "done",
+        "T014": "done",
+        "T015": "done"
+      }
+    }
+  }
+}
