@@ -1236,6 +1236,50 @@ S2 therefore adds no design question beyond S1 to S4. The calls below are Charte
 | Divergence register | `docs/conformance/divergences.yaml`, read by `DivergenceRegisterTest`: DIV-218, DIV-219 and DIV-225, plus the level entries | about 4 entries | Reworded or retired (§9) |
 | Listing order | `StorageRootLocations.java:168` (built-in first) and ADR-0038 line 126 ("built-in first, then by name"); `StorageRootLocationsTest` (`everyDirectoryIsAPackAtTheLevelItDeclares`, and `:338`'s `containsExactly` with built-in first) | 1 sort, 2 tests | §14.8 |
 
+**The Operator's qualification of the S2 scope** (21 December, relayed by the dispatcher; Decision Moment in
+`decisions/`). It is a qualification of S2's scope, not a new commission. It cites PR #823 and Wayfinder's
+`knowledge-establishment-and-guidance.md#composing-packs`, and the specimen is recorded in Common Ground under
+Structural Ossification:
+
+> "Charter #823 strengthened a listing-order test specifically to verify built-in-first ordering. This protects an
+> incumbent structural assumption that Keystone D3 and Q1 explicitly retire. During S2, identify and retire tests,
+> fixtures, assertions and contract scenarios that enforce the obsolete semantic pack-level model, including
+> built-in-first sorting, level-based precedence and level-specific refusals. Preserve legitimate guarantees, such as
+> deterministic fingerprint calculation, through verification of the actual required properties. Do not accommodate
+> superseded tests by reproducing the obsolete implementation."
+
+**Named explicitly, beyond the Java tests** (WP08 retires or rewrites each; WP07 replaces #823's test):
+
+- **Contract scenarios** (`contracts/charter/scenarios/*.feature`):
+  - the level-refusal scenarios in `errors.feature`, `activation-write-proposed-packs.feature` and
+    `composition.feature` (`pack_level_violation`, `pack_level_mismatch`, `pack_level_missing`) are retired;
+  - the scenarios whose outcome is level precedence (a later or nearer level wins, a layer override across levels)
+    are rewritten to dependency and explicit entries, or to the refused contest. The candidates are `layer-merge.feature`,
+    `composition.feature`, `closure-faults.feature`, `effective-graph-and-context.feature`, `effective-glossary.feature`,
+    `effective-agent-profile.feature`, `agent-profile-reads.feature`, `profile-selection.feature`,
+    `effective-assets-and-skills.feature`, `vocabulary.feature`, `step-enhancement-compose.feature`,
+    `step-enhancement-slots.feature`, `activation-deny-satisfied.feature`, `pin-and-verify.feature`,
+    `source-trust.feature` and `resolve-and-distribute.feature`, found by wording and each to be confirmed scenario by
+    scenario;
+  - any scenario that asserts built-in-first order is retired.
+- **Fixtures and planted packs that exist only for level semantics:**
+  - `planted/org-fragment-missing`, `planted/control-no-pack-level-on-a-bare-path` and
+    `planted/control-no-generated-by-and-no-pack-level` are retired;
+  - `planted/c9-pack-version-missing-at-the-org-level` is kept for its `pack_version` subject and loses its level
+    framing;
+  - `load-fixtures/descriptor-pack-level-null`, `descriptor-unknown-level` and `scenario-level-mismatch` are retired,
+    since a free label has no null, unknown or mismatch case;
+  - `load-fixtures/descriptor-required-keys-before-level` is restated as key order without level.
+- **Golden and corpus files:**
+  - `golden/composition.json` (the level entries), `golden/registration-before-wp12.json` and `golden/surfaces.json`
+    (the level mentions);
+  - the mission-type corpora, which keep `pack_level` lines only as labels;
+  - the Core-parity plant in `planted/core-verdicts.json` (§14.7 table).
+- **#823's test:**
+  - `StorageRootLocationsTest`'s level assertion (`everyDirectoryIsAPackAtTheLevelItDeclares`) and `:338`'s positional
+    listing are retired, together with the built-in-first sort itself;
+  - WP07's property test (§14.8) replaces them, verifying the fingerprint's determinism and sensitivity directly.
+
 ### 14.8 #823's built-in-first ordering and the fingerprint determinism guarantee
 
 **What #823 pinned.** Mission `storage-profile-guarantees-01MA9NHX` (#823, merged 2026-12-20) stated G4: "The pack

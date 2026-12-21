@@ -28,6 +28,14 @@ dispatcher; recorded in Wayfinder (`docs/context/architect-rulings-2026-12-21-ke
   `ReadOnlyLevel` (S1), add the upstream-revision notice (S3), prove an upstream release (#773) or change the
   one-relationship-per-pair rule (D5).
 
+**The Operator's qualification of this scope** (21 December, relayed by the dispatcher): "Charter #823 strengthened a
+listing-order test specifically to verify built-in-first ordering. This protects an incumbent structural assumption that
+Keystone D3 and Q1 explicitly retire. During S2, identify and retire tests, fixtures, assertions and contract scenarios
+that enforce the obsolete semantic pack-level model, including built-in-first sorting, level-based precedence and
+level-specific refusals. Preserve legitimate guarantees, such as deterministic fingerprint calculation, through
+verification of the actual required properties. Do not accommodate superseded tests by reproducing the obsolete
+implementation." FR-027 and FR-028 carry it, and design §14.7 names what it covers.
+
 ## Domain Language
 
 | Term | Meaning | Avoid |
