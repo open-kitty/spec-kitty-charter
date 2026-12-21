@@ -16,6 +16,15 @@ Two usage patterns:
   (`spec-kitty profile-invocation complete --invocation-id <id> --outcome <done|failed|abandoned>`).
 <!-- /spec-kitty:orientation -->
 
+## Entering work
+
+On entering new work here, use Open Packs' foundation procedure
+[`orient-on-entering-work`](https://github.com/open-kitty/open-packs/blob/71814e0f1eb17c7c8dcbc2da14cd74ab1759f125/packs/foundation/procedures/orient-on-entering-work.procedure.yaml)
+in proportion to the risk of the work; it is available guidance, not a gate.
+Without web access, read it from a clone of open-kitty/open-packs that holds
+`71814e0` (fetch that commit into a shallow clone), with
+`git show 71814e0:packs/foundation/procedures/orient-on-entering-work.procedure.yaml`.
+
 ## Model rules for agents (operator, 2026-11-10)
 
 Read `.kittify/charter/charter.md` before planning. Two rules from it that sessions have missed:
