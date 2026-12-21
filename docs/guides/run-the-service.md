@@ -193,7 +193,7 @@ qualified path.
 `service-v0.1.0-rc.7` reads. Open Packs `v0.2.1`, the latest release, is proven against an unreleased charter commit
 that precedes packs contract `0.1.0-rc.3` (its `charter.lock.yaml`). It is the release this page was qualified with:
 `service-v0.1.0-rc.7` serves its packs with no refusal and no warning, and [`pack-doctor`](/guides/check-packs/) of
-the same release finds no violation in them. None of its packs writes what packs contract `0.1.0-rc.4` refuses
+`service-v0.1.0-rc.7` finds no violation in them. None of its packs writes what packs contract `0.1.0-rc.4` refuses
 (`excluding` on an agent profile, `target` and `args` in a skill's `expands_to`).
 
 1. Download the seven archives of Open Packs `v0.2.1` and check them:

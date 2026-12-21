@@ -75,7 +75,7 @@ governed read of the agent profile `implementer-ivan` answered `200` with no `ex
   - stops the service with `kill -TERM $pid; wait $pid; echo "stopped: $?"` in place of Ctrl-C (exit 143).
 - **Marking:** the harness lines and the extra checks carry the `# harness` comment. Every other command is the
   guide's text, with `0.1.0-rc.6` replaced by `0.1.0-rc.7`.
-- **Raw output:** `walkthrough-transcript.txt` beside this file is the untrimmed output, with the working directory
+- **Raw output:** `walkthrough-transcript.txt` beside this file is the commands' full output (some commands cut their own output, as written), with the working directory
   replaced by `<dir>`.
 
 ## Result
