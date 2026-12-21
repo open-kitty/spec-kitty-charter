@@ -87,30 +87,6 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "sonar.projectVersion=$version"
 
-      # The pin lives in gradle.properties only (openPacksRef); Gradle reads it too.
-      - name: Read the open-packs pin
-        id: open-packs-pin
-        if: steps.sonar_token.outputs.enabled == 'true' && steps.checkout.outcome == 'success'
-        continue-on-error: true
-        run: |
-          ref="$(grep '^openPacksRef=' gradle.properties | cut -d= -f2-)"
-          if ! grep -Eq '^[0-9a-f]{40}$' <<<"$ref"; then
-            echo "::error::openPacksRef in gradle.properties must be 40 lowercase hex characters, but is '$ref'"
-            exit 1
-          fi
-          echo "ref=$ref" >> "$GITHUB_OUTPUT"
-
-      - name: Check out spec-kitty-open-packs
-        id: open-packs
-        if: steps.sonar_token.outputs.enabled == 'true' && steps.open-packs-pin.outcome == 'success'
-        continue-on-error: true
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-        with:
-          repository: open-kitty/open-packs
-          ref: ${{ steps.open-packs-pin.outputs.ref }}
-          path: .open-packs
-          persist-credentials: false
-
       - name: Set up Java 25
         id: java
         if: steps.sonar_token.outputs.enabled == 'true'
@@ -126,19 +102,9 @@ jobs:
         continue-on-error: true
         uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
 
-      - name: Sync and verify the packs
-        id: sync
-        if: >-
-          steps.sonar_token.outputs.enabled == 'true' && steps.open-packs.outcome == 'success'
-          && steps.java.outcome == 'success' && steps.gradle.outcome == 'success'
-        continue-on-error: true
-        run: ./gradlew syncPacks -PopenPacksDir="$GITHUB_WORKSPACE/.open-packs"
-
       # Builds the classes and the aggregated JaCoCo report the scan reads.
       - name: Verify
         id: build
-        # The tests read the charter-owned example packs (ADR-0070), not the open-packs checkout, so the build does not
-        # wait on the sync; the sync above only guards packs/internal and packs/qa against their lockfile.
         if: >-
           steps.sonar_token.outputs.enabled == 'true'
           && steps.java.outcome == 'success' && steps.gradle.outcome == 'success'
@@ -209,7 +175,6 @@ jobs:
         continue-on-error: true
         env:
           VERSION: ${{ steps.version.outcome }}
-          SYNC: ${{ steps.sync.outcome }}
           BUILD: ${{ steps.build.outcome }}
           COVERAGE: ${{ steps.coverage.outputs.present }}
           SCAN: ${{ steps.scan.outcome }}
@@ -222,7 +187,6 @@ jobs:
             echo "| Step | Outcome |"
             echo "| --- | --- |"
             echo "| Project version | ${VERSION:-not run} |"
-            echo "| Pack sync | ${SYNC:-not run} |"
             echo "| Build (verifyAll) | ${BUILD:-not run} |"
             echo "| Coverage report present | ${COVERAGE:-unknown} |"
             echo "| Scan | ${SCAN:-not run} |"
