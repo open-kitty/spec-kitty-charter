@@ -1,0 +1,21 @@
+{
+  "create_return_branch": "feat/pack-modified-since-registered",
+  "created_at": "2026-12-21T05:54:30.951778+00:00",
+  "flattened": false,
+  "friendly_name": "A pack modified since it was registered says so",
+  "mid8": "01MABJMV",
+  "mission_base_sha": "c9d2afee821417ed6b985f27c067fa59845e551b",
+  "mission_branch": "kitty/mission-pack-modified-since-registered-01MABJMV",
+  "mission_id": "01MABJMVPEJ2MSEHQ5QAJ5WMQ5",
+  "mission_number": null,
+  "mission_slug": "pack-modified-since-registered-01MABJMV",
+  "mission_type": "software-dev",
+  "pr_bound": true,
+  "purpose_context": "A per-artifact or per-relationship write changes a stored pack's content without changing its version, so a locally modified pack can pass as the release it was registered as (Wayfinder #120 gap 3; invariant IC-16). The Architect ruled on 21 December 2026 to accept the evaluation's recommendation: derive the state on read from the version history Charter already keeps, let the registered release be restored at its own version, and return the affected activations from granular writes, with the records corrected (ADR-0081 decision 9; ADR-0012 decision 1, gap 6).",
+  "purpose_tldr": "Show on read when a stored pack's content is no longer the release it was registered as, let that release be restored at the same version, and name the activations a granular write affects.",
+  "slug": "pack-modified-since-registered-01MABJMV",
+  "target_branch": "feat/pack-modified-since-registered",
+  "topology": "single_branch",
+  "topology_settled": false,
+  "topology_source": "default"
+}
