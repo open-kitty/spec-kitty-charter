@@ -2,7 +2,7 @@
 title: "Operation Keystone: Charter architectural coherence, 2026-12-20"
 description: Whether Charter's implementation, contracts, undertakings and plans realize its intended responsibilities, with discrepancies, open decisions and a sequence.
 doc_status: draft
-updated: 2026-12-20T00:00:00Z
+updated: 2026-12-21T00:00:00Z
 type: Plan
 kind: Planning
 related:
@@ -679,6 +679,9 @@ implementation work).
 
 ## 9. Open decisions
 
+*Since 21 December:* the rulings that answer these decisions, and where each one now stands, are in
+[section 15](#15-addendum-the-keystone-rulings-of-20-and-21-december-and-the-follow-up-sequence).
+
 None is taken here. Ranked by how much coherence each unlocks.
 
 **Since 20 December** (relayed): the Operator and the Architect's delegate (named "K4" in the source record; not
@@ -705,6 +708,9 @@ research is in the same PR (`docs/research/keystone-dispositions-2026-12/`). D5�
 | D13 | What does a read say when part of the offering cannot be read? | Architect, Operator | K20; before the compatibility commitment | Charter open question 36; #777; Wayfinder roadmap §3 |
 
 ## 10. Recommended evolutionary sequence
+
+*Since 21 December:* the follow-up sequence S0 to S4 under the rulings of 20 and 21 December is in
+[section 15](#15-addendum-the-keystone-rulings-of-20-and-21-december-and-the-follow-up-sequence). Where it differs from the phases below, it applies.
 
 Constraints respected: no new 4.0.0 gates, services, universal DTOs, validation layers or governance mechanisms. Saving
 Grace and the A2 integration are not interrupted. Mutation-testing arrangements are out of scope.
@@ -775,6 +781,9 @@ Grace and the A2 integration are not interrupted. Mutation-testing arrangements 
 - Charter's MCP transport when its recorded gate passes (Open Reach, Wayfinder PR #97).
 
 ## 11. Undertakings: continue, redirect, reconsider
+
+*Since 21 December:* the calls on #516, #452, #773, #808 and #818 are updated in
+[section 15](#15-addendum-the-keystone-rulings-of-20-and-21-december-and-the-follow-up-sequence).
 
 | Undertaking | Call | Reason |
 |---|---|---|
@@ -1007,3 +1016,172 @@ The relayed F4 ruling (never inherited) is consistent with this and becomes moot
 | # | Decision | For | Records |
 |---|---|---|---|
 | D15 | Retire the agent profile's `excluding` field from the packs schema, the contract and the domain, amending ADR-0078 decision 7? | Operator | ADR-0078 decisions 5–7; ADR-0032; F4/F5 rulings (relayed); Mission `storage-profile-guarantees-01MA9NHX`; Charter PR #823 (open), which proposes retiring it |
+
+## 15. Addendum: the Keystone rulings of 20 and 21 December, and the follow-up sequence
+
+*Added 2026-12-21 under Op `01MABQMJSB9K1DJXE57D9GGR6V` (architect-alphonso). Records only: no code, schema, contract
+or test changes.* It folds the rulings below into this page and gives the follow-up sequence. Sections 1 to 14 are kept
+as written; their recommendations are read with this section, and where they differ, this section applies. Charter
+main at `40c66b7e1`.
+
+**Registers.** Three registers share letters. This section keeps them apart:
+
+- **§9 D1 to D15** are this page's own open decisions (Wayfinder calls them KD1 to KD15).
+- **D1 to D9** and **Q1 to Q8** are the dispositions and rulings of the consolidated handover of 21 December, recorded
+  in Wayfinder PR #123 (open, at `b56d065`; `docs/context/architect-handover-2026-12-21-keystone-consolidated.md`).
+  The handover's D1 to D9 answer §9 D1 to D9 one for one.
+- **A, B and C** are the Architect's rulings of 21 December on the six gaps of Wayfinder #120
+  (`docs/context/architect-rulings-2026-12-21-keystone-gaps.md` in the same PR). They accept Charter's own evaluation,
+  Op `01MABHPG6NFSV28P73QN89GMMH` (synthesis on branch `ops/forward-bearings-charter`,
+  `.kittify/evidence/01MABHPG6NFSV28P73QN89GMMH/synthesis.md`).
+- **a1, a3, a5 and a8** are the Architect's answers 1, 3, 5 and 8 of 21 December
+  (`docs/context/architect-answers-2026-12-21-keystone-reconciliation.md` in the same PR).
+- **Dialog Q1 to Q9** are the Architect's answers of 21 December to nine questions Charter put, given in question
+  dialogs in the Custodian Lab dispatcher session and relayed by the dispatcher (**Relayed**). They are not the
+  handover's Q1 to Q8.
+
+### What is now decided
+
+| Ruling | What it says, for Charter | Standing |
+|---|---|---|
+| D1 | Charter owns and publishes its technical contract for each release; consumers adopt a supported release through the generated client or another instrument; a defect in the contract is corrected in Charter, not compensated for in a consumer. "A qualified released Charter RC may satisfy the present Core release journey" | Decided |
+| D3, Q2, Q3 | The pack level decides nothing: not mutability, registration, precedence or resolution. Whole-pack registration is the default write and granular writes stay. Authored integrity (`open`, `extendable`, `locked`) and required presence carry the guarantees | Decided |
+| D5 | Retire the universal one-relationship-per-pair rule, with no one-per-direction rule in its place. A cardinality, symmetry or acyclicity rule needs a reason in the relationship's own meaning | Decided |
+| D6 | No five-value statement-authority taxonomy (#516) at present | Decided |
+| D9 | Project-authored material enters through ordinary registration and activation; no synthesizer, special project-pack representation, translation or migration for 4.0.0 | Decided |
+| A | "The winner is the holder that builds on every other holder (depends_on ∪ parent_pack), subject to inherited integrity." Unordered holders are a contest, settled only by an `overrides` entry from a common dependent. Incomparable settlers are refused. No depth or order tie-breaks. Level ordering is removed | Decided |
+| B | The required-presence floor is the union of the preset copies. It ends the `parent_pack` relaxation of decision `01M6ZCXAJ9MTTF9XJSR89F3NYG`, which is superseded. Refined by dialog Q5 and Q6, "Dependency order; applied only": dependency order decides which copy's selection applies, settled through `overrides` only when a journey needs it, and the union covers only the presets the activation applied | Decided; refinement Relayed |
+| C | A pack read derives "modified since registered" (`registrationState`); `requireNewer` accepts restoring the matching release; granular writes return notices; ADR-0081 d9 is amended. Being built by Mission `pack-modified-since-registered-01MABJMV` (ADR-0093 to come). This page does not restate its design | Decided |
+| a1, dialog Q2 | A whole replacement is an explicit override naming its target and the version it was authored against. A bare same-id redefinition is refused, with the same compose refusal as a5 and no new shape | Decided; Q2 Relayed |
+| a5 | When two `overrides` entries settle one contest, the one that builds on the other wins; if neither does, the composition is refused and surfaced until a common dependent settles it | Decided |
+| a8, dialog Q3, Q4 | Notice of an upstream revision is Charter's to decide. Charter's call: derived on read, plus a notice when a new upstream version is registered; no notification service. The stable id is the ULID `pack_id` (Q3). The authored-against form is a version label (Q4, Charter's call) | Decided; Q3 and Q4 Relayed |
+| a3 | #826 is a 4.0.0 target, not a release condition | Decided |
+| Dialog Q1 | Deactivating an `extendable` artifact is allowed. This is Charter's resolution, not the Architect's: Charter's evaluation (gap 6) and ADR-0030 d1 already allow it. Mission C's WP04 makes the ADR-0012 change | Charter's resolution, Relayed |
+| Dialog Q7 | Proving that a pack is the upstream release (#773's digest) keeps waiting | Relayed |
+| Dialog Q9, "Amend D6" | Replace ADR-0022 D6 and the charter's core-compatibility text outright, to match D1 | Relayed. Done in this pass; the charter text needs the Operator's acceptance at merge |
+
+### Where §9's decisions stand
+
+| §9 | Now |
+|---|---|
+| D1 | Answered by D1. ADR-0022 D6 and the charter's text are replaced in this pass (S0) |
+| D2 | Answered by D2: Charter needs awareness of context, not a model of it; an activation identifies an established arrangement. K1 and K8 are read with it |
+| D3 | Answered by D3, Q2, Q3 and ruling C. ADR-0065 D3 and #818's `ReadOnlyLevel` retire together in S1. K3's recommendation to retire the per-artifact writes is superseded by Q2: they stay |
+| D4 | Answered by D4 and Q7. #796 continues in the breaking minor of §10 phase 2; the generic and typed paths are reconciled at their source, with no kind enum or universal body DTO |
+| D5 | Answered by D5. #808 is redirected to the retirement (see "Issues" below) |
+| D6 | Answered by D6. #516 is closed (see "Issues" below) |
+| D7, D8 | Answered by D7 and D8. K13 is read with them; nothing in this follow-up changes Charter for them |
+| D9 | Answered by D9. #452 is reframed (see "Issues" below) |
+| D10 | Partly. Its second half (may unreleased content keep a released `pack_version`) is answered on read by ruling C: a modified pack shows as modified. Whether release archives are the canonical channel stays open, with #773's proof (dialog Q7) |
+| D11 | ADR-0022 D6 and the charter's text: done in this pass. Accepting ADR-0091 stays the Operator's |
+| D12 | Answered by Q1, A, a1 and a5. The combination rule is dependency specificity under authored integrity, with whole replacement only by explicit override. Realized in S2 |
+| D13 | Open, unchanged. The handover asks that it be checked against the rulings, not assumed resolved |
+| D14 | Open, unchanged |
+| D15 | Accepted and landed (#823; changelog of 2026-12-20) |
+
+### Records in conflict
+
+Verified against main at `40c66b7e1`; line numbers are at that revision, before this pass's notes. **Amend now** is done in this pass. **Note now** adds a short dated note that
+points to the ruling and to the step that replaces the text: the record still describes what the code does, and a
+record that contradicts the running code would mislead whoever reads it first. **Supersede** happens in the named
+step, with the behavior change.
+
+| Record | Where | Conflicts with | Disposition |
+|---|---|---|---|
+| ADR-0022 D6: "The first route switched to the service needs 1.0.0", and 1.0.0 inside the cutover | `docs/adr/0022-contract-versions-start-at-0-x.md:130-146` | D1 | Amend now (dialog Q9) |
+| Charter: "Core's Python charter stays in core as the oracle"; "the oracle and core-compatibility clauses return" at incorporation | `.kittify/charter/charter.md:17-19`, `:29-32` | D1 | Amend now (dialog Q9); the Operator accepts at merge |
+| PROJECT_002 carries the same clause: the directive, its tactic, the interview answer and the `charter.yaml` summary | `.kittify/charter-packs/directive/002-risk-appetite-directive.directive.yaml` (`intent`, first procedure); `.kittify/charter/charter.yaml:143` | D1 | Listed under the charter's "Known gaps", as PROJECT_001 is. Regenerating them is for the Operator to schedule |
+| The roadmap and the milestones still cite the replaced D6 ("Before the first switched route") | `docs/plans/roadmap.md:65`; `docs/plans/milestones.md:102` | D1 | K14's housekeeping (§10 phase 0), not this pass |
+| ADR-0065 D3 (built-in packs are not registered) and its note that "Whether D3 itself changes is the open question of #773" | `docs/adr/0065-pack-registration-replaces-the-whole-pack.md:66-67`, `:177-183` | D3, Q2, ruling C | Note now; supersede in S1 |
+| Resolution model, across levels: "the level that applies wins (ADR-0053 d6)" | `docs/architecture/resolution-model.md:175` | A | Note now; supersede in S2 |
+| Resolution model: `satisfiedBy` and `overriddenBy` sorted by the winning pack's level | `docs/architecture/resolution-model.md:241` | A | Note now; supersede in S2 |
+| ADR-0053 d6: "Across levels the layer merge applies (project over org over built-in)" | `docs/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions.md:119-123` | A | Note now; supersede in S2. ADR-0059 decision 3 (a layer override replaces the whole artifact) goes with it: whole replacement becomes an explicit override (a1) |
+| ADR-0048, Amendment 2026-11-18: only the distribution pack settles, entries of two distribution packs are refused | `docs/adr/0048-pack-composition-and-the-named-packs-split.md:95-120` | A, a5 | Note now; superseded by a5 in S2 |
+| ADR-0048 d7: the level rule (`pack_level_violation`, `LEVEL_VIOLATION`) | same file, `:170-172` | D3, A | Note now; retire in S2 |
+| ADR-0048 d5: "`parent_pack` is lineage only" (already amended 2026-11-06 to an ordering edge) | same file, `:166-167` | A: `parent_pack` is a builds-on edge | Note now; supersede in S2 |
+| ADR-0048 d10: an id is unique across every pack in a compose | same file, `:187-190` | A, a1 | Note now; supersede in S2 (the holder of an explicit override shares the id; a bare redefinition is refused) |
+| The descriptor requires `pack_level` with `depends_on` | `contracts/packs/schemas/pack-descriptor.schema.json:57`, `:159-175`; `docs/architecture/descriptors.md:83`, `:86`; ADR-0053 d8 (`:133-134`) | D3 | Supersede in S2, in the one descriptor break. Not edited now: a schema change is out of scope here |
+| "Until #358 / until #357" texts. Both issues are closed: #357 put the settled member in force (PR B), and #358 made only the distribution pack settle (ADR-0048, Amendment 2026-11-18) | `docs/architecture/resolution-model.md:91-92`, `:184`; `docs/architecture/logical-model.md:196`; ADR-0053 d5 (`:117-118`); `contracts/packs/schemas/pack-descriptor.schema.json:5`, `:86`; `site/.contextive/definitions.yaml:257` (the generated glossary entry "Overrides edge"); `docs/conformance/divergences.yaml` DIV-219 | — (stale) | Marked stale now in the prose records. The schema descriptions, the generated glossary entry and DIV-219 (read by `DivergenceRegisterTest`) are left: S2 rewrites the `overrides` description with a1 |
+| C29 (winning preset by closure order; a `parent_pack` child's copy replaces its parent's) and C31 (the floor per level; a replaced copy requires nothing). C15, C17, C18, C21 and C34 order by level too | `docs/architecture/composition-and-activation-rules.md:394-398`, `:405-410`; C15 `:248`, C17 `:266`, C18 `:273`, C21 `:286`, C34 `:449` | A, B | Note now; supersede in S2 |
+| ADR-0012 d1 (an `extendable` artifact may not be deactivated) | `docs/adr/0012-pack-mutability-policy.md` | Dialog Q1 | Mission C's WP04; not here |
+| ADR-0081 d9 (the history is kept "for label reuse only") | `docs/adr/0081-pack-uninstall-and-the-version-order.md:135` | C | Mission C (ADR-0093); not here |
+| ADR-0027 d1 (one relationship per unordered pair), ADR-0036's "The one-relationship-per-pair rule stays a domain invariant", ADR-0045 d1 (pair classes, one structural relationship per pair) | `docs/adr/0027-drg-relationship-identity-bounded-unidirectional-collapse.md:78`; `docs/adr/0036-round-trip-fidelity-is-equality-of-meaning.md:313`; `docs/adr/0045-tension-beside-the-relationships-and-nodes-keep-every-declared-field.md:78-82` | D5 | Note now; supersede in the D5 relationships Mission |
+
+Charter's evaluation also found code that orders by level outside these records: `LayerMerge.levelWinners`, the level
+filter in `PackCompositionResolver.isDistribution`, `EdgeIndexRules.java:53-82`, `EffectiveReadService.java:1100-1102`,
+`GraphProjection.java:41`, and the level on each `LayerOverride` side in the contract. They go in S2.
+
+### Sequence
+
+```text
+S0  now, in parallel ── C: Mission pack-modified-since-registered-01MABJMV (ADR-0093 to come)
+                     └─ this records pass
+S1  after C merges ─── retire #818's ReadOnlyLevel together with ADR-0065 D3
+S2  after S1 ───────── A + B + a1 + a5, one breaking change (the descriptor breaks once)
+    in parallel ─────── optional: the D5 relationships Mission, joining the same minor release
+S3  after S2 ───────── the Q8 upstream-revision notice (a8)
+S4  after S2 released ─ Open Packs aligns
+Waiting ────────────── #773's proof of the upstream release (dialog Q7); gaps 4 and 5 on demand
+```
+
+- **S0. Now.**
+  - **C** runs as its own Mission. This page refers to it and does not duplicate it.
+  - **This records pass:**
+    - ADR-0022 D6 and the charter's text replaced (dialog Q9);
+    - dated notes on the records above;
+    - the "Until #358 / #357" texts marked stale;
+    - #516, #452 and #808 handled.
+- **S1. After C merges.**
+  - Retire #818's `ReadOnlyLevel` and ADR-0065 D3 together. Once C shows a modified pack on read, a built-in pack
+    gets `registered` or `modified` like any other, instead of a refusal.
+  - A built-in pack then registers through ordinary registration (#773's option (a); D3).
+  - The `### Breaking` fragment says that #818's "a built-in pack changes only by replacing its files" no longer holds.
+  - ADR-0081's read-only location check is a storage concern and stays.
+- **S2. A, B, a1 and a5 as one breaking change.** a1 changes the `overrides` shape that A's settlement reads, and a5
+  is A's settler rule. Landing A first and a1 later would break the descriptor twice and need a transitional same-id
+  rule, which Q5 allows only by demonstrated necessity. Contents:
+  1. Remove level ordering: `levelWinners`, the level filter in `isDistribution`, and the other places listed above.
+     `LayerOverrideSide.level` leaves the contract.
+  2. Retire `LEVEL_VIOLATION` (ADR-0048 d7) and the `pack_level`-with-`depends_on` requirement.
+  3. The winner and the settlement follow A and a5. The refusal of an unsettled contest tells the author to declare
+     `depends_on` or settle it from a common dependent.
+  4. `overrides` names its target and the version it was authored against (a1), as a version label against the ULID
+     `pack_id` (dialog Q3, Q4). A bare same-id redefinition is refused with the compose refusal of a5.
+  5. The floor is the union of the applied presets' copies (B, dialog Q6). Which copy's selection applies follows
+     dependency order (dialog Q5); settling a preset contest through `overrides` waits for a journey that needs it.
+  6. Supersede the records the table assigns to S2. Rewrite C15, C17, C18, C21, C29, C31 and C34 and the
+     `PackRegistrationNotices` floor text.
+  7. Fixtures, example packs and contract examples change with the model ("Tests and examples carry only the canonical
+     shape"). Before landing, confirm by full URN that Open Packs holds no shared ids (Charter's evaluation found
+     none by id, and no `overrides` or `parent_pack`).
+  - A project pack that today replaces an org pack's open artifact without depending on it becomes a refused contest.
+    That is a behavior change for packs users write; the `### Breaking` fragment states it.
+  - **The D5 relationships Mission, optional, in parallel.** Retire the one-per-pair rule from ADR-0027 d1, ADR-0036
+    and ADR-0045 d1 and from the slot identity (`Relationship.equals`, `sameSlot`, `refuseSecondTension`). Keep a
+    cardinality, symmetry or acyclicity rule only where a relationship's meaning justifies it. Delete before adding
+    validation (D5). It joins S2's minor release if ready.
+- **S3. After S2.** The Q8 notice (a8). It is derived on read: the selected upstream version is newer than the
+  authored-against version, or the upstream pack shows C's `modified`. A notice is also returned when a new upstream
+  version is registered. There is no notification service. It generalizes ADR-0050 d24's drift warning. Restoring a
+  release gives no notice.
+- **S4. After S2 is released.** Open Packs follows the model: explicit overrides with authored-against versions, and
+  no `pack_level` requirement. Its Python one-per-pair check retires with D5. Content work is filed in
+  `spec-kitty-open-packs` (issue-tracker Rule 4); core aligns through the generated client.
+
+**Still waiting.**
+
+- **#773:** proof that a pack is the upstream release (dialog Q7). If it is ever ruled, it is a separate member, not
+  a fourth `registrationState` value.
+- **Gaps 4 and 5:** pins, retained revisions and ranges (ADR-0085), and removal by a derived pack (ADR-0030 d7). Taken
+  on demand, when a journey needs them.
+- **§9 D10's first half, D13 and D14.**
+- **#826:** a 4.0.0 target, not a release condition (a3).
+
+### Issues
+
+- **#516: closed as not planned.** D6 rules out the five-value taxonomy at present.
+- **#452: reframed.** It is now the ordinary registration and activation of a conforming project-authored pack (D9).
+  Core's synthesizer output is no longer its target.
+- **#808: redirected.** It now retires the one-per-pair rule (D5) instead of enforcing it.
+
+Each issue carries a comment that cites the ruling. No issue was filed.

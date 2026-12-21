@@ -2,8 +2,8 @@
 title: "ADR-0036: Round-trip fidelity is equality of meaning, and unknown fields are refused"
 description: What the whole-pack round trip compares per file kind, how an unknown field is refused, the canonical CRG edge, and how pack inconsistencies go upstream.
 doc_status: active
-updated: 2026-12-20T00:00:00Z
-decision_status: Accepted; extended in part by ADR-0039 (2026-10-27); superseded in part by ADR-0040 (2026-10-27, proposed) and ADR-0042 (2026-10-28); per-kind rows added by ADR-0043 (2026-10-29, proposed); mission rows superseded by ADR-0044 (2026-10-30, accepted 2026-10-31); decision 4 amended by ADR-0064 (2026-11-05); decisions 3 and 6 and the per-kind table amended 2026-11-11 (#451, #431); the round trip made main code by ADR-0075 (2026-11-15, #555); the graph-shard and charter rows superseded in part by #554 open case 6 (2026-11-16); the agent-profile row amended 2026-12-20 (excluding retired, ADR-0078)
+updated: 2026-12-21T00:00:00Z
+decision_status: Accepted; extended in part by ADR-0039 (2026-10-27); superseded in part by ADR-0040 (2026-10-27, proposed) and ADR-0042 (2026-10-28); per-kind rows added by ADR-0043 (2026-10-29, proposed); mission rows superseded by ADR-0044 (2026-10-30, accepted 2026-10-31); decision 4 amended by ADR-0064 (2026-11-05); decisions 3 and 6 and the per-kind table amended 2026-11-11 (#451, #431); the round trip made main code by ADR-0075 (2026-11-15, #555); the graph-shard and charter rows superseded in part by #554 open case 6 (2026-11-16); the agent-profile row amended 2026-12-20 (excluding retired, ADR-0078); note of 2026-12-21 on Keystone D5
 decision_date: '2026-10-27'
 type: ADR
 kind: ADR
@@ -318,6 +318,7 @@ Status.)*
   does not collapse it or pick one edge. It is a pack inconsistency, fixed in the pack (ruling 3;
   [spec-kitty/spec-kitty#6667](https://github.com/spec-kitty/spec-kitty/issues/6667)). That keeps
   ADR-0027 decision 2's promise not to drop a second edge silently.
+  *Noted 2026-12-21: Keystone disposition D5 (relationship identity and cardinality) retires the universal one-relationship-per-pair rule and adds no one-per-direction rule in its place; a rule on cardinality, symmetry or cycles needs a reason in the relationship's own meaning. The rule stays what the service does until the D5 relationships Mission supersedes it ([Operation Keystone, section 15](/plans/engineering-notes/keystone-architectural-coherence-2026-12-20/#15-addendum-the-keystone-rulings-of-20-and-21-december-and-the-follow-up-sequence)).*
 - **Tension.** In today's pack files the tension relationship of ADR-0028 is written
   `in_tension_with`. It is the one symmetric relation, and the schema documents its single canonical
   orientation: the lexicographically smaller URN is the `source`. *Reading:* the triple is compared

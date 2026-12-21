@@ -2,7 +2,7 @@
 title: Resolution model
 description: What the charter domain computes (layer merge, activation, cascade, action-scoped context, profile resolution) and the fail-loud rules it inherits.
 doc_status: draft
-updated: 2026-12-15T00:00:00Z
+updated: 2026-12-21T00:00:00Z
 type: Architecture
 kind: Explanation
 related:
@@ -89,7 +89,7 @@ flowchart LR
    > ([#357](https://github.com/open-kitty/spec-kitty-charter/issues/357)): the named member's version is the one in
    > force at that level (DIV-218). The compose leaves out of its refusal a step contest that no entry settles, and the
    > merge refuses it at read with `pack_sibling_conflict`. Until #358 any pack of the compose may declare the entry,
-   > and a settlement is not gated by level (DIV-219). Every composition refusal is in the table of
+   > and a settlement is not gated by level (DIV-219) (stale, noted 2026-12-21: #358 is closed, and only the distribution pack settles, ADR-0048 Amendment 2026-11-18 and C15; Keystone ruling A and answer 5 replace that rule in step S2 of [Operation Keystone, section 15](/plans/engineering-notes/keystone-architectural-coherence-2026-12-20/#15-addendum-the-keystone-rulings-of-20-and-21-december-and-the-follow-up-sequence)). Every composition refusal is in the table of
    > [Compose packs](/guides/compose-packs/#read-a-refusal); the split's remaining moves are the open-packs work, not
    > this page's pipeline.
    **Compose roots** (built, #360). The offering composes each configured pack's own closure and reports the ones
@@ -166,6 +166,12 @@ C21). `LayerMerge` in `packs` is pure: it reads a composed closure and the facts
 answers a `MergedClosure`. `ClosureView.merged()` builds it once per read, on first use, and the `AvailablePacks` port
 carries it to `activations` as a value (C-002). `/offering` composes and never merges (FR-023).
 
+*Noted 2026-12-21:* the Architect's rulings of 2026-12-21 remove the level from this walk. Under ruling A the winner of
+an id is the holder that builds on every other holder (`depends_on` ∪ `parent_pack`), and unordered holders are a contest
+that only an `overrides` entry from a common dependent settles. Under ruling B the floor is the union of the applied
+presets' copies, and the `parent_pack` relaxation of decision `01M6ZCXAJ9MTTF9XJSR89F3NYG` ends. Steps 1 and 2 below,
+and the sort by level of `satisfiedBy` and `overriddenBy`, stay what the service does until step S2 of [Operation Keystone, section 15](/plans/engineering-notes/keystone-architectural-coherence-2026-12-20/#15-addendum-the-keystone-rulings-of-20-and-21-december-and-the-follow-up-sequence).
+
 1. **Per level** (C15, #357). The packs of one level that hold an id contest it. A contest that exactly one descriptor
    `overrides` entry settles puts the named member's version in force at that level (ADR-0048 d9, ADR-0053 d5); an
    unsettled one, and one whose entries name two different siblings, is refused `pack_sibling_conflict` (DIV-218; the
@@ -181,7 +187,7 @@ carries it to `activations` as a value (C-002). `/offering` composes and never m
 4. **The gate** (C21). An override is allowed only when the overridden artifact is `open`, judged along the closure
    without the winning pack. Otherwise the merge refuses `override_not_permitted`, `500` on a read and `422` on a
    registration (DIV-217, #639). A settled contest is not
-   level-gated until [#358](https://github.com/open-kitty/spec-kitty-charter/issues/358) (DIV-219).
+   level-gated until [#358](https://github.com/open-kitty/spec-kitty-charter/issues/358) (DIV-219) (stale, noted 2026-12-21: #358 is closed, and only the distribution pack settles, ADR-0048 Amendment 2026-11-18 and C15; Keystone ruling A and answer 5 replace that rule in step S2 of [Operation Keystone, section 15](/plans/engineering-notes/keystone-architectural-coherence-2026-12-20/#15-addendum-the-keystone-rulings-of-20-and-21-december-and-the-follow-up-sequence)).
 
 Every winner carries its `packId`, `level` and mutability level. The merge also keeps one `LayerOverride` record
 (artifact, winner, loser) per losing version, in merge order; a settled sibling loser has none, and the winner's

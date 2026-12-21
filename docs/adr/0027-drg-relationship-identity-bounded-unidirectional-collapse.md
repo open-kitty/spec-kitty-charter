@@ -2,8 +2,8 @@
 title: "ADR-0027: CRG relationship identity is a bounded, conditional unidirectional collapse"
 description: Why a relationship is one unidirectional edge per component pair as an upstream normalization with a revisit trigger, not a claim that relationships are intrinsically one-way.
 doc_status: active
-updated: 2026-11-19T00:00:00Z
-decision_status: 'Accepted, with Amendments 2026-11-05 (ADR-0064) and 2026-11-19 (ADR-0045); superseded in part by ADR-0028 (2026-10-26); clarified by ADR-0036 (2026-10-27)'
+updated: 2026-12-21T00:00:00Z
+decision_status: 'Accepted, with Amendments 2026-11-05 (ADR-0064) and 2026-11-19 (ADR-0045); superseded in part by ADR-0028 (2026-10-26); clarified by ADR-0036 (2026-10-27); note of 2026-12-21 on Keystone D5'
 decision_date: '2026-10-25'
 type: ADR
 kind: ADR
@@ -79,6 +79,7 @@ and compute the reverse discovery behavior elsewhere rather than store it.
    per component pair, stored with its direction. This is a deliberate **normalization**, not a claim
    that a reverse edge holds no information.
    *Superseded in part by ADR-0028: the one-per-pair rule holds for structural relationships; a `tension` relationship may sit beside one of them.*
+   *Noted 2026-12-21: Keystone disposition D5 (relationship identity and cardinality) retires the universal one-relationship-per-pair rule and adds no one-per-direction rule in its place; a rule on cardinality, symmetry or cycles needs a reason in the relationship's own meaning. The rule stays what the service does until the D5 relationships Mission supersedes it ([Operation Keystone, section 15](/plans/engineering-notes/keystone-architectural-coherence-2026-12-20/#15-addendum-the-keystone-rulings-of-20-and-21-december-and-the-follow-up-sequence)).*
 2. **The collapse is realized by upstream normalization in open-packs** (the canonical source carries
    a single edge per pair), so the charter's stored form round-trips losslessly and PROJECT_002 is
    honoured. The charter **does not silently drop** a second edge on read; a source that still carries
