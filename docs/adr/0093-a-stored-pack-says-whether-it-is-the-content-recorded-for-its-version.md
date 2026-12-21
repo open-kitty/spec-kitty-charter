@@ -162,6 +162,19 @@ The contract follows (ADR-0022, 0.x): the states and the notices are `### Added`
 - **Breaking for clients that tested the `DELETE`s for `204`.** They test for `200` and read the `ETag` as before.
 - **A generated client needs a service of this release**, because `registrationState` and
   `RelationshipRegistered.notices` are required.
+- **A restore over a `modified` pack discards its granular changes, and they cannot be recovered from the
+  service.** `If-Match` is optional on a registration, so an unattended re-send of the registered archive at the stored
+  version, a sync or a CI re-upload, replaces a pack that per-artifact or relationship writes changed, a hotfix among
+  them. Nothing reports it: the result is a plain `replaced` with `previousVersion` equal to `version`, it does not say
+  that the replaced pack was `modified`, and a change of bodies only names no activation, so the notices can be empty.
+  The history keeps only the first revision recorded for a version, so the changes are not held anywhere.
+  `restore-the-registered-release.feature` shows it: the directive the `PUT` added answers `404` after the restore.
+  - To protect the changes, a client reads the pack's `registrationState` before it sends, or sends `If-Match` with the
+    revision it last read. A registration compares `If-Match` with the stored pack's current revision, at acceptance
+    and again under the registry lock (`PackRegistrationService.Preconditions.requireMet`), so after a granular write
+    an `If-Match` read before it is stale and the registration is refused `412`.
+  - Whether the result should report the state of the pack it replaced, or a restore over a `modified` pack should
+    require `If-Match`, is a design decision escalated to the Operator and the Architect. This release does neither.
 - **An unreadable history refuses more.** A granular write, a same-version upload and a `deletePack` that did not read
   the history before now answer `500 pack_unreadable` when it cannot be read.
 

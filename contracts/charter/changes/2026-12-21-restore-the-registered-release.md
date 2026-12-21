@@ -4,6 +4,12 @@
   The job succeeds with `outcome: replaced` and `previousVersion` equal to `version`, where it was refused
   `409 pack_version_conflict` (ADR-0093, amending ADR-0081 D2). Every other check of a replacement still applies:
   the preconditions, the level's mutability, the inbound references and the impact notices.
+- A restore over a `modified` pack discards the changes the per-artifact and relationship writes made, and they cannot
+  be recovered from the service: the history keeps only the first revision recorded for a version. The result does not
+  say that the replaced pack was `modified`, and a change of bodies only names no activation, so its notices can be
+  empty. `If-Match` stays optional, so an unattended re-send of the registered archive discards them silently. To
+  protect them, read the pack's `registrationState` first, or send `If-Match` with the revision last read: it is
+  compared with the stored pack's current revision, so after a granular write a stale one is refused `412`.
 - Every other registration at the same or an older version is refused as before, and the refusal's detail for the
   same version now also names the content it was registered with.
 - The version history now also records the baseline the registration state and the restore read, not only label reuse

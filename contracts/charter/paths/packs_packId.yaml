@@ -43,7 +43,13 @@ put:
     getPackRegistration). A replacement moves the version forward (ADR-0081 D2): an identical re-send (the same
     revision) ends succeeded with outcome unchanged; the stored pack_version with the content its registeredRevision
     names restores it (ADR-0093): the registration runs every other check as a replacement and ends succeeded with
-    outcome replaced, previousVersion equal to version and registrationState registered. Whether an upload restores
+    outcome replaced, previousVersion equal to version and registrationState registered. A restore over a pack whose
+    registrationState is modified discards the changes the per-artifact and relationship writes made, and they cannot
+    be recovered from the service, since the version history keeps only the first revision recorded for a version;
+    the result does not say that the replaced pack was modified, and a change of bodies only names no activation. To
+    protect them, read the pack's registrationState first, or send If-Match with the revision last read: it is
+    compared with the stored pack's current revision, so after a granular write a stale one is refused 412. Whether an
+    upload restores
     is read from the version history before the version order is judged, so a version history that cannot be read
     refuses any upload that is not the stored content with 500 pack_unreadable, the same version included; otherwise a
     pack_version that
