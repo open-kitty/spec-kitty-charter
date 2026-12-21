@@ -1,6 +1,6 @@
 ---
 title: "ADR-0093: A stored pack says whether it is the content recorded for its version, and that content can be restored"
-description: "Accepted (R1–R5, ruling C); DC1–DC7 open review items. A pack's registrationState is derived on read; its recorded content restores; granular writes answer notices."
+description: "Accepted (R1–R5, ruling C; ruling (b)); DC1–DC7 open review items. A pack's registrationState is derived on read; its recorded content restores; granular writes answer notices."
 doc_status: active
 updated: 2026-12-21T00:00:00Z
 decision_status: Accepted
@@ -45,6 +45,11 @@ records. The design is `kitty-specs/pack-modified-since-registered-01MABJMV/desi
     ("Charter's to resolve"). It is carried out under that order; the Architect did not rule on its content, and the
     dispatcher relayed on 2026-12-21 that this Charter call stands and is not to be credited to the Architect. ADR-0030
     decision 1 does not decide it: it separates removal from deactivation, and its text on deactivation agrees.
+- **The result reports what a replace replaced: ruling (b), "Report what it replaced"**, the Operator and the
+  Architect, 2026-12-21, given in question dialogs in the Custodian Lab dispatcher session and relayed by the
+  dispatcher. It answers the escalation of a restore over a `modified` pack (Consequences): the loss is disclosed, and
+  the registration result reports the prior state, an additive change (decision 4). Option (c), requiring `If-Match`
+  for such a restore, was not chosen.
 - **DC1 to DC7 are this Mission's design calls**, made without that ruling. The Operator approved them on 2026-12-21
   ("Approve all as recommended"; for the `DELETE`s, "200 with notices, reverse DM"), in the same session, relayed by
   the dispatcher (Decision Moments `01MABM210RS73KMXRTFBG8JY6W` and `01MABM251HFXPH9D0TXGB7YQA1`). They are **open
@@ -122,7 +127,10 @@ records. The design is `kitty-specs/pack-modified-since-registered-01MABJMV/desi
    stored `pack_version` whose revision differs from the stored one and equals that version's registered revision is
    a replacement: it skips the version order, runs every other check of a replacement (the preconditions, the
    mutability gate, the inbound references, the impact check and its notices), and ends `replaced` with
-   `previousVersion` equal to `version`. Every other same-version or older registration is still refused
+   `previousVersion` equal to `version`. Every `replaced` result, a dry run's included, also reports the pack it
+   replaced as it stood under the locks before the swap: `previousRevision`, and `previousRegistrationState`, judged
+   as the pack read judges it (ruling (b)). A restore over a `modified` pack so says that it discarded the granular
+   changes at `previousRevision`. Every other same-version or older registration is still refused
    `409 pack_version_conflict`, the registered content of an older version included: a restore over a newer stored
    version would be a downgrade, which ADR-0081 decision 2 refuses and the ruling did not address (DC5). No new
    outcome is added, since a new enum value would break every generated client that switches over it.
@@ -146,8 +154,9 @@ records. The design is `kitty-specs/pack-modified-since-registered-01MABJMV/desi
 7. **Out of scope.** Retiring #818's level guard, the Architect's rulings A and B, Wayfinder #120 gaps 4 and 5, and
    #773's proof of the upstream release.
 
-The contract follows (ADR-0022, 0.x): the states and the notices are `### Added`; the restore and the prose are
-`### Changed`; the two `DELETE`s' `200` is `### Breaking`. The packs contract is unchanged.
+The contract follows (ADR-0022, 0.x): the states, the notices and the report of the replaced pack are `### Added`;
+the restore and the prose are `### Changed`; the two `DELETE`s' `200` is `### Breaking`. The packs contract is
+unchanged.
 
 ## Consequences
 
@@ -167,18 +176,22 @@ The contract follows (ADR-0022, 0.x): the states and the notices are `### Added`
 - **A restore over a `modified` pack discards its granular changes, and they cannot be recovered from the
   service.** `If-Match` is optional on a registration, so an unattended re-send of the registered archive at the stored
   version, a sync or a CI re-upload, replaces a pack that per-artifact or relationship writes changed, a hotfix among
-  them. Nothing reports it: the result is a plain `replaced` with `previousVersion` equal to `version`, it does not say
-  that the replaced pack was `modified`, and a change of bodies only names no activation, so the notices can be empty.
-  The history keeps only the first revision recorded for a version, so the changes are not held anywhere.
-  `restore-the-registered-release.feature` shows it: the directive the `PUT` added answers `404` after the restore.
+  them. A change of bodies only names no activation, so the notices can be empty. The history keeps only the first
+  revision recorded for a version, so the changes are not held anywhere. `restore-the-registered-release.feature`
+  shows it: the directive the `PUT` added answers `404` after the restore.
+  - The result reports it (ruling (b)): `previousRegistrationState` is `modified`, and `previousRevision` names the
+    revision whose changes were discarded. A client that reads the result learns of the loss; one that does not read
+    it, or reads only `outcome`, does not, and the changes are gone either way.
   - To protect the changes, a client reads the pack's `registrationState` before it sends, or sends `If-Match` with the
     revision it last read. A registration compares `If-Match` with the stored pack's current revision, at acceptance
     and again under the registry lock (`PackRegistrationService.Preconditions.requireMet`), so after a granular write
     an `If-Match` read before it is stale and the registration is refused `412`.
-  - Whether the result should report the state of the pack it replaced, or a restore over a `modified` pack should
-    require `If-Match`, is a design decision escalated to the Operator and the Architect. This release does neither.
+  - The escalation of this loss is answered by ruling (b) (Status). Requiring `If-Match` for a restore over a
+    `modified` pack, option (c), was not chosen, so `If-Match` stays optional.
 - **An unreadable history refuses more.** A granular write, a same-version upload and a `deletePack` that did not read
-  the history before now answer `500 pack_unreadable` when it cannot be read.
+  the history before now answer `500 pack_unreadable` when it cannot be read. So does a replace whose stored version's
+  history entry holds a revision that is no revision token, since the state of the pack it replaces cannot be judged,
+  as `getPack` cannot judge it.
 
 ### Risks
 

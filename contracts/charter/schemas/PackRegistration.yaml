@@ -67,6 +67,36 @@ properties:
       rule: The pack_version of the stored pack's descriptor, read under the locks before the replace.
       inputs:
       - the stored pack
+  previousRevision:
+    allOf:
+    - $ref: Sha256Digest.yaml
+    description: >-
+      Only in the result of a registration whose outcome is replaced: the revision of the stored pack it replaced, the
+      content the replace discarded. A dry run reports the revision the write would discard. Absent when the outcome is
+      created or unchanged, and on getPack.
+    x-derived:
+      rule: The pack revision over the stored tree, read under the locks before the replace.
+      inputs:
+      - the stored files of the pack
+  previousRegistrationState:
+    type: string
+    enum:
+    - unrecorded
+    - registered
+    - modified
+    description: >-
+      Only in the result of a registration whose outcome is replaced: the registrationState the stored pack it replaced
+      had, judged as getPack judges it (ADR-0093). modified says that the replace discarded changes the per-artifact or
+      relationship writes made since the version's registration: a restore over a modified pack (previousVersion equal
+      to version) discards them at previousRevision, and the service cannot recover them, since the version history
+      keeps only the first revision recorded for a version. A dry run reports the state the write would replace. Absent
+      when the outcome is created or unchanged, and on getPack.
+    x-derived:
+      rule: unrecorded without a version-history entry for the stored pack_version; registered when that entry's
+        revision equals previousRevision; modified otherwise; read under the locks before the replace.
+      inputs:
+      - the version history of the pack
+      - the stored files of the pack
   level:
     type: string
     enum:

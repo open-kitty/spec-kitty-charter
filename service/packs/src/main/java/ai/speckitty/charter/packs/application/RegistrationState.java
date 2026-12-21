@@ -1,5 +1,8 @@
 package ai.speckitty.charter.packs.application;
 
+import ai.speckitty.charter.kernel.domain.CharterRefusal;
+import ai.speckitty.charter.kernel.domain.PackIdentifier;
+import ai.speckitty.charter.kernel.domain.RefusalCode;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
@@ -68,6 +71,32 @@ public record RegistrationState(State state, Optional<PackRevision> registered) 
         PackRevision registered = PackRevision.ofToken(entry.get().revision());
         return new RegistrationState(
                 registered.equals(current) ? State.REGISTERED : State.MODIFIED, Optional.of(registered));
+    }
+
+    /**
+     * The state of a stored pack, as the pack read and a registration's replace judge it: {@link #of}, with an entry
+     * whose revision is no revision token read as a history that cannot be read.
+     *
+     * @param pack the identifier the pack is configured under, which keys its history
+     * @param packVersion the stored {@code pack_version}
+     * @param current the stored pack's revision
+     * @param entry the history entry for the stored {@code pack_version} ({@link PackVersionHistory#registeredFor})
+     * @return the state
+     * @throws CharterRefusal {@code PACK_UNREADABLE} when the entry's revision is no revision token
+     */
+    public static RegistrationState judged(
+            PackIdentifier pack, String packVersion, PackRevision current, Optional<PackVersionHistory.Entry> entry) {
+        Objects.requireNonNull(pack, "pack");
+        Objects.requireNonNull(packVersion, "packVersion");
+        try {
+            return of(current, entry);
+        } catch (IllegalArgumentException notARevision) {
+            throw new CharterRefusal(
+                    RefusalCode.PACK_UNREADABLE,
+                    "The version history of the pack " + pack.value() + " holds an entry for pack_version "
+                            + packVersion + " whose revision is not sha256: and 64 hex digits.",
+                    notARevision);
+        }
     }
 
     /**

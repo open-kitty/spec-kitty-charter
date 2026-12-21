@@ -292,6 +292,15 @@ public class PackRegistrationSteps {
         assertThat(JSON.readTree(http.body()).at(pointer).asString()).isEqualTo(charter.remembered(field));
     }
 
+    /** Compares a member with a value remembered under another name, such as a revision read before a write. */
+    @Then("the field at {string} is the remembered {string}")
+    public void sameAsRememberedNamed(String pointer, String key) throws Exception {
+        assertThat(charter.remembered(key))
+                .as("the field %s was remembered", key)
+                .isNotNull();
+        assertThat(JSON.readTree(http.body()).at(pointer).asString()).isEqualTo(charter.remembered(key));
+    }
+
     /** The count as the scenarios write it, with the literal {@code (s)}: the vocabulary's own step takes item or items. */
     @Then("the field at {string} holds exactly {int} item\\(s)")
     public void holdsExactly(String pointer, int count) throws Exception {

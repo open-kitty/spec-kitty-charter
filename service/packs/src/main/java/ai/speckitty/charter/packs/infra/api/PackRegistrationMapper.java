@@ -40,7 +40,9 @@ import org.springframework.stereotype.Component;
  * relation table allows: {@code self}, and {@code pack} once the registration succeeded. A stored pack links
  * {@code self}, {@code artifacts}, {@code doc} when it holds a document, and {@code presets}. Both carry the pack's
  * registration state (ADR-0093): a created or replaced pack is the content its registration recorded, a dry run
- * included, and an unchanged one answers the state of the content the job found stored.
+ * included, and an unchanged one answers the state of the content the job found stored. A replaced one also reports
+ * what it replaced: the stored pack's version, revision and registration state, so a restore over a modified pack says
+ * that it discarded the changes at that revision.
  */
 @Component
 final class PackRegistrationMapper {
@@ -117,7 +119,12 @@ final class PackRegistrationMapper {
         }
         body.setOutcome(
                 PackRegistration.OutcomeEnum.fromValue(outcome.outcome().name().toLowerCase(Locale.ROOT)));
-        outcome.previousVersion().ifPresent(body::setPreviousVersion);
+        outcome.replaced().ifPresent(replaced -> {
+            body.setPreviousVersion(replaced.version());
+            body.setPreviousRevision(replaced.revision().token());
+            body.setPreviousRegistrationState(PackRegistration.PreviousRegistrationStateEnum.fromValue(
+                    replaced.state().token()));
+        });
         if (outcome.dryRun()) {
             body.setDryRun(true);
         }
