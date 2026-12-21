@@ -31,7 +31,7 @@ audience:
 **Accepted**, 2026-12-21. Mission `pack-modified-since-registered-01MABJMV`, for Wayfinder #120 gap 3 and the gap 6
 records. The design is `kitty-specs/pack-modified-since-registered-01MABJMV/design.md`.
 
-- **R1 to R5 were ruled by the Architect**: "Accept, implement now", 2026-12-21, given in question dialogs in the
+- **R1 to R5 are the Architect's ruling C**: "Accept, implement now", 2026-12-21, given in question dialogs in the
   Custodian Lab dispatcher session and relayed by the dispatcher. The ruling accepts Charter's evaluation (Op
   `01MABHPG6NFSV28P73QN89GMMH`, `synthesis.md` §C and gap 6). The ruled points are:
   - **R1.** "Modified since registered" is derived on read, with no stored flag and no version bump.
