@@ -168,9 +168,10 @@ Operator's is Decision Moment `01MACWGY5F0TA3R54GYN1ZJX48` ("Accept DC11, DC5, D
    `422 validation_failed`, the replace and the granular writes `500 pack_unreadable`, the removal
    `409 registration_conflict`.
    - **The linked-out pack domain.** The create and the removal now consult the read-only rule over the real directory,
-     as the replace and the granular writes already did. This is Charter's correction under ADR-0081 decision 8 ("the
-     service never deletes outside its writable root") and ADR-0038's read-only rule: it restores their own guarantee
-     and adds no rule.
+     as the replace and the granular writes already did, and so does a replace's dry run: it is refused
+     `500 pack_unreadable`, the replace's own answer, where it predicted success. Each dry run answers what its write
+     would. This is Charter's correction under ADR-0081 decision 8 ("the service never deletes outside its writable
+     root") and ADR-0038's read-only rule: it restores their own guarantee and adds no rule.
 5. **Integrity is unchanged.** No integrity class reads the level. A pack's own policy never binds the pack itself
    (B8, `DM-01M6RAA6Y7NVVGKVKQV05GZYES`); its locks protect its artifacts from the packs built on it. The lock
    refusals never came from the guard. Every pack write still requires `offering:publish`.
