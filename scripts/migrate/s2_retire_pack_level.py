@@ -60,6 +60,7 @@ SCOPES = (re.compile(r"^service/[^/]+/src/(test|testFixtures)/.*\.java$"), re.co
 PLANT_EXPECTATION = re.compile(
     r"^service/packs/src/(?:testFixtures/resources/planted|test/resources/load-fixtures)/[^/]+/expected\.json$"
 )
+KEEP = "s2-migration: keep"
 CLI = re.compile(r'"--pack"|"remediate"')
 OPERAND = r"([\w.]+(?:\([^()]*\))?)"
 CLI_SUFFIX = re.compile(OPERAND + r'\s*\+\s*":(?:built-in|org|project)"(?=[\s,);}])')
@@ -303,6 +304,20 @@ def without_twins(text: str) -> str:
     return text
 
 
+def kept(pattern: re.Pattern, replacement, text: str) -> str:
+    """The text with each match replaced, except on a line marked to keep, or after a line so marked."""
+
+    def replace(match: re.Match) -> str:
+        start = text.rfind("\n", 0, match.start()) + 1
+        before = text.rfind("\n", 0, max(0, start - 1)) + 1
+        end = text.find("\n", match.start())
+        if KEEP in text[before : len(text) if end < 0 else end]:
+            return match.group(0)
+        return replacement(match)
+
+    return pattern.sub(replace, text)
+
+
 def as_string(match: re.Match) -> str:
     """The operand a level suffix was appended to, as the string the suffix made of it."""
     operand = match.group(1)
@@ -322,9 +337,9 @@ def migrate(text: str, methods: dict[tuple[str, int], set[int]]) -> str:
             mask = code_mask(text)
     text = without_twins(DECLARATION.sub("", text))
     if CLI.search(text):
-        text = CLI_SUFFIX_BEFORE_ID.sub('"=', text)
+        text = kept(CLI_SUFFIX_BEFORE_ID, lambda match: '"=', text)
         for pattern in (CLI_SUFFIX, CLI_LEVEL_OF):
-            text = pattern.sub(as_string, text)
+            text = kept(pattern, as_string, text)
     return text
 
 
