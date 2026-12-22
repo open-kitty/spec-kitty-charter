@@ -558,13 +558,6 @@ class PackCodesCoverageTest {
                 new ClosureFixture(
                         List.of(extending(ordered("KID"), "kid", PackLevel.ORG, ordered("GONE"))),
                         List.of(extending(ordered("KID"), "kid", PackLevel.ORG, ordered("BASE")), base)));
-        fixtures.put(
-                code(RefusalCode.PACK_LEVEL_VIOLATION),
-                new ClosureFixture(
-                        List.of(pack(ordered("DEP"), "dep", PackLevel.BUILT_IN, depends(ordered("ORG"), ">=1.0")), org),
-                        List.of(
-                                pack(ordered("DEP"), "dep", PackLevel.PROJECT, depends(ordered("ORG"), ">=1.0")),
-                                org)));
         fixtures.putAll(identityFixtures(org));
         fixtures.putAll(presetFixtures(base));
         return fixtures;
@@ -595,7 +588,14 @@ class PackCodesCoverageTest {
                                 refining(ordered("RIGHT"), "right", PackLevel.ORG)),
                         List.of(
                                 refining(ordered("LEFT"), "left", PackLevel.ORG),
-                                refining(ordered("RIGHT"), "right", PackLevel.PROJECT))));
+                                new PackUnderResolution(
+                                        configured(ordered("RIGHT"), PackLevel.ORG),
+                                        descriptor(
+                                                ordered("RIGHT"),
+                                                "right",
+                                                PackLevel.ORG,
+                                                List.of(new PackDependency(ordered("LEFT"), ">=1.0"))),
+                                        List.of("directive:DIRECTIVE_009")))));
         return fixtures;
     }
 

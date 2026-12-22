@@ -259,15 +259,23 @@ class InboundReferencesTest {
 
     @Test
     void aBareReferenceThatAnotherPackResolvesToItsOwnArtifactIsNotInbound(@TempDir Path host) {
-        Packs own = derived("1.0.0", "")
+        Packs own = derived(
+                        "1.0.0",
+                        "overrides:\n  - artifact: directive:A_ONE\n    replaces: " + BASE_ID
+                                + "\n    version: 1.0.0\n")
                 .directive("A_ONE", "Derived's own A_ONE")
                 .file("refs.graph.yaml", edge("directive:D_ONE", "directive:A_ONE"));
         Rig rig = rigWith(host, own);
 
-        assertThat(rig.register("base", rig.stage(base("2.0.0").with(A_FILE, null)), Preconditions.none())
-                        .outcome())
-                .as("derived reads its own A_ONE, not base's")
-                .isEqualTo(Outcome.REPLACED);
+        CharterRefusal refused =
+                refusal(() -> rig.register("base", rig.stage(base("2.0.0").with(A_FILE, null)), Preconditions.none()));
+
+        assertThat(refused.code())
+                .as(
+                        "derived reads its own A_ONE, so no inbound reference refuses; its replacement entry now names a copy"
+                                + " base no longer holds (ADR-0095, DC-16)")
+                .isEqualTo(RefusalCode.PACK_SIBLING_CONFLICT);
+        assertThat(refused.getMessage()).contains("that pack holds no copy of the artifact");
     }
 
     @Test

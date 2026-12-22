@@ -155,11 +155,11 @@ class OfferingControllerTest {
                 .andExpect(jsonPath("$.packs[0].packId").value("built"))
                 .andExpect(jsonPath("$.packs[0].registrationState").value("unrecorded"))
                 .andExpect(jsonPath("$.packs[0].registeredRevision").doesNotExist())
-                .andExpect(jsonPath("$.packs[1].packId").value("qa"))
-                .andExpect(jsonPath("$.packs[1].registrationState").value("registered"))
+                .andExpect(jsonPath("$.packs[1].packId").value("mine"))
+                .andExpect(jsonPath("$.packs[1].registrationState").value("modified"))
                 .andExpect(jsonPath("$.packs[1].registeredRevision").value(registered.token()))
-                .andExpect(jsonPath("$.packs[2].packId").value("mine"))
-                .andExpect(jsonPath("$.packs[2].registrationState").value("modified"))
+                .andExpect(jsonPath("$.packs[2].packId").value("qa"))
+                .andExpect(jsonPath("$.packs[2].registrationState").value("registered"))
                 .andExpect(jsonPath("$.packs[2].registeredRevision").value(registered.token()));
     }
 

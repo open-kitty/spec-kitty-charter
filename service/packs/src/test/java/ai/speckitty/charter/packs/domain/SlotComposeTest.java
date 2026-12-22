@@ -2,9 +2,11 @@ package ai.speckitty.charter.packs.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
 import ai.speckitty.charter.kernel.domain.PackLevel;
+import ai.speckitty.charter.kernel.domain.PackOverride;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
 import ai.speckitty.charter.kernel.domain.RelationType;
@@ -75,7 +77,12 @@ class SlotComposeTest {
         }
     }
 
+    /**
+     * A pack holding artifacts. The project pack proj builds on base and replaces, with an explicit entry, its copy of
+     * each artifact it holds but a step, which its mission type's entry covers (ADR-0095).
+     */
     private static PackUnderResolution pack(String name, PackLevel level, String... held) {
+        boolean dependent = name.equals("proj");
         PackDescriptor descriptor = new PackDescriptor(
                 FixtureUlids.of(name),
                 "1.0.0",
@@ -84,7 +91,14 @@ class SlotComposeTest {
                 Optional.empty(),
                 Optional.empty(),
                 PackPaths.none(),
-                List.of());
+                dependent ? List.of(new PackDependency(FixtureUlids.of("base"), ">=1.0")) : List.of(),
+                dependent
+                        ? java.util.Arrays.stream(held)
+                                .filter(urn -> !urn.startsWith("action:"))
+                                .map(urn -> (PackOverride)
+                                        new PackOverride.Replacement(urn, FixtureUlids.of("base"), "1.0.0"))
+                                .toList()
+                        : List.of());
         return new PackUnderResolution(
                 new ConfiguredPack(new PackIdentifier(name), level), descriptor, List.of(), List.of(held));
     }

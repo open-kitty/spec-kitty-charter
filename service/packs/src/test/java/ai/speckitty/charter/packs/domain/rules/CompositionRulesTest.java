@@ -65,7 +65,6 @@ class CompositionRulesTest {
     private static final ReasonCode UNKNOWN = code(RefusalCode.PACK_DEPENDENCY_UNKNOWN);
     private static final ReasonCode OUT_OF_RANGE = code(RefusalCode.PACK_DEPENDENCY_OUT_OF_RANGE);
     private static final ReasonCode PARENT_UNRESOLVED = code(RefusalCode.PACK_PARENT_UNRESOLVED);
-    private static final ReasonCode LEVEL = code(RefusalCode.PACK_LEVEL_VIOLATION);
     private static final ReasonCode NAME = code(RefusalCode.PACK_NAME_CONFLICT);
     private static final ReasonCode DUPLICATE = code(RefusalCode.PACK_DUPLICATE_ID);
     private static final ReasonCode SIBLING = code(RefusalCode.PACK_SIBLING_CONFLICT);
@@ -155,8 +154,9 @@ class CompositionRulesTest {
                 assertThat(reason.code()).isEqualTo(SIBLING);
                 assertThat(reason.detail())
                         .isEqualTo(
-                                "packs `left` (01KZEFT0000000000000000000) and `right` (01RHZGHT000000000000000000) at org both hold the preset `team`,"
-                                        + " and neither extends the other by parent_pack");
+                                "packs `left` (01KZEFT0000000000000000000) and `right` (01RHZGHT000000000000000000) both hold"
+                                        + " the preset `team`, and neither builds on the other; declare depends_on"
+                                        + " between them, or keep one copy");
             });
             assertThat(PackRulesets.closure(presetsHeld(Map.of())).apply(List.of(left, right)))
                     .isEmpty();
@@ -651,56 +651,6 @@ class CompositionRulesTest {
         }
     }
 
-    // ---- pack_level_violation ----------------------------------------------------------------------------------
-
-    private static final List<PackLevel> FROM_BUILT_IN = List.of(PackLevel.BUILT_IN, PackLevel.ORG, PackLevel.PROJECT);
-
-    static Stream<Arguments> levelMatrix() {
-        List<Arguments> rows = new ArrayList<>();
-        for (boolean parent : new boolean[] {false, true}) {
-            for (PackLevel own : PackLevel.values()) {
-                for (PackLevel target : PackLevel.values()) {
-                    rows.add(Arguments.of(
-                            parent, own, target, FROM_BUILT_IN.indexOf(target) <= FROM_BUILT_IN.indexOf(own)));
-                }
-            }
-        }
-        return rows.stream();
-    }
-
-    /** Every pair of levels, for each edge: a pack reaches its own level or one nearer built-in, and no further. */
-    @ParameterizedTest(name = "{0}: {1} -> {2} allowed={3}")
-    @MethodSource("levelMatrix")
-    @DisplayName("pack_level_violation: a dependency or parent further from built-in than the pack's own level")
-    void aPackTakesADependencyOrParentOnlyAtItsOwnLevelOrOneNearerBuiltIn(
-            boolean parentEdge, PackLevel own, PackLevel target, boolean allowed) {
-        PackUnderResolution targetPack = pack(ordered("TRGT"), "target", "1.0.0", target);
-        PackUnderResolution ownPack = parentEdge
-                ? extending(ordered("OWN0"), "own", own, ordered("TRGT"))
-                : pack(ordered("OWN0"), "own", "1.0.0", own, depends(ordered("TRGT"), ">=1.0"));
-
-        List<ClosureFault> faults = CompositionRules.faults(List.of(ownPack, targetPack));
-
-        if (allowed) {
-            assertThat(faults).isEmpty();
-            return;
-        }
-        assertThat(faults).singleElement().satisfies(fault -> {
-            assertThat(reasonCode(fault)).isEqualTo(LEVEL);
-            assertThat(fault.packs())
-                    .containsExactly(refusalPack(ordered("OWN0"), "own"), refusalPack(ordered("TRGT"), "target"));
-            assertThat(fault.detail())
-                    .isEqualTo(
-                            "pack `own` (01NZWN01000000000000000000) at " + own.token()
-                                    + (parentEdge
-                                            ? " names pack `target` (01TRGT00000000000000000000) at " + target.token()
-                                                    + " as its parent_pack"
-                                            : " depends on pack `target` (01TRGT00000000000000000000) at "
-                                                    + target.token())
-                                    + "; a pack may take a dependency or a parent only at its own level or one nearer built-in");
-        });
-    }
-
     // ---- pack_name_conflict and pack_duplicate_id --------------------------------------------------------------
 
     @Nested
@@ -792,11 +742,15 @@ class CompositionRulesTest {
     class SiblingContests {
 
         @Test
-        @DisplayName("two siblings changing one artifact conflict, naming the second first; at two levels they merge")
-        void twoSiblingsChangingOneArtifact() {
+        @DisplayName(
+                "two unordered changers of one artifact conflict, naming the second first; ordered changers do not")
+        void twoUnorderedChangersOfOneArtifact() {
             PackUnderResolution left = refining(ordered("LEFT"), "left", PackLevel.ORG, DIRECTIVE);
             PackUnderResolution right = refining(ordered("RIGHT"), "right", PackLevel.ORG, DIRECTIVE);
-            PackUnderResolution project = refining(ordered("PROJ"), "project", PackLevel.PROJECT, DIRECTIVE);
+            PackUnderResolution dependent = new PackUnderResolution(
+                    configured(ordered("PROJ"), PackLevel.ORG),
+                    descriptor(ordered("PROJ"), "project", "1.0.0", PackLevel.ORG, depends(ordered("LEFT"), ">=1.0")),
+                    List.of(DIRECTIVE));
 
             assertThat(CompositionRules.faults(List.of(right, left)))
                     .singleElement()
@@ -806,17 +760,19 @@ class CompositionRulesTest {
                                 .containsExactly(
                                         refusalPack(ordered("RIGHT"), "right"), refusalPack(ordered("LEFT"), "left"));
                         assertThat(fault.detail())
-                                .isEqualTo(
-                                        "packs `left` (01KZEFT0000000000000000000) and `right` (01RHZGHT000000000000000000) at org both change the artifact"
-                                                + " `directive:DIRECTIVE_009`, and no pack of the compose declares an overrides"
-                                                + " edge settling it");
+                                .startsWith("packs `left` (01KZEFT0000000000000000000) and `right`"
+                                        + " (01RHZGHT000000000000000000) both change the artifact"
+                                        + " `directive:DIRECTIVE_009`, and none builds on the others; no settlement"
+                                        + " counts for it");
                     });
-            assertThat(CompositionRules.faults(List.of(left, project))).isEmpty();
+            assertThat(CompositionRules.faults(List.of(left, dependent)))
+                    .as("DC-15: a changer that builds on the other does not contest it")
+                    .isEmpty();
         }
 
         @Test
-        @DisplayName("two siblings defining one artifact conflict; a mission type's step adds no contest of its own")
-        void twoSiblingsDefiningOneArtifact() {
+        @DisplayName("two unordered holders of one artifact conflict; a mission type's step adds no contest of its own")
+        void twoUnorderedHoldersOfOneArtifact() {
             PackUnderResolution left =
                     defining(ordered("LEFT"), "left", PackLevel.ORG, "mission_type:m", "action:m/implement");
             PackUnderResolution right =
@@ -830,7 +786,7 @@ class CompositionRulesTest {
                     .satisfies(fault -> {
                         assertThat(reasonCode(fault)).isEqualTo(SIBLING);
                         assertThat(fault.detail())
-                                .contains("both define the artifact `mission_type:m`")
+                                .contains("both hold the artifact `mission_type:m`")
                                 .doesNotContain("action:");
                     });
             assertThat(CompositionRules.faults(List.of(stepOnlyRight, stepOnlyLeft)))
@@ -848,10 +804,26 @@ class CompositionRulesTest {
                     .containsExactly(SIBLING);
         }
 
+        @Test
+        @DisplayName("a pack that builds on every contestant and holds no copy settles the contest, whatever its label")
+        void aCommonDependentSettles() {
+            PackUnderResolution left = refining(ordered("LEFT"), "left", PackLevel.ORG, DIRECTIVE);
+            PackUnderResolution right = refining(ordered("RIGHT"), "right", PackLevel.PROJECT, DIRECTIVE);
+            PackUnderResolution distribution = settling(
+                    ordered("DSTR"), "distribution", DIRECTIVE, ordered("LEFT"), ordered("LEFT"), ordered("RIGHT"));
+
+            assertThat(CompositionRules.faults(List.of(distribution, right, left)))
+                    .isEmpty();
+            assertThat(CompositionRules.closure()
+                            .check(List.of(distribution, right, left))
+                            .isFailing())
+                    .isFalse();
+        }
+
         @ParameterizedTest
         @ValueSource(strings = {"01RHZGHT000000000000000000", "01KZEFT0000000000000000000"})
-        @DisplayName("#358: two distribution packs settling one artifact conflict, whether or not they name one winner")
-        void twoRootsSettlingOneArtifact(String secondWinner) {
+        @DisplayName("DC-6: two unordered settlers conflict only when they name different members")
+        void twoUnorderedSettlers(String secondWinner) {
             PackUnderResolution left = refining(ordered("LEFT"), "left", PackLevel.ORG, DIRECTIVE);
             PackUnderResolution right = refining(ordered("RIGHT"), "right", PackLevel.ORG, DIRECTIVE);
             PackUnderResolution first =
@@ -859,34 +831,47 @@ class CompositionRulesTest {
             PackUnderResolution second = settling(
                     ordered("DTWO"), "dtwo", "org::" + DIRECTIVE, secondWinner, ordered("LEFT"), ordered("RIGHT"));
 
-            assertThat(CompositionRules.faults(List.of(second, first, right, left)))
-                    .singleElement()
-                    .satisfies(fault -> {
-                        assertThat(reasonCode(fault)).isEqualTo(SIBLING);
-                        assertThat(fault.packs())
-                                .containsExactly(
-                                        refusalPack(ordered("DONE"), "done"),
-                                        refusalPack(ordered("DTWO"), "dtwo"),
-                                        refusalPack(ordered("RIGHT"), "right"),
-                                        refusalPack(ordered("LEFT"), "left"));
-                        assertThat(fault.detail())
-                                .endsWith(
-                                        "and overrides edges settling it are declared by packs `done` (01DNZNE0000000000000000000) and"
-                                                + " `dtwo` (01DTWNZ0000000000000000000), more than one distribution pack, and only one may settle"
-                                                + " a contest");
-                    });
-            assertThat(CompositionRules.faults(List.of(first, right, left)))
-                    .as("the control: the one distribution pack settles it")
+            List<ClosureFault> faults = CompositionRules.faults(List.of(second, first, right, left));
+
+            if (secondWinner.equals(ordered("LEFT"))) {
+                assertThat(faults).as("they agree: same contest, same member").isEmpty();
+                return;
+            }
+            assertThat(faults).singleElement().satisfies(fault -> {
+                assertThat(reasonCode(fault)).isEqualTo(SIBLING);
+                assertThat(fault.packs())
+                        .containsExactly(
+                                refusalPack(ordered("DONE"), "done"),
+                                refusalPack(ordered("DTWO"), "dtwo"),
+                                refusalPack(ordered("RIGHT"), "right"),
+                                refusalPack(ordered("LEFT"), "left"));
+                assertThat(fault.detail())
+                        .endsWith("the settlements of packs `done` (01DNZNE0000000000000000000) and `dtwo`"
+                                + " (01DTWNZ0000000000000000000), none of which builds on the others, name different"
+                                + " contestants, so the contest stays unsettled until a pack that builds on all of them"
+                                + " settles it");
+            });
+        }
+
+        @Test
+        @DisplayName("a5: of two settlers, the one that builds on the other decides")
+        void theSettlerThatBuildsOnTheOtherDecides() {
+            PackUnderResolution left = refining(ordered("LEFT"), "left", PackLevel.ORG, DIRECTIVE);
+            PackUnderResolution right = refining(ordered("RIGHT"), "right", PackLevel.ORG, DIRECTIVE);
+            PackUnderResolution inner =
+                    settling(ordered("DSTR"), "inner", DIRECTIVE, ordered("LEFT"), ordered("LEFT"), ordered("RIGHT"));
+            PackUnderResolution outer =
+                    settling(ordered("DTWO"), "outer", DIRECTIVE, ordered("RIGHT"), ordered("DSTR"));
+
+            assertThat(CompositionRules.faults(List.of(outer, inner, right, left)))
                     .isEmpty();
         }
 
         // A14 (FR-035, DM-01M6RA92BS6GGCYTRCFQDYYY5S, rule C15): a settlement names exactly one winner. One descriptor
-        // cannot settle one artifact for one member twice (design section 3, step 2: it is refused as it is read), and
-        // the overrides edges of the compose naming two contestants answer the conflict; exactly one winner settles
-        // the contest.
+        // cannot settle one artifact for one member twice (design section 3, step 2: it is refused as it is read).
         @Test
-        @DisplayName("A14: a settlement naming two winners conflicts, and exactly one winner settles the contest")
-        void aSettlementNamingTwoWinners() {
+        @DisplayName("A14: one descriptor cannot settle one artifact for one member twice")
+        void aSettlementNamingOneMemberTwice() {
             assertThatThrownBy(() -> new PackDescriptor(
                             ordered("DSTR"),
                             "1.0.0",
@@ -901,252 +886,95 @@ class CompositionRulesTest {
                                     new PackOverride.Settlement(DIRECTIVE, ordered("LEFT"), "1.1.0"))))
                     .as("one descriptor settling one artifact for one member twice")
                     .isInstanceOf(IllegalArgumentException.class);
-            PackUnderResolution left = refining(ordered("LEFT"), "left", PackLevel.ORG, DIRECTIVE);
-            PackUnderResolution right = refining(ordered("RIGHT"), "right", PackLevel.ORG, DIRECTIVE);
-            PackUnderResolution namingLeft = settling(
-                    ordered("DSTR"), "distribution", DIRECTIVE, ordered("LEFT"), ordered("LEFT"), ordered("RIGHT"));
-            PackUnderResolution namingRight =
-                    settling(ordered("DTWO"), "dtwo", DIRECTIVE, ordered("RIGHT"), ordered("LEFT"), ordered("RIGHT"));
-
-            assertThat(CompositionRules.faults(List.of(namingLeft, namingRight, left, right)))
-                    .singleElement()
-                    .satisfies(fault -> {
-                        assertThat(reasonCode(fault)).isEqualTo(SIBLING);
-                        assertThat(fault.detail())
-                                .contains("more than one distribution pack", ordered("DSTR"), ordered("DTWO"));
-                    });
-            assertThat(CompositionRules.faults(List.of(namingLeft, left, right)))
-                    .isEmpty();
         }
 
         @ParameterizedTest
         @ValueSource(strings = {"01GHNZST000000000000000000", "01DSTR00000000000000000000"})
-        @DisplayName("an overrides edge naming a member that is not a contestant settles nothing")
-        void anEdgeNamingANonContestantSettlesNothing(String member) {
+        @DisplayName("DC-13: a settlement naming a member that is not a contestant settles nothing, and is named")
+        void aSettlementNamingANonContestantSettlesNothing(String member) {
             PackUnderResolution left = refining(ordered("LEFT"), "left", PackLevel.ORG, DIRECTIVE);
             PackUnderResolution right = refining(ordered("RIGHT"), "right", PackLevel.ORG, DIRECTIVE);
-            PackUnderResolution distribution = settling(ordered("DSTR"), "distribution", DIRECTIVE, member);
+            PackUnderResolution distribution =
+                    settling(ordered("DSTR"), "distribution", DIRECTIVE, member, ordered("LEFT"), ordered("RIGHT"));
 
             assertThat(CompositionRules.faults(List.of(distribution, left, right)))
                     .singleElement()
                     .satisfies(fault -> {
                         assertThat(reasonCode(fault)).isEqualTo(SIBLING);
                         assertThat(fault.detail())
-                                .endsWith("and an overrides edge settling it names " + member
-                                        + ", which is not a contestant");
+                                .endsWith("the settlement naming `" + member + "` by pack `distribution` ("
+                                        + ordered("DSTR") + ") does not count, because it names no contestant");
                     });
         }
 
-        // #358 (operator ruling (a), 2026-11-17, refined on Q4 2026-11-18): the distribution pack is derived, the pack
-        // that depends on every contestant and that no pack of the contest's level depends on (ADR-0048 d8, d9, d12).
-        // Only its overrides edge settles a contest.
         @Test
-        @DisplayName("#358: the distribution pack, which depends on both contestants, settles the contest")
-        void theDistributionPackSettles() {
+        @DisplayName("DC-13: a settler that does not build on every contestant does not count, and is ignored beside"
+                + " one that does")
+        void aSettlerThatDoesNotBuildOnEveryContestantDoesNotCount() {
             PackUnderResolution left = refining(ordered("LEFT"), "left", PackLevel.ORG, DIRECTIVE);
             PackUnderResolution right = refining(ordered("RIGHT"), "right", PackLevel.ORG, DIRECTIVE);
+            PackUnderResolution half = settling(ordered("HALF"), "half", DIRECTIVE, ordered("RIGHT"), ordered("LEFT"));
             PackUnderResolution distribution = settling(
                     ordered("DSTR"), "distribution", DIRECTIVE, ordered("LEFT"), ordered("LEFT"), ordered("RIGHT"));
 
-            assertThat(CompositionRules.faults(List.of(distribution, right, left)))
-                    .isEmpty();
-            assertThat(CompositionRules.closure()
-                            .check(List.of(distribution, right, left))
-                            .isFailing())
-                    .isFalse();
-        }
-
-        @Test
-        @DisplayName("#358: a member another pack depends on does not settle the contest, and the refusal names it")
-        void aMemberDoesNotSettle() {
-            PackUnderResolution left = refining(ordered("LEFT"), "left", PackLevel.ORG, DIRECTIVE);
-            PackUnderResolution right = refining(ordered("RIGHT"), "right", PackLevel.ORG, DIRECTIVE);
-            PackUnderResolution member = settling(ordered("MEMB"), "member", DIRECTIVE, ordered("LEFT"));
-            PackUnderResolution distribution = pack(
-                    ordered("DSTR"),
-                    "distribution",
-                    "1.0.0",
-                    PackLevel.ORG,
-                    List.of(
-                            new PackDependency(ordered("LEFT"), ">=1.0"),
-                            new PackDependency(ordered("RIGHT"), ">=1.0"),
-                            new PackDependency(ordered("MEMB"), ">=1.0")));
-
-            assertThat(CompositionRules.faults(List.of(distribution, member, right, left)))
+            assertThat(CompositionRules.faults(List.of(half, left, right)))
                     .singleElement()
                     .satisfies(fault -> {
-                        assertThat(reasonCode(fault)).isEqualTo(SIBLING);
                         assertThat(fault.packs())
-                                .as("the declaring pack broke the rule, so it is named first")
+                                .as("the contestants alone: the entry that did not count only refuses with them")
                                 .containsExactly(
-                                        refusalPack(ordered("MEMB"), "member"),
-                                        refusalPack(ordered("RIGHT"), "right"),
-                                        refusalPack(ordered("LEFT"), "left"));
-                        assertThat(fault.detail())
-                                .isEqualTo(
-                                        "packs `left` (01KZEFT0000000000000000000) and `right` (01RHZGHT000000000000000000) at org both change the artifact"
-                                                + " `directive:DIRECTIVE_009`, and an overrides edge settling it is declared by"
-                                                + " pack `member` (01MEMB00000000000000000000), which is not the distribution pack, the pack that"
-                                                + " depends on every contestant and that no pack of the contest's level depends"
-                                                + " on");
+                                        refusalPack(ordered("RIGHT"), "right"), refusalPack(ordered("LEFT"), "left"));
+                        assertThat(fault.detail()).contains("does not build on every contestant");
                     });
-            assertThat(CompositionRules.closure()
-                            .check(List.of(distribution, member, right, left))
-                            .isFailing())
-                    .as("the ruleset, as every surface runs it")
-                    .isTrue();
-        }
-
-        @Test
-        @DisplayName("#358: a contestant does not settle its own contest, even when nothing depends on it")
-        void aContestantDoesNotSettleItsOwnContest() {
-            PackUnderResolution left =
-                    refiningAndSettling(ordered("LEFT"), "left", DIRECTIVE, ordered("LEFT"), ordered("RIGHT"));
-            PackUnderResolution right = refining(ordered("RIGHT"), "right", PackLevel.ORG, DIRECTIVE);
-            PackUnderResolution flatLeft = refiningAndSettling(ordered("LEFT"), "left", DIRECTIVE, ordered("LEFT"));
-
-            for (List<PackUnderResolution> compose : List.of(List.of(left, right), List.of(flatLeft, right))) {
-                assertThat(CompositionRules.faults(compose)).singleElement().satisfies(fault -> {
-                    assertThat(reasonCode(fault)).isEqualTo(SIBLING);
-                    assertThat(fault.packs())
-                            .containsExactly(
-                                    refusalPack(ordered("LEFT"), "left"), refusalPack(ordered("RIGHT"), "right"));
-                    assertThat(fault.detail())
-                            .endsWith(
-                                    "an overrides edge settling it is declared by pack `left` (01KZEFT0000000000000000000),"
-                                            + " which is not the distribution pack"
-                                            + ", the pack that depends on every contestant and that no pack of the"
-                                            + " contest's level depends on");
-                });
-            }
-        }
-
-        @Test
-        @DisplayName("#358: a member's edge is refused even beside the distribution pack's edge")
-        void aMembersEdgeBesideTheDistributionPacks() {
-            PackUnderResolution left = refining(ordered("LEFT"), "left", PackLevel.ORG, DIRECTIVE);
-            PackUnderResolution right = refining(ordered("RIGHT"), "right", PackLevel.ORG, DIRECTIVE);
-            PackUnderResolution member = settling(ordered("MEMB"), "member", DIRECTIVE, ordered("RIGHT"));
-            PackUnderResolution distribution = settling(
-                    ordered("DSTR"),
-                    "distribution",
-                    DIRECTIVE,
-                    ordered("LEFT"),
-                    ordered("LEFT"),
-                    ordered("RIGHT"),
-                    ordered("MEMB"));
-
-            assertThat(CompositionRules.faults(List.of(distribution, member, right, left)))
-                    .singleElement()
-                    .satisfies(fault -> {
-                        assertThat(reasonCode(fault)).isEqualTo(SIBLING);
-                        assertThat(fault.packs()).first().isEqualTo(refusalPack(ordered("MEMB"), "member"));
-                        assertThat(fault.detail()).contains("declared by pack `member` (01MEMB00000000000000000000)");
-                    });
-        }
-
-        @Test
-        @DisplayName("#358: a pack that does not depend on the contestants does not settle their contest")
-        void anUnrelatedPackDoesNotSettle() {
-            PackUnderResolution left = refining(ordered("LEFT"), "left", PackLevel.ORG, DIRECTIVE);
-            PackUnderResolution right = refining(ordered("RIGHT"), "right", PackLevel.ORG, DIRECTIVE);
-            PackUnderResolution unrelated = settling(ordered("UNRL"), "unrelated", DIRECTIVE, ordered("LEFT"));
-            PackUnderResolution halfway =
-                    settling(ordered("HALF"), "halfway", DIRECTIVE, ordered("LEFT"), ordered("LEFT"));
-
-            for (PackUnderResolution settler : List.of(unrelated, halfway)) {
-                assertThat(CompositionRules.faults(List.of(settler, right, left)))
-                        .singleElement()
-                        .satisfies(fault -> {
-                            assertThat(reasonCode(fault)).isEqualTo(SIBLING);
-                            assertThat(fault.packs().getFirst().packId().value())
-                                    .isEqualTo(settler.configured().id().value());
-                            assertThat(fault.detail()).contains("which is not the distribution pack");
-                        });
-            }
-        }
-
-        @Test
-        @DisplayName("#358: a dependent at another level leaves the distribution pack of its own level")
-        void aDependentAtAnotherLevelLeavesTheDistribution() {
-            PackUnderResolution left = refining(ordered("LEFT"), "left", PackLevel.ORG, DIRECTIVE);
-            PackUnderResolution right = refining(ordered("RIGHT"), "right", PackLevel.ORG, DIRECTIVE);
-            PackUnderResolution distribution = settling(
-                    ordered("DSTR"), "distribution", DIRECTIVE, ordered("LEFT"), ordered("LEFT"), ordered("RIGHT"));
-            PackUnderResolution project =
-                    pack(ordered("PROJ"), "project", "1.0.0", PackLevel.PROJECT, depends(ordered("DSTR"), ">=1.0"));
-            PackUnderResolution orgDependent =
-                    pack(ordered("ORGD"), "org-dependent", "1.0.0", PackLevel.ORG, depends(ordered("DSTR"), ">=1.0"));
-
-            assertThat(CompositionRules.faults(List.of(project, distribution, right, left)))
+            assertThat(CompositionRules.faults(List.of(half, distribution, left, right)))
                     .isEmpty();
-            assertThat(CompositionRules.faults(List.of(orgDependent, distribution, right, left)))
-                    .as("the control: a dependent at the contest's level makes the settler a member")
-                    .singleElement()
-                    .satisfies(
-                            fault -> assertThat(fault.detail())
-                                    .contains(
-                                            "declared by pack `distribution` (01DSTR00000000000000000000), which is not the distribution pack"));
         }
 
         @Test
-        @DisplayName("#358 Q4: a pack of another level that reaches every contestant is their distribution pack")
-        void aPackOfAnotherLevelReachingTheContestantsSettles() {
-            PackUnderResolution left = refining(ordered("LEFT"), "left", PackLevel.ORG, DIRECTIVE);
-            PackUnderResolution right = refining(ordered("RIGHT"), "right", PackLevel.ORG, DIRECTIVE);
-            PackUnderResolution project = new PackUnderResolution(
-                    configured(ordered("PROJ"), PackLevel.PROJECT),
+        @DisplayName("DC-16: a holder that settles is refused, naming it first")
+        void aHolderDoesNotSettle() {
+            PackUnderResolution left = defining(ordered("LEFT"), "left", PackLevel.ORG, DIRECTIVE);
+            PackUnderResolution holder = new PackUnderResolution(
+                    configured(ordered("RIGHT"), PackLevel.ORG),
                     new PackDescriptor(
-                            ordered("PROJ"),
+                            ordered("RIGHT"),
                             "1.0.0",
                             Optional.empty(),
-                            "project",
-                            Optional.of("project"),
-                            Optional.empty(),
-                            PackPaths.none(),
-                            List.of(
-                                    new PackDependency(ordered("LEFT"), ">=1.0"),
-                                    new PackDependency(ordered("RIGHT"), ">=1.0")),
-                            List.of(new PackOverride.Settlement(DIRECTIVE, ordered("LEFT"), "1.0.0"))));
-            PackUnderResolution orgDistribution = settling(
-                    ordered("DSTR"), "distribution", DIRECTIVE, ordered("RIGHT"), ordered("LEFT"), ordered("RIGHT"));
-
-            assertThat(CompositionRules.faults(List.of(project, right, left))).isEmpty();
-            assertThat(CompositionRules.faults(List.of(project, orgDistribution, right, left)))
-                    .as("with an org distribution settling too, there are two distribution packs")
-                    .singleElement()
-                    .satisfies(fault -> assertThat(fault.detail()).contains("more than one distribution pack"));
-        }
-
-        @Test
-        @DisplayName("#358: parent_pack counts as depends_on, for the reach and for who depends on the distribution")
-        void parentPackCountsAsADependency() {
-            PackUnderResolution left = refining(ordered("LEFT"), "left", PackLevel.ORG, DIRECTIVE);
-            PackUnderResolution right = refining(ordered("RIGHT"), "right", PackLevel.ORG, DIRECTIVE);
-            PackUnderResolution extendingLeft = new PackUnderResolution(
-                    configured(ordered("DSTR"), PackLevel.ORG),
-                    new PackDescriptor(
-                            ordered("DSTR"),
-                            "1.0.0",
-                            Optional.of(ordered("LEFT")),
-                            "distribution",
+                            "right",
                             Optional.of("org"),
                             Optional.empty(),
                             PackPaths.none(),
-                            depends(ordered("RIGHT"), ">=1.0"),
-                            List.of(new PackOverride.Settlement(DIRECTIVE, ordered("RIGHT"), "1.0.0"))));
-            PackUnderResolution distribution = settling(
-                    ordered("DSTR"), "distribution", DIRECTIVE, ordered("LEFT"), ordered("LEFT"), ordered("RIGHT"));
-            PackUnderResolution child = extending(ordered("CHLD"), "child", PackLevel.ORG, ordered("DSTR"));
+                            List.of(),
+                            List.of(new PackOverride.Settlement(DIRECTIVE, ordered("LEFT"), "1.0.0"))),
+                    List.of(),
+                    List.of(DIRECTIVE));
 
-            assertThat(CompositionRules.faults(List.of(extendingLeft, right, left)))
-                    .as("the distribution reaches left through its parent_pack")
-                    .isEmpty();
-            assertThat(CompositionRules.faults(List.of(child, distribution, right, left)))
-                    .as("a child of the distribution at its level makes it a member, so its edge is refused")
-                    .singleElement()
-                    .satisfies(fault -> assertThat(fault.packs().getFirst())
-                            .isEqualTo(refusalPack(ordered("DSTR"), "distribution")));
+            assertThat(CompositionRules.faults(List.of(holder, left))).first().satisfies(fault -> {
+                assertThat(reasonCode(fault)).isEqualTo(SIBLING);
+                assertThat(fault.packs().getFirst()).isEqualTo(refusalPack(ordered("RIGHT"), "right"));
+                assertThat(fault.detail()).contains("but it holds a copy of it");
+            });
+        }
+
+        @Test
+        @DisplayName("parent_pack counts as depends_on for the settler's reach")
+        void parentPackCountsAsADependency() {
+            PackUnderResolution left = refining(ordered("LEFT"), "left", PackLevel.ORG, DIRECTIVE);
+            PackUnderResolution right = refining(ordered("RIGHT"), "right", PackLevel.ORG, DIRECTIVE);
+            PackUnderResolution child = new PackUnderResolution(
+                    configured(ordered("KID"), PackLevel.ORG),
+                    new PackDescriptor(
+                            ordered("KID"),
+                            "1.0.0",
+                            Optional.of(ordered("RIGHT")),
+                            "kid",
+                            Optional.of("org"),
+                            Optional.empty(),
+                            PackPaths.none(),
+                            depends(ordered("LEFT"), ">=1.0"),
+                            List.of(new PackOverride.Settlement(DIRECTIVE, ordered("RIGHT"), "1.0.0"))));
+
+            assertThat(CompositionRules.faults(List.of(child, right, left))).isEmpty();
         }
 
         @Test
@@ -1164,12 +992,14 @@ class CompositionRulesTest {
                     List.of("styleguide:s"));
 
             assertThat(CompositionRules.faults(List.of(right, left)))
-                    .extracting(ClosureFault::detail)
-                    .extracting(detail -> detail.substring(detail.indexOf("both"), detail.indexOf(", and")))
+                    .extracting(fault -> fault.detail()
+                            .substring(
+                                    fault.detail().indexOf("both "),
+                                    fault.detail().indexOf("`, and") + 1))
                     .containsExactly(
                             "both change the artifact `directive:DIRECTIVE_009`",
                             "both change the artifact `tactic:t`",
-                            "both define the artifact `styleguide:s`");
+                            "both hold the artifact `styleguide:s`");
         }
 
         @Nested
@@ -1187,13 +1017,34 @@ class CompositionRulesTest {
                 return CompositionRules.presetFaults(List.of(packs), holding(presetIds));
             }
 
+            /** A pack that builds on {@code on} and declares a preset replacement of each of {@code replaced}. */
+            private PackUnderResolution replacing(
+                    String id, String name, List<PackDependency> on, String preset, String... replaced) {
+                return new PackUnderResolution(
+                        configured(id, PackLevel.ORG),
+                        new PackDescriptor(
+                                id,
+                                "1.0.0",
+                                Optional.empty(),
+                                name,
+                                Optional.of("org"),
+                                Optional.empty(),
+                                PackPaths.none(),
+                                on,
+                                Arrays.stream(replaced)
+                                        .map(pack -> (PackOverride)
+                                                new PackOverride.PresetReplacement(preset, pack, "1.0.0"))
+                                        .toList()));
+            }
+
             @Test
-            @DisplayName("two unrelated packs of one level holding one preset id conflict; different ids do not")
-            void twoUnrelatedPacksOfOneLevel() {
+            @DisplayName("two unrelated packs holding one preset id conflict, whatever their labels; different ids do"
+                    + " not")
+            void twoUnrelatedPacks() {
                 PackUnderResolution left =
                         holdingPresets(pack(ordered("LEFT"), "left", "1.0.0", PackLevel.ORG), "team");
                 PackUnderResolution right =
-                        holdingPresets(pack(ordered("RIGHT"), "right", "1.0.0", PackLevel.ORG), "team");
+                        holdingPresets(pack(ordered("RIGHT"), "right", "1.0.0", PackLevel.PROJECT), "team");
                 PackUnderResolution crew =
                         holdingPresets(pack(ordered("CREW"), "crew", "1.0.0", PackLevel.ORG), "crew");
 
@@ -1207,89 +1058,52 @@ class CompositionRulesTest {
             }
 
             @Test
-            @DisplayName("a child and its parent or grandparent are related; two children of one parent are siblings")
-            void relatedAndSiblingPacks() {
-                PackUnderResolution top = holdingPresets(pack(ordered("TOP"), "top", "1.0.0", PackLevel.ORG), "team");
-                PackUnderResolution middle = extending(ordered("MID"), "middle", PackLevel.ORG, ordered("TOP"));
-                PackUnderResolution leaf =
-                        holdingPresets(extending(ordered("LEAF"), "leaf", PackLevel.ORG, ordered("MID")), "team");
-                PackUnderResolution other =
-                        holdingPresets(extending(ordered("OTHER"), "other", PackLevel.ORG, ordered("TOP")), "crew");
-                PackUnderResolution one =
-                        holdingPresets(extending(ordered("ONE"), "one", PackLevel.ORG, ordered("MID")), "crew");
-
-                assertThat(check(top, middle, leaf)).isEmpty();
-                assertThat(check(top, other, middle, one))
-                        .extracting(CompositionRulesTest::reasonCode)
-                        .containsExactly(SIBLING);
-            }
-
-            @Test
-            @DisplayName("a child and its parent may hold one preset id: the child's copy takes the parent's place")
-            void aChildAndItsParent() {
+            @DisplayName("DC-7: a dependent's copy needs a preset replacement entry; two children of one parent"
+                    + " conflict")
+            void aDependentNeedsAnEntry() {
                 PackUnderResolution parent =
                         holdingPresets(pack(ordered("PARENT"), "parent", "1.0.0", PackLevel.ORG), "team");
-                PackUnderResolution child =
-                        holdingPresets(extending(ordered("CHILD"), "child", PackLevel.ORG, ordered("PARENT")), "team");
+                PackUnderResolution bare = holdingPresets(
+                        pack(ordered("ONE"), "one", "1.0.0", PackLevel.ORG, depends(ordered("PARENT"), ">=1.0")),
+                        "team");
+                PackUnderResolution explicit = holdingPresets(
+                        replacing(
+                                ordered("ONE"), "one", depends(ordered("PARENT"), ">=1.0"), "team", ordered("PARENT")),
+                        "team");
+                PackUnderResolution sibling = holdingPresets(
+                        replacing(
+                                ordered("TWO"), "two", depends(ordered("PARENT"), ">=1.0"), "team", ordered("PARENT")),
+                        "team");
 
-                assertThat(check(child, parent)).isEmpty();
-                assertThat(check(parent, child)).isEmpty();
+                assertThat(check(bare, parent)).singleElement().satisfies(fault -> {
+                    assertThat(fault.packs())
+                            .containsExactly(
+                                    refusalPack(ordered("ONE"), "one"), refusalPack(ordered("PARENT"), "parent"));
+                    assertThat(fault.detail()).contains("without a preset replacement entry");
+                });
+                assertThat(check(explicit, parent)).isEmpty();
+                assertThat(check(explicit, sibling, parent))
+                        .singleElement()
+                        .satisfies(fault -> assertThat(fault.detail())
+                                .contains("both hold the preset `team`, and neither builds on the other"));
             }
 
             @Test
             @DisplayName("the packs are judged in merge order, whatever order they are given in")
             void thePacksAreJudgedInMergeOrder() {
-                // 01AAA000000000000000000000 depends on 01ZZZ000000000000000000000, so 01ZZZ000000000000000000000
-                // merges first although it sorts last.
-                PackUnderResolution first = holdingPresets(
-                        pack(ordered("AAA"), "a", "1.0.0", PackLevel.ORG, depends(ordered("_Z"), ">=1.0")), "team");
-                PackUnderResolution last = holdingPresets(pack(ordered("_Z"), "z", "1.0.0", PackLevel.ORG), "team");
+                PackUnderResolution a = holdingPresets(pack(ordered("AAA"), "a", "1.0.0", PackLevel.ORG), "team");
+                PackUnderResolution b = holdingPresets(pack(ordered("BBB"), "b", "1.0.0", PackLevel.ORG), "team");
+                PackUnderResolution c = holdingPresets(pack(ordered("CCC"), "c", "1.0.0", PackLevel.ORG), "team");
 
-                List<ClosureFault> given = check(first, last);
-
-                assertThat(given).singleElement().satisfies(fault -> {
-                    assertThat(fault.packs())
-                            .containsExactly(refusalPack(ordered("AAA"), "a"), refusalPack(ordered("_Z"), "z"));
-                    assertThat(fault.detail())
-                            .startsWith(
-                                    "packs `z` (01ZZZ000000000000000000000) and `a` (01AAA000000000000000000000) at org");
-                });
-                assertThat(check(last, first)).isEqualTo(given);
-                assertThat(PackRulesets.closure(presetsHeld(presetIds)).apply(List.of(first, last)))
-                        .extracting(Reason::detail)
-                        .containsExactly(given.getFirst().detail());
-            }
-
-            @Test
-            @DisplayName("packs of different levels may hold one preset id: the layer merge applies")
-            void packsOfDifferentLevels() {
-                PackUnderResolution org = holdingPresets(pack(ordered("ORG"), "org", "1.0.0", PackLevel.ORG), "team");
-                PackUnderResolution project =
-                        holdingPresets(pack(ordered("PROJ"), "project", "1.0.0", PackLevel.PROJECT), "team");
-
-                assertThat(check(org, project)).isEmpty();
-            }
-
-            @Test
-            @DisplayName("every contesting pair is reported, and a parent cycle ends the walk")
-            void everyContestingPairIsReported() {
-                PackUnderResolution a =
-                        holdingPresets(extending(ordered("AAA"), "a", PackLevel.ORG, ordered("BBB")), "team");
-                PackUnderResolution b =
-                        holdingPresets(extending(ordered("BBB"), "b", PackLevel.ORG, ordered("AAA")), "team");
-                PackUnderResolution c =
-                        holdingPresets(pack(ordered("CCC"), "c", "1.0.0", PackLevel.ORG), "team", "team");
-
-                // Merge order: c, placed; then a and b, on a parent cycle, in the stable order.
-                assertThat(check(a, b, c))
-                        .extracting(fault -> fault.packs()
-                                        .getFirst()
-                                        .descriptorPackId()
-                                        .value() + "/"
-                                + fault.packs().get(1).descriptorPackId().value())
-                        .containsExactly(
-                                "01AAA000000000000000000000/01CCC000000000000000000000",
-                                "01BBB000000000000000000000/01CCC000000000000000000000");
+                assertThat(check(c, b, a))
+                        .extracting(fault -> fault.packs().get(1).packId().value() + "/"
+                                + fault.packs().getFirst().packId().value())
+                        .as("every unordered pair, in merge order")
+                        .isEqualTo(check(a, b, c).stream()
+                                .map(fault -> fault.packs().get(1).packId().value() + "/"
+                                        + fault.packs().getFirst().packId().value())
+                                .toList())
+                        .hasSize(3);
             }
         }
     }
@@ -1328,22 +1142,13 @@ class CompositionRulesTest {
                                         PackLevel.ORG,
                                         depends(ordered("BASE"), ">=2.0"))),
                         List.of(DUPLICATE, OUT_OF_RANGE)),
-                Arguments.of(
-                        "a level violation and an unresolved parent",
-                        List.of(
-                                pack(
-                                        ordered("OWN0"),
-                                        "own",
-                                        "1.0.0",
-                                        PackLevel.BUILT_IN,
-                                        depends(ordered("TRGT"), ">=1.0")),
-                                pack(ordered("TRGT"), "target", "1.0.0", PackLevel.PROJECT),
-                                extending(ordered("ORPH"), "orphan", PackLevel.ORG, ordered("MISSING"))),
-                        List.of(LEVEL, PARENT_UNRESOLVED)),
                 everyKindAtOnce());
     }
 
-    /** One fault of every kind in one set: the faults come in the resolver's order. */
+    /**
+     * One fault of every kind in one set: the faults come in the resolver's order. The set has a cycle, so no per-id
+     * rule runs over it (C6 first, ADR-0095): the two changers' contest is not judged.
+     */
     private static Arguments everyKindAtOnce() {
         return Arguments.of(
                 "every kind at once, in the resolver's order",
@@ -1359,22 +1164,10 @@ class CompositionRulesTest {
                         pack(ordered("ONE"), "one", "1.0.0", PackLevel.ORG, depends(ordered("BASE"), "<1")),
                         pack(ordered("TWO"), "two", "1.0.0", PackLevel.ORG, depends(ordered("BASE"), ">=1")),
                         pack(ordered("UNK"), "unknown", "1.0.0", PackLevel.ORG, depends(ordered("GONE"), ">=1.0")),
-                        pack(ordered("PRJ"), "project", "1.0.0", PackLevel.PROJECT),
-                        pack(ordered("LVL"), "level", "1.0.0", PackLevel.ORG, depends(ordered("PRJ"), ">=1.0")),
                         extending(ordered("ORPH"), "orphan", PackLevel.ORG, ordered("MISSING")),
                         refining(ordered("LEFT"), "left", PackLevel.ORG, DIRECTIVE),
                         refining(ordered("RIGHT"), "right", PackLevel.ORG, DIRECTIVE)),
-                List.of(
-                        DUPLICATE,
-                        NAME,
-                        OUT_OF_RANGE,
-                        LEVEL,
-                        OUT_OF_RANGE,
-                        PARENT_UNRESOLVED,
-                        CYCLE,
-                        UNKNOWN,
-                        SIBLING,
-                        CYCLE));
+                List.of(DUPLICATE, NAME, OUT_OF_RANGE, OUT_OF_RANGE, PARENT_UNRESOLVED, CYCLE, UNKNOWN, CYCLE));
     }
 
     @ParameterizedTest(name = "{0}")
@@ -1491,13 +1284,6 @@ class CompositionRulesTest {
                                 .map(dependency -> new PackDependency(dependency, ">=1.0"))
                                 .toList(),
                         List.of(new PackOverride.Settlement(artifact, member, "1.0.0"))));
-    }
-
-    /** A sibling that changes {@code artifact} and settles a contest over it, depending on {@code members}. */
-    private static PackUnderResolution refiningAndSettling(
-            String id, String name, String artifact, String member, String... members) {
-        PackUnderResolution settler = settling(id, name, artifact, member, members);
-        return new PackUnderResolution(settler.configured(), settler.descriptor(), List.of(artifact));
     }
 
     /** A pack configured under one id whose descriptor declares another {@code pack_id}. */

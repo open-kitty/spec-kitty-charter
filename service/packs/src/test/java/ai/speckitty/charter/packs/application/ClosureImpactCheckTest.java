@@ -46,9 +46,29 @@ class ClosureImpactCheckTest {
                 .directive("OPEN_ONE", "Open");
     }
 
-    static Packs derived(String version) {
-        return Packs.of(DERIVED_ID, "derived", version, "project", DEPENDS_ON_BASE)
+    /**
+     * A pack that depends on base and holds DERIVED_ONE, and that replaces base's copy of each of {@code replaced} with
+     * an explicit entry (ADR-0095); the caller adds the replacing copies.
+     */
+    static Packs derived(String version, String... replaced) {
+        return Packs.of(DERIVED_ID, "derived", version, "project", DEPENDS_ON_BASE + replacing(replaced))
                 .directive("DERIVED_ONE", "Own");
+    }
+
+    /** The overrides entries by which a pack that depends on base replaces base's copy of each directive. */
+    static String replacing(String... directives) {
+        if (directives.length == 0) {
+            return "";
+        }
+        StringBuilder text = new StringBuilder("overrides:\n");
+        for (String directive : directives) {
+            text.append("  - artifact: directive:")
+                    .append(directive)
+                    .append("\n    replaces: ")
+                    .append(BASE_ID)
+                    .append("\n    version: 1.0.0\n");
+        }
+        return text.toString();
     }
 
     /** As {@link #base}, with the policy the gate scenarios need: one locked directive and one extendable. */
@@ -71,13 +91,15 @@ class ClosureImpactCheckTest {
         String unreadableTwin = Packs.directiveText("LOCKED_ONE", "Mine") + "references:\n  - directive:X\n";
         rig.install(
                 "derived",
-                derived("1.0.0")
+                derived("1.0.0", "LOCKED_ONE")
                         .file("directives/TWIN.directive.yaml", unreadableTwin)
                         .directive("LOCKED_ONE", "Mine"));
         Map<String, String> before = rig.filesOf(rig.packs.resolve("derived"));
 
         assertThat(refusalOf(() -> rig.register(
-                        "derived", rig.stage(derived("2.0.0").directive("LOCKED_ONE", "Mine")), Preconditions.none())))
+                        "derived",
+                        rig.stage(derived("2.0.0", "LOCKED_ONE").directive("LOCKED_ONE", "Mine")),
+                        Preconditions.none())))
                 .as("one copy of LOCKED_ONE cannot be read, so the readable copy is no proof the id is unchanged")
                 .isEqualTo(RefusalCode.GOVERNANCE_POLICY_VIOLATION);
         assertThat(rig.filesOf(rig.packs.resolve("derived")))
@@ -88,14 +110,14 @@ class ClosureImpactCheckTest {
         control.register("base", control.stage(base("1.0.0")), Preconditions.none());
         control.install(
                 "derived",
-                derived("1.0.0")
+                derived("1.0.0", "OPEN_ONE")
                         .file(
                                 "directives/TWIN.directive.yaml",
                                 Packs.directiveText("OPEN_ONE", "Mine") + "references:\n  - directive:X\n")
                         .directive("OPEN_ONE", "Mine"));
         assertThat(control.register(
                                 "derived",
-                                control.stage(derived("2.0.0").directive("OPEN_ONE", "Mine")),
+                                control.stage(derived("2.0.0", "OPEN_ONE").directive("OPEN_ONE", "Mine")),
                                 Preconditions.none())
                         .outcome())
                 .as("the control: the same twins over an open id")
@@ -245,7 +267,9 @@ class ClosureImpactCheckTest {
                 Preconditions.none()));
 
         assertThat(refused.code()).isEqualTo(RefusalCode.PACK_SIBLING_CONFLICT);
-        assertThat(refused.getMessage()).contains("declared by pack `sib-b`", "which is not the distribution pack");
+        assertThat(refused.getMessage())
+                .as("DC-16: a holder replaces; it does not settle")
+                .contains("pack `sib-b`", "settles the artifact `directive:SHARED_ONE`", "but it holds a copy of it");
         assertThat(rig.packs.resolve("sib-b")).as("nothing was created").doesNotExist();
     }
 
@@ -258,24 +282,37 @@ class ClosureImpactCheckTest {
                 "member", rig.stage(org(MEMBER_ID, "member", "1.0.0", settles(SIBLING_A))), Preconditions.none()));
 
         assertThat(refused.code()).isEqualTo(RefusalCode.PACK_SIBLING_CONFLICT);
-        assertThat(refused.getMessage()).contains("declared by pack `member`", "which is not the distribution pack");
-        assertThat(refused.packs()).extracting(pack -> pack.packId().value()).contains("member");
+        assertThat(refused.getMessage())
+                .as("DC-13: the member does not build on every contestant, so its settlement does not count")
+                .contains("by pack `member`", "does not count, because it does not build on every contestant");
+        assertThat(refused.packs()).extracting(pack -> pack.packId().value()).contains("sib-a", "sib-b");
         assertThat(rig.packs.resolve("member")).as("nothing was created").doesNotExist();
     }
 
     @Test
-    void twoRootsSettlingOneArtifactAreRefusedOnWrite(@TempDir Path host) {
+    void twoUnorderedSettlersThatDisagreeAreRefusedOnWriteAndOnesThatAgreeAreNot(@TempDir Path host) {
         Rig rig = contested(host, "dist", "dist-two");
         rig.install("dist", org(DIST_ID, "dist", "1.0.0", dependsOn(SIBLING_A, SIBLING_B) + settles(SIBLING_A)));
 
         CharterRefusal refused = refusal(() -> rig.register(
                 "dist-two",
-                rig.stage(org(DIST_TWO_ID, "dist-two", "1.0.0", dependsOn(SIBLING_A, SIBLING_B) + settles(SIBLING_A))),
+                rig.stage(org(DIST_TWO_ID, "dist-two", "1.0.0", dependsOn(SIBLING_A, SIBLING_B) + settles(SIBLING_B))),
                 Preconditions.none()));
 
         assertThat(refused.code()).isEqualTo(RefusalCode.PACK_SIBLING_CONFLICT);
-        assertThat(refused.getMessage()).contains("more than one distribution pack");
+        assertThat(refused.getMessage()).contains("name different contestants");
         assertThat(refused.packs()).extracting(pack -> pack.packId().value()).contains("dist", "dist-two");
+        assertThat(rig.register(
+                                "dist-two",
+                                rig.stage(org(
+                                        DIST_TWO_ID,
+                                        "dist-two",
+                                        "1.0.0",
+                                        dependsOn(SIBLING_A, SIBLING_B) + settles(SIBLING_A))),
+                                Preconditions.none())
+                        .outcome())
+                .as("DC-6: settlers that name the same member agree")
+                .isEqualTo(Outcome.CREATED);
     }
 
     @Test
@@ -416,7 +453,8 @@ class ClosureImpactCheckTest {
         Rig rig = new Rig(host);
         rig.register("base", rig.stage(base("1.0.0")), Preconditions.none());
         rig.register("derived", rig.stage(derived("1.0.0")), Preconditions.none());
-        Packs claimsLocked = Packs.of(DERIVED_ID, "derived", "2.0.0", "project", DEPENDS_ON_BASE)
+        Packs claimsLocked = Packs.of(
+                        DERIVED_ID, "derived", "2.0.0", "project", DEPENDS_ON_BASE + replacing("LOCKED_ONE"))
                 .directive("LOCKED_ONE", "Mine");
 
         assertThat(refusalOf(() -> rig.register("derived", rig.stage(claimsLocked), Preconditions.none())))
@@ -566,7 +604,12 @@ class ClosureImpactCheckTest {
 
     /** Derived holds base's OPEN_ONE, a layer override, and writes an overrides edge from it onto base's copy. */
     private static Packs overridingItsOwnLayerOverride(String extraDescriptor) {
-        return Packs.of(DERIVED_ID, "derived", "1.0.0", "project", DEPENDS_ON_BASE + extraDescriptor)
+        return Packs.of(
+                        DERIVED_ID,
+                        "derived",
+                        "1.0.0",
+                        "project",
+                        DEPENDS_ON_BASE + replacing("OPEN_ONE") + extraDescriptor)
                 .directive("DERIVED_ONE", "Own")
                 .directive("OPEN_ONE", "Mine")
                 .file("relations.graph.yaml", graph(OVERRIDES_OPEN_ONE_COPY));
@@ -693,7 +736,8 @@ class ClosureImpactCheckTest {
         // Ruling Q-B (C21): only an open artifact may be replaced by a later level, on the write as on the read.
         Rig rig = new Rig(host);
         rig.register("base", rig.stage(base("1.0.0")), Preconditions.none());
-        rig.register("derived", rig.stage(derived("1.0.0").directive("OPEN_ONE", "Mine")), Preconditions.none());
+        rig.register(
+                "derived", rig.stage(derived("1.0.0", "OPEN_ONE").directive("OPEN_ONE", "Mine")), Preconditions.none());
         Packs locking = Packs.of(BASE_ID, "base", "2.0.0", "org", "mutability_policy: policy.yaml\n")
                 .file("policy.yaml", "schema_version: 1\nartifacts:\n  directive:OPEN_ONE: locked\n")
                 .directive("LOCKED_ONE", "Locked")
@@ -726,7 +770,7 @@ class ClosureImpactCheckTest {
         // FR-009: the relations gate the edge index, so a client reads the root cause and not its knock-on fault.
         Rig rig = new Rig(host);
         rig.register("base", rig.stage(base("1.0.0")), Preconditions.none());
-        Packs mixed = Packs.of(DERIVED_ID, "derived", "1.0.0", "project", DEPENDS_ON_BASE)
+        Packs mixed = Packs.of(DERIVED_ID, "derived", "1.0.0", "project", DEPENDS_ON_BASE + replacing("OPEN_ONE"))
                 .directive("DERIVED_ONE", "Own")
                 .directive("SECOND_ONE", "Second")
                 .directive("OPEN_ONE", "Mine")
@@ -1159,9 +1203,11 @@ class ClosureImpactCheckTest {
                 .file("presets/governing.yaml", GOVERNING_X);
     }
 
+    /** Top builds on base; when it governs, its copy of the preset replaces base's selection (DC-7). */
     private static Packs floorTop(String version, boolean governs) {
-        Packs top =
-                Packs.of(DERIVED_ID, "top", version, "project", DEPENDS_ON_BASE).directive("Y_ONE", "Y");
+        String presetEntry = "overrides:\n  - preset: governing\n    replaces: " + BASE_ID + "\n    version: 1.0.0\n";
+        Packs top = Packs.of(DERIVED_ID, "top", version, "project", DEPENDS_ON_BASE + (governs ? presetEntry : ""))
+                .directive("Y_ONE", "Y");
         return governs ? top.file("presets/governing.yaml", GOVERNING_Y) : top;
     }
 
@@ -1178,7 +1224,7 @@ class ClosureImpactCheckTest {
                 .as("the union of the copies is required (A1), so Y_ONE joins the floor")
                 .containsExactly("directive:Y_ONE");
         assertThat(governed.notices().floorRemoved())
-                .as("X_ONE stays required by the built-in copy, whichever copy wins")
+                .as("X_ONE stays required by base's copy, whichever copy's selection applies (DC-2)")
                 .isEmpty();
     }
 
@@ -1304,16 +1350,20 @@ class ClosureImpactCheckTest {
         rig.register("base", rig.stage(basePolicy("1.0.0")), Preconditions.none());
 
         assertThat(refusalOf(() -> rig.register(
-                        "derived", rig.stage(derived("1.0.0").directive("EXT_ONE", "Mine")), Preconditions.none())))
+                        "derived",
+                        rig.stage(derived("1.0.0", "EXT_ONE").directive("EXT_ONE", "Mine")),
+                        Preconditions.none())))
                 .isEqualTo(RefusalCode.GOVERNANCE_POLICY_VIOLATION);
         assertThat(refusalOf(() -> rig.register(
-                        "derived", rig.stage(derived("1.0.0").directive("LOCKED_ONE", "Mine")), Preconditions.none())))
+                        "derived",
+                        rig.stage(derived("1.0.0", "LOCKED_ONE").directive("LOCKED_ONE", "Mine")),
+                        Preconditions.none())))
                 .isEqualTo(RefusalCode.GOVERNANCE_POLICY_VIOLATION);
         assertThat(rig.packs.resolve("derived")).doesNotExist();
 
         assertThat(rig.register(
                                 "derived",
-                                rig.stage(derived("1.0.0").directive("OPEN_ONE", "Mine")),
+                                rig.stage(derived("1.0.0", "OPEN_ONE").directive("OPEN_ONE", "Mine")),
                                 Preconditions.none())
                         .outcome())
                 .as("the control: an open id may be replaced by a pack built on it")
@@ -1328,7 +1378,9 @@ class ClosureImpactCheckTest {
         Map<String, String> before = rig.filesOf(rig.packs.resolve("derived"));
 
         assertThat(refusalOf(() -> rig.register(
-                        "derived", rig.stage(derived("2.0.0").directive("EXT_ONE", "Mine")), Preconditions.none())))
+                        "derived",
+                        rig.stage(derived("2.0.0", "EXT_ONE").directive("EXT_ONE", "Mine")),
+                        Preconditions.none())))
                 .isEqualTo(RefusalCode.GOVERNANCE_POLICY_VIOLATION);
         assertThat(rig.filesOf(rig.packs.resolve("derived")))
                 .as("nothing changed")
@@ -1336,7 +1388,7 @@ class ClosureImpactCheckTest {
 
         assertThat(rig.register(
                                 "derived",
-                                rig.stage(derived("2.0.0").directive("OPEN_ONE", "Mine")),
+                                rig.stage(derived("2.0.0", "OPEN_ONE").directive("OPEN_ONE", "Mine")),
                                 Preconditions.none())
                         .outcome())
                 .isEqualTo(Outcome.REPLACED);
@@ -1362,8 +1414,11 @@ class ClosureImpactCheckTest {
                 .isEqualTo(RefusalCode.GOVERNANCE_POLICY_VIOLATION);
         assertThat(rig.filesOf(rig.packs.resolve("derived"))).doesNotContainKey("EXT_ONE.directive.yaml");
 
-        puts.registerDirective(derivedPack, directiveOf("OPEN_ONE"), false, null);
-        assertThat(rig.filesOf(rig.packs.resolve("derived"))).containsKey("OPEN_ONE.directive.yaml");
+        assertThat(refusalOf(() -> puts.registerDirective(derivedPack, directiveOf("OPEN_ONE"), false, null)))
+                .as("ADR-0095: an open id of the ancestor is a redefinition, which needs a replacement entry that a"
+                        + " per-artifact put cannot declare; the whole-pack write declares it")
+                .isEqualTo(RefusalCode.PACK_SIBLING_CONFLICT);
+        assertThat(rig.filesOf(rig.packs.resolve("derived"))).doesNotContainKey("OPEN_ONE.directive.yaml");
     }
 
     private static ai.speckitty.charter.packs.domain.Directive directiveOf(String id) {

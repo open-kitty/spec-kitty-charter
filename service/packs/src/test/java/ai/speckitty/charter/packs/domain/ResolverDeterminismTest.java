@@ -20,8 +20,8 @@ import org.junit.jupiter.api.Test;
 /**
  * Resolution is deterministic (NFR-001): the same configured packs and descriptor contents produce the same resolved
  * sequence across one hundred repeated runs, whatever order the catalog lists them in. The tie-break is the order the
- * resolver documents — configured level rank, then pack id by code point — and the assertion is on the sequence, not
- * its multiset.
+ * resolver documents — the configured pack id by code point, never a level (C5, ADR-0095) — and the assertion is on
+ * the sequence, not its multiset.
  */
 class ResolverDeterminismTest {
 
@@ -29,8 +29,9 @@ class ResolverDeterminismTest {
 
     @Test
     void theResolvedSequenceIsIdenticalAcrossOneHundredShuffledInputs() {
-        // Eight packs over three levels with a diamond (BBB and CCC share AAA; DDD depends on both) and a sibling
-        // pair sharing AAA, configured in an order nothing like the resolved one.
+        // Eight packs with three level labels, a diamond (BBB and CCC share AAA; DDD depends on both) and a sibling
+        // pair sharing AAA, configured in an order nothing like the resolved one. Of the packs whose dependencies are
+        // placed, the smallest id comes next, whatever its label.
         List<PackUnderResolution> fixture = List.of(
                 pack("01AAA000000000000000000000", "aaa", PackLevel.BUILT_IN),
                 pack("01FFF000000000000000000000", "fff", PackLevel.BUILT_IN),
@@ -73,18 +74,18 @@ class ResolverDeterminismTest {
                     .as("run %d", run)
                     .containsExactly(
                             "01AAA000000000000000000000",
-                            "01FFF000000000000000000000",
                             "01BBB000000000000000000000",
                             "01CCC000000000000000000000",
                             "01DDD000000000000000000000",
                             "01EEE000000000000000000000",
+                            "01FFF000000000000000000000",
                             "01GGG000000000000000000000",
                             "01HHH000000000000000000000");
         }
     }
 
     @Test
-    void packsNoDependencyRelatesStayInLevelThenIdCodePointOrder() {
+    void packsNoDependencyRelatesStayInIdCodePointOrderWhateverTheirLabels() {
         // U+002D sorts before U+0030, and U+0030 before U+0061: an order that ignored the hyphen would differ.
         List<PackUnderResolution> fixture = List.of(
                 registered("ab", PackLevel.BUILT_IN),
@@ -99,14 +100,14 @@ class ResolverDeterminismTest {
             Collections.shuffle(shuffled, new Random(0xD00D_0000L + run));
             assertThat(PackCompositionResolver.resolve(shuffled))
                     .extracting(entry -> entry.configured().id().value())
-                    .as("run %d: level rank, then pack id by code point", run)
-                    .containsExactly("a-b", "ab", "omega", "omega0", "kilo", "kilo-1");
+                    .as("run %d: pack id by code point; the level labels order nothing", run)
+                    .containsExactly("a-b", "ab", "kilo", "kilo-1", "omega", "omega0");
         }
     }
 
     @Test
-    void aLevelStaysContiguousWhenItsDependencyIsMetLate() {
-        // B2 (built-in) needs B1 (built-in); O1 (org) needs nothing. FIFO would answer B1, O1, B2.
+    void theSmallestReadyPackComesNextWhenADependencyIsMetLate() {
+        // B2 needs B1; O1 needs nothing. FIFO would answer B1, O1, B2; the queue takes the smallest ready id, B2.
         List<PackUnderResolution> fixture = List.of(
                 pack("01NZ1000000000000000000000", "o1", PackLevel.ORG),
                 pack(

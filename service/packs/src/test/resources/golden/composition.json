@@ -43,7 +43,7 @@
   "preset-contest-of-two-unrelated-packs" : {
     "refused" : {
       "code" : "pack_sibling_conflict",
-      "detail" : "packs `left` (01KZEFT0000000000000000000) and `right` (01RHZGHT000000000000000000) at org both hold the preset `team`, and neither extends the other by parent_pack",
+      "detail" : "packs `left` (01KZEFT0000000000000000000) and `right` (01RHZGHT000000000000000000) both hold the preset `team`, and neither builds on the other; declare depends_on between them, or keep one copy",
       "packs" : [ {
         "descriptorPackId" : "01RHZGHT000000000000000000",
         "packId" : "01rhzght000000000000000000",
@@ -58,7 +58,7 @@
   "preset-contest-of-two-children-of-one-parent" : {
     "refused" : {
       "code" : "pack_sibling_conflict",
-      "detail" : "packs `one` (01NZNE00000000000000000000) and `two` (01TWNZ00000000000000000000) at org both hold the preset `team`, and neither extends the other by parent_pack",
+      "detail" : "packs `one` (01NZNE00000000000000000000) and `two` (01TWNZ00000000000000000000) both hold the preset `team`, and neither builds on the other; declare depends_on between them, or keep one copy",
       "packs" : [ {
         "descriptorPackId" : "01TWNZ00000000000000000000",
         "packId" : "01twnz00000000000000000000",
@@ -166,7 +166,7 @@
   "siblings-changing-one-artifact" : {
     "refused" : {
       "code" : "pack_sibling_conflict",
-      "detail" : "packs `left` (01KZEFT0000000000000000000) and `right` (01RHZGHT000000000000000000) at org both change the artifact `directive:DIRECTIVE_009`, and no pack of the compose declares an overrides edge settling it",
+      "detail" : "packs `left` (01KZEFT0000000000000000000) and `right` (01RHZGHT000000000000000000) both change the artifact `directive:DIRECTIVE_009`, and none builds on the others; no settlement counts for it; declare depends_on between them, or settle the contest from a pack that builds on all of them and holds no copy",
       "packs" : [ {
         "descriptorPackId" : "01RHZGHT000000000000000000",
         "packId" : "01rhzght000000000000000000",
@@ -181,7 +181,7 @@
   "siblings-defining-one-artifact" : {
     "refused" : {
       "code" : "pack_sibling_conflict",
-      "detail" : "packs `left` (01KZEFT0000000000000000000) and `right` (01RHZGHT000000000000000000) at org both define the artifact `directive:DIRECTIVE_009`, and no pack of the compose declares an overrides edge settling it",
+      "detail" : "packs `left` (01KZEFT0000000000000000000) and `right` (01RHZGHT000000000000000000) both hold the artifact `directive:DIRECTIVE_009`, and none builds on the others; no settlement counts for it; declare depends_on between them, or settle the contest from a pack that builds on all of them and holds no copy",
       "packs" : [ {
         "descriptorPackId" : "01RHZGHT000000000000000000",
         "packId" : "01rhzght000000000000000000",
@@ -196,7 +196,7 @@
   "siblings-defining-one-mission-type-and-its-step" : {
     "refused" : {
       "code" : "pack_sibling_conflict",
-      "detail" : "packs `left` (01KZEFT0000000000000000000) and `right` (01RHZGHT000000000000000000) at org both define the artifact `mission_type:m`, and no pack of the compose declares an overrides edge settling it",
+      "detail" : "packs `left` (01KZEFT0000000000000000000) and `right` (01RHZGHT000000000000000000) both hold the artifact `mission_type:m`, and none builds on the others; no settlement counts for it; declare depends_on between them, or settle the contest from a pack that builds on all of them and holds no copy",
       "packs" : [ {
         "descriptorPackId" : "01RHZGHT000000000000000000",
         "packId" : "01rhzght000000000000000000",
@@ -211,7 +211,7 @@
   "a-qualifier-does-not-make-two-contests" : {
     "refused" : {
       "code" : "pack_sibling_conflict",
-      "detail" : "packs `left` (01KZEFT0000000000000000000) and `right` (01RHZGHT000000000000000000) at org both change the artifact `directive:DIRECTIVE_009`, and no pack of the compose declares an overrides edge settling it",
+      "detail" : "packs `left` (01KZEFT0000000000000000000) and `right` (01RHZGHT000000000000000000) both change the artifact `directive:DIRECTIVE_009`, and none builds on the others; no settlement counts for it; declare depends_on between them, or settle the contest from a pack that builds on all of them and holds no copy",
       "packs" : [ {
         "descriptorPackId" : "01RHZGHT000000000000000000",
         "packId" : "01rhzght000000000000000000",
@@ -226,7 +226,7 @@
   "two-distribution-packs-naming-different-winners" : {
     "refused" : {
       "code" : "pack_sibling_conflict",
-      "detail" : "packs `left` (01KZEFT0000000000000000000) and `right` (01RHZGHT000000000000000000) at org both change the artifact `directive:DIRECTIVE_009`, and overrides edges settling it are declared by packs `done` (01DNZNE0000000000000000000) and `dtwo` (01DTWNZ0000000000000000000), more than one distribution pack, and only one may settle a contest",
+      "detail" : "packs `left` (01KZEFT0000000000000000000) and `right` (01RHZGHT000000000000000000) both change the artifact `directive:DIRECTIVE_009`, and none builds on the others; the settlements of packs `done` (01DNZNE0000000000000000000) and `dtwo` (01DTWNZ0000000000000000000), none of which builds on the others, name different contestants, so the contest stays unsettled until a pack that builds on all of them settles it",
       "packs" : [ {
         "descriptorPackId" : "01DNZNE0000000000000000000",
         "packId" : "01dnzne0000000000000000000",
@@ -249,7 +249,7 @@
   "a14-two-settlements-naming-two-winners" : {
     "refused" : {
       "code" : "pack_sibling_conflict",
-      "detail" : "packs `left` (01KZEFT0000000000000000000) and `right` (01RHZGHT000000000000000000) at org both change the artifact `directive:DIRECTIVE_009`, and overrides edges settling it are declared by packs `distribution` (01DSTR00000000000000000000) and `dtwo` (01DTWNZ0000000000000000000), more than one distribution pack, and only one may settle a contest",
+      "detail" : "packs `left` (01KZEFT0000000000000000000) and `right` (01RHZGHT000000000000000000) both change the artifact `directive:DIRECTIVE_009`, and none builds on the others; the settlements of packs `distribution` (01DSTR00000000000000000000) and `dtwo` (01DTWNZ0000000000000000000), none of which builds on the others, name different contestants, so the contest stays unsettled until a pack that builds on all of them settles it",
       "packs" : [ {
         "descriptorPackId" : "01DSTR00000000000000000000",
         "packId" : "01dstr00000000000000000000",
@@ -272,7 +272,7 @@
   "overrides-naming-a-member-outside-the-compose" : {
     "refused" : {
       "code" : "pack_sibling_conflict",
-      "detail" : "packs `left` (01KZEFT0000000000000000000) and `right` (01RHZGHT000000000000000000) at org both change the artifact `directive:DIRECTIVE_009`, and an overrides edge settling it names 01GHNZST000000000000000000, which is not a contestant",
+      "detail" : "packs `left` (01KZEFT0000000000000000000) and `right` (01RHZGHT000000000000000000) both change the artifact `directive:DIRECTIVE_009`, and none builds on the others; no settlement counts for it; declare depends_on between them, or settle the contest from a pack that builds on all of them and holds no copy; the settlement naming `01GHNZST000000000000000000` by pack `distribution` (01DSTR00000000000000000000) does not count, because it names no contestant",
       "packs" : [ {
         "descriptorPackId" : "01RHZGHT000000000000000000",
         "packId" : "01rhzght000000000000000000",
@@ -287,7 +287,7 @@
   "overrides-naming-a-member-that-is-not-a-contestant" : {
     "refused" : {
       "code" : "pack_sibling_conflict",
-      "detail" : "packs `left` (01KZEFT0000000000000000000) and `right` (01RHZGHT000000000000000000) at org both change the artifact `directive:DIRECTIVE_009`, and an overrides edge settling it names 01DSTR00000000000000000000, which is not a contestant",
+      "detail" : "packs `left` (01KZEFT0000000000000000000) and `right` (01RHZGHT000000000000000000) both change the artifact `directive:DIRECTIVE_009`, and none builds on the others; no settlement counts for it; declare depends_on between them, or settle the contest from a pack that builds on all of them and holds no copy; the settlement naming `01DSTR00000000000000000000` by pack `distribution` (01DSTR00000000000000000000) does not count, because it names no contestant",
       "packs" : [ {
         "descriptorPackId" : "01RHZGHT000000000000000000",
         "packId" : "01rhzght000000000000000000",
@@ -305,12 +305,8 @@
   "a-member-of-the-distribution-does-not-settle" : {
     "refused" : {
       "code" : "pack_sibling_conflict",
-      "detail" : "packs `left` (01KZEFT0000000000000000000) and `right` (01RHZGHT000000000000000000) at org both change the artifact `directive:DIRECTIVE_009`, and an overrides edge settling it is declared by pack `member` (01MEMB00000000000000000000), which is not the distribution pack, the pack that depends on every contestant and that no pack of the contest's level depends on",
+      "detail" : "packs `left` (01KZEFT0000000000000000000) and `right` (01RHZGHT000000000000000000) both change the artifact `directive:DIRECTIVE_009`, and none builds on the others; no settlement counts for it; declare depends_on between them, or settle the contest from a pack that builds on all of them and holds no copy; the settlement naming `01KZEFT0000000000000000000` by pack `member` (01MEMB00000000000000000000) does not count, because it does not build on every contestant",
       "packs" : [ {
-        "descriptorPackId" : "01MEMB00000000000000000000",
-        "packId" : "01memb00000000000000000000",
-        "name" : "member"
-      }, {
         "descriptorPackId" : "01RHZGHT000000000000000000",
         "packId" : "01rhzght000000000000000000",
         "name" : "right"
@@ -324,12 +320,8 @@
   "a-pack-that-does-not-depend-on-the-contestants-does-not-settle" : {
     "refused" : {
       "code" : "pack_sibling_conflict",
-      "detail" : "packs `left` (01KZEFT0000000000000000000) and `right` (01RHZGHT000000000000000000) at org both change the artifact `directive:DIRECTIVE_009`, and an overrides edge settling it is declared by pack `unrelated` (01TZNRKZ000000000000000000), which is not the distribution pack, the pack that depends on every contestant and that no pack of the contest's level depends on",
+      "detail" : "packs `left` (01KZEFT0000000000000000000) and `right` (01RHZGHT000000000000000000) both change the artifact `directive:DIRECTIVE_009`, and none builds on the others; no settlement counts for it; declare depends_on between them, or settle the contest from a pack that builds on all of them and holds no copy; the settlement naming `01KZEFT0000000000000000000` by pack `unrelated` (01TZNRKZ000000000000000000) does not count, because it does not build on every contestant",
       "packs" : [ {
-        "descriptorPackId" : "01TZNRKZ000000000000000000",
-        "packId" : "01tznrkz000000000000000000",
-        "name" : "unrelated"
-      }, {
         "descriptorPackId" : "01RHZGHT000000000000000000",
         "packId" : "01rhzght000000000000000000",
         "name" : "right"
@@ -341,61 +333,25 @@
     }
   },
   "a-member-beside-the-distribution-pack-is-refused" : {
-    "refused" : {
-      "code" : "pack_sibling_conflict",
-      "detail" : "packs `left` (01KZEFT0000000000000000000) and `right` (01RHZGHT000000000000000000) at org both change the artifact `directive:DIRECTIVE_009`, and an overrides edge settling it is declared by pack `member` (01MEMB00000000000000000000), which is not the distribution pack, the pack that depends on every contestant and that no pack of the contest's level depends on",
-      "packs" : [ {
-        "descriptorPackId" : "01MEMB00000000000000000000",
-        "packId" : "01memb00000000000000000000",
-        "name" : "member"
-      }, {
-        "descriptorPackId" : "01RHZGHT000000000000000000",
-        "packId" : "01rhzght000000000000000000",
-        "name" : "right"
-      }, {
-        "descriptorPackId" : "01KZEFT0000000000000000000",
-        "packId" : "01kzeft0000000000000000000",
-        "name" : "left"
-      } ]
-    }
+    "composed" : [ "01kzeft0000000000000000000", "01memb00000000000000000000", "01rhzght000000000000000000", "01dstr00000000000000000000" ]
   },
   "a-contestant-does-not-settle-its-own-contest" : {
     "refused" : {
       "code" : "pack_sibling_conflict",
-      "detail" : "packs `left` (01KZEFT0000000000000000000) and `right` (01RHZGHT000000000000000000) at org both change the artifact `directive:DIRECTIVE_009`, and an overrides edge settling it is declared by pack `left` (01KZEFT0000000000000000000), which is not the distribution pack, the pack that depends on every contestant and that no pack of the contest's level depends on",
+      "detail" : "packs `left` (01KZEFT0000000000000000000) and `right` (01RHZGHT000000000000000000) both change the artifact `directive:DIRECTIVE_009`, and none builds on the others; no settlement counts for it; declare depends_on between them, or settle the contest from a pack that builds on all of them and holds no copy; the settlement naming `01KZEFT0000000000000000000` by pack `left` (01KZEFT0000000000000000000) does not count, because it does not build on every contestant",
       "packs" : [ {
-        "descriptorPackId" : "01KZEFT0000000000000000000",
-        "packId" : "01kzeft0000000000000000000",
-        "name" : "left"
-      }, {
         "descriptorPackId" : "01RHZGHT000000000000000000",
         "packId" : "01rhzght000000000000000000",
         "name" : "right"
+      }, {
+        "descriptorPackId" : "01KZEFT0000000000000000000",
+        "packId" : "01kzeft0000000000000000000",
+        "name" : "left"
       } ]
     }
   },
   "two-distribution-packs-naming-one-winner" : {
-    "refused" : {
-      "code" : "pack_sibling_conflict",
-      "detail" : "packs `left` (01KZEFT0000000000000000000) and `right` (01RHZGHT000000000000000000) at org both change the artifact `directive:DIRECTIVE_009`, and overrides edges settling it are declared by packs `distribution` (01DSTR00000000000000000000) and `dtwo` (01DTWNZ0000000000000000000), more than one distribution pack, and only one may settle a contest",
-      "packs" : [ {
-        "descriptorPackId" : "01DSTR00000000000000000000",
-        "packId" : "01dstr00000000000000000000",
-        "name" : "distribution"
-      }, {
-        "descriptorPackId" : "01DTWNZ0000000000000000000",
-        "packId" : "01dtwnz0000000000000000000",
-        "name" : "dtwo"
-      }, {
-        "descriptorPackId" : "01RHZGHT000000000000000000",
-        "packId" : "01rhzght000000000000000000",
-        "name" : "right"
-      }, {
-        "descriptorPackId" : "01KZEFT0000000000000000000",
-        "packId" : "01kzeft0000000000000000000",
-        "name" : "left"
-      } ]
-    }
+    "composed" : [ "01kzeft0000000000000000000", "01rhzght000000000000000000", "01dstr00000000000000000000", "01dtwnz0000000000000000000" ]
   },
   "qualified-reference-to-an-artifact-the-pack-does-not-hold" : {
     "refused" : {
@@ -539,96 +495,6 @@
       } ]
     }
   },
-  "level-violation-dependency-built-in-to-org" : {
-    "refused" : {
-      "code" : "pack_level_violation",
-      "detail" : "pack `own` (01NZWN01000000000000000000) at built-in depends on pack `target` (01TRGT00000000000000000000) at org; a pack may take a dependency or a parent only at its own level or one nearer built-in",
-      "packs" : [ {
-        "descriptorPackId" : "01NZWN01000000000000000000",
-        "packId" : "01nzwn01000000000000000000",
-        "name" : "own"
-      }, {
-        "descriptorPackId" : "01TRGT00000000000000000000",
-        "packId" : "01trgt00000000000000000000",
-        "name" : "target"
-      } ]
-    }
-  },
-  "level-violation-dependency-built-in-to-project" : {
-    "refused" : {
-      "code" : "pack_level_violation",
-      "detail" : "pack `own` (01NZWN01000000000000000000) at built-in depends on pack `target` (01TRGT00000000000000000000) at project; a pack may take a dependency or a parent only at its own level or one nearer built-in",
-      "packs" : [ {
-        "descriptorPackId" : "01NZWN01000000000000000000",
-        "packId" : "01nzwn01000000000000000000",
-        "name" : "own"
-      }, {
-        "descriptorPackId" : "01TRGT00000000000000000000",
-        "packId" : "01trgt00000000000000000000",
-        "name" : "target"
-      } ]
-    }
-  },
-  "level-violation-dependency-org-to-project" : {
-    "refused" : {
-      "code" : "pack_level_violation",
-      "detail" : "pack `own` (01NZWN01000000000000000000) at org depends on pack `target` (01TRGT00000000000000000000) at project; a pack may take a dependency or a parent only at its own level or one nearer built-in",
-      "packs" : [ {
-        "descriptorPackId" : "01NZWN01000000000000000000",
-        "packId" : "01nzwn01000000000000000000",
-        "name" : "own"
-      }, {
-        "descriptorPackId" : "01TRGT00000000000000000000",
-        "packId" : "01trgt00000000000000000000",
-        "name" : "target"
-      } ]
-    }
-  },
-  "level-violation-parent-built-in-to-org" : {
-    "refused" : {
-      "code" : "pack_level_violation",
-      "detail" : "pack `own` (01NZWN01000000000000000000) at built-in names pack `target` (01TRGT00000000000000000000) at org as its parent_pack; a pack may take a dependency or a parent only at its own level or one nearer built-in",
-      "packs" : [ {
-        "descriptorPackId" : "01NZWN01000000000000000000",
-        "packId" : "01nzwn01000000000000000000",
-        "name" : "own"
-      }, {
-        "descriptorPackId" : "01TRGT00000000000000000000",
-        "packId" : "01trgt00000000000000000000",
-        "name" : "target"
-      } ]
-    }
-  },
-  "level-violation-parent-built-in-to-project" : {
-    "refused" : {
-      "code" : "pack_level_violation",
-      "detail" : "pack `own` (01NZWN01000000000000000000) at built-in names pack `target` (01TRGT00000000000000000000) at project as its parent_pack; a pack may take a dependency or a parent only at its own level or one nearer built-in",
-      "packs" : [ {
-        "descriptorPackId" : "01NZWN01000000000000000000",
-        "packId" : "01nzwn01000000000000000000",
-        "name" : "own"
-      }, {
-        "descriptorPackId" : "01TRGT00000000000000000000",
-        "packId" : "01trgt00000000000000000000",
-        "name" : "target"
-      } ]
-    }
-  },
-  "level-violation-parent-org-to-project" : {
-    "refused" : {
-      "code" : "pack_level_violation",
-      "detail" : "pack `own` (01NZWN01000000000000000000) at org names pack `target` (01TRGT00000000000000000000) at project as its parent_pack; a pack may take a dependency or a parent only at its own level or one nearer built-in",
-      "packs" : [ {
-        "descriptorPackId" : "01NZWN01000000000000000000",
-        "packId" : "01nzwn01000000000000000000",
-        "name" : "own"
-      }, {
-        "descriptorPackId" : "01TRGT00000000000000000000",
-        "packId" : "01trgt00000000000000000000",
-        "name" : "target"
-      } ]
-    }
-  },
   "multi-cycle-and-unknown-dependency" : {
     "refused" : {
       "code" : "pack_dependency_unknown",
@@ -685,25 +551,10 @@
       } ]
     }
   },
-  "multi-level-violation-and-parent-unresolved" : {
-    "refused" : {
-      "code" : "pack_level_violation",
-      "detail" : "pack `own` (01NZWN01000000000000000000) at built-in depends on pack `target` (01TRGT00000000000000000000) at project; a pack may take a dependency or a parent only at its own level or one nearer built-in",
-      "packs" : [ {
-        "descriptorPackId" : "01NZWN01000000000000000000",
-        "packId" : "01nzwn01000000000000000000",
-        "name" : "own"
-      }, {
-        "descriptorPackId" : "01TRGT00000000000000000000",
-        "packId" : "01trgt00000000000000000000",
-        "name" : "target"
-      } ]
-    }
-  },
   "multi-sibling-contest-and-case-only-mention" : {
     "refused" : {
       "code" : "pack_sibling_conflict",
-      "detail" : "packs `left` (01KZEFT0000000000000000000) and `right` (01RHZGHT000000000000000000) at org both change the artifact `directive:DIRECTIVE_009`, and no pack of the compose declares an overrides edge settling it",
+      "detail" : "packs `left` (01KZEFT0000000000000000000) and `right` (01RHZGHT000000000000000000) both change the artifact `directive:DIRECTIVE_009`, and none builds on the others; no settlement counts for it; declare depends_on between them, or settle the contest from a pack that builds on all of them and holds no copy",
       "packs" : [ {
         "descriptorPackId" : "01RHZGHT000000000000000000",
         "packId" : "01rhzght000000000000000000",

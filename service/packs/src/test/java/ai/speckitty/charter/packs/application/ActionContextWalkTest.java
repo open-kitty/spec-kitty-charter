@@ -445,9 +445,9 @@ class ActionContextWalkTest {
     }
 
     @Test
-    void theWalkStartsAtAHeldStepWhoseWinnerIsAPackThatDoesNotDefineTheMissionType() {
-        // OD-9, closure form: the project pack overrides action:M/a without defining M, and the walk starts from the
-        // winner and follows its edges.
+    void theWalkStartsAtTheHeldStepOfTheMissionTypeInForce() {
+        // A step follows its mission type (ADR-0095): the project pack replaces M and holds action:M/a, so the walk
+        // starts from the project's step and follows its edges, never the replaced one's.
         Closure closure = new Closure()
                 .pack(
                         "org",
@@ -457,8 +457,9 @@ class ActionContextWalkTest {
                 .pack(
                         "project",
                         PackLevel.PROJECT,
-                        List.of("action:M/a", "tactic:New"),
-                        edge(START, RelationType.SCOPE, "tactic:New"));
+                        List.of("org"),
+                        List.of("mission_type:M", "action:M/a", "tactic:New"),
+                        linked("M", List.of("a"), edge(START, RelationType.SCOPE, "tactic:New")));
 
         Context context = walk(closure, 0, ActionContextWalkTest::everything);
 

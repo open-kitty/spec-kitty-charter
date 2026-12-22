@@ -747,8 +747,20 @@ class PackRegistrationServiceTest {
                 .directive("OPEN_ONE", "Open");
     }
 
-    private static Packs derived(String version) {
-        return Packs.of(DERIVED_ID, "derived", version, "project", DEPENDS_ON_BASE)
+    /**
+     * The pack that depends on base and holds DERIVED_ONE, replacing base's copy of each of {@code replaced} with an
+     * explicit entry (ADR-0095); the caller adds the replacing copies.
+     */
+    private static Packs derived(String version, String... replaced) {
+        StringBuilder entries = new StringBuilder(replaced.length == 0 ? "" : "overrides:\n");
+        for (String directive : replaced) {
+            entries.append("  - artifact: directive:")
+                    .append(directive)
+                    .append("\n    replaces: ")
+                    .append(BASE_ID)
+                    .append("\n    version: 1.0.0\n");
+        }
+        return Packs.of(DERIVED_ID, "derived", version, "project", DEPENDS_ON_BASE + entries)
                 .directive("DERIVED_ONE", "Own");
     }
 
@@ -785,7 +797,7 @@ class PackRegistrationServiceTest {
     @Test
     void aNewPackThatRegistersALockedArtifactOfItsAncestorIsRefusedOverTheStagedClosure(@TempDir Path host) {
         Rig rig = rigWithBase(host);
-        StagedPack locked = rig.stage(derived("1.0.0").directive("LOCKED_ONE", "Mine"));
+        StagedPack locked = rig.stage(derived("1.0.0", "LOCKED_ONE").directive("LOCKED_ONE", "Mine"));
 
         assertThat(refusalOf(() -> rig.register("derived", locked, Preconditions.none())))
                 .isEqualTo(RefusalCode.GOVERNANCE_POLICY_VIOLATION);
@@ -801,8 +813,9 @@ class PackRegistrationServiceTest {
     void aRegistrationThatWritesTwoLockedArtifactsIsOneRefusalNamingBothInDiffOrder(@TempDir Path host) {
         // #556, US4.1: every write the levels forbid is one violation of the one 409.
         Rig rig = rigWithBase(host);
-        StagedPack both =
-                rig.stage(derived("1.0.0").directive("LOCKED_ONE", "Mine").directive("EXT_ONE", "Mine"));
+        StagedPack both = rig.stage(derived("1.0.0", "LOCKED_ONE", "EXT_ONE")
+                .directive("LOCKED_ONE", "Mine")
+                .directive("EXT_ONE", "Mine"));
 
         CharterRefusal refused =
                 catchThrowableOfType(CharterRefusal.class, () -> rig.register("derived", both, Preconditions.none()));
@@ -824,7 +837,7 @@ class PackRegistrationServiceTest {
     void aRegistrationThatWritesOneLockedArtifactIsRefusedAsBefore(@TempDir Path host) {
         // #556, US4.2 (SC-002): one refused write answers the one fault, with no violation list.
         Rig rig = rigWithBase(host);
-        StagedPack one = rig.stage(derived("1.0.0").directive("LOCKED_ONE", "Mine"));
+        StagedPack one = rig.stage(derived("1.0.0", "LOCKED_ONE").directive("LOCKED_ONE", "Mine"));
 
         CharterRefusal refused =
                 catchThrowableOfType(CharterRefusal.class, () -> rig.register("derived", one, Preconditions.none()));
@@ -844,20 +857,22 @@ class PackRegistrationServiceTest {
         // so
         // the first step, which this test expected to create the pack, is refused.
         assertThat(refusalOf(() -> rig.register(
-                        "derived", rig.stage(derived("1.0.0").directive("EXT_ONE", "First")), Preconditions.none())))
+                        "derived",
+                        rig.stage(derived("1.0.0", "EXT_ONE").directive("EXT_ONE", "First")),
+                        Preconditions.none())))
                 .as("holding an id base holds is a replace, and extendable does not permit it")
                 .isEqualTo(RefusalCode.GOVERNANCE_POLICY_VIOLATION);
         assertThat(rig.packs.resolve("derived")).as("nothing was created").doesNotExist();
 
-        rig.install("derived", derived("1.0.0").directive("EXT_ONE", "First"));
+        rig.install("derived", derived("1.0.0", "EXT_ONE").directive("EXT_ONE", "First"));
         Map<String, String> before = rig.filesOf(rig.packs.resolve("derived"));
-        StagedPack replaced = rig.stage(derived("2.0.0").directive("EXT_ONE", "Second"));
+        StagedPack replaced = rig.stage(derived("2.0.0", "EXT_ONE").directive("EXT_ONE", "Second"));
 
         assertThat(refusalOf(() -> rig.register("derived", replaced, Preconditions.none())))
                 .isEqualTo(RefusalCode.GOVERNANCE_POLICY_VIOLATION);
         assertThat(rig.filesOf(rig.packs.resolve("derived"))).isEqualTo(before);
 
-        StagedPack kept = rig.stage(derived("2.0.0").directive("EXT_ONE", "First"));
+        StagedPack kept = rig.stage(derived("2.0.0", "EXT_ONE").directive("EXT_ONE", "First"));
         assertThat(refusalOf(() -> rig.register("derived", kept, Preconditions.none())))
                 .as("EXT_ONE kept as it was passes the write gate, and its layer override of an extendable artifact is"
                         + " C21's fault on the write as on the read (#639, ruling Q-B)")
@@ -872,7 +887,7 @@ class PackRegistrationServiceTest {
     @Test
     void theRemovalOfAnExtendableArtifactPassesTheWriteGate(@TempDir Path host) {
         Rig rig = rigWithBase(host);
-        rig.install("derived", derived("1.0.0").directive("EXT_ONE", "Mine"));
+        rig.install("derived", derived("1.0.0", "EXT_ONE").directive("EXT_ONE", "Mine"));
 
         assertThat(rig.register("derived", rig.stage(derived("2.0.0")), Preconditions.none())
                         .outcome())
@@ -883,11 +898,17 @@ class PackRegistrationServiceTest {
     @Test
     void theRemovalOfALockedArtifactIsRefusedAndKeepingItIsC21sFault(@TempDir Path host) {
         Rig rig = rigWithBase(host);
-        rig.install("derived", derived("1.0.0").directive("LOCKED_ONE", "Mine").directive("EXT_ONE", "Mine"));
+        rig.install(
+                "derived",
+                derived("1.0.0", "LOCKED_ONE", "EXT_ONE")
+                        .directive("LOCKED_ONE", "Mine")
+                        .directive("EXT_ONE", "Mine"));
         Map<String, String> before = rig.filesOf(rig.packs.resolve("derived"));
 
         CharterRefusal kept = refusal(() -> rig.register(
-                "derived", rig.stage(derived("2.0.0").directive("LOCKED_ONE", "Mine")), Preconditions.none()));
+                "derived",
+                rig.stage(derived("2.0.0", "LOCKED_ONE").directive("LOCKED_ONE", "Mine")),
+                Preconditions.none()));
         assertThat(kept.code())
                 .as("dropping EXT_ONE passes the write gate; the layer override of LOCKED_ONE the pack keeps is C21's"
                         + " fault (#639, ruling Q-B)")
@@ -955,14 +976,14 @@ class PackRegistrationServiceTest {
     private static final String LEGACY_DIRECTIVE =
             Packs.directiveText("DERIVED_ONE", "Own") + "references:\n  - directive:X\n";
 
-    private static Packs unreadableDerived(String version) {
-        return derived(version).file("directives/DERIVED_ONE.directive.yaml", LEGACY_DIRECTIVE);
+    private static Packs unreadableDerived(String version, String... replaced) {
+        return derived(version, replaced).file("directives/DERIVED_ONE.directive.yaml", LEGACY_DIRECTIVE);
     }
 
     @Test
     void aStoredPackThatCannotBeReadStillGatesTheRemovalOfALockedArtifact(@TempDir Path host) {
         Rig rig = rigWithBase(host);
-        rig.install("derived", unreadableDerived("1.0.0").directive("LOCKED_ONE", "Mine"));
+        rig.install("derived", unreadableDerived("1.0.0", "LOCKED_ONE").directive("LOCKED_ONE", "Mine"));
         Map<String, String> before = rig.filesOf(rig.packs.resolve("derived"));
 
         assertThat(refusalOf(() -> rig.register("derived", rig.stage(derived("2.0.0")), Preconditions.none())))
@@ -971,7 +992,7 @@ class PackRegistrationServiceTest {
                 .as("nothing changed")
                 .isEqualTo(before);
 
-        StagedPack keeps = rig.stage(derived("2.0.0").directive("LOCKED_ONE", "Mine"));
+        StagedPack keeps = rig.stage(derived("2.0.0", "LOCKED_ONE").directive("LOCKED_ONE", "Mine"));
         assertThat(refusalOf(() -> rig.register("derived", keeps, Preconditions.none())))
                 .as("the upload that keeps the locked artifact passes the write gate, and its layer override of a"
                         + " locked artifact is C21's fault on the write as on the read (#639, ruling Q-B)")

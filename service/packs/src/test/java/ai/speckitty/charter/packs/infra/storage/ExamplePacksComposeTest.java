@@ -37,11 +37,16 @@ class ExamplePacksComposeTest {
             "depends_on:\n  - pack_id: " + BUILT_IN_PACK_ID + "\n    range: \"" + RANGE + "\"\n";
     private static final String BOOK_FACETS_PACK_ID = "01M7B00K000000000000FACETS";
     private static final String ORG_ALT_PACK_ID = "01M74H0000000000000000RG2A";
-    /** The project's depends_on: org-base and org-alt, whose contest it settles as their distribution pack (#358). */
+    /** The project's depends_on: org-base and org-alt, whose contest it settles, building on both (ADR-0095). */
     private static final String ORG_DEPENDENCY = "depends_on:\n  - pack_id: " + ORG_PACK_ID + "\n    range: \"" + RANGE
             + "\"\n  - pack_id: " + ORG_ALT_PACK_ID + "\n    range: \"" + RANGE + "\"\n";
 
     private static final String ORG_EDGE_TO_BUILT_IN = "target: built-in::action:software-dev/specify";
+    private static final String REQUIRES_EDGE = """
+            - source: directive:PROJECT_001
+              target: org-base::styleguide:reasons-canvas-writing
+              relation: requires
+            """;
     private static final String SUGGESTS_EDGE = """
             - source: directive:PROJECT_001
               target: org-base::directive:DIRECTIVE_038
@@ -126,16 +131,16 @@ class ExamplePacksComposeTest {
                 ExamplePacks.names().stream().map(ExamplePacksComposeTest::real).toArray(PackLocation[]::new));
 
         assertThat(served).extracting(OfferingEntry::name).containsExactlyElementsOf(ExamplePacks.names());
-        assertThat(served.get(0).dependencies()).isEmpty();
-        assertThat(served.get(1).dependencies()).isEmpty();
-        assertServesItsDependency(served.get(2), BUILT_IN_PACK_ID);
+        assertThat(served.get(0).dependencies()).as("book-facets").isEmpty();
+        assertServesItsDependency(served.get(1), BOOK_FACETS_PACK_ID);
+        assertThat(served.get(2).dependencies()).as("built-in").isEmpty();
         assertServesItsDependency(served.get(3), BUILT_IN_PACK_ID);
         assertServesItsDependency(served.get(4), BUILT_IN_PACK_ID);
         assertServesItsDependency(served.get(5), BUILT_IN_PACK_ID);
-        assertServesItsDependency(served.get(6), BOOK_FACETS_PACK_ID);
-        assertThat(served.get(7).dependencies())
+        assertThat(served.get(6).dependencies())
                 .extracting(ResolvedEdge::to, ResolvedEdge::range)
                 .containsExactly(tuple(ORG_PACK_ID, RANGE), tuple(ORG_ALT_PACK_ID, RANGE));
+        assertServesItsDependency(served.get(7), BUILT_IN_PACK_ID);
     }
 
     @Test
@@ -179,7 +184,7 @@ class ExamplePacksComposeTest {
                 ORG_OVERRIDE,
                 "",
                 "project.graph.yaml",
-                SUGGESTS_EDGE,
+                REQUIRES_EDGE + SUGGESTS_EDGE,
                 "");
 
         OfferingReadService.RefusedClosure refusal =
@@ -193,11 +198,13 @@ class ExamplePacksComposeTest {
     }
 
     @Test
-    @DisplayName("qualified references with the depends_on removed are refused")
+    @DisplayName("with its depends_on removed, org-base's replacement of a built-in copy is refused, naming org-base")
     void aRemovedDependencyIsRefused() throws IOException {
+        // ADR-0095 (DC-16): a replacement names a pack its pack builds on; the per-id rules judge it before the
+        // references, so this refusal comes first.
         PackLocation independent = changed(ExamplePacks.ORG, "pack.yaml", BUILT_IN_DEPENDENCY, "");
 
-        assertRefused(RefusalCode.PACK_REFERENCE_PACK_MISSING, "org-base", real(ExamplePacks.BUILT_IN), independent);
+        assertRefused(RefusalCode.PACK_SIBLING_CONFLICT, "org-base", real(ExamplePacks.BUILT_IN), independent);
     }
 
     @Test
@@ -225,9 +232,9 @@ class ExamplePacksComposeTest {
     @Test
     @DisplayName("a pack that writes no reference, without its depends_on, composes and serves no edge")
     void aPackWithoutReferencesOrDependencyIsNotRefused() throws IOException {
-        // The project example writes its references to org-base in project.graph.yaml, a suggests and an overrides
-        // edge,
-        // and in its pack.yaml overrides. With them and its depends_on gone, nothing refuses, so only the served edge
+        // The project example writes its references to org-base in project.graph.yaml, a requires, a suggests and an
+        // overrides edge, and in its pack.yaml overrides. With them and its depends_on gone, nothing refuses, so only
+        // the served edge
         // can tell that the dependency left.
         PackLocation independent = changed(
                 ExamplePacks.PROJECT,
@@ -238,10 +245,10 @@ class ExamplePacksComposeTest {
                 ORG_OVERRIDE,
                 "",
                 "project.graph.yaml",
-                SUGGESTS_EDGE + OVERRIDES_EDGE,
-                "");
+                "edges:\n" + REQUIRES_EDGE + SUGGESTS_EDGE + OVERRIDES_EDGE,
+                "edges: []\n");
 
-        // org-alt stays out: without the project, its contest with org-base has no distribution pack.
+        // org-alt stays out: without the project, nothing settles its contest with org-base.
         List<OfferingEntry> served = offering(real(ExamplePacks.BUILT_IN), real(ExamplePacks.ORG), independent);
 
         assertThat(served)

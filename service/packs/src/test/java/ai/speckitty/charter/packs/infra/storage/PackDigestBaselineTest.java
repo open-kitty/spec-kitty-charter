@@ -65,11 +65,11 @@ class PackDigestBaselineTest {
                 .as("every example pack but the two that hold step enhancements is covered")
                 .containsExactly(
                         ExamplePacks.BOOK_FACETS,
+                        ExamplePacks.BOOK_PROJECT,
                         ExamplePacks.ORG_ALT,
                         ExamplePacks.ORG_MANDATE,
-                        ExamplePacks.TENSIONS,
-                        ExamplePacks.BOOK_PROJECT,
-                        ExamplePacks.PROJECT);
+                        ExamplePacks.PROJECT,
+                        ExamplePacks.TENSIONS);
     }
 
     @Test

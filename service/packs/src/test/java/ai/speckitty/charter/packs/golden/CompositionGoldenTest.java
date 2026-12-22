@@ -130,7 +130,6 @@ class CompositionGoldenTest {
         cases.addAll(siblingContests());
         cases.addAll(distributionSettlements());
         cases.addAll(referencesAndRootedComposes());
-        cases.addAll(levelViolations());
         return cases;
     }
 
@@ -351,38 +350,6 @@ class CompositionGoldenTest {
                         .rootedAt(u("FIRST")));
     }
 
-    /** The refused rows of the level matrix: a dependency or a parent further from built-in than the pack's own level. */
-    private static List<Case> levelViolations() {
-        List<PackLevel> fromBuiltIn = List.of(PackLevel.BUILT_IN, PackLevel.ORG, PackLevel.PROJECT);
-        List<Case> cases = new ArrayList<>();
-        for (boolean parentEdge : new boolean[] {false, true}) {
-            for (PackLevel own : fromBuiltIn) {
-                for (PackLevel target : fromBuiltIn) {
-                    if (fromBuiltIn.indexOf(target) <= fromBuiltIn.indexOf(own)) {
-                        continue;
-                    }
-                    PackUnderResolution ownPack = parentEdge
-                            ? new PackUnderResolution(
-                                    configured(u("OWN0"), own),
-                                    new PackDescriptor(
-                                            u("OWN0"),
-                                            "1.0.0",
-                                            Optional.of(u("TRGT")),
-                                            "own",
-                                            Optional.of(own.token()),
-                                            Optional.empty()))
-                            : pack(u("OWN0"), "own", "1.0.0", own, depends(u("TRGT"), ">=1.0"));
-                    cases.add(new Case(
-                            "level-violation-" + (parentEdge ? "parent" : "dependency") + "-" + own.token() + "-to-"
-                                    + target.token(),
-                            ownPack,
-                            pack(u("TRGT"), "target", "1.0.0", target)));
-                }
-            }
-        }
-        return cases;
-    }
-
     /** Sets with more than one fault: which one the offering answers today is the order WP08 keeps. */
     private static List<Case> multiFaultSets() {
         return List.of(
@@ -417,11 +384,6 @@ class CompositionGoldenTest {
                                         Optional.of("built-in"),
                                         Optional.empty())),
                         pack(u("DEP"), "dependent", "1.0.0", PackLevel.ORG, depends(u("BASE"), ">=2.0"))),
-                new Case(
-                        "multi-level-violation-and-parent-unresolved",
-                        pack(u("OWN0"), "own", "1.0.0", PackLevel.BUILT_IN, depends(u("TRGT"), ">=1.0")),
-                        pack(u("TRGT"), "target", "1.0.0", PackLevel.PROJECT),
-                        withParent(u("ORPH"), "orphan", u("MISSING"))),
                 new Case(
                                 "multi-sibling-contest-and-case-only-mention",
                                 refining(u("LEFT"), "left", PackLevel.ORG, DIRECTIVE),

@@ -21,6 +21,7 @@ import ai.speckitty.charter.packs.domain.PackCatalogRepository;
 import ai.speckitty.charter.packs.domain.PackCompositionFacts;
 import ai.speckitty.charter.packs.domain.PackDescriptorRepository;
 import ai.speckitty.charter.packs.fixtures.CompositionFacts;
+import ai.speckitty.charter.packs.fixtures.ExplicitEntries;
 import ai.speckitty.charter.packs.fixtures.FixtureUlids;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -40,6 +41,11 @@ class ClosureViewHeldWinnersTest {
     private final List<ConfiguredPack> configured = new ArrayList<>();
     private final Map<String, PackDescriptor> descriptors = new HashMap<>();
     private final Map<String, PackCompositionFacts> facts = new HashMap<>();
+
+    /** The descriptors with the explicit replacement entries their authors write (ADR-0095). */
+    private Map<String, PackDescriptor> declared() {
+        return ExplicitEntries.declaredFrom(descriptors, facts);
+    }
 
     private void pack(String name, PackLevel level, List<String> dependsOn, PackCompositionFacts held) {
         configured.add(new ConfiguredPack(new PackIdentifier(name), level));
@@ -71,12 +77,12 @@ class ClosureViewHeldWinnersTest {
         PackDescriptorRepository repository = new PackDescriptorRepository() {
             @Override
             public PackDescriptor get(PackIdentifier pack) {
-                return descriptors.get(pack.value());
+                return declared().get(pack.value());
             }
 
             @Override
             public Optional<PackDescriptor> find(PackIdentifier pack) {
-                return Optional.ofNullable(descriptors.get(pack.value()));
+                return Optional.ofNullable(declared().get(pack.value()));
             }
 
             @Override
