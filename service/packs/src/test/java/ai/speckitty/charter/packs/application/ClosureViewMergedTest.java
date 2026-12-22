@@ -10,6 +10,7 @@ import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
 import ai.speckitty.charter.kernel.domain.PackLevel;
+import ai.speckitty.charter.kernel.domain.PackOverride;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
@@ -60,6 +61,16 @@ class ClosureViewMergedTest {
     private final List<String> factsRead = new ArrayList<>();
 
     private void pack(String name, PackLevel level, List<String> dependsOn, PackCompositionFacts held) {
+        pack(name, level, dependsOn, List.of(), held);
+    }
+
+    /** A pack that builds on {@code dependsOn} and replaces, with explicit entries, the copies {@code overrides} name. */
+    private void pack(
+            String name,
+            PackLevel level,
+            List<String> dependsOn,
+            List<PackOverride> overrides,
+            PackCompositionFacts held) {
         configured.add(new ConfiguredPack(new PackIdentifier(name), level));
         descriptors.put(
                 name,
@@ -73,13 +84,19 @@ class ClosureViewMergedTest {
                         PackPaths.none(),
                         dependsOn.stream()
                                 .map(other -> new PackDependency(FixtureUlids.of(other), ">=0"))
-                                .toList()));
+                                .toList(),
+                        overrides));
         facts.put(name, held);
     }
 
     private static PackCompositionFacts holding(
             MutabilityPolicySource policy, List<Relationship> edges, String... held) {
         return CompositionFacts.of(List.of(), List.of(held), List.of(), List.of(), policy, List.of(), edges);
+    }
+
+    /** A replacement entry: the declaring pack's copy of {@code artifact} replaces {@code pack}'s (ADR-0095). */
+    private static PackOverride replaces(String artifact, String pack) {
+        return new PackOverride.Replacement(artifact, FixtureUlids.of(pack), "1.0.0");
     }
 
     private static PackCompositionFacts holding(String... held) {
@@ -140,11 +157,21 @@ class ClosureViewMergedTest {
         return new ClosureQueries(offering, catalog, read).snapshot(everyPack());
     }
 
-    /** built-in, org and project each hold directive D. */
+    /** builtin, org and project each hold directive D, each replacing the copy of the pack it depends on. */
     private void threeLevels() {
         pack("builtin", PackLevel.BUILT_IN, List.of(), holding("directive:D"));
-        pack("org", PackLevel.ORG, List.of("builtin"), holding("directive:D"));
-        pack("project", PackLevel.PROJECT, List.of("org"), holding("directive:D"));
+        pack(
+                "org",
+                PackLevel.ORG,
+                List.of("builtin"),
+                List.of(replaces("directive:D", "builtin")),
+                holding("directive:D"));
+        pack(
+                "project",
+                PackLevel.PROJECT,
+                List.of("org"),
+                List.of(replaces("directive:D", "org")),
+                holding("directive:D"));
     }
 
     @Test
@@ -157,8 +184,8 @@ class ClosureViewMergedTest {
         assertThat(winner(merged, D).descriptorPackId()).isEqualTo(FixtureUlids.ulid("project"));
         assertThat(merged.closure().layerOverrides())
                 .extracting(LayerOverride::loser)
-                .extracting(LayerOverride.Side::level)
-                .containsExactly(PackLevel.BUILT_IN, PackLevel.ORG);
+                .extracting(LayerOverride.Side::packId)
+                .containsExactly(new PackIdentifier("builtin"), new PackIdentifier("org"));
     }
 
     @Test
@@ -187,7 +214,12 @@ class ClosureViewMergedTest {
     @Test
     void theMergeIsBuiltOnlyWhenAskedForSoARefusedOverrideDoesNotRefuseTheRead() {
         pack("org", PackLevel.ORG, List.of(), locking(D, MutabilityLevel.LOCKED, "directive:D"));
-        pack("project", PackLevel.PROJECT, List.of("org"), holding("directive:D"));
+        pack(
+                "project",
+                PackLevel.PROJECT,
+                List.of("org"),
+                List.of(replaces("directive:D", "org")),
+                holding("directive:D"));
 
         ClosureView view = snapshot();
 
@@ -204,7 +236,12 @@ class ClosureViewMergedTest {
     void anOverrideOfAnArtifactAnUnrelatedPackLocksIsAllowedByTheLockScope() {
         pack("builtin", PackLevel.BUILT_IN, List.of(), holding("directive:X"));
         pack("guard", PackLevel.ORG, List.of(), locking(X, MutabilityLevel.LOCKED, "directive:G"));
-        pack("project", PackLevel.PROJECT, List.of("builtin"), holding("directive:X"));
+        pack(
+                "project",
+                PackLevel.PROJECT,
+                List.of("builtin"),
+                List.of(replaces("directive:X", "builtin")),
+                holding("directive:X"));
 
         ClosureView view = snapshot();
 
@@ -216,7 +253,12 @@ class ClosureViewMergedTest {
     void anOverrideOfAnArtifactAPackThatBuildsOnTheHolderLocksIsRefused() {
         pack("builtin", PackLevel.BUILT_IN, List.of(), holding("directive:X"));
         pack("guard", PackLevel.ORG, List.of("builtin"), locking(X, MutabilityLevel.LOCKED, "directive:G"));
-        pack("project", PackLevel.PROJECT, List.of("builtin", "guard"), holding("directive:X"));
+        pack(
+                "project",
+                PackLevel.PROJECT,
+                List.of("builtin", "guard"),
+                List.of(replaces("directive:X", "builtin")),
+                holding("directive:X"));
 
         ClosureView view = snapshot();
 
@@ -241,6 +283,7 @@ class ClosureViewMergedTest {
                 "project",
                 PackLevel.PROJECT,
                 List.of("org"),
+                List.of(replaces("directive:D", "org")),
                 holding(
                         MutabilityPolicySource.empty(),
                         List.of(edge("directive:D", RelationType.REQUIRES, "tactic:T2")),
@@ -293,7 +336,12 @@ class ClosureViewMergedTest {
                         List.of(edge("directive:D", RelationType.REQUIRES, "directive:X")),
                         "directive:D",
                         "directive:X"));
-        pack("project", PackLevel.PROJECT, List.of("org"), holding("directive:D"));
+        pack(
+                "project",
+                PackLevel.PROJECT,
+                List.of("org"),
+                List.of(replaces("directive:D", "org")),
+                holding("directive:D"));
 
         ClosureView view = snapshot();
 
@@ -355,7 +403,12 @@ class ClosureViewMergedTest {
                         List.of(edge("directive:D", RelationType.OVERRIDES, "directive:X")),
                         "directive:D",
                         "directive:X"));
-        pack("project", PackLevel.PROJECT, List.of("builtin"), holding("directive:D"));
+        pack(
+                "project",
+                PackLevel.PROJECT,
+                List.of("builtin"),
+                List.of(replaces("directive:D", "builtin")),
+                holding("directive:D"));
 
         InForceStates states = snapshot().inForce(selecting(D, X));
 
@@ -420,7 +473,12 @@ class ClosureViewMergedTest {
                         List.of(),
                         orgAHolds));
         pack("org-b", PackLevel.ORG, List.of(), holding("action:M/s"));
-        pack("project", PackLevel.PROJECT, List.of("org-a"), holding("directive:L"));
+        pack(
+                "project",
+                PackLevel.PROJECT,
+                List.of("org-a"),
+                List.of(replaces("directive:L", "org-a")),
+                holding("directive:L"));
     }
 
     @Test
@@ -485,6 +543,7 @@ class ClosureViewMergedTest {
                 "project",
                 PackLevel.PROJECT,
                 List.of("org"),
+                List.of(replaces("directive:X", "org"), replaces("directive:D", "org")),
                 held(
                         MutabilityPolicySource.empty(),
                         List.of(
@@ -528,7 +587,12 @@ class ClosureViewMergedTest {
                                         ArtifactKind.DIRECTIVE,
                                         List.of(PresetItem.mustHave("D"), PresetItem.mustHave("E"))))),
                         List.of()));
-        pack("project", PackLevel.PROJECT, List.of("org"), holding("directive:D"));
+        pack(
+                "project",
+                PackLevel.PROJECT,
+                List.of("org"),
+                List.of(replaces("directive:D", "org")),
+                holding("directive:D"));
         ClosureView view = snapshot();
         RequiredFloor unmerged = view.mergedFloor();
 

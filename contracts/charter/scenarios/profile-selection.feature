@@ -310,6 +310,7 @@ Feature: The profile that fills a role is selected under an activation
     Given the example pack "built-in" of the charter
     And the org pack "java-team" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M9A2J0000000000000000JT1
       pack_version: 1.0.0
       parent_pack: null
@@ -416,6 +417,7 @@ Feature: The profile that fills a role is selected under an activation
     Given the example pack "built-in" of the charter
     And the org pack "impl-team" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M9A2R0000000000000000VR1
       pack_version: 1.0.0
       parent_pack: null
@@ -504,6 +506,7 @@ Feature: The profile that fills a role is selected under an activation
     Given the example pack "built-in" of the charter
     And the org pack "generic-team" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M9A2R0000000000000000FB1
       pack_version: 1.0.0
       parent_pack: null
@@ -575,6 +578,7 @@ Feature: The profile that fills a role is selected under an activation
     Given the example pack "built-in" of the charter
     And the org pack "generic-team" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M9A2R0000000000000000FB1
       pack_version: 1.0.0
       parent_pack: null
@@ -648,6 +652,7 @@ Feature: The profile that fills a role is selected under an activation
     Given the example pack "built-in" of the charter
     And the org pack "pin-team" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M9A2R0000000000000000PN1
       pack_version: 1.0.0
       parent_pack: null
@@ -706,6 +711,7 @@ Feature: The profile that fills a role is selected under an activation
     is refused too, and so is a request with If-None-Match: *. The control activation holds team-a alone and answers.
     Given the org pack "team-a" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7DFBF00000000000000TMA1
       pack_version: 1.0.0
       parent_pack: null
@@ -733,6 +739,7 @@ Feature: The profile that fills a role is selected under an activation
       """
     And the org pack "team-b" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7DFBF00000000000000TMB1
       pack_version: 1.0.0
       parent_pack: null
@@ -777,6 +784,7 @@ Feature: The profile that fills a role is selected under an activation
     reviewer alone, so implementer, which implementer-ida fills, is answered (the control).
     Given the org pack "team-a" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7DFBF00000000000000TMA1
       pack_version: 1.0.0
       parent_pack: null
@@ -810,6 +818,7 @@ Feature: The profile that fills a role is selected under an activation
       """
     And the org pack "team-b" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7DFBF00000000000000TMB1
       pack_version: 1.0.0
       parent_pack: null
@@ -856,6 +865,7 @@ Feature: The profile that fills a role is selected under an activation
     Given the example pack "built-in" of the charter
     And the org pack "suspicious" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7SVSP000000000000000RG1
       pack_version: 1.0.0
       parent_pack: null
@@ -933,6 +943,7 @@ Feature: The profile that fills a role is selected under an activation
     Given the example pack "built-in" of the charter
     And the org pack "suspicious" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7SVSP000000000000000RG1
       pack_version: 1.0.0
       parent_pack: null
@@ -963,6 +974,7 @@ Feature: The profile that fills a role is selected under an activation
       """
     And the project pack "proj" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7SVSP00000000000000PRJ1
       pack_version: 1.0.0
       parent_pack: null
@@ -1015,6 +1027,7 @@ Feature: The profile that fills a role is selected under an activation
     Given the example pack "built-in" of the charter
     And the org pack "suspicious" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7SVSP000000000000000RG1
       pack_version: 1.0.0
       parent_pack: null
@@ -1065,6 +1078,7 @@ Feature: The profile that fills a role is selected under an activation
     Given the example pack "built-in" of the charter
     And the org pack "pinned" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7PNNED00000000000000RG1
       pack_version: 1.0.0
       parent_pack: null
@@ -1122,6 +1136,7 @@ Feature: The profile that fills a role is selected under an activation
     Given the example pack "built-in" of the charter
     And the org pack "suspicious" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7SVSP000000000000000RG1
       pack_version: 1.0.0
       parent_pack: null
@@ -1152,6 +1167,7 @@ Feature: The profile that fills a role is selected under an activation
       """
     And the project pack "agent-review" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7AGNTRVW000000000000PJ1
       pack_version: 1.0.0
       parent_pack: null
@@ -1204,6 +1220,7 @@ Feature: The profile that fills a role is selected under an activation
     Given the example pack "built-in" of the charter
     And the org pack "suspicious" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7SVSP000000000000000RG1
       pack_version: 1.0.0
       parent_pack: null
@@ -1234,6 +1251,7 @@ Feature: The profile that fills a role is selected under an activation
       """
     And the project pack "agent-review" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7AGNTRVW000000000000PJ1
       pack_version: 1.0.0
       parent_pack: null
@@ -1272,6 +1290,7 @@ Feature: The profile that fills a role is selected under an activation
     Given the example pack "built-in" of the charter
     And the org pack "suspicious" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7SVSP000000000000000RG1
       pack_version: 1.0.0
       parent_pack: null
@@ -1302,6 +1321,7 @@ Feature: The profile that fills a role is selected under an activation
       """
     And the org pack "q" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7QAGENT00000000000000Q1
       pack_version: 1.0.0
       parent_pack: null
@@ -1319,6 +1339,7 @@ Feature: The profile that fills a role is selected under an activation
       """
     And the org pack "x" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7XDSTRB00000000000000X1
       pack_version: 1.0.0
       parent_pack: null
@@ -1332,6 +1353,7 @@ Feature: The profile that fills a role is selected under an activation
       overrides:
       - artifact: agent_profile:human-reviewer
         member: 01M7QAGENT00000000000000Q1
+        version: 1.0.0
       """
     And the activation "x" holds:
       """
@@ -1351,6 +1373,7 @@ Feature: The profile that fills a role is selected under an activation
     Given the example pack "built-in" of the charter
     And the org pack "pinned" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7PNNED00000000000000RG2
       pack_version: 1.0.0
       parent_pack: null
@@ -1388,6 +1411,7 @@ Feature: The profile that fills a role is selected under an activation
       """
     And the project pack "humanize" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7HVMANZE000000000000PJ1
       pack_version: 1.0.0
       parent_pack: null

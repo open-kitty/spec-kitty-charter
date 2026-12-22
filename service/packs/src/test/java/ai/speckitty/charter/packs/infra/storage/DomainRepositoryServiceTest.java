@@ -167,7 +167,7 @@ class DomainRepositoryServiceTest {
                 before.packVersion(),
                 before.parentPack(),
                 before.name(),
-                java.util.Optional.of(PackLevel.PROJECT),
+                java.util.Optional.of("project"),
                 before.requiresCore(),
                 before.paths());
         service.save(PACK, changed);
@@ -409,7 +409,7 @@ class DomainRepositoryServiceTest {
         Path declaresOrg = Files.createDirectories(host.resolve("project/local"));
         Files.writeString(
                 declaresOrg.resolve("pack.yaml"),
-                "pack_id: 01ARWG13C00000000000010CA1\npack_version: 1.0.0\nname: local\npack_level: org\n");
+                "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000010CA1\npack_version: 1.0.0\nname: local\npack_level: org\n");
         Path bare = Files.createDirectories(host.resolve("built-in/bare"));
         DomainRepositoryService catalog = new DomainRepositoryService(
                 () -> List.of(
@@ -448,7 +448,8 @@ class DomainRepositoryServiceTest {
     void anInvalidPackYamlIsRefusedUnreadable(@TempDir Path host) throws IOException {
         Path broken = Files.createDirectories(host.resolve("broken"));
         Files.writeString(
-                broken.resolve("pack.yaml"), "pack_id: 01ARWG13C00000000000BR0KEN\npack_version: [unclosed\n");
+                broken.resolve("pack.yaml"),
+                "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000BR0KEN\npack_version: [unclosed\n");
 
         assertUnreadable(overOne("broken", broken), "broken");
     }
@@ -1006,6 +1007,7 @@ class DomainRepositoryServiceTest {
             throws IOException {
         Path q = Files.createDirectories(host.resolve("q"));
         Files.writeString(q.resolve("pack.yaml"), """
+                schema_version: "2.0"
                 pack_id: %s
                 pack_version: 1.0.0
                 name: q
@@ -1023,6 +1025,7 @@ class DomainRepositoryServiceTest {
                 """);
         Path p = Files.createDirectories(host.resolve("p"));
         Files.writeString(p.resolve("pack.yaml"), """
+                schema_version: "2.0"
                 pack_id: %s
                 pack_version: 1.0.0
                 name: p

@@ -10,6 +10,7 @@ Feature: An activation write that proposes packs which do not compose is the req
   Background:
     Given the org pack "left" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -26,6 +27,7 @@ Feature: An activation write that proposes packs which do not compose is the req
       """
     And the org pack "right" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -99,6 +101,7 @@ Feature: An activation write that proposes packs which do not compose is the req
     replace does not change.
     Given the org pack "one" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
@@ -107,6 +110,7 @@ Feature: An activation write that proposes packs which do not compose is the req
       """
     And the org pack "two" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943V
       pack_version: 1.0.0
       parent_pack: null

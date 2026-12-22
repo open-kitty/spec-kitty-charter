@@ -33,6 +33,7 @@ import ai.speckitty.charter.packs.domain.PackSources;
 import ai.speckitty.charter.packs.domain.Payload;
 import ai.speckitty.charter.packs.domain.PromptFacts;
 import ai.speckitty.charter.packs.fixtures.CompositionFacts;
+import ai.speckitty.charter.packs.fixtures.ExplicitEntries;
 import ai.speckitty.charter.packs.fixtures.FixtureUlids;
 import ai.speckitty.charter.profiles.domain.AgentProfile;
 import ai.speckitty.charter.profiles.domain.AgentProfileIdentifier;
@@ -63,6 +64,12 @@ class ClosureViewGovernanceTest {
     private final List<ConfiguredPack> configured = new ArrayList<>();
     private final Map<String, PackDescriptor> descriptors = new HashMap<>();
     private final Map<String, PackCompositionFacts> facts = new HashMap<>();
+
+    /** The descriptors with the explicit replacement entries their authors write (ADR-0095). */
+    private Map<String, PackDescriptor> declared() {
+        return ExplicitEntries.declaredFrom(descriptors, facts);
+    }
+
     private final Map<String, Pack> stored = new HashMap<>();
     private final AtomicInteger whole = new AtomicInteger();
     private final AtomicInteger perPack = new AtomicInteger();
@@ -211,12 +218,12 @@ class ClosureViewGovernanceTest {
         PackDescriptorRepository repository = new PackDescriptorRepository() {
             @Override
             public PackDescriptor get(PackIdentifier pack) {
-                return descriptors.get(pack.value());
+                return declared().get(pack.value());
             }
 
             @Override
             public Optional<PackDescriptor> find(PackIdentifier pack) {
-                return Optional.ofNullable(descriptors.get(pack.value()));
+                return Optional.ofNullable(declared().get(pack.value()));
             }
 
             @Override

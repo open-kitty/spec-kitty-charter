@@ -421,7 +421,8 @@ class InForceResolutionPropertyTest {
         Map<Urn, List<String>> required = new LinkedHashMap<>();
         Map<Urn, List<String>> unheld = new LinkedHashMap<>();
         floor(random, urns, required, unheld);
-        MergedClosure closure = new MergedClosure(winners, List.of(), Map.of(), new RequiredFloor(required, unheld));
+        MergedClosure closure =
+                new MergedClosure(winners, List.of(), List.of(), Map.of(), new RequiredFloor(required, unheld));
         return new Case(
                 closure, new Edges(overrides, conditional, enhances, bindings), request(random, urns), cyclic, bound);
     }
@@ -560,6 +561,7 @@ class InForceResolutionPropertyTest {
         return new MergedClosure(
                 winners,
                 closure.layerOverrides(),
+                closure.displacements(),
                 closure.presets(),
                 new RequiredFloor(requiredBy, closure.floor().unheld()));
     }

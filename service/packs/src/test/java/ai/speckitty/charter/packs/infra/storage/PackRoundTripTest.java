@@ -46,7 +46,7 @@ class PackRoundTripTest {
             Optional.empty(),
             List.of(),
             List.of(),
-            Optional.empty());
+            "2.0");
 
     private static final TacticDso ALPHA = new TacticDso(
             ALPHA_ID,
@@ -241,7 +241,7 @@ class PackRoundTripTest {
                 d.packDrg(),
                 d.mutabilityPolicy(),
                 d.dependencies(),
-                List.of(new PackOverride("directive:DIRECTIVE_009", "01M4P01D5TWB5FKZGNNQG3943S")),
+                List.of(new PackOverride.Settlement("directive:DIRECTIVE_009", "01M4P01D5TWB5FKZGNNQG3943S", "1.0.0")),
                 d.schemaVersion());
 
         FilesystemPackStore.PackRead refetched =
@@ -249,7 +249,8 @@ class PackRoundTripTest {
 
         assertThat(refetched.descriptor()).isEqualTo(settling);
         assertThat(refetched.descriptor().overrides())
-                .containsExactly(new PackOverride("directive:DIRECTIVE_009", "01M4P01D5TWB5FKZGNNQG3943S"));
+                .containsExactly(
+                        new PackOverride.Settlement("directive:DIRECTIVE_009", "01M4P01D5TWB5FKZGNNQG3943S", "1.0.0"));
     }
 
     /**

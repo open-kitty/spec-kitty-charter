@@ -262,6 +262,8 @@ class ActivationImpactAdapterTest {
             List<Relationship> edges,
             PromptFacts prompts,
             String... held) {
+        // proj builds on base and replaces its mission type with an explicit entry (ADR-0095).
+        boolean dependent = name.equals("proj");
         PackDescriptor descriptor = new PackDescriptor(
                 FixtureUlids.of(name),
                 "1.0.0",
@@ -270,7 +272,14 @@ class ActivationImpactAdapterTest {
                 Optional.empty(),
                 Optional.empty(),
                 PackPaths.none(),
-                List.of());
+                dependent
+                        ? List.of(
+                                new ai.speckitty.charter.kernel.domain.PackDependency(FixtureUlids.of("base"), ">=1.0"))
+                        : List.of(),
+                dependent
+                        ? List.of(new ai.speckitty.charter.kernel.domain.PackOverride.Replacement(
+                                "mission_type:M", FixtureUlids.of("base"), "1.0.0"))
+                        : List.of());
         List<String> urns = List.of(held);
         packs.add(new PackUnderResolution(
                 new ConfiguredPack(new PackIdentifier(name), level), descriptor, List.of(), urns));

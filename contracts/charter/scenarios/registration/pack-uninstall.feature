@@ -19,6 +19,7 @@ Feature: A registered pack is removed whole, or not at all
     Given registration is switched on
     And the archive "qa" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -35,6 +36,7 @@ Feature: A registered pack is removed whole, or not at all
       """
     And the archive "other" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -156,6 +158,7 @@ Feature: A registered pack is removed whole, or not at all
     one names rival-a, so qa's removal leaves its closure, its revision and its in-force set as they were.
     Given the org pack "rival-a" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -199,6 +202,7 @@ Feature: A registered pack is removed whole, or not at all
   Scenario: The version history survives a removal: a re-install may take an older version, never with other content
     Given the archive "v2" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943Q
       pack_version: 2.0.0
       parent_pack: null
@@ -208,6 +212,7 @@ Feature: A registered pack is removed whole, or not at all
     And the archive "v1" is a copy of the archive "v2"
     And the archive "v1" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943Q
       pack_version: 1.0.0
       parent_pack: null
@@ -256,6 +261,7 @@ Feature: A registered pack is removed whole, or not at all
     activation names rival-a alone. No closure that holds qa holds both, so the removal is accepted.
     Given the org pack "rival-a" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -272,6 +278,7 @@ Feature: A registered pack is removed whole, or not at all
       """
     And the org pack "rival-b" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
@@ -301,6 +308,7 @@ Feature: A registered pack is removed whole, or not at all
   Scenario: A pack in a fixed, read-only location is not removed, and nothing changes
     Given the org pack "fixed" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943V
       pack_version: 1.0.0
       parent_pack: null
@@ -321,7 +329,7 @@ Feature: A registered pack is removed whole, or not at all
   Scenario: A stored pack whose pack.yaml declares pack_level built-in is changed piecemeal and removed, as any pack
     Given the stored pack "qa" has the file "pack.yaml":
       """
-      schema_version: "1.0"
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -347,6 +355,7 @@ Feature: A registered pack is removed whole, or not at all
   Scenario: A pack in a fixed location is not removed, whatever level it declares
     Given the built-in pack "fixed" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943V
       pack_version: 1.0.0
       parent_pack: null
@@ -363,6 +372,7 @@ Feature: A registered pack is removed whole, or not at all
   Scenario: A pack whose own pack.yaml cannot be read can still be removed, judged by its configured name
     Given the stored pack "qa" has the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: [
       """
     When I DELETE "/packs/qa?dryRun=true" with the header "If-Match": "*"

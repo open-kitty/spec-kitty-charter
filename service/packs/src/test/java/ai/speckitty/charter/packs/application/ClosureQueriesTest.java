@@ -26,6 +26,7 @@ import ai.speckitty.charter.packs.domain.PerPackPolicy;
 import ai.speckitty.charter.packs.domain.Preset;
 import ai.speckitty.charter.packs.domain.PresetItem;
 import ai.speckitty.charter.packs.fixtures.CompositionFacts;
+import ai.speckitty.charter.packs.fixtures.ExplicitEntries;
 import ai.speckitty.charter.packs.fixtures.FixtureUlids;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -52,6 +53,12 @@ class ClosureQueriesTest {
     private final List<ConfiguredPack> configured = new ArrayList<>();
     private final Map<String, PackDescriptor> descriptors = new HashMap<>();
     private final Map<String, PackCompositionFacts> facts = new HashMap<>();
+
+    /** The descriptors with the explicit replacement entries their authors write (ADR-0095). */
+    private Map<String, PackDescriptor> declared() {
+        return ExplicitEntries.declaredFrom(descriptors, facts);
+    }
+
     private final List<String> factsRead = new ArrayList<>();
     private final AtomicInteger digests = new AtomicInteger();
 
@@ -160,7 +167,7 @@ class ClosureQueriesTest {
 
             @Override
             public Optional<PackDescriptor> find(PackIdentifier pack) {
-                return Optional.ofNullable(descriptors.get(pack.value()));
+                return Optional.ofNullable(declared().get(pack.value()));
             }
 
             @Override
@@ -338,7 +345,7 @@ class ClosureQueriesTest {
         pack(
                 "org",
                 PackLevel.ORG,
-                descriptor("org", "1.0.0"),
+                descriptor("org", "1.0.0", new PackDependency(FixtureUlids.of("builtin"), ">=0")),
                 holding(List.of("directive:D1"), MutabilityPolicySource.empty(), governing));
 
         ClosureView view = queries().snapshot(everyPack());
@@ -348,13 +355,13 @@ class ClosureQueriesTest {
         assertThat(view.isRequired(new Urn(NodeKind.DIRECTIVE, "D3"))).isFalse();
         assertThat(view.presets()).containsOnlyKeys("shared", "builtin-only");
         assertThat(view.presets().get("shared"))
-                .as("the last holder in merge order wins (ADR-0053 d6)")
+                .as("the copy of the holder that builds on the other applies (ADR-0095, DC-7)")
                 .isEqualTo(new ClosureView.HeldPreset(governing, FixtureUlids.ulid("org")));
         assertThat(view.presets().get("builtin-only").descriptorPackId()).isEqualTo(FixtureUlids.ulid("builtin"));
     }
 
     @Test
-    void aPresetTwoPacksHoldPutsOnlyTheWinningCopysMustHaveItemsOnTheFloor() {
+    void aPresetTwoPacksHoldAppliesTheDependentsCopyAndKeepsBothCopiesMustHaveItemsOnTheFloor() {
         Preset earlier =
                 new Preset("team", "earlier", Map.of(ArtifactKind.DIRECTIVE, List.of(PresetItem.mustHave("A"))));
         Preset later = new Preset("team", "later", Map.of(ArtifactKind.DIRECTIVE, List.of(PresetItem.mustHave("B"))));
@@ -362,23 +369,23 @@ class ClosureQueriesTest {
                 "builtin",
                 PackLevel.BUILT_IN,
                 descriptor("builtin", "1.0.0"),
-                holding(List.of(), MutabilityPolicySource.empty(), earlier));
+                holding(List.of("directive:A"), MutabilityPolicySource.empty(), earlier));
         pack(
                 "org",
                 PackLevel.ORG,
-                descriptor("org", "1.0.0"),
+                descriptor("org", "1.0.0", new PackDependency(FixtureUlids.of("builtin"), ">=0")),
                 holding(List.of("directive:B"), MutabilityPolicySource.empty(), later));
 
         ClosureView view = queries().snapshot(everyPack());
 
         assertThat(view.presets().get("team"))
-                .as("the last holder in merge order wins (ADR-0053 d6)")
+                .as("the copy of the holder that builds on the other applies (ADR-0095, DC-7)")
                 .isEqualTo(new ClosureView.HeldPreset(later, FixtureUlids.ulid("org")));
         assertThat(view.floor().requiringPacks(new Urn(NodeKind.DIRECTIVE, "B")))
                 .containsExactly(FixtureUlids.of("org"));
-        assertThat(view.floor().isRequired(new Urn(NodeKind.DIRECTIVE, "A")))
-                .as("the losing copy requires nothing")
-                .isFalse();
+        assertThat(view.mergedFloor().requiringPacks(new Urn(NodeKind.DIRECTIVE, "A")))
+                .as("the merge's floor: the replaced copy keeps its must-have items (ruling B, DC-2)")
+                .containsExactly(FixtureUlids.of("builtin"));
         assertThat(view.heldPresets())
                 .as("each preset once")
                 .containsExactly(new ClosureView.HeldPreset(later, FixtureUlids.ulid("org")));
@@ -506,14 +513,14 @@ class ClosureQueriesTest {
     }
 
     @Test
-    void aChildPackWhoseIdSortsBeforeItsParentMergesAfterItSoItsPresetWinsAndItsMustHaveStaysOnTheFloor() {
+    void aChildPackWhoseIdSortsBeforeItsParentHasItsPresetAppliedAndBothMustHavesOnTheFloor() {
         Preset inherited = new Preset(
                 "team",
                 "the parent's copy",
                 Map.of(ArtifactKind.DIRECTIVE, List.of(PresetItem.mustHave("FROM-PARENT"))));
         Preset overriding = new Preset(
                 "team", "the child's copy", Map.of(ArtifactKind.DIRECTIVE, List.of(PresetItem.mustHave("FROM-CHILD"))));
-        // "a-child" sorts before "z-parent": without the parent_pack edge the parent would merge last and win.
+        // "a-child" sorts before "z-parent": the parent_pack edge, not the order, makes the child's copy apply.
         pack(
                 "a-child",
                 PackLevel.ORG,
@@ -523,19 +530,19 @@ class ClosureQueriesTest {
                 "z-parent",
                 PackLevel.ORG,
                 descriptor("z-parent", "1.0.0"),
-                holding(List.of(), MutabilityPolicySource.empty(), inherited));
+                holding(List.of("directive:FROM-PARENT"), MutabilityPolicySource.empty(), inherited));
 
         ClosureView view = queries().snapshot(roots("a-child"));
 
         assertThat(view.closurePackIds()).containsExactly(FixtureUlids.ulid("z-parent"), FixtureUlids.ulid("a-child"));
         assertThat(view.presets().get("team"))
-                .as("the child merges after the pack it extends, so its copy wins")
+                .as("the child builds on the pack it extends, so its copy applies")
                 .isEqualTo(new ClosureView.HeldPreset(overriding, FixtureUlids.ulid("a-child")));
         assertThat(view.floor().requiringPacks(new Urn(NodeKind.DIRECTIVE, "FROM-CHILD")))
                 .containsExactly(FixtureUlids.of("a-child"));
-        assertThat(view.isRequired(new Urn(NodeKind.DIRECTIVE, "FROM-PARENT")))
-                .as("the losing parent copy requires nothing")
-                .isFalse();
+        assertThat(view.mergedFloor().requiringPacks(new Urn(NodeKind.DIRECTIVE, "FROM-PARENT")))
+                .as("the merge's floor: the parent's must-have stays required under the child's copy (ruling B, DC-2)")
+                .containsExactly(FixtureUlids.of("z-parent"));
     }
 
     @Test

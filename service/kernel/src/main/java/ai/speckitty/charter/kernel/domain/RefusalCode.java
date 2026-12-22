@@ -106,13 +106,11 @@ public enum RefusalCode {
     PACK_DEPENDENCY_OUT_OF_RANGE("pack_dependency_out_of_range"),
     /** A {@code parent_pack} names an id no configured pack declares. */
     PACK_PARENT_UNRESOLVED("pack_parent_unresolved"),
-    /** A pack depends across a level boundary it may not cross. */
-    PACK_LEVEL_VIOLATION("pack_level_violation"),
     /** Two packs in a compose declare the same name. */
     PACK_NAME_CONFLICT("pack_name_conflict"),
     /** Two configured packs declare the same {@code pack_id}. */
     PACK_DUPLICATE_ID("pack_duplicate_id"),
-    /** Two sibling packs change or define one artifact and no pack of the compose declares an {@code overrides} edge settling the sibling conflict. */
+    /** Holders, or changers, of one artifact that none builds on all of and no counting settlement settles; a holder that redefines a copy it builds on without a replacement entry; or an {@code overrides} entry that cannot stand (ADR-0095). */
     PACK_SIBLING_CONFLICT("pack_sibling_conflict"),
     /** A reference that resolves only in another pack is written bare rather than pack-qualified. */
     PACK_REFERENCE_UNQUALIFIED("pack_reference_unqualified"),

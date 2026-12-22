@@ -38,7 +38,7 @@ class CompanionFilesTest {
 
     private static final PackDirectory PACK_DIRECTORY = PackDirectory.of(PACK);
     private static final String PACK_YAML =
-            "pack_id: 01ARWG13C0000000000000000P\npack_version: 1.0.0\nname: p\npack_level: org\n";
+            "schema_version: \"2.0\"\npack_id: 01ARWG13C0000000000000000P\npack_version: 1.0.0\nname: p\npack_level: org\n";
 
     @TempDir
     Path root;

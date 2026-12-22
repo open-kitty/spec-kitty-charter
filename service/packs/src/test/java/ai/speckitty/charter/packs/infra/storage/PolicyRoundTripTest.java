@@ -30,7 +30,7 @@ import org.junit.jupiter.api.io.TempDir;
 class PolicyRoundTripTest {
 
     private static final String PACK_YAML =
-            "pack_id: 01M60H1A0000000000000000PQ\npack_version: 0.1.0\nname: qa\npack_level: project\n";
+            "schema_version: \"2.0\"\npack_id: 01M60H1A0000000000000000PQ\npack_version: 0.1.0\nname: qa\npack_level: project\n";
     private static final String NAMES_POLICY = "mutability_policy: policy.yaml\n";
     private static final String POLICY = """
             schema_version: 1

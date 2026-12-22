@@ -117,7 +117,7 @@ class ResolverCostBoundTest {
                             "1.0.0",
                             Optional.empty(),
                             "pack-" + index,
-                            Optional.of(level),
+                            Optional.of(level.token()),
                             Optional.empty(),
                             PackPaths.none(),
                             dependencies)));

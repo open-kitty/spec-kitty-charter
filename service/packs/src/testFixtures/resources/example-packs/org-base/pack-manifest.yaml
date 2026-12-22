@@ -1,6 +1,6 @@
 # The org-base pack's generated manifest (ADR-0042, #110): its constituents and presets, each with its content hash.
 schema_version: '1.0'
-manifest_hash: c387175e9595e5cf6ee072591a4f9677412f6485ae68841087a10adcd77ba46c
+manifest_hash: 383770f39d65bdca3d7853862eb1c94259901a04725112cecbe6c8f83b0e99cc
 constituents:
 - kind: agent_profile
   id: human-operator
@@ -83,6 +83,9 @@ constituents:
   path: tactics/reasons-canvas-review.tactic.yaml
   content_hash: 9619c4c061be970eba39e370732951f50dd8c919df49d8eef8edd82b9fbbebab
 presets:
+- id: minimal
+  path: presets/minimal.yaml
+  content_hash: b965fdcc250ad3ff3c9efb61916f25abb698d994622ba740a3f66d3113c8ffc5
 - id: model-routing
   path: presets/model-routing.yaml
   content_hash: fcf1ad0b61f7e18fc544ba3c3920982dc3d4794098c11863fba2c20893bce4c8

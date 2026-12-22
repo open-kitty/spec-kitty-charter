@@ -39,7 +39,7 @@ class SpecialEntriesTest {
     private static final String PACK = "qa";
 
     private static final String DESCRIPTOR =
-            "pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n";
+            "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n";
 
     /** The one wording of a special file's refusal, after its path. */
     private static final String SPECIAL =

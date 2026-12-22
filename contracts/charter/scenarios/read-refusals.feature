@@ -15,6 +15,7 @@ Feature: The reads answer each refusal and each conditional answer they declare
   Background:
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null

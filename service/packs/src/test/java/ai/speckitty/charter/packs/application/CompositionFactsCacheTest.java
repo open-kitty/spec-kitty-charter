@@ -394,7 +394,7 @@ class CompositionFactsCacheTest {
         Path pack = Files.createDirectories(host.resolve("alpha").resolve("directives"));
         Files.writeString(
                 host.resolve("alpha").resolve("pack.yaml"),
-                "pack_id: 01M5DEH8ASSETREG1STRAT10N0\npack_version: 0.1.0\nname: pack-a\npack_level: org\n",
+                "schema_version: \"2.0\"\npack_id: 01M5DEH8ASSETREG1STRAT10N0\npack_version: 0.1.0\nname: pack-a\npack_level: org\n",
                 StandardCharsets.UTF_8);
         Path before = pack.resolve("A.directive.yaml");
         Files.writeString(before, "id: A\n", StandardCharsets.UTF_8);

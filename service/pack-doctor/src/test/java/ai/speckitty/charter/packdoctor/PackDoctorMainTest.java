@@ -107,6 +107,7 @@ class PackDoctorMainTest {
         Files.createDirectories(beta.resolve("directives"));
         Files.createDirectories(beta.resolve("drg"));
         Files.writeString(beta.resolve("pack.yaml"), """
+                schema_version: "2.0"
                 pack_id: 01M4P01D5TWB5FKZGNNQG3943S
                 pack_version: 1.0.0
                 parent_pack: null
@@ -124,6 +125,7 @@ class PackDoctorMainTest {
         Files.createDirectories(alpha.resolve("directives"));
         Files.createDirectories(alpha.resolve("drg"));
         Files.writeString(alpha.resolve("pack.yaml"), """
+                schema_version: "2.0"
                 pack_id: 01M4P01D5TWB5FKZGNNQG3943R
                 pack_version: 1.0.0
                 parent_pack: null
@@ -192,6 +194,7 @@ class PackDoctorMainTest {
             Files.createDirectories(base.resolve(dir));
         }
         Files.writeString(base.resolve("pack.yaml"), """
+                schema_version: "2.0"
                 pack_id: 01M4P01D5TWB5FKZGNNQG3943S
                 pack_version: 1.0.0
                 parent_pack: null
@@ -220,6 +223,7 @@ class PackDoctorMainTest {
         Files.createDirectories(org.resolve("agent_profiles"));
         Files.createDirectories(org.resolve("drg"));
         Files.writeString(org.resolve("pack.yaml"), """
+                schema_version: "2.0"
                 pack_id: 01M4P01D5TWB5FKZGNNQG3943R
                 pack_version: 1.0.0
                 parent_pack: null

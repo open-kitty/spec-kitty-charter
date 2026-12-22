@@ -16,6 +16,7 @@ Feature: The per-kind routes are gone, with no alias
   Background:
     Given the org pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
       pack_version: 1.0.0
       parent_pack: null

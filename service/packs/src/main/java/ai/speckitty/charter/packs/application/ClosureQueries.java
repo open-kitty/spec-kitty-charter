@@ -10,6 +10,7 @@ import ai.speckitty.charter.kernel.domain.PackUlid;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.packs.domain.ConfiguredPack;
+import ai.speckitty.charter.packs.domain.LayerMerge;
 import ai.speckitty.charter.packs.domain.Pack;
 import ai.speckitty.charter.packs.domain.PackCatalogRepository;
 import ai.speckitty.charter.packs.domain.PackCompanionFiles;
@@ -20,10 +21,10 @@ import ai.speckitty.charter.packs.domain.Payload;
 import ai.speckitty.charter.packs.domain.PerPackPolicy;
 import ai.speckitty.charter.packs.domain.Preset;
 import ai.speckitty.charter.packs.domain.ProfileEnhancementGateway;
-import ai.speckitty.charter.packs.domain.RequiredFloor;
 import ai.speckitty.charter.packs.domain.ScopedPolicies;
 import ai.speckitty.charter.packs.domain.StepHolding;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -48,7 +49,7 @@ import org.springframework.stereotype.Service;
 public final class ClosureQueries {
 
     private static final String STALE = "The packs changed while the closure was read; read it again.";
-    private static final String CLOSURE_DOMAIN = "charter-closure/v1";
+    private static final String CLOSURE_DOMAIN = "charter-closure/v2";
 
     /** How many times a stale read is tried again (research R-lock); after that {@code stale_input} is the answer. */
     private static final int RETRIES = 3;
@@ -312,16 +313,17 @@ public final class ClosureQueries {
     }
 
     /**
-     * The digest of the packs IN the closure: each pack's configured id and level in closure order, then the digest of
-     * each of those packs' files alone, in the same order. A configured pack outside the closure is not in it, so it
-     * leaves the digest as it is. The closure order is the compose's (level, then pack id, dependencies first), never
-     * the order the packs are configured in, and each pack's files are digested on their own in that order, so the
-     * digest, and every effective read's tag over it, is the same however the packs are configured (NFR-001, NFR-004).
+     * The digest of the packs IN the closure ({@code charter-closure/v2}): each pack's configured id in closure order,
+     * then the digest of each of those packs' files alone, in the same order. A configured pack outside the closure is
+     * not in it, so it leaves the digest as it is. The closure order is the compose's (dependencies first, ties by
+     * configured id), never the order the packs are configured in, and each pack's files are digested on their own in
+     * that order, so the digest, and every effective read's tag over it, is the same however the packs are configured
+     * (NFR-001, NFR-004). A pack's {@code pack_level} label has no input of its own: it reaches the digest only as part
+     * of the pack's {@code pack.yaml} content (DC-25).
      */
     private String closureFingerprint(List<PackUnderResolution> packs) {
         Fingerprint digest = Fingerprint.sha256().add(CLOSURE_DOMAIN);
-        packs.forEach(pack -> digest.add(pack.configured().id().value())
-                .add(pack.configured().level().token()));
+        packs.forEach(pack -> digest.add(pack.configured().id().value()));
         packs.forEach(pack ->
                 digest.add(read.fingerprintOf(List.of(pack.configured().id().value()))));
         return digest.value();
@@ -350,15 +352,14 @@ public final class ClosureQueries {
         heldOf(packs, heldIds, holderOf);
         List<PackUlid> closurePackIds =
                 packs.stream().map(PackUnderResolution::descriptorId).toList();
-        List<ClosureView.HeldPreset> presets = winningPresets(composed);
         return new ClosureView(
                 OfferingReadService.entriesOf(packs),
                 heldIds,
                 holderOf,
-                RequiredFloor.of(byHolder(closurePackIds, presets), holderOf.keySet()),
+                LayerMerge.floorOf(packs, composed.facts()),
                 policyOf(composed),
                 closurePackIds,
-                presets,
+                winningPresets(composed),
                 parentsOf(packs),
                 fingerprint,
                 EdgeIndex.of(packs, composed.facts()),
@@ -475,32 +476,35 @@ public final class ClosureQueries {
     }
 
     /**
-     * The closure's presets, each id once, de-duplicated once: when two packs hold one preset id, the last holder in
-     * merge order wins (ADR-0053 d6). The compose has refused two packs of one level that hold one id unless one
-     * extends the other, so the last holder is a pack of a nearer level or a child, which merges after its parent.
-     * The list is in first-seen order of the ids.
+     * The closure's presets, each id once with the copy whose selection applies: the copy of the holder that builds on
+     * every other holder of the id (ruling B, DC-7; design section 6), as the layer merge applies it
+     * ({@link LayerMerge}). The compose has refused a holder that replaces a copy without a preset replacement entry,
+     * and two holders of which neither builds on the other, so every id the compose let through has that one holder;
+     * an id without it has no copy applied, as in the merge. The list is in first-seen order of the ids.
      */
     private static List<ClosureView.HeldPreset> winningPresets(OfferingReadService.ComposedClosure composed) {
-        Map<String, ClosureView.HeldPreset> byId = new LinkedHashMap<>();
+        Map<String, PackUnderResolution> byPackId = new HashMap<>();
+        composed.packs().forEach(pack -> byPackId.putIfAbsent(pack.descriptor().packId(), pack));
+        Map<String, Map<PackUnderResolution, Preset>> copies = new LinkedHashMap<>();
         for (PackUnderResolution pack : composed.packs()) {
             for (Preset preset : composed.factsOf(pack).presets()) {
-                byId.put(preset.id(), new ClosureView.HeldPreset(preset, pack.descriptorId()));
+                copies.computeIfAbsent(preset.id(), ignored -> new LinkedHashMap<>())
+                        .putIfAbsent(pack, preset);
             }
         }
-        return List.copyOf(byId.values());
-    }
-
-    /** The winning presets regrouped by holder, in closure order, as the floor reads them: only winners require. */
-    private static List<Map.Entry<String, List<Preset>>> byHolder(
-            List<PackUlid> closurePackIds, List<ClosureView.HeldPreset> presets) {
-        return closurePackIds.stream()
-                .map(packId -> Map.entry(
-                        packId.value(),
-                        presets.stream()
-                                .filter(held -> held.descriptorPackId().equals(packId))
-                                .map(ClosureView.HeldPreset::preset)
-                                .toList()))
-                .toList();
+        List<ClosureView.HeldPreset> presets = new ArrayList<>();
+        copies.values().forEach(byHolder -> {
+            List<Map.Entry<PackUnderResolution, Preset>> winners = byHolder.entrySet().stream()
+                    .filter(holder -> byHolder.keySet().stream()
+                            .noneMatch(other -> ClosureView.buildsOn(other, holder.getKey(), byPackId)))
+                    .toList();
+            if (winners.size() == 1) {
+                Map.Entry<PackUnderResolution, Preset> winner = winners.getFirst();
+                presets.add(new ClosureView.HeldPreset(
+                        winner.getValue(), winner.getKey().descriptorId()));
+            }
+        });
+        return List.copyOf(presets);
     }
 
     /** Each closure pack's {@code parent_pack}, by descriptor {@code pack_id}, from the descriptors already read. */

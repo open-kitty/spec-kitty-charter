@@ -46,7 +46,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 class PackDocumentRoundTripTest {
 
     private static final String PACK_YAML =
-            "pack_id: 01M65MBWPACKD0CVMENT000000\npack_version: 0.1.0\nname: documented\npack_level: project\n";
+            "schema_version: \"2.0\"\npack_id: 01M65MBWPACKD0CVMENT000000\npack_version: 0.1.0\nname: documented\npack_level: project\n";
 
     private static final String WITH_FRONTMATTER = """
             ---

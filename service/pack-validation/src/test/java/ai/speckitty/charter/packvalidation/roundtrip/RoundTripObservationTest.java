@@ -281,7 +281,7 @@ class RoundTripObservationTest {
         @Test
         void anUnmodelledKindAndAnUnpairedFileAreViolationsWithTheirCodes() {
             PackRoundTripResult result = new PackRoundTripResult(
-                    new TreeMap<>(Map.of("pack.yaml", "pack-descriptor", "drg/fragment.yaml", "org-fragment")),
+                    new TreeMap<>(Map.of("pack.yaml", "pack-descriptor", "drg/fragment.yaml", "drg-fragment")),
                     new TreeMap<>(),
                     Set.of("pack-descriptor"),
                     new TreeMap<>(green.outcomes()),
@@ -295,7 +295,7 @@ class RoundTripObservationTest {
                             tuple(
                                     WholePackRoundTripRule.RED,
                                     Location.in("drg/fragment.yaml"),
-                                    "UNEXPECTED_RED drg/fragment.yaml (org-fragment): no adapter models kind org-fragment"),
+                                    "UNEXPECTED_RED drg/fragment.yaml (drg-fragment): no adapter models kind drg-fragment"),
                             tuple(
                                     WholePackRoundTripRule.UNPAIRED,
                                     Location.in("extra.yaml"),

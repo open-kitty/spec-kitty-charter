@@ -47,6 +47,7 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
   Background:
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -119,6 +120,7 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
       """
     And the project pack "proj" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -168,6 +170,7 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
       """
     And the org pack "elsewhere" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
@@ -877,6 +880,7 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
   Scenario: A step's substeps are served under the activation, each held candidate linked to its read there
     Given the org pack "sdebase" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7B19K0000000000000SDF01
       pack_version: 1.0.0
       parent_pack: null
@@ -895,6 +899,7 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
       """
     And the org pack "sdeext" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7B19K0000000000000SDF02
       pack_version: 1.0.0
       parent_pack: null

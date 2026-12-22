@@ -142,6 +142,7 @@ public class ProfileSteps {
         String packId = String.format("01M7DFBF%018d", descriptors.size() + 1);
         descriptors.put(pack, packId);
         StringBuilder descriptor = new StringBuilder()
+                .append("schema_version: \"2.0\"\n")
                 .append("pack_id: ")
                 .append(packId)
                 .append('\n')

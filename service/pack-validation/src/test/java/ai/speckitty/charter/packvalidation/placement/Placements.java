@@ -35,7 +35,12 @@ final class Placements {
         return new FileRead.Read<>(
                 "pack.yaml",
                 new PackDescriptor(
-                        "01ARWG13C00000000000001ABC", "1.0.0", Optional.empty(), "qa", level, Optional.empty()));
+                        "01ARWG13C00000000000001ABC",
+                        "1.0.0",
+                        Optional.empty(),
+                        "qa",
+                        level.map(PackLevel::token),
+                        Optional.empty()));
     }
 
     static Placement of(

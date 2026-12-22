@@ -37,6 +37,7 @@ Feature: An agent profile is read under an activation, with its governance and t
   Background:
     Given the built-in pack "built-in" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000FG
       pack_version: 1.0.0
       parent_pack: null
@@ -352,6 +353,7 @@ Feature: An agent profile is read under an activation, with its governance and t
     out of force and no enhancer, it is answered as the project pack stores it.
     Given the project pack "house" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
