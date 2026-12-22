@@ -109,11 +109,12 @@ transitions. Planted fixtures for each refusal are refused.
 
 1. **Given** a step with `transitions: [{to: investigate, event: more-evidence-needed, guard: [...]}, {to:
    publish-findings}]`, **When** registered, **Then** it is accepted and served with both transitions.
-2. **Given** a step with no `transitions`, **When** served, **Then** the read leaves its progression implicit or states
-   the implicit next step, as the contract defines; the semantics are "to the next step, the last to `end`".
+2. **Given** a step with no `transitions`, **When** served, **Then** the read states its implicit transition to the
+   next step (the last to `end`), marked implicit, so that every step's outgoing transitions are explicit in the
+   answer.
 3. **Given** a transition to a step id the mission type does not declare (and that is not `end`), a step named `end`,
-   two transitions of one step with the same event, or a transition guard that does not resolve, **When** registered,
-   **Then** it is refused.
+   or a transition guard that does not resolve, **When** registered, **Then** it is refused. Two transitions of one
+   step on the same event are not refused: a guard-selected branch is a legitimate form (ADR-0050 decision 10).
 4. **Given** an `on_demand_steps` entry with `transitions`, **When** registered, **Then** it is refused (ADR-0050
    decision 11).
 
@@ -184,8 +185,8 @@ three materially different definitions and compare each answer with its authored
 | ID | Requirement | Source |
 |---|---|---|
 | FR-001 | The packs contract's mission type accepts an optional top-level `work_package_lifecycle` with a required `lifecycle` reference and an optional `add_guards` list of `{transition: {from, to}, guard: [GuardEntry]}` | ADR-0089 d1, d6 |
-| FR-002 | A step (not an on-demand step) accepts an optional `work_package_moves` list of `{transition: {from, to}}` and an optional `completes_when: {work_packages_in: [state, ...]}` | ADR-0089 d4, d5 |
-| FR-003 | A step (not an on-demand step) accepts an optional `transitions` list of `{to, event?, guard?}`; `to` is a step id of the type or the reserved `end`; `guard` is a list of GuardEntry | ADR-0050 d8–11, d12 as amended |
+| FR-002 | A step, on-demand steps included, accepts an optional `work_package_moves` list of `{transition: {from, to}}` and an optional `completes_when: {work_packages_in: [state, ...]}` | ADR-0089 d4, d5 |
+| FR-003 | A step of `steps` (an on-demand step declares none, ADR-0050 d11) accepts an optional `transitions` list of `{to, event?, guard?}`; `to` is a step id of the type or the reserved `end`; `guard` is a list of GuardEntry | ADR-0050 d8–11, d12 as amended |
 | FR-004 | A step enhancement accepts an optional `add_lifecycle_guards` with the `add_guards` entry shape; an enhancement must add something, so it carries `prompt_fragments`, `add_lifecycle_guards` or both | ADR-0089 d6; #434; ADR-0066 |
 | FR-005 | Charter refuses each inconsistency ADR-0089 decision 7 lists, with refusal codes and locations, and refuses the Mission-level transition inconsistencies of FR-003 | ADR-0089 d7; ADR-0050 d8–11 |
 | FR-006 | Lifecycle and guard references may be qualified `<pack>::lifecycle:<id>` / `<pack>::guard:<id>` and resolve through the referring artifact's `depends_on` closure, with ADR-0053 decision 7's refusals; a lifecycle in another pack resolves its own guards in its own pack's closure | ADR-0089 d10 |
