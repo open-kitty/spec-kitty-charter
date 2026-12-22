@@ -2,8 +2,8 @@
 title: "ADR-0089: The mission type references its work-package lifecycle"
 description: "Accepted 2026-12-18. A mission type references its executable work-package lifecycle; steps declare the moves they perform and their completion over its states; submachine goes."
 doc_status: active
-updated: 2026-12-18T00:00:00Z
-decision_status: Accepted
+updated: 2026-12-22T00:00:00Z
+decision_status: 'Accepted, with Amendment 2026-12-22 (decisions 1 to 7, 10 and 12 built; decision 11 follows with the reads)'
 decision_date: '2026-12-18'
 type: ADR
 kind: ADR

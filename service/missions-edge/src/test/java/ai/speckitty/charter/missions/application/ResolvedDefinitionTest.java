@@ -206,4 +206,48 @@ class ResolvedDefinitionTest {
                         List.of()))
                 .isInstanceOf(ResolvedDefinition.Unresolved.class);
     }
+
+    @Test
+    @DisplayName("added guards that address no edge, a lifecycle other than the one named, or an enhancement on a type"
+            + " without a lifecycle are refused: no guard is dropped unseen")
+    void nothingTheDefinitionWritesIsDroppedUnseen() {
+        EnhancementGuards offEdge = new EnhancementGuards(
+                "gate",
+                "org",
+                List.of(new AddedGuards(new StateEdge("done", "planned"), List.of(entry("static-analysis")))));
+        assertThatThrownBy(() -> ResolvedDefinition.of(
+                        type(), "topic", Optional.of(Map.entry("foundation", WORK_PACKAGE)), GUARDS, List.of(offEdge)))
+                .isInstanceOf(ResolvedDefinition.Unresolved.class)
+                .hasMessageContaining("done -> planned");
+
+        Lifecycle other = new Lifecycle(
+                new LifecycleIdentifier("other"),
+                FOUNDATION,
+                "1.0",
+                "Other",
+                Optional.empty(),
+                "planned",
+                WORK_PACKAGE.states(),
+                WORK_PACKAGE.transitions());
+        assertThatThrownBy(() -> ResolvedDefinition.of(
+                        type(), "topic", Optional.of(Map.entry("foundation", other)), GUARDS, List.of()))
+                .isInstanceOf(ResolvedDefinition.Unresolved.class)
+                .hasMessageContaining("foundation::lifecycle:wp");
+
+        MissionType bare = MissionType.builder()
+                .id(new MissionTypeIdentifier("bare"))
+                .packId(new PackIdentifier("topic"))
+                .schemaVersion("1.0")
+                .title("Bare")
+                .description("A type without a lifecycle.")
+                .step(step("work", StepProgression.NONE))
+                .build();
+        EnhancementGuards onEdge = new EnhancementGuards(
+                "gate",
+                "org",
+                List.of(new AddedGuards(new StateEdge("doing", "done"), List.of(entry("static-analysis")))));
+        assertThatThrownBy(() -> ResolvedDefinition.of(bare, "topic", Optional.empty(), GUARDS, List.of(onEdge)))
+                .isInstanceOf(ResolvedDefinition.Unresolved.class)
+                .hasMessageContaining("names no work_package_lifecycle");
+    }
 }

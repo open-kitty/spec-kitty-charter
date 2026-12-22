@@ -19,6 +19,12 @@ while the major is 0 a minor may break and a patch may not, and a minor bump ove
 The work toward the next candidate (`0.1.0-rc.5`) or the final `0.1.0`, after the release candidate
 `0.1.0-rc.4`.
 
+### Breaking
+
+- **`end` is refused as a step id** (`mission-type.schema.json`, ADR-0050 decision 8): it names the end of the
+  Mission in a step's `transitions`. A mission type with a step or an on-demand step whose id is `end`, which earlier
+  releases accepted, is refused at registration: rename the step.
+
 ### Added
 
 The fields below can be authored and are validated (per pack and at composition), but no read serves them yet: the
@@ -43,8 +49,8 @@ declares them registers as before; a consumer sees no change until the reads lan
   12, answered by the Architect's ruling of 22 December 2026).
 - `lifecycle.schema.json` no longer describes a lifecycle as a step's submachine (ADR-0089).
 - **A lifecycle may name a guard of another pack** (`<pack>::guard:<id>`) in a pack of its `depends_on` closure,
-  judged when the packs compose (ADR-0089 decision 10); earlier releases refused it at registration. Nothing an earlier
-  release accepted is refused now: a pack registered with lifecycle or guard files needs no change.
+  judged when the packs compose (ADR-0089 decision 10); earlier releases refused it at registration. For lifecycle and
+  guard files, nothing an earlier release accepted is refused now: a pack registered with them needs no change.
 
 ## 0.1.0-rc.4
 

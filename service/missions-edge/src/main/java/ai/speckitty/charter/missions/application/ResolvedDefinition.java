@@ -9,12 +9,14 @@ import ai.speckitty.charter.missions.domain.LifecycleTransition;
 import ai.speckitty.charter.missions.domain.MissionStep;
 import ai.speckitty.charter.missions.domain.MissionType;
 import ai.speckitty.charter.missions.domain.StepTransition;
+import ai.speckitty.charter.missions.domain.WorkPackageLifecycle;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * The complete definition a governed executor interprets, as a mission-type read serves it (ADR-0089 decision 11):
@@ -277,7 +279,9 @@ public record ResolvedDefinition(
      * @param enhancements the step enhancements in force that add lifecycle guards, in enhancer order; empty on the
      *     pack read
      * @return the definition
-     * @throws Unresolved when a guard reference does not resolve, or the type names a lifecycle and none is given
+     * @throws Unresolved when a guard reference does not resolve, the type names a lifecycle and none is given or another
+     *     one is, an added-guards entry addresses no edge of the lifecycle, or an enhancement adds lifecycle guards to a
+     *     type that names no lifecycle
      */
     public static ResolvedDefinition of(
             MissionType type,
@@ -288,26 +292,55 @@ public record ResolvedDefinition(
         Objects.requireNonNull(type, "type");
         Objects.requireNonNull(typePack, "typePack");
         Map<String, ResolvedGuard> named = new LinkedHashMap<>();
-        Source fromType = new Source(SourceKind.MISSION_TYPE, typePack, type.localId());
-        Optional<ResolvedLifecycle> resolved = type.workPackageLifecycle().map(reference -> {
-            Map.Entry<String, Lifecycle> held = lifecycle.orElseThrow(() -> new Unresolved("the lifecycle "
-                    + reference.lifecycle().spelling() + " of mission type " + type.localId() + " does not resolve"));
-            List<Added> additions = new ArrayList<>();
-            reference.addGuards().forEach(added -> additions.add(new Added(added, typePack, fromType)));
-            enhancements.forEach(enhancement -> enhancement
-                    .added()
-                    .forEach(added -> additions.add(new Added(
-                            added,
-                            enhancement.pack(),
-                            new Source(SourceKind.STEP_ENHANCEMENT, enhancement.pack(), enhancement.id())))));
-            return new ResolvedLifecycle(
-                    reference.lifecycle().spelling(),
-                    held.getKey(),
-                    held.getValue(),
-                    transitions(held.getKey(), held.getValue(), additions, guards, named));
-        });
+        if (type.workPackageLifecycle().isEmpty() && !enhancements.isEmpty()) {
+            throw new Unresolved("an enhancement adds lifecycle guards to mission type " + type.localId()
+                    + ", which names no work_package_lifecycle");
+        }
+        Optional<ResolvedLifecycle> resolved = type.workPackageLifecycle()
+                .map(reference -> lifecycleOf(type, typePack, reference, lifecycle, guards, enhancements, named));
         return new ResolvedDefinition(
                 resolved, stepTransitions(type, typePack, guards, named), List.copyOf(named.values()));
+    }
+
+    /**
+     * The type's lifecycle, resolved: the one given must be the one referenced, and every added-guards entry, the type's
+     * and each enhancement's, must address an edge of it; one that addresses none would drop its guards unseen.
+     */
+    private static ResolvedLifecycle lifecycleOf(
+            MissionType type,
+            String typePack,
+            WorkPackageLifecycle reference,
+            Optional<Map.Entry<String, Lifecycle>> lifecycle,
+            GuardLookup guards,
+            List<EnhancementGuards> enhancements,
+            Map<String, ResolvedGuard> named) {
+        String spelling = reference.lifecycle().spelling();
+        Map.Entry<String, Lifecycle> held = lifecycle
+                .filter(given ->
+                        given.getValue().localId().equals(reference.lifecycle().id()))
+                .orElseThrow(() -> new Unresolved(
+                        "the lifecycle " + spelling + " of mission type " + type.localId() + " does not resolve"));
+        Source fromType = new Source(SourceKind.MISSION_TYPE, typePack, type.localId());
+        List<Added> additions = new ArrayList<>();
+        reference.addGuards().forEach(added -> additions.add(new Added(added, typePack, fromType)));
+        enhancements.forEach(enhancement -> enhancement
+                .added()
+                .forEach(added -> additions.add(new Added(
+                        added,
+                        enhancement.pack(),
+                        new Source(SourceKind.STEP_ENHANCEMENT, enhancement.pack(), enhancement.id())))));
+        Set<Added> placed = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        List<ResolvedTransition> transitions =
+                transitions(held.getKey(), held.getValue(), additions, placed, guards, named);
+        for (Added addition : additions) {
+            if (!placed.contains(addition)) {
+                throw new Unresolved("the guards " + addition.source().kind().token() + " "
+                        + addition.source().id()
+                        + " adds to " + addition.added().transition().describe() + " address no edge of the lifecycle "
+                        + spelling);
+            }
+        }
+        return new ResolvedLifecycle(spelling, held.getKey(), held.getValue(), transitions);
     }
 
     /** One added-guards entry with the pack that writes it and its source. */
@@ -318,6 +351,7 @@ public record ResolvedDefinition(
             String lifecyclePack,
             Lifecycle machine,
             List<Added> additions,
+            Set<Added> placed,
             GuardLookup guards,
             Map<String, ResolvedGuard> named) {
         Source own = new Source(SourceKind.LIFECYCLE, lifecyclePack, machine.localId());
@@ -329,6 +363,7 @@ public record ResolvedDefinition(
                 for (Added addition : additions) {
                     if (addition.added().transition().from().equals(from)
                             && addition.added().transition().to().equals(transition.to())) {
+                        placed.add(addition);
                         addition.added()
                                 .guards()
                                 .forEach(entry ->

@@ -31,3 +31,19 @@ The full `:packs` and `:pack-validation` suites are rerun after the fixes.
 
 The review found sound: the `"*"` expansion, every ADR-0089 decision 7 refusal with none invented, ADR-0050
 decisions 8–11, the round trip, the resolution of enhancement targets, and the removal-dependents claim.
+
+## Second pass, 22 Dec: the work after the review above
+
+An in-session subagent read the commits after the review above, read-only (the outcome, the resolver, the method
+splits and the docs). No HIGH. Each finding and what was done:
+
+- **MEDIUM: an added-guards entry that addresses no edge was dropped unseen**, and an enhancement on a type without a
+  lifecycle was ignored, so a blocking guard could vanish from the definition. Fixed: the resolver refuses both
+  (`Unresolved`, which the reads answer `pack_unreadable`), with a test.
+- **LOW: the packs CHANGELOG's "nothing an earlier release accepted is refused now" was too broad**: `end` as a step id is
+  refused now. Fixed: the sentence names lifecycle and guard files, and `### Breaking` records the `end` refusal.
+- **LOW: ADR-0089's front matter did not record its amendment.** Fixed.
+- **LOW: the resolver took the lifecycle it was given without checking it is the one referenced.** Fixed: another one is
+  refused, with a test.
+- **NIT: the outcome rule reports the keyword `const`.** No change: the mission type's cross-field rules report `const`
+  too, so a client sees one keyword for them.
