@@ -49,11 +49,26 @@ class ClosureViewPinnedVersionTest {
     /** Adds a pack in closure order (dependencies first) that holds the profile and replaces the copies named. */
     private ClosureViewPinnedVersionTest pack(
             String name, PackLevel level, List<String> dependsOn, String... replaces) {
-        String id = FixtureUlids.of(name);
         List<PackOverride> overrides = new ArrayList<>();
         for (String replaced : replaces) {
             overrides.add(new PackOverride.Replacement("agent_profile:" + PROFILE, FixtureUlids.of(replaced), "1.0.0"));
         }
+        return add(name, level, dependsOn, List.of("agent_profile:" + PROFILE), overrides);
+    }
+
+    /** Adds a pack that holds no copy of the profile and settles its contest for the member named. */
+    private ClosureViewPinnedVersionTest settler(String name, PackLevel level, List<String> dependsOn, String member) {
+        return add(
+                name,
+                level,
+                dependsOn,
+                List.of(),
+                List.of(new PackOverride.Settlement("agent_profile:" + PROFILE, FixtureUlids.of(member), "1.0.0")));
+    }
+
+    private ClosureViewPinnedVersionTest add(
+            String name, PackLevel level, List<String> dependsOn, List<String> held, List<PackOverride> overrides) {
+        String id = FixtureUlids.of(name);
         PackDescriptor descriptor = new PackDescriptor(
                 id,
                 "1.0.0",
@@ -66,7 +81,6 @@ class ClosureViewPinnedVersionTest {
                         .map(other -> new PackDependency(FixtureUlids.of(other), ">=0"))
                         .toList(),
                 overrides);
-        List<String> held = List.of("agent_profile:" + PROFILE);
         packs.add(new PackUnderResolution(
                 new ConfiguredPack(new PackIdentifier(name), level), descriptor, List.of(), held));
         MutabilityPolicySource policy = MutabilityPolicySource.empty();
@@ -90,7 +104,12 @@ class ClosureViewPinnedVersionTest {
                 new ClosureView.MergeInputs(packs, facts, new ClosureView.WinnerSource() {
                     @Override
                     public Optional<CharterArtifact> read(PackIdentifier pack, ArtifactKind kind, String id) {
-                        return Optional.of(copyOf(pack, kind, id));
+                        // A pack's own copy, when it holds one.
+                        return packs.stream()
+                                .filter(held -> held.configured().id().equals(pack))
+                                .filter(held -> held.referableArtifacts().contains(kind.token() + ":" + id))
+                                .findFirst()
+                                .map(held -> copyOf(pack, kind, id));
                     }
 
                     @Override
@@ -147,6 +166,40 @@ class ClosureViewPinnedVersionTest {
         assertThat(view.versionsWithin(ArtifactKind.AGENT_PROFILE, PROFILE, packs("absent")))
                 .as("none of the packs holds it")
                 .isEmpty();
+    }
+
+    @Test
+    void aContestThePinnersOwnClosureSettlesAnswersTheSettledCopyOnly() {
+        // pa and pb build on neither one another; the pinner builds on both, holds no copy and settles the contest.
+        pack("pa", PackLevel.PROJECT, List.of());
+        pack("pb", PackLevel.BUILT_IN, List.of());
+        settler("suspicious", PackLevel.ORG, List.of("pa", "pb"), "pb");
+        ClosureView view = view();
+
+        assertThat(holdersOf(view.versionsWithin(ArtifactKind.AGENT_PROFILE, PROFILE, packs("pa", "pb", "suspicious"))))
+                .as("the pinner's own settlement chose pb's copy, so pb's copy is its view: no false override")
+                .containsExactly("pb");
+        assertThat(view.heldWinner(ArtifactKind.AGENT_PROFILE, PROFILE))
+                .as("the merge settles the contest by the same function, so the pin read and the winner agree")
+                .get()
+                .extracting(MergedClosure.Winner::packId)
+                .isEqualTo(new PackIdentifier("pb"));
+    }
+
+    @Test
+    void aSettlementForTheOtherContestantAnswersThatCopyAndAPackOutsideThePinnersClosureSettlesNothing() {
+        pack("pa", PackLevel.PROJECT, List.of());
+        pack("pb", PackLevel.BUILT_IN, List.of());
+        settler("suspicious", PackLevel.ORG, List.of("pa", "pb"), "pa");
+        settler("outside", PackLevel.ORG, List.of("pa", "pb"), "pb");
+        ClosureView view = view();
+
+        assertThat(holdersOf(view.versionsWithin(ArtifactKind.AGENT_PROFILE, PROFILE, packs("pa", "pb", "suspicious"))))
+                .as("the pinner settles for pa; outside's settlement is not in the pinner's closure")
+                .containsExactly("pa");
+        assertThat(holdersOf(view.versionsWithin(ArtifactKind.AGENT_PROFILE, PROFILE, packs("pa", "pb"))))
+                .as("no settlement among the packs: every contestant's copy, erring toward refusal")
+                .containsExactly("pa", "pb");
     }
 
     private static CharterArtifact copyOf(PackIdentifier pack, ArtifactKind kind, String id) {

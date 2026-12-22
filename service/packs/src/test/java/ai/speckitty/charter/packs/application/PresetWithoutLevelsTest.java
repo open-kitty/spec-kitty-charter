@@ -28,6 +28,7 @@ import ai.speckitty.charter.packs.fixtures.FixtureUlids;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -146,6 +147,38 @@ class PresetWithoutLevelsTest {
                 .as("the copy of the holder that builds on the other applies (DC-7)")
                 .isEqualTo(new ClosureView.HeldPreset(DEPENDENT_TEAM, FixtureUlids.ulid("dependent")));
         assertThat(view.heldPresets()).as("each preset id once").hasSize(1);
+        assertTheQueryAndTheMergePickOneCopy(view);
+    }
+
+    /**
+     * The query's preset winner ({@code ClosureQueries.winningPresets} over {@code ClosureView.buildsOn}) is the merge's
+     * ({@code LayerMerge.mergedPresets} over {@code BuildsOn.maximal}): the same copy and holder for every id.
+     */
+    private static void assertTheQueryAndTheMergePickOneCopy(ClosureView view) {
+        Map<String, ClosureView.HeldPreset> merged = new LinkedHashMap<>();
+        view.merged()
+                .closure()
+                .presets()
+                .forEach((id, preset) ->
+                        merged.put(id, new ClosureView.HeldPreset(preset.preset(), preset.descriptorPackId())));
+        assertThat(view.presets()).as("parity with the layer merge").isEqualTo(merged);
+    }
+
+    @Test
+    void aChainOfThreeHoldersAppliesTheCopyOfTheOneThatBuildsOnBothAsTheMergeDoes() {
+        Preset middle = new Preset("team", "the middle copy", Map.of());
+        pack("base", PackLevel.PROJECT, descriptor("base", List.of()), BASE_TEAM);
+        pack("middle", PackLevel.BUILT_IN, descriptor("middle", List.of("base"), replacesTeamOf("base")), middle);
+        pack("top", PackLevel.ORG, descriptor("top", List.of("middle"), replacesTeamOf("middle")), DEPENDENT_TEAM);
+
+        ClosureView view = snapshot("top");
+
+        assertThat(view.presets().get("team"))
+                .isEqualTo(new ClosureView.HeldPreset(DEPENDENT_TEAM, FixtureUlids.ulid("top")));
+        assertTheQueryAndTheMergePickOneCopy(view);
+        assertThat(view.isRequired(FROM_BASE))
+                .as("the bottom copy's must-have binds under two replacements")
+                .isTrue();
     }
 
     @Test

@@ -29,6 +29,7 @@ import ai.speckitty.charter.packs.domain.MutabilityLevel;
 import ai.speckitty.charter.packs.domain.NodeAttribution;
 import ai.speckitty.charter.packs.domain.PackCompanionFiles;
 import ai.speckitty.charter.packs.domain.PackCompositionFacts;
+import ai.speckitty.charter.packs.domain.PackCompositionResolver;
 import ai.speckitty.charter.packs.domain.PackCompositionResolver.PackUnderResolution;
 import ai.speckitty.charter.packs.domain.PackGraph;
 import ai.speckitty.charter.packs.domain.Payload;
@@ -1258,19 +1259,20 @@ public record ClosureView(
 
     /**
      * The versions of an artifact that some of the closure's packs hold among themselves, read from those packs' own
-     * copies (never from the merge's override records, which keep no record of a contest a settling pack settles): of
-     * the given packs that hold the artifact, the copies of the holders no other of them builds on, in closure order.
-     * Given a pack's own closure, it is that closure's dependency winner, so a copy of a pack that builds on the pack,
-     * or of a pack unrelated to it, never enters it. It is how a pack sees an artifact its own closure holds when
-     * another pack of this closure overrides it (#717: the version a pinning pack pinned). When neither of two holders
-     * of the pinner's own closure builds on the other, both copies are answered, and when one is human and one an
-     * agent the pinner counts as a human author and the pin read refuses: deliberately erring toward refusal.
+     * copies: of the given packs that hold the artifact, the copies of the holders no other of them builds on, in
+     * closure order, and of those, when there are several, the copy a counting settlement among the given packs names
+     * ({@link PackCompositionResolver#settle}, the one function the compose and the layer merge settle by). It is how a
+     * pack sees an artifact its own closure holds when another pack of this closure overrides it (#717: the version a
+     * pinning pack pinned): given the pack's own closure, a copy of a pack that builds on it, or of a pack unrelated to
+     * it, never enters it, and a contest its own closure settles answers the settled copy. A contest its own closure
+     * does not settle answers every contestant's copy, and when one is human and one an agent the pinner counts as a
+     * human author and the pin read refuses: deliberately erring toward refusal.
      *
      * @param kind the artifact's kind
      * @param id the artifact's id
      * @param packs the packs whose copies count
-     * @return the copies of the holders among the packs that no other holder among them builds on; empty when none of
-     *     them holds it
+     * @return the copy in force among the packs, or every contestant's copy when the packs leave the contest unsettled;
+     *     empty when none of them holds it
      */
     public List<CharterArtifact> versionsWithin(ArtifactKind kind, String id, Set<PackIdentifier> packs) {
         Objects.requireNonNull(kind, "kind");
@@ -1280,22 +1282,25 @@ public record ClosureView(
         mergeInputs()
                 .packs()
                 .forEach(pack -> byPackId.putIfAbsent(pack.descriptor().packId(), pack));
+        List<PackUnderResolution> within = mergeInputs().packs().stream()
+                .filter(pack -> packs.contains(pack.configured().id()))
+                .toList();
         Map<PackUnderResolution, CharterArtifact> copies = new LinkedHashMap<>();
-        for (PackUnderResolution pack : mergeInputs().packs()) {
-            if (packs.contains(pack.configured().id())) {
-                mergeInputs()
-                        .winners()
-                        .read(pack.configured().id(), kind, id)
-                        .ifPresent(copy -> copies.putIfAbsent(pack, copy));
-            }
+        for (PackUnderResolution pack : within) {
+            mergeInputs()
+                    .winners()
+                    .read(pack.configured().id(), kind, id)
+                    .ifPresent(copy -> copies.putIfAbsent(pack, copy));
         }
-        List<CharterArtifact> mostDerived = new ArrayList<>();
-        copies.forEach((holder, copy) -> {
-            if (copies.keySet().stream().noneMatch(other -> buildsOn(other, holder, byPackId))) {
-                mostDerived.add(copy);
-            }
-        });
-        return List.copyOf(mostDerived);
+        List<PackUnderResolution> contestants = copies.keySet().stream()
+                .filter(holder -> copies.keySet().stream().noneMatch(other -> buildsOn(other, holder, byPackId)))
+                .toList();
+        if (contestants.size() > 1
+                && PackCompositionResolver.settle(within, new Urn(NodeKind.of(kind), id).toString(), contestants)
+                        instanceof PackCompositionResolver.Settlement.Settled settled) {
+            return List.of(Objects.requireNonNull(copies.get(settled.winner()), "a contestant's copy"));
+        }
+        return contestants.stream().map(copies::get).filter(Objects::nonNull).toList();
     }
 
     /**
