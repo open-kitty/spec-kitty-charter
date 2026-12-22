@@ -124,7 +124,7 @@
     },
     "WP04": {
       "actor": "claude",
-      "agent": "claude::java-jenny",
+      "agent": "claude::reviewer-renata",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
@@ -135,7 +135,8 @@
       "model": "__resolved_model_absent__",
       "notes": [
         "Lane-d 48de69426..a5603c591. PackLevel out of the charter contract and the reads (DC-23: OfferingPack.level an optional label); DC-14 overrider order via kernel DependencyOrder over MergedClosure.dependencies; listings by URN, fragments by closure order (DC-11); Breaking fragment. Unit suites, contracts:check, WireTokenParityTest, spotless, checkstyle green. :deployable 168 scenario reds = WP02's 152 + 16 level-text/level-order (allowed). Not done here, with reason: closure tag v2 and floor texts (WP03's code first), pack_level_mismatch/missing (parity with code WP07 retires), prompt-slot warning surfaces (size, ~30 files). Winner.level and OfferingEntry.level left only for ClosureView (WP03's file).",
-        "Cycle 1 folded at 84c924c5d (after merging the mission branch, a1d760ff5). MEDIUM-1: outOfForce DC-14 pinned in ProfileCandidatesTest (related and unrelated); probes buildsOn->false and reversed tie-break each red; InForceResolutionOverridersTest now fails without DependencyOrder's tie-break sort (8 overriders, hash order not URN order). LOW-1 label pattern; LOW-2 pack-level-token-spelling lint, fixture, README row and built-in exception retired, lintFixtures green; NIT-1/2 folded. NIT-3: glossary generated: stamp left stale, regenerated at the next site build. Unit suites, contracts:check, spotless, checkstyle green; :deployable 168 reds, identical set, none new."
+        "Cycle 1 folded at 84c924c5d (after merging the mission branch, a1d760ff5). MEDIUM-1: outOfForce DC-14 pinned in ProfileCandidatesTest (related and unrelated); probes buildsOn->false and reversed tie-break each red; InForceResolutionOverridersTest now fails without DependencyOrder's tie-break sort (8 overriders, hash order not URN order). LOW-1 label pattern; LOW-2 pack-level-token-spelling lint, fixture, README row and built-in exception retired, lintFixtures green; NIT-1/2 folded. NIT-3: glossary generated: stamp left stale, regenerated at the next site build. Unit suites, contracts:check, spotless, checkstyle green; :deployable 168 reds, identical set, none new.",
+        "Review cycle 2 passed (reviewer-renata). MEDIUM-1 fixed: two ProfileCandidatesTest tests pin outOfForce; probes buildsOn->false and reversed tie-break each turn one red; removing DependencyOrder's tie-break sort turns 3 InForceResolutionOverridersTest red (HashMap luck gone). LOW-1 pattern, LOW-2 lint retirement, NIT-1/2 verified; :contracts:check runs lintFixtures and lintContract green. Own :deployable run at 84c924c5d: 168 reds, identical to cycle 1; WP02's 152 a subset. NIT-3 left as ruled."
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
