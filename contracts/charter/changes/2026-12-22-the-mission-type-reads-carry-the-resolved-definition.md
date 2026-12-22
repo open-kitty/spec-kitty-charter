@@ -22,4 +22,8 @@
   `If-None-Match` with a 304 (#821), as the other effective reads do: the tag changes with the activation's revision
   and with any file of a pack of the activation's closure. Every refusal comes before the tag is compared.
 - Consumers: regenerate your client. The closed `MissionType` schema gains the required `guards`, so a client
-  generated from the previous contract fails to read it.
+  generated from the previous contract fails to read it. Serving the lifecycle content also needs packs whose
+  descriptors state `schema_version` "2.0" (Keystone S2; the Open Packs release that adopts it), so a consumer adopts
+  both the new client and those packs. A consumer that records the effective read records the new members only once
+  its intake reads them: Core's governed intake keeps a fixed list of fields and drops the rest until it adopts this
+  client (Crossroads Undertaking II).
