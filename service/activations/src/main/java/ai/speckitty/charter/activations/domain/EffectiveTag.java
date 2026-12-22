@@ -409,7 +409,8 @@ public record EffectiveTag(String token) {
         }
 
         private String normalized() {
-            return "missionType=" + missionType + member.map(name -> "\nmember=" + name).orElse("");
+            return "missionType=" + missionType
+                    + member.map(name -> "\nmember=" + name).orElse("");
         }
     }
 

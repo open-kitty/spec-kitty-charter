@@ -334,10 +334,7 @@ public final class EffectivePromptQuery {
      * @return the enhancers in force of the type's steps
      */
     public static List<LifecycleEnhancer> enhancersOfType(
-            String missionType,
-            MergedClosure merged,
-            Map<String, PackCompositionFacts> facts,
-            Predicate<Urn> inForce) {
+            String missionType, MergedClosure merged, Map<String, PackCompositionFacts> facts, Predicate<Urn> inForce) {
         Objects.requireNonNull(missionType, "missionType");
         Objects.requireNonNull(merged, "merged");
         Objects.requireNonNull(facts, "facts");

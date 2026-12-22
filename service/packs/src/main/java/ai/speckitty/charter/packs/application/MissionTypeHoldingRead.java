@@ -192,8 +192,8 @@ public final class MissionTypeHoldingRead {
     public Revised<Holding> revised(PackIdentifier pack, String missionTypeId) {
         Objects.requireNonNull(pack, "pack");
         Objects.requireNonNull(missionTypeId, "missionTypeId");
-        ConsistentRead.Verified<Revised<Held>> verified =
-                read.read(STALE, () -> new Revised<>(load(pack, missionTypeId, List.of()), revisions.currentRevision(pack)));
+        ConsistentRead.Verified<Revised<Held>> verified = read.read(
+                STALE, () -> new Revised<>(load(pack, missionTypeId, List.of()), revisions.currentRevision(pack)));
         Revised<Held> held = verified.value();
         return new Revised<>(holdingOf(held.value(), verified.fingerprint()), held.revision());
     }

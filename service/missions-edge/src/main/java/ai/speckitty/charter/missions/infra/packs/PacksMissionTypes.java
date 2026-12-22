@@ -58,10 +58,8 @@ public final class PacksMissionTypes implements PackMissionTypes {
     @Override
     public MissionTypeHolding holding(
             PackIdentifier pack, String missionTypeId, List<EnhancementInForce> enhancements) {
-        List<PackIdentifier> enhancing = enhancements.stream()
-                .map(EnhancementInForce::pack)
-                .distinct()
-                .toList();
+        List<PackIdentifier> enhancing =
+                enhancements.stream().map(EnhancementInForce::pack).distinct().toList();
         return holdingOf(reads.holding(pack, missionTypeId, enhancing), pack, missionTypeId, enhancements);
     }
 
@@ -104,19 +102,19 @@ public final class PacksMissionTypes implements PackMissionTypes {
      * serves no partial definition.
      */
     private static ResolvedDefinition definitionOf(
-            MissionType type,
-            MissionTypeHoldingRead.Holding held,
-            List<EnhancementInForce> enhancements,
-            String read) {
+            MissionType type, MissionTypeHoldingRead.Holding held, List<EnhancementInForce> enhancements, String read) {
         DefinitionScope scope = held.scope();
         String typePack = held.packName();
         Optional<Map.Entry<String, Lifecycle>> lifecycle = type.workPackageLifecycle()
                 .flatMap(named -> scope.find(
-                        typePack, named.lifecycle().pack(), ArtifactKind.LIFECYCLE, named.lifecycle().id()))
+                        typePack,
+                        named.lifecycle().pack(),
+                        ArtifactKind.LIFECYCLE,
+                        named.lifecycle().id()))
                 .map(found -> Map.entry(found.pack(), lifecycleOf(found.artifact(), read)));
-        ResolvedDefinition.GuardLookup guards = (writer, reference) -> scope.find(
-                        writer, reference.pack(), ArtifactKind.GUARD, reference.id())
-                .map(found -> new ResolvedDefinition.ResolvedGuard(found.pack(), guardOf(found, read)));
+        ResolvedDefinition.GuardLookup guards =
+                (writer, reference) -> scope.find(writer, reference.pack(), ArtifactKind.GUARD, reference.id())
+                        .map(found -> new ResolvedDefinition.ResolvedGuard(found.pack(), guardOf(found, read)));
         try {
             return ResolvedDefinition.of(
                     type,
@@ -146,8 +144,9 @@ public final class PacksMissionTypes implements PackMissionTypes {
      */
     private static GuardDefinition guardOf(DefinitionScope.Found found, String read) {
         if (!(found.artifact() instanceof Guard guard)) {
-            throw new IllegalStateException(read + " holds guard:" + found.artifact().localId() + " as a "
-                    + found.artifact().getClass().getName() + ", not a guard.");
+            throw new IllegalStateException(
+                    read + " holds guard:" + found.artifact().localId() + " as a "
+                            + found.artifact().getClass().getName() + ", not a guard.");
         }
         Optional<String> asset = guard.implementation() instanceof GuardImplementation.AssetBacked backed
                         && backed.pack().map(found.pack()::equals).orElse(true)

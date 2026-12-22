@@ -854,7 +854,10 @@ public record ClosureView(
         Objects.requireNonNull(missionType, "missionType");
         Objects.requireNonNull(states, "states");
         Map<PackIdentifier, String> names = new LinkedHashMap<>();
-        mergeInputs.packs().forEach(pack -> names.putIfAbsent(pack.configured().id(), pack.descriptor().name()));
+        mergeInputs
+                .packs()
+                .forEach(pack -> names.putIfAbsent(
+                        pack.configured().id(), pack.descriptor().name()));
         List<LifecycleEnhancement> found = new ArrayList<>();
         for (EffectivePromptQuery.LifecycleEnhancer enhancer : EffectivePromptQuery.enhancersOfType(
                 missionType,
@@ -872,8 +875,9 @@ public record ClosureView(
                     .ifPresent(enhancement -> found.add(new LifecycleEnhancement(
                             enhancer.packId(),
                             Optional.ofNullable(names.get(enhancer.packId()))
-                                    .orElseThrow(() -> new IllegalStateException("pack " + enhancer.packId().value()
-                                            + " wins in the merge but is not a pack of the closure")),
+                                    .orElseThrow(() -> new IllegalStateException(
+                                            "pack " + enhancer.packId().value()
+                                                    + " wins in the merge but is not a pack of the closure")),
                             enhancement)));
         }
         return List.copyOf(found);

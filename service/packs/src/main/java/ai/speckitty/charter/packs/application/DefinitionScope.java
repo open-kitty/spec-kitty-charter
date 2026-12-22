@@ -52,7 +52,8 @@ public record DefinitionScope(Map<String, Member> members) {
      * @param lifecycles the lifecycles it holds
      * @param guards the guards it holds
      */
-    public record Member(String name, Set<String> reaches, List<CharterArtifact> lifecycles, List<CharterArtifact> guards) {
+    public record Member(
+            String name, Set<String> reaches, List<CharterArtifact> lifecycles, List<CharterArtifact> guards) {
 
         /**
          * A member, its collections copied.

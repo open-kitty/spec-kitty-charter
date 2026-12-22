@@ -67,8 +67,7 @@ class EffectiveMissionTypeReadServiceTest {
     };
     private final PackMissionTypes packs = new PackMissionTypes() {
         @Override
-        public MissionTypeHolding holding(
-                PackIdentifier pack, String type, List<EnhancementInForce> enhancements) {
+        public MissionTypeHolding holding(PackIdentifier pack, String type, List<EnhancementInForce> enhancements) {
             asked.add(pack.value() + ":" + type);
             packRefusal
                     .or(() -> pack.equals(MAIN) ? placeRefusal : Optional.empty())
@@ -178,7 +177,8 @@ class EffectiveMissionTypeReadServiceTest {
 
     @Test
     void aSkeletonIsTheHoldingPacks() {
-        Fingerprinted<SkeletonView> skeleton = reads.skeleton("a-1", "software-dev", "spec.md").read();
+        Fingerprinted<SkeletonView> skeleton =
+                reads.skeleton("a-1", "software-dev", "spec.md").read();
 
         assertThat(skeleton.value().content()).isEqualTo("# Spec\n");
         assertThat(skeleton.value().path()).isEqualTo("templates/spec.md");

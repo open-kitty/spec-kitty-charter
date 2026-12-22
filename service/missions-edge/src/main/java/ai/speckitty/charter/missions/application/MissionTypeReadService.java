@@ -132,9 +132,8 @@ public final class MissionTypeReadService {
                         files.guidelines().map(file -> utf8(file, read)),
                         outputs,
                         holding.held(),
-                        inSequence.map(found -> holding.definition()
-                                .stepTransitions()
-                                .getOrDefault(found.id(), List.of()))),
+                        inSequence.map(
+                                found -> holding.definition().stepTransitions().getOrDefault(found.id(), List.of()))),
                 holding.fingerprint());
     }
 

@@ -1,11 +1,10 @@
 package ai.speckitty.charter.missions.infra.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import ai.speckitty.charter.missions.application.MissionRead;
-import ai.speckitty.charter.missions.application.EnhancementInForce;
 import static org.hamcrest.Matchers.contains;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.head;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -20,6 +19,8 @@ import ai.speckitty.charter.missions.application.ActivationMissionTypes;
 import ai.speckitty.charter.missions.application.EffectiveMissionType;
 import ai.speckitty.charter.missions.application.EffectiveMissionTypeReadService;
 import ai.speckitty.charter.missions.application.EffectiveStepPlace;
+import ai.speckitty.charter.missions.application.EnhancementInForce;
+import ai.speckitty.charter.missions.application.MissionRead;
 import ai.speckitty.charter.missions.application.MissionTypeHolding;
 import ai.speckitty.charter.missions.application.PackMissionTypes;
 import ai.speckitty.charter.missions.application.PackRead;
@@ -69,7 +70,8 @@ class EffectiveMissionTypesControllerTest {
                                                     FINGERPRINT,
                                                     Set.of(),
                                                     List.of(),
-                                                    "sha256:" + read.kind() + read.member().orElse(""));
+                                                    "sha256:" + read.kind()
+                                                            + read.member().orElse(""));
                                         }
 
                                         @Override
@@ -86,7 +88,9 @@ class EffectiveMissionTypesControllerTest {
                                     new PackMissionTypes() {
                                         @Override
                                         public MissionTypeHolding holding(
-                                                PackIdentifier pack, String type, List<EnhancementInForce> enhancements) {
+                                                PackIdentifier pack,
+                                                String type,
+                                                List<EnhancementInForce> enhancements) {
                                             return pack.value().equals("main")
                                                     ? EffectiveMissionTypesControllerTest.replaced()
                                                     : EffectiveMissionTypesControllerTest.holding();
@@ -118,22 +122,28 @@ class EffectiveMissionTypesControllerTest {
     }
 
     @Test
-    void aConditionalOrHeadRequestReachesTheLiteralPathsTooSoNoGenericTagCanAnswerThem() throws Exception {
-        for (String path : List.of("/api/v1/activations/a-1/artifacts/mission_type/software-dev")) {
-            mvc.perform(get(path).header("If-None-Match", "*"))
-                    .andExpect(status().isOk())
-                    // the holding pack's revision is at hand, yet an activation read never answers it (C-002)
-                    .andExpect(header().doesNotExist("ETag"))
-                    .andExpect(jsonPath("$.generic").doesNotExist());
-            mvc.perform(head(path)).andExpect(status().isOk()).andExpect(header().doesNotExist("ETag"));
-        }
+    void aConditionalOrHeadRequestReachesTheLiteralPathsAndTheirOwnTagAnswersIt() throws Exception {
+        String path = "/api/v1/activations/a-1/artifacts/mission_type/software-dev";
+        // #821: the read's own effective tag, compared once the read has judged its refusals
+        mvc.perform(get(path).header("If-None-Match", "*"))
+                .andExpect(status().isNotModified())
+                .andExpect(header().string("ETag", "\"sha256:TYPE\""))
+                .andExpect(content().string(""));
+        mvc.perform(get(path).header("If-None-Match", "\"sha256:TYPE\"")).andExpect(status().isNotModified());
+        mvc.perform(get(path).header("If-None-Match", "\"sha256:other\""))
+                .andExpect(status().isOk())
+                .andExpect(header().string("ETag", "\"sha256:TYPE\""))
+                .andExpect(jsonPath("$.generic").doesNotExist());
+        mvc.perform(head(path)).andExpect(status().isOk()).andExpect(header().string("ETag", "\"sha256:TYPE\""));
+        mvc.perform(get(path + "/steps/specify").header("If-None-Match", "\"sha256:STEPspecify\""))
+                .andExpect(status().isNotModified());
     }
 
     @Test
     void theMissionTypeNamesItsHoldingPackLinksItsPackReadAndKeepsEveryOtherLinkUnderTheActivation() throws Exception {
         mvc.perform(get("/api/v1/activations/a-1/artifacts/mission_type/software-dev"))
                 .andExpect(header().string(HeaderNames.SOURCE_FINGERPRINT, FINGERPRINT))
-                .andExpect(header().doesNotExist("ETag"))
+                .andExpect(header().string("ETag", "\"sha256:TYPE\""))
                 .andExpect(jsonPath("$.packId").value("proj"))
                 .andExpect(jsonPath("$._links.self.href")
                         .value("/api/v1/activations/a-1/artifacts/mission_type/software-dev"))
@@ -171,7 +181,7 @@ class EffectiveMissionTypesControllerTest {
         mvc.perform(get("/api/v1/activations/a-1/artifacts/mission_type/software-dev/steps/specify"))
                 .andExpect(status().isOk())
                 .andExpect(header().string(HeaderNames.SOURCE_FINGERPRINT, FINGERPRINT))
-                .andExpect(header().doesNotExist("ETag"))
+                .andExpect(header().exists("ETag"))
                 .andExpect(jsonPath("$.prompt").value("# Specify\n"))
                 .andExpect(jsonPath("$.modelTier").doesNotExist()) // the step advises no tier, so the key is absent
                 .andExpect(jsonPath("$._links.self.href")
@@ -207,7 +217,7 @@ class EffectiveMissionTypesControllerTest {
         mvc.perform(get("/api/v1/activations/a-1/artifacts/mission_type/software-dev/skeletons/divio~1x.md"))
                 .andExpect(status().isOk())
                 .andExpect(header().string(HeaderNames.SOURCE_FINGERPRINT, FINGERPRINT))
-                .andExpect(header().doesNotExist("ETag"))
+                .andExpect(header().exists("ETag"))
                 .andExpect(jsonPath("$.path").value("templates/divio/x.md"))
                 .andExpect(jsonPath("$._links.self.href")
                         .value("/api/v1/activations/a-1/artifacts/mission_type/software-dev/skeletons/divio~1x.md"))

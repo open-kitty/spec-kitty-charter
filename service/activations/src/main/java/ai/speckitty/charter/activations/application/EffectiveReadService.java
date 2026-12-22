@@ -1578,7 +1578,8 @@ public class EffectiveReadService {
                 session.snapshot().fingerprint(),
                 held,
                 session.lifecycleEnhancements(missionTypeId, query),
-                EffectiveTag.mission(stored.revision(), session.snapshot(), asked).token());
+                EffectiveTag.mission(stored.revision(), session.snapshot(), asked)
+                        .token());
     }
 
     /**

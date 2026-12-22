@@ -175,19 +175,21 @@ final class MissionBodies {
                         .orElse(null))
                 .prompt(view.prompt().orElse(null))
                 .guidelines(view.guidelines().orElse(null))
-                .transitions(view.transitions().map(MissionBodies::stepTransitions).orElse(null))
+                .transitions(
+                        view.transitions().map(MissionBodies::stepTransitions).orElse(null))
                 .workPackageMoves(moves(step))
                 .completesWhen(completesWhen(step));
     }
 
     private static MissionStepSummary stepSummary(MissionTypeView view, MissionTypeView.StepEntry entry, Link self) {
-        Optional<ai.speckitty.charter.missions.domain.MissionStep> step = view.type().step(entry.id());
+        Optional<ai.speckitty.charter.missions.domain.MissionStep> step =
+                view.type().step(entry.id());
         return new MissionStepSummary(entry.id(), entry.title(), entry.onDemand(), self(Optional.of(self)))
-                .transitions(entry.onDemand()
-                        ? null
-                        : stepTransitions(view.definition()
-                                .stepTransitions()
-                                .getOrDefault(entry.id(), List.of())))
+                .transitions(
+                        entry.onDemand()
+                                ? null
+                                : stepTransitions(
+                                        view.definition().stepTransitions().getOrDefault(entry.id(), List.of())))
                 .workPackageMoves(step.isPresent() ? moves(step.get()) : null)
                 .completesWhen(step.isPresent() ? completesWhen(step.get()) : null);
     }
@@ -203,16 +205,14 @@ final class MissionBodies {
                 .toList();
     }
 
-    private static @Nullable List<MissionWorkPackageMove> moves(
-            ai.speckitty.charter.missions.domain.MissionStep step) {
+    private static @Nullable List<MissionWorkPackageMove> moves(ai.speckitty.charter.missions.domain.MissionStep step) {
         List<MissionWorkPackageMove> moves = step.progression().workPackageMoves().stream()
                 .map(move -> new MissionWorkPackageMove().from(move.from()).to(move.to()))
                 .toList();
         return moves.isEmpty() ? null : moves;
     }
 
-    private static @Nullable MissionCompletesWhen completesWhen(
-            ai.speckitty.charter.missions.domain.MissionStep step) {
+    private static @Nullable MissionCompletesWhen completesWhen(ai.speckitty.charter.missions.domain.MissionStep step) {
         List<String> states = step.progression().completesWhen();
         return states.isEmpty() ? null : new MissionCompletesWhen().workPackagesIn(states);
     }
@@ -269,13 +269,14 @@ final class MissionBodies {
         boolean underActivation = scope.artifactRelation() == MissionRelation.EFFECTIVE_ARTIFACT;
         guard.assetId()
                 .filter(asset -> underActivation || resolved.pack().equals(typePack))
-                .ifPresent(asset ->
-                        own.put(scope.artifactRelation(), scope.artifact(ArtifactKind.ASSET.token(), asset)));
-        MissionGuardLimits limits = guard.timeoutSeconds().isPresent() || guard.network().isPresent()
-                ? new MissionGuardLimits()
-                        .timeoutSeconds(guard.timeoutSeconds().orElse(null))
-                        .network(guard.network().orElse(null))
-                : null;
+                .ifPresent(
+                        asset -> own.put(scope.artifactRelation(), scope.artifact(ArtifactKind.ASSET.token(), asset)));
+        MissionGuardLimits limits =
+                guard.timeoutSeconds().isPresent() || guard.network().isPresent()
+                        ? new MissionGuardLimits()
+                                .timeoutSeconds(guard.timeoutSeconds().orElse(null))
+                                .network(guard.network().orElse(null))
+                        : null;
         return new MissionGuard(
                         guard.id(),
                         resolved.pack(),

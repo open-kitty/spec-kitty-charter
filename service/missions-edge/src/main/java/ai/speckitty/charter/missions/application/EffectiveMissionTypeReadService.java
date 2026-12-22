@@ -124,7 +124,8 @@ public final class EffectiveMissionTypeReadService {
      * skeletons and step files.
      */
     private MissionTypeHolding holding(String activationId, EffectiveMissionType winner) {
-        MissionTypeHolding stored = storedBeside(activationId, winner.holder(), winner.type().localId(), winner);
+        MissionTypeHolding stored =
+                storedBeside(activationId, winner.holder(), winner.type().localId(), winner);
         return new MissionTypeHolding(
                 winner.type(),
                 stored.skeletons(),

@@ -311,8 +311,7 @@ public record ResolvedDefinition(
                     transitions(held.getKey(), held.getValue(), additions, guards, named));
         });
         return new ResolvedDefinition(
-                typePack,
-                resolved, stepTransitions(type, typePack, guards, named), List.copyOf(named.values()));
+                typePack, resolved, stepTransitions(type, typePack, guards, named), List.copyOf(named.values()));
     }
 
     /** One added-guards entry with the pack that writes it and its source. */
