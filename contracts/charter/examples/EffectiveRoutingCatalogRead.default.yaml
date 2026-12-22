@@ -1,7 +1,7 @@
 summary: >-
-  The routing catalog default under an activation that selects it: org-base's copy replaces
-  baseline's by its replacement entry, and is in force (state active, reason selected). self is this request, artifact the
-  pack-scoped read of the winner's pack, collection the activation's routing catalogs and up the activation.
+  The routing catalog default under an activation that selects it: org-base's copy replaces baseline's by its
+  replacement entry, and is in force (state active, reason selected). self is this request, artifact the pack-scoped
+  read of the winner's pack, collection the activation's routing catalogs and up the activation.
 value:
   activationId: a-1
   revision: sha256:3f1b2c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f809

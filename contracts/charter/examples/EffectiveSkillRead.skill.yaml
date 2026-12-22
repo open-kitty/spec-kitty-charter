@@ -1,6 +1,6 @@
 summary: >-
   The prompt skill review-checklist under an activation that does not select it: it is answered with state inactive
-  and reason not_selected, the facts of baseline's copy, the one in force, and the skill with its body
+  and reason not_selected, the facts of baseline's copy, the one the composition keeps, and the skill with its body
   verbatim. self is this request, artifact the pack-scoped read of the winner's pack, collection the activation's
   skills and up the activation.
 value:
