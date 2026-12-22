@@ -116,21 +116,15 @@ public final class GoldenSubjects {
     private static Subject withDescriptor(Subject planted) {
         String descriptor = "schema_version: \"2.0\"\npack_id: 01ARWG13C000000000000000FG\npack_version: 1.0.0\nname: "
                 + PLANT_NAME + "\npack_level: " + planted.storedLevel().token() + "\n";
-        return new Subject(
-                planted.key() + WITH_DESCRIPTOR,
-                planted.name(),
-                planted.configuredLevel(),
-                planted.storedLevel(),
-                planted.links(),
-                host -> {
-                    Path pack = planted.copy().apply(host);
-                    try {
-                        Files.writeString(pack.resolve(PACK_YAML), descriptor, StandardCharsets.UTF_8);
-                    } catch (IOException e) {
-                        throw new UncheckedIOException(e);
-                    }
-                    return pack;
-                });
+        return new Subject(planted.key() + WITH_DESCRIPTOR, planted.name(), planted.links(), host -> {
+            Path pack = planted.copy().apply(host);
+            try {
+                Files.writeString(pack.resolve(PACK_YAML), descriptor, StandardCharsets.UTF_8);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+            return pack;
+        });
     }
 
     private static Subject planted(String plant) {

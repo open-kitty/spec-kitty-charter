@@ -602,7 +602,6 @@ class GovernanceWalkTest {
         Closure closure = new Closure()
                 .glossaryHolder(
                         "org",
-                        ai.speckitty.charter.kernel.domain.PackLevel.ORG,
                         List.of(P, "glossary_context:g"),
                         List.of("term:g/lane", "term:g/mission"),
                         edge(P, RelationType.VOCABULARY, "term:g/lane"),

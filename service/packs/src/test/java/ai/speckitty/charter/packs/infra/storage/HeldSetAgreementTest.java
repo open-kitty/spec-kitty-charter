@@ -114,9 +114,7 @@ class HeldSetAgreementTest {
     @DisplayName("each pack: the census's not-held files are the golden's file_not_held diagnostics, on both surfaces")
     void theCensusListsTheGoldensNotHeldFiles(Subject subject, @TempDir Path host) {
         Path pack = subject.copy().apply(host);
-        List<String> census = validated(pack, subject.level()).stream()
-                .map(NotHeldFile::detail)
-                .toList();
+        List<String> census = validated(pack).stream().map(NotHeldFile::detail).toList();
         JsonNode golden = GOLDEN.get(subject.name());
         assertThat(golden).as("%s has a golden entry", subject).isNotNull();
 
@@ -126,11 +124,11 @@ class HeldSetAgreementTest {
                     .as("%s: the census's not-held files against the registration's diagnostics", subject)
                     .containsExactlyInAnyOrderElementsOf(notHeld(accepted.get("diagnostics")));
         }
-        assertNeverClassified(pack, subject.level(), subject.toString());
+        assertNeverClassified(pack, subject.toString());
         stored(pack)
                 .ifPresent(list -> assertThat(list)
                         .as("%s: the store's load lists what the census lists", subject)
-                        .containsExactlyElementsOf(validated(pack, subject.level())));
+                        .containsExactlyElementsOf(validated(pack)));
     }
 
     /** The details of the golden's file_not_held rows, findings or diagnostics. */

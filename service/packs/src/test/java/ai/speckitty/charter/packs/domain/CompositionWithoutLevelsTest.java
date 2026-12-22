@@ -56,7 +56,7 @@ class CompositionWithoutLevelsTest {
 
         /** A pack whose graphs carry an {@code overrides} edge to each of {@code changed}. */
         Packs changer(String name, List<String> dependsOn, List<PackOverride> overrides, String... changed) {
-            return add(name, PackLevel.ORG, dependsOn, overrides, Arrays.asList(changed), List.of());
+            return add(name, dependsOn, overrides, Arrays.asList(changed), List.of());
         }
 
         Packs presets(String name, String... ids) {

@@ -200,7 +200,6 @@ class ActivationImpactAdapterTest {
                 packs,
                 facts,
                 "base",
-                PackLevel.ORG,
                 List.of(
                         LINK,
                         Relationship.of(
@@ -225,7 +224,6 @@ class ActivationImpactAdapterTest {
                     packs,
                     facts,
                     "proj",
-                    PackLevel.PROJECT,
                     List.of(LINK),
                     new PromptFacts(
                             Map.of(
