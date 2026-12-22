@@ -11,7 +11,7 @@ Eight work packages in a **serial order** (review M2): WP01 → WP02 → WP03 an
 
 **Committed scripts.** Two committed, re-runnable scripts carry the mechanical changes, each committed before its diff: `scripts/migrate/s2_descriptor_2_0.py` (WP01: `schema_version: "2.0"`, the old settlement entry's `version`, the `drg-fragment` rename, across every `pack.yaml`) and `scripts/migrate/s2_retire_pack_level.py` (WP08: `PackLevel` out of 191 test files). Their edits to files other WPs own are recorded out-of-map edits.
 
-**One known transient red.** From WP02 until WP05 hands off, the contract scenarios whose outcome was decided by level, by a bare same-id redefinition or by an unrelated cross-level replacement may fail, and only those; each hand-off names them. From WP07 until WP08, test compilation is broken by `PackLevel`'s deletion; WP07 hands off with main code compiling and WP08 restores the tests. Every other check is green at every hand-off.
+**One known transient red.** From WP02 until WP05 hands off, the contract scenarios whose outcome was decided by level, by a bare same-id redefinition or by an unrelated cross-level replacement may fail, and only those; each hand-off names them. Also allowed (runner, 22 Dec): scenarios whose only change is the retired level's own text (refusal texts that said "at <level>", listings that ordered by level), named at hand-off. From WP07 until WP08, test compilation is broken by `PackLevel`'s deletion; WP07 hands off with main code compiling and WP08 restores the tests. Every other check is green at every hand-off.
 
 ## Subtask Index
 
