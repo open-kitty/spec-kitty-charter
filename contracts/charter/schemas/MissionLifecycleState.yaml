@@ -28,6 +28,15 @@ properties:
     x-source:
       path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/LifecycleState.java
       symbol: LifecycleState.terminal
+  outcome:
+    type: string
+    description: >-
+      The terminal outcome the state declares, an author-defined identifier of what ending in it means (ADR-0089
+      decision 12); absent when it declares none, and never on a state that is not terminal. No universal vocabulary
+      applies, and it establishes no fulfilment.
+    x-source:
+      path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/LifecycleState.java
+      symbol: LifecycleState.outcome
 x-source:
   path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/LifecycleState.java
   symbol: LifecycleState
