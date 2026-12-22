@@ -9,6 +9,7 @@ import ai.speckitty.charter.kernel.transport.EntityTags;
 import ai.speckitty.charter.missions.application.EffectiveMissionTypeReadService;
 import ai.speckitty.charter.missions.application.MissionTypeView;
 import ai.speckitty.charter.missions.application.SkeletonView;
+import ai.speckitty.charter.web.DeferredETag;
 import java.util.EnumMap;
 import java.util.Objects;
 import org.jspecify.annotations.Nullable;
@@ -31,7 +32,8 @@ import org.springframework.web.bind.annotation.RestController;
  * the service throws is answered by the shared refusal handler. Each 200 carries the source fingerprint its read
  * verified and the read's effective tag as its {@code ETag} (#821); a matching {@code If-None-Match} is a {@code 304}
  * that sends the tag alone. The tag is compared once the read has judged every refusal, so a {@code 304} names a
- * resource that exists.
+ * resource that exists, and is put on the {@code 200} as its body is written ({@link DeferredETag}), so the service's
+ * comparison is the only one applied.
  */
 @RestController
 @RequestMapping("${charter.api.base-path:/api/v1}")
@@ -62,8 +64,8 @@ public class EffectiveMissionTypesController implements EffectiveMissionTypesApi
         MissionLinks.Scope scope = links.activation(activationId);
         EnumMap<MissionRelation, Link> own = MissionBodies.envelopeLinks(scope, missionTypeId);
         own.put(MissionRelation.ARTIFACT, links.pack(holder).missionType(missionTypeId));
+        DeferredETag.offer(EntityTags.quote(held.etag()));
         return MissionBodies.ok(held.read())
-                .eTag(EntityTags.quote(held.etag()))
                 .body(MissionBodies.missionType(held.read().value(), holder, scope, own));
     }
 
@@ -83,7 +85,8 @@ public class EffectiveMissionTypesController implements EffectiveMissionTypesApi
         step.putLinksItem(
                 MissionRelation.PROFILE_SELECTION.wireKey(),
                 links.stepProfileSelection(activationId, missionTypeId, stepId));
-        return MissionBodies.ok(read.read()).eTag(EntityTags.quote(read.etag())).body(step);
+        DeferredETag.offer(EntityTags.quote(read.etag()));
+        return MissionBodies.ok(read.read()).body(step);
     }
 
     @Override
@@ -94,8 +97,8 @@ public class EffectiveMissionTypesController implements EffectiveMissionTypesApi
         if (EntityTags.noneMatch(ifNoneMatch, read.etag())) {
             return notModified(read.etag());
         }
+        DeferredETag.offer(EntityTags.quote(read.etag()));
         return MissionBodies.ok(read.read())
-                .eTag(EntityTags.quote(read.etag()))
                 .body(MissionBodies.skeleton(read.read().value(), links.activation(activationId)));
     }
 

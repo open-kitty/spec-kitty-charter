@@ -27,6 +27,7 @@ import ai.speckitty.charter.api.model.MissionWorkPackageMove;
 import ai.speckitty.charter.api.model.RequirementKind;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.ConfigValue;
+import ai.speckitty.charter.kernel.transport.EntityTags;
 import ai.speckitty.charter.kernel.transport.HeaderNames;
 import ai.speckitty.charter.missions.application.Fingerprinted;
 import ai.speckitty.charter.missions.application.GuardDefinition;
@@ -40,6 +41,7 @@ import ai.speckitty.charter.missions.domain.ExpectedArtifact;
 import ai.speckitty.charter.missions.domain.PathConventions;
 import ai.speckitty.charter.missions.domain.Substep;
 import ai.speckitty.charter.missions.domain.SubstepCandidate;
+import ai.speckitty.charter.web.DeferredETag;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -355,8 +357,11 @@ final class MissionBodies {
     }
 
     /**
-     * A pack-scoped 200: the one fingerprint its read verified, and the pack revision it was read at as its
-     * {@code ETag}.
+     * A pack-scoped read's {@code 200}: the one fingerprint its read verified, and the pack revision it was read at as
+     * its {@code ETag}, a concurrency token and not a cache validator (#487). The tag is put as the body is written
+     * ({@link DeferredETag}), after Spring's own {@code If-None-Match} check, so the read takes no
+     * {@code If-None-Match} and never answers {@code 304}: its body carries the definition resolved from the packs it
+     * depends on (ADR-0089 decision 11), which the revision does not cover.
      *
      * @param read the read
      * @return the response builder
@@ -364,7 +369,8 @@ final class MissionBodies {
     static ResponseEntity.BodyBuilder ok(PackRead<?> read) {
         HttpHeaders headers = new HttpHeaders();
         headers.set(HeaderNames.SOURCE_FINGERPRINT, read.fingerprint());
-        return ResponseEntity.ok().headers(headers).eTag(read.revision());
+        DeferredETag.offer(EntityTags.quote(read.revision()));
+        return ResponseEntity.ok().headers(headers);
     }
 
     /**

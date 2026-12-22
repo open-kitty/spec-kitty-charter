@@ -31,6 +31,7 @@ import ai.speckitty.charter.missions.domain.MissionStep;
 import ai.speckitty.charter.missions.domain.MissionType;
 import ai.speckitty.charter.missions.domain.MissionTypeIdentifier;
 import ai.speckitty.charter.missions.domain.RequirementKind;
+import ai.speckitty.charter.web.DeferredETag;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -104,6 +105,7 @@ class EffectiveMissionTypesControllerTest {
                                     }),
                             new MissionLinks("/api/v1")),
                     new GenericEffectiveRead())
+            .setControllerAdvice(new DeferredETag())
             .build();
 
     @Test

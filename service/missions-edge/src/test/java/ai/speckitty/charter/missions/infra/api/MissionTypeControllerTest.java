@@ -30,6 +30,7 @@ import ai.speckitty.charter.missions.domain.Substep;
 import ai.speckitty.charter.missions.domain.SubstepCandidate;
 import ai.speckitty.charter.missions.domain.SubstepDelegation;
 import ai.speckitty.charter.missions.domain.SubstepInput;
+import ai.speckitty.charter.web.DeferredETag;
 import ai.speckitty.charter.web.RefusalHandler;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -82,7 +83,7 @@ class MissionTypeControllerTest {
                             }),
                             new MissionLinks("/api/v1")),
                     new GenericItemRead())
-            .setControllerAdvice(new RefusalHandler())
+            .setControllerAdvice(new RefusalHandler(), new DeferredETag())
             .build();
 
     @Test
