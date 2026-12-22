@@ -318,6 +318,91 @@ class LifecycleComposeTest {
         assertThat(judge(TOPIC, withLifecycle)).isEmpty();
     }
 
+    private static Relationship enhancesReview() {
+        return Relationship.of(
+                Urn.parse("step_enhancement:gate").orElseThrow(),
+                Optional.empty(),
+                new Urn(NodeKind.ACTION, "rx/review"),
+                Optional.empty(),
+                RelationType.ENHANCES,
+                Optional.empty(),
+                Optional.empty());
+    }
+
+    private static PackCompositionFacts topicEnhancing(
+            AddedGuardsView added, Map<String, Optional<ConfigValue>> guards) {
+        return facts(
+                new LifecycleFacts(
+                        Map.of(),
+                        guards,
+                        List.of(type(binding("foundation::lifecycle:work-package", MOVES, List.of()))),
+                        List.of(),
+                        Map.of(
+                                "gate",
+                                new EnhancementFacts(
+                                        "missions/rx/enhancements/gate.step-enhancement.yaml", List.of(added))),
+                        new EmbeddedSchemasStub()),
+                List.of(enhancesReview()));
+    }
+
+    @Test
+    @DisplayName("add_lifecycle_guards on no edge of the target's lifecycle is refused; on an edge it is not")
+    void anEnhancementOnNoEdgeIsRefused() {
+        AddedGuardsView noEdge = new AddedGuardsView(
+                new Edge("done", "planned"), List.of(guard("foundation::guard:review-approved", Optional.empty())));
+
+        assertThat(judge(TOPIC, topicEnhancing(noEdge, Map.of())))
+                .singleElement()
+                .satisfies(fault -> assertThat(fault.violations().getFirst().detail())
+                        .isEqualTo("lifecycle 'foundation::lifecycle:work-package': add_lifecycle_guards addresses done"
+                                + " -> planned, but it declares no edge from 'done' to 'planned'"));
+    }
+
+    @Test
+    @DisplayName("a bare enhancement guard names the enhancing pack: held there it resolves, else the per-pack words")
+    void aBareEnhancementGuardNamesTheEnhancingPack() {
+        AddedGuardsView bare = new AddedGuardsView(
+                new Edge("in_progress", "for_review"), List.of(guard("static-analysis", Optional.empty())));
+
+        assertThat(judge(TOPIC, topicEnhancing(bare, Map.of("static-analysis", Optional.empty()))))
+                .isEmpty();
+        assertThat(judge(TOPIC, topicEnhancing(bare, Map.of()))).singleElement().satisfies(fault -> {
+            assertThat(fault.reason().code().value()).isEqualTo(RefusalCode.PACK_UNREADABLE.token());
+            assertThat(fault.violations().getFirst().detail())
+                    .isEqualTo("guard 'static-analysis' on add_lifecycle_guards in_progress -> for_review,"
+                            + " which the pack does not hold");
+        });
+    }
+
+    @Test
+    @DisplayName("an added guard of a pack outside depends_on is pack_reference_pack_missing")
+    void anAddedGuardOutsideTheClosureIsRefused() {
+        AddedGuardsView outside = new AddedGuardsView(
+                new Edge("for_review", "done"), List.of(guard("stranger::guard:review-approved", Optional.empty())));
+
+        assertThat(judge(
+                        TOPIC, topicWith(type(binding("foundation::lifecycle:work-package", MOVES, List.of(outside))))))
+                .singleElement()
+                .satisfies(fault -> assertThat(fault.reason().code().value())
+                        .isEqualTo(RefusalCode.PACK_REFERENCE_PACK_MISSING.token()));
+    }
+
+    @Test
+    @DisplayName("a self-qualified lifecycle resolves in the writer's own pack")
+    void aSelfQualifiedLifecycleResolvesInTheOwnPack() {
+        PackCompositionFacts own = facts(
+                new LifecycleFacts(
+                        Map.of("work-package", WORK_PACKAGE),
+                        Map.of(),
+                        List.of(type(binding("topic::lifecycle:work-package", MOVES, List.of()))),
+                        List.of(),
+                        Map.of(),
+                        new EmbeddedSchemasStub()),
+                List.of());
+
+        assertThat(judge(TOPIC, own)).isEmpty();
+    }
+
     /** A config-schema port that knows one rule: a {@code carrier} string is required where the schema requires it. */
     private static final class EmbeddedSchemasStub implements ConfigSchemas {
         @Override

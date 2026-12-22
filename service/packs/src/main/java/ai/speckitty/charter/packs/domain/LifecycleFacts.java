@@ -1,6 +1,7 @@
 package ai.speckitty.charter.packs.domain;
 
 import ai.speckitty.charter.kernel.domain.ConfigValue;
+import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.packs.domain.ReferenceFacts.AddedGuardsView;
 import ai.speckitty.charter.packs.domain.ReferenceFacts.BindingView;
 import ai.speckitty.charter.packs.domain.ReferenceFacts.LifecycleView;
@@ -11,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * What a pack holds and writes that the composition judges across packs for work-package lifecycles (ADR-0089
@@ -24,6 +26,8 @@ import java.util.Optional;
  * @param lifecycleGuards each lifecycle's guard entries, with the file that writes them
  * @param enhancements each step enhancement's {@code add_lifecycle_guards}, by its id, with its file
  * @param schemas the port that checks a guard entry's {@code config} against its guard's {@code config_schema}
+ * @param heldGuards the ids of every guard the pack holds, those that do not close included, so a reference to one that
+ *     does not close is worded as the per-pack closure words it
  */
 public record LifecycleFacts(
         Map<String, LifecycleView> lifecycles,
@@ -31,7 +35,8 @@ public record LifecycleFacts(
         List<TypeFacts> types,
         List<OwnedEntries> lifecycleGuards,
         Map<String, EnhancementFacts> enhancements,
-        ConfigSchemas schemas) {
+        ConfigSchemas schemas,
+        Set<String> heldGuards) {
 
     /** A pack that holds and writes nothing of the kind. */
     public static final LifecycleFacts NONE =
@@ -46,14 +51,78 @@ public record LifecycleFacts(
      * @param lifecycleGuards the lifecycles' guard entries
      * @param enhancements the enhancements' added lifecycle guards
      * @param schemas the config-schema port
+     * @param heldGuards the held guards' ids
      */
     public LifecycleFacts {
+        heldGuards = Set.copyOf(heldGuards);
         lifecycles = Collections.unmodifiableMap(new LinkedHashMap<>(lifecycles));
         guards = Collections.unmodifiableMap(new LinkedHashMap<>(guards));
         types = List.copyOf(types);
         lifecycleGuards = List.copyOf(lifecycleGuards);
         enhancements = Collections.unmodifiableMap(new LinkedHashMap<>(enhancements));
         Objects.requireNonNull(schemas, "schemas");
+    }
+
+    /**
+     * Facts whose held guards are exactly those that close.
+     *
+     * @param lifecycles the lifecycles
+     * @param guards the guards that close
+     * @param types the mission types
+     * @param lifecycleGuards the lifecycles' guard entries
+     * @param enhancements the enhancements' added lifecycle guards
+     * @param schemas the config-schema port
+     */
+    public LifecycleFacts(
+            Map<String, LifecycleView> lifecycles,
+            Map<String, Optional<ConfigValue>> guards,
+            List<TypeFacts> types,
+            List<OwnedEntries> lifecycleGuards,
+            Map<String, EnhancementFacts> enhancements,
+            ConfigSchemas schemas) {
+        this(lifecycles, guards, types, lifecycleGuards, enhancements, schemas, guards.keySet());
+    }
+
+    /**
+     * The facts without what an artifact the write removes contributed: a mission type's, a lifecycle's or a step
+     * enhancement's entries.
+     *
+     * @param artifact the removed artifact
+     * @return the facts
+     */
+    public LifecycleFacts without(Urn artifact) {
+        String id = artifact.id();
+        return switch (artifact.kind()) {
+            case MISSION_TYPE ->
+                new LifecycleFacts(
+                        lifecycles,
+                        guards,
+                        types.stream().filter(type -> !type.id().equals(id)).toList(),
+                        lifecycleGuards,
+                        enhancements,
+                        schemas,
+                        heldGuards);
+            case LIFECYCLE -> {
+                Map<String, LifecycleView> kept = new LinkedHashMap<>(lifecycles);
+                kept.remove(id);
+                yield new LifecycleFacts(
+                        kept,
+                        guards,
+                        types,
+                        lifecycleGuards.stream()
+                                .filter(owned -> !owned.file().equals("lifecycles/" + id + ".lifecycle.yaml"))
+                                .toList(),
+                        enhancements,
+                        schemas,
+                        heldGuards);
+            }
+            case STEP_ENHANCEMENT -> {
+                Map<String, EnhancementFacts> kept = new LinkedHashMap<>(enhancements);
+                kept.remove(id);
+                yield new LifecycleFacts(lifecycles, guards, types, lifecycleGuards, kept, schemas, heldGuards);
+            }
+            default -> this;
+        };
     }
 
     /**

@@ -67,10 +67,11 @@ public final class LifecycleCompose {
         Objects.requireNonNull(closure, "closure");
         Objects.requireNonNull(member, "member");
         Objects.requireNonNull(factsOf, "factsOf");
-        LifecycleFacts own = factsOf.apply(member).lifecycles();
-        if (own.types().isEmpty()
-                && own.lifecycleGuards().isEmpty()
-                && own.enhancements().isEmpty()) {
+        PackCompositionFacts ownFacts = factsOf.apply(member);
+        LifecycleFacts own = ownFacts.lifecycles();
+        boolean writesNone = own.types().stream()
+                .allMatch(type -> type.binding().isEmpty() && type.stepGuards().isEmpty());
+        if (writesNone && own.lifecycleGuards().isEmpty() && own.enhancements().isEmpty()) {
             return List.of();
         }
         Judge judge = new Judge(closure, factsOf);
@@ -84,8 +85,7 @@ public final class LifecycleCompose {
                         .ifPresent(faults::add);
             }
         }
-        for (EnhancementCompose.StepEnhancement enhancement :
-                EnhancementCompose.stepEnhancementsOf(factsOf.apply(member).edges())) {
+        for (EnhancementCompose.StepEnhancement enhancement : EnhancementCompose.stepEnhancementsOf(ownFacts.edges())) {
             EnhancementFacts added =
                     own.enhancements().get(enhancement.enhancement().id());
             if (added != null && !added.added().isEmpty()) {
@@ -140,6 +140,13 @@ public final class LifecycleCompose {
                 return Optional.empty();
             }
             BindingView binding = type.binding().get();
+            // The per-pack closure's order: the lifecycle and its fit, then the added guards.
+            if (binding.crossPack()) {
+                Optional<ClosureFault> fault = crossPackLifecycle(member, type, typeLabel, binding);
+                if (fault.isPresent()) {
+                    return fault;
+                }
+            }
             for (AddedGuardsView added : binding.addGuards()) {
                 for (GuardEntryView entry : added.guards()) {
                     Optional<ClosureFault> fault = crossPackGuard(
@@ -149,9 +156,11 @@ public final class LifecycleCompose {
                     }
                 }
             }
-            if (!binding.crossPack()) {
-                return Optional.empty();
-            }
+            return Optional.empty();
+        }
+
+        private Optional<ClosureFault> crossPackLifecycle(
+                PackUnderResolution member, TypeFacts type, String typeLabel, BindingView binding) {
             String writes = typeLabel + " writes the lifecycle `" + binding.spelling() + "`";
             Lookup holder = pack(member, packOf(binding.spelling()), writes);
             if (holder.fault().isPresent()) {
@@ -192,13 +201,20 @@ public final class LifecycleCompose {
                     ? Optional.ofNullable(byName.get(enhancement.targetPack().get()))
                     : Optional.of(member);
             Optional<Urn> typeUrn = StepHolding.missionTypeOf(enhancement.target());
-            if (holder.isEmpty() || typeUrn.isEmpty()) {
+            if (holder.isEmpty()
+                    || typeUrn.isEmpty()
+                    || !PackGraph.dependsOnClosure(
+                                    member.descriptor().packId(), PackCompositionResolver.descriptorLookup(byId))
+                            .contains(holder.get().descriptor().packId())) {
                 return Optional.empty(); // the target check (C37) answers an unresolved target
             }
             Optional<TypeFacts> type = factsOf.apply(holder.get()).lifecycles().types().stream()
                     .filter(t -> t.id().equals(typeUrn.get().id()))
                     .findFirst();
-            Optional<BindingView> binding = type.flatMap(TypeFacts::binding);
+            if (type.isEmpty()) {
+                return Optional.empty(); // a type left out answers for itself, and C37 for a type not held
+            }
+            Optional<BindingView> binding = type.get().binding();
             if (binding.isEmpty()) {
                 return Optional.of(unfit(
                         member,
@@ -252,8 +268,20 @@ public final class LifecycleCompose {
                 }
                 target = holder.pack().orElseThrow();
             }
-            Map<String, Optional<ConfigValue>> guards =
-                    factsOf.apply(target).lifecycles().guards();
+            LifecycleFacts held = factsOf.apply(target).lifecycles();
+            Map<String, Optional<ConfigValue>> guards = held.guards();
+            if (!entry.crossPack() && !guards.containsKey(entry.guardId())) {
+                // A bare guard names the writer's own pack: the per-pack closure's words and code.
+                return Optional.of(unfit(
+                        writer,
+                        writer,
+                        file,
+                        "pack `" + writer.descriptor().name() + "`",
+                        "guard '" + entry.guardId() + "' on " + where
+                                + (held.heldGuards().contains(entry.guardId())
+                                        ? ", which does not close"
+                                        : ", which the pack does not hold")));
+            }
             if (!guards.containsKey(entry.guardId())) {
                 return Optional.of(ClosureFault.of(
                         PackOrigins.of(writer.configured().id()),

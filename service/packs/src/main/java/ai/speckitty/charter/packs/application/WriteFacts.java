@@ -145,7 +145,7 @@ public final class WriteFacts {
                 edgeless.facets(),
                 withoutKey(edgeless.conditions(), artifact),
                 withoutEntry(edgeless.enforcement(), artifact),
-                edgeless.lifecycles());
+                edgeless.lifecycles().without(artifact));
     }
 
     /**

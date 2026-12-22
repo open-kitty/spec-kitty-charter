@@ -272,7 +272,11 @@ final class CompositionFactsBuilder {
         Map<String, Optional<ConfigValue>> guards = new LinkedHashMap<>();
         List<LifecycleFacts.TypeFacts> types = new ArrayList<>();
         List<LifecycleFacts.OwnedEntries> lifecycleGuards = new ArrayList<>();
+        Set<String> heldGuards = new LinkedHashSet<>();
         for (CharterArtifact artifact : assembled.artifacts()) {
+            if (artifact instanceof Guard held) {
+                heldGuards.add(held.localId());
+            }
             Optional<ReferenceFacts.Subject> subject = ReferenceSubjects.of(artifact);
             if (subject.isEmpty() || closure.firstUnresolved(subject.get()).isPresent()) {
                 continue;
@@ -297,13 +301,12 @@ final class CompositionFactsBuilder {
                 }
                 case MissionType type -> {
                     ReferenceFacts.MissionTypeView view = (ReferenceFacts.MissionTypeView) subject.get();
-                    if (view.binding().isPresent() || !view.stepGuards().isEmpty()) {
-                        types.add(new LifecycleFacts.TypeFacts(
-                                type.localId(),
-                                "missions/" + type.localId() + "/" + type.localId() + ".mission-type.yaml",
-                                view.binding(),
-                                view.stepGuards()));
-                    }
+                    // Every mission type that closes, so an enhancement's target is told apart from a type left out.
+                    types.add(new LifecycleFacts.TypeFacts(
+                            type.localId(),
+                            "missions/" + type.localId() + "/" + type.localId() + ".mission-type.yaml",
+                            view.binding(),
+                            view.stepGuards()));
                 }
                 default -> {}
             }
@@ -325,7 +328,8 @@ final class CompositionFactsBuilder {
                                                     .toList()))
                                     .toList()));
         }
-        return new LifecycleFacts(lifecycles, guards, types, lifecycleGuards, enhancements, EmbeddedSchemas.PORT);
+        return new LifecycleFacts(
+                lifecycles, guards, types, lifecycleGuards, enhancements, EmbeddedSchemas.PORT, heldGuards);
     }
 
     private static ReferenceFacts.GuardEntryView entry(LifecycleDso.GuardEntry written) {
