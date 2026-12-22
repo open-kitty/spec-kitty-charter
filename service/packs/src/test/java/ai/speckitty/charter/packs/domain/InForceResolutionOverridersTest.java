@@ -3,7 +3,6 @@ package ai.speckitty.charter.packs.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.packs.domain.InForceResolution.Edges;
 import ai.speckitty.charter.packs.domain.InForceStates.ArtifactState;
@@ -42,8 +41,6 @@ import org.junit.jupiter.api.Test;
 class InForceResolutionOverridersTest {
 
     /** The level every winner still carries; it decides nothing (ADR-0095), so one value serves every pack. */
-    private static final PackLevel ANY_LEVEL = PackLevel.ORG;
-
     private static Urn u(String urn) {
         return Urn.parse(urn).orElseThrow();
     }
@@ -75,9 +72,7 @@ class InForceResolutionOverridersTest {
             for (String text : urns) {
                 Urn urn = u(text);
                 winners.put(
-                        urn,
-                        new MergedClosure.Winner(
-                                urn, new PackIdentifier(pack), FixtureUlids.ulid(pack), ANY_LEVEL, policy));
+                        urn, new MergedClosure.Winner(urn, new PackIdentifier(pack), FixtureUlids.ulid(pack), policy));
             }
             return this;
         }

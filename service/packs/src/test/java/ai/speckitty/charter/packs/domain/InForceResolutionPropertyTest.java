@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.packs.domain.InForceResolution.Edges;
@@ -477,8 +476,7 @@ class InForceResolutionPropertyTest {
         PerPackPolicy.Level policy = level == MutabilityLevel.OPEN
                 ? PerPackPolicy.Level.OPEN
                 : new PerPackPolicy.Level(level, Optional.of(FixtureUlids.ulid("pack")));
-        return new MergedClosure.Winner(
-                urn, new PackIdentifier("pack"), FixtureUlids.ulid("pack"), PackLevel.ORG, policy);
+        return new MergedClosure.Winner(urn, new PackIdentifier("pack"), FixtureUlids.ulid("pack"), policy);
     }
 
     /** Fills the edges; answers whether a back edge was added that may close an override cycle. */

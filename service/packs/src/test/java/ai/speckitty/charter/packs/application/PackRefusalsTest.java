@@ -246,7 +246,7 @@ class PackRefusalsTest {
         Path pack = GoldenSubjects.copy(subject, Files.createDirectories(host.resolve("registration")));
         // As the registration reads a staged tree: under the name it is registered as, with no configured level.
         return new FileSystemPackInspector()
-                .read(new PackRoot(subject.name(), Optional.empty(), pack.toString()))
+                .read(new PackRoot(subject.name(), pack.toString()))
                 .rationale();
     }
 

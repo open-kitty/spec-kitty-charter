@@ -10,7 +10,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.packs.application.ConsistentRead;
 import ai.speckitty.charter.packs.application.KindTaxonomyReadService;
@@ -102,8 +101,7 @@ class OfferingControllerTest {
     @Test
     void theOfferingAnswersEveryPackInOrderWithItsArtifactsLinkAndTheFingerprint() throws Exception {
         List<ConfiguredPack> packs = List.of(
-                new ConfiguredPack(new PackIdentifier("qa"), PackLevel.ORG),
-                new ConfiguredPack(new PackIdentifier("my-pack"), PackLevel.BUILT_IN));
+                new ConfiguredPack(new PackIdentifier("qa")), new ConfiguredPack(new PackIdentifier("my-pack")));
 
         mvc(packs, named("2.0.0"))
                 .perform(get("/api/v1/offering"))
@@ -145,9 +143,9 @@ class OfferingControllerTest {
             }
         };
         List<ConfiguredPack> packs = List.of(
-                new ConfiguredPack(new PackIdentifier("built"), PackLevel.BUILT_IN),
-                new ConfiguredPack(new PackIdentifier("qa"), PackLevel.ORG),
-                new ConfiguredPack(new PackIdentifier("mine"), PackLevel.PROJECT));
+                new ConfiguredPack(new PackIdentifier("built")),
+                new ConfiguredPack(new PackIdentifier("qa")),
+                new ConfiguredPack(new PackIdentifier("mine")));
 
         mvc(packs, named("2.0.0"), registrations)
                 .perform(get("/api/v1/offering"))
@@ -192,7 +190,7 @@ class OfferingControllerTest {
             }
         };
 
-        mvc(List.of(new ConfiguredPack(new PackIdentifier("qa"), PackLevel.ORG)), refusing)
+        mvc(List.of(new ConfiguredPack(new PackIdentifier("qa"))), refusing)
                 .perform(get("/api/v1/offering"))
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.code").value("pack_unreadable"))

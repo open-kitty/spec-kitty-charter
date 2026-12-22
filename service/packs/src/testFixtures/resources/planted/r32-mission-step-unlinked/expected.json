@@ -2,7 +2,6 @@
   "covers": [
     "FR-011"
   ],
-  "configuredLevel": "org",
   "findings": [
     {
       "code": "mission_step_unlinked",

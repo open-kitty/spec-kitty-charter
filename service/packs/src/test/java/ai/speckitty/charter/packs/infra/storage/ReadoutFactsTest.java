@@ -46,8 +46,7 @@ class ReadoutFactsTest {
     }
 
     private static PackReadout read(String name, Path directory) {
-        return new FileSystemPackInspector()
-                .read(new PackRoot(name, Optional.of(ExamplePacks.level(name)), directory.toString()));
+        return new FileSystemPackInspector().read(new PackRoot(name, directory.toString()));
     }
 
     @ParameterizedTest(name = "{0}")
@@ -55,8 +54,8 @@ class ReadoutFactsTest {
     @DisplayName("each example pack: the readout's facts are the pack under resolution's, and so the recorded ones")
     void theReadoutsFactsAreThePackUnderResolutions(String name, @TempDir Path host) throws IOException {
         Path pack = ExamplePacks.copyOf(name, host);
-        PackUnderResolution expected = CompositionFactsBuilder.underResolution(
-                new ConfiguredPack(new PackIdentifier(name), ExamplePacks.level(name)), pack, STRATEGY);
+        PackUnderResolution expected =
+                CompositionFactsBuilder.underResolution(new ConfiguredPack(new PackIdentifier(name)), pack, STRATEGY);
 
         PackReadout readout = read(name, pack);
 
@@ -207,9 +206,7 @@ class ReadoutFactsTest {
         Path pack = Files.move(ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host), host.resolve("Bad_Name"));
 
         PackReadout readout = read(ExamplePacks.BUILT_IN, pack);
-        PackReadout named = new FileSystemPackInspector()
-                .read(new PackRoot(
-                        "Bad_Name", Optional.of(ExamplePacks.level(ExamplePacks.BUILT_IN)), pack.toString()));
+        PackReadout named = new FileSystemPackInspector().read(new PackRoot("Bad_Name", pack.toString()));
 
         assertThat(readout.facts())
                 .as("under a pack id, the directory's name is not judged")

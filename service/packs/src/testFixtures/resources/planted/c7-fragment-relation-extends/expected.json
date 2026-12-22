@@ -3,7 +3,6 @@
     "C7",
     "P2"
   ],
-  "configuredLevel": "org",
   "findings": [
     {
       "code": "drg_schema_error",

@@ -1,6 +1,5 @@
 package ai.speckitty.charter.packs.examples;
 
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
@@ -127,7 +126,6 @@ public final class ExamplePacks {
      * @return its level
      */
     public static PackLevel level(String name) {
-        PackLevel level = LEVELS.get(name);
         if (level == null) {
             throw new IllegalArgumentException("no example pack named " + name);
         }

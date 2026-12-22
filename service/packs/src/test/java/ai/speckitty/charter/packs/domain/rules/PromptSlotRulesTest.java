@@ -3,7 +3,6 @@ package ai.speckitty.charter.packs.domain.rules;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.markdown.PromptSlots;
 import ai.speckitty.charter.kernel.validation.Location;
@@ -58,7 +57,7 @@ class PromptSlotRulesTest {
 
     private static PackContents prompts(FileRead<PackDescriptor> descriptor, PromptSlotFacts... prompts) {
         return new PackContents(
-                new PackRoot("qa", Optional.of(PackLevel.ORG), "loc"),
+                new PackRoot("qa", "loc"),
                 descriptor,
                 List.of(),
                 new FileRead.Absent<>("drg/fragment.yaml"),

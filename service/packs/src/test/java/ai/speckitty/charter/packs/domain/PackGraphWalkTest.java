@@ -8,7 +8,6 @@ import ai.speckitty.charter.kernel.domain.GraphWalker;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.kernel.domain.Relationship;
@@ -46,7 +45,7 @@ class PackGraphWalkTest {
 
     private static PackNode pack(String id, Optional<String> parent, String... dependsOn) {
         return new PackNode(
-                new ConfiguredPack(new PackIdentifier(id), PackLevel.ORG),
+                new ConfiguredPack(new PackIdentifier(id)),
                 new PackDescriptor(
                         id,
                         "1.0.0",
@@ -257,10 +256,9 @@ class PackGraphWalkTest {
     @DisplayName("two packs under one pack_id are both visited, and the closure follows what each builds on")
     void everyHolderOfAPackIdIsWalked() {
         PackNode first = new PackNode(
-                new ConfiguredPack(id("dup-1"), PackLevel.ORG),
-                pack("dup", Optional.empty()).descriptor());
+                new ConfiguredPack(id("dup-1")), pack("dup", Optional.empty()).descriptor());
         PackNode second = new PackNode(
-                new ConfiguredPack(id("dup-2"), PackLevel.ORG),
+                new ConfiguredPack(id("dup-2")),
                 pack("dup", Optional.empty(), "base").descriptor());
         Recorder walker = new Recorder();
 

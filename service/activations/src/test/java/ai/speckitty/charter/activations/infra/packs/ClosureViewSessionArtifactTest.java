@@ -17,7 +17,6 @@ import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.PackUlid;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
@@ -84,8 +83,8 @@ class ClosureViewSessionArtifactTest {
     @Test
     void theWinnerIsTheEntityOfThePackThatHoldsTheVersionInForceWithItsLevel() {
         Closure closure = new Closure()
-                .pack("beta", PackLevel.BUILT_IN, List.of(), List.of("directive:D"))
-                .pack("alpha", PackLevel.ORG, List.of("beta"), List.of("directive:D"));
+                .pack("beta", List.of(), List.of("directive:D"))
+                .pack("alpha", List.of("beta"), List.of("directive:D"));
         PacksSession session = closure.session();
 
         EffectiveArtifactRead read = session.effectiveArtifact(ArtifactKind.DIRECTIVE, "D", 0, selecting(D_REF))
@@ -100,7 +99,7 @@ class ClosureViewSessionArtifactTest {
 
     @Test
     void anArtifactNoPackHoldsAndAnIdThatIsNoIdAreEmptyAndNothingIsRead() {
-        Closure closure = new Closure().pack("beta", PackLevel.BUILT_IN, List.of(), List.of("directive:D"));
+        Closure closure = new Closure().pack("beta", List.of(), List.of("directive:D"));
         PacksSession session = closure.session();
 
         assertThat(session.effectiveArtifact(ArtifactKind.DIRECTIVE, "GHOST", 0, selecting(D_REF)))
@@ -115,7 +114,7 @@ class ClosureViewSessionArtifactTest {
 
     @Test
     void theNodeTheHoldingPackDeclaresIsCarriedOnTheWinnerAndOnABatchedEntity() {
-        Closure closure = new Closure().pack("beta", PackLevel.BUILT_IN, List.of(), List.of("directive:D"));
+        Closure closure = new Closure().pack("beta", List.of(), List.of("directive:D"));
         closure.nodes.put(
                 "beta directive:D", new NodeAttribution(Optional.of("interview#3"), List.of("confirmed", "review")));
         PacksSession session = closure.session();
@@ -135,7 +134,7 @@ class ClosureViewSessionArtifactTest {
 
     @Test
     void aRefusalOfTheEntityReadIsNotCaught() {
-        Closure closure = new Closure().pack("beta", PackLevel.BUILT_IN, List.of(), List.of("directive:D"));
+        Closure closure = new Closure().pack("beta", List.of(), List.of("directive:D"));
         closure.source = (pack, kind, id) -> {
             throw new CharterRefusal(RefusalCode.STALE_INPUT, "the packs changed");
         };
@@ -153,7 +152,6 @@ class ClosureViewSessionArtifactTest {
         return new Closure()
                 .pack(
                         "beta",
-                        PackLevel.BUILT_IN,
                         List.of(),
                         List.of("agent_profile:P", "directive:D", "directive:S"),
                         relationship("agent_profile:P", RelationType.REQUIRES, "directive:D"),
@@ -351,7 +349,7 @@ class ClosureViewSessionArtifactTest {
     @Test
     void anArtifactIsInForceExactlyWhenTheResolutionPutsItInForce() {
         PacksSession session = new Closure()
-                .pack("beta", PackLevel.BUILT_IN, List.of(), List.of("directive:D", "directive:S"))
+                .pack("beta", List.of(), List.of("directive:D", "directive:S"))
                 .session();
 
         assertThat(session.isInForce(D_REF, selecting(D_REF))).as("selected").isTrue();
@@ -422,7 +420,7 @@ class ClosureViewSessionArtifactTest {
             return Optional.of(entity(pack, kind, id));
         };
 
-        Closure pack(String name, PackLevel level, List<String> dependsOn, List<String> held, Relationship... edges) {
+        Closure pack(String name, List<String> dependsOn, List<String> held, Relationship... edges) {
             String id = FixtureUlids.of(name);
             PackDescriptor descriptor = new PackDescriptor(
                     id,
@@ -435,8 +433,8 @@ class ClosureViewSessionArtifactTest {
                     dependsOn.stream()
                             .map(other -> new PackDependency(FixtureUlids.of(other), ">=0"))
                             .toList());
-            packs.add(new PackUnderResolution(
-                    new ConfiguredPack(new PackIdentifier(name), level), descriptor, List.of(), held));
+            packs.add(
+                    new PackUnderResolution(new ConfiguredPack(new PackIdentifier(name)), descriptor, List.of(), held));
             MutabilityPolicySource policy = MutabilityPolicySource.empty();
             facts.put(
                     name,

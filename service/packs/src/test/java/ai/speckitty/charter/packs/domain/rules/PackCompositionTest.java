@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.kernel.markdown.PromptSlots;
@@ -76,7 +75,7 @@ class PackCompositionTest {
             List<PromptSlotFacts> prompts,
             List<MissionTypeFacts> types) {
         return new PackContents(
-                new PackRoot("qa", Optional.of(PackLevel.ORG), "loc"),
+                new PackRoot("qa", "loc"),
                 descriptor,
                 shards,
                 new FileRead.Absent<>("drg/fragment.yaml"),
@@ -102,7 +101,7 @@ class PackCompositionTest {
     }
 
     private static TreeRead read(Path pack) {
-        return TreeReads.of(new PackRoot("qa", Optional.of(PackLevel.ORG), pack.toString()));
+        return TreeReads.of(new PackRoot("qa", pack.toString()));
     }
 
     private static List<ReasonCode> codes(List<Reason> reasons) {

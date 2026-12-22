@@ -7,7 +7,6 @@ import static ai.speckitty.charter.packvalidation.placement.Placements.declaring
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.validation.Evaluation;
 import ai.speckitty.charter.kernel.validation.Location;
 import ai.speckitty.charter.kernel.validation.Origin;
@@ -18,11 +17,9 @@ import org.junit.jupiter.api.Test;
 /** The level rules (#554, S2, R2 rows 35 and 36), over hand-written placements. */
 class LevelRulesTest {
 
-    private static final Optional<PackLevel> ORG = Optional.of(PackLevel.ORG);
-
     @Test
     void aConfiguredPackWithNoDescriptorIsWarnedThatTheConfiguredLevelIsUsed() {
-        assertThat(LevelRules.RULES.apply(Placements.of(ORG, NO_DESCRIPTOR, FRAGMENT)))
+        assertThat(LevelRules.RULES.apply(Placements.of(NO_DESCRIPTOR, FRAGMENT)))
                 .containsExactly(new Reason(
                         "pack_level_missing",
                         Origin.NONE,
@@ -34,7 +31,7 @@ class LevelRulesTest {
 
     @Test
     void aDescriptorThatDeclaresNoLevelIsWarned() {
-        assertThat(LevelRules.RULES.apply(Placements.of(ORG, declaring(Optional.empty()), FRAGMENT)))
+        assertThat(LevelRules.RULES.apply(Placements.of(declaring(Optional.empty()), FRAGMENT)))
                 .extracting(Reason::code, Reason::detail)
                 .containsExactly(org.assertj.core.api.Assertions.tuple(
                         PlacementCodes.PACK_LEVEL_MISSING,
@@ -43,7 +40,7 @@ class LevelRulesTest {
 
     @Test
     void aDeclaredLevelOtherThanTheConfiguredOneIsAMismatch() {
-        assertThat(LevelRules.RULES.apply(Placements.of(Optional.of(PackLevel.PROJECT), declaring(ORG), FRAGMENT)))
+        assertThat(LevelRules.RULES.apply(Placements.of(Optional.of(PackLevel.PROJECT), declaring(), FRAGMENT)))
                 .extracting(Reason::code, Reason::detail, Reason::location)
                 .containsExactly(org.assertj.core.api.Assertions.tuple(
                         PlacementCodes.PACK_LEVEL_MISMATCH,
@@ -53,24 +50,22 @@ class LevelRulesTest {
 
     @Test
     void theSameLevelAnUnreadableDescriptorAndABarePathAnswerNothing() {
-        assertThat(LevelRules.RULES.apply(Placements.of(ORG, declaring(ORG), FRAGMENT)))
-                .isEmpty();
-        assertThat(LevelRules.RULES.apply(Placements.of(ORG, BROKEN_DESCRIPTOR, FRAGMENT)))
+        assertThat(LevelRules.RULES.apply(Placements.of(declaring(), FRAGMENT))).isEmpty();
+        assertThat(LevelRules.RULES.apply(Placements.of(BROKEN_DESCRIPTOR, FRAGMENT)))
                 .as("an unreadable descriptor speaks for itself")
                 .isEmpty();
         assertThat(LevelRules.RULES.apply(Placements.of(Optional.empty(), NO_DESCRIPTOR, FRAGMENT)))
                 .as("a bare path has no configured level to compare with")
                 .isEmpty();
-        assertThat(LevelRules.RULES.apply(
-                        Placements.of(Optional.empty(), declaring(Optional.of(PackLevel.PROJECT)), FRAGMENT)))
+        assertThat(LevelRules.RULES.apply(Placements.of(Optional.empty(), declaring(), FRAGMENT)))
                 .isEmpty();
     }
 
     @Test
     void aPlacementNeedsAReadAndALevel() {
         assertThatThrownBy(() -> new Placement(null, ORG)).isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> new Placement(
-                        Placements.of(ORG, NO_DESCRIPTOR, FRAGMENT).read(), null))
+        assertThatThrownBy(() ->
+                        new Placement(Placements.of(NO_DESCRIPTOR, FRAGMENT).read(), null))
                 .isInstanceOf(NullPointerException.class);
     }
 }

@@ -8,7 +8,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackOverride;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.PackUlid;
@@ -78,9 +77,9 @@ class CompositionRulesTest {
         @Test
         @DisplayName("a set that resolves passes, with no finding")
         void aSetThatResolvesPasses() {
-            PackUnderResolution base = pack(ordered("BASE"), "base", "1.0.0", PackLevel.BUILT_IN);
+            PackUnderResolution base = pack(ordered("BASE"), "base", "1.0.0");
             PackUnderResolution dependent =
-                    pack(ordered("DEP"), "dependent", "1.0.0", PackLevel.ORG, depends(ordered("BASE"), ">=1.0"));
+                    pack(ordered("DEP"), "dependent", "1.0.0", depends(ordered("BASE"), ">=1.0"));
 
             Rationale rationale = CompositionRules.closure().check(List.of(dependent, base));
 
@@ -92,7 +91,7 @@ class CompositionRulesTest {
         @DisplayName("each fault is a failing, unplaced violation that carries its CLOSURE code and the fault's detail")
         void eachFaultIsAFailingViolation() {
             PackUnderResolution dependent =
-                    pack(ordered("DEP"), "dependent", "1.0.0", PackLevel.ORG, depends(ordered("GONE"), ">=1.0"));
+                    pack(ordered("DEP"), "dependent", "1.0.0", depends(ordered("GONE"), ">=1.0"));
 
             List<Reason> reasons = CompositionRules.closure().apply(List.of(dependent));
 
@@ -116,8 +115,8 @@ class CompositionRulesTest {
                         + " is this ruleset")
         void thePackRulesetsExposeClosure() {
             PackUnderResolution dependent =
-                    pack(ordered("DEP"), "dependent", "1.0.0", PackLevel.ORG, depends(ordered("GONE"), ">=1.0"));
-            PackUnderResolution base = pack(ordered("BASE"), "base", "1.0.0", PackLevel.BUILT_IN);
+                    pack(ordered("DEP"), "dependent", "1.0.0", depends(ordered("GONE"), ">=1.0"));
+            PackUnderResolution base = pack(ordered("BASE"), "base", "1.0.0");
 
             assertThat(PackRulesets.closure(pack -> PackCompositionFacts.NONE).apply(List.of(dependent)))
                     .isEqualTo(CompositionRules.closure().apply(List.of(dependent)))
@@ -131,9 +130,8 @@ class CompositionRulesTest {
         void anUnresolvedReferenceIsNoClosureFault() {
             // The only fault of this set is a reference the reader writes to an artifact the writing pack does not
             // hold.
-            PackUnderResolution writing = pack(ordered("WRI"), "writing", "1.0.0", PackLevel.BUILT_IN);
-            PackUnderResolution reader =
-                    pack(ordered("REA"), "reader", "1.0.0", PackLevel.PROJECT, depends(ordered("WRI"), ">=1.0"));
+            PackUnderResolution writing = pack(ordered("WRI"), "writing", "1.0.0");
+            PackUnderResolution reader = pack(ordered("REA"), "reader", "1.0.0", depends(ordered("WRI"), ">=1.0"));
 
             assertThat(CompositionRules.closure().apply(List.of(writing, reader)))
                     .isEmpty();
@@ -142,8 +140,8 @@ class CompositionRulesTest {
         @Test
         @DisplayName("the preset phase reports through its own rule, over the packs in the order given")
         void thePresetPhaseReportsThroughItsOwnRule() {
-            PackUnderResolution left = pack(ordered("LEFT"), "left", "1.0.0", PackLevel.ORG);
-            PackUnderResolution right = pack(ordered("RIGHT"), "right", "1.0.0", PackLevel.ORG);
+            PackUnderResolution left = pack(ordered("LEFT"), "left", "1.0.0");
+            PackUnderResolution right = pack(ordered("RIGHT"), "right", "1.0.0");
             Map<String, List<String>> presets =
                     Map.of(ordered("LEFT"), List.of("team"), ordered("RIGHT"), List.of("team"));
 
@@ -197,7 +195,7 @@ class CompositionRulesTest {
         @DisplayName("a fault is about the pack that broke the rule first, its rule still the check's name (R-o)")
         void aFaultsOriginIsThePackThatBrokeTheRuleFirst() {
             PackUnderResolution dependent =
-                    pack(ordered("DEP"), "dependent", "1.0.0", PackLevel.ORG, depends(ordered("GONE"), ">=1.0"));
+                    pack(ordered("DEP"), "dependent", "1.0.0", depends(ordered("GONE"), ">=1.0"));
 
             ClosureFault fault = CompositionRules.faults(List.of(dependent)).getFirst();
 
@@ -210,8 +208,8 @@ class CompositionRulesTest {
         @Test
         @DisplayName("a preset contest is about the first pack it names, its rule the preset phase's name (R-o)")
         void aPresetFaultsOriginIsTheFirstPackItNames() {
-            PackUnderResolution left = pack(ordered("LEFT"), "left", "1.0.0", PackLevel.ORG);
-            PackUnderResolution right = pack(ordered("RIGHT"), "right", "1.0.0", PackLevel.ORG);
+            PackUnderResolution left = pack(ordered("LEFT"), "left", "1.0.0");
+            PackUnderResolution right = pack(ordered("RIGHT"), "right", "1.0.0");
             Map<String, List<String>> presets =
                     Map.of(ordered("LEFT"), List.of("team"), ordered("RIGHT"), List.of("team"));
 
@@ -264,24 +262,22 @@ class CompositionRulesTest {
         @Test
         @DisplayName("a pack that depends on itself is a cycle; a dependency on another pack is not")
         void aPackThatDependsOnItself() {
-            PackUnderResolution self =
-                    pack(ordered("SELF"), "self", "1.0.0", PackLevel.ORG, depends(ordered("SELF"), ">=1.0"));
+            PackUnderResolution self = pack(ordered("SELF"), "self", "1.0.0", depends(ordered("SELF"), ">=1.0"));
 
             assertThat(CompositionRules.faults(List.of(self))).singleElement().satisfies(fault -> {
                 assertThat(reasonCode(fault)).isEqualTo(CYCLE);
                 assertThat(fault.packs()).containsExactly(refusalPack(ordered("SELF"), "self"));
                 assertThat(fault.detail()).isEqualTo("pack `self` (01SEKZF0000000000000000000) depends on itself");
             });
-            PackUnderResolution base = pack(ordered("BASE"), "base", "1.0.0", PackLevel.ORG);
-            PackUnderResolution dependent =
-                    pack(ordered("DEP"), "dep", "1.0.0", PackLevel.ORG, depends(ordered("BASE"), ">=1.0"));
+            PackUnderResolution base = pack(ordered("BASE"), "base", "1.0.0");
+            PackUnderResolution dependent = pack(ordered("DEP"), "dep", "1.0.0", depends(ordered("BASE"), ">=1.0"));
             assertThat(CompositionRules.faults(List.of(dependent, base))).isEmpty();
         }
 
         @Test
         @DisplayName("a pack that names itself as parent is a cycle")
         void aPackThatNamesItselfAsParent() {
-            PackUnderResolution loop = extending(ordered("LOOP"), "loop", PackLevel.ORG, ordered("LOOP"));
+            PackUnderResolution loop = extending(ordered("LOOP"), "loop", ordered("LOOP"));
 
             assertThat(CompositionRules.faults(List.of(loop))).singleElement().satisfies(fault -> {
                 assertThat(reasonCode(fault)).isEqualTo(CYCLE);
@@ -293,11 +289,10 @@ class CompositionRulesTest {
         @Test
         @DisplayName("two packs that name each other as parent, or a parent cycle through a dependency, are a cycle")
         void parentCycles() {
-            PackUnderResolution first = extending(ordered("FIRST"), "first", PackLevel.ORG, ordered("SECOND"));
-            PackUnderResolution second = extending(ordered("SECOND"), "second", PackLevel.ORG, ordered("FIRST"));
-            PackUnderResolution parent =
-                    pack(ordered("PARENT"), "parent", "1.0.0", PackLevel.ORG, depends(ordered("CHILD"), ">=1.0"));
-            PackUnderResolution child = extending(ordered("CHILD"), "child", PackLevel.ORG, ordered("PARENT"));
+            PackUnderResolution first = extending(ordered("FIRST"), "first", ordered("SECOND"));
+            PackUnderResolution second = extending(ordered("SECOND"), "second", ordered("FIRST"));
+            PackUnderResolution parent = pack(ordered("PARENT"), "parent", "1.0.0", depends(ordered("CHILD"), ">=1.0"));
+            PackUnderResolution child = extending(ordered("CHILD"), "child", ordered("PARENT"));
 
             assertThat(CompositionRules.faults(List.of(first, second)))
                     .singleElement()
@@ -320,10 +315,9 @@ class CompositionRulesTest {
         @Test
         @DisplayName("a cycle names a pack on it, not one only downstream of it")
         void aCycleNamesAPackOnIt() {
-            PackUnderResolution downstream =
-                    pack(ordered("AAA"), "a", "1.0.0", PackLevel.ORG, depends(ordered("BBB"), ">=1.0"));
-            PackUnderResolution b = pack(ordered("BBB"), "b", "1.0.0", PackLevel.ORG, depends(ordered("CCC"), ">=1.0"));
-            PackUnderResolution c = pack(ordered("CCC"), "c", "1.0.0", PackLevel.ORG, depends(ordered("BBB"), ">=1.0"));
+            PackUnderResolution downstream = pack(ordered("AAA"), "a", "1.0.0", depends(ordered("BBB"), ">=1.0"));
+            PackUnderResolution b = pack(ordered("BBB"), "b", "1.0.0", depends(ordered("CCC"), ">=1.0"));
+            PackUnderResolution c = pack(ordered("CCC"), "c", "1.0.0", depends(ordered("BBB"), ">=1.0"));
 
             assertThat(CompositionRules.faults(List.of(downstream, b, c)))
                     .singleElement()
@@ -343,18 +337,17 @@ class CompositionRulesTest {
             // A depends on B and C; B and C each depend on A. The walk from A follows B only, so C is named by the
             // shortest cycle through it; D only depends on A, lies on no cycle and is named by none.
             PackUnderResolution a = new PackUnderResolution(
-                    configured(ordered("AAA"), PackLevel.ORG),
+                    configured(ordered("AAA")),
                     descriptor(
                             ordered("AAA"),
                             "a",
                             "1.0.0",
-                            PackLevel.ORG,
                             List.of(
                                     new PackDependency(ordered("BBB"), ">=1.0"),
                                     new PackDependency(ordered("CCC"), ">=1.0"))));
-            PackUnderResolution b = pack(ordered("BBB"), "b", "1.0.0", PackLevel.ORG, depends(ordered("AAA"), ">=1.0"));
-            PackUnderResolution c = pack(ordered("CCC"), "c", "1.0.0", PackLevel.ORG, depends(ordered("AAA"), ">=1.0"));
-            PackUnderResolution d = pack(ordered("DDD"), "d", "1.0.0", PackLevel.ORG, depends(ordered("AAA"), ">=1.0"));
+            PackUnderResolution b = pack(ordered("BBB"), "b", "1.0.0", depends(ordered("AAA"), ">=1.0"));
+            PackUnderResolution c = pack(ordered("CCC"), "c", "1.0.0", depends(ordered("AAA"), ">=1.0"));
+            PackUnderResolution d = pack(ordered("DDD"), "d", "1.0.0", depends(ordered("AAA"), ">=1.0"));
 
             List<ClosureFault> faults = CompositionRules.faults(List.of(d, c, b, a));
 
@@ -374,24 +367,22 @@ class CompositionRulesTest {
             // The walk from A goes A -> B -> C -> A. E is on A -> E -> A and on E -> B -> C -> A -> E: the first is
             // named.
             PackUnderResolution a = new PackUnderResolution(
-                    configured(ordered("AAA"), PackLevel.ORG),
+                    configured(ordered("AAA")),
                     descriptor(
                             ordered("AAA"),
                             "a",
                             "1.0.0",
-                            PackLevel.ORG,
                             List.of(
                                     new PackDependency(ordered("BBB"), ">=1.0"),
                                     new PackDependency(ordered("EEE"), ">=1.0"))));
-            PackUnderResolution b = pack(ordered("BBB"), "b", "1.0.0", PackLevel.ORG, depends(ordered("CCC"), ">=1.0"));
-            PackUnderResolution c = pack(ordered("CCC"), "c", "1.0.0", PackLevel.ORG, depends(ordered("AAA"), ">=1.0"));
+            PackUnderResolution b = pack(ordered("BBB"), "b", "1.0.0", depends(ordered("CCC"), ">=1.0"));
+            PackUnderResolution c = pack(ordered("CCC"), "c", "1.0.0", depends(ordered("AAA"), ">=1.0"));
             PackUnderResolution e = new PackUnderResolution(
-                    configured(ordered("EEE"), PackLevel.ORG),
+                    configured(ordered("EEE")),
                     descriptor(
                             ordered("EEE"),
                             "e",
                             "1.0.0",
-                            PackLevel.ORG,
                             List.of(
                                     new PackDependency(ordered("BBB"), ">=1.0"),
                                     new PackDependency(ordered("AAA"), ">=1.0"))));
@@ -406,18 +397,17 @@ class CompositionRulesTest {
         @Test
         @DisplayName("a cycle is found past a dependency the order already placed")
         void aCycleIsFoundPastAPlacedDependency() {
-            PackUnderResolution base = pack(ordered("BASE"), "base", "1.0.0", PackLevel.ORG);
+            PackUnderResolution base = pack(ordered("BASE"), "base", "1.0.0");
             PackUnderResolution a = new PackUnderResolution(
-                    configured(ordered("AAA"), PackLevel.ORG),
+                    configured(ordered("AAA")),
                     descriptor(
                             ordered("AAA"),
                             "a",
                             "1.0.0",
-                            PackLevel.ORG,
                             List.of(
                                     new PackDependency(ordered("BASE"), ">=1.0"),
                                     new PackDependency(ordered("BBB"), ">=1.0"))));
-            PackUnderResolution b = pack(ordered("BBB"), "b", "1.0.0", PackLevel.ORG, depends(ordered("AAA"), ">=1.0"));
+            PackUnderResolution b = pack(ordered("BBB"), "b", "1.0.0", depends(ordered("AAA"), ">=1.0"));
 
             assertThat(CompositionRules.faults(List.of(a, b, base)))
                     .extracting(ClosureFault::detail)
@@ -432,19 +422,18 @@ class CompositionRulesTest {
             // 01ZZZ000000000000000000000, which depends on 01YYY000000000000000000000: the twin must not count as a
             // second placement of 01XXX000000000000000000000, or 01YYY000000000000000000000 would be placed and the
             // cycle missed.
-            PackUnderResolution x = pack(ordered("XXX"), "x", "1.0.0", PackLevel.ORG);
+            PackUnderResolution x = pack(ordered("XXX"), "x", "1.0.0");
             PackUnderResolution twin = configuredAs("twin", ordered("XXX"), "x-twin");
             PackUnderResolution y = new PackUnderResolution(
-                    configured(ordered("YYY"), PackLevel.ORG),
+                    configured(ordered("YYY")),
                     descriptor(
                             ordered("YYY"),
                             "y",
                             "1.0.0",
-                            PackLevel.ORG,
                             List.of(
                                     new PackDependency(ordered("XXX"), ">=1.0"),
                                     new PackDependency(ordered("_Z"), ">=1.0"))));
-            PackUnderResolution z = pack(ordered("_Z"), "z", "1.0.0", PackLevel.ORG, depends(ordered("YYY"), ">=1.0"));
+            PackUnderResolution z = pack(ordered("_Z"), "z", "1.0.0", depends(ordered("YYY"), ">=1.0"));
 
             assertThat(CompositionRules.faults(List.of(x, twin, y, z)))
                     .extracting(CompositionRulesTest::reasonCode)
@@ -454,10 +443,10 @@ class CompositionRulesTest {
         @Test
         @DisplayName("two disjoint cycles are two faults, in the order of their first packs")
         void twoDisjointCyclesAreTwoFaults() {
-            PackUnderResolution a = pack(ordered("AAA"), "a", "1.0.0", PackLevel.ORG, depends(ordered("BBB"), ">=1.0"));
-            PackUnderResolution b = pack(ordered("BBB"), "b", "1.0.0", PackLevel.ORG, depends(ordered("AAA"), ">=1.0"));
-            PackUnderResolution x = pack(ordered("XXX"), "x", "1.0.0", PackLevel.ORG, depends(ordered("YYY"), ">=1.0"));
-            PackUnderResolution y = pack(ordered("YYY"), "y", "1.0.0", PackLevel.ORG, depends(ordered("XXX"), ">=1.0"));
+            PackUnderResolution a = pack(ordered("AAA"), "a", "1.0.0", depends(ordered("BBB"), ">=1.0"));
+            PackUnderResolution b = pack(ordered("BBB"), "b", "1.0.0", depends(ordered("AAA"), ">=1.0"));
+            PackUnderResolution x = pack(ordered("XXX"), "x", "1.0.0", depends(ordered("YYY"), ">=1.0"));
+            PackUnderResolution y = pack(ordered("YYY"), "y", "1.0.0", depends(ordered("XXX"), ">=1.0"));
 
             assertThat(CompositionRules.faults(List.of(y, x, b, a)))
                     .extracting(ClosureFault::detail)
@@ -469,20 +458,19 @@ class CompositionRulesTest {
         @Test
         @DisplayName("a pack downstream of two cycles adds no third, and a cycle is reported once")
         void aCycleIsReportedOnce() {
-            PackUnderResolution a = pack(ordered("AAA"), "a", "1.0.0", PackLevel.ORG, depends(ordered("BBB"), ">=1.0"));
-            PackUnderResolution b = pack(ordered("BBB"), "b", "1.0.0", PackLevel.ORG, depends(ordered("AAA"), ">=1.0"));
+            PackUnderResolution a = pack(ordered("AAA"), "a", "1.0.0", depends(ordered("BBB"), ">=1.0"));
+            PackUnderResolution b = pack(ordered("BBB"), "b", "1.0.0", depends(ordered("AAA"), ">=1.0"));
             PackUnderResolution downstream = new PackUnderResolution(
-                    configured(ordered("DDD"), PackLevel.ORG),
+                    configured(ordered("DDD")),
                     descriptor(
                             ordered("DDD"),
                             "d",
                             "1.0.0",
-                            PackLevel.ORG,
                             List.of(
                                     new PackDependency(ordered("AAA"), ">=1.0"),
                                     new PackDependency(ordered("XXX"), ">=1.0"))));
-            PackUnderResolution x = pack(ordered("XXX"), "x", "1.0.0", PackLevel.ORG, depends(ordered("YYY"), ">=1.0"));
-            PackUnderResolution y = pack(ordered("YYY"), "y", "1.0.0", PackLevel.ORG, depends(ordered("XXX"), ">=1.0"));
+            PackUnderResolution x = pack(ordered("XXX"), "x", "1.0.0", depends(ordered("YYY"), ">=1.0"));
+            PackUnderResolution y = pack(ordered("YYY"), "y", "1.0.0", depends(ordered("XXX"), ">=1.0"));
 
             assertThat(CompositionRules.faults(List.of(downstream, a, b, x, y)))
                     .extracting(
@@ -504,8 +492,8 @@ class CompositionRulesTest {
         @DisplayName("a dependency no configured pack declares is unknown; a declared one is not")
         void anUnknownDependency() {
             PackUnderResolution dependent =
-                    pack(ordered("DEP"), "dependent", "1.0.0", PackLevel.ORG, depends(ordered("GONE"), ">=1.0"));
-            PackUnderResolution gone = pack(ordered("GONE"), "gone", "1.0.0", PackLevel.ORG);
+                    pack(ordered("DEP"), "dependent", "1.0.0", depends(ordered("GONE"), ">=1.0"));
+            PackUnderResolution gone = pack(ordered("GONE"), "gone", "1.0.0");
 
             assertThat(CompositionRules.faults(List.of(dependent)))
                     .singleElement()
@@ -519,8 +507,8 @@ class CompositionRulesTest {
         @Test
         @DisplayName("a parent_pack no configured pack declares is unresolved; a declared one is not")
         void anUnresolvedParent() {
-            PackUnderResolution orphan = extending(ordered("ORPH"), "orphan", PackLevel.ORG, ordered("MISSING"));
-            PackUnderResolution missing = pack(ordered("MISSING"), "missing", "1.0.0", PackLevel.ORG);
+            PackUnderResolution orphan = extending(ordered("ORPH"), "orphan", ordered("MISSING"));
+            PackUnderResolution missing = pack(ordered("MISSING"), "missing", "1.0.0");
 
             assertThat(CompositionRules.faults(List.of(orphan))).singleElement().satisfies(fault -> {
                 assertThat(reasonCode(fault)).isEqualTo(PARENT_UNRESOLVED);
@@ -536,9 +524,9 @@ class CompositionRulesTest {
         @DisplayName(
                 "every unknown dependency of a pack is reported, and a parent also listed as a dependency is judged")
         void everyUnknownDependencyIsReported() {
-            PackUnderResolution base = pack(ordered("BASE"), "base", "1.0.0", PackLevel.ORG);
+            PackUnderResolution base = pack(ordered("BASE"), "base", "1.0.0");
             PackUnderResolution dependent = new PackUnderResolution(
-                    configured(ordered("DEP"), PackLevel.ORG),
+                    configured(ordered("DEP")),
                     new PackDescriptor(
                             ordered("DEP"),
                             "1.0.0",
@@ -569,11 +557,11 @@ class CompositionRulesTest {
         @Test
         @DisplayName("a held version outside the declared range is out of range; one inside it is not")
         void aHeldVersionOutsideTheRange() {
-            PackUnderResolution base = pack(ordered("BASE"), "base", "1.0.0", PackLevel.BUILT_IN);
+            PackUnderResolution base = pack(ordered("BASE"), "base", "1.0.0");
             PackUnderResolution dependent =
-                    pack(ordered("DEP"), "dependent", "1.0.0", PackLevel.ORG, depends(ordered("BASE"), ">=2.0"));
+                    pack(ordered("DEP"), "dependent", "1.0.0", depends(ordered("BASE"), ">=2.0"));
             PackUnderResolution admitted =
-                    pack(ordered("DEP"), "dependent", "1.0.0", PackLevel.ORG, depends(ordered("BASE"), ">=1.0"));
+                    pack(ordered("DEP"), "dependent", "1.0.0", depends(ordered("BASE"), ">=1.0"));
 
             assertThat(CompositionRules.faults(List.of(dependent, base)))
                     .singleElement()
@@ -600,11 +588,9 @@ class CompositionRulesTest {
                 value = {">=1.0,<2|>=2.0|1.5.0|false", ">=1.0,<3|>=2.0|2.5.0|true"})
         @DisplayName("two ranges no version satisfies together are refused naming both packs, before the held version")
         void rangesNoVersionSatisfiesTogether(String firstRange, String secondRange, String held, boolean resolves) {
-            PackUnderResolution base = pack(ordered("BASE"), "base", held, PackLevel.BUILT_IN);
-            PackUnderResolution first =
-                    pack(ordered("ONE"), "one", "1.0.0", PackLevel.ORG, depends(ordered("BASE"), firstRange));
-            PackUnderResolution second =
-                    pack(ordered("TWO"), "two", "1.0.0", PackLevel.ORG, depends(ordered("BASE"), secondRange));
+            PackUnderResolution base = pack(ordered("BASE"), "base", held);
+            PackUnderResolution first = pack(ordered("ONE"), "one", "1.0.0", depends(ordered("BASE"), firstRange));
+            PackUnderResolution second = pack(ordered("TWO"), "two", "1.0.0", depends(ordered("BASE"), secondRange));
 
             List<ClosureFault> faults = CompositionRules.faults(List.of(second, first, base));
 
@@ -628,13 +614,10 @@ class CompositionRulesTest {
         @Test
         @DisplayName("every disjoint pair is reported, in the order the packs ask")
         void everyDisjointPairIsReported() {
-            PackUnderResolution base = pack(ordered("BASE"), "base", "5.0.0", PackLevel.BUILT_IN);
-            PackUnderResolution one =
-                    pack(ordered("ONE"), "one", "1.0.0", PackLevel.ORG, depends(ordered("BASE"), "<2"));
-            PackUnderResolution two =
-                    pack(ordered("TWO"), "two", "1.0.0", PackLevel.ORG, depends(ordered("BASE"), ">=2,<3"));
-            PackUnderResolution three =
-                    pack(ordered("TRE"), "three", "1.0.0", PackLevel.ORG, depends(ordered("BASE"), ">=3"));
+            PackUnderResolution base = pack(ordered("BASE"), "base", "5.0.0");
+            PackUnderResolution one = pack(ordered("ONE"), "one", "1.0.0", depends(ordered("BASE"), "<2"));
+            PackUnderResolution two = pack(ordered("TWO"), "two", "1.0.0", depends(ordered("BASE"), ">=2,<3"));
+            PackUnderResolution three = pack(ordered("TRE"), "three", "1.0.0", depends(ordered("BASE"), ">=3"));
 
             List<ClosureFault> ranges = CompositionRules.faults(List.of(three, two, one, base)).stream()
                     .filter(fault -> fault.detail().contains("no version satisfies together"))
@@ -660,9 +643,9 @@ class CompositionRulesTest {
         @Test
         @DisplayName("two packs with one name conflict, naming the later first; two names do not")
         void twoPacksWithOneName() {
-            PackUnderResolution first = pack(ordered("AAA"), "shared-name", "1.0.0", PackLevel.ORG);
-            PackUnderResolution second = pack(ordered("BBB"), "shared-name", "1.0.0", PackLevel.ORG);
-            PackUnderResolution other = pack(ordered("BBB"), "other-name", "1.0.0", PackLevel.ORG);
+            PackUnderResolution first = pack(ordered("AAA"), "shared-name", "1.0.0");
+            PackUnderResolution second = pack(ordered("BBB"), "shared-name", "1.0.0");
+            PackUnderResolution other = pack(ordered("BBB"), "other-name", "1.0.0");
 
             assertThat(CompositionRules.faults(List.of(second, first)))
                     .singleElement()
@@ -683,7 +666,7 @@ class CompositionRulesTest {
         @Test
         @DisplayName("two packs declaring one pack_id are a duplicate; every further holder is one more")
         void twoPacksDeclaringOnePackId() {
-            PackUnderResolution gamma = pack(ordered("GAMMA"), "gamma", "1.0.0", PackLevel.ORG);
+            PackUnderResolution gamma = pack(ordered("GAMMA"), "gamma", "1.0.0");
             PackUnderResolution twin = configuredAs("twin", ordered("GAMMA"), "gamma-twin");
             PackUnderResolution triplet = configuredAs("zz-triplet", ordered("GAMMA"), "gamma-triplet");
 
@@ -707,10 +690,10 @@ class CompositionRulesTest {
         @Test
         @DisplayName("a twin that contests what its first holder defines adds no sibling contest")
         void aTwinAddsNoSiblingContest() {
-            PackUnderResolution gamma = defining(ordered("GAMMA"), "gamma", PackLevel.ORG, DIRECTIVE);
+            PackUnderResolution gamma = defining(ordered("GAMMA"), "gamma", DIRECTIVE);
             PackUnderResolution twin = new PackUnderResolution(
-                    configured("twin", PackLevel.ORG),
-                    descriptor(ordered("GAMMA"), "gamma-twin", "1.0.0", PackLevel.ORG, List.of()),
+                    configured("twin"),
+                    descriptor(ordered("GAMMA"), "gamma-twin", "1.0.0", List.of()),
                     List.of(),
                     List.of(DIRECTIVE));
 
@@ -722,12 +705,11 @@ class CompositionRulesTest {
         @Test
         @DisplayName("a dependency on a duplicated pack_id is judged against its first holder")
         void aDependencyOnADuplicatedIdIsJudgedAgainstItsFirstHolder() {
-            PackUnderResolution base = pack(ordered("BASE"), "base", "1.0.0", PackLevel.BUILT_IN);
+            PackUnderResolution base = pack(ordered("BASE"), "base", "1.0.0");
             PackUnderResolution twin = new PackUnderResolution(
-                    configured("base-twin", PackLevel.BUILT_IN),
-                    descriptor(ordered("BASE"), "base-twin", "3.0.0", PackLevel.BUILT_IN, List.of()));
+                    configured("base-twin"), descriptor(ordered("BASE"), "base-twin", "3.0.0", List.of()));
             PackUnderResolution dependent =
-                    pack(ordered("DEP"), "dependent", "1.0.0", PackLevel.ORG, depends(ordered("BASE"), ">=2.0"));
+                    pack(ordered("DEP"), "dependent", "1.0.0", depends(ordered("BASE"), ">=2.0"));
 
             assertThat(CompositionRules.faults(List.of(base, twin, dependent)))
                     .extracting(CompositionRulesTest::reasonCode)
@@ -745,11 +727,11 @@ class CompositionRulesTest {
         @DisplayName(
                 "two unordered changers of one artifact conflict, naming the second first; ordered changers do not")
         void twoUnorderedChangersOfOneArtifact() {
-            PackUnderResolution left = refining(ordered("LEFT"), "left", PackLevel.ORG, DIRECTIVE);
-            PackUnderResolution right = refining(ordered("RIGHT"), "right", PackLevel.ORG, DIRECTIVE);
+            PackUnderResolution left = refining(ordered("LEFT"), "left", DIRECTIVE);
+            PackUnderResolution right = refining(ordered("RIGHT"), "right", DIRECTIVE);
             PackUnderResolution dependent = new PackUnderResolution(
-                    configured(ordered("PROJ"), PackLevel.ORG),
-                    descriptor(ordered("PROJ"), "project", "1.0.0", PackLevel.ORG, depends(ordered("LEFT"), ">=1.0")),
+                    configured(ordered("PROJ")),
+                    descriptor(ordered("PROJ"), "project", "1.0.0", depends(ordered("LEFT"), ">=1.0")),
                     List.of(DIRECTIVE));
 
             assertThat(CompositionRules.faults(List.of(right, left)))
@@ -773,13 +755,10 @@ class CompositionRulesTest {
         @Test
         @DisplayName("two unordered holders of one artifact conflict; a mission type's step adds no contest of its own")
         void twoUnorderedHoldersOfOneArtifact() {
-            PackUnderResolution left =
-                    defining(ordered("LEFT"), "left", PackLevel.ORG, "mission_type:m", "action:m/implement");
-            PackUnderResolution right =
-                    defining(ordered("RIGHT"), "right", PackLevel.ORG, "mission_type:m", "action:m/implement");
-            PackUnderResolution stepOnlyLeft = defining(ordered("LEFT"), "left", PackLevel.ORG, "action:m/implement");
-            PackUnderResolution stepOnlyRight =
-                    defining(ordered("RIGHT"), "right", PackLevel.ORG, "action:m/implement");
+            PackUnderResolution left = defining(ordered("LEFT"), "left", "mission_type:m", "action:m/implement");
+            PackUnderResolution right = defining(ordered("RIGHT"), "right", "mission_type:m", "action:m/implement");
+            PackUnderResolution stepOnlyLeft = defining(ordered("LEFT"), "left", "action:m/implement");
+            PackUnderResolution stepOnlyRight = defining(ordered("RIGHT"), "right", "action:m/implement");
 
             assertThat(CompositionRules.faults(List.of(right, left)))
                     .singleElement()
@@ -796,8 +775,8 @@ class CompositionRulesTest {
         @Test
         @DisplayName("a qualifier does not make two writings of one artifact two contests")
         void aQualifierDoesNotMakeTwoContests() {
-            PackUnderResolution bare = refining(ordered("LEFT"), "left", PackLevel.ORG, DIRECTIVE);
-            PackUnderResolution qualified = refining(ordered("RIGHT"), "right", PackLevel.ORG, "base::" + DIRECTIVE);
+            PackUnderResolution bare = refining(ordered("LEFT"), "left", DIRECTIVE);
+            PackUnderResolution qualified = refining(ordered("RIGHT"), "right", "base::" + DIRECTIVE);
 
             assertThat(CompositionRules.faults(List.of(bare, qualified)))
                     .extracting(CompositionRulesTest::reasonCode)
@@ -807,8 +786,8 @@ class CompositionRulesTest {
         @Test
         @DisplayName("a pack that builds on every contestant and holds no copy settles the contest, whatever its label")
         void aCommonDependentSettles() {
-            PackUnderResolution left = refining(ordered("LEFT"), "left", PackLevel.ORG, DIRECTIVE);
-            PackUnderResolution right = refining(ordered("RIGHT"), "right", PackLevel.PROJECT, DIRECTIVE);
+            PackUnderResolution left = refining(ordered("LEFT"), "left", DIRECTIVE);
+            PackUnderResolution right = refining(ordered("RIGHT"), "right", DIRECTIVE);
             PackUnderResolution distribution = settling(
                     ordered("DSTR"), "distribution", DIRECTIVE, ordered("LEFT"), ordered("LEFT"), ordered("RIGHT"));
 
@@ -824,8 +803,8 @@ class CompositionRulesTest {
         @ValueSource(strings = {"01RHZGHT000000000000000000", "01KZEFT0000000000000000000"})
         @DisplayName("DC-6: two unordered settlers conflict only when they name different members")
         void twoUnorderedSettlers(String secondWinner) {
-            PackUnderResolution left = refining(ordered("LEFT"), "left", PackLevel.ORG, DIRECTIVE);
-            PackUnderResolution right = refining(ordered("RIGHT"), "right", PackLevel.ORG, DIRECTIVE);
+            PackUnderResolution left = refining(ordered("LEFT"), "left", DIRECTIVE);
+            PackUnderResolution right = refining(ordered("RIGHT"), "right", DIRECTIVE);
             PackUnderResolution first =
                     settling(ordered("DONE"), "done", DIRECTIVE, ordered("LEFT"), ordered("LEFT"), ordered("RIGHT"));
             PackUnderResolution second = settling(
@@ -856,8 +835,8 @@ class CompositionRulesTest {
         @Test
         @DisplayName("a5: of two settlers, the one that builds on the other decides")
         void theSettlerThatBuildsOnTheOtherDecides() {
-            PackUnderResolution left = refining(ordered("LEFT"), "left", PackLevel.ORG, DIRECTIVE);
-            PackUnderResolution right = refining(ordered("RIGHT"), "right", PackLevel.ORG, DIRECTIVE);
+            PackUnderResolution left = refining(ordered("LEFT"), "left", DIRECTIVE);
+            PackUnderResolution right = refining(ordered("RIGHT"), "right", DIRECTIVE);
             PackUnderResolution inner =
                     settling(ordered("DSTR"), "inner", DIRECTIVE, ordered("LEFT"), ordered("LEFT"), ordered("RIGHT"));
             PackUnderResolution outer =
@@ -892,8 +871,8 @@ class CompositionRulesTest {
         @ValueSource(strings = {"01GHNZST000000000000000000", "01DSTR00000000000000000000"})
         @DisplayName("DC-13: a settlement naming a member that is not a contestant settles nothing, and is named")
         void aSettlementNamingANonContestantSettlesNothing(String member) {
-            PackUnderResolution left = refining(ordered("LEFT"), "left", PackLevel.ORG, DIRECTIVE);
-            PackUnderResolution right = refining(ordered("RIGHT"), "right", PackLevel.ORG, DIRECTIVE);
+            PackUnderResolution left = refining(ordered("LEFT"), "left", DIRECTIVE);
+            PackUnderResolution right = refining(ordered("RIGHT"), "right", DIRECTIVE);
             PackUnderResolution distribution =
                     settling(ordered("DSTR"), "distribution", DIRECTIVE, member, ordered("LEFT"), ordered("RIGHT"));
 
@@ -911,8 +890,8 @@ class CompositionRulesTest {
         @DisplayName("DC-13: a settler that does not build on every contestant does not count, and is ignored beside"
                 + " one that does")
         void aSettlerThatDoesNotBuildOnEveryContestantDoesNotCount() {
-            PackUnderResolution left = refining(ordered("LEFT"), "left", PackLevel.ORG, DIRECTIVE);
-            PackUnderResolution right = refining(ordered("RIGHT"), "right", PackLevel.ORG, DIRECTIVE);
+            PackUnderResolution left = refining(ordered("LEFT"), "left", DIRECTIVE);
+            PackUnderResolution right = refining(ordered("RIGHT"), "right", DIRECTIVE);
             PackUnderResolution half = settling(ordered("HALF"), "half", DIRECTIVE, ordered("RIGHT"), ordered("LEFT"));
             PackUnderResolution distribution = settling(
                     ordered("DSTR"), "distribution", DIRECTIVE, ordered("LEFT"), ordered("LEFT"), ordered("RIGHT"));
@@ -933,9 +912,9 @@ class CompositionRulesTest {
         @Test
         @DisplayName("DC-16: a holder that settles is refused, naming it first")
         void aHolderDoesNotSettle() {
-            PackUnderResolution left = defining(ordered("LEFT"), "left", PackLevel.ORG, DIRECTIVE);
+            PackUnderResolution left = defining(ordered("LEFT"), "left", DIRECTIVE);
             PackUnderResolution holder = new PackUnderResolution(
-                    configured(ordered("RIGHT"), PackLevel.ORG),
+                    configured(ordered("RIGHT")),
                     new PackDescriptor(
                             ordered("RIGHT"),
                             "1.0.0",
@@ -959,10 +938,10 @@ class CompositionRulesTest {
         @Test
         @DisplayName("parent_pack counts as depends_on for the settler's reach")
         void parentPackCountsAsADependency() {
-            PackUnderResolution left = refining(ordered("LEFT"), "left", PackLevel.ORG, DIRECTIVE);
-            PackUnderResolution right = refining(ordered("RIGHT"), "right", PackLevel.ORG, DIRECTIVE);
+            PackUnderResolution left = refining(ordered("LEFT"), "left", DIRECTIVE);
+            PackUnderResolution right = refining(ordered("RIGHT"), "right", DIRECTIVE);
             PackUnderResolution child = new PackUnderResolution(
-                    configured(ordered("KID"), PackLevel.ORG),
+                    configured(ordered("KID")),
                     new PackDescriptor(
                             ordered("KID"),
                             "1.0.0",
@@ -981,13 +960,13 @@ class CompositionRulesTest {
         @DisplayName("every contest is reported, the changed artifacts before the held ones")
         void everyContestIsReported() {
             PackUnderResolution left = new PackUnderResolution(
-                    configured(ordered("LEFT"), PackLevel.ORG),
-                    descriptor(ordered("LEFT"), "left", "1.0.0", PackLevel.ORG, List.of()),
+                    configured(ordered("LEFT")),
+                    descriptor(ordered("LEFT"), "left", "1.0.0", List.of()),
                     List.of(DIRECTIVE, "tactic:t"),
                     List.of("styleguide:s"));
             PackUnderResolution right = new PackUnderResolution(
-                    configured(ordered("RIGHT"), PackLevel.ORG),
-                    descriptor(ordered("RIGHT"), "right", "1.0.0", PackLevel.ORG, List.of()),
+                    configured(ordered("RIGHT")),
+                    descriptor(ordered("RIGHT"), "right", "1.0.0", List.of()),
                     List.of(DIRECTIVE, "tactic:t"),
                     List.of("styleguide:s"));
 
@@ -1021,7 +1000,7 @@ class CompositionRulesTest {
             private PackUnderResolution replacing(
                     String id, String name, List<PackDependency> on, String preset, String... replaced) {
                 return new PackUnderResolution(
-                        configured(id, PackLevel.ORG),
+                        configured(id),
                         new PackDescriptor(
                                 id,
                                 "1.0.0",
@@ -1041,12 +1020,9 @@ class CompositionRulesTest {
             @DisplayName("two unrelated packs holding one preset id conflict, whatever their labels; different ids do"
                     + " not")
             void twoUnrelatedPacks() {
-                PackUnderResolution left =
-                        holdingPresets(pack(ordered("LEFT"), "left", "1.0.0", PackLevel.ORG), "team");
-                PackUnderResolution right =
-                        holdingPresets(pack(ordered("RIGHT"), "right", "1.0.0", PackLevel.PROJECT), "team");
-                PackUnderResolution crew =
-                        holdingPresets(pack(ordered("CREW"), "crew", "1.0.0", PackLevel.ORG), "crew");
+                PackUnderResolution left = holdingPresets(pack(ordered("LEFT"), "left", "1.0.0"), "team");
+                PackUnderResolution right = holdingPresets(pack(ordered("RIGHT"), "right", "1.0.0"), "team");
+                PackUnderResolution crew = holdingPresets(pack(ordered("CREW"), "crew", "1.0.0"), "crew");
 
                 assertThat(check(left, right)).singleElement().satisfies(fault -> {
                     assertThat(reasonCode(fault)).isEqualTo(SIBLING);
@@ -1061,11 +1037,9 @@ class CompositionRulesTest {
             @DisplayName("DC-7: a dependent's copy needs a preset replacement entry; two children of one parent"
                     + " conflict")
             void aDependentNeedsAnEntry() {
-                PackUnderResolution parent =
-                        holdingPresets(pack(ordered("PARENT"), "parent", "1.0.0", PackLevel.ORG), "team");
+                PackUnderResolution parent = holdingPresets(pack(ordered("PARENT"), "parent", "1.0.0"), "team");
                 PackUnderResolution bare = holdingPresets(
-                        pack(ordered("ONE"), "one", "1.0.0", PackLevel.ORG, depends(ordered("PARENT"), ">=1.0")),
-                        "team");
+                        pack(ordered("ONE"), "one", "1.0.0", depends(ordered("PARENT"), ">=1.0")), "team");
                 PackUnderResolution explicit = holdingPresets(
                         replacing(
                                 ordered("ONE"), "one", depends(ordered("PARENT"), ">=1.0"), "team", ordered("PARENT")),
@@ -1092,10 +1066,9 @@ class CompositionRulesTest {
             @DisplayName(
                     "every unordered pair of three holders is reported, and a pack listing an id twice counts once")
             void everyContestingPairIsReported() {
-                PackUnderResolution a =
-                        holdingPresets(pack(ordered("AAA"), "a", "1.0.0", PackLevel.ORG), "team", "team");
-                PackUnderResolution b = holdingPresets(pack(ordered("BBB"), "b", "1.0.0", PackLevel.ORG), "team");
-                PackUnderResolution c = holdingPresets(pack(ordered("CCC"), "c", "1.0.0", PackLevel.ORG), "team");
+                PackUnderResolution a = holdingPresets(pack(ordered("AAA"), "a", "1.0.0"), "team", "team");
+                PackUnderResolution b = holdingPresets(pack(ordered("BBB"), "b", "1.0.0"), "team");
+                PackUnderResolution c = holdingPresets(pack(ordered("CCC"), "c", "1.0.0"), "team");
 
                 assertThat(check(a, b, c))
                         .extracting(fault ->
@@ -1110,9 +1083,9 @@ class CompositionRulesTest {
             @Test
             @DisplayName("the packs are judged in merge order, whatever order they are given in")
             void thePacksAreJudgedInMergeOrder() {
-                PackUnderResolution a = holdingPresets(pack(ordered("AAA"), "a", "1.0.0", PackLevel.ORG), "team");
-                PackUnderResolution b = holdingPresets(pack(ordered("BBB"), "b", "1.0.0", PackLevel.ORG), "team");
-                PackUnderResolution c = holdingPresets(pack(ordered("CCC"), "c", "1.0.0", PackLevel.ORG), "team");
+                PackUnderResolution a = holdingPresets(pack(ordered("AAA"), "a", "1.0.0"), "team");
+                PackUnderResolution b = holdingPresets(pack(ordered("BBB"), "b", "1.0.0"), "team");
+                PackUnderResolution c = holdingPresets(pack(ordered("CCC"), "c", "1.0.0"), "team");
 
                 assertThat(check(c, b, a))
                         .extracting(fault -> fault.packs().get(1).packId().value() + "/"
@@ -1134,32 +1107,26 @@ class CompositionRulesTest {
                 Arguments.of(
                         "a cycle and an unknown dependency",
                         List.of(
-                                pack(ordered("AAA"), "a", "1.0.0", PackLevel.ORG, depends(ordered("BBB"), ">=1.0")),
-                                pack(ordered("BBB"), "b", "1.0.0", PackLevel.ORG, depends(ordered("AAA"), ">=1.0")),
-                                pack(ordered("CCC"), "c", "1.0.0", PackLevel.ORG, depends(ordered("GONE"), ">=1.0"))),
+                                pack(ordered("AAA"), "a", "1.0.0", depends(ordered("BBB"), ">=1.0")),
+                                pack(ordered("BBB"), "b", "1.0.0", depends(ordered("AAA"), ">=1.0")),
+                                pack(ordered("CCC"), "c", "1.0.0", depends(ordered("GONE"), ">=1.0"))),
                         List.of(UNKNOWN, CYCLE)),
                 Arguments.of(
                         "a name conflict and a sibling contest",
                         List.of(
-                                defining(ordered("LEFT"), "left", PackLevel.ORG, DIRECTIVE),
-                                defining(ordered("RIGHT"), "right", PackLevel.ORG, DIRECTIVE),
-                                pack(ordered("AAA"), "shared-name", "1.0.0", PackLevel.ORG),
-                                pack(ordered("BBB"), "shared-name", "1.0.0", PackLevel.ORG)),
+                                defining(ordered("LEFT"), "left", DIRECTIVE),
+                                defining(ordered("RIGHT"), "right", DIRECTIVE),
+                                pack(ordered("AAA"), "shared-name", "1.0.0"),
+                                pack(ordered("BBB"), "shared-name", "1.0.0")),
                         List.of(NAME, SIBLING)),
                 Arguments.of(
                         "a duplicate id and an out-of-range dependency",
                         List.of(
-                                pack(ordered("BASE"), "base", "1.0.0", PackLevel.BUILT_IN),
+                                pack(ordered("BASE"), "base", "1.0.0"),
                                 new PackUnderResolution(
-                                        configured("base-twin", PackLevel.BUILT_IN),
-                                        descriptor(
-                                                ordered("BASE"), "base-twin", "1.0.0", PackLevel.BUILT_IN, List.of())),
-                                pack(
-                                        ordered("DEP"),
-                                        "dependent",
-                                        "1.0.0",
-                                        PackLevel.ORG,
-                                        depends(ordered("BASE"), ">=2.0"))),
+                                        configured("base-twin"),
+                                        descriptor(ordered("BASE"), "base-twin", "1.0.0", List.of())),
+                                pack(ordered("DEP"), "dependent", "1.0.0", depends(ordered("BASE"), ">=2.0"))),
                         List.of(DUPLICATE, OUT_OF_RANGE)),
                 everyKindAtOnce());
     }
@@ -1172,20 +1139,19 @@ class CompositionRulesTest {
         return Arguments.of(
                 "every kind at once, in the resolver's order",
                 List.of(
-                        pack(ordered("SELF"), "self", "1.0.0", PackLevel.ORG, depends(ordered("SELF"), ">=1.0")),
-                        pack(ordered("AAA"), "a", "1.0.0", PackLevel.ORG, depends(ordered("BBB"), ">=1.0")),
-                        pack(ordered("BBB"), "b", "1.0.0", PackLevel.ORG, depends(ordered("AAA"), ">=1.0")),
-                        pack(ordered("BASE"), "base", "1.0.0", PackLevel.BUILT_IN),
+                        pack(ordered("SELF"), "self", "1.0.0", depends(ordered("SELF"), ">=1.0")),
+                        pack(ordered("AAA"), "a", "1.0.0", depends(ordered("BBB"), ">=1.0")),
+                        pack(ordered("BBB"), "b", "1.0.0", depends(ordered("AAA"), ">=1.0")),
+                        pack(ordered("BASE"), "base", "1.0.0"),
                         new PackUnderResolution(
-                                configured("base-twin", PackLevel.BUILT_IN),
-                                descriptor(ordered("BASE"), "base-twin", "1.0.0", PackLevel.BUILT_IN, List.of())),
-                        pack(ordered("NAME"), "a", "1.0.0", PackLevel.ORG),
-                        pack(ordered("ONE"), "one", "1.0.0", PackLevel.ORG, depends(ordered("BASE"), "<1")),
-                        pack(ordered("TWO"), "two", "1.0.0", PackLevel.ORG, depends(ordered("BASE"), ">=1")),
-                        pack(ordered("UNK"), "unknown", "1.0.0", PackLevel.ORG, depends(ordered("GONE"), ">=1.0")),
-                        extending(ordered("ORPH"), "orphan", PackLevel.ORG, ordered("MISSING")),
-                        refining(ordered("LEFT"), "left", PackLevel.ORG, DIRECTIVE),
-                        refining(ordered("RIGHT"), "right", PackLevel.ORG, DIRECTIVE)),
+                                configured("base-twin"), descriptor(ordered("BASE"), "base-twin", "1.0.0", List.of())),
+                        pack(ordered("NAME"), "a", "1.0.0"),
+                        pack(ordered("ONE"), "one", "1.0.0", depends(ordered("BASE"), "<1")),
+                        pack(ordered("TWO"), "two", "1.0.0", depends(ordered("BASE"), ">=1")),
+                        pack(ordered("UNK"), "unknown", "1.0.0", depends(ordered("GONE"), ">=1.0")),
+                        extending(ordered("ORPH"), "orphan", ordered("MISSING")),
+                        refining(ordered("LEFT"), "left", DIRECTIVE),
+                        refining(ordered("RIGHT"), "right", DIRECTIVE)),
                 List.of(DUPLICATE, NAME, OUT_OF_RANGE, OUT_OF_RANGE, PARENT_UNRESOLVED, CYCLE, UNKNOWN, CYCLE));
     }
 
@@ -1212,9 +1178,8 @@ class CompositionRulesTest {
     @Test
     @DisplayName("a descriptor that is not well formed is a precondition failure of CLOSURE, as of the resolver")
     void aDescriptorThatIsNotWellFormedIsAPreconditionFailure() {
-        PackUnderResolution base = pack(ordered("BASE"), "base", "1.0.0", PackLevel.BUILT_IN);
-        PackUnderResolution dependent =
-                pack(ordered("DEP"), "dependent", "1.0.0", PackLevel.ORG, depends(ordered("BASE"), "banana"));
+        PackUnderResolution base = pack(ordered("BASE"), "base", "1.0.0");
+        PackUnderResolution dependent = pack(ordered("DEP"), "dependent", "1.0.0", depends(ordered("BASE"), "banana"));
 
         assertThatThrownBy(() -> CompositionRules.closure().apply(List.of(dependent, base)))
                 .isInstanceOf(IllegalStateException.class)
@@ -1244,12 +1209,12 @@ class CompositionRulesTest {
         return List.of(new PackDependency(packId, range));
     }
 
-    private static ConfiguredPack configured(String id, PackLevel level) {
-        return new ConfiguredPack(registeredIdOf(id), level);
+    private static ConfiguredPack configured(String id) {
+        return new ConfiguredPack(registeredIdOf(id));
     }
 
     private static PackDescriptor descriptor(
-            String id, String name, String version, PackLevel level, List<PackDependency> dependencies) {
+            String id, String name, String version, List<PackDependency> dependencies) {
         return new PackDescriptor(
                 id,
                 version,
@@ -1261,36 +1226,34 @@ class CompositionRulesTest {
                 dependencies);
     }
 
-    private static PackUnderResolution pack(String id, String name, String version, PackLevel level) {
-        return pack(id, name, version, level, List.of());
+    private static PackUnderResolution pack(String id, String name, String version) {
+        return pack(id, name, version, List.of());
     }
 
-    private static PackUnderResolution pack(
-            String id, String name, String version, PackLevel level, List<PackDependency> dependencies) {
-        return new PackUnderResolution(configured(id, level), descriptor(id, name, version, level, dependencies));
+    private static PackUnderResolution pack(String id, String name, String version, List<PackDependency> dependencies) {
+        return new PackUnderResolution(configured(id), descriptor(id, name, version, dependencies));
     }
 
-    private static PackUnderResolution extending(String id, String name, PackLevel level, String parent) {
+    private static PackUnderResolution extending(String id, String name, String parent) {
         return new PackUnderResolution(
-                configured(id, level),
+                configured(id),
                 new PackDescriptor(
                         id, "1.0.0", Optional.of(parent), name, Optional.of(level.token()), Optional.empty()));
     }
 
-    private static PackUnderResolution refining(String id, String name, PackLevel level, String artifact) {
-        return new PackUnderResolution(
-                configured(id, level), descriptor(id, name, "1.0.0", level, List.of()), List.of(artifact));
+    private static PackUnderResolution refining(String id, String name, String artifact) {
+        return new PackUnderResolution(configured(id), descriptor(id, name, "1.0.0", List.of()), List.of(artifact));
     }
 
-    private static PackUnderResolution defining(String id, String name, PackLevel level, String... artifacts) {
+    private static PackUnderResolution defining(String id, String name, String... artifacts) {
         return new PackUnderResolution(
-                configured(id, level), descriptor(id, name, "1.0.0", level, List.of()), List.of(), List.of(artifacts));
+                configured(id), descriptor(id, name, "1.0.0", List.of()), List.of(), List.of(artifacts));
     }
 
     private static PackUnderResolution settling(
             String id, String name, String artifact, String member, String... members) {
         return new PackUnderResolution(
-                configured(id, PackLevel.ORG),
+                configured(id),
                 new PackDescriptor(
                         id,
                         "1.0.0",
@@ -1308,7 +1271,7 @@ class CompositionRulesTest {
     /** A pack configured under one id whose descriptor declares another {@code pack_id}. */
     private static PackUnderResolution configuredAs(String configuredId, String packId, String name) {
         return new PackUnderResolution(
-                configured(configuredId, PackLevel.ORG),
+                configured(configuredId),
                 new PackDescriptor(packId, "1.0.0", Optional.empty(), name, Optional.of("org"), Optional.empty()));
     }
 

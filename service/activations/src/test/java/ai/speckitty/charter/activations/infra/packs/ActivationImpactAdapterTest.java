@@ -16,7 +16,6 @@ import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RelationType;
@@ -186,7 +185,7 @@ class ActivationImpactAdapterTest {
             Relationship.of(u("mission_type:M"), u("action:M/s"), RelationType.REQUIRES);
 
     private static PromptFacts.DeclaredSlot slot(String id) {
-        return new PromptFacts.DeclaredSlot(new SlotId(id), false);
+        return new PromptFacts.DeclaredSlot(new SlotId(id));
     }
 
     /**
@@ -258,7 +257,6 @@ class ActivationImpactAdapterTest {
             List<PackUnderResolution> packs,
             Map<String, PackCompositionFacts> facts,
             String name,
-            PackLevel level,
             List<Relationship> edges,
             PromptFacts prompts,
             String... held) {
@@ -281,8 +279,7 @@ class ActivationImpactAdapterTest {
                                 "mission_type:M", FixtureUlids.of("base"), "1.0.0"))
                         : List.of());
         List<String> urns = List.of(held);
-        packs.add(new PackUnderResolution(
-                new ConfiguredPack(new PackIdentifier(name), level), descriptor, List.of(), urns));
+        packs.add(new PackUnderResolution(new ConfiguredPack(new PackIdentifier(name)), descriptor, List.of(), urns));
         facts.put(
                 name,
                 CompositionFacts.of(

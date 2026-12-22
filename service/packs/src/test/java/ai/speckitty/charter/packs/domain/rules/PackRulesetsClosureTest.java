@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.tuple;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackOverride;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
@@ -50,7 +49,7 @@ class PackRulesetsClosureTest {
 
     /** A child of left whose copy of the preset replaces left's with an explicit entry (DC-7). */
     private static final PackUnderResolution CHILD = new PackUnderResolution(
-            new ConfiguredPack(new PackIdentifier("child"), PackLevel.ORG),
+            new ConfiguredPack(new PackIdentifier("child")),
             new PackDescriptor(
                     CHILD_ID,
                     "1.0.0",
@@ -180,7 +179,7 @@ class PackRulesetsClosureTest {
     /** A pack configured under its name, a pack id, whose descriptor declares the ULID {@code id} (#583). */
     private static PackUnderResolution pack(String id, String name, Optional<String> parent) {
         return new PackUnderResolution(
-                new ConfiguredPack(new PackIdentifier(name), PackLevel.ORG),
+                new ConfiguredPack(new PackIdentifier(name)),
                 new PackDescriptor(id, "1.0.0", parent, name, Optional.of("org"), Optional.empty()));
     }
 

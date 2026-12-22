@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.groups.Tuple.tuple;
 
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.validation.Location;
 import ai.speckitty.charter.kernel.validation.Reason;
 import ai.speckitty.charter.kernel.validation.Severity;
@@ -71,7 +70,7 @@ class MissionTypeRulesTest {
     private static PackContents named(
             String configured, FileRead<PackDescriptor> descriptor, MissionTypeFacts type, RawEdge edge) {
         return new PackContents(
-                new PackRoot(configured, Optional.of(PackLevel.ORG), "loc"),
+                new PackRoot(configured, "loc"),
                 descriptor,
                 List.of(shard(edge)),
                 new FileRead.Absent<>("drg/fragment.yaml"),

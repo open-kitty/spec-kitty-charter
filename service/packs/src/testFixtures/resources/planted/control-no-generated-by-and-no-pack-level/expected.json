@@ -4,7 +4,6 @@
     "C9",
     "R8"
   ],
-  "configuredLevel": "org",
   "findings": [
     {
       "code": "pack_level_missing",

@@ -3,7 +3,6 @@ package ai.speckitty.charter.packs.infra.storage;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.missions.domain.MissionStep;
 import ai.speckitty.charter.missions.domain.MissionType;
 import ai.speckitty.charter.packs.application.ConsistentRead;
@@ -40,8 +39,8 @@ class MissionTypeHoldingCorpusTest {
     private static MissionTypeHoldingRead readsOverTheBuiltInPackAlone() {
         // The built-in pack alone: the other packs of the example pack have no pack.yaml, which the first digest
         // refuses.
-        List<PackLocation> locations = List.of(new PackLocation(
-                "built-in", PackLevel.BUILT_IN, ExamplePacks.packsDirectory().resolve("built-in")));
+        List<PackLocation> locations = List.of(
+                new PackLocation("built-in", ExamplePacks.packsDirectory().resolve("built-in")));
         DomainRepositoryService store = new DomainRepositoryService(() -> locations, new YamlSerializationStrategy());
         return new MissionTypeHoldingRead(
                 store,

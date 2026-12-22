@@ -1,7 +1,6 @@
 package ai.speckitty.charter.packvalidation.placement;
 
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.validation.Rationale;
 import ai.speckitty.charter.packs.domain.PackContents;
 import ai.speckitty.charter.packs.domain.PackContents.FileRead;
@@ -31,7 +30,7 @@ final class Placements {
 
     private Placements() {}
 
-    static FileRead<PackDescriptor> declaring(Optional<PackLevel> level) {
+    static FileRead<PackDescriptor> declaring() {
         return new FileRead.Read<>(
                 "pack.yaml",
                 new PackDescriptor(
@@ -43,10 +42,9 @@ final class Placements {
                         Optional.empty()));
     }
 
-    static Placement of(
-            Optional<PackLevel> configured, FileRead<PackDescriptor> descriptor, FileRead<RawGraph> fragment) {
+    static Placement of(FileRead<PackDescriptor> descriptor, FileRead<RawGraph> fragment) {
         PackContents contents = new PackContents(
-                new PackRoot("qa", configured, "loc"),
+                new PackRoot("qa", "loc"),
                 descriptor,
                 List.of(),
                 fragment,

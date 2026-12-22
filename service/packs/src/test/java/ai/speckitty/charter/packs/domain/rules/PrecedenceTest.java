@@ -3,7 +3,6 @@ package ai.speckitty.charter.packs.domain.rules;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.validation.Evaluation;
 import ai.speckitty.charter.kernel.validation.Location;
 import ai.speckitty.charter.kernel.validation.Origin;
@@ -62,7 +61,7 @@ class PrecedenceTest {
         return new FileRead.Unreadable<>(file, null, List.of(violations));
     }
 
-    private static FileRead<PackDescriptor> descriptor(Optional<PackLevel> declared) {
+    private static FileRead<PackDescriptor> descriptor() {
         return new FileRead.Read<>(
                 "pack.yaml",
                 new PackDescriptor(
@@ -77,7 +76,7 @@ class PrecedenceTest {
     private static PackContents contents(
             FileRead<PackDescriptor> descriptor, List<FileRead<RawGraph>> shards, FileRead<RawGraph> fragment) {
         return new PackContents(
-                new PackRoot("qa", Optional.of(PackLevel.ORG), "loc"),
+                new PackRoot("qa", "loc"),
                 descriptor,
                 shards,
                 fragment,
@@ -109,7 +108,7 @@ class PrecedenceTest {
 
     /** The places of a shard's findings, in validate mode's order, as JSON pointers. */
     private static List<String> places(FileRead<RawGraph> shard) {
-        return judged(contents(descriptor(Optional.of(PackLevel.ORG)), List.of(shard), emptyFragment())).stream()
+        return judged(contents(descriptor(), List.of(shard), emptyFragment())).stream()
                 .map(f -> f.location().pointer())
                 .toList();
     }
@@ -128,7 +127,7 @@ class PrecedenceTest {
     @Test
     void groupsComeInTheOrderPackYamlShardsFragmentPackWideThenOtherFiles() {
         PackContents c = contents(
-                descriptor(Optional.of(PackLevel.BUILT_IN)),
+                descriptor(),
                 List.of(
                         broken("nested/z.graph.yaml", fallback("nested/z.graph.yaml")),
                         broken("b.graph.yaml", fallback("b.graph.yaml")),
@@ -186,7 +185,7 @@ class PrecedenceTest {
     @Test
     void fragmentRootKeysHaveNodesBeforeEdges() {
         PackContents c = contents(
-                descriptor(Optional.of(PackLevel.ORG)),
+                descriptor(),
                 List.of(),
                 broken(
                         "drg/fragment.yaml",
@@ -221,7 +220,7 @@ class PrecedenceTest {
     @Test
     void fragmentNodeKeysFollowTheFragmentSchemaOrder() {
         PackContents c = contents(
-                descriptor(Optional.of(PackLevel.ORG)),
+                descriptor(),
                 List.of(),
                 broken(
                         "drg/fragment.yaml",
@@ -264,7 +263,7 @@ class PrecedenceTest {
                 fallback("a.graph.yaml", "edges", "0", "impacts"),
                 fallback("a.graph.yaml", "nodes", "10", "label"),
                 unknownKey("a.graph.yaml", "surprise"));
-        PackContents c = contents(descriptor(Optional.of(PackLevel.ORG)), List.of(shard), emptyFragment());
+        PackContents c = contents(descriptor(), List.of(shard), emptyFragment());
         assertThat(judged(c))
                 .extracting(Reason::detail)
                 .containsExactly(
@@ -276,7 +275,7 @@ class PrecedenceTest {
     @Test
     void aShardsFindingComesBeforeThePackWideOne() {
         FileRead<RawGraph> shard = broken("a.graph.yaml", unknownKey("a.graph.yaml", "surprise"));
-        PackContents c = contents(descriptor(Optional.of(PackLevel.BUILT_IN)), List.of(shard), emptyFragment());
+        PackContents c = contents(descriptor(), List.of(shard), emptyFragment());
         List<Reason> findings = judged(c, packWide());
         assertThat(findings).extracting(Reason::code).containsExactly(PackCodes.DRG_SCHEMA_ERROR, PACK_WIDE);
         assertThat(findings.getFirst().detail()).isEqualTo("a.graph.yaml: unknown key 'surprise'");
@@ -291,10 +290,7 @@ class PrecedenceTest {
                         new PackContents.RawNode("tactic:a", "tactic", Optional.empty()),
                         new PackContents.RawNode("bad", "tactic", Optional.empty())),
                 List.of(new PackContents.RawEdge("tactic:a", "nope", "requires", Optional.empty(), Optional.empty())));
-        PackContents c = contents(
-                descriptor(Optional.of(PackLevel.ORG)),
-                List.of(new FileRead.Read<>("a.graph.yaml", raw)),
-                emptyFragment());
+        PackContents c = contents(descriptor(), List.of(new FileRead.Read<>("a.graph.yaml", raw)), emptyFragment());
         assertThat(judged(c)).extracting(f -> f.location().pointer()).containsExactly("/nodes/1", "/edges/0");
     }
 
@@ -383,7 +379,7 @@ class PrecedenceTest {
     void aFileWithALeadingSlashIsNotARootShard() {
         FileRead<RawGraph> rooted = broken("/x.graph.yaml", fallback("/x.graph.yaml"));
         PackContents c = contents(
-                descriptor(Optional.of(PackLevel.ORG)),
+                descriptor(),
                 List.of(broken("b.graph.yaml", fallback("b.graph.yaml")), rooted),
                 broken("drg/fragment.yaml", fallback("drg/fragment.yaml")));
 

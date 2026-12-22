@@ -7,7 +7,6 @@ import static org.assertj.core.api.Assertions.tuple;
 import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RefusalViolation;
 import ai.speckitty.charter.packs.application.StagedPack;
@@ -130,8 +129,7 @@ class ManifestMembershipTest {
                         loaded.graphs(),
                         loaded.notHeld(),
                         Optional.of(skewed),
-                        loaded.policy(),
-                        loaded.warnings()),
+                        loaded.policy()),
                 target);
 
         assertFreshAndDerived(target);
@@ -355,7 +353,7 @@ class ManifestMembershipTest {
     }
 
     private PackCommitStore commitStore(Path pack) {
-        Locations locations = () -> List.of(new PackLocation(PROJECT, PackLevel.PROJECT, pack));
+        Locations locations = () -> List.of(new PackLocation(PROJECT, pack));
         return new PackCommitStore(locations, strategy);
     }
 

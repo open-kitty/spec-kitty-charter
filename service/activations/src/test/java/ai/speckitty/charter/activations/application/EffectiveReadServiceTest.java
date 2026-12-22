@@ -857,8 +857,7 @@ class EffectiveReadServiceTest {
             Optional.of("main"),
             List.of(new EffectivePrompt.Slot(
                     "spdd:reasons-block",
-                    List.of(new EffectivePrompt.Fragment("main", "main-pack", "spdd-plan", "Fill.\n")))),
-            List.of());
+                    List.of(new EffectivePrompt.Fragment("main", "main-pack", "spdd-plan", "Fill.\n")))));
 
     private static CharterRefusal refusal(RefusalCode code) {
         return new CharterRefusal(code, code.token());

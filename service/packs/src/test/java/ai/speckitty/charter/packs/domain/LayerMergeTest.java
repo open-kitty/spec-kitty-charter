@@ -8,7 +8,6 @@ import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackOverride;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.PackUlid;
@@ -73,10 +72,7 @@ class LayerMergeTest {
                             .toList(),
                     overrides);
             packs.add(new PackUnderResolution(
-                    new ConfiguredPack(new PackIdentifier(name), PackLevel.ORG),
-                    descriptor,
-                    List.of(),
-                    Arrays.asList(held)));
+                    new ConfiguredPack(new PackIdentifier(name)), descriptor, List.of(), Arrays.asList(held)));
             return this;
         }
 

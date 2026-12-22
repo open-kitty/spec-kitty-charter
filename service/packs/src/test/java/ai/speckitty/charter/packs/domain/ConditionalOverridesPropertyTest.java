@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.packs.domain.InForceResolution.Edges;
 import ai.speckitty.charter.packs.domain.InForceStates.ArtifactState;
@@ -180,9 +179,7 @@ class ConditionalOverridesPropertyTest {
                     ? PerPackPolicy.Level.OPEN
                     : new PerPackPolicy.Level(level, Optional.of(FixtureUlids.ulid("pack")));
             winners.put(
-                    urn,
-                    new MergedClosure.Winner(
-                            urn, new PackIdentifier("pack"), FixtureUlids.ulid("pack"), PackLevel.ORG, policy));
+                    urn, new MergedClosure.Winner(urn, new PackIdentifier("pack"), FixtureUlids.ulid("pack"), policy));
             if (random.nextInt(4) == 0) {
                 required.put(urn, List.of(FixtureUlids.of("pack")));
             }

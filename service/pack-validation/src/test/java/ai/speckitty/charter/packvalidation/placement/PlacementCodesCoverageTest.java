@@ -5,7 +5,6 @@ import static ai.speckitty.charter.packvalidation.placement.Placements.NO_FRAGME
 import static ai.speckitty.charter.packvalidation.placement.Placements.declaring;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.validation.Reason;
 import ai.speckitty.charter.kernel.validation.ReasonCode;
 import java.lang.reflect.Field;
@@ -29,22 +28,18 @@ import org.junit.jupiter.params.provider.MethodSource;
 @DisplayName("every placement code has a failing and a passing placement (#554, NFR-005)")
 class PlacementCodesCoverageTest {
 
-    private static final Optional<PackLevel> ORG = Optional.of(PackLevel.ORG);
-
     /** A placement that states the code, and its twin that does not. */
     record Fixture(Placement failing, Placement passing) {}
 
     private static final Map<ReasonCode, Fixture> FIXTURES = Map.of(
             PlacementCodes.PACK_LEVEL_MISSING,
-            new Fixture(
-                    Placements.of(ORG, declaring(Optional.empty()), FRAGMENT),
-                    Placements.of(ORG, declaring(ORG), FRAGMENT)),
+            new Fixture(Placements.of(declaring(Optional.empty()), FRAGMENT), Placements.of(declaring(), FRAGMENT)),
             PlacementCodes.PACK_LEVEL_MISMATCH,
             new Fixture(
-                    Placements.of(Optional.of(PackLevel.PROJECT), declaring(ORG), FRAGMENT),
-                    Placements.of(Optional.of(PackLevel.PROJECT), declaring(Optional.of(PackLevel.PROJECT)), FRAGMENT)),
+                    Placements.of(Optional.of(PackLevel.PROJECT), declaring(), FRAGMENT),
+                    Placements.of(Optional.of(PackLevel.PROJECT), declaring(), FRAGMENT)),
             PlacementCodes.ORG_FRAGMENT_MISSING,
-            new Fixture(Placements.of(ORG, declaring(ORG), NO_FRAGMENT), Placements.of(ORG, declaring(ORG), FRAGMENT)));
+            new Fixture(Placements.of(declaring(), NO_FRAGMENT), Placements.of(declaring(), FRAGMENT)));
 
     /**
      * The codes no placement states, each with the test that fires it and proves its twin does not: the pack-set

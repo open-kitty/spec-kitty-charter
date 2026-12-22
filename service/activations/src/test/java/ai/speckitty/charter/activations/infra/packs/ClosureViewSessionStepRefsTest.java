@@ -26,7 +26,6 @@ import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.PackUlid;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
@@ -360,7 +359,6 @@ class ClosureViewSessionStepRefsTest {
         Closure closure = new Closure()
                 .pack(
                         "alpha",
-                        PackLevel.ORG,
                         List.of(),
                         List.of("mission_type:M", "action:M/s", "step_enhancement:x"),
                         LINK,
@@ -455,7 +453,6 @@ class ClosureViewSessionStepRefsTest {
         return new Closure()
                 .pack(
                         "beta",
-                        PackLevel.BUILT_IN,
                         List.of(),
                         List.of("mission_type:M", "action:M/s", "directive:D", "tactic:t", "step_enhancement:e"),
                         LINK,
@@ -491,9 +488,7 @@ class ClosureViewSessionStepRefsTest {
                 "guard:g",
                 "lifecycle:l",
                 "directive:Unselected");
-        return new Closure()
-                .pack("beta", PackLevel.BUILT_IN, List.of(), held, LINK)
-                .pack("alpha", PackLevel.ORG, List.of("beta"), held, LINK);
+        return new Closure().pack("beta", List.of(), held, LINK).pack("alpha", List.of("beta"), held, LINK);
     }
 
     private static InForceQuery selecting(String... urns) {
@@ -603,7 +598,7 @@ class ClosureViewSessionStepRefsTest {
         private final Map<String, PackCompositionFacts> facts = new LinkedHashMap<>();
         private final Map<PackUlid, MutabilityPolicySource> policies = new LinkedHashMap<>();
 
-        Closure pack(String name, PackLevel level, List<String> dependsOn, List<String> held, Relationship... edges) {
+        Closure pack(String name, List<String> dependsOn, List<String> held, Relationship... edges) {
             String id = FixtureUlids.of(name);
             PackDescriptor descriptor = new PackDescriptor(
                     id,
@@ -616,8 +611,8 @@ class ClosureViewSessionStepRefsTest {
                     dependsOn.stream()
                             .map(other -> new PackDependency(FixtureUlids.of(other), ">=0"))
                             .toList());
-            packs.add(new PackUnderResolution(
-                    new ConfiguredPack(new PackIdentifier(name), level), descriptor, List.of(), held));
+            packs.add(
+                    new PackUnderResolution(new ConfiguredPack(new PackIdentifier(name)), descriptor, List.of(), held));
             MutabilityPolicySource policy = MutabilityPolicySource.empty();
             facts.put(
                     name,

@@ -79,9 +79,8 @@ class OneReadTest {
     @DisplayName("the composing read walks and reads the pack once, through the one reader's StoreRead half")
     void theComposingReadReadsOnce(@TempDir Path host) {
         Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
-        DomainRepositoryService service = new DomainRepositoryService(
-                () -> List.of(new PackLocation(ExamplePacks.BUILT_IN, ExamplePacks.level(ExamplePacks.BUILT_IN), pack)),
-                STRATEGY);
+        DomainRepositoryService service =
+                new DomainRepositoryService(() -> List.of(new PackLocation(ExamplePacks.BUILT_IN, pack)), STRATEGY);
         ReadCounters.Measured<PackCompositionFacts> facts =
                 ReadCounters.measured(() -> service.compositionFacts(new PackIdentifier(ExamplePacks.BUILT_IN)));
 
@@ -97,8 +96,7 @@ class OneReadTest {
     @DisplayName("the pack under resolution walks and reads the pack once, through the one reader's StoreRead half")
     void thePackUnderResolutionReadsOnce(@TempDir Path host) {
         Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
-        ConfiguredPack configured = new ConfiguredPack(
-                new PackIdentifier(ExamplePacks.BUILT_IN), ExamplePacks.level(ExamplePacks.BUILT_IN));
+        ConfiguredPack configured = new ConfiguredPack(new PackIdentifier(ExamplePacks.BUILT_IN));
         ReadCounters read =
                 ReadCounters.during(() -> CompositionFactsBuilder.underResolution(configured, pack, STRATEGY));
 

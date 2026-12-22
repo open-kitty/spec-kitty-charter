@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.validation.Reason;
@@ -315,7 +314,7 @@ class RequirementKindPlantsTest {
 
     private static List<Reason> validate(Path pack) {
         return new PackCheck(new FileSystemPackInspector())
-                .validate(new PackRoot("qa", Optional.of(PackLevel.ORG), pack.toString()))
+                .validate(new PackRoot("qa", pack.toString()))
                 .findings();
     }
 

@@ -46,7 +46,7 @@ class PackDigestBaselineTest {
     void everyPackWithoutEnhancementsKeepsItsDigest() throws IOException {
         List<String> covered = new ArrayList<>();
         for (String name : ExamplePacks.names()) {
-            PackLocation pack = new PackLocation(name, ExamplePacks.level(name), ExamplePacks.pack(name));
+            PackLocation pack = new PackLocation(name, ExamplePacks.pack(name));
             List<String> withoutBinding = PackFileSet.digested(pack.root(), WITHOUT_STEP_ENHANCEMENTS);
             if (holdsEnhancements(pack.root())) {
                 assertThat(PackFileSet.digested(pack.root()))

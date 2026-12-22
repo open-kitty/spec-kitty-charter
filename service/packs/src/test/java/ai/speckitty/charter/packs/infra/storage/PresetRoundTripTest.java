@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.packs.application.PackMutabilityPolicy;
 import ai.speckitty.charter.packs.application.ToolguideRegistrationService;
 import ai.speckitty.charter.packs.domain.Guide;
@@ -162,9 +161,8 @@ class PresetRoundTripTest {
         // The fixture's presets name built-in's artifacts, so built-in is configured beside it: every preset item is in
         // the fixture's own closure, as registration requires (#629, #632 item 1).
         Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host.resolve("closure"));
-        Locations locations = () -> List.of(
-                new PackLocation(ExamplePacks.BUILT_IN, PackLevel.BUILT_IN, builtIn),
-                new PackLocation(FIXTURE, PackLevel.PROJECT, pack));
+        Locations locations =
+                () -> List.of(new PackLocation(ExamplePacks.BUILT_IN, builtIn), new PackLocation(FIXTURE, pack));
         YamlSerializationStrategy strategy = new YamlSerializationStrategy();
         DomainRepositoryService service = new DomainRepositoryService(locations, strategy);
         CommitStorePackWriteStore writeStore =

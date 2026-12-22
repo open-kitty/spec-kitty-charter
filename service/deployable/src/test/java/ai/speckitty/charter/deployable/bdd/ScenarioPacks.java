@@ -1,6 +1,5 @@
 package ai.speckitty.charter.deployable.bdd;
 
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.packs.examples.ExamplePacks;
 import ai.speckitty.charter.packs.infra.storage.PackLocation;
 import java.io.IOException;
@@ -108,9 +107,8 @@ public final class ScenarioPacks {
         }
     }
 
-    void addFile(PackLevel level, String pack, String relativePath, String content) {
+    void addFile(String pack, String relativePath, String content) {
         addBytes(
-                level,
                 pack,
                 relativePath,
                 (content.endsWith("\n") ? content : content + "\n").getBytes(StandardCharsets.UTF_8));
@@ -124,13 +122,13 @@ public final class ScenarioPacks {
      * @param relativePath the file's path below the pack directory
      * @param bytes the file's exact content
      */
-    void addBytes(PackLevel level, String pack, String relativePath, byte[] bytes) {
+    void addBytes(String pack, String relativePath, byte[] bytes) {
         if (root == null) {
             throw new IllegalStateException("no scenario is running");
         }
         Path packRoot = root.resolve(level.token()).resolve(pack);
         if (locations.stream().noneMatch(l -> l.root().equals(packRoot))) {
-            locations.add(new PackLocation(pack, level, packRoot));
+            locations.add(new PackLocation(pack, packRoot));
         }
         Path file = packRoot.resolve(relativePath);
         try {
@@ -170,7 +168,6 @@ public final class ScenarioPacks {
         if (root == null) {
             throw new IllegalStateException("no scenario is running");
         }
-        PackLevel level = ExamplePacks.level(name);
         Path levelRoot = root.resolve(level.token());
         Path packRoot = levelRoot.resolve(name);
         if (locations.stream()
@@ -182,7 +179,7 @@ public final class ScenarioPacks {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-        locations.add(new PackLocation(name, level, ExamplePacks.copyOf(name, levelRoot)));
+        locations.add(new PackLocation(name, ExamplePacks.copyOf(name, levelRoot)));
     }
 
     /**

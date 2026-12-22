@@ -3,7 +3,6 @@
     "C3",
     "R15"
   ],
-  "configuredLevel": "org",
   "findings": [
     {
       "code": "drg_schema_error",

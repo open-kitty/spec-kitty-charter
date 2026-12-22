@@ -8,7 +8,6 @@ import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RefusalViolation;
 import ai.speckitty.charter.kernel.validation.Reason;
@@ -60,7 +59,7 @@ class FileSystemPackInspectorTest {
 
     /** The files validate mode classifies in the built-in example pack. */
     private static PackRoot root(Path dir) {
-        return new PackRoot("qa", Optional.of(PackLevel.ORG), dir.toString());
+        return new PackRoot("qa", dir.toString());
     }
 
     private static <T> FileRead.Read<T> read(FileRead<T> file) {
@@ -224,7 +223,7 @@ class FileSystemPackInspectorTest {
                         .getResource("/pack-order/pack.yaml")
                         .toURI()),
                 dir.resolve("pack.yaml"));
-        PackRoot project = new PackRoot("demo", Optional.of(PackLevel.PROJECT), dir.toString());
+        PackRoot project = new PackRoot("demo", dir.toString());
 
         // The closed descriptor schema (ADR-0036 decision 3) refuses each key at the root, naming it in the detail.
         assertThat(verdict(project))
@@ -949,7 +948,7 @@ class FileSystemPackInspectorTest {
     @Test
     void validateModeOverTheBuiltInExampleFindsNothingAndListsTheConfigPayload() throws IOException {
         Path builtIn = ExamplePacks.pack(ExamplePacks.BUILT_IN);
-        PackRoot root = new PackRoot("built-in", Optional.of(PackLevel.BUILT_IN), builtIn.toString());
+        PackRoot root = new PackRoot("built-in", builtIn.toString());
 
         PackReadout verdict = INSPECTOR.read(root);
 
@@ -1029,7 +1028,7 @@ class FileSystemPackInspectorTest {
     void validateModeOverTheBuiltInExampleWithADeletedPayloadFindsIt(@TempDir Path scratch) throws IOException {
         Path copy = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, scratch);
         Files.delete(copy.resolve("assets/carrier_lint.py"));
-        PackRoot root = new PackRoot("built-in", Optional.of(PackLevel.BUILT_IN), copy.toString());
+        PackRoot root = new PackRoot("built-in", copy.toString());
 
         PackReadout verdict = INSPECTOR.read(root);
 
@@ -1889,7 +1888,7 @@ class FileSystemPackInspectorTest {
     @Test
     void theCensusHoldsTheManifestsListsBesideTheDerivedOnes(@TempDir Path host) throws IOException {
         Path dir = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
-        PackRoot root = new PackRoot("built-in", Optional.of(PackLevel.BUILT_IN), dir.toString());
+        PackRoot root = new PackRoot("built-in", dir.toString());
 
         TreeCensus.Manifest manifest = INSPECTOR.readTree(root).census().manifest();
 
@@ -2004,7 +2003,7 @@ class FileSystemPackInspectorTest {
     }
 
     private static TreeRead builtIn(Path pack) {
-        return INSPECTOR.readTree(new PackRoot("built-in", Optional.of(PackLevel.BUILT_IN), pack.toString()));
+        return INSPECTOR.readTree(new PackRoot("built-in", pack.toString()));
     }
 
     @Test

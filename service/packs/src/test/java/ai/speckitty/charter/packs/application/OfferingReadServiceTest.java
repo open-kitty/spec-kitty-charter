@@ -10,7 +10,6 @@ import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackOverride;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
@@ -65,12 +64,12 @@ class OfferingReadServiceTest {
     private final Map<String, CharterRefusal> factsUnreadable = new HashMap<>();
     private final List<String> factsRead = new ArrayList<>();
 
-    private ConfiguredPack configured(String id, PackLevel level) {
-        descriptors.putIfAbsent(id, Optional.of(descriptor(id, Optional.empty())));
-        return new ConfiguredPack(new PackIdentifier(id), level);
+    private ConfiguredPack configured(String id) {
+        descriptors.putIfAbsent(id, Optional.of(descriptor(id)));
+        return new ConfiguredPack(new PackIdentifier(id));
     }
 
-    private static PackDescriptor descriptor(String id, Optional<PackLevel> declared) {
+    private static PackDescriptor descriptor(String id) {
         return new PackDescriptor(
                 FixtureUlids.of(id),
                 "1.0." + id.length(),
@@ -92,12 +91,12 @@ class OfferingReadServiceTest {
     void theOrderIsByConfiguredIdInCodePointOrderWhateverTheLevel() {
         // Configured out of order, with levels that would have ordered them otherwise: the level orders nothing (C5).
         List<ConfiguredPack> packs = List.of(
-                configured("kilo", PackLevel.PROJECT),
-                configured("charlie", PackLevel.PROJECT),
-                configured("omega", PackLevel.ORG),
-                configured("bravo", PackLevel.ORG),
-                configured("zeta", PackLevel.BUILT_IN),
-                configured("alpha", PackLevel.BUILT_IN));
+                configured("kilo"),
+                configured("charlie"),
+                configured("omega"),
+                configured("bravo"),
+                configured("zeta"),
+                configured("alpha"));
 
         assertThat(service(packs).offering().value().entries())
                 .extracting(entry -> entry.id().value() + "@" + entry.level().token())
@@ -108,8 +107,7 @@ class OfferingReadServiceTest {
     @Test
     void theIdOrderComparesCodePointsSoAHyphenSortsBeforeADigitAndADigitBeforeALetter() {
         // U+002D before U+0030 before U+0061: a collation that ignores the hyphen would put a-b after a0.
-        List<ConfiguredPack> packs = List.of(
-                configured("ab", PackLevel.ORG), configured("a0", PackLevel.ORG), configured("a-b", PackLevel.ORG));
+        List<ConfiguredPack> packs = List.of(configured("ab"), configured("a0"), configured("a-b"));
 
         assertThat(service(packs).offering().value().entries())
                 .extracting(entry -> entry.id().value())
@@ -118,9 +116,9 @@ class OfferingReadServiceTest {
 
     @Test
     void anEntryCarriesTheConfiguredLevelAndTheDescriptorsNameAndVersion() {
-        descriptors.put("local", Optional.of(descriptor("local", Optional.of(PackLevel.ORG))));
+        descriptors.put("local", Optional.of(descriptor("local")));
 
-        OfferingReadService.OfferingEntry entry = service(List.of(configured("local", PackLevel.PROJECT)))
+        OfferingReadService.OfferingEntry entry = service(List.of(configured("local")))
                 .offering()
                 .value()
                 .entries()
@@ -138,7 +136,7 @@ class OfferingReadServiceTest {
     void aPackWithoutADescriptorRefusesTheWholeOfferingAsUnreadable() {
         // Operator ruling of 2026-10-31: a configured pack without pack.yaml is no readable canonical pack.
         descriptors.put("bare", Optional.empty());
-        List<ConfiguredPack> packs = List.of(configured("qa", PackLevel.ORG), configured("bare", PackLevel.ORG));
+        List<ConfiguredPack> packs = List.of(configured("qa"), configured("bare"));
 
         assertThatThrownBy(() -> service(packs).offering()).isInstanceOfSatisfying(CharterRefusal.class, refused -> {
             assertThat(refused.code()).isEqualTo(RefusalCode.PACK_UNREADABLE);
@@ -149,7 +147,7 @@ class OfferingReadServiceTest {
     @Test
     void anUnreadableDescriptorRefusesTheWholeOffering() {
         unreadable.put("broken", new CharterRefusal(RefusalCode.PACK_UNREADABLE, "pack.yaml of broken cannot be read"));
-        List<ConfiguredPack> packs = List.of(configured("qa", PackLevel.ORG), configured("broken", PackLevel.ORG));
+        List<ConfiguredPack> packs = List.of(configured("qa"), configured("broken"));
 
         assertThatThrownBy(() -> service(packs).offering())
                 .isInstanceOfSatisfying(
@@ -161,10 +159,8 @@ class OfferingReadServiceTest {
     void theRegisteredOfferingReadsOneStatePerServedPackAndNoneForARefusedClosure() {
         holding.put("v1", List.of("directive:C1"));
         holding.put("v3", List.of("directive:C1"));
-        List<ConfiguredPack> packs = List.of(
-                configured("v1", PackLevel.ORG),
-                configured("v3", PackLevel.ORG),
-                declared("w", PackLevel.ORG, withDependencies("w", "v1", "v3")));
+        List<ConfiguredPack> packs =
+                List.of(configured("v1"), configured("v3"), declared("w", withDependencies("w", "v1", "v3")));
         List<String> asked = new ArrayList<>();
         PackRevision registered = PackRevision.compute(List.of("v1"));
         PackRegistrations registrations = new PackRegistrations() {
@@ -213,8 +209,7 @@ class OfferingReadServiceTest {
             }
         };
 
-        assertThat(refusalOf(() -> service(List.of(configured("qa", PackLevel.ORG)), read)
-                                .registeredOffering(movingWhileRead))
+        assertThat(refusalOf(() -> service(List.of(configured("qa")), read).registeredOffering(movingWhileRead))
                         .code())
                 .isEqualTo(RefusalCode.STALE_INPUT);
     }
@@ -228,7 +223,7 @@ class OfferingReadServiceTest {
         });
 
         ConsistentRead.Verified<OfferingReadService.Offering> verified =
-                service(List.of(configured("qa", PackLevel.ORG)), read).offering();
+                service(List.of(configured("qa")), read).offering();
 
         assertThat(verified.fingerprint()).isEqualTo(D1);
         assertThat(digests.get()).as("one verified read: two digests").isEqualTo(2);
@@ -244,8 +239,7 @@ class OfferingReadServiceTest {
         AtomicInteger count = new AtomicInteger();
         ConsistentRead drifting = new ConsistentRead(() -> count.incrementAndGet() == 1 ? D1 : D2);
 
-        assertThatThrownBy(() -> service(List.of(configured("qa", PackLevel.ORG)), drifting)
-                        .offering())
+        assertThatThrownBy(() -> service(List.of(configured("qa")), drifting).offering())
                 .isInstanceOfSatisfying(CharterRefusal.class, refused -> {
                     assertThat(refused.code()).isEqualTo(RefusalCode.STALE_INPUT);
                     assertThat(refused.getMessage())
@@ -260,7 +254,7 @@ class OfferingReadServiceTest {
      */
     @Test
     void aBareReferenceToAKindOutsideTheServedFiveIsRefusedWhenOnlyAnotherPackHoldsIt() {
-        List<ConfiguredPack> packs = List.of(configured("alpha", PackLevel.ORG), configured("bravo", PackLevel.ORG));
+        List<ConfiguredPack> packs = List.of(configured("alpha"), configured("bravo"));
         holding.put("bravo", List.of("procedure:release"));
         written.put("alpha", List.of("procedure:release"));
 
@@ -283,7 +277,7 @@ class OfferingReadServiceTest {
      */
     @Test
     void everyReferenceFaultOfTheComposeIsInTheOneRefusal() {
-        List<ConfiguredPack> packs = List.of(configured("alpha", PackLevel.ORG), configured("bravo", PackLevel.ORG));
+        List<ConfiguredPack> packs = List.of(configured("alpha"), configured("bravo"));
         holding.put("bravo", List.of("procedure:release", "procedure:review"));
         written.put("alpha", List.of("procedure:release", "procedure:review"));
 
@@ -321,11 +315,9 @@ class OfferingReadServiceTest {
         @Test
         void everyUnresolvedDelegationIsInTheOneRefusalEachWithItsOwnViolation() {
             List<ConfiguredPack> packs = List.of(
-                    declared("base", PackLevel.ORG, named("base", "base", List.of())),
+                    declared("base", named("base", "base", List.of())),
                     declared(
-                            "top",
-                            PackLevel.ORG,
-                            named("top", "top", List.of(new PackDependency(FixtureUlids.of("base"), ">=1.0")))));
+                            "top", named("top", "top", List.of(new PackDependency(FixtureUlids.of("base"), ">=1.0")))));
             holding.put("base", List.of("tactic:other"));
             delegations.put("top", List.of(candidate("s1", "base::tactic:tdd"), candidate("s2", "base::tactic:bdd")));
 
@@ -344,8 +336,8 @@ class OfferingReadServiceTest {
         @Test
         void everyStepEnhancementTargetFaultIsInTheOneRefusal() {
             List<ConfiguredPack> packs = List.of(
-                    declared("base", PackLevel.ORG, named("base", "base", List.of())),
-                    declared("enhancer", PackLevel.ORG, withDependencies("enhancer", "base")));
+                    declared("base", named("base", "base", List.of())),
+                    declared("enhancer", withDependencies("enhancer", "base")));
             holding.put("base", List.of("mission_type:software-dev"));
             declaredNodes.put("base", List.of("action:software-dev/plan"));
             holding.put("enhancer", List.of("step_enhancement:one", "step_enhancement:two"));
@@ -366,8 +358,7 @@ class OfferingReadServiceTest {
 
         @Test
         void everyPresetContestIsInTheOneRefusal() {
-            List<ConfiguredPack> packs =
-                    List.of(configured("alpha", PackLevel.ORG), configured("bravo", PackLevel.ORG));
+            List<ConfiguredPack> packs = List.of(configured("alpha"), configured("bravo"));
             presets.put("alpha", List.of(preset("starter"), preset("strict")));
             presets.put("bravo", List.of(preset("starter"), preset("strict")));
 
@@ -379,8 +370,7 @@ class OfferingReadServiceTest {
 
         @Test
         void everyCaseOnlyMentionIsInTheOneRefusal() {
-            List<ConfiguredPack> packs =
-                    List.of(configured("alpha", PackLevel.ORG), configured("bravo", PackLevel.ORG));
+            List<ConfiguredPack> packs = List.of(configured("alpha"), configured("bravo"));
             holding.put("alpha", List.of("directive:DIRECTIVE_001", "directive:DIRECTIVE_002"));
             presets.put(
                     "bravo",
@@ -436,9 +426,7 @@ class OfferingReadServiceTest {
 
         private List<ConfiguredPack> alphaBetaGamma() {
             return List.of(
-                    declared("alpha", PackLevel.ORG, withDependencies("alpha", "beta")),
-                    configured("beta", PackLevel.ORG),
-                    configured("gamma", PackLevel.ORG));
+                    declared("alpha", withDependencies("alpha", "beta")), configured("beta"), configured("gamma"));
         }
 
         @Test
@@ -508,9 +496,8 @@ class OfferingReadServiceTest {
 
         @Test
         void aMissingTargetOnlyAnUnreadablePackCouldDeclareRefusesAsUnreadableNamingIt() {
-            List<ConfiguredPack> packs = List.of(
-                    declared("alpha", PackLevel.ORG, withDependencies("alpha", "hidden")),
-                    configured("gamma", PackLevel.ORG));
+            List<ConfiguredPack> packs =
+                    List.of(declared("alpha", withDependencies("alpha", "hidden")), configured("gamma"));
             descriptors.put("gamma", Optional.empty());
 
             assertThat(refusalOf(() -> service(packs).composed(roots("alpha"))))
@@ -521,9 +508,8 @@ class OfferingReadServiceTest {
 
         @Test
         void aMissingTargetWithEveryDescriptorReadableIsAnUnknownDependency() {
-            List<ConfiguredPack> packs = List.of(
-                    declared("alpha", PackLevel.ORG, withDependencies("alpha", "hidden")),
-                    configured("gamma", PackLevel.ORG));
+            List<ConfiguredPack> packs =
+                    List.of(declared("alpha", withDependencies("alpha", "hidden")), configured("gamma"));
 
             assertThat(refusalOf(() -> service(packs).composed(roots("alpha"))).code())
                     .isEqualTo(RefusalCode.PACK_DEPENDENCY_UNKNOWN);
@@ -532,7 +518,7 @@ class OfferingReadServiceTest {
         @Test
         void twoPacksDeclaringAPackIdInTheClosureAreRefusedNamingBoth() {
             List<ConfiguredPack> packs = new ArrayList<>(alphaBetaGamma());
-            packs.add(declared("twin", PackLevel.ORG, named("beta", "twin pack", List.of())));
+            packs.add(declared("twin", named("beta", "twin pack", List.of())));
 
             CharterRefusal refused = refusalOf(() -> service(packs).composed(roots("alpha")));
 
@@ -545,8 +531,8 @@ class OfferingReadServiceTest {
         @Test
         void aDuplicatePackIdOrNameOutsideTheClosureIsNeverJudged() {
             List<ConfiguredPack> packs = new ArrayList<>(alphaBetaGamma());
-            packs.add(declared("twin", PackLevel.ORG, named("gamma", "twin pack", List.of())));
-            packs.add(declared("namesake", PackLevel.ORG, named("namesake", "gamma pack", List.of())));
+            packs.add(declared("twin", named("gamma", "twin pack", List.of())));
+            packs.add(declared("namesake", named("namesake", "gamma pack", List.of())));
 
             assertThat(service(packs).composed(roots("alpha"))).hasSize(2);
             assertThat(refusalOf(() -> service(packs).composed(allConfiguredIds(packs)))
@@ -640,8 +626,8 @@ class OfferingReadServiceTest {
                             Optional.empty(),
                             Optional.empty())));
             return List.of(
-                    declared("base", PackLevel.ORG, named("base", "base", List.of())),
-                    declared("enhancer", PackLevel.ORG, withDependencies("enhancer", "base")));
+                    declared("base", named("base", "base", List.of())),
+                    declared("enhancer", withDependencies("enhancer", "base")));
         }
 
         @Test
@@ -678,8 +664,7 @@ class OfferingReadServiceTest {
         private List<ConfiguredPack> siblingsAnd(ConfiguredPack... more) {
             holding.put("left", List.of("directive:DIRECTIVE_009"));
             holding.put("right", List.of("directive:DIRECTIVE_009"));
-            List<ConfiguredPack> packs =
-                    new ArrayList<>(List.of(configured("left", PackLevel.ORG), configured("right", PackLevel.ORG)));
+            List<ConfiguredPack> packs = new ArrayList<>(List.of(configured("left"), configured("right")));
             packs.addAll(List.of(more));
             return packs;
         }
@@ -704,8 +689,7 @@ class OfferingReadServiceTest {
 
         @Test
         void theDistributionPackSettlesTheContest() {
-            List<ConfiguredPack> packs =
-                    siblingsAnd(declared("dist", PackLevel.ORG, distribution("dist", "right", "left", "right")));
+            List<ConfiguredPack> packs = siblingsAnd(declared("dist", distribution("dist", "right", "left", "right")));
 
             assertThat(service(packs).composed(allConfiguredIds(packs))).hasSize(3);
             assertThat(service(packs).composed(roots("dist"))).hasSize(3);
@@ -714,8 +698,8 @@ class OfferingReadServiceTest {
         @Test
         void aMembersEdgeDoesNotSettleTheContestAndTheRefusalNamesIt() {
             List<ConfiguredPack> packs = siblingsAnd(
-                    declared("member", PackLevel.ORG, settling("member", "right")),
-                    declared("dist", PackLevel.ORG, distribution("dist", null, "left", "right", "member")));
+                    declared("member", settling("member", "right")),
+                    declared("dist", distribution("dist", null, "left", "right", "member")));
 
             CharterRefusal refused = refusalOf(() -> service(packs).composed(allConfiguredIds(packs)));
 
@@ -733,8 +717,7 @@ class OfferingReadServiceTest {
         void aContestantsEdgeDoesNotSettleItsOwnContest() {
             holding.put("left", List.of("directive:DIRECTIVE_009"));
             holding.put("right", List.of("directive:DIRECTIVE_009"));
-            List<ConfiguredPack> packs = List.of(
-                    declared("left", PackLevel.ORG, settling("left", "left")), configured("right", PackLevel.ORG));
+            List<ConfiguredPack> packs = List.of(declared("left", settling("left", "left")), configured("right"));
 
             CharterRefusal refused = refusalOf(() -> service(packs).composed(allConfiguredIds(packs)));
 
@@ -748,8 +731,8 @@ class OfferingReadServiceTest {
         @Test
         void twoUnorderedSettlersNamingDifferentMembersAreRefusedAndOnesThatAgreeAreNot() {
             List<ConfiguredPack> packs = siblingsAnd(
-                    declared("dist", PackLevel.ORG, distribution("dist", "right", "left", "right")),
-                    declared("other", PackLevel.ORG, distribution("other", "left", "left", "right")));
+                    declared("dist", distribution("dist", "right", "left", "right")),
+                    declared("other", distribution("other", "left", "left", "right")));
 
             CharterRefusal refused = refusalOf(() -> service(packs).composed(allConfiguredIds(packs)));
 
@@ -757,8 +740,8 @@ class OfferingReadServiceTest {
             assertThat(refused.getMessage()).contains("name different contestants");
             // The descriptors are kept by name, so the agreeing set is declared once the disagreeing one is judged.
             List<ConfiguredPack> agreeing = siblingsAnd(
-                    declared("dist", PackLevel.ORG, distribution("dist", "right", "left", "right")),
-                    declared("other", PackLevel.ORG, distribution("other", "right", "left", "right")));
+                    declared("dist", distribution("dist", "right", "left", "right")),
+                    declared("other", distribution("other", "right", "left", "right")));
             assertThat(service(agreeing).composed(allConfiguredIds(agreeing)))
                     .as("DC-6: settlers that name one member agree")
                     .hasSize(4);
@@ -781,14 +764,13 @@ class OfferingReadServiceTest {
         @Test
         void theWholeComposeIsTheComposeRootedAtEveryConfiguredPack() {
             List<ConfiguredPack> packs = List.of(
-                    configured("base", PackLevel.BUILT_IN),
-                    declared("left", PackLevel.ORG, withDependencies("left", "base")),
-                    configured("right", PackLevel.ORG),
+                    configured("base"),
+                    declared("left", withDependencies("left", "base")),
+                    configured("right"),
                     declared(
                             "distribution",
-                            PackLevel.ORG,
                             DistributionPackSettles.distribution("distribution", "right", "left", "right")),
-                    declared("top", PackLevel.PROJECT, withDependencies("top", "left")));
+                    declared("top", withDependencies("top", "left")));
             holding.put("left", List.of("directive:DIRECTIVE_009"));
             holding.put("right", List.of("directive:DIRECTIVE_009"));
 
@@ -840,8 +822,7 @@ class OfferingReadServiceTest {
             // #704: v1 and v3 define one artifact and neither depends on the other; u is unrelated.
             holding.put("v1", List.of("directive:C1"));
             holding.put("v3", List.of("directive:C1"));
-            List<ConfiguredPack> packs = List.of(
-                    configured("u", PackLevel.ORG), configured("v1", PackLevel.ORG), configured("v3", PackLevel.ORG));
+            List<ConfiguredPack> packs = List.of(configured("u"), configured("v1"), configured("v3"));
 
             OfferingReadService.Offering offering = service(packs).offering().value();
 
@@ -860,10 +841,10 @@ class OfferingReadServiceTest {
             holding.put("v1", List.of("directive:C1"));
             holding.put("v3", List.of("directive:C1"));
             List<ConfiguredPack> packs = List.of(
-                    configured("u", PackLevel.ORG),
-                    configured("v1", PackLevel.ORG),
-                    configured("v3", PackLevel.ORG),
-                    declared("w", PackLevel.ORG, withDependencies("w", "v1", "v3")));
+                    configured("u"),
+                    configured("v1"),
+                    configured("v3"),
+                    declared("w", withDependencies("w", "v1", "v3")));
 
             OfferingReadService.Offering offering = service(packs).offering().value();
 
@@ -898,28 +879,21 @@ class OfferingReadServiceTest {
             return switch (failure) {
                 case CYCLE ->
                     List.of(
-                            declared("one", PackLevel.ORG, withDependencies("one", "two")),
-                            declared("two", PackLevel.ORG, withDependencies("two", "one")));
-                case UNKNOWN_DEPENDENCY -> List.of(declared("one", PackLevel.ORG, withDependencies("one", "gone")));
+                            declared("one", withDependencies("one", "two")),
+                            declared("two", withDependencies("two", "one")));
+                case UNKNOWN_DEPENDENCY -> List.of(declared("one", withDependencies("one", "gone")));
                 case OUT_OF_RANGE ->
                     List.of(
-                            configured("base", PackLevel.ORG),
+                            configured("base"),
                             declared(
                                     "one",
-                                    PackLevel.ORG,
                                     named(
                                             "one",
                                             "one pack",
                                             List.of(new PackDependency(FixtureUlids.of("base"), ">=9")))));
-                case PARENT_UNRESOLVED -> List.of(declared("one", PackLevel.ORG, withParent("one", "gone")));
-                case NAME_CONFLICT ->
-                    List.of(
-                            configured("one", PackLevel.ORG),
-                            declared("two", PackLevel.ORG, named("two", "one pack", List.of())));
-                case DUPLICATE_ID ->
-                    List.of(
-                            configured("one", PackLevel.ORG),
-                            declared("two", PackLevel.ORG, named("one", "two pack", List.of())));
+                case PARENT_UNRESOLVED -> List.of(declared("one", withParent("one", "gone")));
+                case NAME_CONFLICT -> List.of(configured("one"), declared("two", named("two", "one pack", List.of())));
+                case DUPLICATE_ID -> List.of(configured("one"), declared("two", named("one", "two pack", List.of())));
                 case SIBLING_CONFLICT -> contest();
                 case REFERENCE_UNQUALIFIED -> referring("procedure:release", "procedure:release", List.of());
                 case REFERENCE_PACK_MISSING -> referring("procedure:release", "nobody::procedure:release", List.of());
@@ -931,7 +905,7 @@ class OfferingReadServiceTest {
         private List<ConfiguredPack> contest() {
             holding.put("left", List.of("directive:DIRECTIVE_009"));
             holding.put("right", List.of("directive:DIRECTIVE_009"));
-            return List.of(configured("left", PackLevel.ORG), configured("right", PackLevel.ORG));
+            return List.of(configured("left"), configured("right"));
         }
 
         /** The base pack defines one artifact, and the reader writes one reference. */
@@ -939,11 +913,8 @@ class OfferingReadServiceTest {
             holding.put("base", List.of(held));
             written.put("reader", List.of(reference));
             return List.of(
-                    declared("base", PackLevel.ORG, named("base", "base", List.of())),
-                    declared(
-                            "reader",
-                            PackLevel.ORG,
-                            withDependencies("reader", readerDependsOn.toArray(String[]::new))));
+                    declared("base", named("base", "base", List.of())),
+                    declared("reader", withDependencies("reader", readerDependsOn.toArray(String[]::new))));
         }
 
         /** The compose as it was read before it was rooted: every pack resolved together, then each one's references. */
@@ -972,9 +943,9 @@ class OfferingReadServiceTest {
         }
     }
 
-    private ConfiguredPack declared(String id, PackLevel level, PackDescriptor descriptor) {
+    private ConfiguredPack declared(String id, PackDescriptor descriptor) {
         descriptors.put(id, Optional.of(descriptor));
-        return new ConfiguredPack(new PackIdentifier(id), level);
+        return new ConfiguredPack(new PackIdentifier(id));
     }
 
     private static PackDescriptor named(String packId, String name, List<PackDependency> dependencies) {

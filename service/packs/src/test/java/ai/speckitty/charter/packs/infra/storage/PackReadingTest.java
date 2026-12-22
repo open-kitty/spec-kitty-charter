@@ -15,7 +15,6 @@ import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -41,7 +40,7 @@ class PackReadingTest {
     void theReadoutIsTheVerdictOfTheOneRead(Subject subject, @TempDir Path host) throws IOException {
         assumeLinks(subject, host);
         Path pack = GoldenSubjects.copy(subject, Files.createDirectories(host.resolve("pack")));
-        PackRoot root = new PackRoot(subject.name(), Optional.empty(), pack.toString());
+        PackRoot root = new PackRoot(subject.name(), pack.toString());
         PackReading reading = READER;
 
         ReadCounters.Measured<PackReadout> read = ReadCounters.measured(() -> reading.read(root));

@@ -9,7 +9,6 @@ import ai.speckitty.charter.activations.infra.storage.InMemoryActivationReposito
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.PackUlid;
 import ai.speckitty.charter.kernel.domain.Urn;
@@ -59,7 +58,7 @@ class ActivationImpactAffectedTest {
         private final Map<String, PackCompositionFacts> facts = new LinkedHashMap<>();
         private final Map<PackUlid, MutabilityPolicySource> policies = new LinkedHashMap<>();
 
-        Closure pack(String name, PackLevel level, MutabilityPolicySource policy, String... held) {
+        Closure pack(String name, MutabilityPolicySource policy, String... held) {
             PackDescriptor descriptor = new PackDescriptor(
                     FixtureUlids.of(name),
                     "1.0.0",
@@ -70,8 +69,8 @@ class ActivationImpactAffectedTest {
                     PackPaths.none(),
                     List.of());
             List<String> urns = List.of(held);
-            packs.add(new PackUnderResolution(
-                    new ConfiguredPack(new PackIdentifier(name), level), descriptor, List.of(), urns));
+            packs.add(
+                    new PackUnderResolution(new ConfiguredPack(new PackIdentifier(name)), descriptor, List.of(), urns));
             facts.put(name, CompositionFacts.of(List.of(), urns, List.of(), List.of(), policy, List.of(), List.of()));
             policies.put(FixtureUlids.ulid(name), policy);
             return this;
@@ -95,9 +94,7 @@ class ActivationImpactAffectedTest {
     }
 
     private static ClosureView holding(String... urns) {
-        return new Closure()
-                .pack("acme", PackLevel.ORG, MutabilityPolicySource.empty(), urns)
-                .view();
+        return new Closure().pack("acme", MutabilityPolicySource.empty(), urns).view();
     }
 
     /** A closure whose merge refuses: a project pack replaces a built-in locked directive. */
@@ -105,12 +102,11 @@ class ActivationImpactAffectedTest {
         return new Closure()
                 .pack(
                         "base",
-                        PackLevel.BUILT_IN,
                         MutabilityPolicySource.builder()
                                 .entry(Urn.parse("directive:A").orElseThrow(), MutabilityLevel.LOCKED)
                                 .build(),
                         "directive:A")
-                .pack("acme", PackLevel.ORG, MutabilityPolicySource.empty(), "directive:A")
+                .pack("acme", MutabilityPolicySource.empty(), "directive:A")
                 .view();
     }
 
@@ -161,11 +157,11 @@ class ActivationImpactAffectedTest {
     void anActivationWhoseSelectedArtifactStaysInForceButWhoseWinnerMovedToAnotherPackAndLevelIsAffected() {
         activation("a-1", "acme", "A");
         ClosureView before = new Closure()
-                .pack("base", PackLevel.BUILT_IN, MutabilityPolicySource.empty(), "directive:A")
+                .pack("base", MutabilityPolicySource.empty(), "directive:A")
                 .view();
         ClosureView after = new Closure()
-                .pack("base", PackLevel.BUILT_IN, MutabilityPolicySource.empty(), "directive:A")
-                .pack("acme", PackLevel.ORG, MutabilityPolicySource.empty(), "directive:A")
+                .pack("base", MutabilityPolicySource.empty(), "directive:A")
+                .pack("acme", MutabilityPolicySource.empty(), "directive:A")
                 .view();
         ClosureChanges closures = closures(Map.of(List.of("acme"), new ClosureChange(Optional.of(before), after)));
 
@@ -181,7 +177,6 @@ class ActivationImpactAffectedTest {
         ClosureView after = new Closure()
                 .pack(
                         "acme",
-                        PackLevel.ORG,
                         MutabilityPolicySource.builder()
                                 .entry(Urn.parse("directive:A").orElseThrow(), MutabilityLevel.EXTENDABLE)
                                 .build(),
@@ -197,8 +192,8 @@ class ActivationImpactAffectedTest {
         activation("a-1", "acme", "A");
         ClosureView before = holding("directive:A");
         ClosureView after = new Closure()
-                .pack("acme", PackLevel.ORG, MutabilityPolicySource.empty(), "directive:A")
-                .pack("other", PackLevel.ORG, MutabilityPolicySource.empty(), "directive:Z")
+                .pack("acme", MutabilityPolicySource.empty(), "directive:A")
+                .pack("other", MutabilityPolicySource.empty(), "directive:Z")
                 .view();
         ClosureChanges closures = closures(Map.of(List.of("acme"), new ClosureChange(Optional.of(before), after)));
 

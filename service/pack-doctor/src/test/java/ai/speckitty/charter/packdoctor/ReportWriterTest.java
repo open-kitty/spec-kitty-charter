@@ -23,7 +23,6 @@ import ai.speckitty.charter.packvalidation.set.PackSetVerdict.Skip;
 import ai.speckitty.charter.packvalidation.set.PackSetVerdict.Unjudged;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -54,8 +53,7 @@ class ReportWriterTest {
     void readAnExamplePack() {
         builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, temp.resolve("packs"));
         real = new PackSetCheck(new FileSystemPackInspector())
-                .check(List.of(
-                        new PackSetEntry(new PackRoot(ExamplePacks.BUILT_IN, Optional.empty(), builtIn.toString()))))
+                .check(List.of(new PackSetEntry(new PackRoot(ExamplePacks.BUILT_IN, builtIn.toString()))))
                 .packs()
                 .getFirst();
     }
@@ -66,8 +64,7 @@ class ReportWriterTest {
     }
 
     private PackResult with(List<Reason> findings) {
-        return new PackResult(
-                real.entry(), new PackVerdict(List.of(), findings), real.level(), real.facts(), List.of(), List.of());
+        return new PackResult(real.entry(), new PackVerdict(List.of(), findings), real.facts(), List.of());
     }
 
     private static Parsed parsed(String... options) {

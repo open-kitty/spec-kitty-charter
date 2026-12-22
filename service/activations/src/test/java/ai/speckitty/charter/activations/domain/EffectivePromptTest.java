@@ -29,17 +29,17 @@ class EffectivePromptTest {
     void aPromptWithoutAPackIsRefusedAndItsTwinWithThePackIsKept() {
         List<EffectivePrompt.Slot> slots = List.of(new EffectivePrompt.Slot("spdd:reasons-block", List.of(FRAGMENT)));
 
-        assertThatThrownBy(() -> new EffectivePrompt("# Plan\n", Optional.empty(), List.of(), List.of()))
+        assertThatThrownBy(() -> new EffectivePrompt("# Plan\n", Optional.empty(), List.of()))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new EffectivePrompt("", Optional.empty(), slots, List.of()))
+        assertThatThrownBy(() -> new EffectivePrompt("", Optional.empty(), slots))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThat(new EffectivePrompt("# Plan\n", Optional.of("base"), slots, List.of()).slots())
+        assertThat(new EffectivePrompt("# Plan\n", Optional.of("base"), slots).slots())
                 .containsExactly(slots.getFirst());
     }
 
     @Test
     void anEmptyPromptAPackHoldsIsAPrompt() {
-        EffectivePrompt empty = new EffectivePrompt("", Optional.of("base"), List.of(), List.of());
+        EffectivePrompt empty = new EffectivePrompt("", Optional.of("base"), List.of());
 
         assertThat(empty.promptPackId()).contains("base");
     }
@@ -52,7 +52,7 @@ class EffectivePromptTest {
         EffectivePrompt.Slot slot = new EffectivePrompt.Slot("spdd:reasons-block", fragments);
         List<EffectivePrompt.Slot> slots = new ArrayList<>(List.of(slot));
 
-        EffectivePrompt prompt = new EffectivePrompt("# Plan\n", Optional.of("base"), slots, List.of());
+        EffectivePrompt prompt = new EffectivePrompt("# Plan\n", Optional.of("base"), slots);
         fragments.clear();
         slots.clear();
 

@@ -10,7 +10,6 @@ import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackOverride;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
@@ -56,11 +55,11 @@ class PresetWithoutLevelsTest {
     private final Map<String, PackCompositionFacts> facts = new HashMap<>();
 
     /** Adds a pack; the first pack added holds every directive the presets name, so each is held once. */
-    private void pack(String id, PackLevel level, PackDescriptor descriptor, Preset... presets) {
+    private void pack(String id, PackDescriptor descriptor, Preset... presets) {
         List<String> held = configured.isEmpty()
                 ? List.of("directive:FROM-BASE", "directive:FROM-TEAM", "directive:NEVER-APPLIED")
                 : List.of();
-        configured.add(new ConfiguredPack(new PackIdentifier(id), level));
+        configured.add(new ConfiguredPack(new PackIdentifier(id)));
         descriptors.put(id, descriptor);
         facts.put(
                 id,
@@ -129,12 +128,8 @@ class PresetWithoutLevelsTest {
 
     /** base holds team at the project label; dependent builds on it at the built-in label, so no level orders them. */
     private void dependentOverBase(PackOverride... dependentEntries) {
-        pack("base", PackLevel.PROJECT, descriptor("base", List.of()), BASE_TEAM);
-        pack(
-                "dependent",
-                PackLevel.BUILT_IN,
-                descriptor("dependent", List.of("base"), dependentEntries),
-                DEPENDENT_TEAM);
+        pack("base", descriptor("base", List.of()), BASE_TEAM);
+        pack("dependent", descriptor("dependent", List.of("base"), dependentEntries), DEPENDENT_TEAM);
     }
 
     @Test
@@ -167,9 +162,9 @@ class PresetWithoutLevelsTest {
     @Test
     void aChainOfThreeHoldersAppliesTheCopyOfTheOneThatBuildsOnBothAsTheMergeDoes() {
         Preset middle = new Preset("team", "the middle copy", Map.of());
-        pack("base", PackLevel.PROJECT, descriptor("base", List.of()), BASE_TEAM);
-        pack("middle", PackLevel.BUILT_IN, descriptor("middle", List.of("base"), replacesTeamOf("base")), middle);
-        pack("top", PackLevel.ORG, descriptor("top", List.of("middle"), replacesTeamOf("middle")), DEPENDENT_TEAM);
+        pack("base", descriptor("base", List.of()), BASE_TEAM);
+        pack("middle", descriptor("middle", List.of("base"), replacesTeamOf("base")), middle);
+        pack("top", descriptor("top", List.of("middle"), replacesTeamOf("middle")), DEPENDENT_TEAM);
 
         ClosureView view = snapshot("top");
 
@@ -213,8 +208,8 @@ class PresetWithoutLevelsTest {
     void aGoverningPresetTheActivationNeverAppliesStillBinds() {
         Preset governing = new Preset(
                 "audit", "governs", Map.of(ArtifactKind.DIRECTIVE, List.of(PresetItem.mustHave("NEVER-APPLIED"))));
-        pack("base", PackLevel.PROJECT, descriptor("base", List.of()), governing);
-        pack("dependent", PackLevel.BUILT_IN, descriptor("dependent", List.of("base")));
+        pack("base", descriptor("base", List.of()), governing);
+        pack("dependent", descriptor("dependent", List.of("base")));
 
         ClosureView view = snapshot("dependent");
 
@@ -226,9 +221,9 @@ class PresetWithoutLevelsTest {
 
     @Test
     void twoHoldersOfOnePresetIdThatBuildOnNeitherOneAnotherRefuseTheClosureWhateverTheirLevels() {
-        pack("left", PackLevel.BUILT_IN, descriptor("left", List.of()), BASE_TEAM);
-        pack("right", PackLevel.PROJECT, descriptor("right", List.of()), DEPENDENT_TEAM);
-        pack("both", PackLevel.ORG, descriptor("both", List.of("left", "right")));
+        pack("left", descriptor("left", List.of()), BASE_TEAM);
+        pack("right", descriptor("right", List.of()), DEPENDENT_TEAM);
+        pack("both", descriptor("both", List.of("left", "right")));
 
         assertThatThrownBy(() -> snapshot("both"))
                 .as("no level orders them, and no entry settles a preset contest (C-007)")
@@ -242,9 +237,8 @@ class PresetWithoutLevelsTest {
     void theClosureTagIsV2AndDigestsNoLevel() {
         dependentOverBase(replacesTeamOf("base"));
         String asLabelled = snapshot("dependent").closureFingerprint();
-        List<ConfiguredPack> relabelled = configured.stream()
-                .map(pack -> new ConfiguredPack(pack.id(), PackLevel.ORG))
-                .toList();
+        List<ConfiguredPack> relabelled =
+                configured.stream().map(pack -> new ConfiguredPack(pack.id())).toList();
         configured.clear();
         configured.addAll(relabelled);
 

@@ -1,7 +1,6 @@
 package ai.speckitty.charter.packs.domain.rules;
 
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.validation.Reason;
 import ai.speckitty.charter.packs.domain.MissionTypeFacts;
 import ai.speckitty.charter.packs.domain.PackContents;
@@ -184,7 +183,7 @@ final class PlantedFixtures {
             List<MissionTypeFacts> types,
             FileRead<RawGraph> fragment) {
         return new PackContents(
-                new PackRoot(PLANT_NAME, Optional.of(PackLevel.ORG), "loc"),
+                new PackRoot(PLANT_NAME, "loc"),
                 new FileRead.Read<>(
                         PACK_YAML,
                         new PackDescriptor(
@@ -232,12 +231,10 @@ final class PlantedFixtures {
                 if (!symlinks.isEmpty() && !links) {
                     continue;
                 }
-                Optional<PackLevel> level = Optional.ofNullable(expected.get("configuredLevel"))
-                        .map(node -> PackLevel.fromToken(node.asString()).orElseThrow());
                 Path pack = plantAt(plant, scratch.resolve(Integer.toString(n++)), symlinks);
                 subjects.add(new Planted(
                         "planted/" + plant,
-                        TreeReads.withReadout(new PackRoot(PLANT_NAME, level, pack.toString())),
+                        TreeReads.withReadout(new PackRoot(PLANT_NAME, pack.toString())),
                         Optional.of(findings(expected))));
                 if (!Files.exists(files.resolve(PACK_YAML))) {
                     Path described = plantAt(plant, scratch.resolve(Integer.toString(n++)), symlinks);
@@ -247,7 +244,7 @@ final class PlantedFixtures {
                             StandardCharsets.UTF_8);
                     subjects.add(new Planted(
                             "planted/" + plant + "+pack.yaml",
-                            TreeReads.withReadout(new PackRoot(PLANT_NAME, level, described.toString())),
+                            TreeReads.withReadout(new PackRoot(PLANT_NAME, described.toString())),
                             Optional.empty()));
                 }
             }
@@ -259,8 +256,7 @@ final class PlantedFixtures {
                 }
                 subjects.add(new Planted(
                         "example-packs/" + name,
-                        TreeReads.withReadout(
-                                new PackRoot(name, Optional.of(ExamplePacks.level(name)), named.toString())),
+                        TreeReads.withReadout(new PackRoot(name, named.toString())),
                         Optional.empty()));
             }
             return List.copyOf(subjects);

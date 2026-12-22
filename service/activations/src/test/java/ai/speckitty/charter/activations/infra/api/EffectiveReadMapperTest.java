@@ -887,9 +887,7 @@ class EffectiveReadMapperTest {
                                         new EffectivePrompt.Fragment("built-in", "built-in", "zz-note", "Note.\n"),
                                         new EffectivePrompt.Fragment(
                                                 "zz-org", "architecture-notes", "arch", "ADR.\n"))),
-                        new EffectivePrompt.Slot("team:checklist", List.of())),
-                List.of(new EffectivePrompt.Diagnostic(
-                        EffectivePrompt.Diagnostic.Code.PROMPT_SLOT_NOT_EMPTY, "plan.prompt.md: slot holds text")));
+                        new EffectivePrompt.Slot("team:checklist", List.of())));
 
         EffectiveStepPrompt wire = missions.toPrompt(new PromptRead(
                 stored,

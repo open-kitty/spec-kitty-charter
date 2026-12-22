@@ -9,7 +9,6 @@ import ai.speckitty.charter.activations.infra.storage.InMemoryActivationReposito
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
 import ai.speckitty.charter.kernel.domain.RelationType;
@@ -154,8 +153,8 @@ final class EffectiveReadFixture {
         List<ConfiguredPack> configured = new ArrayList<>();
         List<PackLocation> locations = new ArrayList<>();
         for (int pack = 0; pack < PACKS; pack++) {
-            configured.add(new ConfiguredPack(new PackIdentifier(name(pack)), PackLevel.ORG));
-            locations.add(new PackLocation(name(pack), PackLevel.ORG, directory(root, pack)));
+            configured.add(new ConfiguredPack(new PackIdentifier(name(pack))));
+            locations.add(new PackLocation(name(pack), directory(root, pack)));
         }
         this.withTensions = withTensions;
         this.catalog = () -> configured;

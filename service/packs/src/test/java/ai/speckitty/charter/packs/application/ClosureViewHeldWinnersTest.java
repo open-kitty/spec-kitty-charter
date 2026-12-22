@@ -9,7 +9,6 @@ import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.Urn;
@@ -47,8 +46,8 @@ class ClosureViewHeldWinnersTest {
         return ExplicitEntries.declaredFrom(descriptors, facts);
     }
 
-    private void pack(String name, PackLevel level, List<String> dependsOn, PackCompositionFacts held) {
-        configured.add(new ConfiguredPack(new PackIdentifier(name), level));
+    private void pack(String name, List<String> dependsOn, PackCompositionFacts held) {
+        configured.add(new ConfiguredPack(new PackIdentifier(name)));
         descriptors.put(
                 name,
                 new PackDescriptor(
@@ -104,8 +103,8 @@ class ClosureViewHeldWinnersTest {
 
     @Test
     void theAssetWinnersAreTheProjectCopyOverTheBuiltInOneInIdOrderAndNoOtherKind() {
-        pack("core", PackLevel.BUILT_IN, List.of(), holding("asset:run", "asset:logo", "directive:D"));
-        pack("proj", PackLevel.PROJECT, List.of("core"), holding("asset:run", "skill:land-pr"));
+        pack("core", List.of(), holding("asset:run", "asset:logo", "directive:D"));
+        pack("proj", List.of("core"), holding("asset:run", "skill:land-pr"));
 
         List<MergedClosure.Winner> assets = snapshot().heldWinners(ArtifactKind.ASSET);
 
@@ -117,7 +116,7 @@ class ClosureViewHeldWinnersTest {
 
     @Test
     void anyKindIsAnsweredAndAKindNoPackHoldsIsEmpty() {
-        pack("core", PackLevel.BUILT_IN, List.of(), holding("skill:zeta", "skill:alpha", "directive:D"));
+        pack("core", List.of(), holding("skill:zeta", "skill:alpha", "directive:D"));
 
         ClosureView view = snapshot();
 
@@ -136,7 +135,6 @@ class ClosureViewHeldWinnersTest {
         Urn logo = new Urn(NodeKind.ASSET, "logo");
         pack(
                 "core",
-                PackLevel.BUILT_IN,
                 List.of(),
                 holding(
                         MutabilityPolicySource.builder()
@@ -154,14 +152,13 @@ class ClosureViewHeldWinnersTest {
         Urn run = new Urn(NodeKind.ASSET, "run");
         pack(
                 "org",
-                PackLevel.ORG,
                 List.of(),
                 holding(
                         MutabilityPolicySource.builder()
                                 .entry(run, MutabilityLevel.LOCKED)
                                 .build(),
                         "asset:run"));
-        pack("proj", PackLevel.PROJECT, List.of("org"), holding("asset:run"));
+        pack("proj", List.of("org"), holding("asset:run"));
 
         ClosureView view = snapshot();
 

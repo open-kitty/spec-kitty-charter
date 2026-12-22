@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.kernel.domain.Relationship;
 import ai.speckitty.charter.kernel.domain.Urn;
@@ -722,10 +721,7 @@ class GovernanceWalkTest {
         PackIdentifier builtIn = new PackIdentifier("built-in");
 
         ProfileGovernance.Governance governance = ProfileGovernance.Governance.of(
-                result,
-                held -> held.equals(urn(R))
-                        ? Optional.empty()
-                        : Optional.of(new ClosureView.Holder(builtIn, PackLevel.BUILT_IN)));
+                result, held -> held.equals(urn(R)) ? Optional.empty() : Optional.of(new ClosureView.Holder(builtIn)));
 
         assertThat(governance.lineage())
                 .extracting(

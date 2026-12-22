@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.packs.domain.PackCompositionResolver.PackUnderResolution;
 import java.lang.management.ManagementFactory;
@@ -105,13 +104,12 @@ class ResolverCostBoundTest {
         }
         List<PackUnderResolution> packs = new ArrayList<>(PACKS);
         for (int index = 0; index < PACKS; index++) {
-            PackLevel level = index < 20 ? PackLevel.BUILT_IN : index < 40 ? PackLevel.ORG : PackLevel.PROJECT;
             List<PackDependency> dependencies = new ArrayList<>();
             for (int target : targetsByIndex.get(index)) {
                 dependencies.add(new PackDependency(id(target), ">=1.0"));
             }
             packs.add(new PackUnderResolution(
-                    new ConfiguredPack(registeredIdOf(id(index)), level),
+                    new ConfiguredPack(registeredIdOf(id(index))),
                     new PackDescriptor(
                             id(index),
                             "1.0.0",

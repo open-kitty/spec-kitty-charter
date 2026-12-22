@@ -1,6 +1,5 @@
 package ai.speckitty.charter.packs.examples;
 
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
@@ -11,7 +10,6 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.Function;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -50,13 +48,7 @@ public final class GoldenSubjects {
      * @param links the symbolic links the plant's {@code expected.json} asks for: link (pack-relative), then target
      * @param copy writes a fresh copy of the pack at the path given
      */
-    public record Subject(
-            String key,
-            String name,
-            Optional<PackLevel> configuredLevel,
-            PackLevel storedLevel,
-            Map<String, String> links,
-            Function<Path, Path> copy) {
+    public record Subject(String key, String name, Map<String, String> links, Function<Path, Path> copy) {
 
         /**
          * Whether the pack plants symbolic links, which a file system without them cannot hold.
@@ -94,14 +86,7 @@ public final class GoldenSubjects {
             }
         }
         for (String name : ExamplePacks.names()) {
-            PackLevel level = ExamplePacks.level(name);
-            subjects.add(new Subject(
-                    EXAMPLE + name,
-                    name,
-                    Optional.of(level),
-                    level,
-                    Map.of(),
-                    host -> ExamplePacks.copyOf(name, host)));
+            subjects.add(new Subject(EXAMPLE + name, name, Map.of(), host -> ExamplePacks.copyOf(name, host)));
         }
         return List.copyOf(subjects);
     }
@@ -151,8 +136,6 @@ public final class GoldenSubjects {
     private static Subject planted(String plant) {
         JsonNode expected =
                 JSON.readTree(PlantedPacks.plant(plant).resolve("expected.json").toFile());
-        Optional<PackLevel> level = Optional.ofNullable(expected.get("configuredLevel"))
-                .map(node -> PackLevel.fromToken(node.asString()).orElseThrow());
         Map<String, String> links = new LinkedHashMap<>();
         JsonNode symlinks = expected.get("symlinks");
         if (symlinks != null) {
@@ -164,8 +147,6 @@ public final class GoldenSubjects {
         return new Subject(
                 PLANTED + plant,
                 PLANT_NAME,
-                level,
-                level.orElse(PackLevel.ORG),
                 Collections.unmodifiableMap(links),
                 host -> PlantedPacks.copyOf(plant, host));
     }

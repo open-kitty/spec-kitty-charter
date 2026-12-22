@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
@@ -59,8 +58,7 @@ class RelationRulesEnhancementTest {
                 dependsOn.stream()
                         .map(other -> new PackDependency(FixtureUlids.of(other), ">=0"))
                         .toList());
-        packs.add(new PackUnderResolution(
-                new ConfiguredPack(new PackIdentifier(name), PackLevel.ORG), descriptor, List.of(), held));
+        packs.add(new PackUnderResolution(new ConfiguredPack(new PackIdentifier(name)), descriptor, List.of(), held));
         facts.put(name, CompositionFacts.of(List.of(), held, List.of(), List.of(), policy, List.of(), List.of(edges)));
     }
 

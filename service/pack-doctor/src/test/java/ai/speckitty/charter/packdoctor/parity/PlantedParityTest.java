@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.junit.jupiter.api.Assumptions.abort;
 
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.validation.ReasonCode;
 import ai.speckitty.charter.packdoctor.PackDoctorMain;
 import ai.speckitty.charter.packs.domain.rules.DescriptorChecks;
@@ -25,7 +24,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Predicate;
@@ -159,7 +157,7 @@ class PlantedParityTest {
     }
 
     /** A {@code --pack} value: the directory, at the level validate mode is told when there is one. */
-    private static String value(Path pack, Optional<PackLevel> level) {
+    private static String value(Path pack) {
         return pack + level.map(known -> ":" + known.token()).orElse("");
     }
 
@@ -169,7 +167,7 @@ class PlantedParityTest {
         for (String name : ExamplePacks.names()) {
             if (!name.equals(subject.name())) {
                 args.add("--pack");
-                args.add(value(ExamplePacks.copyOf(name, host), Optional.of(ExamplePacks.level(name))));
+                args.add(value(ExamplePacks.copyOf(name, host)));
             }
         }
         assertThat(args)

@@ -7,7 +7,6 @@ import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackOverride;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
@@ -97,11 +96,9 @@ class CompositeComponentResolverTest {
      * ({@code pack-b}, directive {@code SHARED_1}) in one compose closure, resolved through the offering.
      */
     private CompositeComponentResolver.Composed twoPackResolver() {
-        return composed(
-                Map.of(
-                        PACK, List.of("directive:OWN_1"),
-                        PACK_B, List.of("directive:SHARED_1", "procedure:release")),
-                PackLevel.ORG);
+        return composed(Map.of(
+                PACK, List.of("directive:OWN_1"),
+                PACK_B, List.of("directive:SHARED_1", "procedure:release")));
     }
 
     /**
@@ -111,23 +108,20 @@ class CompositeComponentResolverTest {
     private CompositeComponentResolver.Composed shadowingResolver() {
         return composed(
                 Map.of(PACK, List.of("directive:SHARE"), PACK_B, List.of("directive:SHARE")),
-                PackLevel.PROJECT,
                 List.of(new PackOverride.Replacement("directive:SHARE", FixtureUlids.of(PACK_B.value()), "1.0.0")));
     }
 
     /** The compose over alpha at {@code alphaLevel} and bravo at org, resolved once, as a read resolves it. */
-    private CompositeComponentResolver.Composed composed(Map<PackIdentifier, List<String>> held, PackLevel alphaLevel) {
-        return composed(held, alphaLevel, List.of());
+    private CompositeComponentResolver.Composed composed(Map<PackIdentifier, List<String>> held) {
+        return composed(held, List.of());
     }
 
     /** As {@link #composed(Map, PackLevel)}, alpha declaring {@code alphaOverrides}. */
     private CompositeComponentResolver.Composed composed(
-            Map<PackIdentifier, List<String>> held, PackLevel alphaLevel, List<PackOverride> alphaOverrides) {
+            Map<PackIdentifier, List<String>> held, List<PackOverride> alphaOverrides) {
         return new CompositeComponentResolver()
                 .over(new OfferingReadService(
-                                () -> List.of(
-                                        new ConfiguredPack(PACK, alphaLevel),
-                                        new ConfiguredPack(PACK_B, PackLevel.ORG)),
+                                () -> List.of(new ConfiguredPack(PACK), new ConfiguredPack(PACK_B)),
                                 new NamedDescriptors(alphaOverrides),
                                 new PackArtifactRepository() {
                                     @Override

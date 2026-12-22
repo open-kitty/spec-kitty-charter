@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.packs.domain.AntiPattern;
 import ai.speckitty.charter.packs.domain.AntiPatternSeverity;
 import ai.speckitty.charter.packs.domain.Pack;
@@ -74,8 +73,7 @@ class AntiPatternBindingTest {
     }
 
     private Pack load(Path pack) {
-        return new DomainRepositoryService(() -> List.of(new PackLocation(PACK, PackLevel.ORG, pack)), strategy)
-                .load(PACK_ID);
+        return new DomainRepositoryService(() -> List.of(new PackLocation(PACK, pack)), strategy).load(PACK_ID);
     }
 
     private static List<AntiPattern> antiPatterns(Pack pack) {

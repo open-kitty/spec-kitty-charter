@@ -3,7 +3,6 @@ package ai.speckitty.charter.packs.infra.storage.rules;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.validation.Evaluation;
 import ai.speckitty.charter.kernel.validation.Location;
 import ai.speckitty.charter.kernel.validation.Origin;
@@ -43,7 +42,7 @@ class StorageRulesetsTest {
 
     private static PackContents contents(ArtifactFacts... artifacts) {
         return new PackContents(
-                new PackRoot("qa", Optional.of(PackLevel.ORG), "loc"),
+                new PackRoot("qa", "loc"),
                 new FileRead.Absent<>("pack.yaml"),
                 List.of(),
                 new FileRead.Absent<>("drg/fragment.yaml"),

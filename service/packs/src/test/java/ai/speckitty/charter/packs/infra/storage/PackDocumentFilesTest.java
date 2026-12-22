@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.packs.domain.PackDocumentText;
 import java.io.IOException;
@@ -179,8 +178,7 @@ class PackDocumentFilesTest {
 
     private DomainRepositoryService repositoryOver() {
         return new DomainRepositoryService(
-                () -> List.of(new PackLocation("docs", PackLevel.ORG, root.resolve("docs"))),
-                new YamlSerializationStrategy());
+                () -> List.of(new PackLocation("docs", root.resolve("docs"))), new YamlSerializationStrategy());
     }
 
     private Path pack() throws IOException {

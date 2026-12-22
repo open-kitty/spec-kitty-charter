@@ -2,7 +2,6 @@ package ai.speckitty.charter.deployable.bdd;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import java.util.Base64;

@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackOverride;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.PackUlid;
@@ -46,13 +45,13 @@ class CompositionWithoutLevelsTest {
         private final Map<PackUlid, MutabilityPolicySource> policies = new HashMap<>();
 
         /** A pack at a level, holding artifacts. */
-        Packs pack(String name, PackLevel level, String... held) {
-            return pack(name, level, List.of(), List.of(), held);
+        Packs pack(String name, String... held) {
+            return pack(name, List.of(), List.of(), held);
         }
 
         /** A pack at a level that builds on {@code dependsOn}, declares {@code overrides} and holds artifacts. */
-        Packs pack(String name, PackLevel level, List<String> dependsOn, List<PackOverride> overrides, String... held) {
-            return add(name, level, dependsOn, overrides, List.of(), Arrays.asList(held));
+        Packs pack(String name, List<String> dependsOn, List<PackOverride> overrides, String... held) {
+            return add(name, dependsOn, overrides, List.of(), Arrays.asList(held));
         }
 
         /** A pack whose graphs carry an {@code overrides} edge to each of {@code changed}. */
@@ -76,13 +75,12 @@ class CompositionWithoutLevelsTest {
 
         private Packs add(
                 String name,
-                PackLevel level,
                 List<String> dependsOn,
                 List<PackOverride> overrides,
                 List<String> changed,
                 List<String> held) {
             packs.add(new PackUnderResolution(
-                    new ConfiguredPack(new PackIdentifier(name), level),
+                    new ConfiguredPack(new PackIdentifier(name)),
                     new PackDescriptor(
                             id(name),
                             "1.0.0",
@@ -171,25 +169,25 @@ class CompositionWithoutLevelsTest {
     @Test
     void aCycleBesideAContestIsRefusedAsTheCycleAndNoPerIdRuleRuns() {
         Packs cyclic = new Packs()
-                .pack("a", PackLevel.ORG, List.of("b"), List.of(), "directive:U")
-                .pack("b", PackLevel.ORG, List.of("a"), List.of(), "directive:U")
-                .pack("c", PackLevel.PROJECT, "directive:U");
+                .pack("a", List.of("b"), List.of(), "directive:U")
+                .pack("b", List.of("a"), List.of(), "directive:U")
+                .pack("c", "directive:U");
 
         assertThat(cyclic.faults()).extracting(Refusal::failure).containsExactly(Failure.CYCLE);
 
         Packs acyclic = new Packs()
-                .pack("a", PackLevel.ORG, "directive:U")
-                .pack("b", PackLevel.ORG, List.of("a"), List.of(replaces("directive:U", "a")), "directive:U")
-                .pack("c", PackLevel.PROJECT, List.of("b"), List.of(replaces("directive:U", "b")), "directive:U");
+                .pack("a", "directive:U")
+                .pack("b", List.of("a"), List.of(replaces("directive:U", "a")), "directive:U")
+                .pack("c", List.of("b"), List.of(replaces("directive:U", "b")), "directive:U");
         assertThat(acyclic.faults()).as("the twin without the cycle composes").isEmpty();
     }
 
     @Test
     void unorderedHoldersWithNoCountingSettlementAreRefusedNamingTheContestantsAndTheEntriesThatDidNotCount() {
         Packs contest = new Packs()
-                .pack("org", PackLevel.ORG, "directive:U")
-                .pack("project", PackLevel.PROJECT, "directive:U")
-                .pack("half", PackLevel.PROJECT, List.of("org"), List.of(settles("directive:U", "org")));
+                .pack("org", "directive:U")
+                .pack("project", "directive:U")
+                .pack("half", List.of("org"), List.of(settles("directive:U", "org")));
 
         assertThat(contest.faults()).singleElement().satisfies(refusal -> {
             assertThat(refusal.failure()).isEqualTo(Failure.SIBLING_CONFLICT);
@@ -204,9 +202,9 @@ class CompositionWithoutLevelsTest {
         });
 
         Packs settled = new Packs()
-                .pack("org", PackLevel.ORG, "directive:U")
-                .pack("project", PackLevel.PROJECT, "directive:U")
-                .pack("dist", PackLevel.BUILT_IN, List.of("org", "project"), List.of(settles("directive:U", "org")));
+                .pack("org", "directive:U")
+                .pack("project", "directive:U")
+                .pack("dist", List.of("org", "project"), List.of(settles("directive:U", "org")));
         assertThat(settled.faults())
                 .as("a common dependent settles it, whatever its label")
                 .isEmpty();
@@ -214,9 +212,7 @@ class CompositionWithoutLevelsTest {
 
     @Test
     void aBareRedefinitionIsRefusedNamingTheRedefiningHolderThenTheReplacedOne() {
-        Packs bare = new Packs()
-                .pack("org", PackLevel.ORG, "directive:U")
-                .pack("project", PackLevel.PROJECT, List.of("org"), List.of(), "directive:U");
+        Packs bare = new Packs().pack("org", "directive:U").pack("project", List.of("org"), List.of(), "directive:U");
 
         assertThat(bare.faults()).singleElement().satisfies(refusal -> {
             assertThat(refusal.failure()).isEqualTo(Failure.SIBLING_CONFLICT);
@@ -227,24 +223,18 @@ class CompositionWithoutLevelsTest {
         });
 
         Packs explicit = new Packs()
-                .pack("org", PackLevel.ORG, "directive:U")
-                .pack(
-                        "project",
-                        PackLevel.PROJECT,
-                        List.of("org"),
-                        List.of(replaces("directive:U", "org")),
-                        "directive:U");
+                .pack("org", "directive:U")
+                .pack("project", List.of("org"), List.of(replaces("directive:U", "org")), "directive:U");
         assertThat(explicit.faults()).isEmpty();
     }
 
     @Test
     void everyHolderNamesTheCopiesItDirectlyReplacesAndMayNameOneFurtherDown() {
         Packs chain = new Packs()
-                .pack("a", PackLevel.ORG, "directive:U")
-                .pack("b", PackLevel.ORG, List.of("a"), List.of(), "directive:U")
+                .pack("a", "directive:U")
+                .pack("b", List.of("a"), List.of(), "directive:U")
                 .pack(
                         "c",
-                        PackLevel.ORG,
                         List.of("b"),
                         List.of(replaces("directive:U", "b"), replaces("directive:U", "a")),
                         "directive:U");
@@ -258,19 +248,14 @@ class CompositionWithoutLevelsTest {
     @Test
     void aReplacementThatCannotStandIsRefusedNamingTheDeclarerThenTheNamedPack() {
         Packs notBuiltOn = new Packs()
-                .pack("org", PackLevel.ORG, "directive:U")
-                .pack("project", PackLevel.PROJECT, List.of(), List.of(replaces("directive:U", "org")), "directive:U");
+                .pack("org", "directive:U")
+                .pack("project", List.of(), List.of(replaces("directive:U", "org")), "directive:U");
         Packs notHeldByTheDeclarer = new Packs()
-                .pack("org", PackLevel.ORG, "directive:U")
-                .pack("project", PackLevel.PROJECT, List.of("org"), List.of(replaces("directive:U", "org")));
+                .pack("org", "directive:U")
+                .pack("project", List.of("org"), List.of(replaces("directive:U", "org")));
         Packs notHeldByTheNamed = new Packs()
-                .pack("org", PackLevel.ORG, "directive:V")
-                .pack(
-                        "project",
-                        PackLevel.PROJECT,
-                        List.of("org"),
-                        List.of(replaces("directive:U", "org")),
-                        "directive:U");
+                .pack("org", "directive:V")
+                .pack("project", List.of("org"), List.of(replaces("directive:U", "org")), "directive:U");
 
         assertThat(notBuiltOn.faults()).first().satisfies(refusal -> {
             assertThat(named(refusal)).containsExactly("project", "org");
@@ -287,14 +272,9 @@ class CompositionWithoutLevelsTest {
     @Test
     void aSettlementDeclaredByAHolderIsRefusedNamingTheDeclarerThenTheContestants() {
         Packs holderSettles = new Packs()
-                .pack("left", PackLevel.ORG, "directive:U")
-                .pack("right", PackLevel.ORG, "directive:U")
-                .pack(
-                        "both",
-                        PackLevel.PROJECT,
-                        List.of("left", "right"),
-                        List.of(settles("directive:U", "left")),
-                        "directive:U");
+                .pack("left", "directive:U")
+                .pack("right", "directive:U")
+                .pack("both", List.of("left", "right"), List.of(settles("directive:U", "left")), "directive:U");
 
         assertThat(holderSettles.faults()).first().satisfies(refusal -> {
             assertThat(refusal.failure()).isEqualTo(Failure.SIBLING_CONFLICT);
@@ -303,11 +283,10 @@ class CompositionWithoutLevelsTest {
         });
 
         Packs holderReplaces = new Packs()
-                .pack("left", PackLevel.ORG, "directive:U")
-                .pack("right", PackLevel.ORG, "directive:U")
+                .pack("left", "directive:U")
+                .pack("right", "directive:U")
                 .pack(
                         "both",
-                        PackLevel.PROJECT,
                         List.of("left", "right"),
                         List.of(replaces("directive:U", "left"), replaces("directive:U", "right")),
                         "directive:U");
@@ -332,7 +311,7 @@ class CompositionWithoutLevelsTest {
                 .isEmpty();
 
         Packs settledAbove = twoSettlers("left", "right", "1.0.0")
-                .pack("top", PackLevel.BUILT_IN, List.of("dist-a", "dist-b"), List.of(settles("directive:U", "right")));
+                .pack("top", List.of("dist-a", "dist-b"), List.of(settles("directive:U", "right")));
         assertThat(settledAbove.faults())
                 .as("a pack that builds on every disagreeing settler settles it (a5)")
                 .isEmpty();
@@ -340,23 +319,16 @@ class CompositionWithoutLevelsTest {
 
     private static Packs twoSettlers(String aNames, String bNames, String bVersion) {
         return new Packs()
-                .pack("left", PackLevel.ORG, "directive:U")
-                .pack("right", PackLevel.ORG, "directive:U")
-                .pack("dist-a", PackLevel.ORG, List.of("left", "right"), List.of(settles("directive:U", aNames)))
-                .pack(
-                        "dist-b",
-                        PackLevel.PROJECT,
-                        List.of("left", "right"),
-                        List.of(settles("directive:U", bNames, bVersion)));
+                .pack("left", "directive:U")
+                .pack("right", "directive:U")
+                .pack("dist-a", List.of("left", "right"), List.of(settles("directive:U", aNames)))
+                .pack("dist-b", List.of("left", "right"), List.of(settles("directive:U", bNames, bVersion)));
     }
 
     @Test
     void twoUnorderedPresetHoldersAreRefusedAndADependentWithAnEntryIsNot() {
-        Packs unordered = new Packs()
-                .pack("org", PackLevel.ORG)
-                .pack("project", PackLevel.PROJECT)
-                .presets("org", "team")
-                .presets("project", "team");
+        Packs unordered =
+                new Packs().pack("org").pack("project").presets("org", "team").presets("project", "team");
 
         assertThat(unordered.presetFaults()).singleElement().satisfies(refusal -> {
             assertThat(refusal.failure()).isEqualTo(Failure.SIBLING_CONFLICT);
@@ -365,8 +337,8 @@ class CompositionWithoutLevelsTest {
         });
 
         Packs ordered = new Packs()
-                .pack("org", PackLevel.PROJECT)
-                .pack("project", PackLevel.ORG, List.of("org"), List.of(replacesPreset("team", "org")))
+                .pack("org")
+                .pack("project", List.of("org"), List.of(replacesPreset("team", "org")))
                 .presets("org", "team")
                 .presets("project", "team");
         assertThat(ordered.presetFaults()).isEmpty();
@@ -375,8 +347,8 @@ class CompositionWithoutLevelsTest {
     @Test
     void aDependentsPresetCopyWithoutAPresetReplacementEntryIsRefused() {
         Packs bare = new Packs()
-                .pack("org", PackLevel.ORG)
-                .pack("project", PackLevel.PROJECT, List.of("org"), List.of())
+                .pack("org")
+                .pack("project", List.of("org"), List.of())
                 .presets("org", "team")
                 .presets("project", "team");
 
@@ -388,8 +360,8 @@ class CompositionWithoutLevelsTest {
         });
 
         Packs unheld = new Packs()
-                .pack("org", PackLevel.ORG)
-                .pack("project", PackLevel.PROJECT, List.of("org"), List.of(replacesPreset("team", "org")))
+                .pack("org")
+                .pack("project", List.of("org"), List.of(replacesPreset("team", "org")))
                 .presets("org", "team");
         assertThat(unheld.presetFaults())
                 .as("a preset replacement by a pack that holds no copy cannot stand")
@@ -400,13 +372,8 @@ class CompositionWithoutLevelsTest {
     @Test
     void aReplacedCopyThatIsNotOpenAlongTheClosureWithoutItsReplacerIsRefused() {
         Packs locked = new Packs()
-                .pack("org", PackLevel.PROJECT, "directive:U")
-                .pack(
-                        "project",
-                        PackLevel.BUILT_IN,
-                        List.of("org"),
-                        List.of(replaces("directive:U", "org")),
-                        "directive:U")
+                .pack("org", "directive:U")
+                .pack("project", List.of("org"), List.of(replaces("directive:U", "org")), "directive:U")
                 .policy("org", "directive:U", MutabilityLevel.LOCKED);
 
         assertThat(locked.integrityFaults()).singleElement().satisfies(fault -> {
@@ -414,13 +381,8 @@ class CompositionWithoutLevelsTest {
             assertThat(fault.packs()).extracting(RefusalPack::name).containsExactly("project", "org");
         });
         assertThat(new Packs()
-                        .pack("org", PackLevel.PROJECT, "directive:U")
-                        .pack(
-                                "project",
-                                PackLevel.BUILT_IN,
-                                List.of("org"),
-                                List.of(replaces("directive:U", "org")),
-                                "directive:U")
+                        .pack("org", "directive:U")
+                        .pack("project", List.of("org"), List.of(replaces("directive:U", "org")), "directive:U")
                         .integrityFaults())
                 .isEmpty();
     }
@@ -428,9 +390,9 @@ class CompositionWithoutLevelsTest {
     @Test
     void aSettlementThatDisplacesAnExtendableCopyIsRefusedWithARemedyThatCanSucceed() {
         Packs extendable = new Packs()
-                .pack("left", PackLevel.ORG, "directive:U")
-                .pack("right", PackLevel.ORG, "directive:U")
-                .pack("dist", PackLevel.ORG, List.of("left", "right"), List.of(settles("directive:U", "left")))
+                .pack("left", "directive:U")
+                .pack("right", "directive:U")
+                .pack("dist", List.of("left", "right"), List.of(settles("directive:U", "left")))
                 .policy("right", "directive:U", MutabilityLevel.EXTENDABLE);
 
         assertThat(extendable.integrityFaults()).singleElement().satisfies(fault -> {
@@ -440,9 +402,9 @@ class CompositionWithoutLevelsTest {
                     .contains("Keep only one holder in the activation's closure, or ask the author of pack `right`");
         });
         assertThat(new Packs()
-                        .pack("left", PackLevel.ORG, "directive:U")
-                        .pack("right", PackLevel.ORG, "directive:U")
-                        .pack("dist", PackLevel.ORG, List.of("left", "right"), List.of(settles("directive:U", "left")))
+                        .pack("left", "directive:U")
+                        .pack("right", "directive:U")
+                        .pack("dist", List.of("left", "right"), List.of(settles("directive:U", "left")))
                         .integrityFaults())
                 .isEmpty();
     }
@@ -452,28 +414,22 @@ class CompositionWithoutLevelsTest {
     @Test
     void aPackMayDependOnAnyPackWhateverItsLabel() {
         Packs upward = new Packs()
-                .pack("project", PackLevel.PROJECT, "directive:P")
-                .pack("builtin", PackLevel.BUILT_IN, List.of("project"), List.of(), "directive:B");
+                .pack("project", "directive:P")
+                .pack("builtin", List.of("project"), List.of(), "directive:B");
 
         assertThat(upward.faults()).as("pack_level_violation is retired").isEmpty();
     }
 
     @Test
     void anUnrelatedPackThatHeldTheSameIdAtAnotherLevelNowContestsIt() {
-        Packs unrelated =
-                new Packs().pack("org", PackLevel.ORG, "directive:U").pack("project", PackLevel.PROJECT, "directive:U");
+        Packs unrelated = new Packs().pack("org", "directive:U").pack("project", "directive:U");
 
         assertThat(unrelated.faults())
                 .singleElement()
                 .satisfies(refusal -> assertThat(refusal.failure()).isEqualTo(Failure.SIBLING_CONFLICT));
         assertThat(new Packs()
-                        .pack("org", PackLevel.ORG, "directive:U")
-                        .pack(
-                                "project",
-                                PackLevel.PROJECT,
-                                List.of("org"),
-                                List.of(replaces("directive:U", "org")),
-                                "directive:U")
+                        .pack("org", "directive:U")
+                        .pack("project", List.of("org"), List.of(replaces("directive:U", "org")), "directive:U")
                         .faults())
                 .as("declaring depends_on and a replacement composes")
                 .isEmpty();
@@ -482,13 +438,8 @@ class CompositionWithoutLevelsTest {
     @Test
     void aDependentAtTheSameLevelWinsWithAReplacementEntry() {
         assertThat(new Packs()
-                        .pack("base", PackLevel.ORG, "directive:U")
-                        .pack(
-                                "team",
-                                PackLevel.ORG,
-                                List.of("base"),
-                                List.of(replaces("directive:U", "base")),
-                                "directive:U")
+                        .pack("base", "directive:U")
+                        .pack("team", List.of("base"), List.of(replaces("directive:U", "base")), "directive:U")
                         .faults())
                 .isEmpty();
     }
@@ -496,10 +447,10 @@ class CompositionWithoutLevelsTest {
     @Test
     void ofTwoSettlersTheOneThatBuildsOnTheOtherDecides() {
         Packs nested = new Packs()
-                .pack("left", PackLevel.ORG, "directive:U")
-                .pack("right", PackLevel.ORG, "directive:U")
-                .pack("inner", PackLevel.ORG, List.of("left", "right"), List.of(settles("directive:U", "left")))
-                .pack("outer", PackLevel.ORG, List.of("inner"), List.of(settles("directive:U", "right")));
+                .pack("left", "directive:U")
+                .pack("right", "directive:U")
+                .pack("inner", List.of("left", "right"), List.of(settles("directive:U", "left")))
+                .pack("outer", List.of("inner"), List.of(settles("directive:U", "right")));
 
         assertThat(nested.faults()).isEmpty();
         List<PackUnderResolution> closure = PackCompositionResolver.resolve(nested.packs);
@@ -518,10 +469,10 @@ class CompositionWithoutLevelsTest {
     @Test
     void aSettlementThatDoesNotCountBesideOneThatDoesIsIgnored() {
         Packs beside = new Packs()
-                .pack("left", PackLevel.ORG, "directive:U")
-                .pack("right", PackLevel.ORG, "directive:U")
-                .pack("dist", PackLevel.ORG, List.of("left", "right"), List.of(settles("directive:U", "left")))
-                .pack("stray", PackLevel.ORG, List.of("left"), List.of(settles("directive:U", "right")));
+                .pack("left", "directive:U")
+                .pack("right", "directive:U")
+                .pack("dist", List.of("left", "right"), List.of(settles("directive:U", "left")))
+                .pack("stray", List.of("left"), List.of(settles("directive:U", "right")));
 
         assertThat(beside.faults())
                 .as("DC-13: the stray entry is ignored, not refused")
@@ -553,28 +504,23 @@ class CompositionWithoutLevelsTest {
     static Stream<Supplier<Packs>> composes() {
         return Stream.of(
                 () -> new Packs()
-                        .pack("org", PackLevel.ORG, "directive:U")
-                        .pack("project", PackLevel.PROJECT, "directive:U")
-                        .pack("half", PackLevel.PROJECT, List.of("org"), List.of(settles("directive:U", "org"))),
+                        .pack("org", "directive:U")
+                        .pack("project", "directive:U")
+                        .pack("half", List.of("org"), List.of(settles("directive:U", "org"))),
                 () -> twoSettlers("left", "right", "1.0.0"),
                 () -> twoSettlers("left", "left", "1.0.0"),
                 () -> new Packs()
-                        .pack("a", PackLevel.ORG, "directive:U", "mission_type:M", "action:M/s")
-                        .pack("b", PackLevel.ORG, List.of("a"), List.of(), "directive:U", "mission_type:M")
-                        .pack(
-                                "c",
-                                PackLevel.PROJECT,
-                                List.of("a"),
-                                List.of(replaces("directive:U", "a")),
-                                "directive:U"),
+                        .pack("a", "directive:U", "mission_type:M", "action:M/s")
+                        .pack("b", List.of("a"), List.of(), "directive:U", "mission_type:M")
+                        .pack("c", List.of("a"), List.of(replaces("directive:U", "a")), "directive:U"),
                 () -> new Packs()
-                        .pack("a", PackLevel.ORG, List.of("b"), List.of(), "directive:U")
-                        .pack("b", PackLevel.ORG, List.of("a"), List.of(), "directive:U")
-                        .pack("c", PackLevel.PROJECT, "directive:U"),
+                        .pack("a", List.of("b"), List.of(), "directive:U")
+                        .pack("b", List.of("a"), List.of(), "directive:U")
+                        .pack("c", "directive:U"),
                 () -> new Packs()
-                        .pack("org", PackLevel.ORG)
-                        .pack("project", PackLevel.PROJECT, List.of("org"), List.of())
-                        .pack("other", PackLevel.BUILT_IN)
+                        .pack("org")
+                        .pack("project", List.of("org"), List.of())
+                        .pack("other")
                         .presets("org", "team")
                         .presets("project", "team")
                         .presets("other", "team"));
@@ -595,7 +541,7 @@ class CompositionWithoutLevelsTest {
     @Test
     void reversingTheRootsGivesTheSameRootedCompose() {
         Packs packs = twoSettlers("left", "right", "1.0.0")
-                .pack("top", PackLevel.BUILT_IN, List.of("dist-a", "dist-b"), List.of(settles("directive:U", "left")));
+                .pack("top", List.of("dist-a", "dist-b"), List.of(settles("directive:U", "left")));
         List<PackIdentifier> roots = List.of(new PackIdentifier("top"), new PackIdentifier("dist-a"));
 
         PackCompositionResolver.Rooted forward = PackCompositionResolver.composeRooted(packs.packs, roots);
@@ -609,16 +555,15 @@ class CompositionWithoutLevelsTest {
     @Test
     void reversingTheClosureGivesTheSameMerge() {
         Packs packs = new Packs()
-                .pack("a", PackLevel.ORG, "directive:U", "mission_type:M", "action:M/s")
-                .pack("b", PackLevel.ORG, List.of("a"), List.of(replaces("directive:U", "a")), "directive:U")
+                .pack("a", "directive:U", "mission_type:M", "action:M/s")
+                .pack("b", List.of("a"), List.of(replaces("directive:U", "a")), "directive:U")
                 .pack(
                         "c",
-                        PackLevel.PROJECT,
                         List.of("a"),
                         List.of(replaces("directive:U", "a"), replaces("mission_type:M", "a")),
                         "directive:U",
                         "mission_type:M")
-                .pack("d", PackLevel.BUILT_IN, List.of("b", "c"), List.of(settles("directive:U", "c")));
+                .pack("d", List.of("b", "c"), List.of(settles("directive:U", "c")));
 
         assertThat(merged(packs.reversed())).isEqualTo(merged(packs));
         assertThat(merged(packs).winnerOf(Urn.parse("directive:U").orElseThrow()))

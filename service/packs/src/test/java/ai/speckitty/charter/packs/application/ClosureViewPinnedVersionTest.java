@@ -7,7 +7,6 @@ import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackOverride;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.PackUlid;
@@ -47,27 +46,25 @@ class ClosureViewPinnedVersionTest {
     private final Map<PackUlid, MutabilityPolicySource> policies = new LinkedHashMap<>();
 
     /** Adds a pack in closure order (dependencies first) that holds the profile and replaces the copies named. */
-    private ClosureViewPinnedVersionTest pack(
-            String name, PackLevel level, List<String> dependsOn, String... replaces) {
+    private ClosureViewPinnedVersionTest pack(String name, List<String> dependsOn, String... replaces) {
         List<PackOverride> overrides = new ArrayList<>();
         for (String replaced : replaces) {
             overrides.add(new PackOverride.Replacement("agent_profile:" + PROFILE, FixtureUlids.of(replaced), "1.0.0"));
         }
-        return add(name, level, dependsOn, List.of("agent_profile:" + PROFILE), overrides);
+        return add(name, dependsOn, List.of("agent_profile:" + PROFILE), overrides);
     }
 
     /** Adds a pack that holds no copy of the profile and settles its contest for the member named. */
-    private ClosureViewPinnedVersionTest settler(String name, PackLevel level, List<String> dependsOn, String member) {
+    private ClosureViewPinnedVersionTest settler(String name, List<String> dependsOn, String member) {
         return add(
                 name,
-                level,
                 dependsOn,
                 List.of(),
                 List.of(new PackOverride.Settlement("agent_profile:" + PROFILE, FixtureUlids.of(member), "1.0.0")));
     }
 
     private ClosureViewPinnedVersionTest add(
-            String name, PackLevel level, List<String> dependsOn, List<String> held, List<PackOverride> overrides) {
+            String name, List<String> dependsOn, List<String> held, List<PackOverride> overrides) {
         String id = FixtureUlids.of(name);
         PackDescriptor descriptor = new PackDescriptor(
                 id,
@@ -81,8 +78,7 @@ class ClosureViewPinnedVersionTest {
                         .map(other -> new PackDependency(FixtureUlids.of(other), ">=0"))
                         .toList(),
                 overrides);
-        packs.add(new PackUnderResolution(
-                new ConfiguredPack(new PackIdentifier(name), level), descriptor, List.of(), held));
+        packs.add(new PackUnderResolution(new ConfiguredPack(new PackIdentifier(name)), descriptor, List.of(), held));
         MutabilityPolicySource policy = MutabilityPolicySource.empty();
         facts.put(name, CompositionFacts.of(List.of(), held, List.of(), List.of(), policy, List.of()));
         policies.put(new PackUlid(id), policy);
@@ -132,9 +128,9 @@ class ClosureViewPinnedVersionTest {
     @Test
     void aDependentsReplacementNeverEntersThePinnersViewWhileItWinsTheClosure() {
         // suspicious pins the role and builds on base; agent-review builds on suspicious and replaces its copy.
-        pack("base", PackLevel.PROJECT, List.of());
-        pack("suspicious", PackLevel.PROJECT, List.of("base"), "base");
-        pack("agent-review", PackLevel.BUILT_IN, List.of("suspicious"), "suspicious");
+        pack("base", List.of());
+        pack("suspicious", List.of("base"), "base");
+        pack("agent-review", List.of("suspicious"), "suspicious");
         ClosureView view = view();
 
         assertThat(holdersOf(view.versionsWithin(ArtifactKind.AGENT_PROFILE, PROFILE, packs("base", "suspicious"))))
@@ -153,9 +149,9 @@ class ClosureViewPinnedVersionTest {
 
     @Test
     void holdersOfThePinnersClosureThatBuildOnNeitherOneAnotherAreAllAnsweredInClosureOrder() {
-        pack("left", PackLevel.BUILT_IN, List.of());
-        pack("right", PackLevel.PROJECT, List.of());
-        pack("below-left", PackLevel.BUILT_IN, List.of("left"), "left");
+        pack("left", List.of());
+        pack("right", List.of());
+        pack("below-left", List.of("left"), "left");
         ClosureView view = view();
 
         assertThat(holdersOf(
@@ -171,9 +167,9 @@ class ClosureViewPinnedVersionTest {
     @Test
     void aContestThePinnersOwnClosureSettlesAnswersTheSettledCopyOnly() {
         // pa and pb build on neither one another; the pinner builds on both, holds no copy and settles the contest.
-        pack("pa", PackLevel.PROJECT, List.of());
-        pack("pb", PackLevel.BUILT_IN, List.of());
-        settler("suspicious", PackLevel.ORG, List.of("pa", "pb"), "pb");
+        pack("pa", List.of());
+        pack("pb", List.of());
+        settler("suspicious", List.of("pa", "pb"), "pb");
         ClosureView view = view();
 
         assertThat(holdersOf(view.versionsWithin(ArtifactKind.AGENT_PROFILE, PROFILE, packs("pa", "pb", "suspicious"))))
@@ -188,10 +184,10 @@ class ClosureViewPinnedVersionTest {
 
     @Test
     void aSettlementForTheOtherContestantAnswersThatCopyAndAPackOutsideThePinnersClosureSettlesNothing() {
-        pack("pa", PackLevel.PROJECT, List.of());
-        pack("pb", PackLevel.BUILT_IN, List.of());
-        settler("suspicious", PackLevel.ORG, List.of("pa", "pb"), "pa");
-        settler("outside", PackLevel.ORG, List.of("pa", "pb"), "pb");
+        pack("pa", List.of());
+        pack("pb", List.of());
+        settler("suspicious", List.of("pa", "pb"), "pa");
+        settler("outside", List.of("pa", "pb"), "pb");
         ClosureView view = view();
 
         assertThat(holdersOf(view.versionsWithin(ArtifactKind.AGENT_PROFILE, PROFILE, packs("pa", "pb", "suspicious"))))

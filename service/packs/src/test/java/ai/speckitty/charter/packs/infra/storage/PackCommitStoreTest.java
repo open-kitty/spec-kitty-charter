@@ -7,7 +7,6 @@ import static org.assertj.core.api.Assertions.tuple;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.kernel.domain.Relationship;
@@ -48,7 +47,6 @@ import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.TreeMap;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
@@ -74,7 +72,7 @@ class PackCommitStoreTest {
             """;
 
     private static Locations locations(Path packDir) {
-        return () -> List.of(new PackLocation("pack-a", PackLevel.ORG, packDir));
+        return () -> List.of(new PackLocation("pack-a", packDir));
     }
 
     /**
@@ -189,8 +187,7 @@ class PackCommitStoreTest {
         Path packDir = ExamplePacks.copyOf(ExamplePacks.ORG, host);
         PackIdentifier org = new PackIdentifier(ExamplePacks.ORG);
         PackCommitStore store = new PackCommitStore(
-                () -> List.of(new PackLocation(ExamplePacks.ORG, PackLevel.ORG, packDir)),
-                new YamlSerializationStrategy());
+                () -> List.of(new PackLocation(ExamplePacks.ORG, packDir)), new YamlSerializationStrategy());
         String enhancements = "missions/software-dev/enhancements/";
         Map<String, String> before = snapshot(packDir);
 
@@ -241,7 +238,7 @@ class PackCommitStoreTest {
         YamlSerializationStrategy strategy = new YamlSerializationStrategy();
         PackCommitStore store = new PackCommitStore(locations(packDir), strategy);
         assertThat(new FileSystemPackInspector(strategy)
-                        .read(new PackRoot("pack-a", Optional.empty(), packDir.toString()))
+                        .read(new PackRoot("pack-a", packDir.toString()))
                         .rationale()
                         .violations())
                 .as("the fixture holds a fault: its deliberately unreadable tactic")

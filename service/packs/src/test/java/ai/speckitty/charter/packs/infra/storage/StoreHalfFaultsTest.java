@@ -10,7 +10,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -30,7 +29,7 @@ class StoreHalfFaultsTest {
     }
 
     private static List<Reason> violations(Path pack) {
-        return READER.read(new PackRoot("built-in", Optional.empty(), pack.toString()))
+        return READER.read(new PackRoot("built-in", pack.toString()))
                 .rationale()
                 .violations();
     }
@@ -222,7 +221,7 @@ class StoreHalfFaultsTest {
     void aRootReadUnderAnotherNameIsStatedOnce(@TempDir Path host) {
         Path missing = host.resolve("qa");
 
-        assertThat(READER.read(new PackRoot("another-name", Optional.empty(), missing.toString()))
+        assertThat(READER.read(new PackRoot("another-name", missing.toString()))
                         .rationale()
                         .violations())
                 .extracting(

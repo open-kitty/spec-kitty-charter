@@ -3,7 +3,6 @@
     "FR-005",
     "C-001"
   ],
-  "configuredLevel": "org",
   "findings": [
     {
       "code": "retired",

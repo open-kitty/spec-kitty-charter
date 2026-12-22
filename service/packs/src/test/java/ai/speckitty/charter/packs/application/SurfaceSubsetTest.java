@@ -23,7 +23,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -464,8 +463,7 @@ class SurfaceSubsetTest {
         Path pack = ExamplePacks.copyOf(ExamplePacks.ORG, host);
         Path descriptor = pack.resolve("pack.yaml");
         Files.writeString(descriptor, Files.readString(descriptor) + "mystery: 1\nenigma: 2\n");
-        PackReadout read =
-                new FileSystemPackInspector().read(new PackRoot("org-base", Optional.empty(), pack.toString()));
+        PackReadout read = new FileSystemPackInspector().read(new PackRoot("org-base", pack.toString()));
 
         assertThatThrownBy(() -> PackRegistrationService.readUpload(
                         new FileSystemPackInspector(),

@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.packdoctor.Arguments.Help;
 import ai.speckitty.charter.packdoctor.Arguments.Outcome;
 import ai.speckitty.charter.packdoctor.Arguments.Parsed;
@@ -220,7 +219,7 @@ class ArgumentsTest {
                             entry -> entry.root().configuredLevel(),
                             entry -> entry.root().locator())
                     .containsExactly(
-                            tuple("org-pack", Optional.of(PackLevel.ORG), org.toString()),
+                            tuple("org-pack", org.toString()),
                             tuple("project-pack", Optional.empty(), project.toString()));
             assertThat(parsed.roundTrip()).isFalse();
         }
@@ -382,7 +381,7 @@ class ArgumentsTest {
                             PackSetEntry::name,
                             entry -> entry.root().configuredLevel(),
                             entry -> entry.root().locator())
-                    .containsExactly(tuple(ExamplePacks.ORG, Optional.of(PackLevel.ORG), misnamed.toString()));
+                    .containsExactly(tuple(ExamplePacks.ORG, misnamed.toString()));
         }
 
         @Test
@@ -436,7 +435,7 @@ class ArgumentsTest {
                             PackSetEntry::name,
                             entry -> entry.root().configuredLevel(),
                             entry -> entry.root().locator())
-                    .containsExactly(tuple(ExamplePacks.PROJECT, Optional.of(PackLevel.PROJECT), equals.toString()));
+                    .containsExactly(tuple(ExamplePacks.PROJECT, equals.toString()));
         }
 
         @Test
@@ -774,7 +773,7 @@ class ArgumentsTest {
                     .containsExactly(tuple(ExamplePacks.ORG, Optional.empty(), equals.toString()));
             assertThat(levelled.packs())
                     .extracting(PackSetEntry::name, entry -> entry.root().configuredLevel())
-                    .containsExactly(tuple("b", Optional.of(PackLevel.ORG)));
+                    .containsExactly(tuple("b"));
             assertThat(Path.of(levelled.packs().getFirst().root().locator())).isEqualTo(bare);
         }
 

@@ -66,7 +66,7 @@ class ExamplePacksComposeTest {
     private Path scratch;
 
     private static PackLocation real(String name) {
-        return new PackLocation(name, ExamplePacks.level(name), ExamplePacks.pack(name));
+        return new PackLocation(name, ExamplePacks.pack(name));
     }
 
     private static OfferingReadService.Offering answer(PackLocation... packs) {
@@ -100,7 +100,7 @@ class ExamplePacksComposeTest {
             assertThat(before).as("the change this test makes").contains(fileFromTo[i + 1]);
             Files.writeString(edited, before.replace(fileFromTo[i + 1], fileFromTo[i + 2]), StandardCharsets.UTF_8);
         }
-        return new PackLocation(name, ExamplePacks.level(name), copy);
+        return new PackLocation(name, copy);
     }
 
     private static void assertRefused(RefusalCode code, String namedPack, PackLocation... packs) {

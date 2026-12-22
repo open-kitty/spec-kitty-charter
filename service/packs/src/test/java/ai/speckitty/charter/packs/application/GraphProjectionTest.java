@@ -7,7 +7,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.kernel.domain.Relationship;
 import ai.speckitty.charter.kernel.domain.Urn;
@@ -67,12 +66,8 @@ class GraphProjectionTest {
     @Test
     void anEdgeKeepsBothEndpointsAmongTheNodesAfterTheLayerMerge() {
         Closure closure = new Closure()
-                .pack(
-                        "org",
-                        PackLevel.ORG,
-                        List.of("directive:D", "tactic:T"),
-                        edge("tactic:T", RelationType.REQUIRES, "directive:D"))
-                .pack("project", PackLevel.PROJECT, List.of("org"), List.of("directive:D"));
+                .pack("org", List.of("directive:D", "tactic:T"), edge("tactic:T", RelationType.REQUIRES, "directive:D"))
+                .pack("project", List.of("org"), List.of("directive:D"));
 
         GraphProjection graph = project(closure, inForce("directive:D", "tactic:T"));
 
@@ -116,7 +111,7 @@ class GraphProjectionTest {
     void anActionDeclaredWhereNoPackHoldsItsStepIsNoNode() {
         Closure closure = new Closure()
                 .pack("alpha", List.of("mission_type:M", "action:M/a"), linked("M", List.of("a")))
-                .pack("beta", PackLevel.PROJECT, List.of("action:M/stray"));
+                .pack("beta", List.of("action:M/stray"));
 
         GraphProjection graph = project(closure, inForce("mission_type:M"));
 
@@ -126,13 +121,8 @@ class GraphProjectionTest {
     @Test
     void aStepADependentReplacesWithItsMissionTypeIsANodeAndItsLayerOverrideIsListed() {
         Closure closure = new Closure()
-                .pack("org", PackLevel.ORG, List.of("mission_type:M", "action:M/a"), linked("M", List.of("a")))
-                .pack(
-                        "project",
-                        PackLevel.PROJECT,
-                        List.of("org"),
-                        List.of("mission_type:M", "action:M/a"),
-                        linked("M", List.of("a")));
+                .pack("org", List.of("mission_type:M", "action:M/a"), linked("M", List.of("a")))
+                .pack("project", List.of("org"), List.of("mission_type:M", "action:M/a"), linked("M", List.of("a")));
 
         GraphProjection graph = project(closure, inForce("mission_type:M"));
 
@@ -145,9 +135,9 @@ class GraphProjectionTest {
     @Test
     void theLayerOverridesAreThoseOfTheNodesInArtifactThenReplacedPackOrder() {
         Closure closure = new Closure()
-                .pack("zeta", PackLevel.BUILT_IN, List.of("tactic:A", "directive:D", "tactic:Out"))
-                .pack("org", PackLevel.ORG, List.of("zeta"), List.of("directive:D", "tactic:A", "tactic:Out"))
-                .pack("project", PackLevel.PROJECT, List.of("org"), List.of("directive:D", "tactic:A", "tactic:Out"));
+                .pack("zeta", List.of("tactic:A", "directive:D", "tactic:Out"))
+                .pack("org", List.of("zeta"), List.of("directive:D", "tactic:A", "tactic:Out"))
+                .pack("project", List.of("org"), List.of("directive:D", "tactic:A", "tactic:Out"));
 
         GraphProjection graph = project(closure, inForce("directive:D", "tactic:A"));
 
@@ -221,7 +211,6 @@ class GraphProjectionTest {
         Closure closure = new Closure()
                 .pack(
                         "core",
-                        PackLevel.BUILT_IN,
                         List.of("directive:A", "directive:B", "tactic:R"),
                         worded("directive:A", "directive:B", "first", "first reason"),
                         edge("directive:B", RelationType.REQUIRES, "directive:A"),
@@ -229,7 +218,6 @@ class GraphProjectionTest {
                         edge("tactic:R", RelationType.RECONCILES_TENSION, "directive:B"))
                 .pack(
                         "org",
-                        PackLevel.ORG,
                         List.of("core"),
                         List.of(),
                         worded("core::directive:A", "core::directive:B", "second", "second reason"));

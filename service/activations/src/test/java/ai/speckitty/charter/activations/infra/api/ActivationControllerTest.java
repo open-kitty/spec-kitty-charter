@@ -111,8 +111,7 @@ class ActivationControllerTest {
                 Optional.of("fixture"),
                 List.of(new EffectivePrompt.Slot(
                         "spdd:reasons-block",
-                        List.of(new EffectivePrompt.Fragment("fixture", "fixture-pack", "spdd-plan", "Fill.\n")))),
-                List.of()));
+                        List.of(new EffectivePrompt.Fragment("fixture", "fixture-pack", "spdd-plan", "Fill.\n"))))));
         Served served = new Served(StandaloneActivationMvc.over(new InMemoryActivationRepository(), packs), packs);
         MockHttpServletResponse created = served.send(put("/api/v1/activations/a-1")
                 .contentType(MediaType.APPLICATION_JSON)

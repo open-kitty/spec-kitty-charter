@@ -60,8 +60,7 @@ class ProblemsTest {
     void readAnExamplePack() {
         Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, temp);
         PackSetVerdict verdict = new PackSetCheck(new FileSystemPackInspector())
-                .check(List.of(
-                        new PackSetEntry(new PackRoot(ExamplePacks.BUILT_IN, Optional.empty(), builtIn.toString()))));
+                .check(List.of(new PackSetEntry(new PackRoot(ExamplePacks.BUILT_IN, builtIn.toString()))));
         real = verdict.packs().getFirst();
     }
 
@@ -73,7 +72,7 @@ class ProblemsTest {
     }
 
     private PackResult with(List<Reason> findings, PackReadout.Facts facts, List<Reason> roundTrip, List<Reason> set) {
-        return new PackResult(real.entry(), new PackVerdict(List.of(), findings), real.level(), facts, roundTrip, set);
+        return new PackResult(real.entry(), new PackVerdict(List.of(), findings), facts, roundTrip);
     }
 
     private static PackSetVerdict verdict(List<PackResult> packs, List<ClosureFault> faults) {

@@ -7,7 +7,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.validation.Reason;
@@ -357,7 +356,7 @@ class PackCodesCoverageTest {
         return new Judged(
                 "written/pack_id_invalid",
                 Optional.of(StorageCodes.PACK_ID_INVALID),
-                StorageRulesets.verdict(TreeReads.of(new PackRoot("My_Pack", Optional.empty(), dir.toString())))
+                StorageRulesets.verdict(TreeReads.of(new PackRoot("My_Pack", dir.toString())))
                         .details());
     }
 
@@ -421,7 +420,7 @@ class PackCodesCoverageTest {
                 judged.add(new Judged(
                         "written/" + pack.name(),
                         Optional.of(pack.code()),
-                        StorageRulesets.verdict(TreeReads.of(new PackRoot(name, Optional.empty(), dir.toString())))
+                        StorageRulesets.verdict(TreeReads.of(new PackRoot(name, dir.toString())))
                                 .details()));
             }
             judged.add(packIdInvalid(scratch.resolve(Integer.toString(n))));
@@ -531,33 +530,33 @@ class PackCodesCoverageTest {
     private static final Map<ReasonCode, ClosureFixture> CLOSURE_FIXTURES = closureFixtures();
 
     private static Map<ReasonCode, ClosureFixture> closureFixtures() {
-        PackUnderResolution base = pack(ordered("BASE"), "base", PackLevel.BUILT_IN, List.of());
-        PackUnderResolution org = pack(ordered("ORG"), "org", PackLevel.ORG, List.of());
+        PackUnderResolution base = pack(ordered("BASE"), "base", List.of());
+        PackUnderResolution org = pack(ordered("ORG"), "org", List.of());
         Map<ReasonCode, ClosureFixture> fixtures = new LinkedHashMap<>();
         fixtures.put(
                 code(RefusalCode.PACK_DEPENDENCY_CYCLE),
                 new ClosureFixture(
                         List.of(
-                                pack(ordered("AAA"), "a", PackLevel.ORG, depends(ordered("BBB"), ">=1.0")),
-                                pack(ordered("BBB"), "b", PackLevel.ORG, depends(ordered("AAA"), ">=1.0"))),
+                                pack(ordered("AAA"), "a", depends(ordered("BBB"), ">=1.0")),
+                                pack(ordered("BBB"), "b", depends(ordered("AAA"), ">=1.0"))),
                         List.of(
-                                pack(ordered("AAA"), "a", PackLevel.ORG, depends(ordered("BBB"), ">=1.0")),
-                                pack(ordered("BBB"), "b", PackLevel.ORG, List.of()))));
+                                pack(ordered("AAA"), "a", depends(ordered("BBB"), ">=1.0")),
+                                pack(ordered("BBB"), "b", List.of()))));
         fixtures.put(
                 code(RefusalCode.PACK_DEPENDENCY_UNKNOWN),
                 new ClosureFixture(
-                        List.of(pack(ordered("DEP"), "dep", PackLevel.ORG, depends(ordered("GONE"), ">=1.0"))),
-                        List.of(pack(ordered("DEP"), "dep", PackLevel.ORG, depends(ordered("BASE"), ">=1.0")), base)));
+                        List.of(pack(ordered("DEP"), "dep", depends(ordered("GONE"), ">=1.0"))),
+                        List.of(pack(ordered("DEP"), "dep", depends(ordered("BASE"), ">=1.0")), base)));
         fixtures.put(
                 code(RefusalCode.PACK_DEPENDENCY_OUT_OF_RANGE),
                 new ClosureFixture(
-                        List.of(pack(ordered("DEP"), "dep", PackLevel.ORG, depends(ordered("BASE"), ">=2.0")), base),
-                        List.of(pack(ordered("DEP"), "dep", PackLevel.ORG, depends(ordered("BASE"), ">=1.0")), base)));
+                        List.of(pack(ordered("DEP"), "dep", depends(ordered("BASE"), ">=2.0")), base),
+                        List.of(pack(ordered("DEP"), "dep", depends(ordered("BASE"), ">=1.0")), base)));
         fixtures.put(
                 code(RefusalCode.PACK_PARENT_UNRESOLVED),
                 new ClosureFixture(
-                        List.of(extending(ordered("KID"), "kid", PackLevel.ORG, ordered("GONE"))),
-                        List.of(extending(ordered("KID"), "kid", PackLevel.ORG, ordered("BASE")), base)));
+                        List.of(extending(ordered("KID"), "kid", ordered("GONE"))),
+                        List.of(extending(ordered("KID"), "kid", ordered("BASE")), base)));
         fixtures.putAll(identityFixtures(org));
         fixtures.putAll(presetFixtures(base));
         return fixtures;
@@ -569,31 +568,27 @@ class PackCodesCoverageTest {
         fixtures.put(
                 code(RefusalCode.PACK_NAME_CONFLICT),
                 new ClosureFixture(
-                        List.of(org, pack(ordered("TWO"), "org", PackLevel.ORG, List.of())),
-                        List.of(org, pack(ordered("TWO"), "two", PackLevel.ORG, List.of()))));
+                        List.of(org, pack(ordered("TWO"), "org", List.of())),
+                        List.of(org, pack(ordered("TWO"), "two", List.of()))));
         fixtures.put(
                 code(RefusalCode.PACK_DUPLICATE_ID),
                 new ClosureFixture(
                         List.of(
                                 org,
                                 new PackUnderResolution(
-                                        configured("twin", PackLevel.ORG),
-                                        descriptor(ordered("ORG"), "twin", PackLevel.ORG, List.of()))),
+                                        configured("twin"), descriptor(ordered("ORG"), "twin", List.of()))),
                         List.of(org)));
         fixtures.put(
                 code(RefusalCode.PACK_SIBLING_CONFLICT),
                 new ClosureFixture(
+                        List.of(refining(ordered("LEFT"), "left"), refining(ordered("RIGHT"), "right")),
                         List.of(
-                                refining(ordered("LEFT"), "left", PackLevel.ORG),
-                                refining(ordered("RIGHT"), "right", PackLevel.ORG)),
-                        List.of(
-                                refining(ordered("LEFT"), "left", PackLevel.ORG),
+                                refining(ordered("LEFT"), "left"),
                                 new PackUnderResolution(
-                                        configured(ordered("RIGHT"), PackLevel.ORG),
+                                        configured(ordered("RIGHT")),
                                         descriptor(
                                                 ordered("RIGHT"),
                                                 "right",
-                                                PackLevel.ORG,
                                                 List.of(new PackDependency(ordered("LEFT"), ">=1.0"))),
                                         List.of("directive:DIRECTIVE_009")))));
         return fixtures;
@@ -602,8 +597,7 @@ class PackCodesCoverageTest {
     /** The preset-item rule's two codes, over a pack that depends on {@code base}. */
     private static Map<ReasonCode, ClosureFixture> presetFixtures(PackUnderResolution base) {
         Map<ReasonCode, ClosureFixture> fixtures = new LinkedHashMap<>();
-        PackUnderResolution presetting =
-                pack(ordered("PRESETS"), "presets", PackLevel.ORG, depends(ordered("BASE"), ">=1.0"));
+        PackUnderResolution presetting = pack(ordered("PRESETS"), "presets", depends(ordered("BASE"), ">=1.0"));
         Preset requiring =
                 new Preset("team", "The team.", Map.of(ArtifactKind.DIRECTIVE, List.of(new PresetItem("D", true))));
         Preset activating = new Preset("team", "The team.", Map.of(ArtifactKind.TACTIC, List.of(PresetItem.of("t"))));
@@ -664,12 +658,11 @@ class PackCodesCoverageTest {
         return List.of(new PackDependency(packId, range));
     }
 
-    private static ConfiguredPack configured(String id, PackLevel level) {
-        return new ConfiguredPack(registeredIdOf(id), level);
+    private static ConfiguredPack configured(String id) {
+        return new ConfiguredPack(registeredIdOf(id));
     }
 
-    private static PackDescriptor descriptor(
-            String id, String name, PackLevel level, List<PackDependency> dependencies) {
+    private static PackDescriptor descriptor(String id, String name, List<PackDependency> dependencies) {
         return new PackDescriptor(
                 id,
                 "1.0.0",
@@ -681,20 +674,19 @@ class PackCodesCoverageTest {
                 dependencies);
     }
 
-    private static PackUnderResolution pack(
-            String id, String name, PackLevel level, List<PackDependency> dependencies) {
-        return new PackUnderResolution(configured(id, level), descriptor(id, name, level, dependencies));
+    private static PackUnderResolution pack(String id, String name, List<PackDependency> dependencies) {
+        return new PackUnderResolution(configured(id), descriptor(id, name, dependencies));
     }
 
-    private static PackUnderResolution extending(String id, String name, PackLevel level, String parent) {
+    private static PackUnderResolution extending(String id, String name, String parent) {
         return new PackUnderResolution(
-                configured(id, level),
+                configured(id),
                 new PackDescriptor(
                         id, "1.0.0", Optional.of(parent), name, Optional.of(level.token()), Optional.empty()));
     }
 
-    private static PackUnderResolution refining(String id, String name, PackLevel level) {
+    private static PackUnderResolution refining(String id, String name) {
         return new PackUnderResolution(
-                configured(id, level), descriptor(id, name, level, List.of()), List.of("directive:DIRECTIVE_009"));
+                configured(id), descriptor(id, name, List.of()), List.of("directive:DIRECTIVE_009"));
     }
 }

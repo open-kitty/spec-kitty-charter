@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.packs.domain.InForceResolution.Edges;
@@ -64,8 +63,7 @@ class InForceResolutionTest {
                         : new PerPackPolicy.Level(level, Optional.of(FixtureUlids.ulid("pack")));
                 winners.put(
                         urn,
-                        new MergedClosure.Winner(
-                                urn, new PackIdentifier("pack"), FixtureUlids.ulid("pack"), PackLevel.ORG, policy));
+                        new MergedClosure.Winner(urn, new PackIdentifier("pack"), FixtureUlids.ulid("pack"), policy));
             }
             return this;
         }

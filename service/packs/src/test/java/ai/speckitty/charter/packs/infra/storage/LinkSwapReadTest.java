@@ -19,7 +19,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -117,7 +116,7 @@ class LinkSwapReadTest {
                     return walk;
                 });
 
-        PackReadout readout = inspector.read(new PackRoot(PACK, Optional.empty(), pack.toString()));
+        PackReadout readout = inspector.read(new PackRoot(PACK, pack.toString()));
 
         assertThat(Files.isSymbolicLink(pack.resolve(DIRECTIVE)))
                 .as("the swap happened")

@@ -10,7 +10,6 @@ import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.kernel.domain.Relationship;
@@ -68,7 +67,7 @@ class DomainRepositoryServiceTest {
     @BeforeEach
     void configuredOverTheFixturePack(@TempDir Path host) throws IOException {
         Path pack = PackFixtures.copyOf("pack-a", host);
-        PackLocation location = new PackLocation("pack-a", PackLevel.ORG, pack);
+        PackLocation location = new PackLocation("pack-a", pack);
         service = new DomainRepositoryService(() -> List.of(location), new YamlSerializationStrategy());
     }
 
@@ -199,8 +198,7 @@ class DomainRepositoryServiceTest {
 
         Path clean = PackFixtures.copyOf("pack-descriptor-only", cleanHost);
         DomainRepositoryService cleanService = new DomainRepositoryService(
-                () -> List.of(new PackLocation("pack-descriptor-only", PackLevel.ORG, clean)),
-                new YamlSerializationStrategy());
+                () -> List.of(new PackLocation("pack-descriptor-only", clean)), new YamlSerializationStrategy());
         assertThat(cleanService.load(new PackIdentifier("pack-descriptor-only")).violations())
                 .isEmpty();
     }
@@ -219,9 +217,7 @@ class DomainRepositoryServiceTest {
         List<String> tacticFilesOpened = new ArrayList<>();
         SerializationStrategy counting = yamlRecordingTheTacticFilesItReads(tacticFilesOpened);
         DomainRepositoryService counted = new DomainRepositoryService(
-                () -> List.of(
-                        new PackLocation("pack-a", PackLevel.ORG, decoy),
-                        new PackLocation("pack-descriptor-only", PackLevel.PROJECT, target)),
+                () -> List.of(new PackLocation("pack-a", decoy), new PackLocation("pack-descriptor-only", target)),
                 counting);
         PackIdentifier targetId = new PackIdentifier("pack-descriptor-only");
 
@@ -319,7 +315,7 @@ class DomainRepositoryServiceTest {
 
     private static DomainRepositoryService serviceOver(Path pack) {
         return new DomainRepositoryService(
-                () -> List.of(new PackLocation("pack-a", PackLevel.ORG, pack)), new YamlSerializationStrategy());
+                () -> List.of(new PackLocation("pack-a", pack)), new YamlSerializationStrategy());
     }
 
     /** The live load path assembles the sidecar, both asset files and the template into one valid aggregate. */
@@ -368,7 +364,7 @@ class DomainRepositoryServiceTest {
         Pack loaded = serviceOver(source).load(PACK);
         Path target = PackFixtures.copyOf("pack-descriptor-only", host.resolve("target"));
         DomainRepositoryService into = new DomainRepositoryService(
-                () -> List.of(new PackLocation("target", PackLevel.ORG, target)), new YamlSerializationStrategy());
+                () -> List.of(new PackLocation("target", target)), new YamlSerializationStrategy());
         PackIdentifier targetId = new PackIdentifier("target");
 
         for (Template template : loaded.templates()) {
@@ -412,15 +408,13 @@ class DomainRepositoryServiceTest {
                 "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000010CA1\npack_version: 1.0.0\nname: local\npack_level: org\n");
         Path bare = Files.createDirectories(host.resolve("built-in/bare"));
         DomainRepositoryService catalog = new DomainRepositoryService(
-                () -> List.of(
-                        new PackLocation("local", PackLevel.PROJECT, declaresOrg),
-                        new PackLocation("bare", PackLevel.BUILT_IN, bare)),
+                () -> List.of(new PackLocation("local", declaresOrg), new PackLocation("bare", bare)),
                 new YamlSerializationStrategy());
 
         assertThat(catalog.configured())
                 .containsExactly(
-                        new ConfiguredPack(new PackIdentifier("local"), PackLevel.PROJECT),
-                        new ConfiguredPack(new PackIdentifier("bare"), PackLevel.BUILT_IN));
+                        new ConfiguredPack(new PackIdentifier("local")),
+                        new ConfiguredPack(new PackIdentifier("bare")));
     }
 
     /** A pack with a readable pack.yaml is found, as the descriptor get answers it (the positive control). */
@@ -1034,11 +1028,11 @@ class DomainRepositoryServiceTest {
                   - pack_id: %s
                     range: '>=1.0'
                 """.formatted(pId, qId));
-        return List.of(new PackLocation("q", PackLevel.BUILT_IN, q), new PackLocation("p", PackLevel.ORG, p));
+        return List.of(new PackLocation("q", q), new PackLocation("p", p));
     }
 
     private static DomainRepositoryService overOne(String name, Path directory) {
-        PackLocation location = new PackLocation(name, PackLevel.ORG, directory);
+        PackLocation location = new PackLocation(name, directory);
         return new DomainRepositoryService(() -> List.of(location), new YamlSerializationStrategy());
     }
 

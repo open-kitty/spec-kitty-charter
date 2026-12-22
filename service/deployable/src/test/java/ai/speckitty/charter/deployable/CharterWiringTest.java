@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ai.speckitty.charter.kernel.config.StartupRefusal;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.packs.application.ServiceInfoQuery;
 import ai.speckitty.charter.packs.infra.storage.ConfigRoot;
 import ai.speckitty.charter.packs.infra.storage.ConfigRootLock;
@@ -56,9 +55,9 @@ class CharterWiringTest {
                 .run(context -> assertThat(context.getBean(CharterWiring.PackLocations.class)
                                 .get())
                         .containsExactly(
-                                new PackLocation("built-in", PackLevel.BUILT_IN, root.resolve("packs/built-in")),
-                                new PackLocation("my-project", PackLevel.PROJECT, root.resolve("packs/my-project")),
-                                new PackLocation("qa", PackLevel.ORG, root.resolve("packs/qa"))));
+                                new PackLocation("built-in", root.resolve("packs/built-in")),
+                                new PackLocation("my-project", root.resolve("packs/my-project")),
+                                new PackLocation("qa", root.resolve("packs/qa"))));
     }
 
     @Test

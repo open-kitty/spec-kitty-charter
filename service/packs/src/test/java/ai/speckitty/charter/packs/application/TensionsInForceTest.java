@@ -5,7 +5,6 @@ import static ai.speckitty.charter.packs.application.EdgeIndexTest.urn;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.kernel.domain.Relationship;
@@ -105,11 +104,11 @@ class TensionsInForceTest {
     @ValueSource(strings = {"directive:A", "directive:B"})
     void anOverrideOfEitherSideOfTheAuthoringPacksOwnVersionMakesTheTensionAbsent(String overridden) {
         Closure overriddenClosure = new Closure()
-                .pack("org", PackLevel.ORG, PAIR, tension("directive:A", "directive:B"))
-                .pack("project", PackLevel.PROJECT, List.of("org"), List.of(overridden));
+                .pack("org", PAIR, tension("directive:A", "directive:B"))
+                .pack("project", List.of("org"), List.of(overridden));
         Closure control = new Closure()
-                .pack("org", PackLevel.ORG, PAIR, tension("directive:A", "directive:B"))
-                .pack("project", PackLevel.PROJECT, List.of("org"), List.of("directive:C"));
+                .pack("org", PAIR, tension("directive:A", "directive:B"))
+                .pack("project", List.of("org"), List.of("directive:C"));
 
         assertThat(overriddenClosure.tensions(TensionsInForceTest::all).all()).isEmpty();
         assertThat(control.tensions(TensionsInForceTest::all).all())
@@ -119,14 +118,9 @@ class TensionsInForceTest {
     @Test
     void aTensionOnTwoSidesTheAuthoringPackDoesNotHoldIsRepointedToTheVersionsInForce() {
         Closure closure = new Closure()
-                .pack("core", PackLevel.BUILT_IN, PAIR)
-                .pack(
-                        "org",
-                        PackLevel.ORG,
-                        List.of("core"),
-                        List.of("directive:C"),
-                        tension("core::directive:A", "core::directive:B"))
-                .pack("project", PackLevel.PROJECT, List.of("org"), List.of("directive:B"));
+                .pack("core", PAIR)
+                .pack("org", List.of("core"), List.of("directive:C"), tension("core::directive:A", "core::directive:B"))
+                .pack("project", List.of("org"), List.of("directive:B"));
 
         assertThat(closure.tensions(TensionsInForceTest::all).all())
                 .containsExactly(expected("directive:A", "directive:B"));
@@ -135,23 +129,13 @@ class TensionsInForceTest {
     @Test
     void aTensionOfAnOwnSideWithAForeignSideIsAbsentOnlyWhenTheOwnSideLoses() {
         Closure foreignSideOverridden = new Closure()
-                .pack("core", PackLevel.BUILT_IN, List.of("directive:B"))
-                .pack(
-                        "org",
-                        PackLevel.ORG,
-                        List.of("core"),
-                        List.of("directive:A"),
-                        tension("directive:A", "core::directive:B"))
-                .pack("project", PackLevel.PROJECT, List.of("org"), List.of("directive:B"));
+                .pack("core", List.of("directive:B"))
+                .pack("org", List.of("core"), List.of("directive:A"), tension("directive:A", "core::directive:B"))
+                .pack("project", List.of("org"), List.of("directive:B"));
         Closure ownSideOverridden = new Closure()
-                .pack("core", PackLevel.BUILT_IN, List.of("directive:B"))
-                .pack(
-                        "org",
-                        PackLevel.ORG,
-                        List.of("core"),
-                        List.of("directive:A"),
-                        tension("directive:A", "core::directive:B"))
-                .pack("project", PackLevel.PROJECT, List.of("org"), List.of("directive:A"));
+                .pack("core", List.of("directive:B"))
+                .pack("org", List.of("core"), List.of("directive:A"), tension("directive:A", "core::directive:B"))
+                .pack("project", List.of("org"), List.of("directive:A"));
 
         assertThat(foreignSideOverridden.tensions(TensionsInForceTest::all).all())
                 .containsExactly(expected("directive:A", "directive:B"));
@@ -161,10 +145,9 @@ class TensionsInForceTest {
     @Test
     void twoPacksWritingOnePairCollapseToOneTensionWithTheFirstWritersWords() {
         Closure closure = new Closure()
-                .pack("core", PackLevel.BUILT_IN, PAIR, tension("directive:A", "directive:B", "first", "first reason"))
+                .pack("core", PAIR, tension("directive:A", "directive:B", "first", "first reason"))
                 .pack(
                         "org",
-                        PackLevel.ORG,
                         List.of("core"),
                         List.of(),
                         tension("core::directive:A", "core::directive:B", "second", "second reason"));
@@ -181,21 +164,11 @@ class TensionsInForceTest {
     @Test
     void aTensionWrittenEitherWayRoundIsOneTensionFromTheSmallerUrnAndNeverASelfPair() {
         Closure closure = new Closure()
-                .pack("core", PackLevel.BUILT_IN, List.of("directive:A"))
-                .pack(
-                        "org",
-                        PackLevel.ORG,
-                        List.of("core"),
-                        List.of("directive:B"),
-                        tension("directive:B", "core::directive:A"));
+                .pack("core", List.of("directive:A"))
+                .pack("org", List.of("core"), List.of("directive:B"), tension("directive:B", "core::directive:A"));
         Closure control = new Closure()
-                .pack("core", PackLevel.BUILT_IN, List.of("directive:A"))
-                .pack(
-                        "org",
-                        PackLevel.ORG,
-                        List.of("core"),
-                        List.of("directive:B"),
-                        tension("core::directive:A", "directive:B"));
+                .pack("core", List.of("directive:A"))
+                .pack("org", List.of("core"), List.of("directive:B"), tension("core::directive:A", "directive:B"));
 
         // A self-pair cannot be written (the kernel refuses it, tension_self), and a tension in force refuses one.
         assertThatThrownBy(() -> new TensionInForce(

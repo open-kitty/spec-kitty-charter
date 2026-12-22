@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.packs.domain.Pack;
 import ai.speckitty.charter.packs.domain.PackElementViolation;
@@ -177,7 +176,7 @@ class MarkdownCompanionTest {
     @DisplayName("a companion-only change moves the fingerprint, even while the companion's structure is refused")
     void aCompanionOnlyChangeMovesTheFingerprint() throws IOException {
         Path pack = pack(BODY);
-        List<PackLocation> locations = List.of(new PackLocation(PACK, PackLevel.BUILT_IN, pack));
+        List<PackLocation> locations = List.of(new PackLocation(PACK, pack));
         Function<Path, List<String>> filesOf = directory -> {
             List<String> files = new ArrayList<>(List.of("pack.yaml", SKILL_FILE));
             files.addAll(PackFileSet.companions(directory, SKILL_FILE, MarkdownSkill.INSTANCE, RULES));

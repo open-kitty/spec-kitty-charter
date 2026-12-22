@@ -82,7 +82,7 @@ class LinkedEntriesTest {
     }
 
     private static PackRoot root(Path pack) {
-        return new PackRoot(PACK, Optional.empty(), pack.toString());
+        return new PackRoot(PACK, pack.toString());
     }
 
     private static List<Reason> linked(List<Reason> reasons) {

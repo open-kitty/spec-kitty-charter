@@ -2,7 +2,6 @@
   "covers": [
     "FR-004"
   ],
-  "configuredLevel": "org",
   "findings": [
     {
       "code": "artifact_schema_error",

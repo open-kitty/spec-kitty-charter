@@ -8,7 +8,6 @@ import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.PackUlid;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
@@ -111,7 +110,7 @@ class OwnClosureRulesTest {
 
     private static PackNode node(PackIdentifier id, Optional<String> fallback, List<PackDependency> dependencies) {
         return new PackNode(
-                new ConfiguredPack(id, PackLevel.ORG),
+                new ConfiguredPack(id),
                 new PackDescriptor(
                         FixtureUlids.of(id.value()),
                         "1.0.0",
@@ -342,7 +341,6 @@ class OwnClosureRulesTest {
                 urn,
                 pack,
                 new PackUlid(FixtureUlids.of(pack.value())),
-                PackLevel.ORG,
                 new PerPackPolicy.Level(MutabilityLevel.OPEN, Optional.empty()));
     }
 

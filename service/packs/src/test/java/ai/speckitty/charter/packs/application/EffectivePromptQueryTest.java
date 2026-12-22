@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.groups.Tuple.tuple;
 
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.kernel.domain.Relationship;
 import ai.speckitty.charter.kernel.domain.Urn;
@@ -55,7 +54,6 @@ class EffectivePromptQueryTest {
     private final List<String> closureOrder = new ArrayList<>();
 
     /** The level every winner still carries; it decides nothing (ADR-0095), so one value serves every pack. */
-    private static final PackLevel ANY_LEVEL = PackLevel.ORG;
 
     /** A pack of the closure: its configured id and its descriptor name. */
     private void pack(String id, String name) {
@@ -63,10 +61,7 @@ class EffectivePromptQueryTest {
     }
 
     private void win(Urn urn, String pack) {
-        winners.put(
-                urn,
-                new MergedClosure.Winner(
-                        urn, new PackIdentifier(pack), FixtureUlids.ulid(pack), ANY_LEVEL, levelOpen()));
+        winners.put(urn, new MergedClosure.Winner(urn, new PackIdentifier(pack), FixtureUlids.ulid(pack), levelOpen()));
     }
 
     /** The closure's packs in closure order, dependencies first, as the compose orders them. */
@@ -85,11 +80,11 @@ class EffectivePromptQueryTest {
     }
 
     private static PromptFacts.DeclaredSlot slot(String id) {
-        return new PromptFacts.DeclaredSlot(new SlotId(id), false);
+        return new PromptFacts.DeclaredSlot(new SlotId(id));
     }
 
     private static PromptFacts.DeclaredSlot slotHoldingText(String id) {
-        return new PromptFacts.DeclaredSlot(new SlotId(id), true);
+        return new PromptFacts.DeclaredSlot(new SlotId(id));
     }
 
     private static Urn enhancement(String id) {

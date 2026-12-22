@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.packs.domain.PackCompositionResolver.PackUnderResolution;
@@ -114,7 +113,7 @@ class SubstepDelegationRuleTest {
 
     private static PackUnderResolution pack(String id, String name, List<PackDependency> dependsOn, String... held) {
         return new PackUnderResolution(
-                new ConfiguredPack(registeredIdOf(id), PackLevel.ORG),
+                new ConfiguredPack(registeredIdOf(id)),
                 new PackDescriptor(
                         id,
                         "1.0.0",

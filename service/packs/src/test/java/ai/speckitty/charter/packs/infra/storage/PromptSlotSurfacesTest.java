@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RefusalViolation;
 import ai.speckitty.charter.kernel.markdown.PromptSlots;
@@ -48,7 +47,7 @@ class PromptSlotSurfacesTest {
     private static final String EMPTY = "# Plan\n\n<!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->\n";
 
     private static List<PromptSlotRules.Fault> faults(String text, boolean versioned) {
-        return PromptSlotRules.faults(PromptSlots.parse(text), versioned);
+        return PromptSlotRules.faults(PromptSlots.parse(text));
     }
 
     // ---- the gate, as the rule decides it (T023) ------------------------------------------------------------------
@@ -205,7 +204,7 @@ class PromptSlotSurfacesTest {
 
         /** The one read's verdict, which validate mode and a registration judge: every finding about a slot. */
         List<Reason> validate() {
-            PackRoot root = new PackRoot("slots", Optional.of(PackLevel.ORG), dir.toString());
+            PackRoot root = new PackRoot("slots", dir.toString());
             return new FileSystemPackInspector()
                     .read(root).rationale().failures().stream()
                             .filter(finding -> finding.code().value().startsWith("prompt_slot"))
@@ -239,7 +238,7 @@ class PromptSlotSurfacesTest {
         }
 
         DomainRepositoryService service() {
-            return new DomainRepositoryService(() -> List.of(new PackLocation("slots", PackLevel.ORG, dir)), strategy);
+            return new DomainRepositoryService(() -> List.of(new PackLocation("slots", dir)), strategy);
         }
 
         /** The composing read: the refusal it answers, or none. */

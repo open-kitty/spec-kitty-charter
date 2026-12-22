@@ -27,7 +27,6 @@ import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.kernel.domain.Relationship;
@@ -706,7 +705,7 @@ class EffectiveSetTest {
      * the step enhancement, so only the amended rule E6 can bind it to {@code M}.
      */
     private static EffectiveSet effectiveSetOverAStepEnhancer(List<String> selectedMissionTypes) {
-        ConfiguredPack configured = new ConfiguredPack(new PackIdentifier("alpha"), PackLevel.ORG);
+        ConfiguredPack configured = new ConfiguredPack(new PackIdentifier("alpha"));
         PackDescriptor descriptor = new PackDescriptor(
                 FixtureUlids.of("alpha"),
                 "1.0.0",

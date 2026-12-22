@@ -62,8 +62,7 @@ class PromptFactsTest {
     void theCompositionFactsCarryThemAndEveryShorterFormMeansNone() {
         PackCompositionFacts shortest = CompositionFacts.of(List.of(), List.of(), List.of(), List.of());
         PromptFacts prompts = new PromptFacts(
-                Map.of(action("software-dev", "plan"), List.of(new PromptFacts.DeclaredSlot(REASONS, false))),
-                Map.of());
+                Map.of(action("software-dev", "plan"), List.of(new PromptFacts.DeclaredSlot(REASONS))), Map.of());
 
         PackCompositionFacts full = CompositionFacts.of(
                 List.of(),
@@ -93,7 +92,7 @@ class PromptFactsTest {
 
     @Test
     void theCopiesAreDefensive() {
-        List<PromptFacts.DeclaredSlot> slots = new ArrayList<>(List.of(new PromptFacts.DeclaredSlot(REASONS, false)));
+        List<PromptFacts.DeclaredSlot> slots = new ArrayList<>(List.of(new PromptFacts.DeclaredSlot(REASONS)));
         Map<Urn, List<PromptFacts.DeclaredSlot>> declared = new LinkedHashMap<>();
         declared.put(action("software-dev", "plan"), slots);
         List<PromptFacts.Fill> entries = new ArrayList<>(List.of(new PromptFacts.Fill(REASONS, "Reason.\n")));
@@ -101,22 +100,21 @@ class PromptFactsTest {
         fills.put(enhancement("reasons"), entries);
 
         PromptFacts facts = new PromptFacts(declared, fills);
-        slots.add(new PromptFacts.DeclaredSlot(NOTES, false));
+        slots.add(new PromptFacts.DeclaredSlot(NOTES));
         declared.put(action("software-dev", "review"), List.of());
         entries.clear();
         fills.clear();
 
         assertThat(facts.declared())
-                .containsExactly(Map.entry(
-                        action("software-dev", "plan"), List.of(new PromptFacts.DeclaredSlot(REASONS, false))));
+                .containsExactly(
+                        Map.entry(action("software-dev", "plan"), List.of(new PromptFacts.DeclaredSlot(REASONS))));
         assertThat(facts.fills())
                 .containsExactly(
                         Map.entry(enhancement("reasons"), List.of(new PromptFacts.Fill(REASONS, "Reason.\n"))));
         assertThatThrownBy(() -> facts.declared().put(action("software-dev", "tasks"), List.of()))
                 .isInstanceOf(UnsupportedOperationException.class);
-        assertThatThrownBy(() -> facts.declared()
-                        .get(action("software-dev", "plan"))
-                        .add(new PromptFacts.DeclaredSlot(NOTES, false)))
+        assertThatThrownBy(() ->
+                        facts.declared().get(action("software-dev", "plan")).add(new PromptFacts.DeclaredSlot(NOTES)))
                 .isInstanceOf(UnsupportedOperationException.class);
         assertThatThrownBy(() -> facts.fills().get(enhancement("reasons")).clear())
                 .isInstanceOf(UnsupportedOperationException.class);
@@ -178,9 +176,7 @@ class PromptFactsTest {
                 .containsExactly(
                         Map.entry(
                                 action("software-dev", "plan"),
-                                List.of(
-                                        new PromptFacts.DeclaredSlot(NOTES, false),
-                                        new PromptFacts.DeclaredSlot(REASONS, false))),
+                                List.of(new PromptFacts.DeclaredSlot(NOTES), new PromptFacts.DeclaredSlot(REASONS))),
                         Map.entry(action("software-dev", "specify"), List.of()));
         assertThat(facts.fills()).isEmpty();
     }
@@ -195,7 +191,7 @@ class PromptFactsTest {
                 Map.of());
 
         assertThat(facts.declared().get(action("software-dev", "plan")))
-                .containsExactly(new PromptFacts.DeclaredSlot(REASONS, true));
+                .containsExactly(new PromptFacts.DeclaredSlot(REASONS));
     }
 
     @Test
@@ -208,8 +204,8 @@ class PromptFactsTest {
                 Map.of());
 
         assertThat(facts.declared())
-                .containsExactly(Map.entry(
-                        action("software-dev", "hotfix"), List.of(new PromptFacts.DeclaredSlot(REASONS, false))));
+                .containsExactly(
+                        Map.entry(action("software-dev", "hotfix"), List.of(new PromptFacts.DeclaredSlot(REASONS))));
     }
 
     @Test
@@ -301,7 +297,7 @@ class PromptFactsTest {
     void aRemovedMissionTypeTakesItsStepsPromptsWithIt() {
         PromptFacts facts = new PromptFacts(
                 Map.of(
-                        action("software-dev", "plan"), List.of(new PromptFacts.DeclaredSlot(REASONS, false)),
+                        action("software-dev", "plan"), List.of(new PromptFacts.DeclaredSlot(REASONS)),
                         action("software-dev-extra", "plan"), List.of(),
                         action("documentation", "write"), List.of()),
                 Map.of(enhancement("reasons"), List.of(new PromptFacts.Fill(REASONS, "R.\n"))));
@@ -317,7 +313,7 @@ class PromptFactsTest {
     @Test
     void aRemovedStepEnhancementTakesItsFillsWithIt() {
         PromptFacts facts = new PromptFacts(
-                Map.of(action("software-dev", "plan"), List.of(new PromptFacts.DeclaredSlot(REASONS, false))),
+                Map.of(action("software-dev", "plan"), List.of(new PromptFacts.DeclaredSlot(REASONS))),
                 Map.of(
                         enhancement("reasons"), List.of(new PromptFacts.Fill(REASONS, "R.\n")),
                         enhancement("notes"), List.of(new PromptFacts.Fill(NOTES, "N.\n"))));
@@ -331,7 +327,7 @@ class PromptFactsTest {
     @Test
     void aRemovalOfAnyOtherArtifactChangesNothing() {
         PromptFacts facts = new PromptFacts(
-                Map.of(action("software-dev", "plan"), List.of(new PromptFacts.DeclaredSlot(REASONS, false))),
+                Map.of(action("software-dev", "plan"), List.of(new PromptFacts.DeclaredSlot(REASONS))),
                 Map.of(enhancement("reasons"), List.of(new PromptFacts.Fill(REASONS, "R.\n"))));
 
         assertThat(facts.without(Urn.parse("directive:DIRECTIVE_001").orElseThrow()))

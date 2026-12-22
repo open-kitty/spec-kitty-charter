@@ -9,7 +9,6 @@ import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RelationType;
@@ -62,8 +61,8 @@ class ClosureQueriesTest {
     private final List<String> factsRead = new ArrayList<>();
     private final AtomicInteger digests = new AtomicInteger();
 
-    private void pack(String id, PackLevel level, PackDescriptor descriptor, PackCompositionFacts held) {
-        configured.add(new ConfiguredPack(new PackIdentifier(id), level));
+    private void pack(String id, PackDescriptor descriptor, PackCompositionFacts held) {
+        configured.add(new ConfiguredPack(new PackIdentifier(id)));
         descriptors.put(id, descriptor);
         facts.put(id, held);
     }
@@ -117,11 +116,10 @@ class ClosureQueriesTest {
     private void alphaBetaGamma() {
         pack(
                 "alpha",
-                PackLevel.ORG,
                 descriptor("alpha", "1.0.0", new PackDependency(FixtureUlids.of("beta"), ">=1.0")),
                 holding("directive:A1", "mission_type:software-dev"));
-        pack("beta", PackLevel.ORG, descriptor("beta", "1.2.0"), holding("directive:B1", "tactic:t"));
-        pack("gamma", PackLevel.ORG, descriptor("gamma", "1.0.0"), holding("directive:G1"));
+        pack("beta", descriptor("beta", "1.2.0"), holding("directive:B1", "tactic:t"));
+        pack("gamma", descriptor("gamma", "1.0.0"), holding("directive:G1"));
     }
 
     private ClosureQueries queries(Supplier<String> fingerprint) {
@@ -286,12 +284,8 @@ class ClosureQueriesTest {
 
     @Test
     void aClosureThatCannotComposePropagatesTheCompositionRefusalUnchanged() {
-        pack(
-                "alpha",
-                PackLevel.ORG,
-                descriptor("alpha", "1.0.0", new PackDependency(FixtureUlids.of("beta"), ">=2.0")),
-                holding());
-        pack("beta", PackLevel.ORG, descriptor("beta", "1.2.0"), holding());
+        pack("alpha", descriptor("alpha", "1.0.0", new PackDependency(FixtureUlids.of("beta"), ">=2.0")), holding());
+        pack("beta", descriptor("beta", "1.2.0"), holding());
 
         assertThatThrownBy(() -> queries().snapshot(roots("alpha")))
                 .isInstanceOfSatisfying(CharterRefusal.class, refused -> {
@@ -305,12 +299,8 @@ class ClosureQueriesTest {
         MutabilityPolicySource locksD1 = MutabilityPolicySource.builder()
                 .entry(DIRECTIVE_D1, MutabilityLevel.LOCKED)
                 .build();
-        pack("org-local", PackLevel.ORG, descriptor("org", "1.0.0"), holding(List.of("directive:D1"), locksD1));
-        pack(
-                "team",
-                PackLevel.PROJECT,
-                descriptor("team", "1.0.0", new PackDependency(FixtureUlids.of("org"), ">=1.0")),
-                holding());
+        pack("org-local", descriptor("org", "1.0.0"), holding(List.of("directive:D1"), locksD1));
+        pack("team", descriptor("team", "1.0.0", new PackDependency(FixtureUlids.of("org"), ">=1.0")), holding());
 
         ClosureView view = queries().snapshot(roots("team"));
 
@@ -339,12 +329,10 @@ class ClosureQueriesTest {
                 "builtin-only", "conveniences", Map.of(ArtifactKind.MISSION_TYPE, List.of(PresetItem.of("x"))));
         pack(
                 "builtin",
-                PackLevel.BUILT_IN,
                 descriptor("builtin", "1.0.0"),
                 holding(List.of(), MutabilityPolicySource.empty(), convenience, only));
         pack(
                 "org",
-                PackLevel.ORG,
                 descriptor("org", "1.0.0", new PackDependency(FixtureUlids.of("builtin"), ">=0")),
                 holding(List.of("directive:D1"), MutabilityPolicySource.empty(), governing));
 
@@ -367,12 +355,10 @@ class ClosureQueriesTest {
         Preset later = new Preset("team", "later", Map.of(ArtifactKind.DIRECTIVE, List.of(PresetItem.mustHave("B"))));
         pack(
                 "builtin",
-                PackLevel.BUILT_IN,
                 descriptor("builtin", "1.0.0"),
                 holding(List.of("directive:A"), MutabilityPolicySource.empty(), earlier));
         pack(
                 "org",
-                PackLevel.ORG,
                 descriptor("org", "1.0.0", new PackDependency(FixtureUlids.of("builtin"), ">=0")),
                 holding(List.of("directive:B"), MutabilityPolicySource.empty(), later));
 
@@ -397,7 +383,6 @@ class ClosureQueriesTest {
                 "governing", "governs", Map.of(ArtifactKind.DIRECTIVE, List.of(PresetItem.mustHave("directive_001"))));
         pack(
                 "org",
-                PackLevel.ORG,
                 descriptor("org", "1.0.0"),
                 holding(List.of("directive:DIRECTIVE_001"), MutabilityPolicySource.empty(), preset));
 
@@ -413,7 +398,7 @@ class ClosureQueriesTest {
         MutabilityPolicySource caseOnly = MutabilityPolicySource.builder()
                 .entry(new Urn(NodeKind.DIRECTIVE, "directive_001"), MutabilityLevel.LOCKED)
                 .build();
-        pack("org", PackLevel.ORG, descriptor("org", "1.0.0"), holding(List.of("directive:DIRECTIVE_001"), caseOnly));
+        pack("org", descriptor("org", "1.0.0"), holding(List.of("directive:DIRECTIVE_001"), caseOnly));
 
         assertThatThrownBy(() -> queries().snapshot(everyPack()))
                 .isInstanceOfSatisfying(
@@ -426,7 +411,7 @@ class ClosureQueriesTest {
         MutabilityPolicySource unheld = MutabilityPolicySource.builder()
                 .entry(new Urn(NodeKind.DIRECTIVE, "GONE"), MutabilityLevel.LOCKED)
                 .build();
-        pack("org", PackLevel.ORG, descriptor("org", "1.0.0"), holding(List.of("directive:DIRECTIVE_001"), unheld));
+        pack("org", descriptor("org", "1.0.0"), holding(List.of("directive:DIRECTIVE_001"), unheld));
 
         ClosureView view = queries().snapshot(everyPack());
 
@@ -440,8 +425,8 @@ class ClosureQueriesTest {
         MutabilityPolicySource locksDirectives = MutabilityPolicySource.builder()
                 .kindDefault(NodeKind.DIRECTIVE, MutabilityLevel.LOCKED)
                 .build();
-        pack("p", PackLevel.PROJECT, descriptor("p", "1.0.0"), holding(List.of("directive:P1"), locksDirectives));
-        pack("q", PackLevel.ORG, descriptor("q", "1.0.0"), holding("directive:Q1"));
+        pack("p", descriptor("p", "1.0.0"), holding(List.of("directive:P1"), locksDirectives));
+        pack("q", descriptor("q", "1.0.0"), holding("directive:Q1"));
 
         ClosureView view = queries().snapshot(everyPack());
 
@@ -460,10 +445,9 @@ class ClosureQueriesTest {
         MutabilityPolicySource locksDirectives = MutabilityPolicySource.builder()
                 .kindDefault(NodeKind.DIRECTIVE, MutabilityLevel.LOCKED)
                 .build();
-        pack("b", PackLevel.BUILT_IN, descriptor("b", "1.0.0"), holding("directive:B1"));
+        pack("b", descriptor("b", "1.0.0"), holding("directive:B1"));
         pack(
                 "e",
-                PackLevel.ORG,
                 descriptor("e", "1.0.0", new PackDependency(FixtureUlids.of("b"), ">=1.0")),
                 holding(List.of("directive:E1"), locksDirectives));
 
@@ -488,7 +472,6 @@ class ClosureQueriesTest {
                 Map.of(ArtifactKind.DIRECTIVE, List.of(PresetItem.mustHave("Z"), PresetItem.mustHave("D1"))));
         pack(
                 "org",
-                PackLevel.ORG,
                 descriptor("org", "1.0.0"),
                 holding(List.of("directive:D1"), MutabilityPolicySource.empty(), governing));
 
@@ -523,12 +506,10 @@ class ClosureQueriesTest {
         // "a-child" sorts before "z-parent": the parent_pack edge, not the order, makes the child's copy apply.
         pack(
                 "a-child",
-                PackLevel.ORG,
                 extending("a-child", "z-parent"),
                 holding(List.of("directive:FROM-CHILD"), MutabilityPolicySource.empty(), overriding));
         pack(
                 "z-parent",
-                PackLevel.ORG,
                 descriptor("z-parent", "1.0.0"),
                 holding(List.of("directive:FROM-PARENT"), MutabilityPolicySource.empty(), inherited));
 
@@ -549,16 +530,8 @@ class ClosureQueriesTest {
     void twoUnrelatedPacksOfOneLevelHoldingOnePresetIdRefuseTheClosure() {
         Preset left = new Preset("team", "left", Map.of());
         Preset right = new Preset("team", "right", Map.of());
-        pack(
-                "left",
-                PackLevel.ORG,
-                descriptor("left", "1.0.0"),
-                holding(List.of(), MutabilityPolicySource.empty(), left));
-        pack(
-                "right",
-                PackLevel.ORG,
-                descriptor("right", "1.0.0"),
-                holding(List.of(), MutabilityPolicySource.empty(), right));
+        pack("left", descriptor("left", "1.0.0"), holding(List.of(), MutabilityPolicySource.empty(), left));
+        pack("right", descriptor("right", "1.0.0"), holding(List.of(), MutabilityPolicySource.empty(), right));
 
         assertThatThrownBy(() -> queries().snapshot(everyPack()))
                 .isInstanceOfSatisfying(CharterRefusal.class, refusal -> {
@@ -569,8 +542,8 @@ class ClosureQueriesTest {
 
     @Test
     void aParentCycleRefusesTheClosureAsADependencyCycle() {
-        pack("a", PackLevel.ORG, extending("a", "b"), holding());
-        pack("b", PackLevel.ORG, extending("b", "a"), holding());
+        pack("a", extending("a", "b"), holding());
+        pack("b", extending("b", "a"), holding());
 
         assertThatThrownBy(() -> queries().snapshot(roots("a")))
                 .isInstanceOfSatisfying(
@@ -580,8 +553,8 @@ class ClosureQueriesTest {
 
     @Test
     void theParentOfEachClosurePackIsItsDescriptorsParentPack() {
-        pack("base-local", PackLevel.BUILT_IN, descriptor("base", "1.0.0"), holding());
-        pack("team", PackLevel.PROJECT, extending("team", "base"), holding());
+        pack("base-local", descriptor("base", "1.0.0"), holding());
+        pack("team", extending("team", "base"), holding());
 
         ClosureView view = queries().snapshot(roots("team"));
 
@@ -651,12 +624,8 @@ class ClosureQueriesTest {
 
     @Test
     void aRefusalThatIsNotStaleIsNeverRetried() {
-        pack(
-                "alpha",
-                PackLevel.ORG,
-                descriptor("alpha", "1.0.0", new PackDependency(FixtureUlids.of("beta"), ">=2.0")),
-                holding());
-        pack("beta", PackLevel.ORG, descriptor("beta", "1.2.0"), holding());
+        pack("alpha", descriptor("alpha", "1.0.0", new PackDependency(FixtureUlids.of("beta"), ">=2.0")), holding());
+        pack("beta", descriptor("beta", "1.2.0"), holding());
 
         assertThatThrownBy(() -> queries().snapshot(roots("alpha"))).isInstanceOf(CharterRefusal.class);
 
@@ -695,7 +664,6 @@ class ClosureQueriesTest {
         Urn tacticE = new Urn(NodeKind.TACTIC, "e");
         pack(
                 "alpha",
-                PackLevel.ORG,
                 named("alpha", "1.0.0", new PackDependency(FixtureUlids.of("beta"), ">=1.0")),
                 CompositionFacts.of(
                         List.of(),
@@ -721,7 +689,7 @@ class ClosureQueriesTest {
                                         RelationType.ENHANCES,
                                         Optional.empty(),
                                         Optional.empty()))));
-        pack("beta", PackLevel.ORG, named("beta", "1.2.0"), holding("directive:B1", "tactic:t"));
+        pack("beta", named("beta", "1.2.0"), holding("directive:B1", "tactic:t"));
         ClosureQueries queries = queries();
 
         ClosureView view = queries.snapshot(roots("alpha"));

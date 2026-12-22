@@ -11,7 +11,6 @@ import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RelationType;
@@ -1293,9 +1292,7 @@ class ArtifactReadServiceTest {
         @Override
         public List<ConfiguredPack> configured() {
             composeResolutions.incrementAndGet();
-            return stored.keySet().stream()
-                    .map(id -> new ConfiguredPack(id, PackLevel.ORG))
-                    .toList();
+            return stored.keySet().stream().map(id -> new ConfiguredPack(id)).toList();
         }
 
         @Override

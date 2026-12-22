@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.validation.Rationale;
 import ai.speckitty.charter.packdoctor.PackDoctorMain;
@@ -41,7 +40,6 @@ import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.function.IntFunction;
 import java.util.regex.Matcher;
@@ -256,9 +254,9 @@ class PackDoctorReportContractTest {
     }
 
     /** The validate-mode verdict pack-doctor states for one pack, as the registration's mapping words it. */
-    private static CharterRefusal registrationRefusalOf(Path pack, Optional<PackLevel> level) {
+    private static CharterRefusal registrationRefusalOf(Path pack) {
         String name = String.valueOf(pack.getFileName());
-        PackRoot root = new PackRoot(name, level, pack.toString());
+        PackRoot root = new PackRoot(name, pack.toString());
         return PackRefusalMapping.of(new Rationale(
                 new PackCheck(new FileSystemPackInspector()).validate(root).findings()));
     }
@@ -274,9 +272,9 @@ class PackDoctorReportContractTest {
         Map<String, List<String>> presets = new HashMap<>();
         packs.forEach((pack, level) -> {
             String name = String.valueOf(pack.getFileName());
-            PackReadout read = reader.read(new PackRoot(name, Optional.of(level), pack.toString()));
+            PackReadout read = reader.read(new PackRoot(name, pack.toString()));
             PackReadout.Built built = (PackReadout.Built) read.facts();
-            set.add(built.underResolution(new ConfiguredPack(new PackIdentifier(name), level)));
+            set.add(built.underResolution(new ConfiguredPack(new PackIdentifier(name))));
             presets.put(name, built.facts().presets().stream().map(Preset::id).toList());
         });
         List<CharterRefusal> refusals = new ArrayList<>();
@@ -297,10 +295,9 @@ class PackDoctorReportContractTest {
         List<PackUnderResolution> set = new ArrayList<>();
         packs.forEach((pack, level) -> {
             String name = String.valueOf(pack.getFileName());
-            PackReadout.Built built =
-                    (PackReadout.Built) reader.read(new PackRoot(name, Optional.of(level), pack.toString()))
-                            .facts();
-            set.add(built.underResolution(new ConfiguredPack(new PackIdentifier(name), level)));
+            PackReadout.Built built = (PackReadout.Built)
+                    reader.read(new PackRoot(name, pack.toString())).facts();
+            set.add(built.underResolution(new ConfiguredPack(new PackIdentifier(name))));
         });
         try {
             PackCompositionResolver.resolve(set);
@@ -596,7 +593,7 @@ class PackDoctorReportContractTest {
 
             assertThat(run.problems()).hasSize(1);
             assertThat(withoutInstance(run.problems().getFirst()))
-                    .isEqualTo(registrationProblem(registrationRefusalOf(pack, Optional.empty())));
+                    .isEqualTo(registrationProblem(registrationRefusalOf(pack)));
         }
 
         @Test
@@ -606,7 +603,7 @@ class PackDoctorReportContractTest {
 
             Run run = run("--pack", pack.toString());
 
-            CharterRefusal refusal = registrationRefusalOf(pack, Optional.empty());
+            CharterRefusal refusal = registrationRefusalOf(pack);
             assertThat(refusal.violations()).hasSizeGreaterThan(100);
             assertThat(run.problems()).hasSize(1);
             assertThat(withoutInstance(run.problems().getFirst())).isEqualTo(registrationProblem(refusal));
@@ -628,7 +625,7 @@ class PackDoctorReportContractTest {
 
             assertThat(run.exit()).isEqualTo(1);
             assertConforms(run, pack);
-            CharterRefusal refusal = registrationRefusalOf(pack, Optional.empty());
+            CharterRefusal refusal = registrationRefusalOf(pack);
             assertThat(refusal.code()).isEqualTo(RefusalCode.VALIDATION_FAILED);
             assertThat(refusal.violations())
                     .singleElement()

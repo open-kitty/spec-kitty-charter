@@ -3,7 +3,6 @@ package ai.speckitty.charter.packs.infra.storage;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.validation.Reason;
 import ai.speckitty.charter.packs.domain.PackElementViolation;
 import ai.speckitty.charter.packs.domain.PackRoot;
@@ -324,7 +323,7 @@ class RetiredFilesTest {
                     throw new java.io.UncheckedIOException(e);
                 }
             }
-            PackRoot root = new PackRoot("qa", Optional.of(PackLevel.BUILT_IN), pack.toString());
+            PackRoot root = new PackRoot("qa", pack.toString());
 
             TreeRead contents = new FileSystemPackInspector().readTree(root);
 
@@ -344,7 +343,7 @@ class RetiredFilesTest {
         void everyRetiredFileIsAFinding(@TempDir Path host) {
             SequencedMap<String, String> files = new java.util.LinkedHashMap<>(RetiredFileFixture.bothLayouts());
             Path pack = RetiredFileFixture.plant(host.resolve("qa"), files.keySet());
-            PackRoot root = new PackRoot("qa", Optional.of(PackLevel.BUILT_IN), pack.toString());
+            PackRoot root = new PackRoot("qa", pack.toString());
 
             TreeRead contents = new FileSystemPackInspector().readTree(root);
 

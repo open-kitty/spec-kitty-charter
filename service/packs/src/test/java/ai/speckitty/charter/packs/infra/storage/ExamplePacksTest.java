@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.validation.Reason;
 import ai.speckitty.charter.missions.domain.Lifecycle;
 import ai.speckitty.charter.packs.application.ConsistentRead;
@@ -18,7 +17,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -35,11 +33,7 @@ class ExamplePacksTest {
 
     /** The one read's verdict on a pack, which validate mode and a registration judge: every finding. */
     private static List<Reason> findings(String name, Path dir) {
-        PackLevel level = ExamplePacks.level(name);
-        return INSPECTOR
-                .read(new PackRoot(name, Optional.of(level), dir.toString()))
-                .rationale()
-                .failures();
+        return INSPECTOR.read(new PackRoot(name, dir.toString())).rationale().failures();
     }
 
     @ParameterizedTest
@@ -70,7 +64,7 @@ class ExamplePacksTest {
     /** The example packs as the store configures them, built-in first. */
     static List<PackLocation> locations() {
         return ExamplePacks.names().stream()
-                .map(name -> new PackLocation(name, ExamplePacks.level(name), ExamplePacks.pack(name)))
+                .map(name -> new PackLocation(name, ExamplePacks.pack(name)))
                 .toList();
     }
 

@@ -5,7 +5,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
 import ai.speckitty.charter.activations.infra.storage.InMemoryActivationRepository;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.packs.infra.storage.Locations;
 import ai.speckitty.charter.packs.infra.storage.PackLocation;
 import java.io.IOException;
@@ -228,9 +227,7 @@ class EffectivePromptDeterminismTest {
             org(spdd, "01M774HB00000000000000SPDD", "spdd", "spdd-plan", "Fill the REASONS canvas.");
         }
         return List.of(
-                new PackLocation("core", PackLevel.BUILT_IN, core),
-                new PackLocation("zz-arch", PackLevel.ORG, arch),
-                new PackLocation("aa-spdd", PackLevel.ORG, spdd));
+                new PackLocation("core", core), new PackLocation("zz-arch", arch), new PackLocation("aa-spdd", spdd));
     }
 
     private static void org(Path pack, String packId, String name, String enhancement, String text) throws IOException {

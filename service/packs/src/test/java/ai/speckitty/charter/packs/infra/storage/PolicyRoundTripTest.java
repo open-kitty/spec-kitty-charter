@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.packs.domain.MutabilityLevel;
@@ -51,7 +50,7 @@ class PolicyRoundTripTest {
     }
 
     private static MutabilityPolicySource policyOf(Path pack) {
-        PackLocation location = new PackLocation("qa", PackLevel.PROJECT, pack);
+        PackLocation location = new PackLocation("qa", pack);
         return new DomainRepositoryService(() -> List.of(location), new YamlSerializationStrategy())
                 .policyOf(new PackIdentifier("qa"));
     }

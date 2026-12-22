@@ -8,7 +8,6 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.Fingerprint;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.testfixtures.Fifos;
 import java.io.IOException;
@@ -54,9 +53,8 @@ class FileSystemPackSourcesTest {
         Path outside = Files.createDirectories(dir.resolve("outside"));
         Files.writeString(inside.resolve("pack.yaml"), "name: inside\n");
         Files.writeString(outside.resolve("pack.yaml"), "name: outside\n");
-        FileSystemPackSources sources = new FileSystemPackSources(() -> List.of(
-                new PackLocation("inside", PackLevel.ORG, inside),
-                new PackLocation("outside", PackLevel.ORG, outside)));
+        FileSystemPackSources sources = new FileSystemPackSources(
+                () -> List.of(new PackLocation("inside", inside), new PackLocation("outside", outside)));
         String whole = sources.fingerprint();
         String scoped = sources.fingerprintOf(List.of("inside"));
 
@@ -75,8 +73,7 @@ class FileSystemPackSourcesTest {
     void theFingerprintOfANameNoConfiguredPackBearsIsRefusedNotSkipped(@TempDir Path dir) throws IOException {
         Path inside = Files.createDirectories(dir.resolve("inside"));
         Files.writeString(inside.resolve("pack.yaml"), "name: inside\n");
-        FileSystemPackSources sources =
-                new FileSystemPackSources(() -> List.of(new PackLocation("inside", PackLevel.ORG, inside)));
+        FileSystemPackSources sources = new FileSystemPackSources(() -> List.of(new PackLocation("inside", inside)));
         assertThat(sources.fingerprintOf(List.of("inside")))
                 .as("the control: a configured name")
                 .startsWith("sha256:");
@@ -268,7 +265,7 @@ class FileSystemPackSourcesTest {
         Path nested = Files.createDirectories(root.resolve("deep/er"));
         assumeTrue(nested.toFile().setReadable(false), "the file system cannot revoke read access");
         FileSystemPackSources sources =
-                new FileSystemPackSources(() -> List.of(new PackLocation("configured-name", PackLevel.ORG, root)));
+                new FileSystemPackSources(() -> List.of(new PackLocation("configured-name", root)));
 
         try {
             assertThatThrownBy(sources::fingerprint).isInstanceOfSatisfying(CharterRefusal.class, r -> {
@@ -334,7 +331,7 @@ class FileSystemPackSourcesTest {
             assertThat(PackFileSet.templates(dir))
                     .as("%s has no templates", pinned.name())
                     .isEmpty();
-            PackLocation location = new PackLocation(pinned.name(), PackLevel.ORG, dir);
+            PackLocation location = new PackLocation(pinned.name(), dir);
             all.add(location);
 
             assertThat(PackFileSet.digested(dir))
@@ -356,8 +353,7 @@ class FileSystemPackSourcesTest {
     void anAssetFileATemplateAndOneByteOfEitherEachChangeThePinnedFingerprint(@TempDir Path host) throws IOException {
         PinnedPack pinned = PINNED.getFirst();
         Path dir = copyOfResource(pinned.resource(), host.resolve(pinned.name()));
-        FileSystemPackSources sources =
-                new FileSystemPackSources(() -> List.of(new PackLocation(pinned.name(), PackLevel.ORG, dir)));
+        FileSystemPackSources sources = new FileSystemPackSources(() -> List.of(new PackLocation(pinned.name(), dir)));
         List<String> seen = new ArrayList<>(List.of(sources.fingerprint()));
         assertThat(seen.getFirst()).as("the unchanged fixture").isEqualTo(pinned.fingerprint());
 
@@ -413,6 +409,6 @@ class FileSystemPackSourcesTest {
     }
 
     private static FileSystemPackSources sources(Path root) {
-        return new FileSystemPackSources(() -> List.of(new PackLocation("qa", PackLevel.ORG, root)));
+        return new FileSystemPackSources(() -> List.of(new PackLocation("qa", root)));
     }
 }

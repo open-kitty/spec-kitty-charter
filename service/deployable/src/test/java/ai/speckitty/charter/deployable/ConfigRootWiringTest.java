@@ -3,7 +3,6 @@ package ai.speckitty.charter.deployable;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.packs.domain.TacticIdentifier;
 import ai.speckitty.charter.packs.domain.TacticRepository;
 import ai.speckitty.charter.packs.infra.storage.ConfigRoot;
@@ -46,9 +45,8 @@ class ConfigRootWiringTest {
     void thePacksOfTheTestRootAreServedAtTheirDeclaredLevels() {
         assertThat(packs.get())
                 .containsExactly(
-                        new PackLocation(
-                                "built-in", PackLevel.BUILT_IN, root.packs().resolve("built-in")),
-                        new PackLocation("qa", PackLevel.ORG, root.packs().resolve("qa")));
+                        new PackLocation("built-in", root.packs().resolve("built-in")),
+                        new PackLocation("qa", root.packs().resolve("qa")));
     }
 
     @Test

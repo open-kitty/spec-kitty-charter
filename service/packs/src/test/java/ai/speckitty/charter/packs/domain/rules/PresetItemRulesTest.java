@@ -7,7 +7,6 @@ import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RefusalPack;
@@ -309,10 +308,7 @@ class PresetItemRulesTest {
         private static Map<String, PackReadout.Built> readExamples() {
             Map<String, PackReadout.Built> read = new LinkedHashMap<>();
             for (String name : ExamplePacks.names()) {
-                PackRoot root = new PackRoot(
-                        name,
-                        Optional.of(ExamplePacks.level(name)),
-                        ExamplePacks.pack(name).toString());
+                PackRoot root = new PackRoot(name, ExamplePacks.pack(name).toString());
                 read.put(name, (PackReadout.Built)
                         TreeReads.withReadout(root).readout().facts());
             }
@@ -321,9 +317,8 @@ class PresetItemRulesTest {
 
         private static List<PackUnderResolution> set() {
             return READ.entrySet().stream()
-                    .map(entry -> entry.getValue()
-                            .underResolution(new ConfiguredPack(
-                                    new PackIdentifier(entry.getKey()), ExamplePacks.level(entry.getKey()))))
+                    .map(entry ->
+                            entry.getValue().underResolution(new ConfiguredPack(new PackIdentifier(entry.getKey()))))
                     .toList();
         }
 
@@ -459,7 +454,7 @@ class PresetItemRulesTest {
     /** A pack configured under its name, whose descriptor declares the ULID {@code id}. */
     private static PackUnderResolution pack(String id, String name, Optional<String> parent, List<String> dependsOn) {
         return new PackUnderResolution(
-                new ConfiguredPack(new PackIdentifier(name), PackLevel.ORG),
+                new ConfiguredPack(new PackIdentifier(name)),
                 new PackDescriptor(
                         id,
                         "1.0.0",

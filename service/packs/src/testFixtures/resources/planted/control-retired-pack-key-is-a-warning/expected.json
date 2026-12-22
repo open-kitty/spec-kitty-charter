@@ -2,7 +2,6 @@
   "covers": [
     "R13"
   ],
-  "configuredLevel": "org",
   "findings": [
     {
       "code": "pack_unreadable",
