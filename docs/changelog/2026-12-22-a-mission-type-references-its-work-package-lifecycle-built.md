@@ -1,7 +1,7 @@
 ---
 okf_version: "0.2"
 title: A mission type references its work-package lifecycle (built)
-description: "Mission types can now name their work-package lifecycle, add guards to its transitions and declare step transitions, moves and completion; references may cross packs through depends_on."
+description: "A mission type names its work-package lifecycle and adds guards; steps declare transitions, moves and completion; references may cross packs."
 doc_status: active
 updated: 2026-12-22T00:00:00Z
 type: Changelog
