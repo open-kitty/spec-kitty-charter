@@ -27,9 +27,6 @@ import ai.speckitty.charter.missions.domain.StepProgression;
 import ai.speckitty.charter.missions.domain.StepTransition;
 import ai.speckitty.charter.missions.domain.TransitionSource;
 import ai.speckitty.charter.missions.domain.WorkPackageLifecycle;
-import ai.speckitty.charter.packs.domain.Guard;
-import ai.speckitty.charter.packs.domain.GuardIdentifier;
-import ai.speckitty.charter.packs.domain.GuardImplementation;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -73,15 +70,15 @@ class ResolvedDefinitionTest {
                     new LifecycleTransition(
                             new TransitionSource.EveryNonTerminal(), "canceled", Optional.of("cancel"), List.of())));
 
-    private static Guard guard(String id) {
-        return new Guard(
-                new GuardIdentifier(id),
-                FOUNDATION,
-                "1.0",
+    private static GuardDefinition guard(String id) {
+        return new GuardDefinition(
+                id,
                 id,
                 Optional.empty(),
-                Guard.INTERFACE,
-                GuardImplementation.parse("builtin:review-ref"),
+                "guard/1",
+                "builtin:review-ref",
+                Optional.empty(),
+                Optional.empty(),
                 Optional.empty(),
                 Optional.empty(),
                 Optional.empty());
@@ -156,9 +153,7 @@ class ResolvedDefinitionTest {
                     .containsExactly(
                             tuple("ready", SourceKind.LIFECYCLE, true), tuple("ready", SourceKind.MISSION_TYPE, true));
         });
-        assertThat(definition.guards())
-                .extracting(guard -> guard.guard().localId())
-                .containsExactly("ready", "review");
+        assertThat(definition.guards()).extracting(guard -> guard.guard().id()).containsExactly("ready", "review");
     }
 
     @Test

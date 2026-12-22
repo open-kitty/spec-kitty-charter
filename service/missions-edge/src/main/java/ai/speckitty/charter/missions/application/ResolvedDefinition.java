@@ -9,7 +9,6 @@ import ai.speckitty.charter.missions.domain.LifecycleTransition;
 import ai.speckitty.charter.missions.domain.MissionStep;
 import ai.speckitty.charter.missions.domain.MissionType;
 import ai.speckitty.charter.missions.domain.StepTransition;
-import ai.speckitty.charter.packs.domain.Guard;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -205,7 +204,7 @@ public record ResolvedDefinition(
      * @param pack the pack's name
      * @param guard the guard
      */
-    public record ResolvedGuard(String pack, Guard guard) {
+    public record ResolvedGuard(String pack, GuardDefinition guard) {
         /**
          * Checks the parts.
          *
@@ -372,7 +371,7 @@ public record ResolvedDefinition(
         ResolvedGuard guard = guards.find(writer, entry.ref())
                 .orElseThrow(() -> new Unresolved(
                         "the guard " + entry.ref().spelling() + " written in pack " + writer + " does not resolve"));
-        named.putIfAbsent(guard.pack() + "::" + guard.guard().localId(), guard);
-        return new ResolvedGuardEntry(guard.guard().localId(), guard.pack(), entry.config(), entry.blocks(), source);
+        named.putIfAbsent(guard.pack() + "::" + guard.guard().id(), guard);
+        return new ResolvedGuardEntry(guard.guard().id(), guard.pack(), entry.config(), entry.blocks(), source);
     }
 }
