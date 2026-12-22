@@ -29,8 +29,8 @@ create_intent:
 execution_mode: code_change
 model: ''
 owned_files:
-- service/packs/src/main/java/ai/speckitty/charter/packs/application/LayerOverride.java
-- service/packs/src/main/java/ai/speckitty/charter/packs/application/MergedClosure.java
+- service/packs/src/main/java/ai/speckitty/charter/packs/domain/LayerOverride.java
+- service/packs/src/main/java/ai/speckitty/charter/packs/domain/MergedClosure.java
 - contracts/charter/schemas/PackLevel.yaml
 - contracts/charter/schemas/_index.yaml
 - contracts/charter/schemas/LayerOverride.yaml
