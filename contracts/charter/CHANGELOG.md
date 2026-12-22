@@ -20,7 +20,8 @@ What changes for a consumer of the charter contract:
 - **A stored pack says whether it is the content recorded for its version.** `getPack`, the registration result and the
   offering answer `registrationState` (`registered`, `modified` or `unrecorded`) and `registeredRevision`, and
   registering the recorded release again restores a `modified` pack (ADR-0093). The restore discards the changes the
-  granular writes made: read `registrationState` first, or send `If-Match`, to keep them.
+  granular writes made: read `registrationState` first, or send `If-Match`, to keep them. Registering the release
+  archive of a pack placed in its stored form answers `unchanged` and records it, so the pack reads `registered`.
 - **A pack domain linked out of the configuration root is read-only on every write.** A create into it is refused
   `422`, its `deletePack` `409 registration_conflict`, and a replace in it, even one that re-sends the stored pack,
   `500 pack_unreadable`. A version history that cannot be read answers `500 pack_unreadable` in four more places.
@@ -35,7 +36,7 @@ read `registrationState`; pair it with a service of `0.1.0-rc.8` or later. Test 
 `deletePackRelationship` for `200` in place of `204`; `deletePack` still answers `204`.
 
 The eighth release candidate, an interim candidate cut together with the service release candidate `0.1.0-rc.8`,
-which bundles it and the packs contract `0.1.0-rc.4`, unchanged since that release. It collects the 6 changes made
+which bundles it and the packs contract `0.1.0-rc.4`, unchanged since that release. It collects the 7 changes made
 since `0.2.0-rc.7`. The `### Breaking` below lists what breaks a consumer of `0.2.0-rc.7`. A client generated from
 `0.2.0-rc.8` needs a service of `0.1.0-rc.8` or later. Like `0.2.0-rc.7`, its release publishes the Java client
 `charter-client-0.2.0-rc.8.jar` with its sources and the Python client
@@ -62,6 +63,17 @@ since `0.2.0-rc.7`. The `### Breaking` below lists what breaks a consumer of `0.
   `pack-write-notices.feature` and the existing removal scenarios pin it.
 
 ### Changed
+
+- A whole-pack registration whose content equals the stored pack's, which answers `unchanged`, now records that
+  content as the baseline of its `pack_version` when the version history holds none (ADR-0093 decision 2: the
+  whole-pack registration heals as a write does). This is the case of a pack placed as files in the form a
+  registration stores, such as an Open Packs release archive unpacked into the pack domain, whose archive is then
+  registered. The pack then reads `registered` on `getPack`, the offering and the registration result, where it read
+  `unrecorded` until the service's first write. A dry run records nothing, and a version the history already holds keeps
+  its baseline. Placed files in another form (files a registration drops, or no stamped manifest) are not the stored
+  content, so their archive is no `unchanged` re-send and is still refused `409 pack_version_conflict` until a first
+  write records the baseline. A history that cannot be read is never read as empty: nothing is written, the re-send
+  still answers `unchanged`, and the state read refuses `500 pack_unreadable` as before. No shape changes.
 
 - The level a pack declares no longer decides access: no registration, write, removal or read is refused because a
   pack declares a level (ADR-0094; #773). Two level rules remain until S2: a replace may not change its declared level
