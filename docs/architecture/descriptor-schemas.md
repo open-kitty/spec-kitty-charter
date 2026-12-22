@@ -140,12 +140,20 @@ type from files the service retires (DIV-502). All three are closed
 [Descriptors](/architecture/descriptors/) explains the
 fields.
 
-> **Decided design:** [ADR-0050](/adr/0050-mission-types-and-lifecycles-as-declared-state-machines/) adds
-> explicit transitions, guards and the `lifecycle` kind to the mission type, and a `guard` kind implemented by
-> executable assets ([ADR-0054](/adr/0054-guards-are-enforced-checks-implemented-by-executable-assets/); the proposed
-> `gate` kind was not taken), and [ADR-0048](/adr/0048-pack-composition-and-the-named-packs-split/) renames
-> `missions/` to `mission_types/`. The diagram below draws that design, and the code does not do it yet. The
-> field list below it is the schema the service reads today.
+> **Decided design, mostly built:**
+>
+> - [ADR-0050](/adr/0050-mission-types-and-lifecycles-as-declared-state-machines/) adds explicit transitions and
+>   guards to the mission type, the `lifecycle` kind and a `guard` kind implemented by executable assets
+>   ([ADR-0054](/adr/0054-guards-are-enforced-checks-implemented-by-executable-assets/); the proposed `gate` kind was not
+>   taken).
+> - [ADR-0089](/adr/0089-the-mission-type-references-its-work-package-lifecycle/) has the mission type reference its
+>   work-package lifecycle and has steps declare their moves and completion.
+> - Built: the step transitions with guards, the lifecycle reference, the moves, the completion condition and the added
+>   guards.
+> - Not built: the action points (`on_enter`, `on_exit`, `on_transition`). The
+>   [ADR-0048](/adr/0048-pack-composition-and-the-named-packs-split/) rename of `missions/` to `mission_types/` is not
+>   built either.
+> - The field list below the diagram is the schema the service reads today.
 
 ![Mission type as a declared state machine](diagrams/descriptor-mission-type-lifecycle.svg)
 
@@ -160,10 +168,23 @@ The mission type as a declared state machine, as decided in ADR-0050 and ADR-005
 - `- path_conventions`: at least one of `workspace`, `tests`, `deliverables`, `documentation`,
   `data`
 - `- expected_output_artifacts`, `- references`: each `[1..]`
-- `+ steps`: `[1..]` steps, in run order; `- on_demand_steps`: `[1..]` steps
-- a step: `+ id` (the id grammar, at most 64 characters), `+ title`, `- description` (1 to 160 characters), `- role`
-  (`~ ^[a-z][a-z0-9]*(-[a-z0-9]+)*$`, at most 64 characters, never `generic`), `- prompt_path`, `- guidelines_path`, `- expected_input_artifacts`,
-  `- expected_output_artifacts`, `- references`
+- `- work_package_lifecycle`: `+ lifecycle` (`<id>` or `<pack>::lifecycle:<id>`), `- add_guards` `[1..]` of
+  `{+ transition: {+ from, + to}, + guard: [1..] guard entries}` (ADR-0089 decisions 1, 6 and 10). Absent means the
+  type has no work-package lifecycle; there is no default.
+- `+ steps`: `[1..]` steps, in run order unless a step declares its transitions; `- on_demand_steps`: `[1..]`
+  on-demand steps, the step's fields without `transitions`
+- a step: `+ id` (the id grammar, at most 64 characters, never `end`), `+ title`, `- description` (1 to 160
+  characters), `- role` (`~ ^[a-z][a-z0-9]*(-[a-z0-9]+)*$`, at most 64 characters, never `generic`), `- prompt_path`,
+  `- guidelines_path`, `- expected_input_artifacts`, `- expected_output_artifacts`, `- references`, and:
+  - `- transitions` `[1..]` of `{+ to (a step id or end), - event, - guard}` (ADR-0050 decisions 8 to 11). When
+    present, these are all of the step's outgoing transitions; when absent, the step goes to the next step, and the
+    last to `end`. No action.
+  - `- work_package_moves` `[1..]` of `{+ transition: {+ from, + to}}`, each once (ADR-0089 decision 4).
+  - `- completes_when` `{+ work_packages_in: [1..] states}` (ADR-0089 decision 5).
+
+  Moves and `completes_when` need the type's `work_package_lifecycle`, and must fit it: every state declared, and an
+  edge between the two states of a move or added guard. That fit is judged per pack, or at composition when the
+  lifecycle is another pack's.
 - an input: `+ artifact_key` (at most 255 characters), `+ path_pattern`, `- blocking` (only `true`)
 - an output: `+ artifact_key` (at most 255 characters), `+ artifact_class`, `+ path_pattern`, `- blocking`,
   `- template_path`

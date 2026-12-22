@@ -1,7 +1,10 @@
 @startuml descriptor-mission-type-lifecycle
 ' A mission type as a declared state machine, with the lifecycle, gate, step-enhancement and event-registry kinds around it.
 ' Decided design: ADR-0050 (mission types and lifecycles as declared state machines) and ADR-0051 (event registry, for emit),
-' accepted 2026-11-02; none of it is built yet. The charter declares the machine; the client runs it (ADR-0050 d1, d2).
+' accepted 2026-11-02, with ADR-0089 (accepted 2026-12-18): the mission type references its work-package lifecycle.
+' Built: step transitions with guards, the lifecycle and guard kinds, the lifecycle reference, moves, completes_when,
+' add_guards and an enhancement's add_lifecycle_guards. Not built: action points and emit, the gate kind (superseded by
+' guard, ADR-0054). The charter declares the machine; the client runs it (ADR-0050 d1, d2).
 ' Sources: ADR-0050 decisions 3-26 and its Open questions; ADR-0051 decisions 1-5, 9; ADR-0049 d4; ADR-0052 d9.
 ' Not drawn: a named-pack instance graph (built-in, foundation ...); most of it is open (ADR-0048 OQ1, OQ2, OQ3, OQ8).
 ' Pending: a yellow <<pending>> class or a [pending ADR-00xx OQn] suffix marks a part whose open question is not ruled.
@@ -11,7 +14,8 @@ title Mission type as a declared state machine — decided design (ADR-0050, ADR
 class MissionType <<mission_type kind>> {
   + id : string
   + steps : Step[1..]  (the first item is the start state; d11)
-  - on_demand_steps : Step[]  (global transitions; declare no transitions; d11)
+  - on_demand_steps : OnDemandStep[]  (global transitions; declare no transitions; d11)
+  - work_package_lifecycle : {lifecycle, add_guards?}  (ADR-0089 d1, d6; absent = none, no default)
   - terms : string[]  (term: URNs) <color:#8A6D00>[pending ADR-0050 OQ10: d26]</color>
   - rejects : RejectsRef[]  (ADR-0052 d9)
   --
@@ -21,13 +25,14 @@ class MissionType <<mission_type kind>> {
   requirement kinds written into the schema (d26) <color:#8A6D00>[pending ADR-0050 OQ10]</color>
 }
 class Step {
-  + id : string  (never `end`; d11) <color:#8A6D00>[pending ADR-0050 OQ1]</color>
+  + id : string  (never `end`; d11)
   - role, prompt, guidelines, expected_input_artifacts, ...  (ADR-0044, unchanged)
   - substeps : Substep[1..]  (a composite state; ADR-0077 d2)
-  - transitions : Transition[]  (absent = to the next step; the last goes to end; d9) <color:#8A6D00>[pending ADR-0050 OQ1]</color>
+  - transitions : Transition[]  (absent = to the next step; the last goes to end; d9; guards, no action)
   - on_enter : ActionPoint  (Moore-style; d15)
   - on_exit : ActionPoint  (Moore-style; d15)
-  - work_package_lifecycle : lifecycle-id <color:#8A6D00>[pending ADR-0050 OQ5: field name]</color>
+  - work_package_moves : {transition: {from, to}}[]  (ADR-0089 d4)
+  - completes_when : {work_packages_in}  (ADR-0089 d5)
   - terms : string[]  (term: URNs) <color:#8A6D00>[pending ADR-0050 OQ10: d26]</color>
   - rejects : RejectsRef[]  (ADR-0052 d9)
 }
@@ -88,7 +93,8 @@ class Lifecycle {
 }
 class StepEnhancement <<pending>> {
   + target : action:<type>/<step>  (d23)
-  adds only: guards on outgoing transitions, emit entries, prompt fragments (d22; ADR-0066)
+  adds only: prompt fragments (ADR-0066), add_lifecycle_guards (ADR-0089 d6; built),
+  guards on outgoing transitions and emit entries (d22; not built)
   mission_types/<type>/enhancements/<id>.step-enhancement.yaml <color:#8A6D00>[pending ADR-0050 OQ8]</color>
   sibling enhancements compose, a union (ruled 2026-11-08; ADR-0053 d21)
 }
@@ -100,14 +106,15 @@ MissionType *-- "1..*" Step : steps
 Step *-- "0..*" Substep : substeps
 Step *-- "0..*" Transition : transitions
 Transition ..> Step : to
-Transition ..> End : to (terminal) <color:#8A6D00>[pending ADR-0050 OQ1]</color>
+Transition ..> End : to (terminal)
 Step *-- "0..2" ActionPoint : on_enter, on_exit
 Transition *-- "0..1" ActionPoint : on_transition
 Transition *-- "*" GuardEntry : guard
 GuardEntry ..> Gate : gate <color:#8A6D00>[pending ADR-0050 OQ2]</color>
 ActionPoint *-- "*" EventRef : emit
 EventRef ..> EventRegistry : must resolve in the declaring pack or its\ndepends_on closure (ADR-0051 d9)
-Step ..> Lifecycle : work_package_lifecycle,\none instance per work package (d18)\n<color:#8A6D00>[pending ADR-0050 OQ4, OQ5]</color>
+MissionType ..> Lifecycle : work_package_lifecycle,\none instance per Work Package (ADR-0089 d1, d3)
+Step ..> Lifecycle : work_package_moves,\ncompletes_when (ADR-0089 d4, d5)
 Lifecycle ..> Gate : guard {gate, config}
 Lifecycle ..> EventRegistry : emit resolves
 MissionType ..> Term : terms\n<color:#8A6D00>[pending ADR-0050 OQ10]</color>

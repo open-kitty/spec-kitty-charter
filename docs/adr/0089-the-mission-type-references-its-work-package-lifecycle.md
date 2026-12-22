@@ -55,6 +55,33 @@ the table rows come with the schema work), and **restates** the target of the `a
 records carries an **Amendment 2026-12-17** under its Status that points here, in force since this record's acceptance
 on 2026-12-18; its original text stands.
 
+### Amendment 2026-12-22: built
+
+Decisions 1 to 7 and 10 are **built** by the lifecycle-provision Mission (`lifecycle-provision-01MAE74A`,
+[#845](https://github.com/open-kitty/spec-kitty-charter/pull/845); Operation Crossroads, Undertaking I). Decision 11,
+the read, is in progress there. The decision text stands. The build settles the following points that the decisions
+left to the schema and contract work.
+
+- **Field names.** `work_package_lifecycle {lifecycle, add_guards?}`, `work_package_moves` and
+  `completes_when {work_packages_in}` are taken as proposed. A step enhancement's field keeps the name
+  `add_lifecycle_guards`, which [ADR-0066](/adr/0066-a-step-enhancement-may-contribute-prompt-fragments/)'s annotation
+  left to [#434](https://github.com/open-kitty/spec-kitty-charter/issues/434). An enhancement must add prompt
+  fragments, lifecycle guards or both.
+- **On-demand steps.** They may declare `work_package_moves` and `completes_when`. They declare no transitions (ADR-0050
+  decision 11), and the schema says so through an on-demand step definition without `transitions`.
+- **Where the decision 7 refusals are judged.**
+  - When the lifecycle and guards are in the referring pack, in the pack's reference closure, as `artifact_schema_error`.
+  - When a reference is pack-qualified (decision 10), at composition through the writer's `depends_on` closure. An
+    unresolved reference is `pack_reference_pack_missing` or `pack_reference_artifact_missing`. A fault of fit is
+    `pack_unreadable`, with the same `artifact_schema_error` violation and wording.
+  - A bare lifecycle or guard id names the referring artifact's own pack.
+  - A guard's `implemented_by` asset stays in the guard's own pack (ADR-0054 decision 11).
+- **A guard stands once per source and edge**: once in the lifecycle's own entries on a transition, once in the
+  mission type's `add_guards` for an edge, and once in one enhancement's entries for an edge, as a lifecycle already
+  required for its own transitions. Entries from different sources may name the same guard.
+- **Not built:** the terminal-state outcome of decision 12. It waits for the Architect's design, on the open
+  question 3 this record names.
+
 ## Context
 
 - **The direction is settled elsewhere and is not reopened here.**

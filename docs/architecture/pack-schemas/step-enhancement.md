@@ -23,10 +23,13 @@ The file names no target. The enhancing pack's graph documents carry the one `en
 |---|---|
 | `schema_version` | The string `"1.0"`. |
 | `id` | The enhancement's stable identity, equal to its file stem; at most 64 characters. |
-| `prompt_fragments` | One entry per slot: `slot` (`<namespace>:<name>`) and `path` (the companion `<stem>.prompt-fragment.md` beside this file). At least one entry. |
+| `prompt_fragments` | One entry per slot: `slot` (`<namespace>:<name>`) and `path` (the companion `<stem>.prompt-fragment.md` beside this file). At least one entry when present. |
+| `add_lifecycle_guards` | Guards added to edges of the lifecycle the target step's mission type references: `{transition: {from, to}, guard: [guard entries]}`. They apply to the whole mission type and are add-only ([ADR-0089](/adr/0089-the-mission-type-references-its-work-package-lifecycle/) decision 6). At least one entry when present. |
 
-The shape has no target, range, anchor, position or priority field. Guard and emit additions are fields too, not edges
-(`add_guards`, `add_lifecycle_guards` and `emits`), but they are not in this shape yet: they will be built under
+An enhancement adds `prompt_fragments`, `add_lifecycle_guards` or both.
+
+The shape has no target, range, anchor, position or priority field. The other guard and emit additions, `add_guards`
+on the step's own transitions and `emits`, are fields too, not edges. They are not in this shape yet and remain with
 [#434](https://github.com/open-kitty/spec-kitty-charter/issues/434) ([ADR-0066 annotation of 2026-11-09](/adr/0066-a-step-enhancement-may-contribute-prompt-fragments/#annotation-2026-11-09-guards-and-emits-are-fields-d6)).
 
 ## Layout
@@ -46,7 +49,8 @@ judged only when it is validated or registered, not on a read. The full rules, m
 |---|---|
 | `id` differs from the file stem; a `slot` breaks `<namespace>:<name>`; `prompt_fragments: []` | A schema violation. |
 | A slot named twice; a companion missing, shared by two entries or named by none (an orphan) | `prompt_fragment_invalid`. |
-| No `prompt_fragments` key | `prompt_fragment_invalid`. |
+| Neither `prompt_fragments` nor `add_lifecycle_guards` | `prompt_fragment_invalid`. |
+| `add_lifecycle_guards` whose target step's mission type has no `work_package_lifecycle`, or that addresses no edge of that lifecycle; a guard it names that does not resolve in the enhancing pack's closure | Judged when the enhancement and its target are composed. A guard of another pack outside `depends_on` is `pack_reference_pack_missing`, and one the named pack does not hold is `pack_reference_artifact_missing`. Any other fault is `pack_unreadable` with an `artifact_schema_error` violation at the enhancement. |
 | Not exactly one `enhances` edge to an `action:<type>/<step>`; any `overrides` edge from the enhancement; a `<type>` directory that differs from the edge's type | `prompt_fragment_invalid`. |
 | The id repeated across type directories | `prompt_fragment_invalid` at the second file in path order, which is withheld from the pack. |
 | A fragment that holds a slot marker | `prompt_fragment_invalid` at the fragment. |
