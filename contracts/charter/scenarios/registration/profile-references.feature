@@ -19,6 +19,7 @@ Feature: An agent profile's references are judged at registration
     Given registration is switched on
     And the archive "base" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -35,6 +36,7 @@ Feature: An agent profile's references are judged at registration
       """
     And the archive "derived" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943P
       pack_version: 1.0.0
       parent_pack: null
@@ -123,6 +125,7 @@ Feature: An agent profile's references are judged at registration
       """
     And the archive "base-without" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.1.0
       parent_pack: null

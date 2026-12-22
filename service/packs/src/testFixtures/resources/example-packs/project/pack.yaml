@@ -1,6 +1,6 @@
 # Example project pack (ADR-0070): depends on org-base and org-alt, overrides an open artifact, names built-in's locked
 # generic profile as its fallback through the closure (ADR-0068 decision 2), and pins a role in its policy (ADR-0030).
-schema_version: "1.0"
+schema_version: "2.0"
 pack_id: 01M74H0000000000000000PRJ1
 pack_version: 1.0.0
 parent_pack: null
@@ -20,3 +20,4 @@ requires_core: ">=4.0,<5"
 overrides:
   - artifact: styleguide:reasons-canvas-writing
     member: 01M6Y9ACNAAD96XPNQS0XWP2FF
+    version: 1.0.0

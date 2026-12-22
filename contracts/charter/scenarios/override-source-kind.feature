@@ -26,6 +26,7 @@ Feature: An overrides edge comes from an activatable artifact
     Given registration is switched on
     And the archive "obase" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000QB
       pack_version: 1.0.0
       parent_pack: null
@@ -42,6 +43,7 @@ Feature: An overrides edge comes from an activatable artifact
       """
     And the archive "ovr" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000QV
       pack_version: 1.0.0
       parent_pack: null
@@ -173,6 +175,7 @@ Feature: An overrides edge comes from an activatable artifact
   Scenario: putPackRelationship of an overrides edge from a template is refused and nothing is written
     Given the org pack "pbase" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PB
       pack_version: 1.0.0
       parent_pack: null
@@ -189,6 +192,7 @@ Feature: An overrides edge comes from an activatable artifact
       """
     And the org pack "povr" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PV
       pack_version: 1.0.0
       parent_pack: null
@@ -231,6 +235,7 @@ Feature: An overrides edge comes from an activatable artifact
   Scenario: putPackRelationship of the same overrides edge from a directive is registered
     Given the org pack "pbase" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PB
       pack_version: 1.0.0
       parent_pack: null
@@ -247,6 +252,7 @@ Feature: An overrides edge comes from an activatable artifact
       """
     And the org pack "povr" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PV
       pack_version: 1.0.0
       parent_pack: null
@@ -285,6 +291,7 @@ Feature: An overrides edge comes from an activatable artifact
   Scenario: A closure holding a pack with an overrides edge from a template is unreadable and names the graph document
     Given the org pack "pbase" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PB
       pack_version: 1.0.0
       parent_pack: null
@@ -301,6 +308,7 @@ Feature: An overrides edge comes from an activatable artifact
       """
     And the org pack "povr" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PV
       pack_version: 1.0.0
       parent_pack: null
@@ -341,6 +349,7 @@ Feature: An overrides edge comes from an activatable artifact
   Scenario: The positive control: the same closure with the overrides edge from the directive is read
     Given the org pack "pbase" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PB
       pack_version: 1.0.0
       parent_pack: null
@@ -357,6 +366,7 @@ Feature: An overrides edge comes from an activatable artifact
       """
     And the org pack "povr" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PV
       pack_version: 1.0.0
       parent_pack: null

@@ -6,7 +6,6 @@ import ai.speckitty.charter.api.model.ArtifactReference;
 import ai.speckitty.charter.api.model.PackRegistration;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.packs.application.PackRegistrationService.Outcome;
 import ai.speckitty.charter.packs.application.PackRegistrationService.RegistrationOutcome;
 import ai.speckitty.charter.packs.application.PackRegistrations;
@@ -46,7 +45,7 @@ class PackRegistrationMapperNoticesTest {
                                 "1.0.0",
                                 Optional.empty(),
                                 "acme",
-                                Optional.of(PackLevel.ORG),
+                                Optional.of("org"),
                                 Optional.empty()),
                         PackRevision.compute(List.of("x")),
                         notices,

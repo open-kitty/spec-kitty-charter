@@ -17,6 +17,7 @@ Feature: A registration names every fault of its closure in one refusal
     Given registration is switched on
     And the archive "acme" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -58,6 +59,7 @@ Feature: A registration names every fault of its closure in one refusal
       """
     And the archive "derived" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943P
       pack_version: 1.0.0
       parent_pack: null
@@ -149,6 +151,7 @@ Feature: A registration names every fault of its closure in one refusal
     Given the archive "fallback" is a copy of the archive "derived"
     And the archive "fallback" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943P
       pack_version: 1.0.0
       parent_pack: null
@@ -214,6 +217,7 @@ Feature: A registration names every fault of its closure in one refusal
     Given the archive "unknown" is a copy of the archive "derived"
     And the archive "unknown" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943P
       pack_version: 1.0.0
       parent_pack: null
@@ -282,6 +286,7 @@ Feature: A registration names every fault of its closure in one refusal
   Scenario: An overrides edge that the layer merge re-points to its own source is refused self_override, as the reads refuse it
     Given the archive "proj" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
@@ -327,6 +332,7 @@ Feature: A registration names every fault of its closure in one refusal
   Scenario: A pack whose closure declares a fallback profile and a re-pointed self-override is refused 422 self_override
     Given the archive "falling-back" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
@@ -384,6 +390,7 @@ Feature: A registration names every fault of its closure in one refusal
   Scenario: A pack that locks an artifact a later level replaces is refused override_not_permitted for the replacing pack's closure
     Given the archive "proj" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
@@ -404,6 +411,7 @@ Feature: A registration names every fault of its closure in one refusal
     And the archive "acme-locking" is a copy of the archive "acme"
     And the archive "acme-locking" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.1.0
       parent_pack: null
@@ -441,6 +449,7 @@ Feature: A registration names every fault of its closure in one refusal
   Scenario: Another pack's requires edge at a mission type to an action that is no step of it is refused pack_reference_artifact_missing
     Given the archive "rxbase" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7B19K0000000000000RXB01
       pack_version: 1.0.0
       parent_pack: null
@@ -475,6 +484,7 @@ Feature: A registration names every fault of its closure in one refusal
       """
     And the archive "rxext" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7B19K0000000000000RXE01
       pack_version: 1.0.0
       parent_pack: null
@@ -521,6 +531,7 @@ Feature: A registration names every fault of its closure in one refusal
   Scenario: A pack that breaks a relation rule and an edge-index rule is refused for the relation fault alone
     Given the archive "proj" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null

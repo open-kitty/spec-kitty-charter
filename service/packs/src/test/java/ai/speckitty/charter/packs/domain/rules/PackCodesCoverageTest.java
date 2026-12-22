@@ -76,7 +76,7 @@ class PackCodesCoverageTest {
     }
 
     private static final String DESCRIPTOR =
-            "pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n";
+            "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n";
 
     /** A change written onto a pack directory. */
     @FunctionalInterface
@@ -115,14 +115,19 @@ class PackCodesCoverageTest {
                         "prompt_slot_malformed",
                         PackCodes.PROMPT_SLOT_MALFORMED,
                         pack -> promptOf(pack, "# Plan\n\n<!-- spdd:reasons-block:start -->\n")),
-                bare("prompt_slot_not_empty (violation, schema_version 1.0)", PackCodes.PROMPT_SLOT_NOT_EMPTY, pack -> {
-                    write(pack, "pack.yaml", DESCRIPTOR + "schema_version: '1.0'\n");
-                    promptOf(pack, FILLED);
-                }),
                 bare(
-                        "prompt_slot_not_empty (warning, unversioned)",
+                        "prompt_slot_not_empty (violation, schema_version 2.0)",
+                        PackCodes.PROMPT_SLOT_NOT_EMPTY,
+                        pack -> promptOf(pack, FILLED)),
+                // Every descriptor that reads is version 2.0 (ADR-0095): the warning is left only beside a descriptor
+                // the read refused.
+                bare(
+                        "prompt_slot_not_empty (warning, unreadable descriptor)",
                         PackCodes.PROMPT_SLOT_NOT_EMPTY_WARNING,
-                        pack -> promptOf(pack, FILLED)));
+                        pack -> {
+                            write(pack, "pack.yaml", "pack_id: [\n");
+                            promptOf(pack, FILLED);
+                        }));
     }
 
     /** The prompt fragment and the graph's endpoint codes. */
@@ -670,7 +675,7 @@ class PackCodesCoverageTest {
                 "1.0.0",
                 Optional.empty(),
                 name,
-                Optional.of(level),
+                Optional.of(level.token()),
                 Optional.empty(),
                 PackPaths.none(),
                 dependencies);
@@ -684,7 +689,8 @@ class PackCodesCoverageTest {
     private static PackUnderResolution extending(String id, String name, PackLevel level, String parent) {
         return new PackUnderResolution(
                 configured(id, level),
-                new PackDescriptor(id, "1.0.0", Optional.of(parent), name, Optional.of(level), Optional.empty()));
+                new PackDescriptor(
+                        id, "1.0.0", Optional.of(parent), name, Optional.of(level.token()), Optional.empty()));
     }
 
     private static PackUnderResolution refining(String id, String name, PackLevel level) {

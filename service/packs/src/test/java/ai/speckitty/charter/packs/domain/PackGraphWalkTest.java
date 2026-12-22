@@ -52,7 +52,7 @@ class PackGraphWalkTest {
                         "1.0.0",
                         parent,
                         "pack-" + id,
-                        Optional.of(PackLevel.ORG),
+                        Optional.of("org"),
                         Optional.empty(),
                         PackPaths.none(),
                         List.of(dependsOn).stream()

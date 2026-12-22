@@ -1,5 +1,5 @@
 # TEST FIXTURE for Open Book Workstream C, scenario 5: not Open-Packs content. An independently published offering.
-schema_version: "1.0"
+schema_version: "2.0"
 pack_id: 01M9C0BC00000000000000AAA1
 pack_version: 1.0.0
 parent_pack: null

@@ -205,7 +205,7 @@ class ClosureImpactCheckTest {
     private static final String MEMBER_ID = PackRegistrationServiceTest.ulid('S');
 
     private static String settles(String member) {
-        return "overrides:\n  - artifact: directive:SHARED_ONE\n    member: " + member + "\n";
+        return "overrides:\n  - artifact: directive:SHARED_ONE\n    member: " + member + "\n    version: 1.0.0\n";
     }
 
     /** The two siblings installed, contesting {@code directive:SHARED_ONE}, and one activation over {@code roots}. */

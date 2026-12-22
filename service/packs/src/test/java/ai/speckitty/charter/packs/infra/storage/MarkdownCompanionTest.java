@@ -59,6 +59,7 @@ class MarkdownCompanionTest {
     private static final String PACK = "built-in";
     private static final PackDirectory PACK_DIRECTORY = new PackDirectory(PACK);
     private static final String PACK_YAML = """
+            schema_version: "2.0"
             pack_id: 01ARWG13C000000000000000FG
             pack_version: 1.0.0
             name: built-in

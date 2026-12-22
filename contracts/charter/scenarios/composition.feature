@@ -17,6 +17,7 @@ Feature: The compose resolves the configured packs' dependency graph
     resolved edges, in the descriptor's declared order.
     Given the org pack "apex" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -25,6 +26,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "left" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 2.0.0
       parent_pack: null
@@ -36,6 +38,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "right" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 3.0.0
       parent_pack: null
@@ -47,6 +50,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "top" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943V
       pack_version: 4.0.0
       parent_pack: null
@@ -80,6 +84,7 @@ Feature: The compose resolves the configured packs' dependency graph
     byte-level ratchet is WP04's).
     Given the built-in pack "core" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -110,6 +115,7 @@ Feature: The compose resolves the configured packs' dependency graph
     the pack named is the first in the stable order that still has outstanding dependencies.
     Given the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -121,6 +127,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "beta" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -144,6 +151,7 @@ Feature: The compose resolves the configured packs' dependency graph
     Alpha depends on an id no configured pack declares; the refusal names alpha and the missing id.
     Given the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -170,6 +178,7 @@ Feature: The compose resolves the configured packs' dependency graph
     the scenario below: the same descriptor with its dependency configured is served.
     Given the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -208,6 +217,7 @@ Feature: The compose resolves the configured packs' dependency graph
     range and the version that satisfied it.
     Given the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -219,6 +229,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "beta" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -241,6 +252,7 @@ Feature: The compose resolves the configured packs' dependency graph
     control is the diamond above, whose two ranges on apex overlap.
     Given the org pack "apex" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -249,6 +261,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "left" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -260,6 +273,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "right" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
@@ -298,6 +312,7 @@ Feature: The compose resolves the configured packs' dependency graph
     composition code. The control is the scenario above that resolves a declared dependency in range.
     Given the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -309,6 +324,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "beta" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -327,6 +343,7 @@ Feature: The compose resolves the configured packs' dependency graph
     out-of-range, never an unknown dependency.
     Given the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -338,6 +355,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "beta" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.9.0
       parent_pack: null
@@ -362,6 +380,7 @@ Feature: The compose resolves the configured packs' dependency graph
     and the resolved edge reports the satisfying version.
     Given the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -373,6 +392,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "beta" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.9.0
       parent_pack: null
@@ -389,6 +409,7 @@ Feature: The compose resolves the configured packs' dependency graph
     parent id it declared.
     Given the org pack "orphan" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: 01M4P01D5TWB5FKZGNNQG3943X
@@ -412,6 +433,7 @@ Feature: The compose resolves the configured packs' dependency graph
     served after root although it is configured before it.
     Given the org pack "root" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -420,6 +442,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "child" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: 01M4P01D5TWB5FKZGNNQG3943R
@@ -435,6 +458,7 @@ Feature: The compose resolves the configured packs' dependency graph
     The parent_pack is a cycle edge as a dependency is (the operator ruling of 2026-11-06).
     Given the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: 01M4P01D5TWB5FKZGNNQG3943S
@@ -443,6 +467,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "beta" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: 01M4P01D5TWB5FKZGNNQG3943R
@@ -460,6 +485,7 @@ Feature: The compose resolves the configured packs' dependency graph
   Scenario: A pack naming itself as its parent_pack refuses the compose as a cycle
     Given the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: 01M4P01D5TWB5FKZGNNQG3943R
@@ -481,6 +507,7 @@ Feature: The compose resolves the configured packs' dependency graph
     the resolver agree), and the same-level case is proven by the cycle and diamond scenarios above.
     Given the org pack "house" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -492,6 +519,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the project pack "team" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943W
       pack_version: 1.0.0
       parent_pack: null
@@ -516,6 +544,7 @@ Feature: The compose resolves the configured packs' dependency graph
     pointing from the project pack onto the org pack, one level nearer built-in. The org pack is answered first.
     Given the org pack "house" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -524,6 +553,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the project pack "team" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943W
       pack_version: 1.0.0
       parent_pack: null
@@ -544,6 +574,7 @@ Feature: The compose resolves the configured packs' dependency graph
     that resolves an org child under an org parent.
     Given the org pack "child" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: 01M4P01D5TWB5FKZGNNQG3943W
@@ -552,6 +583,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the project pack "team" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943W
       pack_version: 1.0.0
       parent_pack: null
@@ -576,6 +608,7 @@ Feature: The compose resolves the configured packs' dependency graph
     never ambiguous. The refusal names the second pack in the stable order and both pack ids.
     Given the org pack "one" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -584,6 +617,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "two" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -613,6 +647,7 @@ Feature: The compose resolves the configured packs' dependency graph
     declaring the same id is a misconfiguration, and the refusal names the id.
     Given the org pack "one" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -621,6 +656,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "two" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -646,6 +682,7 @@ Feature: The compose resolves the configured packs' dependency graph
     declares no depends_on is served with dependsOn [] (offering.feature's ordering scenario).
     Given the org pack "one" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -654,6 +691,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "two" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -672,6 +710,7 @@ Feature: The compose resolves the configured packs' dependency graph
     and the artifact.
     Given the org pack "left" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -704,6 +743,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "right" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -759,6 +799,7 @@ Feature: The compose resolves the configured packs' dependency graph
     served, the members before the distribution pack.
     Given the org pack "left" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -791,6 +832,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "right" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -823,6 +865,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "settler" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
@@ -836,6 +879,7 @@ Feature: The compose resolves the configured packs' dependency graph
       overrides:
       - artifact: directive:software-dev/test-first
         member: 01M4P01D5TWB5FKZGNNQG3943R
+        version: 1.0.0
       """
     When I GET "/offering"
     Then the response status is 200
@@ -848,6 +892,7 @@ Feature: The compose resolves the configured packs' dependency graph
     compose is refused, naming both packs and the artifact, as for two siblings changing one artifact.
     Given the org pack "left" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -864,6 +909,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "right" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -905,6 +951,7 @@ Feature: The compose resolves the configured packs' dependency graph
     The distribution-pack control is the scenario above that settles the contest.
     Given the org pack "left" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -921,6 +968,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "right" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -937,6 +985,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "member" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943V
       pack_version: 1.0.0
       parent_pack: null
@@ -945,9 +994,11 @@ Feature: The compose resolves the configured packs' dependency graph
       overrides:
       - artifact: directive:SHARE
         member: 01M4P01D5TWB5FKZGNNQG3943R
+        version: 1.0.0
       """
     And the org pack "dist" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
@@ -977,6 +1028,7 @@ Feature: The compose resolves the configured packs' dependency graph
     names left first, as the declaring pack.
     Given the org pack "left" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -985,6 +1037,7 @@ Feature: The compose resolves the configured packs' dependency graph
       overrides:
       - artifact: directive:SHARE
         member: 01M4P01D5TWB5FKZGNNQG3943R
+        version: 1.0.0
       """
     And the org pack "left" with the file "directives/SHARE.directive.yaml":
       """
@@ -996,6 +1049,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "right" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -1028,6 +1082,7 @@ Feature: The compose resolves the configured packs' dependency graph
     pack_sibling_conflict naming both first.
     Given the org pack "left" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1044,6 +1099,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "right" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -1060,6 +1116,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "dist" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
@@ -1073,9 +1130,11 @@ Feature: The compose resolves the configured packs' dependency graph
       overrides:
       - artifact: directive:SHARE
         member: 01M4P01D5TWB5FKZGNNQG3943R
+        version: 1.0.0
       """
     And the org pack "other" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943W
       pack_version: 1.0.0
       parent_pack: null
@@ -1089,6 +1148,7 @@ Feature: The compose resolves the configured packs' dependency graph
       overrides:
       - artifact: directive:SHARE
         member: 01M4P01D5TWB5FKZGNNQG3943R
+        version: 1.0.0
       """
     When I GET "/offering"
     Then the response status is 200
@@ -1145,6 +1205,7 @@ Feature: The compose resolves the configured packs' dependency graph
     served, the org pack first.
     Given the org pack "house" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1161,6 +1222,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the project pack "team" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -1186,6 +1248,7 @@ Feature: The compose resolves the configured packs' dependency graph
     one artifact are. The pack named first is the second contestant in the stable order.
     Given the org pack "left" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1211,6 +1274,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "right" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -1253,6 +1317,7 @@ Feature: The compose resolves the configured packs' dependency graph
     takes the place of the parent's. Both packs are served, the parent first.
     Given the org pack "parent" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1278,6 +1343,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "child" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: 01M4P01D5TWB5FKZGNNQG3943R
@@ -1311,6 +1377,7 @@ Feature: The compose resolves the configured packs' dependency graph
     and ADR-0059 D3, not a contest. Both packs are served, the org pack first.
     Given the org pack "house" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1336,6 +1403,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the project pack "team" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -1370,6 +1438,7 @@ Feature: The compose resolves the configured packs' dependency graph
     activation's closure read (#360) lists beta, which alpha depends on, then alpha, and not gamma.
     Given the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1381,6 +1450,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "beta" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -1389,6 +1459,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "gamma" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
@@ -1409,6 +1480,7 @@ Feature: The compose resolves the configured packs' dependency graph
     pack, rather than resolving by load order.
     Given the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1417,6 +1489,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "beta" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -1468,6 +1541,7 @@ Feature: The compose resolves the configured packs' dependency graph
     alpha may not rely on it: the compose is refused, naming beta.
     Given the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1476,6 +1550,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "beta" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -1529,6 +1604,7 @@ Feature: The compose resolves the configured packs' dependency graph
     no violations and the plain detail.
     Given the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1537,6 +1613,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "beta" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -1590,6 +1667,7 @@ Feature: The compose resolves the configured packs' dependency graph
     reference beta-pack::directive:SHARE is inside its closure and the compose is served, beta before alpha.
     Given the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1601,6 +1679,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "beta" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -1639,6 +1718,7 @@ Feature: The compose resolves the configured packs' dependency graph
     refused, naming alpha, the pack that wrote the reference, then beta, the pack that does not hold it.
     Given the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1650,6 +1730,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "beta" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -1693,6 +1774,7 @@ Feature: The compose resolves the configured packs' dependency graph
     which is external.
     Given the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1704,6 +1786,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "beta" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -1712,6 +1795,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "gamma" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
@@ -1769,6 +1853,7 @@ Feature: The compose resolves the configured packs' dependency graph
     read is asked for must exist, exactly as for the pack-scoped read.
     Given the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1780,6 +1865,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "beta" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -1833,6 +1919,7 @@ Feature: The compose resolves the configured packs' dependency graph
     id: legal (R2), not a self-loop, and it resolves to beta.
     Given the org pack "beta" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -1841,6 +1928,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the project pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1906,6 +1994,7 @@ Feature: The compose resolves the configured packs' dependency graph
     of the same directive still answers.
     Given the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1944,6 +2033,7 @@ Feature: The compose resolves the configured packs' dependency graph
     SHARE bare, and only beta holds it. A graph edge is the one carrier of a reference (ADR-0064).
     Given the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1952,6 +2042,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "beta" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -2005,6 +2096,7 @@ Feature: The compose resolves the configured packs' dependency graph
     pack-qualified, and alpha declares depends_on beta, so the compose is served, beta before alpha.
     Given the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -2016,6 +2108,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "beta" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -2061,6 +2154,7 @@ Feature: The compose resolves the configured packs' dependency graph
     reports, and the others are still served.
     Given the org pack "u" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -2077,6 +2171,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "v1" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -2093,6 +2188,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "v3" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
@@ -2132,6 +2228,7 @@ Feature: The compose resolves the configured packs' dependency graph
     Then the response status is 201
     Given the org pack "w" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943V
       pack_version: 1.0.0
       parent_pack: null
@@ -2169,6 +2266,7 @@ Feature: The compose resolves the configured packs' dependency graph
     current, so the repeated write is judged again rather than answered 412.
     Given the org pack "u" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -2193,6 +2291,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "v1" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -2209,6 +2308,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "v3" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
@@ -2225,6 +2325,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
     And the org pack "w" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943V
       pack_version: 1.0.0
       parent_pack: null

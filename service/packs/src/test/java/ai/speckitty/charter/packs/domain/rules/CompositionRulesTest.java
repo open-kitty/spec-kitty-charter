@@ -544,7 +544,7 @@ class CompositionRulesTest {
                             "1.0.0",
                             Optional.of(ordered("BASE")),
                             "dependent",
-                            Optional.of(PackLevel.ORG),
+                            Optional.of("org"),
                             Optional.empty(),
                             PackPaths.none(),
                             List.of(
@@ -881,8 +881,9 @@ class CompositionRulesTest {
         }
 
         // A14 (FR-035, DM-01M6RA92BS6GGCYTRCFQDYYY5S, rule C15): a settlement names exactly one winner. One descriptor
-        // cannot name two (it is refused as it is read), and the overrides edges of the compose naming two contestants
-        // answer the conflict; exactly one winner settles the contest.
+        // cannot settle one artifact for one member twice (design section 3, step 2: it is refused as it is read), and
+        // the overrides edges of the compose naming two contestants answer the conflict; exactly one winner settles
+        // the contest.
         @Test
         @DisplayName("A14: a settlement naming two winners conflicts, and exactly one winner settles the contest")
         void aSettlementNamingTwoWinners() {
@@ -891,14 +892,14 @@ class CompositionRulesTest {
                             "1.0.0",
                             Optional.empty(),
                             "distribution",
-                            Optional.of(PackLevel.ORG),
+                            Optional.of("org"),
                             Optional.empty(),
                             PackPaths.none(),
                             List.of(),
                             List.of(
-                                    new PackOverride(DIRECTIVE, ordered("LEFT")),
-                                    new PackOverride(DIRECTIVE, ordered("RIGHT")))))
-                    .as("one descriptor naming two winners of one artifact")
+                                    new PackOverride.Settlement(DIRECTIVE, ordered("LEFT"), "1.0.0"),
+                                    new PackOverride.Settlement(DIRECTIVE, ordered("LEFT"), "1.1.0"))))
+                    .as("one descriptor settling one artifact for one member twice")
                     .isInstanceOf(IllegalArgumentException.class);
             PackUnderResolution left = refining(ordered("LEFT"), "left", PackLevel.ORG, DIRECTIVE);
             PackUnderResolution right = refining(ordered("RIGHT"), "right", PackLevel.ORG, DIRECTIVE);
@@ -1100,13 +1101,13 @@ class CompositionRulesTest {
                             "1.0.0",
                             Optional.empty(),
                             "project",
-                            Optional.of(PackLevel.PROJECT),
+                            Optional.of("project"),
                             Optional.empty(),
                             PackPaths.none(),
                             List.of(
                                     new PackDependency(ordered("LEFT"), ">=1.0"),
                                     new PackDependency(ordered("RIGHT"), ">=1.0")),
-                            List.of(new PackOverride(DIRECTIVE, ordered("LEFT")))));
+                            List.of(new PackOverride.Settlement(DIRECTIVE, ordered("LEFT"), "1.0.0"))));
             PackUnderResolution orgDistribution = settling(
                     ordered("DSTR"), "distribution", DIRECTIVE, ordered("RIGHT"), ordered("LEFT"), ordered("RIGHT"));
 
@@ -1129,11 +1130,11 @@ class CompositionRulesTest {
                             "1.0.0",
                             Optional.of(ordered("LEFT")),
                             "distribution",
-                            Optional.of(PackLevel.ORG),
+                            Optional.of("org"),
                             Optional.empty(),
                             PackPaths.none(),
                             depends(ordered("RIGHT"), ">=1.0"),
-                            List.of(new PackOverride(DIRECTIVE, ordered("RIGHT")))));
+                            List.of(new PackOverride.Settlement(DIRECTIVE, ordered("RIGHT"), "1.0.0"))));
             PackUnderResolution distribution = settling(
                     ordered("DSTR"), "distribution", DIRECTIVE, ordered("LEFT"), ordered("LEFT"), ordered("RIGHT"));
             PackUnderResolution child = extending(ordered("CHLD"), "child", PackLevel.ORG, ordered("DSTR"));
@@ -1442,7 +1443,7 @@ class CompositionRulesTest {
                 version,
                 Optional.empty(),
                 name,
-                Optional.of(level),
+                Optional.of(level.token()),
                 Optional.empty(),
                 PackPaths.none(),
                 dependencies);
@@ -1460,7 +1461,8 @@ class CompositionRulesTest {
     private static PackUnderResolution extending(String id, String name, PackLevel level, String parent) {
         return new PackUnderResolution(
                 configured(id, level),
-                new PackDescriptor(id, "1.0.0", Optional.of(parent), name, Optional.of(level), Optional.empty()));
+                new PackDescriptor(
+                        id, "1.0.0", Optional.of(parent), name, Optional.of(level.token()), Optional.empty()));
     }
 
     private static PackUnderResolution refining(String id, String name, PackLevel level, String artifact) {
@@ -1482,13 +1484,13 @@ class CompositionRulesTest {
                         "1.0.0",
                         Optional.empty(),
                         name,
-                        Optional.of(PackLevel.ORG),
+                        Optional.of("org"),
                         Optional.empty(),
                         PackPaths.none(),
                         Arrays.stream(members)
                                 .map(dependency -> new PackDependency(dependency, ">=1.0"))
                                 .toList(),
-                        List.of(new PackOverride(artifact, member))));
+                        List.of(new PackOverride.Settlement(artifact, member, "1.0.0"))));
     }
 
     /** A sibling that changes {@code artifact} and settles a contest over it, depending on {@code members}. */
@@ -1502,8 +1504,7 @@ class CompositionRulesTest {
     private static PackUnderResolution configuredAs(String configuredId, String packId, String name) {
         return new PackUnderResolution(
                 configured(configuredId, PackLevel.ORG),
-                new PackDescriptor(
-                        packId, "1.0.0", Optional.empty(), name, Optional.of(PackLevel.ORG), Optional.empty()));
+                new PackDescriptor(packId, "1.0.0", Optional.empty(), name, Optional.of("org"), Optional.empty()));
     }
 
     /** Each pack's facts with the presets of the given ids, by the pack's descriptor id; no item, so no item fault. */

@@ -40,7 +40,7 @@ class PromptSlotRulesTest {
 
     private static final String EMPTY = "# Plan\n\n<!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->\n";
 
-    private static FileRead<PackDescriptor> declaring(Optional<String> schemaVersion) {
+    private static FileRead<PackDescriptor> declaring(String schemaVersion) {
         return new FileRead.Read<>(
                 "pack.yaml",
                 new PackDescriptor(
@@ -48,7 +48,7 @@ class PromptSlotRulesTest {
                         "1.0.0",
                         Optional.empty(),
                         "qa",
-                        Optional.of(PackLevel.ORG),
+                        Optional.of("org"),
                         Optional.empty(),
                         PackPaths.none(),
                         List.of(),
@@ -74,9 +74,11 @@ class PromptSlotRulesTest {
         return new PromptSlotFacts(file, PromptSlots.parse(text));
     }
 
-    private static final FileRead<PackDescriptor> VERSIONED = declaring(Optional.of("1.0"));
+    private static final FileRead<PackDescriptor> VERSIONED = declaring(PackDescriptor.SCHEMA_VERSION);
 
-    private static final FileRead<PackDescriptor> UNVERSIONED = declaring(Optional.empty());
+    /** A descriptor the read refused: the one source of the warning, since every read descriptor is version 2.0. */
+    private static final FileRead<PackDescriptor> UNVERSIONED =
+            new FileRead.Unreadable<>("pack.yaml", new ParseFailure("pack.yaml", "not YAML"), List.of());
 
     @Test
     @DisplayName("a malformed marker is one prompt_slot_malformed at the prompt, naming its line, whatever the version")
@@ -98,7 +100,8 @@ class PromptSlotRulesTest {
 
     @Test
     @DisplayName(
-            "a slot with text is the violation under schema_version 1.0, and the warning of the same token without")
+            "a slot with text is the violation under schema_version 2.0, and the warning of the same token when the"
+                    + " descriptor could not be read")
     void aSlotWithTextFollowsTheVersionGate() {
         Reason violation = PromptSlotRules.SLOTS
                 .apply(prompts(VERSIONED, prompt(PLAN, FILLED)))
@@ -118,14 +121,12 @@ class PromptSlotRulesTest {
     }
 
     @Test
-    @DisplayName("only schema_version 1.0 is versioned; another version, or a descriptor the read refused, warns")
-    void onlyVersionOneZeroIsVersioned() {
+    @DisplayName("only schema_version 2.0 is versioned; a descriptor the read refused warns")
+    void onlyVersionTwoZeroIsVersioned() {
         FileRead<PackDescriptor> refused =
                 new FileRead.Unreadable<>("pack.yaml", new ParseFailure("pack.yaml", "not YAML"), List.of());
 
-        assertThat(PromptSlotRules.SLOTS.apply(prompts(declaring(Optional.of("0.9")), prompt(PLAN, FILLED))))
-                .extracting(Reason::code)
-                .containsExactly(PackCodes.PROMPT_SLOT_NOT_EMPTY_WARNING);
+        assertThat(PromptSlotRules.versioned("1.0")).isFalse();
         assertThat(PromptSlotRules.SLOTS.apply(prompts(refused, prompt(PLAN, FILLED))))
                 .extracting(Reason::code)
                 .containsExactly(PackCodes.PROMPT_SLOT_NOT_EMPTY_WARNING);

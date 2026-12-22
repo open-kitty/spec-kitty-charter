@@ -187,7 +187,7 @@ class PackDocumentFilesTest {
         Path pack = Files.createDirectories(root.resolve("docs"));
         Files.writeString(
                 pack.resolve("pack.yaml"),
-                "pack_id: 01M65MBWPACKD0CVMENT000000\npack_version: 0.1.0\nname: docs\npack_level: org\n");
+                "schema_version: \"2.0\"\npack_id: 01M65MBWPACKD0CVMENT000000\npack_version: 0.1.0\nname: docs\npack_level: org\n");
         return pack;
     }
 }

@@ -20,6 +20,7 @@ Feature: A pack's document is read as Markdown or as JSON
   Background:
     Given the org pack "docs" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -42,6 +43,7 @@ Feature: A pack's document is read as Markdown or as JSON
       """
     And the org pack "plain" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -99,6 +101,7 @@ Feature: A pack's document is read as Markdown or as JSON
   Scenario: A README with no H1 has no title in the JSON form
     Given the org pack "untitled" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943V
       pack_version: 1.0.0
       parent_pack: null
@@ -117,6 +120,7 @@ Feature: A pack's document is read as Markdown or as JSON
   Scenario: A README whose body opens with a thematic break is read in both forms and linked
     Given the org pack "breaks" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943W
       pack_version: 1.0.0
       parent_pack: null
@@ -152,6 +156,7 @@ Feature: A pack's document is read as Markdown or as JSON
     Given registration is switched on
     And the archive "with" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943X
       pack_version: 1.0.0
       parent_pack: null
@@ -165,6 +170,7 @@ Feature: A pack's document is read as Markdown or as JSON
     And the archive "without" is a copy of the archive "with"
     And the archive "without" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943X
       pack_version: 1.1.0
       parent_pack: null
@@ -266,6 +272,7 @@ Feature: A pack's document is read as Markdown or as JSON
     cannot be read, so the README beside it is not served.
     Given the org pack "stale" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943Y
       pack_version: 1.0.0
       parent_pack: null
@@ -291,6 +298,7 @@ Feature: A pack's document is read as Markdown or as JSON
     The level decides no read: a foundation pack, which Charter's example packs stand in for, is read as every pack.
     Given the built-in pack "baseline" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null

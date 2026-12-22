@@ -388,6 +388,7 @@ class GlossaryYamlTest {
     private static Path pack(Path host) throws IOException {
         Path pack = Files.createDirectories(host.resolve("glossary-fixture"));
         write(pack.resolve("pack.yaml"), """
+                schema_version: "2.0"
                 pack_id: 01M5YVECG10SSARYPACKF1XT0A
                 pack_version: 1.0.0
                 name: glossary-fixture

@@ -375,11 +375,17 @@ public final class InboundReferences {
     }
 
     private static Optional<Reference> overrideReference(PackOverride override) {
+        String artifact;
+        switch (override) {
+            case PackOverride.Replacement replacement -> artifact = replacement.artifact();
+            case PackOverride.Settlement settlement -> artifact = settlement.artifact();
+            case PackOverride.PresetReplacement preset -> {
+                return Optional.empty(); // a preset has no URN: a preset replacement refers to no artifact
+            }
+        }
         try {
-            return Optional.of(new Reference(
-                    "overrides:" + override.artifact(),
-                    Optional.empty(),
-                    PackQualifiedReference.parse(override.artifact())));
+            return Optional.of(
+                    new Reference("overrides:" + artifact, Optional.empty(), PackQualifiedReference.parse(artifact)));
         } catch (IllegalArgumentException malformed) {
             return Optional
                     .empty(); // an entry that is no reference refers to nothing; the descriptor's own read judges it

@@ -167,7 +167,7 @@ class PackRulesetsClosureTest {
     private static PackUnderResolution pack(String id, String name, Optional<String> parent) {
         return new PackUnderResolution(
                 new ConfiguredPack(new PackIdentifier(name), PackLevel.ORG),
-                new PackDescriptor(id, "1.0.0", parent, name, Optional.of(PackLevel.ORG), Optional.empty()));
+                new PackDescriptor(id, "1.0.0", parent, name, Optional.of("org"), Optional.empty()));
     }
 
     /** Each pack's facts with the presets of the given ids, by the pack's descriptor id; no item, so no item fault. */

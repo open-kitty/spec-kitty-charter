@@ -130,7 +130,12 @@ class ResolverDeterminismTest {
         return new PackUnderResolution(
                 new ConfiguredPack(new PackIdentifier(id), level),
                 new PackDescriptor(
-                        FixtureUlids.of(id), "1.0.0", Optional.empty(), id, Optional.of(level), Optional.empty()));
+                        FixtureUlids.of(id),
+                        "1.0.0",
+                        Optional.empty(),
+                        id,
+                        Optional.of(level.token()),
+                        Optional.empty()));
     }
 
     private static PackUnderResolution pack(String id, String name, PackLevel level, PackDependency... dependencies) {
@@ -141,7 +146,7 @@ class ResolverDeterminismTest {
                         "1.0.0",
                         Optional.empty(),
                         name,
-                        Optional.of(level),
+                        Optional.of(level.token()),
                         Optional.empty(),
                         PackPaths.none(),
                         List.of(dependencies)));
