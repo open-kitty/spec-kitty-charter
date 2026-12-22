@@ -249,10 +249,14 @@ class PackVersionHistoryTest {
                         + " (ADR-0093, D7): pack_unreadable, not pack_version_conflict")
                 .isEqualTo(RefusalCode.PACK_UNREADABLE);
         assertThat(rig.filesOf(rig.packs.resolve("pack-x"))).isEqualTo(before);
-        assertThat(rig.register("pack-x", rig.stage(pack("1.0.0", "First")), Preconditions.none())
-                        .outcome())
-                .as("the control: the stored content is unchanged before the history is read")
-                .isEqualTo(Outcome.UNCHANGED);
+        assertThat(refusalOf(() -> rig.register("pack-x", rig.stage(pack("1.0.0", "First")), Preconditions.none())))
+                .as("the stored content sent again is refused too: matching content does not establish the"
+                        + " registration while the history cannot be read (Operator, 2026-12-22)")
+                .isEqualTo(RefusalCode.PACK_UNREADABLE);
+        assertThat(rig.filesOf(rig.packs.resolve("pack-x"))).isEqualTo(before);
+        assertThat(historyFile(rig))
+                .as("the unreadable history is kept as it is")
+                .hasContent("{ not json");
     }
 
     // ---- a publish lost after the swap heals on the next registration (cycle 2, issue 2)

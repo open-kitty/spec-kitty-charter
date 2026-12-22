@@ -339,11 +339,10 @@ A replacement moves the version forward ([ADR-0081](/adr/0081-pack-uninstall-and
   `409 pack_version_conflict`, not `412`. The `412` race needs a new version.
 - When the service records a lost history entry, the entry carries the time of the repair, not of the lost
   registration. It records only a `pack_version` the history does not hold at all.
-- A version history that cannot be read is never read as empty. A re-send of the stored content is still judged
-  `unchanged`, since that is decided before the history is read, but reading its result answers
-  `500 pack_unreadable`: an `unchanged` result reports the pack's registration state, which comes from the history.
-  Any other upload that passes the earlier checks (the location, the pack identity and validation, which keep their
-  own refusals), a different one with the same `pack_version` among them, is refused `500 pack_unreadable`.
+- A version history that cannot be read is never read as empty. Every upload that passes the earlier checks (the
+  location, the pack identity and validation, which keep their own refusals) is refused `500 pack_unreadable`, a dry
+  run's included, and nothing is written. That includes a re-send of the stored content: matching content does not
+  establish the registration while the history cannot be read.
 - The location is judged first, before the pack identity, the `unchanged` answer and the preconditions. A replace of
   a pack in a pack domain linked out of the configuration root, which is read-only through the service (ADR-0094), is
   refused `500 pack_unreadable`, also when it re-sends the stored pack or sends a stale `If-Match`: it answers neither

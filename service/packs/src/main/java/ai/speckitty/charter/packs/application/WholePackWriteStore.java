@@ -164,14 +164,12 @@ public interface WholePackWriteStore {
      * Records the stored pack's baseline when the version history knows nothing of its version (ADR-0093 decision 2):
      * the heal a whole-pack registration owes a pack placed as files when it sends that pack's own content again, which
      * answers {@code unchanged} and swaps nothing. The pack then reads {@code registered}. A version the history holds
-     * is left as it is. A history that cannot be read is never read as empty: whether a baseline is owed cannot be
-     * judged, so nothing is written, the re-send still answers {@code unchanged}, and the state read refuses
-     * {@code pack_unreadable} as before. The caller holds the registry lock and the pack's lock, and has checked that
-     * the pack is stored where the service writes ({@link #requireWritableLocation}).
+     * is left as it is. The caller holds the registry lock and the pack's lock, and has checked that the pack is stored
+     * where the service writes ({@link #requireWritableLocation}).
      *
      * @param pack the stored pack
-     * @throws ai.speckitty.charter.kernel.domain.CharterRefusal {@code PACK_UNREADABLE} when the history cannot be
-     *     written; the pack is unchanged
+     * @throws ai.speckitty.charter.kernel.domain.CharterRefusal {@code PACK_UNREADABLE} when the history cannot be read
+     *     or written: it is never read as empty, and nothing is written
      */
     void recordBaseline(PackIdentifier pack);
 

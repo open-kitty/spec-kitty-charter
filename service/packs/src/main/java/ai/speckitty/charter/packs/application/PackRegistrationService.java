@@ -411,8 +411,12 @@ public final class PackRegistrationService {
         if (rule.unchanged().isPresent()) {
             // A whole-pack registration heals the history as a write does (ADR-0093 D2): the stored content sent again,
             // as an operator who placed a pack registers its release, records the baseline of a version the history
-            // does not know, so the pack reads registered. A dry run writes nothing.
-            if (upload.mode() != Mode.DRY_RUN) {
+            // does not know, so the pack reads registered. Matching content does not establish the registration while
+            // the history cannot be read: that refuses pack_unreadable, a dry run's included, and nothing is written
+            // (Operator, 2026-12-22). A dry run writes nothing.
+            if (upload.mode() == Mode.DRY_RUN) {
+                store.versionHistory(upload.packId());
+            } else {
                 store.recordBaseline(stored.orElseThrow().configured().id());
             }
             return rule.unchanged().get();
