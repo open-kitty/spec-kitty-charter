@@ -49,15 +49,15 @@
       "wp": null
     },
     "#823": {
-      "evidence_ref": "<link or commit>",
+      "evidence_ref": "Closed; FR-028 preserves its G4 fingerprint guarantee (WP07)",
       "fr": null,
       "nfr": null,
       "repo": null,
       "sc": null,
       "scope": null,
       "source_file": "spec.md",
-      "title": "<fill at WP-implementation time>",
-      "verdict": "unknown",
+      "title": "Canary storage and profile gaps",
+      "verdict": "not-applicable",
       "wp": null
     },
     "#835": {
