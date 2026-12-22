@@ -35,7 +35,10 @@ meaning:
 6. **An overload that only supplied a level goes**: once its level parameter is gone it has the signature of the
    method it called. When one of two methods of a class with the same signature only calls itself with its own
    parameters, or has the same body as the earlier one, it goes, with its Javadoc.
-7. **A plant's expectation configures no level**: the `"configuredLevel"` member of a planted pack's `expected.json`
+7. **A pack-doctor value loses its level suffix**: in a source that passes `"--pack"` or `"remediate"`, the
+   concatenated suffix `x + ":built-in"` (or `:org`, `:project`) becomes `x.toString()`, a literal `":org=` becomes
+   `"=`, and `x + ":" + ExamplePacks.level(name).token()` becomes `x.toString()`: pack-doctor takes `<dir>[=<id>]`.
+8. **A plant's expectation configures no level**: the `"configuredLevel"` member of a planted pack's `expected.json`
    (`service/packs/src/testFixtures/resources/planted/`) goes, since nothing configures a pack's level.
 
 What it leaves, for judgement: a test that asserts a level outcome, reads a level (`level()`, `fromToken`, `token()`),
@@ -52,6 +55,11 @@ from pathlib import Path
 
 SCOPES = (re.compile(r"^service/[^/]+/src/(test|testFixtures)/.*\.java$"), re.compile(r"^client-java/src/test/.*\.java$"))
 PLANT_EXPECTATION = re.compile(r"^service/packs/src/testFixtures/resources/planted/[^/]+/expected\.json$")
+CLI = re.compile(r'"--pack"|"remediate"')
+OPERAND = r"([\w.]+(?:\([^()]*\))?)"
+CLI_SUFFIX = re.compile(OPERAND + r'\s*\+\s*":(?:built-in|org|project)"(?=[\s,);}])')
+CLI_SUFFIX_BEFORE_ID = re.compile(r'"(?::(?:built-in|org|project))=')
+CLI_LEVEL_OF = re.compile(OPERAND + r'\s*\+\s*":"\s*\+\s*(?:ExamplePacks\.)?level\([^()]*\)(?:\.token\(\))?')
 CONFIGURED_LEVEL = re.compile(r'^[ \t]*"configuredLevel":[ \t]*"[^"]*",?[ \t]*\n', re.M)
 
 IMPORT = re.compile(r"^import ai\.speckitty\.charter\.kernel\.domain\.PackLevel;\n", re.M)
@@ -291,6 +299,12 @@ def without_twins(text: str) -> str:
     return text
 
 
+def as_string(match: re.Match) -> str:
+    """The operand a level suffix was appended to, as the string the suffix made of it."""
+    operand = match.group(1)
+    return operand if operand.endswith("toString()") else operand + ".toString()"
+
+
 def migrate(text: str, methods: dict[tuple[str, int], set[int]]) -> str:
     """The file's text without the level shape. Lists are edited last first, so an edit moves no list still to visit."""
     names = set(PARAMETER_NAMES.findall(text)) | set(re.findall(LEVEL_TYPE + r"\s+(\w+)\s*=", text))
@@ -302,7 +316,12 @@ def migrate(text: str, methods: dict[tuple[str, int], set[int]]) -> str:
         if edited is not None:
             text = edited
             mask = code_mask(text)
-    return without_twins(DECLARATION.sub("", text))
+    text = without_twins(DECLARATION.sub("", text))
+    if CLI.search(text):
+        text = CLI_SUFFIX_BEFORE_ID.sub('"=', text)
+        for pattern in (CLI_SUFFIX, CLI_LEVEL_OF):
+            text = pattern.sub(as_string, text)
+    return text
 
 
 def unconfigured(text: str) -> str:
