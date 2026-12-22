@@ -578,6 +578,14 @@ The two graph `overrides` edges are C27 relations between different ids and are 
   - a cycle beside a contest;
   - an old `{artifact, member}` entry with no `version`.
 
+*Amended 2026-12-22 (WP06; WP05 delivered it, its review approved it):* two single-pack plants were added:
+`planted/s2-pre-2-0-descriptor` (the old descriptor shape, with its remedy text) and `planted/s2-old-settlement-entry`
+(the list's last row). The other eight rows are closures of several packs, and the planted corpus judges single packs
+one by one, so a plant of a closure would have no consumer without new test machinery. Each is stated instead as a
+contract scenario beside its passing twin, in `composition-entries.feature`, `layer-merge.feature` and
+`composition.feature`, with WP02 to WP04's unit tests beside them; `test-classification.md`, "New evidence (T034,
+T035)", names each.
+
 ## 9. Records
 
 **ADR-0095** (provisional number), "Packs compose by dependency, and a whole replacement is an explicit override".
@@ -826,6 +834,12 @@ Moment in `decisions/`.
   (`01MACXQYD23SPCD9E2VGWG47QM`).
 - **DC-22, packs named `built-in`. Operator: "Rename it in the Open Packs follow-up".** Open Packs' aggregator gets a new
   name, which Open Packs proposes, in S4 (§14.6; `01MACX4H4SB403CPXH94TC7Z26`). Charter's example pack keeps its name.
+  - *Amended 2026-12-22 (WP06), by the Operator's later ruling, relayed by the dispatcher:* Open Packs' aggregator
+    becomes `general-purpose` in S4, and Charter's example pack must use neither that name nor `built-in`, nor the
+    synthetic id `01ARWG13C000000000000000FG` it shared with Open Packs' pack. WP05 renamed it `baseline`, with a fresh
+    ULID `pack_id`, `01MAFKF3P1FPM2JN46QW7EB9SE` (the runner's choice of name; `baseline` is unused in Open Packs).
+    Open Packs keeps its own `pack_id`. Inline scenario packs named `built-in` with the synthetic id stand in for Open
+    Packs' pack and stay. ADR-0095 records it.
 
 ### Calls still open (Charter's, for the dispatcher; none for the Operator)
 
@@ -1274,6 +1288,10 @@ Structural Ossification:
 - **Fixtures and planted packs that exist only for level semantics:**
   - `planted/org-fragment-missing`, `planted/control-no-pack-level-on-a-bare-path` and
     `planted/control-no-generated-by-and-no-pack-level` are retired;
+    *amended 2026-12-22 (WP06): `control-no-generated-by-and-no-pack-level` is kept, not retired.* It is also C8's
+    plant (a shard with no `generated_by` is accepted), and with `pack_level` optional it is the plant of "a pack with
+    no label is clean" and the evidence of Core's `PACK_LEVEL_MISSING` advisory, which DIV-024 now cites. Its
+    expectation loses the `pack_level_missing` finding (WP08, `test-classification.md`);
   - `planted/c9-pack-version-missing-at-the-org-level` is kept for its `pack_version` subject and loses its level
     framing;
   - `load-fixtures/descriptor-pack-level-null`, `descriptor-unknown-level` and `scenario-level-mismatch` are retired,
