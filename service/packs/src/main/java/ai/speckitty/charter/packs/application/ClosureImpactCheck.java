@@ -3,7 +3,6 @@ package ai.speckitty.charter.packs.application;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
-import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
 import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
@@ -282,6 +281,14 @@ public final class ClosureImpactCheck implements ImpactCheck {
         private final Map<String, CharterRefusal> absentByPackId = new LinkedHashMap<>();
         private final Set<String> absentNames = new LinkedHashSet<>();
 
+        /**
+         * What the scan read of each pack it looked at, so that the view answers it again without asking the store: each
+         * pack is still read once per view however many closures hold it.
+         */
+        private final Map<PackIdentifier, Optional<PackDescriptor>> found = new LinkedHashMap<>();
+
+        private final Map<PackIdentifier, CharterRefusal> refused = new LinkedHashMap<>();
+
         PreSchemaTwo(StagedPackViews.View packs, Optional<PackIdentifier> written) {
             this.packs = packs;
             for (ConfiguredPack pack : packs.catalog().configured()) {
@@ -289,8 +296,9 @@ public final class ClosureImpactCheck implements ImpactCheck {
                     continue;
                 }
                 try {
-                    packs.descriptors().find(pack.id());
+                    found.put(pack.id(), packs.descriptors().find(pack.id()));
                 } catch (CharterRefusal unreadable) {
+                    refused.put(pack.id(), unreadable);
                     if (SchemaTwoUpgrade.isPreSchemaTwo(unreadable)) {
                         absent.put(pack.id(), unreadable);
                         unreadable.packs().forEach(named -> {
@@ -324,9 +332,7 @@ public final class ClosureImpactCheck implements ImpactCheck {
                     continue;
                 }
                 try {
-                    packs.descriptors()
-                            .find(pack.id())
-                            .ifPresent(descriptor -> readable.putIfAbsent(descriptor.packId(), descriptor));
+                    find(pack.id()).ifPresent(descriptor -> readable.putIfAbsent(descriptor.packId(), descriptor));
                 } catch (CharterRefusal unreadable) {
                     // A pack that cannot be read declares nothing the walk could descend into.
                 }
@@ -340,23 +346,35 @@ public final class ClosureImpactCheck implements ImpactCheck {
             }
         }
 
-        /** The packs with every pre-2.0 pack absent and every edge to one left out. */
-        StagedPackViews.View view() {
-            if (absent.isEmpty()) {
-                return packs;
+        /** The descriptor lookup of the view, answered from the scan for every pack it read. */
+        private Optional<PackDescriptor> find(PackIdentifier pack) {
+            CharterRefusal unreadable = refused.get(pack);
+            if (unreadable != null) {
+                throw unreadable;
             }
+            Optional<PackDescriptor> read = found.get(pack);
+            return read != null ? read : packs.descriptors().find(pack);
+        }
+
+        /**
+         * The packs with every pre-2.0 pack absent and every edge to one left out; each descriptor the scan read is
+         * answered from it.
+         */
+        StagedPackViews.View view() {
             PackCatalogRepository catalog = () -> packs.catalog().configured().stream()
                     .filter(pack -> !absent.containsKey(pack.id()))
                     .toList();
             PackDescriptorRepository descriptors = new PackDescriptorRepository() {
                 @Override
                 public PackDescriptor get(PackIdentifier pack) {
-                    return withoutAbsent(packs.descriptors().get(pack));
+                    Optional<PackDescriptor> read = PreSchemaTwo.this.find(pack);
+                    return withoutAbsent(
+                            read.isPresent() ? read.get() : packs.descriptors().get(pack));
                 }
 
                 @Override
                 public Optional<PackDescriptor> find(PackIdentifier pack) {
-                    return packs.descriptors().find(pack).map(PreSchemaTwo.this::withoutAbsent);
+                    return PreSchemaTwo.this.find(pack).map(PreSchemaTwo.this::withoutAbsent);
                 }
 
                 @Override
@@ -422,25 +440,7 @@ public final class ClosureImpactCheck implements ImpactCheck {
         }
 
         private PackDescriptor withoutAbsent(PackDescriptor descriptor) {
-            List<PackDependency> dependencies = descriptor.dependencies().stream()
-                    .filter(dependency -> !absentByPackId.containsKey(dependency.packId()))
-                    .toList();
-            Optional<String> parent = descriptor.parentPack().filter(id -> !absentByPackId.containsKey(id));
-            if (dependencies.size() == descriptor.dependencies().size() && parent.equals(descriptor.parentPack())) {
-                return descriptor;
-            }
-            return new PackDescriptor(
-                    descriptor.packId(),
-                    descriptor.packVersion(),
-                    parent,
-                    descriptor.name(),
-                    descriptor.label(),
-                    descriptor.requiresCore(),
-                    descriptor.paths(),
-                    dependencies,
-                    descriptor.overrides(),
-                    descriptor.schemaVersion(),
-                    descriptor.fallbackProfile());
+            return PackGraph.withoutEdgesInto(descriptor, absentByPackId.keySet());
         }
     }
 

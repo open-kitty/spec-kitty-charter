@@ -253,6 +253,39 @@ public final class PackGraph {
     }
 
     /**
+     * The descriptor with every builds-on edge into the given packs left out: each {@code depends_on} entry and the
+     * {@code parent_pack} naming one of them. The impact check composes a closure with a stored pre-2.0 pack treated as
+     * absent (ADR-0095, design §14.4 addendum), and the edges into it are the faults that absence alone causes.
+     *
+     * @param descriptor the pack's descriptor
+     * @param absent the descriptor {@code pack_id}s of the packs treated as absent
+     * @return the descriptor itself when it names none of them, else a copy without those edges
+     */
+    public static PackDescriptor withoutEdgesInto(PackDescriptor descriptor, Set<String> absent) {
+        Objects.requireNonNull(descriptor, "descriptor");
+        Objects.requireNonNull(absent, "absent");
+        List<PackDependency> dependencies = descriptor.dependencies().stream()
+                .filter(dependency -> !absent.contains(dependency.packId()))
+                .toList();
+        Optional<String> parent = descriptor.parentPack().filter(id -> !absent.contains(id));
+        if (dependencies.size() == descriptor.dependencies().size() && parent.equals(descriptor.parentPack())) {
+            return descriptor;
+        }
+        return new PackDescriptor(
+                descriptor.packId(),
+                descriptor.packVersion(),
+                parent,
+                descriptor.name(),
+                descriptor.label(),
+                descriptor.requiresCore(),
+                descriptor.paths(),
+                dependencies,
+                descriptor.overrides(),
+                descriptor.schemaVersion(),
+                descriptor.fallbackProfile());
+    }
+
+    /**
      * The starts and every pack they build on, transitively, each once, in breadth-first first-seen order. The caller
      * supplies the edges, keyed its own way: either {@link #buildsOn} of each pack's descriptor, or the builds-on edges a
      * composed closure already resolved ({@code ClosureView#parentOf}). The domain owns the descent; the caller owns only
