@@ -1,0 +1,214 @@
+package ai.speckitty.charter.missions.application;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.groups.Tuple.tuple;
+
+import ai.speckitty.charter.kernel.domain.PackIdentifier;
+import ai.speckitty.charter.missions.application.ResolvedDefinition.EnhancementGuards;
+import ai.speckitty.charter.missions.application.ResolvedDefinition.ResolvedGuard;
+import ai.speckitty.charter.missions.application.ResolvedDefinition.ResolvedGuardEntry;
+import ai.speckitty.charter.missions.application.ResolvedDefinition.ResolvedStepTransition;
+import ai.speckitty.charter.missions.application.ResolvedDefinition.ResolvedTransition;
+import ai.speckitty.charter.missions.application.ResolvedDefinition.SourceKind;
+import ai.speckitty.charter.missions.domain.AddedGuards;
+import ai.speckitty.charter.missions.domain.GuardEntry;
+import ai.speckitty.charter.missions.domain.GuardReference;
+import ai.speckitty.charter.missions.domain.Lifecycle;
+import ai.speckitty.charter.missions.domain.LifecycleIdentifier;
+import ai.speckitty.charter.missions.domain.LifecycleReference;
+import ai.speckitty.charter.missions.domain.LifecycleState;
+import ai.speckitty.charter.missions.domain.LifecycleTransition;
+import ai.speckitty.charter.missions.domain.MissionStep;
+import ai.speckitty.charter.missions.domain.MissionType;
+import ai.speckitty.charter.missions.domain.MissionTypeIdentifier;
+import ai.speckitty.charter.missions.domain.StateEdge;
+import ai.speckitty.charter.missions.domain.StepProgression;
+import ai.speckitty.charter.missions.domain.StepTransition;
+import ai.speckitty.charter.missions.domain.TransitionSource;
+import ai.speckitty.charter.missions.domain.WorkPackageLifecycle;
+import ai.speckitty.charter.packs.domain.Guard;
+import ai.speckitty.charter.packs.domain.GuardIdentifier;
+import ai.speckitty.charter.packs.domain.GuardImplementation;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The definition a mission-type read serves (ADR-0089 decision 11): the lifecycle's edges expanded with every guard
+ * entry that applies, each from its source; each step's effective transitions, implicit ones included; and the guards
+ * named, once each.
+ */
+@DisplayName("The resolved definition a mission-type read serves (ADR-0089 decision 11)")
+class ResolvedDefinitionTest {
+
+    private static final PackIdentifier FOUNDATION = new PackIdentifier("foundation");
+
+    private static GuardEntry entry(String ref) {
+        return new GuardEntry(GuardReference.parse(ref), Optional.empty(), Optional.empty());
+    }
+
+    /** planned -> doing (guarded by ready), doing -> done, and * -> canceled. */
+    private static final Lifecycle WORK_PACKAGE = new Lifecycle(
+            new LifecycleIdentifier("wp"),
+            FOUNDATION,
+            "1.0",
+            "Work package",
+            Optional.empty(),
+            "planned",
+            List.of(
+                    new LifecycleState("planned", "Planned", Optional.empty(), Optional.empty()),
+                    new LifecycleState("doing", "Doing", Optional.empty(), Optional.empty()),
+                    new LifecycleState("done", "Done", Optional.empty(), Optional.of(true)),
+                    new LifecycleState("canceled", "Canceled", Optional.empty(), Optional.of(true))),
+            List.of(
+                    new LifecycleTransition(
+                            new TransitionSource.One("planned"),
+                            "doing",
+                            Optional.of("claim"),
+                            List.of(entry("ready"))),
+                    new LifecycleTransition(new TransitionSource.One("doing"), "done", Optional.empty(), List.of()),
+                    new LifecycleTransition(
+                            new TransitionSource.EveryNonTerminal(), "canceled", Optional.of("cancel"), List.of())));
+
+    private static Guard guard(String id) {
+        return new Guard(
+                new GuardIdentifier(id),
+                FOUNDATION,
+                "1.0",
+                id,
+                Optional.empty(),
+                Guard.INTERFACE,
+                GuardImplementation.parse("builtin:review-ref"),
+                Optional.empty(),
+                Optional.empty(),
+                Optional.empty());
+    }
+
+    /** Guards resolve by id in the pack that holds them: foundation for bare and foundation-qualified ids. */
+    private static final ResolvedDefinition.GuardLookup GUARDS = (writer, reference) ->
+            Optional.of(new ResolvedGuard(reference.pack().orElse(writer), guard(reference.id())));
+
+    private static MissionStep step(String id, StepProgression progression) {
+        return new MissionStep(
+                id,
+                id,
+                Optional.empty(),
+                Optional.empty(),
+                Optional.empty(),
+                Optional.empty(),
+                Optional.empty(),
+                List.of(),
+                List.of(),
+                List.of(),
+                progression);
+    }
+
+    private static MissionType type() {
+        return MissionType.builder()
+                .id(new MissionTypeIdentifier("rx"))
+                .packId(new PackIdentifier("topic"))
+                .schemaVersion("1.0")
+                .title("Rx")
+                .description("A type.")
+                .workPackageLifecycle(new WorkPackageLifecycle(
+                        LifecycleReference.parse("foundation::lifecycle:wp"),
+                        List.of(new AddedGuards(
+                                new StateEdge("planned", "doing"), List.of(entry("foundation::guard:ready"))))))
+                .step(step(
+                        "implement",
+                        new StepProgression(List.of(), List.of(new StateEdge("planned", "doing")), List.of())))
+                .step(step(
+                        "review",
+                        new StepProgression(
+                                List.of(
+                                        new StepTransition(
+                                                "implement",
+                                                Optional.of("rework"),
+                                                List.of(entry("foundation::guard:review"))),
+                                        new StepTransition("end", Optional.empty(), List.of())),
+                                List.of(),
+                                List.of("done", "canceled"))))
+                .build();
+    }
+
+    @Test
+    @DisplayName("the lifecycle's edges are expanded, * included, each with the lifecycle's and the type's guards")
+    void theLifecycleIsExpandedWithItsGuards() {
+        ResolvedDefinition definition = ResolvedDefinition.of(
+                type(), "topic", Optional.of(Map.entry("foundation", WORK_PACKAGE)), GUARDS, List.of());
+
+        assertThat(definition.lifecycle()).hasValueSatisfying(lifecycle -> {
+            assertThat(lifecycle.ref()).isEqualTo("foundation::lifecycle:wp");
+            assertThat(lifecycle.pack()).isEqualTo("foundation");
+            assertThat(lifecycle.transitions())
+                    .extracting(ResolvedTransition::from, ResolvedTransition::to, ResolvedTransition::event)
+                    .containsExactly(
+                            tuple("planned", "doing", "claim"),
+                            tuple("doing", "done", StepTransition.NEXT),
+                            tuple("planned", "canceled", "cancel"),
+                            tuple("doing", "canceled", "cancel"));
+            assertThat(lifecycle.transitions().getFirst().guards())
+                    .extracting(
+                            ResolvedGuardEntry::guard, entry -> entry.source().kind(), ResolvedGuardEntry::blocking)
+                    .containsExactly(
+                            tuple("ready", SourceKind.LIFECYCLE, true), tuple("ready", SourceKind.MISSION_TYPE, true));
+        });
+        assertThat(definition.guards())
+                .extracting(guard -> guard.guard().localId())
+                .containsExactly("ready", "review");
+    }
+
+    @Test
+    @DisplayName("every step of steps carries its effective transitions; one authoring none has its implicit next")
+    void everyStepCarriesItsEffectiveTransitions() {
+        ResolvedDefinition definition = ResolvedDefinition.of(
+                type(), "topic", Optional.of(Map.entry("foundation", WORK_PACKAGE)), GUARDS, List.of());
+
+        assertThat(definition.stepTransitions().get("implement"))
+                .extracting(ResolvedStepTransition::to, ResolvedStepTransition::event, ResolvedStepTransition::implicit)
+                .containsExactly(tuple("review", StepTransition.NEXT, true));
+        assertThat(definition.stepTransitions().get("review"))
+                .extracting(ResolvedStepTransition::to, ResolvedStepTransition::event, ResolvedStepTransition::implicit)
+                .containsExactly(tuple("implement", "rework", false), tuple("end", StepTransition.NEXT, false));
+    }
+
+    @Test
+    @DisplayName("an enhancement's lifecycle guards in force join the edges they address, from their own source")
+    void enhancementGuardsJoinTheirEdges() {
+        EnhancementGuards gate = new EnhancementGuards(
+                "gate",
+                "org",
+                List.of(new AddedGuards(new StateEdge("doing", "canceled"), List.of(entry("static-analysis")))));
+
+        ResolvedDefinition definition = ResolvedDefinition.of(
+                type(), "topic", Optional.of(Map.entry("foundation", WORK_PACKAGE)), GUARDS, List.of(gate));
+
+        ResolvedTransition doingToCanceled =
+                definition.lifecycle().orElseThrow().transitions().get(3);
+        assertThat(doingToCanceled.guards()).singleElement().satisfies(entry -> {
+            assertThat(entry.guard()).isEqualTo("static-analysis");
+            assertThat(entry.pack())
+                    .as("a bare enhancement guard names the enhancing pack")
+                    .isEqualTo("org");
+            assertThat(entry.source().kind()).isEqualTo(SourceKind.STEP_ENHANCEMENT);
+            assertThat(entry.source().id()).isEqualTo("gate");
+        });
+    }
+
+    @Test
+    @DisplayName("a reference that no longer resolves is refused, never served in part")
+    void anUnresolvedReferenceIsRefused() {
+        assertThatThrownBy(() -> ResolvedDefinition.of(type(), "topic", Optional.empty(), GUARDS, List.of()))
+                .isInstanceOf(ResolvedDefinition.Unresolved.class);
+        assertThatThrownBy(() -> ResolvedDefinition.of(
+                        type(),
+                        "topic",
+                        Optional.of(Map.entry("foundation", WORK_PACKAGE)),
+                        (writer, reference) -> Optional.empty(),
+                        List.of()))
+                .isInstanceOf(ResolvedDefinition.Unresolved.class);
+    }
+}
