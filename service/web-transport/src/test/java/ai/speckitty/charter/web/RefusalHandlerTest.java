@@ -52,7 +52,6 @@ class RefusalHandlerTest {
         "OVERRIDE_NOT_PERMITTED, 500",
         "DRG_SCHEMA_ERROR, 500",
         "UNRESOLVED_EDGE_ENDPOINT, 500",
-        "PACK_LEVEL_MISMATCH, 500",
         "STALE_INPUT, 500",
         "INTERNAL_ERROR, 500",
     })
@@ -74,7 +73,6 @@ class RefusalHandlerTest {
     @CsvSource({
         "MISSION_TYPE_NOT_FOUND, Mission type not found",
         "ACTION_NOT_FOUND, Action not found",
-        "PACK_LEVEL_MISMATCH, Pack level mismatch",
         "PACK_UNREADABLE, Pack unreadable",
         "DRG_SCHEMA_ERROR, Invalid DRG document",
         "UNRESOLVED_EDGE_ENDPOINT, Unresolved edge endpoint",

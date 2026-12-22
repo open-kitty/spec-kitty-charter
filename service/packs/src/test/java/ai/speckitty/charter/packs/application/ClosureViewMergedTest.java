@@ -152,7 +152,7 @@ class ClosureViewMergedTest {
     }
 
     /** builtin, org and project each hold directive D, each replacing the copy of the pack it depends on. */
-    private void threeLevels() {
+    private void threePacksInAChain() {
         pack("builtin", List.of(), holding("directive:D"));
         pack("org", List.of("builtin"), List.of(replaces("directive:D", "builtin")), holding("directive:D"));
         pack("project", List.of("org"), List.of(replaces("directive:D", "org")), holding("directive:D"));
@@ -160,7 +160,7 @@ class ClosureViewMergedTest {
 
     @Test
     void theMergeNamesTheWinnerAndRecordsEveryReplacedVersion() {
-        threeLevels();
+        threePacksInAChain();
 
         ClosureView.MergedView merged = snapshot().merged();
 
@@ -174,7 +174,7 @@ class ClosureViewMergedTest {
 
     @Test
     void holderOfStaysTheFirstHolderInClosureOrderWhileTheMergeAnswersTheWinner() {
-        threeLevels();
+        threePacksInAChain();
 
         ClosureView view = snapshot();
 
@@ -184,7 +184,7 @@ class ClosureViewMergedTest {
 
     @Test
     void theMergeReadsNothingBeyondTheVerifiedReadAndIsBuiltOnce() {
-        threeLevels();
+        threePacksInAChain();
         ClosureView view = snapshot();
         List<String> read = List.copyOf(factsRead);
 

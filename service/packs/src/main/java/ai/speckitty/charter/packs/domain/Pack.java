@@ -44,7 +44,7 @@ import org.jspecify.annotations.Nullable;
  *       #194's {@code markdown} content form. A pack holds at most one.
  * </ul>
  *
- * <p>The rule of three has fired for these slots; extracting them into one {@code PackLevelContent} value is a
+ * <p>The rule of three has fired for these slots; extracting them into one {@code PackWideContent} value is a
  * follow-up on epic #186.
  *
  * <p>Build one with {@link #builder()}, or derive one with {@link #with(CharterArtifact)}.

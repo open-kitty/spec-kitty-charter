@@ -221,13 +221,11 @@ class EffectiveReadServiceArtifactTest {
     // ---- the winner and its state
 
     @Test
-    void theWinnerIsTheLayerMergeWinnerWithItsPackLevelEntityAndState() {
+    void theWinnerIsTheLayerMergeWinnerWithItsPackPolicyEntityAndState() {
         EffectiveArtifactAnswer answer = answered(ArtifactKind.DIRECTIVE, "A", 0);
 
         assertThat(answer.winner().ref()).isEqualTo(A);
-        assertThat(answer.winner().packId())
-                .as("the project's copy replaces main's")
-                .isEqualTo("house");
+        assertThat(answer.winner().packId()).as("the winning copy is house's").isEqualTo("house");
         assertThat(answer.winner().policy()).isEqualTo(Policy.EXTENDABLE);
         assertThat(answer.winner().state()).isEqualTo(State.ACTIVE);
         assertThat(answer.winner().reason()).isEqualTo(Reason.SELECTED);

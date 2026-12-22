@@ -289,11 +289,10 @@ class ClosureViewGovernanceTest {
                         ProfileGovernance.Entry::urn,
                         ProfileGovernance.Entry::step,
                         ProfileGovernance.Entry::via,
-                        entry -> entry.holder().orElseThrow().packId().value(),
-                        entry -> entry.holder().orElseThrow().level())
+                        entry -> entry.holder().orElseThrow().packId().value())
                 .containsExactly(
-                        tuple(Q, GovernanceWalk.Step.LINEAGE, P, "builtin", PackLevel.BUILT_IN),
-                        tuple(D, GovernanceWalk.Step.REQUIRES, Q, "builtin", PackLevel.BUILT_IN));
+                        tuple(Q, GovernanceWalk.Step.LINEAGE, P, "builtin"),
+                        tuple(D, GovernanceWalk.Step.REQUIRES, Q, "builtin"));
     }
 
     @Test
@@ -317,7 +316,7 @@ class ClosureViewGovernanceTest {
     }
 
     @Test
-    void whereAHigherLevelPackHoldsACopyOfTheProfileItsEdgesAreTheOnesWalked() {
+    void whereADependentPackHoldsACopyOfTheProfileItsEdgesAreTheOnesWalked() {
         pack(
                 "builtin",
                 List.of(),
@@ -366,7 +365,6 @@ class ClosureViewGovernanceTest {
         assertThat(artifact).isInstanceOf(AgentProfile.class);
         assertThat(artifact.label()).as("the project's copy wins").isEqualTo("Copy of P in project");
         assertThat(winner.holder().packId()).isEqualTo(new PackIdentifier("project"));
-        assertThat(winner.holder().level()).isEqualTo(PackLevel.PROJECT);
         assertThat(winner.governance()).isPresent();
         assertThat(listed(winner.governance().orElseThrow())).containsExactly("directive:D");
     }

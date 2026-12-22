@@ -225,7 +225,7 @@ class PackDoctorJarTest {
         // CLOSURE is skipped: the plant's composition facts cannot be read (D3).
         assertThat(run.checks()).containsExactly("PACK", "ROUND_TRIP");
         assertThat(run.codes()).as(run.out()).containsExactly("validation_failed", "validation_failed");
-        assertThat(run.violationCodes(0)).containsExactly("org_fragment_missing", "duplicate_artifact_id");
+        assertThat(run.violationCodes(0)).containsExactly("duplicate_artifact_id");
         // The round trip refuses the other holder of the id, and writes the one tactic under its id's name.
         assertThat(run.violationCodes(1)).containsExactly("round_trip_red", "round_trip_written_unpaired");
         assertThat(run.err()).isEmpty();

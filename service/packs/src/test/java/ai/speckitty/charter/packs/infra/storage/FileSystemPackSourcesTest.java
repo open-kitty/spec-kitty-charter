@@ -283,7 +283,7 @@ class FileSystemPackSourcesTest {
      * The fixture packs without asset files or templates, by location name: the digested list and the fingerprint each
      * had before this mission. Captured on {@code main} at 90de8f9 with a throwaway test in a scratch {@code git
      * worktree} of that commit: it printed {@code PackFileSet.digested(dir)} and
-     * {@code new FileSystemPackSources(() -> List.of(new PackLocation(name, PackLevel.ORG, dir))).fingerprint()} for
+     * {@code new FileSystemPackSources(() -> List.of(new PackLocation(name, dir))).fingerprint()} for
      * each fixture below, and the fingerprint of all three locations in this order. The fixtures were byte-identical on
      * 90de8f9 and on this branch until 2026-11-03, when the {@code pack_id} of pack-a and pack-descriptor-only became
      * valid ULIDs (FR-003); their two fingerprints and the combined one were re-captured from the unchanged digest

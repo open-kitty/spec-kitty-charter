@@ -98,7 +98,7 @@ class RetiredFilesTest {
 
         @Test
         @DisplayName("a pack.md or PROVENANCE.md that is not at the pack root is not retired")
-        void aPackLevelNamesakeBelowTheRootIsNotRetired() {
+        void aPackWideNamesakeBelowTheRootIsNotRetired() {
             for (String path : RetiredFileFixture.NOT_AT_THE_ROOT) {
                 assertThat(TABLE.classify("qa/" + path)).as(path).isNotInstanceOf(PackFileKind.RefusedByName.class);
                 assertThat(TABLE.matchingRules("qa/" + path)).as(path).isEmpty();
@@ -261,7 +261,7 @@ class RetiredFilesTest {
 
     @Nested
     @DisplayName("the store's load of the pack-level retired files and case variants")
-    class ThePackLevelFiles {
+    class ThePackWideFiles {
 
         @Test
         @DisplayName(
@@ -314,7 +314,7 @@ class RetiredFilesTest {
 
         @Test
         @DisplayName("reports a pack.md and a case variant as a retired file naming the reason")
-        void thePackLevelRetiredFilesAreFindings(@TempDir Path host) {
+        void thePackWideRetiredFilesAreFindings(@TempDir Path host) {
             Path pack = RetiredFileFixture.plant(host.resolve("qa"), List.of());
             for (String file : List.of("pack.md", "Readme.md", "PROVENANCE.md")) {
                 try {

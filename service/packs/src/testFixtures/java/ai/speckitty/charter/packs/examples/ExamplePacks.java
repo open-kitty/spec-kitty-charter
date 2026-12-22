@@ -2,7 +2,6 @@ package ai.speckitty.charter.packs.examples;
 
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
 
 /**
  * The charter-owned example packs every pack-reading test reads (ADR-0070): {@code built-in}; the org packs
@@ -33,7 +32,7 @@ public final class ExamplePacks {
     public static final String ORG_ALT = "org-alt";
 
     /**
-     * The tensions example pack, at org; it depends on {@link #BUILT_IN}, holds one case of each tension between two
+     * The tensions example pack; it depends on {@link #BUILT_IN}, holds one case of each tension between two
      * guidance artifacts and leaves its directives and tactics open (ADR-0045, #602).
      */
     public static final String TENSIONS = "tensions";
@@ -48,28 +47,18 @@ public final class ExamplePacks {
     public static final String ORG_MANDATE = "org-mandate";
 
     /**
-     * The book project's facet pack, at org: a labelled copy of Open-Packs' foundation facets (activity, medium,
+     * The book project's facet pack: a labelled copy of Open-Packs' foundation facets (activity, medium,
      * language), with no artifact; it depends on nothing and only {@link #BOOK_PROJECT} depends on it (I-1 §5).
      */
     public static final String BOOK_FACETS = "book-facets";
 
     /**
-     * The book-project example pack, at project; it depends on {@link #BOOK_FACETS} alone and holds the guidance of one
+     * The book-project example pack; it depends on {@link #BOOK_FACETS} alone and holds the guidance of one
      * undertaking with three activities: COBOL analysis, Java implementation and a book chapter (I-1 §5).
      */
     public static final String BOOK_PROJECT = "book-project";
 
     private static final String RESOURCE = "/example-packs";
-    private static final Map<String, PackLevel> LEVELS = Map.of(
-            BUILT_IN, PackLevel.BUILT_IN,
-            ORG, PackLevel.ORG,
-            ORG_ALT, PackLevel.ORG,
-            PROJECT, PackLevel.PROJECT,
-            ORG_MANDATE, PackLevel.ORG,
-            TENSIONS, PackLevel.ORG,
-            BOOK_FACETS, PackLevel.ORG,
-            BOOK_PROJECT, PackLevel.PROJECT);
-
     private static volatile Path copied;
 
     private ExamplePacks() {}
@@ -101,7 +90,7 @@ public final class ExamplePacks {
      * @return its directory
      */
     public static Path pack(String name) {
-        if (!LEVELS.containsKey(name)) {
+        if (!names().contains(name)) {
             throw new IllegalArgumentException("no example pack named " + name);
         }
         return packsDirectory().resolve(name);
@@ -116,20 +105,6 @@ public final class ExamplePacks {
      */
     public static List<String> names() {
         return List.of(BOOK_FACETS, BOOK_PROJECT, BUILT_IN, ORG_ALT, ORG, ORG_MANDATE, PROJECT, TENSIONS);
-    }
-
-    /**
-     * The level one example pack is configured at.
-     *
-     * @param name {@link #BUILT_IN}, {@link #ORG}, {@link #ORG_ALT}, {@link #PROJECT}, {@link #ORG_MANDATE},
-     *     {@link #TENSIONS}, {@link #BOOK_FACETS} or {@link #BOOK_PROJECT}
-     * @return its level
-     */
-    public static PackLevel level(String name) {
-        if (level == null) {
-            throw new IllegalArgumentException("no example pack named " + name);
-        }
-        return level;
     }
 
     /**

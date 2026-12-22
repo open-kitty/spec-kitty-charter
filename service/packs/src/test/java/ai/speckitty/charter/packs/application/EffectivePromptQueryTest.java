@@ -8,7 +8,6 @@ import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.kernel.domain.Relationship;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.kernel.markdown.SlotId;
-import ai.speckitty.charter.packs.domain.Diagnostic;
 import ai.speckitty.charter.packs.domain.MergedClosure;
 import ai.speckitty.charter.packs.domain.MutabilityPolicySource;
 import ai.speckitty.charter.packs.domain.PackCompositionFacts;
@@ -53,8 +52,6 @@ class EffectivePromptQueryTest {
     private final Set<Urn> inForce = new HashSet<>();
     private final List<String> closureOrder = new ArrayList<>();
 
-    /** The level every winner still carries; it decides nothing (ADR-0095), so one value serves every pack. */
-
     /** A pack of the closure: its configured id and its descriptor name. */
     private void pack(String id, String name) {
         names.put(id, name);
@@ -80,10 +77,6 @@ class EffectivePromptQueryTest {
     }
 
     private static PromptFacts.DeclaredSlot slot(String id) {
-        return new PromptFacts.DeclaredSlot(new SlotId(id));
-    }
-
-    private static PromptFacts.DeclaredSlot slotHoldingText(String id) {
         return new PromptFacts.DeclaredSlot(new SlotId(id));
     }
 
@@ -267,7 +260,6 @@ class EffectivePromptQueryTest {
                 .extracting(
                         slot -> slot.slot().value(), slot -> slot.fragments().size())
                 .containsExactly(tuple(NOTES, 0), tuple(REASONS, 1));
-        assertThat(prompt.diagnostics()).isEmpty();
     }
 
     @Test
@@ -282,7 +274,6 @@ class EffectivePromptQueryTest {
         assertThat(new String(prompt.prompt().bytes(), StandardCharsets.UTF_8)).isEqualTo("# Plan\n\nNo slot here.\n");
         assertThat(prompt.promptPackId()).contains(new PackIdentifier("built-in"));
         assertThat(prompt.slots()).isEmpty();
-        assertThat(prompt.diagnostics()).isEmpty();
     }
 
     @Test
@@ -296,7 +287,6 @@ class EffectivePromptQueryTest {
         assertThat(prompt.prompt().size()).isZero();
         assertThat(prompt.promptPackId()).isEmpty();
         assertThat(prompt.slots()).isEmpty();
-        assertThat(prompt.diagnostics()).isEmpty();
         assertThat(prompt).isEqualTo(EffectivePromptQuery.EffectivePrompt.NONE);
     }
 
@@ -310,29 +300,6 @@ class EffectivePromptQueryTest {
         prompt("built-in", stored, slot(REASONS));
 
         assertThat(answer().prompt()).isEqualTo(Payload.of(stored.getBytes(StandardCharsets.UTF_8)));
-    }
-
-    @Test
-    @DisplayName("a slot that holds legacy text is listed with its fragments, unflagged, and a diagnostic (OD-7, OD-8)")
-    void aSlotHoldingLegacyTextIsListedWithItsFragmentsAndADiagnostic() {
-        pack("built-in", "built-in");
-        win(STEP, "built-in");
-        prompt("built-in", "# Plan\n", slot(NOTES), slotHoldingText(REASONS));
-        enhancementInForce("built-in", "fills-reasons", REASONS, "Reasons.\n");
-
-        EffectivePromptQuery.EffectivePrompt prompt = answer();
-
-        assertThat(prompt.slots())
-                .extracting(
-                        slot -> slot.slot().value(), slot -> slot.fragments().size())
-                .containsExactly(tuple(NOTES, 0), tuple(REASONS, 1));
-        assertThat(prompt.diagnostics()).singleElement().satisfies(diagnostic -> {
-            assertThat(diagnostic.code()).isEqualTo(Diagnostic.Code.PROMPT_SLOT_NOT_EMPTY);
-            assertThat(diagnostic.detail())
-                    .contains(REASONS)
-                    .contains("missions/software-dev/steps/plan.prompt.md")
-                    .doesNotContain(NOTES);
-        });
     }
 
     @Test

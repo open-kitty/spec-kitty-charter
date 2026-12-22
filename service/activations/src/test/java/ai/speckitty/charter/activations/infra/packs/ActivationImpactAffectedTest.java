@@ -154,7 +154,7 @@ class ActivationImpactAffectedTest {
     }
 
     @Test
-    void anActivationWhoseSelectedArtifactStaysInForceButWhoseWinnerMovedToAnotherPackAndLevelIsAffected() {
+    void anActivationWhoseSelectedArtifactStaysInForceButWhoseWinnerMovedToAnotherPackIsAffected() {
         activation("a-1", "acme", "A");
         ClosureView before = new Closure()
                 .pack("base", MutabilityPolicySource.empty(), "directive:A")
@@ -166,7 +166,7 @@ class ActivationImpactAffectedTest {
         ClosureChanges closures = closures(Map.of(List.of("acme"), new ClosureChange(Optional.of(before), after)));
 
         assertThat(adapter.activationsAffected(closures))
-                .as("A is in force before and after, but the version in force is another pack's, at another level")
+                .as("A is in force before and after, but the version in force is another pack's")
                 .containsExactly("a-1");
     }
 

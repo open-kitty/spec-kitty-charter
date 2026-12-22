@@ -197,10 +197,6 @@ class MalformedDescriptorTest {
         return Stream.of("pack_level: [unclosed\n", "pack_id: Other\npack_id: Again\n", "");
     }
 
-    private static String level(String name) {
-        return ExamplePacks.level(name).token();
-    }
-
     /** What one run answered. */
     private record Run(int exit, String out, String err) {
         JsonNode report() {

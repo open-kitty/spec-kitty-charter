@@ -139,7 +139,9 @@ class ActivationControllerTest {
         assertThat(body.at("/slots/0/fragments/0").has("level"))
                 .as("a fragment carries no level")
                 .isFalse();
-        assertThat(body.at("/diagnostics").isArray()).isTrue();
+        assertThat(body.has("diagnostics"))
+                .as("the prompt read lists no diagnostics (ADR-0095)")
+                .isFalse();
         assertThat(body.at("/_links/self/href").asString()).isEqualTo(PROMPT);
         assertThat(served.packs().promptAsks()).singleElement().satisfies(ask -> {
             assertThat(ask.missionType()).isEqualTo("software-dev");

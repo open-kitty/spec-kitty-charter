@@ -45,8 +45,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 /**
- * The offering over in-memory ports: the merge order (configured level, then id in code-point order), the configured
- * level over the declared one, the descriptor's name and version, and the refusals of one verified read.
+ * The offering over in-memory ports: the order (configured id in code-point order), the descriptor's label as authored,
+ * its name and version, and the refusals of one verified read.
  */
 class OfferingReadServiceTest {
 
@@ -70,13 +70,13 @@ class OfferingReadServiceTest {
     }
 
     private static PackDescriptor descriptor(String id) {
+        return labelled(id, Optional.empty());
+    }
+
+    /** A descriptor whose {@code pack_level} is the given display label (DC-3), or none. */
+    private static PackDescriptor labelled(String id, Optional<String> label) {
         return new PackDescriptor(
-                FixtureUlids.of(id),
-                "1.0." + id.length(),
-                Optional.empty(),
-                id + " pack",
-                declared.map(PackLevel::token),
-                Optional.empty());
+                FixtureUlids.of(id), "1.0." + id.length(), Optional.empty(), id + " pack", label, Optional.empty());
     }
 
     private OfferingReadService service(List<ConfiguredPack> packs, ConsistentRead read) {
@@ -88,8 +88,17 @@ class OfferingReadServiceTest {
     }
 
     @Test
-    void theOrderIsByConfiguredIdInCodePointOrderWhateverTheLevel() {
-        // Configured out of order, with levels that would have ordered them otherwise: the level orders nothing (C5).
+    void theOrderIsByConfiguredIdInCodePointOrderWhateverTheLabel() {
+        // Configured out of order, with labels that a tier order would have put otherwise: the label orders nothing
+        // (C5) and is answered as authored.
+        Map<String, String> labels = Map.of(
+                "kilo", "project",
+                "charlie", "project",
+                "omega", "org",
+                "bravo", "org",
+                "zeta", "built-in",
+                "alpha", "built-in");
+        labels.forEach((id, label) -> descriptors.put(id, Optional.of(labelled(id, Optional.of(label)))));
         List<ConfiguredPack> packs = List.of(
                 configured("kilo"),
                 configured("charlie"),
@@ -99,7 +108,7 @@ class OfferingReadServiceTest {
                 configured("alpha"));
 
         assertThat(service(packs).offering().value().entries())
-                .extracting(entry -> entry.id().value() + "@" + entry.level().token())
+                .extracting(entry -> entry.id().value() + "@" + entry.label().orElseThrow())
                 .containsExactly(
                         "alpha@built-in", "bravo@org", "charlie@project", "kilo@project", "omega@org", "zeta@built-in");
     }
@@ -115,21 +124,25 @@ class OfferingReadServiceTest {
     }
 
     @Test
-    void anEntryCarriesTheConfiguredLevelAndTheDescriptorsNameAndVersion() {
-        descriptors.put("local", Optional.of(descriptor("local")));
+    void anEntryCarriesTheDescriptorsLabelNameAndVersion() {
+        descriptors.put("local", Optional.of(labelled("local", Optional.of("Team handbook"))));
+        descriptors.put("plain", Optional.of(descriptor("plain")));
 
-        OfferingReadService.OfferingEntry entry = service(List.of(configured("local")))
+        List<OfferingReadService.OfferingEntry> entries = service(List.of(configured("local"), configured("plain")))
                 .offering()
                 .value()
-                .entries()
-                .getFirst();
+                .entries();
 
+        OfferingReadService.OfferingEntry entry = entries.getFirst();
         assertThat(entry.id()).isEqualTo(new PackIdentifier("local"));
-        assertThat(entry.level())
-                .as("the configured level, not the declared one")
-                .isEqualTo(PackLevel.PROJECT);
+        assertThat(entry.label())
+                .as("the label as authored, free text (DC-3, DC-23)")
+                .contains("Team handbook");
         assertThat(entry.name()).isEqualTo("local pack");
         assertThat(entry.version()).isEqualTo("1.0.5");
+        assertThat(entries.get(1).label())
+                .as("a descriptor with no label answers none")
+                .isEmpty();
     }
 
     @Test

@@ -34,7 +34,6 @@ import ai.speckitty.charter.packs.infra.storage.ManifestStamps;
 import ai.speckitty.charter.packs.infra.storage.PackRoundTrip;
 import ai.speckitty.charter.packs.infra.storage.RoundTripControls;
 import ai.speckitty.charter.packvalidation.PackCheck;
-import ai.speckitty.charter.packvalidation.placement.PlacementCodes;
 import ai.speckitty.charter.packvalidation.roundtrip.RoundTripping;
 import ai.speckitty.charter.packvalidation.roundtrip.WholePackRoundTripRule;
 import ai.speckitty.charter.packvalidation.set.PackSetVerdict.Check;
@@ -51,7 +50,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -63,8 +61,8 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * The pack-set check (#478, FR-002 to FR-004, FR-007, T013), over the one reader and charter's example packs: validate
- * mode per pack, {@code CLOSURE} with its preset phase over the set as given (D5), skipped when a pack has no facts or no
- * level (D3), and the round trip per pack when asked.
+ * mode per pack, {@code CLOSURE} with its preset phase over the set as given (D5), skipped when a pack has no facts
+ * (D3), and the round trip per pack when asked.
  */
 @DisplayName("PackSetCheck: PACK per pack, CLOSURE over the set as given, ROUND_TRIP when asked (#478)")
 class PackSetCheckTest {
@@ -138,7 +136,7 @@ class PackSetCheckTest {
     class Closure {
 
         @Test
-        @DisplayName("charter's example packs at their levels: no violation, no fault, PACK then CLOSURE")
+        @DisplayName("charter's example packs: no violation, no fault, PACK then CLOSURE")
         void theExamplePacksAreValid() {
             PackSetVerdict verdict = CHECK.check(examples(ExamplePacks.names().toArray(String[]::new)));
 
@@ -203,8 +201,8 @@ class PackSetCheckTest {
         }
 
         @Test
-        @DisplayName("two unrelated org packs holding one preset id: the preset phase's sibling conflict")
-        void twoOrgPacksHoldingOnePresetConflict(@TempDir Path dir) {
+        @DisplayName("two unrelated packs holding one preset id: the preset phase's sibling conflict")
+        void twoUnrelatedPacksHoldingOnePresetConflict(@TempDir Path dir) {
             Path mandate = ExamplePacks.copyOf(ExamplePacks.ORG_MANDATE, dir);
             holdSpdd(mandate);
 
@@ -313,30 +311,6 @@ class PackSetCheckTest {
         }
 
         @Test
-        @DisplayName("a pack with no configured level is placed at the level its pack.yaml declares")
-        void anUnconfiguredLevelIsTheDeclaredOne() {
-            PackSetVerdict verdict = CHECK.check(List.of(
-                    at(ExamplePacks.BUILT_IN, ExamplePacks.pack(ExamplePacks.BUILT_IN)),
-                    at(ExamplePacks.ORG, ExamplePacks.pack(ExamplePacks.ORG))));
-
-            assertThat(verdict.packs())
-                    .extracting(PackResult::level)
-                    .containsExactly(Optional.of(PackLevel.BUILT_IN), Optional.of(PackLevel.ORG));
-            assertThat(verdict.checks()).containsExactly(Check.PACK, Check.CLOSURE);
-            assertThat(verdict.faults()).isEmpty();
-        }
-
-        @Test
-        @DisplayName("a configured level wins over the declared one, and CLOSURE judges the pack there")
-        void theConfiguredLevelWins() {
-            PackSetVerdict verdict = CHECK.check(
-                    List.of(example(ExamplePacks.BUILT_IN), at(ExamplePacks.ORG, ExamplePacks.pack(ExamplePacks.ORG))));
-
-            assertThat(verdict.packs().get(1).level()).contains(PackLevel.PROJECT);
-            assertThat(verdict.checks()).contains(Check.CLOSURE);
-        }
-
-        @Test
         @DisplayName("the results follow the order the set was given in")
         void theResultsFollowTheInputOrder() {
             List<String> order =
@@ -351,7 +325,7 @@ class PackSetCheckTest {
     }
 
     @Nested
-    @DisplayName("D3: a pack with no facts or no level skips CLOSURE")
+    @DisplayName("D3: a pack with no facts skips CLOSURE")
     class Skipped {
 
         @Test
@@ -374,7 +348,7 @@ class PackSetCheckTest {
                                         "its composition facts cannot be read: pack_unreadable: a graph document of built-in"
                                                 + " cannot be read: built-in/broken.graph.yaml: while parsing a flow sequence"));
                 assertThat(skip.reason())
-                        .isEqualTo("CLOSURE needs the composition facts and the level of every pack; it has none for "
+                        .isEqualTo("CLOSURE needs the composition facts of every pack; it has none for "
                                 + "built-in (its composition facts cannot be read: pack_unreadable: a graph document"
                                 + " of built-in cannot be read: built-in/broken.graph.yaml: while parsing a flow"
                                 + " sequence)");
@@ -424,54 +398,23 @@ class PackSetCheckTest {
         }
 
         @Test
-        @DisplayName("a pack whose facts cannot be read keeps the level its read pack.yaml declares")
-        void anUnreadablePackKeepsItsDeclaredLevel(@TempDir Path dir) throws IOException {
-            Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, dir);
-            Files.writeString(builtIn.resolve("broken.graph.yaml"), "nodes: [valid\n", StandardCharsets.UTF_8);
+        @DisplayName("a pack whose pack.yaml declares no label is judged by CLOSURE like any other, and does not fail")
+        void aPackWithNoLabelIsJudgedByClosure(@TempDir Path dir) throws IOException {
+            Path org = ExamplePacks.copyOf(ExamplePacks.ORG, dir);
+            rewrite(org.resolve("pack.yaml"), text -> text.replaceAll("(?m)^pack_level:.*\\n", ""));
 
-            PackResult result = CHECK.check(List.of(at(ExamplePacks.BUILT_IN, builtIn)))
-                    .packs()
-                    .getFirst();
+            PackSetVerdict verdict = CHECK.check(List.of(example(ExamplePacks.BUILT_IN), at(ExamplePacks.ORG, org)));
 
-            assertThat(result.facts()).isInstanceOf(PackReadout.Unreadable.class);
-            assertThat(result.level()).contains(PackLevel.BUILT_IN);
+            assertThat(Files.readString(org.resolve("pack.yaml"))).doesNotContain("pack_level");
+            assertThat(verdict.checks()).containsExactly(Check.PACK, Check.CLOSURE);
+            assertThat(verdict.skipped()).isEmpty();
+            assertThat(verdict.faults()).isEmpty();
+            assertThat(verdict.packs()).noneMatch(PackResult::failing);
         }
 
         @Test
-        @DisplayName("a pack with no configured and no declared level: CLOSURE is skipped, the skip names it, it fails")
-        void anUnknownLevelSkipsClosure(@TempDir Path dir) {
-            Path bare = PlantedPacks.copyOf("control-no-pack-level-on-a-bare-path", dir);
-
-            PackSetVerdict verdict = CHECK.check(List.of(example(ExamplePacks.BUILT_IN), at("qa", bare)));
-
-            assertThat(verdict.packs().get(1).facts()).isInstanceOf(PackReadout.Built.class);
-            assertThat(verdict.packs().get(1).level()).isEmpty();
-            assertThat(verdict.checks()).containsExactly(Check.PACK);
-            assertThat(verdict.skipped())
-                    .singleElement()
-                    .satisfies(skip -> assertThat(skip.packs())
-                            .containsExactly(new Unjudged(
-                                    "qa", "its level is unknown: none is configured and pack.yaml declares none")));
-            assertThat(verdict.packs().get(1).verdict().findings())
-                    .as("validate mode has no level to judge a bare path by")
-                    .isEmpty();
-            assertThat(verdict.packs().get(1).setCheck()).singleElement().satisfies(reason -> {
-                assertThat(reason.code()).isEqualTo(PlacementCodes.PACK_LEVEL_MISSING_VIOLATION);
-                assertThat(reason.severity()).isEqualTo(Severity.VIOLATION);
-                assertThat(reason.location()).isEqualTo(Location.in("pack.yaml"));
-                assertThat(reason.detail()).isEqualTo("pack.yaml of qa declares no pack_level and none is configured");
-            });
-            assertThat(verdict.packs().get(0).setCheck()).isEmpty();
-            assertThat(verdict.packs().get(1).failing())
-                    .as("an unknown level stops CLOSURE, so it is the pack's fault: never a silent pass")
-                    .isTrue();
-            assertThat(verdict.packs().get(0).failing()).isFalse();
-            assertThat(verdict.failing()).isTrue();
-        }
-
-        @Test
-        @DisplayName("a pack with no pack.yaml and no level: its refusal speaks for it, the set check adds nothing")
-        void anUnreadablePackWithNoLevelGetsNoLevelReason(@TempDir Path dir) throws IOException {
+        @DisplayName("a pack with no pack.yaml: its refusal speaks for it, and it fails")
+        void aPackWithNoDescriptorFails(@TempDir Path dir) throws IOException {
             Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, dir);
             Files.delete(builtIn.resolve("pack.yaml"));
 
@@ -480,8 +423,6 @@ class PackSetCheckTest {
                     .getFirst();
 
             assertThat(result.facts()).isInstanceOf(PackReadout.Unreadable.class);
-            assertThat(result.level()).isEmpty();
-            assertThat(result.setCheck()).isEmpty();
             assertThat(result.failing()).isTrue();
         }
 
@@ -511,7 +452,6 @@ class PackSetCheckTest {
             assertThat(result.unreportedRefusal())
                     .as("the violation speaks for the pack, so its refusal is no second problem")
                     .isEmpty();
-            assertThat(result.setCheck()).isEmpty();
             assertThat(result.failing()).isTrue();
             assertThat(verdict.packs().getFirst().failing()).isFalse();
             assertThat(verdict.checks()).containsExactly(Check.PACK);
@@ -887,7 +827,7 @@ class PackSetCheckTest {
 
         private static final String BETA_ID = "01M4P01D5TWB5FKZGNNQG3943S";
 
-        /** An org pack's fragment, which validate mode asks of every org pack (R16). */
+        /** An empty fragment. */
         private static final String FRAGMENT = "nodes: []\nedges: []\n";
 
         /** beta, holding directive:SHARE, and alpha, which depends on beta and relates its MINE to {@code target}. */
@@ -1075,10 +1015,12 @@ class PackSetCheckTest {
 
         @Test
         @DisplayName("a skipped CLOSURE skips REFERENCES and RELATIONS too, naming the same packs")
-        void aSkippedClosureSkipsReferences(@TempDir Path dir) {
-            Path bare = PlantedPacks.copyOf("control-no-pack-level-on-a-bare-path", dir);
+        void aSkippedClosureSkipsReferences(@TempDir Path dir) throws IOException {
+            Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, dir);
+            Files.writeString(builtIn.resolve("broken.graph.yaml"), "nodes: [valid\n", StandardCharsets.UTF_8);
 
-            PackSetVerdict verdict = CHECK.checkFull(List.of(example(ExamplePacks.BUILT_IN), at("qa", bare)));
+            PackSetVerdict verdict =
+                    CHECK.checkFull(List.of(at(ExamplePacks.BUILT_IN, builtIn), example(ExamplePacks.ORG)));
 
             assertThat(verdict.checks()).containsExactly(Check.PACK);
             assertThat(verdict.skipped())

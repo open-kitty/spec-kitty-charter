@@ -42,7 +42,7 @@ class ConfigRootWiringTest {
     }
 
     @Test
-    void thePacksOfTheTestRootAreServedAtTheirDeclaredLevels() {
+    void thePacksOfTheTestRootAreServedByTheirNames() {
         assertThat(packs.get())
                 .containsExactly(
                         new PackLocation("built-in", root.packs().resolve("built-in")),

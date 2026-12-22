@@ -514,7 +514,7 @@ class PackRegistrationServiceTest {
     // ---- the identity checks (step 3) ----------------------------------------------------------------------------
 
     @Test
-    void aPackThatDeclaresPackLevelBuiltInIsCreatedAsAnyPack(@TempDir Path host) {
+    void aPackLabelledBuiltInIsCreatedAsAnyPack(@TempDir Path host) {
         // A pack is a pack: the level a pack declares refuses no registration.
         Rig rig = new Rig(host);
         StagedPack builtIn = rig.stage(Packs.of(ORG_PACK, "pack-x", "1.0.0", "built-in"));
@@ -568,18 +568,21 @@ class PackRegistrationServiceTest {
                 .isEqualTo(Outcome.REPLACED);
     }
 
+    /**
+     * The label is authored text: a replace may change it like any other text, and only the stored {@code pack_id}
+     * must be kept ({@link #aReplaceMustKeepTheStoredPacksPackId}; design §14.3, S1 DC4's level clause retired).
+     */
     @Test
-    void aReplaceMustKeepTheStoredPacksLevel(@TempDir Path host) {
+    void aReplaceMayChangeTheLabel(@TempDir Path host) {
         Rig rig = new Rig(host);
         rig.register("pack-x", rig.stage(Packs.of(ORG_PACK, "pack-x", "1.0.0", "org")), Preconditions.none());
-        StagedPack otherLevel = rig.stage(Packs.of(ORG_PACK, "pack-x", "2.0.0", "project"));
+        StagedPack relabelled = rig.stage(Packs.of(ORG_PACK, "pack-x", "2.0.0", "project"));
 
-        assertThat(refusalOf(() -> rig.register("pack-x", otherLevel, Preconditions.none())))
-                .isEqualTo(RefusalCode.VALIDATION_FAILED);
-
-        StagedPack control = rig.stage(Packs.of(ORG_PACK, "pack-x", "2.0.0", "org"));
-        assertThat(rig.register("pack-x", control, Preconditions.none()).outcome())
+        assertThat(rig.register("pack-x", relabelled, Preconditions.none()).outcome())
                 .isEqualTo(Outcome.REPLACED);
+        assertThat(rig.filesOf(rig.packs.resolve("pack-x")).get("pack.yaml"))
+                .contains("pack_level: project")
+                .contains(ORG_PACK);
     }
 
     @Test

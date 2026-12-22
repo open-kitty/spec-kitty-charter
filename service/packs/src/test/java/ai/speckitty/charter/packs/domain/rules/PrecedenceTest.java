@@ -25,16 +25,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
-import java.util.Set;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 class PrecedenceTest {
 
-    /** A fixture of the group its caller tests first: validate mode passes the placement codes (#554, N2). */
+    /** A finding about the whole pack, at {@code pack.yaml} with no place. */
     private static final ReasonCode PACK_WIDE = new ReasonCode("pack_wide", Severity.WARNING);
 
-    private static final Comparator<Reason> PRECEDENCE = Precedence.comparator(Set.of(PACK_WIDE));
+    private static final Comparator<Reason> PRECEDENCE = Precedence.comparator();
 
     /** A failing reason at a file and a place, its place as a JSON pointer (RFC 6901), as the rules state it. */
     private static Reason reason(ReasonCode code, String file, List<String> place) {
@@ -69,7 +68,7 @@ class PrecedenceTest {
                         "1.0.0",
                         Optional.empty(),
                         "qa",
-                        declared.map(PackLevel::token),
+                        Optional.empty(),
                         Optional.empty()));
     }
 
@@ -90,18 +89,18 @@ class PrecedenceTest {
 
     /**
      * The findings of hand-written facts in validate mode's order: the one reader's read faults ({@link Readouts}) and
-     * the content rules' findings, with any finding of the caller's first group given beside them, sorted by the
-     * precedence {@code PackVerdicts} sorts with.
+     * the content rules' findings, with any other finding the caller gives beside them, sorted by the precedence
+     * {@code PackVerdicts} sorts with.
      */
-    private static List<Reason> judged(PackContents contents, Reason... firstGroup) {
+    private static List<Reason> judged(PackContents contents, Reason... others) {
         List<Reason> all = new ArrayList<>(Readouts.of(contents).rationale().failures());
         all.addAll(PackRulesets.content().check(contents).failures());
-        all.addAll(List.of(firstGroup));
+        all.addAll(List.of(others));
         all.sort(PRECEDENCE);
         return all;
     }
 
-    /** A finding of the first group at {@code pack.yaml}, as a placement rule states one. */
+    /** A finding about the whole pack, at {@code pack.yaml}. */
     private static Reason packWide() {
         return reason(PACK_WIDE, "pack.yaml", List.of());
     }
@@ -118,14 +117,14 @@ class PrecedenceTest {
         return finding.location().pointer().substring(1).split("/", -1)[index];
     }
 
-    /** A fragment that was read and is empty: an org pack has one, so no {@code org_fragment_missing} fires. */
+    /** A fragment that was read and is empty. */
     private static FileRead<RawGraph> emptyFragment() {
         return new FileRead.Read<>(
                 "drg/fragment.yaml", new RawGraph("drg/fragment.yaml", RawGraph.Shape.FRAGMENT, List.of(), List.of()));
     }
 
     @Test
-    void groupsComeInTheOrderPackYamlShardsFragmentPackWideThenOtherFiles() {
+    void groupsComeInTheOrderPackYamlShardsFragmentThenOtherFiles() {
         PackContents c = contents(
                 descriptor(),
                 List.of(
@@ -136,10 +135,10 @@ class PrecedenceTest {
         assertThat(judged(c, packWide()))
                 .extracting(f -> f.location().file(), Reason::code)
                 .containsExactly(
+                        org.assertj.core.groups.Tuple.tuple("pack.yaml", PACK_WIDE),
                         org.assertj.core.groups.Tuple.tuple("a.graph.yaml", PackCodes.DRG_SCHEMA_ERROR),
                         org.assertj.core.groups.Tuple.tuple("b.graph.yaml", PackCodes.DRG_SCHEMA_ERROR),
                         org.assertj.core.groups.Tuple.tuple("drg/fragment.yaml", PackCodes.DRG_SCHEMA_ERROR),
-                        org.assertj.core.groups.Tuple.tuple("pack.yaml", PACK_WIDE),
                         org.assertj.core.groups.Tuple.tuple("nested/z.graph.yaml", PackCodes.DRG_SCHEMA_ERROR));
     }
 
@@ -273,15 +272,6 @@ class PrecedenceTest {
     }
 
     @Test
-    void aShardsFindingComesBeforeThePackWideOne() {
-        FileRead<RawGraph> shard = broken("a.graph.yaml", unknownKey("a.graph.yaml", "surprise"));
-        PackContents c = contents(descriptor(), List.of(shard), emptyFragment());
-        List<Reason> findings = judged(c, packWide());
-        assertThat(findings).extracting(Reason::code).containsExactly(PackCodes.DRG_SCHEMA_ERROR, PACK_WIDE);
-        assertThat(findings.getFirst().detail()).isEqualTo("a.graph.yaml: unknown key 'surprise'");
-    }
-
-    @Test
     void graphRuleFindingsOrderNodesBeforeEdgesAndByIndexAcrossTheDocument() {
         RawGraph raw = new RawGraph(
                 "a.graph.yaml",
@@ -332,26 +322,28 @@ class PrecedenceTest {
     }
 
     @Test
-    void theFirstGroupSortsAfterTheGraphDocumentsAndBeforeEveryOtherFile() {
+    void theGroupsArePackYamlTheRootShardsTheFragmentThenEveryOtherFile() {
         Reason other = reason(PackCodes.DUPLICATE_ARTIFACT_ID, "a/x.tactic.yaml", List.of());
         Reason wide = reason(PACK_WIDE, "pack.yaml", List.of());
         Reason fragment = reason(PackCodes.DRG_SCHEMA_ERROR, "drg/fragment.yaml", List.of());
         Reason shard = reason(PackCodes.DRG_SCHEMA_ERROR, "z.graph.yaml", List.of());
         Reason descriptor = reason(PackCodes.DRG_SCHEMA_ERROR, "pack.yaml", List.of("name"));
 
-        assertThat(java.util.stream.Stream.of(other, wide, fragment, shard, descriptor)
+        assertThat(java.util.stream.Stream.of(other, fragment, shard, descriptor, wide)
                         .sorted(PRECEDENCE))
-                .containsExactly(descriptor, shard, fragment, wide, other);
-        assertThat(Precedence.group(PACK_WIDE, "pack.yaml", Set.of(PACK_WIDE))).isEqualTo(4);
-        assertThat(Precedence.group(PACK_WIDE, "pack.yaml", Set.of())).isEqualTo(1);
-        assertThat(Precedence.group(PackCodes.DRG_SCHEMA_ERROR, "drg/a.graph.yaml", Set.of()))
+                .containsExactly(wide, descriptor, shard, fragment, other);
+        assertThat(Precedence.group("pack.yaml")).isEqualTo(1);
+        assertThat(Precedence.group("z.graph.yaml")).isEqualTo(2);
+        assertThat(Precedence.group("drg/fragment.yaml")).isEqualTo(3);
+        assertThat(Precedence.group("a/x.tactic.yaml")).isEqualTo(4);
+        assertThat(Precedence.group("drg/a.graph.yaml"))
                 .as("a shard below the root is no root shard")
-                .isEqualTo(5);
+                .isEqualTo(4);
     }
 
     @Test
     void withinAGroupTheFilesSortByPathThenByPlace() {
-        Comparator<Reason> order = Precedence.comparator(Set.of());
+        Comparator<Reason> order = Precedence.comparator();
         Reason later = reason(PackCodes.DUPLICATE_ARTIFACT_ID, "tactics/b.tactic.yaml", List.of());
         Reason earlier = reason(PackCodes.DUPLICATE_ARTIFACT_ID, "tactics/a.tactic.yaml", List.of("id"));
         Reason legacy = reason(PackCodes.DUPLICATE_ARTIFACT_ID, "python-legacy/y.tactic.yaml", List.of());

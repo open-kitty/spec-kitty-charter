@@ -84,7 +84,7 @@ class SurfaceSubsetTest {
 
     /** The three plants whose {@code pack.yaml} is there but unreadable (R2 rows 22 and 23), the other S8 rows. */
     private static final Set<String> UNREADABLE_DESCRIPTORS = Set.of(
-            "planted/c9-pack-version-missing-at-the-org-level",
+            "planted/c9-pack-version-missing",
             "planted/control-retired-pack-key-is-a-warning",
             "planted/control-unknown-pack-key-is-a-warning",
             "planted/pack-yaml-tilde-is-null");

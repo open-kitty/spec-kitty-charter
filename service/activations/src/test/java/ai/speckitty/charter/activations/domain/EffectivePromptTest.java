@@ -22,7 +22,6 @@ class EffectivePromptTest {
         assertThat(EffectivePrompt.NONE.prompt()).isEmpty();
         assertThat(EffectivePrompt.NONE.promptPackId()).isEmpty();
         assertThat(EffectivePrompt.NONE.slots()).isEmpty();
-        assertThat(EffectivePrompt.NONE.diagnostics()).isEmpty();
     }
 
     @Test
@@ -59,13 +58,5 @@ class EffectivePromptTest {
         assertThat(prompt.slots())
                 .singleElement()
                 .satisfies(kept -> assertThat(kept.fragments()).containsExactly(FRAGMENT, second));
-    }
-
-    @Test
-    void theDiagnosticCodeIsTheContractToken() {
-        EffectivePrompt.Diagnostic diagnostic = new EffectivePrompt.Diagnostic(
-                EffectivePrompt.Diagnostic.Code.PROMPT_SLOT_NOT_EMPTY, "slot spdd:reasons-block holds text");
-
-        assertThat(diagnostic.code().token()).isEqualTo("prompt_slot_not_empty");
     }
 }

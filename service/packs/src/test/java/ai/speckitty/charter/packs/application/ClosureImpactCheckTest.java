@@ -732,8 +732,8 @@ class ClosureImpactCheckTest {
     }
 
     @Test
-    void aReplacedPackThatLocksAnArtifactALaterLevelReplacesIsRefusedForTheReplacingPacksClosure(@TempDir Path host) {
-        // Ruling Q-B (C21): only an open artifact may be replaced by a later level, on the write as on the read.
+    void aReplacedPackThatLocksAnArtifactADependentReplacesIsRefusedForTheReplacingPacksClosure(@TempDir Path host) {
+        // Ruling Q-B (C21): only an open artifact may be replaced by a dependent, on the write as on the read.
         Rig rig = new Rig(host);
         rig.register("base", rig.stage(base("1.0.0")), Preconditions.none());
         rig.register(

@@ -28,17 +28,13 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * A step prompt's slots are judged on every surface (FR-007, IC-03): by the one read's verdict, which validate mode and a
- * registration judge, and by the store half the composing read answers from (S7). A malformed marker is blocking
- * whatever the descriptor's version, a slot that holds text is blocking under {@code schema_version "1.0"} and a
- * warning, listed apart from the violations, for an unversioned descriptor (A4). Each case sits beside its twin.
+ * registration judge, and by the store half the composing read answers from (S7). A malformed marker and a slot that
+ * holds text are each blocking: every readable descriptor is {@code schema_version "2.0"} (ADR-0095), so the version
+ * gate has one side. Each case sits beside its twin.
  */
-@DisplayName("Step prompt slots are judged behind the descriptor-version gate on every surface (IC-03)")
+@DisplayName("Step prompt slots are judged on every surface (IC-03)")
 class PromptSlotSurfacesTest {
 
-    /** The gate's two arms: a read descriptor is versioned; only an unreadable one leaves the warning. */
-    private static final boolean UNVERSIONED = false;
-
-    private static final boolean VERSIONED = true;
     private static final String FILE = "missions/software-dev/steps/plan.prompt.md";
 
     private static final String UNPAIRED = "# Plan\n\n<!-- spdd:reasons-block:start -->\n";
@@ -46,79 +42,59 @@ class PromptSlotSurfacesTest {
             "# Plan\n\n<!-- spdd:reasons-block:start -->legacy<!-- spdd:reasons-block:end -->\n";
     private static final String EMPTY = "# Plan\n\n<!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->\n";
 
-    private static List<PromptSlotRules.Fault> faults(String text, boolean versioned) {
+    private static List<PromptSlotRules.Fault> faults(String text) {
         return PromptSlotRules.faults(PromptSlots.parse(text));
     }
 
-    // ---- the gate, as the rule decides it (T023) ------------------------------------------------------------------
+    // ---- the rule (T023) ------------------------------------------------------------------------------------------
 
     @Test
-    @DisplayName("a malformed marker is prompt_slot_malformed whatever the version, beside the empty slot that is none")
-    void aMalformedMarkerIsBlockingWhateverTheVersion() {
-        assertThat(faults(UNPAIRED, UNVERSIONED))
+    @DisplayName("a malformed marker is prompt_slot_malformed, beside the empty slot that is none")
+    void aMalformedMarkerIsBlocking() {
+        assertThat(faults(UNPAIRED))
                 .singleElement()
                 .satisfies(fault -> assertThat(fault.code()).isEqualTo(PackCodes.PROMPT_SLOT_MALFORMED));
-        assertThat(faults(UNPAIRED, VERSIONED))
-                .singleElement()
-                .satisfies(fault -> assertThat(fault.code()).isEqualTo(PackCodes.PROMPT_SLOT_MALFORMED));
-        assertThat(faults(EMPTY, UNVERSIONED)).isEmpty();
-        assertThat(faults(EMPTY, VERSIONED)).isEmpty();
+        assertThat(faults(EMPTY)).isEmpty();
     }
 
     @Test
-    @DisplayName("a slot with text is blocking under schema_version 1.0 and a warning for an unversioned descriptor")
-    void aSlotWithTextFollowsTheVersionGate() {
-        assertThat(faults(FILLED, VERSIONED))
+    @DisplayName("a slot with text is prompt_slot_not_empty")
+    void aSlotWithTextIsBlocking() {
+        assertThat(faults(FILLED))
                 .singleElement()
                 .satisfies(fault -> assertThat(fault.code()).isEqualTo(PackCodes.PROMPT_SLOT_NOT_EMPTY));
-        assertThat(faults(FILLED, UNVERSIONED))
-                .singleElement()
-                .satisfies(fault -> assertThat(fault.code()).isEqualTo(PackCodes.PROMPT_SLOT_NOT_EMPTY_WARNING));
     }
 
     @Test
-    @DisplayName("only the descriptor version 2.0 is the versioned contract")
-    void onlyVersionTwoZeroIsVersioned() {
-        assertThat(PromptSlotRules.versioned("2.0")).isTrue();
-        assertThat(PromptSlotRules.versioned("1.0")).isFalse();
-    }
-
-    @Test
-    @DisplayName("a fault names its marker's line, and the warning says why it is only a warning")
+    @DisplayName("a fault names its marker's line")
     void aFaultNamesItsLine() {
-        assertThat(faults(UNPAIRED, VERSIONED).getFirst().reason()).startsWith("line 3 of the canonical text: ");
-        assertThat(faults(FILLED, VERSIONED).getFirst().reason())
+        assertThat(faults(UNPAIRED).getFirst().reason()).startsWith("line 3 of the canonical text: ");
+        assertThat(faults(FILLED).getFirst().reason())
                 .startsWith("line 3 of the canonical text: ")
                 .contains("spdd:reasons-block");
-        assertThat(faults(FILLED, UNVERSIONED).getFirst().reason())
-                .contains("spdd:reasons-block")
-                .contains("the descriptor declares no schema_version, so this is a warning");
     }
 
     @Test
-    @DisplayName("a fault is a finding of its code at the file, naming the file; the warning keeps its own severity")
+    @DisplayName("a fault is a violation of its code at the file, naming the file")
     void aFaultIsAFindingAtTheFile() {
-        PromptSlotRules.Fault malformed = faults(UNPAIRED, UNVERSIONED).getFirst();
-        PromptSlotRules.Fault notEmpty = faults(FILLED, VERSIONED).getFirst();
-        PromptSlotRules.Fault legacy = faults(FILLED, UNVERSIONED).getFirst();
+        PromptSlotRules.Fault malformed = faults(UNPAIRED).getFirst();
+        PromptSlotRules.Fault notEmpty = faults(FILLED).getFirst();
 
         Reason refused = PromptSlotRules.finding(FILE, malformed);
         assertThat(refused.code()).isEqualTo(PackCodes.PROMPT_SLOT_MALFORMED);
         assertThat(refused.location().file()).isEqualTo(FILE);
         assertThat(refused.detail()).isEqualTo(FILE + ": " + malformed.reason());
-        assertThat(PromptSlotRules.finding(FILE, notEmpty).severity()).isEqualTo(Severity.VIOLATION);
-        Reason warning = PromptSlotRules.finding(FILE, legacy);
-        assertThat(warning.severity()).isEqualTo(Severity.WARNING);
-        assertThat(warning.detail()).startsWith(FILE + ": ").contains(legacy.reason());
+        assertThat(refused.severity()).isEqualTo(Severity.VIOLATION);
+        Reason text = PromptSlotRules.finding(FILE, notEmpty);
+        assertThat(text.severity()).isEqualTo(Severity.VIOLATION);
+        assertThat(text.detail()).isEqualTo(FILE + ": " + notEmpty.reason());
     }
 
     @Test
-    @DisplayName("the codes speak the tokens of the refusal codes and the diagnostic code the contract declares")
+    @DisplayName("the codes speak the tokens of the refusal codes the contract declares")
     void theCodesSpeakTheWireTokens() {
         assertThat(PackCodes.PROMPT_SLOT_MALFORMED.value()).isEqualTo(RefusalCode.PROMPT_SLOT_MALFORMED.token());
         assertThat(PackCodes.PROMPT_SLOT_NOT_EMPTY.value()).isEqualTo(RefusalCode.PROMPT_SLOT_NOT_EMPTY.token());
-        assertThat(PackCodes.PROMPT_SLOT_NOT_EMPTY_WARNING.value())
-                .isEqualTo(Diagnostic.Code.PROMPT_SLOT_NOT_EMPTY.token());
     }
 
     // ---- the moments: validate, load, the composing read, the registration's staged load (T024) ---------------------
@@ -216,11 +192,6 @@ class PromptSlotSurfacesTest {
             return store.load(dir).pack().violations();
         }
 
-        /** The whole-pack load: the warnings, apart from the violations. */
-        List<Reason> warnings() {
-            return store.load(dir).warnings();
-        }
-
         /** The registration's staged load: the violations of the refusal, none when the pack registers. */
         List<RefusalViolation> staged() {
             try {
@@ -289,21 +260,16 @@ class PromptSlotSurfacesTest {
             assertThat(violation.kind().value()).isEqualTo("prompt_slot_malformed");
             assertThat(violation.reason()).startsWith("line 3 of the canonical text: ");
         });
-        assertThat(pack.warnings()).isEmpty();
-        Pack twin = plan(new Pack(), EMPTY);
-        assertThat(twin.violations()).isEmpty();
-        assertThat(twin.warnings()).isEmpty();
+        assertThat(plan(new Pack(), EMPTY).violations()).isEmpty();
     }
 
     @Test
     @DisplayName("load: text in a slot is a violation")
     void loadRecordsATextSlotAsAViolation() throws IOException {
-        Pack versioned = plan(new Pack(), FILLED);
-        assertThat(versioned.violations()).singleElement().satisfies(violation -> {
+        assertThat(plan(new Pack(), FILLED).violations()).singleElement().satisfies(violation -> {
             assertThat(violation.file()).isEqualTo(FILE);
             assertThat(violation.kind().value()).isEqualTo(NOT_EMPTY);
         });
-        assertThat(versioned.warnings()).isEmpty();
     }
 
     @Test

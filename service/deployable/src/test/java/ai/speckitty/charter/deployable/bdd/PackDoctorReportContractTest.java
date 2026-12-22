@@ -262,15 +262,15 @@ class PackDoctorReportContractTest {
     }
 
     /**
-     * The composing read's refusals of a set of packs, each read for real and configured under its directory's name at
-     * its level: every fault the resolver collects, then its preset contests in merge order, as the offering judges
+     * The composing read's refusals of a set of packs, each read for real and configured under its directory's name:
+     * every fault the resolver collects, then its preset contests in merge order, as the offering judges
      * them in turn.
      */
-    private static List<CharterRefusal> composingRefusalsOf(Map<Path, PackLevel> packs) {
+    private static List<CharterRefusal> composingRefusalsOf(List<Path> packs) {
         FileSystemPackInspector reader = new FileSystemPackInspector();
         List<PackUnderResolution> set = new ArrayList<>();
         Map<String, List<String>> presets = new HashMap<>();
-        packs.forEach((pack, level) -> {
+        packs.forEach(pack -> {
             String name = String.valueOf(pack.getFileName());
             PackReadout read = reader.read(new PackRoot(name, pack.toString()));
             PackReadout.Built built = (PackReadout.Built) read.facts();
@@ -290,10 +290,10 @@ class PackDoctorReportContractTest {
      * What {@link PackCompositionResolver#resolve} throws for the same set: a registration refuses with the first fault
      * of each phase, so the CLI's first composition problem must be the one the registration would answer.
      */
-    private static CharterRefusal resolverRefusalOf(Map<Path, PackLevel> packs) {
+    private static CharterRefusal resolverRefusalOf(List<Path> packs) {
         FileSystemPackInspector reader = new FileSystemPackInspector();
         List<PackUnderResolution> set = new ArrayList<>();
-        packs.forEach((pack, level) -> {
+        packs.forEach(pack -> {
             String name = String.valueOf(pack.getFileName());
             PackReadout.Built built = (PackReadout.Built)
                     reader.read(new PackRoot(name, pack.toString())).facts();
@@ -304,11 +304,11 @@ class PackDoctorReportContractTest {
         } catch (PackCompositionResolver.Refusal refusal) {
             return refusal.toCharterRefusal();
         }
-        throw new AssertionError("the resolver resolved a set pack-doctor refuses: " + packs.keySet());
+        throw new AssertionError("the resolver resolved a set pack-doctor refuses: " + packs);
     }
 
     /** The CLI's first problem is the registration's refusal: the one the resolver throws first. */
-    private static void assertTheFirstIsTheRegistrations(Run run, Map<Path, PackLevel> packs) {
+    private static void assertTheFirstIsTheRegistrations(Run run, List<Path> packs) {
         assertThat(closureProblem(run.problems().getFirst()))
                 .as("the first composition problem, against what PackCompositionResolver.resolve throws")
                 .isEqualTo(registrationProblem(resolverRefusalOf(packs)));
@@ -661,8 +661,8 @@ class PackDoctorReportContractTest {
 
             Run run = run("--pack", project.toString());
 
-            List<CharterRefusal> expected = composingRefusalsOf(Map.of(project, PackLevel.PROJECT));
-            assertTheFirstIsTheRegistrations(run, Map.of(project, PackLevel.PROJECT));
+            List<CharterRefusal> expected = composingRefusalsOf(List.of(project));
+            assertTheFirstIsTheRegistrations(run, List.of(project));
             assertThat(expected)
                     .extracting(CharterRefusal::code)
                     .isNotEmpty()
@@ -685,9 +685,7 @@ class PackDoctorReportContractTest {
             Run run = run("--pack", first.toString(), "--pack", second.toString());
 
             assertConforms(run, first, second);
-            Map<Path, PackLevel> set = new java.util.LinkedHashMap<>();
-            set.put(first, PackLevel.BUILT_IN);
-            set.put(second, PackLevel.BUILT_IN);
+            List<Path> set = List.of(first, second);
             List<CharterRefusal> expected = composingRefusalsOf(set);
             assertTheFirstIsTheRegistrations(run, set);
             assertThat(expected).extracting(CharterRefusal::code).contains(RefusalCode.PACK_DUPLICATE_ID);
@@ -890,7 +888,7 @@ class PackDoctorReportContractTest {
             String[] args = new String[packs.length + 1];
             args[0] = "remediate";
             for (int n = 0; n < packs.length; n++) {
-                args[n + 1] = packs[n] + ":" + (n == 0 ? "built-in" : "org");
+                args[n + 1] = packs[n].toString();
             }
             Run lines = run((out, err) -> PackDoctorMain.run(args, out, err));
             String out = lines.out();

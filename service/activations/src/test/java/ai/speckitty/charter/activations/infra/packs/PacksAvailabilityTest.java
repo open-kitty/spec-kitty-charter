@@ -552,7 +552,6 @@ class PacksAvailabilityTest {
                     .map(pack -> new OfferingEntry(
                             pack.configured().id(),
                             pack.descriptorId(),
-                            pack.configured().level(),
                             pack.descriptor().name(),
                             "1.0.0",
                             List.of(),

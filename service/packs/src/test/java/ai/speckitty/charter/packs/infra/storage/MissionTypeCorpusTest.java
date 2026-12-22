@@ -226,11 +226,8 @@ class MissionTypeCorpusTest {
 
         WholePackStore.LoadedPack loaded = new WholePackStore(new YamlSerializationStrategy()).load(builtIn);
 
-        assertThat(loaded.warnings())
-                .as("no prompt_slot_not_empty warning, nor any other: no legacy slot text is left")
-                .isEmpty();
         assertThat(loaded.pack().violations())
-                .as("no prompt_slot_not_empty or prompt_slot_malformed refusal under the 1.0 descriptor")
+                .as("no prompt_slot_not_empty or prompt_slot_malformed refusal: no legacy slot text is left")
                 .isEmpty();
     }
 

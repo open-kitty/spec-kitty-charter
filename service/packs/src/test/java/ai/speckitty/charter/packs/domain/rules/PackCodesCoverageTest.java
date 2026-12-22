@@ -56,8 +56,7 @@ import org.junit.jupiter.params.provider.MethodSource;
  * CompositionRules.closure()} refuses with it, and a passing twin. The fixtures are the planted and example packs
  * ({@link PlantedFixtures}), then a few small packs written here for the codes no plant reaches (a new plant would add
  * golden rows), and one hand-written fact for the aggregate's breach, which no read reaches. A code with no failing or
- * no passing fixture fails its case, naming the code. The {@code PlacementCodes} constants are enumerated beside their
- * subject, in {@code :pack-validation}'s {@code PlacementCodesCoverageTest} (ADR-0062).
+ * no passing fixture fails its case, naming the code.
  */
 @DisplayName("every pack code has a failing and a passing fixture (#554, NFR-005)")
 class PackCodesCoverageTest {
@@ -107,26 +106,14 @@ class PackCodesCoverageTest {
         return all;
     }
 
-    /** The prompt slot codes, each beside the descriptor version that gates it. */
+    /** The prompt slot codes. */
     private static List<Written> promptPacks() {
         return List.of(
                 bare(
                         "prompt_slot_malformed",
                         PackCodes.PROMPT_SLOT_MALFORMED,
                         pack -> promptOf(pack, "# Plan\n\n<!-- spdd:reasons-block:start -->\n")),
-                bare(
-                        "prompt_slot_not_empty (violation, schema_version 2.0)",
-                        PackCodes.PROMPT_SLOT_NOT_EMPTY,
-                        pack -> promptOf(pack, FILLED)),
-                // Every descriptor that reads is version 2.0 (ADR-0095): the warning is left only beside a descriptor
-                // the read refused.
-                bare(
-                        "prompt_slot_not_empty (warning, unreadable descriptor)",
-                        PackCodes.PROMPT_SLOT_NOT_EMPTY_WARNING,
-                        pack -> {
-                            write(pack, "pack.yaml", "pack_id: [\n");
-                            promptOf(pack, FILLED);
-                        }));
+                bare("prompt_slot_not_empty", PackCodes.PROMPT_SLOT_NOT_EMPTY, pack -> promptOf(pack, FILLED)));
     }
 
     /** The prompt fragment and the graph's endpoint codes. */

@@ -876,7 +876,7 @@ class EffectiveReadMapperTest {
     }
 
     @Test
-    void thePromptIsMappedWithItsSlotsInOrderItsDiagnosticsAndItsThreeLinks() {
+    void thePromptIsMappedWithItsSlotsInOrderAndItsThreeLinks() {
         EffectivePrompt prompt = new EffectivePrompt(
                 "# Plan\n",
                 Optional.of("base"),
@@ -916,10 +916,6 @@ class EffectiveReadMapperTest {
                         tuple("built-in", "built-in", "zz-note", "Note.\n"),
                         tuple("zz-org", "architecture-notes", "arch", "ADR.\n"));
         assertThat(wire.getSlots().get(1).getFragments()).isEmpty();
-        assertThat(wire.getDiagnostics()).singleElement().satisfies(diagnostic -> {
-            assertThat(diagnostic.getCode().getValue()).isEqualTo("prompt_slot_not_empty");
-            assertThat(diagnostic.getDetail()).isEqualTo("plan.prompt.md: slot holds text");
-        });
         assertThat(wire.getLinks()).containsOnlyKeys("self", "effective-artifact", "effective-context");
         assertThat(wire.getLinks().get("self").getHref())
                 .isEqualTo("/api/v1/activations/a-1/mission-types/software-dev/actions/plan/prompt");
@@ -941,7 +937,6 @@ class EffectiveReadMapperTest {
         assertThat(wire.getPrompt()).isEmpty();
         assertThat(wire.getPromptPackId()).isNull();
         assertThat(wire.getSlots()).isEmpty();
-        assertThat(wire.getDiagnostics()).isEmpty();
         assertThat(wire.getLinks()).containsOnlyKeys("self", "effective-context");
     }
 

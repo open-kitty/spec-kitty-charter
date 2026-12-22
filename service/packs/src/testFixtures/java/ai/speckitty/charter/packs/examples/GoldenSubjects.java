@@ -43,8 +43,6 @@ public final class GoldenSubjects {
      *
      * @param key the golden file's key: {@code planted/<plant>} or {@code example-packs/<name>}
      * @param name the name the pack is judged, staged and stored under; its directory's name too
-     * @param configuredLevel the level validate mode is told; empty for a bare path
-     * @param storedLevel the level the compose read stores it at (a stored pack always has one)
      * @param links the symbolic links the plant's {@code expected.json} asks for: link (pack-relative), then target
      * @param copy writes a fresh copy of the pack at the path given
      */
@@ -112,10 +110,10 @@ public final class GoldenSubjects {
         return named;
     }
 
-    /** The plant with the clean control's descriptor written beside its files, at the level it is stored at. */
+    /** The plant with the clean control's descriptor written beside its files. */
     private static Subject withDescriptor(Subject planted) {
         String descriptor = "schema_version: \"2.0\"\npack_id: 01ARWG13C000000000000000FG\npack_version: 1.0.0\nname: "
-                + PLANT_NAME + "\npack_level: " + planted.storedLevel().token() + "\n";
+                + PLANT_NAME + "\npack_level: org\n";
         return new Subject(planted.key() + WITH_DESCRIPTOR, planted.name(), planted.links(), host -> {
             Path pack = planted.copy().apply(host);
             try {
@@ -136,8 +134,6 @@ public final class GoldenSubjects {
             symlinks.forEach(link ->
                     links.put(link.get("link").asString(), link.get("target").asString()));
         }
-        // A plant with no configured level is a bare path to validate mode; stored, it needs a level, and org is the
-        // level the planted tests store a plant at.
         return new Subject(
                 PLANTED + plant,
                 PLANT_NAME,

@@ -1,9 +1,0 @@
-{
-  "pack": {
-    "name": "qa"
-  },
-  "refusal": {
-    "code": "pack_unreadable",
-    "detail": "pack.yaml of qa declares an unknown pack_level 'galactic'"
-  }
-}

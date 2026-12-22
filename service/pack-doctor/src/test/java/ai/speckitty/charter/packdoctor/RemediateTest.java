@@ -104,7 +104,7 @@ class RemediateTest {
         return packs;
     }
 
-    /** The two packs as {@code <dir>:<level>} values, the built-in pack first. */
+    /** The two packs as {@code --pack} values, the built-in pack first. */
     private static String[] values(Path packs) {
         return new String[] {
             packs.resolve(ExamplePacks.BUILT_IN).toString(),
@@ -520,8 +520,7 @@ class RemediateTest {
                 new PackDoctorMain.Composition(new FileSystemPackInspector(), PackRoundTrip::run, leftBehind));
 
         assertThat(exit).isEqualTo(PackDoctorMain.VALID);
-        assertThat(out.toString(StandardCharsets.UTF_8))
-                .contains(given[0].substring(0, given[0].lastIndexOf(':')) + ": rewritten");
+        assertThat(out.toString(StandardCharsets.UTF_8)).contains(given[0] + ": rewritten");
         assertThat(err.toString(StandardCharsets.UTF_8))
                 .contains("pack-doctor: warning: ")
                 .contains(

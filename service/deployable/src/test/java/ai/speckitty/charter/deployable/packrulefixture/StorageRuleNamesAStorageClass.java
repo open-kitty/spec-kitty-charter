@@ -1,4 +1,4 @@
-package ai.speckitty.charter.deployable.packlevelfixture;
+package ai.speckitty.charter.deployable.packrulefixture;
 
 import ai.speckitty.charter.packs.infra.storage.PackLayout;
 

@@ -740,7 +740,6 @@ class ClosureViewTest {
                 .as("the stored companion, byte for byte")
                 .isEqualTo(Files.readAllBytes(ExamplePacks.pack(ExamplePacks.BUILT_IN)
                         .resolve("missions/software-dev/steps/plan.prompt.md")));
-        assertThat(prompt.diagnostics()).isEmpty();
         assertThat(prompt.slots()).singleElement().satisfies(slot -> {
             assertThat(slot.slot()).isEqualTo(new SlotId("spdd:reasons-block"));
             assertThat(slot.fragments())

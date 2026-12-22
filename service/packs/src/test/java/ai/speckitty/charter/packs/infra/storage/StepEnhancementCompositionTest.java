@@ -28,8 +28,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * A step enhancement composes through its kind binding alone (A8): the URN is in {@code held}, so a same-id copy at a
- * higher level replaces the lower one by layer override, a sibling contest is refused until a descriptor
+ * A step enhancement composes through its kind binding alone (A8): the URN is in {@code held}, so a dependent's same-id
+ * copy replaces its dependency's by an explicit {@code overrides} entry, a sibling contest is refused until a descriptor
  * {@code overrides} entry settles it, and only the winning copy's fragments are served (A11). The control for the
  * source fingerprint (NFR-001) lives here too: a pack with one enhancement does not digest as the pack without it.
  *
@@ -85,7 +85,7 @@ class StepEnhancementCompositionTest {
         return new PackLocation("base", dir);
     }
 
-    /** An enhancing pack of {@code name} at {@code level} that enhances base's plan step with enhancement {@code id}. */
+    /** An enhancing pack of {@code name} that enhances base's plan step with enhancement {@code id}. */
     private PackLocation enhancer(String name, String packId, String id, String fragment, String extra)
             throws IOException {
         Path dir = Files.createDirectories(host.resolve(name));
@@ -93,7 +93,7 @@ class StepEnhancementCompositionTest {
                 dir,
                 "pack.yaml",
                 "schema_version: \"2.0\"\npack_id: " + packId + "\npack_version: 1.0.0\nparent_pack: null\nname: "
-                        + name + "\npack_level: " + level.token() + "\ndepends_on:\n- pack_id: " + BASE_ID
+                        + name + "\ndepends_on:\n- pack_id: " + BASE_ID
                         + "\n  range: '>=1.0'\n" + extra);
         write(
                 dir,
@@ -133,7 +133,7 @@ class StepEnhancementCompositionTest {
         return new DomainRepositoryService(() -> locations, new YamlSerializationStrategy());
     }
 
-    /** What a read composes: the packs resolved as the compose resolves them, then merged by level. */
+    /** What a read composes: the packs resolved as the compose resolves them, then merged. */
     private static MergedClosure compose(List<PackLocation> locations) {
         DomainRepositoryService service = service(locations);
         List<PackUnderResolution> packs = new ArrayList<>();

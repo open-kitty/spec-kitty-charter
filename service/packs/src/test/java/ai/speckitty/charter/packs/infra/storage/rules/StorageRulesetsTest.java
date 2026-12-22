@@ -490,7 +490,6 @@ class StorageRulesetsTest {
             Reason notRegular = NOT_REGULAR;
             Reason membership = fault(StorageCodes.MANIFEST_MEMBERSHIP, "pack-manifest.yaml");
             Reason manifestSchema = fault(PackCodes.ARTIFACT_SCHEMA_ERROR, "pack-manifest.yaml");
-            Reason slot = fault(PackCodes.PROMPT_SLOT_NOT_EMPTY_WARNING, "p.prompt.md");
             Reason notHeldZ = NotHeldRules.warning(NotHeldFile.unmodelled("z.txt"));
             Reason notHeldA = NotHeldRules.warning(NotHeldFile.unmodelled("a.txt"));
             Reason passed = Reason.passed("checked");
@@ -504,7 +503,6 @@ class StorageRulesetsTest {
                     shard,
                     graphB,
                     read,
-                    slot,
                     manifestSchema,
                     graphA,
                     notHeldA,
@@ -524,7 +522,6 @@ class StorageRulesetsTest {
                             shard,
                             notRegular,
                             membership,
-                            slot,
                             notHeldA,
                             notHeldZ,
                             passed);

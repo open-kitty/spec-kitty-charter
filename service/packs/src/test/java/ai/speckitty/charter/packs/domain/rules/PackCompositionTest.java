@@ -247,15 +247,15 @@ class PackCompositionTest {
 
     @Test
     @DisplayName(
-            "a slot that holds text answers prompt_slot_not_empty as a violation or as a warning, by whether the descriptor was read")
-    void theTwoPromptSlotNotEmptyCodes() {
+            "a slot that holds text is one prompt_slot_not_empty violation, whether the descriptor was read or not")
+    void aSlotThatHoldsTextIsAViolation() {
         List<PromptSlotFacts> prompts = List.of(new PromptSlotFacts(
                 "missions/rx/steps/a.prompt.md",
                 PromptSlots.parse("# A\n\n<!-- spdd:x:start -->text<!-- spdd:x:end -->\n")));
 
-        Rationale versioned = PackRulesets.content()
+        Rationale read = PackRulesets.content()
                 .check(contents(descriptor(), List.of(), StepEnhancementFacts.none(), prompts, List.of()));
-        Rationale unversioned = PackRulesets.content()
+        Rationale refused = PackRulesets.content()
                 .check(contents(
                         new FileRead.Unreadable<>("pack.yaml", new ParseFailure("pack.yaml", "not YAML"), List.of()),
                         List.of(),
@@ -263,10 +263,11 @@ class PackCompositionTest {
                         prompts,
                         List.of()));
 
-        assertThat(codes(versioned.violations())).containsExactly(PackCodes.PROMPT_SLOT_NOT_EMPTY);
-        assertThat(versioned.isFailing()).isTrue();
-        assertThat(codes(unversioned.warnings())).containsExactly(PackCodes.PROMPT_SLOT_NOT_EMPTY_WARNING);
-        assertThat(unversioned.isPassing()).isTrue();
+        for (Rationale verdict : List.of(read, refused)) {
+            assertThat(codes(verdict.violations())).containsExactly(PackCodes.PROMPT_SLOT_NOT_EMPTY);
+            assertThat(verdict.warnings()).isEmpty();
+            assertThat(verdict.isFailing()).isTrue();
+        }
     }
 
     static List<Planted> planted() {

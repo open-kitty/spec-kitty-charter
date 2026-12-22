@@ -652,14 +652,14 @@ class PackDoctorMainTest {
         assertThat(problem.get("title").asString()).isEqualTo("Validation failed");
         assertThat(problem.get("status").asInt()).isEqualTo(422);
         assertThat(problem.get("instance").asString()).isEqualTo(pack.toUri().toString());
-        // Validate mode's findings for this subject (golden/validate.json): the org placement rule, then the plant's.
+        // Validate mode's findings for this subject (golden/validate.json): the plant's one fault.
         assertThat(problem.get("detail").asString())
-                .isEqualTo("The pack cannot be registered: 2 fault(s), the first at pack.yaml.");
+                .isEqualTo("The pack cannot be registered: 1 fault(s), the first at tactics/b.tactic.yaml.");
         List<String> codes = new ArrayList<>();
         problem.get("violations")
                 .forEach(violation -> codes.add(violation.get("code").asString()));
-        assertThat(codes).containsExactly("org_fragment_missing", "duplicate_artifact_id");
-        JsonNode duplicate = problem.get("violations").get(1);
+        assertThat(codes).containsExactly("duplicate_artifact_id");
+        JsonNode duplicate = problem.get("violations").get(0);
         assertThat(duplicate.get("pointer").asString()).isEqualTo("tactics/b.tactic.yaml");
         assertThat(duplicate.get("detail").asString())
                 .isEqualTo("tactics/b.tactic.yaml: tactic id 'same' is already declared in tactics/a.tactic.yaml");
@@ -730,25 +730,20 @@ class PackDoctorMainTest {
         }
     }
 
+    /** A pack.yaml with no pack_level is a whole pack: the label is optional, and the report names no level. */
     @Test
-    void aPackWithNoKnownLevelHasNoLevelInTheReportAndFails() throws IOException {
-        Path pack = GoldenSubjects.copy(subject("planted/control-no-pack-level-on-a-bare-path"), temp.resolve("plant"));
+    void aPackWithNoLabelIsCheckedWholeAndTheReportNamesNoLevel() throws IOException {
+        Path pack = GoldenSubjects.copy(
+                subject("planted/control-no-generated-by-and-no-pack-level"), temp.resolve("plant"));
 
         Run run = run("--pack", pack.toString());
 
-        assertThat(run.exit()).isEqualTo(PackDoctorMain.PROBLEMS);
+        assertThat(run.exit()).as(run.out()).isZero();
         JsonNode entry = run.report().get("packs").get(0);
         assertThat(entry.propertyNames()).containsExactly("name", "path");
-        assertThat(texts(run.report().get("checks"))).containsExactly("PACK");
-        assertThat(run.report().get("skipped").get(0).get("check").asString()).isEqualTo("CLOSURE");
-        assertThat(run.report()
-                        .get("problems")
-                        .get(0)
-                        .get("violations")
-                        .get(0)
-                        .get("code")
-                        .asString())
-                .isEqualTo("pack_level_missing");
+        assertThat(texts(run.report().get("checks"))).containsExactly("PACK", "CLOSURE");
+        assertThat(run.report().path("skipped").size()).as("nothing is skipped").isZero();
+        assertThat(run.report().get("problems")).isEmpty();
     }
 
     @Test
@@ -843,16 +838,14 @@ class PackDoctorMainTest {
     /** PR #608 delta review L1: an empty directory part is a usage fault, never the working directory checked. */
     @Test
     void anEmptyDirectoryPartExitsTwoWithNothingOnStandardOutput() {
-        for (String value : List.of("=" + ExamplePacks.ORG, ":org")) {
-            Run run = run("--pack", value);
+        String value = "=" + ExamplePacks.ORG;
+        Run run = run("--pack", value);
 
-            assertThat(run.exit()).as(value).isEqualTo(PackDoctorMain.FAILED);
-            assertThat(run.out()).as(value).isEmpty();
-            assertThat(run.err())
-                    .as(value)
-                    .contains("--pack " + value + " names no directory: its directory part is empty")
-                    .contains("usage: pack-doctor");
-        }
+        assertThat(run.exit()).isEqualTo(PackDoctorMain.FAILED);
+        assertThat(run.out()).isEmpty();
+        assertThat(run.err())
+                .contains("--pack " + value + " names no directory: its directory part is empty")
+                .contains("usage: pack-doctor");
     }
 
     @Test

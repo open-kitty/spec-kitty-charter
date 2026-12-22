@@ -10,8 +10,8 @@ import java.util.List;
 /**
  * The drift judgement of one pack (ADR-0070), which {@code OpenPacksDriftTest} runs over every pack of a
  * spec-kitty-open-packs checkout: the round trip judged by {@link WholePackRoundTripRule} with no expectation at all
- * ({@link WholePackExpectation#none}), so every red is a problem, beside the load's own violations, its warnings and
- * the files nothing models. Those are not held (operator ruling Q1, #554): the round trip never sees them, so the drift
+ * ({@link WholePackExpectation#none}), so every red is a problem, beside the load's own violations and the files
+ * nothing models. Those are not held (operator ruling Q1, #554): the round trip never sees them, so the drift
  * names each one, as the registration warns about it. A file an exclusion names is not drift.
  *
  * <p>Judging through {@link WholePackExpectation#evaluate} (#547) means every file the census holds needs an outcome
@@ -40,7 +40,6 @@ final class WholePackDrift {
         loaded.notHeld().stream()
                 .filter(file -> file.kind() == NotHeldFile.Kind.UNMODELLED)
                 .forEach(file -> problems.add(name + ": " + file.detail()));
-        loaded.warnings().forEach(w -> problems.add(name + ": warning " + w));
         new WholePackRoundTripRule(WholePackExpectation.none())
                 .apply(result)
                 .forEach(reason -> problems.add(name + ": " + reason.detail()));

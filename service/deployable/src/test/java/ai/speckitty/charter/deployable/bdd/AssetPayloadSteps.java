@@ -26,13 +26,10 @@ public class AssetPayloadSteps {
         this.packs = packs;
     }
 
+    /** As {@link CharterSteps#packFile}, for a binary file given in base64; the word configures nothing. */
     @Given("the {word} pack {string} with the file {string} in base64:")
-    public void packFileInBase64(String level, String pack, String path, String base64) {
-        packs.addBytes(
-                PackLevel.fromToken(level).orElseThrow(),
-                pack,
-                path,
-                Base64.getMimeDecoder().decode(base64.strip()));
+    public void packFileInBase64(String word, String pack, String path, String base64) {
+        packs.addBytes(pack, path, Base64.getMimeDecoder().decode(base64.strip()));
     }
 
     @Then("the response body is the bytes of the file {string} of the pack {string}")

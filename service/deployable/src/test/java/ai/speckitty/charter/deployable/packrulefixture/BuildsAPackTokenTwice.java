@@ -1,4 +1,4 @@
-package ai.speckitty.charter.deployable.packlevelfixture;
+package ai.speckitty.charter.deployable.packrulefixture;
 
 import ai.speckitty.charter.kernel.validation.ReasonCode;
 import ai.speckitty.charter.kernel.validation.Severity;

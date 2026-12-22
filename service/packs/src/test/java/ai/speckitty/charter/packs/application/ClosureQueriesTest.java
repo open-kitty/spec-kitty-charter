@@ -527,7 +527,7 @@ class ClosureQueriesTest {
     }
 
     @Test
-    void twoUnrelatedPacksOfOneLevelHoldingOnePresetIdRefuseTheClosure() {
+    void twoUnrelatedPacksHoldingOnePresetIdRefuseTheClosure() {
         Preset left = new Preset("team", "left", Map.of());
         Preset right = new Preset("team", "right", Map.of());
         pack("left", descriptor("left", "1.0.0"), holding(List.of(), MutabilityPolicySource.empty(), left));

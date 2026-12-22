@@ -5,8 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ai.speckitty.charter.kernel.domain.RefusalCode;
-import ai.speckitty.charter.kernel.validation.ReasonCode;
-import ai.speckitty.charter.packvalidation.placement.PlacementCodes;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.domain.JavaFieldAccess;
@@ -21,7 +19,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -40,23 +37,13 @@ import org.snakeyaml.engine.v2.api.LoadSettings;
  * {@code switch} over the enum compiles to a synthetic {@code RefusalHandler$1} that does), and the enum's own constants
  * initializer is part of the enum class. Each code marked {@code raised: true} must, the other way round, be named by some main
  * class outside those two; this says only that the code can raise it, not that a request of this version provokes it.
- *
- * <p>One class names an unraised code off the wire, and is allowed to name exactly that code ({@link #OFF_WIRE}):
- * {@code pack-validation}'s {@code PlacementCodes} builds the placement token {@code pack_level_mismatch} from the
- * refusal code's spelling, so the token has one source (#554, WP13). Validate mode is the validation edge, which the
- * service does not run (C-003), so no operation answers it. {@link #offWireRules()} fail the day a class outside
- * {@code pack-validation} names that class, so that the code's {@code x-refusal} entry is corrected with it.
- * {@code drg_schema_error} is raised by the amended definition of {@code raised} (a violation code of
+ * No other class may name an unraised code: the one off-wire exception, the placement token
+ * {@code pack_level_mismatch}, left with the code (ADR-0095). {@code drg_schema_error} is raised by the amended definition of {@code raised} (a violation code of
  * {@code 422 validation_failed}, OD-3 (a)), so the whole-pack load that names it is no longer off the wire.
  */
 class ReservedRefusalCodesTest {
 
     private static final String REFUSAL_CODES = "contract/charter/schemas/CharterRefusalCode.yaml";
-
-    private static final String PLACEMENT_CODES = PlacementCodes.class.getName();
-
-    /** The validation edge's packages: the service does not run them (C-003). */
-    private static final String VALIDATION_EDGE = "ai.speckitty.charter.packvalidation..";
 
     private static final String ENUM = pattern(RefusalCode.class.getName());
     private static final String HANDLER_CLASS = "ai.speckitty.charter.web.RefusalHandler";
@@ -64,9 +51,6 @@ class ReservedRefusalCodesTest {
 
     /** The methods of {@code RefusalHandler} that map every code to its status and title, raising none. */
     private static final Set<String> MAPPINGS = Set.of("statusOf", "title");
-
-    /** The classes that may name an unraised code because no operation reaches them, and the codes each may name. */
-    private static final Map<String, Set<String>> OFF_WIRE = Map.of(PLACEMENT_CODES, Set.of("PACK_LEVEL_MISMATCH"));
 
     private static final JavaClasses MAIN = ServiceClasses.main();
 
@@ -76,31 +60,13 @@ class ReservedRefusalCodesTest {
     }
 
     private static ArchRule nothingRaises(String constant) {
-        String offWire = OFF_WIRE.entrySet().stream()
-                .filter(entry -> entry.getValue().contains(constant))
-                .map(entry -> pattern(entry.getKey()))
-                .collect(Collectors.joining("|"));
-        var rule = noClasses().that().haveNameNotMatching(ENUM).and().haveNameNotMatching(HANDLER);
-        if (!offWire.isEmpty()) {
-            rule = rule.and().haveNameNotMatching(offWire);
-        }
-        return rule.should().accessField(RefusalCode.class, constant);
-    }
-
-    /**
-     * The rules that keep the off-wire classes of {@link #OFF_WIRE} off the wire.
-     *
-     * @return one rule per way onto the wire: a class outside the validation edge that names the placement codes
-     */
-    static Stream<ArchRule> offWireRules() {
-        return Stream.of(noClasses()
+        return noClasses()
                 .that()
-                .resideOutsideOfPackage(VALIDATION_EDGE)
+                .haveNameNotMatching(ENUM)
+                .and()
+                .haveNameNotMatching(HANDLER)
                 .should()
-                .dependOnClassesThat()
-                .haveFullyQualifiedName(PLACEMENT_CODES)
-                .because("the placement token pack_level_mismatch is validate mode's, which x-refusal marks raised:"
-                        + " false"));
+                .accessField(RefusalCode.class, constant);
     }
 
     /**
@@ -163,7 +129,7 @@ class ReservedRefusalCodesTest {
     void theContractMarksTheCodesTheWritesAndTheLoadRaiseAsDecided() {
         // #293: the registration writes raise governance_policy_violation (PackMutabilityPolicy, 409), so it is
         // raised; drg_schema_error is raised as a violation code of a refused registration (OD-3 (a)), so it is raised
-        // too, and pack_level_mismatch, named only by validate mode's placement codes, is not.
+        // too.
         assertThat(raisedCodes()).contains("GOVERNANCE_POLICY_VIOLATION");
         assertThat(raisedCodes()).contains("DRG_SCHEMA_ERROR");
         // #125, #291, #360: the activation register, its per-artifact writes and the preset write raise all six of
@@ -250,30 +216,6 @@ class ReservedRefusalCodesTest {
                 .containsAll(MAPPINGS);
     }
 
-    @ParameterizedTest
-    @MethodSource("offWireRules")
-    void theOffWireRefusalsStayOffTheWire(ArchRule rule) {
-        rule.check(MAIN);
-    }
-
-    @ParameterizedTest
-    @MethodSource("offWireRules")
-    void theOffWireRuleBitesOnAClassThatReachesAnOffWireClass(ArchRule rule) {
-        JavaClasses probe = new ClassFileImporter().importClasses(ReachesTheOffWireClasses.class);
-        assertThatThrownBy(() -> rule.check(probe)).isInstanceOf(AssertionError.class);
-    }
-
-    @Test
-    void theOffWireClassTheRulesNameExists() {
-        // The rules name the off-wire class by string: a renamed class would make its rule match nothing.
-        assertThat(MAIN.get(PLACEMENT_CODES).getPackageName()).startsWith("ai.speckitty.charter.packvalidation");
-        assertThat(MAIN.get(PLACEMENT_CODES).getFieldAccessesFromSelf().stream()
-                        .filter(access -> access.getTargetOwner().isEquivalentTo(RefusalCode.class))
-                        .map(JavaFieldAccess::getName))
-                .as("it builds pack_level_mismatch from the refusal code's spelling")
-                .containsExactly("PACK_LEVEL_MISMATCH");
-    }
-
     /** Names every refusal code the way a raising class would, for the rule to find. */
     static final class NamesEveryCode {
         /** The first half of the codes; {@link #moreCodes()} names the rest. */
@@ -283,7 +225,6 @@ class ReservedRefusalCodesTest {
                 RefusalCode.ACTION_NOT_FOUND,
                 RefusalCode.PACK_NOT_FOUND,
                 RefusalCode.PACK_DOCUMENT_NOT_FOUND,
-                RefusalCode.PACK_LEVEL_MISMATCH,
                 RefusalCode.PACK_UNREADABLE,
                 RefusalCode.DRG_SCHEMA_ERROR,
                 RefusalCode.UNRESOLVED_EDGE_ENDPOINT,
@@ -361,13 +302,6 @@ class ReservedRefusalCodesTest {
                 RefusalCode.PRESET_ITEM_UNDECLARED,
                 RefusalCode.SCOPE_MISSING
             };
-        }
-    }
-
-    /** Reaches the off-wire placement token the way an operation outside the validation edge would. */
-    static final class ReachesTheOffWireClasses {
-        List<ReasonCode> reach() {
-            return List.of(PlacementCodes.PACK_LEVEL_MISMATCH);
         }
     }
 }

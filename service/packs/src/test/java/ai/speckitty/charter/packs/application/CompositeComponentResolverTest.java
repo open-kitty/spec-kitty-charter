@@ -116,7 +116,7 @@ class CompositeComponentResolverTest {
         return composed(held, List.of());
     }
 
-    /** As {@link #composed(Map, PackLevel)}, alpha declaring {@code alphaOverrides}. */
+    /** As {@link #composed(Map)}, alpha declaring {@code alphaOverrides}. */
     private CompositeComponentResolver.Composed composed(
             Map<PackIdentifier, List<String>> held, List<PackOverride> alphaOverrides) {
         return new CompositeComponentResolver()

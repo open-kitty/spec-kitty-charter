@@ -619,7 +619,7 @@ class DomainRoundTripTest {
     }
 
     @Test
-    void theAdapterModelsEveryBoundKindAndThePackLevelFiles() {
+    void theAdapterModelsEveryBoundKindAndThePackWideFiles() {
         Set<String> expected = new HashSet<>(Set.of(
                 "pack-descriptor",
                 "graph-shard",

@@ -98,11 +98,11 @@ class ClosureViewHeldWinnersTest {
 
     private static String described(MergedClosure.Winner winner) {
         return winner.urn() + "@" + winner.packId().value() + "/"
-                + winner.level().token() + "/" + winner.policy().level().name().toLowerCase(java.util.Locale.ROOT);
+                + winner.policy().level().name().toLowerCase(java.util.Locale.ROOT);
     }
 
     @Test
-    void theAssetWinnersAreTheProjectCopyOverTheBuiltInOneInIdOrderAndNoOtherKind() {
+    void theAssetWinnersAreTheDependentsCopyOverTheOneItBuildsOnInIdOrderAndNoOtherKind() {
         pack("core", List.of(), holding("asset:run", "asset:logo", "directive:D"));
         pack("proj", List.of("core"), holding("asset:run", "skill:land-pr"));
 
@@ -110,8 +110,9 @@ class ClosureViewHeldWinnersTest {
 
         assertThat(assets)
                 .extracting(ClosureViewHeldWinnersTest::described)
-                .as("run is held by both and the project copy wins; logo only by core; no directive or skill")
-                .containsExactly("asset:logo@core/built-in/open", "asset:run@proj/project/open");
+                .as(
+                        "run is held by both and proj, which builds on core, wins; logo only by core; no directive or skill")
+                .containsExactly("asset:logo@core/open", "asset:run@proj/open");
     }
 
     @Test
@@ -144,7 +145,7 @@ class ClosureViewHeldWinnersTest {
 
         assertThat(snapshot().heldWinners(ArtifactKind.ASSET))
                 .extracting(ClosureViewHeldWinnersTest::described)
-                .containsExactly("asset:logo@core/built-in/extendable");
+                .containsExactly("asset:logo@core/extendable");
     }
 
     @Test

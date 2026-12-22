@@ -19,10 +19,6 @@ import org.junit.jupiter.api.Test;
 @DisplayName("PackCodes: the domain's codes, each token built once (#554, R2, S3)")
 class PackCodesTest {
 
-    /** The placement tokens: built once in pack-validation's PlacementCodes (WP09), not here and not in storage. */
-    private static final Set<String> PLACEMENT =
-            Set.of("pack_level_missing", "pack_level_mismatch", "org_fragment_missing");
-
     /**
      * The finding a read raises, not a load: the pack item read's {@code node_attribution_indeterminate} (operator ruling of 2026-12-13). No
      * ruleset emits it, so no table builds it; its token is built once, in {@link Diagnostic.Code}.
@@ -62,17 +58,7 @@ class PackCodesTest {
     }
 
     @Test
-    @DisplayName("the slot that holds text is one token at two severities, two constants")
-    void theSlotThatHoldsTextIsOneTokenAtTwoSeverities() {
-        assertThat(PackCodes.PROMPT_SLOT_NOT_EMPTY.value()).isEqualTo(PackCodes.PROMPT_SLOT_NOT_EMPTY_WARNING.value());
-        assertThat(PackCodes.PROMPT_SLOT_NOT_EMPTY.severity()).isEqualTo(Severity.VIOLATION);
-        assertThat(PackCodes.PROMPT_SLOT_NOT_EMPTY_WARNING.severity()).isEqualTo(Severity.WARNING);
-        assertThat(PackCodes.PROMPT_SLOT_NOT_EMPTY).isNotEqualTo(PackCodes.PROMPT_SLOT_NOT_EMPTY_WARNING);
-    }
-
-    @Test
-    @DisplayName(
-            "every diagnostic code has a constant in one table, apart from the placement tokens and a read's finding")
+    @DisplayName("every diagnostic code has a constant in one table, apart from a read's finding")
     void everyDiagnosticCodeHasAConstant() {
         Set<String> warnings = new HashSet<>();
         bothTables().stream()
@@ -81,7 +67,6 @@ class PackCodesTest {
 
         assertThat(Arrays.stream(Diagnostic.Code.values())
                         .map(Diagnostic.Code::token)
-                        .filter(token -> !PLACEMENT.contains(token))
                         .filter(token -> !READ_FINDINGS.contains(token)))
                 .isNotEmpty()
                 .allSatisfy(token -> assertThat(warnings).contains(token));
@@ -93,12 +78,6 @@ class PackCodesTest {
         assertThat(bothTables()).noneSatisfy(code -> assertThat(READ_FINDINGS).contains(code.value()));
         assertThat(Arrays.stream(Diagnostic.Code.values()).map(Diagnostic.Code::token))
                 .containsAll(READ_FINDINGS);
-    }
-
-    @Test
-    @DisplayName("no table builds a placement token")
-    void noTableBuildsAPlacementToken() {
-        assertThat(bothTables()).noneSatisfy(code -> assertThat(PLACEMENT).contains(code.value()));
     }
 
     @Test

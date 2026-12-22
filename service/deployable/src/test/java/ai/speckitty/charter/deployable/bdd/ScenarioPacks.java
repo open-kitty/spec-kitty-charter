@@ -20,6 +20,9 @@ public final class ScenarioPacks {
 
     private static final String CONFIG_DIR = ".kittify";
 
+    /** The directory under the scenario's root that holds its fixed packs, one directory each. */
+    private static final String FIXED = "fixed";
+
     private @Nullable Path root;
     private boolean failing;
     private final List<PackLocation> locations = new ArrayList<>();
@@ -115,9 +118,8 @@ public final class ScenarioPacks {
     }
 
     /**
-     * Writes one file of a pack byte for byte, configuring the pack at that level on its first file: a binary payload.
+     * Writes one file of a pack byte for byte, configuring the pack on its first file: a binary payload.
      *
-     * @param level the pack's level
      * @param pack the configured name of the pack
      * @param relativePath the file's path below the pack directory
      * @param bytes the file's exact content
@@ -126,7 +128,7 @@ public final class ScenarioPacks {
         if (root == null) {
             throw new IllegalStateException("no scenario is running");
         }
-        Path packRoot = root.resolve(level.token()).resolve(pack);
+        Path packRoot = root.resolve(FIXED).resolve(pack);
         if (locations.stream().noneMatch(l -> l.root().equals(packRoot))) {
             locations.add(new PackLocation(pack, packRoot));
         }
@@ -159,8 +161,7 @@ public final class ScenarioPacks {
     }
 
     /**
-     * Configures one of charter's example packs (ADR-0070) as it is held, every file byte for byte, under its own name
-     * and at its own level.
+     * Configures one of charter's example packs (ADR-0070) as it is held, every file byte for byte, under its own name.
      *
      * @param name {@code built-in}, {@code org-base} or {@code project}
      */
@@ -168,18 +169,18 @@ public final class ScenarioPacks {
         if (root == null) {
             throw new IllegalStateException("no scenario is running");
         }
-        Path levelRoot = root.resolve(level.token());
-        Path packRoot = levelRoot.resolve(name);
+        Path fixedRoot = root.resolve(FIXED);
+        Path packRoot = fixedRoot.resolve(name);
         if (locations.stream()
                 .anyMatch(l -> l.root().equals(packRoot) || l.name().equals(name))) {
             throw new IllegalStateException("the pack " + name + " is configured already");
         }
         try {
-            Files.createDirectories(levelRoot);
+            Files.createDirectories(fixedRoot);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-        locations.add(new PackLocation(name, ExamplePacks.copyOf(name, levelRoot)));
+        locations.add(new PackLocation(name, ExamplePacks.copyOf(name, fixedRoot)));
     }
 
     /**

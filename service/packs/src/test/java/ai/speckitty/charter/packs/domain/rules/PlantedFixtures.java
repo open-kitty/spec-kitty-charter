@@ -37,7 +37,7 @@ import tools.jackson.databind.json.JsonMapper;
  * plant's {@code expected.json} names; and the facts a test writes by hand.
  *
  * <p>The subjects are the golden snapshot's ({@code SurfaceAnswers}): every plant that holds files, with its symbolic
- * links, judged at its configured level; a plant with no {@code pack.yaml} again as {@code <plant>+pack.yaml}, with the
+ * links; a plant with no {@code pack.yaml} again as {@code <plant>+pack.yaml}, with the
  * clean control's descriptor beside its files; then the example packs.
  */
 final class PlantedFixtures {
@@ -203,10 +203,10 @@ final class PlantedFixtures {
                 List.of());
     }
 
-    /** The descriptor a plant without one is given, up to its label. */
+    /** The descriptor a plant without one is given: the clean control's. */
     private static final String DESCRIBED =
             "schema_version: \"2.0\"\npack_id: 01ARWG13C000000000000000FG\npack_version: 1.0.0\nname: " + PLANT_NAME
-                    + "\npack_level: ";
+                    + "\npack_level: org\n";
 
     private static List<Planted> readAll() {
         try {
@@ -238,10 +238,7 @@ final class PlantedFixtures {
                         Optional.of(findings(expected))));
                 if (!Files.exists(files.resolve(PACK_YAML))) {
                     Path described = plantAt(plant, scratch.resolve(Integer.toString(n++)), symlinks);
-                    Files.writeString(
-                            described.resolve(PACK_YAML),
-                            DESCRIBED + level.orElse(PackLevel.ORG).token() + "\n",
-                            StandardCharsets.UTF_8);
+                    Files.writeString(described.resolve(PACK_YAML), DESCRIBED, StandardCharsets.UTF_8);
                     subjects.add(new Planted(
                             "planted/" + plant + "+pack.yaml",
                             TreeReads.withReadout(new PackRoot(PLANT_NAME, described.toString())),

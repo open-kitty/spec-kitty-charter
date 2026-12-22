@@ -42,7 +42,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.stream.Stream;
 import org.assertj.core.groups.Tuple;
 import org.junit.jupiter.api.Test;
@@ -98,7 +97,7 @@ class FileSystemPackInspectorTest {
 
         assertThat(contents.root()).isEqualTo(root(dir));
         assertThat(read(contents.descriptor()).file()).isEqualTo("pack.yaml");
-        assertThat(read(contents.descriptor()).value().declaredLevel()).contains(PackLevel.ORG);
+        assertThat(read(contents.descriptor()).value().label()).contains("org");
         assertThat(contents.shards()).extracting(FileRead::file).containsExactly("a.graph.yaml", "b.graph.yaml");
         assertThat(contents.shards()).allSatisfy(s -> assertThat(s).isInstanceOf(FileRead.Read.class));
         assertThat(read(contents.fragment()).file()).isEqualTo("drg/fragment.yaml");
@@ -249,7 +248,7 @@ class FileSystemPackInspectorTest {
      */
     private static List<Reason> verdict(PackRoot root) {
         List<Reason> findings = new ArrayList<>(INSPECTOR.read(root).rationale().failures());
-        findings.sort(Precedence.comparator(Set.of()));
+        findings.sort(Precedence.comparator());
         return findings;
     }
 

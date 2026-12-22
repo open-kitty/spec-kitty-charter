@@ -31,7 +31,6 @@ import ai.speckitty.charter.packs.application.EffectivePromptQuery;
 import ai.speckitty.charter.packs.application.GovernanceWalk;
 import ai.speckitty.charter.packs.application.ProfileGovernance;
 import ai.speckitty.charter.packs.domain.ConfiguredPack;
-import ai.speckitty.charter.packs.domain.Diagnostic;
 import ai.speckitty.charter.packs.domain.MutabilityPolicySource;
 import ai.speckitty.charter.packs.domain.NodeAttribution;
 import ai.speckitty.charter.packs.domain.PackCompositionFacts;
@@ -81,7 +80,7 @@ class ClosureViewSessionArtifactTest {
     // ---- the winner
 
     @Test
-    void theWinnerIsTheEntityOfThePackThatHoldsTheVersionInForceWithItsLevel() {
+    void theWinnerIsTheEntityOfThePackThatHoldsTheVersionInForce() {
         Closure closure = new Closure()
                 .pack("beta", List.of(), List.of("directive:D"))
                 .pack("alpha", List.of("beta"), List.of("directive:D"));
@@ -90,7 +89,9 @@ class ClosureViewSessionArtifactTest {
         EffectiveArtifactRead read = session.effectiveArtifact(ArtifactKind.DIRECTIVE, "D", 0, selecting(D_REF))
                 .orElseThrow();
 
-        assertThat(read.packId()).as("the org copy replaces the built-in one").isEqualTo("alpha");
+        assertThat(read.packId())
+                .as("alpha builds on beta, and its copy is the version in force")
+                .isEqualTo("alpha");
         assertThat(read.artifact().localId()).isEqualTo("D");
         assertThat(read.artifact().packId()).isEqualTo(new PackIdentifier("alpha"));
         assertThat(read.governance()).as("only a profile has governance").isEmpty();
@@ -362,7 +363,7 @@ class ClosureViewSessionArtifactTest {
     }
 
     @Test
-    void theEffectivePromptIsMappedAsTextWithItsPacksSlotsFragmentsAndDiagnostic() {
+    void theEffectivePromptIsMappedAsTextWithItsPacksSlotsAndFragments() {
         EffectivePromptQuery.EffectivePrompt answer = new EffectivePromptQuery.EffectivePrompt(
                 Payload.of("# Plan \u2014 legacy\n".getBytes(StandardCharsets.UTF_8)),
                 Optional.of(new PackIdentifier("base")),
@@ -371,8 +372,7 @@ class ClosureViewSessionArtifactTest {
                                 new SlotId("spdd:reasons-block"),
                                 List.of(new EffectivePromptQuery.Fragment(
                                         new PackIdentifier("base"), "base-pack", "spdd-plan", "Fill.\n"))),
-                        new EffectivePromptQuery.Slot(new SlotId("team:checklist"), List.of())),
-                List.of(new Diagnostic(Diagnostic.Code.PROMPT_SLOT_NOT_EMPTY, "slot spdd:reasons-block holds text")));
+                        new EffectivePromptQuery.Slot(new SlotId("team:checklist"), List.of())));
 
         EffectivePrompt prompt = ClosureViewSession.promptOf(answer);
 
@@ -384,22 +384,8 @@ class ClosureViewSessionArtifactTest {
                                 "spdd:reasons-block",
                                 List.of(new EffectivePrompt.Fragment("base", "base-pack", "spdd-plan", "Fill.\n"))),
                         new EffectivePrompt.Slot("team:checklist", List.of()));
-        assertThat(prompt.diagnostics())
-                .containsExactly(new EffectivePrompt.Diagnostic(
-                        EffectivePrompt.Diagnostic.Code.PROMPT_SLOT_NOT_EMPTY, "slot spdd:reasons-block holds text"));
         assertThat(ClosureViewSession.promptOf(EffectivePromptQuery.EffectivePrompt.NONE))
                 .isEqualTo(EffectivePrompt.NONE);
-    }
-
-    @Test
-    void aDiagnosticThePromptQueryNeverListsIsAFault() {
-        EffectivePromptQuery.EffectivePrompt answer = new EffectivePromptQuery.EffectivePrompt(
-                Payload.of("# Plan\n".getBytes(StandardCharsets.UTF_8)),
-                Optional.of(new PackIdentifier("base")),
-                List.of(),
-                List.of(new Diagnostic(Diagnostic.Code.FILE_NOT_HELD, "notes.md")));
-
-        assertThatThrownBy(() -> ClosureViewSession.promptOf(answer)).isInstanceOf(IllegalStateException.class);
     }
 
     /** How the closure under test reads a winner's entity. */

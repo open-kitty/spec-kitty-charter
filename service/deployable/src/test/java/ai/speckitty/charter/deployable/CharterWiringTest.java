@@ -46,7 +46,7 @@ class CharterWiringTest {
     }
 
     @Test
-    void eachPackOfThePackDomainIsALocationAtItsDeclaredLevel(@TempDir Path root) throws IOException {
+    void eachPackOfThePackDomainIsALocationByItsNameWhateverItsLabel(@TempDir Path root) throws IOException {
         pack(root, "qa", "org");
         pack(root, "built-in", "built-in");
         pack(root, "my-project", "project");

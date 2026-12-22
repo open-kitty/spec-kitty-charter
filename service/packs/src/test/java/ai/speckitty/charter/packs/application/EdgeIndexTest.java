@@ -713,7 +713,7 @@ class EdgeIndexTest {
     }
 
     /**
-     * A glossary context overrides whole (ADR-0049; spec story 4, scenario 3): a later level's copy of {@code g} that
+     * A glossary context overrides whole (ADR-0049; spec story 4, scenario 3): a replacing copy of {@code g} that
      * lacks {@code lane} takes {@code term:g/lane} away with the copy it replaces, so the edge onto it is not held. The
      * closure without the overriding pack, the control, holds it.
      */
@@ -741,13 +741,13 @@ class EdgeIndexTest {
                 .extracting(EdgeIndex.Link::held)
                 .containsExactly(true);
         assertThat(alone.merged().writtenLinks())
-                .as("the control: no later level replaces g")
+                .as("the control: no pack replaces g")
                 .extracting(EdgeIndex.Link::target, EdgeIndex.Link::held)
                 .containsExactly(org.assertj.core.api.Assertions.tuple(urn("term:g/lane"), true));
     }
 
     @Test
-    void writtenLinksOfAMergedIndexLeaveOutTheEdgesOfAVersionALaterLevelReplaced() {
+    void writtenLinksOfAMergedIndexLeaveOutTheEdgesOfAReplacedCopy() {
         Closure closure = new Closure()
                 .pack(
                         "org",
@@ -827,7 +827,7 @@ class EdgeIndexTest {
     }
 
     @Test
-    void theScopeEdgesOfAVersionALaterLevelReplacedOwnNothing() {
+    void theScopeEdgesOfAReplacedCopyOwnNothing() {
         EdgeIndex merged = new Closure()
                 .pack(
                         "org",

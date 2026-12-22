@@ -100,7 +100,6 @@ class ExamplePacksTest {
 
         assertThat(loaded.pack().violations()).as(name).isEmpty();
         assertThat(loaded.notHeld()).as(name).noneMatch(file -> file.kind() == NotHeldFile.Kind.UNMODELLED);
-        assertThat(loaded.warnings()).as(name).isEmpty();
     }
 
     /**

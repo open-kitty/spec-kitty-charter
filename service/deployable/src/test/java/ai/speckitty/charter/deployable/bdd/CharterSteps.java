@@ -112,13 +112,22 @@ public class CharterSteps {
         packs.reset();
     }
 
+    /**
+     * One file of a pack the scenario configures. The word before {@code pack} is the scenario's wording and configures
+     * nothing: a pack is served by its directory, at no level (ADR-0095).
+     *
+     * @param word the scenario's word for the pack, unused
+     * @param pack the configured name of the pack
+     * @param path the file's path below the pack directory
+     * @param content the file's content
+     */
     @Given("the {word} pack {string} with the file {string}:")
-    public void packFile(String level, String pack, String path, String content) {
-        packs.addFile(PackLevel.fromToken(level).orElseThrow(), pack, path, content);
+    public void packFile(String word, String pack, String path, String content) {
+        packs.addFile(pack, path, content);
     }
 
     /**
-     * Configures one of charter's example packs (ADR-0070) under its own name and at its own level, every file as it is
+     * Configures one of charter's example packs (ADR-0070) under its own name, every file as it is
      * held (effective-step-prompt.feature, SC-001).
      *
      * @param name {@code built-in}, {@code org-base} or {@code project}

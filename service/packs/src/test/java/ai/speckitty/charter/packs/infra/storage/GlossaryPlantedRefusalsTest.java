@@ -226,10 +226,6 @@ class GlossaryPlantedRefusalsTest {
         return rows;
     }
 
-    private static PackLevel level(JsonNode expected) {
-        return PackLevel.fromToken(expected.get("configuredLevel").asString()).orElseThrow();
-    }
-
     private static JsonNode expected(String plant) {
         return JSON.readTree(
                 plantedRoot().resolve(plant).resolve("expected.json").toFile());

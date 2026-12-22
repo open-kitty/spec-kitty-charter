@@ -154,11 +154,14 @@ class DomainRepositoryServiceTest {
         assertThat(reloaded.name()).isNotEqualTo(original.name());
     }
 
-    /** The descriptor port: get maps the declared fields, and a changed level written back is read back changed. */
+    /**
+     * The descriptor port: get maps the declared fields, and a changed label written back is read back changed, as
+     * authored: the label is free text (DC-3).
+     */
     @Test
     void aDescriptorMutationWrittenThroughThePortIsVisibleOnReload() {
         PackDescriptor before = service.get(PACK);
-        assertThat(before.declaredLevel()).contains(PackLevel.ORG);
+        assertThat(before.label()).contains("org");
         assertThat(before.paths().packDrg()).contains("drg/fragment.yaml");
 
         PackDescriptor changed = new PackDescriptor(
@@ -166,14 +169,14 @@ class DomainRepositoryServiceTest {
                 before.packVersion(),
                 before.parentPack(),
                 before.name(),
-                java.util.Optional.of("project"),
+                java.util.Optional.of("Team handbook"),
                 before.requiresCore(),
                 before.paths());
         service.save(PACK, changed);
 
         PackDescriptor after = service.get(PACK);
         assertThat(after).isEqualTo(changed);
-        assertThat(after.declaredLevel()).contains(PackLevel.PROJECT);
+        assertThat(after.label()).contains("Team handbook");
         assertThat(after.paths()).isEqualTo(before.paths());
     }
 
@@ -399,14 +402,17 @@ class DomainRepositoryServiceTest {
 
     // ---- PackCatalogRepository and the descriptor lookup ----------------------------------------------------------
 
-    /** The catalog lists every configured pack at the level it is configured at, whatever its pack.yaml declares. */
+    /**
+     * The catalog lists every configured pack by its configured id, in the order configured, whatever its pack.yaml
+     * declares, and also when it has none: its label is not read.
+     */
     @Test
-    void theCatalogListsEachConfiguredPackAtItsConfiguredLevel(@TempDir Path host) throws IOException {
-        Path declaresOrg = Files.createDirectories(host.resolve("project/local"));
+    void theCatalogListsEachConfiguredPackByItsConfiguredId(@TempDir Path host) throws IOException {
+        Path declaresOrg = Files.createDirectories(host.resolve("one/local"));
         Files.writeString(
                 declaresOrg.resolve("pack.yaml"),
                 "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000010CA1\npack_version: 1.0.0\nname: local\npack_level: org\n");
-        Path bare = Files.createDirectories(host.resolve("built-in/bare"));
+        Path bare = Files.createDirectories(host.resolve("two/bare"));
         DomainRepositoryService catalog = new DomainRepositoryService(
                 () -> List.of(new PackLocation("local", declaresOrg), new PackLocation("bare", bare)),
                 new YamlSerializationStrategy());
