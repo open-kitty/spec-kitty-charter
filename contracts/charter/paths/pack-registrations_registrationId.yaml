@@ -47,6 +47,8 @@ get:
           examples:
             succeeded:
               $ref: ../examples/PackRegistrationStatus.succeeded.yaml
+            awaiting-upgrade:
+              $ref: ../examples/PackRegistrationStatus.awaiting-upgrade.yaml
             version-conflict:
               $ref: ../examples/PackRegistrationStatus.version-conflict.yaml
             version-not-newer:

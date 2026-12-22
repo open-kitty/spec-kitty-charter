@@ -23,7 +23,6 @@ import ai.speckitty.charter.packvalidation.set.PackSetVerdict.Skip;
 import ai.speckitty.charter.packvalidation.set.PackSetVerdict.Unjudged;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -52,10 +51,9 @@ class ReportWriterTest {
 
     @BeforeEach
     void readAnExamplePack() {
-        builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, temp.resolve("packs"));
+        builtIn = ExamplePacks.copyOf(ExamplePacks.BASELINE, temp.resolve("packs"));
         real = new PackSetCheck(new FileSystemPackInspector())
-                .check(List.of(
-                        new PackSetEntry(new PackRoot(ExamplePacks.BUILT_IN, Optional.empty(), builtIn.toString()))))
+                .check(List.of(new PackSetEntry(new PackRoot(ExamplePacks.BASELINE, builtIn.toString()))))
                 .packs()
                 .getFirst();
     }
@@ -66,8 +64,7 @@ class ReportWriterTest {
     }
 
     private PackResult with(List<Reason> findings) {
-        return new PackResult(
-                real.entry(), new PackVerdict(List.of(), findings), real.level(), real.facts(), List.of(), List.of());
+        return new PackResult(real.entry(), new PackVerdict(List.of(), findings), real.facts(), List.of());
     }
 
     private static Parsed parsed(String... options) {
@@ -112,7 +109,7 @@ class ReportWriterTest {
                 List.of(with(List.of(finding("duplicate_artifact_id", Severity.VIOLATION, "tactics/a.tactic.yaml")))),
                 List.of(),
                 List.of(Check.PACK),
-                List.of(new Skip(Check.CLOSURE, List.of(new Unjudged(ExamplePacks.BUILT_IN, "its level is unknown")))));
+                List.of(new Skip(Check.CLOSURE, List.of(new Unjudged(ExamplePacks.BASELINE, "its level is unknown")))));
         Problem problem = Problems.of(verdict).getFirst();
 
         ObjectNode tree = tree(parsed("--pack", builtIn.toString()), verdict);
@@ -121,8 +118,8 @@ class ReportWriterTest {
                 .containsExactly("tool", "inputs", "checks", "packs", "skipped", "problems", "summary");
         assertThat(tree.get("checks")).isEqualTo(JSON.readTree("[\"PACK\"]"));
         assertThat(tree.get("packs"))
-                .isEqualTo(JSON.readTree("[{\"name\":\"built-in\",\"level\":\"built-in\",\"path\":"
-                        + JSON.writeValueAsString(builtIn.toString()) + "}]"));
+                .isEqualTo(JSON.readTree(
+                        "[{\"name\":\"baseline\",\"path\":" + JSON.writeValueAsString(builtIn.toString()) + "}]"));
         assertThat(tree.get("skipped"))
                 .isEqualTo(JSON.readTree("[{\"check\":\"CLOSURE\",\"reason\":"
                         + JSON.writeValueAsString(verdict.skipped().getFirst().reason()) + "}]"));

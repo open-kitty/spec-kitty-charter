@@ -9,7 +9,6 @@ value:
   kind: glossary
   artifactId: spec-kitty-core
   packId: project
-  level: project
   state: active
   required: false
   policy: open
@@ -24,7 +23,7 @@ value:
     avoid:
       - epic
     seeAlso:
-      - built-in::term:qa/flaky-test
+      - baseline::term:qa/flaky-test
   _links:
     self:
       href: /api/v1/activations/a-1/artifacts/glossary/spec-kitty-core/terms/mission

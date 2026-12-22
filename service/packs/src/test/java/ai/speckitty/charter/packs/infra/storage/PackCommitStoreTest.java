@@ -7,7 +7,6 @@ import static org.assertj.core.api.Assertions.tuple;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.kernel.domain.Relationship;
@@ -48,7 +47,6 @@ import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.TreeMap;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
@@ -74,7 +72,7 @@ class PackCommitStoreTest {
             """;
 
     private static Locations locations(Path packDir) {
-        return () -> List.of(new PackLocation("pack-a", PackLevel.ORG, packDir));
+        return () -> List.of(new PackLocation("pack-a", packDir));
     }
 
     /**
@@ -189,8 +187,7 @@ class PackCommitStoreTest {
         Path packDir = ExamplePacks.copyOf(ExamplePacks.ORG, host);
         PackIdentifier org = new PackIdentifier(ExamplePacks.ORG);
         PackCommitStore store = new PackCommitStore(
-                () -> List.of(new PackLocation(ExamplePacks.ORG, PackLevel.ORG, packDir)),
-                new YamlSerializationStrategy());
+                () -> List.of(new PackLocation(ExamplePacks.ORG, packDir)), new YamlSerializationStrategy());
         String enhancements = "missions/software-dev/enhancements/";
         Map<String, String> before = snapshot(packDir);
 
@@ -241,7 +238,7 @@ class PackCommitStoreTest {
         YamlSerializationStrategy strategy = new YamlSerializationStrategy();
         PackCommitStore store = new PackCommitStore(locations(packDir), strategy);
         assertThat(new FileSystemPackInspector(strategy)
-                        .read(new PackRoot("pack-a", Optional.empty(), packDir.toString()))
+                        .read(new PackRoot("pack-a", packDir.toString()))
                         .rationale()
                         .violations())
                 .as("the fixture holds a fault: its deliberately unreadable tactic")
@@ -494,10 +491,11 @@ class PackCommitStoreTest {
      * and the fixture were byte-identical to 90de8f9's); re-captured on 2026-11-03 from the unchanged revision code after the
      * fixture's {@code pack_id} became a valid ULID (FR-003), and again on 2026-11-05 after the fixture's tactic lost
      * its {@code references} (ADR-0064), and again on 2026-11-11 after its {@code pack.yaml} lost
-     * {@code active_charter} (#431); pinned so reading bytes does not move an existing ETag.
+     * {@code active_charter} (#431), and again on 2026-12-22 after its {@code pack.yaml} gained
+     * {@code schema_version: "2.0"} (ADR-0095); pinned so reading bytes does not move an existing ETag.
      */
     private static final String PACK_A_REVISION_ON_MAIN =
-            "sha256:00fedaf7bceaddfaaffc141640a6c6479be67423d087f34a29ee3392fb7248f6";
+            "sha256:822d73fc3efc63da94e66d041caa25a0f2077af81c5abaacf60477f771892aff";
 
     /** A root graph shard, which {@link PackFileSet#digested} covers, written with bytes that are not UTF-8. */
     private static final String NON_UTF8_SHARD = "binary.graph.yaml";

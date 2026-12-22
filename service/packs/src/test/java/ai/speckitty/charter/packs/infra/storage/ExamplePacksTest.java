@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.validation.Reason;
 import ai.speckitty.charter.missions.domain.Lifecycle;
 import ai.speckitty.charter.packs.application.ConsistentRead;
@@ -18,7 +17,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -35,15 +33,11 @@ class ExamplePacksTest {
 
     /** The one read's verdict on a pack, which validate mode and a registration judge: every finding. */
     private static List<Reason> findings(String name, Path dir) {
-        PackLevel level = ExamplePacks.level(name);
-        return INSPECTOR
-                .read(new PackRoot(name, Optional.of(level), dir.toString()))
-                .rationale()
-                .failures();
+        return INSPECTOR.read(new PackRoot(name, dir.toString())).rationale().failures();
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {ExamplePacks.BUILT_IN, ExamplePacks.ORG, ExamplePacks.PROJECT, ExamplePacks.ORG_MANDATE})
+    @ValueSource(strings = {ExamplePacks.BASELINE, ExamplePacks.ORG, ExamplePacks.PROJECT, ExamplePacks.ORG_MANDATE})
     void everyExamplePackValidatesWithOnlyFileNotHeldWarnings(String name) {
         // A file the pack does not hold (an orientation README, an author's note) is a file_not_held warning, one for
         // each file the store's load lists not held, and nothing else is found (#554, open case 6).
@@ -57,7 +51,7 @@ class ExamplePacksTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {ExamplePacks.BUILT_IN, ExamplePacks.ORG, ExamplePacks.PROJECT, ExamplePacks.ORG_MANDATE})
+    @ValueSource(strings = {ExamplePacks.BASELINE, ExamplePacks.ORG, ExamplePacks.PROJECT, ExamplePacks.ORG_MANDATE})
     void aPackWithoutItsDescriptorIsCaught(String name, @TempDir Path dir) throws Exception {
         Path copy = ExamplePacks.copyOf(name, dir);
         Files.delete(copy.resolve("pack.yaml"));
@@ -70,7 +64,7 @@ class ExamplePacksTest {
     /** The example packs as the store configures them, built-in first. */
     static List<PackLocation> locations() {
         return ExamplePacks.names().stream()
-                .map(name -> new PackLocation(name, ExamplePacks.level(name), ExamplePacks.pack(name)))
+                .map(name -> new PackLocation(name, ExamplePacks.pack(name)))
                 .toList();
     }
 
@@ -94,7 +88,7 @@ class ExamplePacksTest {
     @ParameterizedTest
     @ValueSource(
             strings = {
-                ExamplePacks.BUILT_IN,
+                ExamplePacks.BASELINE,
                 ExamplePacks.ORG,
                 ExamplePacks.ORG_ALT,
                 ExamplePacks.PROJECT,
@@ -106,7 +100,6 @@ class ExamplePacksTest {
 
         assertThat(loaded.pack().violations()).as(name).isEmpty();
         assertThat(loaded.notHeld()).as(name).noneMatch(file -> file.kind() == NotHeldFile.Kind.UNMODELLED);
-        assertThat(loaded.warnings()).as(name).isEmpty();
     }
 
     /**
@@ -117,7 +110,7 @@ class ExamplePacksTest {
     @Test
     void theExampleLifecyclesReviewTransitionCarriesThePreReviewGuard() {
         Pack builtIn = new WholePackStore(new YamlSerializationStrategy())
-                .load(ExamplePacks.pack(ExamplePacks.BUILT_IN))
+                .load(ExamplePacks.pack(ExamplePacks.BASELINE))
                 .pack();
         Lifecycle workPackage = builtIn.artifacts(ArtifactKind.LIFECYCLE, Lifecycle.class).stream()
                 .filter(lifecycle -> lifecycle.localId().equals("work-package"))
@@ -145,7 +138,7 @@ class ExamplePacksTest {
         WholePackStore store = new WholePackStore(new YamlSerializationStrategy());
 
         WholePackStore.LoadedPack org = store.load(ExamplePacks.pack(ExamplePacks.ORG));
-        WholePackStore.LoadedPack builtIn = store.load(ExamplePacks.pack(ExamplePacks.BUILT_IN));
+        WholePackStore.LoadedPack builtIn = store.load(ExamplePacks.pack(ExamplePacks.BASELINE));
 
         assertThat(org.notHeld()).singleElement().satisfies(file -> {
             assertThat(file.path()).isEqualTo("docs/authoring-notes.md");

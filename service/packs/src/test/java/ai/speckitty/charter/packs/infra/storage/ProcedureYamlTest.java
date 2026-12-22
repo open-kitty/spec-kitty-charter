@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.packs.domain.Pack;
 import ai.speckitty.charter.packs.domain.PackContents.FileRead;
 import ai.speckitty.charter.packs.domain.PackElementViolation;
@@ -91,7 +90,7 @@ class ProcedureYamlTest {
     @DisplayName("at load, the retired shape is refused with the schema violation while its sanitized twin loads")
     void theRetiredShapeIsRefusedAtLoad(@TempDir Path host) throws IOException {
         Path pack = PackFixtures.copyOf("procedure/retired-pack", host);
-        PackLocation location = new PackLocation("retired-pack", PackLevel.ORG, pack);
+        PackLocation location = new PackLocation("retired-pack", pack);
 
         Pack loaded = new DomainRepositoryService(() -> List.of(location), strategy).load(PACK);
 

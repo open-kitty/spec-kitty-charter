@@ -8,28 +8,29 @@
 # agent_profile is answered by the literal operation of WP07, which is read before this templated path, so no scenario
 # of this file reads one. The vocabulary is the existing one (README.md); nothing is added.
 #
-# Fixture: core (built-in) holds D, X and E, proj (project) holds its own copy of D. The activation selects D and X and
+# Fixture: core holds D, X and E; proj depends on core and replaces its copy of D, naming it in a replacement entry. The activation selects D and X and
 # leaves E out.
 
 @contract @activations
 Feature: The winner of one artifact is read under an activation, with its state and a link to the pack that holds it
   getEffectiveArtifact answers, for a kind the pack-scoped artifact routes serve, the version of the artifact that the
-  layer merge keeps across the levels of the activation's closure: the pack and level that hold it and its state,
+  layer merge keeps over the activation's closure (ADR-0095): the pack that holds it and its state,
   reason, policy and required as the effective list gives them. It embeds no body; the artifact link is the pack-scoped
   read of the winner's pack. The activation is judged first, then the kind, then whether a pack of the closure holds the
   artifact, all before any If-None-Match. The ETag names the revision, the packs of the closure, the kind, the id and
   the depth, and a matching If-None-Match is a 304.
 
   Background:
-    Given the built-in pack "core" with the file "pack.yaml":
+    Given the pack "core" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
       name: core-pack
       pack_level: built-in
       """
-    And the built-in pack "core" with the file "directives/D.directive.yaml":
+    And the pack "core" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -37,7 +38,7 @@ Feature: The winner of one artifact is read under an activation, with its state 
       intent: D at built-in
       enforcement: required
       """
-    And the built-in pack "core" with the file "directives/X.directive.yaml":
+    And the pack "core" with the file "directives/X.directive.yaml":
       """
       schema_version: '1.0'
       id: X
@@ -45,7 +46,7 @@ Feature: The winner of one artifact is read under an activation, with its state 
       intent: X
       enforcement: required
       """
-    And the built-in pack "core" with the file "directives/E.directive.yaml":
+    And the pack "core" with the file "directives/E.directive.yaml":
       """
       schema_version: '1.0'
       id: E
@@ -53,15 +54,23 @@ Feature: The winner of one artifact is read under an activation, with its state 
       intent: E
       enforcement: required
       """
-    And the project pack "proj" with the file "pack.yaml":
+    And the pack "proj" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
       name: proj-pack
       pack_level: project
+      depends_on:
+        - pack_id: 01M4P01D5TWB5FKZGNNQG3943R
+          range: '>=1.0'
+      overrides:
+        - artifact: directive:D
+          replaces: 01M4P01D5TWB5FKZGNNQG3943R
+          version: 1.0.0
       """
-    And the project pack "proj" with the file "directives/D.directive.yaml":
+    And the pack "proj" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -75,7 +84,7 @@ Feature: The winner of one artifact is read under an activation, with its state 
       """
 
   Scenario: A selected directive is read with its pack, its state and a link to the pack-scoped read
-    X is held by core alone and selected. The answer names core and its level, says the directive is in force and
+    X is held by core alone and selected. The answer names core, says the directive is in force and
     selected, and links the pack-scoped read of X in core, which answers 200 with the directive. The links are the
     request itself, that read and the activation. The answer carries the verified fingerprint and a strong ETag.
     When I GET "/activations/a-1/artifacts/directive/X"
@@ -86,7 +95,6 @@ Feature: The winner of one artifact is read under an activation, with its state 
     And the field at "/kind" is "directive"
     And the field at "/artifactId" is "X"
     And the field at "/packId" is "core"
-    And the field at "/level" is "built-in"
     And the field at "/state" is "active"
     And the field at "/reason" is "selected"
     And the field at "/required" is false
@@ -108,14 +116,14 @@ Feature: The winner of one artifact is read under an activation, with its state 
     Then the response status is 200
     And the field at "/activationId" is "a-1"
 
-  Scenario: The project copy that won the layer merge is the one answered, and its link reads the project pack
-    D is held by core and by proj, which replaces it at the project level. The answer names proj and project, and the
+  Scenario: The replacing copy that won the layer merge is the one answered, and its link reads the replacing pack
+    Design section 3 step 1: D is held by core and by proj, which depends on core and names core's copy in a
+    replacement entry. The answer names proj, and the
     artifact link reads proj's copy, whose title is the project's; core's copy, which lost, is named nowhere. X is the
     control in the same activation: it keeps core.
     When I GET "/activations/a-1/artifacts/directive/D"
     Then the response status is 200
     And the field at "/packId" is "proj"
-    And the field at "/level" is "project"
     And the field at "/state" is "active"
     And the field at "/_links/artifact/href" is "/api/v1/packs/proj/artifacts/directive/D"
     When I follow the link "artifact"

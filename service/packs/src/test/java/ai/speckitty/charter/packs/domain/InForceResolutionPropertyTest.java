@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.packs.domain.InForceResolution.Edges;
@@ -421,7 +420,8 @@ class InForceResolutionPropertyTest {
         Map<Urn, List<String>> required = new LinkedHashMap<>();
         Map<Urn, List<String>> unheld = new LinkedHashMap<>();
         floor(random, urns, required, unheld);
-        MergedClosure closure = new MergedClosure(winners, List.of(), Map.of(), new RequiredFloor(required, unheld));
+        MergedClosure closure = new MergedClosure(
+                winners, List.of(), List.of(), Map.of(), new RequiredFloor(required, unheld), Map.of());
         return new Case(
                 closure, new Edges(overrides, conditional, enhances, bindings), request(random, urns), cyclic, bound);
     }
@@ -476,8 +476,7 @@ class InForceResolutionPropertyTest {
         PerPackPolicy.Level policy = level == MutabilityLevel.OPEN
                 ? PerPackPolicy.Level.OPEN
                 : new PerPackPolicy.Level(level, Optional.of(FixtureUlids.ulid("pack")));
-        return new MergedClosure.Winner(
-                urn, new PackIdentifier("pack"), FixtureUlids.ulid("pack"), PackLevel.ORG, policy);
+        return new MergedClosure.Winner(urn, new PackIdentifier("pack"), FixtureUlids.ulid("pack"), policy);
     }
 
     /** Fills the edges; answers whether a back edge was added that may close an override cycle. */
@@ -560,8 +559,10 @@ class InForceResolutionPropertyTest {
         return new MergedClosure(
                 winners,
                 closure.layerOverrides(),
+                closure.displacements(),
                 closure.presets(),
-                new RequiredFloor(requiredBy, closure.floor().unheld()));
+                new RequiredFloor(requiredBy, closure.floor().unheld()),
+                Map.of());
     }
 
     private static Map<Urn, Set<Urn>> shuffled(Map<Urn, Set<Urn>> edges, Random random) {

@@ -125,8 +125,6 @@ properties:
           description: >-
             The pack's id, the name it is checked and registered under: the =<id> of its --pack value when given, else
             its directory's name. Every problem and skipped reason names the pack by it.
-        level:
-          $ref: PackLevel.yaml
         path:
           type: string
           minLength: 1

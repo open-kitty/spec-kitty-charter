@@ -5,9 +5,9 @@ maintainers:
 ---
 # Alternative REASONS writing pack
 
-An org pack that holds its own REASONS canvas writing styleguide, with the same id as `org-base`'s. The two packs
-contest that styleguide at org, and the `project` pack settles the contest as their distribution pack: it depends on
-both, and no org pack depends on it (#358).
+An org pack that holds its own REASONS canvas writing styleguide, with the same id as `org-base`'s. Neither pack builds
+on the other, so they contest that styleguide, and the `project` pack settles the contest: it depends on both and holds
+no copy, so its settlement counts (ADR-0095).
 
 ## Provenance
 

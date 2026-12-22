@@ -3,7 +3,6 @@ package ai.speckitty.charter.packs.application;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackUlid;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RefusalPack;
@@ -42,8 +41,8 @@ import org.springframework.stereotype.Service;
 
 /**
  * The offering (ADR-0020 D1): the packs the service is configured with, in the compose's resolved order (dependencies
- * before the packs that need them, then the merge order across levels), each with its configured level and the name
- * and version its descriptor gives. Merging is not applied yet (#10, #11): the offering lists the packs, not a merged
+ * before the packs that need them, then the configured id), each with the name, the version and the optional display
+ * label its descriptor gives. Merging is not applied yet (#10, #11): the offering lists the packs, not a merged
  * result.
  *
  * <p>It is one read verified by {@link ConsistentRead}: the catalog and every descriptor are read between two
@@ -78,38 +77,39 @@ public final class OfferingReadService {
      *
      * @param id the registered id of the pack
      * @param descriptorPackId the {@code pack_id} its descriptor declares, the identity a dependency edge names
-     * @param level the level the pack is configured at
      * @param name the name its descriptor gives
      * @param version the version its descriptor gives
      * @param dependencies the dependency edges its descriptor declared, each with the range and the satisfying version
      *     the compose resolved (FR-020); empty when it declares none
+     * @param label the {@code pack_level} its descriptor writes, a display label as authored that decides nothing
+     *     (DC-20, DC-23); empty when it declares none
      */
     public record OfferingEntry(
             PackIdentifier id,
             PackUlid descriptorPackId,
-            PackLevel level,
             String name,
             String version,
-            List<ResolvedEdge> dependencies) {
+            List<ResolvedEdge> dependencies,
+            Optional<String> label) {
 
         /**
          * An entry.
          *
          * @param id the configured identifier
          * @param descriptorPackId the descriptor's {@code pack_id}
-         * @param level the configured level
          * @param name the descriptor's name
          * @param version the descriptor's version
          * @param dependencies the resolved edges the descriptor declares
+         * @param label the descriptor's display label
          */
         public OfferingEntry {
             Objects.requireNonNull(id, "id");
             Objects.requireNonNull(descriptorPackId, "descriptorPackId");
-            Objects.requireNonNull(level, "level");
             Objects.requireNonNull(name, "name");
             Objects.requireNonNull(version, "version");
             Objects.requireNonNull(dependencies, "dependencies");
             dependencies = List.copyOf(dependencies);
+            Objects.requireNonNull(label, "label");
         }
     }
 
@@ -405,8 +405,8 @@ public final class OfferingReadService {
     }
 
     /**
-     * The offering, in the compose's resolved order: dependencies before the packs that need them, and the merge
-     * order across levels. A graph the resolver refuses refuses the offering, so a broken compose is never served
+     * The offering, in the compose's resolved order: dependencies before the packs that need them, then the configured
+     * id. A graph the resolver refuses refuses the offering, so a broken compose is never served
      * partially — two siblings changing one artifact among them, unless a pack of the compose settles it with an
      * {@code overrides} edge (FR-012), and so is a graph reference that breaks the pack-qualification rule (FR-015,
      * FR-017). Each entry carries the dependency edges its descriptor declared, with the range
@@ -428,10 +428,10 @@ public final class OfferingReadService {
                 .map(pack -> new OfferingEntry(
                         pack.configured().id(),
                         pack.descriptorId(),
-                        pack.configured().level(),
                         pack.descriptor().name(),
                         pack.descriptor().packVersion(),
-                        dependenciesOf(pack, heldVersions)))
+                        dependenciesOf(pack, heldVersions),
+                        pack.descriptor().label()))
                 .toList();
     }
 
@@ -729,13 +729,50 @@ public final class OfferingReadService {
         if (missing.isEmpty() || unreadable.isEmpty()) {
             return;
         }
-        throw new CharterRefusal(
-                RefusalCode.PACK_UNREADABLE,
+        String detail =
                 "the compose needs pack_id " + String.join(", ", missing) + ", which no readable pack declares; "
                         + unreadable.stream()
                                 .map(read -> "pack " + read.configured().id().value() + " cannot be read ("
                                         + read.refusal().orElseThrow().getMessage() + ")")
-                                .collect(Collectors.joining("; ")));
+                                .collect(Collectors.joining("; "));
+        List<CharterRefusal> upgrades = preSchemaTwoDeclaring(unreadable, missing);
+        if (!upgrades.isEmpty()) {
+            throw CharterRefusal.withPacksAndViolations(
+                    RefusalCode.PACK_UNREADABLE,
+                    detail,
+                    upgrades.stream()
+                            .flatMap(refusal -> refusal.packs().stream())
+                            .toList(),
+                    upgrades.stream()
+                            .flatMap(refusal -> refusal.violations().stream())
+                            .toList());
+        }
+        throw new CharterRefusal(RefusalCode.PACK_UNREADABLE, detail);
+    }
+
+    /**
+     * The pre-2.0 refusals ({@link SchemaTwoUpgrade#isPreSchemaTwo}) of the unreadable packs that declare the missing
+     * {@code pack_id}s, by the raw {@code pack_id} each refusal names: every missing one must be declared so, or the
+     * cause is not only those descriptors and the answer is empty.
+     */
+    private static List<CharterRefusal> preSchemaTwoDeclaring(List<DescriptorRead> unreadable, List<String> missing) {
+        List<CharterRefusal> declaring = new ArrayList<>();
+        Set<String> declared = new HashSet<>();
+        for (DescriptorRead read : unreadable) {
+            CharterRefusal refusal = read.refusal().orElseThrow();
+            if (!SchemaTwoUpgrade.isPreSchemaTwo(refusal)) {
+                continue;
+            }
+            List<String> ids = refusal.packs().stream()
+                    .map(pack -> pack.descriptorPackId().value())
+                    .filter(missing::contains)
+                    .toList();
+            if (!ids.isEmpty()) {
+                declaring.add(refusal);
+                declared.addAll(ids);
+            }
+        }
+        return declared.containsAll(missing) ? declaring : List.of();
     }
 
     /**

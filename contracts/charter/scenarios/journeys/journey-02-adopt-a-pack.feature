@@ -6,8 +6,9 @@ Feature: Journey 02 — an individual developer adopts a pack and deactivates on
   directive and the refusal of a required one are in the contract.
 
   Background:
-    Given the org pack "qa" with the file "pack.yaml":
+    Given the pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
       pack_version: 1.0.0
       parent_pack: null
@@ -35,7 +36,7 @@ Feature: Journey 02 — an individual developer adopts a pack and deactivates on
   Scenario: Deactivating an optional directive removes it from the effective set
     STYLE is selected and nothing requires or locks it, so a deactivation takes it out of force (state excluded, reason
     deactivated) and the active charter records the deny entry (ADR-0013, ADR-0020 D6).
-    Given the org pack "qa" with the file "directives/STYLE.directive.yaml":
+    Given the pack "qa" with the file "directives/STYLE.directive.yaml":
       """
       schema_version: '1.0'
       id: STYLE
@@ -68,7 +69,7 @@ Feature: Journey 02 — an individual developer adopts a pack and deactivates on
   Scenario: Deactivating a required directive is refused
     GUARD is a must-have item of qa's governing preset, so it is required (ADR-0031): the deactivation is refused
     naming qa, nothing is stored and GUARD stays in force.
-    Given the org pack "qa" with the file "directives/GUARD.directive.yaml":
+    Given the pack "qa" with the file "directives/GUARD.directive.yaml":
       """
       schema_version: '1.0'
       id: GUARD
@@ -76,7 +77,7 @@ Feature: Journey 02 — an individual developer adopts a pack and deactivates on
       intent: Guard it
       enforcement: required
       """
-    And the org pack "qa" with the file "presets/governing.yaml":
+    And the pack "qa" with the file "presets/governing.yaml":
       """
       schema_version: '1.0'
       id: governing

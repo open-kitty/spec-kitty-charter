@@ -34,7 +34,7 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class WholePackFlowTest {
 
-    private static final String BUILT_IN = ExamplePacks.BUILT_IN;
+    private static final String BUILT_IN = ExamplePacks.BASELINE;
 
     /** The id of {@link PackManifestRoundTripTest#fixture}, also the name of its directory. */
     private static final PackIdentifier MANIFEST_PACK = new PackIdentifier(PackManifestRoundTripTest.FIXTURE);

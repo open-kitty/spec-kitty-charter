@@ -10,27 +10,29 @@ Feature: Applying a preset to an activation
   selected and its deny entry stays; with force true the deny entries of the preset's members are cleared and
   reported in cleared. applied lists every id the write added to or removed from selected or deactivated, each with
   its change, added or removed, so the ids a replaced key drops are listed as removed; a kind is never an entry. A preset id no pack of
-  the closure holds is 404 preset_not_found; when two packs of the closure hold one preset id, the last in merge
-  order wins: a pack merges after the pack it extends by parent_pack, and two packs of one level that hold one
-  preset id without being related by parent_pack are refused (pack_sibling_conflict). The write requires If-Match and answers an ActivationChange with the new revision as its ETag; a
+  the closure holds is 404 preset_not_found; when two packs of the closure hold one preset id, the copy whose
+  selection applies is the one of the holder that builds on the other, which names the other's copy in a preset
+  replacement entry (ADR-0095, design section 6, DC-7); two holders neither of which builds on the other are refused
+  (pack_sibling_conflict). The write requires If-Match and answers an ActivationChange with the new revision as its ETag; a
   write that changes nothing answers 200 with the same revision and stores nothing.
 
   The fixture is one org pack, main, over a second, shared, and a third pack, other, the activation does not
   name. main holds directives A, B, C and M, tactic t and the mission types old-type and software-dev. Its
-  presets: team (directives B and C), also held by shared with tactic u, where main's wins because main extends
-  shared by parent_pack; force-me (directives B and M); no-kinds (directive A); mission-types
+  presets: team (directives B and C), also held by shared with tactic u, where main's selection applies because main
+  extends shared by parent_pack and names shared's copy in a preset replacement entry; force-me (directives B and M); no-kinds (directive A); mission-types
   (activated_mission_types [software-dev]). other holds the preset outside.
 
   Background:
-    Given the org pack "shared" with the file "pack.yaml":
+    Given the pack "shared" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
       name: shared
       pack_level: org
       """
-    And the org pack "shared" with the file "tactics/u.tactic.yaml":
+    And the pack "shared" with the file "tactics/u.tactic.yaml":
       """
       schema_version: '1.0'
       id: u
@@ -38,7 +40,7 @@ Feature: Applying a preset to an activation
       steps:
         - title: Only step
       """
-    And the org pack "shared" with the file "presets/team.yaml":
+    And the pack "shared" with the file "presets/team.yaml":
       """
       schema_version: '1.0'
       id: team
@@ -46,8 +48,9 @@ Feature: Applying a preset to an activation
       activated_tactics:
         - id: u
       """
-    And the org pack "main" with the file "pack.yaml":
+    And the pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: 01M4P01D5TWB5FKZGNNQG3943S
@@ -56,8 +59,12 @@ Feature: Applying a preset to an activation
       depends_on:
       - pack_id: 01M4P01D5TWB5FKZGNNQG3943S
         range: '>=1.0'
+      overrides:
+      - preset: team
+        replaces: 01M4P01D5TWB5FKZGNNQG3943S
+        version: 1.0.0
       """
-    And the org pack "main" with the file "directives/A.directive.yaml":
+    And the pack "main" with the file "directives/A.directive.yaml":
       """
       schema_version: '1.0'
       id: A
@@ -65,7 +72,7 @@ Feature: Applying a preset to an activation
       intent: A
       enforcement: required
       """
-    And the org pack "main" with the file "directives/B.directive.yaml":
+    And the pack "main" with the file "directives/B.directive.yaml":
       """
       schema_version: '1.0'
       id: B
@@ -73,7 +80,7 @@ Feature: Applying a preset to an activation
       intent: B
       enforcement: required
       """
-    And the org pack "main" with the file "directives/C.directive.yaml":
+    And the pack "main" with the file "directives/C.directive.yaml":
       """
       schema_version: '1.0'
       id: C
@@ -81,7 +88,7 @@ Feature: Applying a preset to an activation
       intent: C
       enforcement: required
       """
-    And the org pack "main" with the file "directives/M.directive.yaml":
+    And the pack "main" with the file "directives/M.directive.yaml":
       """
       schema_version: '1.0'
       id: M
@@ -89,7 +96,7 @@ Feature: Applying a preset to an activation
       intent: M
       enforcement: required
       """
-    And the org pack "main" with the file "tactics/t.tactic.yaml":
+    And the pack "main" with the file "tactics/t.tactic.yaml":
       """
       schema_version: '1.0'
       id: t
@@ -97,7 +104,7 @@ Feature: Applying a preset to an activation
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "missions/old-type/old-type.mission-type.yaml":
+    And the pack "main" with the file "missions/old-type/old-type.mission-type.yaml":
       """
       schema_version: "1.0"
       id: old-type
@@ -108,7 +115,7 @@ Feature: Applying a preset to an activation
           title: Start
           role: implementer
       """
-    And the org pack "main" with the file "old-type.graph.yaml":
+    And the pack "main" with the file "old-type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -118,7 +125,7 @@ Feature: Applying a preset to an activation
         target: action:old-type/start
         relation: requires
       """
-    And the org pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -129,7 +136,7 @@ Feature: Applying a preset to an activation
           title: Implement
           role: implementer
       """
-    And the org pack "main" with the file "software-dev.graph.yaml":
+    And the pack "main" with the file "software-dev.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -139,7 +146,7 @@ Feature: Applying a preset to an activation
         target: action:software-dev/implement
         relation: requires
       """
-    And the org pack "main" with the file "presets/team.yaml":
+    And the pack "main" with the file "presets/team.yaml":
       """
       schema_version: '1.0'
       id: team
@@ -148,7 +155,7 @@ Feature: Applying a preset to an activation
         - id: B
         - id: C
       """
-    And the org pack "main" with the file "presets/force-me.yaml":
+    And the pack "main" with the file "presets/force-me.yaml":
       """
       schema_version: '1.0'
       id: force-me
@@ -157,7 +164,7 @@ Feature: Applying a preset to an activation
         - id: B
         - id: M
       """
-    And the org pack "main" with the file "presets/no-kinds.yaml":
+    And the pack "main" with the file "presets/no-kinds.yaml":
       """
       schema_version: '1.0'
       id: no-kinds
@@ -165,7 +172,7 @@ Feature: Applying a preset to an activation
       activated_directives:
         - id: A
       """
-    And the org pack "main" with the file "presets/mission-types.yaml":
+    And the pack "main" with the file "presets/mission-types.yaml":
       """
       schema_version: '1.0'
       id: mission-types
@@ -173,15 +180,16 @@ Feature: Applying a preset to an activation
       activated_mission_types:
         - id: software-dev
       """
-    And the org pack "other" with the file "pack.yaml":
+    And the pack "other" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
       name: other
       pack_level: org
       """
-    And the org pack "other" with the file "directives/X.directive.yaml":
+    And the pack "other" with the file "directives/X.directive.yaml":
       """
       schema_version: '1.0'
       id: X
@@ -189,7 +197,7 @@ Feature: Applying a preset to an activation
       intent: X
       enforcement: required
       """
-    And the org pack "other" with the file "presets/outside.yaml":
+    And the pack "other" with the file "presets/outside.yaml":
       """
       schema_version: '1.0'
       id: outside
@@ -496,7 +504,7 @@ Feature: Applying a preset to an activation
     FR-017: the preset is expanded into the document, and the document is judged as any write's is. A member no
     pack of the closure holds (a preset gone stale after an upgrade) is an unknown_artifact; a preset write has no
     body list for a pointer to index, so the violation points at the whole request. Nothing is stored.
-    Given the org pack "main" with the file "presets/stale.yaml":
+    Given the pack "main" with the file "presets/stale.yaml":
       """
       schema_version: '1.0'
       id: stale
@@ -525,7 +533,7 @@ Feature: Applying a preset to an activation
     name. The write drops GONE from the stored document and the preset puts it back, so the computed document
     equals the stored one. A write that dropped a stale id is never a no-op, so the document is judged, and GONE
     is an unknown_artifact at the whole request. Nothing is stored.
-    Given the org pack "main" with the file "directives/GONE.directive.yaml":
+    Given the pack "main" with the file "directives/GONE.directive.yaml":
       """
       schema_version: '1.0'
       id: GONE
@@ -533,7 +541,7 @@ Feature: Applying a preset to an activation
       intent: GONE
       enforcement: required
       """
-    And the org pack "main" with the file "presets/stale.yaml":
+    And the pack "main" with the file "presets/stale.yaml":
       """
       schema_version: '1.0'
       id: stale
@@ -636,15 +644,16 @@ Feature: Applying a preset to an activation
     the pack holds the enhancement (beside the planning mission type of its base, which the Background's packs do not
     touch). Applying the preset selects it; writing the activation again with that selection keeps the id and does not
     report it as an artifact no pack holds. The write asserts the selection only, not that the enhancement is in force.
-    Given the org pack "plan-base" with the file "pack.yaml":
+    Given the pack "plan-base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
       name: plan-base
       pack_level: org
       """
-    And the org pack "plan-base" with the file "missions/planning/planning.mission-type.yaml":
+    And the pack "plan-base" with the file "missions/planning/planning.mission-type.yaml":
       """
       schema_version: "1.0"
       id: planning
@@ -656,13 +665,13 @@ Feature: Applying a preset to an activation
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the org pack "plan-base" with the file "missions/planning/steps/plan.prompt.md":
+    And the pack "plan-base" with the file "missions/planning/steps/plan.prompt.md":
       """
       # Plan
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the org pack "plan-base" with the file "mission_type.graph.yaml":
+    And the pack "plan-base" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -675,8 +684,9 @@ Feature: Applying a preset to an activation
         target: action:planning/plan
         relation: requires
       """
-    And the org pack "plan-enhancer" with the file "pack.yaml":
+    And the pack "plan-enhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -686,7 +696,7 @@ Feature: Applying a preset to an activation
       - pack_id: 01M6ZRYK0000000000000000BS
         range: '>=1.0'
       """
-    And the org pack "plan-enhancer" with the file "missions/planning/enhancements/spdd-plan.step-enhancement.yaml":
+    And the pack "plan-enhancer" with the file "missions/planning/enhancements/spdd-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: spdd-plan
@@ -694,11 +704,11 @@ Feature: Applying a preset to an activation
         - slot: spdd:reasons-block
           path: spdd-plan.prompt-fragment.md
       """
-    And the org pack "plan-enhancer" with the file "missions/planning/enhancements/spdd-plan.prompt-fragment.md":
+    And the pack "plan-enhancer" with the file "missions/planning/enhancements/spdd-plan.prompt-fragment.md":
       """
       Fill or update the REASONS canvas while composing the plan.
       """
-    And the org pack "plan-enhancer" with the file "enhancements.graph.yaml":
+    And the pack "plan-enhancer" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -708,7 +718,7 @@ Feature: Applying a preset to an activation
         target: plan-base::action:planning/plan
         relation: enhances
       """
-    And the org pack "plan-enhancer" with the file "presets/spdd.yaml":
+    And the pack "plan-enhancer" with the file "presets/spdd.yaml":
       """
       schema_version: '1.0'
       id: spdd

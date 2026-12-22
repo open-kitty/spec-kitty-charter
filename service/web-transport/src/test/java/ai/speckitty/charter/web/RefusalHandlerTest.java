@@ -52,7 +52,6 @@ class RefusalHandlerTest {
         "OVERRIDE_NOT_PERMITTED, 500",
         "DRG_SCHEMA_ERROR, 500",
         "UNRESOLVED_EDGE_ENDPOINT, 500",
-        "PACK_LEVEL_MISMATCH, 500",
         "STALE_INPUT, 500",
         "INTERNAL_ERROR, 500",
     })
@@ -74,7 +73,6 @@ class RefusalHandlerTest {
     @CsvSource({
         "MISSION_TYPE_NOT_FOUND, Mission type not found",
         "ACTION_NOT_FOUND, Action not found",
-        "PACK_LEVEL_MISMATCH, Pack level mismatch",
         "PACK_UNREADABLE, Pack unreadable",
         "DRG_SCHEMA_ERROR, Invalid DRG document",
         "UNRESOLVED_EDGE_ENDPOINT, Unresolved edge endpoint",
@@ -292,7 +290,6 @@ class RefusalHandlerTest {
                 "PACK_DEPENDENCY_UNKNOWN",
                 "PACK_DEPENDENCY_OUT_OF_RANGE",
                 "PACK_PARENT_UNRESOLVED",
-                "PACK_LEVEL_VIOLATION",
                 "PACK_NAME_CONFLICT",
                 "PACK_DUPLICATE_ID",
                 "PACK_REFERENCE_UNQUALIFIED",
@@ -464,7 +461,6 @@ class RefusalHandlerTest {
         "PACK_DEPENDENCY_UNKNOWN, 422",
         "PACK_DEPENDENCY_OUT_OF_RANGE, 422",
         "PACK_PARENT_UNRESOLVED, 422",
-        "PACK_LEVEL_VIOLATION, 422",
         "PACK_NAME_CONFLICT, 422",
         "PACK_DUPLICATE_ID, 422",
         "PACK_SIBLING_CONFLICT, 422",

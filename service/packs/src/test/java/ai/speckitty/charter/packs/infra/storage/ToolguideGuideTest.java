@@ -7,7 +7,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.packs.domain.Guide;
 import ai.speckitty.charter.packs.domain.GuideBlock;
@@ -153,7 +152,7 @@ class ToolguideGuideTest {
     void aProseLinkMintsNoRelationship() throws IOException {
         Path pack = PackFixtures.copyOf(PACK, host);
         DomainRepositoryService service =
-                new DomainRepositoryService(() -> List.of(new PackLocation(PACK, PackLevel.ORG, pack)), strategy);
+                new DomainRepositoryService(() -> List.of(new PackLocation(PACK, pack)), strategy);
 
         Pack loaded = service.load(PACK_ID);
 
@@ -366,7 +365,7 @@ class ToolguideGuideTest {
         Path pack = PackFixtures.copyOf(PACK, host);
         Files.writeString(pack.resolve(GUIDE_FILE), "# Another title\n\n## Overview\n\nO.\n");
         DomainRepositoryService service =
-                new DomainRepositoryService(() -> List.of(new PackLocation(PACK, PackLevel.ORG, pack)), strategy);
+                new DomainRepositoryService(() -> List.of(new PackLocation(PACK, pack)), strategy);
 
         Pack loaded = service.load(PACK_ID);
 
@@ -385,7 +384,7 @@ class ToolguideGuideTest {
         Path pack = PackFixtures.copyOf(PACK, host);
         Files.writeString(pack.resolve(GUIDE_FILE), "## Overview\n\nO.\n");
         DomainRepositoryService service =
-                new DomainRepositoryService(() -> List.of(new PackLocation(PACK, PackLevel.ORG, pack)), strategy);
+                new DomainRepositoryService(() -> List.of(new PackLocation(PACK, pack)), strategy);
 
         Pack loaded = service.load(PACK_ID);
 

@@ -1,4 +1,4 @@
-summary: 'java-jenny read from the built-in example pack of the charter (ADR-0070), depth=1, with the built-in, org-base and
+summary: 'java-jenny read from the baseline example pack of the charter (ADR-0070), depth=1, with the baseline, org-base and
   project example packs loaded. agentProfile is the service''s answer verbatim. The governance list is the service''s complete
   answer, verbatim and in urn order: implementer-ivan (lineage), DIRECTIVE_001 (requires, reached through DIRECTIVE_010, hops
   2), DIRECTIVE_003 (requires, when and reason), DIRECTIVE_010 and the procedure adversarial-squad-deployment (requires, edge
@@ -10,14 +10,14 @@ summary: 'java-jenny read from the built-in example pack of the charter (ADR-007
 value:
   kind: agent_profile
   id: java-jenny
-  packId: built-in
+  packId: baseline
   _links:
     self:
-      href: /api/v1/packs/built-in/artifacts/agent_profile/java-jenny?depth=1
+      href: /api/v1/packs/baseline/artifacts/agent_profile/java-jenny?depth=1
     collection:
-      href: /api/v1/packs/built-in/artifacts?kind=agent_profile
+      href: /api/v1/packs/baseline/artifacts?kind=agent_profile
     references:
-      href: /api/v1/packs/built-in/artifacts/agent_profile/java-jenny/references
+      href: /api/v1/packs/baseline/artifacts/agent_profile/java-jenny/references
   agentProfile:
     profileId: java-jenny
     name: Java Jenny
@@ -191,11 +191,11 @@ value:
     via: agent_profile:java-jenny
     hops: 1
     edge: {}
-    packId: built-in
+    packId: baseline
     held: true
     _links:
       artifact:
-        href: /api/v1/packs/built-in/artifacts/agent_profile/implementer-ivan
+        href: /api/v1/packs/baseline/artifacts/agent_profile/implementer-ivan
   - kind: directive
     artifactId: DIRECTIVE_001
     urn: directive:DIRECTIVE_001
@@ -204,11 +204,11 @@ value:
     via: directive:DIRECTIVE_010
     hops: 2
     edge: {}
-    packId: built-in
+    packId: baseline
     held: true
     _links:
       artifact:
-        href: /api/v1/packs/built-in/artifacts/directive/DIRECTIVE_001
+        href: /api/v1/packs/baseline/artifacts/directive/DIRECTIVE_001
   - kind: directive
     artifactId: DIRECTIVE_003
     urn: directive:DIRECTIVE_003
@@ -219,11 +219,11 @@ value:
     edge:
       reason: An implementer records the decision it takes, so the reviewer reads why the code differs from the plan.
       when: when an implementation choice departs from the plan
-    packId: built-in
+    packId: baseline
     held: true
     _links:
       artifact:
-        href: /api/v1/packs/built-in/artifacts/directive/DIRECTIVE_003
+        href: /api/v1/packs/baseline/artifacts/directive/DIRECTIVE_003
   - kind: directive
     artifactId: DIRECTIVE_010
     urn: directive:DIRECTIVE_010
@@ -232,11 +232,11 @@ value:
     via: agent_profile:java-jenny
     hops: 1
     edge: {}
-    packId: built-in
+    packId: baseline
     held: true
     _links:
       artifact:
-        href: /api/v1/packs/built-in/artifacts/directive/DIRECTIVE_010
+        href: /api/v1/packs/baseline/artifacts/directive/DIRECTIVE_010
   - kind: directive
     artifactId: DIRECTIVE_099
     urn: directive:DIRECTIVE_099
@@ -256,7 +256,7 @@ value:
     via: agent_profile:java-jenny
     hops: 1
     edge: {}
-    packId: built-in
+    packId: baseline
     held: true
     _links: {}
   - kind: styleguide
@@ -269,11 +269,11 @@ value:
     edge:
       reason: An implementer-role profile reaches the review styleguide when it answers a review.
       when: when answering review comments on the code it wrote
-    packId: built-in
+    packId: baseline
     held: true
     _links:
       artifact:
-        href: /api/v1/packs/built-in/artifacts/styleguide/boring-code-review
+        href: /api/v1/packs/baseline/artifacts/styleguide/boring-code-review
   - kind: styleguide
     artifactId: java-conventions
     urn: styleguide:java-conventions
@@ -283,11 +283,11 @@ value:
     hops: 1
     edge:
       reason: A language-specialist profile requires the conventions styleguide of each language its applicability names (java).
-    packId: built-in
+    packId: baseline
     held: true
     _links:
       artifact:
-        href: /api/v1/packs/built-in/artifacts/styleguide/java-conventions
+        href: /api/v1/packs/baseline/artifacts/styleguide/java-conventions
   - kind: tactic
     artifactId: autonomous-operation-protocol
     urn: tactic:autonomous-operation-protocol
@@ -298,8 +298,8 @@ value:
     edge:
       reason: An implementer-role profile reaches the autonomous-operation tactic for unattended work.
       when: when it works through a task without an operator at hand
-    packId: built-in
+    packId: baseline
     held: true
     _links:
       artifact:
-        href: /api/v1/packs/built-in/artifacts/tactic/autonomous-operation-protocol
+        href: /api/v1/packs/baseline/artifacts/tactic/autonomous-operation-protocol

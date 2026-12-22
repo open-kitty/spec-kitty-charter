@@ -9,7 +9,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.RecordComponent;
@@ -38,7 +37,6 @@ class EffectiveProfileReadTest {
         EffectiveProfileRead.Facts inactive = new EffectiveProfileRead.Facts(
                 urn("directive:D"),
                 new PackIdentifier("main"),
-                PackLevel.ORG,
                 "inactive",
                 false,
                 "open",
@@ -143,8 +141,8 @@ class EffectiveProfileReadTest {
 
     @Test
     void theFactsOfAnArtifactAreRequired() {
-        for (int member = 0; member < 12; member++) {
-            if (member == 4) {
+        for (int member = 0; member < 11; member++) {
+            if (member == 3) {
                 continue; // required is a boolean
             }
             int absent = member;
@@ -159,15 +157,14 @@ class EffectiveProfileReadTest {
         return new EffectiveProfileRead.Facts(
                 absent == 0 ? null : urn("directive:D"),
                 absent == 1 ? null : new PackIdentifier("main"),
-                absent == 2 ? null : PackLevel.ORG,
-                absent == 3 ? null : "active",
+                absent == 2 ? null : "active",
                 false,
-                absent == 5 ? null : "open",
-                absent == 6 ? null : "selected",
+                absent == 4 ? null : "open",
+                absent == 5 ? null : "selected",
+                absent == 6 ? null : List.of(),
                 absent == 7 ? null : List.of(),
-                absent == 8 ? null : List.of(),
+                absent == 8 ? null : Optional.empty(),
                 absent == 9 ? null : Optional.empty(),
-                absent == 10 ? null : Optional.empty(),
-                absent == 11 ? null : Optional.empty());
+                absent == 10 ? null : Optional.empty());
     }
 }

@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.kernel.markdown.SlotId;
@@ -307,9 +306,7 @@ class CompositionFactsCacheTest {
                 List.of(),
                 List.of(),
                 new PromptFacts(
-                        Map.of(
-                                Urn.action("software-dev", "plan"),
-                                List.of(new PromptFacts.DeclaredSlot(reasons, false))),
+                        Map.of(Urn.action("software-dev", "plan"), List.of(new PromptFacts.DeclaredSlot(reasons))),
                         Map.of(
                                 Urn.parse("step_enhancement:reasons").orElseThrow(),
                                 List.of(new PromptFacts.Fill(reasons, text)))));
@@ -349,7 +346,7 @@ class CompositionFactsCacheTest {
     private OfferingReadService offeringOver(CompositionFactsCache cache) {
         PackDescriptor descriptor = new PackDescriptor(
                 FixtureUlids.of("alpha"), "1.0.0", Optional.empty(), "alpha", Optional.empty(), Optional.empty());
-        PackCatalogRepository catalog = () -> List.of(new ConfiguredPack(ALPHA, PackLevel.ORG));
+        PackCatalogRepository catalog = () -> List.of(new ConfiguredPack(ALPHA));
         PackDescriptorRepository descriptors = new PackDescriptorRepository() {
             @Override
             public PackDescriptor get(PackIdentifier pack) {
@@ -394,7 +391,7 @@ class CompositionFactsCacheTest {
         Path pack = Files.createDirectories(host.resolve("alpha").resolve("directives"));
         Files.writeString(
                 host.resolve("alpha").resolve("pack.yaml"),
-                "pack_id: 01M5DEH8ASSETREG1STRAT10N0\npack_version: 0.1.0\nname: pack-a\npack_level: org\n",
+                "schema_version: \"2.0\"\npack_id: 01M5DEH8ASSETREG1STRAT10N0\npack_version: 0.1.0\nname: pack-a\npack_level: org\n",
                 StandardCharsets.UTF_8);
         Path before = pack.resolve("A.directive.yaml");
         Files.writeString(before, "id: A\n", StandardCharsets.UTF_8);

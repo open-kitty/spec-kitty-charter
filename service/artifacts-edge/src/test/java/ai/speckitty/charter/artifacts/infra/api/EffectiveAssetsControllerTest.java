@@ -18,7 +18,6 @@ import ai.speckitty.charter.artifacts.application.EffectiveAssetReads;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.transport.EntityTags;
 import ai.speckitty.charter.web.DeferredETag;
@@ -54,8 +53,8 @@ class EffectiveAssetsControllerTest {
     private static final PackIdentifier CORE = new PackIdentifier("core");
     private static final PackIdentifier PROJ = new PackIdentifier("proj");
     private static final Scope SCOPE = new Scope("a-1", REVISION, CLOSURE, FINGERPRINT);
-    private static final Held RUN = new Held("run", PROJ, PackLevel.PROJECT, "extendable");
-    private static final Held LOGO = new Held("logo", CORE, PackLevel.BUILT_IN, "open");
+    private static final Held RUN = new Held("run", PROJ, "extendable");
+    private static final Held LOGO = new Held("logo", CORE, "open");
     private static final byte[] SCRIPT = "print('proj')\n".getBytes(java.nio.charset.StandardCharsets.UTF_8);
 
     private final List<String> asked = new ArrayList<>();
@@ -221,7 +220,6 @@ class EffectiveAssetsControllerTest {
                           "kind": "asset",
                           "artifactId": "run",
                           "packId": "proj",
-                          "level": "project",
                           "policy": "extendable",
                           "asset": {
                             "id": "run",

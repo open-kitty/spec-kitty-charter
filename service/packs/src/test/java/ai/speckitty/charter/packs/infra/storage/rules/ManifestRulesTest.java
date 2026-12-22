@@ -3,7 +3,6 @@ package ai.speckitty.charter.packs.infra.storage.rules;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.validation.Location;
 import ai.speckitty.charter.kernel.validation.Reason;
 import ai.speckitty.charter.kernel.validation.Severity;
@@ -58,7 +57,7 @@ class ManifestRulesTest {
 
     private static TreeRead read(TreeCensus.Manifest manifest) {
         PackContents contents = new PackContents(
-                new PackRoot("qa", Optional.of(PackLevel.ORG), "loc"),
+                new PackRoot("qa", "loc"),
                 new FileRead.Absent<>("pack.yaml"),
                 List.of(),
                 new FileRead.Absent<>("drg/fragment.yaml"),
@@ -184,14 +183,7 @@ class ManifestRulesTest {
     class OverARead {
 
         private static List<Reason> violations(Path pack) {
-            return READER
-                    .read(new PackRoot(
-                            ExamplePacks.PROJECT,
-                            Optional.of(ExamplePacks.level(ExamplePacks.PROJECT)),
-                            pack.toString()))
-                    .rationale()
-                    .details()
-                    .stream()
+            return READER.read(new PackRoot(ExamplePacks.PROJECT, pack.toString())).rationale().details().stream()
                     .filter(reason -> reason.isFailing(Severity.VIOLATION))
                     .toList();
         }

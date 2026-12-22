@@ -8,8 +8,8 @@ get:
   summary: List the assets in force under an activation.
   description: >-
     The assets of the activation's closure (FR-009, research R2 and R3; ADR-0074 decision 9 as amended 2026-11-12): for
-    each asset id a pack of the closure holds, the copy the layer merge keeps across the levels (a project copy over an
-    org or built-in one), each with its id, its media type as that copy's sidecar writes it and whether it declares how
+    each asset id a pack of the closure holds, the copy the layer merge keeps (the copy of the holder that builds on
+    every other holder), each with its id, its media type as that copy's sidecar writes it and whether it declares how
     it runs. An asset is in force when a pack of the closure holds it: it is never selected, denied or cascaded to, so
     no item carries a state, and the activation's document changes nothing here. The effective list
     (listEffectiveArtifacts) does not take kind asset, which it answers 400: this collection is where an activation's

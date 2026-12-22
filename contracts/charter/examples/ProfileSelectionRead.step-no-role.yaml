@@ -5,7 +5,7 @@ value:
   environment: []
   candidates:
   - id: generic-agent
-    pack: built-in
+    pack: baseline
     fit: fallback
     _links:
       effective-artifact:

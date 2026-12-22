@@ -15,15 +15,16 @@ Feature: A granular write says what it changed in force
 
   Background:
     Given registration is switched on
-    And the org pack "qa" with the file "pack.yaml":
+    And the pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
       name: qa
       pack_level: org
       """
-    And the org pack "qa" with the file "directives/D1.directive.yaml":
+    And the pack "qa" with the file "directives/D1.directive.yaml":
       """
       schema_version: '1.0'
       id: D1
@@ -31,7 +32,7 @@ Feature: A granular write says what it changed in force
       intent: The directive the floor requires
       enforcement: required
       """
-    And the org pack "qa" with the file "directives/D2.directive.yaml":
+    And the pack "qa" with the file "directives/D2.directive.yaml":
       """
       schema_version: '1.0'
       id: D2
@@ -39,7 +40,7 @@ Feature: A granular write says what it changed in force
       intent: A selected directive
       enforcement: required
       """
-    And the org pack "qa" with the file "directives/D3.directive.yaml":
+    And the pack "qa" with the file "directives/D3.directive.yaml":
       """
       schema_version: '1.0'
       id: D3
@@ -47,7 +48,7 @@ Feature: A granular write says what it changed in force
       intent: Another selected directive
       enforcement: required
       """
-    And the org pack "qa" with the file "presets/team.yaml":
+    And the pack "qa" with the file "presets/team.yaml":
       """
       schema_version: '1.0'
       id: team

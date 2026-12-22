@@ -7,7 +7,6 @@ import static org.assertj.core.api.Assertions.tuple;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RefusalPack;
 import ai.speckitty.charter.kernel.domain.RefusalViolation;
@@ -35,7 +34,6 @@ import ai.speckitty.charter.packs.infra.storage.ManifestStamps;
 import ai.speckitty.charter.packs.infra.storage.PackRoundTrip;
 import ai.speckitty.charter.packs.infra.storage.RoundTripControls;
 import ai.speckitty.charter.packvalidation.PackCheck;
-import ai.speckitty.charter.packvalidation.placement.PlacementCodes;
 import ai.speckitty.charter.packvalidation.roundtrip.RoundTripping;
 import ai.speckitty.charter.packvalidation.roundtrip.WholePackRoundTripRule;
 import ai.speckitty.charter.packvalidation.set.PackSetVerdict.Check;
@@ -52,7 +50,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -64,8 +61,8 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * The pack-set check (#478, FR-002 to FR-004, FR-007, T013), over the one reader and charter's example packs: validate
- * mode per pack, {@code CLOSURE} with its preset phase over the set as given (D5), skipped when a pack has no facts or no
- * level (D3), and the round trip per pack when asked.
+ * mode per pack, {@code CLOSURE} with its preset phase over the set as given (D5), skipped when a pack has no facts
+ * (D3), and the round trip per pack when asked.
  */
 @DisplayName("PackSetCheck: PACK per pack, CLOSURE over the set as given, ROUND_TRIP when asked (#478)")
 class PackSetCheckTest {
@@ -79,11 +76,11 @@ class PackSetCheckTest {
     private static final PackSetCheck CHECK = new PackSetCheck(new FileSystemPackInspector());
 
     private static PackSetEntry example(String name) {
-        return at(name, ExamplePacks.pack(name), Optional.of(ExamplePacks.level(name)));
+        return at(name, ExamplePacks.pack(name));
     }
 
-    private static PackSetEntry at(String name, Path dir, Optional<PackLevel> level) {
-        return new PackSetEntry(new PackRoot(name, level, dir.toString()));
+    private static PackSetEntry at(String name, Path dir) {
+        return new PackSetEntry(new PackRoot(name, dir.toString()));
     }
 
     private static List<PackSetEntry> examples(String... names) {
@@ -139,7 +136,7 @@ class PackSetCheckTest {
     class Closure {
 
         @Test
-        @DisplayName("charter's example packs at their levels: no violation, no fault, PACK then CLOSURE")
+        @DisplayName("charter's example packs: no violation, no fault, PACK then CLOSURE")
         void theExamplePacksAreValid() {
             PackSetVerdict verdict = CHECK.check(examples(ExamplePacks.names().toArray(String[]::new)));
 
@@ -176,7 +173,7 @@ class PackSetCheckTest {
         @DisplayName("D5: project with its dependencies passes")
         void aDependentPackWithItsDependenciesPasses() {
             PackSetVerdict verdict = CHECK.check(
-                    examples(ExamplePacks.PROJECT, ExamplePacks.ORG, ExamplePacks.ORG_ALT, ExamplePacks.BUILT_IN));
+                    examples(ExamplePacks.PROJECT, ExamplePacks.ORG, ExamplePacks.ORG_ALT, ExamplePacks.BASELINE));
 
             assertThat(verdict.faults()).isEmpty();
             assertThat(verdict.failing()).isFalse();
@@ -190,10 +187,8 @@ class PackSetCheckTest {
             dependOn(base, ALT_ID);
             dependOn(alt, BASE_ID);
 
-            PackSetVerdict verdict = CHECK.check(List.of(
-                    example(ExamplePacks.BUILT_IN),
-                    at(ExamplePacks.ORG, base, Optional.of(PackLevel.ORG)),
-                    at(ExamplePacks.ORG_ALT, alt, Optional.of(PackLevel.ORG))));
+            PackSetVerdict verdict = CHECK.check(
+                    List.of(example(ExamplePacks.BASELINE), at(ExamplePacks.ORG, base), at(ExamplePacks.ORG_ALT, alt)));
 
             assertThat(verdict.checks()).containsExactly(Check.PACK, Check.CLOSURE);
             assertThat(verdict.faults())
@@ -206,15 +201,13 @@ class PackSetCheckTest {
         }
 
         @Test
-        @DisplayName("two unrelated org packs holding one preset id: the preset phase's sibling conflict")
-        void twoOrgPacksHoldingOnePresetConflict(@TempDir Path dir) {
+        @DisplayName("two unrelated packs holding one preset id: the preset phase's sibling conflict")
+        void twoUnrelatedPacksHoldingOnePresetConflict(@TempDir Path dir) {
             Path mandate = ExamplePacks.copyOf(ExamplePacks.ORG_MANDATE, dir);
             holdSpdd(mandate);
 
             PackSetVerdict verdict = CHECK.check(List.of(
-                    example(ExamplePacks.BUILT_IN),
-                    example(ExamplePacks.ORG),
-                    at(ExamplePacks.ORG_MANDATE, mandate, Optional.of(PackLevel.ORG))));
+                    example(ExamplePacks.BASELINE), example(ExamplePacks.ORG), at(ExamplePacks.ORG_MANDATE, mandate)));
 
             assertThat(verdict.packs()).noneMatch(PackResult::failing);
             assertThat(codes(verdict.faults())).containsExactly(RefusalCode.PACK_SIBLING_CONFLICT.token());
@@ -239,9 +232,7 @@ class PackSetCheckTest {
             Path mandate = ExamplePacks.copyOf(ExamplePacks.ORG_MANDATE, dir);
             holdSpdd(mandate);
             PackSetVerdict verdict = CHECK.check(List.of(
-                    example(ExamplePacks.PROJECT),
-                    example(ExamplePacks.ORG),
-                    at(ExamplePacks.ORG_MANDATE, mandate, Optional.of(PackLevel.ORG))));
+                    example(ExamplePacks.PROJECT), example(ExamplePacks.ORG), at(ExamplePacks.ORG_MANDATE, mandate)));
 
             assertThat(codes(verdict.faults()))
                     .as("project's unknown org-alt, then the preset contest")
@@ -255,9 +246,8 @@ class PackSetCheckTest {
             Map<String, PackCompositionFacts> facts = new HashMap<>();
             for (PackResult result : verdict.packs()) {
                 PackReadout.Built built = (PackReadout.Built) result.facts();
-                set.add(built.underResolution(new ConfiguredPack(
-                        new PackIdentifier(result.entry().name()),
-                        result.level().orElseThrow())));
+                set.add(built.underResolution(
+                        new ConfiguredPack(new PackIdentifier(result.entry().name()))));
                 facts.put(result.entry().name(), built.facts());
             }
 
@@ -282,8 +272,7 @@ class PackSetCheckTest {
             // #630: the edited preset's hashes, so the planted item is the one cause.
             ManifestStamps.stamp(base, ExamplePacks.ORG);
 
-            PackSetVerdict verdict = CHECK.check(
-                    List.of(example(ExamplePacks.BUILT_IN), at(ExamplePacks.ORG, base, Optional.of(PackLevel.ORG))));
+            PackSetVerdict verdict = CHECK.check(List.of(example(ExamplePacks.BASELINE), at(ExamplePacks.ORG, base)));
 
             assertThat(verdict.packs()).noneMatch(PackResult::failing);
             assertThat(codes(verdict.faults())).isEqualTo(List.of(RefusalCode.PRESET_ITEM_NOT_HELD.token()));
@@ -293,7 +282,7 @@ class PackSetCheckTest {
                 assertThat(fault.packs()).extracting(RefusalPack::name).containsExactly(ExamplePacks.ORG);
                 assertThat(fault.detail())
                         .isEqualTo("the preset `spdd` of pack `org-base` requires skill:issue-triage-gone (must_have),"
-                                + " but no pack of its own closure (`org-base`, `built-in`) holds it as an artifact"
+                                + " but no pack of its own closure (`org-base`, `baseline`) holds it as an artifact"
                                 + " file");
                 assertThat(fault.violations())
                         .extracting(RefusalViolation::pointer, RefusalViolation::code)
@@ -312,8 +301,7 @@ class PackSetCheckTest {
             // #630: the edited preset's hashes, so the planted item is the one cause.
             ManifestStamps.stamp(base, ExamplePacks.ORG);
 
-            PackSetVerdict verdict = CHECK.check(
-                    List.of(example(ExamplePacks.BUILT_IN), at(ExamplePacks.ORG, base, Optional.of(PackLevel.ORG))));
+            PackSetVerdict verdict = CHECK.check(List.of(example(ExamplePacks.BASELINE), at(ExamplePacks.ORG, base)));
 
             assertThat(verdict.packs()).noneMatch(PackResult::failing);
             assertThat(codes(verdict.faults())).isEqualTo(List.of(RefusalCode.PRESET_ITEM_UNDECLARED.token()));
@@ -323,35 +311,10 @@ class PackSetCheckTest {
         }
 
         @Test
-        @DisplayName("a pack with no configured level is placed at the level its pack.yaml declares")
-        void anUnconfiguredLevelIsTheDeclaredOne() {
-            PackSetVerdict verdict = CHECK.check(List.of(
-                    at(ExamplePacks.BUILT_IN, ExamplePacks.pack(ExamplePacks.BUILT_IN), Optional.empty()),
-                    at(ExamplePacks.ORG, ExamplePacks.pack(ExamplePacks.ORG), Optional.empty())));
-
-            assertThat(verdict.packs())
-                    .extracting(PackResult::level)
-                    .containsExactly(Optional.of(PackLevel.BUILT_IN), Optional.of(PackLevel.ORG));
-            assertThat(verdict.checks()).containsExactly(Check.PACK, Check.CLOSURE);
-            assertThat(verdict.faults()).isEmpty();
-        }
-
-        @Test
-        @DisplayName("a configured level wins over the declared one, and CLOSURE judges the pack there")
-        void theConfiguredLevelWins() {
-            PackSetVerdict verdict = CHECK.check(List.of(
-                    example(ExamplePacks.BUILT_IN),
-                    at(ExamplePacks.ORG, ExamplePacks.pack(ExamplePacks.ORG), Optional.of(PackLevel.PROJECT))));
-
-            assertThat(verdict.packs().get(1).level()).contains(PackLevel.PROJECT);
-            assertThat(verdict.checks()).contains(Check.CLOSURE);
-        }
-
-        @Test
         @DisplayName("the results follow the order the set was given in")
         void theResultsFollowTheInputOrder() {
             List<String> order =
-                    List.of(ExamplePacks.PROJECT, ExamplePacks.BUILT_IN, ExamplePacks.ORG_ALT, ExamplePacks.ORG);
+                    List.of(ExamplePacks.PROJECT, ExamplePacks.BASELINE, ExamplePacks.ORG_ALT, ExamplePacks.ORG);
 
             PackSetVerdict verdict = CHECK.check(examples(order.toArray(String[]::new)));
 
@@ -362,17 +325,17 @@ class PackSetCheckTest {
     }
 
     @Nested
-    @DisplayName("D3: a pack with no facts or no level skips CLOSURE")
+    @DisplayName("D3: a pack with no facts skips CLOSURE")
     class Skipped {
 
         @Test
         @DisplayName("a pack whose graph cannot be read: CLOSURE is skipped and the skip names it; the pack fails")
         void anUnreadableGraphSkipsClosure(@TempDir Path dir) throws IOException {
-            Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, dir);
+            Path builtIn = ExamplePacks.copyOf(ExamplePacks.BASELINE, dir);
             Files.writeString(builtIn.resolve("broken.graph.yaml"), "nodes: [valid\n", StandardCharsets.UTF_8);
 
-            PackSetVerdict verdict = CHECK.check(List.of(
-                    at(ExamplePacks.BUILT_IN, builtIn, Optional.of(PackLevel.BUILT_IN)), example(ExamplePacks.ORG)));
+            PackSetVerdict verdict =
+                    CHECK.check(List.of(at(ExamplePacks.BASELINE, builtIn), example(ExamplePacks.ORG)));
 
             assertThat(verdict.checks()).containsExactly(Check.PACK);
             assertThat(verdict.faults()).isEmpty();
@@ -381,13 +344,13 @@ class PackSetCheckTest {
                 assertThat(skip.packs())
                         .containsExactly(
                                 new Unjudged(
-                                        ExamplePacks.BUILT_IN,
-                                        "its composition facts cannot be read: pack_unreadable: a graph document of built-in"
-                                                + " cannot be read: built-in/broken.graph.yaml: while parsing a flow sequence"));
+                                        ExamplePacks.BASELINE,
+                                        "its composition facts cannot be read: pack_unreadable: a graph document of baseline"
+                                                + " cannot be read: baseline/broken.graph.yaml: while parsing a flow sequence"));
                 assertThat(skip.reason())
-                        .isEqualTo("CLOSURE needs the composition facts and the level of every pack; it has none for "
-                                + "built-in (its composition facts cannot be read: pack_unreadable: a graph document"
-                                + " of built-in cannot be read: built-in/broken.graph.yaml: while parsing a flow"
+                        .isEqualTo("CLOSURE needs the composition facts of every pack; it has none for "
+                                + "baseline (its composition facts cannot be read: pack_unreadable: a graph document"
+                                + " of baseline cannot be read: baseline/broken.graph.yaml: while parsing a flow"
                                 + " sequence)");
             });
             PackResult broken = verdict.packs().getFirst();
@@ -409,8 +372,7 @@ class PackSetCheckTest {
                     Files.readString(descriptor).replace("pack_version: 1.0.0", "pack_version: not-a-version"),
                     StandardCharsets.UTF_8);
 
-            PackSetVerdict verdict = CHECK.check(
-                    List.of(example(ExamplePacks.BUILT_IN), at(ExamplePacks.ORG, org, Optional.of(PackLevel.ORG))));
+            PackSetVerdict verdict = CHECK.check(List.of(example(ExamplePacks.BASELINE), at(ExamplePacks.ORG, org)));
 
             assertThat(verdict.checks()).containsExactly(Check.PACK);
             assertThat(verdict.faults()).isEmpty();
@@ -436,65 +398,31 @@ class PackSetCheckTest {
         }
 
         @Test
-        @DisplayName("a pack whose facts cannot be read keeps the level its read pack.yaml declares")
-        void anUnreadablePackKeepsItsDeclaredLevel(@TempDir Path dir) throws IOException {
-            Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, dir);
-            Files.writeString(builtIn.resolve("broken.graph.yaml"), "nodes: [valid\n", StandardCharsets.UTF_8);
+        @DisplayName("a pack whose pack.yaml declares no label is judged by CLOSURE like any other, and does not fail")
+        void aPackWithNoLabelIsJudgedByClosure(@TempDir Path dir) throws IOException {
+            Path org = ExamplePacks.copyOf(ExamplePacks.ORG, dir);
+            rewrite(org.resolve("pack.yaml"), text -> text.replaceAll("(?m)^pack_level:.*\\n", ""));
 
-            PackResult result = CHECK.check(List.of(at(ExamplePacks.BUILT_IN, builtIn, Optional.empty())))
-                    .packs()
-                    .getFirst();
+            PackSetVerdict verdict = CHECK.check(List.of(example(ExamplePacks.BASELINE), at(ExamplePacks.ORG, org)));
 
-            assertThat(result.facts()).isInstanceOf(PackReadout.Unreadable.class);
-            assertThat(result.level()).contains(PackLevel.BUILT_IN);
+            assertThat(Files.readString(org.resolve("pack.yaml"))).doesNotContain("pack_level");
+            assertThat(verdict.checks()).containsExactly(Check.PACK, Check.CLOSURE);
+            assertThat(verdict.skipped()).isEmpty();
+            assertThat(verdict.faults()).isEmpty();
+            assertThat(verdict.packs()).noneMatch(PackResult::failing);
         }
 
         @Test
-        @DisplayName("a pack with no configured and no declared level: CLOSURE is skipped, the skip names it, it fails")
-        void anUnknownLevelSkipsClosure(@TempDir Path dir) {
-            Path bare = PlantedPacks.copyOf("control-no-pack-level-on-a-bare-path", dir);
-
-            PackSetVerdict verdict =
-                    CHECK.check(List.of(example(ExamplePacks.BUILT_IN), at("qa", bare, Optional.empty())));
-
-            assertThat(verdict.packs().get(1).facts()).isInstanceOf(PackReadout.Built.class);
-            assertThat(verdict.packs().get(1).level()).isEmpty();
-            assertThat(verdict.checks()).containsExactly(Check.PACK);
-            assertThat(verdict.skipped())
-                    .singleElement()
-                    .satisfies(skip -> assertThat(skip.packs())
-                            .containsExactly(new Unjudged(
-                                    "qa", "its level is unknown: none is configured and pack.yaml declares none")));
-            assertThat(verdict.packs().get(1).verdict().findings())
-                    .as("validate mode has no level to judge a bare path by")
-                    .isEmpty();
-            assertThat(verdict.packs().get(1).setCheck()).singleElement().satisfies(reason -> {
-                assertThat(reason.code()).isEqualTo(PlacementCodes.PACK_LEVEL_MISSING_VIOLATION);
-                assertThat(reason.severity()).isEqualTo(Severity.VIOLATION);
-                assertThat(reason.location()).isEqualTo(Location.in("pack.yaml"));
-                assertThat(reason.detail()).isEqualTo("pack.yaml of qa declares no pack_level and none is configured");
-            });
-            assertThat(verdict.packs().get(0).setCheck()).isEmpty();
-            assertThat(verdict.packs().get(1).failing())
-                    .as("an unknown level stops CLOSURE, so it is the pack's fault: never a silent pass")
-                    .isTrue();
-            assertThat(verdict.packs().get(0).failing()).isFalse();
-            assertThat(verdict.failing()).isTrue();
-        }
-
-        @Test
-        @DisplayName("a pack with no pack.yaml and no level: its refusal speaks for it, the set check adds nothing")
-        void anUnreadablePackWithNoLevelGetsNoLevelReason(@TempDir Path dir) throws IOException {
-            Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, dir);
+        @DisplayName("a pack with no pack.yaml: its refusal speaks for it, and it fails")
+        void aPackWithNoDescriptorFails(@TempDir Path dir) throws IOException {
+            Path builtIn = ExamplePacks.copyOf(ExamplePacks.BASELINE, dir);
             Files.delete(builtIn.resolve("pack.yaml"));
 
-            PackResult result = CHECK.check(List.of(at(ExamplePacks.BUILT_IN, builtIn, Optional.empty())))
+            PackResult result = CHECK.check(List.of(at(ExamplePacks.BASELINE, builtIn)))
                     .packs()
                     .getFirst();
 
             assertThat(result.facts()).isInstanceOf(PackReadout.Unreadable.class);
-            assertThat(result.level()).isEmpty();
-            assertThat(result.setCheck()).isEmpty();
             assertThat(result.failing()).isTrue();
         }
 
@@ -509,8 +437,7 @@ class PackSetCheckTest {
         void aPackWhoseDirectoryNameIsNoPackIdIsOneProblemAndSkipsClosure(@TempDir Path dir) throws IOException {
             Path bad = Files.move(ExamplePacks.copyOf(ExamplePacks.ORG, dir), dir.resolve(BAD_NAME));
 
-            PackSetVerdict verdict =
-                    CHECK.check(List.of(example(ExamplePacks.BUILT_IN), at(BAD_NAME, bad, Optional.of(PackLevel.ORG))));
+            PackSetVerdict verdict = CHECK.check(List.of(example(ExamplePacks.BASELINE), at(BAD_NAME, bad)));
 
             PackResult result = verdict.packs().get(1);
             assertThat(result.verdict().findings())
@@ -525,7 +452,6 @@ class PackSetCheckTest {
             assertThat(result.unreportedRefusal())
                     .as("the violation speaks for the pack, so its refusal is no second problem")
                     .isEmpty();
-            assertThat(result.setCheck()).isEmpty();
             assertThat(result.failing()).isTrue();
             assertThat(verdict.packs().getFirst().failing()).isFalse();
             assertThat(verdict.checks()).containsExactly(Check.PACK);
@@ -593,10 +519,10 @@ class PackSetCheckTest {
                 return RED;
             };
 
-            PackSetVerdict verdict = CHECK.checkWithRoundTrip(
-                    List.of(example(ExamplePacks.BUILT_IN), at("qa", planted, Optional.of(PackLevel.ORG))), red);
+            PackSetVerdict verdict =
+                    CHECK.checkWithRoundTrip(List.of(example(ExamplePacks.BASELINE), at("qa", planted)), red);
 
-            assertThat(asked).containsExactly(ExamplePacks.BUILT_IN, "qa");
+            assertThat(asked).containsExactly(ExamplePacks.BASELINE, "qa");
             assertThat(verdict.checks()).endsWith(Check.ROUND_TRIP);
             PackResult builtIn = verdict.packs().getFirst();
             assertThat(builtIn.roundTrip())
@@ -615,7 +541,7 @@ class PackSetCheckTest {
         void theRealFlowOverBuiltInIsWhole(@TempDir Path dir) {
             RoundTripping flow = realFlow(dir);
 
-            PackSetVerdict verdict = CHECK.checkWithRoundTrip(examples(ExamplePacks.BUILT_IN), flow);
+            PackSetVerdict verdict = CHECK.checkWithRoundTrip(examples(ExamplePacks.BASELINE), flow);
 
             assertThat(verdict.checks()).containsExactly(Check.PACK, Check.CLOSURE, Check.ROUND_TRIP);
             assertThat(verdict.packs().getFirst().roundTrip()).isEmpty();
@@ -660,8 +586,7 @@ class PackSetCheckTest {
             String linked = "directives/002-b.directive.yaml";
             link(pack.resolve(linked), Path.of("001-a.directive.yaml"));
 
-            PackSetVerdict verdict =
-                    CHECK.checkWithRoundTrip(List.of(at("qa", pack, Optional.of(PackLevel.ORG))), realFlow(dir));
+            PackSetVerdict verdict = CHECK.checkWithRoundTrip(List.of(at("qa", pack)), realFlow(dir));
 
             PackResult result = verdict.packs().getFirst();
             assertThat(atFile(result.verdict().findings(), linked))
@@ -678,7 +603,7 @@ class PackSetCheckTest {
                         + " not")
         void onlyAViolationAtAFileDropsTheReasonThere() {
             PackCheck.Checked real = new PackCheck(new FileSystemPackInspector())
-                    .check(example(ExamplePacks.BUILT_IN).root());
+                    .check(example(ExamplePacks.BASELINE).root());
             Reason warning = new Reason(
                     "test",
                     Origin.NONE,
@@ -729,7 +654,7 @@ class PackSetCheckTest {
         @Test
         @DisplayName("a link beside an independent round-trip red: the red stays, the link is validate mode's alone")
         void anIndependentRedBesideALinkStays(@TempDir Path dir) throws IOException {
-            Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, dir.resolve("packs"));
+            Path builtIn = ExamplePacks.copyOf(ExamplePacks.BASELINE, dir.resolve("packs"));
             String linked = "tactics/linked.tactic.yaml";
             link(builtIn.resolve(linked), Path.of("acceptance-test-first.tactic.yaml"));
             RoundTripping lossy = root -> {
@@ -745,8 +670,7 @@ class PackSetCheckTest {
                 }
             };
 
-            PackSetVerdict verdict = CHECK.checkWithRoundTrip(
-                    List.of(at(ExamplePacks.BUILT_IN, builtIn, Optional.of(PackLevel.BUILT_IN))), lossy);
+            PackSetVerdict verdict = CHECK.checkWithRoundTrip(List.of(at(ExamplePacks.BASELINE, builtIn)), lossy);
 
             PackResult result = verdict.packs().getFirst();
             assertThat(atFile(result.verdict().findings(), linked))
@@ -764,14 +688,11 @@ class PackSetCheckTest {
         @Test
         @DisplayName("the real flow over a garbled pack.yaml: the set still has a verdict; the pack has one problem")
         void aRefusedPackIsItsResultNotAnException(@TempDir Path dir) throws IOException {
-            Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, dir.resolve("packs"));
+            Path builtIn = ExamplePacks.copyOf(ExamplePacks.BASELINE, dir.resolve("packs"));
             Files.writeString(builtIn.resolve("pack.yaml"), "pack_id: [\n", StandardCharsets.UTF_8);
 
             PackSetVerdict verdict = CHECK.checkWithRoundTrip(
-                    List.of(
-                            at(ExamplePacks.BUILT_IN, builtIn, Optional.of(PackLevel.BUILT_IN)),
-                            example(ExamplePacks.ORG)),
-                    realFlow(dir));
+                    List.of(at(ExamplePacks.BASELINE, builtIn), example(ExamplePacks.ORG)), realFlow(dir));
 
             PackResult garbled = verdict.packs().getFirst();
             assertThat(garbled.failing()).isTrue();
@@ -795,7 +716,7 @@ class PackSetCheckTest {
         @DisplayName("the real flow over a pack named Bad_Name: pack_id_invalid is its one problem, no round-trip red")
         void aPackWhoseDirectoryNameIsNoPackIdIsNotRoundTripped(@TempDir Path dir) throws IOException {
             Path bad =
-                    Files.move(ExamplePacks.copyOf(ExamplePacks.BUILT_IN, dir.resolve("packs")), dir.resolve(BAD_NAME));
+                    Files.move(ExamplePacks.copyOf(ExamplePacks.BASELINE, dir.resolve("packs")), dir.resolve(BAD_NAME));
             List<String> asked = new ArrayList<>();
             RoundTripping flow = realFlow(dir);
             RoundTripping counted = root -> {
@@ -803,8 +724,8 @@ class PackSetCheckTest {
                 return flow.run(root);
             };
 
-            PackSetVerdict verdict = CHECK.checkWithRoundTrip(
-                    List.of(at(BAD_NAME, bad, Optional.of(PackLevel.BUILT_IN)), example(ExamplePacks.ORG)), counted);
+            PackSetVerdict verdict =
+                    CHECK.checkWithRoundTrip(List.of(at(BAD_NAME, bad), example(ExamplePacks.ORG)), counted);
 
             PackResult result = verdict.packs().getFirst();
             assertThat(result.verdict().findings())
@@ -827,7 +748,7 @@ class PackSetCheckTest {
                 throw new CharterRefusal(RefusalCode.PACK_UNREADABLE, "pack.yaml of built-in is not valid YAML");
             };
 
-            PackSetVerdict verdict = CHECK.checkWithRoundTrip(examples(ExamplePacks.BUILT_IN), refusing);
+            PackSetVerdict verdict = CHECK.checkWithRoundTrip(examples(ExamplePacks.BASELINE), refusing);
 
             PackResult result = verdict.packs().getFirst();
             assertThat(hasViolation(result.verdict().findings())).isFalse();
@@ -886,14 +807,14 @@ class PackSetCheckTest {
                 throw new UncheckedIOException(new IOException("no temporary directory"));
             };
 
-            assertThatThrownBy(() -> CHECK.checkWithRoundTrip(examples(ExamplePacks.BUILT_IN), failing))
+            assertThatThrownBy(() -> CHECK.checkWithRoundTrip(examples(ExamplePacks.BASELINE), failing))
                     .isInstanceOf(UncheckedIOException.class);
         }
 
         @Test
         @DisplayName("without the round trip, no ROUND_TRIP and no round-trip reason")
         void withoutTheRoundTripThereIsNone() {
-            PackSetVerdict verdict = CHECK.check(examples(ExamplePacks.BUILT_IN));
+            PackSetVerdict verdict = CHECK.check(examples(ExamplePacks.BASELINE));
 
             assertThat(verdict.checks()).doesNotContain(Check.ROUND_TRIP);
             assertThat(verdict.packs().getFirst().roundTrip()).isEmpty();
@@ -906,7 +827,7 @@ class PackSetCheckTest {
 
         private static final String BETA_ID = "01M4P01D5TWB5FKZGNNQG3943S";
 
-        /** An org pack's fragment, which validate mode asks of every org pack (R16). */
+        /** An empty fragment. */
         private static final String FRAGMENT = "nodes: []\nedges: []\n";
 
         /** beta, holding directive:SHARE, and alpha, which depends on beta and relates its MINE to {@code target}. */
@@ -914,6 +835,7 @@ class PackSetCheckTest {
             Path beta = dir.resolve("beta");
             Path alpha = dir.resolve("alpha");
             write(beta.resolve("pack.yaml"), """
+                    schema_version: "2.0"
                     pack_id: 01M4P01D5TWB5FKZGNNQG3943S
                     pack_version: 1.0.0
                     parent_pack: null
@@ -923,6 +845,7 @@ class PackSetCheckTest {
             write(beta.resolve("directives/SHARE.directive.yaml"), directive("SHARE"));
             write(beta.resolve("drg/fragment.yaml"), FRAGMENT);
             write(alpha.resolve("pack.yaml"), """
+                    schema_version: "2.0"
                     pack_id: 01M4P01D5TWB5FKZGNNQG3943R
                     pack_version: 1.0.0
                     parent_pack: null
@@ -941,7 +864,7 @@ class PackSetCheckTest {
                     edges:
                     - {source: 'directive:MINE', target: '%s', relation: requires}
                     """.formatted(target));
-            return List.of(at("beta", beta, Optional.empty()), at("alpha", alpha, Optional.empty()));
+            return List.of(at("beta", beta), at("alpha", alpha));
         }
 
         private static String directive(String id) {
@@ -1092,11 +1015,12 @@ class PackSetCheckTest {
 
         @Test
         @DisplayName("a skipped CLOSURE skips REFERENCES and RELATIONS too, naming the same packs")
-        void aSkippedClosureSkipsReferences(@TempDir Path dir) {
-            Path bare = PlantedPacks.copyOf("control-no-pack-level-on-a-bare-path", dir);
+        void aSkippedClosureSkipsReferences(@TempDir Path dir) throws IOException {
+            Path builtIn = ExamplePacks.copyOf(ExamplePacks.BASELINE, dir);
+            Files.writeString(builtIn.resolve("broken.graph.yaml"), "nodes: [valid\n", StandardCharsets.UTF_8);
 
             PackSetVerdict verdict =
-                    CHECK.checkFull(List.of(example(ExamplePacks.BUILT_IN), at("qa", bare, Optional.empty())));
+                    CHECK.checkFull(List.of(at(ExamplePacks.BASELINE, builtIn), example(ExamplePacks.ORG)));
 
             assertThat(verdict.checks()).containsExactly(Check.PACK);
             assertThat(verdict.skipped())
@@ -1119,9 +1043,9 @@ class PackSetCheckTest {
                 return RoundTrip.RED;
             };
 
-            PackSetVerdict verdict = CHECK.checkFullWithRoundTrip(examples(ExamplePacks.BUILT_IN), recorded);
+            PackSetVerdict verdict = CHECK.checkFullWithRoundTrip(examples(ExamplePacks.BASELINE), recorded);
 
-            assertThat(asked).containsExactly(ExamplePacks.BUILT_IN);
+            assertThat(asked).containsExactly(ExamplePacks.BASELINE);
             assertThat(verdict.checks())
                     .containsExactly(Check.PACK, Check.CLOSURE, Check.REFERENCES, Check.RELATIONS, Check.ROUND_TRIP);
         }
@@ -1270,8 +1194,8 @@ class PackSetCheckTest {
                     """);
             ManifestStamps.stamp(base, ExamplePacks.ORG);
 
-            PackSetVerdict verdict = CHECK.checkFull(
-                    List.of(example(ExamplePacks.BUILT_IN), at(ExamplePacks.ORG, base, Optional.of(PackLevel.ORG))));
+            PackSetVerdict verdict =
+                    CHECK.checkFull(List.of(example(ExamplePacks.BASELINE), at(ExamplePacks.ORG, base)));
 
             assertThat(verdict.checks()).containsExactly(Check.PACK, Check.CLOSURE, Check.REFERENCES, Check.RELATIONS);
             assertThat(codes(verdict.faults()))

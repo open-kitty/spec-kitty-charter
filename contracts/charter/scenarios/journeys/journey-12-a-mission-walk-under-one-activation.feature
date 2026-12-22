@@ -34,12 +34,12 @@ Feature: Journey 12 — a team walks a whole mission under one activation
   governance and the prompt to act on; at the review, a review profile and the squad procedure it requires. The team's
   client starts at the API root and follows links.
 
-  # The fixture: the example pack built-in configured, and the org example pack org-base, which depends on it,
+  # The fixture: the example pack baseline configured, and the org example pack org-base, which depends on it,
   # registered from the filesystem source as an org would add its own pack. The charter selects the two profiles, the
   # software-dev mission type, the squad procedure and governance from both packs, and every step enhancement of
   # software-dev.
   Background:
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the example pack "org-base" is registered from the filesystem source
     When the project activates its charter:
       """
@@ -66,16 +66,16 @@ Feature: Journey 12 — a team walks a whole mission under one activation
   Scenario: Java Jenny's governance is in force
     The implementer profile lists every artifact its walk reaches, each with how it applies: the relation, the artifact
     it was reached through and how far, its state and reason, and the edge's when and why. java-conventions is required.
-    DIRECTIVE_001 is reached through DIRECTIVE_010 and is locked by built-in.
+    DIRECTIVE_001 is reached through DIRECTIVE_010 and is locked by baseline.
     When the team reads the agent profile "java-jenny" under the activation
     Then it is in force
     And the effective governance holds exactly the entries:
       """
-      directive:DIRECTIVE_001 requires via directive:DIRECTIVE_010 hops 2 active/locked in built-in linked edge {}
-      directive:DIRECTIVE_003 requires via agent_profile:java-jenny hops 1 active/selected in built-in linked edge {when "when an implementation choice departs from the plan" because "An implementer records the decision it takes, so the reviewer reads why the code differs from the plan."}
-      directive:DIRECTIVE_010 requires via agent_profile:java-jenny hops 1 active/selected in built-in linked edge {}
-      procedure:adversarial-squad-deployment requires via agent_profile:java-jenny hops 1 active/selected in built-in linked edge {}
-      styleguide:java-conventions requires via agent_profile:java-jenny hops 1 active/selected in built-in linked edge {because "A language-specialist profile requires the conventions styleguide of each language its applicability names (java)."}
+      directive:DIRECTIVE_001 requires via directive:DIRECTIVE_010 hops 2 active/locked in baseline linked edge {}
+      directive:DIRECTIVE_003 requires via agent_profile:java-jenny hops 1 active/selected in baseline linked edge {when "when an implementation choice departs from the plan" because "An implementer records the decision it takes, so the reviewer reads why the code differs from the plan."}
+      directive:DIRECTIVE_010 requires via agent_profile:java-jenny hops 1 active/selected in baseline linked edge {}
+      procedure:adversarial-squad-deployment requires via agent_profile:java-jenny hops 1 active/selected in baseline linked edge {}
+      styleguide:java-conventions requires via agent_profile:java-jenny hops 1 active/selected in baseline linked edge {because "A language-specialist profile requires the conventions styleguide of each language its applicability names (java)."}
       """
 
   Scenario: The software-dev mission is governed step by step

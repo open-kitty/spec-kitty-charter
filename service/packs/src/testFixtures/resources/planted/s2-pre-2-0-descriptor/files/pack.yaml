@@ -1,0 +1,6 @@
+# A stored descriptor from before ADR-0095 (design section 14.4, DC-12): schema_version "1.0". It is refused
+# pack_unreadable, at the descriptor as a whole, on every read; its remedy is to register the pack's 2.0 release.
+schema_version: "1.0"
+pack_id: 01ARWG13C000000000000000FG
+pack_version: 1.0.0
+name: qa

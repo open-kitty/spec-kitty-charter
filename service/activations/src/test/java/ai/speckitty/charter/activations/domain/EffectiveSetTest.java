@@ -27,7 +27,6 @@ import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.kernel.domain.Relationship;
@@ -83,7 +82,7 @@ class EffectiveSetTest {
         /** An artifact of the pack {@code alpha} at {@code org}, open, in the given state and for the given reason. */
         Scene artifact(String urn, State state, Reason reason) {
             ArtifactRef ref = ref(urn);
-            winners.put(ref, new Winner("alpha", PackLevel.ORG, Policy.OPEN, Optional.empty()));
+            winners.put(ref, new Winner("alpha", Policy.OPEN, Optional.empty()));
             states.put(ref, new ArtifactState(ref, state, reason, false, List.of(), List.of(), Optional.empty()));
             return this;
         }
@@ -126,8 +125,8 @@ class EffectiveSetTest {
             return Arrays.stream(urns).map(EffectiveSetTest::ref).toList();
         }
 
-        Scene held(String urn, String packId, PackLevel level, Policy policy) {
-            winners.put(ref(urn), new Winner(packId, level, policy, Optional.empty()));
+        Scene held(String urn, String packId, Policy policy) {
+            winners.put(ref(urn), new Winner(packId, policy, Optional.empty()));
             return this;
         }
 
@@ -155,7 +154,7 @@ class EffectiveSetTest {
             return EffectiveSet.of(
                     document,
                     closure,
-                    new MergedSnapshot(winners, edges, List.of()),
+                    new MergedSnapshot(winners, edges, List.of(), Map.of()),
                     new InForceAnswer(states, stale, denies, overrides, notHeld, notInForce, targets));
         }
 
@@ -184,14 +183,13 @@ class EffectiveSetTest {
         EffectiveSet set = new Scene()
                 .artifact("directive:L", State.ACTIVE, Reason.LOCKED)
                 .required("directive:L")
-                .held("directive:L", "beta", PackLevel.BUILT_IN, Policy.LOCKED)
+                .held("directive:L", "beta", Policy.LOCKED)
                 .of();
 
         assertThat(only(set, "directive:L"))
                 .isEqualTo(new EffectiveArtifact(
                         ref("directive:L"),
                         "beta",
-                        PackLevel.BUILT_IN,
                         State.ACTIVE,
                         true,
                         List.of(),
@@ -424,7 +422,7 @@ class EffectiveSetTest {
                 .required("tactic:A2")
                 .artifact("directive:L", State.ACTIVE, Reason.LOCKED)
                 .required("directive:L")
-                .held("directive:L", "alpha", PackLevel.ORG, Policy.LOCKED)
+                .held("directive:L", "alpha", Policy.LOCKED)
                 .artifact("tactic:I", State.INACTIVE, Reason.NOT_SELECTED)
                 .artifact("tactic:X", State.EXCLUDED, Reason.DEACTIVATED)
                 .bucket("tactic:X", Bucket.DEACTIVATED)
@@ -707,7 +705,7 @@ class EffectiveSetTest {
      * the step enhancement, so only the amended rule E6 can bind it to {@code M}.
      */
     private static EffectiveSet effectiveSetOverAStepEnhancer(List<String> selectedMissionTypes) {
-        ConfiguredPack configured = new ConfiguredPack(new PackIdentifier("alpha"), PackLevel.ORG);
+        ConfiguredPack configured = new ConfiguredPack(new PackIdentifier("alpha"));
         PackDescriptor descriptor = new PackDescriptor(
                 FixtureUlids.of("alpha"),
                 "1.0.0",

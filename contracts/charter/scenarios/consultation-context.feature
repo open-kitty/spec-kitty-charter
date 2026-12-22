@@ -28,15 +28,16 @@ Feature: The consultation context says what applies to an actor who states no mi
   never passed off as absent.
 
   Background:
-    Given the org pack "team" with the file "pack.yaml":
+    Given the pack "team" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3944A
       pack_version: 1.0.0
       parent_pack: null
       name: team
       pack_level: org
       """
-    And the org pack "team" with the file "facets.yaml":
+    And the pack "team" with the file "facets.yaml":
       """
       schema_version: "1.0"
       facets:
@@ -61,7 +62,7 @@ Feature: The consultation context says what applies to an actor who states no mi
             - id: implementation
               title: Implementing a change
       """
-    And the org pack "team" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "team" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -72,7 +73,7 @@ Feature: The consultation context says what applies to an actor who states no mi
           title: implement
           role: implementer
       """
-    And the org pack "team" with the file "directives/ARCH_INTEGRITY.directive.yaml":
+    And the pack "team" with the file "directives/ARCH_INTEGRITY.directive.yaml":
       """
       schema_version: '1.0'
       id: ARCH_INTEGRITY
@@ -80,7 +81,7 @@ Feature: The consultation context says what applies to an actor who states no mi
       intent: Keep the architecture coherent.
       enforcement: required
       """
-    And the org pack "team" with the file "directives/DECISION_RECORDS.directive.yaml":
+    And the pack "team" with the file "directives/DECISION_RECORDS.directive.yaml":
       """
       schema_version: '1.0'
       id: DECISION_RECORDS
@@ -88,7 +89,7 @@ Feature: The consultation context says what applies to an actor who states no mi
       intent: Record consequential decisions.
       enforcement: advisory
       """
-    And the org pack "team" with the file "directives/JAVA_STYLE.directive.yaml":
+    And the pack "team" with the file "directives/JAVA_STYLE.directive.yaml":
       """
       schema_version: '1.0'
       id: JAVA_STYLE
@@ -99,7 +100,7 @@ Feature: The consultation context says what applies to an actor who states no mi
         - facet: language
           any_of: [java]
       """
-    And the org pack "team" with the file "directives/TEST_FIRST.directive.yaml":
+    And the pack "team" with the file "directives/TEST_FIRST.directive.yaml":
       """
       schema_version: '1.0'
       id: TEST_FIRST
@@ -107,7 +108,7 @@ Feature: The consultation context says what applies to an actor who states no mi
       intent: Write the test before the change.
       enforcement: required
       """
-    And the org pack "team" with the file "directives/REVIEW_NOTES.directive.yaml":
+    And the pack "team" with the file "directives/REVIEW_NOTES.directive.yaml":
       """
       schema_version: '1.0'
       id: REVIEW_NOTES
@@ -115,7 +116,7 @@ Feature: The consultation context says what applies to an actor who states no mi
       intent: Leave notes for the reviewer of the mission.
       enforcement: advisory
       """
-    And the org pack "team" with the file "directives/IMPL_NOTES.directive.yaml":
+    And the pack "team" with the file "directives/IMPL_NOTES.directive.yaml":
       """
       schema_version: '1.0'
       id: IMPL_NOTES
@@ -123,7 +124,7 @@ Feature: The consultation context says what applies to an actor who states no mi
       intent: Add what an implementer needs to keep the architecture coherent.
       enforcement: advisory
       """
-    And the org pack "team" with the file "directives/NOT_ADOPTED.directive.yaml":
+    And the pack "team" with the file "directives/NOT_ADOPTED.directive.yaml":
       """
       schema_version: '1.0'
       id: NOT_ADOPTED
@@ -131,7 +132,7 @@ Feature: The consultation context says what applies to an actor who states no mi
       intent: A directive the pack offers and the activation does not select.
       enforcement: required
       """
-    And the org pack "team" with the file "tactics/adr-drafting.tactic.yaml":
+    And the pack "team" with the file "tactics/adr-drafting.tactic.yaml":
       """
       schema_version: '1.0'
       id: adr-drafting
@@ -139,7 +140,7 @@ Feature: The consultation context says what applies to an actor who states no mi
       steps:
         - title: State the decision and its consequences
       """
-    And the org pack "team" with the file "styleguides/adr-style.styleguide.yaml":
+    And the pack "team" with the file "styleguides/adr-style.styleguide.yaml":
       """
       schema_version: '1.0'
       id: adr-style
@@ -149,7 +150,7 @@ Feature: The consultation context says what applies to an actor who states no mi
         - name: One decision per record
           description: A record states one decision and its consequences.
       """
-    And the org pack "team" with the file "agent_profiles/architect-alphonso.agent.yaml":
+    And the pack "team" with the file "agent_profiles/architect-alphonso.agent.yaml":
       """
       profile-id: architect-alphonso
       name: Architect Alphonso
@@ -158,7 +159,7 @@ Feature: The consultation context says what applies to an actor who states no mi
       specialization:
         primary-focus: Architecture
       """
-    And the org pack "team" with the file "agent_profiles/implementer-ivan.agent.yaml":
+    And the pack "team" with the file "agent_profiles/implementer-ivan.agent.yaml":
       """
       profile-id: implementer-ivan
       name: Implementer Ivan
@@ -167,7 +168,7 @@ Feature: The consultation context says what applies to an actor who states no mi
       specialization:
         primary-focus: Implementation
       """
-    And the org pack "team" with the file "edges.graph.yaml":
+    And the pack "team" with the file "edges.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC

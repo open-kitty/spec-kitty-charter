@@ -8,7 +8,6 @@ import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.validation.ConstraintBreachException;
@@ -131,7 +130,7 @@ class ForeignArtifactReadHeldTest {
         return new ForeignArtifactRead(
                 packs,
                 descriptors,
-                () -> List.of(new ConfiguredPack(QA, PackLevel.ORG)),
+                () -> List.of(new ConfiguredPack(QA)),
                 new ConsistentRead(sources),
                 revisions,
                 // A profile's governance is never walked by these reads.

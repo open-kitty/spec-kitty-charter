@@ -2,7 +2,6 @@ package ai.speckitty.charter.routing.application;
 
 import ai.speckitty.charter.kernel.domain.CostTier;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.routing.domain.AccessMethod;
 import ai.speckitty.charter.routing.domain.CatalogSource;
 import ai.speckitty.charter.routing.domain.ModelCost;
@@ -68,7 +67,7 @@ public final class RoutingFixtures {
      */
     public static RecommendationInputs.Inputs inputs(Optional<String> profileModel, Optional<CostTier> stepOffer) {
         return new RecommendationInputs.Inputs(
-                new ModelRecommendationCatalog("default", "org-base", PackLevel.ORG),
+                new ModelRecommendationCatalog("default", "org-base"),
                 orgDefault(),
                 profileModel,
                 profileModel.map(any -> "high"),

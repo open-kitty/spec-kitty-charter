@@ -10,7 +10,6 @@ import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
@@ -101,12 +100,11 @@ class ForeignArtifactReadTest {
 
     private void pack(
             String name,
-            PackLevel level,
             List<String> dependsOn,
             List<String> profiles,
             List<String> directives,
             Relationship... edges) {
-        configured.add(new ConfiguredPack(new PackIdentifier(name), level));
+        configured.add(new ConfiguredPack(new PackIdentifier(name)));
         PackDescriptor descriptor = new PackDescriptor(
                 FixtureUlids.of(name),
                 "1.0.0",
@@ -200,14 +198,12 @@ class ForeignArtifactReadTest {
     private void projectOverBuiltIn() {
         pack(
                 "builtin",
-                PackLevel.BUILT_IN,
                 List.of(),
                 List.of("Q"),
                 List.of("D"),
                 edge("agent_profile:Q", RelationType.REQUIRES, "directive:D"));
         pack(
                 "project",
-                PackLevel.PROJECT,
                 List.of("builtin"),
                 List.of("P"),
                 List.of(),
@@ -299,8 +295,8 @@ class ForeignArtifactReadTest {
 
     @Test
     void aClosureThatCannotComposeRefusesWithTheCodeTheComposeRefusesWith() {
-        pack("builtin", PackLevel.BUILT_IN, List.of(), List.of("Q"), List.of());
-        pack("broken", PackLevel.ORG, List.of("nowhere"), List.of("P"), List.of());
+        pack("builtin", List.of(), List.of("Q"), List.of());
+        pack("broken", List.of("nowhere"), List.of("P"), List.of());
         ForeignArtifactRead service = service();
         RefusalCode composeCode = ((CharterRefusal) catchThrowable(
                         () -> offering.composed(List.of(new PackIdentifier("builtin"), new PackIdentifier("broken")))))
@@ -373,7 +369,7 @@ class ForeignArtifactReadTest {
 
     @Test
     void anArtifactOfAnotherKindIsReadWithItsRevisionAndNoGovernance() {
-        pack("builtin", PackLevel.BUILT_IN, List.of(), List.of(), List.of("D"));
+        pack("builtin", List.of(), List.of(), List.of("D"));
         ForeignArtifactRead service = service();
 
         ForeignArtifactRead.Foreign read = service.read(new PackIdentifier("builtin"), ArtifactKind.DIRECTIVE, "D", 0)
@@ -386,7 +382,7 @@ class ForeignArtifactReadTest {
 
     /** built-in holds the glossary contexts spec-kitty-core and qa beside the directive D (#106). */
     private void builtInWithGlossaries() {
-        pack("builtin", PackLevel.BUILT_IN, List.of(), List.of(), List.of("D"));
+        pack("builtin", List.of(), List.of(), List.of("D"));
         Pack.Builder pack = Pack.builder()
                 .id(new PackIdentifier("builtin"))
                 .descriptor(descriptors.get("builtin"))

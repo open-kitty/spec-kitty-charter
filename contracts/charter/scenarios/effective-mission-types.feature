@@ -4,15 +4,16 @@
 # /activations/a-1/artifacts/mission_type/software-dev was answered by the generic read of an artifact (no body) and the
 # step and skeleton paths by the router's 404; the operations were then built in :missions-edge.
 #
-# The reads answer the winner of the layer merge across the levels of the activation's closure, as the generic read
+# The reads answer the winner of the layer merge over the activation's closure (ADR-0095), as the generic read
 # getEffectiveArtifact picks it: the mission type as the pack that holds the winner stores it, and that pack's skeletons
 # and step files. Every link stays under the
 # activation, but the artifact link, which is the pack-scoped read of the winner, as on getEffectiveArtifact and
 # getEffectiveAgentProfile. The vocabulary is the existing one (README.md); nothing is added.
 #
-# Fixture: main (org) holds software-dev, its step files, its skeletons spec-template.md and old-template.md, and
-# documentation. proj (project) holds its own software-dev, with its own step files and its own spec-template.md.
-# elsewhere (org) holds research and is not in the activation's closure. The activation selects software-dev and leaves
+# Fixture: main holds software-dev, its step files, its skeletons spec-template.md and old-template.md, and
+# documentation. proj depends on main and holds its own software-dev, with its own step files and its own
+# spec-template.md, naming main's copies of the mission type and of the template in replacement entries (ADR-0095,
+# design section 3: an entry naming the mission type covers its steps). elsewhere holds research and is not in the activation's closure. The activation selects software-dev and leaves
 # documentation out.
 #
 # Slice F retired the step contract kind and its literal read under an activation (D11): its substeps are the steps'
@@ -45,15 +46,16 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
   then the step or the skeleton.
 
   Background:
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: '1.0'
       id: software-dev
@@ -71,7 +73,7 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
           blocking: true
           template_path: templates/spec-template.md
       """
-    And the org pack "main" with the file "software-dev.graph.yaml":
+    And the pack "main" with the file "software-dev.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -81,23 +83,23 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
         target: action:software-dev/specify
         relation: requires
       """
-    And the org pack "main" with the file "missions/software-dev/steps/specify.prompt.md":
+    And the pack "main" with the file "missions/software-dev/steps/specify.prompt.md":
       """
       # Specify at org
       """
-    And the org pack "main" with the file "missions/software-dev/steps/specify.guidelines.md":
+    And the pack "main" with the file "missions/software-dev/steps/specify.guidelines.md":
       """
       # Specify guidelines at org
       """
-    And the org pack "main" with the file "missions/software-dev/templates/spec-template.md":
+    And the pack "main" with the file "missions/software-dev/templates/spec-template.md":
       """
       # Spec skeleton at org
       """
-    And the org pack "main" with the file "missions/software-dev/templates/old-template.md":
+    And the pack "main" with the file "missions/software-dev/templates/old-template.md":
       """
       # A skeleton only the org holds
       """
-    And the org pack "main" with the file "missions/documentation/documentation.mission-type.yaml":
+    And the pack "main" with the file "missions/documentation/documentation.mission-type.yaml":
       """
       schema_version: '1.0'
       id: documentation
@@ -107,7 +109,7 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
       - id: discover
         title: Discover
       """
-    And the org pack "main" with the file "documentation.graph.yaml":
+    And the pack "main" with the file "documentation.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -117,15 +119,26 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
         target: action:documentation/discover
         relation: requires
       """
-    And the project pack "proj" with the file "pack.yaml":
+    And the pack "proj" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
       name: proj-pack
       pack_level: project
+      depends_on:
+        - pack_id: 01M4P01D5TWB5FKZGNNQG3943R
+          range: '>=1.0'
+      overrides:
+        - artifact: mission_type:software-dev
+          replaces: 01M4P01D5TWB5FKZGNNQG3943R
+          version: 1.0.0
+        - artifact: template:software-dev/spec-template.md
+          replaces: 01M4P01D5TWB5FKZGNNQG3943R
+          version: 1.0.0
       """
-    And the project pack "proj" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "proj" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: '1.0'
       id: software-dev
@@ -145,7 +158,7 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
         title: Implementation
         role: implementer
       """
-    And the project pack "proj" with the file "software-dev.graph.yaml":
+    And the pack "proj" with the file "software-dev.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -158,23 +171,24 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
         target: action:software-dev/implement
         relation: requires
       """
-    And the project pack "proj" with the file "missions/software-dev/steps/specify.prompt.md":
+    And the pack "proj" with the file "missions/software-dev/steps/specify.prompt.md":
       """
       # Specify at project
       """
-    And the project pack "proj" with the file "missions/software-dev/templates/spec-template.md":
+    And the pack "proj" with the file "missions/software-dev/templates/spec-template.md":
       """
       # Spec skeleton at project
       """
-    And the org pack "elsewhere" with the file "pack.yaml":
+    And the pack "elsewhere" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
       name: elsewhere-pack
       pack_level: org
       """
-    And the org pack "elsewhere" with the file "missions/research/research.mission-type.yaml":
+    And the pack "elsewhere" with the file "missions/research/research.mission-type.yaml":
       """
       schema_version: '1.0'
       id: research
@@ -184,7 +198,7 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
       - id: gather
         title: Gather
       """
-    And the org pack "elsewhere" with the file "research.graph.yaml":
+    And the pack "elsewhere" with the file "research.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -201,7 +215,8 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
 
   # requirement-kinds-01MAAC7F (FR-002): proj's winning software-dev declares no requirement kind, so requirementKinds is [].
   Scenario: The mission type the project overrides is answered from the project pack, with its links under the activation
-    FR-007, US4 AS1, SC-001. proj replaces main's software-dev at the project level, so the answer is proj's: its title,
+    FR-007, US4 AS1, SC-001. proj depends on main and replaces main's software-dev with a replacement entry
+    (design section 3 step 1), so the answer is proj's: its title,
     its steps and its one skeleton; main's old-template.md, a skeleton of the copy that lost, is not listed. Every step
     and skeleton link is under the activation and answers 200; the artifact link reads the winner in proj. The pack read
     of main's copy is the control that the losing copy is there and differs.
@@ -258,8 +273,9 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
     FR-008, ADR-0092. main's software-dev declares FR (reported) and SC (gated); proj's, which wins the layer merge,
     declares FR (gated), NFR, C and SC (reported). The effective read answers proj's four kinds in proj's order with
     proj's coverage, never a union or a per-prefix merge with main's; the pack read of main's version is the control
-    that the losing declaration is there and differs. Each pack holds the glossary its kinds cite.
-    Given the org pack "main" with the file "glossaries/spec-kitty-core.glossary.yaml":
+    that the losing declaration is there and differs. Each pack holds the glossary its kinds cite, under a context id
+    of its own (one context id held by both would need a replacement entry, design section 3 step 1).
+    Given the pack "main" with the file "glossaries/spec-kitty-core.glossary.yaml":
       """
       schema_version: '1.0'
       id: spec-kitty-core
@@ -283,7 +299,7 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
           definition: A measurable outcome that shows the mission succeeded.
           status: active
       """
-    And the org pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: '1.0'
       id: software-dev
@@ -308,12 +324,12 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
           blocking: true
           template_path: templates/spec-template.md
       """
-    And the project pack "proj" with the file "glossaries/spec-kitty-core.glossary.yaml":
+    And the pack "proj" with the file "glossaries/proj-kinds.glossary.yaml":
       """
       schema_version: '1.0'
-      id: spec-kitty-core
-      name: Spec Kitty core
-      description: The terms the requirement kinds cite.
+      id: proj-kinds
+      name: Project kinds
+      description: The terms the project's requirement kinds cite.
       terms:
         - id: functional-requirement
           name: functional requirement
@@ -332,7 +348,7 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
           definition: A measurable outcome that shows the mission succeeded.
           status: active
       """
-    And the project pack "proj" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "proj" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: '1.0'
       id: software-dev
@@ -340,16 +356,16 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
       description: The project's software development
       requirement_kinds:
       - prefix: FR
-        term: term:spec-kitty-core/functional-requirement
+        term: term:proj-kinds/functional-requirement
         coverage: gated
       - prefix: NFR
-        term: term:spec-kitty-core/non-functional-requirement
+        term: term:proj-kinds/non-functional-requirement
         coverage: untracked
       - prefix: C
-        term: term:spec-kitty-core/constraint
+        term: term:proj-kinds/constraint
         coverage: untracked
       - prefix: SC
-        term: term:spec-kitty-core/success-criterion
+        term: term:proj-kinds/success-criterion
         coverage: reported
       steps:
       - id: specify
@@ -375,16 +391,16 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
     And the field at "/packId" is "proj"
     And the field at "/missionType/requirementKinds" holds exactly 4 items
     And the field at "/missionType/requirementKinds/0/prefix" is "FR"
-    And the field at "/missionType/requirementKinds/0/term" is "term:spec-kitty-core/functional-requirement"
+    And the field at "/missionType/requirementKinds/0/term" is "term:proj-kinds/functional-requirement"
     And the field at "/missionType/requirementKinds/0/coverage" is "gated"
     And the field at "/missionType/requirementKinds/1/prefix" is "NFR"
-    And the field at "/missionType/requirementKinds/1/term" is "term:spec-kitty-core/non-functional-requirement"
+    And the field at "/missionType/requirementKinds/1/term" is "term:proj-kinds/non-functional-requirement"
     And the field at "/missionType/requirementKinds/1/coverage" is "untracked"
     And the field at "/missionType/requirementKinds/2/prefix" is "C"
-    And the field at "/missionType/requirementKinds/2/term" is "term:spec-kitty-core/constraint"
+    And the field at "/missionType/requirementKinds/2/term" is "term:proj-kinds/constraint"
     And the field at "/missionType/requirementKinds/2/coverage" is "untracked"
     And the field at "/missionType/requirementKinds/3/prefix" is "SC"
-    And the field at "/missionType/requirementKinds/3/term" is "term:spec-kitty-core/success-criterion"
+    And the field at "/missionType/requirementKinds/3/term" is "term:proj-kinds/success-criterion"
     And the field at "/missionType/requirementKinds/3/coverage" is "reported"
 
   Scenario: A step of the winner is served with the holding pack's files
@@ -509,7 +525,7 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
     links effective-artifact, the step's read under the activation (getEffectiveMissionStep), and the mission type node
     its own read. A node names no pack, so neither has an artifact link. Every node's link followed answers 200, and the
     specify step's is the winner's, proj's.
-    Given the project pack "proj" with the file "edges.graph.yaml":
+    Given the pack "proj" with the file "edges.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -543,7 +559,7 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
     FR-008, US5 AS1. proj's graph declares the step specify. The context of software-dev's specify links
     effective-artifact, the step's read under the activation, and artifact, the step's read in proj, the pack that holds
     the winning mission type. Both answer proj's step.
-    Given the project pack "proj" with the file "edges.graph.yaml":
+    Given the pack "proj" with the file "edges.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -577,7 +593,7 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
     version stores the skeleton (the activation's skeleton read serves proj's and answers skeleton_not_found for it).
     The context's artifact link is the step's read in main. Every link followed answers 200. The twin, deploy, differs only in the step id: no version declares
     it, and the three reads answer 404 action_not_found.
-    Given the org pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    Given the pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: '1.0'
       id: software-dev
@@ -605,11 +621,11 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
           blocking: true
           template_path: templates/old-template.md
       """
-    And the org pack "main" with the file "missions/software-dev/steps/review.prompt.md":
+    And the pack "main" with the file "missions/software-dev/steps/review.prompt.md":
       """
       # Review at org
       """
-    And the org pack "main" with the file "mission_type.graph.yaml":
+    And the pack "main" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -690,7 +706,7 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
     The context's effective-artifact and artifact links answer the same step, proj's, and the step read answers it. The
     prompt read follows the same place (operator ruling Q3, 2026-11-13): it answers proj's prompt, and its
     effective-artifact link answers the same step.
-    Given the org pack "main" with the file "mission_type.graph.yaml":
+    Given the pack "main" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -730,7 +746,7 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
     main's graph declares action:software-dev/implement and main's software-dev does not declare implement; proj's
     winning software-dev does. The step's place is proj, the winner of the mission type, so both context links answer
     proj's step, never a 404 from main's copy.
-    Given the org pack "main" with the file "mission_type.graph.yaml":
+    Given the pack "main" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -761,14 +777,14 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
     enhancement reasons in force fills that slot: the prompt read of a stored activation that puts it in force answers
     500 prompt_slot_missing, and an activation write that puts it in force 422, naming proj, never judging main's
     prompt. The twin differs only in proj's prompt (and stores a-3 by its write, which this one refuses).
-    Given the org pack "main" with the file "missions/software-dev/steps/specify.prompt.md":
+    Given the pack "main" with the file "missions/software-dev/steps/specify.prompt.md":
       """
       # Specify at org
 
       <!-- spdd:reasons-block:start -->
       <!-- spdd:reasons-block:end -->
       """
-    And the org pack "main" with the file "missions/software-dev/enhancements/reasons.step-enhancement.yaml":
+    And the pack "main" with the file "missions/software-dev/enhancements/reasons.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: reasons
@@ -776,11 +792,11 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
         - slot: spdd:reasons-block
           path: reasons.prompt-fragment.md
       """
-    And the org pack "main" with the file "missions/software-dev/enhancements/reasons.prompt-fragment.md":
+    And the pack "main" with the file "missions/software-dev/enhancements/reasons.prompt-fragment.md":
       """
       Fill the REASONS canvas.
       """
-    And the org pack "main" with the file "mission_type.graph.yaml":
+    And the pack "main" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -793,7 +809,7 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
         target: action:software-dev/specify
         relation: enhances
       """
-    And the project pack "proj" with the file "missions/software-dev/steps/specify.prompt.md":
+    And the pack "proj" with the file "missions/software-dev/steps/specify.prompt.md":
       """
       # Specify at project
       """
@@ -818,14 +834,14 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
   Scenario: WP09 Q3 - the twin: proj's prompt at the step's place declares the slot, so the read answers and the write is stored
     The twin of the scenario above, differing only in proj's prompt, which declares spdd:reasons-block: the prompt read
     answers proj's prompt with the fragment of reasons in the slot, and the activation write is stored.
-    Given the org pack "main" with the file "missions/software-dev/steps/specify.prompt.md":
+    Given the pack "main" with the file "missions/software-dev/steps/specify.prompt.md":
       """
       # Specify at org
 
       <!-- spdd:reasons-block:start -->
       <!-- spdd:reasons-block:end -->
       """
-    And the org pack "main" with the file "missions/software-dev/enhancements/reasons.step-enhancement.yaml":
+    And the pack "main" with the file "missions/software-dev/enhancements/reasons.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: reasons
@@ -833,11 +849,11 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
         - slot: spdd:reasons-block
           path: reasons.prompt-fragment.md
       """
-    And the org pack "main" with the file "missions/software-dev/enhancements/reasons.prompt-fragment.md":
+    And the pack "main" with the file "missions/software-dev/enhancements/reasons.prompt-fragment.md":
       """
       Fill the REASONS canvas.
       """
-    And the org pack "main" with the file "mission_type.graph.yaml":
+    And the pack "main" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -850,7 +866,7 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
         target: action:software-dev/specify
         relation: enhances
       """
-    And the project pack "proj" with the file "missions/software-dev/steps/specify.prompt.md":
+    And the pack "proj" with the file "missions/software-dev/steps/specify.prompt.md":
       """
       # Specify at project
 
@@ -875,15 +891,16 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
   # FR-004 under an activation: the step's substeps in authored order, each candidate the merged closure holds linked to
   # its read under the activation (effective-artifact), whether written bare or with the name of the pack that holds it.
   Scenario: A step's substeps are served under the activation, each held candidate linked to its read there
-    Given the org pack "sdebase" with the file "pack.yaml":
+    Given the pack "sdebase" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7B19K0000000000000SDF01
       pack_version: 1.0.0
       parent_pack: null
       name: sdebase
       pack_level: org
       """
-    And the org pack "sdebase" with the file "tactics/tdd.tactic.yaml":
+    And the pack "sdebase" with the file "tactics/tdd.tactic.yaml":
       """
       schema_version: "1.0"
       id: tdd
@@ -893,8 +910,9 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
         - title: Write the test
           description: Write a test that fails.
       """
-    And the org pack "sdeext" with the file "pack.yaml":
+    And the pack "sdeext" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7B19K0000000000000SDF02
       pack_version: 1.0.0
       parent_pack: null
@@ -904,7 +922,7 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
       - pack_id: 01M7B19K0000000000000SDF01
         range: '>=1.0'
       """
-    And the org pack "sdeext" with the file "tactics/own.tactic.yaml":
+    And the pack "sdeext" with the file "tactics/own.tactic.yaml":
       """
       schema_version: "1.0"
       id: own
@@ -914,7 +932,7 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
         - title: Do it
           description: Do it.
       """
-    And the org pack "sdeext" with the file "missions/rx/rx.mission-type.yaml":
+    And the pack "sdeext" with the file "missions/rx/rx.mission-type.yaml":
       """
       schema_version: '1.0'
       id: rx
@@ -935,7 +953,7 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
             - own
             - sdebase::tdd
       """
-    And the org pack "sdeext" with the file "mission_type.graph.yaml":
+    And the pack "sdeext" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -974,10 +992,10 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
   Scenario: A step's model tier is served on the effective step read, and a step without one omits it (ADR-0080, #108)
     On charter's example packs, under an activation that selects software-dev: the effective step read answers the
     review step's model_tier low as modelTier, and omits the key for the plan step, which declares none.
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the activation "mt-tier" holds:
       """
-      {"schemaVersion": 2, "packs": [{"packId": "built-in"}], "selected": {"mission_type": ["software-dev"]}}
+      {"schemaVersion": 2, "packs": [{"packId": "baseline"}], "selected": {"mission_type": ["software-dev"]}}
       """
     When I GET "/activations/mt-tier/artifacts/mission_type/software-dev/steps/review"
     Then the response status is 200

@@ -39,7 +39,8 @@ final class PackNoticesMapper {
                 .floorRemoved(references(notices.floorRemoved()))
                 .locksAdded(references(notices.locksAdded()))
                 .locksRemoved(references(notices.locksRemoved()))
-                .activationsAffected(notices.activationsAffected());
+                .activationsAffected(notices.activationsAffected())
+                .packsAwaitingUpgrade(notices.packsAwaitingUpgrade());
     }
 
     /**

@@ -77,6 +77,11 @@ public final class StagedPackViewFactory implements StagedPackViews {
             }
 
             @Override
+            public View overlaid(View view, Overlay overlay) {
+                return OverlaidPacks.of(view, overlay);
+            }
+
+            @Override
             public Optional<PackRepository> packs() {
                 return repository;
             }

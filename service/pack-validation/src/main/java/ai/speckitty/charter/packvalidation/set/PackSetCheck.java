@@ -1,22 +1,18 @@
 package ai.speckitty.charter.packvalidation.set;
 
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
-import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.validation.Reason;
 import ai.speckitty.charter.kernel.validation.Severity;
 import ai.speckitty.charter.packs.domain.ClosureFault;
 import ai.speckitty.charter.packs.domain.ConfiguredPack;
 import ai.speckitty.charter.packs.domain.PackCompositionFacts;
 import ai.speckitty.charter.packs.domain.PackCompositionResolver.PackUnderResolution;
-import ai.speckitty.charter.packs.domain.PackContents.FileRead;
 import ai.speckitty.charter.packs.domain.PackReading;
 import ai.speckitty.charter.packs.domain.PackReadout;
 import ai.speckitty.charter.packs.domain.rules.CompositionRules;
 import ai.speckitty.charter.packs.domain.rules.PackRulesets;
 import ai.speckitty.charter.packvalidation.PackCheck;
-import ai.speckitty.charter.packvalidation.placement.LevelRules;
 import ai.speckitty.charter.packvalidation.roundtrip.RoundTripping;
 import ai.speckitty.charter.packvalidation.roundtrip.WholePackExpectation;
 import ai.speckitty.charter.packvalidation.roundtrip.WholePackRoundTripRule;
@@ -44,8 +40,8 @@ import java.util.stream.Collectors;
  *       faults of {@code PackRulesets.closure(factsOf)}: the composition faults, the contests, the preset items, then the
  *       case-only answer over the closure each pack roots, ruling R-z), on
  *       those facts. A pack's dependencies must be in the set.
- *       It runs only when every pack's facts are {@link PackReadout.Built} and every pack has a level; otherwise it is
- *       skipped and the verdict names the packs that stopped it (D3).
+ *       It runs only when every pack's facts are {@link PackReadout.Built}; otherwise it is skipped and the verdict
+ *       names the packs that stopped it (D3).
  *   <li>With {@code --full}, {@code REFERENCES} ({@link ReferencesPhase}; #632 item 3, rulings R-s, R-ab, R-ae): per
  *       root, in configured-id order (the id each pack is configured under: in pack-doctor its {@code --pack} id, the
  *       directory name or {@code =<id>}; not the descriptor's {@code pack_id}), over the closure the root composes,
@@ -82,8 +78,6 @@ import java.util.stream.Collectors;
  * {@code REFERENCES} and {@code RELATIONS} are the packs domain's one body of each.
  */
 public final class PackSetCheck {
-
-    private static final String NO_LEVEL = "its level is unknown: none is configured and pack.yaml declares none";
 
     private final PackCheck check;
 
@@ -157,14 +151,8 @@ public final class PackSetCheck {
                     .filter(flow -> PackIdentifier.isPackId(entry.name()))
                     .map(flow -> roundTrip(flow, entry, checked))
                     .orElse(List.of());
-            Optional<PackLevel> level = levelOf(entry, checked.readout());
-            results.add(new PackResult(
-                    entry,
-                    checked.verdict(),
-                    level,
-                    checked.readout().facts(),
-                    reasons,
-                    levelMissing(entry, checked.readout().facts(), level)));
+            results.add(
+                    new PackResult(entry, checked.verdict(), checked.readout().facts(), reasons));
         }
         List<Check> checks = new ArrayList<>(List.of(Check.PACK));
         List<ClosureFault> faults = new ArrayList<>();
@@ -272,31 +260,7 @@ public final class PackSetCheck {
         return List.of(WholePackRoundTripRule.refused(refusal.code().token(), String.valueOf(refusal.getMessage())));
     }
 
-    /**
-     * The configured level, else the level the pack's {@code pack.yaml} declares, from the read descriptor: the source
-     * the level rules read, whatever the composition facts are.
-     */
-    private static Optional<PackLevel> levelOf(PackSetEntry entry, PackReadout readout) {
-        return entry.root()
-                .configuredLevel()
-                .or(() -> readout.contents().descriptor() instanceof FileRead.Read<PackDescriptor> read
-                        ? read.value().declaredLevel()
-                        : Optional.empty());
-    }
-
-    /**
-     * The set check's reason for a pack it cannot place (M3): its facts were built, so its {@code pack.yaml} was read,
-     * but no level is configured and none is declared. A pack whose facts cannot be read is not given it: its refusal
-     * or its verdict already speaks for it.
-     */
-    private static List<Reason> levelMissing(PackSetEntry entry, PackReadout.Facts facts, Optional<PackLevel> level) {
-        if (level.isPresent() || !(facts instanceof PackReadout.Built)) {
-            return List.of();
-        }
-        return List.of(LevelRules.unknownLevel(entry.name()));
-    }
-
-    /** Each pack {@code CLOSURE} cannot judge, in the order the set was given: no facts, or no level. */
+    /** Each pack {@code CLOSURE} cannot judge, in the order the set was given: its facts cannot be read. */
     private static List<Unjudged> unjudged(List<PackResult> results) {
         List<Unjudged> unjudged = new ArrayList<>();
         for (PackResult result : results) {
@@ -307,8 +271,6 @@ public final class PackSetCheck {
                                 + unreadable.code().token()
                                 + ": "
                                 + unreadable.detail()));
-            } else if (result.level().isEmpty()) {
-                unjudged.add(new Unjudged(result.entry().name(), NO_LEVEL));
             }
         }
         return unjudged;
@@ -324,15 +286,14 @@ public final class PackSetCheck {
 
     /**
      * The set {@code CLOSURE} with its phases (contests, preset items, case-only answer), {@code REFERENCES} and
-     * {@code RELATIONS} judge: packs that all have built facts and a level.
+     * {@code RELATIONS} judge: packs that all have built facts.
      */
     private static Composed composed(List<PackResult> results) {
         List<PackUnderResolution> set = new ArrayList<>();
         Map<String, PackCompositionFacts> facts = new HashMap<>();
         for (PackResult result : results) {
             PackReadout.Built built = (PackReadout.Built) result.facts();
-            ConfiguredPack configured =
-                    configured(result.entry(), result.level().orElseThrow());
+            ConfiguredPack configured = configured(result.entry());
             set.add(built.underResolution(configured));
             facts.put(configured.id().value(), built.facts());
         }
@@ -344,7 +305,7 @@ public final class PackSetCheck {
      * {@link PackReadout.Built} facts reaches it, and the reader builds facts only for a pack named by a pack id
      * (#583, D5), so the name is one.
      */
-    private static ConfiguredPack configured(PackSetEntry entry, PackLevel level) {
-        return new ConfiguredPack(new PackIdentifier(entry.name()), level);
+    private static ConfiguredPack configured(PackSetEntry entry) {
+        return new ConfiguredPack(new PackIdentifier(entry.name()));
     }
 }

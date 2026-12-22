@@ -31,7 +31,7 @@ class PackAssemblyTest {
     @Test
     @DisplayName("every artifact the read holds is in the aggregate, at the file it was read from, with no violation")
     void theAggregateHoldsEveryArtifactAtItsFile(@TempDir Path host) {
-        Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
+        Path pack = ExamplePacks.copyOf(ExamplePacks.BASELINE, host);
         FilesystemPackStore.PackRead read = read(pack);
         Map<Urn, String> places = new HashMap<>();
 
@@ -53,7 +53,7 @@ class PackAssemblyTest {
     @DisplayName("a withheld step enhancement and mission type are left out, and the assembly records no fault for"
             + " them: which files they are is the rules' judgement, not the assembly's")
     void theWithheldFilesAreLeftOutWithoutAFault(@TempDir Path host) {
-        Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
+        Path pack = ExamplePacks.copyOf(ExamplePacks.BASELINE, host);
         FilesystemPackStore.PackRead read = read(pack);
         Map<Urn, String> places = new HashMap<>();
 

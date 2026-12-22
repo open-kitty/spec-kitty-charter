@@ -14,8 +14,8 @@ import java.util.function.Function;
  * member of the answer are what they would be without it, which the property test of I1-1 proves.
  *
  * <p>An item in force that overriders with conditions name (reason {@code conditionally_overridden}, L22, spec §3.2) is
- * judged with them, each overrider by the outcome of its own conditions, in the order the in-force resolution names them (the level of its
- * winning pack, then its URN; #439):
+ * judged with them, each overrider by the outcome of its own conditions, in the order the in-force resolution names them (an
+ * overrider whose winning pack another's builds on first, then its URN; DC-14):
  *
  * <ol>
  *   <li>when an overrider is applicable, the item is inapplicable, and {@code replacedBy} names the first such

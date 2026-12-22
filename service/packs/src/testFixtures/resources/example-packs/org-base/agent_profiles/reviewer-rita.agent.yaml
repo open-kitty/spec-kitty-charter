@@ -1,5 +1,5 @@
 # The org's own reviewer (ADR-0070 example of a selection tie, ruling D2): a root that takes reviewer as its primary
-# role and declares no routing-priority, so it ranks with built-in's reviewer-renata (50 each) and a selection for
+# role and declares no routing-priority, so it ranks with baseline's reviewer-renata (50 each) and a selection for
 # reviewer in org-base's closure answers both, marked a tie.
 profile-id: reviewer-rita
 name: Reviewer Rita

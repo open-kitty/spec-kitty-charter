@@ -98,7 +98,7 @@ class PackUninstallServiceTest {
     }
 
     @Test
-    void aPackThatDeclaresPackLevelBuiltInIsRemovedAsAnyPack(@TempDir Path host) {
+    void aPackLabelledBuiltInIsRemovedAsAnyPack(@TempDir Path host) {
         // A pack is a pack: the level a pack declares refuses no removal.
         Rig rig = new Rig(host);
         PackRevision revision = rig.register(

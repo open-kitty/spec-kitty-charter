@@ -2,18 +2,15 @@ package ai.speckitty.charter.packs.application;
 
 import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.kernel.domain.Relationship;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.kernel.markdown.SlotId;
-import ai.speckitty.charter.packs.domain.Diagnostic;
 import ai.speckitty.charter.packs.domain.EnhancementCompose;
 import ai.speckitty.charter.packs.domain.MergedClosure;
 import ai.speckitty.charter.packs.domain.PackCompositionFacts;
 import ai.speckitty.charter.packs.domain.Payload;
 import ai.speckitty.charter.packs.domain.PromptFacts;
-import ai.speckitty.charter.packs.domain.StepHolding;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -39,24 +36,20 @@ import java.util.function.Predicate;
  *       mission type when its version declares the step, else the merged winner of {@code action:M/s} when its version
  *       does, so the prompt read, the step read and the action context name one pack. It is served as stored (decision
  *       9); a step with no place or no companion answers no byte, no slot and no pack.
- *   <li>Its slots are that pack's prompt facts for the step, in declaration order. A slot that holds text is listed
- *       like any other, with its fragments and no flag (OD-8), and gives a {@code prompt_slot_not_empty} diagnostic
- *       (OD-7).
+ *   <li>Its slots are that pack's prompt facts for the step, in declaration order. A slot that holds text never reaches
+ *       the read: every readable descriptor is {@code schema_version} 2.0, and the load refuses it
+ *       ({@code prompt_slot_not_empty}, ADR-0095).
  *   <li>A fragment comes from the winning copy of a step enhancement in force whose sole {@code enhances} target is the
  *       step, one per entry of its {@code prompt_fragments} (decision 4: nothing pulls an enhancement into force). The
- *       fragments of a slot are ordered by level, then the descriptor {@code name} of the enhancing pack, then the
- *       enhancement's id, each by code point (decision 5).
+ *       fragments of a slot follow the enhancing pack's closure order (dependencies first, then the configured id), then
+ *       the enhancement's id by code point (decision 5 as DC-11 amends it); one enhancement's fragments keep their
+ *       declaration order.
  * </ul>
  *
  * <p>The slot check ({@link ClosureView#requireSlots}) runs before this query on every read, so no fill names an
  * undeclared slot here. Each winner and each declared slot is visited once (NFR-002).
  */
 public final class EffectivePromptQuery {
-
-    /** ADR-0066 decision 5: level (built-in, org, project), then pack name, then enhancement id, each by code point. */
-    private static final Comparator<Fragment> ORDER = Comparator.comparing(Fragment::level)
-            .thenComparing(Fragment::packName, EffectivePromptQuery::byCodePoint)
-            .thenComparing(Fragment::enhancement, EffectivePromptQuery::byCodePoint);
 
     private EffectivePromptQuery() {}
 
@@ -78,26 +71,23 @@ public final class EffectivePromptQuery {
      * One fragment of a slot, with where it came from.
      *
      * @param packId the configured identifier of the pack that holds the winning copy of the enhancement
-     * @param packName the descriptor {@code name} of that pack, the second ordering key
-     * @param level the level of that pack, the first ordering key
-     * @param enhancement the enhancement's id, without its kind, the third ordering key
+     * @param packName the descriptor {@code name} of that pack
+     * @param enhancement the enhancement's id, without its kind, the second ordering key after the pack's closure order
      * @param text the canonical text of the fragment, as the pack's prompt facts hold it
      */
-    public record Fragment(PackIdentifier packId, String packName, PackLevel level, String enhancement, String text) {
+    public record Fragment(PackIdentifier packId, String packName, String enhancement, String text) {
 
         /**
          * Checks the fields.
          *
          * @param packId the enhancing pack
          * @param packName its descriptor name
-         * @param level its level
          * @param enhancement the enhancement's id
          * @param text the fragment's text
          */
         public Fragment {
             Objects.requireNonNull(packId, "packId");
             Objects.requireNonNull(packName, "packName");
-            Objects.requireNonNull(level, "level");
             Objects.requireNonNull(enhancement, "enhancement");
             Objects.requireNonNull(text, "text");
         }
@@ -107,8 +97,8 @@ public final class EffectivePromptQuery {
      * One slot the prompt in force declares, with the fragments that fill it.
      *
      * @param slot the slot's id
-     * @param fragments its fragments, by level, then pack name, then enhancement id, each by code point; empty when
-     *     no enhancement in force fills it
+     * @param fragments its fragments, in the enhancing pack's closure order, then by enhancement id by code point (DC-11);
+     *     empty when no enhancement in force fills it
      */
     public record Slot(SlotId slot, List<Fragment> fragments) {
 
@@ -132,14 +122,12 @@ public final class EffectivePromptQuery {
      * @param promptPackId the configured identifier of the pack that holds the prompt in force; empty when the step has
      *     no prompt
      * @param slots every slot the prompt declares, in declaration order
-     * @param diagnostics a {@code prompt_slot_not_empty} per declared slot that holds text (OD-7), in declaration order
      */
-    public record EffectivePrompt(
-            Payload prompt, Optional<PackIdentifier> promptPackId, List<Slot> slots, List<Diagnostic> diagnostics) {
+    public record EffectivePrompt(Payload prompt, Optional<PackIdentifier> promptPackId, List<Slot> slots) {
 
         /** The answer for a step with no prompt: no byte, no pack, no slot. */
         public static final EffectivePrompt NONE =
-                new EffectivePrompt(Payload.of(new byte[0]), Optional.empty(), List.of(), List.of());
+                new EffectivePrompt(Payload.of(new byte[0]), Optional.empty(), List.of());
 
         /**
          * Checks and copies the fields.
@@ -147,13 +135,11 @@ public final class EffectivePromptQuery {
          * @param prompt the prompt's bytes
          * @param promptPackId the pack of the prompt
          * @param slots the declared slots
-         * @param diagnostics the diagnostics
          */
         public EffectivePrompt {
             Objects.requireNonNull(prompt, "prompt");
             Objects.requireNonNull(promptPackId, "promptPackId");
             slots = List.copyOf(Objects.requireNonNull(slots, "slots"));
-            diagnostics = List.copyOf(Objects.requireNonNull(diagnostics, "diagnostics"));
         }
     }
 
@@ -208,21 +194,18 @@ public final class EffectivePromptQuery {
         List<PromptFacts.DeclaredSlot> declared =
                 factsOf(facts, promptPack).prompts().declared().getOrDefault(step, List.of());
         Map<SlotId, List<Fragment>> bySlot = new LinkedHashMap<>();
-        List<Diagnostic> diagnostics = new ArrayList<>();
         for (PromptFacts.DeclaredSlot slot : declared) {
             visits.visit();
             bySlot.put(slot.id(), new ArrayList<>());
-            if (slot.holdsText()) {
-                diagnostics.add(notEmpty(step, slot.id()));
-            }
         }
         fill(step, merged, facts, inForce, packNames, bySlot, visits);
+        Comparator<Fragment> order = fragmentOrder(merged);
         List<Slot> slots = new ArrayList<>();
         bySlot.forEach((slot, fragments) -> {
-            fragments.sort(ORDER);
+            fragments.sort(order);
             slots.add(new Slot(slot, fragments));
         });
-        return new EffectivePrompt(prompt.get(), Optional.of(promptPack), slots, diagnostics);
+        return new EffectivePrompt(prompt.get(), Optional.of(promptPack), slots);
     }
 
     /**
@@ -261,10 +244,23 @@ public final class EffectivePromptQuery {
             for (PromptFacts.Fill fill : held.prompts().fills().getOrDefault(urn, List.of())) {
                 visits.visit();
                 Optional.ofNullable(bySlot.get(fill.slot()))
-                        .ifPresent(fragments -> fragments.add(
-                                new Fragment(winner.packId(), packName, winner.level(), urn.id(), fill.text())));
+                        .ifPresent(fragments ->
+                                fragments.add(new Fragment(winner.packId(), packName, urn.id(), fill.text())));
             }
         });
+    }
+
+    /**
+     * The order of a slot's fragments (ADR-0066 decision 5 as DC-11 amends it): the enhancing pack's closure order
+     * (dependencies first, then the configured id), then the enhancement id by code point. The sort is stable, so one
+     * enhancement's fragments keep their declaration order.
+     */
+    private static Comparator<Fragment> fragmentOrder(MergedClosure merged) {
+        Map<PackIdentifier, Integer> position = new HashMap<>();
+        merged.dependencies().keySet().forEach(pack -> position.putIfAbsent(pack, position.size()));
+        return Comparator.comparingInt(
+                        (Fragment fragment) -> position.getOrDefault(fragment.packId(), Integer.MAX_VALUE))
+                .thenComparing(Fragment::enhancement, EffectivePromptQuery::byCodePoint);
     }
 
     /**
@@ -284,16 +280,6 @@ public final class EffectivePromptQuery {
                 .filter(enhancement -> enhancement.target().equals(step))
                 .forEach(enhancement -> enhancers.add(enhancement.enhancement()));
         return enhancers;
-    }
-
-    private static Diagnostic notEmpty(Urn step, SlotId slot) {
-        String file = StepHolding.missionTypeOf(step)
-                .map(missionType -> "missions/" + missionType.id() + "/steps/"
-                        + step.id().substring(missionType.id().length() + 1) + ".prompt.md")
-                .orElse(step.toString());
-        return new Diagnostic(
-                Diagnostic.Code.PROMPT_SLOT_NOT_EMPTY,
-                file + ": slot " + slot.value() + " holds text; the text is kept and the slot's fragments follow it");
     }
 
     private static PackCompositionFacts factsOf(Map<String, PackCompositionFacts> facts, PackIdentifier pack) {

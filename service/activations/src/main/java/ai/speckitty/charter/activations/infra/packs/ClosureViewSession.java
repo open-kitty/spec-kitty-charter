@@ -47,7 +47,6 @@ import ai.speckitty.charter.packs.application.ProfileGovernance;
 import ai.speckitty.charter.packs.application.ReachRequest;
 import ai.speckitty.charter.packs.application.ReachResult;
 import ai.speckitty.charter.packs.application.TensionsInForce;
-import ai.speckitty.charter.packs.domain.Diagnostic;
 import ai.speckitty.charter.packs.domain.GlossaryTerm;
 import ai.speckitty.charter.packs.domain.InForceRequest;
 import ai.speckitty.charter.packs.domain.InForceStates;
@@ -235,7 +234,6 @@ final class ClosureViewSession implements PacksSession {
                 .map(winner -> new EffectiveArtifactRead(
                         winner.artifact(),
                         winner.holder().packId().value(),
-                        winner.holder().level(),
                         winner.governance().map(ClosureViewSession::governanceOf),
                         nodeOf(winner.node())));
     }
@@ -288,7 +286,7 @@ final class ClosureViewSession implements PacksSession {
 
     /**
      * The activation domain's effective prompt for the packs slice's: the stored bytes as UTF-8 text (the load checks
-     * read every prompt as UTF-8), the configured id of each pack, and each diagnostic by an exhaustive switch.
+     * read every prompt as UTF-8) and the configured id of each pack.
      *
      * @param answer the packs slice's answer
      * @return the effective prompt, as values
@@ -302,7 +300,6 @@ final class ClosureViewSession implements PacksSession {
                             .map(fragment -> new EffectivePrompt.Fragment(
                                     fragment.packId().value(),
                                     fragment.packName(),
-                                    fragment.level(),
                                     fragment.enhancement(),
                                     fragment.text()))
                             .toList()));
@@ -310,23 +307,7 @@ final class ClosureViewSession implements PacksSession {
         return new EffectivePrompt(
                 new String(answer.prompt().bytes(), StandardCharsets.UTF_8),
                 answer.promptPackId().map(pack -> pack.value()),
-                slots,
-                answer.diagnostics().stream()
-                        .map(ClosureViewSession::diagnosticOf)
-                        .toList());
-    }
-
-    /**
-     * A finding of the prompt read. The prompt query lists only a slot that holds text, the one code it carries; any
-     * other is a fault (only the pack policy names the level diagnostic, {@code HexagonalArchitectureTest}).
-     */
-    private static EffectivePrompt.Diagnostic diagnosticOf(Diagnostic diagnostic) {
-        if (diagnostic.code() != Diagnostic.Code.PROMPT_SLOT_NOT_EMPTY) {
-            throw new IllegalStateException(
-                    "The prompt read lists no " + diagnostic.code().token() + " diagnostic: " + diagnostic.detail());
-        }
-        return new EffectivePrompt.Diagnostic(
-                EffectivePrompt.Diagnostic.Code.PROMPT_SLOT_NOT_EMPTY, diagnostic.detail());
+                slots);
     }
 
     @Override
@@ -352,7 +333,6 @@ final class ClosureViewSession implements PacksSession {
         return new EffectiveHeldWinner(
                 ref,
                 winner.packId().value(),
-                winner.level(),
                 EffectiveSet.Policy.valueOf(winner.policy().level().name()));
     }
 
@@ -746,12 +726,13 @@ final class ClosureViewSession implements PacksSession {
             ClosureView.MergedView merged, BiFunction<PackIdentifier, Urn, Optional<String>> enforcementOf) {
         MergedClosure closure = merged.closure();
         Map<ArtifactRef, MergedSnapshot.Winner> winners = winnersOf(closure, enforcementOf);
-        return new MergedSnapshot(winners, edgesOf(merged, winners.keySet()), overridesOf(closure));
+        return new MergedSnapshot(
+                winners, edgesOf(merged, winners.keySet()), overridesOf(closure), dependenciesOf(closure));
     }
 
     /**
-     * The version in force of each artifact of an activatable kind: the configured id and level of the pack that holds
-     * it, its mutability level and, for a directive, the enforcement its holder declares (I-1, D1).
+     * The version in force of each artifact of an activatable kind: the configured id of the pack that holds it, its
+     * mutability level and, for a directive, the enforcement its holder declares (I-1, D1).
      *
      * @param closure the layer merge
      * @param enforcementOf the enforcement a directive declares in the pack that holds it
@@ -766,11 +747,19 @@ final class ClosureViewSession implements PacksSession {
                                 ref,
                                 new MergedSnapshot.Winner(
                                         winner.packId().value(),
-                                        winner.level(),
                                         EffectiveSet.Policy.valueOf(
                                                 winner.policy().level().name()),
                                         enforcementOf.apply(winner.packId(), urn)))));
         return winners;
+    }
+
+    /** Each closure pack with the packs it builds on, by configured id: the dependency order of the marks (DC-14). */
+    private static Map<String, Set<String>> dependenciesOf(MergedClosure closure) {
+        Map<String, Set<String>> dependencies = new LinkedHashMap<>();
+        closure.dependencies()
+                .forEach((pack, on) -> dependencies.put(
+                        pack.value(), on.stream().map(PackIdentifier::value).collect(Collectors.toUnmodifiableSet())));
+        return dependencies;
     }
 
     /** The edges of the winners that end at a winner, from the merged index the layer merge re-homed. */
@@ -806,7 +795,7 @@ final class ClosureViewSession implements PacksSession {
     }
 
     private static MergedSnapshot.LayerOverride.Side side(LayerOverride.Side side) {
-        return new MergedSnapshot.LayerOverride.Side(side.packId().value(), side.level());
+        return new MergedSnapshot.LayerOverride.Side(side.packId().value());
     }
 
     /**
@@ -867,8 +856,8 @@ final class ClosureViewSession implements PacksSession {
     }
 
     /**
-     * The overriders the resolution names, in its order (the level of the winning pack, then the URN; #439), less any
-     * that is no artifact of an activatable kind (decision D16).
+     * The overriders the resolution names, in its order (by URN for a listing, in the ruled order of DC-14 for a mark's
+     * overriders), less any that is no artifact of an activatable kind (decision D16).
      */
     private static List<ArtifactRef> activatableOf(List<Urn> overriders) {
         return overriders.stream().flatMap(urn -> activatable(urn).stream()).toList();

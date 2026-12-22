@@ -391,30 +391,13 @@ rules:
               maxProperties: 1
 
   enum-snake-case:
-    description: Enum values are snake_case; the pack level built-in is the one spelling with a hyphen.
+    description: Enum values are snake_case.
     severity: error
     given: $..enum[*]
     then:
       function: pattern
       functionOptions:
-        match: "^([a-z][a-z0-9]*(_[a-z0-9]+)*|built-in)$"
-
-  pack-level-token-spelling:
-    description: The pack level built-in is spelled built-in, never built_in, builtin or another case.
-    severity: error
-    given: $..enum
-    then:
-      function: schema
-      functionOptions:
-        forceValidationOnCurrentNode: true
-        schema:
-          type: array
-          items:
-            anyOf:
-              - const: built-in
-              - not:
-                  type: string
-                  pattern: "^[Bb][Uu][Ii][Ll][Tt][-_ ]?[Ii][Nn]$"
+        match: "^[a-z][a-z0-9]*(_[a-z0-9]+)*$"
 
   resource-property-cited:
     description: Every property of a resource schema (a titled object schema) carries x-source or x-derived; the shared Problem is exempt.

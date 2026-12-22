@@ -54,7 +54,6 @@ public class RefusalHandler {
                         RefusalCode.PACK_DEPENDENCY_UNKNOWN,
                         RefusalCode.PACK_DEPENDENCY_OUT_OF_RANGE,
                         RefusalCode.PACK_PARENT_UNRESOLVED,
-                        RefusalCode.PACK_LEVEL_VIOLATION,
                         RefusalCode.PACK_NAME_CONFLICT,
                         RefusalCode.PACK_DUPLICATE_ID,
                         RefusalCode.PACK_SIBLING_CONFLICT,
@@ -492,7 +491,6 @@ public class RefusalHandler {
         private static final Set<RefusalCode> FORBIDDEN_CODES = EnumSet.of(RefusalCode.SCOPE_MISSING);
 
         private static final Set<RefusalCode> SERVER_ERROR_CODES = EnumSet.of(
-                RefusalCode.PACK_LEVEL_MISMATCH,
                 RefusalCode.PACK_UNREADABLE,
                 RefusalCode.DRG_SCHEMA_ERROR,
                 RefusalCode.UNRESOLVED_EDGE_ENDPOINT,
@@ -500,7 +498,6 @@ public class RefusalHandler {
                 RefusalCode.PACK_DEPENDENCY_UNKNOWN,
                 RefusalCode.PACK_DEPENDENCY_OUT_OF_RANGE,
                 RefusalCode.PACK_PARENT_UNRESOLVED,
-                RefusalCode.PACK_LEVEL_VIOLATION,
                 RefusalCode.PACK_NAME_CONFLICT,
                 RefusalCode.PACK_DUPLICATE_ID,
                 RefusalCode.PACK_SIBLING_CONFLICT,

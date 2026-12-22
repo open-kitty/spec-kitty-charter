@@ -89,7 +89,14 @@ with client(token) as c:
         return contains(sorted(k.lower() for k in headers),
                         ["charter-contract-version", "charter-source-fingerprint", "charter-worktree"]) and headers
     probe("getServiceInfo charter-* headers", info_headers, "ok")
-    probe("getOffering packs", lambda: contains([p.pack_id for p in off.get_offering().packs], ["built-in"]), "ok")
+    probe("getOffering packs", lambda: contains([p.pack_id for p in off.get_offering().packs], ["baseline"]), "ok")
+    # A pack's level is its pack.yaml's optional display label, a free string answered as authored (DC-23, ADR-0095):
+    # the org-base example pack writes pack_level: Opt-in SPDD practice, and the baseline example pack writes none.
+    probe("getOffering answers a pack's label as the string its pack.yaml writes",
+          lambda: equal(next(p for p in off.get_offering().packs if p.pack_id == "org-base").level,
+                        "Opt-in SPDD practice"), "ok")
+    probe("getOffering answers no label for a pack whose pack.yaml writes none",
+          lambda: equal(next(p for p in off.get_offering().packs if p.pack_id == "baseline").level, None), "ok")
     probe("getKindTaxonomy kinds", lambda: at_least(len(off.get_kind_taxonomy().kinds), 0), "ok")
     from charter_client.models.activation_config import ActivationConfig
     from charter_client.models.pack_pin import PackPin
@@ -97,12 +104,12 @@ with client(token) as c:
           lambda: act.create_activation(ActivationConfig(schema_version=2, packs=[PackPin(pack_id="no-such-pack")])), "http 422")
     created = {}
     def mk():
-        a = act.create_activation(ActivationConfig(schema_version=2, packs=[PackPin(pack_id="built-in")]))
+        a = act.create_activation(ActivationConfig(schema_version=2, packs=[PackPin(pack_id="baseline")]))
         created["id"] = a.activation_id
         at_least(len(a.activation_id), 0)
         created["revision"] = a.revision
         return {"activationId": a.activation_id, "revision": a.revision}
-    probe("createActivation built-in", mk, "ok")
+    probe("createActivation baseline", mk, "ok")
     aid = created.get("id", "missing")
     probe("getActivation", lambda: equal(act.get_activation(aid).revision, created.get("revision")), "ok")
     def ctx():
@@ -144,10 +151,10 @@ with client(token) as c:
         page = act.list_effective_artifacts(aid, kind="directive")
         at_least(len(page.items), 0)
         equal(sorted({i.kind.value for i in page.items}), ["directive"])
-        equal([i.artifact_id for i in page.items if i.level.name == "UNKNOWN_DEFAULT_OPEN_API"], [])
+        equal([i.artifact_id for i in page.items if "level" in i.to_dict()], [])
         held_directive["id"], held_directive["pack"] = page.items[0].artifact_id, page.items[0].pack_id
         return {"items": len(page.items), "first": dict(held_directive), "summary": page.summary.to_dict()}
-    probe("listEffectiveArtifacts kind=directive lists directives only, each at a level this client knows",
+    probe("listEffectiveArtifacts kind=directive lists directives only, and no item carries a level",
           effective_list, "ok")
     did, pack = held_directive.get("id", "missing"), held_directive.get("pack", "missing")
     probe("getPackArtifact carries the artifact's body",
@@ -155,8 +162,10 @@ with client(token) as c:
     def effective_body():
         read = act.get_effective_artifact(aid, "directive", did, include=["body"])
         equal(read.body.directive.id, did)
-        return {"artifactId": read.artifact_id, "packId": equal(read.pack_id, pack), "level": read.level.value}
-    probe("getEffectiveArtifact include=body carries the body and the pack it came from", effective_body, "ok")
+        equal("level" in read.to_dict(), False)
+        return {"artifactId": read.artifact_id, "packId": equal(read.pack_id, pack)}
+    probe("getEffectiveArtifact include=body carries the body and the pack it came from, and no level",
+          effective_body, "ok")
     def effective_list_bodies():
         page = act.list_effective_artifacts(aid, kind="directive", include=["body"])
         at_least(len(page.items), 0)

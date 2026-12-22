@@ -124,11 +124,11 @@ class GlossaryAndSkillSchemaTest {
                 files.stream()
                         .filter(f -> f.toString().endsWith(GLOSSARY_SUFFIX))
                         .toList(),
-                ExamplePacks.BUILT_IN);
+                ExamplePacks.BASELINE);
         PackFiles.assertEachPackHolds(
                 "skill",
                 files.stream().filter(f -> f.toString().endsWith(SKILL_SUFFIX)).toList(),
-                ExamplePacks.BUILT_IN,
+                ExamplePacks.BASELINE,
                 ExamplePacks.ORG,
                 ExamplePacks.PROJECT);
     }

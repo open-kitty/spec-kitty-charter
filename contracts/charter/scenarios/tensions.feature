@@ -17,7 +17,7 @@ Feature: A tension between two artifacts in force is answered by the graph, the 
   # link "<relation>" of the finding <n> with the answer's revision and an empty body`.
 
   Background:
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the example pack "tensions" of the charter
 
   Scenario: Case 1 - a reconciled tension is one edge with its words and its reconciler, in every read, with no finding
@@ -165,7 +165,7 @@ Feature: A tension between two artifacts in force is answered by the graph, the 
       """
 
   Scenario: A side a pack locks has no exclude link, and when both are locked only reconcile is offered (ruling G3)
-    Given the org pack "tensions" with the file "policy.yaml":
+    Given the pack "tensions" with the file "policy.yaml":
       """
       schema_version: 1
       kind_defaults:
@@ -186,7 +186,7 @@ Feature: A tension between two artifacts in force is answered by the graph, the 
       """
     When I follow the link "exclude-target" of the finding 0 with the answer's revision and an empty body
     Then the response status is 200
-    Given the org pack "tensions" with the file "policy.yaml":
+    Given the pack "tensions" with the file "policy.yaml":
       """
       schema_version: 1
       kind_defaults:
@@ -219,7 +219,7 @@ Feature: A tension between two artifacts in force is answered by the graph, the 
     artifact as a suggestion only when it is not in force (reason not_selected), so a side in force is never a
     suggestion only: the tension is absent here because a side is out of force, which the context's rule (both sides
     listed in force) agrees with.
-    Given the org pack "tensions" with the file "suggests.graph.yaml":
+    Given the pack "tensions" with the file "suggests.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -244,9 +244,9 @@ Feature: A tension between two artifacts in force is answered by the graph, the 
     Then the field at "/tensions" holds exactly 0 items
 
   Scenario: A mission type not in force answers no tension in its context while the tensions read lists it
-    The built-in pack requires software-dev, so the scenario adds a mission type of its own, solo, that the activation
+    The baseline pack requires software-dev, so the scenario adds a mission type of its own, solo, that the activation
     does not select; the context of solo's step answers no tension while the activation has one in force.
-    Given the org pack "tensions" with the file "missions/solo/solo.mission-type.yaml":
+    Given the pack "tensions" with the file "missions/solo/solo.mission-type.yaml":
       """
       schema_version: "1.0"
       id: solo
@@ -257,7 +257,7 @@ Feature: A tension between two artifacts in force is answered by the graph, the 
           title: run
           role: implementer
       """
-    And the org pack "tensions" with the file "solo.graph.yaml":
+    And the pack "tensions" with the file "solo.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC

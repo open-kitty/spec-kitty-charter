@@ -1,7 +1,6 @@
 {
   "pack": {
-    "name": "qa",
-    "level": "org"
+    "name": "qa"
   },
   "diagnostics": [],
   "nodeCount": 0,

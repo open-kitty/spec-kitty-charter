@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import java.io.IOException;
 import java.io.InputStream;
@@ -103,7 +102,7 @@ class PackFileSetTest {
     void aPackWithoutPayloadsKeepsTheFingerprintItHadBeforePayloadsWereDigested() {
         assertThat(PackFileSet.assetFiles(pack)).isEmpty();
         assertThat(PackFileSet.templates(pack)).isEmpty();
-        assertThat(new FileSystemPackSources(() -> List.of(new PackLocation("qa", PackLevel.ORG, pack))).fingerprint())
+        assertThat(new FileSystemPackSources(() -> List.of(new PackLocation("qa", pack))).fingerprint())
                 .isEqualTo("sha256:02c8a8cdbc2e6458ec35c1b9fb34a2110d814b2503cf1f030b2851592c395125");
     }
 
@@ -209,8 +208,7 @@ class PackFileSetTest {
         assertThat(PackFileSet.digested(governed))
                 .containsExactly("pack.yaml", "a.tactic.yaml", "pack-manifest.yaml", "policy.yaml");
 
-        FileSystemPackSources sources =
-                new FileSystemPackSources(() -> List.of(new PackLocation("qa", PackLevel.ORG, governed)));
+        FileSystemPackSources sources = new FileSystemPackSources(() -> List.of(new PackLocation("qa", governed)));
         String before = sources.fingerprint();
         Files.writeString(governed.resolve("policy.yaml"), "schema_version: 1\nartifacts: {directive:D1: locked}\n");
         assertThat(sources.fingerprint())

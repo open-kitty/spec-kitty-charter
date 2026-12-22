@@ -1,5 +1,5 @@
 {
-  "example-packs/built-in": {
+  "example-packs/baseline": {
     "accepted": {
       "diagnostics": [
         {
@@ -853,7 +853,7 @@
       ]
     }
   },
-  "planted/c9-pack-version-missing-at-the-org-level": {
+  "planted/c9-pack-version-missing": {
     "refused": {
       "code": "validation_failed",
       "detail": "The pack cannot be registered: pack.yaml of qa has no pack_version",
@@ -964,11 +964,6 @@
     }
   },
   "planted/control-no-generated-by-and-no-pack-level": {
-    "accepted": {
-      "diagnostics": []
-    }
-  },
-  "planted/control-no-pack-level-on-a-bare-path": {
     "accepted": {
       "diagnostics": []
     }
@@ -1158,11 +1153,6 @@
           "detail": "glossaries/core.glossary.yaml: '/terms/2/id' breaks schema keyword 'uniqueItems'"
         }
       ]
-    }
-  },
-  "planted/org-fragment-missing": {
-    "accepted": {
-      "diagnostics": []
     }
   },
   "planted/pack-yaml-tilde-is-null": {

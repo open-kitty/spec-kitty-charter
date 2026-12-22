@@ -387,8 +387,8 @@ public final class PackRemediation {
                 if (repairs.gone().isPresent()) {
                     return changed();
                 }
-                List<Reason> left = StorageRulesets.verdictWithoutTheManifestGate(new FileSystemPackInspector()
-                                .readTree(new PackRoot(root.name(), root.configuredLevel(), staged.toString())))
+                List<Reason> left = StorageRulesets.verdictWithoutTheManifestGate(
+                                new FileSystemPackInspector().readTree(new PackRoot(root.name(), staged.toString())))
                         .violations();
                 if (!left.isEmpty()) {
                     return new Refused(refusal(faults, repairs, left));

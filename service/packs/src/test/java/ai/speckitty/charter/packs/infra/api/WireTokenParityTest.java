@@ -17,10 +17,8 @@ import ai.speckitty.charter.api.model.EffectiveGraphNode;
 import ai.speckitty.charter.api.model.EndpointPair;
 import ai.speckitty.charter.api.model.EnhancerWithoutTarget;
 import ai.speckitty.charter.api.model.KindRow;
-import ai.speckitty.charter.api.model.LayerOverrideSide;
 import ai.speckitty.charter.api.model.Link;
 import ai.speckitty.charter.api.model.NodeReference;
-import ai.speckitty.charter.api.model.OfferingPack;
 import ai.speckitty.charter.api.model.OverriddenArtifact;
 import ai.speckitty.charter.api.model.RelationRow;
 import ai.speckitty.charter.api.model.RequiredNotInForce;
@@ -30,7 +28,6 @@ import ai.speckitty.charter.api.model.SkippedDeactivated;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CostTier;
 import ai.speckitty.charter.kernel.domain.NodeKind;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.packs.application.ArtifactReadService;
@@ -130,7 +127,7 @@ class WireTokenParityTest {
         return Stream.of(
                         activatableKindCopies(),
                         inlinedEnumAndTokenPairs(),
-                        inlinedGraphLevelAndRelationPairs(),
+                        inlinedGraphAndRelationPairs(),
                         kindTaxonomyPairs())
                 .flatMap(List::stream)
                 .toList();
@@ -226,8 +223,8 @@ class WireTokenParityTest {
                         token -> member(ARTIFACT_KIND_TOKENS, token)));
     }
 
-    /** The graph-facing copies: NodeKind, the diagnostic codes, the pack levels and the relation of an edge. */
-    private static List<Pair> inlinedGraphLevelAndRelationPairs() {
+    /** The graph-facing copies: NodeKind, the diagnostic codes and the relation of an edge. */
+    private static List<Pair> inlinedGraphAndRelationPairs() {
         return List.of(
                 // NodeKind reaches the wire through EffectiveGraphNode.kind (the effective graph, served since PR C)
                 // and
@@ -245,19 +242,8 @@ class WireTokenParityTest {
                         DIAGNOSTIC_CODES,
                         token -> member(DIAGNOSTIC_CODES, token),
                         RETIRED_DIAGNOSTIC_CODES),
-                // The pack levels against PackLevel, as the generator types it on OfferingPack.level.
-                new Pair(
-                        "PackLevel",
-                        tokens(PackLevel.values(), PackLevel::token),
-                        values(OfferingPack.LevelEnum.values(), OfferingPack.LevelEnum::getValue),
-                        OfferingPack.LevelEnum::fromValue),
-                // The two copies the generator inlines for the effective graph (IC-11): the level of a layer override's
-                // version and the relation of an edge, which ClosureViewSession's callers read by fromValue.
-                new Pair(
-                        "LayerOverrideSide.level (PackLevel)",
-                        tokens(PackLevel.values(), PackLevel::token),
-                        values(LayerOverrideSide.LevelEnum.values(), LayerOverrideSide.LevelEnum::getValue),
-                        LayerOverrideSide.LevelEnum::fromValue),
+                // The copy the generator inlines for the effective graph (IC-11): the relation of an edge, which
+                // ClosureViewSession's callers read by fromValue.
                 new Pair(
                         "EffectiveGraphEdge.relation (RelationType)",
                         // Less implemented_by, a guard's derived edge: its source is a guard, which is no node of the

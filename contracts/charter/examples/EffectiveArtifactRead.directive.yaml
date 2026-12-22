@@ -1,6 +1,6 @@
 summary: >-
-  A directive the activation selects, as the org-level copy that won the layer merge holds it, with the provenance
-  and tags the winning pack's graph shard declares for its node. self is this request, artifact the pack-scoped read
+  A directive the activation selects, as the copy of the pack main that won the layer merge holds it, with the
+  provenance and tags the winning pack's graph shard declares for its node. self is this request, artifact the pack-scoped read
   of the winner's pack, up the activation.
 value:
   activationId: a-1
@@ -9,7 +9,6 @@ value:
   kind: directive
   artifactId: DIRECTIVE_010
   packId: main
-  level: org
   state: active
   required: false
   policy: open

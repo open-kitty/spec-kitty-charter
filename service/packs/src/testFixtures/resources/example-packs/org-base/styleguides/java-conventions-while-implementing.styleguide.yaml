@@ -1,4 +1,4 @@
-# The org's implementation-only specialisation of built-in's general Java conventions (I-1 spec §3.2, L22): it
+# The org's implementation-only specialisation of baseline's general Java conventions (I-1 spec §3.2, L22): it
 # overrides java-conventions (drg/fragment.yaml) and writes a condition, so it is a conditional specialisation. It
 # replaces java-conventions only while the activity is implementation; during analysis java-conventions applies.
 schema_version: "1.0"
@@ -22,7 +22,7 @@ patterns:
 
 quality_test: "Does every lookup the change adds or edits say in its return type that it may find nothing?"
 applicability:
-  - facet: built-in::activity
+  - facet: baseline::activity
     any_of: [implementation]
 considerations:
   importance:
@@ -31,67 +31,67 @@ considerations:
       basis: source-stated
       ref: Example pack documentation, java-conventions-while-implementing
       addresses: [java-implementing-disadvantages]
-      artefact: built-in::styleguide:java-conventions
+      artefact: baseline::styleguide:java-conventions
   enabling_forces:
     - id: java-implementing-enabling-forces
       text: The enabling forces of java-conventions-while-implementing, as the source states it.
       basis: source-stated
       ref: Example pack documentation, java-conventions-while-implementing
       addresses: [java-implementing-disadvantages]
-      artefact: built-in::styleguide:java-conventions
+      artefact: baseline::styleguide:java-conventions
   resisting_forces:
     - id: java-implementing-resisting-forces
       text: The resisting forces of java-conventions-while-implementing, as the source states it.
       basis: source-stated
       ref: Example pack documentation, java-conventions-while-implementing
       addresses: [java-implementing-disadvantages]
-      artefact: built-in::styleguide:java-conventions
+      artefact: baseline::styleguide:java-conventions
   contraindications:
     - id: java-implementing-contraindications
       text: The contraindications of java-conventions-while-implementing, as the source states it.
       basis: source-stated
       ref: Example pack documentation, java-conventions-while-implementing
       addresses: [java-implementing-disadvantages]
-      artefact: built-in::styleguide:java-conventions
+      artefact: baseline::styleguide:java-conventions
   benefits:
     - id: java-implementing-benefits
       text: The benefits of java-conventions-while-implementing, as the source states it.
       basis: source-stated
       ref: Example pack documentation, java-conventions-while-implementing
       addresses: [java-implementing-disadvantages]
-      artefact: built-in::styleguide:java-conventions
+      artefact: baseline::styleguide:java-conventions
   disadvantages:
     - id: java-implementing-disadvantages
       text: The disadvantages of java-conventions-while-implementing, as the source states it.
       basis: source-stated
       ref: Example pack documentation, java-conventions-while-implementing
       addresses: [java-implementing-disadvantages]
-      artefact: built-in::styleguide:java-conventions
+      artefact: baseline::styleguide:java-conventions
   mitigations:
     - id: java-implementing-mitigations
       text: The mitigations of java-conventions-while-implementing, as the source states it.
       basis: source-stated
       ref: Example pack documentation, java-conventions-while-implementing
       addresses: [java-implementing-disadvantages]
-      artefact: built-in::styleguide:java-conventions
+      artefact: baseline::styleguide:java-conventions
   rationale:
     - id: java-implementing-rationale
       text: The rationale of java-conventions-while-implementing, as the source states it.
       basis: source-stated
       ref: Example pack documentation, java-conventions-while-implementing
       addresses: [java-implementing-disadvantages]
-      artefact: built-in::styleguide:java-conventions
+      artefact: baseline::styleguide:java-conventions
   qualifications:
     - id: java-implementing-qualifications
       text: The qualifications of java-conventions-while-implementing, as the source states it.
       basis: source-stated
       ref: Example pack documentation, java-conventions-while-implementing
       addresses: [java-implementing-disadvantages]
-      artefact: built-in::styleguide:java-conventions
+      artefact: baseline::styleguide:java-conventions
   alternatives:
     - id: java-implementing-alternatives
       text: The alternatives of java-conventions-while-implementing, as the source states it.
       basis: source-stated
       ref: Example pack documentation, java-conventions-while-implementing
       addresses: [java-implementing-disadvantages]
-      artefact: built-in::styleguide:java-conventions
+      artefact: baseline::styleguide:java-conventions

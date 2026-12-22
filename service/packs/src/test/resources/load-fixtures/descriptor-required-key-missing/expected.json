@@ -1,0 +1,9 @@
+{
+  "pack": {
+    "name": "qa"
+  },
+  "refusal": {
+    "code": "pack_unreadable",
+    "detail": "pack.yaml of qa has no pack_version"
+  }
+}

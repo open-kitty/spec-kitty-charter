@@ -9,7 +9,6 @@ import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.Urn;
@@ -21,6 +20,7 @@ import ai.speckitty.charter.packs.domain.PackCatalogRepository;
 import ai.speckitty.charter.packs.domain.PackCompositionFacts;
 import ai.speckitty.charter.packs.domain.PackDescriptorRepository;
 import ai.speckitty.charter.packs.fixtures.CompositionFacts;
+import ai.speckitty.charter.packs.fixtures.ExplicitEntries;
 import ai.speckitty.charter.packs.fixtures.FixtureUlids;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -41,8 +41,13 @@ class ClosureViewHeldWinnersTest {
     private final Map<String, PackDescriptor> descriptors = new HashMap<>();
     private final Map<String, PackCompositionFacts> facts = new HashMap<>();
 
-    private void pack(String name, PackLevel level, List<String> dependsOn, PackCompositionFacts held) {
-        configured.add(new ConfiguredPack(new PackIdentifier(name), level));
+    /** The descriptors with the explicit replacement entries their authors write (ADR-0095). */
+    private Map<String, PackDescriptor> declared() {
+        return ExplicitEntries.declaredFrom(descriptors, facts);
+    }
+
+    private void pack(String name, List<String> dependsOn, PackCompositionFacts held) {
+        configured.add(new ConfiguredPack(new PackIdentifier(name)));
         descriptors.put(
                 name,
                 new PackDescriptor(
@@ -71,12 +76,12 @@ class ClosureViewHeldWinnersTest {
         PackDescriptorRepository repository = new PackDescriptorRepository() {
             @Override
             public PackDescriptor get(PackIdentifier pack) {
-                return descriptors.get(pack.value());
+                return declared().get(pack.value());
             }
 
             @Override
             public Optional<PackDescriptor> find(PackIdentifier pack) {
-                return Optional.ofNullable(descriptors.get(pack.value()));
+                return Optional.ofNullable(declared().get(pack.value()));
             }
 
             @Override
@@ -93,25 +98,26 @@ class ClosureViewHeldWinnersTest {
 
     private static String described(MergedClosure.Winner winner) {
         return winner.urn() + "@" + winner.packId().value() + "/"
-                + winner.level().token() + "/" + winner.policy().level().name().toLowerCase(java.util.Locale.ROOT);
+                + winner.policy().level().name().toLowerCase(java.util.Locale.ROOT);
     }
 
     @Test
-    void theAssetWinnersAreTheProjectCopyOverTheBuiltInOneInIdOrderAndNoOtherKind() {
-        pack("core", PackLevel.BUILT_IN, List.of(), holding("asset:run", "asset:logo", "directive:D"));
-        pack("proj", PackLevel.PROJECT, List.of("core"), holding("asset:run", "skill:land-pr"));
+    void theAssetWinnersAreTheDependentsCopyOverTheOneItBuildsOnInIdOrderAndNoOtherKind() {
+        pack("core", List.of(), holding("asset:run", "asset:logo", "directive:D"));
+        pack("proj", List.of("core"), holding("asset:run", "skill:land-pr"));
 
         List<MergedClosure.Winner> assets = snapshot().heldWinners(ArtifactKind.ASSET);
 
         assertThat(assets)
                 .extracting(ClosureViewHeldWinnersTest::described)
-                .as("run is held by both and the project copy wins; logo only by core; no directive or skill")
-                .containsExactly("asset:logo@core/built-in/open", "asset:run@proj/project/open");
+                .as(
+                        "run is held by both and proj, which builds on core, wins; logo only by core; no directive or skill")
+                .containsExactly("asset:logo@core/open", "asset:run@proj/open");
     }
 
     @Test
     void anyKindIsAnsweredAndAKindNoPackHoldsIsEmpty() {
-        pack("core", PackLevel.BUILT_IN, List.of(), holding("skill:zeta", "skill:alpha", "directive:D"));
+        pack("core", List.of(), holding("skill:zeta", "skill:alpha", "directive:D"));
 
         ClosureView view = snapshot();
 
@@ -130,7 +136,6 @@ class ClosureViewHeldWinnersTest {
         Urn logo = new Urn(NodeKind.ASSET, "logo");
         pack(
                 "core",
-                PackLevel.BUILT_IN,
                 List.of(),
                 holding(
                         MutabilityPolicySource.builder()
@@ -140,7 +145,7 @@ class ClosureViewHeldWinnersTest {
 
         assertThat(snapshot().heldWinners(ArtifactKind.ASSET))
                 .extracting(ClosureViewHeldWinnersTest::described)
-                .containsExactly("asset:logo@core/built-in/extendable");
+                .containsExactly("asset:logo@core/extendable");
     }
 
     @Test
@@ -148,14 +153,13 @@ class ClosureViewHeldWinnersTest {
         Urn run = new Urn(NodeKind.ASSET, "run");
         pack(
                 "org",
-                PackLevel.ORG,
                 List.of(),
                 holding(
                         MutabilityPolicySource.builder()
                                 .entry(run, MutabilityLevel.LOCKED)
                                 .build(),
                         "asset:run"));
-        pack("proj", PackLevel.PROJECT, List.of("org"), holding("asset:run"));
+        pack("proj", List.of("org"), holding("asset:run"));
 
         ClosureView view = snapshot();
 

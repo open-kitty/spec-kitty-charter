@@ -1,0 +1,16 @@
+{
+  "covers": [
+    "DC-12"
+  ],
+  "findings": [
+    {
+      "code": "pack_unreadable",
+      "severity": "violation",
+      "file": "pack.yaml",
+      "place": []
+    }
+  ],
+  "load": {
+    "refusal": "pack_unreadable"
+  }
+}

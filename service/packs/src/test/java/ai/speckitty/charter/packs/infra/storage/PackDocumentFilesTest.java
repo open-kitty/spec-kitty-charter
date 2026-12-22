@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.packs.domain.PackDocumentText;
 import java.io.IOException;
@@ -179,15 +178,14 @@ class PackDocumentFilesTest {
 
     private DomainRepositoryService repositoryOver() {
         return new DomainRepositoryService(
-                () -> List.of(new PackLocation("docs", PackLevel.ORG, root.resolve("docs"))),
-                new YamlSerializationStrategy());
+                () -> List.of(new PackLocation("docs", root.resolve("docs"))), new YamlSerializationStrategy());
     }
 
     private Path pack() throws IOException {
         Path pack = Files.createDirectories(root.resolve("docs"));
         Files.writeString(
                 pack.resolve("pack.yaml"),
-                "pack_id: 01M65MBWPACKD0CVMENT000000\npack_version: 0.1.0\nname: docs\npack_level: org\n");
+                "schema_version: \"2.0\"\npack_id: 01M65MBWPACKD0CVMENT000000\npack_version: 0.1.0\nname: docs\npack_level: org\n");
         return pack;
     }
 }

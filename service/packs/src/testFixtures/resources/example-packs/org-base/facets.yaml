@@ -1,6 +1,6 @@
 schema_version: "1.0"
 extends:
-  - facet: built-in::activity
+  - facet: baseline::activity
     values:
       - id: canvas-revision
         title: Revising a REASONS canvas

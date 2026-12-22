@@ -36,7 +36,7 @@ class ProfileGovernanceCorpusTest {
 
     private static ClosureQueries queries() {
         List<PackLocation> packs = ExamplePacks.names().stream()
-                .map(name -> new PackLocation(name, ExamplePacks.level(name), ExamplePacks.pack(name)))
+                .map(name -> new PackLocation(name, ExamplePacks.pack(name)))
                 .toList();
         DomainRepositoryService store = new DomainRepositoryService(() -> packs, new YamlSerializationStrategy());
         ConsistentRead read = new ConsistentRead(() -> DIGEST);
@@ -49,7 +49,7 @@ class ProfileGovernanceCorpusTest {
     void everyProfileOfTheProjectClosureIsWalked() throws IOException {
         int listed = walkEveryProfile(
                 ExamplePacks.PROJECT,
-                List.of(ExamplePacks.BUILT_IN, ExamplePacks.ORG, ExamplePacks.ORG_ALT, ExamplePacks.PROJECT));
+                List.of(ExamplePacks.BASELINE, ExamplePacks.ORG, ExamplePacks.ORG_ALT, ExamplePacks.PROJECT));
         assertThat(listed).as("the example profiles carry governance").isPositive();
     }
 

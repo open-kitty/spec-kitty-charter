@@ -7,8 +7,8 @@ import java.util.Objects;
 
 /**
  * The glossary contexts in force under an activation (ADR-0076 decisions 1 and 2): the winning copy of each
- * {@code glossary} context whose state is in force, with the pack and the level that hold it, in id order. A context
- * the activation deselects, denies or does not select is not listed, and a context overrides across levels whole, so
+ * {@code glossary} context whose state is in force, with the pack that holds it, in id order. A context
+ * the activation deselects, denies or does not select is not listed, and a context is replaced whole, so
  * no copy the winner replaced is named. What each winner's pack stores is read against {@link Scope#sourceFingerprint}.
  *
  * @param scope the activation and the read that named the contexts

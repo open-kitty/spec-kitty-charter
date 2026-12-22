@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.packs.domain.PackEdge;
@@ -109,7 +108,7 @@ class PackEdgeAdapterTest {
     }
 
     private static DomainRepositoryService over(Path directory) {
-        PackLocation location = new PackLocation(PACK, PackLevel.ORG, directory);
+        PackLocation location = new PackLocation(PACK, directory);
         return new DomainRepositoryService(() -> List.of(location), new YamlSerializationStrategy());
     }
 }

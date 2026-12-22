@@ -9,7 +9,6 @@ import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.Relationship;
@@ -272,8 +271,7 @@ class PackMutabilityPolicyTest {
                         List.of()),
                 PACK.value(),
                 CompositionFacts.of(List.of(), ownHeld, List.of(), List.of(), own, List.of()));
-        PackCatalogRepository catalog =
-                () -> List.of(new ConfiguredPack(q, PackLevel.BUILT_IN), new ConfiguredPack(PACK, PackLevel.ORG));
+        PackCatalogRepository catalog = () -> List.of(new ConfiguredPack(q), new ConfiguredPack(PACK));
         PackDescriptorRepository byId = new PackDescriptorRepository() {
             @Override
             public PackDescriptor get(PackIdentifier pack) {

@@ -9,7 +9,6 @@ import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.CostTier;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.validation.Reason;
 import ai.speckitty.charter.missions.domain.ArtifactClass;
@@ -71,8 +70,7 @@ class MissionTypeBindingTest {
     }
 
     private Pack load(Path pack) {
-        return new DomainRepositoryService(() -> List.of(new PackLocation(PACK, PackLevel.ORG, pack)), strategy)
-                .load(PACK_ID);
+        return new DomainRepositoryService(() -> List.of(new PackLocation(PACK, pack)), strategy).load(PACK_ID);
     }
 
     private static MissionType missionType(Pack pack) {
@@ -254,8 +252,7 @@ class MissionTypeBindingTest {
         Files.createDirectories(target.getParent());
         Files.move(pack.resolve(FILE), target);
 
-        TreeRead validated =
-                new FileSystemPackInspector().readTree(new PackRoot(PACK, Optional.of(PackLevel.ORG), pack.toString()));
+        TreeRead validated = new FileSystemPackInspector().readTree(new PackRoot(PACK, pack.toString()));
 
         assertThat(validated.readFaults())
                 .extracting(fault -> fault.location().file())
@@ -390,8 +387,7 @@ class MissionTypeBindingTest {
         assertThat(load(pack).violations())
                 .as("the type is refused once, by the file check; the resolution never sees it")
                 .containsExactly(PackElementViolation.wholeFile(FILE, PackCodes.ARTIFACT_SCHEMA_ERROR, reason));
-        TreeRead validated =
-                new FileSystemPackInspector().readTree(new PackRoot(PACK, Optional.of(PackLevel.ORG), pack.toString()));
+        TreeRead validated = new FileSystemPackInspector().readTree(new PackRoot(PACK, pack.toString()));
         assertThat(validated.readFaults())
                 .extracting(fault -> fault.location().file(), Reason::detail)
                 .containsExactly(tuple(FILE, FILE + ": names " + reason));
@@ -568,8 +564,7 @@ class MissionTypeBindingTest {
             Files.writeString(graph, Files.readString(graph).replace(edge, ""));
         }
 
-        TreeRead validated =
-                new FileSystemPackInspector().readTree(new PackRoot(PACK, Optional.of(PackLevel.ORG), pack.toString()));
+        TreeRead validated = new FileSystemPackInspector().readTree(new PackRoot(PACK, pack.toString()));
 
         assertThat(validated.readFaults())
                 .singleElement()
@@ -592,8 +587,7 @@ class MissionTypeBindingTest {
         Path pack = PackFixtures.copyOf(PACK, host);
         Files.delete(pack.resolve(PROMPT));
 
-        TreeRead validated =
-                new FileSystemPackInspector().readTree(new PackRoot(PACK, Optional.of(PackLevel.ORG), pack.toString()));
+        TreeRead validated = new FileSystemPackInspector().readTree(new PackRoot(PACK, pack.toString()));
 
         assertThat(validated.readFaults())
                 .singleElement()

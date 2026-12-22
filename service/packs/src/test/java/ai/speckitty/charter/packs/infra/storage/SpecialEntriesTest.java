@@ -18,7 +18,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
@@ -39,7 +38,7 @@ class SpecialEntriesTest {
     private static final String PACK = "qa";
 
     private static final String DESCRIPTOR =
-            "pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n";
+            "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n";
 
     /** The one wording of a special file's refusal, after its path. */
     private static final String SPECIAL =
@@ -69,7 +68,7 @@ class SpecialEntriesTest {
     }
 
     private static PackRoot root(Path pack) {
-        return new PackRoot(PACK, Optional.empty(), pack.toString());
+        return new PackRoot(PACK, pack.toString());
     }
 
     private static List<Reason> violations(Path pack) {
@@ -139,15 +138,12 @@ class SpecialEntriesTest {
     @Test
     @DisplayName("a special file in place of a step prompt is stated once, at the prompt, not also at the mission type")
     void aSpecialStepPromptIsOneFaultAtThePrompt(@TempDir Path host) throws IOException {
-        Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host.resolve("packs"));
+        Path pack = ExamplePacks.copyOf(ExamplePacks.BASELINE, host.resolve("packs"));
         String prompt = "missions/software-dev/steps/charter.prompt.md";
         fifo(pack.resolve(prompt));
 
         List<Reason> violations = new FileSystemPackInspector()
-                        .read(new PackRoot(ExamplePacks.BUILT_IN, Optional.empty(), pack.toString()))
-                        .rationale()
-                        .details()
-                        .stream()
+                .read(new PackRoot(ExamplePacks.BASELINE, pack.toString())).rationale().details().stream()
                         .filter(reason -> reason.isFailing(Severity.VIOLATION))
                         .toList();
 

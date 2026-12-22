@@ -2,7 +2,6 @@ package ai.speckitty.charter.profiles.application;
 
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.profiles.domain.AgentProfile;
 import ai.speckitty.charter.profiles.domain.AgentProfileIdentifier;
@@ -92,7 +91,6 @@ public final class ProfileFixtures {
         return new EffectiveProfileRead.Facts(
                 urn(urn),
                 new PackIdentifier(pack),
-                PackLevel.ORG,
                 "active",
                 false,
                 "open",

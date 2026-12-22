@@ -125,6 +125,7 @@ class ActivationListingFaultTest {
         configRoot = Files.createTempDirectory("charter-listing-fault");
         Path pack = Files.createDirectories(configRoot.resolve(ConfigRoot.PACKS).resolve("qa"));
         Files.writeString(pack.resolve("pack.yaml"), """
+                schema_version: "2.0"
                 pack_id: 01ARWG13C000000000000000QA
                 pack_version: 1.0.0
                 parent_pack: null
@@ -170,6 +171,7 @@ class ActivationListingFaultTest {
         try (ZipOutputStream zip = new ZipOutputStream(bytes)) {
             zip.putNextEntry(new ZipEntry("pack.yaml"));
             zip.write("""
+                    schema_version: "2.0"
                     pack_id: 01M4P01D5TWB5FKZGNNQG3943R
                     pack_version: 1.0.0
                     parent_pack: null

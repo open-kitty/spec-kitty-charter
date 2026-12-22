@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.packdoctor.Arguments.Help;
 import ai.speckitty.charter.packdoctor.Arguments.Outcome;
 import ai.speckitty.charter.packdoctor.Arguments.Parsed;
@@ -16,7 +15,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -92,7 +90,7 @@ class ArgumentsTest {
             Path a = pack("a");
             Path b = pack("b");
 
-            Outcome outcome = Arguments.parse(new String[] {"remediate", a.toString(), b + ":org=org-b"});
+            Outcome outcome = Arguments.parse(new String[] {"remediate", a.toString(), b + "=org-b"});
 
             assertThat(outcome).isInstanceOf(Remediate.class);
             Parsed validation = ((Remediate) outcome).validation();
@@ -107,7 +105,7 @@ class ArgumentsTest {
         @Test
         void remediateWithNoPackIsAUsageFault() {
             assertThat(fault(Arguments.parse(new String[] {"remediate"})))
-                    .isEqualTo("nothing to remediate: give one or more <dir>[:<level>][=<id>]");
+                    .isEqualTo("nothing to remediate: give one or more <dir>[=<id>]");
         }
 
         @Test
@@ -150,12 +148,10 @@ class ArgumentsTest {
                     .isEqualTo("remediate " + missing + " is not a directory");
             assertThat(fault(Arguments.parse(new String[] {"remediate", "=org-a"})))
                     .isEqualTo("remediate =org-a names no directory: its directory part is empty;"
-                            + " write remediate <dir>[:<level>][=<id>]");
-            assertThat(fault(Arguments.parse(new String[] {"remediate", missing + ":galaxy"})))
-                    .startsWith("unknown level galaxy in remediate " + missing + ":galaxy; the levels are ");
+                            + " write remediate <dir>[=<id>]");
             assertThat(fault(Arguments.parse(new String[] {"remediate", missing + "=Not An Id"})))
                     .startsWith("remediate " + missing + "=Not An Id: Not An Id after the last = is not a pack id")
-                    .contains("write remediate <dir>[:<level>]=<id>")
+                    .contains("write remediate <dir>=<id>")
                     .doesNotContain("--pack");
         }
 
@@ -185,7 +181,7 @@ class ArgumentsTest {
         void theUsageNamesBothCommands() {
             assertThat(Arguments.USAGE)
                     .startsWith("usage: pack-doctor validate (--config-root <dir> | --pack")
-                    .contains("pack-doctor remediate <dir>[:<level>][=<id>] ...");
+                    .contains("pack-doctor remediate <dir>[=<id>] ...");
         }
 
         /** #651: remediate repairs a quoted number too, and the usage says so. */
@@ -207,53 +203,31 @@ class ArgumentsTest {
     class TheHappyPaths {
 
         @Test
-        void aRepeatedPackWithAndWithoutALevel() throws IOException {
+        void aRepeatedPackEachUnderItsDirectorysName() throws IOException {
             Path org = pack("org-pack");
             Path project = pack("project-pack");
 
             Parsed parsed =
-                    parsed(Arguments.validate(new String[] {"--pack", org + ":org", "--pack", project.toString()}));
+                    parsed(Arguments.validate(new String[] {"--pack", org.toString(), "--pack", project.toString()}));
 
             assertThat(parsed.packs())
-                    .extracting(
-                            PackSetEntry::name,
-                            entry -> entry.root().configuredLevel(),
-                            entry -> entry.root().locator())
-                    .containsExactly(
-                            tuple("org-pack", Optional.of(PackLevel.ORG), org.toString()),
-                            tuple("project-pack", Optional.empty(), project.toString()));
+                    .extracting(PackSetEntry::name, entry -> entry.root().locator())
+                    .containsExactly(tuple("org-pack", org.toString()), tuple("project-pack", project.toString()));
             assertThat(parsed.roundTrip()).isFalse();
         }
 
         @Test
-        void everyLevelTokenIsALevel() throws IOException {
+        void aSuffixAfterAColonIsPartOfThePathNotALevel() throws IOException {
+            // The level suffix is retired (ADR-0095): a:org names the directory a:org, which does not exist.
             Path a = pack("a");
-            Path b = pack("b");
-            Path c = pack("c");
 
-            Parsed parsed = parsed(Arguments.validate(
-                    new String[] {"--pack", a + ":built-in", "--pack", b + ":org", "--pack", c + ":project"}));
-
-            assertThat(parsed.packs())
-                    .extracting(entry -> entry.root().configuredLevel().orElseThrow())
-                    .containsExactly(PackLevel.BUILT_IN, PackLevel.ORG, PackLevel.PROJECT);
+            // s2-migration: keep (the suffix is the subject)
+            assertThat(fault(Arguments.validate(new String[] {"--pack", a + ":org"})))
+                    .isEqualTo("--pack " + a + ":org is not a directory");
         }
 
         @Test
-        void theLevelIsTheTextAfterTheLastColonSoAPathWithAColonParses() throws IOException {
-            // A Windows-style path: the drive's colon is not followed by a level, the last one is.
-            Path windows = pack("C:\\packs\\x");
-
-            Parsed parsed = parsed(Arguments.validate(new String[] {"--pack", windows + ":org"}));
-
-            assertThat(parsed.packs()).singleElement().satisfies(entry -> {
-                assertThat(entry.root().locator()).isEqualTo(windows.toString());
-                assertThat(entry.root().configuredLevel()).contains(PackLevel.ORG);
-            });
-        }
-
-        @Test
-        void aPathWithAColonAndNoLevelIsThePathWhole() throws IOException {
+        void aPathWithAColonIsThePathWhole() throws IOException {
             Path colon = pack("with:colon");
 
             Parsed parsed = parsed(Arguments.validate(new String[] {"--pack", colon.toString()}));
@@ -261,26 +235,22 @@ class ArgumentsTest {
             assertThat(parsed.packs()).singleElement().satisfies(entry -> {
                 assertThat(entry.root().locator()).isEqualTo(colon.toString());
                 assertThat(entry.name()).isEqualTo("with:colon");
-                assertThat(entry.root().configuredLevel()).isEmpty();
             });
         }
 
         @Test
-        void aConfigRootGivesItsPacksInNameOrderAtTheirDeclaredLevel() throws IOException {
+        void aConfigRootGivesItsPacksInNameOrder() throws IOException {
             Files.createDirectories(temp.resolve("packs/b"));
             Files.createDirectories(temp.resolve("packs/a"));
 
             Parsed parsed = parsed(Arguments.validate(new String[] {"--config-root", temp.toString(), "--round-trip"}));
 
             assertThat(parsed.packs()).extracting(PackSetEntry::name).containsExactly("a", "b");
-            assertThat(parsed.packs())
-                    .allSatisfy(
-                            entry -> assertThat(entry.root().configuredLevel()).isEmpty());
             assertThat(parsed.roundTrip()).isTrue();
         }
 
         @Test
-        void aValueWhoseWholePathIsADirectoryAndWhosePrefixIsNotIsTheWholePathAtNoLevel() throws IOException {
+        void aValueWhoseWholePathIsADirectoryAndWhosePrefixIsNotIsTheWholePath() throws IOException {
             Path colon = pack("x:org");
 
             Parsed parsed = parsed(Arguments.validate(new String[] {"--pack", colon.toString()}));
@@ -288,33 +258,19 @@ class ArgumentsTest {
             assertThat(parsed.packs()).singleElement().satisfies(entry -> {
                 assertThat(entry.root().locator()).isEqualTo(colon.toString());
                 assertThat(entry.name()).isEqualTo("x:org");
-                assertThat(entry.root().configuredLevel()).isEmpty();
             });
         }
 
         @Test
-        void aValueWhosePrefixIsAFileIsTheWholePathAtNoLevel() throws IOException {
+        void aValueWhosePrefixIsAFileIsTheWholePath() throws IOException {
             Path colon = pack("y:project");
             Files.writeString(temp.resolve("y"), "a file, not a pack\n");
 
             Parsed parsed = parsed(Arguments.validate(new String[] {"--pack", colon.toString()}));
 
-            assertThat(parsed.packs()).singleElement().satisfies(entry -> {
-                assertThat(entry.root().locator()).isEqualTo(colon.toString());
-                assertThat(entry.root().configuredLevel()).isEmpty();
-            });
-        }
-
-        @Test
-        void aWholePathDirectoryTakesALevelOfItsOwn() throws IOException {
-            Path colon = pack("x:org");
-
-            Parsed parsed = parsed(Arguments.validate(new String[] {"--pack", colon + ":project"}));
-
-            assertThat(parsed.packs()).singleElement().satisfies(entry -> {
-                assertThat(entry.root().locator()).isEqualTo(colon.toString());
-                assertThat(entry.root().configuredLevel()).contains(PackLevel.PROJECT);
-            });
+            assertThat(parsed.packs())
+                    .singleElement()
+                    .satisfies(entry -> assertThat(entry.root().locator()).isEqualTo(colon.toString()));
         }
 
         @Test
@@ -332,10 +288,9 @@ class ArgumentsTest {
             Path other = pack("other");
 
             Parsed parsed = parsed(Arguments.validate(
-                    new String[] {"--round-trip", "--pack", plain.toString(), "--", other + ":org"}));
+                    new String[] {"--round-trip", "--pack", plain.toString(), "--", other.toString()}));
 
             assertThat(parsed.packs()).extracting(PackSetEntry::name).containsExactly("plain", "other");
-            assertThat(parsed.packs().get(1).root().configuredLevel()).contains(PackLevel.ORG);
             assertThat(parsed.roundTrip()).isTrue();
         }
 
@@ -364,25 +319,8 @@ class ArgumentsTest {
             Parsed parsed = parsed(Arguments.validate(new String[] {"--pack", misnamed + "=" + ExamplePacks.ORG}));
 
             assertThat(parsed.packs())
-                    .extracting(
-                            PackSetEntry::name,
-                            entry -> entry.root().configuredLevel(),
-                            entry -> entry.root().locator())
-                    .containsExactly(tuple(ExamplePacks.ORG, Optional.empty(), misnamed.toString()));
-        }
-
-        @Test
-        void aLevelThenAnId() throws IOException {
-            Path misnamed = pack("Bad_Name");
-
-            Parsed parsed = parsed(Arguments.validate(new String[] {"--pack", misnamed + ":org=" + ExamplePacks.ORG}));
-
-            assertThat(parsed.packs())
-                    .extracting(
-                            PackSetEntry::name,
-                            entry -> entry.root().configuredLevel(),
-                            entry -> entry.root().locator())
-                    .containsExactly(tuple(ExamplePacks.ORG, Optional.of(PackLevel.ORG), misnamed.toString()));
+                    .extracting(PackSetEntry::name, entry -> entry.root().locator())
+                    .containsExactly(tuple(ExamplePacks.ORG, misnamed.toString()));
         }
 
         @Test
@@ -395,20 +333,6 @@ class ArgumentsTest {
             assertThat(parsed.packs()).singleElement().satisfies(entry -> {
                 assertThat(entry.root().locator()).isEqualTo(equals.toString());
                 assertThat(entry.name()).isEqualTo("a=b");
-                assertThat(entry.root().configuredLevel()).isEmpty();
-            });
-        }
-
-        @Test
-        void aDirectoryWhoseNameHoldsAnEqualsSignTakesALevel() throws IOException {
-            Path equals = pack("a=b");
-
-            Parsed parsed = parsed(Arguments.validate(new String[] {"--pack", equals + ":org"}));
-
-            assertThat(parsed.packs()).singleElement().satisfies(entry -> {
-                assertThat(entry.root().locator()).isEqualTo(equals.toString());
-                assertThat(entry.name()).isEqualTo("a=b");
-                assertThat(entry.root().configuredLevel()).contains(PackLevel.ORG);
             });
         }
 
@@ -428,15 +352,11 @@ class ArgumentsTest {
         void aDirectoryWhoseNameHoldsAnEqualsSignTakesAnIdOfItsOwn() throws IOException {
             Path equals = pack("a=b");
 
-            Parsed parsed =
-                    parsed(Arguments.validate(new String[] {"--pack", equals + ":project=" + ExamplePacks.PROJECT}));
+            Parsed parsed = parsed(Arguments.validate(new String[] {"--pack", equals + "=" + ExamplePacks.PROJECT}));
 
             assertThat(parsed.packs())
-                    .extracting(
-                            PackSetEntry::name,
-                            entry -> entry.root().configuredLevel(),
-                            entry -> entry.root().locator())
-                    .containsExactly(tuple(ExamplePacks.PROJECT, Optional.of(PackLevel.PROJECT), equals.toString()));
+                    .extracting(PackSetEntry::name, entry -> entry.root().locator())
+                    .containsExactly(tuple(ExamplePacks.PROJECT, equals.toString()));
         }
 
         @Test
@@ -499,36 +419,11 @@ class ArgumentsTest {
         }
 
         @Test
-        void anUnknownLevel() throws IOException {
-            Path a = pack("a");
-
-            assertThat(fault(Arguments.validate(new String[] {"--pack", a + ":team"})))
-                    .isEqualTo("unknown level team in --pack " + a + ":team; the levels are built-in, org, project");
-        }
-
-        @Test
         void aMissingPackDirectory() {
             Path missing = temp.resolve("missing");
 
             assertThat(fault(Arguments.validate(new String[] {"--pack", missing.toString()})))
                     .isEqualTo("--pack " + missing + " is not a directory");
-        }
-
-        @Test
-        void aMissingPackDirectoryWithALevelIsNamedAsGiven() {
-            // Neither missing:org nor missing exists: the fault names the value, not only its directory part.
-            Path missing = temp.resolve("missing");
-
-            assertThat(fault(Arguments.validate(new String[] {"--pack", missing + ":org"})))
-                    .isEqualTo("--pack " + missing + ":org is not a directory, and nor is " + missing);
-        }
-
-        @Test
-        void aLevelOnAFileIsNamedAsGiven() throws IOException {
-            Path file = Files.writeString(temp.resolve("pack.yaml"), "name: x\n");
-
-            assertThat(fault(Arguments.validate(new String[] {"--pack", file + ":project"})))
-                    .isEqualTo("--pack " + file + ":project is not a directory, and nor is " + file);
         }
 
         @Test
@@ -575,7 +470,7 @@ class ArgumentsTest {
             Path a = pack("a");
             Path again = pack("x").resolve("..").resolve("a");
 
-            assertThat(fault(Arguments.validate(new String[] {"--pack", a.toString(), "--pack", again + ":org"})))
+            assertThat(fault(Arguments.validate(new String[] {"--pack", a.toString(), "--pack", again.toString()})))
                     .isEqualTo(a + " and " + again + " are the same directory; give each pack once");
         }
 
@@ -603,13 +498,16 @@ class ArgumentsTest {
         }
 
         @Test
-        void aPackValueThatNamesTwoDirectories() throws IOException {
-            Path bare = pack("x");
+        void aPackValueWithAColonNamesThatDirectoryEvenBesideItsPrefix() throws IOException {
+            // Once ambiguous with a level suffix; the suffix is retired, so x:org names only the directory x:org.
+            pack("x");
             Path colon = pack("x:org");
 
-            assertThat(fault(Arguments.validate(new String[] {"--pack", colon.toString()})))
-                    .isEqualTo("--pack " + colon + " is ambiguous: " + colon + " and " + bare
-                            + " are both directories; rename one, or write " + colon + ":<level>");
+            Parsed parsed = parsed(Arguments.validate(new String[] {"--pack", colon.toString()}));
+
+            assertThat(parsed.packs())
+                    .extracting(PackSetEntry::name, entry -> entry.root().locator())
+                    .containsExactly(tuple("x:org", colon.toString()));
         }
 
         @Test
@@ -683,7 +581,7 @@ class ArgumentsTest {
 
             assertThat(fault(Arguments.validate(new String[] {"--pack", dir + "="})))
                     .isEqualTo("--pack " + dir + "=: nothing follows the last =, and " + dir
-                            + "= is not a directory; write --pack <dir>[:<level>]=<id>. "
+                            + "= is not a directory; write --pack <dir>=<id>. "
                             + PackIdentifier.GRAMMAR_DETAIL);
         }
 
@@ -693,25 +591,16 @@ class ArgumentsTest {
 
             assertThat(fault(Arguments.validate(new String[] {"--pack", dir + "=Bad_Id"})))
                     .isEqualTo("--pack " + dir + "=Bad_Id: Bad_Id after the last = is not a pack id, and " + dir
-                            + "=Bad_Id is not a directory; write --pack <dir>[:<level>]=<id>. "
+                            + "=Bad_Id is not a directory; write --pack <dir>=<id>. "
                             + PackIdentifier.GRAMMAR_DETAIL);
-        }
-
-        @Test
-        void anIdBeforeTheLevelIsNoPackId() throws IOException {
-            // The order is <dir>[:<level>][=<id>]: org-base:org is the text after the last =, and is no pack id.
-            Path dir = pack("dir");
-
-            assertThat(fault(Arguments.validate(new String[] {"--pack", dir + "=org-base:org"})))
-                    .startsWith("--pack " + dir + "=org-base:org: org-base:org after the last = is not a pack id");
         }
 
         @Test
         void aMissingDirectoryWithAnId() {
             Path missing = temp.resolve("missing");
 
-            assertThat(fault(Arguments.validate(new String[] {"--pack", missing + ":org=" + ExamplePacks.ORG})))
-                    .isEqualTo("--pack " + missing + ":org is not a directory, and nor is " + missing);
+            assertThat(fault(Arguments.validate(new String[] {"--pack", missing + "=" + ExamplePacks.ORG})))
+                    .isEqualTo("--pack " + missing + " is not a directory");
         }
 
         @Test
@@ -726,32 +615,6 @@ class ArgumentsTest {
                             + " under an id");
         }
 
-        /** PR #608 review MEDIUM-B: an id reading that is itself ambiguous is a usage fault, never an exception. */
-        @Test
-        void aValueWhoseIdReadingIsItselfAmbiguousIsAUsageFault() throws IOException {
-            pack("x");
-            pack("x:org");
-            Path whole = pack("x:org=" + ExamplePacks.ORG);
-            Path rest = temp.resolve("x:org");
-
-            assertThat(fault(Arguments.validate(new String[] {"--pack", whole.toString()})))
-                    .isEqualTo("--pack " + whole + " is ambiguous: it names the directory " + whole
-                            + " under its own name, and " + rest
-                            + " is itself ambiguous; rename one of the directories");
-        }
-
-        @Test
-        void anAmbiguousIdReadingWithALevelKeepsTheLevelInItsSpelling() throws IOException {
-            Path bare = pack("a");
-            Path whole = pack("a:org=b");
-
-            assertThat(fault(Arguments.validate(new String[] {"--pack", whole.toString()})))
-                    .isEqualTo("--pack " + whole + " is ambiguous: it names the directory " + whole
-                            + " under its own name, and the directory " + bare + " under the id b; rename one, write "
-                            + bare + "/:org=b for " + bare + " under the id b, or write " + whole + "=<id> for "
-                            + whole + " under an id");
-        }
-
         /** Each spelling the ambiguity fault offers parses as it says, with both directories present. */
         @Test
         void theSpellingsTheAmbiguityOffersAreUnambiguous() throws IOException {
@@ -760,22 +623,12 @@ class ArgumentsTest {
 
             Parsed idReading = parsed(Arguments.validate(new String[] {"--pack", bare + "/=b"}));
             Parsed wholeReading = parsed(Arguments.validate(new String[] {"--pack", equals + "=" + ExamplePacks.ORG}));
-            Parsed levelled = parsed(Arguments.validate(new String[] {"--pack", bare + "/:org=b"}));
 
-            assertThat(idReading.packs())
-                    .extracting(PackSetEntry::name, entry -> entry.root().configuredLevel())
-                    .containsExactly(tuple("b", Optional.empty()));
+            assertThat(idReading.packs()).extracting(PackSetEntry::name).containsExactly("b");
             assertThat(Path.of(idReading.packs().getFirst().root().locator())).isEqualTo(bare);
             assertThat(wholeReading.packs())
-                    .extracting(
-                            PackSetEntry::name,
-                            entry -> entry.root().configuredLevel(),
-                            entry -> entry.root().locator())
-                    .containsExactly(tuple(ExamplePacks.ORG, Optional.empty(), equals.toString()));
-            assertThat(levelled.packs())
-                    .extracting(PackSetEntry::name, entry -> entry.root().configuredLevel())
-                    .containsExactly(tuple("b", Optional.of(PackLevel.ORG)));
-            assertThat(Path.of(levelled.packs().getFirst().root().locator())).isEqualTo(bare);
+                    .extracting(PackSetEntry::name, entry -> entry.root().locator())
+                    .containsExactly(tuple(ExamplePacks.ORG, equals.toString()));
         }
 
         /** L1: an empty directory part never names the working directory, which the empty path resolves to. */
@@ -783,49 +636,14 @@ class ArgumentsTest {
         void anEmptyDirectoryBeforeTheIdIsRefused() {
             assertThat(fault(Arguments.validate(new String[] {"--pack", "=" + ExamplePacks.ORG})))
                     .isEqualTo("--pack =" + ExamplePacks.ORG
-                            + " names no directory: its directory part is empty; write --pack <dir>[:<level>][=<id>]");
-        }
-
-        @Test
-        void anEmptyDirectoryBeforeTheLevelIsRefused() {
-            assertThat(fault(Arguments.validate(new String[] {"--pack", ":org"})))
-                    .isEqualTo("--pack :org names no directory: its directory part is empty;"
-                            + " write --pack <dir>[:<level>][=<id>]");
-        }
-
-        @Test
-        void anEmptyDirectoryBeforeALevelAndAnIdIsRefused() {
-            assertThat(fault(Arguments.validate(new String[] {"--pack", ":org=" + ExamplePacks.ORG})))
-                    .isEqualTo("--pack :org names no directory: its directory part is empty;"
-                            + " write --pack <dir>[:<level>][=<id>]");
+                            + " names no directory: its directory part is empty; write --pack <dir>[=<id>]");
         }
 
         @Test
         void anEmptyPackValueIsRefused() {
             assertThat(fault(Arguments.validate(new String[] {"--pack", ""})))
-                    .isEqualTo("--pack  names no directory: its directory part is empty;"
-                            + " write --pack <dir>[:<level>][=<id>]");
-        }
-
-        @Test
-        void anIdReadingThatIsItselfAmbiguousIsThatFault() throws IOException {
-            Path bare = pack("x");
-            Path colon = pack("x:org");
-
-            assertThat(fault(Arguments.validate(new String[] {"--pack", colon + "=" + ExamplePacks.ORG})))
-                    .isEqualTo("--pack " + colon + " is ambiguous: " + colon + " and " + bare
-                            + " are both directories; rename one, or write " + colon + ":<level>");
-        }
-
-        @Test
-        void aWholeReadingThatIsAmbiguousIsThatFault() throws IOException {
-            // x=Bad:org and x=Bad are both directories; Bad:org after the = is no pack id.
-            Path bare = pack("x=Bad");
-            Path colon = pack("x=Bad:org");
-
-            assertThat(fault(Arguments.validate(new String[] {"--pack", colon.toString()})))
-                    .isEqualTo("--pack " + colon + " is ambiguous: " + colon + " and " + bare
-                            + " are both directories; rename one, or write " + colon + ":<level>");
+                    .isEqualTo(
+                            "--pack  names no directory: its directory part is empty;" + " write --pack <dir>[=<id>]");
         }
 
         @Test

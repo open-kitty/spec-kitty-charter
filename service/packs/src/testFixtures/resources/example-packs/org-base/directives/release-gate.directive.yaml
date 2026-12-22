@@ -11,9 +11,9 @@ explicit_allowances:
     note: The organisation declares no allowance for the release gate.
     ref: Org handbook, release section
 applicability:
-  - facet: built-in::activity
+  - facet: baseline::activity
     any_of: [implementation, review]
-  - facet: built-in::language
+  - facet: baseline::language
     none_of: [shell]
 considerations:
   importance:

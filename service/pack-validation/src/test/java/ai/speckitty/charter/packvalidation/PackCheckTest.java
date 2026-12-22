@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.tuple;
 
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.validation.Evaluation;
 import ai.speckitty.charter.kernel.validation.Location;
 import ai.speckitty.charter.kernel.validation.Origin;
@@ -27,8 +26,7 @@ import ai.speckitty.charter.packs.domain.StepEnhancementFacts;
 import ai.speckitty.charter.packs.examples.ExamplePacks;
 import ai.speckitty.charter.packs.infra.storage.FileSystemPackInspector;
 import ai.speckitty.charter.packs.infra.storage.ManifestStamps;
-import ai.speckitty.charter.packvalidation.placement.Placement;
-import ai.speckitty.charter.packvalidation.placement.PlacementCodes;
+import ai.speckitty.charter.packs.infra.storage.rules.StorageCodes;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
@@ -45,8 +43,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /**
- * Validate mode, the validation edge (#554, FR-005, S6): it reads the pack once through the port, appends placement's
- * findings to the readout's, and returns them in precedence order with the classified files.
+ * Validate mode, the validation edge (#554, FR-005, S6): it reads the pack once through the port and returns the
+ * readout's findings in precedence order with the classified files.
  */
 class PackCheckTest {
 
@@ -56,12 +54,7 @@ class PackCheckTest {
             "drg/fragment.yaml", new RawGraph("drg/fragment.yaml", RawGraph.Shape.FRAGMENT, List.of(), List.of()));
 
     private static final PackDescriptor DESCRIPTOR = new PackDescriptor(
-            "01ARWG13C00000000000001ABC",
-            "1.0.0",
-            Optional.empty(),
-            "qa",
-            Optional.of(PackLevel.ORG),
-            Optional.empty());
+            "01ARWG13C00000000000001ABC", "1.0.0", Optional.empty(), "qa", Optional.of("org"), Optional.empty());
 
     private static final List<ClassifiedFile> FILES =
             List.of(new ClassifiedFile(PACK_YAML, Optional.of("pack-descriptor"), Optional.empty()));
@@ -82,8 +75,8 @@ class PackCheckTest {
         }
     }
 
-    private static PackRoot root(Optional<PackLevel> level) {
-        return new PackRoot("qa", level, "loc");
+    private static PackRoot root() {
+        return new PackRoot("qa", "loc");
     }
 
     private static PackReadout readout(
@@ -116,7 +109,7 @@ class PackCheckTest {
 
     @Test
     void aCheckReadsTheRootOnceAndAnswersTheReadoutsFindingsWithItsFiles() {
-        PackRoot root = root(Optional.of(PackLevel.ORG));
+        PackRoot root = root();
         Reason repeated = failing(
                 PackCodes.DUPLICATE_STEP_ID,
                 "rx.mission-type.yaml",
@@ -133,8 +126,8 @@ class PackCheckTest {
     }
 
     @Test
-    void placementIsAppendedToTheReadoutsFindingsAndTheWholeIsInPrecedenceOrder() {
-        PackRoot root = root(Optional.of(PackLevel.ORG));
+    void theReadoutsFindingsAreAnsweredInPrecedenceOrderAndNothingIsAdded() {
+        PackRoot root = root();
         Reason tactic = failing(PackCodes.DUPLICATE_ARTIFACT_ID, "tactics/b.tactic.yaml", "", "tactics/b.tactic.yaml");
         Reason descriptor = failing(PackCodes.DRG_SCHEMA_ERROR, PACK_YAML, "/name", "pack.yaml of qa");
         FakeReading reading = new FakeReading(readout(
@@ -146,36 +139,15 @@ class PackCheckTest {
         List<Reason> findings = new PackCheck(reading).validate(root).findings();
 
         assertThat(findings)
-                .as("pack.yaml first, then the pack-wide placement group, then every other file")
-                .extracting(Reason::code)
-                .containsExactly(
-                        PackCodes.DRG_SCHEMA_ERROR,
-                        PlacementCodes.ORG_FRAGMENT_MISSING,
-                        PackCodes.DUPLICATE_ARTIFACT_ID);
-        assertThat(findings.get(1).detail()).isEqualTo("org pack qa has no drg/fragment.yaml");
-        assertThat(findings.get(1).location()).isEqualTo(Location.in(PACK_YAML));
-    }
-
-    @Test
-    void theLevelRulesRunBeforeTheOrgFragmentsWithinThePlacementGroup() {
-        PackRoot root = root(Optional.of(PackLevel.ORG));
-        FakeReading reading = new FakeReading(
-                readout(root, new FileRead.Absent<>(PACK_YAML), new FileRead.Absent<>("drg/fragment.yaml"), List.of()));
-
-        assertThat(new PackCheck(reading).validate(root).findings())
-                .extracting(Reason::code, Reason::detail)
-                .containsExactly(
-                        tuple(
-                                PlacementCodes.PACK_LEVEL_MISSING,
-                                "org pack qa has no pack.yaml; the configured level org is used"),
-                        tuple(PlacementCodes.ORG_FRAGMENT_MISSING, "org pack qa has no drg/fragment.yaml"));
+                .as("pack.yaml first, then every other file; a pack with no fragment is judged on nothing more")
+                .containsExactly(descriptor, tactic);
     }
 
     @Test
     void theVerdictHoldsTheFailingReasonsWarningsIncludedAndNoPassingOne() {
-        PackRoot root = root(Optional.of(PackLevel.ORG));
+        PackRoot root = root();
         ReasonCode notice = new ReasonCode("some_notice", Severity.NOTICE);
-        Reason warning = failing(PackCodes.PROMPT_SLOT_NOT_EMPTY_WARNING, "steps/a.md", "", "steps/a.md: slot");
+        Reason warning = failing(StorageCodes.FILE_NOT_HELD, "steps/a.md", "", "steps/a.md: not held");
         Reason noted = failing(notice, "steps/a.md", "", "noted");
         FakeReading reading = new FakeReading(readout(
                 root,
@@ -187,34 +159,8 @@ class PackCheckTest {
     }
 
     @Test
-    void aBarePathIsJudgedWithoutAConfiguredLevel() {
-        PackRoot bare = root(Optional.empty());
-        FakeReading reading = new FakeReading(
-                readout(bare, new FileRead.Absent<>(PACK_YAML), new FileRead.Absent<>("drg/fragment.yaml"), List.of()));
-
-        assertThat(new PackCheck(reading).validate(bare).findings())
-                .as("no level to compare with, so neither pack_level_missing nor org_fragment_missing")
-                .isEmpty();
-    }
-
-    @Test
     void aReadingIsRequired() {
         assertThatThrownBy(() -> new PackCheck(null)).isInstanceOf(NullPointerException.class);
-    }
-
-    @Test
-    void thePlacementCompositionIsTheLevelRulesThenTheOrgFragments() {
-        PackRoot root = root(Optional.of(PackLevel.PROJECT));
-        PackReadout read = readout(
-                root,
-                new FileRead.Read<>(PACK_YAML, DESCRIPTOR),
-                new FileRead.Absent<>("drg/fragment.yaml"),
-                List.of());
-
-        assertThat(PackCheck.placement().apply(new Placement(read, root.configuredLevel())))
-                .as("a project pack that declares org: the level mismatch; it is no org pack, so no fragment finding")
-                .extracting(Reason::code)
-                .containsExactly(PlacementCodes.PACK_LEVEL_MISMATCH);
     }
 
     // ---- over the one reader -------------------------------------------------------------------------------------
@@ -226,10 +172,7 @@ class PackCheckTest {
     @ParameterizedTest
     @MethodSource("examplePacks")
     void everyExamplePackIsReadInFullAndHasNoViolation(String name) {
-        PackRoot root = new PackRoot(
-                name,
-                Optional.of(ExamplePacks.level(name)),
-                ExamplePacks.pack(name).toString());
+        PackRoot root = new PackRoot(name, ExamplePacks.pack(name).toString());
 
         PackVerdict verdict = new PackCheck(new FileSystemPackInspector()).validate(root);
 
@@ -243,7 +186,7 @@ class PackCheckTest {
         Files.writeString(pack.resolve("tactic.graph.yaml"), "nodes: []\nedges: []\n", StandardCharsets.UTF_8);
 
         List<Reason> findings = new PackCheck(new FileSystemPackInspector())
-                .validate(new PackRoot("qa", Optional.empty(), pack.toString()))
+                .validate(new PackRoot("qa", pack.toString()))
                 .findings();
 
         assertThat(findings)
@@ -270,21 +213,20 @@ class PackCheckTest {
      */
     private static List<Reason> violationsNamed(Path dir, String name) throws IOException {
         Path pack = projectCopiedTo(dir, name);
-        return violations(new PackCheck(new FileSystemPackInspector())
-                .validate(new PackRoot(name, Optional.of(ExamplePacks.level(ExamplePacks.PROJECT)), pack.toString())));
+        return violations(new PackCheck(new FileSystemPackInspector()).validate(new PackRoot(name, pack.toString())));
     }
 
     @Test
     void aCheckUnderAnIdReadsThePackUnderThatIdWhateverTheDirectoryIsCalled() {
-        FakeReading reading = new FakeReading(
-                readout(root(Optional.empty()), new FileRead.Read<>(PACK_YAML, DESCRIPTOR), EMPTY_FRAGMENT, List.of()));
+        FakeReading reading =
+                new FakeReading(readout(root(), new FileRead.Read<>(PACK_YAML, DESCRIPTOR), EMPTY_FRAGMENT, List.of()));
         Path directory = Path.of("packs", "My_Pack");
 
-        new PackCheck(reading).validate(new PackIdentifier("qa"), Optional.empty(), directory);
+        new PackCheck(reading).validate(new PackIdentifier("qa"), directory);
 
         assertThat(reading.roots)
                 .as("#583 D2b: the caller's registered id, not the directory's name")
-                .containsExactly(new PackRoot("qa", Optional.empty(), directory.toString()));
+                .containsExactly(new PackRoot("qa", directory.toString()));
     }
 
     @Test
@@ -292,8 +234,8 @@ class PackCheckTest {
             throws IOException {
         Path pack = projectCopiedTo(dir, "My_Pack");
 
-        PackVerdict verdict = new PackCheck(new FileSystemPackInspector())
-                .validate(new PackIdentifier("my-pack"), Optional.of(ExamplePacks.level(ExamplePacks.PROJECT)), pack);
+        PackVerdict verdict =
+                new PackCheck(new FileSystemPackInspector()).validate(new PackIdentifier("my-pack"), pack);
 
         assertThat(violations(verdict))
                 .as("#583 D2b: assembled under the caller's id, the directory's name is not judged")
@@ -325,8 +267,7 @@ class PackCheckTest {
         Path pack = ExamplePacks.copyOf(ExamplePacks.PROJECT, dir);
         change.accept(pack);
         return new PackCheck(new FileSystemPackInspector())
-                .validate(new PackRoot(
-                        ExamplePacks.PROJECT, Optional.of(ExamplePacks.level(ExamplePacks.PROJECT)), pack.toString()))
+                .validate(new PackRoot(ExamplePacks.PROJECT, pack.toString()))
                 .findings();
     }
 

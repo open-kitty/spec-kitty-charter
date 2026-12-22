@@ -81,7 +81,7 @@ import org.junit.jupiter.params.provider.MethodSource;
         "Every path judges the reference closure alike: validate, load, registration, whole-pack and per-file write")
 class ClosureSymmetryTest {
 
-    private static final String PACK = ExamplePacks.BUILT_IN;
+    private static final String PACK = ExamplePacks.BASELINE;
     private static final PackIdentifier PACK_ID = new PackIdentifier(PACK);
 
     private static final String ASSET = "assets/carrier_lint.py.asset.yaml";
@@ -572,7 +572,7 @@ class ClosureSymmetryTest {
     // ---- the paths -----------------------------------------------------------------------------------------------
 
     private static PackRoot root(Path pack) {
-        return new PackRoot(PACK, Optional.of(ExamplePacks.level(PACK)), pack.toString());
+        return new PackRoot(PACK, pack.toString());
     }
 
     /** Validate mode's closure findings: every {@code artifact_schema_error}, an error. */

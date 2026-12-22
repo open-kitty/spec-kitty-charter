@@ -9,7 +9,6 @@ import static org.mockito.Mockito.when;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.packs.domain.ConfiguredPack;
 import ai.speckitty.charter.packs.domain.PackDescriptorRepository;
@@ -38,10 +37,7 @@ class PackDocumentQueryTest {
     private final PackDescriptorRepository descriptors = mock(PackDescriptorRepository.class);
     private final PackSummaryQuery summaries = new PackSummaryQuery(
             new ConsistentRead(() -> FINGERPRINT),
-            () -> List.of(
-                    new ConfiguredPack(ORG, PackLevel.ORG),
-                    new ConfiguredPack(BARE, PackLevel.PROJECT),
-                    new ConfiguredPack(BUILT_IN, PackLevel.BUILT_IN)),
+            () -> List.of(new ConfiguredPack(ORG), new ConfiguredPack(BARE), new ConfiguredPack(BUILT_IN)),
             descriptors,
             revisions,
             documents,
@@ -144,7 +140,7 @@ class PackDocumentQueryTest {
         when(descriptors.get(BARE)).thenReturn(mock(PackDescriptor.class));
         PackSummaryQuery withDescriptors = new PackSummaryQuery(
                 new ConsistentRead(() -> FINGERPRINT),
-                () -> List.of(new ConfiguredPack(ORG, PackLevel.ORG), new ConfiguredPack(BARE, PackLevel.PROJECT)),
+                () -> List.of(new ConfiguredPack(ORG), new ConfiguredPack(BARE)),
                 descriptors,
                 revisions,
                 documents,

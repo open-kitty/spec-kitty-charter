@@ -33,6 +33,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     Given registration is switched on
     And the archive "v1" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -96,6 +97,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     Given the archive "v2" is a copy of the archive "v1"
     And the archive "v2" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.1.0
       parent_pack: null
@@ -131,6 +133,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     Given the archive "v2" is a copy of the archive "v1"
     And the archive "v2" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.1.0
       parent_pack: null
@@ -188,6 +191,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     And the archive "next-version" is a copy of the archive "same-version"
     And the archive "next-version" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.1
       parent_pack: null
@@ -212,32 +216,31 @@ Feature: Registering a whole pack replaces the pack the service holds
     When I GET "/packs/acme/artifacts/directive/A"
     Then the field at "/directive/title" is "A changed without a new version"
 
-  # bound by: WP16 (US1 AS6, first clause)
-  # ADR-0065 D3 and compose-packs.md: a replace keeps the stored level, so an upload that declares org over a pack stored
-  # at the built-in level is refused 422 validation_failed (the identity check of a replace), not 409, and nothing is
-  # written: GET /info's sourceFingerprint and the stored directive are unchanged.
-  Scenario: An upload that declares org over a pack stored at the built-in level is refused 422, and nothing is written
+  # bound by: WP16 (US1 AS6, first clause), restated by ADR-0095 (design section 14.3, DC-20): a replace kept the stored
+  # level under S1 DC4; with the level retired, the identity check of a replace keeps the pack_id alone, and pack_level
+  # is a free display label passed through as authored. (The unit evidence is
+  # PackRegistrationServiceTest.aReplaceMayChangeTheLabel.)
+  Scenario: A replace may change the pack_level label, and the offering answers the label as authored
     When I PUT "/packs/acme" with the archive "v1"
     And I poll the registration until it ends
     Given the stored pack "acme" has the file "pack.yaml":
       """
-      schema_version: "1.0"
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
       name: acme
       pack_level: built-in
       """
-    When I GET "/info"
-    And I remember the field "sourceFingerprint" of the response body
-    And I PUT "/packs/acme" with the archive "v1"
+    When I GET "/offering"
+    Then the field at "/packs/0/packId" is "acme"
+    And the field at "/packs/0/level" is "built-in"
+    When I PUT "/packs/acme" with the archive "v1"
     And I poll the registration until it ends
-    Then the field at "/state" is "refused"
-    And the field at "/problem/status" is 422
-    And the field at "/problem/code" is "validation_failed"
-    And the field at "/problem/detail" contains "a replace keeps the level"
-    When I GET "/info"
-    Then the field "sourceFingerprint" of the response body is the remembered one
+    Then the field at "/state" is "succeeded"
+    When I GET "/offering"
+    Then the field at "/packs/0/packId" is "acme"
+    And the field at "/packs/0/level" is "org"
     When I GET "/packs/acme/artifacts/directive/A"
     Then the response status is 200
     And the field at "/directive/title" is "A at version 1"
@@ -282,6 +285,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     Given the archive "next-version" is a copy of the archive "v1"
     And the archive "next-version" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.1
       parent_pack: null
@@ -566,6 +570,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     Given the archive "active-charter" is a copy of the archive "v1"
     And the archive "active-charter" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -754,6 +759,7 @@ Feature: Registering a whole pack replaces the pack the service holds
   Scenario Outline: A pack.yaml whose <field> is not PEP 440 is refused <code>, beside the pack that writes it well
     Given the archive "malformed" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: <version>
       parent_pack: null
@@ -876,6 +882,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     Given the archive "escaping" is a copy of the archive "v1"
     And the archive "escaping" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -906,20 +913,23 @@ Feature: Registering a whole pack replaces the pack the service holds
     Then the response status is 404
     And the problem code is "pack_not_found"
 
-  # bound by: WP16 (US1 AS7: a changed level or pack_id is refused, then the same identity is accepted)
-  Scenario Outline: A replace may not change the level or the pack_id of the stored pack
+  # bound by: WP16 (US1 AS7: a changed pack_id is refused, then the same identity is accepted). The level row is retired
+  # with the level (ADR-0095): the scenario above shows a changed label is accepted.
+  Scenario: A replace may not change the pack_id of the stored pack
     Given the archive "changed" is a copy of the archive "v1"
     And the archive "changed" holds the file "pack.yaml":
       """
-      pack_id: <pack_id>
+      schema_version: "2.0"
+      pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 2.0.0
       parent_pack: null
       name: acme
-      pack_level: <level>
+      pack_level: org
       """
     And the archive "same-identity" is a copy of the archive "changed"
     And the archive "same-identity" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 2.0.0
       parent_pack: null
@@ -940,17 +950,13 @@ Feature: Registering a whole pack replaces the pack the service holds
     Then the field at "/state" is "succeeded"
     And the field at "/result/outcome" is "replaced"
 
-    Examples: a change of the level, and of the pack_id
-      | pack_id                    | level   |
-      | 01M4P01D5TWB5FKZGNNQG3943R | project |
-      | 01M4P01D5TWB5FKZGNNQG3943S | org     |
-
   # A pack is a pack: the level a pack declares refuses no registration (Mission
   # built-in-pack-registers-ordinarily-01MACS5A, superseding ADR-0065 D3's first sentence).
   Scenario: A pack that declares pack_level built-in is created as any pack
     Given the archive "built-in" is a copy of the archive "v1"
     And the archive "built-in" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -976,6 +982,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     Given the archive "v2" is a copy of the archive "v1"
     And the archive "v2" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 2.0.0
       parent_pack: null
@@ -985,6 +992,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     And the archive "twin" is a copy of the archive "v1"
     And the archive "twin" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1286,6 +1294,7 @@ Feature: Registering a whole pack replaces the pack the service holds
   Scenario: A registration that leaves a closure unable to compose is refused naming the packs
     Given the archive "dependent" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943P
       pack_version: 1.0.0
       parent_pack: null
@@ -1298,6 +1307,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     And the archive "acme-two" is a copy of the archive "v1"
     And the archive "acme-two" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 2.0.0
       parent_pack: null
@@ -1307,6 +1317,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     And the archive "acme-minor" is a copy of the archive "v1"
     And the archive "acme-minor" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.5.0
       parent_pack: null
@@ -1335,8 +1346,9 @@ Feature: Registering a whole pack replaces the pack the service holds
   # The lock is a built-in one, as US1 AS8 says, and the refusal names both packs: the pack that breaks the rule
   # first, then the pack that holds the lock.
   Scenario: An overrides edge onto a locked artifact is refused, and onto an open one is accepted
-    Given the built-in pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943W
       pack_version: 1.0.0
       parent_pack: null
@@ -1344,13 +1356,13 @@ Feature: Registering a whole pack replaces the pack the service holds
       pack_level: built-in
       mutability_policy: policy.yaml
       """
-    And the built-in pack "main" with the file "policy.yaml":
+    And the pack "main" with the file "policy.yaml":
       """
       schema_version: 1
       artifacts:
         directive:LK: locked
       """
-    And the built-in pack "main" with the file "directives/LK.directive.yaml":
+    And the pack "main" with the file "directives/LK.directive.yaml":
       """
       schema_version: '1.0'
       id: LK
@@ -1358,7 +1370,7 @@ Feature: Registering a whole pack replaces the pack the service holds
       intent: The directive main locks
       enforcement: required
       """
-    And the built-in pack "main" with the file "directives/OP.directive.yaml":
+    And the pack "main" with the file "directives/OP.directive.yaml":
       """
       schema_version: '1.0'
       id: OP
@@ -1369,6 +1381,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     And the archive "over-locked" is a copy of the archive "v1"
     And the archive "over-locked" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: 01M4P01D5TWB5FKZGNNQG3943W
@@ -1451,6 +1464,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     Given the archive "fallback" is a copy of the archive "v1"
     And the archive "fallback" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1478,6 +1492,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     And the archive "sound" is a copy of the archive "fallback"
     And the archive "sound" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1573,6 +1588,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     Given the archive "pinned" is a copy of the archive "v1"
     And the archive "pinned" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1633,6 +1649,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     Given the archive "acme-pinned" is a copy of the archive "v1"
     And the archive "acme-pinned" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1657,6 +1674,7 @@ Feature: Registering a whole pack replaces the pack the service holds
       """
     And the archive "derived" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943P
       pack_version: 1.0.0
       parent_pack: null
@@ -1814,6 +1832,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     Given the archive "acme-open" is a copy of the archive "v1"
     And the archive "acme-open" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1829,6 +1848,7 @@ Feature: Registering a whole pack replaces the pack the service holds
       """
     And the archive "derived" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943P
       pack_version: 1.0.0
       parent_pack: null
@@ -1897,6 +1917,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     And the archive "stamped" is a copy of the archive "v1"
     And the archive "stamped" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.1.0
       parent_pack: null
@@ -2042,6 +2063,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     And the archive "no-floor" is a copy of the archive "floor"
     And the archive "no-floor" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.1.0
       parent_pack: null

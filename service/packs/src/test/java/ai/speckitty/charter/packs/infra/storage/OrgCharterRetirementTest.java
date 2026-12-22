@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RefusalViolation;
 import ai.speckitty.charter.kernel.validation.Reason;
@@ -18,7 +17,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -58,8 +56,7 @@ class OrgCharterRetirementTest {
         @Test
         @DisplayName("validate mode: a retired finding naming the file and why")
         void validateModeRefusesIt() {
-            TreeRead contents = new FileSystemPackInspector()
-                    .readTree(new PackRoot(name(), Optional.of(PackLevel.ORG), pack.toString()));
+            TreeRead contents = new FileSystemPackInspector().readTree(new PackRoot(name(), pack.toString()));
 
             assertThat(contents.readFaults())
                     .extracting(fault -> fault.location().file())
@@ -132,7 +129,7 @@ class OrgCharterRetirementTest {
         @DisplayName(
                 "validate mode: a pack_unreadable finding naming the key as one the closed descriptor does not declare")
         void validateModeNamesTheKey() {
-            PackRoot root = new PackRoot(name(), Optional.of(PackLevel.ORG), pack.toString());
+            PackRoot root = new PackRoot(name(), pack.toString());
 
             List<Reason> findings =
                     new PackCheck(new FileSystemPackInspector()).validate(root).findings();

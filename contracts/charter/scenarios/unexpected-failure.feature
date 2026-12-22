@@ -11,15 +11,16 @@ Feature: An unexpected failure is refused with internal_error on every operation
 
   Background:
     Given registration is switched on
-    And the org pack "qa" with the file "pack.yaml":
+    And the pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
       pack_version: 1.0.0
       parent_pack: null
       name: qa
       pack_level: org
       """
-    And the org pack "qa" with the file "directives/D.directive.yaml":
+    And the pack "qa" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -27,7 +28,7 @@ Feature: An unexpected failure is refused with internal_error on every operation
       intent: The directive the operations name
       enforcement: required
       """
-    And the org pack "qa" with the file "directives/E.directive.yaml":
+    And the pack "qa" with the file "directives/E.directive.yaml":
       """
       schema_version: '1.0'
       id: E
@@ -35,7 +36,7 @@ Feature: An unexpected failure is refused with internal_error on every operation
       intent: The directive D requires
       enforcement: required
       """
-    And the org pack "qa" with the file "tactics/x.tactic.yaml":
+    And the pack "qa" with the file "tactics/x.tactic.yaml":
       """
       schema_version: '1.0'
       id: x
@@ -43,7 +44,7 @@ Feature: An unexpected failure is refused with internal_error on every operation
       steps:
         - title: Only step
       """
-    And the org pack "qa" with the file "presets/team.yaml":
+    And the pack "qa" with the file "presets/team.yaml":
       """
       schema_version: '1.0'
       id: team

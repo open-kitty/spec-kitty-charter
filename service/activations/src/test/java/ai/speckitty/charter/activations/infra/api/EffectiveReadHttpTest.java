@@ -25,7 +25,6 @@ import ai.speckitty.charter.activations.domain.Revision;
 import ai.speckitty.charter.activations.infra.storage.InMemoryActivationRepository;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.kernel.transport.EntityTags;
@@ -92,11 +91,11 @@ class EffectiveReadHttpTest {
     private static MergedSnapshot merged() {
         Map<ArtifactRef, MergedSnapshot.Winner> winners = new LinkedHashMap<>();
         for (ArtifactRef ref : List.of(A, B, C)) {
-            winners.put(ref, new MergedSnapshot.Winner("fixture", PackLevel.ORG, Policy.OPEN, Optional.empty()));
+            winners.put(ref, new MergedSnapshot.Winner("fixture", Policy.OPEN, Optional.empty()));
         }
         MergedSnapshot.Edge suggests =
                 new MergedSnapshot.Edge(A, B, RelationType.SUGGESTS, Optional.of("when"), Optional.of("why"));
-        return new MergedSnapshot(winners, List.of(suggests), List.of());
+        return new MergedSnapshot(winners, List.of(suggests), List.of(), Map.of());
     }
 
     private static InForceAnswer answer() {

@@ -22,7 +22,6 @@ import ai.speckitty.charter.api.model.EffectiveArtifactRead;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.web.ArtifactBodies;
 import java.util.List;
 import java.util.Map;
@@ -108,7 +107,6 @@ class EffectiveArtifactMapperTest {
         return new EffectiveArtifact(
                 new ArtifactRef(kind, id),
                 pack,
-                PackLevel.PROJECT,
                 State.INACTIVE,
                 true,
                 satisfiedBy,
@@ -130,7 +128,6 @@ class EffectiveArtifactMapperTest {
         assertThat(wire.getKind()).isEqualTo(EffectiveArtifactRead.KindEnum.TACTIC);
         assertThat(wire.getArtifactId()).isEqualTo("t");
         assertThat(wire.getPackId()).isEqualTo("proj");
-        assertThat(wire.getLevel()).isEqualTo(EffectiveArtifactRead.LevelEnum.PROJECT);
         assertThat(wire.getState()).isEqualTo(EffectiveArtifactRead.StateEnum.INACTIVE);
         assertThat(wire.getRequired()).isTrue();
         assertThat(wire.getPolicy()).isEqualTo(EffectiveArtifactRead.PolicyEnum.LOCKED);

@@ -22,7 +22,6 @@ import ai.speckitty.charter.artifacts.application.GlossaryView;
 import ai.speckitty.charter.artifacts.application.VocabularyReads;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.web.DeferredETag;
 import ai.speckitty.charter.web.RefusalHandler;
@@ -60,8 +59,8 @@ class VocabularyControllerTest {
     private static final PackIdentifier PROJ = new PackIdentifier("proj");
     private static final PackIdentifier CORE = new PackIdentifier("core");
     private static final Scope SCOPE = new Scope("a-1", REVISION, CLOSURE, FINGERPRINT);
-    private static final Held KITTY = new Held("spec-kitty-core", PROJ, PackLevel.PROJECT, "open");
-    private static final Held QA = new Held("qa", CORE, PackLevel.BUILT_IN, "open");
+    private static final Held KITTY = new Held("spec-kitty-core", PROJ, "open");
+    private static final Held QA = new Held("qa", CORE, "open");
 
     private static final GlossaryView KITTY_COPY = new GlossaryView(
             "spec-kitty-core",
@@ -153,13 +152,13 @@ class VocabularyControllerTest {
                           "terms": [
                             {"urn": "term:qa/flaky-test", "contextId": "qa", "id": "flaky-test",
                              "name": "flaky test", "definition": "A test that passes and fails on the same code.",
-                             "status": "active", "avoid": ["epic"], "packId": "core", "level": "built-in",
+                             "status": "active", "avoid": ["epic"], "packId": "core",
                              "_links": {
                                "effective-term": {"href": "/api/v1/activations/a-1/artifacts/glossary/qa/terms/flaky-test"},
                                "effective-glossary": {"href": "/api/v1/activations/a-1/artifacts/glossary/qa"}}},
                             {"urn": "term:spec-kitty-core/lane", "contextId": "spec-kitty-core", "id": "lane",
                              "name": "lane", "definition": "The old name of a worktree.", "status": "deprecated",
-                             "avoid": ["track"], "packId": "proj", "level": "project",
+                             "avoid": ["track"], "packId": "proj",
                              "_links": {
                                "effective-term": {
                                  "href": "/api/v1/activations/a-1/artifacts/glossary/spec-kitty-core/terms/lane"},
@@ -168,7 +167,7 @@ class VocabularyControllerTest {
                             {"urn": "term:spec-kitty-core/mission", "contextId": "spec-kitty-core", "id": "mission",
                              "name": "mission", "definition": "A unit of planned work.", "status": "active",
                              "examples": ["Each mission has one spec."], "aliases": ["feature"], "avoid": ["epic"],
-                             "seeAlso": ["term:spec-kitty-core/lane"], "packId": "proj", "level": "project",
+                             "seeAlso": ["term:spec-kitty-core/lane"], "packId": "proj",
                              "_links": {
                                "effective-term": {
                                  "href": "/api/v1/activations/a-1/artifacts/glossary/spec-kitty-core/terms/mission"},

@@ -26,6 +26,7 @@ Feature: An overrides edge comes from an activatable artifact
     Given registration is switched on
     And the archive "obase" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000QB
       pack_version: 1.0.0
       parent_pack: null
@@ -42,6 +43,7 @@ Feature: An overrides edge comes from an activatable artifact
       """
     And the archive "ovr" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000QV
       pack_version: 1.0.0
       parent_pack: null
@@ -171,15 +173,16 @@ Feature: An overrides edge comes from an activatable artifact
   # FR-014 on the relationship write: validation_failed with the violation at /from, and nothing written. The read of
   # the pack keeps its ETag.
   Scenario: putPackRelationship of an overrides edge from a template is refused and nothing is written
-    Given the org pack "pbase" with the file "pack.yaml":
+    Given the pack "pbase" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PB
       pack_version: 1.0.0
       parent_pack: null
       name: pbase
       pack_level: org
       """
-    And the org pack "pbase" with the file "directives/P.directive.yaml":
+    And the pack "pbase" with the file "directives/P.directive.yaml":
       """
       schema_version: '1.0'
       id: P
@@ -187,8 +190,9 @@ Feature: An overrides edge comes from an activatable artifact
       intent: P
       enforcement: required
       """
-    And the org pack "povr" with the file "pack.yaml":
+    And the pack "povr" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PV
       pack_version: 1.0.0
       parent_pack: null
@@ -198,7 +202,7 @@ Feature: An overrides edge comes from an activatable artifact
       - pack_id: 01M6ZRYK0000000000000000PB
         range: '>=1.0'
       """
-    And the org pack "povr" with the file "directives/F.directive.yaml":
+    And the pack "povr" with the file "directives/F.directive.yaml":
       """
       schema_version: '1.0'
       id: F
@@ -206,7 +210,7 @@ Feature: An overrides edge comes from an activatable artifact
       intent: F
       enforcement: required
       """
-    And the org pack "povr" with the file "templates/t.md":
+    And the pack "povr" with the file "templates/t.md":
       """
       # A template
       """
@@ -229,15 +233,16 @@ Feature: An overrides edge comes from an activatable artifact
 
   # The twin of the relationship refusal: the same edge from the directive is registered.
   Scenario: putPackRelationship of the same overrides edge from a directive is registered
-    Given the org pack "pbase" with the file "pack.yaml":
+    Given the pack "pbase" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PB
       pack_version: 1.0.0
       parent_pack: null
       name: pbase
       pack_level: org
       """
-    And the org pack "pbase" with the file "directives/P.directive.yaml":
+    And the pack "pbase" with the file "directives/P.directive.yaml":
       """
       schema_version: '1.0'
       id: P
@@ -245,8 +250,9 @@ Feature: An overrides edge comes from an activatable artifact
       intent: P
       enforcement: required
       """
-    And the org pack "povr" with the file "pack.yaml":
+    And the pack "povr" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PV
       pack_version: 1.0.0
       parent_pack: null
@@ -256,7 +262,7 @@ Feature: An overrides edge comes from an activatable artifact
       - pack_id: 01M6ZRYK0000000000000000PB
         range: '>=1.0'
       """
-    And the org pack "povr" with the file "directives/F.directive.yaml":
+    And the pack "povr" with the file "directives/F.directive.yaml":
       """
       schema_version: '1.0'
       id: F
@@ -264,7 +270,7 @@ Feature: An overrides edge comes from an activatable artifact
       intent: F
       enforcement: required
       """
-    And the org pack "povr" with the file "templates/t.md":
+    And the pack "povr" with the file "templates/t.md":
       """
       # A template
       """
@@ -283,15 +289,16 @@ Feature: An overrides edge comes from an activatable artifact
   # FR-014 on a composing read: a stored pack that holds the edge, planted below the service, is unreadable and the
   # refusal names the graph document.
   Scenario: A closure holding a pack with an overrides edge from a template is unreadable and names the graph document
-    Given the org pack "pbase" with the file "pack.yaml":
+    Given the pack "pbase" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PB
       pack_version: 1.0.0
       parent_pack: null
       name: pbase
       pack_level: org
       """
-    And the org pack "pbase" with the file "directives/P.directive.yaml":
+    And the pack "pbase" with the file "directives/P.directive.yaml":
       """
       schema_version: '1.0'
       id: P
@@ -299,8 +306,9 @@ Feature: An overrides edge comes from an activatable artifact
       intent: P
       enforcement: required
       """
-    And the org pack "povr" with the file "pack.yaml":
+    And the pack "povr" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PV
       pack_version: 1.0.0
       parent_pack: null
@@ -310,7 +318,7 @@ Feature: An overrides edge comes from an activatable artifact
       - pack_id: 01M6ZRYK0000000000000000PB
         range: '>=1.0'
       """
-    And the org pack "povr" with the file "directives/F.directive.yaml":
+    And the pack "povr" with the file "directives/F.directive.yaml":
       """
       schema_version: '1.0'
       id: F
@@ -318,11 +326,11 @@ Feature: An overrides edge comes from an activatable artifact
       intent: F
       enforcement: required
       """
-    And the org pack "povr" with the file "templates/t.md":
+    And the pack "povr" with the file "templates/t.md":
       """
       # A template
       """
-    And the org pack "povr" with the file "overrides.graph.yaml":
+    And the pack "povr" with the file "overrides.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -339,15 +347,16 @@ Feature: An overrides edge comes from an activatable artifact
 
   # The 200 beside the 500 above: the closure differs only in the source of the edge.
   Scenario: The positive control: the same closure with the overrides edge from the directive is read
-    Given the org pack "pbase" with the file "pack.yaml":
+    Given the pack "pbase" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PB
       pack_version: 1.0.0
       parent_pack: null
       name: pbase
       pack_level: org
       """
-    And the org pack "pbase" with the file "directives/P.directive.yaml":
+    And the pack "pbase" with the file "directives/P.directive.yaml":
       """
       schema_version: '1.0'
       id: P
@@ -355,8 +364,9 @@ Feature: An overrides edge comes from an activatable artifact
       intent: P
       enforcement: required
       """
-    And the org pack "povr" with the file "pack.yaml":
+    And the pack "povr" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PV
       pack_version: 1.0.0
       parent_pack: null
@@ -366,7 +376,7 @@ Feature: An overrides edge comes from an activatable artifact
       - pack_id: 01M6ZRYK0000000000000000PB
         range: '>=1.0'
       """
-    And the org pack "povr" with the file "directives/F.directive.yaml":
+    And the pack "povr" with the file "directives/F.directive.yaml":
       """
       schema_version: '1.0'
       id: F
@@ -374,11 +384,11 @@ Feature: An overrides edge comes from an activatable artifact
       intent: F
       enforcement: required
       """
-    And the org pack "povr" with the file "templates/t.md":
+    And the pack "povr" with the file "templates/t.md":
       """
       # A template
       """
-    And the org pack "povr" with the file "overrides.graph.yaml":
+    And the pack "povr" with the file "overrides.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC

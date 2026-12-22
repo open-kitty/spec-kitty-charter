@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.kernel.domain.Relationship;
 import ai.speckitty.charter.kernel.domain.Urn;
@@ -596,21 +595,21 @@ class GovernanceWalkTest {
     /**
      * The pack-scoped read lists a {@code term:} vocabulary target of the profile (operator ruling of 2026-11-14): held
      * while the winning copy of its glossary context holds the term, and listed not held, with nothing below it, when
-     * the winning copy does not (a later level's copy of {@code g} without {@code mission} replaces the copy that had it).
+     * the winning copy does not (a replacing copy of {@code g} without {@code mission} replaces the copy that had it).
      */
     @Test
     void aTermTheProfilesVocabularyNamesIsListedHeldOnlyWhileTheWinningCopyOfItsContextHoldsIt() {
         Closure closure = new Closure()
                 .glossaryHolder(
                         "org",
-                        ai.speckitty.charter.kernel.domain.PackLevel.ORG,
                         List.of(P, "glossary_context:g"),
                         List.of("term:g/lane", "term:g/mission"),
                         edge(P, RelationType.VOCABULARY, "term:g/lane"),
                         edge(P, RelationType.VOCABULARY, "term:g/mission"))
-                .glossaryHolder(
+                .replacingGlossary(
                         "project",
-                        ai.speckitty.charter.kernel.domain.PackLevel.PROJECT,
+                        "org",
+                        List.of("glossary_context:g"),
                         List.of("glossary_context:g"),
                         List.of("term:g/lane"));
 
@@ -721,10 +720,7 @@ class GovernanceWalkTest {
         PackIdentifier builtIn = new PackIdentifier("built-in");
 
         ProfileGovernance.Governance governance = ProfileGovernance.Governance.of(
-                result,
-                held -> held.equals(urn(R))
-                        ? Optional.empty()
-                        : Optional.of(new ClosureView.Holder(builtIn, PackLevel.BUILT_IN)));
+                result, held -> held.equals(urn(R)) ? Optional.empty() : Optional.of(new ClosureView.Holder(builtIn)));
 
         assertThat(governance.lineage())
                 .extracting(

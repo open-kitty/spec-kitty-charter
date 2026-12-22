@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ai.speckitty.charter.api.model.PackRegistration;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.packs.application.PackRegistrationService.Outcome;
 import ai.speckitty.charter.packs.application.PackRegistrationService.RegistrationOutcome;
 import ai.speckitty.charter.packs.application.PackRegistrationService.Replaced;
@@ -68,7 +67,7 @@ class PackRegistrationMapperStateTest {
                         "1.1.0",
                         Optional.empty(),
                         "acme",
-                        Optional.of(PackLevel.ORG),
+                        Optional.of("org"),
                         Optional.empty()),
                 STORED,
                 new ImpactCheck.Notices(List.of(), List.of(), List.of(), List.of()),

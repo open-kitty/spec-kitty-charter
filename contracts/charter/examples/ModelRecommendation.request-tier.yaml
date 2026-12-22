@@ -6,7 +6,6 @@ value:
   catalog:
     id: default
     packId: org-base
-    level: org
   objective: balanced
   tierConstraint: medium
   modelTier:

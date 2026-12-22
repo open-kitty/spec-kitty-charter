@@ -17,7 +17,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.kernel.validation.Location;
 import ai.speckitty.charter.kernel.validation.Reason;
@@ -550,7 +549,7 @@ class FragmentRulesTest {
     /** The facts of the pack {@code qa}, read in full, with these step enhancement facts and the fragment given. */
     private static PackContents contents(PackFixture pack, FileRead<RawGraph> fragment) {
         return new PackContents(
-                new PackRoot("qa", Optional.of(PackLevel.ORG), "loc"),
+                new PackRoot("qa", "loc"),
                 new FileRead.Absent<>("pack.yaml"),
                 List.of(),
                 fragment,

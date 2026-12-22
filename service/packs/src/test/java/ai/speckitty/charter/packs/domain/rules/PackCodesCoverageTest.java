@@ -7,7 +7,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.validation.Reason;
@@ -57,8 +56,7 @@ import org.junit.jupiter.params.provider.MethodSource;
  * CompositionRules.closure()} refuses with it, and a passing twin. The fixtures are the planted and example packs
  * ({@link PlantedFixtures}), then a few small packs written here for the codes no plant reaches (a new plant would add
  * golden rows), and one hand-written fact for the aggregate's breach, which no read reaches. A code with no failing or
- * no passing fixture fails its case, naming the code. The {@code PlacementCodes} constants are enumerated beside their
- * subject, in {@code :pack-validation}'s {@code PlacementCodesCoverageTest} (ADR-0062).
+ * no passing fixture fails its case, naming the code.
  */
 @DisplayName("every pack code has a failing and a passing fixture (#554, NFR-005)")
 class PackCodesCoverageTest {
@@ -76,7 +74,7 @@ class PackCodesCoverageTest {
     }
 
     private static final String DESCRIPTOR =
-            "pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n";
+            "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n";
 
     /** A change written onto a pack directory. */
     @FunctionalInterface
@@ -108,21 +106,14 @@ class PackCodesCoverageTest {
         return all;
     }
 
-    /** The prompt slot codes, each beside the descriptor version that gates it. */
+    /** The prompt slot codes. */
     private static List<Written> promptPacks() {
         return List.of(
                 bare(
                         "prompt_slot_malformed",
                         PackCodes.PROMPT_SLOT_MALFORMED,
                         pack -> promptOf(pack, "# Plan\n\n<!-- spdd:reasons-block:start -->\n")),
-                bare("prompt_slot_not_empty (violation, schema_version 1.0)", PackCodes.PROMPT_SLOT_NOT_EMPTY, pack -> {
-                    write(pack, "pack.yaml", DESCRIPTOR + "schema_version: '1.0'\n");
-                    promptOf(pack, FILLED);
-                }),
-                bare(
-                        "prompt_slot_not_empty (warning, unversioned)",
-                        PackCodes.PROMPT_SLOT_NOT_EMPTY_WARNING,
-                        pack -> promptOf(pack, FILLED)));
+                bare("prompt_slot_not_empty", PackCodes.PROMPT_SLOT_NOT_EMPTY, pack -> promptOf(pack, FILLED)));
     }
 
     /** The prompt fragment and the graph's endpoint codes. */
@@ -352,7 +343,7 @@ class PackCodesCoverageTest {
         return new Judged(
                 "written/pack_id_invalid",
                 Optional.of(StorageCodes.PACK_ID_INVALID),
-                StorageRulesets.verdict(TreeReads.of(new PackRoot("My_Pack", Optional.empty(), dir.toString())))
+                StorageRulesets.verdict(TreeReads.of(new PackRoot("My_Pack", dir.toString())))
                         .details());
     }
 
@@ -416,7 +407,7 @@ class PackCodesCoverageTest {
                 judged.add(new Judged(
                         "written/" + pack.name(),
                         Optional.of(pack.code()),
-                        StorageRulesets.verdict(TreeReads.of(new PackRoot(name, Optional.empty(), dir.toString())))
+                        StorageRulesets.verdict(TreeReads.of(new PackRoot(name, dir.toString())))
                                 .details()));
             }
             judged.add(packIdInvalid(scratch.resolve(Integer.toString(n))));
@@ -526,40 +517,33 @@ class PackCodesCoverageTest {
     private static final Map<ReasonCode, ClosureFixture> CLOSURE_FIXTURES = closureFixtures();
 
     private static Map<ReasonCode, ClosureFixture> closureFixtures() {
-        PackUnderResolution base = pack(ordered("BASE"), "base", PackLevel.BUILT_IN, List.of());
-        PackUnderResolution org = pack(ordered("ORG"), "org", PackLevel.ORG, List.of());
+        PackUnderResolution base = pack(ordered("BASE"), "base", List.of());
+        PackUnderResolution org = pack(ordered("ORG"), "org", List.of());
         Map<ReasonCode, ClosureFixture> fixtures = new LinkedHashMap<>();
         fixtures.put(
                 code(RefusalCode.PACK_DEPENDENCY_CYCLE),
                 new ClosureFixture(
                         List.of(
-                                pack(ordered("AAA"), "a", PackLevel.ORG, depends(ordered("BBB"), ">=1.0")),
-                                pack(ordered("BBB"), "b", PackLevel.ORG, depends(ordered("AAA"), ">=1.0"))),
+                                pack(ordered("AAA"), "a", depends(ordered("BBB"), ">=1.0")),
+                                pack(ordered("BBB"), "b", depends(ordered("AAA"), ">=1.0"))),
                         List.of(
-                                pack(ordered("AAA"), "a", PackLevel.ORG, depends(ordered("BBB"), ">=1.0")),
-                                pack(ordered("BBB"), "b", PackLevel.ORG, List.of()))));
+                                pack(ordered("AAA"), "a", depends(ordered("BBB"), ">=1.0")),
+                                pack(ordered("BBB"), "b", List.of()))));
         fixtures.put(
                 code(RefusalCode.PACK_DEPENDENCY_UNKNOWN),
                 new ClosureFixture(
-                        List.of(pack(ordered("DEP"), "dep", PackLevel.ORG, depends(ordered("GONE"), ">=1.0"))),
-                        List.of(pack(ordered("DEP"), "dep", PackLevel.ORG, depends(ordered("BASE"), ">=1.0")), base)));
+                        List.of(pack(ordered("DEP"), "dep", depends(ordered("GONE"), ">=1.0"))),
+                        List.of(pack(ordered("DEP"), "dep", depends(ordered("BASE"), ">=1.0")), base)));
         fixtures.put(
                 code(RefusalCode.PACK_DEPENDENCY_OUT_OF_RANGE),
                 new ClosureFixture(
-                        List.of(pack(ordered("DEP"), "dep", PackLevel.ORG, depends(ordered("BASE"), ">=2.0")), base),
-                        List.of(pack(ordered("DEP"), "dep", PackLevel.ORG, depends(ordered("BASE"), ">=1.0")), base)));
+                        List.of(pack(ordered("DEP"), "dep", depends(ordered("BASE"), ">=2.0")), base),
+                        List.of(pack(ordered("DEP"), "dep", depends(ordered("BASE"), ">=1.0")), base)));
         fixtures.put(
                 code(RefusalCode.PACK_PARENT_UNRESOLVED),
                 new ClosureFixture(
-                        List.of(extending(ordered("KID"), "kid", PackLevel.ORG, ordered("GONE"))),
-                        List.of(extending(ordered("KID"), "kid", PackLevel.ORG, ordered("BASE")), base)));
-        fixtures.put(
-                code(RefusalCode.PACK_LEVEL_VIOLATION),
-                new ClosureFixture(
-                        List.of(pack(ordered("DEP"), "dep", PackLevel.BUILT_IN, depends(ordered("ORG"), ">=1.0")), org),
-                        List.of(
-                                pack(ordered("DEP"), "dep", PackLevel.PROJECT, depends(ordered("ORG"), ">=1.0")),
-                                org)));
+                        List.of(extending(ordered("KID"), "kid", ordered("GONE"))),
+                        List.of(extending(ordered("KID"), "kid", ordered("BASE")), base)));
         fixtures.putAll(identityFixtures(org));
         fixtures.putAll(presetFixtures(base));
         return fixtures;
@@ -571,34 +555,36 @@ class PackCodesCoverageTest {
         fixtures.put(
                 code(RefusalCode.PACK_NAME_CONFLICT),
                 new ClosureFixture(
-                        List.of(org, pack(ordered("TWO"), "org", PackLevel.ORG, List.of())),
-                        List.of(org, pack(ordered("TWO"), "two", PackLevel.ORG, List.of()))));
+                        List.of(org, pack(ordered("TWO"), "org", List.of())),
+                        List.of(org, pack(ordered("TWO"), "two", List.of()))));
         fixtures.put(
                 code(RefusalCode.PACK_DUPLICATE_ID),
                 new ClosureFixture(
                         List.of(
                                 org,
                                 new PackUnderResolution(
-                                        configured("twin", PackLevel.ORG),
-                                        descriptor(ordered("ORG"), "twin", PackLevel.ORG, List.of()))),
+                                        configured("twin"), descriptor(ordered("ORG"), "twin", List.of()))),
                         List.of(org)));
         fixtures.put(
                 code(RefusalCode.PACK_SIBLING_CONFLICT),
                 new ClosureFixture(
+                        List.of(refining(ordered("LEFT"), "left"), refining(ordered("RIGHT"), "right")),
                         List.of(
-                                refining(ordered("LEFT"), "left", PackLevel.ORG),
-                                refining(ordered("RIGHT"), "right", PackLevel.ORG)),
-                        List.of(
-                                refining(ordered("LEFT"), "left", PackLevel.ORG),
-                                refining(ordered("RIGHT"), "right", PackLevel.PROJECT))));
+                                refining(ordered("LEFT"), "left"),
+                                new PackUnderResolution(
+                                        configured(ordered("RIGHT")),
+                                        descriptor(
+                                                ordered("RIGHT"),
+                                                "right",
+                                                List.of(new PackDependency(ordered("LEFT"), ">=1.0"))),
+                                        List.of("directive:DIRECTIVE_009")))));
         return fixtures;
     }
 
     /** The preset-item rule's two codes, over a pack that depends on {@code base}. */
     private static Map<ReasonCode, ClosureFixture> presetFixtures(PackUnderResolution base) {
         Map<ReasonCode, ClosureFixture> fixtures = new LinkedHashMap<>();
-        PackUnderResolution presetting =
-                pack(ordered("PRESETS"), "presets", PackLevel.ORG, depends(ordered("BASE"), ">=1.0"));
+        PackUnderResolution presetting = pack(ordered("PRESETS"), "presets", depends(ordered("BASE"), ">=1.0"));
         Preset requiring =
                 new Preset("team", "The team.", Map.of(ArtifactKind.DIRECTIVE, List.of(new PresetItem("D", true))));
         Preset activating = new Preset("team", "The team.", Map.of(ArtifactKind.TACTIC, List.of(PresetItem.of("t"))));
@@ -659,36 +645,34 @@ class PackCodesCoverageTest {
         return List.of(new PackDependency(packId, range));
     }
 
-    private static ConfiguredPack configured(String id, PackLevel level) {
-        return new ConfiguredPack(registeredIdOf(id), level);
+    private static ConfiguredPack configured(String id) {
+        return new ConfiguredPack(registeredIdOf(id));
     }
 
-    private static PackDescriptor descriptor(
-            String id, String name, PackLevel level, List<PackDependency> dependencies) {
+    private static PackDescriptor descriptor(String id, String name, List<PackDependency> dependencies) {
         return new PackDescriptor(
                 id,
                 "1.0.0",
                 Optional.empty(),
                 name,
-                Optional.of(level),
+                Optional.empty(),
                 Optional.empty(),
                 PackPaths.none(),
                 dependencies);
     }
 
-    private static PackUnderResolution pack(
-            String id, String name, PackLevel level, List<PackDependency> dependencies) {
-        return new PackUnderResolution(configured(id, level), descriptor(id, name, level, dependencies));
+    private static PackUnderResolution pack(String id, String name, List<PackDependency> dependencies) {
+        return new PackUnderResolution(configured(id), descriptor(id, name, dependencies));
     }
 
-    private static PackUnderResolution extending(String id, String name, PackLevel level, String parent) {
+    private static PackUnderResolution extending(String id, String name, String parent) {
         return new PackUnderResolution(
-                configured(id, level),
-                new PackDescriptor(id, "1.0.0", Optional.of(parent), name, Optional.of(level), Optional.empty()));
+                configured(id),
+                new PackDescriptor(id, "1.0.0", Optional.of(parent), name, Optional.empty(), Optional.empty()));
     }
 
-    private static PackUnderResolution refining(String id, String name, PackLevel level) {
+    private static PackUnderResolution refining(String id, String name) {
         return new PackUnderResolution(
-                configured(id, level), descriptor(id, name, level, List.of()), List.of("directive:DIRECTIVE_009"));
+                configured(id), descriptor(id, name, List.of()), List.of("directive:DIRECTIVE_009"));
     }
 }

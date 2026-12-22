@@ -13,8 +13,8 @@
 # Steps these scenarios add to the vocabulary of README.md (WP28 binds them in EffectiveGraphSteps):
 # - `Then the graph holds exactly the nodes:` followed by a doc string, one URN per line, in the answer's order.
 # - `Then the graph holds exactly the edges:` followed by a doc string, one `<source> <relation> <target>` per line.
-# - `Then the graph holds exactly the layer overrides:` followed by a doc string, one `<artifact> won by <pack>@<level>
-#   over <pack>@<level>` per line.
+# - `Then the graph holds exactly the layer overrides:` followed by a doc string, one `<artifact> won by <pack> over
+#   <pack>` per line (ADR-0095: a side names its pack, with no level).
 # - `Then the context holds exactly the artifacts:` followed by a doc string, one `<kind>:<id> <state>/<reason>
 #   <appliesThrough>` per line, with ` suggested when "<when>" because "<reason>"` after an entry that carries a suggestion
 #   (appliesThrough added by mission effective-step-and-action-context, WP02, squad R7: each row pins it).
@@ -42,15 +42,16 @@ Feature: The effective graph and the effective action context answer what the ac
   Scenario: US5 AS1 - an edge whose endpoint is not in force is absent from the graph
     US5 AS1, FR-018: D requires R, and R is not selected, so R is out of force and the edge is gone. D2 requires R2, and
     both are selected: the control, the edge and both nodes are in the same answer.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "directives/D.directive.yaml":
+    And the pack "main" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -58,7 +59,7 @@ Feature: The effective graph and the effective action context answer what the ac
       intent: D
       enforcement: required
       """
-    And the org pack "main" with the file "directives/R.directive.yaml":
+    And the pack "main" with the file "directives/R.directive.yaml":
       """
       schema_version: '1.0'
       id: R
@@ -66,7 +67,7 @@ Feature: The effective graph and the effective action context answer what the ac
       intent: R
       enforcement: required
       """
-    And the org pack "main" with the file "directives/D2.directive.yaml":
+    And the pack "main" with the file "directives/D2.directive.yaml":
       """
       schema_version: '1.0'
       id: D2
@@ -74,7 +75,7 @@ Feature: The effective graph and the effective action context answer what the ac
       intent: D2
       enforcement: required
       """
-    And the org pack "main" with the file "directives/R2.directive.yaml":
+    And the pack "main" with the file "directives/R2.directive.yaml":
       """
       schema_version: '1.0'
       id: R2
@@ -82,7 +83,7 @@ Feature: The effective graph and the effective action context answer what the ac
       intent: R2
       enforcement: required
       """
-    And the org pack "main" with the file "edges.graph.yaml":
+    And the pack "main" with the file "edges.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -114,20 +115,21 @@ Feature: The effective graph and the effective action context answer what the ac
     And the field at "/layerOverrides" holds exactly 0 items
 
   Scenario: US5 AS2 - the edge from an overridden version is gone, the edge to it ends at the winner, and the override is listed
-    US5 AS2, FR-018: core (built-in) holds D, R and X, with D requires R and X requires D. proj (project) holds its own D,
-    which replaces core's whole. The edge from core's D is absent although D and R are both in force, and the edge X requires
-    D stands and ends at the version in force. The graph lists the override: which artifact, which level won and which lost.
+    US5 AS2, FR-018: core holds D, R and X, with D requires R and X requires D. proj depends on core and holds its own D,
+    which replaces core's whole through a replacement entry (design section 3 step 1). The edge from core's D is absent although D and R are both in force, and the edge X requires
+    D stands and ends at the version in force. The graph lists the override: which artifact, which pack won and which lost.
     The edge X requires R2, with R2 not selected, is not here either: the control that the graph still drops what is not in
     force while it keeps the rest.
-    Given the built-in pack "core" with the file "pack.yaml":
+    Given the pack "core" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
       name: core-pack
       pack_level: built-in
       """
-    And the built-in pack "core" with the file "directives/D.directive.yaml":
+    And the pack "core" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -135,7 +137,7 @@ Feature: The effective graph and the effective action context answer what the ac
       intent: D at built-in
       enforcement: required
       """
-    And the built-in pack "core" with the file "directives/R.directive.yaml":
+    And the pack "core" with the file "directives/R.directive.yaml":
       """
       schema_version: '1.0'
       id: R
@@ -143,7 +145,7 @@ Feature: The effective graph and the effective action context answer what the ac
       intent: R
       enforcement: required
       """
-    And the built-in pack "core" with the file "directives/X.directive.yaml":
+    And the pack "core" with the file "directives/X.directive.yaml":
       """
       schema_version: '1.0'
       id: X
@@ -151,7 +153,7 @@ Feature: The effective graph and the effective action context answer what the ac
       intent: X
       enforcement: required
       """
-    And the built-in pack "core" with the file "directives/R2.directive.yaml":
+    And the pack "core" with the file "directives/R2.directive.yaml":
       """
       schema_version: '1.0'
       id: R2
@@ -159,7 +161,7 @@ Feature: The effective graph and the effective action context answer what the ac
       intent: R2
       enforcement: required
       """
-    And the built-in pack "core" with the file "edges.graph.yaml":
+    And the pack "core" with the file "edges.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -175,15 +177,23 @@ Feature: The effective graph and the effective action context answer what the ac
         target: directive:R2
         relation: requires
       """
-    And the project pack "proj" with the file "pack.yaml":
+    And the pack "proj" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
       name: proj-pack
       pack_level: project
+      depends_on:
+        - pack_id: 01M4P01D5TWB5FKZGNNQG3943R
+          range: '>=1.0'
+      overrides:
+        - artifact: directive:D
+          replaces: 01M4P01D5TWB5FKZGNNQG3943R
+          version: 1.0.0
       """
-    And the project pack "proj" with the file "directives/D.directive.yaml":
+    And the pack "proj" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -209,24 +219,26 @@ Feature: The effective graph and the effective action context answer what the ac
       """
     And the graph holds exactly the layer overrides:
       """
-      directive:D won by proj@project over core@built-in
+      directive:D won by proj over core
       """
 
   Scenario: US5 AS2 - the override of a held step is listed, the override of a template and of an artifact out of force are not
-    US5 AS2, FR-018, decision 01M702A71YF7WNDTG2AA89K8ZA: core (built-in) and proj (project) both hold the mission type
-    software-dev and its step implement, and proj replaces core's. The mission type is selected, so it is in force and so
+    US5 AS2, FR-018, decision 01M702A71YF7WNDTG2AA89K8ZA: core and proj both hold the mission type software-dev and
+    its step implement; proj depends on core and replaces core's, naming it in a replacement entry that covers the step
+    (design section 3, "Steps"). The mission type is selected, so it is in force and so
     is its held step: the graph lists both overrides. proj also replaces core's template writing/meeting-minutes.md and
     core's directive E, which the document does not select: a template is no node of the graph and E is out of force, so
     neither override is listed. The two listed are the controls in the same answer.
-    Given the built-in pack "core" with the file "pack.yaml":
+    Given the pack "core" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
       name: core-pack
       pack_level: built-in
       """
-    And the built-in pack "core" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "core" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -237,7 +249,7 @@ Feature: The effective graph and the effective action context answer what the ac
           title: implement
           role: implementer
       """
-    And the built-in pack "core" with the file "steps.graph.yaml":
+    And the pack "core" with the file "steps.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -250,7 +262,7 @@ Feature: The effective graph and the effective action context answer what the ac
         target: action:software-dev/implement
         relation: requires
       """
-    And the built-in pack "core" with the file "directives/E.directive.yaml":
+    And the pack "core" with the file "directives/E.directive.yaml":
       """
       schema_version: '1.0'
       id: E
@@ -258,19 +270,33 @@ Feature: The effective graph and the effective action context answer what the ac
       intent: E
       enforcement: required
       """
-    And the built-in pack "core" with the file "templates/writing/meeting-minutes.md":
+    And the pack "core" with the file "templates/writing/meeting-minutes.md":
       """
       # Minutes at built-in
       """
-    And the project pack "proj" with the file "pack.yaml":
+    And the pack "proj" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
       name: proj-pack
       pack_level: project
+      depends_on:
+        - pack_id: 01M4P01D5TWB5FKZGNNQG3943R
+          range: '>=1.0'
+      overrides:
+        - artifact: mission_type:software-dev
+          replaces: 01M4P01D5TWB5FKZGNNQG3943R
+          version: 1.0.0
+        - artifact: directive:E
+          replaces: 01M4P01D5TWB5FKZGNNQG3943R
+          version: 1.0.0
+        - artifact: template:writing/meeting-minutes.md
+          replaces: 01M4P01D5TWB5FKZGNNQG3943R
+          version: 1.0.0
       """
-    And the project pack "proj" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "proj" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -281,7 +307,7 @@ Feature: The effective graph and the effective action context answer what the ac
           title: implement
           role: implementer
       """
-    And the project pack "proj" with the file "steps.graph.yaml":
+    And the pack "proj" with the file "steps.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -294,7 +320,7 @@ Feature: The effective graph and the effective action context answer what the ac
         target: action:software-dev/implement
         relation: requires
       """
-    And the project pack "proj" with the file "directives/E.directive.yaml":
+    And the pack "proj" with the file "directives/E.directive.yaml":
       """
       schema_version: '1.0'
       id: E
@@ -302,7 +328,7 @@ Feature: The effective graph and the effective action context answer what the ac
       intent: E at project
       enforcement: required
       """
-    And the project pack "proj" with the file "templates/writing/meeting-minutes.md":
+    And the pack "proj" with the file "templates/writing/meeting-minutes.md":
       """
       # Minutes at project
       """
@@ -319,8 +345,8 @@ Feature: The effective graph and the effective action context answer what the ac
       """
     And the graph holds exactly the layer overrides:
       """
-      action:software-dev/implement won by proj@project over core@built-in
-      mission_type:software-dev won by proj@project over core@built-in
+      action:software-dev/implement won by proj over core
+      mission_type:software-dev won by proj over core
       """
 
   Scenario: US5 AS3 - an enhancer in force is an edge of the graph, read from T's side, and one out of force is not
@@ -330,15 +356,16 @@ Feature: The effective graph and the effective action context answer what the ac
     carries the same fact from the node's side: T is enhanced by E, and T2 by nothing. Changed meaning (2026-11-12
     ownership rule, FR-008): E is selected and in force, and no action and no mission type scopes it, so the context also
     lists E project-wide; E2 is not in force and is listed nowhere.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -349,7 +376,7 @@ Feature: The effective graph and the effective action context answer what the ac
           title: implement
           role: implementer
       """
-    And the org pack "main" with the file "directives/T.directive.yaml":
+    And the pack "main" with the file "directives/T.directive.yaml":
       """
       schema_version: '1.0'
       id: T
@@ -357,7 +384,7 @@ Feature: The effective graph and the effective action context answer what the ac
       intent: T
       enforcement: required
       """
-    And the org pack "main" with the file "directives/T2.directive.yaml":
+    And the pack "main" with the file "directives/T2.directive.yaml":
       """
       schema_version: '1.0'
       id: T2
@@ -365,7 +392,7 @@ Feature: The effective graph and the effective action context answer what the ac
       intent: T2
       enforcement: required
       """
-    And the org pack "main" with the file "directives/E.directive.yaml":
+    And the pack "main" with the file "directives/E.directive.yaml":
       """
       schema_version: '1.0'
       id: E
@@ -373,7 +400,7 @@ Feature: The effective graph and the effective action context answer what the ac
       intent: E
       enforcement: advisory
       """
-    And the org pack "main" with the file "directives/E2.directive.yaml":
+    And the pack "main" with the file "directives/E2.directive.yaml":
       """
       schema_version: '1.0'
       id: E2
@@ -381,7 +408,7 @@ Feature: The effective graph and the effective action context answer what the ac
       intent: E2
       enforcement: advisory
       """
-    And the org pack "main" with the file "edges.graph.yaml":
+    And the pack "main" with the file "edges.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -451,15 +478,16 @@ Feature: The effective graph and the effective action context answer what the ac
     it either, so the context lists it project-wide; so is E, which an enhances edge never pulls in but the rule lists as
     an unscoped directive in force. The styleguide os is selected, in force and scoped by nothing too: a styleguide is no root
     of the rule and nothing listed reaches it, so it is the negative twin and stays out.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -470,7 +498,7 @@ Feature: The effective graph and the effective action context answer what the ac
           title: implement
           role: implementer
       """
-    And the org pack "main" with the file "directives/D.directive.yaml":
+    And the pack "main" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -478,7 +506,7 @@ Feature: The effective graph and the effective action context answer what the ac
       intent: D
       enforcement: required
       """
-    And the org pack "main" with the file "directives/D2.directive.yaml":
+    And the pack "main" with the file "directives/D2.directive.yaml":
       """
       schema_version: '1.0'
       id: D2
@@ -486,7 +514,7 @@ Feature: The effective graph and the effective action context answer what the ac
       intent: D2
       enforcement: required
       """
-    And the org pack "main" with the file "directives/S.directive.yaml":
+    And the pack "main" with the file "directives/S.directive.yaml":
       """
       schema_version: '1.0'
       id: S
@@ -494,7 +522,7 @@ Feature: The effective graph and the effective action context answer what the ac
       intent: S
       enforcement: required
       """
-    And the org pack "main" with the file "directives/R2.directive.yaml":
+    And the pack "main" with the file "directives/R2.directive.yaml":
       """
       schema_version: '1.0'
       id: R2
@@ -502,7 +530,7 @@ Feature: The effective graph and the effective action context answer what the ac
       intent: R2
       enforcement: required
       """
-    And the org pack "main" with the file "directives/O.directive.yaml":
+    And the pack "main" with the file "directives/O.directive.yaml":
       """
       schema_version: '1.0'
       id: O
@@ -510,7 +538,7 @@ Feature: The effective graph and the effective action context answer what the ac
       intent: O
       enforcement: required
       """
-    And the org pack "main" with the file "directives/E.directive.yaml":
+    And the pack "main" with the file "directives/E.directive.yaml":
       """
       schema_version: '1.0'
       id: E
@@ -518,7 +546,7 @@ Feature: The effective graph and the effective action context answer what the ac
       intent: E
       enforcement: advisory
       """
-    And the org pack "main" with the file "styleguides/os.styleguide.yaml":
+    And the pack "main" with the file "styleguides/os.styleguide.yaml":
       """
       schema_version: '1.0'
       id: os
@@ -528,7 +556,7 @@ Feature: The effective graph and the effective action context answer what the ac
         - name: Keep it small
           description: Keep it small, in one sentence.
       """
-    And the org pack "main" with the file "edges.graph.yaml":
+    And the pack "main" with the file "edges.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -605,15 +633,16 @@ Feature: The effective graph and the effective action context answer what the ac
     a tactic in force is a root of the rule, so the context lists both project-wide. px, s3 and g3 are of kinds that are no
     root and nothing listed reaches them: they stay out, the negative twins. The answer lists the seven in URN order, and
     the activation reads each unselected one as inactive, not selected.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -624,7 +653,7 @@ Feature: The effective graph and the effective action context answer what the ac
           title: implement
           role: implementer
       """
-    And the org pack "main" with the file "directives/D.directive.yaml":
+    And the pack "main" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -632,7 +661,7 @@ Feature: The effective graph and the effective action context answer what the ac
       intent: D
       enforcement: required
       """
-    And the org pack "main" with the file "directives/DX.directive.yaml":
+    And the pack "main" with the file "directives/DX.directive.yaml":
       """
       schema_version: '1.0'
       id: DX
@@ -640,7 +669,7 @@ Feature: The effective graph and the effective action context answer what the ac
       intent: DX
       enforcement: required
       """
-    And the org pack "main" with the file "directives/DY.directive.yaml":
+    And the pack "main" with the file "directives/DY.directive.yaml":
       """
       schema_version: '1.0'
       id: DY
@@ -648,7 +677,7 @@ Feature: The effective graph and the effective action context answer what the ac
       intent: DY
       enforcement: required
       """
-    And the org pack "main" with the file "tactics/t.tactic.yaml":
+    And the pack "main" with the file "tactics/t.tactic.yaml":
       """
       schema_version: '1.0'
       id: t
@@ -656,7 +685,7 @@ Feature: The effective graph and the effective action context answer what the ac
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "tactics/t2.tactic.yaml":
+    And the pack "main" with the file "tactics/t2.tactic.yaml":
       """
       schema_version: '1.0'
       id: t2
@@ -664,7 +693,7 @@ Feature: The effective graph and the effective action context answer what the ac
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "tactics/t3.tactic.yaml":
+    And the pack "main" with the file "tactics/t3.tactic.yaml":
       """
       schema_version: '1.0'
       id: t3
@@ -672,7 +701,7 @@ Feature: The effective graph and the effective action context answer what the ac
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "procedures/p.procedure.yaml":
+    And the pack "main" with the file "procedures/p.procedure.yaml":
       """
       schema_version: '1.0'
       id: p
@@ -684,7 +713,7 @@ Feature: The effective graph and the effective action context answer what the ac
         - title: Write the failing test
           role: implementer
       """
-    And the org pack "main" with the file "procedures/px.procedure.yaml":
+    And the pack "main" with the file "procedures/px.procedure.yaml":
       """
       schema_version: '1.0'
       id: px
@@ -695,7 +724,7 @@ Feature: The effective graph and the effective action context answer what the ac
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "procedures/py.procedure.yaml":
+    And the pack "main" with the file "procedures/py.procedure.yaml":
       """
       schema_version: '1.0'
       id: py
@@ -706,7 +735,7 @@ Feature: The effective graph and the effective action context answer what the ac
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "styleguides/s.styleguide.yaml":
+    And the pack "main" with the file "styleguides/s.styleguide.yaml":
       """
       schema_version: '1.0'
       id: s
@@ -716,7 +745,7 @@ Feature: The effective graph and the effective action context answer what the ac
         - name: Keep it small
           description: Keep it small, in one sentence.
       """
-    And the org pack "main" with the file "styleguides/s2.styleguide.yaml":
+    And the pack "main" with the file "styleguides/s2.styleguide.yaml":
       """
       schema_version: '1.0'
       id: s2
@@ -726,7 +755,7 @@ Feature: The effective graph and the effective action context answer what the ac
         - name: Keep it small
           description: Keep it small, in one sentence.
       """
-    And the org pack "main" with the file "styleguides/s3.styleguide.yaml":
+    And the pack "main" with the file "styleguides/s3.styleguide.yaml":
       """
       schema_version: '1.0'
       id: s3
@@ -736,7 +765,7 @@ Feature: The effective graph and the effective action context answer what the ac
         - name: Keep it small
           description: Keep it small, in one sentence.
       """
-    And the org pack "main" with the file "toolguides/g.toolguide.yaml":
+    And the pack "main" with the file "toolguides/g.toolguide.yaml":
       """
       schema_version: '1.0'
       id: g
@@ -745,7 +774,7 @@ Feature: The effective graph and the effective action context answer what the ac
       guide_path: g.guide.md
       summary: g
       """
-    And the org pack "main" with the file "toolguides/g.guide.md":
+    And the pack "main" with the file "toolguides/g.guide.md":
       """
       # g
 
@@ -753,7 +782,7 @@ Feature: The effective graph and the effective action context answer what the ac
 
       Use git.
       """
-    And the org pack "main" with the file "toolguides/g2.toolguide.yaml":
+    And the pack "main" with the file "toolguides/g2.toolguide.yaml":
       """
       schema_version: '1.0'
       id: g2
@@ -762,7 +791,7 @@ Feature: The effective graph and the effective action context answer what the ac
       guide_path: g2.guide.md
       summary: g2
       """
-    And the org pack "main" with the file "toolguides/g2.guide.md":
+    And the pack "main" with the file "toolguides/g2.guide.md":
       """
       # g2
 
@@ -770,7 +799,7 @@ Feature: The effective graph and the effective action context answer what the ac
 
       Use git.
       """
-    And the org pack "main" with the file "toolguides/g3.toolguide.yaml":
+    And the pack "main" with the file "toolguides/g3.toolguide.yaml":
       """
       schema_version: '1.0'
       id: g3
@@ -779,7 +808,7 @@ Feature: The effective graph and the effective action context answer what the ac
       guide_path: g3.guide.md
       summary: g3
       """
-    And the org pack "main" with the file "toolguides/g3.guide.md":
+    And the pack "main" with the file "toolguides/g3.guide.md":
       """
       # g3
 
@@ -787,7 +816,7 @@ Feature: The effective graph and the effective action context answer what the ac
 
       Use git.
       """
-    And the org pack "main" with the file "edges.graph.yaml":
+    And the pack "main" with the file "edges.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -903,15 +932,16 @@ Feature: The effective graph and the effective action context answer what the ac
     research in missionTypeNotInForce: the reason, read in the same answer. software-dev is selected: the control, whose
     context lists its own scoped artifact, read in the same scenario. D, in force, is not listed there: it is scoped only by
     another action, research/gather (2026-11-12 ownership rule, FR-008).
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -922,7 +952,7 @@ Feature: The effective graph and the effective action context answer what the ac
           title: implement
           role: implementer
       """
-    And the org pack "main" with the file "missions/research/research.mission-type.yaml":
+    And the pack "main" with the file "missions/research/research.mission-type.yaml":
       """
       schema_version: "1.0"
       id: research
@@ -933,7 +963,7 @@ Feature: The effective graph and the effective action context answer what the ac
           title: gather
           role: implementer
       """
-    And the org pack "main" with the file "directives/D.directive.yaml":
+    And the pack "main" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -941,7 +971,7 @@ Feature: The effective graph and the effective action context answer what the ac
       intent: D
       enforcement: required
       """
-    And the org pack "main" with the file "directives/S.directive.yaml":
+    And the pack "main" with the file "directives/S.directive.yaml":
       """
       schema_version: '1.0'
       id: S
@@ -949,7 +979,7 @@ Feature: The effective graph and the effective action context answer what the ac
       intent: S
       enforcement: required
       """
-    And the org pack "main" with the file "edges.graph.yaml":
+    And the pack "main" with the file "edges.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1000,15 +1030,16 @@ Feature: The effective graph and the effective action context answer what the ac
     action_not_found, and so is one of research, which is not in force: the names are judged against the closure, not against
     what is in force. research/gather answers 200 in the same scenario: the control that the mission type is held.
     A depth of 2 is outside 0 to 1, so it is 400 (the operation declares the Problem).
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -1019,7 +1050,7 @@ Feature: The effective graph and the effective action context answer what the ac
           title: implement
           role: implementer
       """
-    And the org pack "main" with the file "missions/research/research.mission-type.yaml":
+    And the pack "main" with the file "missions/research/research.mission-type.yaml":
       """
       schema_version: "1.0"
       id: research
@@ -1030,7 +1061,7 @@ Feature: The effective graph and the effective action context answer what the ac
           title: gather
           role: implementer
       """
-    And the org pack "main" with the file "steps.graph.yaml":
+    And the pack "main" with the file "steps.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1049,7 +1080,7 @@ Feature: The effective graph and the effective action context answer what the ac
         target: action:software-dev/implement
         relation: requires
       """
-    And the org pack "main" with the file "directives/D.directive.yaml":
+    And the pack "main" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -1079,15 +1110,16 @@ Feature: The effective graph and the effective action context answer what the ac
   Scenario Outline: FR-021 - an unknown activation is 404 activation_not_found on the graph and on the context
     FR-021: neither read answers for an activation nothing is stored under. The control is the stored activation a-1, which
     answers 200 on the same path.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -1098,7 +1130,7 @@ Feature: The effective graph and the effective action context answer what the ac
           title: implement
           role: implementer
       """
-    And the org pack "main" with the file "steps.graph.yaml":
+    And the pack "main" with the file "steps.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1111,7 +1143,7 @@ Feature: The effective graph and the effective action context answer what the ac
         target: action:software-dev/implement
         relation: requires
       """
-    And the org pack "main" with the file "directives/D.directive.yaml":
+    And the pack "main" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -1140,15 +1172,16 @@ Feature: The effective graph and the effective action context answer what the ac
     enhances the selected directive T2: the control, in force in the same answer, so only E is listed. The context of the action reads the
     same bucket in its skipped report. A step as a target (kind action) is no shape a pack file can author before step
     enhancements are loaded (#424): ClosureViewSessionStepRefsTest pins it from the in-force resolution.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -1159,7 +1192,7 @@ Feature: The effective graph and the effective action context answer what the ac
           title: implement
           role: implementer
       """
-    And the org pack "main" with the file "directives/T.directive.yaml":
+    And the pack "main" with the file "directives/T.directive.yaml":
       """
       schema_version: '1.0'
       id: T
@@ -1167,7 +1200,7 @@ Feature: The effective graph and the effective action context answer what the ac
       intent: T
       enforcement: required
       """
-    And the org pack "main" with the file "directives/T2.directive.yaml":
+    And the pack "main" with the file "directives/T2.directive.yaml":
       """
       schema_version: '1.0'
       id: T2
@@ -1175,7 +1208,7 @@ Feature: The effective graph and the effective action context answer what the ac
       intent: T2
       enforcement: required
       """
-    And the org pack "main" with the file "directives/E.directive.yaml":
+    And the pack "main" with the file "directives/E.directive.yaml":
       """
       schema_version: '1.0'
       id: E
@@ -1183,7 +1216,7 @@ Feature: The effective graph and the effective action context answer what the ac
       intent: E
       enforcement: advisory
       """
-    And the org pack "main" with the file "directives/E2.directive.yaml":
+    And the pack "main" with the file "directives/E2.directive.yaml":
       """
       schema_version: '1.0'
       id: E2
@@ -1191,7 +1224,7 @@ Feature: The effective graph and the effective action context answer what the ac
       intent: E2
       enforcement: advisory
       """
-    And the org pack "main" with the file "edges.graph.yaml":
+    And the pack "main" with the file "edges.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1246,15 +1279,16 @@ Feature: The effective graph and the effective action context answer what the ac
     activation carry different tags, each answers 304 to its own tag, and a tag of one is not the tag of the other: the
     graph does not answer 304 to the tag of the context. A write to the activation's document moves the tag of the graph,
     which then answers 200 again. The 304 has no body.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -1265,7 +1299,7 @@ Feature: The effective graph and the effective action context answer what the ac
           title: implement
           role: implementer
       """
-    And the org pack "main" with the file "directives/D.directive.yaml":
+    And the pack "main" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -1273,7 +1307,7 @@ Feature: The effective graph and the effective action context answer what the ac
       intent: D
       enforcement: required
       """
-    And the org pack "main" with the file "directives/D2.directive.yaml":
+    And the pack "main" with the file "directives/D2.directive.yaml":
       """
       schema_version: '1.0'
       id: D2
@@ -1281,7 +1315,7 @@ Feature: The effective graph and the effective action context answer what the ac
       intent: D2
       enforcement: required
       """
-    And the org pack "main" with the file "edges.graph.yaml":
+    And the pack "main" with the file "edges.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1332,15 +1366,16 @@ Feature: The effective graph and the effective action context answer what the ac
     the two directives link effective-artifact (a node names no pack, so it has no artifact link), the step links its
     step read under the activation and the mission type its own read (#99 WP06). The context lists D and R as items, which link effective-artifact and artifact. Every link
     followed answers 200.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -1351,7 +1386,7 @@ Feature: The effective graph and the effective action context answer what the ac
           title: implement
           role: implementer
       """
-    And the org pack "main" with the file "directives/D.directive.yaml":
+    And the pack "main" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -1359,7 +1394,7 @@ Feature: The effective graph and the effective action context answer what the ac
       intent: D
       enforcement: required
       """
-    And the org pack "main" with the file "directives/R.directive.yaml":
+    And the pack "main" with the file "directives/R.directive.yaml":
       """
       schema_version: '1.0'
       id: R
@@ -1367,7 +1402,7 @@ Feature: The effective graph and the effective action context answer what the ac
       intent: R
       enforcement: required
       """
-    And the org pack "main" with the file "edges.graph.yaml":
+    And the pack "main" with the file "edges.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC

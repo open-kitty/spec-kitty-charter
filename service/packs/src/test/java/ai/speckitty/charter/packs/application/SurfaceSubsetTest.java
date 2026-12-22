@@ -23,7 +23,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -85,7 +84,7 @@ class SurfaceSubsetTest {
 
     /** The three plants whose {@code pack.yaml} is there but unreadable (R2 rows 22 and 23), the other S8 rows. */
     private static final Set<String> UNREADABLE_DESCRIPTORS = Set.of(
-            "planted/c9-pack-version-missing-at-the-org-level",
+            "planted/c9-pack-version-missing",
             "planted/control-retired-pack-key-is-a-warning",
             "planted/control-unknown-pack-key-is-a-warning",
             "planted/pack-yaml-tilde-is-null");
@@ -131,6 +130,14 @@ class SurfaceSubsetTest {
             "planted/requirement-kinds-prefix-lower-case",
             "planted/requirement-kinds-empty-list",
             "planted/requirement-kinds-term-unresolved");
+
+    /**
+     * Plants added after the frozen baseline for ADR-0095 (design sections 8 and 14.4): a descriptor that predates
+     * schema_version 2.0 and the old settlement entry with no version. Each is refused at its descriptor, an S8 row the
+     * baseline predates, at validate mode's place.
+     */
+    private static final Set<String> NEWER_DESCRIPTOR_PLANTS =
+            Set.of("planted/s2-old-settlement-entry", "planted/s2-pre-2-0-descriptor");
 
     /** The requirement-kind plant the registration accepts: a bare term that no held context resolves (ADR-0092). */
     private static final String ACCEPTED_REQUIREMENT_KIND_PLANT = "planted/requirement-kinds-term-unresolved";
@@ -278,7 +285,7 @@ class SurfaceSubsetTest {
      */
     private static boolean newerThanTheBaseline(String key, List<Fault> faults) {
         boolean example = NEWER_EXAMPLES.contains(key);
-        if (!example && !NEWER_REQUIREMENT_KIND_PLANTS.contains(key)) {
+        if (!example && !NEWER_REQUIREMENT_KIND_PLANTS.contains(key) && !NEWER_DESCRIPTOR_PLANTS.contains(key)) {
             return false;
         }
         assertThat(BEFORE.has(key)).as("%s is newer than the baseline", key).isFalse();
@@ -342,7 +349,7 @@ class SurfaceSubsetTest {
         }
         // A plant without pack.yaml is the one the golden judges again with a descriptor, as its +pack.yaml twin.
         boolean bare = SURFACES.has(key + GoldenSubjects.WITH_DESCRIPTOR);
-        boolean s8 = bare || UNREADABLE_DESCRIPTORS.contains(key);
+        boolean s8 = bare || UNREADABLE_DESCRIPTORS.contains(key) || NEWER_DESCRIPTOR_PLANTS.contains(key);
         boolean descriptor = faults.stream()
                 .anyMatch(fault -> "pack.yaml".equals(fault.file()) && "pack_unreadable".equals(fault.code()));
         assertThat(descriptor)
@@ -452,9 +459,10 @@ class SurfaceSubsetTest {
 
         assertThat(bareTwins).isEqualTo(3);
         assertThat(s8)
-                .as("the S8 rows (R2 rows 22 to 24): WP12's 38 and the landing's bare twins")
-                .isEqualTo(38 + bareTwins);
-        assertThat(s8 - bareTwins + s2Only).isEqualTo(43);
+                .as(
+                        "the S8 rows (R2 rows 22 to 24): WP12's 38, the landing's bare twins and ADR-0095's two descriptors")
+                .isEqualTo(38 + bareTwins + NEWER_DESCRIPTOR_PLANTS.size());
+        assertThat(s8 - bareTwins - NEWER_DESCRIPTOR_PLANTS.size() + s2Only).isEqualTo(43);
     }
 
     @Test
@@ -464,8 +472,7 @@ class SurfaceSubsetTest {
         Path pack = ExamplePacks.copyOf(ExamplePacks.ORG, host);
         Path descriptor = pack.resolve("pack.yaml");
         Files.writeString(descriptor, Files.readString(descriptor) + "mystery: 1\nenigma: 2\n");
-        PackReadout read =
-                new FileSystemPackInspector().read(new PackRoot("org-base", Optional.empty(), pack.toString()));
+        PackReadout read = new FileSystemPackInspector().read(new PackRoot("org-base", pack.toString()));
 
         assertThatThrownBy(() -> PackRegistrationService.readUpload(
                         new FileSystemPackInspector(),

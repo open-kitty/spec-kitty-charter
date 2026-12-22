@@ -16,7 +16,6 @@ import ai.speckitty.charter.activations.domain.EffectiveSet.Suggestion;
 import ai.speckitty.charter.activations.domain.EffectiveSet.Summary;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.NodeKind;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.Urn;
 import java.util.ArrayList;
 import java.util.List;
@@ -45,7 +44,6 @@ class EffectiveContextTest {
         return new EffectiveArtifact(
                 ref(urn),
                 "alpha",
-                PackLevel.ORG,
                 state,
                 false,
                 List.of(),

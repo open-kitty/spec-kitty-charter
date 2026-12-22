@@ -39,7 +39,7 @@ public final class ActivationsRecommendationInputs implements RecommendationInpu
                 effective.modelRecommendation(new ActivationId(activationId), queryOf(query));
         EffectiveHeldWinner winner = read.catalogWinner();
         return new Inputs(
-                new ModelRecommendationCatalog(winner.ref().id(), winner.packId(), winner.level()),
+                new ModelRecommendationCatalog(winner.ref().id(), winner.packId()),
                 RoutingCatalog.class.cast(read.catalog()),
                 read.profileModel(),
                 read.profileEffort(),

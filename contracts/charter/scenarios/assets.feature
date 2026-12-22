@@ -14,15 +14,16 @@ Feature: A pack's assets are listed, read and their payloads served byte for byt
   then an asset the pack does not hold is 404 artifact_not_found.
 
   Background:
-    Given the org pack "qa" with the file "pack.yaml":
+    Given the pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
       name: qa-pack
       pack_level: org
       """
-    And the org pack "qa" with the file "assets/run.py.asset.yaml":
+    And the pack "qa" with the file "assets/run.py.asset.yaml":
       """
       id: run
       mime: text/x-python
@@ -35,22 +36,22 @@ Feature: A pack's assets are listed, read and their payloads served byte for byt
         args:
         - --guard
       """
-    And the org pack "qa" with the file "assets/run.py":
+    And the pack "qa" with the file "assets/run.py":
       """
       import sys
       print("lint", sys.argv[1:])
       """
-    And the org pack "qa" with the file "assets/logo.png.asset.yaml":
+    And the pack "qa" with the file "assets/logo.png.asset.yaml":
       """
       id: logo
       mime: image/png
       path: logo.png
       """
-    And the org pack "qa" with the file "assets/logo.png" in base64:
+    And the pack "qa" with the file "assets/logo.png" in base64:
       """
       iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==
       """
-    And the org pack "qa" with the file "assets/loose.txt":
+    And the pack "qa" with the file "assets/loose.txt":
       """
       A payload file no sidecar names: it is not an asset.
       """
@@ -148,21 +149,22 @@ Feature: A pack's assets are listed, read and their payloads served byte for byt
     And the response header "ETag" is the remembered header
 
   Scenario: A payload whose mime is not a well-formed type/subtype is served as application/octet-stream
-    Given the org pack "odd" with the file "pack.yaml":
+    Given the pack "odd" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
       name: odd-pack
       pack_level: org
       """
-    And the org pack "odd" with the file "assets/notes.txt.asset.yaml":
+    And the pack "odd" with the file "assets/notes.txt.asset.yaml":
       """
       id: notes
       mime: plain
       path: notes.txt
       """
-    And the org pack "odd" with the file "assets/notes.txt":
+    And the pack "odd" with the file "assets/notes.txt":
       """
       Notes whose sidecar writes no type/subtype.
       """
@@ -183,6 +185,7 @@ Feature: A pack's assets are listed, read and their payloads served byte for byt
     Given registration is switched on
     And the archive "odd" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null

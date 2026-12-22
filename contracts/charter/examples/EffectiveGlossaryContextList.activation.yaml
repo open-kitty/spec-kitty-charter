@@ -1,7 +1,8 @@
 summary: >-
-  The glossary contexts of an activation's closure, in id order, each the copy the layer merge keeps, whatever its
-  state: the project pack's spec-kitty-core over the built-in copy, and the org pack's qa. Each links its read under
-  the activation and the pack-scoped read of the winning copy; the list names no pack.
+  The glossary contexts of an activation's closure, in id order, each the copy the composition keeps, whatever its
+  state: the project pack's spec-kitty-core, which replaces the baseline copy by its replacement entry, and the org
+  pack's qa. Each links its read under the activation and the pack-scoped read of the winning copy; the list names no
+  pack.
 value:
   items:
     - id: qa

@@ -37,7 +37,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * The whole-pack seam over the charter-owned example packs (ADR-0070; #189, SC-002; #193 FR-010, NFR-001): every
- * example pack loads with no violation (the built-in pack's known failures in {@code whole-pack/known-failures.yaml}
+ * example pack loads with no violation (the baseline pack's known failures in {@code whole-pack/known-failures.yaml}
  * are none), and every pack writes to a fresh directory and reloads with the same meaning: every bound kind, the asset
  * files, the templates, the presets, the pack document and every DRG document. The files are compared too: asset
  * sidecars and presets by meaning (ADR-0036), the pack document by its Markdown model (#260), asset files and templates
@@ -51,7 +51,7 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class WholePackExamplesRoundTripTest {
 
-    private static final String BUILT_IN = "built-in";
+    private static final String BASELINE = "baseline";
     private static final String SIDECAR_SUFFIX = ".asset.yaml";
     private static final String REFUSED = "refused: ";
     private static final String README = "README.md";
@@ -135,7 +135,7 @@ class WholePackExamplesRoundTripTest {
      * failures ({@code known-failures.yaml}), which can only pin the open-packs built-in pack, and hold none at this pin.
      */
     private List<String> unpinned(Path pack, WholePackStore.LoadedPack loaded) {
-        Set<String> pinned = pack.equals(ExamplePacks.pack(BUILT_IN)) ? pinnedRefusals() : Set.of();
+        Set<String> pinned = pack.equals(ExamplePacks.pack(BASELINE)) ? pinnedRefusals() : Set.of();
         Set<String> actual = refusalsByFile(loaded);
         List<String> out = new ArrayList<>();
         actual.stream()
@@ -157,11 +157,11 @@ class WholePackExamplesRoundTripTest {
     }
 
     /**
-     * The built-in pack's pinned load refusals, each as {@code <file>: refused: <reasons>}. A {@code round_trip_only}
+     * The baseline pack's pinned load refusals, each as {@code <file>: refused: <reasons>}. A {@code round_trip_only}
      * entry is not one: the load accepts that file, so it has no place in this ratchet — the gate still pins it.
      */
     private Set<String> pinnedRefusals() {
-        return expectation.forPack(BUILT_IN).knownFailures().stream()
+        return expectation.forPack(BASELINE).knownFailures().stream()
                 .filter(failure -> !failure.roundTripOnly())
                 .filter(failure -> failure.at().startsWith(REFUSED))
                 .map(failure -> failure.path() + ": " + failure.at())
@@ -291,13 +291,13 @@ class WholePackExamplesRoundTripTest {
                     .hasSize(counts.binary());
         }
 
-        // Non-vacuity: built-in holds sidecars, asset files, a binary one among them, and templates (#194: a mission
+        // Non-vacuity: baseline holds sidecars, asset files, a binary one among them, and templates (#194: a mission
         // type's templates are templates).
-        Counts builtIn = countedOnDisk(ExamplePacks.pack(BUILT_IN));
-        assertThat(builtIn.sidecars()).as("built-in holds sidecars").isPositive();
-        assertThat(builtIn.assetFiles()).as("built-in asset files").isPositive();
-        assertThat(builtIn.binary()).as("built-in binary asset files").isPositive();
-        assertThat(builtIn.templates()).as("built-in holds templates").isPositive();
+        Counts builtIn = countedOnDisk(ExamplePacks.pack(BASELINE));
+        assertThat(builtIn.sidecars()).as("baseline holds sidecars").isPositive();
+        assertThat(builtIn.assetFiles()).as("baseline asset files").isPositive();
+        assertThat(builtIn.binary()).as("baseline binary asset files").isPositive();
+        assertThat(builtIn.templates()).as("baseline holds templates").isPositive();
     }
 
     /** #194: what each example pack holds of procedures and toolguides is what its files hold, each with its guide. */
@@ -429,20 +429,20 @@ class WholePackExamplesRoundTripTest {
         }
     }
 
-    // ---- built-in ----------------------------------------------------------------------------------------------
+    // ---- baseline ----------------------------------------------------------------------------------------------
 
     /**
-     * Acceptance checks 2 and 3, on the built-in example pack: built-in loads clean with every kind it holds, nothing is pinned
+     * Acceptance checks 2 and 3, on the baseline example pack: baseline loads clean with every kind it holds, nothing is pinned
      * against it, and it round-trips whole with its manifest fresh on both sides. A copy with one sidecar put back to the
      * old root anchor is refused for exactly that file, so a load that stopped judging payloads cannot pass here.
      */
     @Test
-    void theBuiltInPackRoundTripsWholeWhileASidecarPutBackToTheRootAnchorIsRefused(@TempDir Path host)
+    void theBaselinePackRoundTripsWholeWhileASidecarPutBackToTheRootAnchorIsRefused(@TempDir Path host)
             throws IOException {
-        Path builtIn = ExamplePacks.pack(BUILT_IN);
+        Path builtIn = ExamplePacks.pack(BASELINE);
         long start = System.nanoTime();
         WholePackStore.LoadedPack loaded = store.load(builtIn);
-        System.out.println("NFR-004 whole-pack load of the built-in pack, manifest included: "
+        System.out.println("NFR-004 whole-pack load of the baseline pack, manifest included: "
                 + (System.nanoTime() - start) / 1_000_000 + " ms");
 
         assertThat(pinnedRefusals()).isEmpty();
@@ -460,7 +460,7 @@ class WholePackExamplesRoundTripTest {
         assertThat(loaded.manifest().orElseThrow().constituents())
                 .as("every constituent: #194 binds procedures, so every listed kind is modelled")
                 .isNotEmpty();
-        // The manifest's presets are the presets the pack holds, and the built-in preset ids are among them.
+        // The manifest's presets are the presets the pack holds, and the baseline preset ids are among them.
         assertThat(loaded.pack().presets())
                 .extracting(Preset::id)
                 .containsExactlyInAnyOrderElementsOf(loaded.manifest().orElseThrow().presets().stream()
@@ -469,16 +469,16 @@ class WholePackExamplesRoundTripTest {
         // The assets, asset files and templates held are the ones on disk (top-level and mission-type templates,
         // #194).
         assertThat(countsOf(loaded)).isEqualTo(countedOnDisk(builtIn));
-        assertThat(countsOf(loaded).templates()).as("built-in templates").isPositive();
+        assertThat(countsOf(loaded).templates()).as("baseline templates").isPositive();
         assertThat(loaded.pack().templates())
                 .filteredOn(template -> template.missionType().isEmpty())
                 .extracting(template -> template.id().value())
                 .containsExactlyInAnyOrderElementsOf(topLevelTemplatesOnDisk(builtIn));
-        assertThat(roundTrip(builtIn, loaded, host.resolve("written").resolve(BUILT_IN)))
+        assertThat(roundTrip(builtIn, loaded, host.resolve("written").resolve(BASELINE)))
                 .isEmpty();
         assertThat(payloadsLeftUnmodelled(builtIn, loaded)).isEmpty();
 
-        Path copy = copyTree(builtIn, host.resolve("root-anchored").resolve(BUILT_IN));
+        Path copy = copyTree(builtIn, host.resolve("root-anchored").resolve(BASELINE));
         String file = "assets/logo.png" + SIDECAR_SUFFIX;
         String sidecar = Files.readString(copy.resolve(file));
         assertThat(sidecar).contains("\npath: logo.png");
@@ -550,6 +550,6 @@ class WholePackExamplesRoundTripTest {
         assertThat(loaded.values().stream().mapToInt(Integer::intValue).sum())
                 .as("agent profiles in the example packs")
                 .isPositive();
-        PackFiles.assertEachPackHolds("agent profile", profileFiles, BUILT_IN, ExamplePacks.ORG, ExamplePacks.PROJECT);
+        PackFiles.assertEachPackHolds("agent profile", profileFiles, BASELINE, ExamplePacks.ORG, ExamplePacks.PROJECT);
     }
 }

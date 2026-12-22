@@ -33,8 +33,8 @@ Feature: An agent profile is only ever added to, never quietly weakened
 
   @promise:PR-CHARTER-REFUSAL-001
   Scenario: An agent profile enhancement that would drop fields of the profile it enhances is refused
-    Given the org pack "base" holds the agent profile "reviewer" with the specialization "review"
-    And the org pack "team" holds an agent profile that enhances "reviewer" and leaves out its specialization
+    Given the pack "base" holds the agent profile "reviewer" with the specialization "review"
+    And the pack "team" holds an agent profile that enhances "reviewer" and leaves out its specialization
     When I read the effective agent profile "reviewer"
     Then the request is refused naming the pack "team" and the field "specialization"
 
@@ -45,7 +45,7 @@ Feature: An agent profile is only ever added to, never quietly weakened
     enhancer leaves absent, stay hers. The pack-scoped read the artifact link names is the stored profile, without the
     addition. The enhancer's own read answers its stored body and links the profile it enhances. Under an activation
     that leaves the enhancer out, nothing of it is merged.
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the example pack "org-base" of the charter
     And the activation "o" holds:
       """
@@ -57,7 +57,7 @@ Feature: An agent profile is only ever added to, never quietly weakened
       """
     When I GET "/activations/o/artifacts/agent_profile/reviewer-renata"
     Then the response status is 200
-    And the field at "/packId" is "built-in"
+    And the field at "/packId" is "baseline"
     And the field at "/agentProfile/profileId" is "reviewer-renata"
     And the field at "/agentProfile/name" is "Reviewer Renata"
     And the field at "/agentProfile/capabilities/0" is "code-review"
@@ -82,25 +82,25 @@ Feature: An agent profile is only ever added to, never quietly weakened
     Then the response status is 200
     And the field at "/agentProfile/directiveReferences" holds exactly 6 items
 
-  Scenario: java-jenny's lineage is implementer-ivan of built-in at depth 1, and what she declares is her own
-    US4.2, ruling D6: under an activation that selects both, java-jenny's lineage is her parent, held by built-in, one
+  Scenario: java-jenny's lineage is implementer-ivan of baseline at depth 1, and what she declares is her own
+    US4.2, ruling D6: under an activation that selects both, java-jenny's lineage is her parent, held by baseline, one
     hop away. She declares every field implementer-ivan does, so her applicability (Java only) and her name are her
     own.
     Under an activation that leaves her parent out, her lineage is empty: an ancestor that is not in force is not listed.
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the activation "b" holds:
       """
-      {"schemaVersion": 2, "packs": [{"packId": "built-in"}], "selected": {"agent_profile": ["implementer-ivan", "java-jenny"]}}
+      {"schemaVersion": 2, "packs": [{"packId": "baseline"}], "selected": {"agent_profile": ["implementer-ivan", "java-jenny"]}}
       """
     And the activation "alone" holds:
       """
-      {"schemaVersion": 2, "packs": [{"packId": "built-in"}], "selected": {"agent_profile": ["java-jenny"]}}
+      {"schemaVersion": 2, "packs": [{"packId": "baseline"}], "selected": {"agent_profile": ["java-jenny"]}}
       """
     When I GET "/activations/b/artifacts/agent_profile/java-jenny"
     Then the response status is 200
     And the field at "/lineage" holds exactly 1 item
     And the field at "/lineage/0/id" is "implementer-ivan"
-    And the field at "/lineage/0/pack" is "built-in"
+    And the field at "/lineage/0/pack" is "baseline"
     And the field at "/lineage/0/depth" is 1
     And the field at "/agentProfile/name" is "Java Jenny"
     And the field at "/agentProfile/specializationContext/languages" is absent
@@ -116,15 +116,16 @@ Feature: An agent profile is only ever added to, never quietly weakened
     inherits the capabilities and max-concurrent-tasks, keeps her description, and keeps her identity: her name, purpose
     and routing-priority are hers, and implementer-ivan's routing-priority is not inherited where she declares none. The
     pack-scoped read is the stored profile, without what she inherits.
-    Given the built-in pack "built-in" with the file "pack.yaml":
+    Given the pack "built-in" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000FG
       pack_version: 1.0.0
       parent_pack: null
       name: built-in
       pack_level: built-in
       """
-    And the built-in pack "built-in" with the file "agent_profiles/implementer-ivan.agent.yaml":
+    And the pack "built-in" with the file "agent_profiles/implementer-ivan.agent.yaml":
       """
       profile-id: implementer-ivan
       name: Implementer Ivan
@@ -138,7 +139,7 @@ Feature: An agent profile is only ever added to, never quietly weakened
       specialization:
         primary-focus: Implementation
       """
-    And the built-in pack "built-in" with the file "agent_profiles/java-jenny.agent.yaml":
+    And the pack "built-in" with the file "agent_profiles/java-jenny.agent.yaml":
       """
       profile-id: java-jenny
       name: Java Jenny
@@ -148,7 +149,7 @@ Feature: An agent profile is only ever added to, never quietly weakened
       specialization:
         primary-focus: Java implementation
       """
-    And the built-in pack "built-in" with the file "agent_profile.graph.yaml":
+    And the pack "built-in" with the file "agent_profile.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC

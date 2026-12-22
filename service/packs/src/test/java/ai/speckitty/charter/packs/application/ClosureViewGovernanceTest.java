@@ -10,7 +10,6 @@ import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
@@ -33,6 +32,7 @@ import ai.speckitty.charter.packs.domain.PackSources;
 import ai.speckitty.charter.packs.domain.Payload;
 import ai.speckitty.charter.packs.domain.PromptFacts;
 import ai.speckitty.charter.packs.fixtures.CompositionFacts;
+import ai.speckitty.charter.packs.fixtures.ExplicitEntries;
 import ai.speckitty.charter.packs.fixtures.FixtureUlids;
 import ai.speckitty.charter.profiles.domain.AgentProfile;
 import ai.speckitty.charter.profiles.domain.AgentProfileIdentifier;
@@ -63,6 +63,12 @@ class ClosureViewGovernanceTest {
     private final List<ConfiguredPack> configured = new ArrayList<>();
     private final Map<String, PackDescriptor> descriptors = new HashMap<>();
     private final Map<String, PackCompositionFacts> facts = new HashMap<>();
+
+    /** The descriptors with the explicit replacement entries their authors write (ADR-0095). */
+    private Map<String, PackDescriptor> declared() {
+        return ExplicitEntries.declaredFrom(descriptors, facts);
+    }
+
     private final Map<String, Pack> stored = new HashMap<>();
     private final AtomicInteger whole = new AtomicInteger();
     private final AtomicInteger perPack = new AtomicInteger();
@@ -102,13 +108,8 @@ class ClosureViewGovernanceTest {
 
     /** A pack that holds profiles (with their bodies) and other artifacts, and writes edges. */
     private void pack(
-            String name,
-            PackLevel level,
-            List<String> dependsOn,
-            List<String> profiles,
-            List<String> others,
-            Relationship... edges) {
-        configured.add(new ConfiguredPack(new PackIdentifier(name), level));
+            String name, List<String> dependsOn, List<String> profiles, List<String> others, Relationship... edges) {
+        configured.add(new ConfiguredPack(new PackIdentifier(name)));
         PackDescriptor descriptor = new PackDescriptor(
                 FixtureUlids.of(name),
                 "1.0.0",
@@ -141,13 +142,12 @@ class ClosureViewGovernanceTest {
     /** A pack like {@link #pack} whose glossary contexts (among {@code others}) hold the terms, as bare URNs. */
     private void termHolder(
             String name,
-            PackLevel level,
             List<String> dependsOn,
             List<String> profiles,
             List<String> others,
             List<String> terms,
             Relationship... edges) {
-        pack(name, level, dependsOn, profiles, others, edges);
+        pack(name, dependsOn, profiles, others, edges);
         PackCompositionFacts plain = facts.get(name);
         facts.put(
                 name,
@@ -170,20 +170,13 @@ class ClosureViewGovernanceTest {
     private void aProfileWhoseVocabularyNamesTwoTermsOfAnOverriddenContext() {
         termHolder(
                 "builtin",
-                PackLevel.BUILT_IN,
                 List.of(),
                 List.of("P"),
                 List.of("glossary_context:g"),
                 List.of("term:g/lane", "term:g/mission"),
                 edge("agent_profile:P", RelationType.VOCABULARY, "term:g/lane"),
                 edge("agent_profile:P", RelationType.VOCABULARY, "term:g/mission"));
-        termHolder(
-                "project",
-                PackLevel.PROJECT,
-                List.of("builtin"),
-                List.of(),
-                List.of("glossary_context:g"),
-                List.of("term:g/lane"));
+        termHolder("project", List.of("builtin"), List.of(), List.of("glossary_context:g"), List.of("term:g/lane"));
     }
 
     /** The inputs' digest, which tests move; each whole-source digest is counted, a closure's own is not. */
@@ -211,12 +204,12 @@ class ClosureViewGovernanceTest {
         PackDescriptorRepository repository = new PackDescriptorRepository() {
             @Override
             public PackDescriptor get(PackIdentifier pack) {
-                return descriptors.get(pack.value());
+                return declared().get(pack.value());
             }
 
             @Override
             public Optional<PackDescriptor> find(PackIdentifier pack) {
-                return Optional.ofNullable(descriptors.get(pack.value()));
+                return Optional.ofNullable(declared().get(pack.value()));
             }
 
             @Override
@@ -263,14 +256,12 @@ class ClosureViewGovernanceTest {
     private void qualifiedParentInAnotherPack() {
         pack(
                 "builtin",
-                PackLevel.BUILT_IN,
                 List.of(),
                 List.of("Q"),
                 List.of("directive:D"),
                 edge("agent_profile:Q", RelationType.REQUIRES, "directive:D"));
         pack(
                 "project",
-                PackLevel.PROJECT,
                 List.of("builtin"),
                 List.of("P"),
                 List.of(),
@@ -298,11 +289,10 @@ class ClosureViewGovernanceTest {
                         ProfileGovernance.Entry::urn,
                         ProfileGovernance.Entry::step,
                         ProfileGovernance.Entry::via,
-                        entry -> entry.holder().orElseThrow().packId().value(),
-                        entry -> entry.holder().orElseThrow().level())
+                        entry -> entry.holder().orElseThrow().packId().value())
                 .containsExactly(
-                        tuple(Q, GovernanceWalk.Step.LINEAGE, P, "builtin", PackLevel.BUILT_IN),
-                        tuple(D, GovernanceWalk.Step.REQUIRES, Q, "builtin", PackLevel.BUILT_IN));
+                        tuple(Q, GovernanceWalk.Step.LINEAGE, P, "builtin"),
+                        tuple(D, GovernanceWalk.Step.REQUIRES, Q, "builtin"));
     }
 
     @Test
@@ -326,17 +316,15 @@ class ClosureViewGovernanceTest {
     }
 
     @Test
-    void whereAHigherLevelPackHoldsACopyOfTheProfileItsEdgesAreTheOnesWalked() {
+    void whereADependentPackHoldsACopyOfTheProfileItsEdgesAreTheOnesWalked() {
         pack(
                 "builtin",
-                PackLevel.BUILT_IN,
                 List.of(),
                 List.of("P"),
                 List.of("directive:Old", "directive:New"),
                 edge("agent_profile:P", RelationType.REQUIRES, "directive:Old"));
         pack(
                 "project",
-                PackLevel.PROJECT,
                 List.of("builtin"),
                 List.of("P"),
                 List.of(),
@@ -360,10 +348,9 @@ class ClosureViewGovernanceTest {
 
     @Test
     void theWinnerReadAnswersTheWinningEntityItsHolderAndForAProfileTheGovernance() {
-        pack("builtin", PackLevel.BUILT_IN, List.of(), List.of("P"), List.of("directive:D"));
+        pack("builtin", List.of(), List.of("P"), List.of("directive:D"));
         pack(
                 "project",
-                PackLevel.PROJECT,
                 List.of("builtin"),
                 List.of("P"),
                 List.of(),
@@ -378,15 +365,14 @@ class ClosureViewGovernanceTest {
         assertThat(artifact).isInstanceOf(AgentProfile.class);
         assertThat(artifact.label()).as("the project's copy wins").isEqualTo("Copy of P in project");
         assertThat(winner.holder().packId()).isEqualTo(new PackIdentifier("project"));
-        assertThat(winner.holder().level()).isEqualTo(PackLevel.PROJECT);
         assertThat(winner.governance()).isPresent();
         assertThat(listed(winner.governance().orElseThrow())).containsExactly("directive:D");
     }
 
     @Test
     void theWinningEntitiesOfManyArtifactsLoadEachHoldingPackOnceAndCheckTheDigestOnce() {
-        pack("builtin", PackLevel.BUILT_IN, List.of(), List.of("P", "Q"), List.of());
-        pack("project", PackLevel.PROJECT, List.of("builtin"), List.of("R"), List.of());
+        pack("builtin", List.of(), List.of("P", "Q"), List.of());
+        pack("project", List.of("builtin"), List.of("R"), List.of());
         ClosureView view = queries().snapshot(everyPack());
         Urn q = urn("agent_profile:Q");
         Urn r = urn("agent_profile:R");
@@ -430,7 +416,7 @@ class ClosureViewGovernanceTest {
 
     @Test
     void theWinningEntitiesReadNoGraphDocumentWhenTheNodesAreNotAsked() {
-        pack("builtin", PackLevel.BUILT_IN, List.of(), List.of("P", "Q"), List.of());
+        pack("builtin", List.of(), List.of("P", "Q"), List.of());
         ClosureView view = queries().snapshot(everyPack());
         Urn q = urn("agent_profile:Q");
         declaredNodes.put("builtin", Map.of(q, new NodeAttribution(Optional.of("builtin-origin"), List.of("q"))));
@@ -454,7 +440,7 @@ class ClosureViewGovernanceTest {
 
     @Test
     void aWinningEntityThePackCannotReadIsRefusedAsTheWinnerReadRefusesIt() {
-        pack("builtin", PackLevel.BUILT_IN, List.of(), List.of("P"), List.of("directive:D"));
+        pack("builtin", List.of(), List.of("P"), List.of("directive:D"));
         ClosureView view = queries().snapshot(everyPack());
 
         assertThatThrownBy(() -> view.winningEntities(List.of(P, D), true))
@@ -465,7 +451,7 @@ class ClosureViewGovernanceTest {
 
     @Test
     void theWinnerReadOfAnotherKindCarriesNoGovernanceAndAnAbsentArtifactIsEmpty() {
-        pack("builtin", PackLevel.BUILT_IN, List.of(), List.of("P"), List.of("directive:D"));
+        pack("builtin", List.of(), List.of("P"), List.of("directive:D"));
         ClosureView view = queries().snapshot(everyPack());
         InForceStates states = selecting(view, P, D);
 
@@ -479,7 +465,7 @@ class ClosureViewGovernanceTest {
 
     @Test
     void theWinnerEntityIsReadAgainstTheDigestOfTheClosureTheViewWasVerifiedAt() {
-        pack("builtin", PackLevel.BUILT_IN, List.of(), List.of("P"), List.of());
+        pack("builtin", List.of(), List.of("P"), List.of());
         ClosureView view = queries().snapshot(everyPack());
         digest = "2";
 
@@ -498,7 +484,6 @@ class ClosureViewGovernanceTest {
     private void aStepWithAStoredPrompt() {
         pack(
                 "builtin",
-                PackLevel.BUILT_IN,
                 List.of(),
                 List.of(),
                 List.of("mission_type:M", "action:M/s"),
@@ -558,7 +543,7 @@ class ClosureViewGovernanceTest {
 
     @Test
     void aWinnerThePackStoreCannotProduceIsPackUnreadableWhileTheClosureDigestIsUnchanged() {
-        pack("builtin", PackLevel.BUILT_IN, List.of(), List.of("P"), List.of());
+        pack("builtin", List.of(), List.of("P"), List.of());
         stored.put(
                 "builtin",
                 Pack.builder()
@@ -576,7 +561,7 @@ class ClosureViewGovernanceTest {
 
     @Test
     void aViewBuiltWithoutAPackStoreFailsTheWinnerReadAsAWiringFaultNotAsAnUnreadablePack() {
-        pack("builtin", PackLevel.BUILT_IN, List.of(), List.of("P"), List.of());
+        pack("builtin", List.of(), List.of("P"), List.of());
         ClosureView view = queries(false).snapshot(everyPack());
 
         assertThatThrownBy(() -> view.effectiveArtifact(ArtifactKind.AGENT_PROFILE, "P", 0, selecting(view, P)))
@@ -611,14 +596,12 @@ class ClosureViewGovernanceTest {
     void thePackScopedWalkResolvesAQualifiedParentAndNamesTheMergeWinnerOfAnOverriddenArtifact() {
         pack(
                 "builtin",
-                PackLevel.BUILT_IN,
                 List.of(),
                 List.of("Q"),
                 List.of("directive:D"),
                 edge("agent_profile:Q", RelationType.REQUIRES, "directive:D"));
         pack(
                 "project",
-                PackLevel.PROJECT,
                 List.of("builtin"),
                 List.of("P"),
                 List.of("directive:D"),
@@ -644,7 +627,6 @@ class ClosureViewGovernanceTest {
     void aParentTheProfilesPackDoesNotHoldIsListedNotHeldWithNoHolderAndNothingBelowItThoughADependencyHoldsIt() {
         pack(
                 "builtin",
-                PackLevel.BUILT_IN,
                 List.of(),
                 List.of("Base"),
                 List.of("directive:D", "glossary_context:G"),
@@ -652,7 +634,6 @@ class ClosureViewGovernanceTest {
                 edge("agent_profile:Base", RelationType.VOCABULARY, "glossary_context:G"));
         pack(
                 "qa",
-                PackLevel.ORG,
                 List.of("builtin"),
                 List.of("P"),
                 List.of(),
@@ -671,7 +652,7 @@ class ClosureViewGovernanceTest {
     @Test
     void theProfileServiceWalksTheClosureOfOnePackInsideTheCallersVerifiedReadAndNeverReadsAgain() {
         qualifiedParentInAnotherPack();
-        pack("unrelated", PackLevel.ORG, List.of(), List.of("Z"), List.of());
+        pack("unrelated", List.of(), List.of("Z"), List.of());
         ConsistentRead callerRead = new ConsistentRead(sources());
         ClosureQueries queries = queries();
         ProfileGovernance service = new ProfileGovernance(queries);
@@ -713,8 +694,8 @@ class ClosureViewGovernanceTest {
 
     @Test
     void aProfileThePackClosureDoesNotHoldIsEmptyAndAClosureThatCannotComposeRefusesAsTheComposeDoes() {
-        pack("builtin", PackLevel.BUILT_IN, List.of(), List.of("Q"), List.of());
-        pack("broken", PackLevel.ORG, List.of("nowhere"), List.of("P"), List.of());
+        pack("builtin", List.of(), List.of("Q"), List.of());
+        pack("broken", List.of("nowhere"), List.of("P"), List.of());
         ProfileGovernance service = new ProfileGovernance(queries());
 
         assertThat(service.ofPack(new PackIdentifier("builtin"), "P", 0)).isEmpty();

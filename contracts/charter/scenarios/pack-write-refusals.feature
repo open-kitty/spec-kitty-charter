@@ -17,8 +17,9 @@ Feature: The per-artifact pack writes answer each refusal they declare
 
   Background:
     Given registration is switched on
-    And the org pack "qa" with the file "pack.yaml":
+    And the pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
       pack_version: 1.0.0
       parent_pack: null
@@ -26,7 +27,7 @@ Feature: The per-artifact pack writes answer each refusal they declare
       pack_level: org
       mutability_policy: policy.yaml
       """
-    And the org pack "qa" with the file "policy.yaml":
+    And the pack "qa" with the file "policy.yaml":
       """
       schema_version: 1
       artifacts:
@@ -34,14 +35,14 @@ Feature: The per-artifact pack writes answer each refusal they declare
         styleguide:lk: locked
         toolguide:lk: locked
       """
-    And the org pack "qa" with the file "paradigms/lk.paradigm.yaml":
+    And the pack "qa" with the file "paradigms/lk.paradigm.yaml":
       """
       schema_version: '1.0'
       id: lk
       name: The paradigm qa locks
       summary: Locked.
       """
-    And the org pack "qa" with the file "styleguides/lk.styleguide.yaml":
+    And the pack "qa" with the file "styleguides/lk.styleguide.yaml":
       """
       schema_version: '1.0'
       id: lk
@@ -51,7 +52,7 @@ Feature: The per-artifact pack writes answer each refusal they declare
         - name: Locked
           description: Locked.
       """
-    And the org pack "qa" with the file "toolguides/lk.toolguide.yaml":
+    And the pack "qa" with the file "toolguides/lk.toolguide.yaml":
       """
       schema_version: '1.0'
       id: lk
@@ -60,7 +61,7 @@ Feature: The per-artifact pack writes answer each refusal they declare
       guide_path: lk.guide.md
       summary: Locked.
       """
-    And the org pack "qa" with the file "toolguides/lk.guide.md":
+    And the pack "qa" with the file "toolguides/lk.guide.md":
       """
       # The toolguide qa locks
 
@@ -68,7 +69,7 @@ Feature: The per-artifact pack writes answer each refusal they declare
 
       Locked.
       """
-    And the org pack "qa" with the file "directives/D.directive.yaml":
+    And the pack "qa" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -76,7 +77,7 @@ Feature: The per-artifact pack writes answer each refusal they declare
       intent: The source of the relationship
       enforcement: required
       """
-    And the org pack "qa" with the file "directives/E.directive.yaml":
+    And the pack "qa" with the file "directives/E.directive.yaml":
       """
       schema_version: '1.0'
       id: E
@@ -84,8 +85,9 @@ Feature: The per-artifact pack writes answer each refusal they declare
       intent: The target of the relationship
       enforcement: required
       """
-    And the project pack "proj" with the file "pack.yaml":
+    And the pack "proj" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000PJ
       pack_version: 1.0.0
       parent_pack: 01ARWG13C000000000000000QA
@@ -209,16 +211,16 @@ Feature: The per-artifact pack writes answer each refusal they declare
   # declares pack_level built-in, is done as the same write into the org pack qa; GET /info's sourceFingerprint, which
   # digests every pack file, shows that it was written.
   Scenario Outline: <operation> into a pack that declares pack_level built-in is written, as into qa
-    Given the built-in pack "core" with the file "pack.yaml":
+    Given the pack "core" with the file "pack.yaml":
       """
-      schema_version: "1.0"
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000CR
       pack_version: 1.0.0
       parent_pack: null
       name: core
       pack_level: built-in
       """
-    And the built-in pack "core" with the file "directives/B.directive.yaml":
+    And the pack "core" with the file "directives/B.directive.yaml":
       """
       schema_version: '1.0'
       id: B
@@ -259,16 +261,16 @@ Feature: The per-artifact pack writes answer each refusal they declare
   # qa: the edge replaces the one registered in its slot (the same unordered pair), it is removed, and the artifact is
   # removed.
   Scenario: putPackRelationship, deletePackRelationship and deletePackArtifact on a pack that declares pack_level built-in are done, as on qa
-    Given the built-in pack "core" with the file "pack.yaml":
+    Given the pack "core" with the file "pack.yaml":
       """
-      schema_version: "1.0"
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000CR
       pack_version: 1.0.0
       parent_pack: null
       name: core
       pack_level: built-in
       """
-    And the built-in pack "core" with the file "directives/B.directive.yaml":
+    And the pack "core" with the file "directives/B.directive.yaml":
       """
       schema_version: '1.0'
       id: B
@@ -276,7 +278,7 @@ Feature: The per-artifact pack writes answer each refusal they declare
       intent: The source of the pack's edge
       enforcement: required
       """
-    And the built-in pack "core" with the file "directives/C.directive.yaml":
+    And the pack "core" with the file "directives/C.directive.yaml":
       """
       schema_version: '1.0'
       id: C
@@ -284,7 +286,7 @@ Feature: The per-artifact pack writes answer each refusal they declare
       intent: The target of the pack's edge
       enforcement: required
       """
-    And the built-in pack "core" with the file "registered.graph.yaml":
+    And the pack "core" with the file "registered.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -326,16 +328,16 @@ Feature: The per-artifact pack writes answer each refusal they declare
 
   # With If-Match * the precondition holds, and a write into a pack that declares pack_level built-in is done.
   Scenario: A write into a pack that declares pack_level built-in with If-Match * is done
-    Given the built-in pack "core" with the file "pack.yaml":
+    Given the pack "core" with the file "pack.yaml":
       """
-      schema_version: "1.0"
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000CR
       pack_version: 1.0.0
       parent_pack: null
       name: core
       pack_level: built-in
       """
-    And the built-in pack "core" with the file "directives/B.directive.yaml":
+    And the pack "core" with the file "directives/B.directive.yaml":
       """
       schema_version: '1.0'
       id: B
@@ -387,8 +389,9 @@ Feature: The per-artifact pack writes answer each refusal they declare
     The activation names qa and the org pack rival. Once it is stored, rival comes to hold D as qa does: the closure
     does not compose (two packs of one level hold one id), and no removal from qa repairs it (pack-removal.feature,
     decision DM-01M6TQ67C9ZTNGZB9CY28JS54F). Once the activation is deleted the removal is accepted.
-    Given the org pack "rival" with the file "pack.yaml":
+    Given the pack "rival" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -399,7 +402,7 @@ Feature: The per-artifact pack writes answer each refusal they declare
       """
       {"schemaVersion": 2, "packs": [{"packId": "qa"}, {"packId": "rival"}]}
       """
-    And the org pack "rival" with the file "directives/D.directive.yaml":
+    And the pack "rival" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D

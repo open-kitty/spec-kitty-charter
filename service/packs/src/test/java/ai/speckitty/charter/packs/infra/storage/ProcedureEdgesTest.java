@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.packs.domain.Pack;
 import ai.speckitty.charter.packs.domain.PackCodes;
@@ -16,7 +15,6 @@ import ai.speckitty.charter.packs.infra.storage.rules.TreeRead;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -36,7 +34,7 @@ class ProcedureEdgesTest {
     @DisplayName("the edge port answers the graph document's edges in order, and every artifact derives none")
     void theEdgesAreTheGraphDocumentsAndNoArtifactDerivesOne(@TempDir Path host) throws IOException {
         Path pack = PackFixtures.copyOf("procedure/edges-pack", host);
-        PackLocation location = new PackLocation("edges-pack", PackLevel.ORG, pack);
+        PackLocation location = new PackLocation("edges-pack", pack);
         DomainRepositoryService repository =
                 new DomainRepositoryService(() -> List.of(location), new YamlSerializationStrategy());
 
@@ -60,7 +58,7 @@ class ProcedureEdgesTest {
     @DisplayName("a procedure whose id is not its file stem is refused by the load and by validate mode alike")
     void aProcedureWhoseIdIsNotItsFileStemIsRefused(@TempDir Path host) throws IOException {
         Path pack = PackFixtures.copyOf("procedure/misnamed-pack", host);
-        PackLocation location = new PackLocation("misnamed-pack", PackLevel.ORG, pack);
+        PackLocation location = new PackLocation("misnamed-pack", pack);
 
         Pack loaded = new DomainRepositoryService(() -> List.of(location), new YamlSerializationStrategy())
                 .load(new PackIdentifier("misnamed-pack"));
@@ -75,8 +73,7 @@ class ProcedureEdgesTest {
                         PackCodes.ARTIFACT_SCHEMA_ERROR,
                         "procedure id 'land-it' is not its file stem 'ship-it'"));
 
-        TreeRead validated = new FileSystemPackInspector()
-                .readTree(new PackRoot("misnamed-pack", Optional.of(PackLevel.ORG), pack.toString()));
+        TreeRead validated = new FileSystemPackInspector().readTree(new PackRoot("misnamed-pack", pack.toString()));
         assertThat(validated.readFaults())
                 .extracting(fault -> fault.location().file())
                 .containsExactly("ship-it.procedure.yaml");
