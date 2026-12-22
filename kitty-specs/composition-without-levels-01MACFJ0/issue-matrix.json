@@ -180,6 +180,18 @@
       "verdict": "not-applicable",
       "wp": "WP05"
     },
+    "#602": {
+      "evidence_ref": "lane-e 09b158615: existing reference moved or reflowed by WP05; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Serve tensions: in-force tension pairs with their reconcilers in the effective reads, and",
+      "verdict": "not-applicable",
+      "wp": "WP05"
+    },
     "#608": {
       "evidence_ref": "Existing reference re-wrapped or moved by WP07; no work owed",
       "fr": null,
