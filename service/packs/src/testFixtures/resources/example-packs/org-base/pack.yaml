@@ -7,9 +7,13 @@ parent_pack: null
 name: org-base
 pack_level: org
 pack_drg: drg/fragment.yaml
-# Replaces built-in's routing catalog `default` with its own copy (ADR-0095: a holder names each copy it replaces).
+# Replaces built-in's routing catalog `default` and its preset `minimal` with its own copies (ADR-0095: a holder names
+# each copy it replaces).
 overrides:
   - artifact: routing_catalog:default
+    replaces: 01ARWG13C000000000000000FG
+    version: 1.0.0
+  - preset: minimal
     replaces: 01ARWG13C000000000000000FG
     version: 1.0.0
 depends_on:
