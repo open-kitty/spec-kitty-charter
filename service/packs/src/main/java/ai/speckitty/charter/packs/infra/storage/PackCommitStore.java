@@ -479,6 +479,26 @@ public final class PackCommitStore implements WholePackWriteStore {
     }
 
     @Override
+    public void recordBaseline(PackIdentifier pack) {
+        try {
+            versionHistory(pack.value());
+        } catch (CharterRefusal unreadable) {
+            if (unreadable.code() != RefusalCode.PACK_UNREADABLE) {
+                throw unreadable;
+            }
+            // Never read as empty (ADR-0093 D2): whether the version needs a baseline cannot be judged, so nothing is
+            // written. The re-send stays unchanged, judged before the history, and the state read refuses as before.
+            LOG.warn(
+                    "The pack {} was sent again unchanged; its version history cannot be read ({}), so no baseline was"
+                            + " recorded.",
+                    pack.value(),
+                    unreadable.getMessage());
+            return;
+        }
+        healHistory(liveDirectory(pack), pack.value());
+    }
+
+    @Override
     public void requireWritableLocation(String packId) {
         Path root = writableRoot();
         Path entry = root.resolve(packId);

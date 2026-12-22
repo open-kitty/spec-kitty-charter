@@ -1,0 +1,288 @@
+{
+ "info": [
+  "0.1.0-rc.8",
+  "0.2.0-rc.8",
+  "0.1.0-rc.4"
+ ],
+ "register": [
+  [
+   "foundation",
+   "succeeded",
+   "created",
+   "registered"
+  ],
+  [
+   "testing",
+   "succeeded",
+   "created",
+   "registered"
+  ],
+  [
+   "refactoring",
+   "succeeded",
+   "created",
+   "registered"
+  ],
+  [
+   "writing",
+   "succeeded",
+   "created",
+   "registered"
+  ],
+  [
+   "architecture",
+   "succeeded",
+   "created",
+   "registered"
+  ],
+  [
+   "planning-analysis",
+   "succeeded",
+   "created",
+   "registered"
+  ],
+  [
+   "built-in",
+   "succeeded",
+   "created",
+   "registered"
+  ],
+  [
+   "cave-kitty",
+   "succeeded",
+   "created",
+   "registered"
+  ],
+  [
+   "drupal",
+   "succeeded",
+   "created",
+   "registered"
+  ],
+  [
+   "event-driven",
+   "succeeded",
+   "created",
+   "registered"
+  ],
+  [
+   "go",
+   "succeeded",
+   "created",
+   "registered"
+  ],
+  [
+   "java",
+   "succeeded",
+   "created",
+   "registered"
+  ],
+  [
+   "javascript",
+   "succeeded",
+   "created",
+   "registered"
+  ],
+  [
+   "pack-authoring",
+   "succeeded",
+   "created",
+   "registered"
+  ],
+  [
+   "python",
+   "succeeded",
+   "created",
+   "registered"
+  ],
+  [
+   "quality-assurance",
+   "succeeded",
+   "created",
+   "registered"
+  ],
+  [
+   "rust",
+   "succeeded",
+   "created",
+   "registered"
+  ],
+  [
+   "spdd",
+   "succeeded",
+   "created",
+   "registered"
+  ],
+  [
+   "spec-kitty-internal",
+   "succeeded",
+   "created",
+   "registered"
+  ]
+ ],
+ "offering": [
+  [
+   "foundation",
+   "PackLevel.BUILT_MINUS_IN",
+   "registered"
+  ],
+  [
+   "testing",
+   "PackLevel.BUILT_MINUS_IN",
+   "registered"
+  ],
+  [
+   "refactoring",
+   "PackLevel.BUILT_MINUS_IN",
+   "registered"
+  ],
+  [
+   "writing",
+   "PackLevel.BUILT_MINUS_IN",
+   "registered"
+  ],
+  [
+   "architecture",
+   "PackLevel.BUILT_MINUS_IN",
+   "registered"
+  ],
+  [
+   "planning-analysis",
+   "PackLevel.BUILT_MINUS_IN",
+   "registered"
+  ],
+  [
+   "built-in",
+   "PackLevel.BUILT_MINUS_IN",
+   "registered"
+  ],
+  [
+   "cave-kitty",
+   "PackLevel.ORG",
+   "registered"
+  ],
+  [
+   "drupal",
+   "PackLevel.ORG",
+   "registered"
+  ],
+  [
+   "event-driven",
+   "PackLevel.ORG",
+   "registered"
+  ],
+  [
+   "go",
+   "PackLevel.ORG",
+   "registered"
+  ],
+  [
+   "java",
+   "PackLevel.ORG",
+   "registered"
+  ],
+  [
+   "javascript",
+   "PackLevel.ORG",
+   "registered"
+  ],
+  [
+   "pack-authoring",
+   "PackLevel.ORG",
+   "registered"
+  ],
+  [
+   "python",
+   "PackLevel.ORG",
+   "registered"
+  ],
+  [
+   "quality-assurance",
+   "PackLevel.ORG",
+   "registered"
+  ],
+  [
+   "rust",
+   "PackLevel.ORG",
+   "registered"
+  ],
+  [
+   "spdd",
+   "PackLevel.ORG",
+   "registered"
+  ],
+  [
+   "spec-kitty-internal",
+   "PackLevel.ORG",
+   "registered"
+  ]
+ ],
+ "getPack": {
+  "foundation": "registered",
+  "testing": "registered",
+  "refactoring": "registered",
+  "writing": "registered",
+  "architecture": "registered",
+  "planning-analysis": "registered",
+  "built-in": "registered",
+  "cave-kitty": "registered",
+  "drupal": "registered",
+  "event-driven": "registered",
+  "go": "registered",
+  "java": "registered",
+  "javascript": "registered",
+  "pack-authoring": "registered",
+  "python": "registered",
+  "quality-assurance": "registered",
+  "rust": "registered",
+  "spdd": "registered",
+  "spec-kitty-internal": "registered"
+ },
+ "artifacts": {
+  "tactic": 148,
+  "directive": 63,
+  "styleguide": 42,
+  "paradigm": 12,
+  "toolguide": 28,
+  "procedure": 96,
+  "asset": 26,
+  "glossary": 5,
+  "agent_profile": 33,
+  "mission_type": 6,
+  "routing_catalog": 1,
+  "skill": 5
+ },
+ "artifact_read_failures_by_kind": {},
+ "lifecycle_served": false,
+ "all_packs_activation": 201,
+ "all_packs_context": [
+  "CLOUD_SESSION_ORCHESTRATION",
+  "DIRECTIVE_001",
+  "DIRECTIVE_010",
+  "DIRECTIVE_024",
+  "DIRECTIVE_028",
+  "DIRECTIVE_030",
+  "NO_FULL_HEAVY_SUITES_IN_MISSION",
+  "SPEC_KITTY_DOCS_CONVENTIONS",
+  "acceptance-test-first"
+ ],
+ "all_packs_tensions": true,
+ "all_packs_graph": true,
+ "all_packs_mission_type": 13,
+ "resend": {
+  "('succeeded', 'unchanged')": 19
+ },
+ "granular_write_notices": true,
+ "foundation_after_write": "modified",
+ "delete_artifact": [
+  200,
+  "PackContentRemoved",
+  true
+ ],
+ "restore": [
+  "unchanged",
+  "None"
+ ],
+ "foundation_after_restore": "registered",
+ "errors": []
+}

@@ -1,0 +1,4 @@
+{"event": "started", "invocation_id": "01MAFGVFD8MGJQRWXVP7880RBX", "profile_id": "scribe-sally", "action": "review", "request_text": "Update docs/plans/milestones.md for the retired 4.0 GA (contract adopted) milestone", "actor": "claude", "mode_of_work": "task_execution", "governance_context_hash": "b1d8d25b2dd1c8c0", "governance_context_available": true, "started_at": "2026-12-22T18:40:10.316065+00:00"}
+{"event": "completed", "invocation_id": "01MAFGVFD8MGJQRWXVP7880RBX", "completed_at": "2026-12-22T18:40:58.089764+00:00", "outcome": "done", "closed_by": "agent"}
+{"event": "artifact_link", "invocation_id": "01MAFGVFD8MGJQRWXVP7880RBX", "at": "2026-12-22T18:40:58.095464+00:00", "kind": "artifact", "ref": "docs/plans/milestones.md"}
+{"event": "commit_link", "invocation_id": "01MAFGVFD8MGJQRWXVP7880RBX", "at": "2026-12-22T18:40:58.097163+00:00", "sha": "cb8fad3f375f3036fab1adc73a753cba9649acfd"}

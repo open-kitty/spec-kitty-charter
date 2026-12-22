@@ -9,11 +9,178 @@ here too.
 A contract change does not edit this file: it adds a fragment under `changes/`, which the release
 pull request assembles into the top version section (`changes/README.md`, ADR-0047).
 
-## 0.2.0-SNAPSHOT
+## 0.2.0-rc.8
 
-The work toward the next candidate (`0.2.0-rc.8`) or the final `0.2.0`, after the release candidate
-`0.2.0-rc.7`. What changes is recorded in the fragments under `changes/`, assembled here at
-release; the `### Breaking` of each candidate lists what it breaks against the one before.
+What changes for a consumer of the charter contract:
+
+- **The foundation packs register ordinarily.** No registration, write, removal or read is refused because a pack
+  declares a level (ADR-0094); a replace still may not change the level it declares (`422`). A pack that declares
+  `pack_level: built-in`, such as each Open Packs foundation pack, is registered, written, removed and read as any
+  pack, where `0.2.0-rc.7` refused it `409 registration_conflict` or `404 pack_not_found`.
+- **A stored pack says whether it is the content recorded for its version.** `getPack`, the registration result and the
+  offering answer `registrationState` (`registered`, `modified` or `unrecorded`) and `registeredRevision`, and
+  registering the recorded release again restores a `modified` pack (ADR-0093). The restore discards the changes the
+  granular writes made: read `registrationState` first, or send `If-Match`, to keep them. Registering the release
+  archive of a pack placed in its stored form answers `unchanged` and records it, so the pack reads `registered`.
+- **A pack domain linked out of the configuration root is read-only on every write.** A create into it is refused
+  `422`, its `deletePack` `409 registration_conflict`, and a replace in it, even one that re-sends the stored pack,
+  `500 pack_unreadable`. A version history that cannot be read answers `500 pack_unreadable` in four more places.
+- **The registration result answers no level.** `PackRegistration.level` is removed; read a pack's level from the
+  offering or its `pack.yaml`.
+- **The granular writes answer notices**, as a registration does, and `deletePackArtifact` and
+  `deletePackRelationship` answer `200` with a body in place of `204`.
+
+To move from `0.2.0-rc.7`: regenerate your client from this contract, or take the one published with it, because a
+client generated from `0.2.0-rc.7` refuses a `getPack` answer or a registration result without `level` and does not
+read `registrationState`; pair it with a service of `0.1.0-rc.8` or later. Test `deletePackArtifact` and
+`deletePackRelationship` for `200` in place of `204`; `deletePack` still answers `204`.
+
+The eighth release candidate, an interim candidate cut together with the service release candidate `0.1.0-rc.8`,
+which bundles it and the packs contract `0.1.0-rc.4`, unchanged since that release. It collects the 7 changes made
+since `0.2.0-rc.7`. The `### Breaking` below lists what breaks a consumer of `0.2.0-rc.7`. A client generated from
+`0.2.0-rc.8` needs a service of `0.1.0-rc.8` or later. Like `0.2.0-rc.7`, its release publishes the Java client
+`charter-client-0.2.0-rc.8.jar` with its sources and the Python client
+`openkitty_charter_client-0.2.0rc8-py3-none-any.whl`, each with a `.sha256`.
+
+### Breaking
+
+- `PackRegistration.level` is removed: the result of a registration (`getPackRegistration`'s `result`) and `getPack`
+  answer no level. It was a required member, so a client generated from `0.2.0-rc.7` refuses an answer without it;
+  regenerate the client from this contract. No replacement member is offered. A consumer that needs the level a pack
+  declares reads `pack_level` from the pack's descriptor (`pack.yaml`), or the pack's `level` in `getOffering`, for as
+  long as those carry it.
+- `0.2.0-rc.7`'s "a built-in pack changes only by replacing its files" no longer holds: no write refuses a pack for
+  the level it declares, so a pack that declares `pack_level: built-in` is created, written and removed through the
+  service as any pack (see Changed). A consumer that relied on the `409 registration_conflict` to keep such a pack
+  unchanged no longer gets it; the pack's `registrationState` shows a local change as `modified`.
+
+- `deletePackArtifact` and `deletePackRelationship` answer `200` with a `PackContentRemoved` body (its `notices`, and
+  `_links.artifacts`) in place of `204` with no body (ADR-0093, amending ADR-0065 D4 and reversing decision
+  `DM-01M6TQ62HXYF362GAFS2BZ3PGF`). The `ETag`, the pack's new revision, is unchanged, and so is every refusal but
+  one: a version history that cannot be read now refuses them `500 pack_unreadable`, as the restore's `### Changed`
+  entry says.
+  `deletePack` still answers `204`. A client that tested for `204` tests for `200`, and reads the `ETag` as before.
+  `pack-write-notices.feature` and the existing removal scenarios pin it.
+
+### Changed
+
+- A whole-pack registration whose content equals the stored pack's, which answers `unchanged`, now records that
+  content as the baseline of its `pack_version` when the version history holds none (ADR-0093 decision 2: the
+  whole-pack registration heals as a write does). This is the case of a pack placed as files in the form a
+  registration stores, such as an Open Packs release archive unpacked into the pack domain, whose archive is then
+  registered. The pack then reads `registered` on `getPack`, the offering and the registration result, where it read
+  `unrecorded` until the service's first write. A dry run records nothing, and a version the history already holds keeps
+  its baseline. Placed files in another form (files a registration drops, or no stamped manifest) are not the stored
+  content, so their archive is no `unchanged` re-send and is still refused `409 pack_version_conflict` until a first
+  write records the baseline. A history that cannot be read is never read as empty: nothing is written, the re-send
+  still answers `unchanged`, and the state read refuses `500 pack_unreadable` as before. No shape changes.
+
+- The level a pack declares no longer decides access: no registration, write, removal or read is refused because a
+  pack declares a level (ADR-0094; #773). Two level rules remain until S2: a replace may not change its declared level
+  (`422`, ADR-0094's DC4), and the composition still refuses `pack_level_violation`. A pack that declares
+  `pack_level: built-in` was refused `409 registration_conflict` by 14 operations, and `404 pack_not_found` by two
+  reads; each now answers it as any pack. The foundation packs are ordinary packs that are published and recommended
+  for initial provisioning, and they are registered, written, removed and read as any pack. No refusal code is added
+  or removed, and no shape changes but `PackRegistration.level` (see Breaking).
+  - `registerPackFromArchive` and `registerPackFromSource` create or replace such a pack by the checks every pack
+    meets: the location, the `pack_id` and name, the identity of a replace (the same `pack_id` and the same declared
+    level, `422`), the version order and the restore, the preconditions, the locks of the packs it builds on, the
+    inbound references and the impact check.
+  - The 11 granular writes (`registerPack{Directive,Paradigm,Styleguide,Toolguide}`,
+    `putPack{Directive,Paradigm,Styleguide,Toolguide}`, `putPackRelationship`, `deletePackRelationship` and
+    `deletePackArtifact`) write into such a pack as into any pack. A pack's own locks do not bind it (B8): they still
+    refuse an override by the packs built on it. The write answers its notices and the pack then reads `modified`.
+  - `deletePack` removes such a pack as any pack: refused `409 pack_has_dependents` while a pack or an activation
+    depends on it, and `409 registration_conflict` in a read-only location or as a link.
+  - `getPack` answers such a pack's `PackRegistration` with its `registrationState`, where it was `404
+    pack_not_found`, and `getPackDocument` answers its `README.md`. A preset's `pack` link, which named
+    `/packs/{packId}` for every pack, now resolves for such a pack too.
+- A lock that a pack declares over an artifact of a pack it builds on judges the packs built on the locking pack, never
+  the source pack: a write into the source pack is done under it, the notices name the affected activations, and the
+  source reads `modified` (ADR-0094, DC12).
+- A pack domain linked out of the configuration root is read-only through the service on every write (#285, ADR-0038
+  as amended): a create into it, and its dry run, is refused `422 validation_failed`; the dry run of a replace of a
+  pack in it is refused `500 pack_unreadable`, the replace's own answer, where it predicted success; and `deletePack`
+  and its dry run of a pack in it are refused `409 registration_conflict`. The replace itself and the granular writes
+  were already refused `500 pack_unreadable`. Nothing is written. The location is judged before the identity, the
+  `unchanged` answer and the preconditions, so a replace of a pack in such a domain that re-sends the stored pack
+  (`unchanged` before) or sends a stale `If-Match` (`412` before) is now refused `500 pack_unreadable` too, and so is
+  its dry run. Whether that order should change is not contracted; #844 tracks it.
+- The prose of `getPack`, `getPackDocument`, `PackDocumentNotFound`, `OfferingPack.registrationState`,
+  `CharterRefusalCode` (`registration_conflict`) and the write paths' `409` answers no longer names a level.
+- The scenarios in `registration/foundation-packs-register-ordinarily.feature` pin it, with charter's example pack
+  `built-in` standing in for a foundation pack (ADR-0070).
+
+- A registration at the stored `pack_version`, whose content equals that version's `registeredRevision`, restores it.
+  The job succeeds with `outcome: replaced` and `previousVersion` equal to `version`, where it was refused
+  `409 pack_version_conflict` (ADR-0093, amending ADR-0081 D2). Every other check of a replacement still applies:
+  the preconditions, the level's mutability, the inbound references and the impact notices.
+- A restore over a `modified` pack discards the changes the per-artifact and relationship writes made, and they cannot
+  be recovered from the service: the history keeps only the first revision recorded for a version. A change of bodies
+  only names no activation, so its notices can be empty. The result says so: `previousRegistrationState` is `modified`
+  and `previousRevision` names the discarded revision (`### Added`). `If-Match` stays optional, so an unattended
+  re-send of the registered archive still discards them. To protect them, read the pack's `registrationState` first,
+  or send `If-Match` with the revision last read: it is compared with the stored pack's current revision, so after a
+  granular write a stale one is refused `412`.
+- Every other registration at the same or an older version is refused as before, and the refusal's detail for the
+  same version now also names the content it was registered with.
+- The version history now also records the baseline the registration state and the restore read, not only label reuse
+  (ADR-0081 D9): before the service's first write to a pack placed as files, and before a `deletePack`, it records the
+  revision a registration of the pack's files would have. Uploading those files then restores the pack. The
+  `deletePack` description says so.
+- A version history that cannot be read is never read as empty, so it now answers `500 pack_unreadable` in four
+  more places (ADR-0093):
+  - a registration at the stored version with content other than the stored one, which `409
+    pack_version_conflict` answered: whether it restores is read from the history before the version order;
+  - a `deletePack` of a pack whose own files cannot be read, which was removed;
+  - a per-artifact or relationship write, `deletePackArtifact` and `deletePackRelationship` among them, which did not
+    read the history: it records the baseline before the write;
+  - a replace whose stored version's history entry holds a revision that is no revision token, which was replaced:
+    the state of the pack it replaces cannot be judged, as `getPack` cannot judge it.
+
+  Nothing is written in any of them.
+- The `getPack` description states that its `ETag`, the revision, does not cover `registrationState` or
+  `registeredRevision`.
+- The scenarios in `registration/restore-the-registered-release.feature` pin it.
+
+### Added
+
+- A stored pack says whether it is the content the service recorded for its version (ADR-0093). `PackRegistration`
+  (`getPack` and the registration result) and `OfferingPack` (`getOffering` and `listActivationPacks`) gain two
+  members:
+  - `registrationState` (required):
+    - `registered` when the stored revision equals the revision the service first recorded for the stored
+      `pack_version` (at its registration, or before the service's first write to a pack placed as files);
+    - `modified` when it differs, as after a per-artifact or relationship write;
+    - `unrecorded` when the service holds no record of the version.
+  - `registeredRevision`: that recorded revision, absent when `unrecorded`.
+
+  Nothing is stored: both are derived from the version history the service already keeps (IC-16). A client generated
+  from this contract refuses an answer without `registrationState`, so it needs a service of this release or later.
+  No value says a pack is an upstream release. The entity tag of `listActivationPacks` now also covers these states.
+- The result of a `replaced` registration reports the pack it replaced (ADR-0093, ruling (b)): `PackRegistration`
+  gains two optional members, present only when `outcome` is `replaced`, a dry run's included:
+  - `previousRevision`: the revision of the stored pack the replace discarded;
+  - `previousRegistrationState`: that pack's `registrationState` (`registered`, `modified` or `unrecorded`), judged
+    under the locks before the swap as `getPack` judges it.
+
+  A restore over a `modified` pack answers `previousRegistrationState: modified`: it discarded the changes the
+  per-artifact and relationship writes made, at `previousRevision`. A client that ignores unknown members is
+  unaffected.
+- The registration state of an `unchanged` result is read from the version history each time
+  `getPackRegistration` is read, so it can differ between two reads, and a history that cannot be read answers
+  `500 pack_unreadable` there.
+- The scenarios in `registration/registration-state.feature` pin it.
+
+- The granular writes answer the notices a registration answers (`PackRegistrationNotices`: the floor, lock and
+  affected-activation changes), judged by the same rule (ADR-0093), so a body-only change names no activation:
+  - `Artifact.notices`, only in the answer of `registerPack{Directive,Paradigm,Styleguide,Toolguide}` and
+    `putPack{Directive,Paradigm,Styleguide,Toolguide}`, and always there;
+  - `RelationshipRegistered.notices`, required;
+  - `PackContentRemoved.notices`, the answer of `deletePackArtifact` and `deletePackRelationship` (see Breaking).
+
+  A client generated from this contract refuses a `RelationshipRegistered` answer without `notices`, so it needs a
+  service of this release or later. `pack-write-notices.feature` pins the notices of each write family.
 
 ## 0.2.0-rc.7
 

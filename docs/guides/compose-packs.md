@@ -2,7 +2,7 @@
 title: Compose packs
 description: "Declare depends_on, qualify cross-pack references, settle a sibling conflict, register and remove packs, artifacts and edges, and fix each refusal."
 doc_status: draft
-updated: 2026-12-21T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -367,7 +367,10 @@ with.
 The state records what the service observed, not that the pack is an upstream release. Before its first write into a
 pack whose version it has no record of, the service records the revision a registration of the pack's files would
 store. A pack placed as files therefore reads `modified` after its first edit through the service, and uploading its
-original files restores it. Without a writable root, the service records nothing and the pack stays `unrecorded`.
+original files restores it. Registering the release archive of a pack placed in the form a registration stores (an Open
+Packs release archive unpacked into the pack domain) answers `unchanged` and records that revision too, so the pack
+then reads `registered`; a dry run records nothing. Without a writable root, the service records nothing and the pack
+stays `unrecorded`.
 
 ## Removing a pack
 

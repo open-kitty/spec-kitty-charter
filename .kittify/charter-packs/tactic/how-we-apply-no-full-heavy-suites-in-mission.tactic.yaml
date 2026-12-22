@@ -38,7 +38,13 @@ steps:
     mutates is unnecessary, the code obsolete or the responsibility misplaced:
     then simplify, remove or move that code; a test that fails only because of that intentional deletion does
     not by itself show a violated requirement. A new test whose only purpose is killing a mutant is never an
-    allowed outcome (DIRECTIVE_041). A whole-module or sharded run (pitest without
+    allowed outcome (DIRECTIVE_041). An Op that investigates tests or the
+    mutation signal, outside mission work, may make a bounded local run for
+    evidence: named classes as above, over the classes the investigation needs
+    evidence about; a wider local run (a module or a shard) only when the
+    workflow's reports cannot be reached. Its record states the exact command
+    and holds the triage, and no floor, margin or score is measured or moved
+    from it. A whole-module or sharded run (pitest without
     a narrowing, -PmutationGroups, checkMutationFloors) stays with
     mutation-testing.yml's weekly scheduled run or a manual dispatch, with one
     exception: a new module may take one run scoped to that module, solely to
