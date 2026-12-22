@@ -57,7 +57,7 @@ The packs contract changes additively. The charter contract's mission-type reads
 | WP01 | **Shape**: the packs schemas, DSO, YAML read/write, binding and domain for the mission-type fields and `add_lifecycle_guards`; the refusals that need no lifecycle; round trip; example pack; ADR-0089 wording follow-ups; packs CHANGELOG | — | main |
 | WP02 | **Closure**: same-pack consistency of moves, `completes_when` and `add_guards` against the referenced lifecycle; resolution of step-transition guards and added guards (config against `config_schema`); ADR-0089 decision 7's refusals that need the lifecycle | WP01 | main |
 | WP03 | **Across packs**: qualified `<pack>::lifecycle:` and `<pack>::guard:` references resolve through the referring artifact's `depends_on` closure (decision 10). The consistency checks of WP02 run at composition when the lifecycle is in another pack. A lifecycle's own guards resolve in its own pack's closure. The enhancement's `add_lifecycle_guards` is judged when composed with its target (decision 7, last refusal) | WP02 | main |
-| WP04 | **The reads** (decision 11): contract components, the pack and activation mission-type reads, the step reads, resolution of the definition across the closure, enhancements in force on the activation read; charter changelog fragment | WP03, **S2** | **rebased onto S2** |
+| WP04 | **The reads** (decision 11), and #821's `EffectiveETag` and `If-None-Match` on the three effective mission reads: contract components, the pack and activation mission-type reads, the step reads, resolution of the definition across the closure, enhancements in force on the activation read; charter changelog fragment | WP03, **S2** | **rebased onto S2** |
 | WP05 | **Qualification**: contract scenarios. Three materially different definitions (the control, research and retirement, adapted from Crossroads' probes) registered, activated and read through the running service and the generated client | WP04 | S2 |
 | WP06 | **Closeout**: docs (descriptor schemas, pack-schema pages, the two diagrams, logical model), the docs changelog entry, an "Amendment: built" note on ADR-0089 and ADR-0050; pre-PR review | WP05 | S2 |
 
@@ -144,6 +144,26 @@ The ADRs leave these to "the schema work" or "the contract work".
    - If a reference nevertheless no longer resolves at read time, the read refuses with the existing unreadable-pack
      answer and does not serve a partial definition.
 7. **The outcome slot.** See below. Nothing is built.
+
+## Revision identity on the effective mission reads (#821, added 22 Dec)
+
+The Operator, on #821, 22 Dec 2026, relayed by the dispatcher: "(b) Add the ETag in this RC".
+
+- **What to build.** `getEffectiveMissionType`, `getEffectiveMissionStep` and `getEffectiveMissionSkeleton` carry
+  `EffectiveETag` and accept `If-None-Match` (304 when the tag matches), like the other effective reads. It is built at
+  the source, as #821 and #796 intend: the existing recipe, not a lifecycle-only mechanism.
+- **What the recipe covers.** The recipe already digests the activation's revision, the packs of its closure and the
+  read's query. The resolved definition depends on those packs and on the step enhancements in force. Activating or
+  deactivating an enhancement moves the activation's revision, so the tag moves with it.
+- **Changes.**
+  - The query part names the mission type, step or skeleton.
+  - `EffectiveETag`'s list of covered reads names the three.
+  - Contract scenarios move the revision without moving the source fingerprint (a preset applied; an enhancement
+    selected or deactivated) and check that the tag changes, and that `If-None-Match` answers 304 when nothing moved.
+- **Coordination.** The tag is computed in the effective-read path that S2's WP04 reworks, so this is built after
+  S2's read-side work packages, in WP04. `Charter-Source-Fingerprint` stays as it is.
+- **Recipe version.** No bump: no existing read answers another body for the same inputs. The three reads are newly
+  covered.
 
 ## Terminal-state outcome: built (was a pending slot)
 
