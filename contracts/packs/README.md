@@ -145,8 +145,7 @@ with `raised: false` in `CharterRefusalCode` until #424 raises them. The warning
   An entry with both `replaces` and `member`, or without `version`, is refused, and so is the earlier
   `{artifact, member}` entry. Within one descriptor, `(artifact, replaces)`, `(preset, replaces)` and
   `(artifact, member)` are each unique, and one artifact never carries both a replacement and a settlement; the
-  second such entry is refused on read. A holder that redefines an artifact or a preset of a pack it builds on
-  without a replacement entry naming it is refused at composition (`pack_sibling_conflict`).
+  second such entry is refused on read.
 
 ```yaml
 schema_version: "2.0"

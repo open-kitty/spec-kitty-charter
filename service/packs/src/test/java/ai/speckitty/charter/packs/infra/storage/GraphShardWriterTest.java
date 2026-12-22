@@ -154,7 +154,7 @@ class GraphShardWriterTest {
     }
 
     /**
-     * #509: the drg-fragment schema's edge ({@code _OrgDRGEdge}) holds a {@code when}, so a fragment's conditional
+     * #509: the drg-fragment schema's edge ({@code _DrgEdge}) holds a {@code when}, so a fragment's conditional
      * relationship and conditional tension are written with it and read back the same, as open-packs' spdd fragment
      * and the org example pack carry one.
      */

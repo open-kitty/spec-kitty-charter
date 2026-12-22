@@ -279,8 +279,8 @@ class PackSchemasTest {
     @CsvSource({
         "graph-shard,/$defs/DRGEdge/properties/source/pattern",
         "graph-shard,/$defs/DRGEdge/properties/target/pattern",
-        "drg-fragment,/$defs/_OrgDRGEdge/properties/source/pattern",
-        "drg-fragment,/$defs/_OrgDRGEdge/properties/target/pattern"
+        "drg-fragment,/$defs/_DrgEdge/properties/source/pattern",
+        "drg-fragment,/$defs/_DrgEdge/properties/target/pattern"
     })
     void aReferencePatternQualifiesWithThePackNameGrammar(String kind, String pointer) throws IOException {
         String pattern = MAPPER.readTree(bundledText(kind)).at(pointer).asString();

@@ -28,7 +28,8 @@ layout stay as written. It reads the files git tracks, and it does three things:
    not the token.
 
 An error-handling fixture that must keep an earlier shape carries the marker `s2-migration: keep` in a comment on the
-descriptor's first line or the line before it (YAML `#`, Java `//`); the script leaves that descriptor as written.
+descriptor's first line or the line before it (YAML `#`, Java `//`); the script leaves that descriptor as written. A
+line that names the kind's earlier name on purpose (its history) carries the same marker on it or on the next line.
 """
 
 from __future__ import annotations
@@ -380,7 +381,11 @@ def run(root: Path, check: bool) -> int:
                 current = file.read_text(encoding="utf-8")
             except UnicodeDecodeError:
                 continue
-        renamed = RENAME.sub("drg-fragment", current)
+        renamed = "\n".join(
+            line if KEEP in line or (n + 1 < len(lines) and KEEP in lines[n + 1]) else RENAME.sub("drg-fragment", line)
+            for lines in [current.split("\n")]
+            for n, line in enumerate(lines)
+        )
         if renamed != current:
             changed[path] = renamed
 

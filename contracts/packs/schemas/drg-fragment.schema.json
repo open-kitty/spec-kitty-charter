@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:org.open-kitty:schema:charter/packs/drg-fragment.schema.json",
   "$defs": {
-    "_OrgDRGEdge": {
+    "_DrgEdge": {
       "additionalProperties": false,
       "description": "One typed edge in a DRG fragment.\n\nMirrors the contract YAML example shape: ``source`` + ``target`` +\n``relation`` (a ``Relation`` value).\n\n``reason`` is the **author's own rationale** and nothing else. Machine\nprovenance lives on :class:`_ProjectedOrgDRGEdge.generated_reason`, a field\nthis class does not declare — so with ``extra=\"forbid\"`` a fragment cannot\nwrite one, and anything reaching ``reason`` came from a governance author.\nThat is the whole discriminator :func:`charter.offering.drg.merge\n._warn_discarded_edge_rationale` needs; see that docstring for why reading\n\"has a reason\" as \"an author wrote a reason\" was a defect.",
       "properties": {
@@ -71,10 +71,10 @@
           }
         }
       ],
-      "title": "_OrgDRGEdge",
+      "title": "_DrgEdge",
       "type": "object"
     },
-    "_OrgDRGNode": {
+    "_DrgNode": {
       "additionalProperties": false,
       "description": "One node in a DRG fragment.\n\nShape matches the contract YAML example: ``id`` + plural ``kind`` +\n``title`` + optional ``body_path``. Distinct from\n``charter.offering.drg.models.DRGNode`` (URN-based). The merge bridges the two\nby minting URNs at merge time (handled in ``charter.drg``).",
       "properties": {
@@ -134,7 +134,7 @@
         "id",
         "kind"
       ],
-      "title": "_OrgDRGNode",
+      "title": "_DrgNode",
       "type": "object"
     },
     "Relation": {
@@ -163,14 +163,14 @@
   "properties": {
     "nodes": {
       "items": {
-        "$ref": "#/$defs/_OrgDRGNode"
+        "$ref": "#/$defs/_DrgNode"
       },
       "title": "Nodes",
       "type": "array"
     },
     "edges": {
       "items": {
-        "$ref": "#/$defs/_OrgDRGEdge"
+        "$ref": "#/$defs/_DrgEdge"
       },
       "title": "Edges",
       "type": "array"

@@ -30,7 +30,7 @@ public final class Precedence {
     private static final List<String> SHARD_NODE_KEYS = List.of("urn", "kind", "label", "provenance", "tags");
     private static final List<String> FRAGMENT_NODE_KEYS = List.of("id", "kind", "title", "body_path");
     private static final List<String> SHARD_EDGE_KEYS = List.of("source", "target", "relation", "when", "reason");
-    // #509: a fragment's edge holds a when, as the drg-fragment schema's _OrgDRGEdge declares, in a shard edge's order.
+    // #509: a fragment's edge holds a when, as the drg-fragment schema's _DrgEdge declares, in a shard edge's order.
     private static final List<String> FRAGMENT_EDGE_KEYS = SHARD_EDGE_KEYS;
 
     private Precedence() {}

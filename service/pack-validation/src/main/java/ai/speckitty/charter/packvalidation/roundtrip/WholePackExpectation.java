@@ -260,8 +260,8 @@ public final class WholePackExpectation {
     /**
      * Ties the gate's kinds to the file-kind table (#547): every {@code file-kinds.yaml} schema is modelled by the round
      * trip or listed in {@code kinds} with a reason, and every {@code kinds} entry is a schema of the table that the round
-     * trip does not model. A schema the round trip silently skips, as {@code drg-fragment} was before #509, fails here
-     * whether or not an example pack holds a file of it.
+     * trip does not model. A schema the round trip silently skips, as {@code org-fragment} was before #509, fails here
+     * whether or not an example pack holds a file of it (org-fragment: the kind's earlier name; s2-migration: keep).
      *
      * @param schemas the schema names of the table's {@code files} rules
      * @param modelledKinds the gate kinds the round trip models

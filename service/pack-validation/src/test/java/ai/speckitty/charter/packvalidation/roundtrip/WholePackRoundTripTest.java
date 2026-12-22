@@ -237,7 +237,7 @@ class WholePackRoundTripTest {
 
     /**
      * {@code result} as if the round trip did not model {@code kind}: the kind leaves its modelled kinds and its files
-     * get no outcome, as {@code drg-fragment}'s had none before #509.
+     * get no outcome, as {@code org-fragment}'s had none before #509 (s2-migration: keep).
      */
     private static PackRoundTripResult withoutKind(PackRoundTripResult result, String kind) {
         Set<String> kinds = new TreeSet<>(result.modelledKinds());
