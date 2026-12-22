@@ -4,8 +4,8 @@ artifact_type: spec-kitty.analysis-report
 command: /spec-kitty.analyze
 mission_slug: composition-without-levels-01MACFJ0
 mission_id: 01MACFJ0Q7R9M5YH2TR0JG3C16
-generated_at: '2026-12-22T06:10:50.023829+00:00'
-analyzer_agent: unknown
+generated_at: '2026-12-22T11:42:19.985271+00:00'
+analyzer_agent: claude
 input_artifacts:
   spec.md:
     path: .worktrees/composition-without-levels-01MACFJ0-coord/kitty-specs/composition-without-levels-01MACFJ0/spec.md
@@ -15,42 +15,18 @@ input_artifacts:
     sha256: 96aca09a4d163dca6c517c0c6eda6da43a471a570dbea8ef0bffbc7bbe49f391
   tasks.md:
     path: .worktrees/composition-without-levels-01MACFJ0-coord/kitty-specs/composition-without-levels-01MACFJ0/tasks.md
-    sha256: 2d15411d7f2693ec3cb6bf6d9fcaee86115b5b6131885fa92f1d25a07be823e2
+    sha256: d4e1f5c96e2d6d6d286e77b06c6af8880d9f440ad0506110c27fe4b397bf6341
   charter:
     path: .kittify/charter/charter.yaml
     sha256: 78969118cd3893697d6eae119c7306a91003f27d64a8ddfdb4744d92c50e4503
-verdict: ready
+verdict: unknown
 issue_counts:
-  critical: 0
-  medium: 0
-  high: 0
-  low: 6
-  info: 0
-findings:
-- id: L1
-  severity: low
-  category: coverage
-  summary: FR-013 is withdrawn but mapped to WP06, which records the withdrawal; no implementation owes it.
-- id: L2
-  severity: low
-  category: inconsistency
-  summary: WP06 writes draft issues into the mission's research/ directory, outside its owned files (a code_change WP may not own kitty-specs/).
-- id: L3
-  severity: low
-  category: process
-  summary: 'Bare issue references (#823, #835, #843, #844, #773, #439) may need issue-matrix rows before approval (non-gating heads-up).'
-- id: L4
-  severity: low
-  category: process
-  summary: 'A declared transient red: contract scenarios from WP02 to WP05, and test compilation from WP07 to WP08; the full gate holds only at the pull request.'
-- id: L5
-  severity: low
-  category: underspecification
-  summary: WP prompts are 130 to 165 lines, under the 200-500 guidance; they rely on cited design sections, which hold the detail.
-- id: L6
-  severity: low
-  category: inconsistency
-  summary: WP05's planted/s2-* glob matches no file yet; the nine planned fixtures are named in create_intent.
+  medium:
+  critical:
+  info:
+  low:
+  high:
+findings: []
 ---
 
 ## Specification Analysis Report
@@ -109,3 +85,13 @@ that wrote the artifacts, so it is not independent.
 | Critical | 0 |
 
 **Next actions.** The verdict is ready. Implementation can start with WP01, in lane-a.
+
+### Re-run after the runner's amendment (`60195b839`, 22 December)
+
+The only change to an analysed input is one sentence in tasks.md's transient-red paragraph: scenarios whose only
+change is the retired level's own text (refusal texts that said "at <level>", listings that ordered by level) are also
+allowed red until WP05, named at hand-off. The same commit adds a runner amendment to WP03 (`ClosureView.versionsWithin`,
+a level site the design inventory missed) and WP04 (the level pass-through). Both stay inside the owning WP's
+`owned_files` and FR-008, so coverage is unchanged. The widened allowance falls under L4 (declared transient reds,
+accepted by design, named at each hand-off). No new finding; the verdict stays ready. Re-run by the WP03 implementer
+before claiming WP03; like the first run, it is not independent.
