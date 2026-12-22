@@ -15,6 +15,7 @@ requirement_refs:
 - NFR-003
 - C-003
 - C-006
+- FR-008
 planning_base_branch: feat/keystone-s2-levels-out
 merge_target_branch: feat/keystone-s2-levels-out
 branch_strategy: Planning artifacts for this mission were generated on feat/keystone-s2-levels-out. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/keystone-s2-levels-out unless the human explicitly redirects the landing branch.
@@ -123,7 +124,7 @@ Settlement: counting settlers only; non-counting entries ignored and named only 
 
 ### T010
 
-Steps follow their mission type (design §3 Steps); `LayerOverride` records as design §3 Records; `LayerOverride.Side` without level.
+Steps follow their mission type (design §3 Steps); `LayerOverride` records as design §3 Records; `LayerOverride.Side` without level. The preset paths in this WP's files also change here: `LayerMerge.mergedPresets` picks the dependency winner gated by the preset replacement entry (DC-7), its floor is the union over every governing copy with `copiesInForceAtEachLevel` gone (DC-2), and `PackCompositionResolver.presetContests` judges unordered holders by `buildsOn` (design §6). WP03 builds the query and activation side on them.
 
 ### T011
 
