@@ -264,6 +264,18 @@
       "verdict": "not-applicable",
       "wp": null
     },
+    "#713": {
+      "evidence_ref": "lane-e 09b158615: existing reference moved or reflowed by WP05; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "An agent specialisation of a profile pinned to a human takes the role, bypassing the tight",
+      "verdict": "not-applicable",
+      "wp": "WP05"
+    },
     "#717": {
       "evidence_ref": "Closed earlier by level; WP03 re-expresses its guarantee without level in ClosureView.versionsWithin (dependency winner, authored integrity)",
       "fr": null,
