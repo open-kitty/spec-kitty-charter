@@ -1,0 +1,54 @@
+
+### Start on an empty root
+{"serviceVersion":"0.1.0-rc.8","contractVersion":"0.2.0-rc.8","packsContractVersion":"0.1.0-rc.4"}
+["activations","artifacts","info","kinds","offering","self","service-desc"]
+308 -> http://127.0.0.1:18081/api/v1/
+[]
+
+### Place the seven foundation packs of v0.3.0
+architecture built-in foundation planning-analysis refactoring testing writing 
+[{"packId":"foundation","level":"built-in"},{"packId":"testing","level":"built-in"},{"packId":"refactoring","level":"built-in"},{"packId":"writing","level":"built-in"},{"packId":"architecture","level":"built-in"},{"packId":"planning-analysis","level":"built-in"},{"packId":"built-in","level":"built-in"}]
+
+### Activation over built-in, preset minimal
+HTTP/1.1 201 
+["directive DIRECTIVE_001","directive DIRECTIVE_010","directive DIRECTIVE_024","directive DIRECTIVE_028","directive DIRECTIVE_030","mission_type software-dev","tactic acceptance-test-first"]
+["DIRECTIVE_001","DIRECTIVE_010","DIRECTIVE_024","DIRECTIVE_028","DIRECTIVE_030","acceptance-test-first"]
+{"artifactId":"DIRECTIVE_001","state":"active","reason":"selected"}
+{"artifactId":"DIRECTIVE_010","state":"active","reason":"selected"}
+{"artifactId":"DIRECTIVE_024","state":"active","reason":"selected"}
+{"artifactId":"DIRECTIVE_028","state":"active","reason":"selected"}
+{"artifactId":"DIRECTIVE_030","state":"active","reason":"selected"}
+
+### Select an agent profile
+[{"kind":"agent_profile","artifactId":"implementer-ivan","change":"added"}]
+[{"id":"implementer-ivan","fit":"primary"}]
+["default","minimal"]
+
+### Registration off answers 503
+503
+{"status":503,"code":"pack_source_unavailable"}
+
+### Register the python org pack with registration on
+"pending"
+{"state":"succeeded","outcome":"created","problem":null}
+{"packId":"python","version":"3.0.0","registrationState":"registered"}
+[{"kind":"styleguide","id":"python-conventions"},{"kind":"toolguide","id":"python-mutation-tools"},{"kind":"toolguide","id":"python-review-checks"},{"kind":"toolguide","id":"python-supply-chain"},{"kind":"agent_profile","id":"python-pedro"}]
+[{"packId":"foundation","level":"built-in"},{"packId":"testing","level":"built-in"},{"packId":"refactoring","level":"built-in"},{"packId":"writing","level":"built-in"},{"packId":"architecture","level":"built-in"},{"packId":"planning-analysis","level":"built-in"},{"packId":"built-in","level":"built-in"},{"packId":"python","level":"org"}]
+200
+["built-in","python"]
+
+### Register built-in foundation over its placed copy (re-send of the same release)
+"pending"
+{"state":"succeeded","outcome":"unchanged","problem":null}
+{"packId":"foundation","level":null,"version":"3.14.0","registrationState":"unrecorded"}
+
+### Add your project's own pack
+"pending"
+{"state":"succeeded","outcome":"created","problem":null}
+{"packId":"my-project","level":null,"version":"0.1.0"}
+
+### Restart: state survives
+9
+["DIRECTIVE_001","DIRECTIVE_010","DIRECTIVE_024","DIRECTIVE_028","DIRECTIVE_030","acceptance-test-first"]
+
+walk done
