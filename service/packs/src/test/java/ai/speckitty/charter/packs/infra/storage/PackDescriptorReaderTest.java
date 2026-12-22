@@ -72,7 +72,7 @@ class PackDescriptorReaderTest {
 
     /** DC-3: the label is one line of 1 to 64 characters; anything else is a schema violation at the key. */
     @ParameterizedTest
-    @ValueSource(strings = {"''", "\"two\\nlines\"", "[org]"})
+    @ValueSource(strings = {"''", "\"two\\nlines\"", "\"org\\r\"", "[org]"})
     void aMalformedLabelMakesTheDescriptorUnreadable(String value) {
         assertThat(unreadable(VALID + "pack_level: " + value + "\n").violations())
                 .isNotEmpty()

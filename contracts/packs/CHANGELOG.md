@@ -27,6 +27,10 @@ The work toward the next candidate (`0.1.0-rc.5`) or the final `0.1.0`, after th
   descriptor, `"1.0"` or unversioned, is refused, with no reader of the earlier shape. The file kind `org-fragment` is
   now `drg-fragment` (`schemas/drg-fragment.schema.json`). `pack_level` is an optional free-text display label (at
   most 64 characters, one line) that decides nothing, no longer an enum and no longer required with `depends_on`.
+  An override's `version` must be a PEP 440 version, or the descriptor is refused. Within one descriptor, an entry
+  is unique per artifact and member (a settlement), per artifact and replaced pack (a replacement) and per preset
+  and replaced pack (a preset replacement), and one artifact never carries both a replacement and a settlement; the
+  earlier rule of one entry per artifact is gone, so one pack may settle two contests of one artifact.
   Every `pack.yaml` moves to `schema_version: "2.0"` and gives each settlement the `version` of its member; Charter's
   own fixtures were moved by `scripts/migrate/s2_descriptor_2_0.py`.
 

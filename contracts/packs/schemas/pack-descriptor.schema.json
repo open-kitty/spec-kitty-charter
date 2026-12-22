@@ -47,7 +47,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 64,
-      "pattern": "^[^\\n]*$",
+      "pattern": "^[^\\r\\n]*$",
       "description": "An optional, free-text label for display, like a pack's description. It decides nothing: not composition, precedence, placement, registration, access or integrity (ADR-0095). Any single-line text is accepted; built-in, org and project carry no meaning."
     },
     "depends_on": {
