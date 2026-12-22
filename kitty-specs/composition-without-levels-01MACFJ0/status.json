@@ -171,7 +171,7 @@
     },
     "WP07": {
       "actor": "claude",
-      "agent": "claude::reviewer-renata",
+      "agent": null,
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
@@ -184,6 +184,7 @@
         "WP07 at 5f7ed5f80 (lane-g). Main code compiles in every module; spotlessCheck, checkstyleMain and :contracts:check green. Own tests (ListingDeterminismPropertyTest, UpgradeToSchemaTwoTest, StorageRootLocationsTest: 42) pass in isolation through an init script. Planned transient red to WP08: 187 test files + 2 :packs testFixtures no longer compile (packs 140, deployable 15, activations 12, pack-validation 11, pack-doctor 5, artifacts-edge 3, profiles-edge 1, missions-edge 0 beyond fixtures); the full list is in the commit message. Contract changes: pack_level_mismatch, pack_level_missing, prompt_slot_not_empty diagnostic and EffectiveStepPrompt.diagnostics removed; charter-closure/v2 texts; PackRegistrationNotices.packsAwaitingUpgrade added. Out-of-map edits listed with rationale in the commit."
       ],
       "provider": "__resolved_provider_absent__",
+      "review": null,
       "review_result": {
         "feedback_path": "kitty-specs/composition-without-levels-01MACFJ0/tasks/WP07-retire-the-level/review-cycle-1.md",
         "reference": "review-cycle://composition-without-levels-01MACFJ0/WP07-retire-the-level/review-cycle-1.md",
@@ -191,15 +192,15 @@
         "verdict": "changes_requested"
       },
       "role": "reviewer",
-      "shell_pid": 27147,
-      "shell_pid_created_at": "1797956124.93",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
       "subtasks": {
-        "T022": "done",
-        "T023": "done",
-        "T024": "done",
-        "T025": "done",
-        "T026": "done",
-        "T027": "done"
+        "T022": "planned",
+        "T023": "planned",
+        "T024": "planned",
+        "T025": "planned",
+        "T026": "planned",
+        "T027": "planned"
       }
     },
     "WP08": {
