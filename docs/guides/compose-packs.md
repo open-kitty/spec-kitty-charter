@@ -8,6 +8,7 @@ kind: How-To
 related:
   - adr/0048-pack-composition-and-the-named-packs-split
   - adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions
+  - adr/0094-the-pack-level-decides-no-write-registration-or-read
   - adr/0055-cutover-sequencing-the-java-service-first
   - architecture/descriptors
   - architecture/logical-model
@@ -251,14 +252,14 @@ not held. An artifact, an edge, a preset item or a file the upload does not carr
 per-relationship writes stay for a small change.
 
 Registration is off by default (`charter.registration.enabled`). While it is off, every registration and both removals
-(`DELETE` of an artifact and of a relationship) answer `503 pack_source_unavailable`. Only the org and the project
-level are writable, and a built-in pack is read-only on every write (ADR-0065 D3): a registration of a pack that
-declares the built-in level, the removal of a built-in pack, and every per-artifact or relationship write and `DELETE`
-into a pack the service serves at the built-in level are refused `409 registration_conflict`, and nothing is written.
-That holds also for a built-in pack placed as files under the configuration root. When such a write would also be refused
-on other grounds (a missing or stale `If-Match`, an unknown artifact or edge, invalid content), that refusal may answer
-instead; which refusal answers is not part of the contract, and in every case nothing is written. Replacing a stored built-in pack with an upload that declares `org` or
-`project` is refused `422 validation_failed`, not `409`: a replace keeps the stored level (ADR-0065 D3). The operator
+(`DELETE` of an artifact and of a relationship) answer `503 pack_source_unavailable`. The level a pack declares
+no longer decides access: no registration, write, removal or read is refused because a pack declares a level
+([ADR-0094](/adr/0094-the-pack-level-decides-no-write-registration-or-read/)): every pack, the foundation packs
+included, is registered, written per artifact or relationship, removed and read by the same rules below. The
+location still does: a pack the service does not own, because its entry is a link or its directory lies outside the
+configuration root, is read-only through the service on every write (see [Removing a pack](#removing-a-pack)). A
+replace keeps the stored pack's `pack_id` and the level it declares: an upload that declares another `pack_level` is
+refused `422 validation_failed` (ADR-0065 D3's identity clause, which ADR-0094 keeps). The operator
 settings are in [Building the service](/guides/service-build/#registering-packs).
 
 1. **Send the pack.** Either `PUT /packs/{packId}` with the pack directory as one archive (gzip tar or zip, at most
@@ -343,6 +344,11 @@ A replacement moves the version forward ([ADR-0081](/adr/0081-pack-uninstall-and
   `500 pack_unreadable`: an `unchanged` result reports the pack's registration state, which comes from the history.
   Any other upload that passes the earlier checks (the location, the pack identity and validation, which keep their
   own refusals), a different one with the same `pack_version` among them, is refused `500 pack_unreadable`.
+- The location is judged first, before the pack identity, the `unchanged` answer and the preconditions. A replace of
+  a pack in a pack domain linked out of the configuration root, which is read-only through the service (ADR-0094), is
+  refused `500 pack_unreadable`, also when it re-sends the stored pack or sends a stale `If-Match`: it answers neither
+  `unchanged` nor `412`. Nothing is written. Whether that order should change is open
+  ([#844](https://github.com/open-kitty/spec-kitty-charter/issues/844)).
 
 To go back to older content, publish it under a newer version, or remove the pack and register the older version.
 The history still holds that version, so the older version is accepted only with the very content it was registered
@@ -355,7 +361,7 @@ with.
 
 - `registered`: the stored revision is the one the service first recorded for the pack's `pack_version`;
 - `modified`: it differs, after a per-artifact or relationship write, or an edit of the files on disk;
-- `unrecorded`: the service holds no record of the version, as for a built-in pack, or a pack placed as files and never
+- `unrecorded`: the service holds no record of the version, as for a pack placed as files and never registered or
   written through the service. `registeredRevision` is then absent.
 
 The state records what the service observed, not that the pack is an upstream release. Before its first write into a
@@ -365,7 +371,7 @@ original files restores it. Without a writable root, the service records nothing
 
 ## Removing a pack
 
-`DELETE /packs/{packId}` removes a registered org or project pack whole (ADR-0081). Send the pack's `ETag` in
+`DELETE /packs/{packId}` removes a registered pack whole (ADR-0081). Send the pack's `ETag` in
 `If-Match`, or `*`.
 
 - It is refused `409 pack_has_dependents` while another pack declares `depends_on` or `parent_pack` on it, a stored
@@ -373,7 +379,8 @@ original files restores it. Without a writable root, the service records nothing
   every dependent; remove or change them first.
 - An activation names its root packs, so any activation whose closure holds the pack names it or a pack that depends
   on it, and those dependents refuse the delete first.
-- A built-in pack, a pack in a read-only location, or a linked pack cannot be removed (`409 registration_conflict`).
+- A pack in a read-only location, or a linked pack, cannot be removed (`409 registration_conflict`), whatever level it
+  declares. A pack domain linked out of the configuration root is a read-only location (ADR-0094).
 - A pack whose own `pack.yaml` no longer reads can still be removed; it is judged by its configured name. Any other
   pack that cannot be read refuses the delete `500 pack_unreadable`, since it might depend on the pack.
 - The version history survives the delete, and the delete first records the pack's version in it if it held none. A
@@ -431,8 +438,7 @@ needs an item. It refuses with:
 - `409 artifact_referenced`, while another artifact or pack refers to it. Another pack's preset item and a descriptor
   `overrides` entry count;
 - `409 governance_policy_violation`, when an ancestor of the pack holds and locks the id;
-- `409 registration_conflict`, when a graph document the author wrote names the artifact's node or an edge from it, or
-  when the pack is built-in, which is read-only.
+- `409 registration_conflict`, when a graph document the author wrote names the artifact's node or an edge from it.
 
 The artifact `DELETE` never rewrites an author's graph file. It does re-serialize a preset file when it removes a preset
 item, so comments and formatting in that file are lost.
@@ -446,7 +452,6 @@ removes only from `registered.graph.yaml`, the file `PUT /packs/{packId}/relatio
   change it.
 - `409 governance_policy_violation` when the edge's source is a locked artifact of an ancestor. A whole-pack replace is
   refused for dropping that edge, and so is the `DELETE`.
-- `409 registration_conflict` when the pack is built-in, which is read-only.
 - A reference that names a pack matches only an edge end that names the same pack. With the edges `A` to `base::X` and
   `A` to `other::X`, a `DELETE` naming `base::X` removes that one. A reference that names no pack matches by its URN.
   A reference that names a pack does not match an edge end written without one.

@@ -20,7 +20,6 @@ import ai.speckitty.charter.packs.domain.PackDescriptorRepository;
 import ai.speckitty.charter.packs.domain.PackReading;
 import ai.speckitty.charter.packs.domain.PackReadout;
 import ai.speckitty.charter.packs.domain.PackRoot;
-import ai.speckitty.charter.packs.domain.ReadOnlyLevel;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -135,7 +134,6 @@ public final class PackRegistrationService {
      * @param outcome what was done
      * @param pack the pack's name, the identifier it is stored under
      * @param descriptor the stored pack's descriptor
-     * @param level the level the pack is stored at
      * @param revision the revision of the stored state, the {@code ETag}
      * @param notices the floor and lock notices of FR-027
      * @param diagnostics the load warnings of the staged pack, kept apart from its violations (OD-7); empty when the
@@ -151,7 +149,6 @@ public final class PackRegistrationService {
             Outcome outcome,
             PackIdentifier pack,
             PackDescriptor descriptor,
-            PackLevel level,
             PackRevision revision,
             ImpactCheck.Notices notices,
             List<Diagnostic> diagnostics,
@@ -165,7 +162,6 @@ public final class PackRegistrationService {
          * @param outcome what was done
          * @param pack the pack's name
          * @param descriptor the descriptor
-         * @param level the level
          * @param revision the revision
          * @param notices the notices
          * @param diagnostics the load warnings
@@ -179,7 +175,6 @@ public final class PackRegistrationService {
             Objects.requireNonNull(outcome, "outcome");
             Objects.requireNonNull(pack, "pack");
             Objects.requireNonNull(descriptor, "descriptor");
-            Objects.requireNonNull(level, "level");
             Objects.requireNonNull(revision, "revision");
             Objects.requireNonNull(notices, "notices");
             diagnostics = List.copyOf(diagnostics);
@@ -455,8 +450,6 @@ public final class PackRegistrationService {
     // ---- step 3: the identity ------------------------------------------------------------------------------------
 
     private Optional<Stored> checkIdentity(Upload upload, StagedPackViews.View view) {
-        // ADR-0065 D3, the rule every write path shares; judged here, first, so its answer keeps its order.
-        ReadOnlyLevel.require(upload.level(), ReadOnlyLevel.Write.REGISTERED);
         List<ConfiguredPack> configured = view.catalog().configured();
         requireNoCaseTwin(upload.packId());
         Optional<ConfiguredPack> named = configured.stream()
@@ -897,7 +890,6 @@ public final class PackRegistrationService {
                 outcome,
                 new PackIdentifier(upload.packId()),
                 upload.descriptor(),
-                upload.level(),
                 revision,
                 notices,
                 upload.diagnostics(),

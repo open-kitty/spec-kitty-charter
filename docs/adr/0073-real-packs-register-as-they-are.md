@@ -2,8 +2,8 @@
 title: "ADR-0073: Real packs register as they are: the pack document, excluded files, and readers during a swap"
 description: The calls slice B made beyond the operator's rulings on #451, #431 and #490, each with the alternatives it rejected.
 doc_status: active
-updated: 2026-11-14T00:00:00Z
-decision_status: Accepted
+updated: 2026-12-21T00:00:00Z
+decision_status: Accepted; decision 9 noted 2026-12-21 (ADR-0094; a built-in pack is no longer 404 on getPack and /doc)
 decision_date: '2026-11-12'
 type: ADR
 kind: ADR
@@ -15,6 +15,7 @@ related:
   - adr/0031-requirement-is-authored-as-a-preset
   - adr/0019-packs-resource-model-and-hypermedia
   - guides/enforce-org-presets
+  - adr/0094-the-pack-level-decides-no-write-registration-or-read
 audience:
   - profile: charter-service-contributor
     guidance_text: Read this before changing how a registration treats a file no rule models, how the pack document is served, or how a read behaves during a pack swap.
@@ -174,6 +175,11 @@ which points at a description of a resource's kind.
 `404 pack_not_found`. A built-in `/doc` would answer a document whose `pack` link and shared `ETag` point at a read that
 does not exist. Keeping `/doc` on the pack resource family keeps its `404` the same as the pack resource's: a built-in
 pack has neither.
+
+*Note 2026-12-21 ([ADR-0094](/adr/0094-the-pack-level-decides-no-write-registration-or-read/), its design call DC1):
+the built-in exception is gone. `getPack` answers a pack that declares `pack_level: built-in` as any pack, and
+`getPackDocument` answers its `README.md`; only an unknown pack is `404 pack_not_found`. The rest of this decision
+stands.*
 
 ### 10. `active_charter` is refused by the closed descriptor (call 6, D7)
 

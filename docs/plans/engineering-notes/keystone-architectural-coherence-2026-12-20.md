@@ -21,7 +21,7 @@ audience:
 
 # Operation Keystone: Charter architectural coherence, 2026-12-20
 
-<!-- cspell:ignore organisational authorised -- verbatim quotations of Wayfinder, which is written in British English -->
+<!-- cspell:ignore organisational authorised behaviour -- verbatim quotations of Wayfinder, which is written in British English -->
 <!-- cspell:ignore writability acyclicity -- terms of the model under discussion -->
 
 *Research for discussion, not a decision.* Commissioned by the Operator, who is also the Architect, through the
@@ -1093,7 +1093,7 @@ step, with the behavior change.
 | Charter: "Core's Python charter stays in core as the oracle"; "the oracle and core-compatibility clauses return" at incorporation | `.kittify/charter/charter.md:17-19`, `:29-32` | D1 | Amend now (dialog Q9); the Operator accepts at merge |
 | PROJECT_002 carries the same clause: the directive, its tactic, the interview answer and the `charter.yaml` summary | `.kittify/charter-packs/directive/002-risk-appetite-directive.directive.yaml` (`intent`, first procedure); `.kittify/charter/charter.yaml:143` | D1 | Listed under the charter's "Known gaps", as PROJECT_001 is. Regenerating them is for the Operator to schedule |
 | The roadmap and the milestones still cite the replaced D6 ("Before the first switched route") | `docs/plans/roadmap.md:65`; `docs/plans/milestones.md:102` | D1 | K14's housekeeping (§10 phase 0), not this pass |
-| ADR-0065 D3 (built-in packs are not registered) and its note that "Whether D3 itself changes is the open question of #773" | `docs/adr/0065-pack-registration-replaces-the-whole-pack.md:66-67`, `:177-183` | D3, Q2, ruling C | Note now; supersede in S1 |
+| ADR-0065 D3 (built-in packs are not registered) and its note that "Whether D3 itself changes is the open question of #773" | `docs/adr/0065-pack-registration-replaces-the-whole-pack.md:66-67`, `:177-183` | D3, Q2, ruling C | Note now; supersede in S1. *Superseded 2026-12-21 by ADR-0094* |
 | Resolution model, across levels: "the level that applies wins (ADR-0053 d6)" | `docs/architecture/resolution-model.md:175` | A | Note now; supersede in S2 |
 | Resolution model: `satisfiedBy` and `overriddenBy` sorted by the winning pack's level | `docs/architecture/resolution-model.md:241` | A | Note now; supersede in S2 |
 | ADR-0053 d6: "Across levels the layer merge applies (project over org over built-in)" | `docs/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions.md:119-123` | A | Note now; supersede in S2. ADR-0059 decision 3 (a layer override replaces the whole artifact) goes with it: whole replacement becomes an explicit override (a1) |
@@ -1122,7 +1122,7 @@ S2  after S1 ───────── A + B + a1 + a5, one breaking change (t
     in parallel ─────── optional: the D5 relationships Mission, joining the same minor release
 S3  after S2 ───────── the Q8 upstream-revision notice (a8)
 S4  after S2 released ─ Open Packs aligns
-Waiting ────────────── #773's proof of the upstream release (dialog Q7); gaps 4 and 5 on demand
+Waiting ────────────── the proof of the upstream release (dialog Q7); gaps 4 and 5 on demand
 ```
 
 - **S0. Now.**
@@ -1138,6 +1138,14 @@ Waiting ────────────── #773's proof of the upstream 
   - A built-in pack then registers through ordinary registration (#773's option (a); D3).
   - The `### Breaking` fragment says that #818's "a built-in pack changes only by replacing its files" no longer holds.
   - ADR-0081's read-only location check is a storage concern and stays.
+  - *Done 2026-12-21, Mission `built-in-pack-registers-ordinarily-01MACS5A`
+    ([ADR-0094](/adr/0094-the-pack-level-decides-no-write-registration-or-read/)).* `ReadOnlyLevel` is retired with
+    ADR-0065 D3's read-only rule; the level no longer decides access (no registration, write, removal or read is
+    refused because a pack declares a level); the registration result answers no level (the Operator's DC2); the
+    foundation packs register as ordinary packs; a pack domain linked out of the configuration root is read-only on the
+    create and the removal too. The Operator's direction of 2026-12-21 ("The
+    entire pack-level concept is being retired as a driver of domain behaviour") widens S2: the level's remaining
+    uses, ADR-0065 D3's kept identity clause among them (ADR-0094 decision 3), are S2's. S2's ADR is ADR-0095.
 - **S2. A, B, a1 and a5 as one breaking change.** a1 changes the `overrides` shape that A's settlement reads, and a5
   is A's settler rule. Landing A first and a1 later would break the descriptor twice and need a transitional same-id
   rule that nothing calls for. Contents:
@@ -1172,8 +1180,18 @@ Waiting ────────────── #773's proof of the upstream 
 
 **Still waiting.**
 
-- **#773:** proof that a pack is the upstream release (dialog Q7). If it is ever ruled, it is a separate member, not
-  a fourth `registrationState` value.
+- **Proof that a pack is the upstream release** (dialog Q7): tracked in Wayfinder's
+  [open decisions](https://github.com/open-kitty/wayfinder/blob/main/docs/plans/open-decisions.md#provisioning-the-foundation-pack-and-product-composition) ("Still open on pack composition"). If it is ever ruled, it is a separate member, not a fourth
+  `registrationState` value. *(Re-pointed 2026-12-21: this read "#773"; #773 closes with ADR-0094, DC9.)*
+- **The Charter-mediated read-only offering lifecycle** (ADR-0094, DC7 (d)): "An authorised install, replacement or
+  retirement of a read-only offering is distinct from ordinary consumer editing" (Keystone D3). Nothing serves it
+  yet; a foundation pack in the default deployment can be edited through the service, and only `modified` tells a
+  local change from the release.
+- **#773's question 4, first-start provisioning:** does Charter carry explicitly configured first-start provisioning
+  itself (B6), or does the aggregator call `POST /packs` after start, with B6's guarantees stated for it?
+- **#773's question 5, confirming a replacement (B6):** when a replacement release adds must-have items or locks to a
+  stored activation's closure, is the impact report enough, or does the replacement need explicit confirmation
+  ("never impose")?
 - **Gaps 4 and 5:** pins, retained revisions and ranges (ADR-0085), and removal by a derived pack (ADR-0030 d7). Taken
   on demand, when a journey needs them.
 - **§9 D10, D13 and D14.**

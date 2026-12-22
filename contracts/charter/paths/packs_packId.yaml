@@ -25,8 +25,8 @@ put:
     rule's reason. A pack that does not exist yet is created. The per-artifact and per-relationship registrations stay as helpers for a small
     change. The body is the raw bytes of a gzip-compressed tar archive (application/gzip, also application/x-gzip and
     application/x-tar+gzip) or of a zip archive (application/zip); the Content-Type picks the format and the leading
-    bytes must match it. The body is at most 32 MiB (413, answered before the body is read), and only the org and the
-    project level are writable. The registration is asynchronous (A5, FR-024): after the synchronous checks the
+    bytes must match it. The body is at most 32 MiB (413, answered before the body is read), and a pack is
+    registered whatever level it declares. The registration is asynchronous (A5, FR-024): after the synchronous checks the
     service answers 202 with a PackRegistrationStatus (pending; refused with registration_timed_out when the
     deadline ended the job before it started) and a Location, the URI of GET
     /pack-registrations/{registrationId}, which the client polls until the state is succeeded or refused. The
@@ -35,9 +35,9 @@ put:
     (503 pack_storage_full), the media type and magic bytes (415) and If-Match / If-None-Match (400 when both are sent,
     412 when stale). A full queue (503 with Retry-After) and a stale If-Match are answered before the body is read and
     judged again once it is spooled, since the slot is taken then: a slow upload holds none. Every other answer of the flow is the problem of
-    a refused status, never a synchronous answer: the 409 answers (a version already held with other content, a built-in
-    level or a pack_id or name another configured pack uses, a change or removal the pack's level forbids, an artifact
-    another pack still refers to) and the 422 answers (an archive path or entry the extractor refuses, an invalid
+    a refused status, never a synchronous answer: the 409 answers (a version already held with other content, a
+    pack_id or name another configured pack uses, a change or removal the mutability level of a pack it builds on
+    forbids, an artifact another pack still refers to) and the 422 answers (an archive path or entry the extractor refuses, an invalid
     artifact, a changed pack_level or pack_id, a closure that no longer composes, a relation rule
     broken), the 412 of a revision that moved after the 202, and a timeout or a full disk (the codes are declared on
     getPackRegistration). A replacement moves the version forward (ADR-0081 D2): an identical re-send (the same
@@ -167,7 +167,7 @@ delete:
     off (the default) the answer is 503 pack_source_unavailable before the pack, the path or If-Match is judged (ADR-0065
     D13). Then, in this order: an identifier that matches no configured pack is 404 pack_not_found, so a repeated delete
     answers 404 and changes nothing; If-Match is required (absent 428; * accepted), as on every DELETE; under the locks,
-    a built-in pack, a pack in a read-only location or a pack whose entry is a link is 409 registration_conflict, and a
+    a pack in a read-only location or a pack whose entry is a link is 409 registration_conflict, and a
     stale If-Match is 412. Then the pack's dependents: a configured pack whose depends_on or parent_pack names it, a
     stored activation whose packs list names it, and an artifact of another pack that refers to one of its artifacts.
     A configured pack whose descriptor cannot be read cannot be judged, so it refuses the removal with 500
@@ -227,8 +227,8 @@ delete:
       description: >-
         pack_has_dependents, another configured pack, a stored activation or another pack's artifact depends on the
         pack (packs names the dependent packs; violations name every dependent, at most 100, with the code depends_on,
-        parent_pack, activation or artifact_reference); or registration_conflict, the pack is built-in, in a read-only
-        location, or a link. Nothing is written.
+        parent_pack, activation or artifact_reference); or registration_conflict, the pack is in a read-only location
+        or is a link. Nothing is written.
       headers:
         Charter-Contract-Version:
           $ref: ../headers/CharterContractVersion.yaml
@@ -274,13 +274,12 @@ get:
     - offering:read
   summary: Read the Charter Pack the service holds under an identifier.
   description: >-
-    The stored pack as a PackRegistration (FR-039), without an outcome or notices: its identity, version, level and
+    The stored pack as a PackRegistration (FR-039), without an outcome or notices: its identity, version and
     revision, with an ETag that is the quoted revision (the value an If-Match names on a later write) and _links
     holding self (this read), artifacts (the pack's artifacts), presets (the pack's presets, listPackPresets, on every
     pack) and, when the pack holds a README.md, doc (the pack's document, getPackDocument); there is no edit link, so the whole-pack PUT is not advertised. It is the read a
     registration's Location and a result's self link point at. The identifier is judged as every pack path judges it:
-    one that matches no configured pack, by name or by declared pack_id, is 404 pack_not_found, and so is a built-in
-    pack, which is read-only and has no registration summary (PackRegistration.level is org or project). A configured pack whose
+    one that matches no configured pack, by name or by declared pack_id, is 404 pack_not_found. A configured pack whose
     directory is missing or that has no readable pack.yaml, or a pack holding a file the fingerprint covers that cannot
     be read, is 500 pack_unreadable. The answer is verified against the source fingerprint and carries it. The ETag
     is the revision alone, and does not cover registrationState or registeredRevision: two answers with one ETag can

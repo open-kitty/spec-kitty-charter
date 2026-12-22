@@ -13,7 +13,6 @@ required:
 - descriptorPackId
 - name
 - version
-- level
 - revision
 - registrationState
 - _links
@@ -97,17 +96,6 @@ properties:
       inputs:
       - the version history of the pack
       - the stored files of the pack
-  level:
-    type: string
-    enum:
-    - org
-    - project
-    description: 'The pack_level the pack''s pack.yaml declares: org or project, never built-in, which is read-only. On a
-      replace it equals the stored pack''s, and a registration that changes it is refused.'
-    x-derived:
-      rule: The pack_level of the pack's descriptor.
-      inputs:
-      - the pack.yaml of the pack
   revision:
     allOf:
     - $ref: Sha256Digest.yaml

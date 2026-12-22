@@ -1,0 +1,41 @@
+{
+  "rows": {
+    "#773": {
+      "evidence_ref": "S1 delivers ordinary registration of the foundation packs; closed at landing (DC9, Operator)",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": "spec.md",
+      "title": "Registration of released foundational offerings: reconsider ADR-0065 D3",
+      "verdict": "in-mission",
+      "wp": null
+    },
+    "#818": {
+      "evidence_ref": "A merged PR whose ReadOnlyLevel S1 retires; no tracker work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": "spec.md",
+      "title": "Merged PR #818 (level guard)",
+      "verdict": "not-applicable",
+      "wp": null
+    },
+    "#835": {
+      "evidence_ref": "A merged PR S1 builds on; no tracker work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": "spec.md",
+      "title": "Merged PR #835 (Keystone C)",
+      "verdict": "not-applicable",
+      "wp": null
+    }
+  },
+  "schema_version": 1
+}

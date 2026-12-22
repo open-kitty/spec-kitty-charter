@@ -1,5 +1,6 @@
 package ai.speckitty.charter.deployable.bdd;
 
+import ai.speckitty.charter.packs.examples.ExamplePacks;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.When;
 import java.io.IOException;
@@ -52,6 +53,20 @@ public class PackRemovalSteps {
             throw new IllegalStateException("the pack " + pack + " is not stored");
         }
         Files.writeString(root.resolve(relativePath), content);
+    }
+
+    /**
+     * Places one of charter's example packs (ADR-0070) in the pack domain, {@code <root>/packs/<name>}, as files an
+     * operator copied there: the service holds no record of it until it registers it or first writes into it.
+     *
+     * @param name the example pack, which lands under its own name
+     */
+    @Given("the example pack {string} of the charter is placed in the pack domain")
+    public void examplePackPlaced(String name) {
+        Path domain = packs.rootDirectory()
+                .orElseThrow(() -> new IllegalStateException("no scenario is running"))
+                .resolve("packs");
+        ExamplePacks.copyOf(name, domain);
     }
 
     @When("I DELETE {string} with the remembered ETag")

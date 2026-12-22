@@ -11,6 +11,7 @@ related:
   - guides/check-packs
   - guides/service-build
   - adr/0065-pack-registration-replaces-the-whole-pack
+  - adr/0094-the-pack-level-decides-no-write-registration-or-read
   - adr/0020-offering-and-activations
   - adr/0090-the-service-is-distributed-as-a-jar-native-image-retired
 audience:
@@ -179,15 +180,26 @@ The foundation of Open Packs is the `built-in` pack: it holds no artifacts of it
 `foundation`, `writing`, `testing`, `refactoring`, `architecture` and `planning-analysis`, at the same release. All
 seven declare `pack_level: built-in`.
 
-**A built-in pack is placed, not registered.** Registration writes org and project packs only
-([ADR-0065](/adr/0065-pack-registration-replaces-the-whole-pack/) D3). A registration of a built-in pack is accepted
-like any other, `202` with its state `pending`, and then ends `refused`, its `problem` a `409 registration_conflict`:
-"A built-in pack is read-only; only org and project packs are registered". So you give the service the foundation
-packs by copying them into its configuration root before you start it. Whether a released foundational offering may
-be registered instead is an open question for the Architect
-([#773](https://github.com/open-kitty/spec-kitty-charter/issues/773)); until it is ruled, placement is the only way.
-Foundation-pack provisioning automation is not a release prerequisite; this documented manual journey is the
-qualified path.
+**The foundation packs are ordinary packs.** Open Packs publishes them and recommends them for initial provisioning;
+the service gives them no special place and no special rules
+([ADR-0094](/adr/0094-the-pack-level-decides-no-write-registration-or-read/)). Registering them, like registering any
+pack, makes them available and adopts them nowhere: an activation puts them in force only when it names them. You give
+them to the service in either of two ways:
+
+- **Place them** in the configuration root before you start it, as the steps below do. Placing files stays supported
+  ([ADR-0086](/adr/0086-the-deployer-decides-how-the-charter-service-runs/)), and it is the path this page is qualified on.
+- **Register them** while the service runs, as you register any pack (see
+  [Register an org pack while the service runs](#register-an-org-pack-while-the-service-runs)): each pack after the
+  packs it depends on, so `built-in` last, since a registration is refused `pack_dependency_unknown` while a pack it
+  depends on is not held. Registering the foundation packs works from the release after `service-v0.1.0-rc.7`;
+  `service-v0.1.0-rc.7` still refuses it `409 registration_conflict`, because there the level a pack declares decided
+  its registration. **This path is not yet qualified:** this page stays qualified on placement until the next
+  candidate's walk-through re-qualifies the registration path.
+
+Either way, a foundation pack can then be changed through the service like any pack, by a token that holds
+`offering:publish`. `GET /packs/{packId}` then reads its `registrationState` as `modified`, and registering the
+release archive again restores it ([ADR-0093](/adr/0093-a-stored-pack-says-whether-it-is-the-content-recorded-for-its-version/)).
+Foundation-pack provisioning automation is not a release prerequisite.
 
 **Which Open Packs release.** No Open Packs release is written for packs contract `0.1.0-rc.4`, the one
 `service-v0.1.0-rc.7` reads. Open Packs `v0.2.1`, the latest release, is proven against an unreleased charter commit
@@ -297,8 +309,9 @@ call, not the service's: the service applies what you choose.
 ## Register an org pack while the service runs
 
 **Registration is off by default** (`charter.registration.enabled=false`). While it is off, every registration answers
-`503 pack_source_unavailable`, whose detail names the property to set. Org and project packs can be registered once it
-is on; built-in packs never can (see above).
+`503 pack_source_unavailable`, whose detail names the property to set. Once it is on, every pack can be registered,
+the foundation packs included from the release after `service-v0.1.0-rc.7` (see
+[Give it the Open Packs foundation packs](#give-it-the-open-packs-foundation-packs)).
 
 1. Stop the service and start it again with registration on:
 
@@ -337,11 +350,11 @@ is on; built-in packs never can (see above).
 4. Read the pack:
 
    ```bash
-   curl -sS -H "$auth" "$api/packs/python" | jq -c '{packId, level, version}'
+   curl -sS -H "$auth" "$api/packs/python" | jq -c '{packId, version}'
    curl -sS -H "$auth" "$api/packs/python/artifacts" | jq -c '[.items[] | {kind, id}]'
    ```
 
-   The offering now lists `python` as an org pack beside the seven built-in ones. The service stored it under
+   The offering now lists `python` as an org pack beside the seven foundation packs. The service stored it under
    `charter/packs/python/`, so it is served after a restart too.
 
 5. To bring it into force, add it to the activation's packs. `GET` answers the activation with its `config`; a `PUT`
@@ -467,8 +480,9 @@ image's configuration root (`CHARTER_CONFIGROOT`); see [Run the service in a con
 - **`503 pack_source_unavailable`.** Its `detail` names what to set: registration or the source kind switched off
   (the property and its environment variable), or, for git, that no git was found, or the version found and the
   2.43.0 the source needs.
-- **A registration ends `refused` with `409 registration_conflict`, "A built-in pack is read-only".** The pack
-  declares `pack_level: built-in`. Place it in `<root>/packs/` instead (see
+- **A registration of a foundation pack ends `refused` with `409 registration_conflict`, "A built-in pack is
+  read-only".** The service is `service-v0.1.0-rc.7` or earlier, where the level a pack declared decided its
+  registration. Place the pack in `<root>/packs/` instead, or run a later release (see
   [Give it the Open Packs foundation packs](#give-it-the-open-packs-foundation-packs)).
 - **`400` on `POST /packs`.** The body breaks the `PackSource` schema. The problem's `violations` name each breach at
   its JSON pointer, for example `/packId` with `missing_member`.

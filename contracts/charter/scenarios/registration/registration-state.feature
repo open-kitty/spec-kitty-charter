@@ -85,7 +85,7 @@ Feature: A pack modified since it was registered says so
     And the field at "/packs/0/registrationState" is "modified"
     And the field at "/packs/0/registeredRevision" is the remembered one
 
-  Scenario: A built-in pack and a pack placed as files read unrecorded, with no registered revision
+  Scenario: Packs placed as files read unrecorded, with no registered revision, whatever level they declare
     Given the built-in pack "core" with the file "pack.yaml":
       """
       pack_id: 01M4P01D5TWB5FKZGNNQG3943C
@@ -118,6 +118,12 @@ Feature: A pack modified since it was registered says so
     Then the response status is 200
     And the field at "/registrationState" is "unrecorded"
     And the field at "/registeredRevision" is absent
+    When I GET "/packs/core"
+    Then the response status is 200
+    And the field at "/packId" is "core"
+    And the field at "/registrationState" is "unrecorded"
+    And the field at "/registeredRevision" is absent
+    And the field at "/level" is absent
 
   Scenario: A stored pack whose files were given a version the service never recorded reads unrecorded
     The files changed on disk, outside the service: the version they now declare has no record, so the service says it
