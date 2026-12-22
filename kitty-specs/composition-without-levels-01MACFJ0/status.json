@@ -54,7 +54,7 @@
     },
     "WP02": {
       "actor": "claude",
-      "agent": "claude::reviewer-renata",
+      "agent": null,
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
@@ -67,6 +67,7 @@
         "Lane-b c8e703dcd..ef5779efb. Composition by dependency and explicit entries (a1, a5/DC-6, DC-13, DC-15, DC-16, DC-5, DC-7, DC-2), cycles first, pack_level_violation retired. Unit suites green; 152 contract scenarios red, all decided by level, bare same-id redefinition, cross-level replacement or the retired settlement/level rules (WP05). Out-of-map: charter contract enum, example project (T032 part), ~30 test files (T029 part), ExplicitEntries fixture. Winner.level/Side.level stay as read pass-through for WP04."
       ],
       "provider": "__resolved_provider_absent__",
+      "review": null,
       "review_result": {
         "feedback_path": "kitty-specs/composition-without-levels-01MACFJ0/tasks/WP02-composition-without-levels/review-cycle-1.md",
         "reference": "review-cycle://composition-without-levels-01MACFJ0/WP02-composition-without-levels/review-cycle-1.md",
@@ -74,15 +75,15 @@
         "verdict": "changes_requested"
       },
       "role": "reviewer",
-      "shell_pid": 31743,
-      "shell_pid_created_at": "1797935596.78",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
       "subtasks": {
-        "T007": "done",
-        "T008": "done",
-        "T009": "done",
-        "T010": "done",
-        "T011": "done",
-        "T012": "done"
+        "T007": "planned",
+        "T008": "planned",
+        "T009": "planned",
+        "T010": "planned",
+        "T011": "planned",
+        "T012": "planned"
       }
     },
     "WP03": {
