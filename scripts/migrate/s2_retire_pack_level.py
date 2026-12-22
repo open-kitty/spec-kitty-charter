@@ -30,7 +30,12 @@ meaning:
    when the variable (or its `orElse(...)`) is declared with a level type in the same file; `Optional.empty()` goes only when that method is
    declared in the same file.
 
-5. **A plant's expectation configures no level**: the `"configuredLevel"` member of a planted pack's `expected.json`
+5. **A descriptor built from a level carries no label**: `Optional.of(level.token())`, where `level` is declared with a
+   level type, becomes `Optional.empty()`: `pack_level` is optional, and a label has no meaning to compose by.
+6. **An overload that only supplied a level goes**: once its level parameter is gone it has the signature of the
+   method it called. When one of two methods of a class with the same signature only calls itself with its own
+   parameters, or has the same body as the earlier one, it goes, with its Javadoc.
+7. **A plant's expectation configures no level**: the `"configuredLevel"` member of a planted pack's `expected.json`
    (`service/packs/src/testFixtures/resources/planted/`) goes, since nothing configures a pack's level.
 
 What it leaves, for judgement: a test that asserts a level outcome, reads a level (`level()`, `fromToken`, `token()`),
@@ -61,6 +66,7 @@ EXAMPLE_LEVEL = r"ExamplePacks\.level\([^()]*\)"
 CERTAIN = re.compile(
     rf"^(?:{CONSTANT}|Optional\.of\(\s*(?:{CONSTANT}|{EXAMPLE_LEVEL})\s*\)|Optional\.<PackLevel>empty\(\)|{EXAMPLE_LEVEL})$"
 )
+LABEL = re.compile(r"^Optional\.of\((\w+)\.token\(\)\)$")
 NOT_A_LEVEL_SLOT = {
     "of", "ofEntries", "entry", "put", "asList", "copyOf", "assertThat", "isEqualTo", "isNotEqualTo", "contains",
     "containsExactly", "containsExactlyInAnyOrder", "containsOnly", "hasValue", "isIn", "isSameAs", "add", "equals",
@@ -198,9 +204,87 @@ def edit_at(text: str, mask: list[bool], open_at: int, methods: dict, own: dict,
             if bare in names or (args[k] == "Optional.empty()" and k in here):
                 drop.add(k)
     if not drop:
+        labels = [k for k, arg in enumerate(args) if (m := LABEL.match(arg)) and m.group(1) in names]
+        if labels:
+            a, b = spans[labels[0]]
+            return text[:a] + re.match(r"\s*", text[a:b]).group(0) + "Optional.empty()" + text[b:]
         return None
     first, last, body = without(text, spans, drop)
     return text[:first] + body + text[last:]
+
+
+HEADER = re.compile(
+    r"^[ \t]*(?:@\w+[ \t]+)*(?:(?:private|protected|public|static|final|synchronized)\s+)*"
+    r"(?:<[^>]*>\s+)?[\w.<>\[\]?, ]+?\s+(\w+)\s*\(",
+    re.M,
+)
+
+
+def methods_of(text: str, mask: list[bool]) -> list[dict]:
+    """Each method declaration: name, parameter types, the enclosing brace, the body and the span to delete."""
+    opener: dict[int, int] = {}
+    stack: list[int] = []
+    for i, c in enumerate(text):
+        if not mask[i]:
+            continue
+        if c == "{":
+            opener[i] = stack[-1] if stack else -1
+            stack.append(i)
+        elif c == "}" and stack:
+            stack.pop()
+    found = []
+    for match in HEADER.finditer(text):
+        open_at = match.end() - 1
+        if not mask[open_at] or match.group(1) in ("if", "for", "while", "switch", "catch", "return", "new"):
+            continue
+        parsed = arguments(text, mask, open_at)
+        if parsed is None:
+            continue
+        spans, close = parsed
+        brace = re.match(r"\s*(?:throws\s+[\w.,\s]+)?\{", text[close + 1 :])
+        if brace is None:
+            continue
+        body_open = close + brace.end()
+        parsed_body = arguments(text, mask, body_open)
+        if parsed_body is None:
+            continue
+        end = parsed_body[1]
+        params = [text[a:b].strip() for a, b in spans]
+        start = text.rfind("\n", 0, match.start()) + 1
+        doc = re.search(r"(?:^[ \t]*/\*\*(?:(?!\*/).)*\*/[ \t]*\n)$", text[:start], re.M | re.S)
+        if doc:
+            start = doc.start()
+        stop = text.find("\n", end) + 1
+        if text[stop : stop + 1] == "\n":
+            stop += 1
+        found.append({
+            "name": match.group(1),
+            "types": tuple(re.sub(r"\s+", " ", p.rsplit(None, 1)[0]) for p in params),
+            "names": [p.rsplit(None, 1)[-1] for p in params],
+            "parent": opener.get(body_open, -1),
+            "body": re.sub(r"\s+", " ", text[body_open + 1 : end]).strip(),
+            "span": (start, stop),
+        })
+    return found
+
+
+def without_twins(text: str) -> str:
+    """The text without an overload that only supplied a level: it now has the signature of the one it called."""
+    mask = code_mask(text)
+    found = methods_of(text, mask)
+    doomed = []
+    for k, method in enumerate(found):
+        for other in found[:k] + found[k + 1 :]:
+            if (other["name"], other["types"], other["parent"]) != (method["name"], method["types"], method["parent"]):
+                continue
+            calls_itself = method["body"] == f"return {method['name']}({', '.join(method['names'])});"
+            identical_later = method["body"] == other["body"] and found.index(other) < k
+            if calls_itself or identical_later:
+                doomed.append(method["span"])
+                break
+    for start, stop in sorted(set(doomed), reverse=True):
+        text = text[:start] + text[stop:]
+    return text
 
 
 def migrate(text: str, methods: dict[tuple[str, int], set[int]]) -> str:
@@ -214,7 +298,7 @@ def migrate(text: str, methods: dict[tuple[str, int], set[int]]) -> str:
         if edited is not None:
             text = edited
             mask = code_mask(text)
-    return DECLARATION.sub("", text)
+    return without_twins(DECLARATION.sub("", text))
 
 
 def unconfigured(text: str) -> str:
