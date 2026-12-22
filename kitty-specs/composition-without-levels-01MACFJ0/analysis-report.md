@@ -4,7 +4,7 @@ artifact_type: spec-kitty.analysis-report
 command: /spec-kitty.analyze
 mission_slug: composition-without-levels-01MACFJ0
 mission_id: 01MACFJ0Q7R9M5YH2TR0JG3C16
-generated_at: '2026-12-22T11:42:43.034513+00:00'
+generated_at: '2026-12-22T11:43:07.080826+00:00'
 analyzer_agent: claude
 input_artifacts:
   spec.md:
@@ -19,23 +19,12 @@ input_artifacts:
   charter:
     path: .kittify/charter/charter.yaml
     sha256: 78969118cd3893697d6eae119c7306a91003f27d64a8ddfdb4744d92c50e4503
-verdict: unknown
-issue_counts:
-  info:
-  high:
-  critical:
-  medium:
-  low:
-findings: []
----
-
----
 verdict: ready
 issue_counts:
-  critical: 0
-  medium: 0
   high: 0
+  critical: 0
   low: 6
+  medium: 0
   info: 0
 findings:
 - id: L1

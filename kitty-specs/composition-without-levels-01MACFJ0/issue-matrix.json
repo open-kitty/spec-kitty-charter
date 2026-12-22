@@ -1,5 +1,29 @@
 {
   "rows": {
+    "#10": {
+      "evidence_ref": "Existing reference reflowed by WP04; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Java charter (4/8): Domain and YAML read adapter (packs, merge, activation, cascade)",
+      "verdict": "not-applicable",
+      "wp": null
+    },
+    "#11": {
+      "evidence_ref": "Existing reference reflowed by WP04; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Java charter (5/8): Org and project layers",
+      "verdict": "not-applicable",
+      "wp": null
+    },
     "#357": {
       "evidence_ref": "Closed; cited for the stale 'Until #357' texts FR-017 retires",
       "fr": null,
