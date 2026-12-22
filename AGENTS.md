@@ -25,6 +25,9 @@ Without web access, read it from a clone of open-kitty/open-packs that holds
 `71814e0` (fetch that commit into a shallow clone), with
 `git show 71814e0:packs/foundation/procedures/orient-on-entering-work.procedure.yaml`.
 
+When a choice needs the Operator, put it as the escalation step of Open Packs' foundation tactic
+[`autonomous-operation-protocol`](https://github.com/open-kitty/open-packs/blob/9e754b158e816c3f21d59826dfa74ecc48af4667/packs/foundation/tactics/autonomous-operation-protocol.tactic.yaml) asks: problem first.
+
 ## Model rules for agents (operator, 2026-11-10)
 
 Read `.kittify/charter/charter.md` before planning. Two rules from it that sessions have missed:
