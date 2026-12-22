@@ -31,6 +31,4 @@
 - Consumers: regenerate your client. The closed `MissionType` schema gains the required `guards`, so a client
   generated from the previous contract fails to read it. Serving the lifecycle content also needs packs whose
   descriptors state `schema_version` "2.0" (Keystone S2; the Open Packs release that adopts it), so a consumer adopts
-  both the new client and those packs. A consumer that records the effective read records the new members only once
-  its intake reads them: Core's governed intake keeps a fixed list of fields and drops the rest until it adopts this
-  client (Crossroads Undertaking II).
+  both the new client and those packs.
