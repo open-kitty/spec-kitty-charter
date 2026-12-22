@@ -135,8 +135,12 @@ The ADRs leave these to "the schema work" or "the contract work".
    - This does **not** decide whether a reference brings the lifecycle or guard into force. That question stays open
      (decision 10's last sentence; review MEDIUM 7).
    - **Dependents** (review MEDIUM 5): removing or replacing a depended-on pack is refused while another pack's
-     lifecycle or guard reference names it, by the same dependents check that guards other written references. WP03
-     extends that check.
+     lifecycle or guard reference names it.
+     - *Found in WP03:* the existing check already covers this, and nothing is added.
+       - A qualified lifecycle or guard reference resolves only within the writer's `depends_on` closure.
+       - The removal dependents check (`RemovalDependents`, kind `depends_on`) refuses removing a pack that another
+         pack's `depends_on` names.
+       - A transitively referenced pack is protected through the chain of direct dependents.
    - If a reference nevertheless no longer resolves at read time, the read refuses with the existing unreadable-pack
      answer and does not serve a partial definition.
 7. **The outcome slot.** See below. Nothing is built.
@@ -166,6 +170,23 @@ refused as an unknown key.
 | The guard and lifecycle kinds are `edgeTarget=false` and not "held" at composition (research §2) | WP03 adds a dedicated composition check, like `unresolvedDelegations`, instead of widening `NodeKind` semantics |
 | Hand-kept gates (`QualifierParityTest`, `RefusalHandler`, `CheckClosedResponseObjectsTest`, x-source) | Each is updated deliberately, as the change requires |
 | Scope creep into executor semantics | C-002, C-004, C-005; the reads serve, nothing evaluates |
+
+## Implementation notes (WP01 to WP03)
+
+- **On-demand steps get their own schema definition** (`OnDemandStep`): the step's fields without `transitions`.
+  - So the schema refuses an on-demand step's `transitions` as an unknown key, and no rule is needed.
+  - `ExamplePackCoverageTest` showed the need: with a shared definition, the coverage gate would ask for an example the
+    rules refuse.
+  - A parity test pins the definition as equal to `Step` minus `transitions`.
+- **Cascades name the cause first.** A mission type can fail to close only because a lifecycle or guard it names is
+  held but does not close. In that case, its reason ends "which does not close", and a write refuses with the cause
+  (`ReferenceClosure.Finding#cascades`).
+- **ClosureSymmetryTest row 7 is removed.** Under ADR-0089 decision 10, "a lifecycle naming another pack's guard" is no
+  longer a per-pack closure fault: the composition resolves it (`LifecycleCompose`; `LifecycleComposeTest`). Its
+  load-test twin is changed to "left to the composition". This is a deliberate change of asserted behaviour, made by the
+  accepted decision, not a test made green.
+- **One new REFERENCES-walk phase** (`lifecycle_bindings`) reads each member's facts once. `ReferencesWalkTest` and
+  `FacetRulesTest`, which pin reads per phase, now count it.
 
 ## Recorded here
 
