@@ -41,6 +41,7 @@ properties:
     type: string
     minLength: 1
     maxLength: 64
+    pattern: '^[^\r\n]*$'
     description: >-
       The pack's own pack_level label, as its pack.yaml writes it; absent when it declares none. A display label only,
       like the pack's description: it decides nothing, not the offering's order, composition, precedence, placement,

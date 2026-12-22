@@ -12,6 +12,7 @@ import ai.speckitty.charter.packs.domain.InForceStates.OverrideNotApplied;
 import ai.speckitty.charter.packs.domain.InForceStates.Reason;
 import ai.speckitty.charter.packs.domain.InForceStates.State;
 import ai.speckitty.charter.packs.fixtures.FixtureUlids;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -238,8 +239,7 @@ class InForceResolutionOverridersTest {
     @Test
     void aMarkNamesTheOverriderOfThePackBuiltOnFirstWhateverTheUrns() {
         // DC-14, related packs: Z in base comes before A in top, which builds on base, though A sorts first by URN.
-        // Among
-        // related packs the marks keep the order the levels gave.
+        // Among related packs the marks keep the order the levels gave.
         InForceStates states = new Closure()
                 .in("base", "directive:T", "directive:Z")
                 .in("top", "directive:A")
@@ -256,8 +256,7 @@ class InForceResolutionOverridersTest {
     @Test
     void theOverridersOfUnrelatedPacksAreInUrnOrderWhicheverPackComesFirstInTheClosure() {
         // DC-14, unrelated packs: neither alpha nor omega builds on the other, so the URN decides, not the closure
-        // order
-        // (omega is listed first here) and not the pack ids.
+        // order (omega is listed first here) and not the pack ids.
         InForceStates states = new Closure()
                 .in("omega", "directive:A")
                 .in("alpha", "directive:T", "directive:Z")
@@ -286,5 +285,32 @@ class InForceResolutionOverridersTest {
 
         assertThat(stateOf(states, "directive:T").overriddenBy())
                 .containsExactlyElementsOf(list("directive:M", "directive:Z", "directive:A"));
+    }
+
+    @Test
+    void manyUnrelatedOverridersAreInUrnOrderWhateverOrderTheResolutionMeetsThemIn() {
+        // The resolution meets the overriders in hash order, not in the order written here, so only the tie-break by
+        // URN gives one order: eight unrelated packs, one overrider each, with ids whose hash order is not their order.
+        Closure closure = new Closure().in("base", "directive:T");
+        List<String> ids = List.of("zulu", "alpha", "mike", "bravo", "yankee", "charlie", "xray", "delta");
+        for (String id : ids) {
+            closure.in("pack-" + id, "directive:" + id).overridesWithConditions("directive:" + id, "directive:T");
+        }
+        List<String> selected =
+                new ArrayList<>(ids.stream().map(id -> "directive:" + id).toList());
+        selected.add("directive:T");
+
+        InForceStates states = closure.select(selected.toArray(String[]::new));
+
+        assertThat(stateOf(states, "directive:T").overriddenBy())
+                .containsExactlyElementsOf(list(
+                        "directive:alpha",
+                        "directive:bravo",
+                        "directive:charlie",
+                        "directive:delta",
+                        "directive:mike",
+                        "directive:xray",
+                        "directive:yankee",
+                        "directive:zulu"));
     }
 }
