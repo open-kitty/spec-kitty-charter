@@ -84,6 +84,18 @@
       "verdict": "not-applicable",
       "wp": null
     },
+    "#608": {
+      "evidence_ref": "Existing reference re-wrapped or moved by WP07; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "feat(pack-check): the pack-check CLI over PackCheck, and its service release (#478)",
+      "verdict": "not-applicable",
+      "wp": null
+    },
     "#636": {
       "evidence_ref": "Existing reference reworded or moved by WP02; no work owed",
       "fr": null,
