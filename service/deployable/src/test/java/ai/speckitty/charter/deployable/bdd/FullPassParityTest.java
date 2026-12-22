@@ -756,8 +756,8 @@ class FullPassParityTest {
     }
 
     /**
-     * alpha at the project level, holding beta's SHARE as its own, with an overrides edge onto beta's SHARE: the layer
-     * merge re-points the edge to its own source, which only the merge shows.
+     * alpha, replacing beta's SHARE with its own by an explicit entry (ADR-0095), with an overrides edge onto beta's
+     * SHARE: the layer merge re-points the edge to its own source, which only the merge shows.
      */
     private static Map<String, String> repointedSelfOverride() {
         Map<String, String> files = alpha(Map.of(
@@ -765,7 +765,10 @@ class FullPassParityTest {
                 directive("SHARE"),
                 "relations.graph.yaml",
                 lineage("{source: 'directive:SHARE', target: 'beta::directive:SHARE', relation: overrides}")));
-        files.put("pack.yaml", files.get("pack.yaml").replace("pack_level: org", "pack_level: project"));
+        files.put(
+                "pack.yaml",
+                files.get("pack.yaml") + "overrides:\n- artifact: directive:SHARE\n  replaces: " + BETA_ID
+                        + "\n  version: 1.0.0\n");
         return files;
     }
 
