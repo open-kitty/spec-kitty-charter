@@ -292,8 +292,8 @@ class ClosureViewGovernanceTest {
                         entry -> entry.holder().orElseThrow().packId().value(),
                         entry -> entry.holder().orElseThrow().level())
                 .containsExactly(
-                        tuple(Q, GovernanceWalk.Step.LINEAGE, P, "builtin"),
-                        tuple(D, GovernanceWalk.Step.REQUIRES, Q, "builtin"));
+                        tuple(Q, GovernanceWalk.Step.LINEAGE, P, "builtin", PackLevel.BUILT_IN),
+                        tuple(D, GovernanceWalk.Step.REQUIRES, Q, "builtin", PackLevel.BUILT_IN));
     }
 
     @Test
