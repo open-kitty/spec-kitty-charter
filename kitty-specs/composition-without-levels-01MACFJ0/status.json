@@ -171,7 +171,7 @@
     },
     "WP07": {
       "actor": "claude",
-      "agent": "claude::reviewer-renata",
+      "agent": null,
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 2,
@@ -193,15 +193,15 @@
         "verdict": "changes_requested"
       },
       "role": "reviewer",
-      "shell_pid": 6732,
-      "shell_pid_created_at": "1797958772.95",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
       "subtasks": {
-        "T022": "done",
-        "T023": "done",
-        "T024": "done",
-        "T025": "done",
-        "T026": "done",
-        "T027": "done"
+        "T022": "planned",
+        "T023": "planned",
+        "T024": "planned",
+        "T025": "planned",
+        "T026": "planned",
+        "T027": "planned"
       }
     },
     "WP08": {
