@@ -143,7 +143,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "A declared, reusable state machine (ADR-0050 decision 17): states, an initial state and transitions, each transition guarded by guard artifacts (ADR-0054). A mission step runs it as a submachine; the client runs and enforces it.",
+  "description": "A declared, reusable state machine (ADR-0050 decision 17): states, an initial state and transitions, each transition guarded by guard artifacts (ADR-0054). A mission type references it as its work-package lifecycle (ADR-0089 decision 1); operational coordination, the client, interprets and enforces it.",
   "properties": {
     "schema_version": {
       "const": "1.0",

@@ -80,7 +80,8 @@ public final class WriteFacts {
                 facts.delegations(),
                 facts.facets(),
                 written,
-                enforced);
+                enforced,
+                facts.lifecycles());
     }
 
     /**
@@ -143,7 +144,8 @@ public final class WriteFacts {
                         .toList(),
                 edgeless.facets(),
                 withoutKey(edgeless.conditions(), artifact),
-                withoutEntry(edgeless.enforcement(), artifact));
+                withoutEntry(edgeless.enforcement(), artifact),
+                edgeless.lifecycles().without(artifact));
     }
 
     /**
@@ -214,7 +216,8 @@ public final class WriteFacts {
                 facts.delegations(),
                 facts.facets(),
                 facts.conditions(),
-                facts.enforcement());
+                facts.enforcement(),
+                facts.lifecycles());
     }
 
     /** The {@code overrides} targets: those of the dropped edges go unless another edge still overrides them. */

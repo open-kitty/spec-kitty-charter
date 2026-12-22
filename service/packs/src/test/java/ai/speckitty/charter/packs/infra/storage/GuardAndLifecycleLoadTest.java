@@ -253,22 +253,15 @@ class GuardAndLifecycleLoadTest {
     }
 
     @Test
-    @DisplayName(
-            "a lifecycle naming a guard of another pack is refused until the pack dependency closure can resolve it")
-    void aCrossPackGuardEntryIsRefused() throws IOException {
+    @DisplayName("a lifecycle naming a guard of another pack loads: the composition judges it (ADR-0089 decision 10)")
+    void aCrossPackGuardEntryIsLeftToTheComposition() throws IOException {
         Path pack = pack();
         edit(pack, LIFECYCLE, text -> text.replace("  - ref: traceability-ready\n", "  - ref: qa::guard:other\n"));
 
         Pack loaded = load(pack);
 
-        assertThat(ids(loaded, ArtifactKind.LIFECYCLE)).isEmpty();
-        assertThat(loaded.violations())
-                .containsExactly(PackElementViolation.wholeFile(
-                        LIFECYCLE,
-                        PackCodes.ARTIFACT_SCHEMA_ERROR,
-                        "lifecycle 'work-package' transition in_progress -> for_review names guard qa::guard:other,"
-                                + " a pack-qualified reference; it is refused until the pack dependency closure"
-                                + " resolves it"));
+        assertThat(loaded.violations()).isEmpty();
+        assertThat(ids(loaded, ArtifactKind.LIFECYCLE)).containsExactly("work-package");
     }
 
     @Test

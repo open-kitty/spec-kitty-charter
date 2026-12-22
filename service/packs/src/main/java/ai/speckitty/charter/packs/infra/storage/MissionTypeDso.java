@@ -23,6 +23,7 @@ import java.util.Optional;
  * @param expectedOutputArtifacts the type's {@code expected_output_artifacts}
  * @param steps the {@code steps}, in order
  * @param onDemandSteps the {@code on_demand_steps}, in written order
+ * @param workPackageLifecycle the {@code work_package_lifecycle}, when present (ADR-0089 decision 1)
  */
 record MissionTypeDso(
         String id,
@@ -35,7 +36,8 @@ record MissionTypeDso(
         Map<String, String> pathConventions,
         List<Artifact> expectedOutputArtifacts,
         List<Step> steps,
-        List<Step> onDemandSteps) {
+        List<Step> onDemandSteps,
+        Optional<WorkPackageLifecycle> workPackageLifecycle) {
 
     /**
      * Checks that every component is present and copies the collections.
@@ -51,6 +53,7 @@ record MissionTypeDso(
      * @param expectedOutputArtifacts the type's outputs
      * @param steps the steps
      * @param onDemandSteps the on-demand steps
+     * @param workPackageLifecycle the work-package lifecycle, possibly empty
      */
     MissionTypeDso {
         Objects.requireNonNull(id, "id");
@@ -63,6 +66,7 @@ record MissionTypeDso(
         expectedOutputArtifacts = List.copyOf(expectedOutputArtifacts);
         steps = List.copyOf(steps);
         onDemandSteps = List.copyOf(onDemandSteps);
+        Objects.requireNonNull(workPackageLifecycle, "workPackageLifecycle");
     }
 
     /**
@@ -84,7 +88,98 @@ record MissionTypeDso(
                 pathConventions,
                 expectedOutputArtifacts,
                 newSteps,
-                newOnDemandSteps);
+                newOnDemandSteps,
+                workPackageLifecycle);
+    }
+
+    /**
+     * The {@code work_package_lifecycle}, its members as written (ADR-0089 decisions 1 and 6).
+     *
+     * @param lifecycle the {@code lifecycle} reference as written, qualifier included
+     * @param addGuards the {@code add_guards}, in written order; empty when absent
+     */
+    record WorkPackageLifecycle(String lifecycle, List<AddedGuards> addGuards) {
+        /**
+         * Checks the parts and copies the list.
+         *
+         * @param lifecycle the reference
+         * @param addGuards the added guards
+         */
+        WorkPackageLifecycle {
+            Objects.requireNonNull(lifecycle, "lifecycle");
+            addGuards = List.copyOf(addGuards);
+        }
+    }
+
+    /**
+     * An {@code add_guards} or {@code add_lifecycle_guards} entry, as written.
+     *
+     * @param from the {@code transition.from}
+     * @param to the {@code transition.to}
+     * @param guard the {@code guard} entries, in written order
+     */
+    record AddedGuards(String from, String to, List<LifecycleDso.GuardEntry> guard) {
+        /**
+         * Checks the parts and copies the list.
+         *
+         * @param from the source state
+         * @param to the target state
+         * @param guard the guard entries
+         */
+        AddedGuards {
+            Objects.requireNonNull(from, "from");
+            Objects.requireNonNull(to, "to");
+            guard = List.copyOf(guard);
+        }
+    }
+
+    /**
+     * A step's {@code transitions} entry, as written (ADR-0050 decision 8).
+     *
+     * @param to the {@code to}
+     * @param event the {@code event}, when stated
+     * @param guard the {@code guard} entries, in written order
+     */
+    record Transition(String to, Optional<String> event, List<LifecycleDso.GuardEntry> guard) {
+        /**
+         * Checks the parts and copies the list.
+         *
+         * @param to the target
+         * @param event the event
+         * @param guard the guard entries
+         */
+        Transition {
+            Objects.requireNonNull(to, "to");
+            Objects.requireNonNull(event, "event");
+            guard = List.copyOf(guard);
+        }
+    }
+
+    /**
+     * What a step writes about progression: {@code transitions}, {@code work_package_moves} (each move's {@code
+     * transition} as a {@code from}, {@code to} pair) and {@code completes_when.work_packages_in}; each empty when
+     * absent.
+     *
+     * @param transitions the transitions
+     * @param moves the moves, each as {@code [from, to]}
+     * @param completesWhen the completion states
+     */
+    record Progression(List<Transition> transitions, List<List<String>> moves, List<String> completesWhen) {
+        /** Nothing written. */
+        static final Progression NONE = new Progression(List.of(), List.of(), List.of());
+
+        /**
+         * Copies the lists.
+         *
+         * @param transitions the transitions
+         * @param moves the moves
+         * @param completesWhen the completion states
+         */
+        Progression {
+            transitions = List.copyOf(transitions);
+            moves = moves.stream().map(List::copyOf).toList();
+            completesWhen = List.copyOf(completesWhen);
+        }
     }
 
     /**
@@ -125,6 +220,7 @@ record MissionTypeDso(
      * @param substeps the {@code substeps}, in written order
      * @param prompt the prompt document, once read
      * @param guidelines the guidelines document, once read
+     * @param progression the {@code transitions}, {@code work_package_moves} and {@code completes_when} it writes
      */
     record Step(
             String id,
@@ -138,7 +234,8 @@ record MissionTypeDso(
             List<Artifact> expectedOutputArtifacts,
             List<Substep> substeps,
             Optional<MarkdownDocument> prompt,
-            Optional<MarkdownDocument> guidelines) {
+            Optional<MarkdownDocument> guidelines,
+            Progression progression) {
 
         /**
          * Checks that every component is present and copies the lists.
@@ -155,6 +252,7 @@ record MissionTypeDso(
          * @param substeps the substeps
          * @param prompt the prompt document, possibly empty
          * @param guidelines the guidelines document, possibly empty
+         * @param progression the progression the step writes
          */
         Step {
             Objects.requireNonNull(id, "id");
@@ -169,6 +267,7 @@ record MissionTypeDso(
             substeps = List.copyOf(substeps);
             Objects.requireNonNull(prompt, "prompt");
             Objects.requireNonNull(guidelines, "guidelines");
+            Objects.requireNonNull(progression, "progression");
         }
 
         /**
@@ -191,7 +290,8 @@ record MissionTypeDso(
                     expectedOutputArtifacts,
                     substeps,
                     newPrompt,
-                    newGuidelines);
+                    newGuidelines,
+                    progression);
         }
     }
 

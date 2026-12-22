@@ -19,6 +19,23 @@ while the major is 0 a minor may break and a patch may not, and a minor bump ove
 The work toward the next candidate (`0.1.0-rc.5`) or the final `0.1.0`, after the release candidate
 `0.1.0-rc.4`.
 
+### Added
+
+- **A mission type may reference its work-package lifecycle** (`work_package_lifecycle: {lifecycle, add_guards?}`).
+  The reference is the lifecycle's bare id, or `<pack>::lifecycle:<id>` in a pack of the `depends_on` closure.
+  `add_guards` adds guards to the lifecycle's edges for this mission type only. Leave the field out for none; Charter
+  defines no default lifecycle (ADR-0089 decisions 1, 2, 6 and 10).
+- **A step may declare the Work Package moves it performs** (`work_package_moves`) and when it is complete
+  (`completes_when: {work_packages_in}`). Both need the mission type's `work_package_lifecycle` (ADR-0089 decisions 4,
+  5 and 7). An on-demand step may declare moves.
+- **A step may declare its Mission-level transitions** (`transitions: [{to, event?, guard?}]`): to a step of the type
+  or to `end`, with branches and back-edges and no action. A step without them goes to the next step in the list, the
+  last to `end`. An on-demand step declares none, and `end` is refused as a step id (ADR-0050 decisions 8 to 11).
+- **A step enhancement may add lifecycle guards** (`add_lifecycle_guards`) to the edges of its target mission type's
+  work-package lifecycle, with or without prompt fragments (ADR-0089 decision 6). An enhancement that adds neither is
+  refused.
+- `lifecycle.schema.json` no longer describes a lifecycle as a step's submachine (ADR-0089).
+
 ## 0.1.0-rc.4
 
 What changes for a pack author or a reader of packs:
