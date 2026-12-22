@@ -1,7 +1,7 @@
 {
-  "event_count": 47,
-  "last_event_id": "01MAF8JNGRVVRMF5NSBNEVYBH8",
-  "materialized_at": "2026-12-22T16:15:30.328995+00:00",
+  "event_count": 52,
+  "last_event_id": "01MAFB3F4W701BX3X71YX9YDQS",
+  "materialized_at": "2026-12-22T16:59:38.013046+00:00",
   "mission_number": "",
   "mission_slug": "composition-without-levels-01MACFJ0",
   "mission_type": "software-dev",
@@ -174,19 +174,27 @@
       "agent": "claude::reviewer-renata",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
-      "force_count": 0,
+      "force_count": 1,
       "implementer_of_record": "claude::java-jenny",
       "lane": "in_review",
-      "last_event_id": "01MAF8JNGRVVRMF5NSBNEVYBH8",
-      "last_transition_at": "2026-12-22T16:15:30.328995+00:00",
+      "last_event_id": "01MAFB3F4W701BX3X71YX9YDQS",
+      "last_transition_at": "2026-12-22T16:59:38.013046+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "WP07 at 5f7ed5f80 (lane-g). Main code compiles in every module; spotlessCheck, checkstyleMain and :contracts:check green. Own tests (ListingDeterminismPropertyTest, UpgradeToSchemaTwoTest, StorageRootLocationsTest: 42) pass in isolation through an init script. Planned transient red to WP08: 187 test files + 2 :packs testFixtures no longer compile (packs 140, deployable 15, activations 12, pack-validation 11, pack-doctor 5, artifacts-edge 3, profiles-edge 1, missions-edge 0 beyond fixtures); the full list is in the commit message. Contract changes: pack_level_mismatch, pack_level_missing, prompt_slot_not_empty diagnostic and EffectiveStepPrompt.diagnostics removed; charter-closure/v2 texts; PackRegistrationNotices.packsAwaitingUpgrade added. Out-of-map edits listed with rationale in the commit."
+        "WP07 at 5f7ed5f80 (lane-g). Main code compiles in every module; spotlessCheck, checkstyleMain and :contracts:check green. Own tests (ListingDeterminismPropertyTest, UpgradeToSchemaTwoTest, StorageRootLocationsTest: 42) pass in isolation through an init script. Planned transient red to WP08: 187 test files + 2 :packs testFixtures no longer compile (packs 140, deployable 15, activations 12, pack-validation 11, pack-doctor 5, artifacts-edge 3, profiles-edge 1, missions-edge 0 beyond fixtures); the full list is in the commit message. Contract changes: pack_level_mismatch, pack_level_missing, prompt_slot_not_empty diagnostic and EffectiveStepPrompt.diagnostics removed; charter-closure/v2 texts; PackRegistrationNotices.packsAwaitingUpgrade added. Out-of-map edits listed with rationale in the commit.",
+        "Review cycle 1 folded at b8216a517 (lane-g). H1: pre-2.0 packs treated as absent in the impact check (edges to them dropped by raw pack_id); only that missing dependency is excused; the reviewer's case now refuses pack_dependency_out_of_range in both depends_on orders. M1: packsAwaitingUpgrade names every stored pre-2.0 pack; schema text, fragment and example PackRegistrationStatus.awaiting-upgrade. M2: load-warnings path, DeclaredSlot.holdsText and Precedence first group removed. L1 done. compileJava all modules, spotlessCheck, checkstyleMain, :contracts:check green; :packs:wp07Test 45 tests, 0 failures. Transient red now 191 test files + 2 testFixtures (4 new from M2, listed in the commit)."
       ],
       "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "kitty-specs/composition-without-levels-01MACFJ0/tasks/WP07-retire-the-level/review-cycle-1.md",
+        "reference": "review-cycle://composition-without-levels-01MACFJ0/WP07-retire-the-level/review-cycle-1.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "changes_requested"
+      },
       "role": "reviewer",
-      "shell_pid": 27147,
-      "shell_pid_created_at": "1797956124.93",
+      "shell_pid": 6732,
+      "shell_pid_created_at": "1797958772.95",
       "subtasks": {
         "T022": "done",
         "T023": "done",

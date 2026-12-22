@@ -1349,3 +1349,8 @@ finding that the file system lists in a fixed order.
 
 The `storage-profile-guarantees-01MA9NHX` record gets a dated note pointing here: G4's guarantee is kept and its
 level position is retired.
+
+### §14.4 addendum (runner, 22 Dec, after WP07 review cycle 1)
+
+- **Raw `pack_version` on replace.** When the stored descriptor is invalid, a replace also refuses (409, remedy "remove the pack, then register it") if the raw `pack_version` is absent or not PEP 440. The version rule has nothing to compare otherwise; the reviewer probed the remedy end to end. This is not a compatibility reader: it reads identity only.
+- **The impact-check exception is narrow.** For the impact check, a closure is composed with a stored pre-2.0 pack treated as absent. Only the fault caused by that absence (the missing dependency) is excused and named in `packsAwaitingUpgrade`; any other fault the write causes refuses as usual. A pre-2.0 pack's own `depends_on` is never read raw. `packsAwaitingUpgrade` names every stored pack whose closure the write could not be judged for because its descriptor predates 2.0.
