@@ -12,6 +12,18 @@
       "verdict": "not-applicable",
       "wp": null
     },
+    "#108": {
+      "evidence_ref": "lane-e 09b158615: existing reference moved or reflowed by WP05; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Cutover read R14: the model-task routing catalog as pack content, served through the contr",
+      "verdict": "not-applicable",
+      "wp": "WP05"
+    },
     "#11": {
       "evidence_ref": "Existing reference reflowed by WP04; no work owed",
       "fr": null,
