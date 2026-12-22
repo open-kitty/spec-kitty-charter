@@ -1,7 +1,7 @@
 {
-  "event_count": 6,
-  "last_event_id": "01MAE7T1E52Q9BYE0XV3ECSH87",
-  "materialized_at": "2026-12-22T06:42:48.901690+00:00",
+  "event_count": 8,
+  "last_event_id": "01MAE7YV23WT2JP8C2DNR4K3S1",
+  "materialized_at": "2026-12-22T06:45:25.812534+00:00",
   "mission_number": "",
   "mission_slug": "lifecycle-provision-01MAE74A",
   "mission_type": "software-dev",
@@ -13,17 +13,26 @@
     "claimed": 0,
     "done": 0,
     "for_review": 0,
-    "in_progress": 0,
+    "in_progress": 1,
     "in_review": 0,
-    "planned": 6
+    "planned": 5
   },
   "work_packages": {
     "WP01": {
-      "actor": "finalize-tasks",
+      "actor": "claude",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
-      "lane": "planned",
-      "last_event_id": "01MAE7SY37MEE6GVJJ692RDRTX",
-      "last_transition_at": "2026-12-22T06:42:45.479516+00:00"
+      "implementer_of_record": "claude",
+      "lane": "in_progress",
+      "last_event_id": "01MAE7YV23WT2JP8C2DNR4K3S1",
+      "last_transition_at": "2026-12-22T06:45:25.812534+00:00",
+      "model": "__resolved_model_absent__",
+      "provider": "__resolved_provider_absent__",
+      "role": "implementer",
+      "shell_pid": 8429,
+      "shell_pid_created_at": "1797921904.77"
     },
     "WP02": {
       "actor": "finalize-tasks",
