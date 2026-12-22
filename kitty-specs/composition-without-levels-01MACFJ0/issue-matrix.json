@@ -36,6 +36,18 @@
       "verdict": "not-applicable",
       "wp": null
     },
+    "#636": {
+      "evidence_ref": "Existing reference reworded or moved by WP02; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "ADR-0082 migration: one graph walk in the domain, rules from the factory, one rationale",
+      "verdict": "not-applicable",
+      "wp": null
+    },
     "#773": {
       "evidence_ref": "Delivered by #843 (S1); cited as context",
       "fr": null,
