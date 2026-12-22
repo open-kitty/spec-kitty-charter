@@ -240,6 +240,18 @@
       "verdict": "not-applicable",
       "wp": null
     },
+    "#673": {
+      "evidence_ref": "lane-e 09b158615: existing reference moved or reflowed by WP05; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "pack-doctor `REFERENCES` does not judge an agent profile's references, though check-packs.",
+      "verdict": "not-applicable",
+      "wp": "WP05"
+    },
     "#704": {
       "evidence_ref": "Existing reference reworded or moved by WP02; no work owed",
       "fr": null,
