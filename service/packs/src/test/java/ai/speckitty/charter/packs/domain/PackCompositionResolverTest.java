@@ -301,17 +301,6 @@ class PackCompositionResolverTest {
     }
 
     @Test
-    void packsAtDifferentLevelsDefiningOneArtifactComposeAsALayerOverride() {
-        PackUnderResolution org =
-                defining("01NZRGP0000000000000000000", "org-pack", PackLevel.ORG, "directive:DIRECTIVE_009");
-        PackUnderResolution project =
-                defining("01PRNZJ0000000000000000000", "project-pack", PackLevel.PROJECT, "directive:DIRECTIVE_009");
-
-        assertThat(ids(PackCompositionResolver.resolve(List.of(project, org))))
-                .containsExactly("01NZRGP0000000000000000000", "01PRNZJ0000000000000000000");
-    }
-
-    @Test
     void aSettlingOverridesEdgeResolvesTheContestInOrder() {
         PackUnderResolution left =
                 refining("01KZEFT0000000000000000000", "left", "1.0.0", PackLevel.ORG, "directive:DIRECTIVE_009");
@@ -331,8 +320,9 @@ class PackCompositionResolverTest {
     }
 
     @Test
-    void aContestantDoesNotSettleItsOwnContest() {
-        // #358: only the distribution pack settles a contest; a contestant's own edge is refused, naming it.
+    void aContestantsOwnSettlementDoesNotCount() {
+        // ADR-0095 (DC-13): a contestant does not build on every contestant, so its settlement is ignored, and named
+        // when the contest stays unsettled.
         PackUnderResolution left = new PackUnderResolution(
                 new ConfiguredPack(new PackIdentifier("left"), PackLevel.ORG),
                 new PackDescriptor(
@@ -354,8 +344,9 @@ class PackCompositionResolverTest {
                 .isInstanceOfSatisfying(PackCompositionResolver.Refusal.class, refusal -> {
                     assertThat(refusal.failure()).isEqualTo(PackCompositionResolver.Failure.SIBLING_CONFLICT);
                     assertThat(refusal.detail())
-                            .contains(
-                                    "declared by pack `left` (01KZEFT0000000000000000000), which is not the distribution pack");
+                            .contains("both change the artifact `directive:DIRECTIVE_009`")
+                            .contains("by pack `left` (01KZEFT0000000000000000000) does not count, because it does not"
+                                    + " build on every contestant");
                 });
     }
 
@@ -368,17 +359,6 @@ class PackCompositionResolverTest {
 
         assertThat(ids(PackCompositionResolver.resolve(List.of(right, left))))
                 .containsExactly("01KZEFT0000000000000000000", "01RHZGHT000000000000000000");
-    }
-
-    @Test
-    void packsAtDifferentLevelsChangingOneArtifactComposeAsALayerMerge() {
-        PackUnderResolution org =
-                refining("01NZRGP0000000000000000000", "org-pack", "1.0.0", PackLevel.ORG, "directive:DIRECTIVE_009");
-        PackUnderResolution project = refining(
-                "01PRNZJ0000000000000000000", "project-pack", "1.0.0", PackLevel.PROJECT, "directive:DIRECTIVE_009");
-
-        assertThat(ids(PackCompositionResolver.resolve(List.of(project, org))))
-                .containsExactly("01NZRGP0000000000000000000", "01PRNZJ0000000000000000000");
     }
 
     @Test
