@@ -36,6 +36,18 @@
       "verdict": "not-applicable",
       "wp": null
     },
+    "#195": {
+      "evidence_ref": "lane-h 54a57c80d: historical reference in retained test or comment text",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "closed; cited in test/comment context only",
+      "verdict": "not-applicable",
+      "wp": "WP08"
+    },
     "#285": {
       "evidence_ref": "Existing reference re-wrapped or moved by WP07; no work owed",
       "fr": null,
