@@ -17,7 +17,6 @@ import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.packs.application.ConsistentRead;
 import ai.speckitty.charter.packs.application.ForeignArtifactRead;
@@ -83,17 +82,16 @@ class PacksVocabularyTest {
         return new ContextsInForce(SCOPE, List.of(contexts));
     }
 
-    private static Held won(String id, PackIdentifier pack, PackLevel level) {
-        return new Held(id, pack, level, "open");
+    private static Held won(String id, PackIdentifier pack) {
+        return new Held(id, pack, "open");
     }
 
     @Test
     void twoContextsInForceOfOnePackAreOneReadOfThatPack() {
         holds(CORE, FINGERPRINT, CORE_KITTY, TESTING, QA);
 
-        Map<String, GlossaryView> copies = new PacksVocabulary(packs)
-                .read(inForce(
-                        won("spec-kitty-core", CORE, PackLevel.BUILT_IN), won("testing", CORE, PackLevel.BUILT_IN)));
+        Map<String, GlossaryView> copies =
+                new PacksVocabulary(packs).read(inForce(won("spec-kitty-core", CORE), won("testing", CORE)));
 
         assertThat(copies)
                 .containsOnlyKeys("spec-kitty-core", "testing")
@@ -108,9 +106,8 @@ class PacksVocabularyTest {
         holds(CORE, FINGERPRINT, CORE_KITTY, TESTING, QA);
         holds(PROJ, FINGERPRINT, PROJ_KITTY);
 
-        Map<String, GlossaryView> copies = new PacksVocabulary(packs)
-                .read(inForce(
-                        won("spec-kitty-core", PROJ, PackLevel.PROJECT), won("testing", CORE, PackLevel.BUILT_IN)));
+        Map<String, GlossaryView> copies =
+                new PacksVocabulary(packs).read(inForce(won("spec-kitty-core", PROJ), won("testing", CORE)));
 
         assertThat(copies)
                 .containsOnlyKeys("spec-kitty-core", "testing")
@@ -125,10 +122,7 @@ class PacksVocabularyTest {
     void aWinnerItsPackNoLongerHoldsIsAbsent() {
         holds(CORE, FINGERPRINT, TESTING);
 
-        assertThat(new PacksVocabulary(packs)
-                        .read(inForce(
-                                won("spec-kitty-core", CORE, PackLevel.BUILT_IN),
-                                won("testing", CORE, PackLevel.BUILT_IN))))
+        assertThat(new PacksVocabulary(packs).read(inForce(won("spec-kitty-core", CORE), won("testing", CORE))))
                 .containsOnlyKeys("testing");
     }
 
@@ -142,7 +136,7 @@ class PacksVocabularyTest {
     void aPackReadAtAnotherFingerprintIsStaleInput() {
         holds(CORE, "sha256:" + "0".repeat(64), TESTING);
 
-        assertThatThrownBy(() -> new PacksVocabulary(packs).read(inForce(won("testing", CORE, PackLevel.BUILT_IN))))
+        assertThatThrownBy(() -> new PacksVocabulary(packs).read(inForce(won("testing", CORE))))
                 .isInstanceOfSatisfying(
                         CharterRefusal.class,
                         refusal -> assertThat(refusal.code()).isEqualTo(RefusalCode.STALE_INPUT));

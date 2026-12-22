@@ -164,9 +164,7 @@ class LayerMergeTest {
     /** One record of a replaced copy not in force. */
     static LayerOverride record(String urn, String winner, String loser) {
         return new LayerOverride(
-                urn(urn),
-                new LayerOverride.Side(configured(winner), PackLevel.ORG),
-                new LayerOverride.Side(configured(loser), PackLevel.ORG));
+                urn(urn), new LayerOverride.Side(configured(winner)), new LayerOverride.Side(configured(loser)));
     }
 
     /** One row of the table: the rule it pins and the check. */

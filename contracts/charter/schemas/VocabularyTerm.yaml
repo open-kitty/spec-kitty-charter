@@ -1,7 +1,7 @@
 title: VocabularyTerm
 description: >-
   One term in force under an activation (#106, FR-014; ADR-0076 decisions 2, 3 and 5): a term the winning copy of a
-  glossary context in force holds, whatever its status, with the pack and the level of that copy. A term has no state of
+  glossary context in force holds, whatever its status, with the pack of that copy. A term has no state of
   its own: it is in force exactly when its context's winning copy is in force and holds it. A member the term's file
   does not state is absent. Every status is served, and a client filters by it (ADR-0076 decision 3); the avoid entries
   are those listActivationVocabularyTaboos lists. The term members (id, name, definition, status, examples, aliases,
@@ -17,7 +17,6 @@ required:
   - definition
   - status
   - packId
-  - level
   - _links
 properties:
   urn:
@@ -124,14 +123,6 @@ properties:
       term.
     x-derived:
       rule: The pack of the winning copy of the term's context after the layer merge (ADR-0059 D3).
-      inputs:
-        - schemas/ActivationConfig.yaml
-  level:
-    allOf:
-      - $ref: PackLevel.yaml
-    description: The level of the pack that holds the winning copy of the term's context (built-in, org or project).
-    x-derived:
-      rule: The level of the pack of the winning copy of the term's context.
       inputs:
         - schemas/ActivationConfig.yaml
   _links:

@@ -763,13 +763,10 @@ class ClosureViewTest {
                     .extracting(
                             fragment -> fragment.packId().value(),
                             EffectivePromptQuery.Fragment::packName,
-                            EffectivePromptQuery.Fragment::level,
                             EffectivePromptQuery.Fragment::enhancement)
                     .containsExactly(
-                            org.assertj.core.groups.Tuple.tuple(
-                                    ExamplePacks.BUILT_IN, "built-in", PackLevel.BUILT_IN, "plan-risk-notes"),
-                            org.assertj.core.groups.Tuple.tuple(
-                                    ExamplePacks.ORG, "org-base", PackLevel.ORG, "spdd-plan"));
+                            org.assertj.core.groups.Tuple.tuple(ExamplePacks.BUILT_IN, "built-in", "plan-risk-notes"),
+                            org.assertj.core.groups.Tuple.tuple(ExamplePacks.ORG, "org-base", "spdd-plan"));
             assertThat(slot.fragments().get(0).text()).contains("### Risk Notes - Plan");
             assertThat(slot.fragments().get(1).text()).contains("### REASONS Guidance - Plan");
         });

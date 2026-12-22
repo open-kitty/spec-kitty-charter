@@ -161,14 +161,16 @@ class PacksAvailabilityTest {
                                 PackLevel.BUILT_IN,
                                 "beta-pack",
                                 "1.0.0",
-                                List.of()),
+                                List.of(),
+                                Optional.empty()),
                         new OfferingEntry(
                                 new PackIdentifier("alpha"),
                                 new PackUlid(ALPHA),
                                 PackLevel.ORG,
                                 "alpha-pack",
                                 "2.0.0",
-                                List.of(new ResolvedEdge(ALPHA, BETA, ">=1.0", "1.0.0")))),
+                                List.of(new ResolvedEdge(ALPHA, BETA, ">=1.0", "1.0.0")),
+                                Optional.of("Team alpha"))),
                 held,
                 holderOf,
                 new RequiredFloor(Map.of(d2, List.of(ALPHA))),
@@ -253,11 +255,13 @@ class PacksAvailabilityTest {
                 .containsExactly("beta", "alpha");
         ClosureSnapshot.PackEntry alpha = snapshot.pack("alpha").orElseThrow();
         assertThat(alpha.descriptorPackId()).isEqualTo(ALPHA);
-        assertThat(alpha.level()).isEqualTo("org");
+        assertThat(alpha.label())
+                .as("the label as authored, passed through as a display string")
+                .contains("Team alpha");
         assertThat(alpha.name()).isEqualTo("alpha-pack");
         assertThat(alpha.version()).isEqualTo("2.0.0");
         assertThat(alpha.dependsOn()).containsExactly(new ClosureSnapshot.Dependency(BETA, ">=1.0", "1.0.0"));
-        assertThat(snapshot.pack("beta").orElseThrow().level()).isEqualTo("built-in");
+        assertThat(snapshot.pack("beta").orElseThrow().label()).isEmpty();
         assertThat(alpha.parentPackId())
                 .as("alpha's parent_pack, named by the id it is configured under")
                 .contains("beta");
@@ -568,7 +572,8 @@ class PacksAvailabilityTest {
                             pack.configured().level(),
                             pack.descriptor().name(),
                             "1.0.0",
-                            List.of()))
+                            List.of(),
+                            pack.descriptor().label()))
                     .toList();
         }
 
@@ -626,17 +631,15 @@ class PacksAvailabilityTest {
                 .containsExactlyInAnyOrder(
                         ref("directive:D1"), ref("tactic:T"), ref("tactic:L"), ref("mission_type:M"));
         assertThat(merged.winners().get(ref("directive:D1")))
-                .isEqualTo(
-                        new MergedSnapshot.Winner("alpha", PackLevel.ORG, EffectiveSet.Policy.OPEN, Optional.empty()));
+                .isEqualTo(new MergedSnapshot.Winner("alpha", EffectiveSet.Policy.OPEN, Optional.empty()));
         assertThat(merged.winners().get(ref("tactic:T")))
-                .isEqualTo(new MergedSnapshot.Winner(
-                        "beta", PackLevel.BUILT_IN, EffectiveSet.Policy.OPEN, Optional.empty()));
+                .isEqualTo(new MergedSnapshot.Winner("beta", EffectiveSet.Policy.OPEN, Optional.empty()));
         assertThat(merged.winners().get(ref("tactic:L")).policy()).isEqualTo(EffectiveSet.Policy.LOCKED);
         assertThat(merged.layerOverrides())
                 .containsExactly(new MergedSnapshot.LayerOverride(
                         NodeRef.of(ref("directive:D1")),
-                        new MergedSnapshot.LayerOverride.Side("alpha", PackLevel.ORG),
-                        new MergedSnapshot.LayerOverride.Side("beta", PackLevel.BUILT_IN)));
+                        new MergedSnapshot.LayerOverride.Side("alpha"),
+                        new MergedSnapshot.LayerOverride.Side("beta")));
         assertThat(merged.edges())
                 .containsExactly(new MergedSnapshot.Edge(
                         ref("directive:D1"),

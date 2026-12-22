@@ -22,7 +22,6 @@ import ai.speckitty.charter.artifacts.application.EffectiveRoutingCatalogReads;
 import ai.speckitty.charter.artifacts.application.RoutingCatalogView;
 import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.Urn;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import java.math.BigDecimal;
@@ -281,8 +280,8 @@ class RoutingCatalogBodiesTest {
 
     @Test
     void theEffectiveListLinksEachWinnerUnderTheActivationAndInItsPack() {
-        Held costLed = new Held("cost-led", ORG_BASE, PackLevel.ORG, "open");
-        Held byDefault = new Held("default", ORG_BASE, PackLevel.ORG, "open");
+        Held costLed = new Held("cost-led", ORG_BASE, "open");
+        Held byDefault = new Held("default", ORG_BASE, "open");
 
         RoutingCatalogList list = bodies.effectiveList(new EffectiveRoutingCatalogReads.Listed(
                 SCOPE,
@@ -311,7 +310,7 @@ class RoutingCatalogBodiesTest {
     @Test
     void theEffectiveItemCarriesTheScopeTheFactsTheCatalogAndItsLinks() {
         Facts facts = new Facts(
-                new Held("default", ORG_BASE, PackLevel.ORG, "open"),
+                new Held("default", ORG_BASE, "open"),
                 "active",
                 false,
                 "selected",
@@ -328,7 +327,6 @@ class RoutingCatalogBodiesTest {
         assertThat(wire.getKind()).isEqualTo(EffectiveRoutingCatalogRead.KindEnum.ROUTING_CATALOG);
         assertThat(wire.getArtifactId()).isEqualTo("default");
         assertThat(wire.getPackId()).isEqualTo("org-base");
-        assertThat(wire.getLevel()).isEqualTo(EffectiveRoutingCatalogRead.LevelEnum.ORG);
         assertThat(wire.getState()).isEqualTo(EffectiveRoutingCatalogRead.StateEnum.ACTIVE);
         assertThat(wire.getRequired()).isFalse();
         assertThat(wire.getPolicy()).isEqualTo(EffectiveRoutingCatalogRead.PolicyEnum.OPEN);
@@ -349,7 +347,7 @@ class RoutingCatalogBodiesTest {
     @Test
     void theEffectiveItemOfARequiredSuggestionCarriesWhatSatisfiesItAndTheSuggestionsWords() {
         Facts facts = new Facts(
-                new Held("default", ORG_BASE, PackLevel.BUILT_IN, "locked"),
+                new Held("default", ORG_BASE, "locked"),
                 "inactive",
                 true,
                 "overridden",
@@ -360,7 +358,6 @@ class RoutingCatalogBodiesTest {
         EffectiveRoutingCatalogRead wire =
                 bodies.effective(new EffectiveRoutingCatalogReads.Read(SCOPE, facts, MINIMAL));
 
-        assertThat(wire.getLevel()).isEqualTo(EffectiveRoutingCatalogRead.LevelEnum.BUILT_IN);
         assertThat(wire.getState()).isEqualTo(EffectiveRoutingCatalogRead.StateEnum.INACTIVE);
         assertThat(wire.getRequired()).isTrue();
         assertThat(wire.getPolicy()).isEqualTo(EffectiveRoutingCatalogRead.PolicyEnum.LOCKED);

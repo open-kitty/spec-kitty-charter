@@ -1,7 +1,8 @@
 summary: >-
-  The effective graph of an activation in which the project pack replaced the org pack's directive DIRECTIVE_010 whole,
-  and a step of the software-dev mission type that scopes it. The edge into DIRECTIVE_010 ends at the version in force,
-  and the override is listed with the level that won and the level that lost. The directive node and the mission type
+  The effective graph of an activation in which the pack project-rules, which builds on main, replaced main's directive
+  DIRECTIVE_010 whole by an explicit replacement entry, and a step of the software-dev mission type that scopes it. The
+  edge into DIRECTIVE_010 ends at the version in force, and the replacement is listed with the pack that won and the pack
+  it replaced. The directive node and the mission type
   node link their effective reads, and the step links its step read under the activation (getEffectiveMissionStep).
   self is the graph.
 value:
@@ -32,10 +33,8 @@ value:
     - artifact: directive:DIRECTIVE_010
       winner:
         packId: project-rules
-        level: project
       loser:
         packId: main
-        level: org
   _links:
     self:
       href: /api/v1/activations/a-1/graph

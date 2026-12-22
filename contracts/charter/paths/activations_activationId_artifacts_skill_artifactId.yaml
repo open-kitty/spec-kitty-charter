@@ -8,8 +8,8 @@ get:
     - activation:read
   summary: Read a skill under an activation, with its state and the skill as its winning pack declares it.
   description: >-
-    One skill under an activation (FR-009, FR-010; research R1): the winner the layer merge keeps across the levels of
-    the activation's closure, with the pack and the level that hold it, its state, reason, policy and required as
+    One skill under an activation (FR-009, FR-010; research R1): the winner the layer merge keeps across
+    the activation's closure, with the pack that holds it, its state, reason, policy and required as
     listEffectiveArtifacts gives them for the same skill, and, in skill, the skill as that pack declares it, a prompt
     skill with its body exactly as held. A skill is answered whatever its state: one the activation does not select is
     answered with state inactive and reason not_selected, as getEffectiveArtifact answers it. _links.self is this

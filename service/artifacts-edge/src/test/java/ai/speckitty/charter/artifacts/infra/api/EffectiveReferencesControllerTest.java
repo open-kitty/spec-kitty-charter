@@ -17,7 +17,6 @@ import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
 import ai.speckitty.charter.kernel.domain.PackUlid;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
@@ -54,7 +53,7 @@ class EffectiveReferencesControllerTest {
     private static final PackIdentifier PROJ = new PackIdentifier("proj");
     private static final Scope SCOPE =
             new Scope("a-1", "sha256:" + "a".repeat(64), "sha256:" + "c".repeat(64), FINGERPRINT);
-    private static final Held D = new Held("D", PROJ, PackLevel.PROJECT, "open");
+    private static final Held D = new Held("D", PROJ, "open");
     private static final Urn T = new Urn(NodeKind.TACTIC, "T");
     private static final Urn Z = new Urn(NodeKind.TACTIC, "Z");
     private static final Urn TEMPLATE = new Urn(NodeKind.TEMPLATE, "notes");

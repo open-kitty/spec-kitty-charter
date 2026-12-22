@@ -1,6 +1,6 @@
 summary: >-
-  The asset carrier-lint under an activation whose closure holds a built-in copy and a project copy: the project copy
-  won the layer merge, so it is the one answered, with its pack, level, policy and descriptor, and no state. self is
+  The asset carrier-lint under an activation whose closure holds two copies, the second in a pack that builds on the
+  first and replaces it: that copy won the layer merge, so it is the one answered, with its pack, policy and descriptor, and no state. self is
   this request, artifact the pack-scoped read of the winner's pack, payload the winner's bytes under the activation,
   collection the activation's assets and up the activation.
 value:
@@ -10,7 +10,6 @@ value:
   kind: asset
   artifactId: carrier-lint
   packId: project
-  level: project
   policy: open
   asset:
     id: carrier-lint

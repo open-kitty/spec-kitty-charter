@@ -11,7 +11,6 @@ import ai.speckitty.charter.activations.domain.EffectivePrompt;
 import ai.speckitty.charter.activations.infra.storage.InMemoryActivationRepository;
 import ai.speckitty.charter.api.ActivationApi;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.transport.HeaderNames;
 import ai.speckitty.charter.kernel.transport.ReservedOperation;
 import java.lang.reflect.Method;
@@ -112,8 +111,7 @@ class ActivationControllerTest {
                 Optional.of("fixture"),
                 List.of(new EffectivePrompt.Slot(
                         "spdd:reasons-block",
-                        List.of(new EffectivePrompt.Fragment(
-                                "fixture", "fixture-pack", PackLevel.ORG, "spdd-plan", "Fill.\n")))),
+                        List.of(new EffectivePrompt.Fragment("fixture", "fixture-pack", "spdd-plan", "Fill.\n")))),
                 List.of()));
         Served served = new Served(StandaloneActivationMvc.over(new InMemoryActivationRepository(), packs), packs);
         MockHttpServletResponse created = served.send(put("/api/v1/activations/a-1")
@@ -139,7 +137,9 @@ class ActivationControllerTest {
         assertThat(body.at("/governanceFingerprint").asString()).isEqualTo("sha256:closure");
         assertThat(body.at("/slots/0/slot").asString()).isEqualTo("spdd:reasons-block");
         assertThat(body.at("/slots/0/fragments/0/packName").asString()).isEqualTo("fixture-pack");
-        assertThat(body.at("/slots/0/fragments/0/level").asString()).isEqualTo("org");
+        assertThat(body.at("/slots/0/fragments/0").has("level"))
+                .as("a fragment carries no level")
+                .isFalse();
         assertThat(body.at("/diagnostics").isArray()).isTrue();
         assertThat(body.at("/_links/self/href").asString()).isEqualTo(PROMPT);
         assertThat(served.packs().promptAsks()).singleElement().satisfies(ask -> {

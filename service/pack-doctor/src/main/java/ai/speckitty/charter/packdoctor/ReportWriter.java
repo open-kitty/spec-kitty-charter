@@ -87,7 +87,6 @@ final class ReportWriter {
         for (PackResult result : verdict.packs()) {
             ObjectNode pack = packs.addObject();
             pack.put("name", result.entry().name());
-            result.level().ifPresent(level -> pack.put("level", level.token()));
             pack.put("path", result.entry().root().locator());
         }
         if (!verdict.skipped().isEmpty()) {

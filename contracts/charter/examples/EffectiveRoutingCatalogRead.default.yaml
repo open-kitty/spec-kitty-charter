@@ -9,7 +9,6 @@ value:
   kind: routing_catalog
   artifactId: default
   packId: org-base
-  level: org
   state: active
   required: false
   policy: open

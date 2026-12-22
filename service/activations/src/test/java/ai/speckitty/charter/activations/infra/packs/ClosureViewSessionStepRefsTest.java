@@ -529,9 +529,8 @@ class ClosureViewSessionStepRefsTest {
                         new NodeRef(NodeKind.DIRECTIVE, "D"),
                         new NodeRef(NodeKind.MISSION_TYPE, "M"));
         assertThat(graph.layerOverrides().getFirst().winner())
-                .isEqualTo(new MergedSnapshot.LayerOverride.Side("alpha", PackLevel.ORG));
-        assertThat(graph.layerOverrides().getFirst().loser())
-                .isEqualTo(new MergedSnapshot.LayerOverride.Side("beta", PackLevel.BUILT_IN));
+                .isEqualTo(new MergedSnapshot.LayerOverride.Side("alpha"));
+        assertThat(graph.layerOverrides().getFirst().loser()).isEqualTo(new MergedSnapshot.LayerOverride.Side("beta"));
     }
 
     // ---- one resolution per request (NFR-003): the adapter's own cache, not a fake's count ----

@@ -92,7 +92,6 @@ class ClosureViewSessionArtifactTest {
                 .orElseThrow();
 
         assertThat(read.packId()).as("the org copy replaces the built-in one").isEqualTo("alpha");
-        assertThat(read.level()).isEqualTo(PackLevel.ORG);
         assertThat(read.artifact().localId()).isEqualTo("D");
         assertThat(read.artifact().packId()).isEqualTo(new PackIdentifier("alpha"));
         assertThat(read.governance()).as("only a profile has governance").isEmpty();
@@ -373,11 +372,7 @@ class ClosureViewSessionArtifactTest {
                         new EffectivePromptQuery.Slot(
                                 new SlotId("spdd:reasons-block"),
                                 List.of(new EffectivePromptQuery.Fragment(
-                                        new PackIdentifier("base"),
-                                        "base-pack",
-                                        PackLevel.ORG,
-                                        "spdd-plan",
-                                        "Fill.\n"))),
+                                        new PackIdentifier("base"), "base-pack", "spdd-plan", "Fill.\n"))),
                         new EffectivePromptQuery.Slot(new SlotId("team:checklist"), List.of())),
                 List.of(new Diagnostic(Diagnostic.Code.PROMPT_SLOT_NOT_EMPTY, "slot spdd:reasons-block holds text")));
 
@@ -389,8 +384,7 @@ class ClosureViewSessionArtifactTest {
                 .containsExactly(
                         new EffectivePrompt.Slot(
                                 "spdd:reasons-block",
-                                List.of(new EffectivePrompt.Fragment(
-                                        "base", "base-pack", PackLevel.ORG, "spdd-plan", "Fill.\n"))),
+                                List.of(new EffectivePrompt.Fragment("base", "base-pack", "spdd-plan", "Fill.\n"))),
                         new EffectivePrompt.Slot("team:checklist", List.of()));
         assertThat(prompt.diagnostics())
                 .containsExactly(new EffectivePrompt.Diagnostic(

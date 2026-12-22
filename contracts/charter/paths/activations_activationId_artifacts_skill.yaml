@@ -8,7 +8,7 @@ get:
   summary: List the skills of an activation's closure.
   description: >-
     The skills of the activation's closure (FR-009, research R1 and R3): for each skill id a pack of the closure holds,
-    the copy the layer merge keeps across the levels (a project copy over an org or built-in one), each with its id,
+    the copy the layer merge keeps (the copy of the holder that builds on every other holder), each with its id,
     title, description and form as that copy declares them. Every winner is listed whatever its state: an item carries
     no state, and its read under the activation (getEffectiveSkill) answers the skill with its state and reason. The
     effective list answers the same skills with their states (listEffectiveArtifacts with kind skill). The items are

@@ -438,7 +438,6 @@ public class ActivationMapper {
         OfferingPack pack = new OfferingPack(
                 entry.packId(),
                 entry.descriptorPackId(),
-                OfferingPack.LevelEnum.fromValue(entry.level()),
                 entry.name(),
                 entry.version(),
                 entry.dependsOn().stream()
@@ -447,6 +446,7 @@ public class ActivationMapper {
                 OfferingPack.RegistrationStateEnum.fromValue(registration.state()),
                 Map.of("artifacts", link(href("packs", entry.packId(), "artifacts"))));
         registration.registeredRevision().ifPresent(pack::setRegisteredRevision);
+        entry.label().ifPresent(pack::setLevel);
         return pack;
     }
 

@@ -401,8 +401,6 @@ class PackDoctorMainTest {
                         ExamplePacks.names().stream().sorted().toList());
         report.get("packs").forEach(pack -> {
             String name = pack.get("name").asString();
-            assertThat(pack.get("level").asString())
-                    .isEqualTo(ExamplePacks.level(name).token());
             assertThat(pack.get("path").asString())
                     .isEqualTo(root.resolve(ConfigRoot.PACKS).resolve(name).toString());
         });
@@ -513,7 +511,6 @@ class PackDoctorMainTest {
         assertThat(run.report().get("problems")).isEmpty();
         JsonNode entry = run.report().get("packs").get(1);
         assertThat(entry.get("name").asString()).isEqualTo(ExamplePacks.ORG);
-        assertThat(entry.get("level").asString()).isEqualTo("org");
         assertThat(entry.get("path").asString()).isEqualTo(pack.toString());
         assertThat(run.err().lines().filter(line -> !line.startsWith("warning: built-in: ")))
                 .isNotEmpty()

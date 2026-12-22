@@ -1,7 +1,6 @@
 package ai.speckitty.charter.packs.domain;
 
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.Urn;
 import java.util.Objects;
 
@@ -18,22 +17,19 @@ import java.util.Objects;
 public record LayerOverride(Urn urn, Side winner, Side loser) {
 
     /**
-     * One version of the artifact: the pack that holds it and that pack's level.
+     * One version of the artifact: the pack that holds it.
      *
      * @param packId the configured identifier of the holding pack
-     * @param level the level the pack is configured at
      */
-    public record Side(PackIdentifier packId, PackLevel level) {
+    public record Side(PackIdentifier packId) {
 
         /**
-         * Checks the fields.
+         * Checks the field.
          *
          * @param packId the holding pack
-         * @param level its level
          */
         public Side {
             Objects.requireNonNull(packId, "packId");
-            Objects.requireNonNull(level, "level");
         }
     }
 

@@ -153,7 +153,12 @@ public final class LayerMerge {
         }
         Map<String, MergedClosure.MergedPreset> presets = mergedPresets(closure, factsByConfiguredId, order);
         MergedClosure merged = new MergedClosure(
-                winners, overrides, displacements, presets, floorOf(closure, factsByConfiguredId, winners.keySet()));
+                winners,
+                overrides,
+                displacements,
+                presets,
+                floorOf(closure, factsByConfiguredId, winners.keySet()),
+                dependenciesOf(closure, order));
         return new Merged(merged);
     }
 
@@ -347,8 +352,26 @@ public final class LayerMerge {
     }
 
     /**
-     * The winner as the reads answer it. The configured level is carried only because the charter contract's read
-     * members still answer it; it decides nothing here, and goes with them (ADR-0095, DC-23).
+     * Each pack of the closure with the packs it builds on, by configured identifier: the dependency order the reads
+     * order overriders by (DC-14).
+     */
+    private static Map<PackIdentifier, Set<PackIdentifier>> dependenciesOf(
+            List<PackUnderResolution> closure, PackCompositionResolver.BuildsOn order) {
+        Map<PackIdentifier, Set<PackIdentifier>> dependencies = new LinkedHashMap<>();
+        for (PackUnderResolution pack : closure) {
+            dependencies.put(
+                    pack.configured().id(),
+                    closure.stream()
+                            .filter(other -> order.on(pack, other))
+                            .map(other -> other.configured().id())
+                            .collect(Collectors.toUnmodifiableSet()));
+        }
+        return dependencies;
+    }
+
+    /**
+     * The winner as the reads answer it. The configured level is carried only for {@code ClosureView.Holder}, which no
+     * read answers any more; it decides nothing here, and goes with {@code PackLevel} (ADR-0095, DC-23).
      */
     private static MergedClosure.Winner winnerOf(PackUnderResolution pack, Urn urn, PerPackPolicy.Level policy) {
         return new MergedClosure.Winner(
@@ -363,10 +386,9 @@ public final class LayerMerge {
         return new LayerOverride(urn, sideOf(winner), sideOf(loser));
     }
 
-    /** One side of a record, with the level the contract's {@code LayerOverrideSide} still answers (see winnerOf). */
+    /** One side of a record: the pack that holds the version. */
     private static LayerOverride.Side sideOf(PackUnderResolution pack) {
-        PackIdentifier id = pack.configured().id();
-        return new LayerOverride.Side(id, pack.configured().level());
+        return new LayerOverride.Side(pack.configured().id());
     }
 
     /** Every held URN with the packs that hold it, in closure order; the URNs in the order the closure first holds them. */
