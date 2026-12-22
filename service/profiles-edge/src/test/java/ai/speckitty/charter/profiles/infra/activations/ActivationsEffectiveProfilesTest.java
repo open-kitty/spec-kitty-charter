@@ -32,7 +32,6 @@ import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.profiles.application.EdgeWords;
@@ -67,17 +66,7 @@ class ActivationsEffectiveProfilesTest {
     private static EffectiveArtifact fact(
             ArtifactRef ref, State state, Reason reason, Optional<Suggestion> suggestion) {
         return new EffectiveArtifact(
-                ref,
-                "main",
-                PackLevel.ORG,
-                state,
-                false,
-                List.of(),
-                List.of(),
-                Policy.OPEN,
-                reason,
-                suggestion,
-                Optional.empty());
+                ref, "main", state, false, List.of(), List.of(), Policy.OPEN, reason, suggestion, Optional.empty());
     }
 
     private static EffectiveArtifact active(ArtifactRef ref) {
@@ -198,7 +187,6 @@ class ActivationsEffectiveProfilesTest {
             assertThat(read.governanceFingerprint()).isEqualTo("sha256:closure");
             assertThat(read.winner().urn().toString()).isEqualTo("agent_profile:P");
             assertThat(read.winner().pack().value()).isEqualTo("main");
-            assertThat(read.winner().level()).isEqualTo(PackLevel.ORG);
             assertThat(read.winner().state()).isEqualTo("active");
             assertThat(read.winner().policy()).isEqualTo("open");
             assertThat(read.winner().reason()).isEqualTo("selected");
@@ -283,7 +271,6 @@ class ActivationsEffectiveProfilesTest {
         EffectiveArtifact required = new EffectiveArtifact(
                 D1,
                 "main",
-                PackLevel.ORG,
                 State.INACTIVE,
                 true,
                 List.of(D2, S),

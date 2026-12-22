@@ -122,7 +122,7 @@ class OwnClosureRulesTest {
                         PackPaths.none(),
                         dependencies,
                         List.of(),
-                        Optional.empty(),
+                        PackDescriptor.SCHEMA_VERSION,
                         fallback));
     }
 

@@ -88,7 +88,7 @@ class OfferingControllerTest {
                         version,
                         Optional.empty(),
                         pack.value() + " pack",
-                        Optional.empty(),
+                        pack.value().equals("qa") ? Optional.of("Quality team, org") : Optional.empty(),
                         Optional.empty()));
             }
 
@@ -113,13 +113,13 @@ class OfferingControllerTest {
                 .andExpect(header().doesNotExist("Link"))
                 .andExpect(jsonPath("$.packs.length()").value(2))
                 .andExpect(jsonPath("$.packs[0].packId").value("my-pack"))
-                .andExpect(jsonPath("$.packs[0].level").value("built-in"))
+                .andExpect(jsonPath("$.packs[0].level").doesNotExist())
                 .andExpect(jsonPath("$.packs[0].name").value("my-pack pack"))
                 .andExpect(jsonPath("$.packs[0].version").value("2.0.0"))
                 .andExpect(jsonPath("$.packs[0]._links.artifacts.href").value("/api/v1/packs/my-pack/artifacts"))
                 .andExpect(jsonPath("$.packs[0]._links.self").doesNotExist())
                 .andExpect(jsonPath("$.packs[1].packId").value("qa"))
-                .andExpect(jsonPath("$.packs[1].level").value("org"))
+                .andExpect(jsonPath("$.packs[1].level").value("Quality team, org"))
                 .andExpect(jsonPath("$._links.self.href").value("/api/v1/offering"))
                 .andExpect(jsonPath("$._links.self.templated").doesNotExist())
                 .andExpect(jsonPath("$._links.kinds.href").value("/api/v1/offering/kinds"));
@@ -155,11 +155,11 @@ class OfferingControllerTest {
                 .andExpect(jsonPath("$.packs[0].packId").value("built"))
                 .andExpect(jsonPath("$.packs[0].registrationState").value("unrecorded"))
                 .andExpect(jsonPath("$.packs[0].registeredRevision").doesNotExist())
-                .andExpect(jsonPath("$.packs[1].packId").value("qa"))
-                .andExpect(jsonPath("$.packs[1].registrationState").value("registered"))
+                .andExpect(jsonPath("$.packs[1].packId").value("mine"))
+                .andExpect(jsonPath("$.packs[1].registrationState").value("modified"))
                 .andExpect(jsonPath("$.packs[1].registeredRevision").value(registered.token()))
-                .andExpect(jsonPath("$.packs[2].packId").value("mine"))
-                .andExpect(jsonPath("$.packs[2].registrationState").value("modified"))
+                .andExpect(jsonPath("$.packs[2].packId").value("qa"))
+                .andExpect(jsonPath("$.packs[2].registrationState").value("registered"))
                 .andExpect(jsonPath("$.packs[2].registeredRevision").value(registered.token()));
     }
 

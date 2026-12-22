@@ -308,7 +308,6 @@ class ReservedRefusalCodesTest {
                 RefusalCode.PACK_DEPENDENCY_UNKNOWN,
                 RefusalCode.PACK_DEPENDENCY_OUT_OF_RANGE,
                 RefusalCode.PACK_PARENT_UNRESOLVED,
-                RefusalCode.PACK_LEVEL_VIOLATION,
                 RefusalCode.PACK_NAME_CONFLICT,
                 RefusalCode.PACK_DUPLICATE_ID
             };

@@ -72,7 +72,7 @@ class GraphProjectionTest {
                         PackLevel.ORG,
                         List.of("directive:D", "tactic:T"),
                         edge("tactic:T", RelationType.REQUIRES, "directive:D"))
-                .pack("project", PackLevel.PROJECT, List.of("directive:D"));
+                .pack("project", PackLevel.PROJECT, List.of("org"), List.of("directive:D"));
 
         GraphProjection graph = project(closure, inForce("directive:D", "tactic:T"));
 
@@ -124,36 +124,42 @@ class GraphProjectionTest {
     }
 
     @Test
-    void aStepAnotherLevelOverridesIsANodeAndItsLayerOverrideIsListed() {
+    void aStepADependentReplacesWithItsMissionTypeIsANodeAndItsLayerOverrideIsListed() {
         Closure closure = new Closure()
                 .pack("org", PackLevel.ORG, List.of("mission_type:M", "action:M/a"), linked("M", List.of("a")))
-                .pack("project", PackLevel.PROJECT, List.of("action:M/a"));
+                .pack(
+                        "project",
+                        PackLevel.PROJECT,
+                        List.of("org"),
+                        List.of("mission_type:M", "action:M/a"),
+                        linked("M", List.of("a")));
 
         GraphProjection graph = project(closure, inForce("mission_type:M"));
 
         assertThat(graph.nodes()).contains(urn("action:M/a"));
-        assertThat(graph.layerOverrides()).extracting(LayerOverride::urn).containsExactly(urn("action:M/a"));
+        assertThat(graph.layerOverrides())
+                .extracting(LayerOverride::urn)
+                .containsExactly(urn("action:M/a"), urn("mission_type:M"));
     }
 
     @Test
-    void theLayerOverridesAreThoseOfTheNodesInArtifactThenLosingLevelThenLosingPackOrder() {
+    void theLayerOverridesAreThoseOfTheNodesInArtifactThenReplacedPackOrder() {
         Closure closure = new Closure()
                 .pack("zeta", PackLevel.BUILT_IN, List.of("tactic:A", "directive:D", "tactic:Out"))
-                .pack("org", PackLevel.ORG, List.of("directive:D", "tactic:A", "tactic:Out"))
-                .pack("project", PackLevel.PROJECT, List.of("directive:D", "tactic:A", "tactic:Out"));
+                .pack("org", PackLevel.ORG, List.of("zeta"), List.of("directive:D", "tactic:A", "tactic:Out"))
+                .pack("project", PackLevel.PROJECT, List.of("org"), List.of("directive:D", "tactic:A", "tactic:Out"));
 
         GraphProjection graph = project(closure, inForce("directive:D", "tactic:A"));
 
         assertThat(graph.layerOverrides())
-                .extracting(
-                        LayerOverride::urn,
-                        replaced -> replaced.loser().level(),
-                        replaced -> replaced.loser().packId())
+                .as(
+                        "by artifact, then by the replaced pack's id (DC-11): org before zeta, the reverse of the closure order")
+                .extracting(LayerOverride::urn, replaced -> replaced.loser().packId())
                 .containsExactly(
-                        tuple(urn("directive:D"), PackLevel.BUILT_IN, new PackIdentifier("zeta")),
-                        tuple(urn("directive:D"), PackLevel.ORG, new PackIdentifier("org")),
-                        tuple(urn("tactic:A"), PackLevel.BUILT_IN, new PackIdentifier("zeta")),
-                        tuple(urn("tactic:A"), PackLevel.ORG, new PackIdentifier("org")));
+                        tuple(urn("directive:D"), new PackIdentifier("org")),
+                        tuple(urn("directive:D"), new PackIdentifier("zeta")),
+                        tuple(urn("tactic:A"), new PackIdentifier("org")),
+                        tuple(urn("tactic:A"), new PackIdentifier("zeta")));
     }
 
     @Test

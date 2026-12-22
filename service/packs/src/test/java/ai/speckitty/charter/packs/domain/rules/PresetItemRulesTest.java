@@ -465,7 +465,7 @@ class PresetItemRulesTest {
                         "1.0.0",
                         parent,
                         name,
-                        Optional.of(PackLevel.ORG),
+                        Optional.of("org"),
                         Optional.empty(),
                         PackPaths.none(),
                         dependsOn.stream()

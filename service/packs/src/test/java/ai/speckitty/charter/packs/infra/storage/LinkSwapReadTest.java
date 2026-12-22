@@ -43,7 +43,7 @@ class LinkSwapReadTest {
     private static final String DIRECTIVE = "directives/A.directive.yaml";
 
     private static final String DESCRIPTOR =
-            "pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n";
+            "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n";
 
     /** A text no pack file holds: if a read went through the link, it would surface. */
     private static final String MARKER = "zqswapmarker9c1e";

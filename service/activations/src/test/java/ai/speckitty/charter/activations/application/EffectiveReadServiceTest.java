@@ -50,7 +50,6 @@ import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.kernel.transport.EntityTags;
@@ -117,11 +116,11 @@ class EffectiveReadServiceTest {
     private static MergedSnapshot merged() {
         Map<ArtifactRef, MergedSnapshot.Winner> winners = new LinkedHashMap<>();
         for (ArtifactRef ref : List.of(T1, C, B, A)) {
-            winners.put(ref, new MergedSnapshot.Winner("main", PackLevel.ORG, Policy.OPEN, Optional.empty()));
+            winners.put(ref, new MergedSnapshot.Winner("main", Policy.OPEN, Optional.empty()));
         }
         MergedSnapshot.Edge suggests =
                 new MergedSnapshot.Edge(A, B, RelationType.SUGGESTS, Optional.of("when"), Optional.of("why"));
-        return new MergedSnapshot(winners, List.of(suggests), List.of());
+        return new MergedSnapshot(winners, List.of(suggests), List.of(), Map.of());
     }
 
     private static ArtifactState state(ArtifactRef ref, State state, Reason reason, Optional<Bucket> bucket) {
@@ -575,8 +574,7 @@ class EffectiveReadServiceTest {
                 return Optional.empty();
             }
         };
-        return Optional.of(
-                new EffectiveArtifactRead(entity, "main", PackLevel.ORG, Optional.empty(), ArtifactNodeFacts.NONE));
+        return Optional.of(new EffectiveArtifactRead(entity, "main", Optional.empty(), ArtifactNodeFacts.NONE));
     }
 
     @Test
@@ -733,8 +731,8 @@ class EffectiveReadServiceTest {
                 .build());
         MergedSnapshot base = merged();
         Map<ArtifactRef, MergedSnapshot.Winner> winners = new LinkedHashMap<>(base.winners());
-        winners.put(type, new MergedSnapshot.Winner("proj", PackLevel.PROJECT, Policy.OPEN, Optional.empty()));
-        packs.merged(new MergedSnapshot(winners, base.edges(), base.layerOverrides()));
+        winners.put(type, new MergedSnapshot.Winner("proj", Policy.OPEN, Optional.empty()));
+        packs.merged(new MergedSnapshot(winners, base.edges(), base.layerOverrides(), Map.of()));
         packs.resolves(query -> {
             InForceAnswer plain = answer();
             Map<ArtifactRef, ArtifactState> states = new LinkedHashMap<>(plain.states());
@@ -859,7 +857,7 @@ class EffectiveReadServiceTest {
             Optional.of("main"),
             List.of(new EffectivePrompt.Slot(
                     "spdd:reasons-block",
-                    List.of(new EffectivePrompt.Fragment("main", "main-pack", PackLevel.ORG, "spdd-plan", "Fill.\n")))),
+                    List.of(new EffectivePrompt.Fragment("main", "main-pack", "spdd-plan", "Fill.\n")))),
             List.of());
 
     private static CharterRefusal refusal(RefusalCode code) {
@@ -977,8 +975,8 @@ class EffectiveReadServiceTest {
                 return new InForceAnswer(states, List.of(), List.of(), List.of(), List.of(), List.of(), Map.of());
             });
             Map<ArtifactRef, MergedSnapshot.Winner> winners = new LinkedHashMap<>(merged().winners());
-            winners.put(SOFTWARE_DEV, new MergedSnapshot.Winner("main", PackLevel.ORG, Policy.OPEN, Optional.empty()));
-            packs.merged(new MergedSnapshot(winners, merged().edges(), List.of()));
+            winners.put(SOFTWARE_DEV, new MergedSnapshot.Winner("main", Policy.OPEN, Optional.empty()));
+            packs.merged(new MergedSnapshot(winners, merged().edges(), List.of(), Map.of()));
 
             assertThat(context(IMPLEMENT).missionTypeInForce())
                     .as(state.token())
@@ -1003,8 +1001,8 @@ class EffectiveReadServiceTest {
     private void holdProfile(State state, Reason reason) {
         MergedSnapshot base = merged();
         Map<ArtifactRef, MergedSnapshot.Winner> winners = new LinkedHashMap<>(base.winners());
-        winners.put(PROFILE, new MergedSnapshot.Winner("main", PackLevel.ORG, Policy.OPEN, Optional.empty()));
-        packs.merged(new MergedSnapshot(winners, base.edges(), List.of()));
+        winners.put(PROFILE, new MergedSnapshot.Winner("main", Policy.OPEN, Optional.empty()));
+        packs.merged(new MergedSnapshot(winners, base.edges(), List.of(), Map.of()));
         InForceAnswer answer = answer();
         Map<ArtifactRef, ArtifactState> states = new LinkedHashMap<>(answer.states());
         states.put(PROFILE, state(PROFILE, state, reason, Optional.empty()));

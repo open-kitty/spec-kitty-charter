@@ -17,10 +17,9 @@ properties:
       $ref: ArtifactReference.yaml
     description: >-
       The must-have items of the pack's governing presets that the write added to the required floor. The requirement
-      of a governing preset id is the union, across the levels (built-in, org, project), of the must-have items of the
-      copy in force at each level; within one level the copy of the pack last in closure order replaces the others, a
-      child pack's copy its parent's, and a replaced copy requires nothing. The floorAdded and floorRemoved notices
-      follow the same rule, so an item an earlier level's copy still requires is not added.
+      of a governing preset id is the union of the must-have items of every governing copy of it in the closure (DC-2):
+      a copy that another copy replaces still requires its items. The floorAdded and floorRemoved notices follow the
+      same rule, so an item another copy still requires is not added.
     x-derived:
       rule: The must-have items of the staged pack's governing presets that the stored pack's did not name.
       inputs:
@@ -31,9 +30,9 @@ properties:
     items:
       $ref: ArtifactReference.yaml
     description: >-
-      The must-have items that the write took off the required floor. The floor is the union, across
-      the levels (built-in, org, project), of the must-have items of the copy in force at each level, as the reads
-      judge it: an item an earlier level's copy still requires stays on the floor, so it is not listed.
+      The must-have items that the write took off the required floor. The floor is the union of the must-have items of
+      every governing copy in the closure (DC-2), as the reads judge it: an item another copy still requires stays on
+      the floor, so it is not listed.
     x-derived:
       rule: The must-have items of the stored pack's governing presets that the staged pack's do not name.
       inputs:
@@ -66,7 +65,7 @@ properties:
     description: >-
       The stored activations whose in-force set the write changes: the ids of the activations whose closure holds the
       pack and whose effective set differs before and after the write (B4, FR-027). The comparison covers which artifacts
-      are in force and also the version in force of each: a change of the pack that holds it, its level or its mutability level counts. Sorted. Empty
+      are in force and also the version in force of each: a change of the pack that holds it or of its mutability level counts. Sorted. Empty
       when no activation is affected.
     x-derived:
       rule: The stored activations over whose closure the in-force set, or the version in force of an artifact of it, differs before and after the write.
@@ -74,6 +73,24 @@ properties:
       - the stored pack before the write
       - the staged pack
       - schemas/ActivationConfig.yaml
+  packsAwaitingUpgrade:
+    type: array
+    items:
+      type: string
+      minLength: 1
+    description: >-
+      Every stored pack, other than the written one, whose pack.yaml predates descriptor schema_version 2.0
+      (ADR-0095), by the identifier it is configured under, sorted. Its own depends_on cannot be read, so the write's
+      impact on the closures it roots cannot be judged; the check treats it as absent, excuses only the missing
+      dependency on it, and judges every other fault of every closure the write joins as usual. Each such pack answers
+      pack_unreadable until its 2.0 release is registered (or, in a read-only location, re-provisioned), dependencies
+      first. A pre-2.0 pack the written pack builds on refuses the write instead. Empty, or absent, when no stored pack
+      predates 2.0.
+    x-derived:
+      rule: The configured ids of the stored packs, other than the written one, whose pack.yaml declares a
+        schema_version other than 2.0.
+      inputs:
+      - the stored packs
 x-derived:
   rule: The floor and lock items of the pack's presets and policy before and after the write.
   inputs:

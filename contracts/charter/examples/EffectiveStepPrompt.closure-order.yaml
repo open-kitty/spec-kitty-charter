@@ -1,8 +1,10 @@
 summary: >-
-  Four enhancements in force at three levels fill spdd:reasons-block of software-dev/plan, in the order of ADR-0066
-  decision 5: level first, so the built-in fragment leads although its enhancement id sorts last; then pack name, so
-  the org pack architecture-notes (configured as zz-org-arch) precedes spdd (configured as aa-spdd), the reverse of
-  their configured ids; then the enhancement id. The project fragment closes the list although its id sorts first.
+  Four enhancements in force fill spdd:reasons-block of software-dev/plan, in the order of ADR-0066 decision 5 as
+  DC-11 amends it: the enhancing pack's closure order first, dependencies before the packs that build on them and then
+  the configured id, then the enhancement id. aa-spdd and zz-org-arch both depend on built-in and neither on the
+  other, and team builds on both. So the built-in fragment leads although its enhancement id sorts last; aa-spdd
+  precedes zz-org-arch by configured id although its pack name sorts after; and the team fragment closes the list
+  although its id sorts first.
 value:
   activationId: a-1
   revision: sha256:3f1b2c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f809
@@ -16,25 +18,20 @@ value:
     fragments:
     - packId: built-in
       packName: built-in
-      level: built-in
       enhancement: zz-base-note
       text: "Name the constraint each decision answers.\n"
-    - packId: zz-org-arch
-      packName: architecture-notes
-      level: org
-      enhancement: y-arch-plan
-      text: "Name the ADR each decision answers to.\n"
     - packId: aa-spdd
       packName: spdd
-      level: org
       enhancement: spdd-plan
       text: "Fill the REASONS canvas before the concern map.\n"
+    - packId: zz-org-arch
+      packName: architecture-notes
+      enhancement: y-arch-plan
+      text: "Name the ADR each decision answers to.\n"
     - packId: team
       packName: team
-      level: project
       enhancement: a-team-plan
       text: "Link the team's ADR index.\n"
-  diagnostics: []
   _links:
     self:
       href: /api/v1/activations/a-1/mission-types/software-dev/actions/plan/prompt

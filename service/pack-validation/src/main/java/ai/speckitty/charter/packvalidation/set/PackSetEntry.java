@@ -4,9 +4,7 @@ import ai.speckitty.charter.packs.domain.PackRoot;
 import java.util.Objects;
 
 /**
- * One pack of a pack set, as the composition root gives it: its root, whose name is the pack's configured name and whose
- * configured level, when present, is the level the set places it at. A root with no configured level is placed at the
- * level its {@code pack.yaml} declares.
+ * One pack of a pack set, as the composition root gives it: its root, whose name is the pack's configured name.
  *
  * @param root the pack's root
  */

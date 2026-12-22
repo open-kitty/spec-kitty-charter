@@ -6,11 +6,14 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import ai.speckitty.charter.activations.domain.ActivationDocument;
 import ai.speckitty.charter.activations.domain.ActivationId;
 import ai.speckitty.charter.activations.domain.Applicability;
+import ai.speckitty.charter.activations.domain.ArtifactRef;
 import ai.speckitty.charter.activations.domain.ClosureSnapshot;
 import ai.speckitty.charter.activations.domain.ClosureSnapshots;
+import ai.speckitty.charter.activations.domain.EffectiveSet;
 import ai.speckitty.charter.activations.domain.EffectiveTag;
 import ai.speckitty.charter.activations.domain.EnvironmentLens;
 import ai.speckitty.charter.activations.domain.FacetIndex;
+import ai.speckitty.charter.activations.domain.MergedSnapshot;
 import ai.speckitty.charter.activations.domain.PackRef;
 import ai.speckitty.charter.activations.domain.StoredActivation;
 import ai.speckitty.charter.activations.infra.storage.InMemoryActivationRepository;
@@ -20,6 +23,9 @@ import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RefusalViolation;
+import ai.speckitty.charter.kernel.domain.RelationType;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -357,6 +363,69 @@ class ProfileCandidatesTest {
                         .outcome())
                 .as("with nothing stated, a condition is open")
                 .isEqualTo(Applicability.Outcome.UNDETERMINED);
+    }
+
+    @Test
+    void aFallbackOutOfForceIsMarkedByTheOverriderOfThePackBuiltOnFirstWhateverTheUrns() {
+        // DC-14, related packs: z-base sits in base, a-top in top, which builds on base; by URN a-top comes first.
+        Applicability mark = fallbackMark(Map.of("a-top", "top", "z-base", "base"), Map.of("top", Set.of("base")));
+
+        assertThat(mark.replacementUndetermined())
+                .map(Applicability.PendingReplacement::overrider)
+                .contains(new ArtifactRef(ArtifactKind.AGENT_PROFILE, "z-base"));
+    }
+
+    @Test
+    void aFallbackOutOfForceIsMarkedByTheUrnFirstOverriderWhenTheirPacksAreUnrelated() {
+        // DC-14, unrelated packs: neither omega nor alpha builds on the other, so the URN decides, not the pack ids.
+        Applicability mark = fallbackMark(Map.of("a-x", "omega", "z-y", "alpha"), Map.of());
+
+        assertThat(mark.replacementUndetermined())
+                .map(Applicability.PendingReplacement::overrider)
+                .contains(new ArtifactRef(ArtifactKind.AGENT_PROFILE, "a-x"));
+    }
+
+    /**
+     * The mark of the fallback {@code generic-agent}, held in {@code base} and out of force, which the given overriders
+     * in force name; each writes a condition nothing states, so the mark names the first of them as undetermined.
+     */
+    private Applicability fallbackMark(Map<String, String> overriders, Map<String, Set<String>> dependencies) {
+        ArtifactRef fallback = new ArtifactRef(ArtifactKind.AGENT_PROFILE, "generic-agent");
+        Map<ArtifactRef, MergedSnapshot.Winner> winners = new LinkedHashMap<>();
+        winners.put(fallback, new MergedSnapshot.Winner("base", EffectiveSet.Policy.OPEN, Optional.empty()));
+        List<MergedSnapshot.Edge> edges = new ArrayList<>();
+        Map<ArtifactRef, MergedSnapshot.ArtifactState> states = new LinkedHashMap<>();
+        overriders.forEach((id, pack) -> {
+            ArtifactRef ref = new ArtifactRef(ArtifactKind.AGENT_PROFILE, id);
+            winners.put(ref, new MergedSnapshot.Winner(pack, EffectiveSet.Policy.OPEN, Optional.empty()));
+            edges.add(
+                    new MergedSnapshot.Edge(ref, fallback, RelationType.OVERRIDES, Optional.empty(), Optional.empty()));
+            states.put(
+                    ref,
+                    new MergedSnapshot.ArtifactState(
+                            ref,
+                            EffectiveSet.State.ACTIVE,
+                            EffectiveSet.Reason.SELECTED,
+                            false,
+                            List.of(),
+                            List.of(),
+                            Optional.empty()));
+        });
+        packs.merged(new MergedSnapshot(winners, edges, List.of(), dependencies));
+        packs.resolves(query -> new MergedSnapshot.InForceAnswer(
+                states, List.of(), List.of(), List.of(), List.of(), List.of(), Map.of()));
+        packs.profileCandidates((role, query) -> new ProfileCandidates(
+                List.of(),
+                new ProfileCandidates.Pin.None(),
+                new ProfileCandidates.Fallback.Held(candidate("generic-agent", "base", 0), "base")));
+        Applicability.Condition java =
+                new Applicability.Condition("built-in::language", Applicability.Mode.ANY_OF, List.of("java"));
+        packs.conditions((artifact, pack) -> overriders.containsKey(artifact.id()) ? List.of(java) : List.of());
+
+        EffectiveReadService.SelectionRead read = service.profileSelection(ID, REVIEWER, EnvironmentLens.NONE);
+
+        assertThat(read.marks()).containsKey("generic-agent");
+        return read.marks().get("generic-agent");
     }
 
     @Test

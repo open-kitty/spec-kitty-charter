@@ -192,7 +192,7 @@ final class PlantedFixtures {
                                 "1.0.0",
                                 Optional.empty(),
                                 PLANT_NAME,
-                                Optional.of(PackLevel.ORG),
+                                Optional.of("org"),
                                 Optional.empty())),
                 List.of(),
                 fragment,
@@ -203,6 +203,11 @@ final class PlantedFixtures {
                 types,
                 List.of());
     }
+
+    /** The descriptor a plant without one is given, up to its label. */
+    private static final String DESCRIBED =
+            "schema_version: \"2.0\"\npack_id: 01ARWG13C000000000000000FG\npack_version: 1.0.0\nname: " + PLANT_NAME
+                    + "\npack_level: ";
 
     private static List<Planted> readAll() {
         try {
@@ -238,9 +243,7 @@ final class PlantedFixtures {
                     Path described = plantAt(plant, scratch.resolve(Integer.toString(n++)), symlinks);
                     Files.writeString(
                             described.resolve(PACK_YAML),
-                            "pack_id: 01ARWG13C000000000000000FG\npack_version: 1.0.0\nname: " + PLANT_NAME
-                                    + "\npack_level: "
-                                    + level.orElse(PackLevel.ORG).token() + "\n",
+                            DESCRIBED + level.orElse(PackLevel.ORG).token() + "\n",
                             StandardCharsets.UTF_8);
                     subjects.add(new Planted(
                             "planted/" + plant + "+pack.yaml",

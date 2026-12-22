@@ -36,14 +36,20 @@ public final class ClosureSnapshots {
 
     /** A configured pack at {@code org}, its descriptor id derived from its configured id. */
     public ClosureSnapshots pack(String packId, String version) {
-        packs.add(new PackEntry(packId, "PID-" + packId, "org", packId + " pack", version, List.of()));
+        packs.add(new PackEntry(packId, "PID-" + packId, Optional.empty(), packId + " pack", version, List.of()));
         return this;
     }
 
     /** A configured pack at {@code org} whose {@code parent_pack} is another pack of the closure, by configured id. */
     public ClosureSnapshots extending(String packId, String version, String parentPackId) {
         packs.add(new PackEntry(
-                packId, "PID-" + packId, "org", packId + " pack", version, List.of(), Optional.of(parentPackId)));
+                packId,
+                "PID-" + packId,
+                Optional.empty(),
+                packId + " pack",
+                version,
+                List.of(),
+                Optional.of(parentPackId)));
         return this;
     }
 

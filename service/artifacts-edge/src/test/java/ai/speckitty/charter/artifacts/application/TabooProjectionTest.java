@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.tuple;
 
 import ai.speckitty.charter.artifacts.application.TabooProjection.Entry;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -27,8 +26,7 @@ class TabooProjectionTest {
                 List.of(),
                 avoid,
                 List.of(),
-                new PackIdentifier("core"),
-                PackLevel.BUILT_IN);
+                new PackIdentifier("core"));
     }
 
     @Test

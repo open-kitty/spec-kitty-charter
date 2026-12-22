@@ -1,10 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:org.open-kitty:schema:charter/packs/org-fragment.schema.json",
+  "$id": "urn:org.open-kitty:schema:charter/packs/drg-fragment.schema.json",
   "$defs": {
-    "_OrgDRGEdge": {
+    "_DrgEdge": {
       "additionalProperties": false,
-      "description": "One typed edge in an organisation-tier DRG fragment.\n\nMirrors the contract YAML example shape: ``source`` + ``target`` +\n``relation`` (a ``Relation`` value).\n\n``reason`` is the **author's own rationale** and nothing else. Machine\nprovenance lives on :class:`_ProjectedOrgDRGEdge.generated_reason`, a field\nthis class does not declare — so with ``extra=\"forbid\"`` a fragment cannot\nwrite one, and anything reaching ``reason`` came from a governance author.\nThat is the whole discriminator :func:`charter.offering.drg.merge\n._warn_discarded_edge_rationale` needs; see that docstring for why reading\n\"has a reason\" as \"an author wrote a reason\" was a defect.",
+      "description": "One typed edge in a DRG fragment.\n\nMirrors the contract YAML example shape: ``source`` + ``target`` +\n``relation`` (a ``Relation`` value).\n\n``reason`` is the **author's own rationale** and nothing else. Machine\nprovenance lives on :class:`_ProjectedOrgDRGEdge.generated_reason`, a field\nthis class does not declare — so with ``extra=\"forbid\"`` a fragment cannot\nwrite one, and anything reaching ``reason`` came from a governance author.\nThat is the whole discriminator :func:`charter.offering.drg.merge\n._warn_discarded_edge_rationale` needs; see that docstring for why reading\n\"has a reason\" as \"an author wrote a reason\" was a defect.",
       "properties": {
         "source": {
           "title": "Source",
@@ -71,12 +71,12 @@
           }
         }
       ],
-      "title": "_OrgDRGEdge",
+      "title": "_DrgEdge",
       "type": "object"
     },
-    "_OrgDRGNode": {
+    "_DrgNode": {
       "additionalProperties": false,
-      "description": "One node in an organisation-tier DRG fragment.\n\nShape matches the contract YAML example: ``id`` + plural ``kind`` +\n``title`` + optional ``body_path``. Distinct from\n``charter.offering.drg.models.DRGNode`` (URN-based). The merge bridges the two\nby minting URNs at merge time (handled in ``charter.drg``).",
+      "description": "One node in a DRG fragment.\n\nShape matches the contract YAML example: ``id`` + plural ``kind`` +\n``title`` + optional ``body_path``. Distinct from\n``charter.offering.drg.models.DRGNode`` (URN-based). The merge bridges the two\nby minting URNs at merge time (handled in ``charter.drg``).",
       "properties": {
         "id": {
           "title": "Id",
@@ -134,7 +134,7 @@
         "id",
         "kind"
       ],
-      "title": "_OrgDRGNode",
+      "title": "_DrgNode",
       "type": "object"
     },
     "Relation": {
@@ -159,23 +159,23 @@
     }
   },
   "additionalProperties": false,
-  "description": "A loaded organisation-tier DRG fragment with provenance metadata.\n\nOne instance per configured ``charter_packs.org.packs`` entry. The loader\n(:func:`load_org_pack`) produces a single fragment per pack root.\n``layer_index`` (1..N) is assigned by the caller\n(``charter.drg.load_org_drg``) once it knows the declaration order.\n``provenance_marker`` is the fixed string ``\"org\"`` — every node and\nedge from this fragment is tagged ``source: org:<pack_name>`` in the\nresolved DRG (see ``charter.drg.merge_three_layers``).",
+  "description": "A pack's DRG fragment, drg/fragment.yaml: nodes and typed edges the pack adds to the DRG. Any pack may hold one, at drg/fragment.yaml under its root; the pack level decides nothing about it (ADR-0095).",
   "properties": {
     "nodes": {
       "items": {
-        "$ref": "#/$defs/_OrgDRGNode"
+        "$ref": "#/$defs/_DrgNode"
       },
       "title": "Nodes",
       "type": "array"
     },
     "edges": {
       "items": {
-        "$ref": "#/$defs/_OrgDRGEdge"
+        "$ref": "#/$defs/_DrgEdge"
       },
       "title": "Edges",
       "type": "array"
     }
   },
-  "title": "OrgDRGFragment",
+  "title": "DRGFragment",
   "type": "object"
 }

@@ -3,7 +3,7 @@ description: >-
   The assets of one of two trees, in id order and unpaged, deliberately, because a pack holds few assets (paging it
   later would be an additive change); a tree with none answers an empty list. In a pack (listPackAssets): every asset
   the pack holds, and _links holds self. Under an activation (listEffectiveAssets): the asset winners of the
-  activation's closure, the copy of each id the layer merge keeps across the levels (project over org over built-in),
+  activation's closure, the copy of each id the layer merge keeps (the copy of the holder that builds on every other holder),
   and _links holds self and up (the activation).
 type: object
 additionalProperties: false

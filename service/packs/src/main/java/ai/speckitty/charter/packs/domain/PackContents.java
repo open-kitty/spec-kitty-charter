@@ -5,7 +5,6 @@ import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.markdown.PromptSlots;
-import ai.speckitty.charter.kernel.validation.Reason;
 import ai.speckitty.charter.kernel.validation.ReasonCode;
 import java.util.List;
 import java.util.Map;
@@ -179,7 +178,6 @@ public record PackContents(
          *     policy file's
          * @param assembled how many of {@code violations} the assembly met before the manifest's and the policy file's
          * @param graphFaults the faults of the graph documents that could not be read, in read order
-         * @param warnings the load's findings that do not refuse the pack
          * @param storeOnly the faults of {@code violations} only the store half meets, which no reader or rule states
          *     (#554, A-M1 rows 16 to 19 and 32): what the registration's verdict states of the store half
          * @param policyText the named policy file's text, when it is valid
@@ -200,7 +198,6 @@ public record PackContents(
                 List<PackElementViolation> violations,
                 int assembled,
                 List<PackElementViolation> graphFaults,
-                List<Reason> warnings,
                 List<PackElementViolation> storeOnly,
                 Optional<String> policyText,
                 Optional<String> policyFault,
@@ -220,7 +217,6 @@ public record PackContents(
              * @param violations the faults
              * @param assembled how many faults the assembly met
              * @param graphFaults the graph faults
-             * @param warnings the warnings
              * @param storeOnly the faults only the store half meets
              * @param policyText the policy text
              * @param policyFault the policy fault
@@ -240,7 +236,6 @@ public record PackContents(
                     throw new IllegalArgumentException("assembled is out of range: " + assembled);
                 }
                 graphFaults = List.copyOf(graphFaults);
-                warnings = List.copyOf(warnings);
                 storeOnly = List.copyOf(storeOnly);
                 Objects.requireNonNull(policyText, "policyText");
                 Objects.requireNonNull(policyFault, "policyFault");

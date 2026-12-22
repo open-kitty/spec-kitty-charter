@@ -12,7 +12,6 @@ import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import java.util.ArrayList;
 import java.util.List;
@@ -37,8 +36,8 @@ class EffectiveGlossaryReadsTest {
     private static final PackIdentifier PROJ = new PackIdentifier("proj");
     private static final Scope SCOPE = new Scope("a-1", "sha256:rev", "sha256:closure", FINGERPRINT);
     private static final String ETAG = "sha256:" + "e".repeat(64);
-    private static final Held KITTY_WINNER = new Held("spec-kitty-core", PROJ, PackLevel.PROJECT, "open");
-    private static final Held QA_WINNER = new Held("qa", CORE, PackLevel.BUILT_IN, "open");
+    private static final Held KITTY_WINNER = new Held("spec-kitty-core", PROJ, "open");
+    private static final Held QA_WINNER = new Held("qa", CORE, "open");
     private static final Facts FACTS =
             new Facts(KITTY_WINNER, "inactive", false, "not_selected", List.of(), List.of(), Optional.empty());
     private static final GlossaryView.Term MISSION = new GlossaryView.Term(
@@ -94,7 +93,7 @@ class EffectiveGlossaryReadsTest {
     void theListIsEachWinnerWithItsPacksCopyEachPackReadOnceAgainstTheActivationsFingerprint() {
         Activation activation = new Activation(new Outcome.Found<>(
                 new ActivationArtifacts.Winners(
-                        SCOPE, List.of(QA_WINNER, KITTY_WINNER, new Held("tools", CORE, PackLevel.BUILT_IN, "open"))),
+                        SCOPE, List.of(QA_WINNER, KITTY_WINNER, new Held("tools", CORE, "open"))),
                 ETAG));
         Packs packs = new Packs(Map.of(
                 CORE, List.of(QA, context("tools", CORE, MISSION)),
@@ -110,8 +109,7 @@ class EffectiveGlossaryReadsTest {
                 .containsExactly(
                         org.assertj.core.groups.Tuple.tuple(QA_WINNER, "qa"),
                         org.assertj.core.groups.Tuple.tuple(KITTY_WINNER, "spec-kitty-core"),
-                        org.assertj.core.groups.Tuple.tuple(
-                                new Held("tools", CORE, PackLevel.BUILT_IN, "open"), "tools"));
+                        org.assertj.core.groups.Tuple.tuple(new Held("tools", CORE, "open"), "tools"));
         assertThat(asked)
                 .containsExactly(
                         "winners a-1 glossary null", "list core at " + FINGERPRINT, "list proj at " + FINGERPRINT);

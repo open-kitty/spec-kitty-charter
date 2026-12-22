@@ -553,7 +553,7 @@ in the activation's closure and the normalized query: `kind`, `state`, the curso
 per representation, so a page, a filter or the other read never answers `304` to the tag of another. A pack outside
 the closure changes nothing, and a change to a pack of the closure changes it. A matching `If-None-Match` answers
 `304` without computing the merge. `getActivation`'s tag is built the same way, with no query. The body's
-`governanceFingerprint` is the `charter-closure/v1` digest of the packs of the activation's closure alone, not
+`governanceFingerprint` is the `charter-closure/v2` digest of the packs of the activation's closure alone, not
 `ServiceInfo.sourceFingerprint`, and `Charter-Source-Fingerprint`
 still carries the digest of the whole source. A read thus carries three digests: the revision, the closure digest and
 the source digest ([DIV-231](/conformance/divergence-register/)). The cursor binds the tag of its set, and the page

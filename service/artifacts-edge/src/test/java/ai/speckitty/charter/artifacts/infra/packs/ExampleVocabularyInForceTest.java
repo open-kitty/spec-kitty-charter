@@ -21,7 +21,6 @@ import ai.speckitty.charter.artifacts.application.VocabularyReads;
 import ai.speckitty.charter.artifacts.application.VocabularyTerm;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.packs.application.ClosureQueries;
 import ai.speckitty.charter.packs.application.ConsistentRead;
 import ai.speckitty.charter.packs.application.ForeignArtifactRead;
@@ -49,7 +48,7 @@ class ExampleVocabularyInForceTest {
     private static final String TAG = "sha256:" + "e".repeat(64);
     private static final int TERMS = 141;
     private static final PackIdentifier BUILT_IN = new PackIdentifier(ExamplePacks.BUILT_IN);
-    private static final Held KITTY = new Held("spec-kitty-core", BUILT_IN, PackLevel.BUILT_IN, "locked");
+    private static final Held KITTY = new Held("spec-kitty-core", BUILT_IN, "locked");
 
     /** The packs slice's read over the real store of the three example packs, counted. */
     private final ForeignArtifactRead packs = spy(examplePacks());

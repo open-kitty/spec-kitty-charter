@@ -42,6 +42,7 @@ class PolicySchemaTest {
             """;
 
     private static final String DESCRIPTOR = """
+            schema_version: "2.0"
             pack_id: 01M5DEH8R0VNDTR1PF1XTVRE0B
             pack_version: 0.1.0
             name: qa

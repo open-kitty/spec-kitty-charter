@@ -107,6 +107,7 @@ Feature: The foundation packs are registered, written, restored, read and remove
     Then the response status is 201
     Given the archive "enterprise" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943E
       pack_version: 1.0.0
       parent_pack: null
@@ -128,6 +129,7 @@ Feature: The foundation packs are registered, written, restored, read and remove
     Then the field at "/state" is "succeeded"
     Given the archive "team" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null

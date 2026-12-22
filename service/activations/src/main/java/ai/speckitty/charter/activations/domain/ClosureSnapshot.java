@@ -234,7 +234,8 @@ public record ClosureSnapshot(
      *
      * @param packId the id the pack is configured under
      * @param descriptorPackId the {@code pack_id} its {@code pack.yaml} declares
-     * @param level the level token it is served at, for example {@code org}
+     * @param label the {@code pack_level} its {@code pack.yaml} writes, a display label that decides nothing (DC-23);
+     *     empty when it declares none
      * @param name its human-readable name
      * @param version its {@code pack_version}
      * @param dependsOn the dependencies the compose resolved for it
@@ -247,7 +248,7 @@ public record ClosureSnapshot(
     public record PackEntry(
             String packId,
             String descriptorPackId,
-            String level,
+            Optional<String> label,
             String name,
             String version,
             List<Dependency> dependsOn,
@@ -259,7 +260,7 @@ public record ClosureSnapshot(
          *
          * @param packId the configured id
          * @param descriptorPackId the declared {@code pack_id}
-         * @param level the level token
+         * @param label the display label
          * @param name the name
          * @param version the version
          * @param dependsOn the dependencies
@@ -269,7 +270,7 @@ public record ClosureSnapshot(
         public PackEntry {
             Objects.requireNonNull(packId, "packId");
             Objects.requireNonNull(descriptorPackId, "descriptorPackId");
-            Objects.requireNonNull(level, "level");
+            Objects.requireNonNull(label, "label");
             Objects.requireNonNull(name, "name");
             Objects.requireNonNull(version, "version");
             dependsOn = List.copyOf(dependsOn);
@@ -282,7 +283,7 @@ public record ClosureSnapshot(
          *
          * @param packId the configured id
          * @param descriptorPackId the declared {@code pack_id}
-         * @param level the level token
+         * @param label the display label
          * @param name the name
          * @param version the version
          * @param dependsOn the dependencies
@@ -291,12 +292,12 @@ public record ClosureSnapshot(
         public PackEntry(
                 String packId,
                 String descriptorPackId,
-                String level,
+                Optional<String> label,
                 String name,
                 String version,
                 List<Dependency> dependsOn,
                 Optional<String> parentPackId) {
-            this(packId, descriptorPackId, level, name, version, dependsOn, parentPackId, Optional.empty());
+            this(packId, descriptorPackId, label, name, version, dependsOn, parentPackId, Optional.empty());
         }
 
         /**
@@ -309,7 +310,7 @@ public record ClosureSnapshot(
             return new PackEntry(
                     packId,
                     descriptorPackId,
-                    level,
+                    label,
                     name,
                     version,
                     dependsOn,
@@ -322,7 +323,7 @@ public record ClosureSnapshot(
          *
          * @param packId the configured id
          * @param descriptorPackId the declared {@code pack_id}
-         * @param level the level token
+         * @param label the display label
          * @param name the name
          * @param version the version
          * @param dependsOn the dependencies
@@ -330,11 +331,11 @@ public record ClosureSnapshot(
         public PackEntry(
                 String packId,
                 String descriptorPackId,
-                String level,
+                Optional<String> label,
                 String name,
                 String version,
                 List<Dependency> dependsOn) {
-            this(packId, descriptorPackId, level, name, version, dependsOn, Optional.empty());
+            this(packId, descriptorPackId, label, name, version, dependsOn, Optional.empty());
         }
     }
 

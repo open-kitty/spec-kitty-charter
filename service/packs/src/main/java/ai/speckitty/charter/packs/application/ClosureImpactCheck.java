@@ -3,11 +3,14 @@ package ai.speckitty.charter.packs.application;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
+import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
+import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
 import ai.speckitty.charter.kernel.domain.PackUlid;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RefusalPack;
+import ai.speckitty.charter.kernel.domain.Relationship;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.packs.domain.ClosureFault;
 import ai.speckitty.charter.packs.domain.ClosureVerdict;
@@ -16,8 +19,13 @@ import ai.speckitty.charter.packs.domain.ConfiguredPack;
 import ai.speckitty.charter.packs.domain.ImpactCheck;
 import ai.speckitty.charter.packs.domain.Ledger;
 import ai.speckitty.charter.packs.domain.Pack;
+import ai.speckitty.charter.packs.domain.PackArtifactRepository;
+import ai.speckitty.charter.packs.domain.PackCatalogRepository;
+import ai.speckitty.charter.packs.domain.PackCompositionFacts;
+import ai.speckitty.charter.packs.domain.PackDescriptorRepository;
 import ai.speckitty.charter.packs.domain.PackGraph;
 import ai.speckitty.charter.packs.domain.ProfileEnhancementGateway;
+import ai.speckitty.charter.packs.domain.SubstepDelegationRule;
 import ai.speckitty.charter.packs.domain.graph.Scope;
 import ai.speckitty.charter.packs.domain.rules.PackRulesets;
 import ai.speckitty.charter.packs.domain.rules.ProfileReader;
@@ -51,7 +59,10 @@ import org.springframework.stereotype.Component;
  * compose, or breaks a relation rule ({@link PackRulesets#relations}) or an edge-index rule of its merge
  * ({@link PackRulesets#edgeIndex}), refuses the write with its code, naming the closure's roots and the packs involved,
  * and nothing is written. PR A stays strict (DM-01M6TQ67C9ZTNGZB9CY28JS54F): a pack already broken is not repaired by a
- * write that leaves a closure broken.
+ * write that leaves a closure broken. The one exception is the upgrade to descriptor 2.0 (ADR-0095, design §14.4): a
+ * stored pre-2.0 pack the written pack does not build on is judged as absent, the missing dependency on it excused and
+ * every other fault judged, and the notices name it ({@link PreSchemaTwo}). Without it, registering a pack again would
+ * be refused for a pack that is itself waiting to be registered again, a deadlock.
  *
  * <p>It composes through {@code OfferingReadService} and {@code ClosureQueries}, built over {@link StagedPackViews}, so
  * the compose rules are the reads' own and none is copied. It runs under the registry lock and the pack's own, so the
@@ -70,7 +81,7 @@ public final class ClosureImpactCheck implements ImpactCheck {
 
     private static final LogAccessor LOG = new LogAccessor(ClosureImpactCheck.class);
 
-    /** A closure's floor, the union of the copy of every governing preset in force at each level (A1), and its locks, as URN texts. */
+    /** A closure's floor, the union of every governing preset copy in the closure (DC-2), and its locks, as URN texts. */
     private record Force(Set<String> floor, Set<String> locks) {
 
         static final Force NONE = new Force(Set.of(), Set.of());
@@ -226,15 +237,18 @@ public final class ClosureImpactCheck implements ImpactCheck {
      * that passed gives its notices and its change.
      */
     private Impact judgeWrite(StagedPackViews.Session session, Replacement replacement) {
-        StagedPackViews.View staged = session.with(replacement);
+        PackIdentifier written = replacement.configured().id();
+        PreSchemaTwo after = new PreSchemaTwo(session.with(replacement), Optional.of(written));
+        after.requireNoneBuiltOn(replacement.descriptor());
+        StagedPackViews.View staged = after.view();
+        StagedPackViews.View stored = new PreSchemaTwo(session.stored(), Optional.empty()).view();
         ClosureRoots.Found found =
                 ClosureRoots.of(staged, replacement.descriptor().packId(), rootSets(activations.activationRoots()));
-        PackIdentifier written = replacement.configured().id();
         ProfileReader profiles =
                 (holder, id) -> holder.equals(written) && replacement.pack().isPresent()
                         ? profileIn(replacement.pack().get(), id)
                         : profileIn(storeOf(session).load(holder), id);
-        Judged judged = judgeClosures(session.stored(), staged, found, roots -> {
+        Judged judged = judgeClosures(stored, staged, found, roots -> {
             if (roots.ids().size() != 1) {
                 return Optional.empty();
             }
@@ -247,7 +261,187 @@ public final class ClosureImpactCheck implements ImpactCheck {
         if (!judged.faults().halted()) {
             placeOwnClosureFaults(found, judged, staged);
         }
-        return concluded(found, judged);
+        return concluded(found, judged, after.awaiting());
+    }
+
+    /**
+     * The impact check's view of the stored packs during the upgrade to descriptor 2.0 (design §14.4 and its addendum).
+     * A stored pack whose descriptor predates 2.0 ({@link SchemaTwoUpgrade#isPreSchemaTwo}), other than the written one,
+     * is treated as absent: it is left out of the catalog, and a readable pack's {@code depends_on} or
+     * {@code parent_pack} edge to it, by the raw {@code pack_id} its refusal names, is left out of that pack's
+     * descriptor, and so is a reference, typed edge or substep delegation a readable pack qualifies with its name. Those
+     * are the faults the absence causes, and the only ones excused: every closure
+     * is composed and judged on everything else, so any other fault the write causes refuses it as usual. A pre-2.0
+     * pack's own {@code depends_on} is never read (DC-24 reads identity only), so its closure cannot be judged: every
+     * such pack is named in {@code packsAwaitingUpgrade}. A pre-2.0 pack the written pack builds on refuses the write,
+     * so packs are registered again dependencies first.
+     */
+    private static final class PreSchemaTwo {
+        private final StagedPackViews.View packs;
+        private final Map<PackIdentifier, CharterRefusal> absent = new LinkedHashMap<>();
+        private final Map<String, CharterRefusal> absentByPackId = new LinkedHashMap<>();
+        private final Set<String> absentNames = new LinkedHashSet<>();
+
+        PreSchemaTwo(StagedPackViews.View packs, Optional<PackIdentifier> written) {
+            this.packs = packs;
+            for (ConfiguredPack pack : packs.catalog().configured()) {
+                if (written.filter(pack.id()::equals).isPresent()) {
+                    continue;
+                }
+                try {
+                    packs.descriptors().find(pack.id());
+                } catch (CharterRefusal unreadable) {
+                    if (SchemaTwoUpgrade.isPreSchemaTwo(unreadable)) {
+                        absent.put(pack.id(), unreadable);
+                        unreadable.packs().forEach(named -> {
+                            absentByPackId.putIfAbsent(named.descriptorPackId().value(), unreadable);
+                            absentNames.add(named.name());
+                        });
+                    }
+                }
+            }
+        }
+
+        /** The stored pre-2.0 packs, by configured id, sorted: those whose impact the write could not be judged for. */
+        List<String> awaiting() {
+            return absent.keySet().stream().map(PackIdentifier::value).sorted().toList();
+        }
+
+        /**
+         * Refuses the write when the written pack builds on a pre-2.0 pack, with that pack's own refusal and remedy.
+         *
+         * @param written the written pack's descriptor
+         * @throws CharterRefusal {@code pack_unreadable} naming the first such pack
+         */
+        void requireNoneBuiltOn(PackDescriptor written) {
+            if (absentByPackId.isEmpty()) {
+                return;
+            }
+            Map<String, PackDescriptor> readable = new LinkedHashMap<>();
+            readable.put(written.packId(), written);
+            for (ConfiguredPack pack : packs.catalog().configured()) {
+                if (absent.containsKey(pack.id())) {
+                    continue;
+                }
+                try {
+                    packs.descriptors()
+                            .find(pack.id())
+                            .ifPresent(descriptor -> readable.putIfAbsent(descriptor.packId(), descriptor));
+                } catch (CharterRefusal unreadable) {
+                    // A pack that cannot be read declares nothing the walk could descend into.
+                }
+            }
+            for (String packId : PackGraph.compositionClosure(
+                    List.of(written.packId()), id -> Optional.ofNullable(readable.get(id)))) {
+                CharterRefusal dependency = absentByPackId.get(packId);
+                if (dependency != null) {
+                    throw dependency;
+                }
+            }
+        }
+
+        /** The packs with every pre-2.0 pack absent and every edge to one left out. */
+        StagedPackViews.View view() {
+            if (absent.isEmpty()) {
+                return packs;
+            }
+            PackCatalogRepository catalog = () -> packs.catalog().configured().stream()
+                    .filter(pack -> !absent.containsKey(pack.id()))
+                    .toList();
+            PackDescriptorRepository descriptors = new PackDescriptorRepository() {
+                @Override
+                public PackDescriptor get(PackIdentifier pack) {
+                    return withoutAbsent(packs.descriptors().get(pack));
+                }
+
+                @Override
+                public Optional<PackDescriptor> find(PackIdentifier pack) {
+                    return packs.descriptors().find(pack).map(PreSchemaTwo.this::withoutAbsent);
+                }
+
+                @Override
+                public void save(PackIdentifier pack, PackDescriptor descriptor) {
+                    throw new UnsupportedOperationException("the impact check reads packs and writes none");
+                }
+            };
+            PackArtifactRepository artifacts =
+                    pack -> withoutAbsent(packs.artifacts().compositionFacts(pack));
+            return new StagedPackViews.View(catalog, descriptors, artifacts);
+        }
+
+        /**
+         * A readable pack's facts without what points into an absent pack: each reference, typed edge and substep
+         * delegation qualified with the name of a pre-2.0 pack ({@code <name>::...}). Keyed on the target pack, not on a
+         * refusal code: whatever rule would have judged it (a missing pack, a missing artifact, an unresolved endpoint
+         * or delegation), its only cause is the absence. A reference into a readable pack is kept and judged as usual.
+         */
+        private PackCompositionFacts withoutAbsent(PackCompositionFacts facts) {
+            if (absentNames.isEmpty()) {
+                return facts;
+            }
+            List<String> references = facts.references().stream()
+                    .filter(written -> !intoAbsent(written))
+                    .toList();
+            List<Relationship> edges = facts.edges().stream()
+                    .filter(edge -> !intoAbsent(edge.fromReference()) && !intoAbsent(edge.toReference()))
+                    .toList();
+            List<SubstepDelegationRule.QualifiedCandidate> delegations = facts.delegations().stream()
+                    .filter(candidate -> !intoAbsent(candidate.reference()))
+                    .toList();
+            if (references.size() == facts.references().size()
+                    && edges.size() == facts.edges().size()
+                    && delegations.size() == facts.delegations().size()) {
+                return facts;
+            }
+            return new PackCompositionFacts(
+                    facts.changed(),
+                    facts.held(),
+                    facts.declared(),
+                    references,
+                    facts.policy(),
+                    facts.presets(),
+                    edges,
+                    facts.prompts(),
+                    facts.terms(),
+                    delegations,
+                    facts.facets(),
+                    facts.conditions(),
+                    facts.enforcement());
+        }
+
+        private boolean intoAbsent(String written) {
+            try {
+                return intoAbsent(PackQualifiedReference.parse(written));
+            } catch (IllegalArgumentException malformed) {
+                return false; // a malformed reference is its own fault, judged as usual
+            }
+        }
+
+        private boolean intoAbsent(PackQualifiedReference reference) {
+            return reference.packName().filter(absentNames::contains).isPresent();
+        }
+
+        private PackDescriptor withoutAbsent(PackDescriptor descriptor) {
+            List<PackDependency> dependencies = descriptor.dependencies().stream()
+                    .filter(dependency -> !absentByPackId.containsKey(dependency.packId()))
+                    .toList();
+            Optional<String> parent = descriptor.parentPack().filter(id -> !absentByPackId.containsKey(id));
+            if (dependencies.size() == descriptor.dependencies().size() && parent.equals(descriptor.parentPack())) {
+                return descriptor;
+            }
+            return new PackDescriptor(
+                    descriptor.packId(),
+                    descriptor.packVersion(),
+                    parent,
+                    descriptor.name(),
+                    descriptor.label(),
+                    descriptor.requiresCore(),
+                    descriptor.paths(),
+                    dependencies,
+                    descriptor.overrides(),
+                    descriptor.schemaVersion(),
+                    descriptor.fallbackProfile());
+        }
     }
 
     /**
@@ -321,14 +515,16 @@ public final class ClosureImpactCheck implements ImpactCheck {
      * The answer once the closures are judged: the faults, or else the activations' gate and the notices. A registration
      * and a write to one stored pack name the activations alike (ADR-0093): the notices are judged by one rule.
      */
-    private Impact concluded(ClosureRoots.Found found, Judged judged) {
+    private Impact concluded(ClosureRoots.Found found, Judged judged, List<String> awaiting) {
         if (!judged.faults().isEmpty()) {
             return new Impact(judged.faults().verdict(), Notices.NONE);
         }
         ActivationImpact.ClosureChanges joined =
                 roots -> found.holding().apply(roots).map(judged.changes()::get);
         activations.requireComposable(joined);
-        return new Impact(ClosureVerdict.PASSING, judged.diff().notices(activations.activationsAffected(joined)));
+        return new Impact(
+                ClosureVerdict.PASSING,
+                judged.diff().notices(activations.activationsAffected(joined)).awaitingUpgrade(awaiting));
     }
 
     /**

@@ -121,8 +121,8 @@ class ReportWriterTest {
                 .containsExactly("tool", "inputs", "checks", "packs", "skipped", "problems", "summary");
         assertThat(tree.get("checks")).isEqualTo(JSON.readTree("[\"PACK\"]"));
         assertThat(tree.get("packs"))
-                .isEqualTo(JSON.readTree("[{\"name\":\"built-in\",\"level\":\"built-in\",\"path\":"
-                        + JSON.writeValueAsString(builtIn.toString()) + "}]"));
+                .isEqualTo(JSON.readTree(
+                        "[{\"name\":\"built-in\",\"path\":" + JSON.writeValueAsString(builtIn.toString()) + "}]"));
         assertThat(tree.get("skipped"))
                 .isEqualTo(JSON.readTree("[{\"check\":\"CLOSURE\",\"reason\":"
                         + JSON.writeValueAsString(verdict.skipped().getFirst().reason()) + "}]"));

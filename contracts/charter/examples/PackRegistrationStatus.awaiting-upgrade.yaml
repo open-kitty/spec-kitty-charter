@@ -1,0 +1,46 @@
+summary: >-
+  The upgrade to descriptor 2.0 (ADR-0095): the pack's 2.0 release replaced its pre-2.0 descriptor, and the pre-2.0
+  packs still stored, whose closures the write could not be judged for, are named in packsAwaitingUpgrade. Each is
+  registered next at its 2.0 release, dependencies first.
+value:
+  registrationId: 01M6TQ62HXYF362GAFS2BZ3PGF
+  state: succeeded
+  packId: acme-review-pack
+  acceptedAt: '2026-11-07T10:00:00Z'
+  finishedAt: '2026-11-07T10:00:02Z'
+  result:
+    packId: acme-review-pack
+    descriptorPackId: 01M4P01D5TWB5FKZGNNQG3943R
+    name: acme-review-pack
+    version: 1.1.0
+    previousVersion: 1.0.0
+    previousRevision: 'sha256:1111111111111111111111111111111111111111111111111111111111111111'
+    previousRegistrationState: registered
+    revision: 'sha256:0000000000000000000000000000000000000000000000000000000000000000'
+    registrationState: registered
+    registeredRevision: 'sha256:0000000000000000000000000000000000000000000000000000000000000000'
+    outcome: replaced
+    notices:
+      floorAdded: []
+      floorRemoved: []
+      locksAdded: []
+      locksRemoved: []
+      packsAwaitingUpgrade:
+        - acme-docs-pack
+        - acme-team-pack
+    diagnostics: []
+    _links:
+      self:
+        href: /api/v1/packs/acme-review-pack
+      artifacts:
+        href: /api/v1/packs/acme-review-pack/artifacts{?kind}
+        templated: true
+      doc:
+        href: /api/v1/packs/acme-review-pack/doc
+      presets:
+        href: /api/v1/packs/acme-review-pack/presets
+  _links:
+    self:
+      href: /api/v1/pack-registrations/01M6TQ62HXYF362GAFS2BZ3PGF
+    pack:
+      href: /api/v1/packs/acme-review-pack

@@ -10,7 +10,6 @@ import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -32,9 +31,9 @@ class EffectiveRoutingCatalogReadsTest {
     private static final PackIdentifier ORG_BASE = new PackIdentifier("org-base");
     private static final Scope SCOPE = new Scope("a-1", "sha256:rev", "sha256:closure", FINGERPRINT);
     private static final String ETAG = "sha256:" + "e".repeat(64);
-    private static final Held COST_LED = new Held("cost-led", ORG_BASE, PackLevel.ORG, "open");
-    private static final Held DEFAULT = new Held("default", ORG_BASE, PackLevel.ORG, "open");
-    private static final Held TRIAGE = new Held("triage", CORE, PackLevel.BUILT_IN, "open");
+    private static final Held COST_LED = new Held("cost-led", ORG_BASE, "open");
+    private static final Held DEFAULT = new Held("default", ORG_BASE, "open");
+    private static final Held TRIAGE = new Held("triage", CORE, "open");
 
     private final List<String> asked = new ArrayList<>();
 
@@ -265,7 +264,7 @@ class EffectiveRoutingCatalogReadsTest {
 
     @Test
     void aWinnerItsPacksListDoesNotHoldIsStaleInput() {
-        Held gone = new Held("gone", CORE, PackLevel.BUILT_IN, "open");
+        Held gone = new Held("gone", CORE, "open");
         EffectiveRoutingCatalogReads reads = new EffectiveRoutingCatalogReads(
                 activation(false, List.of(TRIAGE, gone)), catalogs(false), packs(null));
 

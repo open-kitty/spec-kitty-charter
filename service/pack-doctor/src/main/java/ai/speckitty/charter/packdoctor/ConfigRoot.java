@@ -8,12 +8,11 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Stream;
 
 /**
  * The packs of a config root, laid out as the service's {@code charter.config-root} is (#478, T015): one directory per
- * pack under {@code <root>/packs/}, each at the level its {@code pack.yaml} declares. The entries are the ones the
+ * pack under {@code <root>/packs/}, each under its directory's name. The entries are the ones the
  * service's listing can serve, by the one rule both share ({@link PackEntryNames#canBeAPack}).
  */
 final class ConfigRoot {
@@ -46,8 +45,7 @@ final class ConfigRoot {
 
     /**
      * The packs of a config root: the entries directly under {@code root/packs} that can be packs (not hidden, not an
-     * aside copy) and are directories, in name order, each named by its entry and with no configured level, so the level
-     * its {@code pack.yaml} declares applies. A link to a directory is a pack (#174); a plain file is not; a link that
+     * aside copy) and are directories, in name order, each named by its entry. A link to a directory is a pack (#174); a plain file is not; a link that
      * resolves to nothing or to a file is listed as a stray link, never dropped.
      *
      * @param root the config root
@@ -69,7 +67,7 @@ final class ConfigRoot {
         List<Path> strayLinks = new ArrayList<>();
         for (Path entry : entries) {
             if (Files.isDirectory(entry)) {
-                roots.add(new PackRoot(nameOf(entry), Optional.empty(), entry.toString()));
+                roots.add(new PackRoot(nameOf(entry), entry.toString()));
             } else if (Files.isSymbolicLink(entry)) {
                 strayLinks.add(entry);
             }

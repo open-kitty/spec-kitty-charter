@@ -4,8 +4,8 @@ description: >-
   in force as it is stored, and every slot it declares, in declaration order, each with the fragments of the step
   enhancements in force that fill it and where each came from. The charter serves it and does not render: a renderer
   replaces each slot's marker pair with its fragments, one blank line between them, and a slot with no fragment leaves
-  nothing, not even the markers; a slot that still holds legacy text keeps that text, and its fragments follow it
-  (OD-8).
+  nothing, not even the markers. A slot never holds text: the load refuses one that does (prompt_slot_not_empty,
+  ADR-0095).
 
   _links holds self, this read; effective-artifact, the read of the step under the activation
   (getEffectiveMissionStep); and effective-context, the action context of the same action (getEffectiveActionContext).
@@ -19,7 +19,6 @@ required:
 - action
 - prompt
 - slots
-- diagnostics
 - _links
 properties:
   activationId:
@@ -44,11 +43,11 @@ properties:
     allOf:
     - $ref: Sha256Digest.yaml
     description: >-
-      The charter-closure/v1 digest of the packs of the activation's closure alone, taken in the same consistent read
+      The charter-closure/v2 digest of the packs of the activation's closure alone, taken in the same consistent read
       as the answer, as on the other effective reads; it digests every loaded file of those packs, step prompts and
       prompt fragments included. With revision, it ties the answer to both the document and the packs of its closure.
     x-derived:
-      rule: sha256 of "charter-closure/v1", the configured id and level of each pack of the activation's closure, and
+      rule: sha256 of "charter-closure/v2", the configured id of each pack of the activation's closure, and
         those packs' files; the packs outside the closure are not read into it.
       inputs:
       - schemas/ActivationConfig.yaml
@@ -100,18 +99,6 @@ properties:
     description: Every slot the prompt declares, in declaration order, filled or not; empty when it declares none.
     x-derived:
       rule: The slot declarations of the prompt in force, each with the fragments in force that name it.
-      inputs:
-      - schemas/ActivationConfig.yaml
-  diagnostics:
-    type: array
-    items:
-      $ref: Diagnostic.yaml
-    description: >-
-      A prompt_slot_not_empty per declared slot that still holds legacy text under an unversioned pack descriptor (OD-7),
-      in declaration order, naming the prompt file and the slot; empty otherwise. Under descriptor schema_version "1.0"
-      such a slot is refused at load, so it never reaches the read.
-    x-derived:
-      rule: One prompt_slot_not_empty per declared slot of the prompt in force that holds text.
       inputs:
       - schemas/ActivationConfig.yaml
   _links:

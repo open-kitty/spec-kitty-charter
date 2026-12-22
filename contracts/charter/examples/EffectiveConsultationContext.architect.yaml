@@ -14,7 +14,6 @@ value:
   agentProfile:
     artifactId: architect-alphonso
     packId: team
-    level: org
     state: active
     reason: selected
     _links:
@@ -24,7 +23,6 @@ value:
     - kind: directive
       artifactId: DECISION_RECORDS
       packId: team
-      level: org
       state: active
       required: false
       policy: open
@@ -39,7 +37,6 @@ value:
     - kind: directive
       artifactId: JAVA_STYLE
       packId: team
-      level: org
       state: active
       required: false
       policy: open
@@ -63,7 +60,6 @@ value:
     - kind: styleguide
       artifactId: adr-style
       packId: team
-      level: org
       state: active
       required: false
       policy: open

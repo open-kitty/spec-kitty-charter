@@ -2,7 +2,6 @@ package ai.speckitty.charter.profiles.application;
 
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.profiles.domain.AgentProfile;
@@ -113,7 +112,6 @@ public record EffectiveProfileRead(
      *
      * @param urn the artifact; for a governance entry that lists a term, the term's address, with its context's facts
      * @param pack the configured identifier of the pack that holds the version in force
-     * @param level that pack's level
      * @param state in force ({@code active}), out of force ({@code inactive}) or denied ({@code excluded}), in the
      *     contract's spelling
      * @param required whether a governing preset requires it or a pack locks it
@@ -134,7 +132,6 @@ public record EffectiveProfileRead(
     public record Facts(
             Urn urn,
             PackIdentifier pack,
-            PackLevel level,
             String state,
             boolean required,
             String policy,
@@ -150,7 +147,6 @@ public record EffectiveProfileRead(
          *
          * @param urn the artifact
          * @param pack the holding pack
-         * @param level its level
          * @param state the state
          * @param required whether it is required or locked
          * @param policy the mutability level
@@ -164,7 +160,6 @@ public record EffectiveProfileRead(
         public Facts {
             Objects.requireNonNull(urn, "urn");
             Objects.requireNonNull(pack, "pack");
-            Objects.requireNonNull(level, "level");
             Objects.requireNonNull(state, "state");
             Objects.requireNonNull(policy, "policy");
             Objects.requireNonNull(reason, "reason");
@@ -187,7 +182,6 @@ public record EffectiveProfileRead(
             return new Facts(
                     other,
                     pack,
-                    level,
                     state,
                     required,
                     policy,

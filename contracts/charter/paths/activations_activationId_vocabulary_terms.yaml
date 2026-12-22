@@ -9,10 +9,10 @@ get:
   description: >-
     The vocabulary in force under an activation (#106, FR-014 and FR-015; ADR-0076 decisions 1 to 5 and 8): every term
     the winning copy of a glossary context in force holds. A context is in force when its effective state is active;
-    one out of force (state inactive or excluded, for a reason such as deactivated or not_selected) gives no term. A context overrides across levels whole, so
+    one out of force (state inactive or excluded, for a reason such as deactivated or not_selected) gives no term. A context is replaced whole, so
     a term only a copy the winner replaced holds is not listed, and nothing is merged per term. Two contexts that define
     one name give two terms. Every term of a context in force is listed whatever its status, and each carries it: a
-    client filters by status. Each term names the pack and level of its context's winning copy.
+    client filters by status. Each term names the pack of its context's winning copy.
 
     The terms are ordered by context id, then by term id, each in Unicode code point order (case-sensitive, no
     locale). An activation with no glossary context in force answers 200 with an empty terms list.
@@ -22,7 +22,7 @@ get:
 
     The order of the refusals, each judged before any If-None-Match: an unknown activation is a 404
     activation_not_found, the only reason this read answers 404. A pack of the closure that is no longer configured, a
-    closure that cannot compose or merge (two packs of one level holding one context id are pack_sibling_conflict),
+    closure that cannot compose or merge (two packs neither of which builds on the other holding one context id are pack_sibling_conflict),
     and a winner's pack that cannot be read are 500, with their code; stale_input and internal_error may be retried.
     The answer is never partial: the contexts in force and their copies are read against one source fingerprint, which
     the answer carries, each winning pack once, and inputs that change between the two are stale_input.

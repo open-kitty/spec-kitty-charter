@@ -31,6 +31,7 @@ Feature: A deny entry on a required artifact is accepted when an active override
   Background:
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -403,6 +404,7 @@ Feature: A deny entry on a required artifact is accepted when an active override
     document is stored (201).
     Given the built-in pack "core" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -451,6 +453,7 @@ Feature: A deny entry on a required artifact is accepted when an active override
       """
     And the project pack "proj" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null

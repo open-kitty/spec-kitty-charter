@@ -24,12 +24,11 @@ import java.util.stream.Stream;
  * closure form) whose mission type the predicate holds in force: a step is the one node with a defined state that is no
  * artifact of an activatable kind (decision {@code 01M7037ZNKJ6JTRKGD7G695ZV1}). The layer overrides follow the same
  * nodes. Every list has an order of its own, so no answer depends on the order of the closure, the iteration or the
- * writing of an edge: nodes by URN; edges by (source, relation, target); overrides by (artifact, losing level, losing
- * pack).
+ * writing of an edge: nodes by URN; edges by (source, relation, target); overrides by (artifact, replaced pack).
  *
  * @param nodes the nodes, in URN order
  * @param edges the edges among the nodes, each once, in (source, relation, target) order
- * @param layerOverrides one record per losing version of a node, in (artifact, losing level, losing pack) order
+ * @param layerOverrides one record per losing version of a node, in (artifact, replaced pack) order
  */
 public record GraphProjection(List<Urn> nodes, List<Edge> edges, List<LayerOverride> layerOverrides) {
 
@@ -38,7 +37,6 @@ public record GraphProjection(List<Urn> nodes, List<Edge> edges, List<LayerOverr
             .thenComparing(Edge::target);
 
     private static final Comparator<LayerOverride> OVERRIDE_ORDER = Comparator.comparing(LayerOverride::urn)
-            .thenComparing(replaced -> replaced.loser().level())
             .thenComparing(replaced -> replaced.loser().packId().value());
 
     /**

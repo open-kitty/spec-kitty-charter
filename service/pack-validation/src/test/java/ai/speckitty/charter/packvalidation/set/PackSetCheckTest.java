@@ -914,6 +914,7 @@ class PackSetCheckTest {
             Path beta = dir.resolve("beta");
             Path alpha = dir.resolve("alpha");
             write(beta.resolve("pack.yaml"), """
+                    schema_version: "2.0"
                     pack_id: 01M4P01D5TWB5FKZGNNQG3943S
                     pack_version: 1.0.0
                     parent_pack: null
@@ -923,6 +924,7 @@ class PackSetCheckTest {
             write(beta.resolve("directives/SHARE.directive.yaml"), directive("SHARE"));
             write(beta.resolve("drg/fragment.yaml"), FRAGMENT);
             write(alpha.resolve("pack.yaml"), """
+                    schema_version: "2.0"
                     pack_id: 01M4P01D5TWB5FKZGNNQG3943R
                     pack_version: 1.0.0
                     parent_pack: null

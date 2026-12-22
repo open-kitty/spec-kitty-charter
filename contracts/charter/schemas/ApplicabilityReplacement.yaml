@@ -1,8 +1,8 @@
 title: ApplicabilityReplacement
 description: >-
   The overrider that replaces an item in the environment of the read (L22): an artifact in force that writes
-  conditions, overrides the item and is applicable there. The first such overrider, by the level of its winning pack and
-  then by URN (#439).
+  conditions, overrides the item and is applicable there. The first such overrider in the ruled order: an overrider
+  whose winning pack another's builds on comes first, then the URN (DC-14, amending #439).
 type: object
 additionalProperties: false
 required: [kind, artifactId]

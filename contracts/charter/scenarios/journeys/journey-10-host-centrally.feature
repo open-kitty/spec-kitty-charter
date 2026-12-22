@@ -33,6 +33,7 @@ Feature: Journey 10 — a team lead hosts the charter service centrally
     the same service (ADR-0034), so the scenario holds for either option.
     Given the org pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
       pack_version: 1.0.0
       parent_pack: null

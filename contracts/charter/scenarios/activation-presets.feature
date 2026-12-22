@@ -24,6 +24,7 @@ Feature: Applying a preset to an activation
   Background:
     Given the org pack "shared" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -48,6 +49,7 @@ Feature: Applying a preset to an activation
       """
     And the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: 01M4P01D5TWB5FKZGNNQG3943S
@@ -175,6 +177,7 @@ Feature: Applying a preset to an activation
       """
     And the org pack "other" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
@@ -638,6 +641,7 @@ Feature: Applying a preset to an activation
     report it as an artifact no pack holds. The write asserts the selection only, not that the enhancement is in force.
     Given the org pack "plan-base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -677,6 +681,7 @@ Feature: Applying a preset to an activation
       """
     And the org pack "plan-enhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null

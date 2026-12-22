@@ -11,7 +11,7 @@ get:
   description: >-
     One term of a glossary context under an activation (#106, FR-011; ADR-0074 decisions 11 and 12, research R5 and
     R7): the term as the winning copy of its context declares it, with the facts the activation gives that context
-    (the pack and level that hold it, and its state, reason, policy and required). A term has no state of its own: it
+    (the pack that holds it, and its state, reason, policy and required). A term has no state of its own: it
     is in force exactly when its context's winning copy is in force and holds it, so the term carries its context's
     state and reason, never one of its own. kind is glossary and artifactId the context's id, the artifact the facts
     are of. A term the winning copy does not hold is not answered, whatever a copy that copy replaced holds: a context

@@ -38,7 +38,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 class NotHeldValidateTest {
 
     private static final String DESCRIPTOR =
-            "pack_id: 01ARWG13C000000000000000FG\npack_version: 1.0.0\nname: qa\npack_level: org\n";
+            "schema_version: \"2.0\"\npack_id: 01ARWG13C000000000000000FG\npack_version: 1.0.0\nname: qa\npack_level: org\n";
 
     private static final String PACK_YAML = "pack.yaml";
 

@@ -85,15 +85,12 @@ public record PromptFacts(
      * One slot a step prompt declares.
      *
      * @param id the slot's id
-     * @param holdsText whether text lies between its markers (a legacy slot; the load rule warns or refuses by the
-     *     pack's schema version)
      */
-    public record DeclaredSlot(SlotId id, boolean holdsText) {
+    public record DeclaredSlot(SlotId id) {
         /**
          * Checks the id.
          *
          * @param id the slot's id
-         * @param holdsText whether it holds text
          */
         public DeclaredSlot {
             Objects.requireNonNull(id, "id");
@@ -202,9 +199,7 @@ public record PromptFacts(
     }
 
     private static List<DeclaredSlot> declaredSlots(PromptSlots.Parse parse) {
-        return parse.slots().stream()
-                .map(slot -> new DeclaredSlot(slot.id(), !slot.empty()))
-                .toList();
+        return parse.slots().stream().map(slot -> new DeclaredSlot(slot.id())).toList();
     }
 
     private static List<Fill> fillsOf(

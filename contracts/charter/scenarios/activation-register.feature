@@ -13,6 +13,7 @@ Feature: The activation register and the packs an activation builds on
   Background:
     Given the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -259,6 +260,7 @@ Feature: The activation register and the packs an activation builds on
     item CHILD_ONLY is required and cannot be denied; the parent's losing copy requires nothing, so PARENT_ONLY can.
     Given the org pack "zzz-parent" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
@@ -284,6 +286,7 @@ Feature: The activation register and the packs an activation builds on
       """
     And the org pack "aaa-child" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943V
       pack_version: 1.0.0
       parent_pack: 01M4P01D5TWB5FKZGNNQG3943T
@@ -379,6 +382,7 @@ Feature: The activation register and the packs an activation builds on
   Scenario: A policy lock that names a held id only by case refuses the closure
     Given the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -402,6 +406,7 @@ Feature: The activation register and the packs an activation builds on
   Scenario: A policy lock on an id no pack of the closure holds changes no write
     Given the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -688,6 +693,7 @@ Feature: The activation register and the packs an activation builds on
       """
     And the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -763,6 +769,7 @@ Feature: The activation register and the packs an activation builds on
     US2 AS1: alpha depends on beta; gamma is available and unrelated.
     Given the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -774,6 +781,7 @@ Feature: The activation register and the packs an activation builds on
       """
     And the org pack "beta" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -782,6 +790,7 @@ Feature: The activation register and the packs an activation builds on
       """
     And the org pack "gamma" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
@@ -802,6 +811,7 @@ Feature: The activation register and the packs an activation builds on
     US2 AS2: gamma's pack.yaml is not YAML, and the alpha activation's closure does not hold gamma.
     Given the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -813,6 +823,7 @@ Feature: The activation register and the packs an activation builds on
       """
     And the org pack "beta" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -821,6 +832,7 @@ Feature: The activation register and the packs an activation builds on
       """
     And the org pack "gamma" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: [not yaml
       """
     And the project activates the pack "alpha"
@@ -856,6 +868,7 @@ Feature: The activation register and the packs an activation builds on
     closure, the in-force set and the revision as they were.
     Given the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -867,6 +880,7 @@ Feature: The activation register and the packs an activation builds on
       """
     And the org pack "beta" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -886,6 +900,7 @@ Feature: The activation register and the packs an activation builds on
       """
     Given the org pack "gamma" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
@@ -924,6 +939,7 @@ Feature: The activation register and the packs an activation builds on
     US2 AS4: the activation is stored, then alpha's range stops admitting the version beta holds.
     Given the org pack "beta" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.9.0
       parent_pack: null
@@ -932,6 +948,7 @@ Feature: The activation register and the packs an activation builds on
       """
     And the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -944,6 +961,7 @@ Feature: The activation register and the packs an activation builds on
     And the project activates the pack "alpha"
     And the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -963,6 +981,7 @@ Feature: The activation register and the packs an activation builds on
     R7: alpha writes beta-pack::directive:SHARE, but beta is not in alpha's depends_on closure.
     Given the org pack "beta" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -1000,6 +1019,7 @@ Feature: The activation register and the packs an activation builds on
     R4: the dependency is configured, so it is unreadable, not unknown.
     Given the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1011,6 +1031,7 @@ Feature: The activation register and the packs an activation builds on
       """
     And the org pack "beta" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -1027,6 +1048,7 @@ Feature: The activation register and the packs an activation builds on
     R4.
     Given the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1038,6 +1060,7 @@ Feature: The activation register and the packs an activation builds on
       """
     And the org pack "beta" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -1047,6 +1070,7 @@ Feature: The activation register and the packs an activation builds on
     And the project activates the pack "alpha"
     And the org pack "beta" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: [not yaml
       """
     When I GET "/activations/project/packs"
@@ -1064,6 +1088,7 @@ Feature: The activation register and the packs an activation builds on
     US6 AS1 (FR-022, ADR-0063).
     Given the org pack "house" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943V
       pack_version: 1.0.0
       parent_pack: null
@@ -1097,6 +1122,7 @@ Feature: The activation register and the packs an activation builds on
     US6 AS2: the built-in pack holds D1 open; the org pack depending on it locks D1.
     Given the built-in pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943W
       pack_version: 1.0.0
       parent_pack: null
@@ -1120,6 +1146,7 @@ Feature: The activation register and the packs an activation builds on
       """
     And the org pack "house" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943V
       pack_version: 1.0.0
       parent_pack: null
@@ -1149,6 +1176,7 @@ Feature: The activation register and the packs an activation builds on
     Given the project activates the pack "alpha"
     And the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1174,6 +1202,7 @@ Feature: The activation register and the packs an activation builds on
       """
     And the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null

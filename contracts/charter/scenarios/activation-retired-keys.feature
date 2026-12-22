@@ -16,6 +16,7 @@ Feature: An activation document carrying a retired charter key is refused at reg
   Background:
     Given the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null

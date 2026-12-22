@@ -62,7 +62,7 @@ class VerifiedReadDuringSwapTest {
         live = Files.createDirectories(host.resolve(PACK.value()));
         Files.writeString(
                 live.resolve("pack.yaml"),
-                "pack_id: 01M5DEH8ASSETREG1STRAT10N0\npack_version: 0.1.0\nname: pack-a\npack_level: org\n",
+                "schema_version: \"2.0\"\npack_id: 01M5DEH8ASSETREG1STRAT10N0\npack_version: 0.1.0\nname: pack-a\npack_level: org\n",
                 StandardCharsets.UTF_8);
         StorageRootLocations locations = new StorageRootLocations(host);
         YamlSerializationStrategy strategy = new YamlSerializationStrategy();

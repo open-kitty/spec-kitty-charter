@@ -24,10 +24,9 @@ put:
     force, selected or required, and bound to a mission type in force, not denied and not hidden by an override itself
     (applicability plays no part: an inapplicable override stays in force, I-1 D4). An enhancement never satisfies, and a locked artifact is never satisfied by an
     override (operator ruling Q9, research R12); nothing is stored on a refusal (A1: The requirement of a governing
-    preset id is the union, across the levels (built-in, org, project), of the must-have items of the copy in force at
-    each level. Within one level the copy of the pack last in closure order replaces the others, a child pack's copy its
-    parent's, and a replaced copy requires nothing. A deny of an artifact only an earlier level's copy requires, which a
-    later level's copy replaced, is 409 artifact_required naming that earlier level's pack.); the named artifact is
+    preset id is the union of the must-have items of every governing copy of it in the closure (DC-2): a copy that
+    another copy replaces still requires its items, so a deny of an artifact any copy requires is 409 artifact_required
+    naming that copy's pack.); the named artifact is
     judged against that floor whether or not its deny entry is already stored (a second deactivate of a locked artifact
     is 409 artifact_locked, and of a required one whose override was unselected is 409 artifact_required, ADR-0059 D4
     and amendment R6), and removing the satisfying override later (an unselect of it) is not refused: the deny entry is

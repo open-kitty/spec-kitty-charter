@@ -107,8 +107,8 @@ public record EffectiveSkippedReport(
      * The overrides of one locked target that were not applied.
      *
      * @param ref the artifact that stays
-     * @param overriddenBy every artifact in force whose override names it, in the order the resolution gives (the level
-     *     of its winning pack, then its URN; #439); never empty
+     * @param overriddenBy every artifact in force whose override names it, in the order the resolution gives; never
+     *     empty
      */
     public record OverrideNotApplied(ArtifactRef ref, List<ArtifactRef> overriddenBy) {
 
@@ -193,7 +193,7 @@ public record EffectiveSkippedReport(
      *
      * @param ref the hidden artifact
      * @param overriddenBy every artifact in force that overrides it, directly or through a chain, in the order the
-     *     resolution gives (the level of its winning pack, then its URN; #439); never empty
+     *     resolution gives; never empty
      */
     public record Overridden(ArtifactRef ref, List<ArtifactRef> overriddenBy) {
 

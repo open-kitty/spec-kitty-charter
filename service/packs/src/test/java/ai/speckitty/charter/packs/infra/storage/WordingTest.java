@@ -446,13 +446,6 @@ class WordingTest {
     }
 
     @Test
-    void anUnknownPackLevelIsNamedInTheDescriptorStyle() {
-        assertDetail(
-                violation(PACK_YAML, List.of("pack_level"), "enum", null, "galaxy", Map.of()),
-                "pack.yaml of qa declares an unknown pack_level 'galaxy'");
-    }
-
-    @Test
     void anyOtherEnumOrConstIsAnUnsupportedValue() {
         assertDetail(
                 violation(SHARD, List.of("schema_version"), "enum", null, "9", Map.of()),

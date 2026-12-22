@@ -1,8 +1,7 @@
 title: EffectivePromptSlot
 description: >-
   One slot the prompt in force declares, and the fragments of the step enhancements in force that fill it, in order.
-  A slot nothing fills is listed with no fragments. A slot that holds legacy text is listed the same way, with no
-  flag: the prompt read's diagnostics name it.
+  A slot nothing fills is listed with no fragments.
 type: object
 additionalProperties: false
 required:
@@ -22,9 +21,9 @@ properties:
     items:
       $ref: EffectivePromptFragment.yaml
     description: >-
-      The fragments of the step enhancements in force for this step that name the slot, ordered by the level of the
-      enhancing pack (built-in, then org, then project), then its packName, then the enhancement id, each compared by
-      code point (ADR-0066 decision 5); [] when none does. Nothing is merged or de-duplicated (decision 6). An
+      The fragments of the step enhancements in force for this step that name the slot, in the enhancing pack's closure
+      order (dependencies before the packs that build on them, then the pack id), then by enhancement id compared by
+      code point (ADR-0066 decision 5 as DC-11 amends it); [] when none does. Nothing is merged or de-duplicated (decision 6). An
       enhancement that is not in force contributes nothing, and none is pulled into force (decision 4).
     x-derived:
       rule: >-

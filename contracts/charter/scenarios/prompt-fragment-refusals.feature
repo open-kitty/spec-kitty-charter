@@ -19,6 +19,7 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
     Given registration is switched on
     And the archive "base" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -82,6 +83,7 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
       """
     And the archive "enhancer" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -573,6 +575,7 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
   Scenario: A pack with four faulty enhancements is refused with all four faults at once, each at its file
     Given the archive "quad" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -705,6 +708,7 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
   Scenario: A closure holding a pack whose enhancement overrides is unreadable and names the file
     Given the org pack "rbase" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000RB
       pack_version: 1.0.0
       parent_pack: null
@@ -768,6 +772,7 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
       """
     And the org pack "renhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000RE
       pack_version: 1.0.0
       parent_pack: null
@@ -812,6 +817,7 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
   Scenario: A closure holding a pack whose enhancement has two enhances edges is unreadable and names the file
     Given the org pack "rbase" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000RB
       pack_version: 1.0.0
       parent_pack: null
@@ -875,6 +881,7 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
       """
     And the org pack "renhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000RE
       pack_version: 1.0.0
       parent_pack: null
@@ -919,6 +926,7 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
   Scenario: The positive control: the same closure with the valid pack is read
     Given the org pack "rbase" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000RB
       pack_version: 1.0.0
       parent_pack: null
@@ -982,6 +990,7 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
       """
     And the org pack "renhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000RE
       pack_version: 1.0.0
       parent_pack: null
@@ -1023,6 +1032,7 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
   Scenario: An overrides edge from a held step enhancement is refused and nothing is written
     Given the org pack "rbase" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000RB
       pack_version: 1.0.0
       parent_pack: null
@@ -1086,6 +1096,7 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
       """
     And the org pack "renhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000RE
       pack_version: 1.0.0
       parent_pack: null
@@ -1153,6 +1164,7 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
   Scenario: A second enhances edge from a held step enhancement is refused and nothing is written
     Given the org pack "rbase" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000RB
       pack_version: 1.0.0
       parent_pack: null
@@ -1216,6 +1228,7 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
       """
     And the org pack "renhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000RE
       pack_version: 1.0.0
       parent_pack: null
@@ -1286,6 +1299,7 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
   Scenario: The twin: an overrides edge from a directive of the pack is registered
     Given the org pack "rbase" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000RB
       pack_version: 1.0.0
       parent_pack: null
@@ -1349,6 +1363,7 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
       """
     And the org pack "renhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000RE
       pack_version: 1.0.0
       parent_pack: null

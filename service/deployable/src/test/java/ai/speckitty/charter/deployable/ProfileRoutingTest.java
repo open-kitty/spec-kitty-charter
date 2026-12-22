@@ -52,6 +52,7 @@ class ProfileRoutingTest {
         Path created = Files.createTempDirectory("charter-profile-routing");
         root = created;
         write(created, "packs/built-in/pack.yaml", """
+                schema_version: "2.0"
                 pack_id: 01ARWG13C000000000000000FG
                 pack_version: 1.0.0
                 parent_pack: null

@@ -38,7 +38,6 @@ class ModelRecommendationDtosTest {
         assertThat(wire.getTaskType()).isEqualTo("review");
         assertThat(wire.getObjective()).isEqualTo(ModelRecommendation.ObjectiveEnum.BALANCED);
         assertThat(wire.getTierConstraint()).isEqualTo(ModelRecommendation.TierConstraintEnum.MEDIUM);
-        assertThat(wire.getCatalog().getLevel().getValue()).isEqualTo("org");
         ModelRecommendationTier tier = wire.getModelTier();
         assertThat(tier).isNotNull();
         assertThat(tier.getEffective()).isEqualTo(ModelRecommendationTier.EffectiveEnum.PREMIUM);

@@ -18,7 +18,6 @@ files:
   - OfferingPack.yaml
   - OfferingRefusedClosure.yaml
   - PackDoctorReport.yaml
-  - PackLevel.yaml
   - PackQualifiedReference.yaml
   - PackQualifiedReferenceWrite.yaml
   - ReferencedArtifact.yaml

@@ -3,7 +3,6 @@ package ai.speckitty.charter.activations.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -16,7 +15,7 @@ import org.junit.jupiter.api.Test;
 class EffectivePromptTest {
 
     private static final EffectivePrompt.Fragment FRAGMENT =
-            new EffectivePrompt.Fragment("base", "base", PackLevel.ORG, "spdd-plan", "Fill the canvas.\n");
+            new EffectivePrompt.Fragment("base", "base", "spdd-plan", "Fill the canvas.\n");
 
     @Test
     void theAnswerForAStepWithNoPromptHasNoTextNoPackAndNoSlot() {
@@ -48,7 +47,7 @@ class EffectivePromptTest {
     @Test
     void theListsAreCopiesInTheOrderGiven() {
         EffectivePrompt.Fragment second =
-                new EffectivePrompt.Fragment("arch", "architecture-notes", PackLevel.ORG, "arch-plan", "ADR.\n");
+                new EffectivePrompt.Fragment("arch", "architecture-notes", "arch-plan", "ADR.\n");
         List<EffectivePrompt.Fragment> fragments = new ArrayList<>(List.of(FRAGMENT, second));
         EffectivePrompt.Slot slot = new EffectivePrompt.Slot("spdd:reasons-block", fragments);
         List<EffectivePrompt.Slot> slots = new ArrayList<>(List.of(slot));

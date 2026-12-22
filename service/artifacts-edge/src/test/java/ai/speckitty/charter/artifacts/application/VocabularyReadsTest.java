@@ -15,7 +15,6 @@ import ai.speckitty.charter.artifacts.application.ActivationArtifacts.Winners;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -43,9 +42,9 @@ class VocabularyReadsTest {
     private static final PackIdentifier PROJ = new PackIdentifier("proj");
     private static final Scope SCOPE = new Scope("a-1", "sha256:rev", "sha256:closure", FINGERPRINT);
     private static final String ETAG = "sha256:" + "e".repeat(64);
-    private static final Held KITTY_BUILT_IN = new Held("spec-kitty-core", CORE, PackLevel.BUILT_IN, "open");
-    private static final Held KITTY_PROJECT = new Held("spec-kitty-core", PROJ, PackLevel.PROJECT, "open");
-    private static final Held TESTING = new Held("testing", CORE, PackLevel.BUILT_IN, "open");
+    private static final Held KITTY_BUILT_IN = new Held("spec-kitty-core", CORE, "open");
+    private static final Held KITTY_PROJECT = new Held("spec-kitty-core", PROJ, "open");
+    private static final Held TESTING = new Held("testing", CORE, "open");
 
     private static final GlossaryView.Term LANE = term(
             "spec-kitty-core", "lane", "Lane", "active", List.of("track"), List.of("term:spec-kitty-core/mission"));
@@ -136,8 +135,7 @@ class VocabularyReadsTest {
                         List.of(),
                         List.of("feature"),
                         List.of(),
-                        PROJ,
-                        PackLevel.PROJECT));
+                        PROJ));
         assertThat(list.scope()).isEqualTo(SCOPE);
     }
 
@@ -153,7 +151,6 @@ class VocabularyReadsTest {
                         "term:testing/flake",
                         "term:testing/mission");
         assertThat(list.terms().getFirst().packId()).isEqualTo(CORE);
-        assertThat(list.terms().getFirst().level()).isEqualTo(PackLevel.BUILT_IN);
         assertThat(list.terms().getFirst().seeAlso())
                 .as("see_also as written")
                 .containsExactly("term:spec-kitty-core/mission");
@@ -236,7 +233,7 @@ class VocabularyReadsTest {
 
     @Test
     void aWinnerItsPackNoLongerHoldsIsStaleInput() {
-        Held ghost = new Held("ghost", CORE, PackLevel.BUILT_IN, "open");
+        Held ghost = new Held("ghost", CORE, "open");
 
         assertThatThrownBy(() -> inForce(TESTING, ghost).terms("a-1", null))
                 .isInstanceOfSatisfying(
@@ -246,7 +243,7 @@ class VocabularyReadsTest {
 
     @Test
     void aWinningPackThatIsNoLongerConfiguredIsStaleInput() {
-        Held gone = new Held("spec-kitty-core", new PackIdentifier("gone"), PackLevel.ORG, "open");
+        Held gone = new Held("spec-kitty-core", new PackIdentifier("gone"), "open");
 
         assertThatThrownBy(() -> inForce(gone).taboos("a-1", null))
                 .isInstanceOfSatisfying(
