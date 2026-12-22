@@ -85,7 +85,8 @@ public record LifecycleFacts(
 
     /**
      * The facts without what an artifact the write removes contributed: a mission type's, a lifecycle's or a step
-     * enhancement's entries.
+     * enhancement's entries. A per-file write that adds or changes a mission type, lifecycle, guard or step
+     * enhancement, which no route offers today, must rebuild these facts from the staged pack instead.
      *
      * @param artifact the removed artifact
      * @return the facts
