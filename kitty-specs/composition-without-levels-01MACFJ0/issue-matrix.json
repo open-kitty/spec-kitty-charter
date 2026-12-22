@@ -132,6 +132,18 @@
       "verdict": "not-applicable",
       "wp": null
     },
+    "#380": {
+      "evidence_ref": "lane-e 09b158615: existing reference moved or reflowed by WP05; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Refuse an agent-profile `enhances` merge that drops fields (effective profile resolution)",
+      "verdict": "not-applicable",
+      "wp": "WP05"
+    },
     "#439": {
       "evidence_ref": "Closed; cited in CHANGELOG history only",
       "fr": null,
