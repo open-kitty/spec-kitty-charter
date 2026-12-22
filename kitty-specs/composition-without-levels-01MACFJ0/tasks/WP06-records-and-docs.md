@@ -1,7 +1,8 @@
 ---
 work_package_id: WP06
 title: 'Records and docs: ADR-0095, supersessions, rules, glossary, changelog, S4 and Core drafts'
-dependencies: [WP05]
+dependencies:
+- WP05
 requirement_refs:
 - FR-016
 - FR-017
@@ -9,21 +10,23 @@ requirement_refs:
 - FR-013
 planning_base_branch: feat/keystone-s2-levels-out
 merge_target_branch: feat/keystone-s2-levels-out
-branch_strategy: Planning artifacts for this mission were generated on kitty/mission-composition-without-levels-01MACFJ0, which targets feat/keystone-s2-levels-out. Completed changes merge back into feat/keystone-s2-levels-out unless the human explicitly redirects the landing branch.
+branch_strategy: Planning artifacts for this mission were generated on feat/keystone-s2-levels-out. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/keystone-s2-levels-out unless the human explicitly redirects the landing branch.
 subtasks:
 - T036
 - T037
 - T038
 - T039
 phase: Phase 6 - Records
-agent: claude
 history:
 - at: '2026-12-22T00:00:00Z'
   actor: system
   action: Prompt generated via /spec-kitty.tasks
 agent_profile: architect-alphonso
 authoritative_surface: docs/
-execution_mode: planning_artifact
+create_intent:
+- docs/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override.md
+- docs/changelog/2026-12-22-composition-without-levels.md
+execution_mode: code_change
 model: ''
 owned_files:
 - docs/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override.md
@@ -36,12 +39,10 @@ owned_files:
 - docs/development/http-status-codes.md
 - docs/api/service-contract.md
 - docs/plans/engineering-notes/keystone-architectural-coherence-2026-12-20.md
-create_intent:
-- docs/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override.md
-- docs/changelog/2026-12-22-composition-without-levels.md
 role: architect
 tags: []
 task_type: implement
+tracker_refs: []
 ---
 
 # Work Package Prompt: WP06 - Records and docs: ADR-0095, supersessions, rules, glossary, changelog, S4 and Core drafts

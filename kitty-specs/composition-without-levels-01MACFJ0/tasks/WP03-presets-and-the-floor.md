@@ -1,7 +1,8 @@
 ---
 work_package_id: WP03
 title: 'Presets and the floor: dependency winner with a preset entry, the closure-wide union, the closure tag'
-dependencies: [WP02]
+dependencies:
+- WP02
 requirement_refs:
 - FR-011
 - FR-012
@@ -9,20 +10,21 @@ requirement_refs:
 - FR-026
 planning_base_branch: feat/keystone-s2-levels-out
 merge_target_branch: feat/keystone-s2-levels-out
-branch_strategy: Planning artifacts for this mission were generated on kitty/mission-composition-without-levels-01MACFJ0, which targets feat/keystone-s2-levels-out. Completed changes merge back into feat/keystone-s2-levels-out unless the human explicitly redirects the landing branch.
+branch_strategy: Planning artifacts for this mission were generated on feat/keystone-s2-levels-out. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/keystone-s2-levels-out unless the human explicitly redirects the landing branch.
 subtasks:
 - T013
 - T014
 - T015
 - T016
 phase: Phase 2 - Composition
-agent: claude
 history:
 - at: '2026-12-22T00:00:00Z'
   actor: system
   action: Prompt generated via /spec-kitty.tasks
 agent_profile: java-jenny
 authoritative_surface: service/packs/src/main/java/ai/speckitty/charter/packs/application/
+create_intent:
+- service/packs/src/test/java/ai/speckitty/charter/packs/application/PresetWithoutLevelsTest.java
 execution_mode: code_change
 model: ''
 owned_files:
@@ -33,11 +35,10 @@ owned_files:
 - service/activations/src/main/java/ai/speckitty/charter/activations/domain/PresetRules.java
 - service/packs/src/test/java/ai/speckitty/charter/packs/domain/RequiredFloorTest.java
 - service/packs/src/test/java/ai/speckitty/charter/packs/application/PresetWithoutLevelsTest.java
-create_intent:
-- service/packs/src/test/java/ai/speckitty/charter/packs/application/PresetWithoutLevelsTest.java
 role: implementer
 tags: []
 task_type: implement
+tracker_refs: []
 ---
 
 # Work Package Prompt: WP03 - Presets and the floor: dependency winner with a preset entry, the closure-wide union, the closure tag

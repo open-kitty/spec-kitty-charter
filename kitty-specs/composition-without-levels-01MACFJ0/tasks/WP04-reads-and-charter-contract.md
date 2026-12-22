@@ -1,7 +1,8 @@
 ---
 work_package_id: WP04
 title: 'Reads and the charter contract: no PackLevel, the label on OfferingPack, the deciding overrider order'
-dependencies: [WP02]
+dependencies:
+- WP02
 requirement_refs:
 - FR-008
 - FR-010
@@ -9,7 +10,7 @@ requirement_refs:
 - FR-020
 planning_base_branch: feat/keystone-s2-levels-out
 merge_target_branch: feat/keystone-s2-levels-out
-branch_strategy: Planning artifacts for this mission were generated on kitty/mission-composition-without-levels-01MACFJ0, which targets feat/keystone-s2-levels-out. Completed changes merge back into feat/keystone-s2-levels-out unless the human explicitly redirects the landing branch.
+branch_strategy: Planning artifacts for this mission were generated on feat/keystone-s2-levels-out. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/keystone-s2-levels-out unless the human explicitly redirects the landing branch.
 subtasks:
 - T017
 - T018
@@ -17,13 +18,14 @@ subtasks:
 - T020
 - T021
 phase: Phase 3 - Contract and reads
-agent: claude
 history:
 - at: '2026-12-22T00:00:00Z'
   actor: system
   action: Prompt generated via /spec-kitty.tasks
 agent_profile: java-jenny
 authoritative_surface: contracts/charter/schemas/
+create_intent:
+- contracts/charter/changes/2026-12-22-composition-without-levels.md
 execution_mode: code_change
 model: ''
 owned_files:
@@ -62,11 +64,10 @@ owned_files:
 - service/profiles-edge/src/main/java/ai/speckitty/charter/profiles/application/EffectiveProfileRead.java
 - service/routing-edge/src/main/java/ai/speckitty/charter/routing/application/ModelRecommendationCatalog.java
 - service/packs/src/main/java/ai/speckitty/charter/packs/application/OfferingReadService.java
-create_intent:
-- contracts/charter/changes/2026-12-22-composition-without-levels.md
 role: implementer
 tags: []
 task_type: implement
+tracker_refs: []
 ---
 
 # Work Package Prompt: WP04 - Reads and the charter contract: no PackLevel, the label on OfferingPack, the deciding overrider order

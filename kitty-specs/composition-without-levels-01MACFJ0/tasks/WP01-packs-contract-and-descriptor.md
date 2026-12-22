@@ -8,7 +8,7 @@ requirement_refs:
 - NFR-005
 planning_base_branch: feat/keystone-s2-levels-out
 merge_target_branch: feat/keystone-s2-levels-out
-branch_strategy: Planning artifacts for this mission were generated on kitty/mission-composition-without-levels-01MACFJ0, which targets feat/keystone-s2-levels-out. Completed changes merge back into feat/keystone-s2-levels-out unless the human explicitly redirects the landing branch.
+branch_strategy: Planning artifacts for this mission were generated on feat/keystone-s2-levels-out. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/keystone-s2-levels-out unless the human explicitly redirects the landing branch.
 subtasks:
 - T001
 - T002
@@ -17,13 +17,15 @@ subtasks:
 - T005
 - T006
 phase: Phase 1 - Contract and descriptor
-agent: claude
 history:
 - at: '2026-12-22T00:00:00Z'
   actor: system
   action: Prompt generated via /spec-kitty.tasks
 agent_profile: java-jenny
 authoritative_surface: contracts/packs/
+create_intent:
+- contracts/packs/schemas/drg-fragment.schema.json
+- scripts/migrate/s2_descriptor_2_0.py
 execution_mode: code_change
 model: ''
 owned_files:
@@ -45,12 +47,10 @@ owned_files:
 - service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/FileSystemPackInspector.java
 - service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/PackFileKind.java
 - scripts/migrate/s2_descriptor_2_0.py
-create_intent:
-- contracts/packs/schemas/drg-fragment.schema.json
-- scripts/migrate/s2_descriptor_2_0.py
 role: implementer
 tags: []
 task_type: implement
+tracker_refs: []
 ---
 
 # Work Package Prompt: WP01 - The packs contract and the descriptor: overrides forms, schema_version 2.0, the pack_level label, drg-fragment

@@ -1,7 +1,8 @@
 ---
 work_package_id: WP02
 title: 'Composition without levels: winner, contests, replacement, settlement and a5'
-dependencies: [WP01]
+dependencies:
+- WP01
 requirement_refs:
 - FR-001
 - FR-002
@@ -16,7 +17,7 @@ requirement_refs:
 - C-006
 planning_base_branch: feat/keystone-s2-levels-out
 merge_target_branch: feat/keystone-s2-levels-out
-branch_strategy: Planning artifacts for this mission were generated on kitty/mission-composition-without-levels-01MACFJ0, which targets feat/keystone-s2-levels-out. Completed changes merge back into feat/keystone-s2-levels-out unless the human explicitly redirects the landing branch.
+branch_strategy: Planning artifacts for this mission were generated on feat/keystone-s2-levels-out. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/keystone-s2-levels-out unless the human explicitly redirects the landing branch.
 subtasks:
 - T007
 - T008
@@ -25,13 +26,14 @@ subtasks:
 - T011
 - T012
 phase: Phase 2 - Composition
-agent: claude
 history:
 - at: '2026-12-22T00:00:00Z'
   actor: system
   action: Prompt generated via /spec-kitty.tasks
 agent_profile: java-jenny
 authoritative_surface: service/packs/src/main/java/ai/speckitty/charter/packs/domain/
+create_intent:
+- service/packs/src/test/java/ai/speckitty/charter/packs/domain/CompositionWithoutLevelsTest.java
 execution_mode: code_change
 model: ''
 owned_files:
@@ -49,11 +51,10 @@ owned_files:
 - service/packs/src/test/java/ai/speckitty/charter/packs/domain/LayerMergeTest.java
 - service/packs/src/test/java/ai/speckitty/charter/packs/domain/PackCompositionResolverTest.java
 - service/packs/src/test/java/ai/speckitty/charter/packs/domain/CompositionWithoutLevelsTest.java
-create_intent:
-- service/packs/src/test/java/ai/speckitty/charter/packs/domain/CompositionWithoutLevelsTest.java
 role: implementer
 tags: []
 task_type: implement
+tracker_refs: []
 ---
 
 # Work Package Prompt: WP02 - Composition without levels: winner, contests, replacement, settlement and a5

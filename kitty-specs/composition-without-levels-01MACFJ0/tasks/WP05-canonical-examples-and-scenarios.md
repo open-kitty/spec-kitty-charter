@@ -1,7 +1,8 @@
 ---
 work_package_id: WP05
-title: 'Canonical examples and contract scenarios'
-dependencies: [WP08]
+title: Canonical examples and contract scenarios
+dependencies:
+- WP08
 requirement_refs:
 - FR-014
 - NFR-001
@@ -14,26 +15,19 @@ requirement_refs:
 - SC-005
 planning_base_branch: feat/keystone-s2-levels-out
 merge_target_branch: feat/keystone-s2-levels-out
-branch_strategy: Planning artifacts for this mission were generated on kitty/mission-composition-without-levels-01MACFJ0, which targets feat/keystone-s2-levels-out. Completed changes merge back into feat/keystone-s2-levels-out unless the human explicitly redirects the landing branch.
+branch_strategy: Planning artifacts for this mission were generated on feat/keystone-s2-levels-out. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/keystone-s2-levels-out unless the human explicitly redirects the landing branch.
 subtasks:
 - T032
 - T033
 - T034
 - T035
 phase: Phase 5 - Examples and scenarios
-agent: claude
 history:
 - at: '2026-12-22T00:00:00Z'
   actor: system
   action: Prompt generated via /spec-kitty.tasks
 agent_profile: java-jenny
 authoritative_surface: contracts/charter/scenarios/
-execution_mode: code_change
-model: ''
-owned_files:
-- contracts/charter/scenarios/**
-- service/packs/src/testFixtures/resources/example-packs/**
-- service/packs/src/testFixtures/resources/planted/s2-*/**
 create_intent:
 - service/packs/src/testFixtures/resources/planted/s2-bare-redefinition/pack.yaml
 - service/packs/src/testFixtures/resources/planted/s2-replacement-not-built-on/pack.yaml
@@ -44,9 +38,16 @@ create_intent:
 - service/packs/src/testFixtures/resources/planted/s2-settlers-disagree/pack.yaml
 - service/packs/src/testFixtures/resources/planted/s2-cycle-beside-contest/pack.yaml
 - service/packs/src/testFixtures/resources/planted/s2-pre-2-0-descriptor/pack.yaml
+execution_mode: code_change
+model: ''
+owned_files:
+- contracts/charter/scenarios/**
+- service/packs/src/testFixtures/resources/example-packs/**
+- service/packs/src/testFixtures/resources/planted/s2-*/**
 role: implementer
 tags: []
 task_type: implement
+tracker_refs: []
 ---
 
 # Work Package Prompt: WP05 - Canonical examples and contract scenarios

@@ -1,26 +1,28 @@
 ---
 work_package_id: WP08
-title: 'Retire the level in tests and assurance machinery (a committed, re-runnable script)'
-dependencies: [WP07]
+title: Retire the level in tests and assurance machinery (a committed, re-runnable script)
+dependencies:
+- WP07
 requirement_refs:
 - FR-027
 - NFR-006
 planning_base_branch: feat/keystone-s2-levels-out
 merge_target_branch: feat/keystone-s2-levels-out
-branch_strategy: Planning artifacts for this mission were generated on kitty/mission-composition-without-levels-01MACFJ0, which targets feat/keystone-s2-levels-out. Completed changes merge back into feat/keystone-s2-levels-out unless the human explicitly redirects the landing branch.
+branch_strategy: Planning artifacts for this mission were generated on feat/keystone-s2-levels-out. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/keystone-s2-levels-out unless the human explicitly redirects the landing branch.
 subtasks:
 - T028
 - T029
 - T030
 - T031
 phase: Phase 4 - Level retirement
-agent: claude
 history:
 - at: '2026-12-22T00:00:00Z'
   actor: system
   action: Prompt generated via /spec-kitty.tasks
 agent_profile: java-jenny
 authoritative_surface: scripts/migrate/
+create_intent:
+- scripts/migrate/s2_retire_pack_level.py
 execution_mode: code_change
 model: ''
 owned_files:
@@ -38,11 +40,10 @@ owned_files:
 - client-java/src/test/java/org/openkitty/charter/client/AdditiveMinorTest.java
 - scripts/ci/generated-client/exercise.py
 - .github/workflows/service.yml
-create_intent:
-- scripts/migrate/s2_retire_pack_level.py
 role: implementer
 tags: []
 task_type: implement
+tracker_refs: []
 ---
 
 # Work Package Prompt: WP08 - Retire the level in tests and assurance machinery (a committed, re-runnable script)
