@@ -366,8 +366,7 @@ public final class Wording {
         return o + ": '" + key + "' does not match its pattern";
     }
 
-    private static String enumDetail(
-            SchemaViolation v, String o, Place place, String key, String value) {
+    private static String enumDetail(SchemaViolation v, String o, Place place, String key, String value) {
         if (place == Place.ITEM_FIELD && EDGES.equals(v.pointer().get(0)) && "relation".equals(key)) {
             return o + ": unknown relation '" + value + "'";
         }

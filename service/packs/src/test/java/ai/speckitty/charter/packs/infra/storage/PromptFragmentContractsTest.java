@@ -196,16 +196,23 @@ class PromptFragmentContractsTest {
                 });
     }
 
+    /** DC-12 (ADR-0095): the descriptor is version 2.0, the empty-slot version; no other version, and none, is read. */
     @Test
-    void descriptor10IsTheEmptySlotVersionAndAnUnversionedDescriptorIsTheLegacyShape() {
-        String bare = "schema_version: \"2.0\"\npack_id: 01ARZ3NDEKTSV4RRFFQ69G5FAV\nname: demo\npack_version: 1.0.0\n";
+    void descriptor20IsTheOnlyVersionAndAnUnversionedDescriptorIsRefused() {
+        // the shape before 2.0, an error fixture (s2-migration: keep)
+        String unversioned = "pack_id: 01ARZ3NDEKTSV4RRFFQ69G5FAV\nname: demo\npack_version: 1.0.0\n";
 
-        assertThat(yaml("pack-descriptor", bare)).isEmpty();
-        assertThat(yaml("pack-descriptor", "schema_version: \"1.0\"\n" + bare)).isEmpty();
-        assertThat(yaml("pack-descriptor", "schema_version: \"1.1\"\n" + bare))
+        assertThat(yaml("pack-descriptor", "schema_version: \"2.0\"\n" + unversioned))
+                .isEmpty();
+        assertThat(yaml("pack-descriptor", unversioned))
                 .singleElement()
-                .satisfies(violation -> assertThat(violation.keyword()).isEqualTo("const"));
-        assertThat(yaml("pack-descriptor", "schema_version: 1.0\n" + bare))
+                .satisfies(violation -> assertThat(violation.keyword()).isEqualTo("required"));
+        for (String other : List.of("\"1.0\"", "\"2.1\"")) {
+            assertThat(yaml("pack-descriptor", "schema_version: " + other + "\n" + unversioned))
+                    .singleElement()
+                    .satisfies(violation -> assertThat(violation.keyword()).isEqualTo("const"));
+        }
+        assertThat(yaml("pack-descriptor", "schema_version: 2.0\n" + unversioned))
                 .extracting(SchemaViolation::keyword)
                 .containsExactlyInAnyOrder("type", "const");
     }

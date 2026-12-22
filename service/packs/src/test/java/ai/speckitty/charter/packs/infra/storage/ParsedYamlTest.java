@@ -31,7 +31,8 @@ class ParsedYamlTest {
     private static final String SHARD = "tactic.graph.yaml";
     private static final String FRAGMENT = "drg/fragment.yaml";
     private static final String HEADER = "schema_version: '1.0'\ngenerated_at: STATIC\n";
-    private static final String DESCRIPTOR = "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\n";
+    private static final String DESCRIPTOR =
+            "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\n";
     private static final String TOO_DEEP = "the document is nested too deeply";
     private static final String NOT_PLAIN = "a value is not a string, a number, a boolean or null";
 
@@ -470,8 +471,8 @@ class ParsedYamlTest {
 
     @Test
     void aBinaryValueInPackYamlIsAParseFailure() {
-        FileRead<PackDescriptor> read =
-                PackDescriptorReader.read("schema_version: \"2.0\"\npack_id: !!binary aGVsbG8=\npack_version: 1.0.0\nname: qa\n");
+        FileRead<PackDescriptor> read = PackDescriptorReader.read(
+                "schema_version: \"2.0\"\npack_id: !!binary aGVsbG8=\npack_version: 1.0.0\nname: qa\n");
         assertThat(Wording.unreadable("qa", (FileRead.Unreadable<PackDescriptor>) read))
                 .singleElement()
                 .satisfies(f -> {

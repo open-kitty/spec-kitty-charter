@@ -251,7 +251,8 @@ class RequirementKindPlantsTest {
             Path directory, String packId, String name, String level, String extra, Map<String, String> files) {
         write(
                 directory.resolve("pack.yaml"),
-                "schema_version: \"2.0\"\npack_id: %s\npack_version: 1.0.0\nname: %s\npack_level: %s\n%s".formatted(packId, name, level, extra));
+                "schema_version: \"2.0\"\npack_id: %s\npack_version: 1.0.0\nname: %s\npack_level: %s\n%s"
+                        .formatted(packId, name, level, extra));
         files.forEach((file, text) -> write(directory.resolve(file), text));
         return directory;
     }

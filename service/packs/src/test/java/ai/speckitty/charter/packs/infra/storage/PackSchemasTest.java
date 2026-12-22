@@ -270,7 +270,8 @@ class PackSchemasTest {
     }
 
     private static Object descriptorNamed(String name) {
-        return Yaml.load("schema_version: \"2.0\"\npack_id: 01ARZ3NDEKTSV4RRFFQ69G5FAV\nname: " + name + "\npack_version: 1.0.0\n");
+        return Yaml.load("schema_version: \"2.0\"\npack_id: 01ARZ3NDEKTSV4RRFFQ69G5FAV\nname: " + name
+                + "\npack_version: 1.0.0\n");
     }
 
     /** Every schema that lets a reference carry a {@code <pack-name>::} qualifier spells it as the Java grammar does. */
@@ -409,16 +410,19 @@ class PackSchemasTest {
                 pack_id: 01ARZ3NDEKTSV4RRFFQ69G5FAV
                 name: demo
                 pack_version: 1.0.0
-                pack_level: galaxy
+                overrides:
+                  - {artifact: 'directive:X', replaces: 01ARZ3NDEKTSV4RRFFQ69G5FAW, version: 1.0.0}
+                  - {artifact: 'directive:Y', member: 01ARZ3NDEKTSV4RRFFQ69G5FAW, version: 1.0.0}
+                pack_level: galaxy-galaxy-galaxy-galaxy-galaxy-galaxy-galaxy-galaxy-galaxy-galaxy
                 """);
         List<SchemaViolation> violations = PackSchemas.bundled().validate("pack-descriptor", "pack.yaml", tree);
         assertThat(violations).hasSize(1);
         SchemaViolation v = violations.get(0);
-        assertThat(v.keyword()).isEqualTo("enum");
+        assertThat(v.keyword()).isEqualTo("maxLength");
         assertThat(v.pointer()).containsExactly("pack_level");
         List<String> carried = new ArrayList<>(v.args().keySet());
         carried.addAll(v.args().values());
-        assertThat(carried).noneMatch(s -> s.contains("does not have a value in the enumeration"));
+        assertThat(carried).noneMatch(s -> s.contains("characters long"));
     }
 
     @Test

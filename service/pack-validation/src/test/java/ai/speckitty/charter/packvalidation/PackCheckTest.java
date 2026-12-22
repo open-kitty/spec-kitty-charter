@@ -56,12 +56,7 @@ class PackCheckTest {
             "drg/fragment.yaml", new RawGraph("drg/fragment.yaml", RawGraph.Shape.FRAGMENT, List.of(), List.of()));
 
     private static final PackDescriptor DESCRIPTOR = new PackDescriptor(
-            "01ARWG13C00000000000001ABC",
-            "1.0.0",
-            Optional.empty(),
-            "qa",
-            Optional.of("org"),
-            Optional.empty());
+            "01ARWG13C00000000000001ABC", "1.0.0", Optional.empty(), "qa", Optional.of("org"), Optional.empty());
 
     private static final List<ClassifiedFile> FILES =
             List.of(new ClassifiedFile(PACK_YAML, Optional.of("pack-descriptor"), Optional.empty()));

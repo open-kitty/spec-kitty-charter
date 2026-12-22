@@ -72,7 +72,12 @@ class OfferingReadServiceTest {
 
     private static PackDescriptor descriptor(String id, Optional<PackLevel> declared) {
         return new PackDescriptor(
-                FixtureUlids.of(id), "1.0." + id.length(), Optional.empty(), id + " pack", declared.map(PackLevel::token), Optional.empty());
+                FixtureUlids.of(id),
+                "1.0." + id.length(),
+                Optional.empty(),
+                id + " pack",
+                declared.map(PackLevel::token),
+                Optional.empty());
     }
 
     private OfferingReadService service(List<ConfiguredPack> packs, ConsistentRead read) {
@@ -694,7 +699,8 @@ class OfferingReadServiceTest {
                             .toList(),
                     member == null
                             ? List.of()
-                            : List.of(new PackOverride.Settlement("directive:DIRECTIVE_009", FixtureUlids.of(member), "1.0.0")));
+                            : List.of(new PackOverride.Settlement(
+                                    "directive:DIRECTIVE_009", FixtureUlids.of(member), "1.0.0")));
         }
 
         @Test

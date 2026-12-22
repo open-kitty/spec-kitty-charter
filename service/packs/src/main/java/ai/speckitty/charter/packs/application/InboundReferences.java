@@ -384,8 +384,8 @@ public final class InboundReferences {
             }
         }
         try {
-            return Optional.of(new Reference(
-                    "overrides:" + artifact, Optional.empty(), PackQualifiedReference.parse(artifact)));
+            return Optional.of(
+                    new Reference("overrides:" + artifact, Optional.empty(), PackQualifiedReference.parse(artifact)));
         } catch (IllegalArgumentException malformed) {
             return Optional
                     .empty(); // an entry that is no reference refers to nothing; the descriptor's own read judges it

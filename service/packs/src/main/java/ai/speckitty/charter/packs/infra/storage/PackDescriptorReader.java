@@ -115,8 +115,8 @@ final class PackDescriptorReader {
                 declared.add(new PackOverride.Replacement(
                         required(entry, "artifact"), required(entry, "replaces"), version));
             } else {
-                declared.add(new PackOverride.Settlement(
-                        required(entry, "artifact"), required(entry, "member"), version));
+                declared.add(
+                        new PackOverride.Settlement(required(entry, "artifact"), required(entry, "member"), version));
             }
         }
         return List.copyOf(declared);

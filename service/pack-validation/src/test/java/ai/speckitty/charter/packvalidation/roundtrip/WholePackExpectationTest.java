@@ -733,11 +733,11 @@ class WholePackExpectationTest {
                     .isEmpty();
             assertThat(expectation.schemaProblems(Set.of("tactic", "procedure", "drg-fragment", "guard"), MODELLED))
                     .containsExactly(
-                            "UNMODELLED_SCHEMA guard: the round trip does not model this file-kinds.yaml schema, and "
-                                    + WholePackExpectation.EXPECTED_RED_RESOURCE
-                                    + " does not list it in kinds with a reason",
                             "UNMODELLED_SCHEMA drg-fragment: the round trip does not model this file-kinds.yaml"
                                     + " schema, and " + WholePackExpectation.EXPECTED_RED_RESOURCE
+                                    + " does not list it in kinds with a reason",
+                            "UNMODELLED_SCHEMA guard: the round trip does not model this file-kinds.yaml schema, and "
+                                    + WholePackExpectation.EXPECTED_RED_RESOURCE
                                     + " does not list it in kinds with a reason");
             assertThat(expectation.schemaProblems(Set.of("tactic", "pack-descriptor"), MODELLED))
                     .containsExactly("STALE_BASELINE kind procedure: not a file-kinds.yaml schema; remove it from "

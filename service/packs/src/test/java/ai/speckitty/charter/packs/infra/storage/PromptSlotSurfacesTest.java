@@ -310,8 +310,7 @@ class PromptSlotSurfacesTest {
     @Test
     @DisplayName("a step of the on-demand list is judged like a step, and a step without a prompt has nothing to judge")
     void onDemandStepsAreJudgedAndAStepWithoutAPromptIsNot() throws IOException {
-        Pack pack =
-                new Pack().stepWithoutPrompt("intake").step("plan", EMPTY).onDemandStep("build", UNPAIRED);
+        Pack pack = new Pack().stepWithoutPrompt("intake").step("plan", EMPTY).onDemandStep("build", UNPAIRED);
 
         assertThat(pack.violations()).singleElement().satisfies(violation -> {
             assertThat(violation.file()).isEqualTo(BUILD_FILE);

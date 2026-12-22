@@ -448,7 +448,8 @@ class DomainRepositoryServiceTest {
     void anInvalidPackYamlIsRefusedUnreadable(@TempDir Path host) throws IOException {
         Path broken = Files.createDirectories(host.resolve("broken"));
         Files.writeString(
-                broken.resolve("pack.yaml"), "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000BR0KEN\npack_version: [unclosed\n");
+                broken.resolve("pack.yaml"),
+                "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000BR0KEN\npack_version: [unclosed\n");
 
         assertUnreadable(overOne("broken", broken), "broken");
     }

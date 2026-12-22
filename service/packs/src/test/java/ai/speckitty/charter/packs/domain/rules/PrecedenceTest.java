@@ -66,7 +66,12 @@ class PrecedenceTest {
         return new FileRead.Read<>(
                 "pack.yaml",
                 new PackDescriptor(
-                        "01ARWG13C00000000000001ABC", "1.0.0", Optional.empty(), "qa", declared.map(PackLevel::token), Optional.empty()));
+                        "01ARWG13C00000000000001ABC",
+                        "1.0.0",
+                        Optional.empty(),
+                        "qa",
+                        declared.map(PackLevel::token),
+                        Optional.empty()));
     }
 
     private static PackContents contents(

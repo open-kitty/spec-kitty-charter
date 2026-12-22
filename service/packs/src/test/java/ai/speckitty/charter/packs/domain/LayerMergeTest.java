@@ -403,7 +403,11 @@ class LayerMergeTest {
             String names = side.equals("x") ? xNames : yNames;
             if (side.equals("x") || !yNames.equals(xNames)) {
                 fixture.distribution(
-                        "dist-" + side, PackLevel.ORG, List.of(new PackOverride.Settlement(key, packId(names), "1.0.0")), "org-x", "org-y");
+                        "dist-" + side,
+                        PackLevel.ORG,
+                        List.of(new PackOverride.Settlement(key, packId(names), "1.0.0")),
+                        "org-x",
+                        "org-y");
             }
         }
         return fixture;

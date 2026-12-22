@@ -94,7 +94,8 @@ class PackCompositionResolverTest {
     private static PackUnderResolution extending(String id, String name, PackLevel level, String parent) {
         return new PackUnderResolution(
                 new ConfiguredPack(registeredIdOf(id), level),
-                new PackDescriptor(id, "1.0.0", Optional.of(parent), name, Optional.of(level.token()), Optional.empty()));
+                new PackDescriptor(
+                        id, "1.0.0", Optional.of(parent), name, Optional.of(level.token()), Optional.empty()));
     }
 
     private static List<String> ids(List<PackUnderResolution> resolved) {
@@ -343,7 +344,8 @@ class PackCompositionResolverTest {
                         Optional.empty(),
                         PackPaths.none(),
                         List.of(),
-                        List.of(new PackOverride.Settlement("directive:DIRECTIVE_009", "01RHZGHT000000000000000000", "1.0.0"))),
+                        List.of(new PackOverride.Settlement(
+                                "directive:DIRECTIVE_009", "01RHZGHT000000000000000000", "1.0.0"))),
                 List.of("directive:DIRECTIVE_009"));
         PackUnderResolution right =
                 refining("01RHZGHT000000000000000000", "right", "1.0.0", PackLevel.ORG, "directive:DIRECTIVE_009");
@@ -773,16 +775,14 @@ class PackCompositionResolverTest {
         private PackUnderResolution withParent(String id, String name, String parent) {
             return new PackUnderResolution(
                     new ConfiguredPack(registeredIdOf(id), PackLevel.ORG),
-                    new PackDescriptor(
-                            id, "1.0.0", Optional.of(parent), name, Optional.of("org"), Optional.empty()));
+                    new PackDescriptor(id, "1.0.0", Optional.of(parent), name, Optional.of("org"), Optional.empty()));
         }
 
         /** A pack configured under one id whose descriptor declares another {@code pack_id}. */
         private PackUnderResolution configuredAs(String configuredId, String packId, String name) {
             return new PackUnderResolution(
                     new ConfiguredPack(registeredIdOf(configuredId), PackLevel.ORG),
-                    new PackDescriptor(
-                            packId, "1.0.0", Optional.empty(), name, Optional.of("org"), Optional.empty()));
+                    new PackDescriptor(packId, "1.0.0", Optional.empty(), name, Optional.of("org"), Optional.empty()));
         }
 
         private Function<String, Optional<PackDescriptor>> byPackId(PackUnderResolution... packs) {

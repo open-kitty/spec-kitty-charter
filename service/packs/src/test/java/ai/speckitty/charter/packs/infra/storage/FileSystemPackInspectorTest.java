@@ -305,7 +305,10 @@ class FileSystemPackInspectorTest {
 
     @Test
     void everyYamlFileIsClassifiedInPathOrderAndAnUnclassifiedOneIsLeftOut(@TempDir Path dir) throws IOException {
-        write(dir, "pack.yaml", "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\n");
+        write(
+                dir,
+                "pack.yaml",
+                "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\n");
         write(dir, "a.graph.yaml", "schema_version: '1.0'\ngenerated_at: S\nnodes: []\nedges: []\n");
         write(dir, "drg/fragment.yaml", "nodes: []\nedges: []\n");
         write(dir, "org-charter.yaml", "schema_version: 2\n");
@@ -333,7 +336,10 @@ class FileSystemPackInspectorTest {
 
     @Test
     void excludedMarkdownIsListedWithItsRuleButNeverReadAndNeverAFinding(@TempDir Path dir) throws IOException {
-        write(dir, "pack.yaml", "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\n");
+        write(
+                dir,
+                "pack.yaml",
+                "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\n");
         // Text no Markdown reader would accept in a pack file: it must never be parsed (#451).
         write(dir, "docs/notes.md", "---\nunclosed: [\n");
         write(dir, "NOTES.MD", "---\nunclosed: [\n");

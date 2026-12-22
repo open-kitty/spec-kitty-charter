@@ -1018,7 +1018,8 @@ class WholePackStoreTest {
     @DisplayName("salvageStored reads the file it listed, so two files declaring one id cannot stand in for each other")
     void salvageStoredReadsEachListedFileEvenWhenTwoDeclareOneId(@TempDir Path host) throws IOException {
         Urn urn = new Urn(NodeKind.DIRECTIVE, "TWIN");
-        String descriptor = "schema_version: \"2.0\"\npack_id: 01M6R0WP14QQQQQQQQQQQQQQQQ\npack_version: 1.0.0\nname: twins\npack_level: org\n";
+        String descriptor =
+                "schema_version: \"2.0\"\npack_id: 01M6R0WP14QQQQQQQQQQQQQQQQ\npack_version: 1.0.0\nname: twins\npack_level: org\n";
         String one = "schema_version: \"1.0\"\nid: TWIN\ntitle: One\nintent: I\nenforcement: required\n";
         String two = one.replace("One", "Two");
         Path onlyOne = host.resolve("one");

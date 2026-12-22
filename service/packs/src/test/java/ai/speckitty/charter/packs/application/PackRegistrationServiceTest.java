@@ -273,20 +273,6 @@ class PackRegistrationServiceTest {
             "# Plan\n\n<!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->\n";
 
     @Test
-    void theWarningsOfTheStagedLoadReachTheOutcomeAsDiagnostics(@TempDir Path host) {
-        Rig rig = new Rig(host);
-
-        RegistrationOutcome outcome =
-                rig.register("pack-x", rig.stage(withPlanPrompt("", LEGACY_PROMPT)), Preconditions.none());
-
-        assertThat(outcome.outcome()).isEqualTo(Outcome.CREATED);
-        assertThat(outcome.diagnostics()).singleElement().satisfies(diagnostic -> {
-            assertThat(diagnostic.code()).isEqualTo(Diagnostic.Code.PROMPT_SLOT_NOT_EMPTY);
-            assertThat(diagnostic.detail()).startsWith(PLAN_PROMPT + ": ").contains("spdd:reasons-block");
-        });
-    }
-
-    @Test
     void aLoadWithNothingToWarnOfLeavesTheDiagnosticsEmpty(@TempDir Path host) {
         Rig rig = new Rig(host);
 
@@ -296,33 +282,22 @@ class PackRegistrationServiceTest {
         assertThat(outcome.diagnostics()).isEmpty();
     }
 
+    /**
+     * ADR-0066 under descriptor 2.0 (ADR-0095): every descriptor that reads is versioned, so text in a slot is
+     * refused. The unversioned twin that registered with a warning is a shape that no longer reads.
+     */
     @Test
-    void aVersionedPackWithTheSameTextIsRefusedAndItsTwinWarnsOnly(@TempDir Path host) {
+    void aPackWithTextInASlotIsRefused(@TempDir Path host) {
         Rig rig = new Rig(host);
-        StagedPack versioned = rig.stage(withPlanPrompt("schema_version: \"1.0\"\n", LEGACY_PROMPT));
+        StagedPack filled = rig.stage(withPlanPrompt("", LEGACY_PROMPT));
 
-        CharterRefusal refused = refusal(() -> rig.register("pack-x", versioned, Preconditions.none()));
+        CharterRefusal refused = refusal(() -> rig.register("pack-x", filled, Preconditions.none()));
 
         assertThat(refused.code()).isEqualTo(RefusalCode.VALIDATION_FAILED);
         assertThat(refused.violations()).singleElement().satisfies(violation -> {
             assertThat(violation.pointer()).isEqualTo(PLAN_PROMPT);
             assertThat(violation.code()).isEqualTo("prompt_slot_not_empty");
         });
-        assertThat(rig.register("pack-x", rig.stage(withPlanPrompt("", LEGACY_PROMPT)), Preconditions.none())
-                        .diagnostics())
-                .hasSize(1);
-    }
-
-    @Test
-    void anUnchangedReSendStillListsTheWarnings(@TempDir Path host) {
-        Rig rig = new Rig(host);
-        Packs pack = withPlanPrompt("", LEGACY_PROMPT);
-        rig.register("pack-x", rig.stage(pack), Preconditions.none());
-
-        RegistrationOutcome again = rig.register("pack-x", rig.stage(pack), Preconditions.none());
-
-        assertThat(again.outcome()).isEqualTo(Outcome.UNCHANGED);
-        assertThat(again.diagnostics()).hasSize(1);
     }
 
     // ---- excluded files are not refused, not held and reported (FR-004, FR-005, FR-021, #451) ---------------------
@@ -1193,8 +1168,8 @@ class PackRegistrationServiceTest {
         }
 
         static String descriptorText(String packId, String name, String version, String level, String extra) {
-            return "schema_version: \"2.0\"\npack_id: " + packId + "\npack_version: " + version + "\nname: " + name + "\npack_level: " + level
-                    + "\n" + extra;
+            return "schema_version: \"2.0\"\npack_id: " + packId + "\npack_version: " + version + "\nname: " + name
+                    + "\npack_level: " + level + "\n" + extra;
         }
 
         static String directiveText(String id, String title) {

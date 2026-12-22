@@ -50,7 +50,8 @@ class StorageRootLocationsTest {
         Files.createDirectories(packs.resolve(name));
         Files.writeString(
                 packs.resolve(name + "/pack.yaml"),
-                "schema_version: \"2.0\"\npack_id: " + PACK_ID + "\npack_version: 1.0.0\nname: " + name + "\npack_level: " + level + "\n");
+                "schema_version: \"2.0\"\npack_id: " + PACK_ID + "\npack_version: 1.0.0\nname: " + name
+                        + "\npack_level: " + level + "\n");
     }
 
     /**
@@ -125,7 +126,8 @@ class StorageRootLocationsTest {
         Files.createDirectories(packs.resolve(name));
         Files.writeString(
                 packs.resolve(name + "/pack.yaml"),
-                "schema_version: \"2.0\"\npack_id: " + ULID + "\npack_version: 1.0.0\nname: " + name + "\npack_level: org\n");
+                "schema_version: \"2.0\"\npack_id: " + ULID + "\npack_version: 1.0.0\nname: " + name
+                        + "\npack_level: org\n");
     }
 
     @Test

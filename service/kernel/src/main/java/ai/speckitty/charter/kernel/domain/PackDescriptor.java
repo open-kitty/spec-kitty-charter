@@ -264,23 +264,21 @@ public record PackDescriptor(
         Set<String> replaced = new HashSet<>();
         Set<String> settled = new HashSet<>();
         for (PackOverride override : overrides) {
-            List<String> key =
-                    switch (override) {
-                        case PackOverride.Replacement r -> List.of("replaces", identity(r.artifact()), r.replaces());
-                        case PackOverride.PresetReplacement p -> List.of("preset", p.preset(), p.replaces());
-                        case PackOverride.Settlement s -> List.of("member", identity(s.artifact()), s.member());
-                    };
+            List<String> key = switch (override) {
+                case PackOverride.Replacement r -> List.of("replaces", identity(r.artifact()), r.replaces());
+                case PackOverride.PresetReplacement p -> List.of("preset", p.preset(), p.replaces());
+                case PackOverride.Settlement s -> List.of("member", identity(s.artifact()), s.member());
+            };
             if (!seen.add(key)) {
                 return Optional.of(describe(override) + " more than once");
             }
-            boolean both =
-                    switch (override) {
-                        case PackOverride.Replacement r ->
-                            replaced.add(identity(r.artifact())) && settled.contains(identity(r.artifact()));
-                        case PackOverride.Settlement s ->
-                            settled.add(identity(s.artifact())) && replaced.contains(identity(s.artifact()));
-                        case PackOverride.PresetReplacement p -> false;
-                    };
+            boolean both = switch (override) {
+                case PackOverride.Replacement r ->
+                    replaced.add(identity(r.artifact())) && settled.contains(identity(r.artifact()));
+                case PackOverride.Settlement s ->
+                    settled.add(identity(s.artifact())) && replaced.contains(identity(s.artifact()));
+                case PackOverride.PresetReplacement p -> false;
+            };
             if (both) {
                 return Optional.of("both replaces and settles the artifact `" + artifactOf(override) + "`");
             }

@@ -607,7 +607,8 @@ class CompositionGoldenTest {
     private static PackUnderResolution extending(String id, String name, PackLevel level, String parent) {
         return new PackUnderResolution(
                 configured(id, level),
-                new PackDescriptor(id, "1.0.0", Optional.of(parent), name, Optional.of(level.token()), Optional.empty()));
+                new PackDescriptor(
+                        id, "1.0.0", Optional.of(parent), name, Optional.of(level.token()), Optional.empty()));
     }
 
     private static PackUnderResolution withParent(String id, String name, String parent) {
@@ -626,8 +627,7 @@ class CompositionGoldenTest {
     private static PackUnderResolution configuredAs(String configuredId, String packId, String name) {
         return new PackUnderResolution(
                 configured(configuredId, PackLevel.ORG),
-                new PackDescriptor(
-                        packId, "1.0.0", Optional.empty(), name, Optional.of("org"), Optional.empty()));
+                new PackDescriptor(packId, "1.0.0", Optional.empty(), name, Optional.of("org"), Optional.empty()));
     }
 
     /** A descriptor {@code pack_id} in the order-keeping fixture encoding ({@link FixtureUlids#ordered}). */

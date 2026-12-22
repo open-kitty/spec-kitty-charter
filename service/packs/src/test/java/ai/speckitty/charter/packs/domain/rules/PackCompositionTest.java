@@ -148,12 +148,10 @@ class PackCompositionTest {
                 Set.of(),
                 List.of());
 
-        assertThat(PackRulesets.content()
-                        .apply(contents(descriptor(), List.of(), marked, List.of(), List.of())))
+        assertThat(PackRulesets.content().apply(contents(descriptor(), List.of(), marked, List.of(), List.of())))
                 .extracting(reason -> reason.detail())
                 .anyMatch(detail -> detail.contains("slot marker"));
-        assertThat(PackRulesets.content()
-                        .apply(contents(descriptor(), List.of(), refused, List.of(), List.of())))
+        assertThat(PackRulesets.content().apply(contents(descriptor(), List.of(), refused, List.of(), List.of())))
                 .noneMatch(reason -> reason.detail().contains("slot marker"));
     }
 
@@ -170,11 +168,9 @@ class PackCompositionTest {
         StepEnhancementFacts held = new StepEnhancementFacts(
                 List.of(), List.of(), Set.of(directory + "brief.prompt-fragment.md"), Set.of(), List.of());
 
-        assertThat(PackRulesets.content()
-                        .apply(contents(descriptor(), List.of(), facts, List.of(), List.of())))
+        assertThat(PackRulesets.content().apply(contents(descriptor(), List.of(), facts, List.of(), List.of())))
                 .isEmpty();
-        assertThat(PackRulesets.content()
-                        .apply(contents(descriptor(), List.of(), held, List.of(), List.of())))
+        assertThat(PackRulesets.content().apply(contents(descriptor(), List.of(), held, List.of(), List.of())))
                 .extracting(Reason::code, reason -> reason.location().file())
                 .containsExactly(tuple(PackCodes.PROMPT_FRAGMENT_INVALID, directory + "brief.prompt-fragment.md"));
     }
@@ -213,12 +209,7 @@ class PackCompositionTest {
         List<Reason> judged = PackRulesets.content()
                 .apply(contents(descriptor(), List.of(read), overriding, List.of(), List.of(unlinked)));
         List<Reason> gated = PackRulesets.content()
-                .apply(contents(
-                        descriptor(),
-                        List.of(read, unreadable),
-                        overriding,
-                        List.of(),
-                        List.of(unlinked)));
+                .apply(contents(descriptor(), List.of(read, unreadable), overriding, List.of(), List.of(unlinked)));
 
         assertThat(codes(judged)).contains(PackCodes.MISSION_STEP_UNLINKED, PackCodes.PROMPT_FRAGMENT_INVALID);
         assertThat(gated).isEmpty();
@@ -256,15 +247,15 @@ class PackCompositionTest {
     }
 
     @Test
-    @DisplayName("a slot that holds text answers prompt_slot_not_empty as a violation or as a warning, by whether the descriptor was read")
+    @DisplayName(
+            "a slot that holds text answers prompt_slot_not_empty as a violation or as a warning, by whether the descriptor was read")
     void theTwoPromptSlotNotEmptyCodes() {
         List<PromptSlotFacts> prompts = List.of(new PromptSlotFacts(
                 "missions/rx/steps/a.prompt.md",
                 PromptSlots.parse("# A\n\n<!-- spdd:x:start -->text<!-- spdd:x:end -->\n")));
 
         Rationale versioned = PackRulesets.content()
-                .check(contents(
-                        descriptor(), List.of(), StepEnhancementFacts.none(), prompts, List.of()));
+                .check(contents(descriptor(), List.of(), StepEnhancementFacts.none(), prompts, List.of()));
         Rationale unversioned = PackRulesets.content()
                 .check(contents(
                         new FileRead.Unreadable<>("pack.yaml", new ParseFailure("pack.yaml", "not YAML"), List.of()),

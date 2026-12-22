@@ -42,7 +42,8 @@ class CharterWiringTest {
         Path dir = Files.createDirectories(root.resolve(ConfigRoot.PACKS).resolve(name));
         Files.writeString(
                 dir.resolve("pack.yaml"),
-                "schema_version: \"2.0\"\npack_id: " + name + "\npack_version: 1.0.0\nname: " + name + "\npack_level: " + level + "\n");
+                "schema_version: \"2.0\"\npack_id: " + name + "\npack_version: 1.0.0\nname: " + name + "\npack_level: "
+                        + level + "\n");
     }
 
     @Test
