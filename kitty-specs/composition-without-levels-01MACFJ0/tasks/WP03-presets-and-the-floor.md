@@ -64,7 +64,7 @@ Carry out ruling B with its refinements as decided: the copy whose selection app
 ## Context
 
 - Design §6 (presets, the DC-7 reconciliation with ruling B), §7 (the `ClosureQueries` rows), §14.8 (the closure tag).
-- `LayerMerge.mergedPresets` and `floorOf` are WP02's file: WP02 leaves the preset paths compiling; this WP owns the floor's computation in `RequiredFloor`, `ClosureQueries` and `ClosureView`. Coordinate through WP02's hand-off note.
+- `LayerMerge.mergedPresets`, `floorOf` and `presetContests` are changed in WP02 (its T010). This WP owns the query and activation side: `RequiredFloor`, `ClosureQueries`, `ClosureView`, `ActivationPresetService`, `PresetRules`, and the preset tests.
 - Nothing new is stored on activations (DC-2).
 - Depends on: WP02 (serial order WP01 → WP02 → WP03/WP04 → WP07 → WP08 → WP05 → WP06).
 - Requirements: FR-011, FR-012, FR-019, FR-026.
@@ -94,7 +94,7 @@ Carry out ruling B with its refinements as decided: the copy whose selection app
 
 ### T013
 
-The preset winner: the holder that builds on every other holder, gated by the preset replacement entry (DC-7, DC-17); unordered holders refused `pack_sibling_conflict` (`presetContests` on `buildsOn`); `ClosureQueries.winningPresets` follows.
+The preset winner on the query side: `ClosureQueries.winningPresets` follows the dependency winner gated by the preset replacement entry (DC-7, DC-17), as WP02 implements it in `LayerMerge` and `presetContests` (WP02's files; do not edit them here).
 
 ### T014
 

@@ -255,7 +255,7 @@ consumer and a pack author must change.
 | C-006 | No new refusal | No new refusal code or shape (a1: "the same compose refusal as a5"). | Technical | High | Open |
 | C-007 | No preset settlement | No `overrides` settlement of a preset contest unless a journey needs it (Charter's call). | Technical | Medium | Open |
 | C-008 | No Core changes | Core is not changed; it adopts the release through the generated client. | Business | High | Open |
-| C-009 | Rulings first | Implementation starts only after the dispatcher approves Charter's calls in design §11 (the Architect's and Operator's calls were ruled on 2026-12-21) and the Architect accepts the new ADR. | Governance | High | Open |
+| C-009 | Rulings first | Implementation starts only after the dispatcher approves Charter's calls in design §11 (the Architect's and Operator's calls were ruled on 2026-12-21, and are recorded as Decision Moments). ADR-0095 is written in WP06 and Accepted by the Architect before the pull request merges. | Governance | High | Open |
 
 ### Key Entities
 

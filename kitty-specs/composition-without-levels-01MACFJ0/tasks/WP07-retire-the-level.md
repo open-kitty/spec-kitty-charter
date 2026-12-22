@@ -43,6 +43,7 @@ owned_files:
 - service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/DomainRepositoryService.java
 - service/packs/src/main/java/ai/speckitty/charter/packs/application/PackRegistrationService.java
 - service/packs/src/main/java/ai/speckitty/charter/packs/domain/Diagnostic.java
+- service/packs/src/main/java/ai/speckitty/charter/packs/application/ClosureImpactCheck.java
 - service/pack-validation/src/main/java/ai/speckitty/charter/packvalidation/placement/LevelRules.java
 - service/pack-validation/src/main/java/ai/speckitty/charter/packvalidation/placement/OrgFragmentRules.java
 - service/pack-validation/src/main/java/ai/speckitty/charter/packvalidation/placement/PlacementCodes.java
@@ -123,7 +124,7 @@ The identity check keeps only `pack_id` (S1's DC4 level clause goes); DC-24: for
 
 ### T024
 
-The pre-2.0 refusal: `pack_unreadable` at `/schema_version` (or `/overrides/<n>`) with the remedy text of design §14.4; the impact-check rule that a fault caused only by another pack's pre-2.0 descriptor does not refuse a write (`ClosureImpactCheck` is WP02-adjacent: edit it here, out of map, with a one-line rationale).
+The pre-2.0 refusal: `pack_unreadable` at `/schema_version` (or `/overrides/<n>`) with the remedy text of design §14.4; the impact-check rule that a fault caused only by another pack's pre-2.0 descriptor does not refuse a write (in `ClosureImpactCheck`, which this WP owns).
 
 ### T025
 
