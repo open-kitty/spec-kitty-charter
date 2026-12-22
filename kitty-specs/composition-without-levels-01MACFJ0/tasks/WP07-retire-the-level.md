@@ -163,3 +163,14 @@ Retire `LevelRules`, `OrgFragmentRules`, `PACK_LEVEL_MISSING`, its violation twi
 - Execution worktrees are allocated per computed lane from `lanes.json`; do not pick a base branch by hand.
 - Implement with: `spec-kitty agent action implement WP07 --agent claude --mission composition-without-levels-01MACFJ0`
 - Every commit ends with `Co-Authored-By: Claude <noreply@anthropic.com>`, with no model name.
+
+## Runner amendment (22 Dec, after WP03 and WP04 hand-offs)
+
+Assigned to this WP, which depends on both and removes `PackLevel` from main code:
+
+1. **The prompt-slot warning for unversioned descriptors.** DC-12 makes it unreachable except for an unreadable descriptor. Retire its code path, its `Diagnostic` and refusal codes, and its charter contract surfaces (WP04 deferred them for size: about 30 files, `Diagnostic.java` among them). The scenarios were retired in WP01. WP06 records the retirement in the ADR-0066 note.
+2. **`pack_level_mismatch` and `pack_level_missing`** leave the charter contract together with the `RefusalCode` and `Diagnostic.Code` constants (T025). `WireTokenParityTest` ties them.
+3. **The last level carriers:** `MergedClosure.Winner.level`, `OfferingEntry.level` and `ClosureView.Holder.level`, which only `ClosureView` reads.
+4. **The closure tag text.** The 18 contract and doc files that describe `charter-closure/v1` as "configured id and level" now describe `charter-closure/v2` (DC-25; the code is WP03's). The floor texts follow DC-2.
+5. **The `ClosureImpactCheck:73` Javadoc** ("at each level").
+6. **The duplicated preset-winner rule** in `ClosureQueries` and `LayerMerge.mergedPresets`: share one function, or pin the two with a parity test.
