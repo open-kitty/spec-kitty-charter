@@ -51,7 +51,7 @@ class PackCompositionResolverTest {
                         version,
                         Optional.empty(),
                         name,
-                        Optional.of(level.token()),
+                        Optional.empty(),
                         Optional.empty(),
                         PackPaths.none(),
                         dependencies));
@@ -61,7 +61,7 @@ class PackCompositionResolverTest {
     private static PackUnderResolution refining(String id, String name, String version, String artifact) {
         return new PackUnderResolution(
                 new ConfiguredPack(registeredIdOf(id)),
-                new PackDescriptor(id, version, Optional.empty(), name, Optional.of(level.token()), Optional.empty()),
+                new PackDescriptor(id, version, Optional.empty(), name, Optional.empty(), Optional.empty()),
                 List.of(artifact));
     }
 
@@ -78,7 +78,7 @@ class PackCompositionResolverTest {
                         version,
                         Optional.empty(),
                         name,
-                        Optional.of(level.token()),
+                        Optional.empty(),
                         Optional.empty(),
                         PackPaths.none(),
                         List.of(
@@ -91,8 +91,7 @@ class PackCompositionResolverTest {
     private static PackUnderResolution extending(String id, String name, String parent) {
         return new PackUnderResolution(
                 new ConfiguredPack(registeredIdOf(id)),
-                new PackDescriptor(
-                        id, "1.0.0", Optional.of(parent), name, Optional.of(level.token()), Optional.empty()));
+                new PackDescriptor(id, "1.0.0", Optional.of(parent), name, Optional.empty(), Optional.empty()));
     }
 
     private static List<String> ids(List<PackUnderResolution> resolved) {
@@ -248,7 +247,7 @@ class PackCompositionResolverTest {
     private static PackUnderResolution defining(String id, String name, String... artifacts) {
         return new PackUnderResolution(
                 new ConfiguredPack(registeredIdOf(id)),
-                new PackDescriptor(id, "1.0.0", Optional.empty(), name, Optional.of(level.token()), Optional.empty()),
+                new PackDescriptor(id, "1.0.0", Optional.empty(), name, Optional.empty(), Optional.empty()),
                 List.of(),
                 List.of(artifacts));
     }

@@ -86,7 +86,7 @@ class CompositionWithoutLevelsTest {
                             "1.0.0",
                             Optional.empty(),
                             name,
-                            Optional.of(level.token()),
+                            Optional.empty(),
                             Optional.empty(),
                             PackPaths.none(),
                             dependsOn.stream()

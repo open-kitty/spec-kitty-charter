@@ -39,10 +39,6 @@ class EnhancementComposeTest {
     }
 
     private static PackUnderResolution pack(String name, List<String> dependsOn, String... held) {
-        return pack(name, dependsOn, held);
-    }
-
-    private static PackUnderResolution pack(String name, List<String> dependsOn, String... held) {
         PackDescriptor descriptor = new PackDescriptor(
                 FixtureUlids.of(name),
                 "1.0.0",

@@ -50,19 +50,6 @@ class EdgeIndexTest {
         private final List<PackUnderResolution> packs = new ArrayList<>();
         private final Map<String, PackCompositionFacts> facts = new HashMap<>();
 
-        /**
-         * Adds a pack, depending on the named packs.
-         *
-         * @param name the configured identifier and descriptor name; the descriptor {@code pack_id} is {@link FixtureUlids#of the ULID of the name}
-         * @param dependsOn the names of the packs it depends on
-         * @param held the bare URNs it holds
-         * @param edges the edges its facts carry
-         * @return this closure
-         */
-        Closure pack(String name, List<String> dependsOn, List<String> held, Relationship... edges) {
-            return pack(name, dependsOn, held, edges);
-        }
-
         /** A pack at a level; packs are added in merge order (built-in, org, project). */
         Closure pack(String name, List<String> held, Relationship... edges) {
             return pack(name, List.of(), held, edges);
@@ -147,10 +134,6 @@ class EdgeIndexTest {
                             List.of(),
                             Arrays.asList(edges)));
             return this;
-        }
-
-        Closure pack(String name, List<String> held, Relationship... edges) {
-            return pack(name, List.of(), held, edges);
         }
 
         EdgeIndex index() {

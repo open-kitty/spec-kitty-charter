@@ -514,7 +514,7 @@ class CompositionGoldenTest {
                         version,
                         Optional.empty(),
                         name,
-                        Optional.of(level.token()),
+                        Optional.empty(),
                         Optional.empty(),
                         PackPaths.none(),
                         dependencies));
@@ -523,7 +523,7 @@ class CompositionGoldenTest {
     private static PackUnderResolution refining(String id, String name, String artifact) {
         return new PackUnderResolution(
                 configured(id),
-                new PackDescriptor(id, "1.0.0", Optional.empty(), name, Optional.of(level.token()), Optional.empty()),
+                new PackDescriptor(id, "1.0.0", Optional.empty(), name, Optional.empty(), Optional.empty()),
                 List.of(artifact));
     }
 
@@ -554,8 +554,7 @@ class CompositionGoldenTest {
     private static PackUnderResolution extending(String id, String name, String parent) {
         return new PackUnderResolution(
                 configured(id),
-                new PackDescriptor(
-                        id, "1.0.0", Optional.of(parent), name, Optional.of(level.token()), Optional.empty()));
+                new PackDescriptor(id, "1.0.0", Optional.of(parent), name, Optional.empty(), Optional.empty()));
     }
 
     private static PackUnderResolution withParent(String id, String name, String parent) {
@@ -565,7 +564,7 @@ class CompositionGoldenTest {
     private static PackUnderResolution defining(String id, String name, String... artifacts) {
         return new PackUnderResolution(
                 configured(id),
-                new PackDescriptor(id, "1.0.0", Optional.empty(), name, Optional.of(level.token()), Optional.empty()),
+                new PackDescriptor(id, "1.0.0", Optional.empty(), name, Optional.empty(), Optional.empty()),
                 List.of(),
                 Arrays.asList(artifacts));
     }
