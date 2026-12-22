@@ -1,6 +1,6 @@
 ---
 title: Milestones
-description: The tracker's milestones, what closes each one, and the proposed distribution of the open spec-kitty-charter issues across them.
+description: The tracker's milestones, what closes each one, the retired milestones, and the 2026-11-11 distribution of issues, kept as history.
 doc_status: draft
 updated: 2026-12-22T00:00:00Z
 type: Plan
@@ -13,9 +13,9 @@ related:
   - plans/first-light
 audience:
   - profile: charter-service-contributor
-    guidance_text: Read this to find which milestone an issue belongs to and what has to close before the cutover.
+    guidance_text: Read this to find which milestone an issue belongs to and what closes each one.
   - profile: core-maintainer
-    guidance_text: Read this for what the 4.x cutover needs from core, and which charter work waits until after it.
+    guidance_text: Read this for which milestones were retired and where what Core 4.0.0 needs from Charter is tracked (#768, section A).
   - profile: governance-lead
     guidance_text: Read this for when the creed, pack governance and deactivation work is scheduled.
 ---
@@ -35,7 +35,7 @@ All `#N` are `spec-kitty-charter` issues unless prefixed with another repository
 
 | Milestone | Done when |
 |---|---|
-| **Integration (responsibility transfer)** | The scope for transferring governance responsibilities from core to the Charter service, in increments, and nothing else. Its epic is [#768](https://github.com/open-kitty/spec-kitty-charter/issues/768), which also lists what Core 4.0.0 needs from Charter. |
+| **Integration (responsibility transfer)** | The mandatory scope for transferring governance responsibilities from core to the Charter service, in increments, and nothing else. Its epic is [#768](https://github.com/open-kitty/spec-kitty-charter/issues/768), which also lists what Core 4.0.0 needs from Charter. |
 | **Charter capability** | Open-ended Charter capability and quality work that is not on the integration path. It was called **Post-cutover** until 2026-12-14, when the per-operation cutover was retired ([ADR-0021](/adr/0021-contract-first-seam-generated-client-and-routing-proxy/), amendment of 2026-12-12). |
 | **Infra & Enablers** | Not a delivery target either, and never on the release critical path: background work, enablers, automation and deployment concerns. An item whose outcome can change the contract before 1.0.0 moves to the milestone that needs it. |
 | **Backlog** | Not a delivery target. This holds design spikes and ideas that are not yet committed to a milestone. |
@@ -45,10 +45,11 @@ All `#N` are `spec-kitty-charter` issues unless prefixed with another repository
 | Milestone | Retired | Why |
 |---|---|---|
 | **4.x cutover** | 2026-12-14 | The per-operation cutover it measured, through core's seam, proxy and shadow, is retired ([ADR-0021](/adr/0021-contract-first-seam-generated-client-and-routing-proxy/), amendment of 2026-12-12). The transfer of governance responsibilities continues under **Integration (responsibility transfer)**. |
-| **4.0 GA (contract adopted)** | 2026-12-22 | Its Done-when named retired machinery: contract 0.1.0, core's routing proxy and every operation in-process. On the operator's confirmation its open issues moved: [#796](https://github.com/open-kitty/spec-kitty-charter/issues/796) to **Charter capability**; [#468](https://github.com/open-kitty/spec-kitty-charter/issues/468) and [#196](https://github.com/open-kitty/spec-kitty-charter/issues/196), the first final Charter release and its tag ruleset, to **Infra & Enablers**. What Core 4.0.0 needs from Charter is tracked in [#768](https://github.com/open-kitty/spec-kitty-charter/issues/768), section A. |
+| **4.0 GA (contract adopted)** | 2026-12-22 | Its Done-when named retired machinery (core's routing proxy, with every operation in-process) and a contract 0.1.0 target that the release-candidate line has overtaken. On the operator's confirmation its open issues moved: [#796](https://github.com/open-kitty/spec-kitty-charter/issues/796) to **Charter capability**; [#468](https://github.com/open-kitty/spec-kitty-charter/issues/468) and [#196](https://github.com/open-kitty/spec-kitty-charter/issues/196), the first final Charter release and its tag ruleset, to **Infra & Enablers**: Core 4.0.0 qualifies against a release candidate, so they are not on its path. What Core 4.0.0 needs from Charter is tracked in [#768](https://github.com/open-kitty/spec-kitty-charter/issues/768), section A. |
 
-The rest of this section and the [Distribution](#distribution) describe the plan as it stood before both
-retirements, and are kept as history.
+The operator's definition of 2026-10-19 below and the [Distribution](#distribution) describe the plan
+as it stood before both retirements, and are kept as history. The First Light ruling at the end of this
+section still stands.
 
 The operator set this definition on 2026-10-19 and refined how the cutover happens on 2026-10-20
 ([ADR-0021](/adr/0021-contract-first-seam-generated-client-and-routing-proxy/),

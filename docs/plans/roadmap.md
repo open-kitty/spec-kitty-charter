@@ -53,9 +53,9 @@ spec-kitty#6188 moved the imports onto the offering seam, as core ADR
 The activation register ([#291](https://github.com/open-kitty/spec-kitty-charter/issues/291)) is part of phase 1.
 It is built: no activation operation answers `501` any more (usability run of 2026-11-09).
 
-Steps 1 to 7 and 3a are the start of the **4.x cutover** milestone on the tracker. Work that builds on
-the cut-over charter goes in **Post-cutover**. [Milestones](/plans/milestones/) has the
-proposed distribution of issues.
+Steps 1 to 7 and 3a were the start of the **4.x cutover** milestone, retired on 2026-12-14 with the
+per-operation cutover. [Milestones](/plans/milestones/) lists the tracker's milestones now and the
+retired ones.
 
 After step 7 the [strangler stages](/architecture/strangler-transition/) take over, one operation
 at a time (ADR-0021 D5). Each operation moves from shadow to the service once its gate passes,
