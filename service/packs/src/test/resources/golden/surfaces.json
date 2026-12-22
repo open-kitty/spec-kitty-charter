@@ -2401,5 +2401,63 @@
       }
     },
     "composeRead" : "readable"
+  },
+  "planted/s2-old-settlement-entry" : {
+    "registration" : {
+      "refused" : {
+        "code" : "validation_failed",
+        "detail" : "The pack cannot be registered: 6 fault(s), the first at pack.yaml#/overrides/0.",
+        "violations" : [ {
+          "pointer" : "pack.yaml#/overrides/0",
+          "code" : "pack_unreadable",
+          "detail" : "pack.yaml of qa: unknown key 'member'"
+        }, {
+          "pointer" : "pack.yaml#/overrides/0",
+          "code" : "pack_unreadable",
+          "detail" : "pack.yaml of qa: unknown key 'artifact'"
+        }, {
+          "pointer" : "pack.yaml#/overrides/0",
+          "code" : "pack_unreadable",
+          "detail" : "pack.yaml of qa has no replaces"
+        }, {
+          "pointer" : "pack.yaml#/overrides/0",
+          "code" : "pack_unreadable",
+          "detail" : "pack.yaml of qa has no version"
+        }, {
+          "pointer" : "pack.yaml#/overrides/0",
+          "code" : "pack_unreadable",
+          "detail" : "pack.yaml of qa has no preset"
+        }, {
+          "pointer" : "pack.yaml#/overrides/0",
+          "code" : "pack_unreadable",
+          "detail" : "pack.yaml of qa: '/overrides/0' breaks schema keyword 'oneOf'"
+        } ]
+      }
+    },
+    "composeRead" : {
+      "refused" : {
+        "code" : "pack_unreadable",
+        "detail" : "pack.yaml of qa: unknown key 'member'; pack.yaml of qa: unknown key 'artifact'; pack.yaml of qa has no replaces; pack.yaml of qa has no version; pack.yaml of qa has no preset; pack.yaml of qa: '/overrides/0' breaks schema keyword 'oneOf'"
+      }
+    }
+  },
+  "planted/s2-pre-2-0-descriptor" : {
+    "registration" : {
+      "refused" : {
+        "code" : "validation_failed",
+        "detail" : "The pack cannot be registered: 1 fault(s), the first at pack.yaml#/schema_version.",
+        "violations" : [ {
+          "pointer" : "pack.yaml#/schema_version",
+          "code" : "pack_unreadable",
+          "detail" : "pack.yaml of qa: 'schema_version' has an unsupported value '1.0'"
+        } ]
+      }
+    },
+    "composeRead" : {
+      "refused" : {
+        "code" : "pack_unreadable",
+        "detail" : "pack.yaml of qa declares schema_version 1.0; this service reads 2.0 (ADR-0095). Register this pack's schema_version 2.0 release, at a newer pack_version, or remove the pack."
+      }
+    }
   }
 }

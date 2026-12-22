@@ -1372,5 +1372,53 @@
       "place" : [ "requires_core" ],
       "detail" : "pack.yaml of qa: requires_core 'banana' is not a PEP 440 version specifier"
     } ]
+  },
+  "planted/s2-old-settlement-entry" : {
+    "findings" : [ {
+      "code" : "pack_unreadable",
+      "severity" : "violation",
+      "file" : "pack.yaml",
+      "place" : [ "overrides", "0" ],
+      "detail" : "pack.yaml of qa: unknown key 'member'"
+    }, {
+      "code" : "pack_unreadable",
+      "severity" : "violation",
+      "file" : "pack.yaml",
+      "place" : [ "overrides", "0" ],
+      "detail" : "pack.yaml of qa: unknown key 'artifact'"
+    }, {
+      "code" : "pack_unreadable",
+      "severity" : "violation",
+      "file" : "pack.yaml",
+      "place" : [ "overrides", "0" ],
+      "detail" : "pack.yaml of qa has no replaces"
+    }, {
+      "code" : "pack_unreadable",
+      "severity" : "violation",
+      "file" : "pack.yaml",
+      "place" : [ "overrides", "0" ],
+      "detail" : "pack.yaml of qa has no version"
+    }, {
+      "code" : "pack_unreadable",
+      "severity" : "violation",
+      "file" : "pack.yaml",
+      "place" : [ "overrides", "0" ],
+      "detail" : "pack.yaml of qa has no preset"
+    }, {
+      "code" : "pack_unreadable",
+      "severity" : "violation",
+      "file" : "pack.yaml",
+      "place" : [ "overrides", "0" ],
+      "detail" : "pack.yaml of qa: '/overrides/0' breaks schema keyword 'oneOf'"
+    } ]
+  },
+  "planted/s2-pre-2-0-descriptor" : {
+    "findings" : [ {
+      "code" : "pack_unreadable",
+      "severity" : "violation",
+      "file" : "pack.yaml",
+      "place" : [ "schema_version" ],
+      "detail" : "pack.yaml of qa: 'schema_version' has an unsupported value '1.0'"
+    } ]
   }
 }
