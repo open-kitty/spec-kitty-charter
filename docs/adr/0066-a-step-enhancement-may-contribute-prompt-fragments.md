@@ -3,7 +3,7 @@ title: "ADR-0066: A step enhancement may contribute prompt fragments"
 description: "Operator ruling of 2026-11-08 on open-packs#73: an enhancement pack may insert text into named slots of a base mission's step prompts, so the SPDD blocks can leave built-in."
 doc_status: active
 updated: 2026-12-18T00:00:00Z
-decision_status: Accepted, with Amendment 2026-12-17 (ADR-0089, accepted 2026-12-18; add_lifecycle_guards restated)
+decision_status: Accepted, with Amendment 2026-12-17 (ADR-0089, accepted 2026-12-18; add_lifecycle_guards restated); decision 5 amended and the unversioned slot path retired 2026-12-22 by ADR-0095
 decision_date: '2026-11-08'
 type: ADR
 kind: ADR
@@ -117,6 +117,9 @@ they move.
    enhancing pack (built-in, then org, then project), then the pack's name, then the enhancement's id, each compared by
    code point. The project's own text therefore comes last, nearest the author. There is no priority field: it would
    ask packs that do not know each other to agree on numbers.
+   *Amended 2026-12-22 by [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/) (DC-11):* there is no level. The fragments follow the enhancing pack's position in the
+   closure order (dependencies first, ties by configured id), then the enhancement's id. A dependent's text still
+   comes after the text of the packs it builds on.
 6. **Fragments of sibling enhancements compose; the only conflict is a repeat.** The operator ruled on 2026-11-08, in
    review of this record, that sibling step enhancers compose (composition rule C14, built in PR A0) and that sibling
    step overrides are refused. Several enhancements into one slot are therefore not a sibling conflict. Nothing
@@ -222,6 +225,10 @@ Nothing below is applied in this record. The order is the operator's: core suppo
   So the five built-in prompts pass until open-packs moves its descriptor version together with the moved blocks. A
   lenient flag was not chosen: it is a switch someone has to remember to remove, and a pack could stay on it for
   good.
+  *Retired 2026-12-22 by [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/)
+  (DC-12):* every readable descriptor declares `schema_version: "2.0"`, and an older or unversioned one is refused.
+  The unversioned path, its warning and the `prompt_slot_not_empty` diagnostic are gone: a slot that holds text is
+  always refused at load (`prompt_slot_not_empty`, a violation of `422 validation_failed` at registration).
 
 ## Annotations
 

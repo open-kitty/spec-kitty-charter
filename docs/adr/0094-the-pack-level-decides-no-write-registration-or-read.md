@@ -2,8 +2,8 @@
 title: "ADR-0094: The pack level no longer decides access"
 description: "Accepted. No registration, write, removal or read is refused for a declared level; until S2 a replace keeps its level (DC4) and composition refuses pack_level_violation."
 doc_status: active
-updated: 2026-12-21T00:00:00Z
-decision_status: Accepted
+updated: 2026-12-22T00:00:00Z
+decision_status: Accepted; decision 3's level clause (DC4) superseded 2026-12-22 by ADR-0095
 decision_date: '2026-12-21'
 type: ADR
 kind: ADR
@@ -168,6 +168,9 @@ ruling and the wording ruling (R8).
      entire pack-level concept is being retired as a driver of domain behaviour") it is a level-keyed refusal that S1
      leaves in place. It belongs to S2's level retirement, where the descriptor's `pack_level` is decided, and is
      raised to the coordinator for that reconciliation.
+   - *Superseded in part 2026-12-22 by [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/):* the level half of DC4 is retired. A replace may change its
+     `pack_level` label like any authored text; it keeps its `pack_id`. When the stored descriptor predates
+     `schema_version: "2.0"`, the replace reads its raw `pack_id`, `name` and `pack_version` (DC-24).
 4. **Genuine read-only means the storage check, and only that (DC7 (d)).** The three storage checks refuse a pack in
    a location the service does not own; none reads the level, and they keep their codes (DC5): the create
    `422 validation_failed`, the replace and the granular writes `500 pack_unreadable`, the removal
@@ -214,6 +217,7 @@ domain are `### Changed`. No refusal code is added or removed. The packs contrac
   parent, a pack further from built-in than its own level, and which refuses such a registration and every composed
   read of a closure that holds one; and decision 3's identity clause, which refuses a replace that changes the declared
   level.
+  *Noted 2026-12-22:* S2 retires every one of them ([ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/)). `OfferingPack.level` stays as an optional display label.
 - **Proving the upstream release waits (R7).** It is tracked in Wayfinder's
   [open decisions](https://github.com/open-kitty/wayfinder/blob/main/docs/plans/open-decisions.md#provisioning-the-foundation-pack-and-product-composition)
   ("Still open on pack composition"), not in #773.

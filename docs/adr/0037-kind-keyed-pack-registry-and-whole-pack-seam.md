@@ -2,7 +2,7 @@
 title: "ADR-0037: A kind-keyed pack registry and the whole-pack seam"
 description: The Pack aggregate and pack storage key their artifacts by kind, so a new kind only registers itself; a whole pack is loaded from and written to a directory through that registry.
 doc_status: active
-updated: 2026-11-18T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 decision_status: 'Accepted; extended in part by ADR-0039 and ADR-0040 (2026-10-27) and ADR-0042 (2026-10-28); decision 6 reversed again by ADR-0044 (2026-10-30, accepted 2026-10-31); decision 4 superseded in part by ADR-0052 and the #190 amendment (2026-10-27) by ADR-0049 (2026-11-02)'
 decision_date: '2026-10-27'
 type: ADR
@@ -239,6 +239,8 @@ follows the rule of the amendment of 2026-11-09.
   `PacksRoutingCatalogsTest` holds the view to the domain record field by field, so the copy cannot drift.
 - **Why not hold the catalog in `packs.domain`, as `Skill` is.** The ranker reads the catalog's types. In `packs.domain`
   they would make the ranker depend on `:packs`, and the recommendation is not the pack store's concern.
+
+*Noted 2026-12-22:* "pack-level" here means pack-wide (a file of the pack, not of an artifact). The pack level as a tier is retired by [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/); the text is kept as the record.
 
 ## Context
 

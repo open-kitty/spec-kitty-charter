@@ -2,8 +2,8 @@
 title: "ADR-0048: Pack composition: a dependency graph of named packs, with built-in as a distribution pack"
 description: Packs compose through versioned depends_on edges into a diamond-shaped graph; built-in becomes a content-free distribution pack over a slimmed foundation pack.
 doc_status: active
-updated: 2026-12-21T00:00:00Z
-decision_status: 'Accepted, with Amendment 2026-11-02 (ADR-0053), Amendment 2026-11-08 (sibling step enhancers compose) and Amendment 2026-11-18 (the distribution pack is derived, #358); notes of 2026-12-21 on the Keystone rulings (decisions 5, 7, 10 and the 2026-11-18 amendment)'
+updated: 2026-12-22T00:00:00Z
+decision_status: 'Accepted, with Amendment 2026-11-02 (ADR-0053), Amendment 2026-11-08 (sibling step enhancers compose) and Amendment 2026-11-18 (the distribution pack is derived, #358); superseded in part 2026-12-22 by ADR-0095 (decisions 5, 7, 10 and the 2026-11-18 amendment; decision 9 amended)'
 decision_date: '2026-11-02'
 type: ADR
 kind: ADR
@@ -123,7 +123,12 @@ stands; composition rule C15 and DIV-219 carry the rule.
 winner is the holder that builds on every other holder (`depends_on` ∪ `parent_pack`), and only an `overrides` entry
 from a common dependent settles a contest, with no level. Under answer 5 (a5), when two entries settle one contest, the
 one that builds on the other wins, and if neither does the composition is refused. Decisions 5, 7 and 10 are affected
-too (notes there). The text stays until the behavior changes, in step S2 of [Operation Keystone, section 15](/plans/engineering-notes/keystone-architectural-coherence-2026-12-20/#15-addendum-the-keystone-rulings-of-20-and-21-december-and-the-follow-up-sequence).
+too (notes there).
+
+*Superseded 2026-12-22 by [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/):* the derived distribution pack and its level clause are retired (rulings R2 and R7).
+A settlement counts when its pack builds on every contestant and holds no copy; of two counting settlers the one that
+builds on the other decides, and unordered settlers pass only when they name the same member (DC-6). An entry that
+does not count is ignored, never refused alone (DC-13). The text above is kept as the record.
 
 ## Context
 
@@ -171,15 +176,15 @@ too (notes there). The text stays until the behavior changes, in step S2 of [Ope
 
 5. **`parent_pack` is lineage only.** It records which pack this one derives from. It sets no load
    order; `depends_on` does. #147 is folded into #146.
-   *Noted 2026-12-21: under Keystone ruling A, `parent_pack` is a builds-on edge for precedence, beside `depends_on`.
-   Superseded in Keystone step S2.*
+   *Superseded in part 2026-12-22 by [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/):* "it sets no load order" no longer holds. `parent_pack` builds on, for
+   precedence, beside `depends_on`. The rest of the decision stands.
 6. **A `parent_pack` that is set must resolve** to a registered or available pack. Otherwise the pack
    is refused.
 7. **Level rule.** A pack's `pack_level` may not be higher than its parent's, in the order
    project < org < built-in.
    *Amended 2026-11-03 (operator, #145 pre-PR review): the wording is "its own level or one nearer built-in", never "higher" or "lower". A pack may take a `parent_pack` only at its own level or one nearer built-in, and the rule extends to `depends_on`: a pack may depend only on packs at its own level or one nearer built-in. The resolver refuses a violation with `pack_level_violation`. The original wording above names the same direction and stays readable.*
-   *Noted 2026-12-21: Keystone disposition D3 ("A pack is a pack") leaves the level no say in composition. The rule
-   and `pack_level_violation` retire in Keystone step S2.*
+   *Superseded 2026-12-22 by [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/), whole:* the level decides nothing, so a pack may build on any pack, and
+   `pack_level_violation` is retired. A cycle is still refused.
 
 ### Composition shape (S1, S2)
 
@@ -193,13 +198,18 @@ too (notes there). The text stays until the behavior changes, in step S2 of [Ope
      `depends_on` closure, the compose is refused.
    - The distribution pack may settle it explicitly with its own edge.
    - There is no "last loaded wins", so the result never depends on the order packs are listed in.
+   *Amended 2026-12-22 by [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/):* "the distribution pack may settle it" reads "a pack that builds on every
+   contestant may settle it", and two changers one of which builds on the other do not conflict.
    *Amended 2026-11-08 (operator ruling, review of [#422](https://github.com/open-kitty/spec-kitty-charter/pull/422)): for a step, `overrides` conflicts and is refused unless settled, but `enhances` does not: sibling step enhancers compose (C14), because an enhancement only adds. The parenthesis "(`enhances` or `overrides`)" above holds for artifacts other than steps.*
 10. **Artifact identity does not change.** URNs stay global and unqualified. Which pack holds an
     artifact is provenance, not identity, and an id must be unique across every pack in a compose.
     *Amended 2026-11-02 ([ADR-0053](/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions/) decision 7): a reference to an artifact of another pack is written `<pack-name>::<urn>`, for example `foundation::directive:DIRECTIVE_001`; a reference inside one pack stays bare, and a bare reference that resolves only in another pack is refused. Pack names are unique within a compose.*
     *Noted 2026-12-21: under Keystone ruling A and answer 1 (a1), a pack that wholly replaces an artifact holds its id
     through an explicit override naming the target and the version it was authored against; a bare same-id
-    redefinition is refused. Superseded in Keystone step S2.*
+    redefinition is refused.*
+    *Superseded in part 2026-12-22 by [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/):* "an id must be unique across every pack in a compose" no longer holds.
+    An id is unique unless explicitly replaced, and a contest is refused unless settled. "URNs stay global and
+    unqualified" and "which pack holds an artifact is provenance, not identity" stand.
 
 ### The named-packs split (S3, S4)
 

@@ -2,7 +2,7 @@
 title: "ADR-0065: Registering a pack replaces the whole pack"
 description: Registering a whole pack replaces the known pack, removals included; per-artifact writes are helpers; removal is by DELETE; registration is asynchronous and impact-checked.
 doc_status: active
-updated: 2026-12-21T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 decision_status: Accepted; D1 and D12 amended 2026-11-11 (excluded files are not held; readers read the aside copy during a swap, #451, #490); D1 extended 2026-11-15 (an unmodelled file is not held, #554); D2, D4 and D9 amended 2026-11-19 (ADR-0081, #517); D10's git floor lowered to 2.43.0 2026-12-13 (journey J11), pending operator approval; note of 2026-12-20 on where D3 is enforced (no new decision); D4 and D9 amended 2026-12-21 (ADR-0093; the artifact and relationship DELETEs answer 200 with notices, superseding DM-01M6TQ62HXYF362GAFS2BZ3PGF; the history also records the baseline); note of 2026-12-21: D3 retires in Keystone step S1; D3's read-only rule superseded 2026-12-21 by ADR-0094 (its identity clauses kept)
 decision_date: '2026-11-07'
 type: ADR
@@ -172,6 +172,8 @@ annotated where it stands.
   service holds, under a packs `### Breaking` line. **Validate mode judges nothing in a file that is not held**, and
   answers the same `file_not_held` warning as the registration; one census in the storage edge decides what is held
   for both (ADR-0075, amendment of 2026-11-16).
+
+*Noted 2026-12-22:* D3's remaining level clause, "a replace keeps the level", is retired by [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/); the `pack_id` clause stands. The text is kept as the record.
 
 ## Context
 

@@ -2,7 +2,7 @@
 title: "ADR-0070: Charter tests its own example packs; open-packs proves its content against a pinned charter"
 description: "The contract tests stop reading pinned open-packs content: charter-owned example packs carry the round trip, and open-packs validates its packs against a charter release."
 doc_status: active
-updated: 2026-12-21T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 decision_status: 'Accepted; decision 4 amended 2026-11-13 (the round trip over open-packs content runs in open-packs, #509); charter''s drift watch removed 2026-11-19 (#604); decision 5 amended 2026-12-21, the governance sync retired (amendment accepted by the Architect 2026-12-21)'
 decision_date: '2026-11-11'
 type: ADR
@@ -88,6 +88,8 @@ changes; the rest of the decision text is unchanged.
   syncs or registers Open Packs' internal and qa packs.
 - **What stays.** Decisions 1 to 4 are unchanged: charter's tests read charter's own example packs, and open-packs
   proves its content against a pinned charter release.
+
+*Noted 2026-12-22:* the pack level this record speaks of (built-in, org and project as tiers, a pack's level) is retired by [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/). It decides nothing, and `pack_level` is an optional display label. The text is kept as the record. Charter's example pack once named `built-in` is `baseline`, with its own `pack_id`.
 
 ## Context
 
