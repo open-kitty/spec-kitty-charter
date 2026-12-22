@@ -807,7 +807,8 @@ Feature: One artifact or one registered relationship is removed from a pack
 
   # bound by: WP19 (decision DM-01M6TQ67C9ZTNGZB9CY28JS54F: PR A is strict, a removal that leaves a closure broken is a
   # 422). The activation names qa and the pack rival, and rival comes to hold D1 as qa does once the activation is
-  # stored: its closure does not compose (two packs of one level hold one id), so no removal from qa repairs it. A removal cannot break a closure that composes:
+  # stored: its closure does not compose (two packs, neither built on the other, hold one id), so no removal from qa
+  # repairs it. A removal cannot break a closure that composes:
   # an enhancer chain over held artifacts always ends at an artifact that enhances nothing, and a held target is never
   # removed while something refers to it (409).
   Scenario: A removal that leaves a closure of a stored activation broken is refused 422, and is accepted once the closure is whole

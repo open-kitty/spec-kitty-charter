@@ -6,7 +6,7 @@ Feature: A step enhancement is held, registers, and is selectable like any other
   enhancing pack's graph documents, names the step it enhances, qualified with the base pack's name
   (base::action:software-dev/plan), the base pack being one the enhancing pack depends_on. The store holds the file
   and its fragments, so the URN step_enhancement:<id> joins the compose: it can be selected directly and through a
-  preset, two packs at one level cannot both define one id, and a pack that carries one registers.
+  preset, two packs neither of which builds on the other cannot both define one id, and a pack that carries one registers.
 
   Selection and holding do not depend on being in force. These scenarios assert that the activation lists the id as
   selected; whether it is in force follows rule E6 (OD-6) and is pinned with the effective reads.
@@ -238,7 +238,7 @@ Feature: A step enhancement is held, registers, and is selectable like any other
       """
 
   # US2 AS3 (FR-003): one id in two sibling packs is a conflict.
-  Scenario: Two packs of one level that define one step enhancement id are refused pack_sibling_conflict
+  Scenario: Two packs neither of which builds on the other that define one step enhancement id are refused pack_sibling_conflict
     Given the pack "base" with the file "pack.yaml":
       """
       schema_version: "2.0"
@@ -359,7 +359,7 @@ Feature: A step enhancement is held, registers, and is selectable like any other
     And the field at "/detail" contains "step_enhancement:spdd-plan"
 
   # US2 AS3, the positive twin: two sibling enhancers of one step with different ids compose.
-  Scenario: Two packs of one level that enhance one step with different step enhancement ids compose
+  Scenario: Two packs neither of which builds on the other that enhance one step with different step enhancement ids compose
     Given the pack "base" with the file "pack.yaml":
       """
       schema_version: "2.0"

@@ -1131,8 +1131,9 @@ Feature: The activation register and the packs an activation builds on
     And the problem code is "artifact_locked"
     And the field at "/requiredBy/0/packId" is "house"
 
-  Scenario: A lock along the closure wins over a pack nearer built-in that leaves the directive open
-    US6 AS2: the built-in pack holds D1 open; the org pack depending on it locks D1.
+  Scenario: A lock along the closure wins over a pack built on that leaves the directive open
+    US6 AS2: base holds D1 open; house, which depends on it, locks D1 (the highest level along the closure binds,
+    ADR-0012 decision 3).
     Given the pack "base" with the file "pack.yaml":
       """
       schema_version: "2.0"

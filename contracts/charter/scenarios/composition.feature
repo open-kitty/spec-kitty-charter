@@ -1249,7 +1249,7 @@ Feature: The compose resolves the configured packs' dependency graph
     ADR-0070, the canonical settlement (design section 3 step 5, section 8): org-base and org-alt both hold
     styleguide:reasons-canvas-writing and neither builds on the other, so they contest it. project depends on both and
     holds no copy, so its settlement, which names org-base, counts. The compose is served, the members before the
-    distribution pack. The control is the next scenario, the same org packs with no distribution pack.
+    settler. The control is the next scenario, the same org packs with no settling pack.
     Given the example pack "baseline" of the charter
     And the example pack "org-base" of the charter
     And the example pack "org-alt" of the charter
@@ -1261,7 +1261,7 @@ Feature: The compose resolves the configured packs' dependency graph
     And the field at "/packs/2/packId" is "org-base"
     And the field at "/packs/3/packId" is "project"
 
-  Scenario: On charter's example packs, the org contest without its distribution pack refuses the compose
+  Scenario: On charter's example packs, the org contest without its settling pack refuses the compose
     The control of the scenario above (design section 3 step 5, no counting settler). Without the project pack,
     nothing settles the contest of org-base and
     org-alt over styleguide:reasons-canvas-writing, and the compose is refused, naming both.
