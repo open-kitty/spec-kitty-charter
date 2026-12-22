@@ -1,5 +1,6 @@
-# Example project pack (ADR-0070): depends on org-base and org-alt, overrides an open artifact, names built-in's locked
-# generic profile as its fallback through the closure (ADR-0068 decision 2), and pins a role in its policy (ADR-0030).
+# Example project pack (ADR-0070): depends on org-base and org-alt, settles their contest over an open styleguide, names
+# built-in's locked generic profile as its fallback through the closure (ADR-0068 decision 2), and pins a role in its
+# policy (ADR-0030).
 schema_version: "2.0"
 pack_id: 01M74H0000000000000000PRJ1
 pack_version: 1.0.0
@@ -14,9 +15,8 @@ depends_on:
 mutability_policy: policy.yaml
 fallback_profile: generic-agent
 requires_core: ">=4.0,<5"
-# Settles the contest over styleguide:reasons-canvas-writing between its siblings org-base and org-alt, in favour of
-# org-base. It is their distribution pack: it depends on both, and no org pack depends on it (ADR-0048 decision 9 as
-# amended 2026-11-18, #358).
+# Settles the contest over styleguide:reasons-canvas-writing between org-base and org-alt, neither of which builds on
+# the other, in favour of org-base: it builds on both and holds no copy, so its settlement counts (ADR-0095).
 overrides:
   - artifact: styleguide:reasons-canvas-writing
     member: 01M6Y9ACNAAD96XPNQS0XWP2FF
