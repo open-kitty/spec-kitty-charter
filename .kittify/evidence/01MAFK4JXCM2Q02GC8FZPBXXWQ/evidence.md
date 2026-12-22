@@ -1,0 +1,101 @@
+# Interim RC check: Charter main with Open Packs v0.3.0, 2026-12-22 (Op 01MAFK4JXCM2Q02GC8FZPBXXWQ)
+
+The Operator instructed (22 Dec 2026, relayed by the Root Dispatcher): "Check whether there is a concrete technical
+reason why the current main cannot be usefully consumed with the existing Open Packs distribution. If there is none,
+prepare an interim release for Operator publication." This record covers that check and the release preparation.
+**No blocker was found.**
+
+The evidence applies to the composition below only. A later breaking change needs renewed verification.
+
+## Composition exercised
+
+- **Charter:**
+  - The service and pack-doctor built at main `1f18ab922b` (`0.1.0-SNAPSHOT`):
+    - service jar SHA-256 `8b83f64efd075a73be8c9c9270768cfea7e2b1a92e4017a10fb705492a656680`;
+    - pack-doctor SHA-256 `6f2c902627faa1a7239b97cd3cb8a46ac0db3a6d37079fb6ab7e7cf1e0bd1234`.
+  - The same tree with the release commits applied, `61e22cd78`, which change only versions and the CHANGELOG:
+    - `deployable-0.1.0-rc.8.jar`, SHA-256 `c29c948804e6fbf283242c29d7bfa1e5f55eeb57aa8c766d8c2d849fe628b235`;
+    - `pack-doctor-0.1.0-rc.8.jar`, SHA-256 `b2b112942ad3c7e663ee6c4d752fc4511449e2888b2457c7bd5352ab65dcfaca`.
+  - `GET /info` of the rc.8 build reports `serviceVersion` `0.1.0-rc.8`, `contractVersion` `0.2.0-rc.8` and
+    `packsContractVersion` `0.1.0-rc.4`.
+  - These are local builds, not release assets. The release builds its own jars at the merge commit.
+- **Open Packs:** release `v0.3.0`, at commit `6b7b0b1bc4b39789d4b8057c716030d70adfa24a`. All 19 pack archives were
+  downloaded from the release, with `registration-index-v0.3.0.json`
+  (SHA-256 `2fd2233f44ef815fa8b38b9326137bdc7565e66494a6ebfaea82343379afa46f`). Each archive was
+  checked against its own `.sha256` and against the digest the index lists: 19/19 OK.
+- **Java:** Eclipse Temurin 25.0.5+8.
+- **OS:** Linux 6.18.44 x86_64, in a cloud session container.
+  - The service runs and the walk-through ran with the session's `JAVA_TOOL_OPTIONS` and `_JAVA_OPTIONS` set: a
+    proxy, a trust store, and two intrinsics disabled.
+  - `smoke-service.sh` removes them, as core does.
+  - No other platform was exercised.
+
+## What was run, and the results
+
+1. **pack-doctor:**
+   - Command: `validate --round-trip --full` over the 19 packs as one set, each at its declared level, with the main
+     build and again with the rc.8 build.
+   - Result: exit 0, **0 violations**, in 11.6 s. The 19 warnings are all `file_not_held` notes on README and
+     `.gitkeep` files.
+2. **Registration on an empty root** (`charter.registration.enabled=true`):
+   - Method: each archive sent with `PUT /packs/<name>`, in dependency order from the index, each job polled to its
+     end.
+   - Result: **19/19 `succeeded`, `created`**, the 7 `pack_level: built-in` packs among them, `foundation` first. This
+     was run with the main build and again with the rc.8 build.
+   - `getPack` then reads `registrationState: registered` for all 19.
+   - `service-v0.1.0-rc.7` refused `foundation` `409 registration_conflict` (open-kitty/spec-kitty#8410).
+3. **A full read sweep** (`check.py`; result in `record.json`), with the main build:
+   - Reads covered:
+     - `/`, `/offering` (19 packs) and `/offering/kinds`;
+     - per pack: `getPack`, `/doc`, the presets, and each of the **465 artifacts** with its `/references`;
+     - an activation over each pack alone, with each of its presets applied (all `200`);
+     - per activation: its packs, artifacts, context, graph, tensions, skipped and vocabulary reads, and each active
+       artifact's effective read;
+     - each mission type's steps and skeletons, and `context`, `prompt` and `profile-selection` for every action.
+   - Result: 3,945 calls, of which 3,422 answered `200` and 19 answered `201`.
+   - The only other answers are 504 × `409 mission_type_not_in_force` on `prompt`, for mission types that an
+     activation does not put in force: the contracted answer.
+   - The slowest call took 0.81 s.
+4. **The run-the-service guide's walk-through** (`walk.sh`), with Open Packs `v0.3.0` in place of `v0.2.1`. Transcript
+   of the rc.8 run: `walkthrough-rc8-transcript.txt`. The main build's output is identical apart from the versions.
+   - **Start on an empty root:** `/info`, the API root, the `308` redirect, and an empty offering.
+   - **Placement:** the 7 foundation packs placed, and the offering lists them.
+   - **Activation:** the activation answered `201`; the `minimal` preset applies 7.
+   - **Reads:** the `implement` context gives the 6 documented ids, the directives read `active`/`selected`, and
+     `implementer-ivan` is `primary`.
+   - **Registration off:** `503 pack_source_unavailable`.
+   - **Registration on:** `python` gives `created`, and adding it to the activation answers `200`.
+   - **The guide's project pack:** `created`.
+   - **Restart:** the offering and the context are unchanged.
+   - **Re-send of `foundation`:** sending the archive of the placed `foundation` again answers `unchanged`, and the
+     pack then reads `unrecorded`. A placed pack has no recorded baseline until the service's first write
+     (ADR-0093).
+5. **Release verification**, run at the release commits:
+   - `:contracts:check`: passes.
+   - `:contracts:checkReleaseTag -PreleaseTag=contract-charter-v0.2.0-rc.8`: passes.
+   - `checkServiceReleaseTag -PreleaseTag=service-v0.1.0-rc.8`:
+     - on the branch, it refuses only because `contract-charter-v0.2.0-rc.8` is not yet merged;
+     - in a throwaway clone with no remote and that tag local-only, it passes, with `packsContract=0.1.0-rc.4`.
+   - `scripts/release/rehearse-contract-release.sh`: passes, with the client jar `0.2.0-rc.8` and the wheel
+     `0.2.0rc8`.
+   - `scripts/release/rehearse-service-release.sh`: passes.
+   - `scripts/release/smoke-service.sh` over the rc.8 jar, on linux-x64: passes.
+
+## Observations, not blockers
+
+- **Two Open Packs v0.3.0 archives are named for a short directory, not the pack name:**
+  - `qa-v0.3.0.tar.gz` unpacks to `qa/` but holds `name: quality-assurance`;
+  - `internal-v0.3.0.tar.gz` unpacks to `internal/` but holds `name: spec-kitty-internal`.
+
+  Registering them under the pack name works. Placing them by `tar -x` serves them under the directory name. The guide
+  places only the foundation packs, which are unaffected. This concerns Open Packs.
+
+## Not verified
+
+- **Platforms:** linux-arm64, Windows x64 and macOS arm64. The release run gates on its jar journeys.
+- **The published release assets:** these runs used local builds.
+- **`verifyAll`:** not run locally; the release pull request's CI runs it.
+- **Remote gate checks:** whether the contract releases are published with their assets, and whether the commit is on
+  `main`.
+- **Registration sources:** the filesystem, https and git sources.
+- **Consumers:** Core's own consumption.
