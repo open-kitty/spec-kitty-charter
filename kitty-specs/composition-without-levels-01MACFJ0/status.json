@@ -29,6 +29,9 @@
       "last_event_id": "01MAEB7AVVEVA7AN2Q66SWSK96",
       "last_transition_at": "2026-12-22T07:42:30.267633+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review: descriptor 2.0 (schema_version required), three overrides forms, pack_level free label, drg-fragment, migration script (scripts/migrate/s2_descriptor_2_0.py, 258 files, re-run is a no-op). Commits 6bc8a06 (code), bbaf3cb (script run, reproducible from 6bc8a06), c87a979 (tests), 955fb2a. Green: kernel, packs (one exception), pack-validation, pack-doctor, activations, artifacts-edge, missions-edge, profiles-edge, contracts:check, wholePackRoundTrip, spotless, checkstyle. Red, expected: ExamplePackCoverageTest (2 methods: /overrides/*/preset has no example; design 8 says the examples hold no same-id preset; needs a decision) and 3 Cucumber scenarios of the retired unversioned ADR-0066 slot path (effective-step-prompt.feature legacy slot; prompt-slots.feature unversioned registers with warning; closure holding the unversioned pack reads), WP05's to rewrite or retire."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 6994,
