@@ -131,3 +131,8 @@ The floor: the union of the must-have items of every governing copy in the closu
 - Execution worktrees are allocated per computed lane from `lanes.json`; do not pick a base branch by hand.
 - Implement with: `spec-kitty agent action implement WP03 --agent claude --mission composition-without-levels-01MACFJ0`
 - Every commit ends with `Co-Authored-By: Claude <noreply@anthropic.com>`, with no model name.
+
+
+## Runner amendment (22 Dec, after WP02 review cycle 1)
+
+A level site that the design inventory missed: `ClosureView.versionsWithin` (about `ClosureView.java:1270-1290`, the #717 pin read) still picks copies by level. Make it pick by the dependency winner, as the rest of this WP's `ClosureView` changes do. Add or rewrite a test that pins the guarantee: the pinned version read follows the dependency winner and is deterministic.

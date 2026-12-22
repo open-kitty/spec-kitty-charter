@@ -29,6 +29,8 @@ create_intent:
 execution_mode: code_change
 model: ''
 owned_files:
+- service/packs/src/main/java/ai/speckitty/charter/packs/application/LayerOverride.java
+- service/packs/src/main/java/ai/speckitty/charter/packs/application/MergedClosure.java
 - contracts/charter/schemas/PackLevel.yaml
 - contracts/charter/schemas/_index.yaml
 - contracts/charter/schemas/LayerOverride.yaml
@@ -164,3 +166,8 @@ Tests for the order: a mark names the overrider of the pack built on first; unre
 - Execution worktrees are allocated per computed lane from `lanes.json`; do not pick a base branch by hand.
 - Implement with: `spec-kitty agent action implement WP04 --agent claude --mission composition-without-levels-01MACFJ0`
 - Every commit ends with `Co-Authored-By: Claude <noreply@anthropic.com>`, with no model name.
+
+
+## Runner amendment (22 Dec, after WP02 review cycle 1)
+
+WP02 left `PackLevel` as a pass-through that decides nothing in `LayerMerge` (the `configured().level()` reads into `Winner` and `LayerOverride.Side`, about `:353-370`), `LayerOverride` (`:26-37`) and `MergedClosure` (`:110`, `:125`), because those carriers feed the read contract's required `level` members, which this WP removes. This WP removes the level from those carriers together with the contract members. `LayerOverride` and `MergedClosure` move to this WP's owned files. In `LayerMerge` (WP02's file), touch only those level reads.
