@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.missions.domain.MissionStep;
 import ai.speckitty.charter.missions.domain.MissionType;
 import ai.speckitty.charter.packs.examples.ExamplePacks;
@@ -44,6 +43,7 @@ class MissionTypeCorpusTest {
 
     /** The descriptor added to a copy of a pack that has none, so the store can read it. */
     private static final String PACK_YAML = """
+            schema_version: "2.0"
             pack_id: 01M60H9B0000000000000000QA
             pack_version: 1.0.0
             name: built-in
@@ -226,11 +226,8 @@ class MissionTypeCorpusTest {
 
         WholePackStore.LoadedPack loaded = new WholePackStore(new YamlSerializationStrategy()).load(builtIn);
 
-        assertThat(loaded.warnings())
-                .as("no prompt_slot_not_empty warning, nor any other: no legacy slot text is left")
-                .isEmpty();
         assertThat(loaded.pack().violations())
-                .as("no prompt_slot_not_empty or prompt_slot_malformed refusal under the 1.0 descriptor")
+                .as("no prompt_slot_not_empty or prompt_slot_malformed refusal: no legacy slot text is left")
                 .isEmpty();
     }
 
@@ -239,8 +236,7 @@ class MissionTypeCorpusTest {
     void theBuiltInPackComposesAtThePin() {
         Path builtIn = ExamplePacks.packsDirectory().resolve("built-in");
         DomainRepositoryService service = new DomainRepositoryService(
-                () -> List.of(new PackLocation("built-in", PackLevel.BUILT_IN, builtIn)),
-                new YamlSerializationStrategy());
+                () -> List.of(new PackLocation("built-in", builtIn)), new YamlSerializationStrategy());
 
         assertThatCode(() -> service.compositionFacts(new PackIdentifier("built-in")))
                 .doesNotThrowAnyException();

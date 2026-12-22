@@ -21,7 +21,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -82,9 +81,7 @@ class PerFileWriteContentTest {
 
     private static List<Reason> violationsOfTheStoredPack(Rig rig) {
         return READER.read(new PackRoot(
-                        ExamplePacks.ORG,
-                        Optional.empty(),
-                        rig.packs.resolve(ExamplePacks.ORG).toString()))
+                        ExamplePacks.ORG, rig.packs.resolve(ExamplePacks.ORG).toString()))
                 .rationale()
                 .violations();
     }

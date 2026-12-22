@@ -572,7 +572,7 @@ class ClosureSymmetryTest {
     // ---- the paths -----------------------------------------------------------------------------------------------
 
     private static PackRoot root(Path pack) {
-        return new PackRoot(PACK, Optional.of(ExamplePacks.level(PACK)), pack.toString());
+        return new PackRoot(PACK, pack.toString());
     }
 
     /** Validate mode's closure findings: every {@code artifact_schema_error}, an error. */

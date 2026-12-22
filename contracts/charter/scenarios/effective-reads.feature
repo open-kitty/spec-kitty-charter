@@ -49,6 +49,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     directive nothing requires, is the control: it is excluded and its deny entry is applied, so it is not listed.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -123,6 +124,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     kind and the state, and answers the same list as the path it expands to. A replace (PUT) answers the same link.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -214,6 +216,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     is absent from the artifacts in force and is in staleIds; D is the control, present in the same answer.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -253,6 +256,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     software-dev's step is the control, active in the same answer. There is no activatedKinds.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -377,6 +381,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     the same answer. Nothing is pulled in.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -444,6 +449,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     in force in the same answer.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -518,6 +524,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     is removed, so both E and T leave force, hidden, and only F stays. U, which no override reaches, is the control.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -605,6 +612,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     EffectiveArtifactReason, and carries satisfiedBy F all the same: a-2 selects F alone.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -701,6 +709,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     beside its target.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -768,6 +777,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     selected: the control, in force in the same answer.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -855,6 +865,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     an open T2 by E2, which is applied: T2 is hidden and in overridden.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -948,6 +959,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     the pack files are written past the API.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1037,6 +1049,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     is the control, in force in the same answer.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1169,6 +1182,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     required in the same answer.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1275,6 +1289,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     required true, and is in requiredNotInForce. The required directive D is the control, in force in the same answer.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1360,6 +1375,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     it. E2 enhances T2, which is selected: the control, in force in the same answer.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1444,6 +1460,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     so summary.skipped counts it once. The required directive D is the control, in force in the same answer.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1526,6 +1543,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     control, in force in the same answer. The document is stored past the API, which would drop the pin.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1542,6 +1560,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       """
     And the org pack "other" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -1578,6 +1597,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     preset of a second pack, is in activation-ruling-changes.feature.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1627,6 +1647,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     R, which D requires and which is selected, is the control: a plain entry, with no suggestion member.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1700,6 +1721,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     reached, is the control, still in force in the same answer.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1776,6 +1798,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     artifacts that are in force (D1 required, LK locked, LKO and OVR selected) are listed once as active.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1981,6 +2004,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     is the control: both reads answer 200 with its directive in the same scenario.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -2021,6 +2045,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     pages together hold each artifact exactly once.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -2079,6 +2104,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     200 with the new set, and the cursor it carries, which pages on and answers 200.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -2150,6 +2176,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     list without a cursor, which answers 200 with the artifact that is not selected.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -2221,6 +2248,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     Given registration is switched on
     And the archive "acme-v1" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -2237,6 +2265,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       """
     And the archive "other-v1" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -2281,6 +2310,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     Given registration is switched on
     And the archive "acme-v1" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -2298,6 +2328,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     And the archive "acme-v2" is a copy of the archive "acme-v1"
     And the archive "acme-v2" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.1.0
       parent_pack: null
@@ -2314,6 +2345,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       """
     And the archive "other-v1" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -2366,6 +2398,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     Given registration is switched on
     And the archive "acme-v1" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -2382,6 +2415,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       """
     And the archive "other-v1" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -2399,6 +2433,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     And the archive "other-v2" is a copy of the archive "other-v1"
     And the archive "other-v2" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.1.0
       parent_pack: null
@@ -2448,6 +2483,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     selects the directives A and B and the tactic T, and C is not selected.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -2531,6 +2567,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     Given registration is switched on
     And the archive "acme-v1" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -2548,6 +2585,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     And the archive "acme-v2" is a copy of the archive "acme-v1"
     And the archive "acme-v2" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.1.0
       parent_pack: null
@@ -2564,6 +2602,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       """
     And the archive "other-v1" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -2581,6 +2620,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     And the archive "other-v2" is a copy of the archive "other-v1"
     And the archive "other-v2" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.1.0
       parent_pack: null
@@ -2639,6 +2679,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     Given registration is switched on
     And the archive "acme-v1" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -2656,6 +2697,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     And the archive "acme-v2" is a copy of the archive "acme-v1"
     And the archive "acme-v2" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.1.0
       parent_pack: null
@@ -2672,6 +2714,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       """
     And the archive "other-v1" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -2743,6 +2786,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     Given registration is switched on
     And the archive "acme-v1" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -2759,6 +2803,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       """
     And the archive "other-v1" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -2776,6 +2821,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     And the archive "acme-v3" is a copy of the archive "acme-v1"
     And the archive "acme-v3" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.2.0
       parent_pack: null
@@ -2831,6 +2877,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     Given registration is switched on
     And the built-in pack "core" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -2847,6 +2894,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       """
     And the archive "house-v1" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -2859,6 +2907,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     And the archive "house-v2" is a copy of the archive "house-v1"
     And the archive "house-v2" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.1.0
       parent_pack: null
@@ -2913,6 +2962,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     (a 304, the control that it changed once and is stable). The stored file keeps schemaVersion 1 until the write.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -2973,6 +3023,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     not denied is not enough.)
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -3101,6 +3152,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     which nothing overrides, is the control: 200 with X applied and no warning.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -3229,6 +3281,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     the control: its deny entry is applied, so it is not listed, and the document in config still carries both.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -3344,6 +3397,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     #411: the detail names the parameter, the value it carried and what it accepts.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null

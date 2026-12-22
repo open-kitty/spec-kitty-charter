@@ -9,7 +9,7 @@ get:
   summary: Read an asset in force under an activation, the copy the layer merge keeps.
   description: >-
     One asset under an activation (FR-009, FR-010; research R2, operator ruling DM-01M78S3RNPZ5ZFV5AR6H1X6HV1): the copy
-    the layer merge keeps across the levels of the activation's closure, with the pack and the level that hold it, its
+    the layer merge keeps across the activation's closure, with the pack that holds it, its
     policy and, in asset, its descriptor as that pack's sidecar declares it. An asset is in force when a pack of the
     closure holds it: it is never selected, denied or cascaded to, so the answer carries no state, reason or required,
     which would be invented, and the activation's document changes nothing here. _links.self is this request,

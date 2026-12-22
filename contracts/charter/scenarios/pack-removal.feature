@@ -36,6 +36,7 @@ Feature: One artifact or one registered relationship is removed from a pack
     Given registration is switched on
     And the org pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -326,6 +327,7 @@ Feature: One artifact or one registered relationship is removed from a pack
   Scenario: An artifact another pack refers to is not deleted, and the refusal names the referrer
     Given the org pack "other" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -379,6 +381,7 @@ Feature: One artifact or one registered relationship is removed from a pack
   Scenario: An artifact another pack's preset names is not deleted, and the preset is named
     Given the org pack "other" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -688,6 +691,7 @@ Feature: One artifact or one registered relationship is removed from a pack
   Scenario: An edge the author wrote into drg/fragment.yaml is refused, and the file is not rewritten
     Given the org pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -824,6 +828,7 @@ Feature: One artifact or one registered relationship is removed from a pack
       """
     And the org pack "rival" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -878,6 +883,7 @@ Feature: One artifact or one registered relationship is removed from a pack
       """
     And the org pack "rival" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -898,6 +904,7 @@ Feature: One artifact or one registered relationship is removed from a pack
       """
     And the org pack "rival-two" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
@@ -914,6 +921,7 @@ Feature: One artifact or one registered relationship is removed from a pack
       """
     And the org pack "rival" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -991,6 +999,7 @@ Feature: One artifact or one registered relationship is removed from a pack
   Scenario: Removing a step enhancement's only enhances edge is refused at its file, and an edge no rule needs is removed
     Given the org pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -1030,6 +1039,7 @@ Feature: One artifact or one registered relationship is removed from a pack
       """
     And the org pack "enhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -1301,6 +1311,7 @@ Feature: One artifact or one registered relationship is removed from a pack
     the edge, as a registration lists it. Nothing is written.
     Given the built-in pack "core" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null

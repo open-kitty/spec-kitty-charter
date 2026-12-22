@@ -17,7 +17,6 @@ import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.PackUlid;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
@@ -32,7 +31,6 @@ import ai.speckitty.charter.packs.application.EffectivePromptQuery;
 import ai.speckitty.charter.packs.application.GovernanceWalk;
 import ai.speckitty.charter.packs.application.ProfileGovernance;
 import ai.speckitty.charter.packs.domain.ConfiguredPack;
-import ai.speckitty.charter.packs.domain.Diagnostic;
 import ai.speckitty.charter.packs.domain.MutabilityPolicySource;
 import ai.speckitty.charter.packs.domain.NodeAttribution;
 import ai.speckitty.charter.packs.domain.PackCompositionFacts;
@@ -82,17 +80,18 @@ class ClosureViewSessionArtifactTest {
     // ---- the winner
 
     @Test
-    void theWinnerIsTheEntityOfThePackThatHoldsTheVersionInForceWithItsLevel() {
+    void theWinnerIsTheEntityOfThePackThatHoldsTheVersionInForce() {
         Closure closure = new Closure()
-                .pack("beta", PackLevel.BUILT_IN, List.of(), List.of("directive:D"))
-                .pack("alpha", PackLevel.ORG, List.of("beta"), List.of("directive:D"));
+                .pack("beta", List.of(), List.of("directive:D"))
+                .pack("alpha", List.of("beta"), List.of("directive:D"));
         PacksSession session = closure.session();
 
         EffectiveArtifactRead read = session.effectiveArtifact(ArtifactKind.DIRECTIVE, "D", 0, selecting(D_REF))
                 .orElseThrow();
 
-        assertThat(read.packId()).as("the org copy replaces the built-in one").isEqualTo("alpha");
-        assertThat(read.level()).isEqualTo(PackLevel.ORG);
+        assertThat(read.packId())
+                .as("alpha builds on beta, and its copy is the version in force")
+                .isEqualTo("alpha");
         assertThat(read.artifact().localId()).isEqualTo("D");
         assertThat(read.artifact().packId()).isEqualTo(new PackIdentifier("alpha"));
         assertThat(read.governance()).as("only a profile has governance").isEmpty();
@@ -101,7 +100,7 @@ class ClosureViewSessionArtifactTest {
 
     @Test
     void anArtifactNoPackHoldsAndAnIdThatIsNoIdAreEmptyAndNothingIsRead() {
-        Closure closure = new Closure().pack("beta", PackLevel.BUILT_IN, List.of(), List.of("directive:D"));
+        Closure closure = new Closure().pack("beta", List.of(), List.of("directive:D"));
         PacksSession session = closure.session();
 
         assertThat(session.effectiveArtifact(ArtifactKind.DIRECTIVE, "GHOST", 0, selecting(D_REF)))
@@ -116,7 +115,7 @@ class ClosureViewSessionArtifactTest {
 
     @Test
     void theNodeTheHoldingPackDeclaresIsCarriedOnTheWinnerAndOnABatchedEntity() {
-        Closure closure = new Closure().pack("beta", PackLevel.BUILT_IN, List.of(), List.of("directive:D"));
+        Closure closure = new Closure().pack("beta", List.of(), List.of("directive:D"));
         closure.nodes.put(
                 "beta directive:D", new NodeAttribution(Optional.of("interview#3"), List.of("confirmed", "review")));
         PacksSession session = closure.session();
@@ -136,7 +135,7 @@ class ClosureViewSessionArtifactTest {
 
     @Test
     void aRefusalOfTheEntityReadIsNotCaught() {
-        Closure closure = new Closure().pack("beta", PackLevel.BUILT_IN, List.of(), List.of("directive:D"));
+        Closure closure = new Closure().pack("beta", List.of(), List.of("directive:D"));
         closure.source = (pack, kind, id) -> {
             throw new CharterRefusal(RefusalCode.STALE_INPUT, "the packs changed");
         };
@@ -154,7 +153,6 @@ class ClosureViewSessionArtifactTest {
         return new Closure()
                 .pack(
                         "beta",
-                        PackLevel.BUILT_IN,
                         List.of(),
                         List.of("agent_profile:P", "directive:D", "directive:S"),
                         relationship("agent_profile:P", RelationType.REQUIRES, "directive:D"),
@@ -352,7 +350,7 @@ class ClosureViewSessionArtifactTest {
     @Test
     void anArtifactIsInForceExactlyWhenTheResolutionPutsItInForce() {
         PacksSession session = new Closure()
-                .pack("beta", PackLevel.BUILT_IN, List.of(), List.of("directive:D", "directive:S"))
+                .pack("beta", List.of(), List.of("directive:D", "directive:S"))
                 .session();
 
         assertThat(session.isInForce(D_REF, selecting(D_REF))).as("selected").isTrue();
@@ -365,7 +363,7 @@ class ClosureViewSessionArtifactTest {
     }
 
     @Test
-    void theEffectivePromptIsMappedAsTextWithItsPacksSlotsFragmentsAndDiagnostic() {
+    void theEffectivePromptIsMappedAsTextWithItsPacksSlotsAndFragments() {
         EffectivePromptQuery.EffectivePrompt answer = new EffectivePromptQuery.EffectivePrompt(
                 Payload.of("# Plan \u2014 legacy\n".getBytes(StandardCharsets.UTF_8)),
                 Optional.of(new PackIdentifier("base")),
@@ -373,13 +371,8 @@ class ClosureViewSessionArtifactTest {
                         new EffectivePromptQuery.Slot(
                                 new SlotId("spdd:reasons-block"),
                                 List.of(new EffectivePromptQuery.Fragment(
-                                        new PackIdentifier("base"),
-                                        "base-pack",
-                                        PackLevel.ORG,
-                                        "spdd-plan",
-                                        "Fill.\n"))),
-                        new EffectivePromptQuery.Slot(new SlotId("team:checklist"), List.of())),
-                List.of(new Diagnostic(Diagnostic.Code.PROMPT_SLOT_NOT_EMPTY, "slot spdd:reasons-block holds text")));
+                                        new PackIdentifier("base"), "base-pack", "spdd-plan", "Fill.\n"))),
+                        new EffectivePromptQuery.Slot(new SlotId("team:checklist"), List.of())));
 
         EffectivePrompt prompt = ClosureViewSession.promptOf(answer);
 
@@ -389,25 +382,10 @@ class ClosureViewSessionArtifactTest {
                 .containsExactly(
                         new EffectivePrompt.Slot(
                                 "spdd:reasons-block",
-                                List.of(new EffectivePrompt.Fragment(
-                                        "base", "base-pack", PackLevel.ORG, "spdd-plan", "Fill.\n"))),
+                                List.of(new EffectivePrompt.Fragment("base", "base-pack", "spdd-plan", "Fill.\n"))),
                         new EffectivePrompt.Slot("team:checklist", List.of()));
-        assertThat(prompt.diagnostics())
-                .containsExactly(new EffectivePrompt.Diagnostic(
-                        EffectivePrompt.Diagnostic.Code.PROMPT_SLOT_NOT_EMPTY, "slot spdd:reasons-block holds text"));
         assertThat(ClosureViewSession.promptOf(EffectivePromptQuery.EffectivePrompt.NONE))
                 .isEqualTo(EffectivePrompt.NONE);
-    }
-
-    @Test
-    void aDiagnosticThePromptQueryNeverListsIsAFault() {
-        EffectivePromptQuery.EffectivePrompt answer = new EffectivePromptQuery.EffectivePrompt(
-                Payload.of("# Plan\n".getBytes(StandardCharsets.UTF_8)),
-                Optional.of(new PackIdentifier("base")),
-                List.of(),
-                List.of(new Diagnostic(Diagnostic.Code.FILE_NOT_HELD, "notes.md")));
-
-        assertThatThrownBy(() -> ClosureViewSession.promptOf(answer)).isInstanceOf(IllegalStateException.class);
     }
 
     /** How the closure under test reads a winner's entity. */
@@ -428,7 +406,7 @@ class ClosureViewSessionArtifactTest {
             return Optional.of(entity(pack, kind, id));
         };
 
-        Closure pack(String name, PackLevel level, List<String> dependsOn, List<String> held, Relationship... edges) {
+        Closure pack(String name, List<String> dependsOn, List<String> held, Relationship... edges) {
             String id = FixtureUlids.of(name);
             PackDescriptor descriptor = new PackDescriptor(
                     id,
@@ -441,8 +419,8 @@ class ClosureViewSessionArtifactTest {
                     dependsOn.stream()
                             .map(other -> new PackDependency(FixtureUlids.of(other), ">=0"))
                             .toList());
-            packs.add(new PackUnderResolution(
-                    new ConfiguredPack(new PackIdentifier(name), level), descriptor, List.of(), held));
+            packs.add(
+                    new PackUnderResolution(new ConfiguredPack(new PackIdentifier(name)), descriptor, List.of(), held));
             MutabilityPolicySource policy = MutabilityPolicySource.empty();
             facts.put(
                     name,

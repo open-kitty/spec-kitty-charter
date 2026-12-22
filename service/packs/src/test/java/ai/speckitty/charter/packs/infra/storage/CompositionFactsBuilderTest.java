@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.packs.domain.ConfiguredPack;
 import ai.speckitty.charter.packs.domain.PackCompositionFacts;
@@ -51,7 +50,7 @@ class CompositionFactsBuilderTest {
     @DisplayName("each example pack: the facts are those recorded for it in facts/example-packs.json")
     void theFactsAreTheRecordedFacts(String name, @TempDir Path host) throws IOException {
         Path pack = ExamplePacks.copyOf(name, host);
-        ConfiguredPack configured = new ConfiguredPack(new PackIdentifier(name), ExamplePacks.level(name));
+        ConfiguredPack configured = new ConfiguredPack(new PackIdentifier(name));
 
         PackUnderResolution read = CompositionFactsBuilder.underResolution(configured, pack, STRATEGY);
 
@@ -154,7 +153,7 @@ class CompositionFactsBuilderTest {
     void anUnreadableGraphIsRefused(@TempDir Path host) throws IOException {
         Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
         Files.writeString(pack.resolve("broken.graph.yaml"), "nodes: [valid\n", StandardCharsets.UTF_8);
-        ConfiguredPack configured = new ConfiguredPack(new PackIdentifier("built-in"), PackLevel.BUILT_IN);
+        ConfiguredPack configured = new ConfiguredPack(new PackIdentifier("built-in"));
 
         assertThatThrownBy(() -> CompositionFactsBuilder.underResolution(configured, pack, STRATEGY))
                 .isInstanceOfSatisfying(CharterRefusal.class, refusal -> {
@@ -172,8 +171,7 @@ class CompositionFactsBuilderTest {
 
     private static PackUnderResolution underResolution(String name, Path host) {
         Path pack = ExamplePacks.copyOf(name, host.resolve(name));
-        return CompositionFactsBuilder.underResolution(
-                new ConfiguredPack(new PackIdentifier(name), ExamplePacks.level(name)), pack, STRATEGY);
+        return CompositionFactsBuilder.underResolution(new ConfiguredPack(new PackIdentifier(name)), pack, STRATEGY);
     }
 
     @Test
@@ -183,7 +181,7 @@ class CompositionFactsBuilderTest {
     void aRefusedFileIsRefused(@TempDir Path host) throws IOException {
         Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
         Files.writeString(pack.resolve("tactics/broken.tactic.yaml"), "id: [\n", StandardCharsets.UTF_8);
-        ConfiguredPack configured = new ConfiguredPack(new PackIdentifier("built-in"), PackLevel.BUILT_IN);
+        ConfiguredPack configured = new ConfiguredPack(new PackIdentifier("built-in"));
 
         assertThatThrownBy(() -> CompositionFactsBuilder.underResolution(configured, pack, STRATEGY))
                 .isInstanceOfSatisfying(

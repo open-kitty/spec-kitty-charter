@@ -12,6 +12,7 @@ Feature: Styleguides are read and registered functionally
   Background:
     Given the org pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
       pack_version: 1.0.0
       parent_pack: null
@@ -50,7 +51,7 @@ Feature: Styleguides are read and registered functionally
         "id": "java-style",
         "packId": "qa",
         "styleguide": {"id": "java-style", "schemaVersion": "1.0", "title": "Java style", "scope": "code", "principles": [{"name": "Prefer immutability", "description": "Prefer immutability."}], "patterns": [], "tooling": [], "qualityTest": null, "structuralLintConfig": null, "applicability": [], "considerations": {"importance": null, "enablingForces": null, "resistingForces": null, "contraindications": null, "benefits": null, "disadvantages": null, "mitigations": null, "rationale": null, "qualifications": null, "alternatives": null}},
-        "notices": {"floorAdded": [], "floorRemoved": [], "locksAdded": [], "locksRemoved": [], "activationsAffected": []},
+        "notices": {"floorAdded": [], "floorRemoved": [], "locksAdded": [], "locksRemoved": [], "activationsAffected": [], "packsAwaitingUpgrade": []},
         "_links": {
           "self": {"href": "/api/v1/packs/qa/artifacts/styleguide/java-style"},
           "collection": {"href": "/api/v1/packs/qa/artifacts?kind=styleguide"}

@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.validation.Reason;
 import ai.speckitty.charter.missions.domain.MissionType;
@@ -303,7 +302,7 @@ class RequirementKindsStorageTest {
 
     private static List<Reason> validate(Path pack) {
         return new PackCheck(new FileSystemPackInspector())
-                .validate(new PackRoot("qa", Optional.of(PackLevel.ORG), pack.toString()))
+                .validate(new PackRoot("qa", pack.toString()))
                 .findings();
     }
 
@@ -313,6 +312,7 @@ class RequirementKindsStorageTest {
      */
     private static Path pack(Path root, String type) throws IOException {
         write(root.resolve("pack.yaml"), """
+                schema_version: "2.0"
                 pack_id: 01ARWG13C000000000000000FG
                 pack_version: 1.0.0
                 name: qa

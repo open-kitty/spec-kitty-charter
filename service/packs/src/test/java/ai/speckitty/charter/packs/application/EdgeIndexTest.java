@@ -6,7 +6,7 @@ import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
+import ai.speckitty.charter.kernel.domain.PackOverride;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
 import ai.speckitty.charter.kernel.domain.PackUlid;
@@ -25,6 +25,7 @@ import ai.speckitty.charter.packs.domain.PackCompositionResolver.PackUnderResolu
 import ai.speckitty.charter.packs.domain.PerPackPolicy;
 import ai.speckitty.charter.packs.domain.rules.PackRulesets;
 import ai.speckitty.charter.packs.fixtures.CompositionFacts;
+import ai.speckitty.charter.packs.fixtures.ExplicitEntries;
 import ai.speckitty.charter.packs.fixtures.FixtureUlids;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -49,38 +50,61 @@ class EdgeIndexTest {
         private final List<PackUnderResolution> packs = new ArrayList<>();
         private final Map<String, PackCompositionFacts> facts = new HashMap<>();
 
-        /**
-         * Adds a pack, depending on the named packs.
-         *
-         * @param name the configured identifier and descriptor name; the descriptor {@code pack_id} is {@link FixtureUlids#of the ULID of the name}
-         * @param dependsOn the names of the packs it depends on
-         * @param held the bare URNs it holds
-         * @param edges the edges its facts carry
-         * @return this closure
-         */
-        Closure pack(String name, List<String> dependsOn, List<String> held, Relationship... edges) {
-            return pack(name, PackLevel.ORG, dependsOn, held, edges);
-        }
-
         /** A pack at a level; packs are added in merge order (built-in, org, project). */
-        Closure pack(String name, PackLevel level, List<String> held, Relationship... edges) {
-            return pack(name, level, List.of(), held, edges);
+        Closure pack(String name, List<String> held, Relationship... edges) {
+            return pack(name, List.of(), held, edges);
         }
 
-        Closure pack(String name, PackLevel level, List<String> dependsOn, List<String> held, Relationship... edges) {
-            return pack(name, level, dependsOn, held, List.of(), edges);
+        Closure pack(String name, List<String> dependsOn, List<String> held, Relationship... edges) {
+            return pack(name, dependsOn, held, List.of(), edges);
         }
 
         /** A pack at a level whose glossary contexts hold the terms, as bare URNs. */
-        Closure glossaryHolder(
-                String name, PackLevel level, List<String> held, List<String> terms, Relationship... edges) {
-            return pack(name, level, List.of(), held, terms, edges);
+        Closure glossaryHolder(String name, List<String> held, List<String> terms, Relationship... edges) {
+            return pack(name, List.of(), List.of(), held, terms, edges);
+        }
+
+        /**
+         * A pack that builds on {@code replaced} and replaces its copy of each of {@code artifacts} with an explicit
+         * entry (ADR-0095); a step needs none, its mission type's entry covers it.
+         */
+        Closure replacing(
+                String name, String replaced, List<String> artifacts, List<String> held, Relationship... edges) {
+            return pack(
+                    name,
+                    List.of(replaced),
+                    artifacts.stream()
+                            .map(artifact ->
+                                    (PackOverride) new PackOverride.Replacement(artifact, packId(replaced), "1.0.0"))
+                            .toList(),
+                    held,
+                    List.of(),
+                    edges);
+        }
+
+        /** As {@link #replacing}, for a pack whose glossary contexts hold the terms. */
+        Closure replacingGlossary(
+                String name, String replaced, List<String> artifacts, List<String> held, List<String> terms) {
+            return pack(
+                    name,
+                    List.of(replaced),
+                    artifacts.stream()
+                            .map(artifact ->
+                                    (PackOverride) new PackOverride.Replacement(artifact, packId(replaced), "1.0.0"))
+                            .toList(),
+                    held,
+                    terms);
+        }
+
+        private Closure pack(
+                String name, List<String> dependsOn, List<String> held, List<String> terms, Relationship... edges) {
+            return pack(name, dependsOn, List.of(), held, terms, edges);
         }
 
         private Closure pack(
                 String name,
-                PackLevel level,
                 List<String> dependsOn,
+                List<PackOverride> overrides,
                 List<String> held,
                 List<String> terms,
                 Relationship... edges) {
@@ -95,13 +119,10 @@ class EdgeIndexTest {
                     Optional.empty(),
                     Optional.empty(),
                     PackPaths.none(),
-                    dependencies);
+                    dependencies,
+                    overrides);
             packs.add(new PackUnderResolution(
-                    new ConfiguredPack(new PackIdentifier(name), level),
-                    descriptor,
-                    List.of(),
-                    held,
-                    Set.copyOf(terms)));
+                    new ConfiguredPack(new PackIdentifier(name)), descriptor, List.of(), held, Set.copyOf(terms)));
             facts.put(
                     name,
                     CompositionFacts.of(
@@ -113,10 +134,6 @@ class EdgeIndexTest {
                             List.of(),
                             Arrays.asList(edges)));
             return this;
-        }
-
-        Closure pack(String name, List<String> held, Relationship... edges) {
-            return pack(name, List.of(), held, edges);
         }
 
         EdgeIndex index() {
@@ -157,7 +174,23 @@ class EdgeIndexTest {
 
         /** The layer merge of the closure, whose packs were added in merge order. */
         MergedClosure mergedClosure() {
-            return mergedOrRefused(LayerMerge.attempt(packs, facts, new PerPackPolicy(Map.of())));
+            return mergedOrRefused(LayerMerge.attempt(declaredPacks(), facts, new PerPackPolicy(Map.of())));
+        }
+
+        /** The packs, each descriptor with the explicit replacement entries its author writes (ADR-0095). */
+        private List<PackUnderResolution> declaredPacks() {
+            Map<String, PackDescriptor> byName = new java.util.LinkedHashMap<>();
+            packs.forEach(pack -> byName.put(pack.configured().id().value(), pack.descriptor()));
+            Map<String, PackDescriptor> declared = ExplicitEntries.declaredFrom(byName, facts);
+            return packs.stream()
+                    .map(pack -> new PackUnderResolution(
+                            pack.configured(),
+                            java.util.Objects.requireNonNull(
+                                    declared.get(pack.configured().id().value())),
+                            pack.changedArtifacts(),
+                            pack.referableArtifacts(),
+                            pack.heldTerms()))
+                    .toList();
         }
     }
 
@@ -352,12 +385,12 @@ class EdgeIndexTest {
         EdgeIndex merged = new Closure()
                 .pack(
                         "org",
-                        PackLevel.ORG,
                         List.of("directive:D", "tactic:T1"),
                         edge("directive:D", RelationType.REQUIRES, "tactic:T1"))
-                .pack(
+                .replacing(
                         "project",
-                        PackLevel.PROJECT,
+                        "org",
+                        List.of("directive:D"),
                         List.of("directive:D", "tactic:T2"),
                         edge("directive:D", RelationType.REQUIRES, "tactic:T2"))
                 .merged();
@@ -376,14 +409,9 @@ class EdgeIndexTest {
     @Test
     void c20AnEdgeEndingAtALosingPlaceEndsAtTheWinnerBareOrQualified() {
         EdgeIndex merged = new Closure()
-                .pack(
-                        "org",
-                        PackLevel.ORG,
-                        List.of("directive:D", "tactic:T"),
-                        edge("tactic:T", RelationType.REQUIRES, "directive:D"))
+                .pack("org", List.of("directive:D", "tactic:T"), edge("tactic:T", RelationType.REQUIRES, "directive:D"))
                 .pack(
                         "project",
-                        PackLevel.PROJECT,
                         List.of("org"),
                         List.of("directive:D", "tactic:U"),
                         edge("tactic:U", RelationType.REQUIRES, "org::directive:D"))
@@ -408,7 +436,6 @@ class EdgeIndexTest {
         EdgeIndex merged = new Closure()
                 .pack(
                         "project",
-                        PackLevel.PROJECT,
                         List.of("directive:D", "tactic:T"),
                         edge("tactic:T", RelationType.REQUIRES, "directive:D"))
                 .merged();
@@ -427,7 +454,6 @@ class EdgeIndexTest {
         return new Closure()
                 .pack(
                         "org",
-                        PackLevel.ORG,
                         List.of("mission_type:rdev", "action:rdev/a", "action:rdev/b"),
                         edge("mission_type:rdev", RelationType.REQUIRES, "action:rdev/a"),
                         edge("mission_type:rdev", RelationType.REQUIRES, "action:rdev/b"));
@@ -438,7 +464,6 @@ class EdgeIndexTest {
         Closure closure = baseRdev()
                 .pack(
                         "project",
-                        PackLevel.PROJECT,
                         List.of("org"),
                         List.of("mission_type:rdev", "action:rdev/a"),
                         edge("mission_type:rdev", RelationType.REQUIRES, "action:rdev/a"));
@@ -452,7 +477,6 @@ class EdgeIndexTest {
         Closure closure = baseRdev()
                 .pack(
                         "project",
-                        PackLevel.PROJECT,
                         List.of("org"),
                         List.of("directive:D"),
                         edge("org::mission_type:rdev", RelationType.REQUIRES, "org::action:rdev/b"));
@@ -467,7 +491,6 @@ class EdgeIndexTest {
         Closure closure = baseRdev()
                 .pack(
                         "project",
-                        PackLevel.PROJECT,
                         List.of("org"),
                         List.of("directive:D"),
                         edge("org::mission_type:rdev", RelationType.REQUIRES, "org::action:rdev/c"),
@@ -501,13 +524,11 @@ class EdgeIndexTest {
         Closure closure = baseRdev()
                 .pack(
                         "project",
-                        PackLevel.PROJECT,
                         List.of("org"),
                         List.of("mission_type:rdev", "action:rdev/a"),
                         edge("mission_type:rdev", RelationType.REQUIRES, "action:rdev/a"))
                 .pack(
                         "team",
-                        PackLevel.PROJECT,
                         List.of("project"),
                         List.of("directive:T"),
                         edge("project::mission_type:rdev", RelationType.REQUIRES, "org::action:rdev/b"));
@@ -520,10 +541,9 @@ class EdgeIndexTest {
     void c36AnOverridesEdgeThatResolvesToItsOwnSourceOnceRePointedIsASelfOverride() {
         // Ruling D2: self_override, judged on the re-pointed index, on the read as on the registration.
         Closure closure = new Closure()
-                .pack("org", PackLevel.ORG, List.of("directive:D"))
+                .pack("org", List.of("directive:D"))
                 .pack(
                         "project",
-                        PackLevel.PROJECT,
                         List.of("org"),
                         List.of("directive:D"),
                         edge("directive:D", RelationType.OVERRIDES, "org::directive:D"));
@@ -537,10 +557,9 @@ class EdgeIndexTest {
             assertThat(fault.violations()).isEmpty();
         });
         assertThat(new Closure()
-                        .pack("org", PackLevel.ORG, List.of("directive:D"))
+                        .pack("org", List.of("directive:D"))
                         .pack(
                                 "project",
-                                PackLevel.PROJECT,
                                 List.of("org"),
                                 List.of("directive:X"),
                                 edge("directive:X", RelationType.OVERRIDES, "org::directive:D"))
@@ -552,10 +571,9 @@ class EdgeIndexTest {
     @Test
     void anOverridesEdgeToAnotherArtifactMergesAsAnyEdgeDoes() {
         EdgeIndex merged = new Closure()
-                .pack("org", PackLevel.ORG, List.of("directive:D"))
+                .pack("org", List.of("directive:D"))
                 .pack(
                         "project",
-                        PackLevel.PROJECT,
                         List.of("org"),
                         List.of("directive:X"),
                         edge("directive:X", RelationType.OVERRIDES, "org::directive:D"))
@@ -574,10 +592,14 @@ class EdgeIndexTest {
         Closure closure = new Closure()
                 .pack(
                         "org",
-                        PackLevel.ORG,
                         List.of("mission_type:M", "action:M/one", "action:M/two"),
                         linked("M", List.of("one", "two")))
-                .pack("project", PackLevel.PROJECT, List.of("action:M/one"));
+                .replacing(
+                        "project",
+                        "org",
+                        List.of("mission_type:M"),
+                        List.of("mission_type:M", "action:M/one"),
+                        linked("M", List.of("one")));
 
         assertThat(closure.index().stepsOf(urn("mission_type:M")))
                 .extracting(EdgeIndex.Place::urn)
@@ -594,8 +616,8 @@ class EdgeIndexTest {
     @Test
     void anActionDeclaredWithoutItsMissionTypeInAnyPackIsNotAStepOfThatMissionType() {
         Closure closure = new Closure()
-                .pack("org", PackLevel.ORG, List.of("mission_type:M", "action:M/one"), linked("M", List.of("one")))
-                .pack("project", PackLevel.PROJECT, List.of("action:M/two"));
+                .pack("org", List.of("mission_type:M", "action:M/one"), linked("M", List.of("one")))
+                .pack("project", List.of("action:M/two"));
 
         assertThat(closure.merged().stepsOf(urn("mission_type:M")))
                 .as("no closure pack defines M and declares M/two, so the closure holds no such step")
@@ -604,9 +626,7 @@ class EdgeIndexTest {
 
     @Test
     void theStepsOfAMissionTypeComeFromAPackThatDefinesItNotFromAPackThatOnlyDeclaresTheAction() {
-        Closure closure = new Closure()
-                .pack("alpha", PackLevel.ORG, List.of("mission_type:M"))
-                .pack("beta", PackLevel.PROJECT, List.of("action:M/s"));
+        Closure closure = new Closure().pack("alpha", List.of("mission_type:M")).pack("beta", List.of("action:M/s"));
 
         assertThat(closure.merged().stepsOf(urn("mission_type:M"))).isEmpty();
         assertThat(closure.index().stepsOf(urn("mission_type:M"))).isEmpty();
@@ -617,12 +637,12 @@ class EdgeIndexTest {
         Closure closure = new Closure()
                 .pack(
                         "org",
-                        PackLevel.ORG,
                         List.of("mission_type:M", "action:M/one", "action:M/two"),
                         linked("M", List.of("one", "two")))
-                .pack(
+                .replacing(
                         "project",
-                        PackLevel.PROJECT,
+                        "org",
+                        List.of("mission_type:M"),
                         List.of("mission_type:M", "action:M/one"),
                         linked("M", List.of("one")));
 
@@ -693,7 +713,7 @@ class EdgeIndexTest {
     }
 
     /**
-     * A glossary context overrides whole (ADR-0049; spec story 4, scenario 3): a later level's copy of {@code g} that
+     * A glossary context overrides whole (ADR-0049; spec story 4, scenario 3): a replacing copy of {@code g} that
      * lacks {@code lane} takes {@code term:g/lane} away with the copy it replaces, so the edge onto it is not held. The
      * closure without the overriding pack, the control, holds it.
      */
@@ -701,20 +721,15 @@ class EdgeIndexTest {
     void aMergedIndexHoldsATermOnlyWhenTheWinningCopyOfItsContextHoldsIt() {
         Relationship onto = edge("directive:D", RelationType.VOCABULARY, "term:g/lane");
         Closure overridden = new Closure()
-                .glossaryHolder(
+                .glossaryHolder("org", List.of("directive:D", "glossary_context:g"), List.of("term:g/lane"), onto)
+                .replacingGlossary(
+                        "project",
                         "org",
-                        PackLevel.ORG,
-                        List.of("directive:D", "glossary_context:g"),
-                        List.of("term:g/lane"),
-                        onto)
-                .glossaryHolder("project", PackLevel.PROJECT, List.of("glossary_context:g"), List.of("term:g/other"));
+                        List.of("glossary_context:g"),
+                        List.of("glossary_context:g"),
+                        List.of("term:g/other"));
         Closure alone = new Closure()
-                .glossaryHolder(
-                        "org",
-                        PackLevel.ORG,
-                        List.of("directive:D", "glossary_context:g"),
-                        List.of("term:g/lane"),
-                        onto);
+                .glossaryHolder("org", List.of("directive:D", "glossary_context:g"), List.of("term:g/lane"), onto);
 
         assertThat(overridden.merged().writtenLinks())
                 .extracting(EdgeIndex.Link::target, EdgeIndex.Link::held)
@@ -726,22 +741,22 @@ class EdgeIndexTest {
                 .extracting(EdgeIndex.Link::held)
                 .containsExactly(true);
         assertThat(alone.merged().writtenLinks())
-                .as("the control: no later level replaces g")
+                .as("the control: no pack replaces g")
                 .extracting(EdgeIndex.Link::target, EdgeIndex.Link::held)
                 .containsExactly(org.assertj.core.api.Assertions.tuple(urn("term:g/lane"), true));
     }
 
     @Test
-    void writtenLinksOfAMergedIndexLeaveOutTheEdgesOfAVersionALaterLevelReplaced() {
+    void writtenLinksOfAMergedIndexLeaveOutTheEdgesOfAReplacedCopy() {
         Closure closure = new Closure()
                 .pack(
                         "org",
-                        PackLevel.ORG,
                         List.of("agent_profile:P", "directive:Old"),
                         edge("agent_profile:P", RelationType.REQUIRES, "directive:Old"))
-                .pack(
+                .replacing(
                         "project",
-                        PackLevel.PROJECT,
+                        "org",
+                        List.of("agent_profile:P"),
                         List.of("agent_profile:P", "directive:New"),
                         edge("agent_profile:P", RelationType.REQUIRES, "directive:New"));
 
@@ -812,15 +827,19 @@ class EdgeIndexTest {
     }
 
     @Test
-    void theScopeEdgesOfAVersionALaterLevelReplacedOwnNothing() {
+    void theScopeEdgesOfAReplacedCopyOwnNothing() {
         EdgeIndex merged = new Closure()
                 .pack(
                         "org",
-                        PackLevel.ORG,
                         List.of("mission_type:M", "action:M/a", "directive:Old"),
                         edge("mission_type:M", RelationType.REQUIRES, "action:M/a"),
                         edge("action:M/a", RelationType.SCOPE, "directive:Old"))
-                .pack("project", PackLevel.PROJECT, List.of("action:M/a"))
+                .replacing(
+                        "project",
+                        "org",
+                        List.of("mission_type:M"),
+                        List.of("mission_type:M", "action:M/a"),
+                        edge("mission_type:M", RelationType.REQUIRES, "action:M/a"))
                 .merged();
 
         assertThat(merged.isProjectWide(urn("directive:Old"))).isTrue();

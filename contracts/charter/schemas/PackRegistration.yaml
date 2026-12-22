@@ -171,8 +171,7 @@ properties:
       $ref: Diagnostic.yaml
     description: >-
       Only in the result of a succeeded registration: the load warnings of the staged pack, each naming a pack-relative
-      path. Two are raised: prompt_slot_not_empty, for a step prompt whose slot holds text in a pack whose descriptor
-      declares no schema_version, and file_not_held, one per file of the registered tree that is not pack content (a
+      path. One is raised: file_not_held, one per file of the registered tree that is not pack content (a
       file-kinds exclusion names it, or it is Markdown that no rule models): the detail is the file, then
       "not held" and the rule's reason in parentheses, and the stored pack is the registered tree less those files.
       Empty when the load found nothing to warn about. A warning never refuses

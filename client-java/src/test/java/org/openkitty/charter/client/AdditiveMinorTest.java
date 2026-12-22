@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.io.IOException;
 import org.junit.jupiter.api.Test;
 import org.openkitty.charter.client.model.OfferingPack;
-import org.openkitty.charter.client.model.PackLevel;
 
 /**
  * A client generated today reads what a later, additive 0.x minor may answer (#217): an enum value it does not know and
@@ -14,15 +13,15 @@ import org.openkitty.charter.client.model.PackLevel;
 class AdditiveMinorTest {
 
     private static final String PACK = """
-            {"packId": "acme", "descriptorPackId": "acme", "level": "%s", "name": "Acme", "version": "1.0.0",
-             "dependsOn": [], "registrationState": "unrecorded",
+            {"packId": "acme", "descriptorPackId": "acme", "name": "Acme", "version": "1.0.0",
+             "dependsOn": [], "registrationState": "%s",
              "_links": {"artifacts": {"href": "/api/v1/packs/acme/artifacts"}}%s}""";
 
     @Test
     void aKnownAnswerDecodesAsDeclared() throws IOException {
-        OfferingPack pack = OfferingPack.fromJson(PACK.formatted("org", ""));
+        OfferingPack pack = OfferingPack.fromJson(PACK.formatted("registered", ""));
 
-        assertThat(pack.getLevel()).isEqualTo(PackLevel.ORG);
+        assertThat(pack.getRegistrationState()).isEqualTo(OfferingPack.RegistrationStateEnum.REGISTERED);
         assertThat(pack.getAdditionalProperties()).isNullOrEmpty();
     }
 
@@ -30,13 +29,13 @@ class AdditiveMinorTest {
     void anEnumValueThisClientDoesNotKnowDecodesToUnknown() throws IOException {
         OfferingPack pack = OfferingPack.fromJson(PACK.formatted("galaxy", ""));
 
-        assertThat(pack.getLevel()).isEqualTo(PackLevel.UNKNOWN_DEFAULT_OPEN_API);
+        assertThat(pack.getRegistrationState()).isEqualTo(OfferingPack.RegistrationStateEnum.UNKNOWN_DEFAULT_OPEN_API);
         assertThat(pack.getPackId()).isEqualTo("acme");
     }
 
     @Test
     void aMemberThisClientDoesNotKnowIsKeptAndTheKnownMembersDecode() throws IOException {
-        OfferingPack pack = OfferingPack.fromJson(PACK.formatted("org", ", \"addedLater\": \"x\""));
+        OfferingPack pack = OfferingPack.fromJson(PACK.formatted("registered", ", \"addedLater\": \"x\""));
 
         assertThat(pack.getName()).isEqualTo("Acme");
         assertThat(pack.getLinks()).containsKey("artifacts");

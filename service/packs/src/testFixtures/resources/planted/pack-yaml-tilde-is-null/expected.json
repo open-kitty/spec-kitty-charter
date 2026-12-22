@@ -13,7 +13,6 @@
     }
   ],
   "load": {
-    "level": "org",
     "refusal": "pack_unreadable"
   }
 }

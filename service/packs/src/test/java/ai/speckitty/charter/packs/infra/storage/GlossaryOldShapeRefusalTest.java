@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RefusalViolation;
 import ai.speckitty.charter.packs.domain.PackRoot;
@@ -16,7 +15,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -109,8 +107,7 @@ class GlossaryOldShapeRefusalTest {
         @Test
         @DisplayName("validate mode: an artifact_schema_error saying the file is retired and why")
         void validateModeRefusesIt() {
-            TreeRead contents = new FileSystemPackInspector()
-                    .readTree(new PackRoot(name(), Optional.of(PackLevel.BUILT_IN), pack.toString()));
+            TreeRead contents = new FileSystemPackInspector().readTree(new PackRoot(name(), pack.toString()));
 
             assertThat(contents.readFaults())
                     .extracting(fault -> fault.location().file())

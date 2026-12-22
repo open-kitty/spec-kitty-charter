@@ -2,7 +2,6 @@ package ai.speckitty.charter.packvalidation;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.packs.domain.PackReading;
 import ai.speckitty.charter.packs.domain.PackReadout;
 import ai.speckitty.charter.packs.domain.PackRoot;
@@ -12,7 +11,6 @@ import ai.speckitty.charter.packs.infra.storage.FileSystemPackInspector;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -37,10 +35,7 @@ class PackCheckReadoutTest {
     }
 
     private static PackRoot example(String name) {
-        return new PackRoot(
-                name,
-                Optional.of(ExamplePacks.level(name)),
-                ExamplePacks.pack(name).toString());
+        return new PackRoot(name, ExamplePacks.pack(name).toString());
     }
 
     @Test
@@ -84,7 +79,7 @@ class PackCheckReadoutTest {
     void aPlantedSubjectsVerdictIsValidates(@TempDir Path dir) {
         Path pack = PlantedPacks.copyOf("duplicate-artifact-id", dir);
         PackCheck check = new PackCheck(new FileSystemPackInspector());
-        PackRoot root = new PackRoot("qa", Optional.of(PackLevel.ORG), pack.toString());
+        PackRoot root = new PackRoot("qa", pack.toString());
 
         PackCheck.Checked checked = check.check(root);
 

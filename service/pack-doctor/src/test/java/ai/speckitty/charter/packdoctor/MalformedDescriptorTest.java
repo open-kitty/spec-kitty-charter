@@ -70,7 +70,7 @@ class MalformedDescriptorTest {
     /** The schema fields: the loader already refused them, and the mode does not change that, so one run each. */
     static Stream<Arguments> schemaPlants() {
         return Stream.of(
-                        new Plant("pack_level", "pack_level: org", "pack_level: galaxy", "pack_unreadable"),
+                        new Plant("pack_level", "pack_level: org", "pack_level: \"\"", "pack_unreadable"),
                         new Plant(
                                 "pack_id",
                                 "pack_id: 01M6Y9ACNAAD96XPNQS0XWP2FF",
@@ -83,8 +83,8 @@ class MalformedDescriptorTest {
                                 "pack_unreadable"),
                         new Plant(
                                 "schema_version",
+                                "schema_version: \"2.0\"",
                                 "schema_version: \"1.0\"",
-                                "schema_version: \"9.9\"",
                                 "pack_unreadable"),
                         new Plant("name", "name: org-base", "name: Org Base!", "pack_unreadable"),
                         new Plant(
@@ -122,7 +122,7 @@ class MalformedDescriptorTest {
             }
         } else {
             for (String name : names) {
-                args.addAll(List.of("--pack", packs.resolve(name) + ":" + level(name)));
+                args.addAll(List.of("--pack", packs.resolve(name).toString()));
             }
         }
         Run run = run(args.toArray(String[]::new));
@@ -176,8 +176,10 @@ class MalformedDescriptorTest {
         }
 
         Run run = run(
-                "--pack", packs.resolve(ExamplePacks.BUILT_IN) + ":" + level(ExamplePacks.BUILT_IN),
-                "--pack", renamed + ":" + level(ExamplePacks.ORG) + "=" + ExamplePacks.ORG);
+                "--pack",
+                packs.resolve(ExamplePacks.BUILT_IN).toString(),
+                "--pack",
+                renamed.toString() + "=" + ExamplePacks.ORG);
 
         assertThat(run.exit()).as(run.err()).isEqualTo(PackDoctorMain.PROBLEMS);
         assertThat(run.out())
@@ -193,10 +195,6 @@ class MalformedDescriptorTest {
     static Stream<String> unreadableDescriptors() {
         // Unparsable, a key given twice, and no pack.yaml at all (the empty text).
         return Stream.of("pack_level: [unclosed\n", "pack_id: Other\npack_id: Again\n", "");
-    }
-
-    private static String level(String name) {
-        return ExamplePacks.level(name).token();
     }
 
     /** What one run answered. */

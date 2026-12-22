@@ -40,7 +40,7 @@ class ExampleVocabularyReadTest {
     /** The adapter over the packs slice's own read, over the real store of the three example packs. */
     private static GlossaryReads examplePacks() {
         List<PackLocation> locations = ExamplePacks.names().stream()
-                .map(name -> new PackLocation(name, ExamplePacks.level(name), ExamplePacks.pack(name)))
+                .map(name -> new PackLocation(name, ExamplePacks.pack(name)))
                 .toList();
         DomainRepositoryService store = new DomainRepositoryService(() -> locations, new YamlSerializationStrategy());
         ConsistentRead read = new ConsistentRead(() -> "sha256:" + "a".repeat(64));

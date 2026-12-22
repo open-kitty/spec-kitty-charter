@@ -107,6 +107,7 @@ class PackDoctorMainTest {
         Files.createDirectories(beta.resolve("directives"));
         Files.createDirectories(beta.resolve("drg"));
         Files.writeString(beta.resolve("pack.yaml"), """
+                schema_version: "2.0"
                 pack_id: 01M4P01D5TWB5FKZGNNQG3943S
                 pack_version: 1.0.0
                 parent_pack: null
@@ -124,6 +125,7 @@ class PackDoctorMainTest {
         Files.createDirectories(alpha.resolve("directives"));
         Files.createDirectories(alpha.resolve("drg"));
         Files.writeString(alpha.resolve("pack.yaml"), """
+                schema_version: "2.0"
                 pack_id: 01M4P01D5TWB5FKZGNNQG3943R
                 pack_version: 1.0.0
                 parent_pack: null
@@ -192,6 +194,7 @@ class PackDoctorMainTest {
             Files.createDirectories(base.resolve(dir));
         }
         Files.writeString(base.resolve("pack.yaml"), """
+                schema_version: "2.0"
                 pack_id: 01M4P01D5TWB5FKZGNNQG3943S
                 pack_version: 1.0.0
                 parent_pack: null
@@ -220,6 +223,7 @@ class PackDoctorMainTest {
         Files.createDirectories(org.resolve("agent_profiles"));
         Files.createDirectories(org.resolve("drg"));
         Files.writeString(org.resolve("pack.yaml"), """
+                schema_version: "2.0"
                 pack_id: 01M4P01D5TWB5FKZGNNQG3943R
                 pack_version: 1.0.0
                 parent_pack: null
@@ -397,8 +401,6 @@ class PackDoctorMainTest {
                         ExamplePacks.names().stream().sorted().toList());
         report.get("packs").forEach(pack -> {
             String name = pack.get("name").asString();
-            assertThat(pack.get("level").asString())
-                    .isEqualTo(ExamplePacks.level(name).token());
             assertThat(pack.get("path").asString())
                     .isEqualTo(root.resolve(ConfigRoot.PACKS).resolve(name).toString());
         });
@@ -413,8 +415,7 @@ class PackDoctorMainTest {
         List<String> args = new ArrayList<>();
         for (String name : ExamplePacks.names().stream().sorted().toList()) {
             args.add("--pack");
-            args.add(root.resolve(ConfigRoot.PACKS).resolve(name) + ":"
-                    + ExamplePacks.level(name).token());
+            args.add(root.resolve(ConfigRoot.PACKS).resolve(name).toString());
         }
 
         Run given = run(args.toArray(String[]::new));
@@ -435,7 +436,7 @@ class PackDoctorMainTest {
     void aDependentPackAloneFailsOnItsUnknownDependencies() {
         Path project = ExamplePacks.copyOf(ExamplePacks.PROJECT, temp.resolve("packs"));
 
-        Run run = run("--pack", project + ":project");
+        Run run = run("--pack", project.toString());
 
         assertThat(run.exit()).isEqualTo(PackDoctorMain.PROBLEMS);
         assertThat(run.codes()).containsExactly("pack_dependency_unknown", "pack_dependency_unknown");
@@ -502,14 +503,13 @@ class PackDoctorMainTest {
         Path pack = misnamed(ExamplePacks.ORG, "Bad_Name");
 
         // org-base depends on built-in, so the set holds both (ruling D5).
-        Run run = run("--pack", builtIn + ":built-in", "--pack", pack + "=" + ExamplePacks.ORG);
+        Run run = run("--pack", builtIn.toString(), "--pack", pack + "=" + ExamplePacks.ORG);
 
         assertThat(run.exit()).as(run.err()).isEqualTo(PackDoctorMain.VALID);
         assertThat(texts(run.report().get("checks"))).containsExactly("PACK", "CLOSURE");
         assertThat(run.report().get("problems")).isEmpty();
         JsonNode entry = run.report().get("packs").get(1);
         assertThat(entry.get("name").asString()).isEqualTo(ExamplePacks.ORG);
-        assertThat(entry.get("level").asString()).isEqualTo("org");
         assertThat(entry.get("path").asString()).isEqualTo(pack.toString());
         assertThat(run.err().lines().filter(line -> !line.startsWith("warning: built-in: ")))
                 .isNotEmpty()
@@ -522,7 +522,7 @@ class PackDoctorMainTest {
         Path pack = misnamed(ExamplePacks.BUILT_IN, "Bad_Name");
         Path temporary = temp.resolve("round-trip-tmp");
 
-        Run run = run(temporary, "--pack", pack + ":built-in=" + ExamplePacks.BUILT_IN, "--round-trip");
+        Run run = run(temporary, "--pack", pack + "=" + ExamplePacks.BUILT_IN, "--round-trip");
 
         assertThat(run.exit()).as(run.out()).isEqualTo(PackDoctorMain.VALID);
         assertThat(texts(run.report().get("checks"))).containsExactly("PACK", "CLOSURE", "ROUND_TRIP");
@@ -565,7 +565,7 @@ class PackDoctorMainTest {
         for (String name : ExamplePacks.names().stream().sorted().toList()) {
             String directory = switch (name) {
                 case ExamplePacks.BUILT_IN -> builtIn + "=" + name;
-                case ExamplePacks.ORG -> org + ":org=" + name;
+                case ExamplePacks.ORG -> org + "=" + name;
                 default -> packs.resolve(name).toString();
             };
             args.add("--pack");
@@ -587,7 +587,7 @@ class PackDoctorMainTest {
     void aProblemNamesThePackByItsGivenId() throws IOException {
         Path pack = misnamed(ExamplePacks.PROJECT, "Project_Copy");
 
-        Run run = run("--pack", pack + ":project=" + ExamplePacks.PROJECT);
+        Run run = run("--pack", pack + "=" + ExamplePacks.PROJECT);
 
         assertThat(run.exit()).isEqualTo(PackDoctorMain.PROBLEMS);
         assertThat(run.codes()).containsExactly("pack_dependency_unknown", "pack_dependency_unknown");
@@ -621,7 +621,7 @@ class PackDoctorMainTest {
         }
         Files.writeString(pack.resolve(tactic), text);
 
-        Run run = run("--pack", pack + ":org");
+        Run run = run("--pack", pack.toString());
 
         assertThat(run.exit()).as(run.err()).isEqualTo(PackDoctorMain.PROBLEMS);
         JsonNode problem = run.report().get("problems").get(0);
@@ -652,14 +652,14 @@ class PackDoctorMainTest {
         assertThat(problem.get("title").asString()).isEqualTo("Validation failed");
         assertThat(problem.get("status").asInt()).isEqualTo(422);
         assertThat(problem.get("instance").asString()).isEqualTo(pack.toUri().toString());
-        // Validate mode's findings for this subject (golden/validate.json): the org placement rule, then the plant's.
+        // Validate mode's findings for this subject (golden/validate.json): the plant's one fault.
         assertThat(problem.get("detail").asString())
-                .isEqualTo("The pack cannot be registered: 2 fault(s), the first at pack.yaml.");
+                .isEqualTo("The pack cannot be registered: 1 fault(s), the first at tactics/b.tactic.yaml.");
         List<String> codes = new ArrayList<>();
         problem.get("violations")
                 .forEach(violation -> codes.add(violation.get("code").asString()));
-        assertThat(codes).containsExactly("org_fragment_missing", "duplicate_artifact_id");
-        JsonNode duplicate = problem.get("violations").get(1);
+        assertThat(codes).containsExactly("duplicate_artifact_id");
+        JsonNode duplicate = problem.get("violations").get(0);
         assertThat(duplicate.get("pointer").asString()).isEqualTo("tactics/b.tactic.yaml");
         assertThat(duplicate.get("detail").asString())
                 .isEqualTo("tactics/b.tactic.yaml: tactic id 'same' is already declared in tactics/a.tactic.yaml");
@@ -675,7 +675,7 @@ class PackDoctorMainTest {
             throw noLinks;
         }
 
-        Run run = run("--pack", pack + ":org");
+        Run run = run("--pack", pack.toString());
 
         assertThat(run.exit()).isEqualTo(PackDoctorMain.PROBLEMS);
         assertThat(run.codes()).containsExactly("validation_failed");
@@ -698,7 +698,7 @@ class PackDoctorMainTest {
             throw noLinks;
         }
 
-        Run run = run(temp.resolve("round-trip-tmp"), "--pack", pack + ":org", "--round-trip");
+        Run run = run(temp.resolve("round-trip-tmp"), "--pack", pack.toString(), "--round-trip");
 
         assertThat(run.exit()).isEqualTo(PackDoctorMain.PROBLEMS);
         assertThat(run.codes())
@@ -730,25 +730,20 @@ class PackDoctorMainTest {
         }
     }
 
+    /** A pack.yaml with no pack_level is a whole pack: the label is optional, and the report names no level. */
     @Test
-    void aPackWithNoKnownLevelHasNoLevelInTheReportAndFails() throws IOException {
-        Path pack = GoldenSubjects.copy(subject("planted/control-no-pack-level-on-a-bare-path"), temp.resolve("plant"));
+    void aPackWithNoLabelIsCheckedWholeAndTheReportNamesNoLevel() throws IOException {
+        Path pack = GoldenSubjects.copy(
+                subject("planted/control-no-generated-by-and-no-pack-level"), temp.resolve("plant"));
 
         Run run = run("--pack", pack.toString());
 
-        assertThat(run.exit()).isEqualTo(PackDoctorMain.PROBLEMS);
+        assertThat(run.exit()).as(run.out()).isZero();
         JsonNode entry = run.report().get("packs").get(0);
         assertThat(entry.propertyNames()).containsExactly("name", "path");
-        assertThat(texts(run.report().get("checks"))).containsExactly("PACK");
-        assertThat(run.report().get("skipped").get(0).get("check").asString()).isEqualTo("CLOSURE");
-        assertThat(run.report()
-                        .get("problems")
-                        .get(0)
-                        .get("violations")
-                        .get(0)
-                        .get("code")
-                        .asString())
-                .isEqualTo("pack_level_missing");
+        assertThat(texts(run.report().get("checks"))).containsExactly("PACK", "CLOSURE");
+        assertThat(run.report().path("skipped").size()).as("nothing is skipped").isZero();
+        assertThat(run.report().get("problems")).isEmpty();
     }
 
     @Test
@@ -756,7 +751,7 @@ class PackDoctorMainTest {
         Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, temp.resolve("packs"));
         Files.copy(builtIn.resolve("pack.yaml"), builtIn.resolve("Pack.yaml"));
 
-        Run run = run("--pack", builtIn + ":built-in");
+        Run run = run("--pack", builtIn.toString());
 
         assertThat(run.exit()).as(run.out()).isEqualTo(PackDoctorMain.PROBLEMS);
         assertThat(run.codes()).containsExactly("validation_failed");
@@ -773,7 +768,7 @@ class PackDoctorMainTest {
     void aFileNotHeldIsAWarningOnStandardErrorNotAProblem() {
         Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, temp.resolve("packs"));
 
-        Run run = run("--pack", builtIn + ":built-in");
+        Run run = run("--pack", builtIn.toString());
 
         assertThat(run.exit()).isZero();
         assertThat(run.report().get("problems")).isEmpty();
@@ -806,8 +801,8 @@ class PackDoctorMainTest {
         for (boolean roundTrip : new boolean[] {false, true}) {
             Path temporary = Files.createDirectories(temp.resolve("tmp-" + roundTrip));
             Run run = roundTrip
-                    ? run(temporary, recording, "--pack", builtIn + ":built-in", "--round-trip")
-                    : run(temporary, recording, "--pack", builtIn + ":built-in");
+                    ? run(temporary, recording, "--pack", builtIn.toString(), "--round-trip")
+                    : run(temporary, recording, "--pack", builtIn.toString());
 
             assertThat(run.exit()).as("round trip %s: %s", roundTrip, run.out()).isEqualTo(PackDoctorMain.VALID);
             assertThat(run.report().get("problems"))
@@ -843,16 +838,14 @@ class PackDoctorMainTest {
     /** PR #608 delta review L1: an empty directory part is a usage fault, never the working directory checked. */
     @Test
     void anEmptyDirectoryPartExitsTwoWithNothingOnStandardOutput() {
-        for (String value : List.of("=" + ExamplePacks.ORG, ":org")) {
-            Run run = run("--pack", value);
+        String value = "=" + ExamplePacks.ORG;
+        Run run = run("--pack", value);
 
-            assertThat(run.exit()).as(value).isEqualTo(PackDoctorMain.FAILED);
-            assertThat(run.out()).as(value).isEmpty();
-            assertThat(run.err())
-                    .as(value)
-                    .contains("--pack " + value + " names no directory: its directory part is empty")
-                    .contains("usage: pack-doctor");
-        }
+        assertThat(run.exit()).isEqualTo(PackDoctorMain.FAILED);
+        assertThat(run.out()).isEmpty();
+        assertThat(run.err())
+                .contains("--pack " + value + " names no directory: its directory part is empty")
+                .contains("usage: pack-doctor");
     }
 
     @Test
@@ -879,7 +872,7 @@ class PackDoctorMainTest {
                 StandardCharsets.UTF_8);
 
         int exit = PackDoctorMain.run(
-                new String[] {"validate", "--pack", builtIn + ":built-in"},
+                new String[] {"validate", "--pack", builtIn.toString()},
                 broken,
                 new PrintStream(err, true, StandardCharsets.UTF_8),
                 temp);
@@ -895,7 +888,7 @@ class PackDoctorMainTest {
         ByteArrayOutputStream err = new ByteArrayOutputStream();
 
         int exit = PackDoctorMain.run(
-                new String[] {"validate", "--pack", builtIn + ":built-in", "--round-trip"},
+                new String[] {"validate", "--pack", builtIn.toString(), "--round-trip"},
                 new PrintStream(out, true, StandardCharsets.UTF_8),
                 new PrintStream(err, true, StandardCharsets.UTF_8),
                 temp.resolve("no-such-directory"));
@@ -963,7 +956,7 @@ class PackDoctorMainTest {
                 PackRoundTrip::run,
                 PackDoctorMain::remediated);
 
-        Run run = run(temp, failing, "--pack", builtIn + ":built-in");
+        Run run = run(temp, failing, "--pack", builtIn.toString());
 
         assertThat(run.exit()).isEqualTo(PackDoctorMain.FAILED);
         assertThat(run.out()).isEmpty();

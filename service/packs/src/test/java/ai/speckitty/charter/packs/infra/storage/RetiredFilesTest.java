@@ -3,7 +3,6 @@ package ai.speckitty.charter.packs.infra.storage;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.validation.Reason;
 import ai.speckitty.charter.packs.domain.PackElementViolation;
 import ai.speckitty.charter.packs.domain.PackRoot;
@@ -99,7 +98,7 @@ class RetiredFilesTest {
 
         @Test
         @DisplayName("a pack.md or PROVENANCE.md that is not at the pack root is not retired")
-        void aPackLevelNamesakeBelowTheRootIsNotRetired() {
+        void aPackWideNamesakeBelowTheRootIsNotRetired() {
             for (String path : RetiredFileFixture.NOT_AT_THE_ROOT) {
                 assertThat(TABLE.classify("qa/" + path)).as(path).isNotInstanceOf(PackFileKind.RefusedByName.class);
                 assertThat(TABLE.matchingRules("qa/" + path)).as(path).isEmpty();
@@ -262,7 +261,7 @@ class RetiredFilesTest {
 
     @Nested
     @DisplayName("the store's load of the pack-level retired files and case variants")
-    class ThePackLevelFiles {
+    class ThePackWideFiles {
 
         @Test
         @DisplayName(
@@ -315,7 +314,7 @@ class RetiredFilesTest {
 
         @Test
         @DisplayName("reports a pack.md and a case variant as a retired file naming the reason")
-        void thePackLevelRetiredFilesAreFindings(@TempDir Path host) {
+        void thePackWideRetiredFilesAreFindings(@TempDir Path host) {
             Path pack = RetiredFileFixture.plant(host.resolve("qa"), List.of());
             for (String file : List.of("pack.md", "Readme.md", "PROVENANCE.md")) {
                 try {
@@ -324,7 +323,7 @@ class RetiredFilesTest {
                     throw new java.io.UncheckedIOException(e);
                 }
             }
-            PackRoot root = new PackRoot("qa", Optional.of(PackLevel.BUILT_IN), pack.toString());
+            PackRoot root = new PackRoot("qa", pack.toString());
 
             TreeRead contents = new FileSystemPackInspector().readTree(root);
 
@@ -344,7 +343,7 @@ class RetiredFilesTest {
         void everyRetiredFileIsAFinding(@TempDir Path host) {
             SequencedMap<String, String> files = new java.util.LinkedHashMap<>(RetiredFileFixture.bothLayouts());
             Path pack = RetiredFileFixture.plant(host.resolve("qa"), files.keySet());
-            PackRoot root = new PackRoot("qa", Optional.of(PackLevel.BUILT_IN), pack.toString());
+            PackRoot root = new PackRoot("qa", pack.toString());
 
             TreeRead contents = new FileSystemPackInspector().readTree(root);
 

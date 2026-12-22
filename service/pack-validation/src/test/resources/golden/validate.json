@@ -52,12 +52,6 @@
   },
   "planted/artifact-not-utf8+pack.yaml" : {
     "findings" : [ {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
-    }, {
       "code" : "unreadable",
       "severity" : "violation",
       "file" : "tactics/a.tactic.yaml",
@@ -82,12 +76,6 @@
   },
   "planted/artifact-not-yaml+pack.yaml" : {
     "findings" : [ {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
-    }, {
       "code" : "unreadable",
       "severity" : "violation",
       "file" : "tactics/a.tactic.yaml",
@@ -112,12 +100,6 @@
   },
   "planted/artifact-utf16-with-a-byte-order-mark+pack.yaml" : {
     "findings" : [ {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
-    }, {
       "code" : "unreadable",
       "severity" : "violation",
       "file" : "tactics/a.tactic.yaml",
@@ -157,12 +139,6 @@
   },
   "planted/asset-mime-does-not-match-the-extension+pack.yaml" : {
     "findings" : [ {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
-    }, {
       "code" : "asset",
       "severity" : "violation",
       "file" : "assets/a.asset.yaml",
@@ -199,12 +175,6 @@
   },
   "planted/asset-mime-malformed+pack.yaml" : {
     "findings" : [ {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
-    }, {
       "code" : "asset",
       "severity" : "violation",
       "file" : "assets/a.asset.yaml",
@@ -235,12 +205,6 @@
   },
   "planted/asset-path-escape-absolute+pack.yaml" : {
     "findings" : [ {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
-    }, {
       "code" : "asset",
       "severity" : "violation",
       "file" : "assets/a.asset.yaml",
@@ -265,12 +229,6 @@
   },
   "planted/asset-path-escape-dot-dot+pack.yaml" : {
     "findings" : [ {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
-    }, {
       "code" : "asset",
       "severity" : "violation",
       "file" : "assets/a.asset.yaml",
@@ -301,12 +259,6 @@
   },
   "planted/asset-path-escape-through-a-symlink+pack.yaml" : {
     "findings" : [ {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
-    }, {
       "code" : "asset",
       "severity" : "violation",
       "file" : "assets/a.asset.yaml",
@@ -337,12 +289,6 @@
   },
   "planted/asset-path-escape-windows-drive+pack.yaml" : {
     "findings" : [ {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
-    }, {
       "code" : "asset",
       "severity" : "violation",
       "file" : "assets/a.asset.yaml",
@@ -373,12 +319,6 @@
   },
   "planted/asset-path-inside-through-a-symlink-is-contained+pack.yaml" : {
     "findings" : [ {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
-    }, {
       "code" : "asset",
       "severity" : "violation",
       "file" : "assets/a.asset.yaml",
@@ -415,12 +355,6 @@
   },
   "planted/asset-path-symlink-loop+pack.yaml" : {
     "findings" : [ {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
-    }, {
       "code" : "asset",
       "severity" : "violation",
       "file" : "assets/a.asset.yaml",
@@ -463,12 +397,6 @@
   },
   "planted/asset-repeated-id-only-the-first-owner-is-checked+pack.yaml" : {
     "findings" : [ {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
-    }, {
       "code" : "asset",
       "severity" : "violation",
       "file" : "assets/a.asset.yaml",
@@ -517,12 +445,6 @@
   },
   "planted/asset-repeated-id-the-first-owner-escapes+pack.yaml" : {
     "findings" : [ {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
-    }, {
       "code" : "asset",
       "severity" : "violation",
       "file" : "assets/a.asset.yaml",
@@ -559,12 +481,6 @@
   },
   "planted/c10-agent-quoted-integer+pack.yaml" : {
     "findings" : [ {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
-    }, {
       "code" : "artifact_schema_error",
       "severity" : "violation",
       "file" : "agent_profiles/p.agent.yaml",
@@ -589,12 +505,6 @@
   },
   "planted/c10-agent-role-uppercase+pack.yaml" : {
     "findings" : [ {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
-    }, {
       "code" : "artifact_schema_error",
       "severity" : "violation",
       "file" : "agent_profiles/p.agent.yaml",
@@ -612,13 +522,7 @@
     } ]
   },
   "planted/c10-agent-scalar-role+pack.yaml" : {
-    "findings" : [ {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
-    } ]
+    "findings" : [ ]
   },
   "planted/c10-tactic-schema-version-unquoted" : {
     "findings" : [ {
@@ -637,12 +541,6 @@
   },
   "planted/c10-tactic-schema-version-unquoted+pack.yaml" : {
     "findings" : [ {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
-    }, {
       "code" : "artifact_schema_error",
       "severity" : "violation",
       "file" : "tactics/a.tactic.yaml",
@@ -667,12 +565,6 @@
   },
   "planted/c11-agent-routing-priority-101+pack.yaml" : {
     "findings" : [ {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
-    }, {
       "code" : "artifact_schema_error",
       "severity" : "violation",
       "file" : "agent_profiles/p.agent.yaml",
@@ -697,12 +589,6 @@
   },
   "planted/c11-directive-lenient-adherence-without-allowances+pack.yaml" : {
     "findings" : [ {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
-    }, {
       "code" : "artifact_schema_error",
       "severity" : "violation",
       "file" : "directives/d.directive.yaml",
@@ -732,12 +618,6 @@
       "file" : "tactic.graph.yaml",
       "place" : [ "edges", "0" ],
       "detail" : "tactic.graph.yaml edge: unknown key 'provenance'"
-    }, {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
     } ]
   },
   "planted/c2-agent-nested-unknown-key" : {
@@ -757,12 +637,6 @@
   },
   "planted/c2-agent-nested-unknown-key+pack.yaml" : {
     "findings" : [ {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
-    }, {
       "code" : "artifact_schema_error",
       "severity" : "violation",
       "file" : "agent_profiles/p.agent.yaml",
@@ -787,12 +661,6 @@
   },
   "planted/c2-charter-nested-unknown-key+pack.yaml" : {
     "findings" : [ {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
-    }, {
       "code" : "file_not_held",
       "severity" : "warning",
       "file" : "charter.yaml",
@@ -840,12 +708,6 @@
       "file" : "tactic.graph.yaml",
       "place" : [ "edges", "0", "source" ],
       "detail" : "tactic.graph.yaml: edge endpoint 'QA_404' is not a URN"
-    }, {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
     } ]
   },
   "planted/c3-root-shard-urn-malformed" : {
@@ -882,12 +744,6 @@
       "file" : "tactic.graph.yaml",
       "place" : [ "nodes", "0", "urn" ],
       "detail" : "tactic.graph.yaml: node not-a-urn declares kind 'tactic'"
-    }, {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
     } ]
   },
   "planted/c3-shard-edge-bare-endpoint" : {
@@ -907,12 +763,6 @@
   },
   "planted/c3-shard-edge-bare-endpoint+pack.yaml" : {
     "findings" : [ {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
-    }, {
       "code" : "file_not_held",
       "severity" : "warning",
       "file" : "drg/tactic.graph.yaml",
@@ -937,12 +787,6 @@
   },
   "planted/c3-shard-urn-malformed+pack.yaml" : {
     "findings" : [ {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
-    }, {
       "code" : "file_not_held",
       "severity" : "warning",
       "file" : "drg/tactic.graph.yaml",
@@ -972,12 +816,6 @@
       "file" : "tactic.graph.yaml",
       "place" : [ "nodes", "0", "urn" ],
       "detail" : "tactic.graph.yaml: node directive:X declares kind 'tactic'"
-    }, {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
     } ]
   },
   "planted/c5-fragment-kind-actions-is-accepted" : {
@@ -1050,12 +888,6 @@
       "file" : "tactic.graph.yaml",
       "place" : [ "edges", "0", "relation" ],
       "detail" : "tactic.graph.yaml: unknown relation 'extends'"
-    }, {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
     } ]
   },
   "planted/c7-shard-relation-extends" : {
@@ -1075,12 +907,6 @@
   },
   "planted/c7-shard-relation-extends+pack.yaml" : {
     "findings" : [ {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
-    }, {
       "code" : "file_not_held",
       "severity" : "warning",
       "file" : "drg/tactic.graph.yaml",
@@ -1105,12 +931,6 @@
   },
   "planted/c8-shard-without-generated-by-is-accepted+pack.yaml" : {
     "findings" : [ {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
-    }, {
       "code" : "file_not_held",
       "severity" : "warning",
       "file" : "drg/tactic.graph.yaml",
@@ -1118,7 +938,7 @@
       "detail" : "drg/tactic.graph.yaml: not held (no pack file kind models this file)"
     } ]
   },
-  "planted/c9-pack-version-missing-at-the-org-level" : {
+  "planted/c9-pack-version-missing" : {
     "findings" : [ {
       "code" : "pack_unreadable",
       "severity" : "violation",
@@ -1144,12 +964,6 @@
   },
   "planted/charter-cli-timeout-not-a-number+pack.yaml" : {
     "findings" : [ {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
-    }, {
       "code" : "file_not_held",
       "severity" : "warning",
       "file" : "charter.yaml",
@@ -1174,12 +988,6 @@
   },
   "planted/charter-invalid+pack.yaml" : {
     "findings" : [ {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
-    }, {
       "code" : "file_not_held",
       "severity" : "warning",
       "file" : "charter.yaml",
@@ -1204,12 +1012,6 @@
   },
   "planted/charter-template-set+pack.yaml" : {
     "findings" : [ {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
-    }, {
       "code" : "file_not_held",
       "severity" : "warning",
       "file" : "charter.yaml",
@@ -1234,12 +1036,6 @@
   },
   "planted/charter-valid+pack.yaml" : {
     "findings" : [ {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
-    }, {
       "code" : "file_not_held",
       "severity" : "warning",
       "file" : "charter.yaml",
@@ -1251,15 +1047,6 @@
     "findings" : [ ]
   },
   "planted/control-no-generated-by-and-no-pack-level" : {
-    "findings" : [ {
-      "code" : "pack_level_missing",
-      "severity" : "warning",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "pack.yaml of qa has no pack_level; the configured level org is used"
-    } ]
-  },
-  "planted/control-no-pack-level-on-a-bare-path" : {
     "findings" : [ ]
   },
   "planted/control-retired-pack-key-is-a-warning" : {
@@ -1297,12 +1084,6 @@
   },
   "planted/duplicate-artifact-id+pack.yaml" : {
     "findings" : [ {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
-    }, {
       "code" : "duplicate_artifact_id",
       "severity" : "violation",
       "file" : "tactics/b.tactic.yaml",
@@ -1403,15 +1184,6 @@
       "detail" : "glossaries/core.glossary.yaml: '/terms/2/id' breaks schema keyword 'uniqueItems'"
     } ]
   },
-  "planted/org-fragment-missing" : {
-    "findings" : [ {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
-    } ]
-  },
   "planted/pack-entry-linked-file" : {
     "findings" : [ {
       "code" : "pack_entry_linked",
@@ -1473,12 +1245,6 @@
       "file" : "glossary.graph.yaml",
       "place" : [ "nodes", "0", "kind" ],
       "detail" : "glossary.graph.yaml: node glossary:term has unknown kind 'glossary'"
-    }, {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
     } ]
   },
   "planted/r15-glossary-urn-in-a-shard" : {
@@ -1498,12 +1264,6 @@
   },
   "planted/r15-glossary-urn-in-a-shard+pack.yaml" : {
     "findings" : [ {
-      "code" : "org_fragment_missing",
-      "severity" : "violation",
-      "file" : "pack.yaml",
-      "place" : [ ],
-      "detail" : "org pack qa has no drg/fragment.yaml"
-    }, {
       "code" : "file_not_held",
       "severity" : "warning",
       "file" : "drg/glossary.graph.yaml",

@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.packs.domain.ConfiguredPack;
 import ai.speckitty.charter.packs.domain.LayerMerge;
@@ -29,8 +28,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * A step enhancement composes through its kind binding alone (A8): the URN is in {@code held}, so a same-id copy at a
- * higher level replaces the lower one by layer override, a sibling contest is refused until a descriptor
+ * A step enhancement composes through its kind binding alone (A8): the URN is in {@code held}, so a dependent's same-id
+ * copy replaces its dependency's by an explicit {@code overrides} entry, a sibling contest is refused until a descriptor
  * {@code overrides} entry settles it, and only the winning copy's fragments are served (A11). The control for the
  * source fingerprint (NFR-001) lives here too: a pack with one enhancement does not digest as the pack without it.
  *
@@ -78,22 +77,24 @@ class StepEnhancementCompositionTest {
         write(
                 dir,
                 "pack.yaml",
-                "pack_id: " + BASE_ID + "\npack_version: 1.0.0\nparent_pack: null\nname: base\npack_level: org\n");
+                "schema_version: \"2.0\"\npack_id: " + BASE_ID
+                        + "\npack_version: 1.0.0\nparent_pack: null\nname: base\npack_level: org\n");
         write(dir, "missions/software-dev/software-dev.mission-type.yaml", BASE_MISSION);
         write(dir, "missions/software-dev/steps/plan.prompt.md", BASE_PROMPT);
         write(dir, "mission_type.graph.yaml", BASE_GRAPH);
-        return new PackLocation("base", PackLevel.ORG, dir);
+        return new PackLocation("base", dir);
     }
 
-    /** An enhancing pack of {@code name} at {@code level} that enhances base's plan step with enhancement {@code id}. */
-    private PackLocation enhancer(String name, String packId, PackLevel level, String id, String fragment, String extra)
+    /** An enhancing pack of {@code name} that enhances base's plan step with enhancement {@code id}. */
+    private PackLocation enhancer(String name, String packId, String id, String fragment, String extra)
             throws IOException {
         Path dir = Files.createDirectories(host.resolve(name));
         write(
                 dir,
                 "pack.yaml",
-                "pack_id: " + packId + "\npack_version: 1.0.0\nparent_pack: null\nname: " + name + "\npack_level: "
-                        + level.token() + "\ndepends_on:\n- pack_id: " + BASE_ID + "\n  range: '>=1.0'\n" + extra);
+                "schema_version: \"2.0\"\npack_id: " + packId + "\npack_version: 1.0.0\nparent_pack: null\nname: "
+                        + name + "\ndepends_on:\n- pack_id: " + BASE_ID
+                        + "\n  range: '>=1.0'\n" + extra);
         write(
                 dir,
                 "missions/software-dev/enhancements/" + id + ".step-enhancement.yaml",
@@ -105,20 +106,21 @@ class StepEnhancementCompositionTest {
                 "enhancements.graph.yaml",
                 "schema_version: '1.0'\ngenerated_at: STATIC\nnodes: []\nedges:\n- source: step_enhancement:" + id
                         + "\n  target: base::action:software-dev/plan\n  relation: enhances\n");
-        return new PackLocation(name, level, dir);
+        return new PackLocation(name, dir);
     }
 
-    /** The distribution pack of the two enhancers (#358): it depends on both and settles their contest. */
+    /** A settler of the two enhancers (ADR-0095): it depends on both, holds no copy and settles their contest. */
     private PackLocation settler(String name, String packId, String member) throws IOException {
         Path dir = Files.createDirectories(host.resolve(name));
         write(
                 dir,
                 "pack.yaml",
-                "pack_id: " + packId + "\npack_version: 1.0.0\nparent_pack: null\nname: " + name
+                "schema_version: \"2.0\"\npack_id: " + packId + "\npack_version: 1.0.0\nparent_pack: null\nname: "
+                        + name
                         + "\npack_level: org\ndepends_on:\n- pack_id: 01M6ZRYK0000000000000000E1\n  range: '>=1.0'\n"
                         + "- pack_id: 01M6ZRYK0000000000000000E2\n  range: '>=1.0'\n"
-                        + "overrides:\n- artifact: " + URN + "\n  member: " + member + "\n");
-        return new PackLocation(name, PackLevel.ORG, dir);
+                        + "overrides:\n- artifact: " + URN + "\n  member: " + member + "\n  version: 1.0.0\n");
+        return new PackLocation(name, dir);
     }
 
     private static void write(Path pack, String relative, String text) throws IOException {
@@ -131,7 +133,7 @@ class StepEnhancementCompositionTest {
         return new DomainRepositoryService(() -> locations, new YamlSerializationStrategy());
     }
 
-    /** What a read composes: the packs resolved as the compose resolves them, then merged by level. */
+    /** What a read composes: the packs resolved as the compose resolves them, then merged. */
     private static MergedClosure compose(List<PackLocation> locations) {
         DomainRepositoryService service = service(locations);
         List<PackUnderResolution> packs = new ArrayList<>();
@@ -140,10 +142,7 @@ class StepEnhancementCompositionTest {
             PackIdentifier key = new PackIdentifier(location.name());
             PackCompositionFacts held = service.compositionFacts(key);
             packs.add(new PackUnderResolution(
-                    new ConfiguredPack(key, location.level()),
-                    service.load(key).descriptor(),
-                    held.changed(),
-                    held.referable()));
+                    new ConfiguredPack(key), service.load(key).descriptor(), held.changed(), held.referable()));
             facts.put(location.name(), held);
         }
         return mergedOrRefused(
@@ -166,8 +165,7 @@ class StepEnhancementCompositionTest {
     @DisplayName("the URN is in held through the binding alone, with no edit to the composition")
     void theUrnJoinsDefined() throws IOException {
         PackLocation base = base();
-        PackLocation enhancer =
-                enhancer("enhancer", "01M6ZRYK0000000000000000E1", PackLevel.ORG, "spdd-plan", "Fill it.\n", "");
+        PackLocation enhancer = enhancer("enhancer", "01M6ZRYK0000000000000000E1", "spdd-plan", "Fill it.\n", "");
 
         PackCompositionFacts facts = service(List.of(base, enhancer)).compositionFacts(new PackIdentifier("enhancer"));
 
@@ -183,13 +181,17 @@ class StepEnhancementCompositionTest {
     }
 
     @Test
-    @DisplayName("a same-id enhancement at a higher level replaces the lower one by layer override (ADR-0048 d10)")
-    void aHigherLevelCopyReplacesTheLowerOne() throws IOException {
+    @DisplayName("a same-id enhancement of a dependent replaces its dependency's copy by an explicit entry (ADR-0095)")
+    void aDependentsCopyReplacesItsDependencysOne() throws IOException {
         PackLocation base = base();
-        PackLocation lower =
-                enhancer("enh-org", "01M6ZRYK0000000000000000E1", PackLevel.ORG, "spdd-plan", "From the org.\n", "");
+        PackLocation lower = enhancer("enh-org", "01M6ZRYK0000000000000000E1", "spdd-plan", "From the org.\n", "");
         PackLocation higher = enhancer(
-                "enh-project", "01M6ZRYK0000000000000000E2", PackLevel.PROJECT, "spdd-plan", "From the project.\n", "");
+                "enh-project",
+                "01M6ZRYK0000000000000000E2",
+                "spdd-plan",
+                "From the project.\n",
+                "- pack_id: 01M6ZRYK0000000000000000E1\n  range: '>=1.0'\noverrides:\n- artifact: " + URN
+                        + "\n  replaces: 01M6ZRYK0000000000000000E1\n  version: 1.0.0\n");
 
         MergedClosure merged = compose(List.of(base, lower, higher));
 
@@ -197,11 +199,11 @@ class StepEnhancementCompositionTest {
                 .hasValueSatisfying(
                         winner -> assertThat(winner.packId().value()).isEqualTo("enh-project"));
         assertThat(merged.layerOverrides())
-                .as("the lower copy is a layer override, not a conflict")
+                .as("the replaced copy is a layer override, not a conflict")
                 .anySatisfy(override -> assertThat(override.urn()).isEqualTo(urn()));
         assertThat(fragmentOf(higher)).isEqualTo("From the project.");
         assertThat(compose(List.of(base, lower)).winnerOf(urn()))
-                .as("the control: without the higher copy the lower one is in force")
+                .as("the control: without the dependent's copy the dependency's is in force")
                 .hasValueSatisfying(
                         winner -> assertThat(winner.packId().value()).isEqualTo("enh-org"));
     }
@@ -211,10 +213,8 @@ class StepEnhancementCompositionTest {
             "a sibling contest over one enhancement id is refused, and a descriptor overrides entry leaves one winner")
     void aSettledSiblingContestLeavesOneWinner() throws IOException {
         PackLocation base = base();
-        PackLocation first =
-                enhancer("enh-a", "01M6ZRYK0000000000000000E1", PackLevel.ORG, "spdd-plan", "From a.\n", "");
-        PackLocation second =
-                enhancer("enh-b", "01M6ZRYK0000000000000000E2", PackLevel.ORG, "spdd-plan", "From b.\n", "");
+        PackLocation first = enhancer("enh-a", "01M6ZRYK0000000000000000E1", "spdd-plan", "From a.\n", "");
+        PackLocation second = enhancer("enh-b", "01M6ZRYK0000000000000000E2", "spdd-plan", "From b.\n", "");
 
         assertThatThrownBy(() -> compose(List.of(base, first, second)))
                 .isInstanceOfSatisfying(
@@ -234,10 +234,8 @@ class StepEnhancementCompositionTest {
     @DisplayName("two sibling enhancers of one step with different ids compose, each in force")
     void twoDifferentIdsCompose() throws IOException {
         PackLocation base = base();
-        PackLocation first =
-                enhancer("enh-a", "01M6ZRYK0000000000000000E1", PackLevel.ORG, "spdd-plan", "From a.\n", "");
-        PackLocation second =
-                enhancer("enh-b", "01M6ZRYK0000000000000000E2", PackLevel.ORG, "rival-plan", "From b.\n", "");
+        PackLocation first = enhancer("enh-a", "01M6ZRYK0000000000000000E1", "spdd-plan", "From a.\n", "");
+        PackLocation second = enhancer("enh-b", "01M6ZRYK0000000000000000E2", "rival-plan", "From b.\n", "");
 
         MergedClosure merged = compose(List.of(base, first, second));
 

@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.validation.ConstraintBreachException;
 import java.io.IOException;
@@ -37,6 +36,7 @@ class PackDirectoryResolutionTest {
     private Path pack(String dir, String packId) throws IOException {
         Path pack = Files.createDirectories(host.resolve(dir));
         Files.writeString(pack.resolve(PackFileSet.PACK_YAML), """
+                schema_version: "2.0"
                 pack_id: %s
                 pack_version: 1.0.0
                 name: %s
@@ -46,7 +46,7 @@ class PackDirectoryResolutionTest {
     }
 
     private static PackLocation at(String name, Path root) {
-        return new PackLocation(name, PackLevel.ORG, root);
+        return new PackLocation(name, root);
     }
 
     /** The directory each of the three resolves {@code pack} to, read through what each exposes. */

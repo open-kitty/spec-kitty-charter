@@ -51,7 +51,7 @@ class LinkedEntriesTest {
     private static final String PACK = "qa";
 
     private static final String DESCRIPTOR =
-            "pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n";
+            "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n";
 
     /** A text no pack file holds: if any read went through a link, it would surface somewhere. */
     private static final String MARKER = "zqlinkmarker7f3a";
@@ -82,7 +82,7 @@ class LinkedEntriesTest {
     }
 
     private static PackRoot root(Path pack) {
-        return new PackRoot(PACK, Optional.empty(), pack.toString());
+        return new PackRoot(PACK, pack.toString());
     }
 
     private static List<Reason> linked(List<Reason> reasons) {

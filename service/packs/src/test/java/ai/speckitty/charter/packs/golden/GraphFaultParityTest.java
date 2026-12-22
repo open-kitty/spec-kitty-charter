@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RefusalViolation;
 import ai.speckitty.charter.packs.application.PackRegistrationService;
@@ -51,8 +50,7 @@ class GraphFaultParityTest {
         CharterRefusal compose = catchThrowableOfType(
                 CharterRefusal.class,
                 () -> new DomainRepositoryService(
-                                () -> List.of(new PackLocation(PACK, PackLevel.BUILT_IN, composed)),
-                                new YamlSerializationStrategy())
+                                () -> List.of(new PackLocation(PACK, composed)), new YamlSerializationStrategy())
                         .compositionFacts(new PackIdentifier(PACK)));
         CharterRefusal registration = catchThrowableOfType(
                 CharterRefusal.class,
@@ -106,8 +104,7 @@ class GraphFaultParityTest {
         CharterRefusal compose = catchThrowableOfType(
                 CharterRefusal.class,
                 () -> new DomainRepositoryService(
-                                () -> List.of(new PackLocation(PACK, PackLevel.BUILT_IN, composed)),
-                                new YamlSerializationStrategy())
+                                () -> List.of(new PackLocation(PACK, composed)), new YamlSerializationStrategy())
                         .compositionFacts(new PackIdentifier(PACK)));
         CharterRefusal registration = catchThrowableOfType(
                 CharterRefusal.class,

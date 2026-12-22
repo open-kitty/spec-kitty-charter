@@ -104,13 +104,11 @@ class RemediateTest {
         return packs;
     }
 
-    /** The two packs as {@code <dir>:<level>} values, the built-in pack first. */
+    /** The two packs as {@code --pack} values, the built-in pack first. */
     private static String[] values(Path packs) {
         return new String[] {
-            packs.resolve(ExamplePacks.BUILT_IN) + ":"
-                    + ExamplePacks.level(ExamplePacks.BUILT_IN).token(),
-            packs.resolve(ExamplePacks.ORG) + ":"
-                    + ExamplePacks.level(ExamplePacks.ORG).token()
+            packs.resolve(ExamplePacks.BUILT_IN).toString(),
+            packs.resolve(ExamplePacks.ORG).toString()
         };
     }
 
@@ -208,7 +206,7 @@ class RemediateTest {
         SortedMap<String, String> misnamedBefore = treeHash(misnamed);
         String[] given = values(packs);
 
-        Run run = run("remediate", misnamed + ":built-in", given[0], given[1]);
+        Run run = run("remediate", misnamed.toString(), given[0], given[1]);
 
         assertThat(run.exit()).as(run.out() + run.err()).isEqualTo(PackDoctorMain.PROBLEMS);
         assertThat(run.out())
@@ -522,8 +520,7 @@ class RemediateTest {
                 new PackDoctorMain.Composition(new FileSystemPackInspector(), PackRoundTrip::run, leftBehind));
 
         assertThat(exit).isEqualTo(PackDoctorMain.VALID);
-        assertThat(out.toString(StandardCharsets.UTF_8))
-                .contains(given[0].substring(0, given[0].lastIndexOf(':')) + ": rewritten");
+        assertThat(out.toString(StandardCharsets.UTF_8)).contains(given[0] + ": rewritten");
         assertThat(err.toString(StandardCharsets.UTF_8))
                 .contains("pack-doctor: warning: ")
                 .contains(

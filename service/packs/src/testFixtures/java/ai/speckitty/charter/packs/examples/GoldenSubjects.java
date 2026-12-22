@@ -1,6 +1,5 @@
 package ai.speckitty.charter.packs.examples;
 
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
@@ -11,7 +10,6 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.Function;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -45,18 +43,10 @@ public final class GoldenSubjects {
      *
      * @param key the golden file's key: {@code planted/<plant>} or {@code example-packs/<name>}
      * @param name the name the pack is judged, staged and stored under; its directory's name too
-     * @param configuredLevel the level validate mode is told; empty for a bare path
-     * @param storedLevel the level the compose read stores it at (a stored pack always has one)
      * @param links the symbolic links the plant's {@code expected.json} asks for: link (pack-relative), then target
      * @param copy writes a fresh copy of the pack at the path given
      */
-    public record Subject(
-            String key,
-            String name,
-            Optional<PackLevel> configuredLevel,
-            PackLevel storedLevel,
-            Map<String, String> links,
-            Function<Path, Path> copy) {
+    public record Subject(String key, String name, Map<String, String> links, Function<Path, Path> copy) {
 
         /**
          * Whether the pack plants symbolic links, which a file system without them cannot hold.
@@ -94,14 +84,7 @@ public final class GoldenSubjects {
             }
         }
         for (String name : ExamplePacks.names()) {
-            PackLevel level = ExamplePacks.level(name);
-            subjects.add(new Subject(
-                    EXAMPLE + name,
-                    name,
-                    Optional.of(level),
-                    level,
-                    Map.of(),
-                    host -> ExamplePacks.copyOf(name, host)));
+            subjects.add(new Subject(EXAMPLE + name, name, Map.of(), host -> ExamplePacks.copyOf(name, host)));
         }
         return List.copyOf(subjects);
     }
@@ -127,45 +110,33 @@ public final class GoldenSubjects {
         return named;
     }
 
-    /** The plant with the clean control's descriptor written beside its files, at the level it is stored at. */
+    /** The plant with the clean control's descriptor written beside its files. */
     private static Subject withDescriptor(Subject planted) {
-        String descriptor = "pack_id: 01ARWG13C000000000000000FG\npack_version: 1.0.0\nname: " + PLANT_NAME
-                + "\npack_level: " + planted.storedLevel().token() + "\n";
-        return new Subject(
-                planted.key() + WITH_DESCRIPTOR,
-                planted.name(),
-                planted.configuredLevel(),
-                planted.storedLevel(),
-                planted.links(),
-                host -> {
-                    Path pack = planted.copy().apply(host);
-                    try {
-                        Files.writeString(pack.resolve(PACK_YAML), descriptor, StandardCharsets.UTF_8);
-                    } catch (IOException e) {
-                        throw new UncheckedIOException(e);
-                    }
-                    return pack;
-                });
+        String descriptor = "schema_version: \"2.0\"\npack_id: 01ARWG13C000000000000000FG\npack_version: 1.0.0\nname: "
+                + PLANT_NAME + "\npack_level: org\n";
+        return new Subject(planted.key() + WITH_DESCRIPTOR, planted.name(), planted.links(), host -> {
+            Path pack = planted.copy().apply(host);
+            try {
+                Files.writeString(pack.resolve(PACK_YAML), descriptor, StandardCharsets.UTF_8);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+            return pack;
+        });
     }
 
     private static Subject planted(String plant) {
         JsonNode expected =
                 JSON.readTree(PlantedPacks.plant(plant).resolve("expected.json").toFile());
-        Optional<PackLevel> level = Optional.ofNullable(expected.get("configuredLevel"))
-                .map(node -> PackLevel.fromToken(node.asString()).orElseThrow());
         Map<String, String> links = new LinkedHashMap<>();
         JsonNode symlinks = expected.get("symlinks");
         if (symlinks != null) {
             symlinks.forEach(link ->
                     links.put(link.get("link").asString(), link.get("target").asString()));
         }
-        // A plant with no configured level is a bare path to validate mode; stored, it needs a level, and org is the
-        // level the planted tests store a plant at.
         return new Subject(
                 PLANTED + plant,
                 PLANT_NAME,
-                level,
-                level.orElse(PackLevel.ORG),
                 Collections.unmodifiableMap(links),
                 host -> PlantedPacks.copyOf(plant, host));
     }

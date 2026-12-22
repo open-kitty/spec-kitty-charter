@@ -273,20 +273,6 @@ class PackRegistrationServiceTest {
             "# Plan\n\n<!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->\n";
 
     @Test
-    void theWarningsOfTheStagedLoadReachTheOutcomeAsDiagnostics(@TempDir Path host) {
-        Rig rig = new Rig(host);
-
-        RegistrationOutcome outcome =
-                rig.register("pack-x", rig.stage(withPlanPrompt("", LEGACY_PROMPT)), Preconditions.none());
-
-        assertThat(outcome.outcome()).isEqualTo(Outcome.CREATED);
-        assertThat(outcome.diagnostics()).singleElement().satisfies(diagnostic -> {
-            assertThat(diagnostic.code()).isEqualTo(Diagnostic.Code.PROMPT_SLOT_NOT_EMPTY);
-            assertThat(diagnostic.detail()).startsWith(PLAN_PROMPT + ": ").contains("spdd:reasons-block");
-        });
-    }
-
-    @Test
     void aLoadWithNothingToWarnOfLeavesTheDiagnosticsEmpty(@TempDir Path host) {
         Rig rig = new Rig(host);
 
@@ -296,33 +282,22 @@ class PackRegistrationServiceTest {
         assertThat(outcome.diagnostics()).isEmpty();
     }
 
+    /**
+     * ADR-0066 under descriptor 2.0 (ADR-0095): every descriptor that reads is versioned, so text in a slot is
+     * refused. The unversioned twin that registered with a warning is a shape that no longer reads.
+     */
     @Test
-    void aVersionedPackWithTheSameTextIsRefusedAndItsTwinWarnsOnly(@TempDir Path host) {
+    void aPackWithTextInASlotIsRefused(@TempDir Path host) {
         Rig rig = new Rig(host);
-        StagedPack versioned = rig.stage(withPlanPrompt("schema_version: \"1.0\"\n", LEGACY_PROMPT));
+        StagedPack filled = rig.stage(withPlanPrompt("", LEGACY_PROMPT));
 
-        CharterRefusal refused = refusal(() -> rig.register("pack-x", versioned, Preconditions.none()));
+        CharterRefusal refused = refusal(() -> rig.register("pack-x", filled, Preconditions.none()));
 
         assertThat(refused.code()).isEqualTo(RefusalCode.VALIDATION_FAILED);
         assertThat(refused.violations()).singleElement().satisfies(violation -> {
             assertThat(violation.pointer()).isEqualTo(PLAN_PROMPT);
             assertThat(violation.code()).isEqualTo("prompt_slot_not_empty");
         });
-        assertThat(rig.register("pack-x", rig.stage(withPlanPrompt("", LEGACY_PROMPT)), Preconditions.none())
-                        .diagnostics())
-                .hasSize(1);
-    }
-
-    @Test
-    void anUnchangedReSendStillListsTheWarnings(@TempDir Path host) {
-        Rig rig = new Rig(host);
-        Packs pack = withPlanPrompt("", LEGACY_PROMPT);
-        rig.register("pack-x", rig.stage(pack), Preconditions.none());
-
-        RegistrationOutcome again = rig.register("pack-x", rig.stage(pack), Preconditions.none());
-
-        assertThat(again.outcome()).isEqualTo(Outcome.UNCHANGED);
-        assertThat(again.diagnostics()).hasSize(1);
     }
 
     // ---- excluded files are not refused, not held and reported (FR-004, FR-005, FR-021, #451) ---------------------
@@ -539,7 +514,7 @@ class PackRegistrationServiceTest {
     // ---- the identity checks (step 3) ----------------------------------------------------------------------------
 
     @Test
-    void aPackThatDeclaresPackLevelBuiltInIsCreatedAsAnyPack(@TempDir Path host) {
+    void aPackLabelledBuiltInIsCreatedAsAnyPack(@TempDir Path host) {
         // A pack is a pack: the level a pack declares refuses no registration.
         Rig rig = new Rig(host);
         StagedPack builtIn = rig.stage(Packs.of(ORG_PACK, "pack-x", "1.0.0", "built-in"));
@@ -593,18 +568,21 @@ class PackRegistrationServiceTest {
                 .isEqualTo(Outcome.REPLACED);
     }
 
+    /**
+     * The label is authored text: a replace may change it like any other text, and only the stored {@code pack_id}
+     * must be kept ({@link #aReplaceMustKeepTheStoredPacksPackId}; design §14.3, S1 DC4's level clause retired).
+     */
     @Test
-    void aReplaceMustKeepTheStoredPacksLevel(@TempDir Path host) {
+    void aReplaceMayChangeTheLabel(@TempDir Path host) {
         Rig rig = new Rig(host);
         rig.register("pack-x", rig.stage(Packs.of(ORG_PACK, "pack-x", "1.0.0", "org")), Preconditions.none());
-        StagedPack otherLevel = rig.stage(Packs.of(ORG_PACK, "pack-x", "2.0.0", "project"));
+        StagedPack relabelled = rig.stage(Packs.of(ORG_PACK, "pack-x", "2.0.0", "project"));
 
-        assertThat(refusalOf(() -> rig.register("pack-x", otherLevel, Preconditions.none())))
-                .isEqualTo(RefusalCode.VALIDATION_FAILED);
-
-        StagedPack control = rig.stage(Packs.of(ORG_PACK, "pack-x", "2.0.0", "org"));
-        assertThat(rig.register("pack-x", control, Preconditions.none()).outcome())
+        assertThat(rig.register("pack-x", relabelled, Preconditions.none()).outcome())
                 .isEqualTo(Outcome.REPLACED);
+        assertThat(rig.filesOf(rig.packs.resolve("pack-x")).get("pack.yaml"))
+                .contains("pack_level: project")
+                .contains(ORG_PACK);
     }
 
     @Test
@@ -772,8 +750,20 @@ class PackRegistrationServiceTest {
                 .directive("OPEN_ONE", "Open");
     }
 
-    private static Packs derived(String version) {
-        return Packs.of(DERIVED_ID, "derived", version, "project", DEPENDS_ON_BASE)
+    /**
+     * The pack that depends on base and holds DERIVED_ONE, replacing base's copy of each of {@code replaced} with an
+     * explicit entry (ADR-0095); the caller adds the replacing copies.
+     */
+    private static Packs derived(String version, String... replaced) {
+        StringBuilder entries = new StringBuilder(replaced.length == 0 ? "" : "overrides:\n");
+        for (String directive : replaced) {
+            entries.append("  - artifact: directive:")
+                    .append(directive)
+                    .append("\n    replaces: ")
+                    .append(BASE_ID)
+                    .append("\n    version: 1.0.0\n");
+        }
+        return Packs.of(DERIVED_ID, "derived", version, "project", DEPENDS_ON_BASE + entries)
                 .directive("DERIVED_ONE", "Own");
     }
 
@@ -810,7 +800,7 @@ class PackRegistrationServiceTest {
     @Test
     void aNewPackThatRegistersALockedArtifactOfItsAncestorIsRefusedOverTheStagedClosure(@TempDir Path host) {
         Rig rig = rigWithBase(host);
-        StagedPack locked = rig.stage(derived("1.0.0").directive("LOCKED_ONE", "Mine"));
+        StagedPack locked = rig.stage(derived("1.0.0", "LOCKED_ONE").directive("LOCKED_ONE", "Mine"));
 
         assertThat(refusalOf(() -> rig.register("derived", locked, Preconditions.none())))
                 .isEqualTo(RefusalCode.GOVERNANCE_POLICY_VIOLATION);
@@ -826,8 +816,9 @@ class PackRegistrationServiceTest {
     void aRegistrationThatWritesTwoLockedArtifactsIsOneRefusalNamingBothInDiffOrder(@TempDir Path host) {
         // #556, US4.1: every write the levels forbid is one violation of the one 409.
         Rig rig = rigWithBase(host);
-        StagedPack both =
-                rig.stage(derived("1.0.0").directive("LOCKED_ONE", "Mine").directive("EXT_ONE", "Mine"));
+        StagedPack both = rig.stage(derived("1.0.0", "LOCKED_ONE", "EXT_ONE")
+                .directive("LOCKED_ONE", "Mine")
+                .directive("EXT_ONE", "Mine"));
 
         CharterRefusal refused =
                 catchThrowableOfType(CharterRefusal.class, () -> rig.register("derived", both, Preconditions.none()));
@@ -849,7 +840,7 @@ class PackRegistrationServiceTest {
     void aRegistrationThatWritesOneLockedArtifactIsRefusedAsBefore(@TempDir Path host) {
         // #556, US4.2 (SC-002): one refused write answers the one fault, with no violation list.
         Rig rig = rigWithBase(host);
-        StagedPack one = rig.stage(derived("1.0.0").directive("LOCKED_ONE", "Mine"));
+        StagedPack one = rig.stage(derived("1.0.0", "LOCKED_ONE").directive("LOCKED_ONE", "Mine"));
 
         CharterRefusal refused =
                 catchThrowableOfType(CharterRefusal.class, () -> rig.register("derived", one, Preconditions.none()));
@@ -869,20 +860,22 @@ class PackRegistrationServiceTest {
         // so
         // the first step, which this test expected to create the pack, is refused.
         assertThat(refusalOf(() -> rig.register(
-                        "derived", rig.stage(derived("1.0.0").directive("EXT_ONE", "First")), Preconditions.none())))
+                        "derived",
+                        rig.stage(derived("1.0.0", "EXT_ONE").directive("EXT_ONE", "First")),
+                        Preconditions.none())))
                 .as("holding an id base holds is a replace, and extendable does not permit it")
                 .isEqualTo(RefusalCode.GOVERNANCE_POLICY_VIOLATION);
         assertThat(rig.packs.resolve("derived")).as("nothing was created").doesNotExist();
 
-        rig.install("derived", derived("1.0.0").directive("EXT_ONE", "First"));
+        rig.install("derived", derived("1.0.0", "EXT_ONE").directive("EXT_ONE", "First"));
         Map<String, String> before = rig.filesOf(rig.packs.resolve("derived"));
-        StagedPack replaced = rig.stage(derived("2.0.0").directive("EXT_ONE", "Second"));
+        StagedPack replaced = rig.stage(derived("2.0.0", "EXT_ONE").directive("EXT_ONE", "Second"));
 
         assertThat(refusalOf(() -> rig.register("derived", replaced, Preconditions.none())))
                 .isEqualTo(RefusalCode.GOVERNANCE_POLICY_VIOLATION);
         assertThat(rig.filesOf(rig.packs.resolve("derived"))).isEqualTo(before);
 
-        StagedPack kept = rig.stage(derived("2.0.0").directive("EXT_ONE", "First"));
+        StagedPack kept = rig.stage(derived("2.0.0", "EXT_ONE").directive("EXT_ONE", "First"));
         assertThat(refusalOf(() -> rig.register("derived", kept, Preconditions.none())))
                 .as("EXT_ONE kept as it was passes the write gate, and its layer override of an extendable artifact is"
                         + " C21's fault on the write as on the read (#639, ruling Q-B)")
@@ -897,7 +890,7 @@ class PackRegistrationServiceTest {
     @Test
     void theRemovalOfAnExtendableArtifactPassesTheWriteGate(@TempDir Path host) {
         Rig rig = rigWithBase(host);
-        rig.install("derived", derived("1.0.0").directive("EXT_ONE", "Mine"));
+        rig.install("derived", derived("1.0.0", "EXT_ONE").directive("EXT_ONE", "Mine"));
 
         assertThat(rig.register("derived", rig.stage(derived("2.0.0")), Preconditions.none())
                         .outcome())
@@ -908,11 +901,17 @@ class PackRegistrationServiceTest {
     @Test
     void theRemovalOfALockedArtifactIsRefusedAndKeepingItIsC21sFault(@TempDir Path host) {
         Rig rig = rigWithBase(host);
-        rig.install("derived", derived("1.0.0").directive("LOCKED_ONE", "Mine").directive("EXT_ONE", "Mine"));
+        rig.install(
+                "derived",
+                derived("1.0.0", "LOCKED_ONE", "EXT_ONE")
+                        .directive("LOCKED_ONE", "Mine")
+                        .directive("EXT_ONE", "Mine"));
         Map<String, String> before = rig.filesOf(rig.packs.resolve("derived"));
 
         CharterRefusal kept = refusal(() -> rig.register(
-                "derived", rig.stage(derived("2.0.0").directive("LOCKED_ONE", "Mine")), Preconditions.none()));
+                "derived",
+                rig.stage(derived("2.0.0", "LOCKED_ONE").directive("LOCKED_ONE", "Mine")),
+                Preconditions.none()));
         assertThat(kept.code())
                 .as("dropping EXT_ONE passes the write gate; the layer override of LOCKED_ONE the pack keeps is C21's"
                         + " fault (#639, ruling Q-B)")
@@ -980,14 +979,14 @@ class PackRegistrationServiceTest {
     private static final String LEGACY_DIRECTIVE =
             Packs.directiveText("DERIVED_ONE", "Own") + "references:\n  - directive:X\n";
 
-    private static Packs unreadableDerived(String version) {
-        return derived(version).file("directives/DERIVED_ONE.directive.yaml", LEGACY_DIRECTIVE);
+    private static Packs unreadableDerived(String version, String... replaced) {
+        return derived(version, replaced).file("directives/DERIVED_ONE.directive.yaml", LEGACY_DIRECTIVE);
     }
 
     @Test
     void aStoredPackThatCannotBeReadStillGatesTheRemovalOfALockedArtifact(@TempDir Path host) {
         Rig rig = rigWithBase(host);
-        rig.install("derived", unreadableDerived("1.0.0").directive("LOCKED_ONE", "Mine"));
+        rig.install("derived", unreadableDerived("1.0.0", "LOCKED_ONE").directive("LOCKED_ONE", "Mine"));
         Map<String, String> before = rig.filesOf(rig.packs.resolve("derived"));
 
         assertThat(refusalOf(() -> rig.register("derived", rig.stage(derived("2.0.0")), Preconditions.none())))
@@ -996,7 +995,7 @@ class PackRegistrationServiceTest {
                 .as("nothing changed")
                 .isEqualTo(before);
 
-        StagedPack keeps = rig.stage(derived("2.0.0").directive("LOCKED_ONE", "Mine"));
+        StagedPack keeps = rig.stage(derived("2.0.0", "LOCKED_ONE").directive("LOCKED_ONE", "Mine"));
         assertThat(refusalOf(() -> rig.register("derived", keeps, Preconditions.none())))
                 .as("the upload that keeps the locked artifact passes the write gate, and its layer override of a"
                         + " locked artifact is C21's fault on the write as on the read (#639, ruling Q-B)")
@@ -1193,8 +1192,8 @@ class PackRegistrationServiceTest {
         }
 
         static String descriptorText(String packId, String name, String version, String level, String extra) {
-            return "pack_id: " + packId + "\npack_version: " + version + "\nname: " + name + "\npack_level: " + level
-                    + "\n" + extra;
+            return "schema_version: \"2.0\"\npack_id: " + packId + "\npack_version: " + version + "\nname: " + name
+                    + "\npack_level: " + level + "\n" + extra;
         }
 
         static String directiveText(String id, String title) {

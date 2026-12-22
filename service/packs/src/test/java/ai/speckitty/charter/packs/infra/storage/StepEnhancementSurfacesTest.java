@@ -8,7 +8,6 @@ import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RefusalViolation;
 import ai.speckitty.charter.kernel.domain.Urn;
@@ -54,6 +53,7 @@ class StepEnhancementSurfacesTest {
         Enhancer() throws IOException {
             this.dir = Files.createDirectories(host.resolve("enhancer"));
             file("pack.yaml", """
+                    schema_version: "2.0"
                     pack_id: 01M6ZRYK0000000000000000E1
                     pack_version: 1.0.0
                     parent_pack: null
@@ -137,7 +137,7 @@ class StepEnhancementSurfacesTest {
 
         /** The one read's verdict, every finding. */
         List<Reason> validateAll() {
-            PackRoot root = new PackRoot("enhancer", Optional.of(PackLevel.ORG), dir.toString());
+            PackRoot root = new PackRoot("enhancer", dir.toString());
             return new FileSystemPackInspector().read(root).rationale().failures();
         }
 
@@ -158,8 +158,7 @@ class StepEnhancementSurfacesTest {
         }
 
         DomainRepositoryService service() {
-            return new DomainRepositoryService(
-                    () -> List.of(new PackLocation("enhancer", PackLevel.ORG, dir)), strategy);
+            return new DomainRepositoryService(() -> List.of(new PackLocation("enhancer", dir)), strategy);
         }
 
         /** The composing read: the refusal it answers, or none. */

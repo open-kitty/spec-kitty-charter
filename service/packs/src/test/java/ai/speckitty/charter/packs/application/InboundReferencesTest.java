@@ -23,6 +23,9 @@ import ai.speckitty.charter.packs.domain.MutabilityPolicySource;
 import ai.speckitty.charter.packs.domain.PackCompositionFacts;
 import ai.speckitty.charter.packs.domain.PackDescriptorRepository;
 import ai.speckitty.charter.packs.fixtures.CompositionFacts;
+import ai.speckitty.charter.packs.infra.storage.FileSystemPackSources;
+import ai.speckitty.charter.packs.infra.storage.StagedPackViewFactory;
+import ai.speckitty.charter.packs.infra.storage.YamlSerializationStrategy;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -133,7 +136,11 @@ class InboundReferencesTest {
     @Test
     void aDescriptorOverridesEntryOnARemovedArtifactRefusesTheReplace(@TempDir Path host) {
         Rig rig = rigWith(
-                host, derived("1.0.0", "overrides:\n  - artifact: directive:A_ONE\n    member: " + BASE_ID + "\n"));
+                host,
+                derived(
+                        "1.0.0",
+                        "overrides:\n  - artifact: directive:A_ONE\n    member: " + BASE_ID
+                                + "\n    version: 1.0.0\n"));
 
         assertRemovalOfAIsRefusedAndOfBIsNot(rig, "overrides:directive:A_ONE");
     }
@@ -254,16 +261,60 @@ class InboundReferencesTest {
     }
 
     @Test
-    void aBareReferenceThatAnotherPackResolvesToItsOwnArtifactIsNotInbound(@TempDir Path host) {
+    void aBareReferenceThatTheReferringPackResolvesToItsOwnArtifactIsNotInbound(@TempDir Path host) {
         Packs own = derived("1.0.0", "")
-                .directive("A_ONE", "Derived's own A_ONE")
-                .file("refs.graph.yaml", edge("directive:D_ONE", "directive:A_ONE"));
+                .directive("D_TWO", "Derived's own D_TWO")
+                .file("refs.graph.yaml", edge("directive:D_ONE", "directive:D_TWO"));
         Rig rig = rigWith(host, own);
 
         assertThat(rig.register("base", rig.stage(base("2.0.0").with(A_FILE, null)), Preconditions.none())
                         .outcome())
-                .as("derived reads its own A_ONE, not base's")
+                .as("derived reads its own D_TWO, and nothing of derived refers to base's A_ONE")
                 .isEqualTo(Outcome.REPLACED);
+    }
+
+    /** derived replaces base's A_ONE with its own copy, by an explicit entry (ADR-0095). */
+    private static Packs replacingA() {
+        return derived(
+                        "1.0.0",
+                        "overrides:\n  - artifact: directive:A_ONE\n    replaces: " + BASE_ID
+                                + "\n    version: 1.0.0\n")
+                .directive("A_ONE", "Derived's own A_ONE");
+    }
+
+    @Test
+    void aReplacementEntryOnARemovedArtifactRefusesTheReplaceThoughTheDependentHoldsItsOwnCopy(@TempDir Path host) {
+        // The entry names base's copy by pack_id, so derived's own A_ONE does not stand in for it: the drop is refused
+        // as any reference to it is, 409 artifact_referenced, until derived is updated first.
+        assertRemovalOfAIsRefusedAndOfBIsNot(rigWith(host, replacingA()), "overrides:directive:A_ONE");
+    }
+
+    @Test
+    void aReplacementEntryOnAnArtifactRefusesItsDelete(@TempDir Path host) {
+        Rig rig = rigWith(host, replacingA());
+        ArtifactRemovalService removals = new ArtifactRemovalService(
+                rig.repository,
+                rig.writeStore,
+                new PackMutabilityPolicy(
+                        new OfferingReadService(
+                                rig.repository,
+                                rig.repository,
+                                rig.repository,
+                                new ConsistentRead(new FileSystemPackSources(rig.locations), rig.generation)),
+                        rig.repository,
+                        rig.repository,
+                        new ConsistentRead(new FileSystemPackSources(rig.locations), rig.generation)),
+                new InboundReferences(rig.repository, rig.repository, rig.repository),
+                new StagedPackViewFactory(rig.locations, new YamlSerializationStrategy()),
+                rig.impact);
+
+        CharterRefusal refused = refusal(() -> removals.remove(new PackIdentifier("base"), "directive", "A_ONE", "*"));
+
+        assertThat(refused.code()).isEqualTo(RefusalCode.ARTIFACT_REFERENCED);
+        assertThat(refused.violations())
+                .extracting(RefusalViolation::pointer)
+                .containsExactly("derived/overrides:directive:A_ONE");
+        assertThat(refused.packs()).extracting(pack -> pack.packId().value()).containsExactly("derived");
     }
 
     @Test

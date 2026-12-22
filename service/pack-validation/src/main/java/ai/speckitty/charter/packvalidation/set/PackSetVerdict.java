@@ -1,6 +1,5 @@
 package ai.speckitty.charter.packvalidation.set;
 
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.validation.Reason;
 import ai.speckitty.charter.kernel.validation.Severity;
 import ai.speckitty.charter.packs.domain.ClosureFault;
@@ -80,44 +79,30 @@ public record PackSetVerdict(
      *
      * @param entry the pack as the set gave it
      * @param verdict validate mode's verdict of the pack
-     * @param level the level the set places the pack at: its configured level, else the level its read
-     *     {@code pack.yaml} declares; empty when neither is known
      * @param facts the pack's composition facts from the same read, or the refusal that stopped them
      * @param roundTrip the round trip's failing reasons; empty when it was not asked for, when the pack round-trips
      *     whole, or when the flow refused a pack whose verdict already reports a violation
-     * @param setCheck the set check's own reasons for the pack: {@code pack_level_missing}, a violation at
-     *     {@code pack.yaml}, when its facts were built but its level is unknown; empty otherwise
      */
-    public record PackResult(
-            PackSetEntry entry,
-            PackVerdict verdict,
-            Optional<PackLevel> level,
-            PackReadout.Facts facts,
-            List<Reason> roundTrip,
-            List<Reason> setCheck) {
+    public record PackResult(PackSetEntry entry, PackVerdict verdict, PackReadout.Facts facts, List<Reason> roundTrip) {
 
         /**
          * Checks the fields and copies the list.
          *
          * @param entry the entry
          * @param verdict the verdict
-         * @param level the level, possibly empty
          * @param facts the facts
          * @param roundTrip the round trip's reasons
-         * @param setCheck the set check's reasons
          */
         public PackResult {
             Objects.requireNonNull(entry, "entry");
             Objects.requireNonNull(verdict, "verdict");
-            Objects.requireNonNull(level, "level");
             Objects.requireNonNull(facts, "facts");
             roundTrip = List.copyOf(roundTrip);
-            setCheck = List.copyOf(setCheck);
         }
 
         /**
-         * Whether the pack fails (D3): its verdict holds a violation, its round trip does, the set check does (an
-         * unknown level, so a skipped {@code CLOSURE} is never a silent pass), or its composition facts cannot be read.
+         * Whether the pack fails (D3): its verdict holds a violation, its round trip does, or its composition facts
+         * cannot be read, so a skipped {@code CLOSURE} is never a silent pass.
          * A pack whose facts are {@link PackReadout.Unreadable} fails even when its verdict holds no violation, since
          * the composing read would refuse it.
          *
@@ -126,7 +111,6 @@ public record PackSetVerdict(
         public boolean failing() {
             return hasViolation(verdict.findings())
                     || hasViolation(roundTrip)
-                    || hasViolation(setCheck)
                     || facts instanceof PackReadout.Unreadable;
         }
 
@@ -151,7 +135,7 @@ public record PackSetVerdict(
 
     /**
      * A check that did not run, and the packs that stopped it: {@code CLOSURE}, skipped for the whole set when a pack
-     * has no facts or no level (D3), and with it {@code REFERENCES} when {@code --full} asked for it. No other check is
+     * has no facts (D3), and with it {@code REFERENCES} when {@code --full} asked for it. No other check is
      * skipped.
      *
      * @param check the check skipped
@@ -179,7 +163,7 @@ public record PackSetVerdict(
          * @return the reason, in one line
          */
         public String reason() {
-            return check + " needs the composition facts and the level of every pack; it has none for "
+            return check + " needs the composition facts of every pack; it has none for "
                     + packs.stream().map(Unjudged::text).collect(Collectors.joining("; "));
         }
     }

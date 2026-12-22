@@ -1,7 +1,7 @@
 title: EffectiveSkillRead
 description: >-
   One skill under an activation (FR-009, research R1): the winner of the layer merge, with the facts the activation gives
-  it (the pack and level that hold it, and its state, reason, policy and required, as EffectiveArtifactRead carries
+  it (the pack that holds it, and its state, reason, policy and required, as EffectiveArtifactRead carries
   them) and, in skill, the skill as that pack declares it, a prompt skill with its body exactly as held. A skill is
   answered whatever its state: one the activation does not select is answered with state inactive and its reason, and
   a 404 artifact_not_found means only that no pack of the closure holds it.
@@ -18,7 +18,6 @@ required:
 - kind
 - artifactId
 - packId
-- level
 - state
 - required
 - policy
@@ -48,12 +47,12 @@ properties:
     allOf:
     - $ref: Sha256Digest.yaml
     description: >-
-      The charter-closure/v1 digest of the packs of the activation's closure alone, taken in the same consistent read as
+      The charter-closure/v2 digest of the packs of the activation's closure alone, taken in the same consistent read as
       the answer. It is not ServiceInfo.sourceFingerprint and not the Charter-Source-Fingerprint header, which digest the
       whole source; a change to a pack outside the closure leaves it unchanged. With revision, it ties the answer to both
       the document and the packs of its closure.
     x-derived:
-      rule: sha256 of "charter-closure/v1", the configured id and level of each pack of the activation's closure, and
+      rule: sha256 of "charter-closure/v2", the configured id of each pack of the activation's closure, and
         those packs' files; the packs outside the closure are not read into it.
       inputs:
       - schemas/ActivationConfig.yaml
@@ -81,14 +80,6 @@ properties:
       provenance of its content (FR-013).
     x-derived:
       rule: The pack of the winning version of the artifact after the layer merge (ADR-0059 D3).
-      inputs:
-      - schemas/ActivationConfig.yaml
-  level:
-    allOf:
-    - $ref: PackLevel.yaml
-    description: The level of the pack that holds the version in force (built-in, org or project).
-    x-derived:
-      rule: The level of the winning pack after the layer merge.
       inputs:
       - schemas/ActivationConfig.yaml
   node:
@@ -120,13 +111,12 @@ properties:
       $ref: ArtifactReference.yaml
     description: >-
       Present only for a required artifact that is out of force: every active artifact that overrides it, directly or
-      through a chain, and so satisfies the requirement, never an enhancer. Sorted by the level of the pack that holds
-      the version in force of each (built-in, then org, then project), then by full URN in Unicode code point order
-      (operator ruling of 2026-11-12 on #439); absent, never empty, when none does.
+      through a chain, and so satisfies the requirement, never an enhancer. Sorted by full URN in Unicode code point
+      order, a listing no mark reads (DC-11); absent, never empty, when none does.
     x-derived:
       rule: >-
         The artifacts of the effective set whose overrides edges reach the artifact, directly or through a chain (rules
-        E5, E9), sorted by the level of their winning pack, then by URN.
+        E5, E9), sorted by URN.
       inputs:
       - schemas/ActivationConfig.yaml
   conditionallyOverriddenBy:
@@ -137,13 +127,14 @@ properties:
     description: >-
       Present exactly when the reason is conditionally_overridden (L22): every active artifact that writes
       applicability conditions and overrides this one directly, so the reason names its overriders (D3: nothing is
-      dropped silently). Sorted by the level of the pack that holds the version in force of each (built-in, then org,
-      then project), then by full URN in Unicode code point order (#439); absent otherwise. Whether one replaces this
+      dropped silently). In the ruled order: an overrider whose winning pack another's builds on comes first, then the
+      full URN in Unicode code point order (DC-14, amending #439). The applicability mark takes the first that applies
+      or is undetermined, so this order decides which overrider it names. Absent otherwise. Whether one replaces this
       artifact in the read's environment is the applicability mark's (replacedBy, replacementUndetermined).
     x-derived:
       rule: >-
         The active artifacts with applicability conditions whose own overrides edge names the artifact (rules E4, E9 as
-        amended for L22), sorted by the level of their winning pack, then by URN.
+        amended for L22), in dependency order of their winning packs, then by URN (DC-14).
       inputs:
       - schemas/ActivationConfig.yaml
   suggestion:

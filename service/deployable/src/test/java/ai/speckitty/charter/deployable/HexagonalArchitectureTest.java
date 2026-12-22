@@ -13,8 +13,6 @@ import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.Relationship;
 import ai.speckitty.charter.kernel.transport.ReservedOperation;
 import ai.speckitty.charter.kernel.validation.ReasonCode;
-import ai.speckitty.charter.packs.domain.Diagnostic;
-import ai.speckitty.charter.packvalidation.placement.PlacementCodes;
 import ai.speckitty.charter.packvalidation.roundtrip.WholePackRoundTripRule;
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaAccess;
@@ -2154,74 +2152,11 @@ class HexagonalArchitectureTest {
                 c -> java.util.Arrays.stream(prefixes).anyMatch(c.getName()::startsWith));
     }
 
-    /**
-     * Rule A: only the placement codes ({@code pack-validation}'s {@code PlacementCodes}, which builds the token from
-     * it) and the enum itself name {@code Diagnostic.Code.PACK_LEVEL_MISSING}. The prefix match covers the synthetic
-     * {@code $1} and {@code $SwitchMap} classes of a switch over the enum.
-     */
-    private static ArchRule onlyThePlacementCodesNameTheMissingDiagnosticRule() {
-        return noClasses()
-                .that(DescribedPredicate.not(namedWithPrefix(
-                        PlacementCodes.class.getName(), "ai.speckitty.charter.packs.domain.Diagnostic")))
-                .should()
-                .accessField(Diagnostic.Code.class, "PACK_LEVEL_MISSING");
-    }
-
-    /**
-     * Rule B: only the placement codes (which build the token from it), the enum and the inbound edge (the packs
-     * adapter and the shared web transport's refusal renderer) name {@code RefusalCode.PACK_LEVEL_MISMATCH};
-     * {@code RefusalHandler$1} reads it with {@code getstatic}.
-     */
-    private static ArchRule onlyThePlacementCodesNameTheMismatchRefusalRule() {
-        return noClasses()
-                .that(DescribedPredicate.not(namedWithPrefix(
-                        PlacementCodes.class.getName(),
-                        "ai.speckitty.charter.kernel.domain.RefusalCode",
-                        "ai.speckitty.charter.packs.infra.api.",
-                        "ai.speckitty.charter.web.")))
-                .should()
-                .accessField(RefusalCode.class, "PACK_LEVEL_MISMATCH");
-    }
-
-    /**
-     * Rule C: only the level rules ({@code placement.LevelRules}) and the placement codes name the pack-level codes, so
-     * no class outside the placement rules states a pack-level finding by hand. The pack-set check's violation twin of
-     * {@code pack_level_missing} is one of them (#478): the set check takes it from {@code LevelRules.unknownLevel}.
-     */
-    private static ArchRule onlyTheLevelRulesNameThePackLevelFindingsRule() {
-        return noClasses()
-                .that(DescribedPredicate.not(
-                        namedWithPrefix(PlacementCodes.class.getName(), ROOT + ".packvalidation.placement.LevelRules")))
-                .should()
-                .accessField(PlacementCodes.class, "PACK_LEVEL_MISSING")
-                .orShould()
-                .accessField(PlacementCodes.class, "PACK_LEVEL_MISMATCH")
-                .orShould()
-                .accessField(PlacementCodes.class, "PACK_LEVEL_MISSING_VIOLATION");
-    }
-
-    @Test
-    void onlyTheLevelRulesNameThePackLevelFindings() {
-        onlyTheLevelRulesNameThePackLevelFindingsRule().check(classes);
-    }
-
-    @Test
-    void thePackLevelFindingRuleFailsOnAClassOutsideTheLevelRules() {
-        JavaClasses outside =
-                new ClassFileImporter().importPackages("ai.speckitty.charter.deployable.packlevelfixture");
-        assertThatThrownBy(() -> onlyTheLevelRulesNameThePackLevelFindingsRule().check(outside))
-                .isInstanceOf(AssertionError.class)
-                .hasMessageContaining("BuildsFindingDirectly")
-                .hasMessageContaining("BuildsTwinDirectly");
-    }
-
     // ---- where the pack rules live (#554, S1 to S3 and S6, T052) ---------------------------------------------------
 
-    /** The three owners of the pack tokens: each token is built exactly once, in one of them (data model). */
+    /** The two owners of the pack tokens: each token is built exactly once, in one of them (data model). */
     private static final String[] PACK_CODE_OWNERS = {
-        ROOT + ".packs.domain.PackCodes",
-        ROOT + ".packs.infra.storage.rules.StorageCodes",
-        PlacementCodes.class.getName()
+        ROOT + ".packs.domain.PackCodes", ROOT + ".packs.infra.storage.rules.StorageCodes"
     };
 
     /** The round trip's verdict rule, which builds the two tokens of its own verdict (#578), not pack tokens. */
@@ -2235,8 +2170,7 @@ class HexagonalArchitectureTest {
 
     /**
      * PACK_CODES_HAVE_ONE_OWNER (#554, squad finding P6, reworded): each pack token is built exactly once, in
-     * {@code PackCodes} (the domain's), {@code StorageCodes} (the storage edge's) or {@code PlacementCodes} (the
-     * validation edge's placement, Q7); no other class of the packs slice or of {@code pack-validation} builds a
+     * {@code PackCodes} (the domain's) or {@code StorageCodes} (the storage edge's); no other class of the packs slice or of {@code pack-validation} builds a
      * {@code ReasonCode}, so a token cannot be spelled twice. The round trip's verdict rule ({@code
      * WholePackRoundTripRule}, #578) builds the two tokens of its own verdict, which name no pack fault, and is the one
      * class left out (WP13 review m2): any other class of {@code packvalidation.roundtrip} is a subject.
@@ -2250,7 +2184,7 @@ class HexagonalArchitectureTest {
                 .and(DescribedPredicate.not(namedWithPrefix(PACK_CODE_OWNERS)))
                 .should()
                 .accessTargetWhere(BUILDS_A_REASON_CODE)
-                .as("PACK_CODES_HAVE_ONE_OWNER: only PackCodes, StorageCodes and PlacementCodes build a pack token");
+                .as("PACK_CODES_HAVE_ONE_OWNER: only PackCodes and StorageCodes build a pack token");
     }
 
     @Test
@@ -2262,8 +2196,8 @@ class HexagonalArchitectureTest {
     @Test
     void thePackCodeOwnerRuleFailsOnAClassThatBuildsAPackTokenAgain() {
         assertBites(
-                packCodesHaveOneOwner(ROOT + ".deployable.packlevelfixture.."),
-                ROOT + ".deployable.packlevelfixture",
+                packCodesHaveOneOwner(ROOT + ".deployable.packrulefixture.."),
+                ROOT + ".deployable.packrulefixture",
                 "BuildsAPackTokenTwice");
     }
 
@@ -2306,8 +2240,8 @@ class HexagonalArchitectureTest {
     @Test
     void thePackRulesReadNoFileRuleFailsOnARuleThatReadsAFile() {
         assertBites(
-                packRulesReadNoFile(ROOT + ".deployable.packlevelfixture.."),
-                ROOT + ".deployable.packlevelfixture",
+                packRulesReadNoFile(ROOT + ".deployable.packrulefixture.."),
+                ROOT + ".deployable.packrulefixture",
                 "RuleReadsAFile",
                 "java.nio.file.Files",
                 "StorageCodes",
@@ -2363,15 +2297,15 @@ class HexagonalArchitectureTest {
     @Test
     void theStorageRulesRuleFailsOnAStorageRuleThatNamesSpring() {
         assertBites(
-                storageRulesAreFrameworkFree(ROOT + ".deployable.packlevelfixture.."),
-                ROOT + ".deployable.packlevelfixture",
+                storageRulesAreFrameworkFree(ROOT + ".deployable.packrulefixture.."),
+                ROOT + ".deployable.packrulefixture",
                 "StorageRuleNamesSpring",
                 "org.springframework.stereotype.Component",
                 "StorageRuleNamesAStorageClass",
                 "ai.speckitty.charter.packs.infra.storage.PackLayout");
         assertBites(
-                storageRulesReachNoFramework(ROOT + ".deployable.packlevelfixture.."),
-                ROOT + ".deployable.packlevelfixture",
+                storageRulesReachNoFramework(ROOT + ".deployable.packrulefixture.."),
+                ROOT + ".deployable.packrulefixture",
                 "StorageRuleNamesSpring reaches org.springframework.stereotype.Component",
                 "StorageRuleNamesAStorageClass reaches ai.speckitty.charter.packs.infra.storage.PackLayout");
     }
@@ -2423,41 +2357,9 @@ class HexagonalArchitectureTest {
     }
 
     @Test
-    void onlyThePlacementCodesNameTheMissingDiagnostic() {
-        onlyThePlacementCodesNameTheMissingDiagnosticRule().check(classes);
-    }
-
-    @Test
-    void onlyThePlacementCodesNameTheMismatchRefusal() {
-        onlyThePlacementCodesNameTheMismatchRefusalRule().check(classes);
-    }
-
-    @Test
     @DisplayName("RESOLVER_OWNS_NETWORK")
     void onlyTheYamlAdapterUsesNetworknt() {
         onlyTheYamlAdapterUsesNetworkntRule().check(classes);
-    }
-
-    // The rules check field access. Enum.valueOf("PACK_LEVEL_MISSING") or values() would get around them; no
-    // production code does that today.
-    @Test
-    void theMissingDiagnosticRuleFailsOnAClassOutsideThePlacementCodes() {
-        JavaClasses outside =
-                new ClassFileImporter().importPackages("ai.speckitty.charter.deployable.packlevelfixture");
-        assertThatThrownBy(() ->
-                        onlyThePlacementCodesNameTheMissingDiagnosticRule().check(outside))
-                .isInstanceOf(AssertionError.class)
-                .hasMessageContaining("BuildsMissingDiagnostic");
-    }
-
-    @Test
-    void theMismatchRefusalRuleFailsOnAClassOutsideThePlacementCodes() {
-        JavaClasses outside =
-                new ClassFileImporter().importPackages("ai.speckitty.charter.deployable.packlevelfixture");
-        assertThatThrownBy(
-                        () -> onlyThePlacementCodesNameTheMismatchRefusalRule().check(outside))
-                .isInstanceOf(AssertionError.class)
-                .hasMessageContaining("RefusesWithMismatch");
     }
 
     // The stand-in exists only to prove that the networknt rule bites without the real dependency.

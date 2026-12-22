@@ -99,10 +99,8 @@ class QuotedNumberTest {
 
     private static String[] values(Path packs) {
         return new String[] {
-            packs.resolve(ExamplePacks.BUILT_IN) + ":"
-                    + ExamplePacks.level(ExamplePacks.BUILT_IN).token(),
-            packs.resolve(ExamplePacks.ORG) + ":"
-                    + ExamplePacks.level(ExamplePacks.ORG).token()
+            packs.resolve(ExamplePacks.BUILT_IN).toString(),
+            packs.resolve(ExamplePacks.ORG).toString()
         };
     }
 

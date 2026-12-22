@@ -3,7 +3,6 @@ package ai.speckitty.charter.packs.infra.storage;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.validation.Evaluation;
 import ai.speckitty.charter.kernel.validation.Location;
 import ai.speckitty.charter.kernel.validation.Origin;
@@ -19,7 +18,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -38,7 +36,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 class NotHeldValidateTest {
 
     private static final String DESCRIPTOR =
-            "pack_id: 01ARWG13C000000000000000FG\npack_version: 1.0.0\nname: qa\npack_level: org\n";
+            "schema_version: \"2.0\"\npack_id: 01ARWG13C000000000000000FG\npack_version: 1.0.0\nname: qa\npack_level: org\n";
 
     private static final String PACK_YAML = "pack.yaml";
 
@@ -68,7 +66,7 @@ class NotHeldValidateTest {
                 Location.in(file),
                 file + ": not held (no pack file kind models this file)");
 
-        PackVerdict alone = validate(bare, Optional.empty());
+        PackVerdict alone = validate(bare);
 
         assertThat(alone.findings())
                 .as("the bare plant: the one warning, beside the missing descriptor's refusal (R2 row 24)")
@@ -86,8 +84,7 @@ class NotHeldValidateTest {
         Files.writeString(control.resolve(PACK_YAML), DESCRIPTOR, StandardCharsets.UTF_8);
         Files.delete(control.resolve(file));
 
-        List<Reason> withDescriptor =
-                validate(described, Optional.of(PackLevel.ORG)).findings();
+        List<Reason> withDescriptor = validate(described).findings();
 
         assertThat(withDescriptor)
                 .as("the descriptor's findings, and the warning")
@@ -96,16 +93,15 @@ class NotHeldValidateTest {
         assertThat(withDescriptor)
                 .as("nothing at the file but the warning, and the rest as for the pack without the file")
                 .filteredOn(finding -> finding.location().file().equals(PACK_YAML))
-                .containsExactlyElementsOf(
-                        validate(control, Optional.of(PackLevel.ORG)).findings());
+                .containsExactlyElementsOf(validate(control).findings());
         assertThat(withDescriptor)
                 .as("valid: a file the store does not hold refuses nothing")
                 .noneMatch(finding -> finding.severity() == Severity.VIOLATION
                         && !finding.location().file().equals(PACK_YAML));
     }
 
-    private static PackVerdict validate(Path pack, Optional<PackLevel> level) {
+    private static PackVerdict validate(Path pack) {
         return new PackCheck(new FileSystemPackInspector())
-                .validate(new PackRoot(String.valueOf(pack.getFileName()), level, pack.toString()));
+                .validate(new PackRoot(String.valueOf(pack.getFileName()), pack.toString()));
     }
 }

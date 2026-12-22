@@ -13,8 +13,8 @@ description: >-
   any other violation of the body listed beside it.
 
   A body without packs is refused with the violation invalid_value at /packs: an activation names its root packs
-  (ruling B3-4, #704). A create or replace whose packs do not compose together, two packs of one level that define one
-  artifact with no overrides edge settling it, answers 422 pack_sibling_conflict, not activation_invalid, with the
+  (ruling B3-4, #704). A create or replace whose packs do not compose together, two packs neither of which builds on the other
+  that define one artifact with no settlement entry, answers 422 pack_sibling_conflict, not activation_invalid, with the
   packs member naming the packs, in every case (ruling B3-5); a read of a stored closure that no longer composes keeps
   its 500.
 

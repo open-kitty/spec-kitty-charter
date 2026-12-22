@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
@@ -46,13 +45,13 @@ class ReferencesPhaseTest {
 
     private static PackUnderResolution pack(String id, String name, List<String> dependsOn, String... held) {
         return new PackUnderResolution(
-                new ConfiguredPack(new PackIdentifier(name), PackLevel.ORG),
+                new ConfiguredPack(new PackIdentifier(name)),
                 new PackDescriptor(
                         id,
                         "1.0.0",
                         Optional.empty(),
                         name,
-                        Optional.of(PackLevel.ORG),
+                        Optional.of("org"),
                         Optional.empty(),
                         PackPaths.none(),
                         dependsOn.stream()

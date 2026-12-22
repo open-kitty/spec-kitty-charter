@@ -7,7 +7,6 @@ import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
 import ai.speckitty.charter.kernel.domain.PackUlid;
 import ai.speckitty.charter.kernel.domain.RelationType;
@@ -28,7 +27,7 @@ import org.junit.jupiter.api.Test;
 class PacksReferencesTest {
 
     private static final PackUnderResolution CORE = new PackUnderResolution(
-            new ConfiguredPack(new PackIdentifier("core"), PackLevel.BUILT_IN),
+            new ConfiguredPack(new PackIdentifier("core")),
             new PackDescriptor(
                     "01M4P01D5TWB5FKZGNNQG3943R",
                     "1.0.0",

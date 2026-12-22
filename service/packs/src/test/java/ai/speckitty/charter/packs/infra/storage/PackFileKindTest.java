@@ -31,7 +31,7 @@ class PackFileKindTest {
     private static final Map<String, String> MAPPED = Map.ofEntries(
             Map.entry("core/pack.yaml", "pack-descriptor"),
             Map.entry("core/a.graph.yaml", "graph-shard"),
-            Map.entry("org/drg/fragment.yaml", "org-fragment"),
+            Map.entry("org/drg/fragment.yaml", "drg-fragment"),
             Map.entry("core/directives/a.directive.yaml", "directive"),
             Map.entry("core/tactics/a.tactic.yaml", "tactic"),
             Map.entry("core/styleguides/a.styleguide.yaml", "styleguide"),

@@ -32,7 +32,6 @@ import ai.speckitty.charter.api.model.ArtifactStanding;
 import ai.speckitty.charter.api.model.ConsultedAgentProfile;
 import ai.speckitty.charter.api.model.ContextTension;
 import ai.speckitty.charter.api.model.DenyNotApplied;
-import ai.speckitty.charter.api.model.Diagnostic;
 import ai.speckitty.charter.api.model.EffectiveActionContext;
 import ai.speckitty.charter.api.model.EffectiveArtifactList;
 import ai.speckitty.charter.api.model.EffectiveArtifactSuggestion;
@@ -402,7 +401,6 @@ public class EffectiveReadMapper {
         ConsultedAgentProfile wire = new ConsultedAgentProfile(
                 profile.artifactId(),
                 profile.packId(),
-                ConsultedAgentProfile.LevelEnum.fromValue(profile.level().token()),
                 ConsultedAgentProfile.StateEnum.fromValue(profile.state().token()),
                 ConsultedAgentProfile.ReasonEnum.fromValue(profile.reason().token()),
                 Map.of(
@@ -472,7 +470,7 @@ public class EffectiveReadMapper {
 
     /**
      * The effective prompt of a step: the prompt as stored, its slots with their fragments in the order the read gave
-     * them, its diagnostics, and its links: {@code self}, {@code effective-context} (the action context of the same
+     * them, and its links: {@code self}, {@code effective-context} (the action context of the same
      * action) and, while mission types are served, {@code effective-artifact} (the step under the activation). An
      * absent {@code promptPackId} stays absent.
      *
@@ -498,10 +496,6 @@ public class EffectiveReadMapper {
                 step,
                 prompt.prompt(),
                 prompt.slots().stream().map(EffectiveReadMapper::slot).toList(),
-                prompt.diagnostics().stream()
-                        .map(diagnostic -> new Diagnostic(
-                                Diagnostic.CodeEnum.fromValue(diagnostic.code().token()), diagnostic.detail()))
-                        .toList(),
                 links);
         prompt.promptPackId().ifPresent(wire::setPromptPackId);
         return wire;
@@ -512,12 +506,7 @@ public class EffectiveReadMapper {
                 slot.slot(),
                 slot.fragments().stream()
                         .map(fragment -> new EffectivePromptFragment(
-                                fragment.packId(),
-                                fragment.packName(),
-                                EffectivePromptFragment.LevelEnum.fromValue(
-                                        fragment.level().token()),
-                                fragment.enhancement(),
-                                fragment.text()))
+                                fragment.packId(), fragment.packName(), fragment.enhancement(), fragment.text()))
                         .toList());
     }
 
@@ -535,9 +524,7 @@ public class EffectiveReadMapper {
     }
 
     private static LayerOverrideSide side(MergedSnapshot.LayerOverride.Side side) {
-        return new LayerOverrideSide(
-                side.packId(),
-                LayerOverrideSide.LevelEnum.fromValue(side.level().token()));
+        return new LayerOverrideSide(side.packId());
     }
 
     private static ActivationSummary summary(EffectiveSet.Summary counts) {
@@ -588,8 +575,6 @@ public class EffectiveReadMapper {
                         artifact.kind().token()),
                 artifact.artifactId(),
                 artifact.packId(),
-                ai.speckitty.charter.api.model.EffectiveArtifact.LevelEnum.fromValue(
-                        artifact.level().token()),
                 ai.speckitty.charter.api.model.EffectiveArtifact.StateEnum.fromValue(
                         artifact.state().token()),
                 artifact.required(),
@@ -651,7 +636,6 @@ public class EffectiveReadMapper {
                 EffectiveContextArtifact.KindEnum.fromValue(artifact.kind().token()),
                 artifact.artifactId(),
                 artifact.packId(),
-                EffectiveContextArtifact.LevelEnum.fromValue(artifact.level().token()),
                 EffectiveContextArtifact.StateEnum.fromValue(artifact.state().token()),
                 artifact.required(),
                 EffectiveContextArtifact.PolicyEnum.fromValue(artifact.policy().token()),

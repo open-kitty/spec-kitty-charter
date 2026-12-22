@@ -21,7 +21,6 @@ import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -37,7 +36,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * {@code getEffectiveArtifact} as the controller serves it over HTTP (WP06): the winner with its pack, level and state,
+ * {@code getEffectiveArtifact} as the controller serves it over HTTP (WP06): the winner with its pack and state,
  * its three links, the verified fingerprint and the strong tag; the {@code 304}; the refusals in their order; a
  * {@code depth} out of range as a {@code 400} without a code.
  *
@@ -67,9 +66,9 @@ class EffectiveArtifactHttpTest {
                 .closureFingerprint("sha256:closure")
                 .build());
         Map<ArtifactRef, MergedSnapshot.Winner> winners = new LinkedHashMap<>();
-        winners.put(D, new MergedSnapshot.Winner("fixture", PackLevel.ORG, Policy.OPEN, Optional.empty()));
-        winners.put(P, new MergedSnapshot.Winner("fixture", PackLevel.ORG, Policy.OPEN, Optional.empty()));
-        packs.merged(new MergedSnapshot(winners, List.of(), List.of()));
+        winners.put(D, new MergedSnapshot.Winner("fixture", Policy.OPEN, Optional.empty()));
+        winners.put(P, new MergedSnapshot.Winner("fixture", Policy.OPEN, Optional.empty()));
+        packs.merged(new MergedSnapshot(winners, List.of(), List.of(), Map.of()));
         Map<ArtifactRef, ArtifactState> states = new LinkedHashMap<>();
         for (ArtifactRef ref : List.of(D, P)) {
             states.put(
@@ -82,7 +81,6 @@ class EffectiveArtifactHttpTest {
         packs.winners(ask -> Optional.of(new EffectiveArtifactRead(
                 entity(ask.kind(), ask.id()),
                 "fixture",
-                PackLevel.ORG,
                 ask.kind() == ArtifactKind.AGENT_PROFILE
                         ? Optional.of(new GovernanceFacts(P, List.of(), List.of()))
                         : Optional.empty(),
@@ -150,7 +148,9 @@ class EffectiveArtifactHttpTest {
         assertThat(body.get("kind").asString()).isEqualTo("directive");
         assertThat(body.get("artifactId").asString()).isEqualTo("D");
         assertThat(body.get("packId").asString()).isEqualTo("fixture");
-        assertThat(body.get("level").asString()).isEqualTo("org");
+        assertThat(body.has("level"))
+                .as("the read names the pack, not a level (DC-23)")
+                .isFalse();
         assertThat(body.get("state").asString()).isEqualTo("active");
         assertThat(body.get("policy").asString()).isEqualTo("open");
         assertThat(body.get("reason").asString()).isEqualTo("selected");

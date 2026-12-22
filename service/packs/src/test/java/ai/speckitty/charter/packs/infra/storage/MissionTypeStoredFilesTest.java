@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.packs.domain.Pack;
 import ai.speckitty.charter.packs.domain.PackCompanionFiles;
 import ai.speckitty.charter.packs.domain.Payload;
@@ -105,7 +104,7 @@ class MissionTypeStoredFilesTest {
                 enforcement: required
                 """);
         service = new DomainRepositoryService(
-                () -> List.of(new PackLocation(PACK, PackLevel.ORG, pack)), new YamlSerializationStrategy());
+                () -> List.of(new PackLocation(PACK, pack)), new YamlSerializationStrategy());
     }
 
     @Test

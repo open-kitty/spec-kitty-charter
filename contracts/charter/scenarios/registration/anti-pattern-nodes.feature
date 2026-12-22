@@ -23,6 +23,7 @@ Feature: An anti_pattern node needs its file in the same pack, and a rejects edg
     Given registration is switched on
     And the archive "v1" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -115,6 +116,7 @@ Feature: An anti_pattern node needs its file in the same pack, and a rejects edg
   Scenario: A rejects edge to another pack's anti-pattern outside the depends_on closure refuses the compose
     Given the org pack "beta" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -132,6 +134,7 @@ Feature: An anti_pattern node needs its file in the same pack, and a rejects edg
       """
     And the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
@@ -169,6 +172,7 @@ Feature: An anti_pattern node needs its file in the same pack, and a rejects edg
   Scenario: A rejects edge to another pack's anti-pattern inside the depends_on closure resolves
     Given the org pack "beta" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -186,6 +190,7 @@ Feature: An anti_pattern node needs its file in the same pack, and a rejects edg
       """
     And the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
@@ -221,6 +226,7 @@ Feature: An anti_pattern node needs its file in the same pack, and a rejects edg
   Scenario: A rejects edge to an anti-pattern another pack of the depends_on closure does not hold refuses the compose
     Given the org pack "beta" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -229,6 +235,7 @@ Feature: An anti_pattern node needs its file in the same pack, and a rejects edg
       """
     And the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null

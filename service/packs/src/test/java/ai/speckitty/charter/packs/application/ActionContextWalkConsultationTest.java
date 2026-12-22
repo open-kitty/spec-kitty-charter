@@ -419,7 +419,6 @@ class ActionContextWalkConsultationTest {
         return new Closure()
                 .glossaryHolder(
                         "alpha",
-                        ai.speckitty.charter.kernel.domain.PackLevel.ORG,
                         List.of(
                                 "mission_type:M",
                                 "action:M/a",

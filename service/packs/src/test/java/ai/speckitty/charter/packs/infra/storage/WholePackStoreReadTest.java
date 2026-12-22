@@ -24,7 +24,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -42,7 +41,7 @@ class WholePackStoreReadTest {
     private final WholePackStore store = new WholePackStore(new YamlSerializationStrategy());
 
     private PackReadout read(Path pack) {
-        return store.reader().read(new PackRoot(String.valueOf(pack.getFileName()), Optional.empty(), pack.toString()));
+        return store.reader().read(new PackRoot(String.valueOf(pack.getFileName()), pack.toString()));
     }
 
     @Test

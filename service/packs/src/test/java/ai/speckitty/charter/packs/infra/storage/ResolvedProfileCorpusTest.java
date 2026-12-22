@@ -39,7 +39,7 @@ class ResolvedProfileCorpusTest {
 
     private static ClosureView view(String root) {
         List<PackLocation> packs = ExamplePacks.names().stream()
-                .map(name -> new PackLocation(name, ExamplePacks.level(name), ExamplePacks.pack(name)))
+                .map(name -> new PackLocation(name, ExamplePacks.pack(name)))
                 .toList();
         DomainRepositoryService store = new DomainRepositoryService(() -> packs, new YamlSerializationStrategy());
         ConsistentRead read = new ConsistentRead(() -> DIGEST);
@@ -149,7 +149,7 @@ class ResolvedProfileCorpusTest {
     @DisplayName("a view built without the profile merge cannot compose an effective profile")
     void aViewWithoutTheMergeRefusesToCompose() {
         List<PackLocation> packs = ExamplePacks.names().stream()
-                .map(name -> new PackLocation(name, ExamplePacks.level(name), ExamplePacks.pack(name)))
+                .map(name -> new PackLocation(name, ExamplePacks.pack(name)))
                 .toList();
         DomainRepositoryService store = new DomainRepositoryService(() -> packs, new YamlSerializationStrategy());
         ConsistentRead read = new ConsistentRead(() -> DIGEST);

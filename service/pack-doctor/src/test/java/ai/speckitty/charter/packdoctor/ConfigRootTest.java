@@ -31,7 +31,7 @@ class ConfigRootTest {
     }
 
     @Test
-    void theExamplePacksAreOneRootEachInNameOrderWithNoConfiguredLevel() throws IOException {
+    void theExamplePacksAreOneRootEachInNameOrder() throws IOException {
         ExamplePacks.names().forEach(name -> ExamplePacks.copyOf(name, temp.resolve(ConfigRoot.PACKS)));
 
         ConfigRoot.Listing listing = ConfigRoot.packs(temp);
@@ -40,12 +40,11 @@ class ConfigRootTest {
                 .extracting(PackRoot::name)
                 .containsExactlyElementsOf(
                         ExamplePacks.names().stream().sorted().toList());
-        assertThat(listing.packs()).allSatisfy(root -> {
-            assertThat(root.configuredLevel()).isEmpty();
-            assertThat(root.locator())
-                    .isEqualTo(
-                            temp.resolve(ConfigRoot.PACKS).resolve(root.name()).toString());
-        });
+        assertThat(listing.packs())
+                .allSatisfy(root -> assertThat(root.locator())
+                        .isEqualTo(temp.resolve(ConfigRoot.PACKS)
+                                .resolve(root.name())
+                                .toString()));
         assertThat(listing.strayLinks()).isEmpty();
     }
 

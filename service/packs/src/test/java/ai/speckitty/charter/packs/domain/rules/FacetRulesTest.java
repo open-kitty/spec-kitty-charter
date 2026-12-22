@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RefusalPack;
@@ -278,8 +277,7 @@ class FacetRulesTest {
                 Arrays.stream(dependsOn)
                         .map(other -> new PackDependency(FixtureUlids.of(other), ">=0"))
                         .toList());
-        return new PackUnderResolution(
-                new ConfiguredPack(new PackIdentifier(name), PackLevel.ORG), descriptor, List.of(), List.of());
+        return new PackUnderResolution(new ConfiguredPack(new PackIdentifier(name)), descriptor, List.of(), List.of());
     }
 
     private static PackCompositionFacts facts(FacetsDocument facets) {

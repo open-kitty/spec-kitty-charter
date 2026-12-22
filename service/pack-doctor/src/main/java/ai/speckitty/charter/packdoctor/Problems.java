@@ -18,7 +18,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Stream;
 
 /**
  * The problems of a pack-set verdict, each the contract's {@code Problem} as the API renders the problem of a refused
@@ -58,7 +57,6 @@ final class Problems {
             Map.entry(RefusalCode.PACK_DEPENDENCY_UNKNOWN, 422),
             Map.entry(RefusalCode.PACK_DEPENDENCY_OUT_OF_RANGE, 422),
             Map.entry(RefusalCode.PACK_PARENT_UNRESOLVED, 422),
-            Map.entry(RefusalCode.PACK_LEVEL_VIOLATION, 422),
             Map.entry(RefusalCode.PACK_NAME_CONFLICT, 422),
             Map.entry(RefusalCode.PACK_DUPLICATE_ID, 422),
             Map.entry(RefusalCode.PACK_SIBLING_CONFLICT, 422),
@@ -158,15 +156,14 @@ final class Problems {
     }
 
     /**
-     * A pack's problems: its violations (validate mode's, then the set check's), the refusal of its facts that
+     * A pack's problems: its validate-mode violations, the refusal of its facts that
      * {@code pack-validation} leaves unreported (D3, {@link PackResult#unreportedRefusal}, never beside a violation),
      * then its round trip's violations.
      */
     private static List<Refused> ofPack(PackResult pack) {
         String instance = instanceOf(pack.entry().root().locator());
         List<Refused> problems = new ArrayList<>();
-        Rationale found = new Rationale(Stream.concat(pack.verdict().findings().stream(), pack.setCheck().stream())
-                .toList());
+        Rationale found = new Rationale(pack.verdict().findings());
         violationsOf(found, instance).ifPresent(problems::add);
         // D3: pack-validation decides when the refusal is the pack's problem (PackResult.unreportedRefusal); this
         // renders.

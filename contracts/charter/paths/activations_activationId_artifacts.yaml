@@ -7,7 +7,7 @@ get:
     - activation:read
   summary: List the artifacts of the merged closure under an activation.
   description: >-
-    Every artifact of the activation's merged closure with its state, its provenance (packId and level of the version
+    Every artifact of the activation's merged closure with its state, its provenance (packId of the version
     the layer merge keeps), its policy facts and its reason (ADR-0020 D7; operator ruling Q1): "in force" is
     state=active, and an artifact that is not in force is listed with its state and reason (use state=active for the
     artifacts in force). kind and state filter the list. Items are ordered by kind, then by id in code-point order,
@@ -28,7 +28,7 @@ get:
 
     An unknown activation is 404 activation_not_found. A closure that cannot compose or merge is 500, with its code:
     override_not_permitted for a layer override that the mutability level of the overridden artifact forbids (ADR-0063
-    D3, C21), naming the artifact, the winning pack, the pack it replaces and the level; self_override for an overrides
+    D3, C21), naming the artifact, the winning pack and the pack it replaces; self_override for an overrides
     edge the layer merge re-points to its own source; pack_unreadable for an overrides cycle among active artifacts,
     naming the cycle (#639: every fault of the merge in one refusal); stale_input and internal_error may be retried. The
     answer is never partial.

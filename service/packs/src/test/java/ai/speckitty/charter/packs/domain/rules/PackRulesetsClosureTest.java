@@ -6,7 +6,8 @@ import static org.assertj.core.api.Assertions.tuple;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
+import ai.speckitty.charter.kernel.domain.PackOverride;
+import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.validation.Reason;
 import ai.speckitty.charter.packs.domain.ClosureFault;
@@ -46,13 +47,25 @@ class PackRulesetsClosureTest {
 
     private static final PackUnderResolution RIGHT = pack(RIGHT_ID, "right", Optional.empty());
 
-    private static final PackUnderResolution CHILD = pack(CHILD_ID, "child", Optional.of(LEFT_ID));
+    /** A child of left whose copy of the preset replaces left's with an explicit entry (DC-7). */
+    private static final PackUnderResolution CHILD = new PackUnderResolution(
+            new ConfiguredPack(new PackIdentifier("child")),
+            new PackDescriptor(
+                    CHILD_ID,
+                    "1.0.0",
+                    Optional.of(LEFT_ID),
+                    "child",
+                    Optional.of("org"),
+                    Optional.empty(),
+                    PackPaths.none(),
+                    List.of(),
+                    List.of(new PackOverride.PresetReplacement("team", LEFT_ID, "1.0.0"))));
 
     private static final Function<PackUnderResolution, PackCompositionFacts> EACH_HOLDS_TEAM =
             presetsHeld(Map.of(LEFT_ID, List.of("team"), RIGHT_ID, List.of("team"), CHILD_ID, List.of("team")));
 
     @Test
-    @DisplayName("two unrelated packs of one level holding one preset id refuse with the sibling conflict")
+    @DisplayName("two unrelated packs holding one preset id refuse with the sibling conflict")
     void twoUnrelatedPacksHoldingOnePresetRefuse() {
         List<Reason> reasons = PackRulesets.closure(EACH_HOLDS_TEAM).apply(List.of(LEFT, RIGHT));
 
@@ -61,13 +74,13 @@ class PackRulesetsClosureTest {
             assertThat(reason.rule()).isEqualTo(CompositionRules.PRESETS_RULE);
             assertThat(reason.detail())
                     .isEqualTo("packs `left` (" + LEFT_ID + ") and `right` (" + RIGHT_ID
-                            + ") at org both hold the preset `team`,"
-                            + " and neither extends the other by parent_pack");
+                            + ") both hold the preset `team`, and neither builds on the other; declare depends_on"
+                            + " between them, or keep one copy");
         });
     }
 
     @Test
-    @DisplayName("a pack that extends the other may hold the same preset id")
+    @DisplayName("a pack that extends the other may hold the same preset id with a preset replacement entry")
     void anExtendingPackDoesNotRefuse() {
         assertThat(PackRulesets.closure(EACH_HOLDS_TEAM).apply(List.of(LEFT, CHILD)))
                 .isEmpty();
@@ -166,8 +179,8 @@ class PackRulesetsClosureTest {
     /** A pack configured under its name, a pack id, whose descriptor declares the ULID {@code id} (#583). */
     private static PackUnderResolution pack(String id, String name, Optional<String> parent) {
         return new PackUnderResolution(
-                new ConfiguredPack(new PackIdentifier(name), PackLevel.ORG),
-                new PackDescriptor(id, "1.0.0", parent, name, Optional.of(PackLevel.ORG), Optional.empty()));
+                new ConfiguredPack(new PackIdentifier(name)),
+                new PackDescriptor(id, "1.0.0", parent, name, Optional.of("org"), Optional.empty()));
     }
 
     /** Each pack's facts with the presets of the given ids, by the pack's descriptor id; no item, so no item fault. */

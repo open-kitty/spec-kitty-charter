@@ -3,7 +3,6 @@ package ai.speckitty.charter.packs.infra.storage.rules;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.packs.domain.ClassifiedFile;
 import ai.speckitty.charter.packs.domain.NotHeldFile;
 import ai.speckitty.charter.packs.domain.PackReadout;
@@ -57,7 +56,7 @@ class TreeCensusTest {
                 continue;
             }
             Path pack = PlantedPacks.copyOf(plant, Files.createDirectories(host.resolve(String.valueOf(plants++))));
-            PackReadout read = READER.read(new PackRoot("qa", Optional.of(PackLevel.ORG), pack.toString()));
+            PackReadout read = READER.read(new PackRoot("qa", pack.toString()));
 
             List<String> notHeld =
                     read.notHeld().stream().map(NotHeldFile::path).toList();
@@ -83,7 +82,7 @@ class TreeCensusTest {
         write(pack, "PROVENANCE.md", "# Provenance\n");
         write(pack, "docs/notes.md", "# Notes\n");
 
-        PackReadout read = READER.read(new PackRoot("qa", Optional.of(PackLevel.ORG), pack.toString()));
+        PackReadout read = READER.read(new PackRoot("qa", pack.toString()));
 
         assertThat(read.notHeld())
                 .containsExactly(

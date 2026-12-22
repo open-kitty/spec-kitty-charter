@@ -225,7 +225,7 @@ class PackDoctorJarTest {
         // CLOSURE is skipped: the plant's composition facts cannot be read (D3).
         assertThat(run.checks()).containsExactly("PACK", "ROUND_TRIP");
         assertThat(run.codes()).as(run.out()).containsExactly("validation_failed", "validation_failed");
-        assertThat(run.violationCodes(0)).containsExactly("org_fragment_missing", "duplicate_artifact_id");
+        assertThat(run.violationCodes(0)).containsExactly("duplicate_artifact_id");
         // The round trip refuses the other holder of the id, and writes the one tactic under its id's name.
         assertThat(run.violationCodes(1)).containsExactly("round_trip_red", "round_trip_written_unpaired");
         assertThat(run.err()).isEmpty();
@@ -236,7 +236,7 @@ class PackDoctorJarTest {
     void aDependentPackAloneExitsOneOnItsUnknownDependencies() throws Exception {
         Path project = ExamplePacks.copyOf(ExamplePacks.PROJECT, temp.resolve("packs"));
 
-        Run run = run("--pack", project + ":project");
+        Run run = run("--pack", project.toString());
 
         assertThat(run.exit()).as(run.err()).isEqualTo(1);
         assertThat(run.checks()).containsExactly("PACK", "CLOSURE");
@@ -278,7 +278,7 @@ class PackDoctorJarTest {
             throw noLinks;
         }
 
-        Run run = run("--pack", builtIn + ":built-in", "--round-trip");
+        Run run = run("--pack", builtIn.toString(), "--round-trip");
 
         assertThat(run.exit()).as(run.err()).isEqualTo(1);
         assertThat(run.codes()).as(run.out()).containsExactly("validation_failed");
@@ -295,7 +295,7 @@ class PackDoctorJarTest {
         Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, temp.resolve("packs"));
         assumeTrue(Fifos.make(builtIn.resolve("tactics/piped.tactic.yaml")), "the operating system cannot make a FIFO");
 
-        Run run = run("--pack", builtIn + ":built-in", "--round-trip");
+        Run run = run("--pack", builtIn.toString(), "--round-trip");
 
         assertThat(run.exit()).as(run.err()).isEqualTo(1);
         assertThat(run.codes()).as(run.out()).containsExactly("validation_failed");
@@ -317,7 +317,7 @@ class PackDoctorJarTest {
                 Files.readString(tactic, StandardCharsets.UTF_8) + "not_a_tactic_key: true\n",
                 StandardCharsets.UTF_8);
 
-        Run run = run("--pack", builtIn + ":built-in", "--round-trip");
+        Run run = run("--pack", builtIn.toString(), "--round-trip");
 
         assertThat(run.exit()).as(run.err()).isEqualTo(1);
         assertThat(run.codes()).as(run.out()).containsExactly("validation_failed", "validation_failed");
@@ -352,7 +352,7 @@ class PackDoctorJarTest {
             Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, Files.createTempDirectory(temp, "packs"));
             Files.writeString(builtIn.resolve("agent_profiles/generic-agent.agent.yaml"), text, StandardCharsets.UTF_8);
 
-            Run run = run("--pack", builtIn + ":built-in", "--round-trip");
+            Run run = run("--pack", builtIn.toString(), "--round-trip");
 
             assertThat(run.exit()).as(run.err()).isEqualTo(1);
             assertThat(run.violationCodes()).as(run.out()).contains("unreadable");

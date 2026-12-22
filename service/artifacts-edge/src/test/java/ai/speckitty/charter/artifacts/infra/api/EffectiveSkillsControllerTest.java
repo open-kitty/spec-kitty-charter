@@ -20,7 +20,6 @@ import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.kernel.transport.EntityTags;
 import ai.speckitty.charter.web.DeferredETag;
@@ -53,7 +52,7 @@ class EffectiveSkillsControllerTest {
     private static final String TAG = "sha256:" + "e".repeat(64);
     private static final PackIdentifier CORE = new PackIdentifier("core");
     private static final Scope SCOPE = new Scope("a-1", REVISION, CLOSURE, FINGERPRINT);
-    private static final Held LAND = new Held("land-pr", CORE, PackLevel.BUILT_IN, "open");
+    private static final Held LAND = new Held("land-pr", CORE, "open");
 
     private final List<String> asked = new ArrayList<>();
 
@@ -211,7 +210,6 @@ class EffectiveSkillsControllerTest {
                           "kind": "skill",
                           "artifactId": "land-pr",
                           "packId": "core",
-                          "level": "built-in",
                           "state": "inactive",
                           "required": false,
                           "policy": "open",

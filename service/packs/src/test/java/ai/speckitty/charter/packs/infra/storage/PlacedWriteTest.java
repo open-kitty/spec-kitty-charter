@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.packs.domain.Paradigm;
 import ai.speckitty.charter.packs.domain.StepEnhancement;
@@ -172,7 +171,7 @@ class PlacedWriteTest {
     @DisplayName("the repository overload writes a step enhancement at its place and refuses a kind placed by id")
     void theRepositoryOverloadRefusesAKindPlacedById() throws IOException {
         DomainRepositoryService service =
-                new DomainRepositoryService(() -> List.of(new PackLocation("pack-a", PackLevel.ORG, pack)), strategy);
+                new DomainRepositoryService(() -> List.of(new PackLocation("pack-a", pack)), strategy);
         StepEnhancement entity =
                 StepEnhancementBinding.INSTANCE.toEntity(PACK, enhancement("spdd-plan", "Fill the slot."));
 

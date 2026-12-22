@@ -2,7 +2,6 @@ package ai.speckitty.charter.deployable.bdd;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -19,8 +18,8 @@ import tools.jackson.databind.ObjectMapper;
  * The step vocabulary of the agent profile reads (agent-profile-reads.feature, effective-agent-profile.feature), of the
  * profile enhancement refusal (profiles.feature) and of the profile selection (profile-selection.feature). The
  * profiles.feature steps author packs of one profile each, stored as files the way a pack configured before the rule
- * is, so the effective profile read, not the registration, judges them: a pack is configured at its level with a
- * descriptor of its own, an enhancing pack depends on the pack whose profile it enhances, and the effective read
+ * is, so the effective profile read, not the registration, judges them: a pack is configured with a descriptor of its
+ * own, whose pack_level label is the step's word, an enhancing pack depends on the pack whose profile it enhances, and the effective read
  * stores an activation over every such pack that selects every such profile. The rest is the
  * {@code governance} list of the last answer as lines of text, compared with the doc string in the order the answer gives. The order is part of what is
  * pinned: the entries are sorted by urn. A line also says whether the entry links to the pack-scoped read of its
@@ -55,12 +54,12 @@ public class ProfileSteps {
 
     /**
      * One pack holding one agent profile whose specialization's primary focus is the given text; the pack is configured
-     * at the level the step names, with a descriptor of its own.
+     * with a descriptor of its own, labelled with the step's word.
      */
     @Given("the {word} pack {string} holds the agent profile {string} with the specialization {string}")
-    public void packHoldsProfile(String level, String pack, String profileId, String focus) {
-        configure(level, pack, null);
-        writeProfile(level, pack, profileId, focus);
+    public void packHoldsProfile(String label, String pack, String profileId, String focus) {
+        configure(label, pack, null);
+        writeProfile(pack, profileId, focus);
     }
 
     /**
@@ -69,16 +68,15 @@ public class ProfileSteps {
      * edge names the base qualified by that pack.
      */
     @Given("the {word} pack {string} holds an agent profile that enhances {string} and leaves out its specialization")
-    public void packHoldsDroppingEnhancer(String level, String pack, String baseId) {
+    public void packHoldsDroppingEnhancer(String label, String pack, String baseId) {
         String basePack = profiles.get(baseId);
         if (basePack == null) {
             throw new IllegalStateException("no earlier step wrote the agent profile " + baseId);
         }
-        configure(level, pack, basePack);
+        configure(label, pack, basePack);
         String enhancerId = baseId + "-" + pack;
-        writeProfile(level, pack, enhancerId, "Something else than " + baseId + " does");
+        writeProfile(pack, enhancerId, "Something else than " + baseId + " does");
         packs.addFile(
-                level(level),
                 pack,
                 "agent_profile.graph.yaml",
                 String.join(
@@ -135,13 +133,14 @@ public class ProfileSteps {
                 .contains(" its " + field + ";");
     }
 
-    private void configure(String level, String pack, @Nullable String dependsOn) {
+    private void configure(String label, String pack, @Nullable String dependsOn) {
         if (descriptors.containsKey(pack)) {
             return;
         }
         String packId = String.format("01M7DFBF%018d", descriptors.size() + 1);
         descriptors.put(pack, packId);
         StringBuilder descriptor = new StringBuilder()
+                .append("schema_version: \"2.0\"\n")
                 .append("pack_id: ")
                 .append(packId)
                 .append('\n')
@@ -151,7 +150,7 @@ public class ProfileSteps {
                 .append(pack)
                 .append('\n')
                 .append("pack_level: ")
-                .append(level)
+                .append(label)
                 .append('\n');
         if (dependsOn != null) {
             descriptor
@@ -161,13 +160,12 @@ public class ProfileSteps {
                     .append('\n')
                     .append("    range: \">=1.0,<2\"\n");
         }
-        packs.addFile(level(level), pack, "pack.yaml", descriptor.toString());
+        packs.addFile(pack, "pack.yaml", descriptor.toString());
     }
 
-    private void writeProfile(String level, String pack, String profileId, String focus) {
+    private void writeProfile(String pack, String profileId, String focus) {
         profiles.put(profileId, pack);
         packs.addFile(
-                level(level),
                 pack,
                 "agent_profiles/" + profileId + ".agent.yaml",
                 String.join(
@@ -178,10 +176,6 @@ public class ProfileSteps {
                         "purpose: Review the work.",
                         "specialization:",
                         "  primary-focus: " + focus));
-    }
-
-    private static PackLevel level(String token) {
-        return PackLevel.fromToken(token).orElseThrow(() -> new IllegalArgumentException("no pack level " + token));
     }
 
     @Then("the governance holds exactly the entries:")

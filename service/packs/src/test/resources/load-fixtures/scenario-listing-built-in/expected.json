@@ -1,7 +1,6 @@
 {
   "pack": {
-    "name": "built-in",
-    "level": "built-in"
+    "name": "built-in"
   },
   "diagnostics": [],
   "nodeCount": 1,

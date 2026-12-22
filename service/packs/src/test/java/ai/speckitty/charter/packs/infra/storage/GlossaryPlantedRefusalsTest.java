@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.validation.Reason;
 import ai.speckitty.charter.packs.application.WholePackWriteStore;
@@ -18,7 +17,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -92,7 +90,7 @@ class GlossaryPlantedRefusalsTest {
         Path pack = copy(plant, host);
 
         List<Reason> findings = new PackCheck(new FileSystemPackInspector())
-                .validate(new PackRoot("qa", Optional.of(level(expected)), pack.toString()))
+                .validate(new PackRoot("qa", pack.toString()))
                 .findings();
 
         assertThat(findings.stream().map(GlossaryPlantedRefusalsTest::row).toList())
@@ -226,10 +224,6 @@ class GlossaryPlantedRefusalsTest {
                     String.join("/", place)));
         }
         return rows;
-    }
-
-    private static PackLevel level(JsonNode expected) {
-        return PackLevel.fromToken(expected.get("configuredLevel").asString()).orElseThrow();
     }
 
     private static JsonNode expected(String plant) {

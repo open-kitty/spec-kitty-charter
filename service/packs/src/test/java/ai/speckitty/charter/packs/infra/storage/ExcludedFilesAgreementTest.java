@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.packs.application.PackRegistrationService;
 import ai.speckitty.charter.packs.application.StagedPack;
 import ai.speckitty.charter.packs.domain.ClassifiedFile;
@@ -113,8 +112,7 @@ class ExcludedFilesAgreementTest {
     @Test
     @DisplayName("validate mode lists the three excluded files and never the companions, and reads none of them")
     void validateModeAgrees() {
-        TreeRead contents = new FileSystemPackInspector()
-                .readTree(new PackRoot(name(), Optional.of(PackLevel.ORG), pack.toString()));
+        TreeRead contents = new FileSystemPackInspector().readTree(new PackRoot(name(), pack.toString()));
 
         assertThat(contents.census().files().stream()
                         .filter(file -> file.exclusionClass().isPresent())

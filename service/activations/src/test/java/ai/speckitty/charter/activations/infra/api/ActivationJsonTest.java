@@ -72,7 +72,6 @@ class ActivationJsonTest {
                 "review",
                 "",
                 List.of(),
-                List.of(),
                 Map.of("self", new Link("/api/v1/activations/a-1/mission-types/software-dev/actions/review/prompt")));
         EffectiveStepPrompt held = new EffectiveStepPrompt(
                 "a-1",
@@ -82,7 +81,6 @@ class ActivationJsonTest {
                 "plan",
                 "# Plan\n",
                 List.of(new EffectivePromptSlot("team:checklist", List.of())),
-                List.of(),
                 Map.of("self", new Link("/api/v1/activations/a-1/mission-types/software-dev/actions/plan/prompt")));
         held.setPromptPackId("base");
 
@@ -91,7 +89,7 @@ class ActivationJsonTest {
                 .as("an absent promptPackId is left out, not written as null")
                 .isFalse();
         assertThat(written.at("/slots").isArray()).as("an empty list stays []").isTrue();
-        assertThat(written.at("/diagnostics").isArray()).isTrue();
+        assertThat(written.has("diagnostics")).as("the member is retired").isFalse();
         assertThat(mapper.readTree(mapper.writeValueAsString(held))
                         .at("/promptPackId")
                         .asString())

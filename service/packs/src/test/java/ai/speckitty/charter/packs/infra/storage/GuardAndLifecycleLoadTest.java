@@ -7,7 +7,6 @@ import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.kernel.domain.Relationship;
 import ai.speckitty.charter.kernel.domain.Urn;
@@ -56,8 +55,7 @@ class GuardAndLifecycleLoadTest {
     Path host;
 
     private Pack load(Path pack) {
-        return new DomainRepositoryService(() -> List.of(new PackLocation(PACK, PackLevel.ORG, pack)), strategy)
-                .load(PACK_ID);
+        return new DomainRepositoryService(() -> List.of(new PackLocation(PACK, pack)), strategy).load(PACK_ID);
     }
 
     private Path pack() throws IOException {

@@ -444,7 +444,7 @@ public final class PackCommitStore implements WholePackWriteStore {
 
     private List<Reason> violationsOf(String name, Path directory) {
         return new FileSystemPackInspector(strategy)
-                .read(new PackRoot(name, Optional.empty(), directory.toString()))
+                .read(new PackRoot(name, directory.toString()))
                 .rationale()
                 .violations();
     }

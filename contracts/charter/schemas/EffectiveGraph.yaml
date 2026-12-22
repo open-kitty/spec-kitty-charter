@@ -38,13 +38,13 @@ properties:
     allOf:
     - $ref: Sha256Digest.yaml
     description: >-
-      The charter-closure/v1 digest of the packs of the activation's closure alone: the configured id and level of each
+      The charter-closure/v2 digest of the packs of the activation's closure alone: the configured id of each
       closure pack and the files of those packs, taken in the same consistent read as the answer. It is not
       ServiceInfo.sourceFingerprint and not the Charter-Source-Fingerprint header, which digest the whole source; a
       change to a pack outside the closure leaves it unchanged. With revision, it ties the answer to both the document
       and the packs of its closure.
     x-derived:
-      rule: sha256 of "charter-closure/v1", the configured id and level of each pack of the activation's closure, and
+      rule: sha256 of "charter-closure/v2", the configured id of each pack of the activation's closure, and
         those packs' files; the packs outside the closure are not read into it.
       inputs:
       - schemas/ActivationConfig.yaml
@@ -81,8 +81,8 @@ properties:
     items:
       $ref: LayerOverride.yaml
     description: >-
-      The layer overrides whose artifact is a node of the graph, one record per losing version, sorted by artifact, then
-      by the loser's level and pack. An override of an artifact that is not in force, of a template or an asset, is not
+      The layer overrides whose artifact is a node of the graph, one record per replaced version, sorted by artifact,
+      then by the replaced version's pack id (DC-11). An override of an artifact that is not in force, of a template or an asset, is not
       listed.
     x-derived:
       rule: The versions the layer merge replaced, restricted to the nodes of the graph.

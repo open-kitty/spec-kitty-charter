@@ -3,7 +3,6 @@ package ai.speckitty.charter.packs.infra.storage;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.packs.examples.ExamplePacks;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -28,6 +27,7 @@ import org.junit.jupiter.api.io.TempDir;
 class CompanionDigestTest {
 
     private static final String PACK_YAML = """
+            schema_version: "2.0"
             pack_id: 01M5YVECC0MPAN10ND1GEST00A
             pack_version: 1.0.0
             name: p
@@ -79,8 +79,7 @@ class CompanionDigestTest {
         Path pack = pack();
         write(pack, "skills/a.skill.yaml", skill("a", "a.skill.md"));
         write(pack, "skills/a.skill.md", "before\n");
-        FileSystemPackSources sources =
-                new FileSystemPackSources(() -> List.of(new PackLocation("p", PackLevel.ORG, pack)));
+        FileSystemPackSources sources = new FileSystemPackSources(() -> List.of(new PackLocation("p", pack)));
         String before = sources.fingerprint();
 
         write(pack, "skills/a.skill.md", "after\n");

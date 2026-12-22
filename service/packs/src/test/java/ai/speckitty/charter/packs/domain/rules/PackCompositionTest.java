@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.kernel.markdown.PromptSlots;
@@ -53,7 +52,7 @@ class PackCompositionTest {
 
     private static final String SHARD = "mission_type.graph.yaml";
 
-    private static FileRead<PackDescriptor> descriptor(Optional<String> schemaVersion) {
+    private static FileRead<PackDescriptor> descriptor() {
         return new FileRead.Read<>(
                 "pack.yaml",
                 new PackDescriptor(
@@ -61,12 +60,12 @@ class PackCompositionTest {
                         "1.0.0",
                         Optional.empty(),
                         "qa",
-                        Optional.of(PackLevel.ORG),
+                        Optional.of("org"),
                         Optional.empty(),
                         PackPaths.none(),
                         List.of(),
                         List.of(),
-                        schemaVersion));
+                        PackDescriptor.SCHEMA_VERSION));
     }
 
     private static PackContents contents(
@@ -76,7 +75,7 @@ class PackCompositionTest {
             List<PromptSlotFacts> prompts,
             List<MissionTypeFacts> types) {
         return new PackContents(
-                new PackRoot("qa", Optional.of(PackLevel.ORG), "loc"),
+                new PackRoot("qa", "loc"),
                 descriptor,
                 shards,
                 new FileRead.Absent<>("drg/fragment.yaml"),
@@ -102,7 +101,7 @@ class PackCompositionTest {
     }
 
     private static TreeRead read(Path pack) {
-        return TreeReads.of(new PackRoot("qa", Optional.of(PackLevel.ORG), pack.toString()));
+        return TreeReads.of(new PackRoot("qa", pack.toString()));
     }
 
     private static List<ReasonCode> codes(List<Reason> reasons) {
@@ -148,12 +147,10 @@ class PackCompositionTest {
                 Set.of(),
                 List.of());
 
-        assertThat(PackRulesets.content()
-                        .apply(contents(descriptor(Optional.empty()), List.of(), marked, List.of(), List.of())))
+        assertThat(PackRulesets.content().apply(contents(descriptor(), List.of(), marked, List.of(), List.of())))
                 .extracting(reason -> reason.detail())
                 .anyMatch(detail -> detail.contains("slot marker"));
-        assertThat(PackRulesets.content()
-                        .apply(contents(descriptor(Optional.empty()), List.of(), refused, List.of(), List.of())))
+        assertThat(PackRulesets.content().apply(contents(descriptor(), List.of(), refused, List.of(), List.of())))
                 .noneMatch(reason -> reason.detail().contains("slot marker"));
     }
 
@@ -170,11 +167,9 @@ class PackCompositionTest {
         StepEnhancementFacts held = new StepEnhancementFacts(
                 List.of(), List.of(), Set.of(directory + "brief.prompt-fragment.md"), Set.of(), List.of());
 
-        assertThat(PackRulesets.content()
-                        .apply(contents(descriptor(Optional.empty()), List.of(), facts, List.of(), List.of())))
+        assertThat(PackRulesets.content().apply(contents(descriptor(), List.of(), facts, List.of(), List.of())))
                 .isEmpty();
-        assertThat(PackRulesets.content()
-                        .apply(contents(descriptor(Optional.empty()), List.of(), held, List.of(), List.of())))
+        assertThat(PackRulesets.content().apply(contents(descriptor(), List.of(), held, List.of(), List.of())))
                 .extracting(Reason::code, reason -> reason.location().file())
                 .containsExactly(tuple(PackCodes.PROMPT_FRAGMENT_INVALID, directory + "brief.prompt-fragment.md"));
     }
@@ -211,14 +206,9 @@ class PackCompositionTest {
                 "other.graph.yaml", new ParseFailure("other.graph.yaml", "not YAML"), List.of());
 
         List<Reason> judged = PackRulesets.content()
-                .apply(contents(descriptor(Optional.empty()), List.of(read), overriding, List.of(), List.of(unlinked)));
+                .apply(contents(descriptor(), List.of(read), overriding, List.of(), List.of(unlinked)));
         List<Reason> gated = PackRulesets.content()
-                .apply(contents(
-                        descriptor(Optional.empty()),
-                        List.of(read, unreadable),
-                        overriding,
-                        List.of(),
-                        List.of(unlinked)));
+                .apply(contents(descriptor(), List.of(read, unreadable), overriding, List.of(), List.of(unlinked)));
 
         assertThat(codes(judged)).contains(PackCodes.MISSION_STEP_UNLINKED, PackCodes.PROMPT_FRAGMENT_INVALID);
         assertThat(gated).isEmpty();
@@ -256,23 +246,28 @@ class PackCompositionTest {
     }
 
     @Test
-    @DisplayName("a slot that holds text answers prompt_slot_not_empty as a violation or as a warning, by the version")
-    void theTwoPromptSlotNotEmptyCodes() {
+    @DisplayName(
+            "a slot that holds text is one prompt_slot_not_empty violation, whether the descriptor was read or not")
+    void aSlotThatHoldsTextIsAViolation() {
         List<PromptSlotFacts> prompts = List.of(new PromptSlotFacts(
                 "missions/rx/steps/a.prompt.md",
                 PromptSlots.parse("# A\n\n<!-- spdd:x:start -->text<!-- spdd:x:end -->\n")));
 
-        Rationale versioned = PackRulesets.content()
+        Rationale read = PackRulesets.content()
+                .check(contents(descriptor(), List.of(), StepEnhancementFacts.none(), prompts, List.of()));
+        Rationale refused = PackRulesets.content()
                 .check(contents(
-                        descriptor(Optional.of("1.0")), List.of(), StepEnhancementFacts.none(), prompts, List.of()));
-        Rationale unversioned = PackRulesets.content()
-                .check(contents(
-                        descriptor(Optional.empty()), List.of(), StepEnhancementFacts.none(), prompts, List.of()));
+                        new FileRead.Unreadable<>("pack.yaml", new ParseFailure("pack.yaml", "not YAML"), List.of()),
+                        List.of(),
+                        StepEnhancementFacts.none(),
+                        prompts,
+                        List.of()));
 
-        assertThat(codes(versioned.violations())).containsExactly(PackCodes.PROMPT_SLOT_NOT_EMPTY);
-        assertThat(versioned.isFailing()).isTrue();
-        assertThat(codes(unversioned.warnings())).containsExactly(PackCodes.PROMPT_SLOT_NOT_EMPTY_WARNING);
-        assertThat(unversioned.isPassing()).isTrue();
+        for (Rationale verdict : List.of(read, refused)) {
+            assertThat(codes(verdict.violations())).containsExactly(PackCodes.PROMPT_SLOT_NOT_EMPTY);
+            assertThat(verdict.warnings()).isEmpty();
+            assertThat(verdict.isFailing()).isTrue();
+        }
     }
 
     static List<Planted> planted() {

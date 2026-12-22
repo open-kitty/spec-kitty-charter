@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.validation.Rationale;
 import ai.speckitty.charter.packdoctor.PackDoctorMain;
@@ -41,7 +40,6 @@ import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.function.IntFunction;
 import java.util.regex.Matcher;
@@ -256,27 +254,27 @@ class PackDoctorReportContractTest {
     }
 
     /** The validate-mode verdict pack-doctor states for one pack, as the registration's mapping words it. */
-    private static CharterRefusal registrationRefusalOf(Path pack, Optional<PackLevel> level) {
+    private static CharterRefusal registrationRefusalOf(Path pack) {
         String name = String.valueOf(pack.getFileName());
-        PackRoot root = new PackRoot(name, level, pack.toString());
+        PackRoot root = new PackRoot(name, pack.toString());
         return PackRefusalMapping.of(new Rationale(
                 new PackCheck(new FileSystemPackInspector()).validate(root).findings()));
     }
 
     /**
-     * The composing read's refusals of a set of packs, each read for real and configured under its directory's name at
-     * its level: every fault the resolver collects, then its preset contests in merge order, as the offering judges
+     * The composing read's refusals of a set of packs, each read for real and configured under its directory's name:
+     * every fault the resolver collects, then its preset contests in merge order, as the offering judges
      * them in turn.
      */
-    private static List<CharterRefusal> composingRefusalsOf(Map<Path, PackLevel> packs) {
+    private static List<CharterRefusal> composingRefusalsOf(List<Path> packs) {
         FileSystemPackInspector reader = new FileSystemPackInspector();
         List<PackUnderResolution> set = new ArrayList<>();
         Map<String, List<String>> presets = new HashMap<>();
-        packs.forEach((pack, level) -> {
+        packs.forEach(pack -> {
             String name = String.valueOf(pack.getFileName());
-            PackReadout read = reader.read(new PackRoot(name, Optional.of(level), pack.toString()));
+            PackReadout read = reader.read(new PackRoot(name, pack.toString()));
             PackReadout.Built built = (PackReadout.Built) read.facts();
-            set.add(built.underResolution(new ConfiguredPack(new PackIdentifier(name), level)));
+            set.add(built.underResolution(new ConfiguredPack(new PackIdentifier(name))));
             presets.put(name, built.facts().presets().stream().map(Preset::id).toList());
         });
         List<CharterRefusal> refusals = new ArrayList<>();
@@ -292,26 +290,25 @@ class PackDoctorReportContractTest {
      * What {@link PackCompositionResolver#resolve} throws for the same set: a registration refuses with the first fault
      * of each phase, so the CLI's first composition problem must be the one the registration would answer.
      */
-    private static CharterRefusal resolverRefusalOf(Map<Path, PackLevel> packs) {
+    private static CharterRefusal resolverRefusalOf(List<Path> packs) {
         FileSystemPackInspector reader = new FileSystemPackInspector();
         List<PackUnderResolution> set = new ArrayList<>();
-        packs.forEach((pack, level) -> {
+        packs.forEach(pack -> {
             String name = String.valueOf(pack.getFileName());
-            PackReadout.Built built =
-                    (PackReadout.Built) reader.read(new PackRoot(name, Optional.of(level), pack.toString()))
-                            .facts();
-            set.add(built.underResolution(new ConfiguredPack(new PackIdentifier(name), level)));
+            PackReadout.Built built = (PackReadout.Built)
+                    reader.read(new PackRoot(name, pack.toString())).facts();
+            set.add(built.underResolution(new ConfiguredPack(new PackIdentifier(name))));
         });
         try {
             PackCompositionResolver.resolve(set);
         } catch (PackCompositionResolver.Refusal refusal) {
             return refusal.toCharterRefusal();
         }
-        throw new AssertionError("the resolver resolved a set pack-doctor refuses: " + packs.keySet());
+        throw new AssertionError("the resolver resolved a set pack-doctor refuses: " + packs);
     }
 
     /** The CLI's first problem is the registration's refusal: the one the resolver throws first. */
-    private static void assertTheFirstIsTheRegistrations(Run run, Map<Path, PackLevel> packs) {
+    private static void assertTheFirstIsTheRegistrations(Run run, List<Path> packs) {
         assertThat(closureProblem(run.problems().getFirst()))
                 .as("the first composition problem, against what PackCompositionResolver.resolve throws")
                 .isEqualTo(registrationProblem(resolverRefusalOf(packs)));
@@ -350,7 +347,7 @@ class PackDoctorReportContractTest {
         void theProjectPackAloneACompositionFault() {
             Path project = ExamplePacks.copyOf(ExamplePacks.PROJECT, temp.resolve("packs"));
 
-            Run run = run("--pack", project + ":project");
+            Run run = run("--pack", project.toString());
 
             assertThat(run.exit()).isEqualTo(1);
             assertConforms(run, project);
@@ -366,7 +363,7 @@ class PackDoctorReportContractTest {
                     ExamplePacks.copyOf(ExamplePacks.PROJECT, temp.resolve("packs")),
                     temp.resolve("packs").resolve("Project_Copy"));
 
-            Run run = run("--pack", project + ":project=" + ExamplePacks.PROJECT);
+            Run run = run("--pack", project + "=" + ExamplePacks.PROJECT);
 
             assertThat(run.exit()).isEqualTo(1);
             assertConforms(run, project);
@@ -383,7 +380,7 @@ class PackDoctorReportContractTest {
         void aPlantedLink() throws IOException {
             Path pack = plant(LINK_PLANT);
 
-            Run run = run("--pack", pack + ":org");
+            Run run = run("--pack", pack.toString());
 
             assertThat(run.exit()).isEqualTo(1);
             assertConforms(run, pack);
@@ -531,7 +528,7 @@ class PackDoctorReportContractTest {
         void theProjectPackAloneACompositionFaultWithItsPacks() throws IOException {
             Path project = ExamplePacks.copyOf(ExamplePacks.PROJECT, temp.resolve("packs"));
 
-            List<JsonNode> trees = threeTrees(1, "--pack", project + ":project");
+            List<JsonNode> trees = threeTrees(1, "--pack", project.toString());
 
             assertOneTree(trees);
             assertThat(trees.getFirst().get("problems").get(0).get("packs")).isNotEmpty();
@@ -551,7 +548,7 @@ class PackDoctorReportContractTest {
             }
             Files.move(profile, profile.resolveSibling("x\u0001y.agent.yaml"));
 
-            List<JsonNode> trees = threeTrees(1, "--pack", pack + ":built-in");
+            List<JsonNode> trees = threeTrees(1, "--pack", pack.toString());
 
             assertOneTree(trees);
             assertThat(trees.getFirst().toString()).contains("x\\u0001y.agent.yaml");
@@ -596,7 +593,7 @@ class PackDoctorReportContractTest {
 
             assertThat(run.problems()).hasSize(1);
             assertThat(withoutInstance(run.problems().getFirst()))
-                    .isEqualTo(registrationProblem(registrationRefusalOf(pack, Optional.empty())));
+                    .isEqualTo(registrationProblem(registrationRefusalOf(pack)));
         }
 
         @Test
@@ -606,7 +603,7 @@ class PackDoctorReportContractTest {
 
             Run run = run("--pack", pack.toString());
 
-            CharterRefusal refusal = registrationRefusalOf(pack, Optional.empty());
+            CharterRefusal refusal = registrationRefusalOf(pack);
             assertThat(refusal.violations()).hasSizeGreaterThan(100);
             assertThat(run.problems()).hasSize(1);
             assertThat(withoutInstance(run.problems().getFirst())).isEqualTo(registrationProblem(refusal));
@@ -628,7 +625,7 @@ class PackDoctorReportContractTest {
 
             assertThat(run.exit()).isEqualTo(1);
             assertConforms(run, pack);
-            CharterRefusal refusal = registrationRefusalOf(pack, Optional.empty());
+            CharterRefusal refusal = registrationRefusalOf(pack);
             assertThat(refusal.code()).isEqualTo(RefusalCode.VALIDATION_FAILED);
             assertThat(refusal.violations())
                     .singleElement()
@@ -644,8 +641,8 @@ class PackDoctorReportContractTest {
             Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, temp.resolve("packs"));
             Path temporary = Files.createDirectories(temp.resolve("tmp"));
 
-            Run run = run((out, err) -> PackDoctorSeam.runWithUnreadableFacts(
-                    validate("--pack", builtIn + ":built-in"), out, err, temporary));
+            Run run = run((out, err) ->
+                    PackDoctorSeam.runWithUnreadableFacts(validate("--pack", builtIn.toString()), out, err, temporary));
 
             assertThat(run.exit()).isEqualTo(1);
             assertConforms(run, builtIn);
@@ -662,10 +659,10 @@ class PackDoctorReportContractTest {
         void packDependencyUnknown() {
             Path project = ExamplePacks.copyOf(ExamplePacks.PROJECT, temp.resolve("packs"));
 
-            Run run = run("--pack", project + ":project");
+            Run run = run("--pack", project.toString());
 
-            List<CharterRefusal> expected = composingRefusalsOf(Map.of(project, PackLevel.PROJECT));
-            assertTheFirstIsTheRegistrations(run, Map.of(project, PackLevel.PROJECT));
+            List<CharterRefusal> expected = composingRefusalsOf(List.of(project));
+            assertTheFirstIsTheRegistrations(run, List.of(project));
             assertThat(expected)
                     .extracting(CharterRefusal::code)
                     .isNotEmpty()
@@ -685,12 +682,10 @@ class PackDoctorReportContractTest {
                     ExamplePacks.copyOf(ExamplePacks.BUILT_IN, temp.resolve("two")),
                     temp.resolve("two").resolve("built-in-again"));
 
-            Run run = run("--pack", first + ":built-in", "--pack", second + ":built-in");
+            Run run = run("--pack", first.toString(), "--pack", second.toString());
 
             assertConforms(run, first, second);
-            Map<Path, PackLevel> set = new java.util.LinkedHashMap<>();
-            set.put(first, PackLevel.BUILT_IN);
-            set.put(second, PackLevel.BUILT_IN);
+            List<Path> set = List.of(first, second);
             List<CharterRefusal> expected = composingRefusalsOf(set);
             assertTheFirstIsTheRegistrations(run, set);
             assertThat(expected).extracting(CharterRefusal::code).contains(RefusalCode.PACK_DUPLICATE_ID);
@@ -755,7 +750,7 @@ class PackDoctorReportContractTest {
             Path temporary = Files.createDirectories(temp.resolve("tmp"));
 
             Run run = run((out, err) -> PackDoctorSeam.runWithRoundTrip(
-                    validate("--pack", builtIn + ":built-in", "--round-trip"),
+                    validate("--pack", builtIn.toString(), "--round-trip"),
                     out,
                     err,
                     temporary,
@@ -893,7 +888,7 @@ class PackDoctorReportContractTest {
             String[] args = new String[packs.length + 1];
             args[0] = "remediate";
             for (int n = 0; n < packs.length; n++) {
-                args[n + 1] = packs[n] + ":" + (n == 0 ? "built-in" : "org");
+                args[n + 1] = packs[n].toString();
             }
             Run lines = run((out, err) -> PackDoctorMain.run(args, out, err));
             String out = lines.out();

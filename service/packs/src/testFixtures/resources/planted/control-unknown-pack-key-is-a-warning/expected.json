@@ -2,7 +2,6 @@
   "covers": [
     "R5"
   ],
-  "configuredLevel": "org",
   "findings": [
     {
       "code": "pack_unreadable",
@@ -12,7 +11,6 @@
     }
   ],
   "load": {
-    "level": "org",
     "refusal": "pack_unreadable"
   }
 }

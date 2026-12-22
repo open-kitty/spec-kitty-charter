@@ -60,8 +60,7 @@ class SingleGraphParseTest {
     @BeforeEach
     void setUp() {
         pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
-        PackLocation location =
-                new PackLocation(ExamplePacks.BUILT_IN, ExamplePacks.level(ExamplePacks.BUILT_IN), pack);
+        PackLocation location = new PackLocation(ExamplePacks.BUILT_IN, pack);
         store = new DomainRepositoryService(() -> List.of(location), new CountingStrategy());
         id = store.configured().getFirst().id();
     }

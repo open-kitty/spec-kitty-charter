@@ -11,6 +11,7 @@ Feature: Directives are read and registered functionally
   Background:
     Given the org pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
       pack_version: 1.0.0
       parent_pack: null
@@ -73,7 +74,7 @@ Feature: Directives are read and registered functionally
         "id": "GUARD",
         "packId": "qa",
         "directive": {"id": "GUARD", "schemaVersion": "1.0", "title": "Guard", "intent": "guard", "enforcement": "required", "scope": null, "integrityRules": [], "validationCriteria": [], "explicitAllowances": {"state": "unspecified", "allowances": [], "note": null, "ref": null}, "applicability": [], "considerations": {"importance": null, "enablingForces": null, "resistingForces": null, "contraindications": null, "benefits": null, "disadvantages": null, "mitigations": null, "rationale": null, "qualifications": null, "alternatives": null}},
-        "notices": {"floorAdded": [], "floorRemoved": [], "locksAdded": [], "locksRemoved": [], "activationsAffected": []},
+        "notices": {"floorAdded": [], "floorRemoved": [], "locksAdded": [], "locksRemoved": [], "activationsAffected": [], "packsAwaitingUpgrade": []},
         "_links": {
           "self": {"href": "/api/v1/packs/qa/artifacts/directive/GUARD"},
           "collection": {"href": "/api/v1/packs/qa/artifacts?kind=directive"}

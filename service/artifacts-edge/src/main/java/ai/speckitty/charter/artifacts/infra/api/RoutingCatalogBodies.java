@@ -145,7 +145,6 @@ public class RoutingCatalogBodies {
                 EffectiveRoutingCatalogRead.KindEnum.ROUTING_CATALOG,
                 winner.id(),
                 winner.packId().value(),
-                EffectiveRoutingCatalogRead.LevelEnum.fromValue(winner.level().token()),
                 EffectiveRoutingCatalogRead.StateEnum.fromValue(facts.state()),
                 facts.required(),
                 EffectiveRoutingCatalogRead.PolicyEnum.fromValue(winner.policy()),
