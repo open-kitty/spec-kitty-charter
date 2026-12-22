@@ -40,7 +40,7 @@ HTTP/1.1 201
 ### Register built-in foundation over its placed copy (re-send of the same release)
 "pending"
 {"state":"succeeded","outcome":"unchanged","problem":null}
-{"packId":"foundation","level":null,"version":"3.14.0","registrationState":"unrecorded"}
+{"packId":"foundation","level":null,"version":"3.14.0","registrationState":"registered"}
 
 ### Add your project's own pack
 "pending"
