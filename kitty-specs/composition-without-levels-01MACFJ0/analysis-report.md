@@ -4,7 +4,7 @@ artifact_type: spec-kitty.analysis-report
 command: /spec-kitty.analyze
 mission_slug: composition-without-levels-01MACFJ0
 mission_id: 01MACFJ0Q7R9M5YH2TR0JG3C16
-generated_at: '2026-12-22T11:42:19.985271+00:00'
+generated_at: '2026-12-22T11:42:43.034513+00:00'
 analyzer_agent: claude
 input_artifacts:
   spec.md:
@@ -21,12 +21,47 @@ input_artifacts:
     sha256: 78969118cd3893697d6eae119c7306a91003f27d64a8ddfdb4744d92c50e4503
 verdict: unknown
 issue_counts:
-  medium:
-  critical:
   info:
-  low:
   high:
+  critical:
+  medium:
+  low:
 findings: []
+---
+
+---
+verdict: ready
+issue_counts:
+  critical: 0
+  medium: 0
+  high: 0
+  low: 6
+  info: 0
+findings:
+- id: L1
+  severity: low
+  category: coverage
+  summary: FR-013 is withdrawn but mapped to WP06, which records the withdrawal; no implementation owes it.
+- id: L2
+  severity: low
+  category: inconsistency
+  summary: WP06 writes draft issues into the mission's research/ directory, outside its owned files (a code_change WP may not own kitty-specs/).
+- id: L3
+  severity: low
+  category: process
+  summary: 'Bare issue references (#823, #835, #843, #844, #773, #439) may need issue-matrix rows before approval (non-gating heads-up).'
+- id: L4
+  severity: low
+  category: process
+  summary: 'A declared transient red: contract scenarios from WP02 to WP05, and test compilation from WP07 to WP08; the full gate holds only at the pull request.'
+- id: L5
+  severity: low
+  category: underspecification
+  summary: WP prompts are 130 to 165 lines, under the 200-500 guidance; they rely on cited design sections, which hold the detail.
+- id: L6
+  severity: low
+  category: inconsistency
+  summary: WP05's planted/s2-* glob matches no file yet; the nine planned fixtures are named in create_intent.
 ---
 
 ## Specification Analysis Report
