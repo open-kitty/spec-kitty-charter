@@ -37,15 +37,15 @@
       "wp": null
     },
     "#818": {
-      "evidence_ref": "<link or commit>",
+      "evidence_ref": "Superseded by #843 (S1); cited as context",
       "fr": null,
       "nfr": null,
       "repo": null,
       "sc": null,
       "scope": null,
       "source_file": "spec.md",
-      "title": "<fill at WP-implementation time>",
-      "verdict": "unknown",
+      "title": "ReadOnlyLevel guard",
+      "verdict": "not-applicable",
       "wp": null
     },
     "#823": {
