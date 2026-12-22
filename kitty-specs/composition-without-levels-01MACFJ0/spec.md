@@ -2,7 +2,7 @@
 
 **Mission Branch**: `kitty/mission-composition-without-levels-01MACFJ0` (target `feat/keystone-s2-levels-out`)
 **Created**: 2026-12-21
-**Status**: Design at the plan point. Revised after two independent reviews. DC-2, DC-5, DC-6, DC-7 and DC-14 were ruled by the Architect and the Operator on 2026-12-21 (dialog, relayed). The Operator's ruling of the same day retires the pack level as a concept (design §14, Decided), which widens this Mission (DC-19, Decided). The authored `pack_level` stays as a non-semantic display label (DC-20, Decided). The remaining calls await the dispatcher and the Operator, and implementation waits for S1.
+**Status**: Design at the plan point. Revised after two independent reviews. DC-2, DC-5, DC-6, DC-7 and DC-14 were ruled by the Architect and the Operator on 2026-12-21 (dialog, relayed). The Operator's ruling of the same day retires the pack level as a concept (design §14, Decided), which widens this Mission (DC-19, Decided). The authored `pack_level` stays as a non-semantic display label (DC-20, Decided). DC-3, DC-12, DC-21 and DC-23 were decided later; Charter's remaining calls are open review items. S1 has landed (#843), and S2 goes to tasks.
 **Input**: Keystone step S2 (Operation Keystone, `docs/plans/engineering-notes/keystone-architectural-coherence-2026-12-20.md`
 §15): the Architect's rulings A and B (with the refinement "Dependency order; applied only"), answer 1 (a1) and answer 5
 (a5) of 21 December 2026, given in question dialogs in the Custodian Lab dispatcher session and relayed by the
