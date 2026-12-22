@@ -17,7 +17,7 @@ import org.jspecify.annotations.Nullable;
  * {@code urn}) and an org fragment ({@code drg/fragment.yaml}: nodes by {@code id} with a plural {@code kind}).
  *
  * <p>The reader decides nothing. A document that is not YAML is {@link FileRead.Unreadable} with the parse failure; a
- * document that breaks its bundled schema ({@code graph-shard} or {@code org-fragment}) is {@link FileRead.Unreadable}
+ * document that breaks its bundled schema ({@code graph-shard} or {@code drg-fragment}) is {@link FileRead.Unreadable}
  * with the validator's facts; any other document is read as written, every declared node field included, with
  * nothing bound or defaulted. Every code and every text belongs to the pack rules ({@code Wording},
  * {@code GraphBinding}); a relation stays the word on the page here, {@code tension} included, and {@code GraphBinding}
@@ -50,7 +50,7 @@ public final class GraphDocumentReader {
         }
         Object document = parsed.document();
         List<SchemaViolation> violations =
-                PackSchemas.bundled().validate(shape == Shape.SHARD ? "graph-shard" : "org-fragment", file, document);
+                PackSchemas.bundled().validate(shape == Shape.SHARD ? "graph-shard" : "drg-fragment", file, document);
         if (!violations.isEmpty()) {
             return new FileRead.Unreadable<>(file, null, withSiblingFacts(violations, document, shape));
         }

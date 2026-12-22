@@ -16,6 +16,7 @@ Feature: The registered release of a modified pack can be restored at its versio
     Given registration is switched on
     And the archive "v1" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.1.0
       parent_pack: null
@@ -94,6 +95,7 @@ Feature: The registered release of a modified pack can be restored at its versio
     Given the archive "placed" is a copy of the archive "v1"
     And the archive "placed" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.5.0
       parent_pack: null
@@ -104,6 +106,7 @@ Feature: The registered release of a modified pack can be restored at its versio
     And I poll the registration until it ends
     And the stored pack "acme" has the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.5.0
       parent_pack: null

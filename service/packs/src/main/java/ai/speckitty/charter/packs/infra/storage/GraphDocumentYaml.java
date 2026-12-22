@@ -18,7 +18,7 @@ import org.snakeyaml.engine.v2.common.FlowStyle;
 
 /**
  * The YAML form of the two DRG document shapes as the whole-pack load and write hold them: every field the
- * {@code graph-shard} and {@code org-fragment} schemas allow, read after schema validation and written back in the
+ * {@code graph-shard} and {@code drg-fragment} schemas allow, read after schema validation and written back in the
  * key order the packs use. Unlike {@link GraphDocumentReader}, which reduces a document to the facts the pack policy
  * judges, nothing is dropped here.
  */
@@ -41,7 +41,7 @@ final class GraphDocumentYaml {
         }
         Object document = parsed.document();
         List<SchemaViolation> violations =
-                PackSchemas.bundled().validate(shape == Shape.SHARD ? "graph-shard" : "org-fragment", file, document);
+                PackSchemas.bundled().validate(shape == Shape.SHARD ? "graph-shard" : "drg-fragment", file, document);
         if (!violations.isEmpty()) {
             // The facts validate mode's vocabulary words a node's fault by, so both surfaces say it alike (#554, R2).
             return new FileRead.Unreadable<>(

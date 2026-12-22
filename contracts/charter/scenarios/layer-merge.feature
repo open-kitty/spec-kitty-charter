@@ -29,6 +29,7 @@ Feature: The layer merge decides which version of an artifact the effective read
     replaces, is the control: it keeps its built-in provenance in the same answer.
     Given the built-in pack "core" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -53,6 +54,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       """
     And the project pack "proj" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -93,6 +95,7 @@ Feature: The layer merge decides which version of an artifact the effective read
     and the same read says why.
     Given the built-in pack "core" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -134,6 +137,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       """
     And the org pack "house" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -184,6 +188,7 @@ Feature: The layer merge decides which version of an artifact the effective read
     Given registration is switched on
     And the built-in pack "core" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -217,6 +222,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       """
     And the archive "house-v1" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -229,6 +235,7 @@ Feature: The layer merge decides which version of an artifact the effective read
     And the archive "house-v2" is a copy of the archive "house-v1"
     And the archive "house-v2" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.1.0
       parent_pack: null
@@ -277,6 +284,7 @@ Feature: The layer merge decides which version of an artifact the effective read
     control in the same answer, is not required: it is inactive with not_selected.
     Given the org pack "zzz-parent" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
@@ -302,6 +310,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       """
     And the org pack "aaa-child" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943V
       pack_version: 1.0.0
       parent_pack: 01M4P01D5TWB5FKZGNNQG3943T
@@ -353,6 +362,7 @@ Feature: The layer merge decides which version of an artifact the effective read
     provenance in the same answer.
     Given the org pack "a" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -377,6 +387,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       """
     And the org pack "b" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -393,6 +404,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       """
     And the org pack "x" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
@@ -406,6 +418,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       overrides:
       - artifact: directive:D
         member: 01M4P01D5TWB5FKZGNNQG3943S
+        version: 1.0.0
       """
     And the activation "a-1" holds:
       """
@@ -430,6 +443,7 @@ Feature: The layer merge decides which version of an artifact the effective read
     The conflicting activation is stored past the API, as a pack change after the write would leave it.
     Given the org pack "a" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -454,6 +468,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       """
     And the org pack "b" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -500,6 +515,7 @@ Feature: The layer merge decides which version of an artifact the effective read
     past the API.
     Given the built-in pack "core" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -531,6 +547,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       """
     And the project pack "proj" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -547,6 +564,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       """
     And the project pack "proj-ok" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null

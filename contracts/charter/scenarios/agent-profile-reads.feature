@@ -31,6 +31,7 @@ Feature: A pack's agent profile is read with its governance
   Background:
     Given the built-in pack "built-in" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000FG
       pack_version: 1.0.0
       parent_pack: null
@@ -350,6 +351,7 @@ Feature: A pack's agent profile is read with its governance
   Scenario: The governance walk reaches a parent that another pack of the closure holds, and names the pack
     Given the org pack "house" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -396,6 +398,7 @@ Feature: A pack's agent profile is read with its governance
   Scenario: A project pack that overrides a built-in directive the profile requires names its own copy, whose edges are walked
     Given the project pack "proj" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
@@ -472,6 +475,7 @@ Feature: A pack's agent profile is read with its governance
   Scenario: A profile only a pack of the closure holds is not the pack's own and is artifact_not_found
     Given the org pack "house" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null

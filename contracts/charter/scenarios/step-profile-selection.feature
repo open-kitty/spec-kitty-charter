@@ -228,6 +228,7 @@ Feature: The profile of a step is selected by the role it names under an activat
     activation holds team-a alone and answers her.
     Given the org pack "team-a" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7DFBF00000000000000TMA1
       pack_version: 1.0.0
       parent_pack: null
@@ -279,6 +280,7 @@ Feature: The profile of a step is selected by the role it names under an activat
       """
     And the org pack "team-b" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7DFBF00000000000000TMB1
       pack_version: 1.0.0
       parent_pack: null
@@ -324,6 +326,7 @@ Feature: The profile of a step is selected by the role it names under an activat
     which reviewer-cy fills (the control).
     Given the org pack "team-c" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7DFBF00000000000000TMC1
       pack_version: 1.0.0
       parent_pack: null

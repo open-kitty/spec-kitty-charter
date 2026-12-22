@@ -33,6 +33,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     Given registration is switched on
     And the archive "v1" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -96,6 +97,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     Given the archive "v2" is a copy of the archive "v1"
     And the archive "v2" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.1.0
       parent_pack: null
@@ -131,6 +133,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     Given the archive "v2" is a copy of the archive "v1"
     And the archive "v2" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.1.0
       parent_pack: null
@@ -188,6 +191,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     And the archive "next-version" is a copy of the archive "same-version"
     And the archive "next-version" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.1
       parent_pack: null
@@ -221,7 +225,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     And I poll the registration until it ends
     Given the stored pack "acme" has the file "pack.yaml":
       """
-      schema_version: "1.0"
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -282,6 +286,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     Given the archive "next-version" is a copy of the archive "v1"
     And the archive "next-version" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.1
       parent_pack: null
@@ -566,6 +571,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     Given the archive "active-charter" is a copy of the archive "v1"
     And the archive "active-charter" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -754,6 +760,7 @@ Feature: Registering a whole pack replaces the pack the service holds
   Scenario Outline: A pack.yaml whose <field> is not PEP 440 is refused <code>, beside the pack that writes it well
     Given the archive "malformed" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: <version>
       parent_pack: null
@@ -876,6 +883,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     Given the archive "escaping" is a copy of the archive "v1"
     And the archive "escaping" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -911,6 +919,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     Given the archive "changed" is a copy of the archive "v1"
     And the archive "changed" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: <pack_id>
       pack_version: 2.0.0
       parent_pack: null
@@ -920,6 +929,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     And the archive "same-identity" is a copy of the archive "changed"
     And the archive "same-identity" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 2.0.0
       parent_pack: null
@@ -951,6 +961,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     Given the archive "built-in" is a copy of the archive "v1"
     And the archive "built-in" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -976,6 +987,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     Given the archive "v2" is a copy of the archive "v1"
     And the archive "v2" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 2.0.0
       parent_pack: null
@@ -985,6 +997,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     And the archive "twin" is a copy of the archive "v1"
     And the archive "twin" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1286,6 +1299,7 @@ Feature: Registering a whole pack replaces the pack the service holds
   Scenario: A registration that leaves a closure unable to compose is refused naming the packs
     Given the archive "dependent" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943P
       pack_version: 1.0.0
       parent_pack: null
@@ -1298,6 +1312,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     And the archive "acme-two" is a copy of the archive "v1"
     And the archive "acme-two" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 2.0.0
       parent_pack: null
@@ -1307,6 +1322,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     And the archive "acme-minor" is a copy of the archive "v1"
     And the archive "acme-minor" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.5.0
       parent_pack: null
@@ -1337,6 +1353,7 @@ Feature: Registering a whole pack replaces the pack the service holds
   Scenario: An overrides edge onto a locked artifact is refused, and onto an open one is accepted
     Given the built-in pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943W
       pack_version: 1.0.0
       parent_pack: null
@@ -1369,6 +1386,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     And the archive "over-locked" is a copy of the archive "v1"
     And the archive "over-locked" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: 01M4P01D5TWB5FKZGNNQG3943W
@@ -1451,6 +1469,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     Given the archive "fallback" is a copy of the archive "v1"
     And the archive "fallback" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1478,6 +1497,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     And the archive "sound" is a copy of the archive "fallback"
     And the archive "sound" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1573,6 +1593,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     Given the archive "pinned" is a copy of the archive "v1"
     And the archive "pinned" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1633,6 +1654,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     Given the archive "acme-pinned" is a copy of the archive "v1"
     And the archive "acme-pinned" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1657,6 +1679,7 @@ Feature: Registering a whole pack replaces the pack the service holds
       """
     And the archive "derived" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943P
       pack_version: 1.0.0
       parent_pack: null
@@ -1814,6 +1837,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     Given the archive "acme-open" is a copy of the archive "v1"
     And the archive "acme-open" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1829,6 +1853,7 @@ Feature: Registering a whole pack replaces the pack the service holds
       """
     And the archive "derived" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943P
       pack_version: 1.0.0
       parent_pack: null
@@ -1897,6 +1922,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     And the archive "stamped" is a copy of the archive "v1"
     And the archive "stamped" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.1.0
       parent_pack: null
@@ -2042,6 +2068,7 @@ Feature: Registering a whole pack replaces the pack the service holds
     And the archive "no-floor" is a copy of the archive "floor"
     And the archive "no-floor" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.1.0
       parent_pack: null

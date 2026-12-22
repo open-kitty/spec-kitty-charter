@@ -70,7 +70,7 @@ class MalformedDescriptorTest {
     /** The schema fields: the loader already refused them, and the mode does not change that, so one run each. */
     static Stream<Arguments> schemaPlants() {
         return Stream.of(
-                        new Plant("pack_level", "pack_level: org", "pack_level: galaxy", "pack_unreadable"),
+                        new Plant("pack_level", "pack_level: org", "pack_level: \"\"", "pack_unreadable"),
                         new Plant(
                                 "pack_id",
                                 "pack_id: 01M6Y9ACNAAD96XPNQS0XWP2FF",
@@ -83,8 +83,8 @@ class MalformedDescriptorTest {
                                 "pack_unreadable"),
                         new Plant(
                                 "schema_version",
+                                "schema_version: \"2.0\"",
                                 "schema_version: \"1.0\"",
-                                "schema_version: \"9.9\"",
                                 "pack_unreadable"),
                         new Plant("name", "name: org-base", "name: Org Base!", "pack_unreadable"),
                         new Plant(

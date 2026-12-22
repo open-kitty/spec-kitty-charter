@@ -32,6 +32,7 @@ Feature: Scoped tokens: each token calls the operations its scopes cover
   Background:
     Given the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -305,6 +306,7 @@ Feature: Scoped tokens: each token calls the operations its scopes cover
       """
     And the archive "acme" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943A
       pack_version: 1.0.0
       parent_pack: null
@@ -1043,6 +1045,7 @@ Feature: Scoped tokens: each token calls the operations its scopes cover
     And I use the token "modifier"
     And the org pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.1.0
       parent_pack: null

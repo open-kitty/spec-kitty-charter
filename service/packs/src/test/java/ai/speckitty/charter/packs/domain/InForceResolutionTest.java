@@ -113,7 +113,8 @@ class InForceResolutionTest {
         }
 
         InForceStates resolve(InForceRequest request) {
-            MergedClosure merged = new MergedClosure(winners, List.of(), Map.of(), new RequiredFloor(required, unheld));
+            MergedClosure merged =
+                    new MergedClosure(winners, List.of(), List.of(), Map.of(), new RequiredFloor(required, unheld));
             return InForceResolution.resolve(merged, new Edges(overrides, conditional, enhances, bindings), request);
         }
 

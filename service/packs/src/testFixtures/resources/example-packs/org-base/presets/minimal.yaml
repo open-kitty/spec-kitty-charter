@@ -1,0 +1,13 @@
+# Org-base's copy of built-in's `minimal` preset (ADR-0095, DC-7): selecting `minimal` over a closure holding
+# org-base applies this copy, which keeps built-in's baseline and adds the org's structured-prompt directive.
+# pack.yaml names the copy it replaces with a preset replacement entry.
+schema_version: "1.0"
+id: minimal
+description: Built-in's small baseline, with the org's structured-prompt boundary directive.
+activated_mission_types:
+  - id: software-dev
+activated_directives:
+  - id: DIRECTIVE_001
+  - id: DIRECTIVE_038
+activated_tactics:
+  - id: adversarial-qa-handoff

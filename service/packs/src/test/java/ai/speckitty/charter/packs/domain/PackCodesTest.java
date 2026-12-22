@@ -113,7 +113,6 @@ class PackCodesTest {
                         RefusalCode.PACK_DEPENDENCY_UNKNOWN.token(),
                         RefusalCode.PACK_DEPENDENCY_OUT_OF_RANGE.token(),
                         RefusalCode.PACK_PARENT_UNRESOLVED.token(),
-                        RefusalCode.PACK_LEVEL_VIOLATION.token(),
                         RefusalCode.PACK_NAME_CONFLICT.token(),
                         RefusalCode.PACK_DUPLICATE_ID.token(),
                         RefusalCode.PACK_SIBLING_CONFLICT.token(),

@@ -26,9 +26,9 @@
   "project" : {
     "packId" : "01M74H0000000000000000PRJ1",
     "changed" : [ "org-base::skill:issue-triage" ],
-    "held" : [ "directive:PROJECT_001", "styleguide:reasons-canvas-writing", "agent_profile:project-reviewer", "skill:project-triage" ],
-    "declared" : [ "directive:PROJECT_001", "styleguide:reasons-canvas-writing", "agent_profile:project-reviewer", "skill:project-triage" ],
-    "referable" : [ "directive:PROJECT_001", "styleguide:reasons-canvas-writing", "agent_profile:project-reviewer", "skill:project-triage" ],
+    "held" : [ "directive:PROJECT_001", "agent_profile:project-reviewer", "skill:project-triage" ],
+    "declared" : [ "directive:PROJECT_001", "agent_profile:project-reviewer", "skill:project-triage" ],
+    "referable" : [ "directive:PROJECT_001", "agent_profile:project-reviewer", "skill:project-triage" ],
     "heldTerms" : [ ]
   },
   "org-mandate" : {

@@ -67,7 +67,7 @@ class WholePackRoundTripTest {
 
     private static final String BUILT_IN = ExamplePacks.BUILT_IN;
     private static final PackIdentifier BUILT_IN_ID = new PackIdentifier(BUILT_IN);
-    private static final String ORG_FRAGMENT = "org-fragment";
+    private static final String ORG_FRAGMENT = "drg-fragment";
     private static final String FRAGMENT = "drg/fragment.yaml";
     private static final String README = "README.md";
     private static final String POLICY = "policy.yaml";
@@ -161,7 +161,7 @@ class WholePackRoundTripTest {
     }
 
     /**
-     * The planted break of #547: a round trip that no longer models {@code org-fragment} gives the {@code org-base}
+     * The planted break of #547: a round trip that no longer models {@code drg-fragment} gives the {@code org-base}
      * fragment no outcome. The drift judgement fails naming the kind and the path, and the schema check fails naming
      * the schema; the faithful round trip fails neither way.
      */
@@ -178,11 +178,11 @@ class WholePackRoundTripTest {
                 .noneSatisfy(problem -> assertThat(problem).contains("no adapter models kind"));
         assertThat(WholePackDrift.problems(store, org, planted))
                 .contains("org-base: UNEXPECTED_RED " + FRAGMENT
-                        + " (org-fragment): no adapter models kind org-fragment");
+                        + " (drg-fragment): no adapter models kind drg-fragment");
         assertThat(expectation.schemaProblems(PackRoundTrip.fileKindsSchemas(), faithful.modelledKinds()))
                 .isEmpty();
         assertThat(expectation.schemaProblems(PackRoundTrip.fileKindsSchemas(), planted.modelledKinds()))
-                .containsExactly("UNMODELLED_SCHEMA org-fragment: the round trip does not model this file-kinds.yaml"
+                .containsExactly("UNMODELLED_SCHEMA drg-fragment: the round trip does not model this file-kinds.yaml"
                         + " schema, and " + WholePackExpectation.EXPECTED_RED_RESOURCE
                         + " does not list it in kinds with a reason");
         assertThat(new WholePackRoundTripRule(WholePackExpectation.none()).apply(planted))
@@ -190,7 +190,7 @@ class WholePackRoundTripTest {
                 .extracting(Reason::code, Reason::detail)
                 .contains(tuple(
                         WholePackRoundTripRule.RED,
-                        "UNEXPECTED_RED " + FRAGMENT + " (org-fragment): no adapter models kind org-fragment"));
+                        "UNEXPECTED_RED " + FRAGMENT + " (drg-fragment): no adapter models kind drg-fragment"));
     }
 
     /**
@@ -237,7 +237,7 @@ class WholePackRoundTripTest {
 
     /**
      * {@code result} as if the round trip did not model {@code kind}: the kind leaves its modelled kinds and its files
-     * get no outcome, as {@code org-fragment}'s had none before #509.
+     * get no outcome, as {@code org-fragment}'s had none before #509 (s2-migration: keep).
      */
     private static PackRoundTripResult withoutKind(PackRoundTripResult result, String kind) {
         Set<String> kinds = new TreeSet<>(result.modelledKinds());

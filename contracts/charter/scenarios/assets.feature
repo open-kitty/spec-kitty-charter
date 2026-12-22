@@ -16,6 +16,7 @@ Feature: A pack's assets are listed, read and their payloads served byte for byt
   Background:
     Given the org pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -150,6 +151,7 @@ Feature: A pack's assets are listed, read and their payloads served byte for byt
   Scenario: A payload whose mime is not a well-formed type/subtype is served as application/octet-stream
     Given the org pack "odd" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -183,6 +185,7 @@ Feature: A pack's assets are listed, read and their payloads served byte for byt
     Given registration is switched on
     And the archive "odd" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null

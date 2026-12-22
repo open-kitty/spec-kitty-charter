@@ -23,7 +23,7 @@ class ContractVersionTest {
     @Test
     void theBuildWritesTheSchemaVersionEachPackSchemaPins() {
         assertThat(ContractVersion.packSchemas())
-                .containsEntry("pack-descriptor", "1.0")
+                .containsEntry("pack-descriptor", "2.0")
                 .containsEntry("directive", "1.0")
                 .containsEntry("policy", "1")
                 .doesNotContainKey("charter")
