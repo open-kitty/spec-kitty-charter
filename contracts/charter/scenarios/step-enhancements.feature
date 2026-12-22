@@ -18,7 +18,7 @@ Feature: A step enhancement is held, registers, and is selectable like any other
 
   # US2 AS1 (FR-003, SC-003): the enhancement is selectable, with a tactic selection as the positive control.
   Scenario: A held step enhancement is selectable, beside a tactic that is selectable too
-    Given the org pack "base" with the file "pack.yaml":
+    Given the pack "base" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
@@ -27,7 +27,7 @@ Feature: A step enhancement is held, registers, and is selectable like any other
       name: base
       pack_level: org
       """
-    And the org pack "base" with the file "tactics/t.tactic.yaml":
+    And the pack "base" with the file "tactics/t.tactic.yaml":
       """
       schema_version: '1.0'
       id: t
@@ -35,7 +35,7 @@ Feature: A step enhancement is held, registers, and is selectable like any other
       steps:
         - title: Only step
       """
-    And the org pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -47,13 +47,13 @@ Feature: A step enhancement is held, registers, and is selectable like any other
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the org pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the org pack "base" with the file "mission_type.graph.yaml":
+    And the pack "base" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -66,7 +66,7 @@ Feature: A step enhancement is held, registers, and is selectable like any other
         target: action:software-dev/plan
         relation: requires
       """
-    And the org pack "enhancer" with the file "pack.yaml":
+    And the pack "enhancer" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
@@ -78,7 +78,7 @@ Feature: A step enhancement is held, registers, and is selectable like any other
       - pack_id: 01M6ZRYK0000000000000000BS
         range: '>=1.0'
       """
-    And the org pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
+    And the pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: spdd-plan
@@ -86,12 +86,12 @@ Feature: A step enhancement is held, registers, and is selectable like any other
         - slot: spdd:reasons-block
           path: spdd-plan.prompt-fragment.md
       """
-    And the org pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
+    And the pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
       """
       Fill or update the REASONS canvas while composing the plan: the approach, its structure and the rejected
       alternatives.
       """
-    And the org pack "enhancer" with the file "enhancements.graph.yaml":
+    And the pack "enhancer" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -239,7 +239,7 @@ Feature: A step enhancement is held, registers, and is selectable like any other
 
   # US2 AS3 (FR-003): one id in two sibling packs is a conflict.
   Scenario: Two packs of one level that define one step enhancement id are refused pack_sibling_conflict
-    Given the org pack "base" with the file "pack.yaml":
+    Given the pack "base" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
@@ -248,7 +248,7 @@ Feature: A step enhancement is held, registers, and is selectable like any other
       name: base
       pack_level: org
       """
-    And the org pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -260,13 +260,13 @@ Feature: A step enhancement is held, registers, and is selectable like any other
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the org pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the org pack "base" with the file "mission_type.graph.yaml":
+    And the pack "base" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -279,7 +279,7 @@ Feature: A step enhancement is held, registers, and is selectable like any other
         target: action:software-dev/plan
         relation: requires
       """
-    And the org pack "enhancer" with the file "pack.yaml":
+    And the pack "enhancer" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
@@ -291,7 +291,7 @@ Feature: A step enhancement is held, registers, and is selectable like any other
       - pack_id: 01M6ZRYK0000000000000000BS
         range: '>=1.0'
       """
-    And the org pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
+    And the pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: spdd-plan
@@ -299,11 +299,11 @@ Feature: A step enhancement is held, registers, and is selectable like any other
         - slot: spdd:reasons-block
           path: spdd-plan.prompt-fragment.md
       """
-    And the org pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
+    And the pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
       """
       Fill or update the REASONS canvas while composing the plan.
       """
-    And the org pack "enhancer" with the file "enhancements.graph.yaml":
+    And the pack "enhancer" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -313,7 +313,7 @@ Feature: A step enhancement is held, registers, and is selectable like any other
         target: base::action:software-dev/plan
         relation: enhances
       """
-    And the org pack "rival" with the file "pack.yaml":
+    And the pack "rival" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E2
@@ -325,7 +325,7 @@ Feature: A step enhancement is held, registers, and is selectable like any other
       - pack_id: 01M6ZRYK0000000000000000BS
         range: '>=1.0'
       """
-    And the org pack "rival" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
+    And the pack "rival" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: spdd-plan
@@ -333,11 +333,11 @@ Feature: A step enhancement is held, registers, and is selectable like any other
         - slot: spdd:reasons-block
           path: spdd-plan.prompt-fragment.md
       """
-    And the org pack "rival" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
+    And the pack "rival" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
       """
       Name the risks of the plan before the structure.
       """
-    And the org pack "rival" with the file "enhancements.graph.yaml":
+    And the pack "rival" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -360,7 +360,7 @@ Feature: A step enhancement is held, registers, and is selectable like any other
 
   # US2 AS3, the positive twin: two sibling enhancers of one step with different ids compose.
   Scenario: Two packs of one level that enhance one step with different step enhancement ids compose
-    Given the org pack "base" with the file "pack.yaml":
+    Given the pack "base" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
@@ -369,7 +369,7 @@ Feature: A step enhancement is held, registers, and is selectable like any other
       name: base
       pack_level: org
       """
-    And the org pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -381,13 +381,13 @@ Feature: A step enhancement is held, registers, and is selectable like any other
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the org pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the org pack "base" with the file "mission_type.graph.yaml":
+    And the pack "base" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -400,7 +400,7 @@ Feature: A step enhancement is held, registers, and is selectable like any other
         target: action:software-dev/plan
         relation: requires
       """
-    And the org pack "enhancer" with the file "pack.yaml":
+    And the pack "enhancer" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
@@ -412,7 +412,7 @@ Feature: A step enhancement is held, registers, and is selectable like any other
       - pack_id: 01M6ZRYK0000000000000000BS
         range: '>=1.0'
       """
-    And the org pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
+    And the pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: spdd-plan
@@ -420,11 +420,11 @@ Feature: A step enhancement is held, registers, and is selectable like any other
         - slot: spdd:reasons-block
           path: spdd-plan.prompt-fragment.md
       """
-    And the org pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
+    And the pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
       """
       Fill or update the REASONS canvas while composing the plan.
       """
-    And the org pack "enhancer" with the file "enhancements.graph.yaml":
+    And the pack "enhancer" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -434,7 +434,7 @@ Feature: A step enhancement is held, registers, and is selectable like any other
         target: base::action:software-dev/plan
         relation: enhances
       """
-    And the org pack "rival" with the file "pack.yaml":
+    And the pack "rival" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E2
@@ -446,7 +446,7 @@ Feature: A step enhancement is held, registers, and is selectable like any other
       - pack_id: 01M6ZRYK0000000000000000BS
         range: '>=1.0'
       """
-    And the org pack "rival" with the file "missions/software-dev/enhancements/rival-plan.step-enhancement.yaml":
+    And the pack "rival" with the file "missions/software-dev/enhancements/rival-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: rival-plan
@@ -454,11 +454,11 @@ Feature: A step enhancement is held, registers, and is selectable like any other
         - slot: spdd:reasons-block
           path: rival-plan.prompt-fragment.md
       """
-    And the org pack "rival" with the file "missions/software-dev/enhancements/rival-plan.prompt-fragment.md":
+    And the pack "rival" with the file "missions/software-dev/enhancements/rival-plan.prompt-fragment.md":
       """
       Name the risks of the plan before the structure.
       """
-    And the org pack "rival" with the file "enhancements.graph.yaml":
+    And the pack "rival" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC

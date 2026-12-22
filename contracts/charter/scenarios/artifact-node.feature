@@ -7,7 +7,7 @@ Feature: The item and references reads serve the provenance and tags a node decl
   pack cannot be read, the pack item read serves no node and says why in a node_attribution_indeterminate diagnostic.
 
   Background:
-    Given the org pack "qa" with the file "pack.yaml":
+    Given the pack "qa" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -16,7 +16,7 @@ Feature: The item and references reads serve the provenance and tags a node decl
       name: qa-pack
       pack_level: org
       """
-    And the org pack "qa" with the file "directives/SOURCED.directive.yaml":
+    And the pack "qa" with the file "directives/SOURCED.directive.yaml":
       """
       schema_version: '1.0'
       id: SOURCED
@@ -24,7 +24,7 @@ Feature: The item and references reads serve the provenance and tags a node decl
       intent: A directive whose node says where it came from
       enforcement: required
       """
-    And the org pack "qa" with the file "directives/PLAIN.directive.yaml":
+    And the pack "qa" with the file "directives/PLAIN.directive.yaml":
       """
       schema_version: '1.0'
       id: PLAIN
@@ -32,7 +32,7 @@ Feature: The item and references reads serve the provenance and tags a node decl
       intent: A directive whose node declares nothing
       enforcement: required
       """
-    And the org pack "qa" with the file "a-nodes.graph.yaml":
+    And the pack "qa" with the file "a-nodes.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -50,7 +50,7 @@ Feature: The item and references reads serve the provenance and tags a node decl
         target: directive:SOURCED
         relation: requires
       """
-    And the org pack "qa" with the file "b-nodes.graph.yaml":
+    And the pack "qa" with the file "b-nodes.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -112,7 +112,7 @@ Feature: The item and references reads serve the provenance and tags a node decl
     when every graph document of the pack reads; otherwise the read names the documents that cannot be read in a
     node_attribution_indeterminate diagnostic, so a client tells an attribution it cannot know from a node that
     declares nothing. The references read, a composed read, refuses the pack.
-    Given the org pack "qa" with the file "c-broken.graph.yaml":
+    Given the pack "qa" with the file "c-broken.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -146,7 +146,7 @@ Feature: The item and references reads serve the provenance and tags a node decl
     The first declaration of SOURCED is in a-nodes, which cannot be read; b-nodes declares SOURCED too and reads. Its
     provenance is not the artifact's attribution, so the pack item read serves no node, and its diagnostic names
     a-nodes.
-    Given the org pack "qa" with the file "a-nodes.graph.yaml":
+    Given the pack "qa" with the file "a-nodes.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -176,7 +176,7 @@ Feature: The item and references reads serve the provenance and tags a node decl
 
   Scenario: A node that declares only one of the two fields is served with that field alone
     A blank provenance or tag counts as none, so the node whose only tag is blank has no node member.
-    Given the org pack "qa" with the file "directives/ORIGIN.directive.yaml":
+    Given the pack "qa" with the file "directives/ORIGIN.directive.yaml":
       """
       schema_version: '1.0'
       id: ORIGIN
@@ -184,7 +184,7 @@ Feature: The item and references reads serve the provenance and tags a node decl
       intent: A directive whose node declares a provenance and no tags
       enforcement: required
       """
-    And the org pack "qa" with the file "directives/TAGGED.directive.yaml":
+    And the pack "qa" with the file "directives/TAGGED.directive.yaml":
       """
       schema_version: '1.0'
       id: TAGGED
@@ -192,7 +192,7 @@ Feature: The item and references reads serve the provenance and tags a node decl
       intent: A directive whose node declares tags and no provenance
       enforcement: required
       """
-    And the org pack "qa" with the file "directives/BLANK.directive.yaml":
+    And the pack "qa" with the file "directives/BLANK.directive.yaml":
       """
       schema_version: '1.0'
       id: BLANK
@@ -200,7 +200,7 @@ Feature: The item and references reads serve the provenance and tags a node decl
       intent: A directive whose node declares a blank provenance and a blank tag
       enforcement: required
       """
-    And the org pack "qa" with the file "half.graph.yaml":
+    And the pack "qa" with the file "half.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -258,7 +258,7 @@ Feature: The item and references reads serve the provenance and tags a node decl
     CITES requires base's copy. The item read under the activation serves the node of the winner's pack, proj; a
     reference to base's copy serves the node of base, the pack holdingPack names, on both references reads; and an
     inline body is what its artifact link answers, node included.
-    Given the org pack "base" with the file "pack.yaml":
+    Given the pack "base" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
@@ -267,7 +267,7 @@ Feature: The item and references reads serve the provenance and tags a node decl
       name: base-pack
       pack_level: org
       """
-    And the org pack "base" with the file "directives/TRACED.directive.yaml":
+    And the pack "base" with the file "directives/TRACED.directive.yaml":
       """
       schema_version: '1.0'
       id: TRACED
@@ -275,7 +275,7 @@ Feature: The item and references reads serve the provenance and tags a node decl
       intent: The org's copy
       enforcement: required
       """
-    And the org pack "base" with the file "base.graph.yaml":
+    And the pack "base" with the file "base.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -286,7 +286,7 @@ Feature: The item and references reads serve the provenance and tags a node decl
         provenance: base-origin
       edges: []
       """
-    And the project pack "proj" with the file "pack.yaml":
+    And the pack "proj" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
@@ -298,7 +298,7 @@ Feature: The item and references reads serve the provenance and tags a node decl
       - pack_id: 01M4P01D5TWB5FKZGNNQG3943S
         range: '>=1.0'
       """
-    And the project pack "proj" with the file "directives/TRACED.directive.yaml":
+    And the pack "proj" with the file "directives/TRACED.directive.yaml":
       """
       schema_version: '1.0'
       id: TRACED
@@ -306,7 +306,7 @@ Feature: The item and references reads serve the provenance and tags a node decl
       intent: The project's copy
       enforcement: required
       """
-    And the project pack "proj" with the file "directives/CITES.directive.yaml":
+    And the pack "proj" with the file "directives/CITES.directive.yaml":
       """
       schema_version: '1.0'
       id: CITES
@@ -314,7 +314,7 @@ Feature: The item and references reads serve the provenance and tags a node decl
       intent: A directive that requires the org's copy of TRACED
       enforcement: required
       """
-    And the project pack "proj" with the file "proj.graph.yaml":
+    And the pack "proj" with the file "proj.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -369,7 +369,7 @@ Feature: The item and references reads serve the provenance and tags a node decl
 
   Scenario: The effective skill, glossary context, glossary term and agent profile reads serve the winner's node
     A glossary term is no graph node: its read serves the node of the context that holds it.
-    Given the org pack "qa" with the file "skills/land-pr.skill.yaml":
+    Given the pack "qa" with the file "skills/land-pr.skill.yaml":
       """
       schema_version: "1.0"
       id: land-pr
@@ -378,11 +378,11 @@ Feature: The item and references reads serve the provenance and tags a node decl
       form: prompt
       body_path: land-pr.skill.md
       """
-    And the org pack "qa" with the file "skills/land-pr.skill.md":
+    And the pack "qa" with the file "skills/land-pr.skill.md":
       """
       Land the pull request.
       """
-    And the org pack "qa" with the file "glossaries/house.glossary.yaml":
+    And the pack "qa" with the file "glossaries/house.glossary.yaml":
       """
       schema_version: '1.0'
       id: house
@@ -394,7 +394,7 @@ Feature: The item and references reads serve the provenance and tags a node decl
           definition: A unit of planned work.
           status: active
       """
-    And the org pack "qa" with the file "agent_profiles/jenny.agent.yaml":
+    And the pack "qa" with the file "agent_profiles/jenny.agent.yaml":
       """
       profile-id: jenny
       name: Java Jenny
@@ -403,7 +403,7 @@ Feature: The item and references reads serve the provenance and tags a node decl
       specialization:
         primary-focus: Java
       """
-    And the org pack "qa" with the file "kinds.graph.yaml":
+    And the pack "qa" with the file "kinds.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -451,7 +451,7 @@ Feature: The item and references reads serve the provenance and tags a node decl
     When I GET "/packs/qa/artifacts/directive/SOURCED"
     Then the response status is 200
     When I remember the header "ETag"
-    Given the org pack "qa" with the file "a-nodes.graph.yaml":
+    Given the pack "qa" with the file "a-nodes.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC

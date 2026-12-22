@@ -27,7 +27,7 @@ Feature: The layer merge decides which version of an artifact the effective read
     US3 AS1, FR-013: core (built-in) holds D and X, proj (project) holds its own D. The layer merge keeps the project
     version of D whole (ADR-0059 D3), so D appears once with packId proj and level project. X, which no later level
     replaces, is the control: it keeps its built-in provenance in the same answer.
-    Given the built-in pack "core" with the file "pack.yaml":
+    Given the pack "core" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -36,7 +36,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       name: core-pack
       pack_level: built-in
       """
-    And the built-in pack "core" with the file "directives/D.directive.yaml":
+    And the pack "core" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -44,7 +44,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       intent: D at built-in
       enforcement: required
       """
-    And the built-in pack "core" with the file "directives/X.directive.yaml":
+    And the pack "core" with the file "directives/X.directive.yaml":
       """
       schema_version: '1.0'
       id: X
@@ -52,7 +52,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       intent: X
       enforcement: required
       """
-    And the project pack "proj" with the file "pack.yaml":
+    And the pack "proj" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
@@ -61,7 +61,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       name: proj-pack
       pack_level: project
       """
-    And the project pack "proj" with the file "directives/D.directive.yaml":
+    And the pack "proj" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -93,7 +93,7 @@ Feature: The layer merge decides which version of an artifact the effective read
     requires D2. The copy at the later level does not replace the earlier one's requirement: both D1 and D2 are
     required and in force with no selection at all. D3, which no copy requires, is the control: it is not in force,
     and the same read says why.
-    Given the built-in pack "core" with the file "pack.yaml":
+    Given the pack "core" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -102,7 +102,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       name: core-pack
       pack_level: built-in
       """
-    And the built-in pack "core" with the file "directives/D1.directive.yaml":
+    And the pack "core" with the file "directives/D1.directive.yaml":
       """
       schema_version: '1.0'
       id: D1
@@ -110,7 +110,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       intent: D1
       enforcement: required
       """
-    And the built-in pack "core" with the file "directives/D2.directive.yaml":
+    And the pack "core" with the file "directives/D2.directive.yaml":
       """
       schema_version: '1.0'
       id: D2
@@ -118,7 +118,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       intent: D2
       enforcement: required
       """
-    And the built-in pack "core" with the file "directives/D3.directive.yaml":
+    And the pack "core" with the file "directives/D3.directive.yaml":
       """
       schema_version: '1.0'
       id: D3
@@ -126,7 +126,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       intent: D3
       enforcement: required
       """
-    And the built-in pack "core" with the file "presets/governing.yaml":
+    And the pack "core" with the file "presets/governing.yaml":
       """
       schema_version: '1.0'
       id: governing
@@ -135,7 +135,7 @@ Feature: The layer merge decides which version of an artifact the effective read
         - id: D1
           must_have: true
       """
-    And the org pack "house" with the file "pack.yaml":
+    And the pack "house" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
@@ -147,7 +147,7 @@ Feature: The layer merge decides which version of an artifact the effective read
         - pack_id: 01M4P01D5TWB5FKZGNNQG3943R
           range: '>=1.0'
       """
-    And the org pack "house" with the file "presets/governing.yaml":
+    And the pack "house" with the file "presets/governing.yaml":
       """
       schema_version: '1.0'
       id: governing
@@ -186,7 +186,7 @@ Feature: The layer merge decides which version of an artifact the effective read
     added and D1 not removed, and a deny of D1 is refused as the effective read keeps D1 required: 409 artifact_required
     naming the pack of the copy the org copy replaced.
     Given registration is switched on
-    And the built-in pack "core" with the file "pack.yaml":
+    And the pack "core" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -195,7 +195,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       name: core-pack
       pack_level: built-in
       """
-    And the built-in pack "core" with the file "directives/D1.directive.yaml":
+    And the pack "core" with the file "directives/D1.directive.yaml":
       """
       schema_version: '1.0'
       id: D1
@@ -203,7 +203,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       intent: D1
       enforcement: required
       """
-    And the built-in pack "core" with the file "directives/D2.directive.yaml":
+    And the pack "core" with the file "directives/D2.directive.yaml":
       """
       schema_version: '1.0'
       id: D2
@@ -211,7 +211,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       intent: D2
       enforcement: required
       """
-    And the built-in pack "core" with the file "presets/governing.yaml":
+    And the pack "core" with the file "presets/governing.yaml":
       """
       schema_version: '1.0'
       id: governing
@@ -282,7 +282,7 @@ Feature: The layer merge decides which version of an artifact the effective read
     "aaa-child" extends the org pack "zzz-parent" and both hold the preset "team"; the child's copy replaces the
     parent's, which requires nothing. CHILD_ONLY is required and in force with no selection, and PARENT_ONLY, the
     control in the same answer, is not required: it is inactive with not_selected.
-    Given the org pack "zzz-parent" with the file "pack.yaml":
+    Given the pack "zzz-parent" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
@@ -291,7 +291,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       name: parent-pack
       pack_level: org
       """
-    And the org pack "zzz-parent" with the file "directives/PARENT_ONLY.directive.yaml":
+    And the pack "zzz-parent" with the file "directives/PARENT_ONLY.directive.yaml":
       """
       schema_version: '1.0'
       id: PARENT_ONLY
@@ -299,7 +299,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       intent: Do the parent's thing
       enforcement: required
       """
-    And the org pack "zzz-parent" with the file "presets/team.yaml":
+    And the pack "zzz-parent" with the file "presets/team.yaml":
       """
       schema_version: '1.0'
       id: team
@@ -308,7 +308,7 @@ Feature: The layer merge decides which version of an artifact the effective read
         - id: PARENT_ONLY
           must_have: true
       """
-    And the org pack "aaa-child" with the file "pack.yaml":
+    And the pack "aaa-child" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943V
@@ -317,7 +317,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       name: child-pack
       pack_level: org
       """
-    And the org pack "aaa-child" with the file "directives/CHILD_ONLY.directive.yaml":
+    And the pack "aaa-child" with the file "directives/CHILD_ONLY.directive.yaml":
       """
       schema_version: '1.0'
       id: CHILD_ONLY
@@ -325,7 +325,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       intent: Do the child's thing
       enforcement: required
       """
-    And the org pack "aaa-child" with the file "presets/team.yaml":
+    And the pack "aaa-child" with the file "presets/team.yaml":
       """
       schema_version: '1.0'
       id: team
@@ -360,7 +360,7 @@ Feature: The layer merge decides which version of an artifact the effective read
     overrides: [{artifact: directive:D, member: <b>}]. The settlement is applied before the levels merge, so b's D
     is in force and no pack_sibling_conflict is raised. A1, which only a holds, is the control: it keeps a's
     provenance in the same answer.
-    Given the org pack "a" with the file "pack.yaml":
+    Given the pack "a" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -369,7 +369,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       name: a-pack
       pack_level: org
       """
-    And the org pack "a" with the file "directives/D.directive.yaml":
+    And the pack "a" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -377,7 +377,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       intent: D of a
       enforcement: required
       """
-    And the org pack "a" with the file "directives/A1.directive.yaml":
+    And the pack "a" with the file "directives/A1.directive.yaml":
       """
       schema_version: '1.0'
       id: A1
@@ -385,7 +385,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       intent: A1
       enforcement: required
       """
-    And the org pack "b" with the file "pack.yaml":
+    And the pack "b" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
@@ -394,7 +394,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       name: b-pack
       pack_level: org
       """
-    And the org pack "b" with the file "directives/D.directive.yaml":
+    And the pack "b" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -402,7 +402,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       intent: D of b
       enforcement: required
       """
-    And the org pack "x" with the file "pack.yaml":
+    And the pack "x" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
@@ -441,7 +441,7 @@ Feature: The layer merge decides which version of an artifact the effective read
     refuses 500 with the composition code pack_sibling_conflict (the read never answers part of a conflict). The
     control is an activation of the pack a alone, whose closure composes: it answers 200 with its directive.
     The conflicting activation is stored past the API, as a pack change after the write would leave it.
-    Given the org pack "a" with the file "pack.yaml":
+    Given the pack "a" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -450,7 +450,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       name: a-pack
       pack_level: org
       """
-    And the org pack "a" with the file "directives/D.directive.yaml":
+    And the pack "a" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -458,7 +458,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       intent: D of a
       enforcement: required
       """
-    And the org pack "a" with the file "directives/A1.directive.yaml":
+    And the pack "a" with the file "directives/A1.directive.yaml":
       """
       schema_version: '1.0'
       id: A1
@@ -466,7 +466,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       intent: A1
       enforcement: required
       """
-    And the org pack "b" with the file "pack.yaml":
+    And the pack "b" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
@@ -475,7 +475,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       name: b-pack
       pack_level: org
       """
-    And the org pack "b" with the file "directives/D.directive.yaml":
+    And the pack "b" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -513,7 +513,7 @@ Feature: The layer merge decides which version of an artifact the effective read
     activation over core and proj-ok, answers 200 and lists OP with proj-ok's provenance in the same scenario, beside LK,
     which core's lock keeps in force whatever the activation selects. Both refused and served activations are stored
     past the API.
-    Given the built-in pack "core" with the file "pack.yaml":
+    Given the pack "core" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -523,13 +523,13 @@ Feature: The layer merge decides which version of an artifact the effective read
       pack_level: built-in
       mutability_policy: policy.yaml
       """
-    And the built-in pack "core" with the file "policy.yaml":
+    And the pack "core" with the file "policy.yaml":
       """
       schema_version: 1
       artifacts:
         directive:LK: locked
       """
-    And the built-in pack "core" with the file "directives/LK.directive.yaml":
+    And the pack "core" with the file "directives/LK.directive.yaml":
       """
       schema_version: '1.0'
       id: LK
@@ -537,7 +537,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       intent: LK
       enforcement: required
       """
-    And the built-in pack "core" with the file "directives/OP.directive.yaml":
+    And the pack "core" with the file "directives/OP.directive.yaml":
       """
       schema_version: '1.0'
       id: OP
@@ -545,7 +545,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       intent: OP
       enforcement: required
       """
-    And the project pack "proj" with the file "pack.yaml":
+    And the pack "proj" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
@@ -554,7 +554,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       name: proj-pack
       pack_level: project
       """
-    And the project pack "proj" with the file "directives/LK.directive.yaml":
+    And the pack "proj" with the file "directives/LK.directive.yaml":
       """
       schema_version: '1.0'
       id: LK
@@ -562,7 +562,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       intent: LK replaced
       enforcement: required
       """
-    And the project pack "proj-ok" with the file "pack.yaml":
+    And the pack "proj-ok" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
@@ -571,7 +571,7 @@ Feature: The layer merge decides which version of an artifact the effective read
       name: proj-ok-pack
       pack_level: project
       """
-    And the project pack "proj-ok" with the file "directives/OP.directive.yaml":
+    And the pack "proj-ok" with the file "directives/OP.directive.yaml":
       """
       schema_version: '1.0'
       id: OP

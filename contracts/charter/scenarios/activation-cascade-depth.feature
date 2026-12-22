@@ -18,7 +18,7 @@ Feature: Cascade depth: how many suggests hops a cascading select or deactivate 
   requires, so it is selected at any depth).
 
   Background:
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -27,7 +27,7 @@ Feature: Cascade depth: how many suggests hops a cascading select or deactivate 
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "directives/CORE.directive.yaml":
+    And the pack "main" with the file "directives/CORE.directive.yaml":
       """
       schema_version: '1.0'
       id: CORE
@@ -35,7 +35,7 @@ Feature: Cascade depth: how many suggests hops a cascading select or deactivate 
       intent: CORE
       enforcement: required
       """
-    And the org pack "main" with the file "directives/HA.directive.yaml":
+    And the pack "main" with the file "directives/HA.directive.yaml":
       """
       schema_version: '1.0'
       id: HA
@@ -43,7 +43,7 @@ Feature: Cascade depth: how many suggests hops a cascading select or deactivate 
       intent: HA
       enforcement: required
       """
-    And the org pack "main" with the file "directives/HAB.directive.yaml":
+    And the pack "main" with the file "directives/HAB.directive.yaml":
       """
       schema_version: '1.0'
       id: HAB
@@ -51,7 +51,7 @@ Feature: Cascade depth: how many suggests hops a cascading select or deactivate 
       intent: HAB
       enforcement: required
       """
-    And the org pack "main" with the file "directives/HB.directive.yaml":
+    And the pack "main" with the file "directives/HB.directive.yaml":
       """
       schema_version: '1.0'
       id: HB
@@ -59,7 +59,7 @@ Feature: Cascade depth: how many suggests hops a cascading select or deactivate 
       intent: HB
       enforcement: required
       """
-    And the org pack "main" with the file "directives/HBB.directive.yaml":
+    And the pack "main" with the file "directives/HBB.directive.yaml":
       """
       schema_version: '1.0'
       id: HBB
@@ -67,7 +67,7 @@ Feature: Cascade depth: how many suggests hops a cascading select or deactivate 
       intent: HBB
       enforcement: required
       """
-    And the org pack "main" with the file "directives/O.directive.yaml":
+    And the pack "main" with the file "directives/O.directive.yaml":
       """
       schema_version: '1.0'
       id: O
@@ -75,7 +75,7 @@ Feature: Cascade depth: how many suggests hops a cascading select or deactivate 
       intent: O
       enforcement: required
       """
-    And the org pack "main" with the file "directives/T.directive.yaml":
+    And the pack "main" with the file "directives/T.directive.yaml":
       """
       schema_version: '1.0'
       id: T
@@ -83,7 +83,7 @@ Feature: Cascade depth: how many suggests hops a cascading select or deactivate 
       intent: T
       enforcement: required
       """
-    And the org pack "main" with the file "directives/H.directive.yaml":
+    And the pack "main" with the file "directives/H.directive.yaml":
       """
       schema_version: '1.0'
       id: H
@@ -91,7 +91,7 @@ Feature: Cascade depth: how many suggests hops a cascading select or deactivate 
       intent: H
       enforcement: required
       """
-    And the org pack "main" with the file "directives/DM.directive.yaml":
+    And the pack "main" with the file "directives/DM.directive.yaml":
       """
       schema_version: '1.0'
       id: DM
@@ -99,7 +99,7 @@ Feature: Cascade depth: how many suggests hops a cascading select or deactivate 
       intent: DM
       enforcement: required
       """
-    And the org pack "main" with the file "directives/DMB.directive.yaml":
+    And the pack "main" with the file "directives/DMB.directive.yaml":
       """
       schema_version: '1.0'
       id: DMB
@@ -107,7 +107,7 @@ Feature: Cascade depth: how many suggests hops a cascading select or deactivate 
       intent: DMB
       enforcement: required
       """
-    And the org pack "main" with the file "directives/DMA.directive.yaml":
+    And the pack "main" with the file "directives/DMA.directive.yaml":
       """
       schema_version: '1.0'
       id: DMA
@@ -115,7 +115,7 @@ Feature: Cascade depth: how many suggests hops a cascading select or deactivate 
       intent: DMA
       enforcement: required
       """
-    And the org pack "main" with the file "agent_profiles/lead.agent.yaml":
+    And the pack "main" with the file "agent_profiles/lead.agent.yaml":
       """
       profile-id: lead
       name: lead
@@ -124,7 +124,7 @@ Feature: Cascade depth: how many suggests hops a cascading select or deactivate 
       specialization:
         primary-focus: Leadership.
       """
-    And the org pack "main" with the file "depth.graph.yaml":
+    And the pack "main" with the file "depth.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC

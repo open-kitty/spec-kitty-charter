@@ -15,7 +15,7 @@ Feature: The references of an artifact under an activation are the pack read of 
   then whether a pack of the closure holds the artifact; the artifact is answered whatever its state.
 
   Background:
-    Given the built-in pack "core" with the file "pack.yaml":
+    Given the pack "core" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -24,7 +24,7 @@ Feature: The references of an artifact under an activation are the pack read of 
       name: core-pack
       pack_level: built-in
       """
-    And the built-in pack "core" with the file "directives/D.directive.yaml":
+    And the pack "core" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -32,7 +32,7 @@ Feature: The references of an artifact under an activation are the pack read of 
       intent: D at built-in
       enforcement: required
       """
-    And the built-in pack "core" with the file "tactics/rehearse.tactic.yaml":
+    And the pack "core" with the file "tactics/rehearse.tactic.yaml":
       """
       schema_version: '1.0'
       id: rehearse
@@ -40,7 +40,7 @@ Feature: The references of an artifact under an activation are the pack read of 
       steps:
         - title: Only step
       """
-    And the built-in pack "core" with the file "tactics/drill.tactic.yaml":
+    And the pack "core" with the file "tactics/drill.tactic.yaml":
       """
       schema_version: '1.0'
       id: drill
@@ -48,7 +48,7 @@ Feature: The references of an artifact under an activation are the pack read of 
       steps:
         - title: Only step
       """
-    And the built-in pack "core" with the file "agent_profiles/jenny.agent.yaml":
+    And the pack "core" with the file "agent_profiles/jenny.agent.yaml":
       """
       profile-id: jenny
       name: Java Jenny
@@ -57,17 +57,17 @@ Feature: The references of an artifact under an activation are the pack read of 
       specialization:
         primary-focus: Java
       """
-    And the built-in pack "core" with the file "assets/run.py.asset.yaml":
+    And the pack "core" with the file "assets/run.py.asset.yaml":
       """
       id: run
       mime: text/x-python
       path: run.py
       """
-    And the built-in pack "core" with the file "assets/run.py":
+    And the pack "core" with the file "assets/run.py":
       """
       print("built-in")
       """
-    And the built-in pack "core" with the file "core.graph.yaml":
+    And the pack "core" with the file "core.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -133,7 +133,7 @@ Feature: The references of an artifact under an activation are the pack read of 
   Scenario: A tension edge is answered as a reference of its source, with its relation (ADR-0045 decision 13)
     A tension is a relationship like any other: the references of D list the tension the pack stores with D as its
     source, after the requires edge of the earlier graph document. The other side, drill, writes no reference.
-    Given the built-in pack "core" with the file "tension.graph.yaml":
+    Given the pack "core" with the file "tension.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -160,7 +160,7 @@ Feature: The references of an artifact under an activation are the pack read of 
   Scenario: An overridden artifact answers the references its winning copy writes
     proj (project) holds its own D, whose graph document writes D requires drill: the layer merge keeps the project copy, so
     the references are proj's pack read of D, and core's D requires rehearse is not answered.
-    Given the project pack "proj" with the file "pack.yaml":
+    Given the pack "proj" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
@@ -169,7 +169,7 @@ Feature: The references of an artifact under an activation are the pack read of 
       name: proj-pack
       pack_level: project
       """
-    And the project pack "proj" with the file "directives/D.directive.yaml":
+    And the pack "proj" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -177,7 +177,7 @@ Feature: The references of an artifact under an activation are the pack read of 
       intent: D at project
       enforcement: required
       """
-    And the project pack "proj" with the file "tactics/drill.tactic.yaml":
+    And the pack "proj" with the file "tactics/drill.tactic.yaml":
       """
       schema_version: '1.0'
       id: drill
@@ -185,7 +185,7 @@ Feature: The references of an artifact under an activation are the pack read of 
       steps:
         - title: Only step
       """
-    And the project pack "proj" with the file "proj.graph.yaml":
+    And the pack "proj" with the file "proj.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC

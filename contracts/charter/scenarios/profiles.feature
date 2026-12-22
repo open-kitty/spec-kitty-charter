@@ -33,8 +33,8 @@ Feature: An agent profile is only ever added to, never quietly weakened
 
   @promise:PR-CHARTER-REFUSAL-001
   Scenario: An agent profile enhancement that would drop fields of the profile it enhances is refused
-    Given the org pack "base" holds the agent profile "reviewer" with the specialization "review"
-    And the org pack "team" holds an agent profile that enhances "reviewer" and leaves out its specialization
+    Given the pack "base" holds the agent profile "reviewer" with the specialization "review"
+    And the pack "team" holds an agent profile that enhances "reviewer" and leaves out its specialization
     When I read the effective agent profile "reviewer"
     Then the request is refused naming the pack "team" and the field "specialization"
 
@@ -116,7 +116,7 @@ Feature: An agent profile is only ever added to, never quietly weakened
     inherits the capabilities and max-concurrent-tasks, keeps her description, and keeps her identity: her name, purpose
     and routing-priority are hers, and implementer-ivan's routing-priority is not inherited where she declares none. The
     pack-scoped read is the stored profile, without what she inherits.
-    Given the built-in pack "built-in" with the file "pack.yaml":
+    Given the pack "built-in" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000FG
@@ -125,7 +125,7 @@ Feature: An agent profile is only ever added to, never quietly weakened
       name: built-in
       pack_level: built-in
       """
-    And the built-in pack "built-in" with the file "agent_profiles/implementer-ivan.agent.yaml":
+    And the pack "built-in" with the file "agent_profiles/implementer-ivan.agent.yaml":
       """
       profile-id: implementer-ivan
       name: Implementer Ivan
@@ -139,7 +139,7 @@ Feature: An agent profile is only ever added to, never quietly weakened
       specialization:
         primary-focus: Implementation
       """
-    And the built-in pack "built-in" with the file "agent_profiles/java-jenny.agent.yaml":
+    And the pack "built-in" with the file "agent_profiles/java-jenny.agent.yaml":
       """
       profile-id: java-jenny
       name: Java Jenny
@@ -149,7 +149,7 @@ Feature: An agent profile is only ever added to, never quietly weakened
       specialization:
         primary-focus: Java implementation
       """
-    And the built-in pack "built-in" with the file "agent_profile.graph.yaml":
+    And the pack "built-in" with the file "agent_profile.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC

@@ -19,8 +19,7 @@ import tools.jackson.databind.ObjectMapper;
  * profile enhancement refusal (profiles.feature) and of the profile selection (profile-selection.feature). The
  * profiles.feature steps author packs of one profile each, stored as files the way a pack configured before the rule
  * is, so the effective profile read, not the registration, judges them: a pack is configured with a descriptor of its
- * own, whose pack_level label is the step's word, an enhancing pack depends on the pack whose profile it enhances, and the effective read
- * stores an activation over every such pack that selects every such profile. The rest is the
+ * own, an enhancing pack depends on the pack whose profile it enhances, and the effective read stores an activation over every such pack that selects every such profile. The rest is the
  * {@code governance} list of the last answer as lines of text, compared with the doc string in the order the answer gives. The order is part of what is
  * pinned: the entries are sorted by urn. A line also says whether the entry links to the pack-scoped read of its
  * artifact and where that read is, so a scenario states which entries link and which do not.
@@ -54,11 +53,11 @@ public class ProfileSteps {
 
     /**
      * One pack holding one agent profile whose specialization's primary focus is the given text; the pack is configured
-     * with a descriptor of its own, labelled with the step's word.
+     * with a descriptor of its own.
      */
-    @Given("the {word} pack {string} holds the agent profile {string} with the specialization {string}")
-    public void packHoldsProfile(String label, String pack, String profileId, String focus) {
-        configure(label, pack, null);
+    @Given("the pack {string} holds the agent profile {string} with the specialization {string}")
+    public void packHoldsProfile(String pack, String profileId, String focus) {
+        configure(pack, null);
         writeProfile(pack, profileId, focus);
     }
 
@@ -67,13 +66,13 @@ public class ProfileSteps {
      * the base's: its primary focus is another text. The pack depends on the pack that holds the base, and the enhances
      * edge names the base qualified by that pack.
      */
-    @Given("the {word} pack {string} holds an agent profile that enhances {string} and leaves out its specialization")
-    public void packHoldsDroppingEnhancer(String label, String pack, String baseId) {
+    @Given("the pack {string} holds an agent profile that enhances {string} and leaves out its specialization")
+    public void packHoldsDroppingEnhancer(String pack, String baseId) {
         String basePack = profiles.get(baseId);
         if (basePack == null) {
             throw new IllegalStateException("no earlier step wrote the agent profile " + baseId);
         }
-        configure(label, pack, basePack);
+        configure(pack, basePack);
         String enhancerId = baseId + "-" + pack;
         writeProfile(pack, enhancerId, "Something else than " + baseId + " does");
         packs.addFile(
@@ -133,7 +132,7 @@ public class ProfileSteps {
                 .contains(" its " + field + ";");
     }
 
-    private void configure(String label, String pack, @Nullable String dependsOn) {
+    private void configure(String pack, @Nullable String dependsOn) {
         if (descriptors.containsKey(pack)) {
             return;
         }
@@ -148,9 +147,6 @@ public class ProfileSteps {
                 .append("parent_pack: null\n")
                 .append("name: ")
                 .append(pack)
-                .append('\n')
-                .append("pack_level: ")
-                .append(label)
                 .append('\n');
         if (dependsOn != null) {
             descriptor

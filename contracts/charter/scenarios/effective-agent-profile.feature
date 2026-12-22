@@ -35,7 +35,7 @@ Feature: An agent profile is read under an activation, with its governance and t
   names the revision, the packs of the closure, the profile and the depth, and a matching If-None-Match is a 304.
 
   Background:
-    Given the built-in pack "built-in" with the file "pack.yaml":
+    Given the pack "built-in" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000FG
@@ -44,7 +44,7 @@ Feature: An agent profile is read under an activation, with its governance and t
       name: built-in
       pack_level: built-in
       """
-    And the built-in pack "built-in" with the file "facets.yaml":
+    And the pack "built-in" with the file "facets.yaml":
       """
       schema_version: "1.0"
       facets:
@@ -57,7 +57,7 @@ Feature: An agent profile is read under an activation, with its governance and t
             - id: java
               title: Java
       """
-    And the built-in pack "built-in" with the file "agent_profiles/java-jenny.agent.yaml":
+    And the pack "built-in" with the file "agent_profiles/java-jenny.agent.yaml":
       """
       profile-id: java-jenny
       name: Java Jenny
@@ -79,7 +79,7 @@ Feature: An agent profile is read under an activation, with its governance and t
           name: Test-First Development
           rationale: Tests define the contract.
       """
-    And the built-in pack "built-in" with the file "agent_profiles/implementer-ivan.agent.yaml":
+    And the pack "built-in" with the file "agent_profiles/implementer-ivan.agent.yaml":
       """
       profile-id: implementer-ivan
       name: Implementer Ivan
@@ -88,7 +88,7 @@ Feature: An agent profile is read under an activation, with its governance and t
       specialization:
         primary-focus: Implementation
       """
-    And the built-in pack "built-in" with the file "directives/DIRECTIVE_010.directive.yaml":
+    And the pack "built-in" with the file "directives/DIRECTIVE_010.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_010
@@ -96,7 +96,7 @@ Feature: An agent profile is read under an activation, with its governance and t
       intent: Follow the specification.
       enforcement: required
       """
-    And the built-in pack "built-in" with the file "directives/DIRECTIVE_024.directive.yaml":
+    And the pack "built-in" with the file "directives/DIRECTIVE_024.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_024
@@ -104,7 +104,7 @@ Feature: An agent profile is read under an activation, with its governance and t
       intent: Keep the change local.
       enforcement: required
       """
-    And the built-in pack "built-in" with the file "directives/DIRECTIVE_037.directive.yaml":
+    And the pack "built-in" with the file "directives/DIRECTIVE_037.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_037
@@ -112,7 +112,7 @@ Feature: An agent profile is read under an activation, with its governance and t
       intent: Keep the documentation alive.
       enforcement: advisory
       """
-    And the built-in pack "built-in" with the file "directives/DIRECTIVE_041.directive.yaml":
+    And the pack "built-in" with the file "directives/DIRECTIVE_041.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_041
@@ -120,7 +120,7 @@ Feature: An agent profile is read under an activation, with its governance and t
       intent: Keep tests a scaffold.
       enforcement: advisory
       """
-    And the built-in pack "built-in" with the file "directives/DIRECTIVE_052.directive.yaml":
+    And the pack "built-in" with the file "directives/DIRECTIVE_052.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_052
@@ -128,7 +128,7 @@ Feature: An agent profile is read under an activation, with its governance and t
       intent: Keep commits reviewable.
       enforcement: advisory
       """
-    And the built-in pack "built-in" with the file "directives/DIRECTIVE_053.directive.yaml":
+    And the pack "built-in" with the file "directives/DIRECTIVE_053.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_053
@@ -136,7 +136,7 @@ Feature: An agent profile is read under an activation, with its governance and t
       intent: Keep pull requests small.
       enforcement: advisory
       """
-    And the built-in pack "built-in" with the file "styleguides/java-conventions.styleguide.yaml":
+    And the pack "built-in" with the file "styleguides/java-conventions.styleguide.yaml":
       """
       schema_version: '1.0'
       id: java-conventions
@@ -146,7 +146,7 @@ Feature: An agent profile is read under an activation, with its governance and t
         - name: Name things plainly
           description: Name things plainly, in one sentence.
       """
-    And the built-in pack "built-in" with the file "agent_profile.graph.yaml":
+    And the pack "built-in" with the file "agent_profile.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -351,7 +351,7 @@ Feature: An agent profile is read under an activation, with its governance and t
     artifact link reads the project pack, and the governance of the winner is walked from the merged closure: the edges of
     the built-in pack still apply. The project copy is the profile the effective profile is composed from; with its parent
     out of force and no enhancer, it is answered as the project pack stores it.
-    Given the project pack "house" with the file "pack.yaml":
+    Given the pack "house" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
@@ -360,7 +360,7 @@ Feature: An agent profile is read under an activation, with its governance and t
       name: house
       pack_level: project
       """
-    And the project pack "house" with the file "agent_profiles/java-jenny.agent.yaml":
+    And the pack "house" with the file "agent_profiles/java-jenny.agent.yaml":
       """
       profile-id: java-jenny
       name: House Jenny

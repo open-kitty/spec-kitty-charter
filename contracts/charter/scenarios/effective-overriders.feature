@@ -19,7 +19,7 @@ Feature: Every overrider in force that satisfies or hides an artifact is named, 
   through a chain, by the level of its winning pack and then by URN.
 
   Background:
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -28,7 +28,7 @@ Feature: Every overrider in force that satisfies or hides an artifact is named, 
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -39,7 +39,7 @@ Feature: Every overrider in force that satisfies or hides an artifact is named, 
           title: implement
           role: implementer
       """
-    And the org pack "main" with the file "directives/T.directive.yaml":
+    And the pack "main" with the file "directives/T.directive.yaml":
       """
       schema_version: '1.0'
       id: T
@@ -47,7 +47,7 @@ Feature: Every overrider in force that satisfies or hides an artifact is named, 
       intent: T
       enforcement: required
       """
-    And the org pack "main" with the file "directives/E3.directive.yaml":
+    And the pack "main" with the file "directives/E3.directive.yaml":
       """
       schema_version: '1.0'
       id: E3
@@ -55,7 +55,7 @@ Feature: Every overrider in force that satisfies or hides an artifact is named, 
       intent: E3
       enforcement: required
       """
-    And the org pack "main" with the file "directives/PW.directive.yaml":
+    And the pack "main" with the file "directives/PW.directive.yaml":
       """
       schema_version: '1.0'
       id: PW
@@ -63,7 +63,7 @@ Feature: Every overrider in force that satisfies or hides an artifact is named, 
       intent: PW
       enforcement: required
       """
-    And the org pack "main" with the file "agent_profiles/jenny.agent.yaml":
+    And the pack "main" with the file "agent_profiles/jenny.agent.yaml":
       """
       profile-id: jenny
       name: Jenny
@@ -72,7 +72,7 @@ Feature: Every overrider in force that satisfies or hides an artifact is named, 
       specialization:
         primary-focus: Implementation
       """
-    And the org pack "main" with the file "presets/governing.yaml":
+    And the pack "main" with the file "presets/governing.yaml":
       """
       schema_version: '1.0'
       id: governing
@@ -81,7 +81,7 @@ Feature: Every overrider in force that satisfies or hides an artifact is named, 
         - id: T
           must_have: true
       """
-    And the org pack "main" with the file "main.graph.yaml":
+    And the pack "main" with the file "main.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -103,7 +103,7 @@ Feature: Every overrider in force that satisfies or hides an artifact is named, 
         target: directive:T
         relation: suggests
       """
-    And the project pack "proj" with the file "pack.yaml":
+    And the pack "proj" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
@@ -115,7 +115,7 @@ Feature: Every overrider in force that satisfies or hides an artifact is named, 
         - pack_id: 01M4P01D5TWB5FKZGNNQG3943R
           range: ">=1.0,<2"
       """
-    And the project pack "proj" with the file "directives/E1.directive.yaml":
+    And the pack "proj" with the file "directives/E1.directive.yaml":
       """
       schema_version: '1.0'
       id: E1
@@ -123,7 +123,7 @@ Feature: Every overrider in force that satisfies or hides an artifact is named, 
       intent: E1
       enforcement: required
       """
-    And the project pack "proj" with the file "directives/E2.directive.yaml":
+    And the pack "proj" with the file "directives/E2.directive.yaml":
       """
       schema_version: '1.0'
       id: E2
@@ -131,7 +131,7 @@ Feature: Every overrider in force that satisfies or hides an artifact is named, 
       intent: E2
       enforcement: required
       """
-    And the project pack "proj" with the file "proj.graph.yaml":
+    And the pack "proj" with the file "proj.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC

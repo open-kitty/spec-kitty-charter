@@ -7,7 +7,7 @@ Feature: Procedures are read by pack and under an activation (#484)
   other served kinds, with its own ETag and the fingerprint.
 
   Background:
-    Given the built-in pack "core" with the file "pack.yaml":
+    Given the pack "core" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -16,7 +16,7 @@ Feature: Procedures are read by pack and under an activation (#484)
       name: core
       pack_level: built-in
       """
-    And the built-in pack "core" with the file "procedures/refactoring.procedure.yaml":
+    And the pack "core" with the file "procedures/refactoring.procedure.yaml":
       """
       schema_version: '1.0'
       id: refactoring
@@ -27,7 +27,7 @@ Feature: Procedures are read by pack and under an activation (#484)
       steps:
         - title: Take one small step
       """
-    And the org pack "qa" with the file "pack.yaml":
+    And the pack "qa" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
@@ -36,7 +36,7 @@ Feature: Procedures are read by pack and under an activation (#484)
       name: qa
       pack_level: org
       """
-    And the org pack "qa" with the file "facets.yaml":
+    And the pack "qa" with the file "facets.yaml":
       """
       schema_version: "1.0"
       facets:
@@ -49,7 +49,7 @@ Feature: Procedures are read by pack and under an activation (#484)
             - id: java
               title: Java
       """
-    And the org pack "qa" with the file "directives/guard.directive.yaml":
+    And the pack "qa" with the file "directives/guard.directive.yaml":
       """
       schema_version: '1.0'
       id: GUARD
@@ -57,7 +57,7 @@ Feature: Procedures are read by pack and under an activation (#484)
       intent: Guard it.
       enforcement: required
       """
-    And the org pack "qa" with the file "procedures/test-first-bug-fixing.procedure.yaml":
+    And the pack "qa" with the file "procedures/test-first-bug-fixing.procedure.yaml":
       """
       schema_version: '1.0'
       id: test-first-bug-fixing
@@ -78,7 +78,7 @@ Feature: Procedures are read by pack and under an activation (#484)
         - facet: language
           any_of: [java]
       """
-    And the org pack "qa" with the file "procedures.graph.yaml":
+    And the pack "qa" with the file "procedures.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC

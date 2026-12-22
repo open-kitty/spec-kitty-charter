@@ -6,7 +6,7 @@ Feature: A pack id longer than its cap refuses the pack as unreadable
   domain applies the same cap, so a write over it is refused before it is stored and the pack stays readable.
 
   Background:
-    Given the org pack "alpha" with the file "pack.yaml":
+    Given the pack "alpha" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -17,7 +17,7 @@ Feature: A pack id longer than its cap refuses the pack as unreadable
       """
 
   Scenario: A directive id of exactly 64 characters is read
-    Given the org pack "alpha" with the file "directives/DIRECTIVE_LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.directive.yaml":
+    Given the pack "alpha" with the file "directives/DIRECTIVE_LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
@@ -29,7 +29,7 @@ Feature: A pack id longer than its cap refuses the pack as unreadable
     Then the response status is 200
 
   Scenario: A directive id of 65 characters refuses the pack as pack_unreadable
-    Given the org pack "alpha" with the file "directives/DIRECTIVE_LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLX.directive.yaml":
+    Given the pack "alpha" with the file "directives/DIRECTIVE_LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLX.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLX
@@ -43,7 +43,7 @@ Feature: A pack id longer than its cap refuses the pack as unreadable
     And the field "detail" of the response body is "the file directives/DIRECTIVE_LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLX.directive.yaml of alpha cannot be read: '/id' breaks schema keyword 'maxLength'"
 
   Scenario: An executable entry of exactly 255 characters is read
-    Given the org pack "alpha" with the file "assets/run.py.asset.yaml":
+    Given the pack "alpha" with the file "assets/run.py.asset.yaml":
       """
       id: run
       mime: text/x-python
@@ -52,11 +52,11 @@ Feature: A pack id longer than its cap refuses the pack as unreadable
         runtime: python
         entry: eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.py
       """
-    And the org pack "alpha" with the file "assets/run.py":
+    And the pack "alpha" with the file "assets/run.py":
       """
       print("pass")
       """
-    And the org pack "alpha" with the file "assets/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.py":
+    And the pack "alpha" with the file "assets/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.py":
       """
       print("pass")
       """
@@ -64,7 +64,7 @@ Feature: A pack id longer than its cap refuses the pack as unreadable
     Then the response status is 200
 
   Scenario: An executable entry of 256 characters refuses the pack as pack_unreadable
-    Given the org pack "alpha" with the file "assets/run.py.asset.yaml":
+    Given the pack "alpha" with the file "assets/run.py.asset.yaml":
       """
       id: run
       mime: text/x-python
@@ -73,11 +73,11 @@ Feature: A pack id longer than its cap refuses the pack as unreadable
         runtime: python
         entry: eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.py
       """
-    And the org pack "alpha" with the file "assets/run.py":
+    And the pack "alpha" with the file "assets/run.py":
       """
       print("pass")
       """
-    And the org pack "alpha" with the file "assets/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.py":
+    And the pack "alpha" with the file "assets/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.py":
       """
       print("pass")
       """
@@ -87,7 +87,7 @@ Feature: A pack id longer than its cap refuses the pack as unreadable
     And the field "detail" of the response body is "the file assets/run.py.asset.yaml of alpha cannot be read: '/executable/entry' breaks schema keyword 'maxLength'"
 
   Scenario: An expected artifact key of 256 characters refuses the pack as pack_unreadable
-    Given the org pack "alpha" with the file "missions/long-key/long-key.mission-type.yaml":
+    Given the pack "alpha" with the file "missions/long-key/long-key.mission-type.yaml":
       """
       schema_version: '1.0'
       id: long-key
@@ -101,7 +101,7 @@ Feature: A pack id longer than its cap refuses the pack as unreadable
           artifact_class: output
           path_pattern: out.md
       """
-    And the org pack "alpha" with the file "long-key.graph.yaml":
+    And the pack "alpha" with the file "long-key.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -117,7 +117,7 @@ Feature: A pack id longer than its cap refuses the pack as unreadable
     And the field "detail" of the response body is "the file missions/long-key/long-key.mission-type.yaml of alpha cannot be read: '/steps/0/expected_output_artifacts/0/artifact_key' breaks schema keyword 'maxLength'"
 
   Scenario: A kebab tactic id of 65 characters refuses the pack as pack_unreadable
-    Given the org pack "alpha" with the file "tactics/ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt.tactic.yaml":
+    Given the pack "alpha" with the file "tactics/ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt.tactic.yaml":
       """
       schema_version: '1.0'
       id: ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt

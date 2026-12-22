@@ -6,7 +6,7 @@ Feature: Journey 01 — an individual developer gets started
   activating a preset and starting a Mission are not in the contract yet.
 
   Background:
-    Given the org pack "qa" with the file "pack.yaml":
+    Given the pack "qa" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
@@ -17,7 +17,7 @@ Feature: Journey 01 — an individual developer gets started
       requires_core: '>=1.0'
       pack_drg: drg/fragment.yaml
       """
-    And the org pack "qa" with the file "guard.directive.yaml":
+    And the pack "qa" with the file "guard.directive.yaml":
       """
       id: GUARD
       schema_version: '1.0'

@@ -30,7 +30,7 @@ Feature: Scoped tokens: each token calls the operations its scopes cover
   The activation a-1 selects DIRECTIVE_001.
 
   Background:
-    Given the org pack "alpha" with the file "pack.yaml":
+    Given the pack "alpha" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -39,7 +39,7 @@ Feature: Scoped tokens: each token calls the operations its scopes cover
       name: alpha-pack
       pack_level: org
       """
-    And the org pack "alpha" with the file "directives/DIRECTIVE_001.directive.yaml":
+    And the pack "alpha" with the file "directives/DIRECTIVE_001.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_001
@@ -47,7 +47,7 @@ Feature: Scoped tokens: each token calls the operations its scopes cover
       intent: Do the first thing
       enforcement: required
       """
-    And the org pack "alpha" with the file "directives/DIRECTIVE_002.directive.yaml":
+    And the pack "alpha" with the file "directives/DIRECTIVE_002.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_002
@@ -55,7 +55,7 @@ Feature: Scoped tokens: each token calls the operations its scopes cover
       intent: Do the second thing
       enforcement: required
       """
-    And the org pack "alpha" with the file "presets/second.yaml":
+    And the pack "alpha" with the file "presets/second.yaml":
       """
       schema_version: '1.0'
       id: second
@@ -63,7 +63,7 @@ Feature: Scoped tokens: each token calls the operations its scopes cover
       activated_directives:
         - id: DIRECTIVE_002
       """
-    And the org pack "alpha" with the file "directives/DIRECTIVE_003.directive.yaml":
+    And the pack "alpha" with the file "directives/DIRECTIVE_003.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_003
@@ -71,7 +71,7 @@ Feature: Scoped tokens: each token calls the operations its scopes cover
       intent: Do the first thing another way
       enforcement: required
       """
-    And the org pack "alpha" with the file "directives/DIRECTIVE_004.directive.yaml":
+    And the pack "alpha" with the file "directives/DIRECTIVE_004.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_004
@@ -79,7 +79,7 @@ Feature: Scoped tokens: each token calls the operations its scopes cover
       intent: Do the opposite of the first thing
       enforcement: required
       """
-    And the org pack "alpha" with the file "directives/DIRECTIVE_005.directive.yaml":
+    And the pack "alpha" with the file "directives/DIRECTIVE_005.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_005
@@ -87,7 +87,7 @@ Feature: Scoped tokens: each token calls the operations its scopes cover
       intent: Do the fifth thing, which needs the second
       enforcement: required
       """
-    And the org pack "alpha" with the file "directives/DIRECTIVE_006.directive.yaml":
+    And the pack "alpha" with the file "directives/DIRECTIVE_006.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_006
@@ -95,7 +95,7 @@ Feature: Scoped tokens: each token calls the operations its scopes cover
       intent: Do the sixth thing, which needs the third
       enforcement: required
       """
-    And the org pack "alpha" with the file "directives/DIRECTIVE_007.directive.yaml":
+    And the pack "alpha" with the file "directives/DIRECTIVE_007.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_007
@@ -106,7 +106,7 @@ Feature: Scoped tokens: each token calls the operations its scopes cover
         - facet: language
           any_of: [java]
       """
-    And the org pack "alpha" with the file "facets.yaml":
+    And the pack "alpha" with the file "facets.yaml":
       """
       schema_version: "1.0"
       facets:
@@ -147,7 +147,7 @@ Feature: Scoped tokens: each token calls the operations its scopes cover
             - id: linux
               title: Linux
       """
-    And the org pack "alpha" with the file "agent_profiles/reviewer-ann.agent.yaml":
+    And the pack "alpha" with the file "agent_profiles/reviewer-ann.agent.yaml":
       """
       profile-id: reviewer-ann
       name: Ann
@@ -156,7 +156,7 @@ Feature: Scoped tokens: each token calls the operations its scopes cover
       specialization:
         primary-focus: Review
       """
-    And the org pack "alpha" with the file "agent_profiles/reviewer-max.agent.yaml":
+    And the pack "alpha" with the file "agent_profiles/reviewer-max.agent.yaml":
       """
       profile-id: reviewer-max
       name: Max
@@ -166,7 +166,7 @@ Feature: Scoped tokens: each token calls the operations its scopes cover
       specialization:
         primary-focus: Review
       """
-    And the org pack "alpha" with the file "agent_profiles/reviewer-java.agent.yaml":
+    And the pack "alpha" with the file "agent_profiles/reviewer-java.agent.yaml":
       """
       profile-id: reviewer-java
       name: Java reviewer
@@ -178,7 +178,7 @@ Feature: Scoped tokens: each token calls the operations its scopes cover
         - facet: language
           any_of: [java]
       """
-    And the org pack "alpha" with the file "agent_profiles/reviewer-spring.agent.yaml":
+    And the pack "alpha" with the file "agent_profiles/reviewer-spring.agent.yaml":
       """
       profile-id: reviewer-spring
       name: Spring reviewer
@@ -192,7 +192,7 @@ Feature: Scoped tokens: each token calls the operations its scopes cover
         - facet: framework
           any_of: [spring]
       """
-    And the org pack "alpha" with the file "agent_profiles/reviewer-not-go.agent.yaml":
+    And the pack "alpha" with the file "agent_profiles/reviewer-not-go.agent.yaml":
       """
       profile-id: reviewer-not-go
       name: Reviewer of anything but Go
@@ -204,7 +204,7 @@ Feature: Scoped tokens: each token calls the operations its scopes cover
         - facet: language
           none_of: [go]
       """
-    And the org pack "alpha" with the file "agent_profiles/reviewer-polyglot.agent.yaml":
+    And the pack "alpha" with the file "agent_profiles/reviewer-polyglot.agent.yaml":
       """
       profile-id: reviewer-polyglot
       name: Polyglot reviewer
@@ -218,7 +218,7 @@ Feature: Scoped tokens: each token calls the operations its scopes cover
         - facet: language
           any_of: [kotlin]
       """
-    And the org pack "alpha" with the file "agent_profiles/reviewer-wide.agent.yaml":
+    And the pack "alpha" with the file "agent_profiles/reviewer-wide.agent.yaml":
       """
       profile-id: reviewer-wide
       name: Wide reviewer
@@ -236,7 +236,7 @@ Feature: Scoped tokens: each token calls the operations its scopes cover
         - facet: platform
           any_of: [linux]
       """
-    And the org pack "alpha" with the file "agent_profiles/implementer-ida.agent.yaml":
+    And the pack "alpha" with the file "agent_profiles/implementer-ida.agent.yaml":
       """
       profile-id: implementer-ida
       name: Ida
@@ -245,7 +245,7 @@ Feature: Scoped tokens: each token calls the operations its scopes cover
       specialization:
         primary-focus: Implementation
       """
-    And the org pack "alpha" with the file "agent_profiles/mentor-gus.agent.yaml":
+    And the pack "alpha" with the file "agent_profiles/mentor-gus.agent.yaml":
       """
       profile-id: mentor-gus
       name: Gus
@@ -254,7 +254,7 @@ Feature: Scoped tokens: each token calls the operations its scopes cover
       specialization:
         primary-focus: Mentoring
       """
-    And the org pack "alpha" with the file "presets/overrider.yaml":
+    And the pack "alpha" with the file "presets/overrider.yaml":
       """
       schema_version: '1.0'
       id: overrider
@@ -262,7 +262,7 @@ Feature: Scoped tokens: each token calls the operations its scopes cover
       activated_directives:
         - id: DIRECTIVE_003
       """
-    And the org pack "alpha" with the file "relations.graph.yaml":
+    And the pack "alpha" with the file "relations.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1043,7 +1043,7 @@ Feature: Scoped tokens: each token calls the operations its scopes cover
       {"schemaVersion": 2, "packs": [{"packId": "alpha", "version": "1.0.0"}], "selected": {"directive": ["DIRECTIVE_001"]}}
       """
     And I use the token "modifier"
-    And the org pack "alpha" with the file "pack.yaml":
+    And the pack "alpha" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R

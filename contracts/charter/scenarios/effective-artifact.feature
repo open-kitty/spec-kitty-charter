@@ -21,7 +21,7 @@ Feature: The winner of one artifact is read under an activation, with its state 
   the depth, and a matching If-None-Match is a 304.
 
   Background:
-    Given the built-in pack "core" with the file "pack.yaml":
+    Given the pack "core" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -30,7 +30,7 @@ Feature: The winner of one artifact is read under an activation, with its state 
       name: core-pack
       pack_level: built-in
       """
-    And the built-in pack "core" with the file "directives/D.directive.yaml":
+    And the pack "core" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -38,7 +38,7 @@ Feature: The winner of one artifact is read under an activation, with its state 
       intent: D at built-in
       enforcement: required
       """
-    And the built-in pack "core" with the file "directives/X.directive.yaml":
+    And the pack "core" with the file "directives/X.directive.yaml":
       """
       schema_version: '1.0'
       id: X
@@ -46,7 +46,7 @@ Feature: The winner of one artifact is read under an activation, with its state 
       intent: X
       enforcement: required
       """
-    And the built-in pack "core" with the file "directives/E.directive.yaml":
+    And the pack "core" with the file "directives/E.directive.yaml":
       """
       schema_version: '1.0'
       id: E
@@ -54,7 +54,7 @@ Feature: The winner of one artifact is read under an activation, with its state 
       intent: E
       enforcement: required
       """
-    And the project pack "proj" with the file "pack.yaml":
+    And the pack "proj" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
@@ -63,7 +63,7 @@ Feature: The winner of one artifact is read under an activation, with its state 
       name: proj-pack
       pack_level: project
       """
-    And the project pack "proj" with the file "directives/D.directive.yaml":
+    And the pack "proj" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D

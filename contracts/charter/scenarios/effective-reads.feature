@@ -47,7 +47,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     US3 AS2, FR-013: the governing preset requires D and the stored document denies D, as a pack change after the
     write would leave it. D is in force with reason required and its deny entry is in denyNotApplied. X, a denied
     directive nothing requires, is the control: it is excluded and its deny entry is applied, so it is not listed.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -56,7 +56,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "directives/D.directive.yaml":
+    And the pack "main" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -64,7 +64,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: D
       enforcement: required
       """
-    And the org pack "main" with the file "directives/E1.directive.yaml":
+    And the pack "main" with the file "directives/E1.directive.yaml":
       """
       schema_version: '1.0'
       id: E1
@@ -72,7 +72,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: E1
       enforcement: required
       """
-    And the org pack "main" with the file "directives/X.directive.yaml":
+    And the pack "main" with the file "directives/X.directive.yaml":
       """
       schema_version: '1.0'
       id: X
@@ -80,7 +80,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: X
       enforcement: required
       """
-    And the org pack "main" with the file "presets/governing.yaml":
+    And the pack "main" with the file "presets/governing.yaml":
       """
       schema_version: '1.0'
       id: governing
@@ -122,7 +122,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     answer 200 and name the same artifact (the effective read names the pack that holds the version in force, the
     artifact link reads that pack). The activation's artifacts link is the way to the list: it is templated, takes the
     kind and the state, and answers the same list as the path it expands to. A replace (PUT) answers the same link.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -131,7 +131,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "directives/D.directive.yaml":
+    And the pack "main" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -139,7 +139,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: D
       enforcement: required
       """
-    And the org pack "main" with the file "tactics/rehearse.tactic.yaml":
+    And the pack "main" with the file "tactics/rehearse.tactic.yaml":
       """
       schema_version: '1.0'
       id: rehearse
@@ -147,7 +147,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -158,7 +158,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
           title: implement
           role: implementer
       """
-    And the org pack "main" with the file "software-dev.graph.yaml":
+    And the pack "main" with the file "software-dev.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -214,7 +214,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
   Scenario: US3 AS3 - a selected id no pack holds is absent and reported as stale
     US3 AS3, ADR-0059 D4: the document selects D, which main holds, and GHOST, which no pack holds any longer. GHOST
     is absent from the artifacts in force and is in staleIds; D is the control, present in the same answer.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -223,7 +223,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "directives/D.directive.yaml":
+    And the pack "main" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -254,7 +254,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     software-dev is selected and the enhancement of its step is in force; research is not selected, so the enhancement
     of its step, though selected, is not in force: inactive with mission_type_not_in_force. The enhancement of
     software-dev's step is the control, active in the same answer. There is no activatedKinds.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -263,7 +263,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -275,7 +275,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
           role: implementer
           prompt_path: steps/implement.prompt.md
       """
-    And the org pack "main" with the file "software-dev.graph.yaml":
+    And the pack "main" with the file "software-dev.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -291,7 +291,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
         target: action:software-dev/implement
         relation: enhances
       """
-    And the org pack "main" with the file "missions/research/research.mission-type.yaml":
+    And the pack "main" with the file "missions/research/research.mission-type.yaml":
       """
       schema_version: "1.0"
       id: research
@@ -303,7 +303,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
           role: implementer
           prompt_path: steps/gather.prompt.md
       """
-    And the org pack "main" with the file "research.graph.yaml":
+    And the pack "main" with the file "research.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -319,14 +319,14 @@ Feature: The effective reads answer what an activation puts in force, and why th
         target: action:research/gather
         relation: enhances
       """
-    And the org pack "main" with the file "missions/software-dev/steps/implement.prompt.md":
+    And the pack "main" with the file "missions/software-dev/steps/implement.prompt.md":
       """
       # Implement
 
       <!-- spdd:reasons-block:start -->
       <!-- spdd:reasons-block:end -->
       """
-    And the org pack "main" with the file "missions/software-dev/enhancements/sd-implement.step-enhancement.yaml":
+    And the pack "main" with the file "missions/software-dev/enhancements/sd-implement.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: sd-implement
@@ -334,18 +334,18 @@ Feature: The effective reads answer what an activation puts in force, and why th
         - slot: spdd:reasons-block
           path: sd-implement.prompt-fragment.md
       """
-    And the org pack "main" with the file "missions/software-dev/enhancements/sd-implement.prompt-fragment.md":
+    And the pack "main" with the file "missions/software-dev/enhancements/sd-implement.prompt-fragment.md":
       """
       Name the risk first.
       """
-    And the org pack "main" with the file "missions/research/steps/gather.prompt.md":
+    And the pack "main" with the file "missions/research/steps/gather.prompt.md":
       """
       # Gather
 
       <!-- spdd:reasons-block:start -->
       <!-- spdd:reasons-block:end -->
       """
-    And the org pack "main" with the file "missions/research/enhancements/research-gather.step-enhancement.yaml":
+    And the pack "main" with the file "missions/research/enhancements/research-gather.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: research-gather
@@ -353,7 +353,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
         - slot: spdd:reasons-block
           path: research-gather.prompt-fragment.md
       """
-    And the org pack "main" with the file "missions/research/enhancements/research-gather.prompt-fragment.md":
+    And the pack "main" with the file "missions/research/enhancements/research-gather.prompt-fragment.md":
       """
       Name the source first.
       """
@@ -379,7 +379,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     US3 AS5, FR-015: E enhances T. The activation a-1 selects both, so both are in force. The activation a-2 selects
     T alone: E is absent from the artifacts in force, inactive with not_selected, and T, the control, is in force in
     the same answer. Nothing is pulled in.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -388,7 +388,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "tactics/t.tactic.yaml":
+    And the pack "main" with the file "tactics/t.tactic.yaml":
       """
       schema_version: '1.0'
       id: t
@@ -396,7 +396,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "tactics/e.tactic.yaml":
+    And the pack "main" with the file "tactics/e.tactic.yaml":
       """
       schema_version: '1.0'
       id: e
@@ -404,7 +404,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "enhance.graph.yaml":
+    And the pack "main" with the file "enhance.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -447,7 +447,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     US3 AS6, FR-016: F overrides T and both are selected. T is absent from the artifacts in force: inactive with
     overridden, listed in the report's overridden bucket with F as the overriding artifact. F and U are the controls,
     in force in the same answer.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -456,7 +456,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "directives/T.directive.yaml":
+    And the pack "main" with the file "directives/T.directive.yaml":
       """
       schema_version: '1.0'
       id: T
@@ -464,7 +464,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: T
       enforcement: required
       """
-    And the org pack "main" with the file "directives/F.directive.yaml":
+    And the pack "main" with the file "directives/F.directive.yaml":
       """
       schema_version: '1.0'
       id: F
@@ -472,7 +472,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: F
       enforcement: required
       """
-    And the org pack "main" with the file "directives/U.directive.yaml":
+    And the pack "main" with the file "directives/U.directive.yaml":
       """
       schema_version: '1.0'
       id: U
@@ -480,7 +480,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: U
       enforcement: required
       """
-    And the org pack "main" with the file "override.graph.yaml":
+    And the pack "main" with the file "override.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -522,7 +522,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
   Scenario: A3 - in a chain F overrides E overrides T only F stays in force
     A3, R13 stratum 2: F overrides E and E overrides T, all selected. Overrides apply from the active set before any
     is removed, so both E and T leave force, hidden, and only F stays. U, which no override reaches, is the control.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -531,7 +531,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "directives/F.directive.yaml":
+    And the pack "main" with the file "directives/F.directive.yaml":
       """
       schema_version: '1.0'
       id: F
@@ -539,7 +539,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: F
       enforcement: required
       """
-    And the org pack "main" with the file "directives/E.directive.yaml":
+    And the pack "main" with the file "directives/E.directive.yaml":
       """
       schema_version: '1.0'
       id: E
@@ -547,7 +547,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: E
       enforcement: required
       """
-    And the org pack "main" with the file "directives/T.directive.yaml":
+    And the pack "main" with the file "directives/T.directive.yaml":
       """
       schema_version: '1.0'
       id: T
@@ -555,7 +555,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: T
       enforcement: required
       """
-    And the org pack "main" with the file "directives/U.directive.yaml":
+    And the pack "main" with the file "directives/U.directive.yaml":
       """
       schema_version: '1.0'
       id: U
@@ -563,7 +563,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: U
       enforcement: required
       """
-    And the org pack "main" with the file "chain.graph.yaml":
+    And the pack "main" with the file "chain.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -610,7 +610,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     satisfiedBy F, and it is not put in force and not reported as unsatisfied. F, in force, is the control in the same
     answer. A required T the document does not select is not_selected, the row that comes before overridden in E9 and in
     EffectiveArtifactReason, and carries satisfiedBy F all the same: a-2 selects F alone.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -619,7 +619,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "directives/T.directive.yaml":
+    And the pack "main" with the file "directives/T.directive.yaml":
       """
       schema_version: '1.0'
       id: T
@@ -627,7 +627,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: T
       enforcement: required
       """
-    And the org pack "main" with the file "directives/F.directive.yaml":
+    And the pack "main" with the file "directives/F.directive.yaml":
       """
       schema_version: '1.0'
       id: F
@@ -635,7 +635,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: F
       enforcement: required
       """
-    And the org pack "main" with the file "presets/governing.yaml":
+    And the pack "main" with the file "presets/governing.yaml":
       """
       schema_version: '1.0'
       id: governing
@@ -644,7 +644,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
         - id: T
           must_have: true
       """
-    And the org pack "main" with the file "override.graph.yaml":
+    And the pack "main" with the file "override.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -707,7 +707,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     An enhancement never satisfies a requirement, so T is put in force with reason required and its deny entry is in
     denyNotApplied. E, whose target T is now in force, is in force as well: the control that the enhancer works only
     beside its target.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -716,7 +716,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "directives/T.directive.yaml":
+    And the pack "main" with the file "directives/T.directive.yaml":
       """
       schema_version: '1.0'
       id: T
@@ -724,7 +724,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: T
       enforcement: required
       """
-    And the org pack "main" with the file "directives/E.directive.yaml":
+    And the pack "main" with the file "directives/E.directive.yaml":
       """
       schema_version: '1.0'
       id: E
@@ -732,7 +732,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: E
       enforcement: advisory
       """
-    And the org pack "main" with the file "presets/governing.yaml":
+    And the pack "main" with the file "presets/governing.yaml":
       """
       schema_version: '1.0'
       id: governing
@@ -741,7 +741,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
         - id: T
           must_have: true
       """
-    And the org pack "main" with the file "enhance.graph.yaml":
+    And the pack "main" with the file "enhance.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -775,7 +775,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     R11, operator ruling Q8: E enhances T, T is not selected, so E, though selected, is inactive with
     enhanced_target_not_in_force and is in enhancedTargetNotInForce with its target. E2 enhances T2, which is
     selected: the control, in force in the same answer.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -784,7 +784,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "directives/T.directive.yaml":
+    And the pack "main" with the file "directives/T.directive.yaml":
       """
       schema_version: '1.0'
       id: T
@@ -792,7 +792,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: T
       enforcement: required
       """
-    And the org pack "main" with the file "directives/T2.directive.yaml":
+    And the pack "main" with the file "directives/T2.directive.yaml":
       """
       schema_version: '1.0'
       id: T2
@@ -800,7 +800,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: T2
       enforcement: required
       """
-    And the org pack "main" with the file "directives/E.directive.yaml":
+    And the pack "main" with the file "directives/E.directive.yaml":
       """
       schema_version: '1.0'
       id: E
@@ -808,7 +808,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: E
       enforcement: advisory
       """
-    And the org pack "main" with the file "directives/E2.directive.yaml":
+    And the pack "main" with the file "directives/E2.directive.yaml":
       """
       schema_version: '1.0'
       id: E2
@@ -816,7 +816,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: E2
       enforcement: advisory
       """
-    And the org pack "main" with the file "enhance.graph.yaml":
+    And the pack "main" with the file "enhance.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -863,7 +863,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     R11, operator ruling Q6: T is locked, E overrides T and is selected. The override is not applied: T stays in force
     with reason locked, E is in force too, and the pair is in overrideNotApplied. The control is the same override of
     an open T2 by E2, which is applied: T2 is hidden and in overridden.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -873,13 +873,13 @@ Feature: The effective reads answer what an activation puts in force, and why th
       pack_level: org
       mutability_policy: policy.yaml
       """
-    And the org pack "main" with the file "policy.yaml":
+    And the pack "main" with the file "policy.yaml":
       """
       schema_version: 1
       artifacts:
         directive:T: locked
       """
-    And the org pack "main" with the file "directives/T.directive.yaml":
+    And the pack "main" with the file "directives/T.directive.yaml":
       """
       schema_version: '1.0'
       id: T
@@ -887,7 +887,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: T
       enforcement: required
       """
-    And the org pack "main" with the file "directives/E.directive.yaml":
+    And the pack "main" with the file "directives/E.directive.yaml":
       """
       schema_version: '1.0'
       id: E
@@ -895,7 +895,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: E
       enforcement: required
       """
-    And the org pack "main" with the file "directives/T2.directive.yaml":
+    And the pack "main" with the file "directives/T2.directive.yaml":
       """
       schema_version: '1.0'
       id: T2
@@ -903,7 +903,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: T2
       enforcement: required
       """
-    And the org pack "main" with the file "directives/E2.directive.yaml":
+    And the pack "main" with the file "directives/E2.directive.yaml":
       """
       schema_version: '1.0'
       id: E2
@@ -911,7 +911,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: E2
       enforcement: required
       """
-    And the org pack "main" with the file "override.graph.yaml":
+    And the pack "main" with the file "override.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -957,7 +957,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     to stand on and a ring cannot hold itself up: both are inactive with enhanced_target_not_in_force. E3 enhances T,
     which is selected: the control, in force in the same answer. A registration refuses the ring (enhances_cycle), so
     the pack files are written past the API.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -966,7 +966,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "tactics/e1.tactic.yaml":
+    And the pack "main" with the file "tactics/e1.tactic.yaml":
       """
       schema_version: '1.0'
       id: e1
@@ -974,7 +974,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "tactics/e2.tactic.yaml":
+    And the pack "main" with the file "tactics/e2.tactic.yaml":
       """
       schema_version: '1.0'
       id: e2
@@ -982,7 +982,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "tactics/e3.tactic.yaml":
+    And the pack "main" with the file "tactics/e3.tactic.yaml":
       """
       schema_version: '1.0'
       id: e3
@@ -990,7 +990,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "tactics/t.tactic.yaml":
+    And the pack "main" with the file "tactics/t.tactic.yaml":
       """
       schema_version: '1.0'
       id: t
@@ -998,7 +998,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "ring.graph.yaml":
+    And the pack "main" with the file "ring.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1047,7 +1047,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     type is. research is denied and the enhancement of its step is selected, so the enhancement is inactive with
     mission_type_not_in_force and is in missionTypeNotInForce. The enhancement of software-dev's step, which is selected,
     is the control, in force in the same answer.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -1056,7 +1056,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -1068,7 +1068,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
           role: implementer
           prompt_path: steps/implement.prompt.md
       """
-    And the org pack "main" with the file "software-dev.graph.yaml":
+    And the pack "main" with the file "software-dev.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1084,7 +1084,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
         target: action:software-dev/implement
         relation: enhances
       """
-    And the org pack "main" with the file "missions/research/research.mission-type.yaml":
+    And the pack "main" with the file "missions/research/research.mission-type.yaml":
       """
       schema_version: "1.0"
       id: research
@@ -1096,7 +1096,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
           role: implementer
           prompt_path: steps/gather.prompt.md
       """
-    And the org pack "main" with the file "research.graph.yaml":
+    And the pack "main" with the file "research.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1112,14 +1112,14 @@ Feature: The effective reads answer what an activation puts in force, and why th
         target: action:research/gather
         relation: enhances
       """
-    And the org pack "main" with the file "missions/software-dev/steps/implement.prompt.md":
+    And the pack "main" with the file "missions/software-dev/steps/implement.prompt.md":
       """
       # Implement
 
       <!-- spdd:reasons-block:start -->
       <!-- spdd:reasons-block:end -->
       """
-    And the org pack "main" with the file "missions/software-dev/enhancements/sd-implement.step-enhancement.yaml":
+    And the pack "main" with the file "missions/software-dev/enhancements/sd-implement.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: sd-implement
@@ -1127,18 +1127,18 @@ Feature: The effective reads answer what an activation puts in force, and why th
         - slot: spdd:reasons-block
           path: sd-implement.prompt-fragment.md
       """
-    And the org pack "main" with the file "missions/software-dev/enhancements/sd-implement.prompt-fragment.md":
+    And the pack "main" with the file "missions/software-dev/enhancements/sd-implement.prompt-fragment.md":
       """
       Name the risk first.
       """
-    And the org pack "main" with the file "missions/research/steps/gather.prompt.md":
+    And the pack "main" with the file "missions/research/steps/gather.prompt.md":
       """
       # Gather
 
       <!-- spdd:reasons-block:start -->
       <!-- spdd:reasons-block:end -->
       """
-    And the org pack "main" with the file "missions/research/enhancements/research-gather.step-enhancement.yaml":
+    And the pack "main" with the file "missions/research/enhancements/research-gather.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: research-gather
@@ -1146,7 +1146,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
         - slot: spdd:reasons-block
           path: research-gather.prompt-fragment.md
       """
-    And the org pack "main" with the file "missions/research/enhancements/research-gather.prompt-fragment.md":
+    And the pack "main" with the file "missions/research/enhancements/research-gather.prompt-fragment.md":
       """
       Name the source first.
       """
@@ -1180,7 +1180,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     mission_type_not_in_force, with
     required true) and is in requiredNotInForce. D, required and unbound, is the control: in force with reason
     required in the same answer.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -1189,7 +1189,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "missions/research/research.mission-type.yaml":
+    And the pack "main" with the file "missions/research/research.mission-type.yaml":
       """
       schema_version: "1.0"
       id: research
@@ -1201,7 +1201,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
           role: implementer
           prompt_path: steps/gather.prompt.md
       """
-    And the org pack "main" with the file "research.graph.yaml":
+    And the pack "main" with the file "research.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1217,14 +1217,14 @@ Feature: The effective reads answer what an activation puts in force, and why th
         target: action:research/gather
         relation: enhances
       """
-    And the org pack "main" with the file "missions/research/steps/gather.prompt.md":
+    And the pack "main" with the file "missions/research/steps/gather.prompt.md":
       """
       # Gather
 
       <!-- spdd:reasons-block:start -->
       <!-- spdd:reasons-block:end -->
       """
-    And the org pack "main" with the file "missions/research/enhancements/research-gather.step-enhancement.yaml":
+    And the pack "main" with the file "missions/research/enhancements/research-gather.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: research-gather
@@ -1232,11 +1232,11 @@ Feature: The effective reads answer what an activation puts in force, and why th
         - slot: spdd:reasons-block
           path: research-gather.prompt-fragment.md
       """
-    And the org pack "main" with the file "missions/research/enhancements/research-gather.prompt-fragment.md":
+    And the pack "main" with the file "missions/research/enhancements/research-gather.prompt-fragment.md":
       """
       Name the source first.
       """
-    And the org pack "main" with the file "directives/D.directive.yaml":
+    And the pack "main" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -1244,7 +1244,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: D
       enforcement: required
       """
-    And the org pack "main" with the file "presets/governing.yaml":
+    And the pack "main" with the file "presets/governing.yaml":
       """
       schema_version: '1.0'
       id: governing
@@ -1287,7 +1287,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     Decision DM-01M6R4W3ZMSESETMQ0ZQTCZCFJ, A9: the governing preset requires the directive RE, which enhances T, and T is
     not selected. The enhancer rule wins over the requirement: RE is inactive with enhanced_target_not_in_force and
     required true, and is in requiredNotInForce. The required directive D is the control, in force in the same answer.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -1296,7 +1296,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "directives/T.directive.yaml":
+    And the pack "main" with the file "directives/T.directive.yaml":
       """
       schema_version: '1.0'
       id: T
@@ -1304,7 +1304,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: T
       enforcement: required
       """
-    And the org pack "main" with the file "directives/D.directive.yaml":
+    And the pack "main" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -1312,7 +1312,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: D
       enforcement: required
       """
-    And the org pack "main" with the file "directives/RE.directive.yaml":
+    And the pack "main" with the file "directives/RE.directive.yaml":
       """
       schema_version: '1.0'
       id: RE
@@ -1320,7 +1320,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: RE
       enforcement: advisory
       """
-    And the org pack "main" with the file "enhance.graph.yaml":
+    And the pack "main" with the file "enhance.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1330,7 +1330,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
         target: directive:T
         relation: enhances
       """
-    And the org pack "main" with the file "presets/governing.yaml":
+    And the pack "main" with the file "presets/governing.yaml":
       """
       schema_version: '1.0'
       id: governing
@@ -1373,7 +1373,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     does not make E excluded. E enhances T, which is not selected, so E is inactive with enhanced_target_not_in_force; it
     is in enhancedTargetNotInForce with its target, it is not in skippedDeactivated, and summary.excluded does not count
     it. E2 enhances T2, which is selected: the control, in force in the same answer.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -1382,7 +1382,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "directives/T.directive.yaml":
+    And the pack "main" with the file "directives/T.directive.yaml":
       """
       schema_version: '1.0'
       id: T
@@ -1390,7 +1390,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: T
       enforcement: required
       """
-    And the org pack "main" with the file "directives/T2.directive.yaml":
+    And the pack "main" with the file "directives/T2.directive.yaml":
       """
       schema_version: '1.0'
       id: T2
@@ -1398,7 +1398,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: T2
       enforcement: required
       """
-    And the org pack "main" with the file "directives/E.directive.yaml":
+    And the pack "main" with the file "directives/E.directive.yaml":
       """
       schema_version: '1.0'
       id: E
@@ -1406,7 +1406,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: E
       enforcement: advisory
       """
-    And the org pack "main" with the file "directives/E2.directive.yaml":
+    And the pack "main" with the file "directives/E2.directive.yaml":
       """
       schema_version: '1.0'
       id: E2
@@ -1414,7 +1414,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: E2
       enforcement: advisory
       """
-    And the org pack "main" with the file "enhance.graph.yaml":
+    And the pack "main" with the file "enhance.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1458,7 +1458,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     selected, and the document selects RE. The enhancer rule wins over the requirement and over the selection: RE is
     inactive with enhanced_target_not_in_force and is in requiredNotInForce, and not in enhancedTargetNotInForce as well,
     so summary.skipped counts it once. The required directive D is the control, in force in the same answer.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -1467,7 +1467,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "directives/T.directive.yaml":
+    And the pack "main" with the file "directives/T.directive.yaml":
       """
       schema_version: '1.0'
       id: T
@@ -1475,7 +1475,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: T
       enforcement: required
       """
-    And the org pack "main" with the file "directives/D.directive.yaml":
+    And the pack "main" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -1483,7 +1483,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: D
       enforcement: required
       """
-    And the org pack "main" with the file "directives/RE.directive.yaml":
+    And the pack "main" with the file "directives/RE.directive.yaml":
       """
       schema_version: '1.0'
       id: RE
@@ -1491,7 +1491,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: RE
       enforcement: advisory
       """
-    And the org pack "main" with the file "enhance.graph.yaml":
+    And the pack "main" with the file "enhance.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1501,7 +1501,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
         target: directive:T
         relation: enhances
       """
-    And the org pack "main" with the file "presets/governing.yaml":
+    And the pack "main" with the file "presets/governing.yaml":
       """
       schema_version: '1.0'
       id: governing
@@ -1541,7 +1541,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     B1, FR-026: the document pins main at 9.9.9, which main does not hold, and other at 1.0.0, which it does. A read
     reports the unheld pin (a write would drop it): pinNotHeld holds main's pin alone. The directive OD of other is the
     control, in force in the same answer. The document is stored past the API, which would drop the pin.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -1550,7 +1550,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "directives/D.directive.yaml":
+    And the pack "main" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -1558,7 +1558,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: D
       enforcement: required
       """
-    And the org pack "other" with the file "pack.yaml":
+    And the pack "other" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
@@ -1567,7 +1567,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       name: other-pack
       pack_level: org
       """
-    And the org pack "other" with the file "directives/OD.directive.yaml":
+    And the pack "other" with the file "directives/OD.directive.yaml":
       """
       schema_version: '1.0'
       id: OD
@@ -1595,7 +1595,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     A10, FR-028: the governing preset names D, which main holds, and GONE, which no pack holds. GONE is not on the
     floor and is in requiredNotHeld; D is the control, required and in force in the same answer. The same case, with a
     preset of a second pack, is in activation-ruling-changes.feature.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -1604,7 +1604,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "directives/D.directive.yaml":
+    And the pack "main" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -1612,7 +1612,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: D
       enforcement: required
       """
-    And the org pack "main" with the file "presets/governing.yaml":
+    And the pack "main" with the file "presets/governing.yaml":
       """
       schema_version: '1.0'
       id: governing
@@ -1645,7 +1645,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     #408 ruling 3, FR-013: D suggests S, with a when and a reason, and the document selects D alone. S is reached only
     through the suggests edge, so it is listed as a suggestion carrying the edge's when and reason (not as in force).
     R, which D requires and which is selected, is the control: a plain entry, with no suggestion member.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -1654,7 +1654,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "directives/D.directive.yaml":
+    And the pack "main" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -1662,7 +1662,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: D
       enforcement: required
       """
-    And the org pack "main" with the file "directives/R.directive.yaml":
+    And the pack "main" with the file "directives/R.directive.yaml":
       """
       schema_version: '1.0'
       id: R
@@ -1670,7 +1670,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: R
       enforcement: required
       """
-    And the org pack "main" with the file "directives/S.directive.yaml":
+    And the pack "main" with the file "directives/S.directive.yaml":
       """
       schema_version: '1.0'
       id: S
@@ -1678,7 +1678,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: S
       enforcement: required
       """
-    And the org pack "main" with the file "edges.graph.yaml":
+    And the pack "main" with the file "edges.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1719,7 +1719,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     then a cascading deactivate of T remove T and what its walk reached unless something else active keeps it. Prior
     selections are not remembered, so Y is no longer selected (inactive, not_selected); Z, which the walk never
     reached, is the control, still in force in the same answer.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -1728,7 +1728,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "directives/T.directive.yaml":
+    And the pack "main" with the file "directives/T.directive.yaml":
       """
       schema_version: '1.0'
       id: T
@@ -1736,7 +1736,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: T
       enforcement: required
       """
-    And the org pack "main" with the file "directives/Y.directive.yaml":
+    And the pack "main" with the file "directives/Y.directive.yaml":
       """
       schema_version: '1.0'
       id: Y
@@ -1744,7 +1744,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: Y
       enforcement: required
       """
-    And the org pack "main" with the file "directives/Z.directive.yaml":
+    And the pack "main" with the file "directives/Z.directive.yaml":
       """
       schema_version: '1.0'
       id: Z
@@ -1752,7 +1752,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: Z
       enforcement: required
       """
-    And the org pack "main" with the file "requires.graph.yaml":
+    And the pack "main" with the file "requires.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1796,7 +1796,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     artifact (LKO of LK), an enhancer without a target (ENH), a pin and a must-have item no pack holds, and a required
     enhancer that cannot stand in force (RENH). Each is in exactly its bucket. The controls are in the same answer: the
     artifacts that are in force (D1 required, LK locked, LKO and OVR selected) are listed once as active.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -1806,13 +1806,13 @@ Feature: The effective reads answer what an activation puts in force, and why th
       pack_level: org
       mutability_policy: policy.yaml
       """
-    And the org pack "main" with the file "policy.yaml":
+    And the pack "main" with the file "policy.yaml":
       """
       schema_version: 1
       artifacts:
         directive:LK: locked
       """
-    And the org pack "main" with the file "directives/D1.directive.yaml":
+    And the pack "main" with the file "directives/D1.directive.yaml":
       """
       schema_version: '1.0'
       id: D1
@@ -1820,7 +1820,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: D1
       enforcement: required
       """
-    And the org pack "main" with the file "directives/OV.directive.yaml":
+    And the pack "main" with the file "directives/OV.directive.yaml":
       """
       schema_version: '1.0'
       id: OV
@@ -1828,7 +1828,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: OV
       enforcement: required
       """
-    And the org pack "main" with the file "directives/OVR.directive.yaml":
+    And the pack "main" with the file "directives/OVR.directive.yaml":
       """
       schema_version: '1.0'
       id: OVR
@@ -1836,7 +1836,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: OVR
       enforcement: required
       """
-    And the org pack "main" with the file "directives/LK.directive.yaml":
+    And the pack "main" with the file "directives/LK.directive.yaml":
       """
       schema_version: '1.0'
       id: LK
@@ -1844,7 +1844,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: LK
       enforcement: required
       """
-    And the org pack "main" with the file "directives/LKO.directive.yaml":
+    And the pack "main" with the file "directives/LKO.directive.yaml":
       """
       schema_version: '1.0'
       id: LKO
@@ -1852,7 +1852,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: LKO
       enforcement: required
       """
-    And the org pack "main" with the file "directives/TG.directive.yaml":
+    And the pack "main" with the file "directives/TG.directive.yaml":
       """
       schema_version: '1.0'
       id: TG
@@ -1860,7 +1860,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: TG
       enforcement: required
       """
-    And the org pack "main" with the file "directives/ENH.directive.yaml":
+    And the pack "main" with the file "directives/ENH.directive.yaml":
       """
       schema_version: '1.0'
       id: ENH
@@ -1868,7 +1868,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: ENH
       enforcement: advisory
       """
-    And the org pack "main" with the file "directives/RENH.directive.yaml":
+    And the pack "main" with the file "directives/RENH.directive.yaml":
       """
       schema_version: '1.0'
       id: RENH
@@ -1876,7 +1876,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: RENH
       enforcement: advisory
       """
-    And the org pack "main" with the file "missions/research/research.mission-type.yaml":
+    And the pack "main" with the file "missions/research/research.mission-type.yaml":
       """
       schema_version: "1.0"
       id: research
@@ -1888,14 +1888,14 @@ Feature: The effective reads answer what an activation puts in force, and why th
           role: implementer
           prompt_path: steps/gather.prompt.md
       """
-    And the org pack "main" with the file "missions/research/steps/gather.prompt.md":
+    And the pack "main" with the file "missions/research/steps/gather.prompt.md":
       """
       # Gather
 
       <!-- spdd:reasons-block:start -->
       <!-- spdd:reasons-block:end -->
       """
-    And the org pack "main" with the file "missions/research/enhancements/research-gather.step-enhancement.yaml":
+    And the pack "main" with the file "missions/research/enhancements/research-gather.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: research-gather
@@ -1903,11 +1903,11 @@ Feature: The effective reads answer what an activation puts in force, and why th
         - slot: spdd:reasons-block
           path: research-gather.prompt-fragment.md
       """
-    And the org pack "main" with the file "missions/research/enhancements/research-gather.prompt-fragment.md":
+    And the pack "main" with the file "missions/research/enhancements/research-gather.prompt-fragment.md":
       """
       Name the source first.
       """
-    And the org pack "main" with the file "all.graph.yaml":
+    And the pack "main" with the file "all.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1935,7 +1935,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
         target: directive:TG
         relation: enhances
       """
-    And the org pack "main" with the file "presets/governing.yaml":
+    And the pack "main" with the file "presets/governing.yaml":
       """
       schema_version: '1.0'
       id: governing
@@ -2002,7 +2002,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
   Scenario: US4 AS2 - an unknown activation is 404 activation_not_found on both reads
     US4 AS2, FR-021: neither read answers an activation the service does not hold. The activation a-1, which it holds,
     is the control: both reads answer 200 with its directive in the same scenario.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -2011,7 +2011,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "directives/D.directive.yaml":
+    And the pack "main" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -2043,7 +2043,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     FR-013, plan IC-09: three directives, a page of two. The first page holds A and B and the second holds C, in
     (kind, id) order, and summary counts the whole set on both pages (three in force). The control is that the two
     pages together hold each artifact exactly once.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -2052,7 +2052,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "directives/A.directive.yaml":
+    And the pack "main" with the file "directives/A.directive.yaml":
       """
       schema_version: '1.0'
       id: A
@@ -2060,7 +2060,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: A
       enforcement: required
       """
-    And the org pack "main" with the file "directives/B.directive.yaml":
+    And the pack "main" with the file "directives/B.directive.yaml":
       """
       schema_version: '1.0'
       id: B
@@ -2068,7 +2068,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: B
       enforcement: required
       """
-    And the org pack "main" with the file "directives/C.directive.yaml":
+    And the pack "main" with the file "directives/C.directive.yaml":
       """
       schema_version: '1.0'
       id: C
@@ -2102,7 +2102,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     Plan IC-09, research R5: the cursor binds the tag of the set it pages. After the document changes (the revision, so
     the tag, changes) the old cursor is 400 without a code. The control is the same read without a cursor, which answers
     200 with the new set, and the cursor it carries, which pages on and answers 200.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -2111,7 +2111,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "directives/A.directive.yaml":
+    And the pack "main" with the file "directives/A.directive.yaml":
       """
       schema_version: '1.0'
       id: A
@@ -2119,7 +2119,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: A
       enforcement: required
       """
-    And the org pack "main" with the file "directives/B.directive.yaml":
+    And the pack "main" with the file "directives/B.directive.yaml":
       """
       schema_version: '1.0'
       id: B
@@ -2127,7 +2127,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: B
       enforcement: required
       """
-    And the org pack "main" with the file "directives/C.directive.yaml":
+    And the pack "main" with the file "directives/C.directive.yaml":
       """
       schema_version: '1.0'
       id: C
@@ -2174,7 +2174,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     the active list, replayed against the inactive list of the same, unchanged document, is 400. The control is the same
     cursor on the active list it came from, which pages on and answers 200 with the last active artifact, and the inactive
     list without a cursor, which answers 200 with the artifact that is not selected.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -2183,7 +2183,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "directives/A.directive.yaml":
+    And the pack "main" with the file "directives/A.directive.yaml":
       """
       schema_version: '1.0'
       id: A
@@ -2191,7 +2191,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: A
       enforcement: required
       """
-    And the org pack "main" with the file "directives/B.directive.yaml":
+    And the pack "main" with the file "directives/B.directive.yaml":
       """
       schema_version: '1.0'
       id: B
@@ -2199,7 +2199,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: B
       enforcement: required
       """
-    And the org pack "main" with the file "directives/C.directive.yaml":
+    And the pack "main" with the file "directives/C.directive.yaml":
       """
       schema_version: '1.0'
       id: C
@@ -2207,7 +2207,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: C
       enforcement: required
       """
-    And the org pack "main" with the file "directives/D.directive.yaml":
+    And the pack "main" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -2481,7 +2481,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     page (directives in force, pageSize 1) matches its own request (304, the control) and no other: another state, another
     kind and the next page (a cursor) each answer 200 with their own non-empty list and a tag that differs. The activation
     selects the directives A and B and the tactic T, and C is not selected.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -2490,7 +2490,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "directives/A.directive.yaml":
+    And the pack "main" with the file "directives/A.directive.yaml":
       """
       schema_version: '1.0'
       id: A
@@ -2498,7 +2498,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: A
       enforcement: required
       """
-    And the org pack "main" with the file "directives/B.directive.yaml":
+    And the pack "main" with the file "directives/B.directive.yaml":
       """
       schema_version: '1.0'
       id: B
@@ -2506,7 +2506,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: B
       enforcement: required
       """
-    And the org pack "main" with the file "directives/C.directive.yaml":
+    And the pack "main" with the file "directives/C.directive.yaml":
       """
       schema_version: '1.0'
       id: C
@@ -2514,7 +2514,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: C
       enforcement: required
       """
-    And the org pack "main" with the file "tactics/t.tactic.yaml":
+    And the pack "main" with the file "tactics/t.tactic.yaml":
       """
       schema_version: '1.0'
       id: t
@@ -2875,7 +2875,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     succeeded registration lists a-1 in notices.activationsAffected. a-2, rooted at core alone, is the control: its closure
     does not hold house, so it is not listed, though A is in force there too.
     Given registration is switched on
-    And the built-in pack "core" with the file "pack.yaml":
+    And the pack "core" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -2884,7 +2884,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       name: core-pack
       pack_level: built-in
       """
-    And the built-in pack "core" with the file "directives/A.directive.yaml":
+    And the pack "core" with the file "directives/A.directive.yaml":
       """
       schema_version: '1.0'
       id: A
@@ -2960,7 +2960,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     US3 AS7, FR-042, A7 Q4: a stored version 1 document is read as its version 2 upgrade and a read writes nothing. A
     write stores version 2 and the tag changes (the old tag is 200 with a new ETag); further reads then keep the new tag
     (a 304, the control that it changed once and is stable). The stored file keeps schemaVersion 1 until the write.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -2969,7 +2969,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "directives/D.directive.yaml":
+    And the pack "main" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -2977,7 +2977,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: D
       enforcement: required
       """
-    And the org pack "main" with the file "directives/D2.directive.yaml":
+    And the pack "main" with the file "directives/D2.directive.yaml":
       """
       schema_version: '1.0'
       id: D2
@@ -3021,7 +3021,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     put it in force. Selecting E2, whose target T2 is selected and so in force, is the control: 200 with E2 applied and
     no warning, in the same scenario. (An enhancer is in force only with a target in force, Q8: a target that is merely
     not denied is not enough.)
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -3030,7 +3030,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "tactics/t.tactic.yaml":
+    And the pack "main" with the file "tactics/t.tactic.yaml":
       """
       schema_version: '1.0'
       id: t
@@ -3038,7 +3038,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "tactics/e.tactic.yaml":
+    And the pack "main" with the file "tactics/e.tactic.yaml":
       """
       schema_version: '1.0'
       id: e
@@ -3046,7 +3046,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "tactics/t2.tactic.yaml":
+    And the pack "main" with the file "tactics/t2.tactic.yaml":
       """
       schema_version: '1.0'
       id: t2
@@ -3054,7 +3054,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "tactics/e2.tactic.yaml":
+    And the pack "main" with the file "tactics/e2.tactic.yaml":
       """
       schema_version: '1.0'
       id: e2
@@ -3062,7 +3062,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "directives/D.directive.yaml":
+    And the pack "main" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -3070,7 +3070,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: D
       enforcement: required
       """
-    And the org pack "main" with the file "directives/X.directive.yaml":
+    And the pack "main" with the file "directives/X.directive.yaml":
       """
       schema_version: '1.0'
       id: X
@@ -3078,7 +3078,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: X
       enforcement: required
       """
-    And the org pack "main" with the file "directives/F.directive.yaml":
+    And the pack "main" with the file "directives/F.directive.yaml":
       """
       schema_version: '1.0'
       id: F
@@ -3086,7 +3086,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: F
       enforcement: required
       """
-    And the org pack "main" with the file "directives/U.directive.yaml":
+    And the pack "main" with the file "directives/U.directive.yaml":
       """
       schema_version: '1.0'
       id: U
@@ -3094,7 +3094,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: U
       enforcement: required
       """
-    And the org pack "main" with the file "edges.graph.yaml":
+    And the pack "main" with the file "edges.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -3110,7 +3110,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
         target: directive:U
         relation: overrides
       """
-    And the org pack "main" with the file "presets/governing.yaml":
+    And the pack "main" with the file "presets/governing.yaml":
       """
       schema_version: '1.0'
       id: governing
@@ -3150,7 +3150,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
   Scenario: B6/B7 - a select of an artifact an active override hides is 200 with the warning overridden
     IC-17, FR-032: F is selected and overrides U, so selecting U is accepted and the answer warns overridden. Selecting X,
     which nothing overrides, is the control: 200 with X applied and no warning.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -3159,7 +3159,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "tactics/t.tactic.yaml":
+    And the pack "main" with the file "tactics/t.tactic.yaml":
       """
       schema_version: '1.0'
       id: t
@@ -3167,7 +3167,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "tactics/e.tactic.yaml":
+    And the pack "main" with the file "tactics/e.tactic.yaml":
       """
       schema_version: '1.0'
       id: e
@@ -3175,7 +3175,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "tactics/t2.tactic.yaml":
+    And the pack "main" with the file "tactics/t2.tactic.yaml":
       """
       schema_version: '1.0'
       id: t2
@@ -3183,7 +3183,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "tactics/e2.tactic.yaml":
+    And the pack "main" with the file "tactics/e2.tactic.yaml":
       """
       schema_version: '1.0'
       id: e2
@@ -3191,7 +3191,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "directives/D.directive.yaml":
+    And the pack "main" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -3199,7 +3199,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: D
       enforcement: required
       """
-    And the org pack "main" with the file "directives/X.directive.yaml":
+    And the pack "main" with the file "directives/X.directive.yaml":
       """
       schema_version: '1.0'
       id: X
@@ -3207,7 +3207,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: X
       enforcement: required
       """
-    And the org pack "main" with the file "directives/F.directive.yaml":
+    And the pack "main" with the file "directives/F.directive.yaml":
       """
       schema_version: '1.0'
       id: F
@@ -3215,7 +3215,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: F
       enforcement: required
       """
-    And the org pack "main" with the file "directives/U.directive.yaml":
+    And the pack "main" with the file "directives/U.directive.yaml":
       """
       schema_version: '1.0'
       id: U
@@ -3223,7 +3223,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: U
       enforcement: required
       """
-    And the org pack "main" with the file "edges.graph.yaml":
+    And the pack "main" with the file "edges.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -3239,7 +3239,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
         target: directive:U
         relation: overrides
       """
-    And the org pack "main" with the file "presets/governing.yaml":
+    And the pack "main" with the file "presets/governing.yaml":
       """
       schema_version: '1.0'
       id: governing
@@ -3279,7 +3279,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     IC-17, FR-027, B4: the governing preset requires D, and the stored document denies D (a pack change after the write
     would leave it so) and X. D's deny entry is not applied, so the activation lists directive:D in denyNotApplied. X is
     the control: its deny entry is applied, so it is not listed, and the document in config still carries both.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -3288,7 +3288,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "tactics/t.tactic.yaml":
+    And the pack "main" with the file "tactics/t.tactic.yaml":
       """
       schema_version: '1.0'
       id: t
@@ -3296,7 +3296,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "tactics/e.tactic.yaml":
+    And the pack "main" with the file "tactics/e.tactic.yaml":
       """
       schema_version: '1.0'
       id: e
@@ -3304,7 +3304,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "tactics/t2.tactic.yaml":
+    And the pack "main" with the file "tactics/t2.tactic.yaml":
       """
       schema_version: '1.0'
       id: t2
@@ -3312,7 +3312,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "tactics/e2.tactic.yaml":
+    And the pack "main" with the file "tactics/e2.tactic.yaml":
       """
       schema_version: '1.0'
       id: e2
@@ -3320,7 +3320,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "directives/D.directive.yaml":
+    And the pack "main" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -3328,7 +3328,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: D
       enforcement: required
       """
-    And the org pack "main" with the file "directives/X.directive.yaml":
+    And the pack "main" with the file "directives/X.directive.yaml":
       """
       schema_version: '1.0'
       id: X
@@ -3336,7 +3336,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: X
       enforcement: required
       """
-    And the org pack "main" with the file "directives/F.directive.yaml":
+    And the pack "main" with the file "directives/F.directive.yaml":
       """
       schema_version: '1.0'
       id: F
@@ -3344,7 +3344,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: F
       enforcement: required
       """
-    And the org pack "main" with the file "directives/U.directive.yaml":
+    And the pack "main" with the file "directives/U.directive.yaml":
       """
       schema_version: '1.0'
       id: U
@@ -3352,7 +3352,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
       intent: U
       enforcement: required
       """
-    And the org pack "main" with the file "edges.graph.yaml":
+    And the pack "main" with the file "edges.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -3368,7 +3368,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
         target: directive:U
         relation: overrides
       """
-    And the org pack "main" with the file "presets/governing.yaml":
+    And the pack "main" with the file "presets/governing.yaml":
       """
       schema_version: '1.0'
       id: governing
@@ -3395,7 +3395,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
 
   Scenario Outline: A filter or cursor the effective list cannot read is a 400 Problem without a code that says why (<query>)
     #411: the detail names the parameter, the value it carried and what it accepts.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R

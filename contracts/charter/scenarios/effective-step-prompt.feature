@@ -32,7 +32,7 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
   # fill plan's spdd:reasons-block: spdd-plan and risk-notes. The pack other is configured and outside every activation's
   # closure. a-1 selects software-dev and spdd-plan; a-2 selects software-dev, research and both enhancements.
   Background:
-    Given the org pack "base" with the file "pack.yaml":
+    Given the pack "base" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M774HB00000000000000BASE
@@ -41,7 +41,7 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
       name: base
       pack_level: org
       """
-    And the org pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -60,7 +60,7 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
           title: Review
           role: reviewer
       """
-    And the org pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
@@ -72,13 +72,13 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
       <!-- team:checklist:start -->
       <!-- team:checklist:end -->
       """
-    And the org pack "base" with the file "missions/software-dev/steps/implement.prompt.md":
+    And the pack "base" with the file "missions/software-dev/steps/implement.prompt.md":
       """
       # Implement
 
       Write the code.
       """
-    And the org pack "base" with the file "missions/research/research.mission-type.yaml":
+    And the pack "base" with the file "missions/research/research.mission-type.yaml":
       """
       schema_version: "1.0"
       id: research
@@ -90,13 +90,13 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
           role: researcher
           prompt_path: steps/gather.prompt.md
       """
-    And the org pack "base" with the file "missions/research/steps/gather.prompt.md":
+    And the pack "base" with the file "missions/research/steps/gather.prompt.md":
       """
       # Gather
 
       Gather the sources.
       """
-    And the org pack "base" with the file "mission_type.graph.yaml":
+    And the pack "base" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -127,7 +127,7 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
         target: action:software-dev/review
         relation: requires
       """
-    And the org pack "base" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
+    And the pack "base" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: spdd-plan
@@ -135,11 +135,11 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
         - slot: spdd:reasons-block
           path: spdd-plan.prompt-fragment.md
       """
-    And the org pack "base" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
+    And the pack "base" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
       """
       Fill the REASONS canvas before the concern map.
       """
-    And the org pack "base" with the file "missions/software-dev/enhancements/risk-notes.step-enhancement.yaml":
+    And the pack "base" with the file "missions/software-dev/enhancements/risk-notes.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: risk-notes
@@ -147,11 +147,11 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
         - slot: spdd:reasons-block
           path: risk-notes.prompt-fragment.md
       """
-    And the org pack "base" with the file "missions/software-dev/enhancements/risk-notes.prompt-fragment.md":
+    And the pack "base" with the file "missions/software-dev/enhancements/risk-notes.prompt-fragment.md":
       """
       List each risk with the step that retires it.
       """
-    And the org pack "base" with the file "enhancements.graph.yaml":
+    And the pack "base" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -164,7 +164,7 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
         target: action:software-dev/plan
         relation: enhances
       """
-    And the org pack "other" with the file "pack.yaml":
+    And the pack "other" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M774HB00000000000000THER
@@ -173,7 +173,7 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
       name: other
       pack_level: org
       """
-    And the org pack "other" with the file "directives/X.directive.yaml":
+    And the pack "other" with the file "directives/X.directive.yaml":
       """
       schema_version: '1.0'
       id: X
@@ -221,7 +221,7 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
     per pack. The two org packs' configured ids sort opposite to their names (zz-org-arch is architecture-notes, aa-spdd
     is spdd), the built-in enhancement's id sorts after every other, and the project's before every other. Ordered by
     id, by packId or by name alone, the four come out otherwise.
-    Given the built-in pack "built-in" with the file "pack.yaml":
+    Given the pack "built-in" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M774HB000000000000000BN1
@@ -230,7 +230,7 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
       name: built-in
       pack_level: built-in
       """
-    And the built-in pack "built-in" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "built-in" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -242,7 +242,7 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the built-in pack "built-in" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "built-in" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
@@ -251,7 +251,7 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
       <!-- spdd:reasons-block:start -->
       <!-- spdd:reasons-block:end -->
       """
-    And the built-in pack "built-in" with the file "missions/software-dev/enhancements/zz-base-note.step-enhancement.yaml":
+    And the pack "built-in" with the file "missions/software-dev/enhancements/zz-base-note.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: zz-base-note
@@ -259,11 +259,11 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
         - slot: spdd:reasons-block
           path: zz-base-note.prompt-fragment.md
       """
-    And the built-in pack "built-in" with the file "missions/software-dev/enhancements/zz-base-note.prompt-fragment.md":
+    And the pack "built-in" with the file "missions/software-dev/enhancements/zz-base-note.prompt-fragment.md":
       """
       Name the constraint each decision answers.
       """
-    And the built-in pack "built-in" with the file "steps.graph.yaml":
+    And the pack "built-in" with the file "steps.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -279,7 +279,7 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
         target: action:software-dev/plan
         relation: enhances
       """
-    And the org pack "zz-org-arch" with the file "pack.yaml":
+    And the pack "zz-org-arch" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M774HB00000000000000ARCH
@@ -291,7 +291,7 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
       - pack_id: 01M774HB000000000000000BN1
         range: '>=1.0'
       """
-    And the org pack "zz-org-arch" with the file "missions/software-dev/enhancements/y-arch-plan.step-enhancement.yaml":
+    And the pack "zz-org-arch" with the file "missions/software-dev/enhancements/y-arch-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: y-arch-plan
@@ -299,11 +299,11 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
         - slot: spdd:reasons-block
           path: y-arch-plan.prompt-fragment.md
       """
-    And the org pack "zz-org-arch" with the file "missions/software-dev/enhancements/y-arch-plan.prompt-fragment.md":
+    And the pack "zz-org-arch" with the file "missions/software-dev/enhancements/y-arch-plan.prompt-fragment.md":
       """
       Name the ADR each decision answers to.
       """
-    And the org pack "zz-org-arch" with the file "enhancements.graph.yaml":
+    And the pack "zz-org-arch" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -313,7 +313,7 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
         target: built-in::action:software-dev/plan
         relation: enhances
       """
-    And the org pack "aa-spdd" with the file "pack.yaml":
+    And the pack "aa-spdd" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M774HB00000000000000SPDD
@@ -325,7 +325,7 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
       - pack_id: 01M774HB000000000000000BN1
         range: '>=1.0'
       """
-    And the org pack "aa-spdd" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
+    And the pack "aa-spdd" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: spdd-plan
@@ -333,11 +333,11 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
         - slot: spdd:reasons-block
           path: spdd-plan.prompt-fragment.md
       """
-    And the org pack "aa-spdd" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
+    And the pack "aa-spdd" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
       """
       Fill the REASONS canvas before the concern map.
       """
-    And the org pack "aa-spdd" with the file "enhancements.graph.yaml":
+    And the pack "aa-spdd" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -347,7 +347,7 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
         target: built-in::action:software-dev/plan
         relation: enhances
       """
-    And the project pack "team" with the file "pack.yaml":
+    And the pack "team" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M774HB00000000000000TEAM
@@ -359,7 +359,7 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
       - pack_id: 01M774HB000000000000000BN1
         range: '>=1.0'
       """
-    And the project pack "team" with the file "missions/software-dev/enhancements/a-team-plan.step-enhancement.yaml":
+    And the pack "team" with the file "missions/software-dev/enhancements/a-team-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: a-team-plan
@@ -367,11 +367,11 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
         - slot: spdd:reasons-block
           path: a-team-plan.prompt-fragment.md
       """
-    And the project pack "team" with the file "missions/software-dev/enhancements/a-team-plan.prompt-fragment.md":
+    And the pack "team" with the file "missions/software-dev/enhancements/a-team-plan.prompt-fragment.md":
       """
       Link the team's ADR index.
       """
-    And the project pack "team" with the file "enhancements.graph.yaml":
+    And the pack "team" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -488,7 +488,7 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
     When I remember the header "ETag"
     And I GET "/activations/a-1/mission-types/software-dev/actions/plan/prompt" with If-None-Match the remembered header "ETag"
     Then the response status is 304
-    Given the org pack "base" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
+    Given the pack "base" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
       """
       Fill the REASONS canvas before the concern map, and keep it current.
       """
@@ -497,7 +497,7 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
     And the response header "ETag" differs from the remembered header
     And the field at "/slots/0/fragments/0/text" contains "and keep it current."
     When I remember the header "ETag"
-    Given the org pack "other" with the file "directives/X.directive.yaml":
+    Given the pack "other" with the file "directives/X.directive.yaml":
       """
       schema_version: '1.0'
       id: X
@@ -538,7 +538,7 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
     spdd-plan in force, so the read is refused 500 prompt_slot_missing, also against If-None-Match: *. The twin, a-4,
     differs only in not selecting spdd-plan, and answers proj's prompt, with no slot. The broken slot does not mask the
     409: research is held by a-3 but not in force, so its prompt read is 409 mission_type_not_in_force, never the 500.
-    Given the project pack "proj" with the file "pack.yaml":
+    Given the pack "proj" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M774HB00000000000000PR0J
@@ -547,7 +547,7 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
       name: proj
       pack_level: project
       """
-    And the project pack "proj" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "proj" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -559,13 +559,13 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the project pack "proj" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "proj" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
       Plan the work, step by step.
       """
-    And the project pack "proj" with the file "mission_type.graph.yaml":
+    And the pack "proj" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC

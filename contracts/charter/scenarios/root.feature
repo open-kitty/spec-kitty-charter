@@ -8,7 +8,7 @@ Feature: The API root links to every top-level resource
   token, whatever its scopes.
 
   Background:
-    Given the org pack "qa" with the file "pack.yaml":
+    Given the pack "qa" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
@@ -17,7 +17,7 @@ Feature: The API root links to every top-level resource
       name: qa
       pack_level: org
       """
-    And the org pack "qa" with the file "tactics/rehearse.tactic.yaml":
+    And the pack "qa" with the file "tactics/rehearse.tactic.yaml":
       """
       schema_version: '1.0'
       id: rehearse

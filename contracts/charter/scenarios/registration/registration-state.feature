@@ -87,7 +87,7 @@ Feature: A pack modified since it was registered says so
     And the field at "/packs/0/registeredRevision" is the remembered one
 
   Scenario: Packs placed as files read unrecorded, with no registered revision, whatever level they declare
-    Given the built-in pack "core" with the file "pack.yaml":
+    Given the pack "core" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943C
@@ -96,7 +96,7 @@ Feature: A pack modified since it was registered says so
       name: core
       pack_level: built-in
       """
-    And the org pack "qa" with the file "pack.yaml":
+    And the pack "qa" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943Q

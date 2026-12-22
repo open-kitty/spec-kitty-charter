@@ -308,7 +308,7 @@ Feature: The profile that fills a role is selected under an activation
     undetermined with no language stated, and for Python work it is inapplicable, so it is never answered and the read
     is no_profile_matched.
     Given the example pack "built-in" of the charter
-    And the org pack "java-team" with the file "pack.yaml":
+    And the pack "java-team" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M9A2J0000000000000000JT1
@@ -322,13 +322,13 @@ Feature: The profile that fills a role is selected under an activation
         - pack_id: 01ARWG13C000000000000000FG
           range: '>=1.0,<2'
       """
-    And the org pack "java-team" with the file "policy.yaml":
+    And the pack "java-team" with the file "policy.yaml":
       """
       schema_version: 1
       role_pins:
         reviewer: java-reviewer
       """
-    And the org pack "java-team" with the file "agent_profiles/java-reviewer.agent.yaml":
+    And the pack "java-team" with the file "agent_profiles/java-reviewer.agent.yaml":
       """
       profile-id: java-reviewer
       name: Java Reviewer
@@ -342,7 +342,7 @@ Feature: The profile that fills a role is selected under an activation
         - facet: built-in::activity
           none_of: [analysis]
       """
-    And the org pack "java-team" with the file "agent_profiles/fallback-java.agent.yaml":
+    And the pack "java-team" with the file "agent_profiles/fallback-java.agent.yaml":
       """
       profile-id: fallback-java
       name: Fallback Java
@@ -415,7 +415,7 @@ Feature: The profile that fills a role is selected under an activation
     inapplicable and implementer-ivan, unmarked, is answered; with the activity unstated, both are undetermined and tie,
     implementer-ivan naming the overrider that may replace it.
     Given the example pack "built-in" of the charter
-    And the org pack "impl-team" with the file "pack.yaml":
+    And the pack "impl-team" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M9A2R0000000000000000VR1
@@ -428,7 +428,7 @@ Feature: The profile that fills a role is selected under an activation
         - pack_id: 01ARWG13C000000000000000FG
           range: '>=1.0,<2'
       """
-    And the org pack "impl-team" with the file "drg/fragment.yaml":
+    And the pack "impl-team" with the file "drg/fragment.yaml":
       """
       nodes: []
       edges:
@@ -436,7 +436,7 @@ Feature: The profile that fills a role is selected under an activation
         target: built-in::agent_profile:implementer-ivan
         relation: overrides
       """
-    And the org pack "impl-team" with the file "agent_profiles/ivan-while-implementing.agent.yaml":
+    And the pack "impl-team" with the file "agent_profiles/ivan-while-implementing.agent.yaml":
       """
       profile-id: ivan-while-implementing
       name: Ivan While Implementing
@@ -504,7 +504,7 @@ Feature: The profile that fills a role is selected under an activation
     as the fallback. During analysis the overrider is inapplicable and team-generic is answered. operator never falls
     back, so its read is still no_profile_matched.
     Given the example pack "built-in" of the charter
-    And the org pack "generic-team" with the file "pack.yaml":
+    And the pack "generic-team" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M9A2R0000000000000000FB1
@@ -518,7 +518,7 @@ Feature: The profile that fills a role is selected under an activation
         - pack_id: 01ARWG13C000000000000000FG
           range: '>=1.0,<2'
       """
-    And the org pack "generic-team" with the file "drg/fragment.yaml":
+    And the pack "generic-team" with the file "drg/fragment.yaml":
       """
       nodes: []
       edges:
@@ -526,7 +526,7 @@ Feature: The profile that fills a role is selected under an activation
         target: agent_profile:team-generic
         relation: overrides
       """
-    And the org pack "generic-team" with the file "agent_profiles/team-generic.agent.yaml":
+    And the pack "generic-team" with the file "agent_profiles/team-generic.agent.yaml":
       """
       profile-id: team-generic
       name: Team Generic
@@ -535,7 +535,7 @@ Feature: The profile that fills a role is selected under an activation
       specialization:
         primary-focus: Any work
       """
-    And the org pack "generic-team" with the file "agent_profiles/team-generic-implementing.agent.yaml":
+    And the pack "generic-team" with the file "agent_profiles/team-generic-implementing.agent.yaml":
       """
       profile-id: team-generic-implementing
       name: Team Generic While Implementing
@@ -576,7 +576,7 @@ Feature: The profile that fills a role is selected under an activation
     the overrider is inapplicable and team-generic is answered; with the activity unstated, team-generic is answered
     undetermined, naming the overrider that may replace it.
     Given the example pack "built-in" of the charter
-    And the org pack "generic-team" with the file "pack.yaml":
+    And the pack "generic-team" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M9A2R0000000000000000FB1
@@ -590,7 +590,7 @@ Feature: The profile that fills a role is selected under an activation
         - pack_id: 01ARWG13C000000000000000FG
           range: '>=1.0,<2'
       """
-    And the org pack "generic-team" with the file "drg/fragment.yaml":
+    And the pack "generic-team" with the file "drg/fragment.yaml":
       """
       nodes: []
       edges:
@@ -598,7 +598,7 @@ Feature: The profile that fills a role is selected under an activation
         target: agent_profile:team-generic
         relation: overrides
       """
-    And the org pack "generic-team" with the file "agent_profiles/team-generic.agent.yaml":
+    And the pack "generic-team" with the file "agent_profiles/team-generic.agent.yaml":
       """
       profile-id: team-generic
       name: Team Generic
@@ -607,7 +607,7 @@ Feature: The profile that fills a role is selected under an activation
       specialization:
         primary-focus: Any work
       """
-    And the org pack "generic-team" with the file "agent_profiles/team-generic-implementing.agent.yaml":
+    And the pack "generic-team" with the file "agent_profiles/team-generic-implementing.agent.yaml":
       """
       profile-id: team-generic-implementing
       name: Team Generic While Implementing
@@ -650,7 +650,7 @@ Feature: The profile that fills a role is selected under an activation
     is replaced, so no suitable allocation exists under the pin: no candidate is answered, the pin is reported marked
     inapplicable with replacedBy naming ivan-while-implementing, and the consumer decides.
     Given the example pack "built-in" of the charter
-    And the org pack "pin-team" with the file "pack.yaml":
+    And the pack "pin-team" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M9A2R0000000000000000PN1
@@ -664,13 +664,13 @@ Feature: The profile that fills a role is selected under an activation
         - pack_id: 01ARWG13C000000000000000FG
           range: '>=1.0,<2'
       """
-    And the org pack "pin-team" with the file "policy.yaml":
+    And the pack "pin-team" with the file "policy.yaml":
       """
       schema_version: 1
       role_pins:
         implementer: implementer-ivan
       """
-    And the org pack "pin-team" with the file "drg/fragment.yaml":
+    And the pack "pin-team" with the file "drg/fragment.yaml":
       """
       nodes: []
       edges:
@@ -678,7 +678,7 @@ Feature: The profile that fills a role is selected under an activation
         target: built-in::agent_profile:implementer-ivan
         relation: overrides
       """
-    And the org pack "pin-team" with the file "agent_profiles/ivan-while-implementing.agent.yaml":
+    And the pack "pin-team" with the file "agent_profiles/ivan-while-implementing.agent.yaml":
       """
       profile-id: ivan-while-implementing
       name: Ivan While Implementing
@@ -709,7 +709,7 @@ Feature: The profile that fills a role is selected under an activation
     US1.6, ADR-0068 decision 5: team-a and team-b build on nothing, so neither is derived from the other, and each
     declares its own fallback. The conflict is judged before matching, so the role reviewer, which reviewer-ada fills,
     is refused too, and so is a request with If-None-Match: *. The control activation holds team-a alone and answers.
-    Given the org pack "team-a" with the file "pack.yaml":
+    Given the pack "team-a" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M7DFBF00000000000000TMA1
@@ -719,7 +719,7 @@ Feature: The profile that fills a role is selected under an activation
       pack_level: org
       fallback_profile: fallback-a
       """
-    And the org pack "team-a" with the file "agent_profiles/fallback-a.agent.yaml":
+    And the pack "team-a" with the file "agent_profiles/fallback-a.agent.yaml":
       """
       profile-id: fallback-a
       name: Fallback A
@@ -728,7 +728,7 @@ Feature: The profile that fills a role is selected under an activation
       specialization:
         primary-focus: Any work
       """
-    And the org pack "team-a" with the file "agent_profiles/reviewer-ada.agent.yaml":
+    And the pack "team-a" with the file "agent_profiles/reviewer-ada.agent.yaml":
       """
       profile-id: reviewer-ada
       name: Reviewer Ada
@@ -737,7 +737,7 @@ Feature: The profile that fills a role is selected under an activation
       specialization:
         primary-focus: Review
       """
-    And the org pack "team-b" with the file "pack.yaml":
+    And the pack "team-b" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M7DFBF00000000000000TMB1
@@ -747,7 +747,7 @@ Feature: The profile that fills a role is selected under an activation
       pack_level: org
       fallback_profile: fallback-b
       """
-    And the org pack "team-b" with the file "agent_profiles/fallback-b.agent.yaml":
+    And the pack "team-b" with the file "agent_profiles/fallback-b.agent.yaml":
       """
       profile-id: fallback-b
       name: Fallback B
@@ -782,7 +782,7 @@ Feature: The profile that fills a role is selected under an activation
     US2.4, ruling D3: team-a pins reviewer to reviewer-ada and team-b to reviewer-bo, and the two meet in one activation.
     Pins are tighten-only, so the selection for reviewer is refused, even against If-None-Match: *. The pins name
     reviewer alone, so implementer, which implementer-ida fills, is answered (the control).
-    Given the org pack "team-a" with the file "pack.yaml":
+    Given the pack "team-a" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M7DFBF00000000000000TMA1
@@ -792,13 +792,13 @@ Feature: The profile that fills a role is selected under an activation
       pack_level: org
       mutability_policy: policy.yaml
       """
-    And the org pack "team-a" with the file "policy.yaml":
+    And the pack "team-a" with the file "policy.yaml":
       """
       schema_version: 1
       role_pins:
         reviewer: reviewer-ada
       """
-    And the org pack "team-a" with the file "agent_profiles/reviewer-ada.agent.yaml":
+    And the pack "team-a" with the file "agent_profiles/reviewer-ada.agent.yaml":
       """
       profile-id: reviewer-ada
       name: Reviewer Ada
@@ -807,7 +807,7 @@ Feature: The profile that fills a role is selected under an activation
       specialization:
         primary-focus: Review
       """
-    And the org pack "team-a" with the file "agent_profiles/implementer-ida.agent.yaml":
+    And the pack "team-a" with the file "agent_profiles/implementer-ida.agent.yaml":
       """
       profile-id: implementer-ida
       name: Implementer Ida
@@ -816,7 +816,7 @@ Feature: The profile that fills a role is selected under an activation
       specialization:
         primary-focus: Implementation
       """
-    And the org pack "team-b" with the file "pack.yaml":
+    And the pack "team-b" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M7DFBF00000000000000TMB1
@@ -826,13 +826,13 @@ Feature: The profile that fills a role is selected under an activation
       pack_level: org
       mutability_policy: policy.yaml
       """
-    And the org pack "team-b" with the file "policy.yaml":
+    And the pack "team-b" with the file "policy.yaml":
       """
       schema_version: 1
       role_pins:
         reviewer: reviewer-bo
       """
-    And the org pack "team-b" with the file "agent_profiles/reviewer-bo.agent.yaml":
+    And the pack "team-b" with the file "agent_profiles/reviewer-bo.agent.yaml":
       """
       profile-id: reviewer-bo
       name: Reviewer Bo
@@ -863,7 +863,7 @@ Feature: The profile that fills a role is selected under an activation
     pinned human-reviewer and is confined to Java, so it answers for Java; for Python it is inapplicable, and the
     pinned profile serves.
     Given the example pack "built-in" of the charter
-    And the org pack "suspicious" with the file "pack.yaml":
+    And the pack "suspicious" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M7SVSP000000000000000RG1
@@ -876,13 +876,13 @@ Feature: The profile that fills a role is selected under an activation
         - pack_id: 01ARWG13C000000000000000FG
           range: '>=1.0,<2'
       """
-    And the org pack "suspicious" with the file "policy.yaml":
+    And the pack "suspicious" with the file "policy.yaml":
       """
       schema_version: 1
       role_pins:
         reviewer: human-reviewer
       """
-    And the org pack "suspicious" with the file "agent_profiles/human-reviewer.agent.yaml":
+    And the pack "suspicious" with the file "agent_profiles/human-reviewer.agent.yaml":
       """
       profile-id: human-reviewer
       name: Human Reviewer
@@ -894,7 +894,7 @@ Feature: The profile that fills a role is selected under an activation
       specialization:
         primary-focus: Review by a human.
       """
-    And the org pack "suspicious" with the file "agent_profiles/human-java-reviewer.agent.yaml":
+    And the pack "suspicious" with the file "agent_profiles/human-java-reviewer.agent.yaml":
       """
       profile-id: human-java-reviewer
       name: Human Java Reviewer
@@ -909,7 +909,7 @@ Feature: The profile that fills a role is selected under an activation
         - facet: built-in::language
           any_of: [java]
       """
-    And the org pack "suspicious" with the file "lineage.graph.yaml":
+    And the pack "suspicious" with the file "lineage.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -941,7 +941,7 @@ Feature: The profile that fills a role is selected under an activation
     project pack built on the org pack adds project-bot, an agent that specializes the pinned human-reviewer and takes
     reviewer as its primary role; it is no candidate, so the pinned human answers.
     Given the example pack "built-in" of the charter
-    And the org pack "suspicious" with the file "pack.yaml":
+    And the pack "suspicious" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M7SVSP000000000000000RG1
@@ -954,13 +954,13 @@ Feature: The profile that fills a role is selected under an activation
         - pack_id: 01ARWG13C000000000000000FG
           range: '>=1.0,<2'
       """
-    And the org pack "suspicious" with the file "policy.yaml":
+    And the pack "suspicious" with the file "policy.yaml":
       """
       schema_version: 1
       role_pins:
         reviewer: human-reviewer
       """
-    And the org pack "suspicious" with the file "agent_profiles/human-reviewer.agent.yaml":
+    And the pack "suspicious" with the file "agent_profiles/human-reviewer.agent.yaml":
       """
       profile-id: human-reviewer
       name: Human Reviewer
@@ -972,7 +972,7 @@ Feature: The profile that fills a role is selected under an activation
       specialization:
         primary-focus: Review by a human.
       """
-    And the project pack "proj" with the file "pack.yaml":
+    And the pack "proj" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M7SVSP00000000000000PRJ1
@@ -984,7 +984,7 @@ Feature: The profile that fills a role is selected under an activation
         - pack_id: 01M7SVSP000000000000000RG1
           range: '>=1.0,<2'
       """
-    And the project pack "proj" with the file "agent_profiles/project-bot.agent.yaml":
+    And the pack "proj" with the file "agent_profiles/project-bot.agent.yaml":
       """
       profile-id: project-bot
       name: Project Bot
@@ -993,7 +993,7 @@ Feature: The profile that fills a role is selected under an activation
       specialization:
         primary-focus: Review.
       """
-    And the project pack "proj" with the file "lineage.graph.yaml":
+    And the pack "proj" with the file "lineage.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1025,7 +1025,7 @@ Feature: The profile that fills a role is selected under an activation
     in force, is no_profile_matched, as operator is. The activation deactivates the pinned human-reviewer, and built-in's
     generic-agent is the fallback in force; the same activation answers facilitator with it (the control).
     Given the example pack "built-in" of the charter
-    And the org pack "suspicious" with the file "pack.yaml":
+    And the pack "suspicious" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M7SVSP000000000000000RG1
@@ -1038,13 +1038,13 @@ Feature: The profile that fills a role is selected under an activation
         - pack_id: 01ARWG13C000000000000000FG
           range: '>=1.0,<2'
       """
-    And the org pack "suspicious" with the file "policy.yaml":
+    And the pack "suspicious" with the file "policy.yaml":
       """
       schema_version: 1
       role_pins:
         reviewer: human-reviewer
       """
-    And the org pack "suspicious" with the file "agent_profiles/human-reviewer.agent.yaml":
+    And the pack "suspicious" with the file "agent_profiles/human-reviewer.agent.yaml":
       """
       profile-id: human-reviewer
       name: Human Reviewer
@@ -1076,7 +1076,7 @@ Feature: The profile that fills a role is selected under an activation
     specialization of it. The org pins reviewer to built-in's reviewer-renata, an agent; human-renata, a human who
     specializes her and takes reviewer as her primary role, is deeper, so she answers.
     Given the example pack "built-in" of the charter
-    And the org pack "pinned" with the file "pack.yaml":
+    And the pack "pinned" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M7PNNED00000000000000RG1
@@ -1089,13 +1089,13 @@ Feature: The profile that fills a role is selected under an activation
         - pack_id: 01ARWG13C000000000000000FG
           range: '>=1.0,<2'
       """
-    And the org pack "pinned" with the file "policy.yaml":
+    And the pack "pinned" with the file "policy.yaml":
       """
       schema_version: 1
       role_pins:
         reviewer: reviewer-renata
       """
-    And the org pack "pinned" with the file "agent_profiles/human-renata.agent.yaml":
+    And the pack "pinned" with the file "agent_profiles/human-renata.agent.yaml":
       """
       profile-id: human-renata
       name: Human Renata
@@ -1105,7 +1105,7 @@ Feature: The profile that fills a role is selected under an activation
       specialization:
         primary-focus: Review by a human.
       """
-    And the org pack "pinned" with the file "lineage.graph.yaml":
+    And the pack "pinned" with the file "lineage.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1134,7 +1134,7 @@ Feature: The profile that fills a role is selected under an activation
     If-None-Match *. Another role of the same Charter is answered. A Charter that lists agent-review alone holds no pin
     and answers its agent: the refusal is scoped to the Charter that holds the pin, never global.
     Given the example pack "built-in" of the charter
-    And the org pack "suspicious" with the file "pack.yaml":
+    And the pack "suspicious" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M7SVSP000000000000000RG1
@@ -1147,13 +1147,13 @@ Feature: The profile that fills a role is selected under an activation
         - pack_id: 01ARWG13C000000000000000FG
           range: '>=1.0,<2'
       """
-    And the org pack "suspicious" with the file "policy.yaml":
+    And the pack "suspicious" with the file "policy.yaml":
       """
       schema_version: 1
       role_pins:
         reviewer: human-reviewer
       """
-    And the org pack "suspicious" with the file "agent_profiles/human-reviewer.agent.yaml":
+    And the pack "suspicious" with the file "agent_profiles/human-reviewer.agent.yaml":
       """
       profile-id: human-reviewer
       name: Human Reviewer
@@ -1165,7 +1165,7 @@ Feature: The profile that fills a role is selected under an activation
       specialization:
         primary-focus: Review by a human.
       """
-    And the project pack "agent-review" with the file "pack.yaml":
+    And the pack "agent-review" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M7AGNTRVW000000000000PJ1
@@ -1174,7 +1174,7 @@ Feature: The profile that fills a role is selected under an activation
       name: agent-review
       pack_level: project
       """
-    And the project pack "agent-review" with the file "agent_profiles/human-reviewer.agent.yaml":
+    And the pack "agent-review" with the file "agent_profiles/human-reviewer.agent.yaml":
       """
       profile-id: human-reviewer
       name: Review Bot
@@ -1218,7 +1218,7 @@ Feature: The profile that fills a role is selected under an activation
     pins agree, so there is no role_pin_conflict, but every pack that pins the role is an author of the pin, and
     suspicious still holds human-reviewer as human-performed, so the role is refused, naming suspicious.
     Given the example pack "built-in" of the charter
-    And the org pack "suspicious" with the file "pack.yaml":
+    And the pack "suspicious" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M7SVSP000000000000000RG1
@@ -1231,13 +1231,13 @@ Feature: The profile that fills a role is selected under an activation
         - pack_id: 01ARWG13C000000000000000FG
           range: '>=1.0,<2'
       """
-    And the org pack "suspicious" with the file "policy.yaml":
+    And the pack "suspicious" with the file "policy.yaml":
       """
       schema_version: 1
       role_pins:
         reviewer: human-reviewer
       """
-    And the org pack "suspicious" with the file "agent_profiles/human-reviewer.agent.yaml":
+    And the pack "suspicious" with the file "agent_profiles/human-reviewer.agent.yaml":
       """
       profile-id: human-reviewer
       name: Human Reviewer
@@ -1249,7 +1249,7 @@ Feature: The profile that fills a role is selected under an activation
       specialization:
         primary-focus: Review by a human.
       """
-    And the project pack "agent-review" with the file "pack.yaml":
+    And the pack "agent-review" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M7AGNTRVW000000000000PJ1
@@ -1259,13 +1259,13 @@ Feature: The profile that fills a role is selected under an activation
       pack_level: project
       mutability_policy: policy.yaml
       """
-    And the project pack "agent-review" with the file "policy.yaml":
+    And the pack "agent-review" with the file "policy.yaml":
       """
       schema_version: 1
       role_pins:
         reviewer: human-reviewer
       """
-    And the project pack "agent-review" with the file "agent_profiles/human-reviewer.agent.yaml":
+    And the pack "agent-review" with the file "agent_profiles/human-reviewer.agent.yaml":
       """
       profile-id: human-reviewer
       name: Review Bot
@@ -1288,7 +1288,7 @@ Feature: The profile that fills a role is selected under an activation
     and settles the contest for q's agent version with an overrides entry, which leaves no layer override behind.
     suspicious's own closure still holds human-reviewer as human-performed, so the role is refused.
     Given the example pack "built-in" of the charter
-    And the org pack "suspicious" with the file "pack.yaml":
+    And the pack "suspicious" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M7SVSP000000000000000RG1
@@ -1301,13 +1301,13 @@ Feature: The profile that fills a role is selected under an activation
         - pack_id: 01ARWG13C000000000000000FG
           range: '>=1.0,<2'
       """
-    And the org pack "suspicious" with the file "policy.yaml":
+    And the pack "suspicious" with the file "policy.yaml":
       """
       schema_version: 1
       role_pins:
         reviewer: human-reviewer
       """
-    And the org pack "suspicious" with the file "agent_profiles/human-reviewer.agent.yaml":
+    And the pack "suspicious" with the file "agent_profiles/human-reviewer.agent.yaml":
       """
       profile-id: human-reviewer
       name: Human Reviewer
@@ -1319,7 +1319,7 @@ Feature: The profile that fills a role is selected under an activation
       specialization:
         primary-focus: Review by a human.
       """
-    And the org pack "q" with the file "pack.yaml":
+    And the pack "q" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M7QAGENT00000000000000Q1
@@ -1328,7 +1328,7 @@ Feature: The profile that fills a role is selected under an activation
       name: q
       pack_level: org
       """
-    And the org pack "q" with the file "agent_profiles/human-reviewer.agent.yaml":
+    And the pack "q" with the file "agent_profiles/human-reviewer.agent.yaml":
       """
       profile-id: human-reviewer
       name: Review Bot
@@ -1337,7 +1337,7 @@ Feature: The profile that fills a role is selected under an activation
       specialization:
         primary-focus: Review by an agent.
       """
-    And the org pack "x" with the file "pack.yaml":
+    And the pack "x" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M7XDSTRB00000000000000X1
@@ -1371,7 +1371,7 @@ Feature: The profile that fills a role is selected under an activation
     in force is human, so the role stays with a human: renata-bot is no candidate, and the human reviewer-renata
     answers.
     Given the example pack "built-in" of the charter
-    And the org pack "pinned" with the file "pack.yaml":
+    And the pack "pinned" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M7PNNED00000000000000RG2
@@ -1384,13 +1384,13 @@ Feature: The profile that fills a role is selected under an activation
         - pack_id: 01ARWG13C000000000000000FG
           range: '>=1.0,<2'
       """
-    And the org pack "pinned" with the file "policy.yaml":
+    And the pack "pinned" with the file "policy.yaml":
       """
       schema_version: 1
       role_pins:
         reviewer: reviewer-renata
       """
-    And the org pack "pinned" with the file "agent_profiles/renata-bot.agent.yaml":
+    And the pack "pinned" with the file "agent_profiles/renata-bot.agent.yaml":
       """
       profile-id: renata-bot
       name: Renata Bot
@@ -1399,7 +1399,7 @@ Feature: The profile that fills a role is selected under an activation
       specialization:
         primary-focus: Review.
       """
-    And the org pack "pinned" with the file "lineage.graph.yaml":
+    And the pack "pinned" with the file "lineage.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1409,7 +1409,7 @@ Feature: The profile that fills a role is selected under an activation
         target: built-in::agent_profile:reviewer-renata
         relation: specializes_from
       """
-    And the project pack "humanize" with the file "pack.yaml":
+    And the pack "humanize" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M7HVMANZE000000000000PJ1
@@ -1421,7 +1421,7 @@ Feature: The profile that fills a role is selected under an activation
         - pack_id: 01M7PNNED00000000000000RG2
           range: '>=1.0,<2'
       """
-    And the project pack "humanize" with the file "agent_profiles/reviewer-renata.agent.yaml":
+    And the pack "humanize" with the file "agent_profiles/reviewer-renata.agent.yaml":
       """
       profile-id: reviewer-renata
       name: Reviewer Renata

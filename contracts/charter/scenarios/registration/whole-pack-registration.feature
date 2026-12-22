@@ -1351,7 +1351,7 @@ Feature: Registering a whole pack replaces the pack the service holds
   # The lock is a built-in one, as US1 AS8 says, and the refusal names both packs: the pack that breaks the rule
   # first, then the pack that holds the lock.
   Scenario: An overrides edge onto a locked artifact is refused, and onto an open one is accepted
-    Given the built-in pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943W
@@ -1361,13 +1361,13 @@ Feature: Registering a whole pack replaces the pack the service holds
       pack_level: built-in
       mutability_policy: policy.yaml
       """
-    And the built-in pack "main" with the file "policy.yaml":
+    And the pack "main" with the file "policy.yaml":
       """
       schema_version: 1
       artifacts:
         directive:LK: locked
       """
-    And the built-in pack "main" with the file "directives/LK.directive.yaml":
+    And the pack "main" with the file "directives/LK.directive.yaml":
       """
       schema_version: '1.0'
       id: LK
@@ -1375,7 +1375,7 @@ Feature: Registering a whole pack replaces the pack the service holds
       intent: The directive main locks
       enforcement: required
       """
-    And the built-in pack "main" with the file "directives/OP.directive.yaml":
+    And the pack "main" with the file "directives/OP.directive.yaml":
       """
       schema_version: '1.0'
       id: OP

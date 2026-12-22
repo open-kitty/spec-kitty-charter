@@ -14,7 +14,7 @@ Feature: A pack's skills are listed and read, a prompt skill with its body exact
   skill the pack does not hold is 404 artifact_not_found.
 
   Background:
-    Given the org pack "qa" with the file "pack.yaml":
+    Given the pack "qa" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -23,7 +23,7 @@ Feature: A pack's skills are listed and read, a prompt skill with its body exact
       name: qa-pack
       pack_level: org
       """
-    And the org pack "qa" with the file "skills/land-pr.skill.yaml":
+    And the pack "qa" with the file "skills/land-pr.skill.yaml":
       """
       schema_version: "1.0"
       id: land-pr
@@ -44,11 +44,11 @@ Feature: A pack's skills are listed and read, a prompt skill with its body exact
       version: 1.2.0
       maintainers: ["@spec-kitty/core"]
       """
-    And the org pack "qa" with the file "skills/land-pr.skill.md" in base64:
+    And the pack "qa" with the file "skills/land-pr.skill.md" in base64:
       """
       TGFuZCB0aGUgcHVsbCByZXF1ZXN0IOKAlCDDvGJlciBhbGxlcy4KCiAgS2VlcCAgIHRoZSBzcGFjZXMuCg==
       """
-    And the org pack "qa" with the file "skills/terse.skill.yaml":
+    And the pack "qa" with the file "skills/terse.skill.yaml":
       """
       schema_version: "1.0"
       id: terse
@@ -57,11 +57,11 @@ Feature: A pack's skills are listed and read, a prompt skill with its body exact
       form: prompt
       body_path: terse.skill.md
       """
-    And the org pack "qa" with the file "skills/terse.skill.md" in base64:
+    And the pack "qa" with the file "skills/terse.skill.md" in base64:
       """
       Tm8gZmluYWwgbmV3bGluZS4=
       """
-    And the org pack "qa" with the file "skills/pr-status.skill.yaml":
+    And the pack "qa" with the file "skills/pr-status.skill.yaml":
       """
       schema_version: "1.0"
       id: pr-status
@@ -178,7 +178,7 @@ Feature: A pack's skills are listed and read, a prompt skill with its body exact
       """
 
   Scenario: A wrapper skill on a command of the consuming instrument answers the command and the instrument it names
-    Given the org pack "qa" with the file "skills/squash.skill.yaml":
+    Given the pack "qa" with the file "skills/squash.skill.yaml":
       """
       schema_version: "1.0"
       id: squash

@@ -9,7 +9,7 @@ Feature: Directives are read and registered functionally
   directive's references (ADR-0064), and a body that still sends one is refused.
 
   Background:
-    Given the org pack "qa" with the file "pack.yaml":
+    Given the pack "qa" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
@@ -205,7 +205,7 @@ Feature: Directives are read and registered functionally
     only by case, which the compose refuses. The write is refused with the compose's code, nothing is stored and the
     offering still composes; an id the preset does not name is written. A graph node declares guard, as a preset item
     needs (#632 item 1), so the write of another id passes.
-    Given the org pack "qa" with the file "presets/team.yaml":
+    Given the pack "qa" with the file "presets/team.yaml":
       """
       schema_version: '1.0'
       id: team
@@ -213,7 +213,7 @@ Feature: Directives are read and registered functionally
       activated_directives:
         - id: guard
       """
-    And the org pack "qa" with the file "directive.graph.yaml":
+    And the pack "qa" with the file "directive.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC

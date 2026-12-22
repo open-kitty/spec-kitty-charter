@@ -113,16 +113,14 @@ public class CharterSteps {
     }
 
     /**
-     * One file of a pack the scenario configures. The word before {@code pack} is the scenario's wording and configures
-     * nothing: a pack is served by its directory, at no level (ADR-0095).
+     * One file of a pack the scenario configures: a pack is served by its directory (ADR-0095).
      *
-     * @param word the scenario's word for the pack, unused
      * @param pack the configured name of the pack
      * @param path the file's path below the pack directory
      * @param content the file's content
      */
-    @Given("the {word} pack {string} with the file {string}:")
-    public void packFile(String word, String pack, String path, String content) {
+    @Given("the pack {string} with the file {string}:")
+    public void packFile(String pack, String path, String content) {
         packs.addFile(pack, path, content);
     }
 

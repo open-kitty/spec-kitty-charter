@@ -162,7 +162,7 @@ Feature: A pack's routing catalogs are listed and read, as their files declare t
     replaces default, which a locked artifact does not allow, so a read of an activation over core and mandate refuses
     500 override_not_permitted (#639, ruling Q-B), naming the catalog and the level. The org pack replaces-spare replaces the open spare: the
     control, an activation over core and replaces-spare, answers 200 and lists spare with that pack's provenance.
-    Given the built-in pack "core" with the file "pack.yaml":
+    Given the pack "core" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -172,13 +172,13 @@ Feature: A pack's routing catalogs are listed and read, as their files declare t
       pack_level: built-in
       mutability_policy: policy.yaml
       """
-    And the built-in pack "core" with the file "policy.yaml":
+    And the pack "core" with the file "policy.yaml":
       """
       schema_version: 1
       artifacts:
         routing_catalog:default: locked
       """
-    And the built-in pack "core" with the file "routing_catalogs/default.routing-catalog.yaml":
+    And the pack "core" with the file "routing_catalogs/default.routing-catalog.yaml":
       """
       id: default
       generated_at: '2026-11-18T00:00:00Z'
@@ -187,7 +187,7 @@ Feature: A pack's routing catalogs are listed and read, as their files declare t
       routing_policy: {objective: balanced, weights: {quality: 1, cost: 0, risk: 0, latency: 0}}
       sources: [{name: example, url: 'https://example.invalid/catalog', access_method: manual, snapshot_at: '2026-11-18'}]
       """
-    And the built-in pack "core" with the file "routing_catalogs/spare.routing-catalog.yaml":
+    And the pack "core" with the file "routing_catalogs/spare.routing-catalog.yaml":
       """
       id: spare
       generated_at: '2026-11-18T00:00:00Z'
@@ -196,7 +196,7 @@ Feature: A pack's routing catalogs are listed and read, as their files declare t
       routing_policy: {objective: balanced, weights: {quality: 1, cost: 0, risk: 0, latency: 0}}
       sources: [{name: example, url: 'https://example.invalid/catalog', access_method: manual, snapshot_at: '2026-11-18'}]
       """
-    And the org pack "mandate" with the file "pack.yaml":
+    And the pack "mandate" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
@@ -205,7 +205,7 @@ Feature: A pack's routing catalogs are listed and read, as their files declare t
       name: mandate-pack
       pack_level: org
       """
-    And the org pack "mandate" with the file "routing_catalogs/default.routing-catalog.yaml":
+    And the pack "mandate" with the file "routing_catalogs/default.routing-catalog.yaml":
       """
       id: default
       generated_at: '2026-11-18T00:00:00Z'
@@ -214,7 +214,7 @@ Feature: A pack's routing catalogs are listed and read, as their files declare t
       routing_policy: {objective: balanced, weights: {quality: 1, cost: 0, risk: 0, latency: 0}}
       sources: [{name: example, url: 'https://example.invalid/catalog', access_method: manual, snapshot_at: '2026-11-18'}]
       """
-    And the org pack "replaces-spare" with the file "pack.yaml":
+    And the pack "replaces-spare" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
@@ -223,7 +223,7 @@ Feature: A pack's routing catalogs are listed and read, as their files declare t
       name: replaces-spare-pack
       pack_level: org
       """
-    And the org pack "replaces-spare" with the file "routing_catalogs/spare.routing-catalog.yaml":
+    And the pack "replaces-spare" with the file "routing_catalogs/spare.routing-catalog.yaml":
       """
       id: spare
       generated_at: '2026-11-18T00:00:00Z'
@@ -255,7 +255,7 @@ Feature: A pack's routing catalogs are listed and read, as their files declare t
   Scenario: An overrides relationship between two routing catalogs is refused, and nothing is written
     Squad A1: a routing catalog layers by its id, never by an edge: no catalog is an edge endpoint, so the relationship
     write refuses it validation_failed, naming the catalog, and the pack keeps its revision.
-    Given the org pack "cbase" with the file "pack.yaml":
+    Given the pack "cbase" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PB
@@ -264,7 +264,7 @@ Feature: A pack's routing catalogs are listed and read, as their files declare t
       name: cbase
       pack_level: org
       """
-    And the org pack "cbase" with the file "routing_catalogs/default.routing-catalog.yaml":
+    And the pack "cbase" with the file "routing_catalogs/default.routing-catalog.yaml":
       """
       id: default
       generated_at: '2026-11-18T00:00:00Z'
@@ -273,7 +273,7 @@ Feature: A pack's routing catalogs are listed and read, as their files declare t
       routing_policy: {objective: balanced, weights: {quality: 1, cost: 0, risk: 0, latency: 0}}
       sources: [{name: example, url: 'https://example.invalid/catalog', access_method: manual, snapshot_at: '2026-11-18'}]
       """
-    And the org pack "covr" with the file "pack.yaml":
+    And the pack "covr" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PV
@@ -285,7 +285,7 @@ Feature: A pack's routing catalogs are listed and read, as their files declare t
       - pack_id: 01M6ZRYK0000000000000000PB
         range: '>=1.0'
       """
-    And the org pack "covr" with the file "routing_catalogs/mine.routing-catalog.yaml":
+    And the pack "covr" with the file "routing_catalogs/mine.routing-catalog.yaml":
       """
       id: mine
       generated_at: '2026-11-18T00:00:00Z'

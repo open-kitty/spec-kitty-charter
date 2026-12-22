@@ -15,7 +15,7 @@ Feature: The replaced glossary_pack member is refused on an activation write
   The fixture is one org pack, main, holding the glossary context core.
 
   Background:
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -24,7 +24,7 @@ Feature: The replaced glossary_pack member is refused on an activation write
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "glossaries/core.glossary.yaml":
+    And the pack "main" with the file "glossaries/core.glossary.yaml":
       """
       schema_version: '1.0'
       id: core

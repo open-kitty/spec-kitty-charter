@@ -13,7 +13,7 @@ Feature: The reads answer each refusal and each conditional answer they declare
     naming the graph document, and the same edge to a directive is read.
 
   Background:
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -22,7 +22,7 @@ Feature: The reads answer each refusal and each conditional answer they declare
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "directives/D.directive.yaml":
+    And the pack "main" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -114,7 +114,7 @@ Feature: The reads answer each refusal and each conditional answer they declare
 
   # ADR-0064 decision 13, #350: a procedure may require guidance, never a step's action.
   Scenario: A closure whose pack has a procedure requiring a step's action is unreadable and names the graph document and the code
-    Given the org pack "main" with the file "procedures/p.procedure.yaml":
+    Given the pack "main" with the file "procedures/p.procedure.yaml":
       """
       schema_version: '1.0'
       id: p
@@ -125,7 +125,7 @@ Feature: The reads answer each refusal and each conditional answer they declare
       steps:
         - title: Ship it
       """
-    And the org pack "main" with the file "procedure.graph.yaml":
+    And the pack "main" with the file "procedure.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -143,7 +143,7 @@ Feature: The reads answer each refusal and each conditional answer they declare
 
   # The 200 beside the 500 above: the closure differs only in the target of the edge.
   Scenario: The positive control: the same closure with the procedure requiring the directive is read
-    Given the org pack "main" with the file "procedures/p.procedure.yaml":
+    Given the pack "main" with the file "procedures/p.procedure.yaml":
       """
       schema_version: '1.0'
       id: p
@@ -154,7 +154,7 @@ Feature: The reads answer each refusal and each conditional answer they declare
       steps:
         - title: Ship it
       """
-    And the org pack "main" with the file "procedure.graph.yaml":
+    And the pack "main" with the file "procedure.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC

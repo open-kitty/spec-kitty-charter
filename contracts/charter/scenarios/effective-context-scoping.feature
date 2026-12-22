@@ -27,7 +27,7 @@ Feature: The effective action context lists what applies to the action under the
     listed through the action. DIRECTIVE_003 is scoped by plan, review and specify, never by implement: it is in force and
     absent, scoped only by other actions. The eight others are scoped by no action and no mission type, so they are listed
     project-wide, the org-required one and the two of the project pack among them. The context lists 15 of the 16.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -36,7 +36,7 @@ Feature: The effective action context lists what applies to the action under the
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -56,7 +56,7 @@ Feature: The effective action context lists what applies to the action under the
           title: review
           role: implementer
       """
-    And the org pack "main" with the file "directives/DIRECTIVE_001.directive.yaml":
+    And the pack "main" with the file "directives/DIRECTIVE_001.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_001
@@ -64,7 +64,7 @@ Feature: The effective action context lists what applies to the action under the
       intent: DIRECTIVE_001
       enforcement: required
       """
-    And the org pack "main" with the file "directives/DIRECTIVE_003.directive.yaml":
+    And the pack "main" with the file "directives/DIRECTIVE_003.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_003
@@ -72,7 +72,7 @@ Feature: The effective action context lists what applies to the action under the
       intent: DIRECTIVE_003
       enforcement: required
       """
-    And the org pack "main" with the file "directives/DIRECTIVE_010.directive.yaml":
+    And the pack "main" with the file "directives/DIRECTIVE_010.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_010
@@ -80,7 +80,7 @@ Feature: The effective action context lists what applies to the action under the
       intent: DIRECTIVE_010
       enforcement: required
       """
-    And the org pack "main" with the file "directives/DIRECTIVE_025.directive.yaml":
+    And the pack "main" with the file "directives/DIRECTIVE_025.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_025
@@ -88,7 +88,7 @@ Feature: The effective action context lists what applies to the action under the
       intent: DIRECTIVE_025
       enforcement: required
       """
-    And the org pack "main" with the file "directives/DIRECTIVE_030.directive.yaml":
+    And the pack "main" with the file "directives/DIRECTIVE_030.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_030
@@ -96,7 +96,7 @@ Feature: The effective action context lists what applies to the action under the
       intent: DIRECTIVE_030
       enforcement: required
       """
-    And the org pack "main" with the file "directives/DIRECTIVE_032.directive.yaml":
+    And the pack "main" with the file "directives/DIRECTIVE_032.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_032
@@ -104,7 +104,7 @@ Feature: The effective action context lists what applies to the action under the
       intent: DIRECTIVE_032
       enforcement: required
       """
-    And the org pack "main" with the file "directives/DIRECTIVE_034.directive.yaml":
+    And the pack "main" with the file "directives/DIRECTIVE_034.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_034
@@ -112,7 +112,7 @@ Feature: The effective action context lists what applies to the action under the
       intent: DIRECTIVE_034
       enforcement: required
       """
-    And the org pack "main" with the file "directives/DIRECTIVE_037.directive.yaml":
+    And the pack "main" with the file "directives/DIRECTIVE_037.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_037
@@ -120,7 +120,7 @@ Feature: The effective action context lists what applies to the action under the
       intent: DIRECTIVE_037
       enforcement: required
       """
-    And the org pack "main" with the file "directives/DIRECTIVE_041.directive.yaml":
+    And the pack "main" with the file "directives/DIRECTIVE_041.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_041
@@ -128,7 +128,7 @@ Feature: The effective action context lists what applies to the action under the
       intent: DIRECTIVE_041
       enforcement: required
       """
-    And the org pack "main" with the file "directives/DIRECTIVE_051.directive.yaml":
+    And the pack "main" with the file "directives/DIRECTIVE_051.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_051
@@ -136,7 +136,7 @@ Feature: The effective action context lists what applies to the action under the
       intent: DIRECTIVE_051
       enforcement: required
       """
-    And the org pack "main" with the file "directives/NO_FULL_HEAVY_SUITES_IN_MISSION.directive.yaml":
+    And the pack "main" with the file "directives/NO_FULL_HEAVY_SUITES_IN_MISSION.directive.yaml":
       """
       schema_version: '1.0'
       id: NO_FULL_HEAVY_SUITES_IN_MISSION
@@ -144,7 +144,7 @@ Feature: The effective action context lists what applies to the action under the
       intent: NO_FULL_HEAVY_SUITES_IN_MISSION
       enforcement: required
       """
-    And the org pack "main" with the file "directives/QA_003_NO_FAKE_GREEN.directive.yaml":
+    And the pack "main" with the file "directives/QA_003_NO_FAKE_GREEN.directive.yaml":
       """
       schema_version: '1.0'
       id: QA_003_NO_FAKE_GREEN
@@ -152,7 +152,7 @@ Feature: The effective action context lists what applies to the action under the
       intent: QA_003_NO_FAKE_GREEN
       enforcement: required
       """
-    And the org pack "main" with the file "directives/RECONCILE_CHANGE_SCOPE_TENSIONS.directive.yaml":
+    And the pack "main" with the file "directives/RECONCILE_CHANGE_SCOPE_TENSIONS.directive.yaml":
       """
       schema_version: '1.0'
       id: RECONCILE_CHANGE_SCOPE_TENSIONS
@@ -160,7 +160,7 @@ Feature: The effective action context lists what applies to the action under the
       intent: RECONCILE_CHANGE_SCOPE_TENSIONS
       enforcement: required
       """
-    And the org pack "main" with the file "directives/USE_C4_MODEL_TECHNIQUES.directive.yaml":
+    And the pack "main" with the file "directives/USE_C4_MODEL_TECHNIQUES.directive.yaml":
       """
       schema_version: '1.0'
       id: USE_C4_MODEL_TECHNIQUES
@@ -168,7 +168,7 @@ Feature: The effective action context lists what applies to the action under the
       intent: USE_C4_MODEL_TECHNIQUES
       enforcement: required
       """
-    And the org pack "main" with the file "presets/governing.yaml":
+    And the pack "main" with the file "presets/governing.yaml":
       """
       schema_version: '1.0'
       id: governing
@@ -177,7 +177,7 @@ Feature: The effective action context lists what applies to the action under the
         - id: NO_FULL_HEAVY_SUITES_IN_MISSION
           must_have: true
       """
-    And the org pack "main" with the file "edges.graph.yaml":
+    And the pack "main" with the file "edges.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -238,7 +238,7 @@ Feature: The effective action context lists what applies to the action under the
         target: directive:DIRECTIVE_003
         relation: scope
       """
-    And the project pack "proj" with the file "pack.yaml":
+    And the pack "proj" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
@@ -247,7 +247,7 @@ Feature: The effective action context lists what applies to the action under the
       name: proj-pack
       pack_level: project
       """
-    And the project pack "proj" with the file "directives/PROJECT_001.directive.yaml":
+    And the pack "proj" with the file "directives/PROJECT_001.directive.yaml":
       """
       schema_version: '1.0'
       id: PROJECT_001
@@ -255,7 +255,7 @@ Feature: The effective action context lists what applies to the action under the
       intent: PROJECT_001
       enforcement: required
       """
-    And the project pack "proj" with the file "directives/PROJECT_002.directive.yaml":
+    And the pack "proj" with the file "directives/PROJECT_002.directive.yaml":
       """
       schema_version: '1.0'
       id: PROJECT_002
@@ -304,7 +304,7 @@ Feature: The effective action context lists what applies to the action under the
     procedure is no root of the ownership rule and nothing listed reaches it, so it is absent: pq is its twin, which differs
     only in the requires edge. A is the action's own entry, the control of the first pass. The context of research/gather
     lists RT through its mission type while research is in force, and nothing while it is not.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -313,7 +313,7 @@ Feature: The effective action context lists what applies to the action under the
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -327,7 +327,7 @@ Feature: The effective action context lists what applies to the action under the
           title: plan
           role: implementer
       """
-    And the org pack "main" with the file "missions/research/research.mission-type.yaml":
+    And the pack "main" with the file "missions/research/research.mission-type.yaml":
       """
       schema_version: "1.0"
       id: research
@@ -338,7 +338,7 @@ Feature: The effective action context lists what applies to the action under the
           title: gather
           role: implementer
       """
-    And the org pack "main" with the file "directives/A.directive.yaml":
+    And the pack "main" with the file "directives/A.directive.yaml":
       """
       schema_version: '1.0'
       id: A
@@ -346,7 +346,7 @@ Feature: The effective action context lists what applies to the action under the
       intent: A
       enforcement: required
       """
-    And the org pack "main" with the file "directives/PW.directive.yaml":
+    And the pack "main" with the file "directives/PW.directive.yaml":
       """
       schema_version: '1.0'
       id: PW
@@ -354,7 +354,7 @@ Feature: The effective action context lists what applies to the action under the
       intent: PW
       enforcement: required
       """
-    And the org pack "main" with the file "directives/REQ.directive.yaml":
+    And the pack "main" with the file "directives/REQ.directive.yaml":
       """
       schema_version: '1.0'
       id: REQ
@@ -362,7 +362,7 @@ Feature: The effective action context lists what applies to the action under the
       intent: REQ
       enforcement: required
       """
-    And the org pack "main" with the file "directives/RT.directive.yaml":
+    And the pack "main" with the file "directives/RT.directive.yaml":
       """
       schema_version: '1.0'
       id: RT
@@ -370,7 +370,7 @@ Feature: The effective action context lists what applies to the action under the
       intent: RT
       enforcement: required
       """
-    And the org pack "main" with the file "directives/TW.directive.yaml":
+    And the pack "main" with the file "directives/TW.directive.yaml":
       """
       schema_version: '1.0'
       id: TW
@@ -378,7 +378,7 @@ Feature: The effective action context lists what applies to the action under the
       intent: TW
       enforcement: required
       """
-    And the org pack "main" with the file "procedures/pq.procedure.yaml":
+    And the pack "main" with the file "procedures/pq.procedure.yaml":
       """
       schema_version: '1.0'
       id: pq
@@ -389,7 +389,7 @@ Feature: The effective action context lists what applies to the action under the
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "procedures/pr.procedure.yaml":
+    And the pack "main" with the file "procedures/pr.procedure.yaml":
       """
       schema_version: '1.0'
       id: pr
@@ -400,7 +400,7 @@ Feature: The effective action context lists what applies to the action under the
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "presets/governing.yaml":
+    And the pack "main" with the file "presets/governing.yaml":
       """
       schema_version: '1.0'
       id: governing
@@ -409,7 +409,7 @@ Feature: The effective action context lists what applies to the action under the
         - id: REQ
           must_have: true
       """
-    And the org pack "main" with the file "edges.graph.yaml":
+    And the pack "main" with the file "edges.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -486,7 +486,7 @@ Feature: The effective action context lists what applies to the action under the
     FR-009, research R3 and R4: D is the action's own entry and suggests S1; PW is scoped by nothing and suggests S2.
     Neither S1 nor S2 is selected, so each is listed as a suggestion with depth 1: S1 through the action and S2
     project-wide, as the entry that suggests it. With no depth the context follows no suggests, and lists D and PW alone.
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -495,7 +495,7 @@ Feature: The effective action context lists what applies to the action under the
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -506,7 +506,7 @@ Feature: The effective action context lists what applies to the action under the
           title: implement
           role: implementer
       """
-    And the org pack "main" with the file "directives/D.directive.yaml":
+    And the pack "main" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -514,7 +514,7 @@ Feature: The effective action context lists what applies to the action under the
       intent: D
       enforcement: required
       """
-    And the org pack "main" with the file "directives/PW.directive.yaml":
+    And the pack "main" with the file "directives/PW.directive.yaml":
       """
       schema_version: '1.0'
       id: PW
@@ -522,7 +522,7 @@ Feature: The effective action context lists what applies to the action under the
       intent: PW
       enforcement: required
       """
-    And the org pack "main" with the file "directives/S1.directive.yaml":
+    And the pack "main" with the file "directives/S1.directive.yaml":
       """
       schema_version: '1.0'
       id: S1
@@ -530,7 +530,7 @@ Feature: The effective action context lists what applies to the action under the
       intent: S1
       enforcement: required
       """
-    And the org pack "main" with the file "directives/S2.directive.yaml":
+    And the pack "main" with the file "directives/S2.directive.yaml":
       """
       schema_version: '1.0'
       id: S2
@@ -538,7 +538,7 @@ Feature: The effective action context lists what applies to the action under the
       intent: S2
       enforcement: required
       """
-    And the org pack "main" with the file "edges.graph.yaml":
+    And the pack "main" with the file "edges.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC

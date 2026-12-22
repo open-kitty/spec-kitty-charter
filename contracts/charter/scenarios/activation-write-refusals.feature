@@ -12,7 +12,7 @@ Feature: The activation writes answer each refusal they declare
 
   Background:
     Given registration is switched on
-    And the org pack "main" with the file "pack.yaml":
+    And the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -21,7 +21,7 @@ Feature: The activation writes answer each refusal they declare
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "directives/D.directive.yaml":
+    And the pack "main" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -29,7 +29,7 @@ Feature: The activation writes answer each refusal they declare
       intent: The directive the activation selects
       enforcement: required
       """
-    And the org pack "main" with the file "tactics/x.tactic.yaml":
+    And the pack "main" with the file "tactics/x.tactic.yaml":
       """
       schema_version: '1.0'
       id: x
@@ -37,7 +37,7 @@ Feature: The activation writes answer each refusal they declare
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "presets/team.yaml":
+    And the pack "main" with the file "presets/team.yaml":
       """
       schema_version: '1.0'
       id: team

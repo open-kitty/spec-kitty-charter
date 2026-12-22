@@ -226,7 +226,7 @@ Feature: The profile of a step is selected by the role it names under an activat
     fallback, so the conflict is judged after the step and before any profile is matched, also against
     If-None-Match: *. The step sort of team-a's triage names reviewer, which reviewer-ada fills; the control
     activation holds team-a alone and answers her.
-    Given the org pack "team-a" with the file "pack.yaml":
+    Given the pack "team-a" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M7DFBF00000000000000TMA1
@@ -236,7 +236,7 @@ Feature: The profile of a step is selected by the role it names under an activat
       pack_level: org
       fallback_profile: fallback-a
       """
-    And the org pack "team-a" with the file "agent_profiles/fallback-a.agent.yaml":
+    And the pack "team-a" with the file "agent_profiles/fallback-a.agent.yaml":
       """
       profile-id: fallback-a
       name: Fallback A
@@ -245,7 +245,7 @@ Feature: The profile of a step is selected by the role it names under an activat
       specialization:
         primary-focus: Any work
       """
-    And the org pack "team-a" with the file "agent_profiles/reviewer-ada.agent.yaml":
+    And the pack "team-a" with the file "agent_profiles/reviewer-ada.agent.yaml":
       """
       profile-id: reviewer-ada
       name: Reviewer Ada
@@ -254,7 +254,7 @@ Feature: The profile of a step is selected by the role it names under an activat
       specialization:
         primary-focus: Review
       """
-    And the org pack "team-a" with the file "missions/triage/triage.mission-type.yaml":
+    And the pack "team-a" with the file "missions/triage/triage.mission-type.yaml":
       """
       schema_version: "1.0"
       id: triage
@@ -265,7 +265,7 @@ Feature: The profile of a step is selected by the role it names under an activat
           title: Sort
           role: reviewer
       """
-    And the org pack "team-a" with the file "mission_type.graph.yaml":
+    And the pack "team-a" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -278,7 +278,7 @@ Feature: The profile of a step is selected by the role it names under an activat
         target: action:triage/sort
         relation: requires
       """
-    And the org pack "team-b" with the file "pack.yaml":
+    And the pack "team-b" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M7DFBF00000000000000TMB1
@@ -288,7 +288,7 @@ Feature: The profile of a step is selected by the role it names under an activat
       pack_level: org
       fallback_profile: fallback-b
       """
-    And the org pack "team-b" with the file "agent_profiles/fallback-b.agent.yaml":
+    And the pack "team-b" with the file "agent_profiles/fallback-b.agent.yaml":
       """
       profile-id: fallback-b
       name: Fallback B
@@ -324,7 +324,7 @@ Feature: The profile of a step is selected by the role it names under an activat
     US6: any role may act on the step intake of team-c's triage, so only the fallback in force could answer it, and
     team-c declares none; the refusal comes before If-None-Match: *. The step sort of the same type names reviewer,
     which reviewer-cy fills (the control).
-    Given the org pack "team-c" with the file "pack.yaml":
+    Given the pack "team-c" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M7DFBF00000000000000TMC1
@@ -333,7 +333,7 @@ Feature: The profile of a step is selected by the role it names under an activat
       name: team-c
       pack_level: org
       """
-    And the org pack "team-c" with the file "agent_profiles/reviewer-cy.agent.yaml":
+    And the pack "team-c" with the file "agent_profiles/reviewer-cy.agent.yaml":
       """
       profile-id: reviewer-cy
       name: Reviewer Cy
@@ -342,7 +342,7 @@ Feature: The profile of a step is selected by the role it names under an activat
       specialization:
         primary-focus: Review
       """
-    And the org pack "team-c" with the file "missions/triage/triage.mission-type.yaml":
+    And the pack "team-c" with the file "missions/triage/triage.mission-type.yaml":
       """
       schema_version: "1.0"
       id: triage
@@ -355,7 +355,7 @@ Feature: The profile of a step is selected by the role it names under an activat
           title: Sort
           role: reviewer
       """
-    And the org pack "team-c" with the file "mission_type.graph.yaml":
+    And the pack "team-c" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC

@@ -16,7 +16,7 @@ Feature: The assets and skills of an activation are read as the copies the layer
   closure holds what the path names.
 
   Background:
-    Given the built-in pack "core" with the file "pack.yaml":
+    Given the pack "core" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -25,28 +25,28 @@ Feature: The assets and skills of an activation are read as the copies the layer
       name: core-pack
       pack_level: built-in
       """
-    And the built-in pack "core" with the file "assets/run.py.asset.yaml":
+    And the pack "core" with the file "assets/run.py.asset.yaml":
       """
       id: run
       mime: text/x-python
       path: run.py
       title: Run, built-in copy
       """
-    And the built-in pack "core" with the file "assets/run.py":
+    And the pack "core" with the file "assets/run.py":
       """
       print("built-in")
       """
-    And the built-in pack "core" with the file "assets/logo.png.asset.yaml":
+    And the pack "core" with the file "assets/logo.png.asset.yaml":
       """
       id: logo
       mime: image/png
       path: logo.png
       """
-    And the built-in pack "core" with the file "assets/logo.png" in base64:
+    And the pack "core" with the file "assets/logo.png" in base64:
       """
       iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==
       """
-    And the built-in pack "core" with the file "skills/land-pr.skill.yaml":
+    And the pack "core" with the file "skills/land-pr.skill.yaml":
       """
       schema_version: "1.0"
       id: land-pr
@@ -55,11 +55,11 @@ Feature: The assets and skills of an activation are read as the copies the layer
       form: prompt
       body_path: land-pr.skill.md
       """
-    And the built-in pack "core" with the file "skills/land-pr.skill.md":
+    And the pack "core" with the file "skills/land-pr.skill.md":
       """
       Land the pull request.
       """
-    And the built-in pack "core" with the file "skills/terse.skill.yaml":
+    And the pack "core" with the file "skills/terse.skill.yaml":
       """
       schema_version: "1.0"
       id: terse
@@ -68,11 +68,11 @@ Feature: The assets and skills of an activation are read as the copies the layer
       form: prompt
       body_path: terse.skill.md
       """
-    And the built-in pack "core" with the file "skills/terse.skill.md":
+    And the pack "core" with the file "skills/terse.skill.md":
       """
       Be terse.
       """
-    And the project pack "proj" with the file "pack.yaml":
+    And the pack "proj" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
@@ -81,7 +81,7 @@ Feature: The assets and skills of an activation are read as the copies the layer
       name: proj-pack
       pack_level: project
       """
-    And the project pack "proj" with the file "assets/run.py.asset.yaml":
+    And the pack "proj" with the file "assets/run.py.asset.yaml":
       """
       id: run
       mime: text/x-python
@@ -93,7 +93,7 @@ Feature: The assets and skills of an activation are read as the copies the layer
         args:
         - --strict
       """
-    And the project pack "proj" with the file "assets/run.py":
+    And the pack "proj" with the file "assets/run.py":
       """
       print("project")
       """

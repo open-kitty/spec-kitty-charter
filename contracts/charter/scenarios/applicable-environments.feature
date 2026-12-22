@@ -195,7 +195,7 @@ Feature: An effective read marks what applies in the environment it is asked in,
     no env, the established facts alone decide, and the unstated facets leave it undetermined. The mark changes neither
     the adoption nor the force, and is no exemption.
     Given the example pack "org-base" of the charter
-    And the project pack "gate" with the file "pack.yaml":
+    And the pack "gate" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M9D1G0000000000000000GT1
@@ -208,7 +208,7 @@ Feature: An effective read marks what applies in the environment it is asked in,
         - pack_id: 01M6Y9ACNAAD96XPNQS0XWP2FF
           range: '>=1.0,<2'
       """
-    And the project pack "gate" with the file "drg/fragment.yaml":
+    And the pack "gate" with the file "drg/fragment.yaml":
       """
       nodes: []
       edges:
@@ -216,7 +216,7 @@ Feature: An effective read marks what applies in the environment it is asked in,
         target: org-base::directive:ORG_RELEASE_GATE
         relation: requires
       """
-    And the project pack "gate" with the file "agent_profiles/release-guard.agent.yaml":
+    And the pack "gate" with the file "agent_profiles/release-guard.agent.yaml":
       """
       profile-id: release-guard
       name: Release Guard

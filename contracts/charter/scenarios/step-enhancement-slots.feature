@@ -22,7 +22,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
   # C38 on the composing reads: the activation selects spdd-plan and its mission type, so spdd-plan is in force, and
   # the prompt in force of plan is proj's, which does not declare the slot.
   Scenario: An enhancement in force of a slot the prompt in force does not declare refuses every composing read
-    Given the org pack "base" with the file "pack.yaml":
+    Given the pack "base" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
@@ -31,7 +31,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
       name: base
       pack_level: org
       """
-    And the org pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -43,13 +43,13 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the org pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the org pack "base" with the file "mission_type.graph.yaml":
+    And the pack "base" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -62,7 +62,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
         target: action:software-dev/plan
         relation: requires
       """
-    And the org pack "base" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
+    And the pack "base" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: spdd-plan
@@ -70,11 +70,11 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
         - slot: spdd:reasons-block
           path: spdd-plan.prompt-fragment.md
       """
-    And the org pack "base" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
+    And the pack "base" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
       """
       Fill or update the REASONS canvas while composing the plan.
       """
-    And the org pack "base" with the file "enhancements.graph.yaml":
+    And the pack "base" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -84,7 +84,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
         target: action:software-dev/plan
         relation: enhances
       """
-    And the project pack "proj" with the file "pack.yaml":
+    And the pack "proj" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PJ
@@ -93,7 +93,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
       name: proj
       pack_level: project
       """
-    And the project pack "proj" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "proj" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -105,13 +105,13 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the project pack "proj" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "proj" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
       Plan the work, step by step.
       """
-    And the project pack "proj" with the file "mission_type.graph.yaml":
+    And the pack "proj" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -149,7 +149,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
   # The twin (OD-1 (B)): the same packs, and the activation holds spdd-plan without selecting it. An enhancement that
   # is not in force never refuses.
   Scenario: The twin: the same enhancement, held and not in force, is read
-    Given the org pack "base" with the file "pack.yaml":
+    Given the pack "base" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
@@ -158,7 +158,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
       name: base
       pack_level: org
       """
-    And the org pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -170,13 +170,13 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the org pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the org pack "base" with the file "mission_type.graph.yaml":
+    And the pack "base" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -189,7 +189,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
         target: action:software-dev/plan
         relation: requires
       """
-    And the org pack "base" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
+    And the pack "base" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: spdd-plan
@@ -197,11 +197,11 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
         - slot: spdd:reasons-block
           path: spdd-plan.prompt-fragment.md
       """
-    And the org pack "base" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
+    And the pack "base" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
       """
       Fill or update the REASONS canvas while composing the plan.
       """
-    And the org pack "base" with the file "enhancements.graph.yaml":
+    And the pack "base" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -211,7 +211,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
         target: action:software-dev/plan
         relation: enhances
       """
-    And the project pack "proj" with the file "pack.yaml":
+    And the pack "proj" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PJ
@@ -220,7 +220,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
       name: proj
       pack_level: project
       """
-    And the project pack "proj" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "proj" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -232,13 +232,13 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the project pack "proj" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "proj" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
       Plan the work, step by step.
       """
-    And the project pack "proj" with the file "mission_type.graph.yaml":
+    And the pack "proj" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -268,7 +268,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
   # puts spdd-plan in force. The prompt in force becomes proj's, so the registration is refused and nothing is stored.
   Scenario: A registration that leaves an enhancement in force without its slot is refused 422 prompt_slot_missing
     Given registration is switched on
-    And the org pack "base" with the file "pack.yaml":
+    And the pack "base" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
@@ -277,7 +277,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
       name: base
       pack_level: org
       """
-    And the org pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -289,13 +289,13 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the org pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the org pack "base" with the file "mission_type.graph.yaml":
+    And the pack "base" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -308,7 +308,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
         target: action:software-dev/plan
         relation: requires
       """
-    And the org pack "base" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
+    And the pack "base" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: spdd-plan
@@ -316,11 +316,11 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
         - slot: spdd:reasons-block
           path: spdd-plan.prompt-fragment.md
       """
-    And the org pack "base" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
+    And the pack "base" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
       """
       Fill or update the REASONS canvas while composing the plan.
       """
-    And the org pack "base" with the file "enhancements.graph.yaml":
+    And the pack "base" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -390,7 +390,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
   # The twin: no stored activation puts spdd-plan in force, so the same registration is accepted.
   Scenario: The twin: the same registration, while no stored activation puts the enhancement in force, is accepted
     Given registration is switched on
-    And the org pack "base" with the file "pack.yaml":
+    And the pack "base" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
@@ -399,7 +399,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
       name: base
       pack_level: org
       """
-    And the org pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -411,13 +411,13 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the org pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the org pack "base" with the file "mission_type.graph.yaml":
+    And the pack "base" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -430,7 +430,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
         target: action:software-dev/plan
         relation: requires
       """
-    And the org pack "base" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
+    And the pack "base" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: spdd-plan
@@ -438,11 +438,11 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
         - slot: spdd:reasons-block
           path: spdd-plan.prompt-fragment.md
       """
-    And the org pack "base" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
+    And the pack "base" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
       """
       Fill or update the REASONS canvas while composing the plan.
       """
-    And the org pack "base" with the file "enhancements.graph.yaml":
+    And the pack "base" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -504,7 +504,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
   # write joins, as the closure will be after the write. The edge it adds is the same in both fixtures; they differ only
   # in whether proj's prompt declares the slot.
   Scenario: A relationship write into a closure an activation puts an enhancement in force in without its slot is refused 422
-    Given the org pack "base" with the file "pack.yaml":
+    Given the pack "base" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
@@ -513,7 +513,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
       name: base
       pack_level: org
       """
-    And the org pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -525,13 +525,13 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the org pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the org pack "base" with the file "mission_type.graph.yaml":
+    And the pack "base" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -544,7 +544,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
         target: action:software-dev/plan
         relation: requires
       """
-    And the org pack "base" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
+    And the pack "base" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: spdd-plan
@@ -552,11 +552,11 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
         - slot: spdd:reasons-block
           path: spdd-plan.prompt-fragment.md
       """
-    And the org pack "base" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
+    And the pack "base" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
       """
       Fill or update the REASONS canvas while composing the plan.
       """
-    And the org pack "base" with the file "enhancements.graph.yaml":
+    And the pack "base" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -566,7 +566,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
         target: action:software-dev/plan
         relation: enhances
       """
-    And the project pack "proj" with the file "pack.yaml":
+    And the pack "proj" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PJ
@@ -575,7 +575,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
       name: proj
       pack_level: project
       """
-    And the project pack "proj" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "proj" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -587,13 +587,13 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the project pack "proj" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "proj" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
       Plan the work, step by step.
       """
-    And the project pack "proj" with the file "mission_type.graph.yaml":
+    And the pack "proj" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -606,7 +606,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
         target: action:software-dev/plan
         relation: requires
       """
-    And the project pack "proj" with the file "directives/A.directive.yaml":
+    And the pack "proj" with the file "directives/A.directive.yaml":
       """
       schema_version: '1.0'
       id: A
@@ -614,7 +614,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
       intent: A
       enforcement: required
       """
-    And the project pack "proj" with the file "directives/B.directive.yaml":
+    And the pack "proj" with the file "directives/B.directive.yaml":
       """
       schema_version: '1.0'
       id: B
@@ -642,7 +642,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
     Then the response header "ETag" is the remembered header
 
   Scenario: The twin: the same relationship write, where proj's prompt declares the slot, is registered
-    Given the org pack "base" with the file "pack.yaml":
+    Given the pack "base" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
@@ -651,7 +651,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
       name: base
       pack_level: org
       """
-    And the org pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -663,13 +663,13 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the org pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the org pack "base" with the file "mission_type.graph.yaml":
+    And the pack "base" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -682,7 +682,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
         target: action:software-dev/plan
         relation: requires
       """
-    And the org pack "base" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
+    And the pack "base" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: spdd-plan
@@ -690,11 +690,11 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
         - slot: spdd:reasons-block
           path: spdd-plan.prompt-fragment.md
       """
-    And the org pack "base" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
+    And the pack "base" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
       """
       Fill or update the REASONS canvas while composing the plan.
       """
-    And the org pack "base" with the file "enhancements.graph.yaml":
+    And the pack "base" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -704,7 +704,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
         target: action:software-dev/plan
         relation: enhances
       """
-    And the project pack "proj" with the file "pack.yaml":
+    And the pack "proj" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PJ
@@ -713,7 +713,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
       name: proj
       pack_level: project
       """
-    And the project pack "proj" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "proj" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -725,7 +725,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the project pack "proj" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "proj" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
@@ -733,7 +733,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the project pack "proj" with the file "mission_type.graph.yaml":
+    And the pack "proj" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -746,7 +746,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
         target: action:software-dev/plan
         relation: requires
       """
-    And the project pack "proj" with the file "directives/A.directive.yaml":
+    And the pack "proj" with the file "directives/A.directive.yaml":
       """
       schema_version: '1.0'
       id: A
@@ -754,7 +754,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
       intent: A
       enforcement: required
       """
-    And the project pack "proj" with the file "directives/B.directive.yaml":
+    And the pack "proj" with the file "directives/B.directive.yaml":
       """
       schema_version: '1.0'
       id: B
@@ -780,7 +780,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
   # is stored, and so is a whole document that selects it. The twin differs only in whether proj's prompt declares the
   # slot.
   Scenario: An activation write that would put an enhancement in force without its slot is refused 422, and nothing is stored
-    Given the org pack "base" with the file "pack.yaml":
+    Given the pack "base" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
@@ -789,7 +789,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
       name: base
       pack_level: org
       """
-    And the org pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -801,13 +801,13 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the org pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the org pack "base" with the file "mission_type.graph.yaml":
+    And the pack "base" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -820,7 +820,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
         target: action:software-dev/plan
         relation: requires
       """
-    And the org pack "base" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
+    And the pack "base" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: spdd-plan
@@ -828,11 +828,11 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
         - slot: spdd:reasons-block
           path: spdd-plan.prompt-fragment.md
       """
-    And the org pack "base" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
+    And the pack "base" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
       """
       Fill or update the REASONS canvas while composing the plan.
       """
-    And the org pack "base" with the file "enhancements.graph.yaml":
+    And the pack "base" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -842,7 +842,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
         target: action:software-dev/plan
         relation: enhances
       """
-    And the project pack "proj" with the file "pack.yaml":
+    And the pack "proj" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PJ
@@ -851,7 +851,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
       name: proj
       pack_level: project
       """
-    And the project pack "proj" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "proj" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -863,13 +863,13 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the project pack "proj" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "proj" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
       Plan the work, step by step.
       """
-    And the project pack "proj" with the file "mission_type.graph.yaml":
+    And the pack "proj" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -905,7 +905,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
     Then the response status is 404
 
   Scenario: The twin: the same activation writes, where proj's prompt declares the slot, are stored
-    Given the org pack "base" with the file "pack.yaml":
+    Given the pack "base" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
@@ -914,7 +914,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
       name: base
       pack_level: org
       """
-    And the org pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -926,13 +926,13 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the org pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the org pack "base" with the file "mission_type.graph.yaml":
+    And the pack "base" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -945,7 +945,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
         target: action:software-dev/plan
         relation: requires
       """
-    And the org pack "base" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
+    And the pack "base" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: spdd-plan
@@ -953,11 +953,11 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
         - slot: spdd:reasons-block
           path: spdd-plan.prompt-fragment.md
       """
-    And the org pack "base" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
+    And the pack "base" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
       """
       Fill or update the REASONS canvas while composing the plan.
       """
-    And the org pack "base" with the file "enhancements.graph.yaml":
+    And the pack "base" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -967,7 +967,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
         target: action:software-dev/plan
         relation: enhances
       """
-    And the project pack "proj" with the file "pack.yaml":
+    And the pack "proj" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PJ
@@ -976,7 +976,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
       name: proj
       pack_level: project
       """
-    And the project pack "proj" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "proj" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -988,7 +988,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the project pack "proj" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "proj" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
@@ -996,7 +996,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the project pack "proj" with the file "mission_type.graph.yaml":
+    And the pack "proj" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC

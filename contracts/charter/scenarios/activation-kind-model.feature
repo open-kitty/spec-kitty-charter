@@ -30,7 +30,7 @@ Feature: One kind model on the activation document
   holds directive OTHER, which nothing reaches, and the skill land-pr, which the preset with-skill names.
 
   Background:
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -40,13 +40,13 @@ Feature: One kind model on the activation document
       pack_level: org
       mutability_policy: policy.yaml
       """
-    And the org pack "main" with the file "policy.yaml":
+    And the pack "main" with the file "policy.yaml":
       """
       schema_version: 1
       artifacts:
         mission_type:locked-type: locked
       """
-    And the org pack "main" with the file "presets/governing.yaml":
+    And the pack "main" with the file "presets/governing.yaml":
       """
       schema_version: '1.0'
       id: governing
@@ -55,7 +55,7 @@ Feature: One kind model on the activation document
         - id: required-type
           must_have: true
       """
-    And the org pack "main" with the file "presets/with-skill.yaml":
+    And the pack "main" with the file "presets/with-skill.yaml":
       """
       schema_version: '1.0'
       id: with-skill
@@ -63,7 +63,7 @@ Feature: One kind model on the activation document
       activated_skills:
         - id: land-pr
       """
-    And the org pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -74,7 +74,7 @@ Feature: One kind model on the activation document
           title: Implement
           role: implementer
       """
-    And the org pack "main" with the file "missions/research/research.mission-type.yaml":
+    And the pack "main" with the file "missions/research/research.mission-type.yaml":
       """
       schema_version: "1.0"
       id: research
@@ -85,7 +85,7 @@ Feature: One kind model on the activation document
           title: Explore
           role: researcher
       """
-    And the org pack "main" with the file "missions/required-type/required-type.mission-type.yaml":
+    And the pack "main" with the file "missions/required-type/required-type.mission-type.yaml":
       """
       schema_version: "1.0"
       id: required-type
@@ -96,7 +96,7 @@ Feature: One kind model on the activation document
           title: Start
           role: implementer
       """
-    And the org pack "main" with the file "missions/locked-type/locked-type.mission-type.yaml":
+    And the pack "main" with the file "missions/locked-type/locked-type.mission-type.yaml":
       """
       schema_version: "1.0"
       id: locked-type
@@ -107,7 +107,7 @@ Feature: One kind model on the activation document
           title: Start
           role: implementer
       """
-    And the org pack "main" with the file "directives/SD.directive.yaml":
+    And the pack "main" with the file "directives/SD.directive.yaml":
       """
       schema_version: '1.0'
       id: SD
@@ -115,7 +115,7 @@ Feature: One kind model on the activation document
       intent: The directive the implement step scopes
       enforcement: required
       """
-    And the org pack "main" with the file "directives/OTHER.directive.yaml":
+    And the pack "main" with the file "directives/OTHER.directive.yaml":
       """
       schema_version: '1.0'
       id: OTHER
@@ -123,7 +123,7 @@ Feature: One kind model on the activation document
       intent: A directive nothing reaches
       enforcement: required
       """
-    And the org pack "main" with the file "skills/land-pr.skill.yaml":
+    And the pack "main" with the file "skills/land-pr.skill.yaml":
       """
       schema_version: "1.0"
       id: land-pr
@@ -132,11 +132,11 @@ Feature: One kind model on the activation document
       form: prompt
       body_path: land-pr.skill.md
       """
-    And the org pack "main" with the file "skills/land-pr.skill.md":
+    And the pack "main" with the file "skills/land-pr.skill.md":
       """
       Land the pull request.
       """
-    And the org pack "main" with the file "steps.graph.yaml":
+    And the pack "main" with the file "steps.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC

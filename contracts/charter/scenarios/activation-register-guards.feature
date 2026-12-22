@@ -8,7 +8,7 @@ Feature: The guards of the activation register
   stored revision matches it (RFC 9110 section 13.1.1), so the precondition fails before the id is judged.
 
   Background:
-    Given the org pack "alpha" with the file "pack.yaml":
+    Given the pack "alpha" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -17,7 +17,7 @@ Feature: The guards of the activation register
       name: alpha-pack
       pack_level: org
       """
-    And the org pack "alpha" with the file "directives/DIRECTIVE_001.directive.yaml":
+    And the pack "alpha" with the file "directives/DIRECTIVE_001.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_001

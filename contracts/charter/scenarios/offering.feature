@@ -15,7 +15,7 @@ Feature: The offering lists the configured packs in force
   Scenario: The packs are ordered by configured level, then by pack id in code-point order
     The packs are configured out of order, project first and the letter-first id before the one with a
     hyphen at every level; neither the configured order nor an order that ignores the hyphen is the answer.
-    Given the project pack "charlie" with the file "pack.yaml":
+    Given the pack "charlie" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C0000000000CHAR11E
@@ -24,7 +24,7 @@ Feature: The offering lists the configured packs in force
       name: charlie-pack
       pack_level: project
       """
-    And the project pack "c-kilo" with the file "pack.yaml":
+    And the pack "c-kilo" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000K110
@@ -33,7 +33,7 @@ Feature: The offering lists the configured packs in force
       name: kilo-pack
       pack_level: project
       """
-    And the org pack "bravo" with the file "pack.yaml":
+    And the pack "bravo" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C000000000000BRAV0
@@ -42,7 +42,7 @@ Feature: The offering lists the configured packs in force
       name: bravo-pack
       pack_level: org
       """
-    And the org pack "b-zulu" with the file "pack.yaml":
+    And the pack "b-zulu" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000MEGA
@@ -51,7 +51,7 @@ Feature: The offering lists the configured packs in force
       name: zulu-pack
       pack_level: org
       """
-    And the built-in pack "alpha" with the file "pack.yaml":
+    And the pack "alpha" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C000000000000A1PHA
@@ -60,7 +60,7 @@ Feature: The offering lists the configured packs in force
       name: alpha-pack
       pack_level: built-in
       """
-    And the built-in pack "a-zeta" with the file "pack.yaml":
+    And the pack "a-zeta" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000ZETA
@@ -90,7 +90,7 @@ Feature: The offering lists the configured packs in force
       """
 
   Scenario: The configured level wins over the level pack.yaml declares
-    Given the project pack "local" with the file "pack.yaml":
+    Given the pack "local" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C00000000000010CA1
@@ -105,7 +105,7 @@ Feature: The offering lists the configured packs in force
     And the field at "/packs/0/level" is "project"
 
   Scenario: A pack whose pack.yaml declares no level is listed at its configured level
-    Given the built-in pack "core" with the file "pack.yaml":
+    Given the pack "core" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000C0RE
@@ -130,7 +130,7 @@ Feature: The offering lists the configured packs in force
       """
 
   Scenario: The artifacts link of every pack answers its artifacts
-    Given the built-in pack "core" with the file "pack.yaml":
+    Given the pack "core" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000C0RE
@@ -139,7 +139,7 @@ Feature: The offering lists the configured packs in force
       name: core-pack
       pack_level: built-in
       """
-    And the org pack "qa" with the file "pack.yaml":
+    And the pack "qa" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
@@ -148,7 +148,7 @@ Feature: The offering lists the configured packs in force
       name: qa-pack
       pack_level: org
       """
-    And the org pack "qa" with the file "tactics/rehearse.tactic.yaml":
+    And the pack "qa" with the file "tactics/rehearse.tactic.yaml":
       """
       schema_version: '1.0'
       id: rehearse
@@ -163,7 +163,7 @@ Feature: The offering lists the configured packs in force
   Scenario: A pack whose pack.yaml is invalid refuses the offering with pack_unreadable
     The file is there but is not a pack descriptor: the offering cannot name the pack, so it
     answers nothing rather than a partial list.
-    Given the org pack "qa" with the file "pack.yaml":
+    Given the pack "qa" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
@@ -172,7 +172,7 @@ Feature: The offering lists the configured packs in force
       name: qa-pack
       pack_level: org
       """
-    And the org pack "broken" with the file "pack.yaml":
+    And the pack "broken" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C00000000000BR0KEN
@@ -187,7 +187,7 @@ Feature: The offering lists the configured packs in force
   Scenario: A configured pack without pack.yaml refuses the offering with pack_unreadable
     Operator ruling of 2026-10-31: a configured pack without a readable pack.yaml is not a readable
     canonical pack, so the offering cannot name it and answers nothing rather than a partial list.
-    Given the org pack "qa" with the file "pack.yaml":
+    Given the pack "qa" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
@@ -196,7 +196,7 @@ Feature: The offering lists the configured packs in force
       name: qa-pack
       pack_level: org
       """
-    And the org pack "bare" with the file "tactics/rehearse.tactic.yaml":
+    And the pack "bare" with the file "tactics/rehearse.tactic.yaml":
       """
       schema_version: '1.0'
       id: rehearse
@@ -210,7 +210,7 @@ Feature: The offering lists the configured packs in force
     And the response has no "Charter-Source-Fingerprint" header
 
   Scenario: A configured pack whose directory is missing refuses the offering with pack_unreadable
-    Given the org pack "qa" with the file "pack.yaml":
+    Given the pack "qa" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
@@ -219,7 +219,7 @@ Feature: The offering lists the configured packs in force
       name: qa-pack
       pack_level: org
       """
-    And the org pack "gone" with the file "pack.yaml":
+    And the pack "gone" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000G0NE
@@ -238,7 +238,7 @@ Feature: The offering lists the configured packs in force
     Operator ruling of 2026-11-04: the offering fails closed when any file of any configured pack
     cannot be read, an asset sidecar whose payload is missing included, because the offering names
     and composes every pack whole. A read scoped to that pack judges only the artifact it names.
-    Given the org pack "docs" with the file "pack.yaml":
+    Given the pack "docs" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000D0C5
@@ -247,7 +247,7 @@ Feature: The offering lists the configured packs in force
       name: docs-pack
       pack_level: org
       """
-    And the org pack "docs" with the file "tactics/rehearse.tactic.yaml":
+    And the pack "docs" with the file "tactics/rehearse.tactic.yaml":
       """
       schema_version: '1.0'
       id: rehearse
@@ -255,7 +255,7 @@ Feature: The offering lists the configured packs in force
       steps:
         - title: Only step
       """
-    And the org pack "docs" with the file "assets/notes.md.asset.yaml":
+    And the pack "docs" with the file "assets/notes.md.asset.yaml":
       """
       id: notes
       mime: text/markdown
@@ -273,7 +273,7 @@ Feature: The offering lists the configured packs in force
     PR-CHARTER-SHARING-001 (#374): a team pack carrying an unsound profile is not reported healthy. The
     profile's role is not a lowercase role name, so the file fails the agent-profile schema, and the
     offering names the pack and the file instead of answering the pack as sound.
-    Given the org pack "team" with the file "pack.yaml":
+    Given the pack "team" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C00000000000000TEM
@@ -282,7 +282,7 @@ Feature: The offering lists the configured packs in force
       name: team-pack
       pack_level: org
       """
-    And the org pack "team" with the file "agent_profiles/reviewer.agent.yaml":
+    And the pack "team" with the file "agent_profiles/reviewer.agent.yaml":
       """
       profile-id: reviewer
       name: Reviewer
@@ -306,7 +306,7 @@ Feature: The offering lists the configured packs in force
       """
       charter: outside the pack
       """
-    And the org pack "docs" with the file "pack.yaml":
+    And the pack "docs" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000D0C5
@@ -315,7 +315,7 @@ Feature: The offering lists the configured packs in force
       name: docs-pack
       pack_level: org
       """
-    And the org pack "docs" with the file "assets/notes.md.asset.yaml":
+    And the pack "docs" with the file "assets/notes.md.asset.yaml":
       """
       id: notes
       mime: text/markdown
@@ -330,7 +330,7 @@ Feature: The offering lists the configured packs in force
   Scenario: A configured pack whose fragment names a body_path outside the pack refuses the offering
     #254: a fragment node's body_path is relative to the pack root. One that leaves it is a fault of the fragment, so
     the graph document cannot be read and the offering refuses the pack, as for any graph document it cannot read.
-    Given the org pack "docs" with the file "pack.yaml":
+    Given the pack "docs" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000D0C5
@@ -340,7 +340,7 @@ Feature: The offering lists the configured packs in force
       pack_level: org
       pack_drg: drg/fragment.yaml
       """
-    And the org pack "docs" with the file "drg/fragment.yaml":
+    And the pack "docs" with the file "drg/fragment.yaml":
       """
       nodes:
       - id: D1
@@ -366,7 +366,7 @@ Feature: The offering lists the configured packs in force
     reason, and lists the violation a registration of the same pack lists (the pack-relative file as the pointer, the
     code and the reason), so the author can see what to fix. The example pack built-in composes beside it (ADR-0070).
     Given the example pack "built-in" of the charter
-    And the org pack "foundation" with the file "pack.yaml":
+    And the pack "foundation" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000F0ND
@@ -375,7 +375,7 @@ Feature: The offering lists the configured packs in force
       name: foundation-pack
       pack_level: org
       """
-    And the org pack "foundation" with the file "directives/A.directive.yaml":
+    And the pack "foundation" with the file "directives/A.directive.yaml":
       """
       schema_version: '1.0'
       id: A
@@ -383,7 +383,7 @@ Feature: The offering lists the configured packs in force
       intent: A
       enforcement: required
       """
-    And the org pack "foundation" with the file "directive.graph.yaml":
+    And the pack "foundation" with the file "directive.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -404,7 +404,7 @@ Feature: The offering lists the configured packs in force
     And the response has no "Charter-Source-Fingerprint" header
 
   Scenario: An offering whose inputs change while it is answered is refused with stale_input
-    Given the built-in pack "core" with the file "pack.yaml":
+    Given the pack "core" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000C0RE
@@ -413,7 +413,7 @@ Feature: The offering lists the configured packs in force
       name: core-pack
       pack_level: built-in
       """
-    And the built-in pack "core" with the file "mission_type.graph.yaml":
+    And the pack "core" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -522,7 +522,7 @@ Feature: The offering lists the configured packs in force
     And the field at "/_links/self/href" is "/api/v1/offering/kinds"
 
   Scenario: A kind's artifacts template, expanded with a configured pack, answers that pack's artifacts of the kind
-    Given the org pack "qa" with the file "pack.yaml":
+    Given the pack "qa" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
@@ -531,7 +531,7 @@ Feature: The offering lists the configured packs in force
       name: qa
       pack_level: org
       """
-    And the org pack "qa" with the file "tactics/rehearse.tactic.yaml":
+    And the pack "qa" with the file "tactics/rehearse.tactic.yaml":
       """
       schema_version: '1.0'
       id: rehearse

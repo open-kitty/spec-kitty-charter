@@ -7,7 +7,7 @@ Feature: An id a request carries is capped in length
 
   Background:
     Given registration is switched on
-    And the org pack "alpha" with the file "pack.yaml":
+    And the pack "alpha" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -16,7 +16,7 @@ Feature: An id a request carries is capped in length
       name: alpha-pack
       pack_level: org
       """
-    And the org pack "alpha" with the file "directives/D1.directive.yaml":
+    And the pack "alpha" with the file "directives/D1.directive.yaml":
       """
       schema_version: '1.0'
       id: D1

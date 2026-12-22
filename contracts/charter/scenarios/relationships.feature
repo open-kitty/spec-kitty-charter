@@ -7,7 +7,7 @@ Feature: A relationship may be authored from a mission type
   relationship and the link to the pack's artifacts, with no self, since the relationships path has no GET (R-13).
 
   Background:
-    Given the org pack "qa" with the file "pack.yaml":
+    Given the pack "qa" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
@@ -18,7 +18,7 @@ Feature: A relationship may be authored from a mission type
       requires_core: '>=1.0'
       pack_drg: drg/fragment.yaml
       """
-    And the org pack "qa" with the file "missions/research/research.mission-type.yaml":
+    And the pack "qa" with the file "missions/research/research.mission-type.yaml":
       """
       schema_version: "1.0"
       id: research
@@ -29,7 +29,7 @@ Feature: A relationship may be authored from a mission type
           title: Research Scoping
           role: researcher
       """
-    And the org pack "qa" with the file "research.graph.yaml":
+    And the pack "qa" with the file "research.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC

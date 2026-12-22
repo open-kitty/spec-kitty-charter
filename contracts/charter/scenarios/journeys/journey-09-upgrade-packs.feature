@@ -6,7 +6,7 @@ Feature: Journey 09 — a project upgrades its packs
   versions, opt-in and the outdated notice are not in the contract yet.
 
   Background:
-    Given the org pack "qa" with the file "pack.yaml":
+    Given the pack "qa" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
@@ -19,7 +19,7 @@ Feature: Journey 09 — a project upgrades its packs
       """
 
   Scenario: A new version of a pack file changes the source fingerprint
-    Given the org pack "qa" with the file "rehearse.tactic.yaml":
+    Given the pack "qa" with the file "rehearse.tactic.yaml":
       """
       id: rehearse
       schema_version: '1.0'
@@ -29,7 +29,7 @@ Feature: Journey 09 — a project upgrades its packs
       """
     And I GET "/info"
     And I remember the field "sourceFingerprint" of the response body
-    And the org pack "qa" with the file "rehearse.tactic.yaml":
+    And the pack "qa" with the file "rehearse.tactic.yaml":
       """
       id: rehearse
       schema_version: '1.0'

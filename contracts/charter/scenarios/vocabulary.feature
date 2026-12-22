@@ -18,7 +18,7 @@ Feature: The vocabulary in force under an activation is read as terms, a Context
   is application/yaml, and an Accept that excludes it is a 406.
 
   Background:
-    Given the built-in pack "core" with the file "pack.yaml":
+    Given the pack "core" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -27,7 +27,7 @@ Feature: The vocabulary in force under an activation is read as terms, a Context
       name: core-pack
       pack_level: built-in
       """
-    And the built-in pack "core" with the file "glossaries/spec-kitty-core.glossary.yaml":
+    And the pack "core" with the file "glossaries/spec-kitty-core.glossary.yaml":
       """
       schema_version: '1.0'
       id: spec-kitty-core
@@ -45,7 +45,7 @@ Feature: The vocabulary in force under an activation is read as terms, a Context
           avoid: [track]
           status: deprecated
       """
-    And the built-in pack "core" with the file "glossaries/planning.glossary.yaml":
+    And the pack "core" with the file "glossaries/planning.glossary.yaml":
       """
       schema_version: '1.0'
       id: planning
@@ -60,7 +60,7 @@ Feature: The vocabulary in force under an activation is read as terms, a Context
           avoid: [epic]
           status: draft
       """
-    And the built-in pack "core" with the file "glossaries/qa.glossary.yaml":
+    And the pack "core" with the file "glossaries/qa.glossary.yaml":
       """
       schema_version: '1.0'
       id: qa
@@ -73,7 +73,7 @@ Feature: The vocabulary in force under an activation is read as terms, a Context
           avoid: [random failure]
           status: active
       """
-    And the project pack "proj" with the file "pack.yaml":
+    And the pack "proj" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
@@ -82,7 +82,7 @@ Feature: The vocabulary in force under an activation is read as terms, a Context
       name: proj-pack
       pack_level: project
       """
-    And the project pack "proj" with the file "glossaries/spec-kitty-core.glossary.yaml":
+    And the pack "proj" with the file "glossaries/spec-kitty-core.glossary.yaml":
       """
       schema_version: '1.0'
       id: spec-kitty-core
@@ -315,7 +315,7 @@ Feature: The vocabulary in force under an activation is read as terms, a Context
   Scenario Outline: <operation> over two packs of one level that hold one context is refused, before any If-None-Match
     The org packs left and right both hold the context shared, with no settlement: the closure cannot merge. The
     activation is stored past the API, as a pack change after the write would leave it.
-    Given the org pack "left" with the file "pack.yaml":
+    Given the pack "left" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
@@ -324,7 +324,7 @@ Feature: The vocabulary in force under an activation is read as terms, a Context
       name: left-pack
       pack_level: org
       """
-    And the org pack "left" with the file "glossaries/shared.glossary.yaml":
+    And the pack "left" with the file "glossaries/shared.glossary.yaml":
       """
       schema_version: '1.0'
       id: shared
@@ -336,7 +336,7 @@ Feature: The vocabulary in force under an activation is read as terms, a Context
           definition: The left word.
           status: active
       """
-    And the org pack "right" with the file "pack.yaml":
+    And the pack "right" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943V
@@ -345,7 +345,7 @@ Feature: The vocabulary in force under an activation is read as terms, a Context
       name: right-pack
       pack_level: org
       """
-    And the org pack "right" with the file "glossaries/shared.glossary.yaml":
+    And the pack "right" with the file "glossaries/shared.glossary.yaml":
       """
       schema_version: '1.0'
       id: shared

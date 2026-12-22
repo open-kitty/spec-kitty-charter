@@ -208,7 +208,7 @@ Feature: A step prompt's slots are judged behind the descriptor-version gate
 
   # FR-007, the composing read: no read answers a prompt code as the top-level code, it is 500 pack_unreadable.
   Scenario: A closure holding a pack with a malformed slot is unreadable and names the prompt file
-    Given the org pack "slots" with the file "pack.yaml":
+    Given the pack "slots" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000S1
@@ -217,7 +217,7 @@ Feature: A step prompt's slots are judged behind the descriptor-version gate
       name: slots
       pack_level: org
       """
-    And the org pack "slots" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "slots" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -229,7 +229,7 @@ Feature: A step prompt's slots are judged behind the descriptor-version gate
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the org pack "slots" with the file "software-dev.graph.yaml":
+    And the pack "slots" with the file "software-dev.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -239,7 +239,7 @@ Feature: A step prompt's slots are judged behind the descriptor-version gate
         target: action:software-dev/plan
         relation: requires
       """
-    And the org pack "slots" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "slots" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
@@ -251,7 +251,7 @@ Feature: A step prompt's slots are judged behind the descriptor-version gate
     And the field at "/detail" contains "missions/software-dev/steps/plan.prompt.md"
   # The twin of the scenario above.
   Scenario: A closure holding the same pack with paired markers reads
-    Given the org pack "slots" with the file "pack.yaml":
+    Given the pack "slots" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000S1
@@ -260,7 +260,7 @@ Feature: A step prompt's slots are judged behind the descriptor-version gate
       name: slots
       pack_level: org
       """
-    And the org pack "slots" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "slots" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -272,7 +272,7 @@ Feature: A step prompt's slots are judged behind the descriptor-version gate
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the org pack "slots" with the file "software-dev.graph.yaml":
+    And the pack "slots" with the file "software-dev.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -282,7 +282,7 @@ Feature: A step prompt's slots are judged behind the descriptor-version gate
         target: action:software-dev/plan
         relation: requires
       """
-    And the org pack "slots" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "slots" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
@@ -292,7 +292,7 @@ Feature: A step prompt's slots are judged behind the descriptor-version gate
     Then the response status is 200
   # FR-007, the version gate on a read.
   Scenario: A closure holding a versioned pack with text in a slot is unreadable and names the prompt file
-    Given the org pack "slots" with the file "pack.yaml":
+    Given the pack "slots" with the file "pack.yaml":
       """
       pack_id: 01M6ZRYK0000000000000000S1
       pack_version: 1.0.0
@@ -301,7 +301,7 @@ Feature: A step prompt's slots are judged behind the descriptor-version gate
       pack_level: org
       schema_version: "2.0"
       """
-    And the org pack "slots" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "slots" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -313,7 +313,7 @@ Feature: A step prompt's slots are judged behind the descriptor-version gate
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the org pack "slots" with the file "software-dev.graph.yaml":
+    And the pack "slots" with the file "software-dev.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -323,7 +323,7 @@ Feature: A step prompt's slots are judged behind the descriptor-version gate
         target: action:software-dev/plan
         relation: requires
       """
-    And the org pack "slots" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "slots" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 

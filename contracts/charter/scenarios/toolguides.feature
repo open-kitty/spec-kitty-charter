@@ -11,7 +11,7 @@ Feature: Toolguides are read and registered functionally
   service), and a read answers the stored guide with its H1 written from the title (FR-011).
 
   Background:
-    Given the org pack "qa" with the file "pack.yaml":
+    Given the pack "qa" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
@@ -22,7 +22,7 @@ Feature: Toolguides are read and registered functionally
       requires_core: '>=1.0'
       pack_drg: drg/fragment.yaml
       """
-    And the org pack "qa" with the file "facets.yaml":
+    And the pack "qa" with the file "facets.yaml":
       """
       schema_version: "1.0"
       facets:

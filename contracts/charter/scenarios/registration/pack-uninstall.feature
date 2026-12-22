@@ -156,7 +156,7 @@ Feature: A registered pack is removed whole, or not at all
   Scenario: An activation that names neither the pack nor a pack that depends on it does not block the removal
     Ruling B3-4 (#704): an activation names its root packs, so its closure holds qa only through what it names. This
     one names rival-a, so qa's removal leaves its closure, its revision and its in-force set as they were.
-    Given the org pack "rival-a" with the file "pack.yaml":
+    Given the pack "rival-a" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
@@ -165,7 +165,7 @@ Feature: A registered pack is removed whole, or not at all
       name: rival-a
       pack_level: org
       """
-    And the org pack "rival-a" with the file "directives/X.directive.yaml":
+    And the pack "rival-a" with the file "directives/X.directive.yaml":
       """
       schema_version: '1.0'
       id: X
@@ -259,7 +259,7 @@ Feature: A registered pack is removed whole, or not at all
   Scenario: Two packs that collide outside every closure holding the pack never refuse its removal
     Rulings B3-1 and B3-4 (#704): rival-a and rival-b hold one directive id and share no closure, and the stored
     activation names rival-a alone. No closure that holds qa holds both, so the removal is accepted.
-    Given the org pack "rival-a" with the file "pack.yaml":
+    Given the pack "rival-a" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
@@ -268,7 +268,7 @@ Feature: A registered pack is removed whole, or not at all
       name: rival-a
       pack_level: org
       """
-    And the org pack "rival-a" with the file "directives/X.directive.yaml":
+    And the pack "rival-a" with the file "directives/X.directive.yaml":
       """
       schema_version: '1.0'
       id: X
@@ -276,7 +276,7 @@ Feature: A registered pack is removed whole, or not at all
       intent: A directive two sibling packs hold
       enforcement: required
       """
-    And the org pack "rival-b" with the file "pack.yaml":
+    And the pack "rival-b" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
@@ -285,7 +285,7 @@ Feature: A registered pack is removed whole, or not at all
       name: rival-b
       pack_level: org
       """
-    And the org pack "rival-b" with the file "directives/X.directive.yaml":
+    And the pack "rival-b" with the file "directives/X.directive.yaml":
       """
       schema_version: '1.0'
       id: X
@@ -306,7 +306,7 @@ Feature: A registered pack is removed whole, or not at all
     Then the response status is 404
 
   Scenario: A pack in a fixed, read-only location is not removed, and nothing changes
-    Given the org pack "fixed" with the file "pack.yaml":
+    Given the pack "fixed" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943V
@@ -353,7 +353,7 @@ Feature: A registered pack is removed whole, or not at all
   # The location check judges the pack's location, never its level (ADR-0081 D8): a pack in a fixed location that
   # declares pack_level built-in is refused as the org pack in one is.
   Scenario: A pack in a fixed location is not removed, whatever level it declares
-    Given the built-in pack "fixed" with the file "pack.yaml":
+    Given the pack "fixed" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943V

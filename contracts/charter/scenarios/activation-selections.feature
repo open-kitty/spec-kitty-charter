@@ -21,7 +21,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
   directive LK, and its governing preset requires directive RQ.
 
   Background:
-    Given the org pack "shared" with the file "pack.yaml":
+    Given the pack "shared" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
@@ -30,7 +30,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
       name: shared
       pack_level: org
       """
-    And the org pack "shared" with the file "tactics/xt.tactic.yaml":
+    And the pack "shared" with the file "tactics/xt.tactic.yaml":
       """
       schema_version: '1.0'
       id: xt
@@ -38,7 +38,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "pack.yaml":
+    And the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -51,13 +51,13 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
       - pack_id: 01M4P01D5TWB5FKZGNNQG3943S
         range: '>=1.0'
       """
-    And the org pack "main" with the file "policy.yaml":
+    And the pack "main" with the file "policy.yaml":
       """
       schema_version: 1
       artifacts:
         directive:LK: locked
       """
-    And the org pack "main" with the file "presets/governing.yaml":
+    And the pack "main" with the file "presets/governing.yaml":
       """
       schema_version: '1.0'
       id: governing
@@ -66,7 +66,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
         - id: RQ
           must_have: true
       """
-    And the org pack "main" with the file "missions/research/research.mission-type.yaml":
+    And the pack "main" with the file "missions/research/research.mission-type.yaml":
       """
       schema_version: "1.0"
       id: research
@@ -77,7 +77,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
           title: Research Scoping
           role: researcher
       """
-    And the org pack "main" with the file "directives/D.directive.yaml":
+    And the pack "main" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -85,7 +85,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
       intent: D
       enforcement: required
       """
-    And the org pack "main" with the file "directives/D2.directive.yaml":
+    And the pack "main" with the file "directives/D2.directive.yaml":
       """
       schema_version: '1.0'
       id: D2
@@ -93,7 +93,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
       intent: D2
       enforcement: required
       """
-    And the org pack "main" with the file "directives/R.directive.yaml":
+    And the pack "main" with the file "directives/R.directive.yaml":
       """
       schema_version: '1.0'
       id: R
@@ -101,7 +101,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
       intent: R
       enforcement: required
       """
-    And the org pack "main" with the file "directives/S.directive.yaml":
+    And the pack "main" with the file "directives/S.directive.yaml":
       """
       schema_version: '1.0'
       id: S
@@ -109,7 +109,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
       intent: S
       enforcement: required
       """
-    And the org pack "main" with the file "directives/A.directive.yaml":
+    And the pack "main" with the file "directives/A.directive.yaml":
       """
       schema_version: '1.0'
       id: A
@@ -117,7 +117,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
       intent: A
       enforcement: required
       """
-    And the org pack "main" with the file "directives/B.directive.yaml":
+    And the pack "main" with the file "directives/B.directive.yaml":
       """
       schema_version: '1.0'
       id: B
@@ -125,7 +125,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
       intent: B
       enforcement: required
       """
-    And the org pack "main" with the file "directives/LK.directive.yaml":
+    And the pack "main" with the file "directives/LK.directive.yaml":
       """
       schema_version: '1.0'
       id: LK
@@ -133,7 +133,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
       intent: LK
       enforcement: required
       """
-    And the org pack "main" with the file "directives/RQ.directive.yaml":
+    And the pack "main" with the file "directives/RQ.directive.yaml":
       """
       schema_version: '1.0'
       id: RQ
@@ -141,7 +141,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
       intent: RQ
       enforcement: required
       """
-    And the org pack "main" with the file "tactics/t.tactic.yaml":
+    And the pack "main" with the file "tactics/t.tactic.yaml":
       """
       schema_version: '1.0'
       id: t
@@ -149,7 +149,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "tactics/x.tactic.yaml":
+    And the pack "main" with the file "tactics/x.tactic.yaml":
       """
       schema_version: '1.0'
       id: x
@@ -157,7 +157,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "tactics/e.tactic.yaml":
+    And the pack "main" with the file "tactics/e.tactic.yaml":
       """
       schema_version: '1.0'
       id: e
@@ -165,7 +165,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "tactics/t2.tactic.yaml":
+    And the pack "main" with the file "tactics/t2.tactic.yaml":
       """
       schema_version: '1.0'
       id: t2
@@ -173,7 +173,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "tactics/t3.tactic.yaml":
+    And the pack "main" with the file "tactics/t3.tactic.yaml":
       """
       schema_version: '1.0'
       id: t3
@@ -181,7 +181,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "tactics/e2.tactic.yaml":
+    And the pack "main" with the file "tactics/e2.tactic.yaml":
       """
       schema_version: '1.0'
       id: e2
@@ -189,7 +189,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "agent_profiles/p.agent.yaml":
+    And the pack "main" with the file "agent_profiles/p.agent.yaml":
       """
       profile-id: p
       name: p
@@ -198,7 +198,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
       specialization:
         primary-focus: Implementation.
       """
-    And the org pack "main" with the file "agent_profiles/q.agent.yaml":
+    And the pack "main" with the file "agent_profiles/q.agent.yaml":
       """
       profile-id: q
       name: q
@@ -207,7 +207,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
       specialization:
         primary-focus: Implementation in general.
       """
-    And the org pack "main" with the file "cascade.graph.yaml":
+    And the pack "main" with the file "cascade.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1029,7 +1029,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
   Scenario: A candidate kept by an enhancer keeps the candidate it enhances, in the same shared walk
     US4 AS2, FR-015: K requires c, c3 and c5, and c3 requires c4; the selected e2 enhances c, and c enhances c3.
     The shared walk from e2 crosses enhances to c, goes on through c to c3 and c3 keeps c4. c5 leaves selected.
-    Given the org pack "main" with the file "directives/K.directive.yaml":
+    Given the pack "main" with the file "directives/K.directive.yaml":
       """
       schema_version: '1.0'
       id: K
@@ -1037,7 +1037,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
       intent: K
       enforcement: required
       """
-    And the org pack "main" with the file "tactics/c.tactic.yaml":
+    And the pack "main" with the file "tactics/c.tactic.yaml":
       """
       schema_version: '1.0'
       id: c
@@ -1045,7 +1045,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "tactics/c3.tactic.yaml":
+    And the pack "main" with the file "tactics/c3.tactic.yaml":
       """
       schema_version: '1.0'
       id: c3
@@ -1053,7 +1053,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "tactics/c4.tactic.yaml":
+    And the pack "main" with the file "tactics/c4.tactic.yaml":
       """
       schema_version: '1.0'
       id: c4
@@ -1061,7 +1061,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "tactics/c5.tactic.yaml":
+    And the pack "main" with the file "tactics/c5.tactic.yaml":
       """
       schema_version: '1.0'
       id: c5
@@ -1069,7 +1069,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "chain.graph.yaml":
+    And the pack "main" with the file "chain.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1264,7 +1264,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
       """
       {"schemaVersion": 2, "packs": [{"packId": "main"}], "deactivated": {"directive": ["D2"]}}
       """
-    And the org pack "main" with the file "presets/governing.yaml":
+    And the pack "main" with the file "presets/governing.yaml":
       """
       schema_version: '1.0'
       id: governing
@@ -1297,7 +1297,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
     ADR-0059 amendment A5: a pack upgrade removed directive OLD, tactic old and mission type research, which the
     stored document still names. Selecting D2 first drops them from selected and deactivated, then
     selects D2; dropped names them, and applied and cleared report only the select.
-    Given the org pack "main" with the file "directives/OLD.directive.yaml":
+    Given the pack "main" with the file "directives/OLD.directive.yaml":
       """
       schema_version: '1.0'
       id: OLD
@@ -1305,7 +1305,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
       intent: OLD
       enforcement: required
       """
-    And the org pack "main" with the file "tactics/old.tactic.yaml":
+    And the pack "main" with the file "tactics/old.tactic.yaml":
       """
       schema_version: '1.0'
       id: old
@@ -1348,7 +1348,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
   Scenario: A write that only drops stale ids is not a no-op and stores a new revision
     ADR-0059 amendment A5: D2 is already selected, so the select changes nothing but the drop of OLD; the dropped id
     counts as a change.
-    Given the org pack "main" with the file "directives/OLD.directive.yaml":
+    Given the pack "main" with the file "directives/OLD.directive.yaml":
       """
       schema_version: '1.0'
       id: OLD
@@ -1377,7 +1377,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
   Scenario: An unselect that names a stale id drops it and stores a new revision
     FR-010, ADR-0059 amendment A5: the closure no longer holds OLD, but the stored document still selects it, so the
     unselect proceeds; OLD is dropped with every other stale id and reported in dropped only.
-    Given the org pack "main" with the file "directives/OLD.directive.yaml":
+    Given the pack "main" with the file "directives/OLD.directive.yaml":
       """
       schema_version: '1.0'
       id: OLD
@@ -1409,7 +1409,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
   Scenario: A re-activate that names a stale id drops its deny entry and stores a new revision
     FR-010, ADR-0059 amendment A5: the closure no longer holds the tactic old, but the stored document still denies it,
     so the re-activate proceeds; old is dropped, reported in dropped only, and not in cleared.
-    Given the org pack "main" with the file "tactics/old.tactic.yaml":
+    Given the pack "main" with the file "tactics/old.tactic.yaml":
       """
       schema_version: '1.0'
       id: old
@@ -1437,7 +1437,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
   Scenario: An unselect or a re-activate of an id neither the closure nor the document names is 404 and drops nothing
     FR-010: GONE is in no pack and in no list of the stored document, so both deletes are artifact_not_found, and the
     stale OLD is not dropped by them.
-    Given the org pack "main" with the file "directives/OLD.directive.yaml":
+    Given the pack "main" with the file "directives/OLD.directive.yaml":
       """
       schema_version: '1.0'
       id: OLD

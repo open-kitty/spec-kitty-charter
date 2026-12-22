@@ -55,7 +55,7 @@ Feature: Journey 07 — a pack author adds a mission type
     decision 2). The win comes from specialization depth alone: selection has no mission-type context, so this does
     not cover scoping a profile to a mission type.
     Given the example pack "built-in" of the charter
-    And the org pack "appsec" with the file "pack.yaml":
+    And the pack "appsec" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M7APPSEC0000000000000RG1
@@ -67,7 +67,7 @@ Feature: Journey 07 — a pack author adds a mission type
         - pack_id: 01ARWG13C000000000000000FG
           range: '>=1.0,<2'
       """
-    And the org pack "appsec" with the file "missions/security-audit/security-audit.mission-type.yaml":
+    And the pack "appsec" with the file "missions/security-audit/security-audit.mission-type.yaml":
       """
       schema_version: "1.0"
       id: security-audit
@@ -78,7 +78,7 @@ Feature: Journey 07 — a pack author adds a mission type
           title: Audit the change
           role: reviewer
       """
-    And the org pack "appsec" with the file "agent_profiles/appsec-reviewer.agent.yaml":
+    And the pack "appsec" with the file "agent_profiles/appsec-reviewer.agent.yaml":
       """
       profile-id: appsec-reviewer
       name: AppSec Reviewer
@@ -87,7 +87,7 @@ Feature: Journey 07 — a pack author adds a mission type
       specialization:
         primary-focus: Security review.
       """
-    And the org pack "appsec" with the file "lineage.graph.yaml":
+    And the pack "appsec" with the file "lineage.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -97,7 +97,7 @@ Feature: Journey 07 — a pack author adds a mission type
         target: built-in::agent_profile:reviewer-renata
         relation: specializes_from
       """
-    And the org pack "appsec" with the file "mission_type.graph.yaml":
+    And the pack "appsec" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC

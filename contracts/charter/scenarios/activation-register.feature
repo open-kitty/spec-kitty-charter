@@ -11,7 +11,7 @@ Feature: The activation register and the packs an activation builds on
   for every selected kind; packs is required, so an activation always names its root packs (ruling B3-4, #704).
 
   Background:
-    Given the org pack "alpha" with the file "pack.yaml":
+    Given the pack "alpha" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -20,7 +20,7 @@ Feature: The activation register and the packs an activation builds on
       name: alpha-pack
       pack_level: org
       """
-    And the org pack "alpha" with the file "directives/DIRECTIVE_001.directive.yaml":
+    And the pack "alpha" with the file "directives/DIRECTIVE_001.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_001
@@ -28,7 +28,7 @@ Feature: The activation register and the packs an activation builds on
       intent: Do the first thing
       enforcement: required
       """
-    And the org pack "alpha" with the file "directives/DIRECTIVE_002.directive.yaml":
+    And the pack "alpha" with the file "directives/DIRECTIVE_002.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_002
@@ -192,7 +192,7 @@ Feature: The activation register and the packs an activation builds on
     And the field at "/revision" is the remembered header "ETag" without its quotes
 
   Scenario: A deny entry spelled as a URN is judged as the declared id
-    Given the org pack "alpha" with the file "presets/governing.yaml":
+    Given the pack "alpha" with the file "presets/governing.yaml":
       """
       schema_version: '1.0'
       id: governing
@@ -235,7 +235,7 @@ Feature: The activation register and the packs an activation builds on
 
   Scenario: A deny entry on a must-have item of a governing preset is refused, naming the pack
     US1 AS6: alpha's governing preset requires DIRECTIVE_001, so the document cannot deactivate it.
-    Given the org pack "alpha" with the file "presets/governing.yaml":
+    Given the pack "alpha" with the file "presets/governing.yaml":
       """
       schema_version: '1.0'
       id: governing
@@ -258,7 +258,7 @@ Feature: The activation register and the packs an activation builds on
     The operator ruling of 2026-11-06: the parent_pack is an ordering edge, so "aaa-child", which sorts before
     "zzz-parent", still merges after it, and its copy of the preset "team" is the governing one. Its must-have
     item CHILD_ONLY is required and cannot be denied; the parent's losing copy requires nothing, so PARENT_ONLY can.
-    Given the org pack "zzz-parent" with the file "pack.yaml":
+    Given the pack "zzz-parent" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
@@ -267,7 +267,7 @@ Feature: The activation register and the packs an activation builds on
       name: parent-pack
       pack_level: org
       """
-    And the org pack "zzz-parent" with the file "directives/PARENT_ONLY.directive.yaml":
+    And the pack "zzz-parent" with the file "directives/PARENT_ONLY.directive.yaml":
       """
       schema_version: '1.0'
       id: PARENT_ONLY
@@ -275,7 +275,7 @@ Feature: The activation register and the packs an activation builds on
       intent: Do the parent's thing
       enforcement: required
       """
-    And the org pack "zzz-parent" with the file "presets/team.yaml":
+    And the pack "zzz-parent" with the file "presets/team.yaml":
       """
       schema_version: '1.0'
       id: team
@@ -284,7 +284,7 @@ Feature: The activation register and the packs an activation builds on
         - id: PARENT_ONLY
           must_have: true
       """
-    And the org pack "aaa-child" with the file "pack.yaml":
+    And the pack "aaa-child" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943V
@@ -293,7 +293,7 @@ Feature: The activation register and the packs an activation builds on
       name: child-pack
       pack_level: org
       """
-    And the org pack "aaa-child" with the file "directives/CHILD_ONLY.directive.yaml":
+    And the pack "aaa-child" with the file "directives/CHILD_ONLY.directive.yaml":
       """
       schema_version: '1.0'
       id: CHILD_ONLY
@@ -301,7 +301,7 @@ Feature: The activation register and the packs an activation builds on
       intent: Do the child's thing
       enforcement: required
       """
-    And the org pack "aaa-child" with the file "presets/team.yaml":
+    And the pack "aaa-child" with the file "presets/team.yaml":
       """
       schema_version: '1.0'
       id: team
@@ -330,7 +330,7 @@ Feature: The activation register and the packs an activation builds on
   Scenario: A preset item that names a held id only by case refuses the closure
     The operator ruling of 2026-11-06: ids are matched exactly, so a must-have item "directive_001" would govern
     nothing and a deny entry on DIRECTIVE_001 would pass. The compose is refused instead, as pack_reference_artifact_missing.
-    Given the org pack "alpha" with the file "presets/governing.yaml":
+    Given the pack "alpha" with the file "presets/governing.yaml":
       """
       schema_version: '1.0'
       id: governing
@@ -353,7 +353,7 @@ Feature: The activation register and the packs an activation builds on
     The operator ruling of 2026-11-07: an item id is spelled with the characters a policy key allows, never as a URN,
     a pack-qualified reference or with stray whitespace. Such an item would match no held id, so a must-have one put
     nothing on the floor and a deny entry on DIRECTIVE_001 answered 201; the preset file is refused instead.
-    Given the org pack "alpha" with the file "presets/governing.yaml":
+    Given the pack "alpha" with the file "presets/governing.yaml":
       """
       schema_version: '1.0'
       id: governing
@@ -380,7 +380,7 @@ Feature: The activation register and the packs an activation builds on
       | qualified      | alpha-pack::DIRECTIVE_001 | false |
 
   Scenario: A policy lock that names a held id only by case refuses the closure
-    Given the org pack "alpha" with the file "pack.yaml":
+    Given the pack "alpha" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -390,7 +390,7 @@ Feature: The activation register and the packs an activation builds on
       pack_level: org
       mutability_policy: policy.yaml
       """
-    And the org pack "alpha" with the file "policy.yaml":
+    And the pack "alpha" with the file "policy.yaml":
       """
       schema_version: 1
       artifacts:
@@ -404,7 +404,7 @@ Feature: The activation register and the packs an activation builds on
     And the problem code is "pack_reference_artifact_missing"
 
   Scenario: A policy lock on an id no pack of the closure holds changes no write
-    Given the org pack "alpha" with the file "pack.yaml":
+    Given the pack "alpha" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -414,7 +414,7 @@ Feature: The activation register and the packs an activation builds on
       pack_level: org
       mutability_policy: policy.yaml
       """
-    And the org pack "alpha" with the file "policy.yaml":
+    And the pack "alpha" with the file "policy.yaml":
       """
       schema_version: 1
       artifacts:
@@ -685,13 +685,13 @@ Feature: The activation register and the packs an activation builds on
       """
       {"schemaVersion": 2, "packs": [{"packId": "alpha"}], "deactivated": {"directive": ["DIRECTIVE_001"]}}
       """
-    And the org pack "alpha" with the file "policy.yaml":
+    And the pack "alpha" with the file "policy.yaml":
       """
       schema_version: 1
       artifacts:
         directive:DIRECTIVE_001: locked
       """
-    And the org pack "alpha" with the file "pack.yaml":
+    And the pack "alpha" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -729,7 +729,7 @@ Feature: The activation register and the packs an activation builds on
       """
       {"schemaVersion": 2, "packs": [{"packId": "alpha"}], "deactivated": {"directive": ["DIRECTIVE_001"]}}
       """
-    And the org pack "alpha" with the file "presets/governing.yaml":
+    And the pack "alpha" with the file "presets/governing.yaml":
       """
       schema_version: '1.0'
       id: governing
@@ -767,7 +767,7 @@ Feature: The activation register and the packs an activation builds on
 
   Scenario: The closure read lists the activated pack after its dependency, and not an unrelated pack
     US2 AS1: alpha depends on beta; gamma is available and unrelated.
-    Given the org pack "alpha" with the file "pack.yaml":
+    Given the pack "alpha" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -779,7 +779,7 @@ Feature: The activation register and the packs an activation builds on
       - pack_id: 01M4P01D5TWB5FKZGNNQG3943S
         range: '>=1.0'
       """
-    And the org pack "beta" with the file "pack.yaml":
+    And the pack "beta" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
@@ -788,7 +788,7 @@ Feature: The activation register and the packs an activation builds on
       name: beta-pack
       pack_level: org
       """
-    And the org pack "gamma" with the file "pack.yaml":
+    And the pack "gamma" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
@@ -809,7 +809,7 @@ Feature: The activation register and the packs an activation builds on
 
   Scenario: A broken pack outside the closure is never judged
     US2 AS2: gamma's pack.yaml is not YAML, and the alpha activation's closure does not hold gamma.
-    Given the org pack "alpha" with the file "pack.yaml":
+    Given the pack "alpha" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -821,7 +821,7 @@ Feature: The activation register and the packs an activation builds on
       - pack_id: 01M4P01D5TWB5FKZGNNQG3943S
         range: '>=1.0'
       """
-    And the org pack "beta" with the file "pack.yaml":
+    And the pack "beta" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
@@ -830,7 +830,7 @@ Feature: The activation register and the packs an activation builds on
       name: beta-pack
       pack_level: org
       """
-    And the org pack "gamma" with the file "pack.yaml":
+    And the pack "gamma" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: [not yaml
@@ -866,7 +866,7 @@ Feature: The activation register and the packs an activation builds on
     Ruling B3-4 (#704): the closure is the named roots and what they declare in depends_on, resolved
     deterministically, so a pack configured after the write, even one that defines the same directive, leaves the
     closure, the in-force set and the revision as they were.
-    Given the org pack "alpha" with the file "pack.yaml":
+    Given the pack "alpha" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -878,7 +878,7 @@ Feature: The activation register and the packs an activation builds on
       - pack_id: 01M4P01D5TWB5FKZGNNQG3943S
         range: '>=1.0'
       """
-    And the org pack "beta" with the file "pack.yaml":
+    And the pack "beta" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
@@ -898,7 +898,7 @@ Feature: The activation register and the packs an activation builds on
       directive:DIRECTIVE_001
       directive:DIRECTIVE_002
       """
-    Given the org pack "gamma" with the file "pack.yaml":
+    Given the pack "gamma" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
@@ -907,7 +907,7 @@ Feature: The activation register and the packs an activation builds on
       name: gamma-pack
       pack_level: org
       """
-    And the org pack "gamma" with the file "directives/DIRECTIVE_001.directive.yaml":
+    And the pack "gamma" with the file "directives/DIRECTIVE_001.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_001
@@ -937,7 +937,7 @@ Feature: The activation register and the packs an activation builds on
 
   Scenario: A closure that does not compose is refused as the offering refuses it
     US2 AS4: the activation is stored, then alpha's range stops admitting the version beta holds.
-    Given the org pack "beta" with the file "pack.yaml":
+    Given the pack "beta" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
@@ -946,7 +946,7 @@ Feature: The activation register and the packs an activation builds on
       name: beta-pack
       pack_level: org
       """
-    And the org pack "alpha" with the file "pack.yaml":
+    And the pack "alpha" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -959,7 +959,7 @@ Feature: The activation register and the packs an activation builds on
         range: '>=1.0'
       """
     And the project activates the pack "alpha"
-    And the org pack "alpha" with the file "pack.yaml":
+    And the pack "alpha" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -979,7 +979,7 @@ Feature: The activation register and the packs an activation builds on
 
   Scenario: A qualified reference to a pack outside the closure refuses the closure read
     R7: alpha writes beta-pack::directive:SHARE, but beta is not in alpha's depends_on closure.
-    Given the org pack "beta" with the file "pack.yaml":
+    Given the pack "beta" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
@@ -988,7 +988,7 @@ Feature: The activation register and the packs an activation builds on
       name: beta-pack
       pack_level: org
       """
-    And the org pack "beta" with the file "directives/SHARE.directive.yaml":
+    And the pack "beta" with the file "directives/SHARE.directive.yaml":
       """
       schema_version: '1.0'
       id: SHARE
@@ -997,7 +997,7 @@ Feature: The activation register and the packs an activation builds on
       enforcement: required
       """
     And the project activates the pack "alpha"
-    And the org pack "alpha" with the file "mission_type.graph.yaml":
+    And the pack "alpha" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1017,7 +1017,7 @@ Feature: The activation register and the packs an activation builds on
 
   Scenario: A pack of the closure whose directory is gone refuses the closure read as unreadable
     R4: the dependency is configured, so it is unreadable, not unknown.
-    Given the org pack "alpha" with the file "pack.yaml":
+    Given the pack "alpha" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -1029,7 +1029,7 @@ Feature: The activation register and the packs an activation builds on
       - pack_id: 01M4P01D5TWB5FKZGNNQG3943S
         range: '>=1.0'
       """
-    And the org pack "beta" with the file "pack.yaml":
+    And the pack "beta" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
@@ -1046,7 +1046,7 @@ Feature: The activation register and the packs an activation builds on
 
   Scenario: A pack of the closure whose pack.yaml is not YAML refuses the closure read as unreadable
     R4.
-    Given the org pack "alpha" with the file "pack.yaml":
+    Given the pack "alpha" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -1058,7 +1058,7 @@ Feature: The activation register and the packs an activation builds on
       - pack_id: 01M4P01D5TWB5FKZGNNQG3943S
         range: '>=1.0'
       """
-    And the org pack "beta" with the file "pack.yaml":
+    And the pack "beta" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
@@ -1068,7 +1068,7 @@ Feature: The activation register and the packs an activation builds on
       pack_level: org
       """
     And the project activates the pack "alpha"
-    And the org pack "beta" with the file "pack.yaml":
+    And the pack "beta" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: [not yaml
@@ -1086,7 +1086,7 @@ Feature: The activation register and the packs an activation builds on
 
   Scenario: A directive an org pack's policy file locks cannot be deactivated
     US6 AS1 (FR-022, ADR-0063).
-    Given the org pack "house" with the file "pack.yaml":
+    Given the pack "house" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943V
@@ -1096,13 +1096,13 @@ Feature: The activation register and the packs an activation builds on
       pack_level: org
       mutability_policy: policy.yaml
       """
-    And the org pack "house" with the file "policy.yaml":
+    And the pack "house" with the file "policy.yaml":
       """
       schema_version: 1
       artifacts:
         directive:D1: locked
       """
-    And the org pack "house" with the file "directives/D1.directive.yaml":
+    And the pack "house" with the file "directives/D1.directive.yaml":
       """
       schema_version: '1.0'
       id: D1
@@ -1120,7 +1120,7 @@ Feature: The activation register and the packs an activation builds on
 
   Scenario: A lock along the closure wins over a pack nearer built-in that leaves the directive open
     US6 AS2: the built-in pack holds D1 open; the org pack depending on it locks D1.
-    Given the built-in pack "base" with the file "pack.yaml":
+    Given the pack "base" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943W
@@ -1130,13 +1130,13 @@ Feature: The activation register and the packs an activation builds on
       pack_level: built-in
       mutability_policy: policy.yaml
       """
-    And the built-in pack "base" with the file "policy.yaml":
+    And the pack "base" with the file "policy.yaml":
       """
       schema_version: 1
       artifacts:
         directive:D1: open
       """
-    And the built-in pack "base" with the file "directives/D1.directive.yaml":
+    And the pack "base" with the file "directives/D1.directive.yaml":
       """
       schema_version: '1.0'
       id: D1
@@ -1144,7 +1144,7 @@ Feature: The activation register and the packs an activation builds on
       intent: Keep the base rule
       enforcement: required
       """
-    And the org pack "house" with the file "pack.yaml":
+    And the pack "house" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943V
@@ -1157,7 +1157,7 @@ Feature: The activation register and the packs an activation builds on
       - pack_id: 01M4P01D5TWB5FKZGNNQG3943W
         range: '>=1.0'
       """
-    And the org pack "house" with the file "policy.yaml":
+    And the pack "house" with the file "policy.yaml":
       """
       schema_version: 1
       artifacts:
@@ -1174,7 +1174,7 @@ Feature: The activation register and the packs an activation builds on
   Scenario: A pack naming a policy file that is missing is unreadable on the offering and on the closure read
     US6 AS3.
     Given the project activates the pack "alpha"
-    And the org pack "alpha" with the file "pack.yaml":
+    And the pack "alpha" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -1194,13 +1194,13 @@ Feature: The activation register and the packs an activation builds on
   Scenario: A pack naming a policy file that fails its schema is unreadable on the offering and on the closure read
     US6 AS3 (R7): role locks are reserved, so a roles key makes the file invalid.
     Given the project activates the pack "alpha"
-    And the org pack "alpha" with the file "policy.yaml":
+    And the pack "alpha" with the file "policy.yaml":
       """
       schema_version: 1
       roles:
         reviewer: locked
       """
-    And the org pack "alpha" with the file "pack.yaml":
+    And the pack "alpha" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R

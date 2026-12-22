@@ -12,7 +12,7 @@ Feature: An activation is discoverable by links
   reads an asset (asset:<id>).
 
   Background:
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -21,7 +21,7 @@ Feature: An activation is discoverable by links
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "directives/D.directive.yaml":
+    And the pack "main" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -29,7 +29,7 @@ Feature: An activation is discoverable by links
       intent: D
       enforcement: required
       """
-    And the org pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -40,18 +40,18 @@ Feature: An activation is discoverable by links
           title: implement
           role: implementer
       """
-    And the org pack "main" with the file "assets/run.py.asset.yaml":
+    And the pack "main" with the file "assets/run.py.asset.yaml":
       """
       id: run
       mime: text/x-python
       path: run.py
       title: Run
       """
-    And the org pack "main" with the file "assets/run.py":
+    And the pack "main" with the file "assets/run.py":
       """
       print("run")
       """
-    And the org pack "main" with the file "edges.graph.yaml":
+    And the pack "main" with the file "edges.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC

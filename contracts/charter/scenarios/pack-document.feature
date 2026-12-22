@@ -18,7 +18,7 @@ Feature: A pack's document is read as Markdown or as JSON
   is 404 pack_document_not_found, an unknown pack 404 pack_not_found, an Accept that names neither form 406.
 
   Background:
-    Given the org pack "docs" with the file "pack.yaml":
+    Given the pack "docs" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -27,7 +27,7 @@ Feature: A pack's document is read as Markdown or as JSON
       name: docs-pack
       pack_level: org
       """
-    And the org pack "docs" with the file "README.md":
+    And the pack "docs" with the file "README.md":
       """
       ---
       audience: pack authors
@@ -41,7 +41,7 @@ Feature: A pack's document is read as Markdown or as JSON
 
       Directives and tactics.
       """
-    And the org pack "plain" with the file "pack.yaml":
+    And the pack "plain" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
@@ -99,7 +99,7 @@ Feature: A pack's document is read as Markdown or as JSON
     Then the response header "ETag" is the remembered header
 
   Scenario: A README with no H1 has no title in the JSON form
-    Given the org pack "untitled" with the file "pack.yaml":
+    Given the pack "untitled" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943V
@@ -108,7 +108,7 @@ Feature: A pack's document is read as Markdown or as JSON
       name: untitled-pack
       pack_level: org
       """
-    And the org pack "untitled" with the file "README.md":
+    And the pack "untitled" with the file "README.md":
       """
       Just words, and no title.
       """
@@ -118,7 +118,7 @@ Feature: A pack's document is read as Markdown or as JSON
     And the field at "/body" starts with "Just words, and no title."
 
   Scenario: A README whose body opens with a thematic break is read in both forms and linked
-    Given the org pack "breaks" with the file "pack.yaml":
+    Given the pack "breaks" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943W
@@ -127,7 +127,7 @@ Feature: A pack's document is read as Markdown or as JSON
       name: breaks-pack
       pack_level: org
       """
-    And the org pack "breaks" with the file "README.md":
+    And the pack "breaks" with the file "README.md":
       """
       # Breaks
 
@@ -270,7 +270,7 @@ Feature: A pack's document is read as Markdown or as JSON
   Scenario: A pack whose pack.yaml cannot be read is 500 pack_unreadable, as getPack answers it
     The doc read judges the pack as getPack does: a stored pack.yaml that declares the retired active_charter key
     cannot be read, so the README beside it is not served.
-    Given the org pack "stale" with the file "pack.yaml":
+    Given the pack "stale" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943Y
@@ -280,7 +280,7 @@ Feature: A pack's document is read as Markdown or as JSON
       pack_level: org
       active_charter: org-charter.yaml
       """
-    And the org pack "stale" with the file "README.md":
+    And the pack "stale" with the file "README.md":
       """
       # Stale pack
       """
@@ -296,7 +296,7 @@ Feature: A pack's document is read as Markdown or as JSON
 
   Scenario: The document of a pack that declares pack_level built-in is read as any pack's (ADR-0094)
     The level decides no read: a foundation pack, which Charter's example packs stand in for, is read as every pack.
-    Given the built-in pack "baseline" with the file "pack.yaml":
+    Given the pack "baseline" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
@@ -305,7 +305,7 @@ Feature: A pack's document is read as Markdown or as JSON
       name: baseline
       pack_level: built-in
       """
-    And the built-in pack "baseline" with the file "README.md":
+    And the pack "baseline" with the file "README.md":
       """
       # Baseline
       """

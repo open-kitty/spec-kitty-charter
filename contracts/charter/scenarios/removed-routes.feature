@@ -14,7 +14,7 @@ Feature: The per-kind routes are gone, with no alias
   kind_not_found, the answer of a kind the service does not serve; a list filter that names it is a 400 without a code.
 
   Background:
-    Given the org pack "qa" with the file "pack.yaml":
+    Given the pack "qa" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
@@ -23,7 +23,7 @@ Feature: The per-kind routes are gone, with no alias
       name: qa
       pack_level: org
       """
-    And the org pack "qa" with the file "tactics/rehearse.tactic.yaml":
+    And the pack "qa" with the file "tactics/rehearse.tactic.yaml":
       """
       schema_version: '1.0'
       id: rehearse

@@ -12,7 +12,7 @@ Feature: Journey 11 — Suspicious Services Inc. has every review done by a huma
     reviewer and answers human-reviewer, although built-in's reviewer-renata takes reviewer as her primary role; the
     effective profile says a human performs it with the operator role.
     Given the example pack "built-in" of the charter
-    And the org pack "suspicious" with the file "pack.yaml":
+    And the pack "suspicious" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M7SVSP000000000000000RG1
@@ -25,7 +25,7 @@ Feature: Journey 11 — Suspicious Services Inc. has every review done by a huma
         - pack_id: 01ARWG13C000000000000000FG
           range: '>=1.0,<2'
       """
-    And the org pack "suspicious" with the file "policy.yaml":
+    And the pack "suspicious" with the file "policy.yaml":
       """
       schema_version: 1
       artifacts:
@@ -33,7 +33,7 @@ Feature: Journey 11 — Suspicious Services Inc. has every review done by a huma
       role_pins:
         reviewer: human-reviewer
       """
-    And the org pack "suspicious" with the file "agent_profiles/human-reviewer.agent.yaml":
+    And the pack "suspicious" with the file "agent_profiles/human-reviewer.agent.yaml":
       """
       profile-id: human-reviewer
       name: Human Reviewer
@@ -139,7 +139,7 @@ Feature: Journey 11 — Suspicious Services Inc. has every review done by a huma
     answers it (a pin keeps the pinned profile's specializations, ADR-0032 decision 4); outside that context the
     pinned profile serves (the control).
     Given the example pack "built-in" of the charter
-    And the org pack "suspicious" with the file "pack.yaml":
+    And the pack "suspicious" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M7SVSP000000000000000RG1
@@ -152,7 +152,7 @@ Feature: Journey 11 — Suspicious Services Inc. has every review done by a huma
         - pack_id: 01ARWG13C000000000000000FG
           range: '>=1.0,<2'
       """
-    And the org pack "suspicious" with the file "policy.yaml":
+    And the pack "suspicious" with the file "policy.yaml":
       """
       schema_version: 1
       artifacts:
@@ -160,7 +160,7 @@ Feature: Journey 11 — Suspicious Services Inc. has every review done by a huma
       role_pins:
         reviewer: human-reviewer
       """
-    And the org pack "suspicious" with the file "agent_profiles/human-reviewer.agent.yaml":
+    And the pack "suspicious" with the file "agent_profiles/human-reviewer.agent.yaml":
       """
       profile-id: human-reviewer
       name: Human Reviewer
@@ -172,7 +172,7 @@ Feature: Journey 11 — Suspicious Services Inc. has every review done by a huma
       specialization:
         primary-focus: Review by a human.
       """
-    And the org pack "suspicious" with the file "agent_profiles/human-appsec-reviewer.agent.yaml":
+    And the pack "suspicious" with the file "agent_profiles/human-appsec-reviewer.agent.yaml":
       """
       profile-id: human-appsec-reviewer
       name: Human AppSec Reviewer
@@ -187,7 +187,7 @@ Feature: Journey 11 — Suspicious Services Inc. has every review done by a huma
       specialization:
         primary-focus: Security review by a human.
       """
-    And the org pack "suspicious" with the file "lineage.graph.yaml":
+    And the pack "suspicious" with the file "lineage.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC

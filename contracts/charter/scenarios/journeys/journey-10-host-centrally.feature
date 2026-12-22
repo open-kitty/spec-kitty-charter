@@ -31,7 +31,7 @@ Feature: Journey 10 — a team lead hosts the charter service centrally
     The service half of the write-through (ADR-0033 decision 1, ADR-0084 decision 1): the client replaces the stored
     activation with its updated document, and every later read answers the update. Hosting is a deployment option of
     the same service (ADR-0034), so the scenario holds for either option.
-    Given the org pack "qa" with the file "pack.yaml":
+    Given the pack "qa" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
@@ -40,7 +40,7 @@ Feature: Journey 10 — a team lead hosts the charter service centrally
       name: qa
       pack_level: org
       """
-    And the org pack "qa" with the file "directives/GUARD.directive.yaml":
+    And the pack "qa" with the file "directives/GUARD.directive.yaml":
       """
       schema_version: '1.0'
       id: GUARD

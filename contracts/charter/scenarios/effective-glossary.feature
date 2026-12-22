@@ -17,7 +17,7 @@ Feature: The glossary contexts of an activation are read as the copies the layer
   activation, then whether a pack of the closure holds the context, then whether the winning copy holds the term.
 
   Background:
-    Given the built-in pack "core" with the file "pack.yaml":
+    Given the pack "core" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -26,7 +26,7 @@ Feature: The glossary contexts of an activation are read as the copies the layer
       name: core-pack
       pack_level: built-in
       """
-    And the built-in pack "core" with the file "glossaries/spec-kitty-core.glossary.yaml":
+    And the pack "core" with the file "glossaries/spec-kitty-core.glossary.yaml":
       """
       schema_version: '1.0'
       id: spec-kitty-core
@@ -42,7 +42,7 @@ Feature: The glossary contexts of an activation are read as the copies the layer
           definition: The old name of a work package's worktree.
           status: deprecated
       """
-    And the built-in pack "core" with the file "glossaries/qa.glossary.yaml":
+    And the pack "core" with the file "glossaries/qa.glossary.yaml":
       """
       schema_version: '1.0'
       id: qa
@@ -54,7 +54,7 @@ Feature: The glossary contexts of an activation are read as the copies the layer
           definition: A test that passes and fails on the same code.
           status: active
       """
-    And the project pack "proj" with the file "pack.yaml":
+    And the pack "proj" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
@@ -63,7 +63,7 @@ Feature: The glossary contexts of an activation are read as the copies the layer
       name: proj-pack
       pack_level: project
       """
-    And the project pack "proj" with the file "glossaries/spec-kitty-core.glossary.yaml":
+    And the pack "proj" with the file "glossaries/spec-kitty-core.glossary.yaml":
       """
       schema_version: '1.0'
       id: spec-kitty-core
@@ -210,7 +210,7 @@ Feature: The glossary contexts of an activation are read as the copies the layer
     The org packs left and right both hold the context shared, with no settlement: the closure cannot merge, and each
     glossary read of an activation over both refuses 500 with the composition code pack_sibling_conflict. The
     activation is stored past the API, as a pack change after the write would leave it.
-    Given the org pack "left" with the file "pack.yaml":
+    Given the pack "left" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
@@ -219,7 +219,7 @@ Feature: The glossary contexts of an activation are read as the copies the layer
       name: left-pack
       pack_level: org
       """
-    And the org pack "left" with the file "glossaries/shared.glossary.yaml":
+    And the pack "left" with the file "glossaries/shared.glossary.yaml":
       """
       schema_version: '1.0'
       id: shared
@@ -231,7 +231,7 @@ Feature: The glossary contexts of an activation are read as the copies the layer
           definition: The left word.
           status: active
       """
-    And the org pack "right" with the file "pack.yaml":
+    And the pack "right" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943V
@@ -240,7 +240,7 @@ Feature: The glossary contexts of an activation are read as the copies the layer
       name: right-pack
       pack_level: org
       """
-    And the org pack "right" with the file "glossaries/shared.glossary.yaml":
+    And the pack "right" with the file "glossaries/shared.glossary.yaml":
       """
       schema_version: '1.0'
       id: shared

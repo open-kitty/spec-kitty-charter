@@ -8,7 +8,7 @@ Feature: An activation write that proposes packs which do not compose is the req
   500 for it). Every create and replace names its packs (ruling B3-4). Nothing is stored either way.
 
   Background:
-    Given the org pack "left" with the file "pack.yaml":
+    Given the pack "left" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -17,7 +17,7 @@ Feature: An activation write that proposes packs which do not compose is the req
       name: left-pack
       pack_level: org
       """
-    And the org pack "left" with the file "directives/SAME.directive.yaml":
+    And the pack "left" with the file "directives/SAME.directive.yaml":
       """
       schema_version: '1.0'
       id: SAME
@@ -25,7 +25,7 @@ Feature: An activation write that proposes packs which do not compose is the req
       intent: One side of the collision
       enforcement: required
       """
-    And the org pack "right" with the file "pack.yaml":
+    And the pack "right" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
@@ -34,7 +34,7 @@ Feature: An activation write that proposes packs which do not compose is the req
       name: right-pack
       pack_level: org
       """
-    And the org pack "right" with the file "directives/SAME.directive.yaml":
+    And the pack "right" with the file "directives/SAME.directive.yaml":
       """
       schema_version: '1.0'
       id: SAME
@@ -99,7 +99,7 @@ Feature: An activation write that proposes packs which do not compose is the req
   Scenario: A replace that keeps packs which stopped composing is 500 for another composition code, the packs' fault
     #722's otherwise: two packs that declare one name (pack_name_conflict) stopped composing under a document the
     replace does not change.
-    Given the org pack "one" with the file "pack.yaml":
+    Given the pack "one" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
@@ -108,7 +108,7 @@ Feature: An activation write that proposes packs which do not compose is the req
       name: shared-house-rules
       pack_level: org
       """
-    And the org pack "two" with the file "pack.yaml":
+    And the pack "two" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943V

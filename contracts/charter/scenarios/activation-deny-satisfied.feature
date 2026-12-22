@@ -29,7 +29,7 @@ Feature: A deny entry on a required artifact is accepted when an active override
   entry in denyNotApplied (DIV-204).
 
   Background:
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
@@ -39,13 +39,13 @@ Feature: A deny entry on a required artifact is accepted when an active override
       pack_level: org
       mutability_policy: policy.yaml
       """
-    And the org pack "main" with the file "policy.yaml":
+    And the pack "main" with the file "policy.yaml":
       """
       schema_version: 1
       artifacts:
         directive:LK: locked
       """
-    And the org pack "main" with the file "presets/governing.yaml":
+    And the pack "main" with the file "presets/governing.yaml":
       """
       schema_version: '1.0'
       id: governing
@@ -56,7 +56,7 @@ Feature: A deny entry on a required artifact is accepted when an active override
         - id: T2
           must_have: true
       """
-    And the org pack "main" with the file "directives/T.directive.yaml":
+    And the pack "main" with the file "directives/T.directive.yaml":
       """
       schema_version: '1.0'
       id: T
@@ -64,7 +64,7 @@ Feature: A deny entry on a required artifact is accepted when an active override
       intent: T
       enforcement: required
       """
-    And the org pack "main" with the file "directives/T2.directive.yaml":
+    And the pack "main" with the file "directives/T2.directive.yaml":
       """
       schema_version: '1.0'
       id: T2
@@ -72,7 +72,7 @@ Feature: A deny entry on a required artifact is accepted when an active override
       intent: T2
       enforcement: required
       """
-    And the org pack "main" with the file "directives/F.directive.yaml":
+    And the pack "main" with the file "directives/F.directive.yaml":
       """
       schema_version: '1.0'
       id: F
@@ -80,7 +80,7 @@ Feature: A deny entry on a required artifact is accepted when an active override
       intent: F
       enforcement: required
       """
-    And the org pack "main" with the file "directives/LK.directive.yaml":
+    And the pack "main" with the file "directives/LK.directive.yaml":
       """
       schema_version: '1.0'
       id: LK
@@ -88,7 +88,7 @@ Feature: A deny entry on a required artifact is accepted when an active override
       intent: LK
       enforcement: required
       """
-    And the org pack "main" with the file "directives/L.directive.yaml":
+    And the pack "main" with the file "directives/L.directive.yaml":
       """
       schema_version: '1.0'
       id: L
@@ -96,7 +96,7 @@ Feature: A deny entry on a required artifact is accepted when an active override
       intent: L
       enforcement: required
       """
-    And the org pack "main" with the file "directives/X.directive.yaml":
+    And the pack "main" with the file "directives/X.directive.yaml":
       """
       schema_version: '1.0'
       id: X
@@ -104,7 +104,7 @@ Feature: A deny entry on a required artifact is accepted when an active override
       intent: X
       enforcement: required
       """
-    And the org pack "main" with the file "directives/E.directive.yaml":
+    And the pack "main" with the file "directives/E.directive.yaml":
       """
       schema_version: '1.0'
       id: E
@@ -112,7 +112,7 @@ Feature: A deny entry on a required artifact is accepted when an active override
       intent: E
       enforcement: advisory
       """
-    And the org pack "main" with the file "relations.graph.yaml":
+    And the pack "main" with the file "relations.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -402,7 +402,7 @@ Feature: A deny entry on a required artifact is accepted when an active override
     artifact_required; it is 422, as the write named core and proj, the packs whose merge is refused (#722), and nothing
     is stored. The control, in the same scenario, denies X, which nothing requires: the merge is not consulted, and the
     document is stored (201).
-    Given the built-in pack "core" with the file "pack.yaml":
+    Given the pack "core" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
@@ -412,13 +412,13 @@ Feature: A deny entry on a required artifact is accepted when an active override
       pack_level: built-in
       mutability_policy: policy.yaml
       """
-    And the built-in pack "core" with the file "policy.yaml":
+    And the pack "core" with the file "policy.yaml":
       """
       schema_version: 1
       artifacts:
         directive:LK: locked
       """
-    And the built-in pack "core" with the file "presets/governing.yaml":
+    And the pack "core" with the file "presets/governing.yaml":
       """
       schema_version: '1.0'
       id: governing
@@ -427,7 +427,7 @@ Feature: A deny entry on a required artifact is accepted when an active override
         - id: OP
           must_have: true
       """
-    And the built-in pack "core" with the file "directives/LK.directive.yaml":
+    And the pack "core" with the file "directives/LK.directive.yaml":
       """
       schema_version: '1.0'
       id: LK
@@ -435,7 +435,7 @@ Feature: A deny entry on a required artifact is accepted when an active override
       intent: LK
       enforcement: required
       """
-    And the built-in pack "core" with the file "directives/OP.directive.yaml":
+    And the pack "core" with the file "directives/OP.directive.yaml":
       """
       schema_version: '1.0'
       id: OP
@@ -443,7 +443,7 @@ Feature: A deny entry on a required artifact is accepted when an active override
       intent: OP
       enforcement: required
       """
-    And the built-in pack "core" with the file "directives/X.directive.yaml":
+    And the pack "core" with the file "directives/X.directive.yaml":
       """
       schema_version: '1.0'
       id: X
@@ -451,7 +451,7 @@ Feature: A deny entry on a required artifact is accepted when an active override
       intent: X
       enforcement: required
       """
-    And the project pack "proj" with the file "pack.yaml":
+    And the pack "proj" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
@@ -460,7 +460,7 @@ Feature: A deny entry on a required artifact is accepted when an active override
       name: proj-pack
       pack_level: project
       """
-    And the project pack "proj" with the file "directives/LK.directive.yaml":
+    And the pack "proj" with the file "directives/LK.directive.yaml":
       """
       schema_version: '1.0'
       id: LK

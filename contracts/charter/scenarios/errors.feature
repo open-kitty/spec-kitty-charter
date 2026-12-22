@@ -12,7 +12,7 @@ Feature: Failures outside the charter's refusals
   refusal carries a Charter-Source-Fingerprint header.
 
   Background:
-    Given the built-in pack "built-in" with the file "mission_type.graph.yaml":
+    Given the pack "built-in" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
