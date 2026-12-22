@@ -332,7 +332,7 @@
       } ]
     }
   },
-  "a-member-beside-the-distribution-pack-is-refused" : {
+  "a-settlement-that-does-not-count-beside-one-that-does-is-ignored" : {
     "composed" : [ "01kzeft0000000000000000000", "01memb00000000000000000000", "01rhzght000000000000000000", "01dstr00000000000000000000" ]
   },
   "a-contestant-does-not-settle-its-own-contest" : {

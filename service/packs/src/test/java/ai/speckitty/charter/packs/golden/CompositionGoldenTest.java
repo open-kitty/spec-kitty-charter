@@ -272,7 +272,7 @@ class CompositionGoldenTest {
                         refining(u("LEFT"), "left", PackLevel.ORG, DIRECTIVE),
                         refining(u("RIGHT"), "right", PackLevel.ORG, DIRECTIVE)),
                 new Case(
-                        "a-member-beside-the-distribution-pack-is-refused",
+                        "a-settlement-that-does-not-count-beside-one-that-does-is-ignored",
                         settling(u("MEMB"), "member", DIRECTIVE, u("RIGHT")),
                         settling(u("DSTR"), "distribution", DIRECTIVE, u("LEFT"), u("LEFT"), u("RIGHT"), u("MEMB")),
                         refining(u("LEFT"), "left", PackLevel.ORG, DIRECTIVE),

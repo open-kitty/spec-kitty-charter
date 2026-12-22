@@ -145,23 +145,6 @@ public record MergedClosure(
     }
 
     /**
-     * A merge whose integrity judges nothing: its winners and records, with no displaced copy, for a caller that reads
-     * only what is in force.
-     *
-     * @param winners each held URN with its winner
-     * @param layerOverrides every replaced version
-     * @param presets each preset id with its merged requirement
-     * @param floor the floor over every governing preset copy
-     */
-    public MergedClosure(
-            Map<Urn, Winner> winners,
-            List<LayerOverride> layerOverrides,
-            Map<String, MergedPreset> presets,
-            RequiredFloor floor) {
-        this(winners, layerOverrides, List.of(), presets, floor);
-    }
-
-    /**
      * The version of an artifact in force.
      *
      * @param urn the artifact

@@ -1089,6 +1089,25 @@ class CompositionRulesTest {
             }
 
             @Test
+            @DisplayName(
+                    "every unordered pair of three holders is reported, and a pack listing an id twice counts once")
+            void everyContestingPairIsReported() {
+                PackUnderResolution a =
+                        holdingPresets(pack(ordered("AAA"), "a", "1.0.0", PackLevel.ORG), "team", "team");
+                PackUnderResolution b = holdingPresets(pack(ordered("BBB"), "b", "1.0.0", PackLevel.ORG), "team");
+                PackUnderResolution c = holdingPresets(pack(ordered("CCC"), "c", "1.0.0", PackLevel.ORG), "team");
+
+                assertThat(check(a, b, c))
+                        .extracting(fault ->
+                                fault.packs().stream().map(pack -> pack.name()).toList())
+                        .as("three pairs, none of a with itself")
+                        .containsExactly(List.of("b", "a"), List.of("c", "a"), List.of("c", "b"));
+                assertThat(check(a))
+                        .as("one pack holding an id twice contests nothing")
+                        .isEmpty();
+            }
+
+            @Test
             @DisplayName("the packs are judged in merge order, whatever order they are given in")
             void thePacksAreJudgedInMergeOrder() {
                 PackUnderResolution a = holdingPresets(pack(ordered("AAA"), "a", "1.0.0", PackLevel.ORG), "team");
