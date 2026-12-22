@@ -95,6 +95,18 @@
       "title": "Keystone S1",
       "verdict": "not-applicable",
       "wp": null
+    },
+    "#844": {
+      "evidence_ref": "Open follow-up of S1, kept separate; S2 does not move the location check",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Refusal order on a linked-out pack",
+      "verdict": "not-applicable",
+      "wp": null
     }
   },
   "schema_version": 1
