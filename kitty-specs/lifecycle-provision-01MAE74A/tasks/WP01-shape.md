@@ -9,6 +9,18 @@ agent_profile: java-jenny
 role: implementer
 task_type: implement
 execution_mode: code_change
+authoritative_surface: contracts/packs/
+owned_files:
+- contracts/packs/schemas/**
+- contracts/packs/CHANGELOG.md
+- service/missions/src/**
+- service/kernel/src/main/java/ai/speckitty/charter/kernel/domain/ArtifactKind.java
+- service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/MissionType*.java
+- service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/StepEnhancement*.java
+- service/packs/src/main/java/ai/speckitty/charter/packs/domain/StepEnhancement*.java
+- service/packs/src/testFixtures/resources/example-packs/built-in/**
+- service/packs/src/test/java/ai/speckitty/charter/packs/infra/storage/**
+- contracts/src/test/**
 ---
 
 # Work Package Prompt: WP01 - The shape

@@ -9,6 +9,9 @@ agent_profile: java-jenny
 role: implementer
 task_type: implement
 execution_mode: code_change
+authoritative_surface: docs/
+owned_files:
+- docs/**
 ---
 
 # Work Package Prompt: WP06 - Closeout

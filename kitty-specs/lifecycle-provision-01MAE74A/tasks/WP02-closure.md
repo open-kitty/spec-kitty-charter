@@ -9,6 +9,14 @@ agent_profile: java-jenny
 role: implementer
 task_type: implement
 execution_mode: code_change
+authoritative_surface: service/packs/src/main/java/ai/speckitty/charter/packs/domain/rules/
+owned_files:
+- service/packs/src/main/java/ai/speckitty/charter/packs/domain/rules/**
+- service/packs/src/main/java/ai/speckitty/charter/packs/domain/ReferenceFacts.java
+- service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/ReferenceSubjects.java
+- service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/PackAssembly.java
+- service/packs/src/testFixtures/resources/planted/**
+- service/packs/src/test/java/ai/speckitty/charter/packs/domain/**
 ---
 
 # Work Package Prompt: WP02 - Same-pack consistency

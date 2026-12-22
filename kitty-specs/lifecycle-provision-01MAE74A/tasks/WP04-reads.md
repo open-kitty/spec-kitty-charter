@@ -9,6 +9,12 @@ agent_profile: java-jenny
 role: implementer
 task_type: implement
 execution_mode: code_change
+authoritative_surface: contracts/charter/
+owned_files:
+- contracts/charter/**
+- service/missions-edge/src/**
+- service/packs/src/main/java/ai/speckitty/charter/packs/application/**
+- service/activations/src/main/java/ai/speckitty/charter/activations/**
 ---
 
 # Work Package Prompt: WP04 - The reads

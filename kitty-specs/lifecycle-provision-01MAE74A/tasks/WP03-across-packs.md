@@ -9,6 +9,12 @@ agent_profile: java-jenny
 role: implementer
 task_type: implement
 execution_mode: code_change
+authoritative_surface: service/packs/src/main/java/ai/speckitty/charter/packs/domain/PackCompositionResolver.java
+owned_files:
+- service/packs/src/main/java/ai/speckitty/charter/packs/domain/PackCompositionResolver.java
+- service/packs/src/main/java/ai/speckitty/charter/packs/domain/EnhancementCompose.java
+- service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/CompositionFactsBuilder.java
+- service/packs/src/test/java/ai/speckitty/charter/packs/application/**
 ---
 
 # Work Package Prompt: WP03 - Across packs

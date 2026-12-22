@@ -9,6 +9,10 @@ agent_profile: java-jenny
 role: implementer
 task_type: implement
 execution_mode: code_change
+authoritative_surface: contracts/charter/scenarios/
+owned_files:
+- contracts/charter/scenarios/**
+- service/deployable/src/test/**
 ---
 
 # Work Package Prompt: WP05 - Qualification
