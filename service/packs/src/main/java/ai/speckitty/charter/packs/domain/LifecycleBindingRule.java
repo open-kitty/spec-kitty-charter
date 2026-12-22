@@ -12,7 +12,7 @@ import java.util.Optional;
  * Whether a mission type's work-package lifecycle binding fits the lifecycle it names (ADR-0089 decision 7): each move
  * a step declares, and each {@code add_guards} entry, addresses two states of the lifecycle between which it declares
  * an edge, {@code "*"} and {@code from} lists expanded; each {@code completes_when} state is a state of it. The same
- * rule judges a lifecycle in the mission type's own pack, in the pack's closure ({@link ReferenceClosure}), and one in
+ * rule judges a lifecycle in the mission type's own pack, in the pack's closure ({@link ai.speckitty.charter.packs.domain.rules.ReferenceClosure}), and one in
  * another pack, at composition, so one fault is worded the same wherever it is judged.
  *
  * <p>It judges structure only. Whether a move is legal at a given moment, and whether a guard holds, are operational
