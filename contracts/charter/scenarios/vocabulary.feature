@@ -4,15 +4,17 @@
 # of the three operations are asserted in read-refusals.feature, every-operation.feature and unexpected-failure.feature
 # too.
 #
-# Fixture: core (built-in) holds spec-kitty-core with mission and the deprecated lane, planning with its own mission,
-# and qa; proj (project) holds its own copy of spec-kitty-core with mission alone, which wins whole. a-1 builds on both,
+# Fixture: core holds spec-kitty-core with mission and the deprecated lane, planning with its own mission, and qa; proj
+# depends on core and replaces its copy of spec-kitty-core with one holding mission alone, which wins whole (ADR-0095,
+# design section 3: a replacement entry names core's copy). a-1 builds on both,
 # selects spec-kitty-core and planning and deactivates qa; a-2 builds on core alone with the same selection, the
 # positive control of the whole override; a-3 builds on core and selects no glossary.
 
 @contract @activations
 Feature: The vocabulary in force under an activation is read as terms, a Contextive file and a taboo list
-  The terms in force under an activation are the terms of the winning copy of each glossary context in force: a project
-  copy replaces a built-in one whole, so a term only the replaced copy holds is not listed. Every status is listed. Two
+  The terms in force under an activation are the terms of the winning copy of each glossary context in force: the copy
+  of a pack that builds on the holder and names its copy in a replacement entry replaces it whole, so a term only the
+  replaced copy holds is not listed. Every status is listed. Two
   contexts that define one name give two terms. The Contextive file and the taboo list are projections of those terms.
   Each read answers its own ETag and a 304 to a matching If-None-Match, judged after its refusals; the Contextive file
   is application/yaml, and an Accept that excludes it is a 406.
@@ -81,6 +83,13 @@ Feature: The vocabulary in force under an activation is read as terms, a Context
       parent_pack: null
       name: proj-pack
       pack_level: project
+      depends_on:
+        - pack_id: 01M4P01D5TWB5FKZGNNQG3943R
+          range: '>=1.0'
+      overrides:
+        - artifact: glossary_context:spec-kitty-core
+          replaces: 01M4P01D5TWB5FKZGNNQG3943R
+          version: 1.0.0
       """
     And the pack "proj" with the file "glossaries/spec-kitty-core.glossary.yaml":
       """
@@ -113,8 +122,8 @@ Feature: The vocabulary in force under an activation is read as terms, a Context
       """
 
   Scenario: The project copy of a context wins whole, so the terms lack lane; a shared name is two terms
-    spec-kitty-core is held by core, with mission and lane, and by proj, with mission alone, which replaces it at the
-    project level: lane, which only core's copy holds, is not in force. planning's Mission and spec-kitty-core's Mission
+    spec-kitty-core is held by core, with mission and lane, and by proj, with mission alone, which depends on core and
+    replaces core's copy with a replacement entry (design section 3 step 1): lane, which only core's copy holds, is not in force. planning's Mission and spec-kitty-core's Mission
     share a name and are two terms. qa is deactivated and gives none. The terms are by context id, then term id.
     When I GET "/activations/a-1/vocabulary/terms"
     Then the response status is 200
@@ -128,13 +137,11 @@ Feature: The vocabulary in force under an activation is read as terms, a Context
     And the field at "/terms/0/name" is "Mission"
     And the field at "/terms/0/status" is "draft"
     And the field at "/terms/0/packId" is "core"
-    And the field at "/terms/0/level" is "built-in"
     And the field at "/terms/0/examples" is absent
     And the field at "/terms/1/urn" is "term:spec-kitty-core/mission"
     And the field at "/terms/1/name" is "Mission"
     And the field at "/terms/1/definition" is "A unit of planned work, as this project defines it."
     And the field at "/terms/1/packId" is "proj"
-    And the field at "/terms/1/level" is "project"
     And the field at "/terms/1/examples/0" is "Each mission has one specification."
     And the field at "/terms/1/aliases/0" is "feature"
     And the field at "/terms/1/avoid/0" is "epic"
@@ -146,7 +153,7 @@ Feature: The vocabulary in force under an activation is read as terms, a Context
     When I GET "/activations/a-1/vocabulary/terms"
     Then following the link "effective-glossary" of every element of "terms" answers 200
 
-  Scenario: Without the project pack, the built-in copy is in force and its deprecated term lane is listed (the positive control)
+  Scenario: Without the project pack, core's copy is in force and its deprecated term lane is listed (the positive control)
     When I GET "/activations/a-2/vocabulary/terms"
     Then the response status is 200
     And the field at "/terms" holds exactly 3 items
@@ -312,8 +319,9 @@ Feature: The vocabulary in force under an activation is read as terms, a Context
       | getActivationVocabularyContextive | /activations/nope/vocabulary/contextive |
       | listActivationVocabularyTaboos    | /activations/nope/vocabulary/taboos     |
 
-  Scenario Outline: <operation> over two packs of one level that hold one context is refused, before any If-None-Match
-    The org packs left and right both hold the context shared, with no settlement: the closure cannot merge. The
+  Scenario Outline: <operation> over two packs neither of which builds on the other that hold one context is refused, before any If-None-Match
+    Design section 3 step 5, no counting settler: left and right both hold the context shared, neither builds on the
+    other and no pack settles the contest: the closure cannot merge. The
     activation is stored past the API, as a pack change after the write would leave it.
     Given the pack "left" with the file "pack.yaml":
       """

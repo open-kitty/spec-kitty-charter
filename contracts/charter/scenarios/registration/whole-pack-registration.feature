@@ -216,11 +216,11 @@ Feature: Registering a whole pack replaces the pack the service holds
     When I GET "/packs/acme/artifacts/directive/A"
     Then the field at "/directive/title" is "A changed without a new version"
 
-  # bound by: WP16 (US1 AS6, first clause)
-  # ADR-0065 D3 and compose-packs.md: a replace keeps the stored level, so an upload that declares org over a pack stored
-  # at the built-in level is refused 422 validation_failed (the identity check of a replace), not 409, and nothing is
-  # written: GET /info's sourceFingerprint and the stored directive are unchanged.
-  Scenario: An upload that declares org over a pack stored at the built-in level is refused 422, and nothing is written
+  # bound by: WP16 (US1 AS6, first clause), restated by ADR-0095 (design section 14.3, DC-20): a replace kept the stored
+  # level under S1 DC4; with the level retired, the identity check of a replace keeps the pack_id alone, and pack_level
+  # is a free display label passed through as authored. (The unit evidence is
+  # PackRegistrationServiceTest.aReplaceMayChangeTheLabel.)
+  Scenario: A replace may change the pack_level label, and the offering answers the label as authored
     When I PUT "/packs/acme" with the archive "v1"
     And I poll the registration until it ends
     Given the stored pack "acme" has the file "pack.yaml":
@@ -232,16 +232,15 @@ Feature: Registering a whole pack replaces the pack the service holds
       name: acme
       pack_level: built-in
       """
-    When I GET "/info"
-    And I remember the field "sourceFingerprint" of the response body
-    And I PUT "/packs/acme" with the archive "v1"
+    When I GET "/offering"
+    Then the field at "/packs/0/packId" is "acme"
+    And the field at "/packs/0/level" is "built-in"
+    When I PUT "/packs/acme" with the archive "v1"
     And I poll the registration until it ends
-    Then the field at "/state" is "refused"
-    And the field at "/problem/status" is 422
-    And the field at "/problem/code" is "validation_failed"
-    And the field at "/problem/detail" contains "a replace keeps the level"
-    When I GET "/info"
-    Then the field "sourceFingerprint" of the response body is the remembered one
+    Then the field at "/state" is "succeeded"
+    When I GET "/offering"
+    Then the field at "/packs/0/packId" is "acme"
+    And the field at "/packs/0/level" is "org"
     When I GET "/packs/acme/artifacts/directive/A"
     Then the response status is 200
     And the field at "/directive/title" is "A at version 1"
@@ -914,17 +913,18 @@ Feature: Registering a whole pack replaces the pack the service holds
     Then the response status is 404
     And the problem code is "pack_not_found"
 
-  # bound by: WP16 (US1 AS7: a changed level or pack_id is refused, then the same identity is accepted)
-  Scenario Outline: A replace may not change the level or the pack_id of the stored pack
+  # bound by: WP16 (US1 AS7: a changed pack_id is refused, then the same identity is accepted). The level row is retired
+  # with the level (ADR-0095): the scenario above shows a changed label is accepted.
+  Scenario: A replace may not change the pack_id of the stored pack
     Given the archive "changed" is a copy of the archive "v1"
     And the archive "changed" holds the file "pack.yaml":
       """
       schema_version: "2.0"
-      pack_id: <pack_id>
+      pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 2.0.0
       parent_pack: null
       name: acme
-      pack_level: <level>
+      pack_level: org
       """
     And the archive "same-identity" is a copy of the archive "changed"
     And the archive "same-identity" holds the file "pack.yaml":
@@ -949,11 +949,6 @@ Feature: Registering a whole pack replaces the pack the service holds
     And I poll the registration until it ends
     Then the field at "/state" is "succeeded"
     And the field at "/result/outcome" is "replaced"
-
-    Examples: a change of the level, and of the pack_id
-      | pack_id                    | level   |
-      | 01M4P01D5TWB5FKZGNNQG3943R | project |
-      | 01M4P01D5TWB5FKZGNNQG3943S | org     |
 
   # A pack is a pack: the level a pack declares refuses no registration (Mission
   # built-in-pack-registers-ordinarily-01MACS5A, superseding ADR-0065 D3's first sentence).

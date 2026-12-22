@@ -395,7 +395,9 @@ Feature: A pack's agent profile is read with its governance
     And the field at "/governance/1/_links/artifact/href" is "/api/v1/packs/built-in/artifacts/agent_profile/java-jenny"
     And the field at "/governance/2/_links/artifact/href" is "/api/v1/packs/built-in/artifacts/directive/DIRECTIVE_010"
 
-  Scenario: A project pack that overrides a built-in directive the profile requires names its own copy, whose edges are walked
+  Scenario: A pack that replaces a directive the profile requires names its own copy, whose edges are walked
+    Design section 3 step 1: proj depends on built-in and replaces DIRECTIVE_010, naming built-in's copy in a
+    replacement entry, so proj's copy is the one in force and the governance walk reads its edges.
     Given the pack "proj" with the file "pack.yaml":
       """
       schema_version: "2.0"
@@ -407,6 +409,10 @@ Feature: A pack's agent profile is read with its governance
       depends_on:
         - pack_id: 01ARWG13C000000000000000FG
           range: ">=1.0,<2"
+      overrides:
+        - artifact: directive:DIRECTIVE_010
+          replaces: 01ARWG13C000000000000000FG
+          version: 1.0.0
       """
     And the pack "proj" with the file "agent_profiles/proj-jenny.agent.yaml":
       """

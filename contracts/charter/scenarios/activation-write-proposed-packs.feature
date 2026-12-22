@@ -147,7 +147,6 @@ Feature: An activation write that proposes packs which do not compose is the req
       | pack_dependency_unknown         |
       | pack_dependency_out_of_range    |
       | pack_parent_unresolved          |
-      | pack_level_violation            |
       | pack_name_conflict              |
       | pack_duplicate_id               |
       | pack_reference_unqualified      |
@@ -172,7 +171,6 @@ Feature: An activation write that proposes packs which do not compose is the req
       | pack_dependency_unknown         |
       | pack_dependency_out_of_range    |
       | pack_parent_unresolved          |
-      | pack_level_violation            |
       | pack_name_conflict              |
       | pack_duplicate_id               |
       | pack_sibling_conflict           |

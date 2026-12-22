@@ -157,10 +157,11 @@ Feature: A pack's routing catalogs are listed and read, as their files declare t
       | /packs/built-in/artifacts/routing_catalog/Default    |
       | /packs/built-in/artifacts/routing_catalog/de--fault  |
 
-  Scenario: A same-id catalog over a catalog its level locks is 500 override_not_permitted, and over an open one it is served
-    FR-005, ADR-0063 D3: core (built-in) locks its routing catalog default and leaves spare open. The org pack mandate
-    replaces default, which a locked artifact does not allow, so a read of an activation over core and mandate refuses
-    500 override_not_permitted (#639, ruling Q-B), naming the catalog and the level. The org pack replaces-spare replaces the open spare: the
+  Scenario: A replacement of a catalog its mutability level locks is 500 override_not_permitted, and of an open one it is served
+    FR-005, ADR-0063 D3; design section 3 "Integrity" (C21): core locks its routing catalog default and leaves spare
+    open. mandate depends on core and replaces default with a replacement entry, which a locked artifact does not
+    allow, so a read of an activation over core and mandate refuses 500 override_not_permitted (#639, ruling Q-B),
+    naming the catalog and the mutability level. replaces-spare depends on core and replaces the open spare: the
     control, an activation over core and replaces-spare, answers 200 and lists spare with that pack's provenance.
     Given the pack "core" with the file "pack.yaml":
       """
@@ -204,6 +205,13 @@ Feature: A pack's routing catalogs are listed and read, as their files declare t
       parent_pack: null
       name: mandate-pack
       pack_level: org
+      depends_on:
+        - pack_id: 01M4P01D5TWB5FKZGNNQG3943R
+          range: '>=1.0'
+      overrides:
+        - artifact: routing_catalog:default
+          replaces: 01M4P01D5TWB5FKZGNNQG3943R
+          version: 1.0.0
       """
     And the pack "mandate" with the file "routing_catalogs/default.routing-catalog.yaml":
       """
@@ -222,6 +230,13 @@ Feature: A pack's routing catalogs are listed and read, as their files declare t
       parent_pack: null
       name: replaces-spare-pack
       pack_level: org
+      depends_on:
+        - pack_id: 01M4P01D5TWB5FKZGNNQG3943R
+          range: '>=1.0'
+      overrides:
+        - artifact: routing_catalog:spare
+          replaces: 01M4P01D5TWB5FKZGNNQG3943R
+          version: 1.0.0
       """
     And the pack "replaces-spare" with the file "routing_catalogs/spare.routing-catalog.yaml":
       """
@@ -248,7 +263,6 @@ Feature: A pack's routing catalogs are listed and read, as their files declare t
     When I GET "/activations/a-2/artifacts/routing_catalog/spare"
     Then the response status is 200
     And the field at "/packId" is "replaces-spare"
-    And the field at "/level" is "org"
     And the field at "/state" is "active"
     And the field at "/routingCatalog/models/0/id" is "model-b"
 

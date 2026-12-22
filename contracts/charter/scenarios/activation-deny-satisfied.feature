@@ -396,8 +396,9 @@ Feature: A deny entry on a required artifact is accepted when an active override
 
   Scenario: IC-13 - a merge refusal reaches a write that adds a deny entry on a required artifact
     ADR-0063 D3, C21; the write consults the merged closure for a deny entry on a required artifact only. core
-    (built-in) locks LK, leaves OP open and has a governing preset requiring OP. The project pack proj replaces LK,
-    which a locked artifact does not allow, so the layer merge of core and proj is refused. A PUT that denies OP, which
+    locks LK, leaves OP open and has a governing preset requiring OP. proj depends on core and replaces LK with a
+    replacement entry (design section 3), which a locked artifact does not allow, so the layer merge of core and proj
+    is refused. A PUT that denies OP, which
     core requires, is therefore refused override_not_permitted (#639, ruling Q-B), naming LK, where #399 answered 409
     artifact_required; it is 422, as the write named core and proj, the packs whose merge is refused (#722), and nothing
     is stored. The control, in the same scenario, denies X, which nothing requires: the merge is not consulted, and the
@@ -459,6 +460,13 @@ Feature: A deny entry on a required artifact is accepted when an active override
       parent_pack: null
       name: proj-pack
       pack_level: project
+      depends_on:
+        - pack_id: 01M4P01D5TWB5FKZGNNQG3943S
+          range: '>=1.0'
+      overrides:
+        - artifact: directive:LK
+          replaces: 01M4P01D5TWB5FKZGNNQG3943S
+          version: 1.0.0
       """
     And the pack "proj" with the file "directives/LK.directive.yaml":
       """

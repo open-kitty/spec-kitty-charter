@@ -244,7 +244,7 @@ Feature: A registration names every fault of its closure in one refusal
     And the field at "/problem/violations/0/code" is "fallback_profile_unknown"
     And the field at "/problem/violations/1/code" is "role_pin_unknown"
 
-  # US4 AS1: every write the levels forbid is one violation of the one 409, in the order of the diff
+  # US4 AS1: every write the mutability levels forbid is one violation of the one 409, in the order of the diff
   Scenario: A pack that writes two artifacts its dependency locks is refused once, naming both writes
     Given the archive "locked-writes" is a copy of the archive "derived"
     And the archive "locked-writes" holds the file "directives/B.directive.yaml":
@@ -281,7 +281,8 @@ Feature: A registration names every fault of its closure in one refusal
 
   # The edge-index faults (#639, ADR-0082 slice 4, operator rulings D2, Q-A, Q-B and Q-C): a registration refuses each
   # fault of the closure's layer merge with the code a composing read of the closure answers, here as 422 (ADR-0056).
-  # The pack proj, at project level, holds acme's open directive C: a layer override.
+  # The pack proj depends on acme and replaces acme's open directive C, naming acme's copy in a replacement entry
+  # (ADR-0095, design section 3 step 1).
 
   Scenario: An overrides edge that the layer merge re-points to its own source is refused self_override, as the reads refuse it
     Given the archive "proj" holds the file "pack.yaml":
@@ -295,6 +296,10 @@ Feature: A registration names every fault of its closure in one refusal
       depends_on:
         - pack_id: 01M4P01D5TWB5FKZGNNQG3943R
           range: '>=1.0,<2'
+      overrides:
+        - artifact: directive:C
+          replaces: 01M4P01D5TWB5FKZGNNQG3943R
+          version: 1.0.0
       """
     And the archive "proj" holds the file "directives/C.directive.yaml":
       """
@@ -343,6 +348,10 @@ Feature: A registration names every fault of its closure in one refusal
       depends_on:
         - pack_id: 01M4P01D5TWB5FKZGNNQG3943R
           range: '>=1.0,<2'
+      overrides:
+        - artifact: directive:C
+          replaces: 01M4P01D5TWB5FKZGNNQG3943R
+          version: 1.0.0
       """
     And the archive "falling-back" holds the file "policy.yaml":
       """
@@ -385,9 +394,9 @@ Feature: A registration names every fault of its closure in one refusal
     And I poll the registration until it ends
     Then the field at "/state" is "succeeded"
 
-  # Ruling Q-B (C21): only an open artifact may be replaced by a later level. A new version of acme that locks C, which
-  # proj replaces, is refused for proj's closure, as a read of that closure is.
-  Scenario: A pack that locks an artifact a later level replaces is refused override_not_permitted for the replacing pack's closure
+  # Ruling Q-B (C21; design section 3 "Integrity"): only an open artifact may be replaced. A new version of acme that
+  # locks C, which proj replaces, is refused for proj's closure, as a read of that closure is.
+  Scenario: A pack that locks an artifact another pack replaces is refused override_not_permitted for the replacing pack's closure
     Given the archive "proj" holds the file "pack.yaml":
       """
       schema_version: "2.0"
@@ -399,6 +408,10 @@ Feature: A registration names every fault of its closure in one refusal
       depends_on:
         - pack_id: 01M4P01D5TWB5FKZGNNQG3943R
           range: '>=1.0,<2'
+      overrides:
+        - artifact: directive:C
+          replaces: 01M4P01D5TWB5FKZGNNQG3943R
+          version: 1.0.0
       """
     And the archive "proj" holds the file "directives/C.directive.yaml":
       """
@@ -437,7 +450,7 @@ Feature: A registration names every fault of its closure in one refusal
     And the field at "/problem/status" is 422
     And the field at "/problem/code" is "override_not_permitted"
     And the field at "/problem/detail" contains "In the closure rooted at proj"
-    And the field at "/problem/detail" contains "only an open artifact may be replaced by a later level"
+    And the field at "/problem/detail" contains "only an open artifact may be replaced"
     And the field at "/problem/packs/0/packId" is "proj"
     And the field at "/problem/packs/1/packId" is "acme"
     When I PUT "/packs/acme" with the archive "acme-open"
@@ -540,6 +553,10 @@ Feature: A registration names every fault of its closure in one refusal
       depends_on:
         - pack_id: 01M4P01D5TWB5FKZGNNQG3943R
           range: '>=1.0,<2'
+      overrides:
+        - artifact: directive:C
+          replaces: 01M4P01D5TWB5FKZGNNQG3943R
+          version: 1.0.0
       """
     And the archive "proj" holds the file "directives/C.directive.yaml":
       """

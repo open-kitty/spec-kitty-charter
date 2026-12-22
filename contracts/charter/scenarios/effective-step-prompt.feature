@@ -6,10 +6,10 @@
 #
 # Steps this file adds to the vocabulary of README.md (bound in EffectiveGraphSteps and CharterSteps):
 # - `Given the example pack "<name>" of the charter` configures one of charter's example packs (ADR-0070;
-#   service/packs/src/testFixtures/resources/example-packs), every file as it is held, under its own name and at its own
-#   level: built-in, org-base or project.
+#   service/packs/src/testFixtures/resources/example-packs), every file as it is held, under its own name: built-in,
+#   org-base or project.
 # - `Then the prompt holds exactly the slots:` followed by a doc string, in the answer's order: one line per fragment,
-#   `<slot> <level> <packId> "<packName>" <enhancement>`, and `<slot> (empty)` for a slot no fragment fills.
+#   `<slot> <packId> "<packName>" <enhancement>`, and `<slot> (empty)` for a slot no fragment fills.
 # - `Then the field at "<json-pointer>" is the file "<path>" of the pack "<name>"` - the string member is the held file,
 #   byte for byte.
 
@@ -18,10 +18,11 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
   getEffectiveStepPrompt answers, for one step of a mission type the activation puts in force, the prompt in force as it
   is stored (ADR-0066 decision 9: unchanged; research R8 as amended by operator ruling Q3: at the step's place, as the
   step read places it) and every slot it declares, in declaration order, each with the fragments of the step
-  enhancements in force that fill it (decision 4: nothing pulls an enhancement into force), ordered by pack level, then
-  pack name, then enhancement id, by code point (decision 5), each with its pack and enhancement. A slot nothing fills
-  is listed with no fragments; a slot that still holds legacy text is listed with its fragments and a
-  prompt_slot_not_empty diagnostic (OD-7, OD-8). The refusals come in one order (research R10): 404
+  enhancements in force that fill it (decision 4: nothing pulls an enhancement into force), ordered by the enhancing pack's
+  place in the closure order (the packs it builds on first, then by configured id), then enhancement id, by code point
+  (decision 5 as amended by ADR-0095, DC-11), each with its pack and enhancement. A slot nothing fills is listed with no
+  fragments (a prompt whose slot holds text is refused prompt_slot_not_empty at registration, so the read never meets
+  one). The refusals come in one order (research R10): 404
   activation_not_found; the 500 of a closure that cannot compose or merge, before any name is judged;
   mission_type_not_found, action_not_found (judged on the merged closure); 409 mission_type_not_in_force for a mission
   type the closure holds and the activation does not put in force (OD-5); then prompt_slot_missing; and only then the
@@ -193,7 +194,8 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
   Scenario: SC-001 - on charter's example packs, plan's slot holds plan-risk-notes of built-in, then spdd-plan of org-base
     SC-001, FR-003: the activation selects software-dev and the two example enhancements of software-dev/plan. The prompt
     in force is built-in's plan prompt, as it is stored; it declares one slot, spdd:reasons-block, which both fragments
-    fill, built-in's first (decision 5: level first), each with its pack, its pack's name and its enhancement. The pack
+    fill, built-in's first (DC-11: org-base builds on built-in, so built-in comes first in the closure order), each
+    with its pack, its pack's name and its enhancement. The pack
     is configured under its example name, so packId and packName agree here.
     Given the example pack "built-in" of the charter
     And the example pack "org-base" of the charter
@@ -207,30 +209,31 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
     And the field at "/promptPackId" is "built-in"
     And the prompt holds exactly the slots:
       """
-      spdd:reasons-block built-in built-in "built-in" plan-risk-notes
-      spdd:reasons-block org org-base "org-base" spdd-plan
+      spdd:reasons-block built-in "built-in" plan-risk-notes
+      spdd:reasons-block org-base "org-base" spdd-plan
       """
     And the field at "/slots/0/fragments/0/text" contains "### Risk Notes - Plan"
     And the field at "/slots/0/fragments/1/text" contains "### REASONS Guidance - Plan"
-    And the field at "/diagnostics" holds exactly 0 items
     And the field at "/missionType" is "software-dev"
     And the field at "/action" is "plan"
 
-  Scenario: SC-001, squad R1 - the fragments of a slot are ordered by level, then pack name, then enhancement id, and in no other order
-    Decision 5 on a fixture where every other key gives another order: four enhancements in force fill plan's slot, one
-    per pack. The two org packs' configured ids sort opposite to their names (zz-org-arch is architecture-notes, aa-spdd
-    is spdd), the built-in enhancement's id sorts after every other, and the project's before every other. Ordered by
-    id, by packId or by name alone, the four come out otherwise.
-    Given the pack "built-in" with the file "pack.yaml":
+  Scenario: SC-001, squad R1 - the fragments of a slot are ordered by the closure order, then enhancement id, and in no other order
+    Decision 5 as amended by DC-11 (design section 11), on a fixture where every other key gives another order: four
+    enhancements in force fill plan's slot, one per pack. core holds the prompt and the others depend on it, so core's
+    fragment comes first, although its configured id, its name and its enhancement id sort after another's. The other
+    three build on core alone and follow by configured id: aa-spdd, team, zz-org-arch, whose names (spdd, team,
+    architecture-notes) and enhancement ids (spdd-plan, a-team-plan, y-arch-plan) sort otherwise. Their pack_level
+    labels (org, project) order nothing. Ordered by id, by packId, by name or by label alone, the four come out
+    otherwise.
+    Given the pack "core" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M774HB000000000000000BN1
       pack_version: 1.0.0
       parent_pack: null
-      name: built-in
-      pack_level: built-in
+      name: core
       """
-    And the pack "built-in" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "core" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -242,7 +245,7 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the pack "built-in" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "core" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
@@ -251,7 +254,7 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
       <!-- spdd:reasons-block:start -->
       <!-- spdd:reasons-block:end -->
       """
-    And the pack "built-in" with the file "missions/software-dev/enhancements/zz-base-note.step-enhancement.yaml":
+    And the pack "core" with the file "missions/software-dev/enhancements/zz-base-note.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: zz-base-note
@@ -259,11 +262,11 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
         - slot: spdd:reasons-block
           path: zz-base-note.prompt-fragment.md
       """
-    And the pack "built-in" with the file "missions/software-dev/enhancements/zz-base-note.prompt-fragment.md":
+    And the pack "core" with the file "missions/software-dev/enhancements/zz-base-note.prompt-fragment.md":
       """
       Name the constraint each decision answers.
       """
-    And the pack "built-in" with the file "steps.graph.yaml":
+    And the pack "core" with the file "steps.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -310,7 +313,7 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
       nodes: []
       edges:
       - source: step_enhancement:y-arch-plan
-        target: built-in::action:software-dev/plan
+        target: core::action:software-dev/plan
         relation: enhances
       """
     And the pack "aa-spdd" with the file "pack.yaml":
@@ -344,7 +347,7 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
       nodes: []
       edges:
       - source: step_enhancement:spdd-plan
-        target: built-in::action:software-dev/plan
+        target: core::action:software-dev/plan
         relation: enhances
       """
     And the pack "team" with the file "pack.yaml":
@@ -378,7 +381,7 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
       nodes: []
       edges:
       - source: step_enhancement:a-team-plan
-        target: built-in::action:software-dev/plan
+        target: core::action:software-dev/plan
         relation: enhances
       """
     And the activation "a-3" holds:
@@ -389,13 +392,13 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
     Then the response status is 200
     And the prompt holds exactly the slots:
       """
-      spdd:reasons-block built-in built-in "built-in" zz-base-note
-      spdd:reasons-block org zz-org-arch "architecture-notes" y-arch-plan
-      spdd:reasons-block org aa-spdd "spdd" spdd-plan
-      spdd:reasons-block project team "team" a-team-plan
+      spdd:reasons-block core "core" zz-base-note
+      spdd:reasons-block aa-spdd "spdd" spdd-plan
+      spdd:reasons-block team "team" a-team-plan
+      spdd:reasons-block zz-org-arch "architecture-notes" y-arch-plan
       """
-    And the field at "/slots/0/fragments/3/text" contains "Link the team's ADR index."
-    And the field at "/promptPackId" is "built-in"
+    And the field at "/slots/0/fragments/2/text" contains "Link the team's ADR index."
+    And the field at "/promptPackId" is "core"
 
   Scenario: FR-003 - an enhancement held and not in force is absent, a slot nothing fills is listed empty, and a prompt with no slot lists none
     Decision 4: risk-notes is held by base and fills plan's spdd:reasons-block, and a-1 does not select it, so its
@@ -409,16 +412,15 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
     And the field at "/promptPackId" is "base"
     And the prompt holds exactly the slots:
       """
-      spdd:reasons-block org base "base" spdd-plan
+      spdd:reasons-block base "base" spdd-plan
       team:checklist (empty)
       """
-    And the field at "/diagnostics" holds exactly 0 items
     When I GET "/activations/a-2/mission-types/software-dev/actions/plan/prompt"
     Then the response status is 200
     And the prompt holds exactly the slots:
       """
-      spdd:reasons-block org base "base" risk-notes
-      spdd:reasons-block org base "base" spdd-plan
+      spdd:reasons-block base "base" risk-notes
+      spdd:reasons-block base "base" spdd-plan
       team:checklist (empty)
       """
     When I GET "/activations/a-1/mission-types/software-dev/actions/implement/prompt"
@@ -534,7 +536,8 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
     Then the response status is 200
 
   Scenario: Research R10 - a closure whose enhancement in force names a slot the prompt in force does not declare is 500 before the 304
-    C38 on the prompt read: proj replaces software-dev and its plan prompt with one that declares no slot, and a-3 puts
+    C38 on the prompt read: proj depends on base and replaces software-dev, naming base's copy in a replacement
+    entry (design section 3), and its plan prompt with one that declares no slot, and a-3 puts
     spdd-plan in force, so the read is refused 500 prompt_slot_missing, also against If-None-Match: *. The twin, a-4,
     differs only in not selecting spdd-plan, and answers proj's prompt, with no slot. The broken slot does not mask the
     409: research is held by a-3 but not in force, so its prompt read is 409 mission_type_not_in_force, never the 500.
@@ -546,6 +549,13 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
       parent_pack: null
       name: proj
       pack_level: project
+      depends_on:
+        - pack_id: 01M774HB00000000000000BASE
+          range: '>=1.0'
+      overrides:
+        - artifact: mission_type:software-dev
+          replaces: 01M774HB00000000000000BASE
+          version: 1.0.0
       """
     And the pack "proj" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """

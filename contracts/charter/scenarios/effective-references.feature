@@ -3,9 +3,10 @@
 # on each target the activation's closure holds. The 400, 401, 403 and 500 answers are asserted in read-refusals.feature,
 # every-operation.feature and unexpected-failure.feature.
 #
-# Fixture: core (built-in) holds directive D, tactics rehearse and drill, agent profile jenny and asset run; its graph document
-# writes D requires rehearse, and jenny requires D and suggests rehearse. Activation a-1 builds on core alone and selects D. The
-# override scenario adds proj (project), whose own D requires its own drill, and activation a-2 over both.
+# Fixture: core holds directive D, tactics rehearse and drill, agent profile jenny and asset run; its graph document writes
+# D requires rehearse, and jenny requires D and suggests rehearse. Activation a-1 builds on core alone and selects D. The
+# override scenario adds proj, which depends on core and replaces its D and drill with replacement entries, whose own D
+# requires its own drill, and activation a-2 over both.
 
 @contract @activations
 Feature: The references of an artifact under an activation are the pack read of the winner's pack
@@ -158,8 +159,9 @@ Feature: The references of an artifact under an activation are the pack read of 
     And the field at "/items" holds exactly 0 items
 
   Scenario: An overridden artifact answers the references its winning copy writes
-    proj (project) holds its own D, whose graph document writes D requires drill: the layer merge keeps the project copy, so
-    the references are proj's pack read of D, and core's D requires rehearse is not answered.
+    proj depends on core and holds its own D and drill, naming core's copies in replacement entries (design section 3
+    step 1), and its graph document writes D requires drill: the layer merge keeps proj's copy, so the references are
+    proj's pack read of D, and core's D requires rehearse is not answered.
     Given the pack "proj" with the file "pack.yaml":
       """
       schema_version: "2.0"
@@ -168,6 +170,16 @@ Feature: The references of an artifact under an activation are the pack read of 
       parent_pack: null
       name: proj-pack
       pack_level: project
+      depends_on:
+        - pack_id: 01M4P01D5TWB5FKZGNNQG3943R
+          range: '>=1.0'
+      overrides:
+        - artifact: directive:D
+          replaces: 01M4P01D5TWB5FKZGNNQG3943R
+          version: 1.0.0
+        - artifact: tactic:drill
+          replaces: 01M4P01D5TWB5FKZGNNQG3943R
+          version: 1.0.0
       """
     And the pack "proj" with the file "directives/D.directive.yaml":
       """

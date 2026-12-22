@@ -1,17 +1,17 @@
 # The activation twins of the glossary reads (#106; FR-011 to FR-013, research R5 and R7, ADR-0074 decision 12):
 # listEffectiveGlossaryContexts, getEffectiveGlossaryContext and getEffectiveGlossaryTerm answer the copy of each
-# glossary context the layer merge keeps across the levels of the activation's closure, whole, whatever its state; a
+# glossary context the layer merge keeps over the activation's closure (ADR-0095), whole, whatever its state; a
 # term carries its context's state. The 400, 401, 403 and 500 answers of the three operations are asserted in
 # read-refusals.feature, every-operation.feature and unexpected-failure.feature.
 #
-# Fixture: core (built-in) holds spec-kitty-core with the terms mission and lane, and qa; proj (project) holds its own
-# copy of spec-kitty-core with mission alone, which wins whole. The activation a-1 builds on both, selects
+# Fixture: core holds spec-kitty-core with the terms mission and lane, and qa; proj depends on core and replaces its
+# copy of spec-kitty-core, naming it in a replacement entry, with one holding mission alone, which wins whole. The activation a-1 builds on both, selects
 # spec-kitty-core and deactivates qa; a-2 builds on core alone, the positive control of the whole override.
 
 @contract @activations
 Feature: The glossary contexts of an activation are read as the copies the layer merge keeps, whole
-  Under an activation, a glossary context is answered as the copy the layer merge keeps: a project copy over a built-in
-  one, whole, so a term only the replaced copy holds is not in force. A context is answered with the state and reason
+  Under an activation, a glossary context is answered as the copy the layer merge keeps: the copy of a pack that builds on
+  the holder and names its copy in a replacement entry, whole, so a term only the replaced copy holds is not in force. A context is answered with the state and reason
   the activation gives it, whatever they are, and a term carries its context's state, since it has none of its own.
   Each read answers its own ETag and a 304 to a matching If-None-Match. The segments are judged in path order: the
   activation, then whether a pack of the closure holds the context, then whether the winning copy holds the term.
@@ -62,6 +62,13 @@ Feature: The glossary contexts of an activation are read as the copies the layer
       parent_pack: null
       name: proj-pack
       pack_level: project
+      depends_on:
+        - pack_id: 01M4P01D5TWB5FKZGNNQG3943R
+          range: '>=1.0'
+      overrides:
+        - artifact: glossary_context:spec-kitty-core
+          replaces: 01M4P01D5TWB5FKZGNNQG3943R
+          version: 1.0.0
       """
     And the pack "proj" with the file "glossaries/spec-kitty-core.glossary.yaml":
       """
@@ -126,9 +133,9 @@ Feature: The glossary contexts of an activation are read as the copies the layer
     When I GET "/activations/a-1/artifacts/glossary"
     Then following the link "artifact" of every element of "items" answers 200
 
-  Scenario: The project copy of a context wins whole: its terms are the project's, and a term only the built-in copy holds is not in force
-    spec-kitty-core is held by core, with mission and lane, and by proj, with mission alone, which replaces it at the
-    project level. The context is proj's copy, and lane, which only core's copy holds, is refused, naming the term.
+  Scenario: The replacing copy of a context wins whole: its terms are the replacer's, and a term only the replaced copy holds is not in force
+    Design section 3 step 1: spec-kitty-core is held by core, with mission and lane, and by proj, with mission alone;
+    proj depends on core and names core's copy in a replacement entry, so proj's copy is in force. The context is proj's copy, and lane, which only core's copy holds, is refused, naming the term.
     When I GET "/activations/a-1/artifacts/glossary/spec-kitty-core"
     Then the response status is 200
     And the response header "Charter-Source-Fingerprint" appears once
@@ -137,7 +144,6 @@ Feature: The glossary contexts of an activation are read as the copies the layer
     And the field at "/kind" is "glossary"
     And the field at "/artifactId" is "spec-kitty-core"
     And the field at "/packId" is "proj"
-    And the field at "/level" is "project"
     And the field at "/state" is "active"
     And the field at "/reason" is "selected"
     And the field at "/required" is false
@@ -158,7 +164,6 @@ Feature: The glossary contexts of an activation are read as the copies the layer
     And the field at "/kind" is "glossary"
     And the field at "/artifactId" is "spec-kitty-core"
     And the field at "/packId" is "proj"
-    And the field at "/level" is "project"
     And the field at "/state" is "active"
     And the field at "/reason" is "selected"
     And the field at "/term/id" is "mission"
@@ -175,11 +180,10 @@ Feature: The glossary contexts of an activation are read as the copies the layer
     And the problem code is "artifact_not_found"
     And the field at "/detail" is "term `lane` is not held in glossary context `spec-kitty-core`"
 
-  Scenario: Without the project pack, the built-in copy is in force and its term lane answers (the positive control)
+  Scenario: Without the project pack, core's copy is in force and its term lane answers (the positive control)
     When I GET "/activations/a-2/artifacts/glossary/spec-kitty-core"
     Then the response status is 200
     And the field at "/packId" is "core"
-    And the field at "/level" is "built-in"
     And the field at "/glossary/terms" holds exactly 2 items
     When I GET "/activations/a-2/artifacts/glossary/spec-kitty-core/terms/lane"
     Then the response status is 200
@@ -206,8 +210,9 @@ Feature: The glossary contexts of an activation are read as the copies the layer
     And the field at "/state" is "inactive"
     And the field at "/reason" is "not_selected"
 
-  Scenario: Two packs of one level that hold one context are refused, never answered in part
-    The org packs left and right both hold the context shared, with no settlement: the closure cannot merge, and each
+  Scenario: Two packs neither of which builds on the other that hold one context are refused, never answered in part
+    Design section 3 step 5, no counting settler: left and right both hold the context shared, neither builds on the
+    other and nothing settles the contest: the closure cannot merge, and each
     glossary read of an activation over both refuses 500 with the composition code pack_sibling_conflict. The
     activation is stored past the API, as a pack change after the write would leave it.
     Given the pack "left" with the file "pack.yaml":
@@ -320,6 +325,5 @@ Feature: The glossary contexts of an activation are read as the copies the layer
       glossary:spec-kitty-core
       """
     And the field at "/items/1/packId" is "proj"
-    And the field at "/items/1/level" is "project"
     And the field at "/items/1/state" is "active"
     And the field at "/items/0/state" is "excluded"

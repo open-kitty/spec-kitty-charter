@@ -13,8 +13,8 @@
 # Steps these scenarios add to the vocabulary of README.md (WP28 binds them in EffectiveGraphSteps):
 # - `Then the graph holds exactly the nodes:` followed by a doc string, one URN per line, in the answer's order.
 # - `Then the graph holds exactly the edges:` followed by a doc string, one `<source> <relation> <target>` per line.
-# - `Then the graph holds exactly the layer overrides:` followed by a doc string, one `<artifact> won by <pack>@<level>
-#   over <pack>@<level>` per line.
+# - `Then the graph holds exactly the layer overrides:` followed by a doc string, one `<artifact> won by <pack> over
+#   <pack>` per line (ADR-0095: a side names its pack, with no level).
 # - `Then the context holds exactly the artifacts:` followed by a doc string, one `<kind>:<id> <state>/<reason>
 #   <appliesThrough>` per line, with ` suggested when "<when>" because "<reason>"` after an entry that carries a suggestion
 #   (appliesThrough added by mission effective-step-and-action-context, WP02, squad R7: each row pins it).
@@ -115,9 +115,9 @@ Feature: The effective graph and the effective action context answer what the ac
     And the field at "/layerOverrides" holds exactly 0 items
 
   Scenario: US5 AS2 - the edge from an overridden version is gone, the edge to it ends at the winner, and the override is listed
-    US5 AS2, FR-018: core (built-in) holds D, R and X, with D requires R and X requires D. proj (project) holds its own D,
-    which replaces core's whole. The edge from core's D is absent although D and R are both in force, and the edge X requires
-    D stands and ends at the version in force. The graph lists the override: which artifact, which level won and which lost.
+    US5 AS2, FR-018: core holds D, R and X, with D requires R and X requires D. proj depends on core and holds its own D,
+    which replaces core's whole through a replacement entry (design section 3 step 1). The edge from core's D is absent although D and R are both in force, and the edge X requires
+    D stands and ends at the version in force. The graph lists the override: which artifact, which pack won and which lost.
     The edge X requires R2, with R2 not selected, is not here either: the control that the graph still drops what is not in
     force while it keeps the rest.
     Given the pack "core" with the file "pack.yaml":
@@ -185,6 +185,13 @@ Feature: The effective graph and the effective action context answer what the ac
       parent_pack: null
       name: proj-pack
       pack_level: project
+      depends_on:
+        - pack_id: 01M4P01D5TWB5FKZGNNQG3943R
+          range: '>=1.0'
+      overrides:
+        - artifact: directive:D
+          replaces: 01M4P01D5TWB5FKZGNNQG3943R
+          version: 1.0.0
       """
     And the pack "proj" with the file "directives/D.directive.yaml":
       """
@@ -212,12 +219,13 @@ Feature: The effective graph and the effective action context answer what the ac
       """
     And the graph holds exactly the layer overrides:
       """
-      directive:D won by proj@project over core@built-in
+      directive:D won by proj over core
       """
 
   Scenario: US5 AS2 - the override of a held step is listed, the override of a template and of an artifact out of force are not
-    US5 AS2, FR-018, decision 01M702A71YF7WNDTG2AA89K8ZA: core (built-in) and proj (project) both hold the mission type
-    software-dev and its step implement, and proj replaces core's. The mission type is selected, so it is in force and so
+    US5 AS2, FR-018, decision 01M702A71YF7WNDTG2AA89K8ZA: core and proj both hold the mission type software-dev and
+    its step implement; proj depends on core and replaces core's, naming it in a replacement entry that covers the step
+    (design section 3, "Steps"). The mission type is selected, so it is in force and so
     is its held step: the graph lists both overrides. proj also replaces core's template writing/meeting-minutes.md and
     core's directive E, which the document does not select: a template is no node of the graph and E is out of force, so
     neither override is listed. The two listed are the controls in the same answer.
@@ -274,6 +282,19 @@ Feature: The effective graph and the effective action context answer what the ac
       parent_pack: null
       name: proj-pack
       pack_level: project
+      depends_on:
+        - pack_id: 01M4P01D5TWB5FKZGNNQG3943R
+          range: '>=1.0'
+      overrides:
+        - artifact: mission_type:software-dev
+          replaces: 01M4P01D5TWB5FKZGNNQG3943R
+          version: 1.0.0
+        - artifact: directive:E
+          replaces: 01M4P01D5TWB5FKZGNNQG3943R
+          version: 1.0.0
+        - artifact: template:writing/meeting-minutes.md
+          replaces: 01M4P01D5TWB5FKZGNNQG3943R
+          version: 1.0.0
       """
     And the pack "proj" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
@@ -324,8 +345,8 @@ Feature: The effective graph and the effective action context answer what the ac
       """
     And the graph holds exactly the layer overrides:
       """
-      action:software-dev/implement won by proj@project over core@built-in
-      mission_type:software-dev won by proj@project over core@built-in
+      action:software-dev/implement won by proj over core
+      mission_type:software-dev won by proj over core
       """
 
   Scenario: US5 AS3 - an enhancer in force is an edge of the graph, read from T's side, and one out of force is not

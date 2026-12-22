@@ -86,7 +86,9 @@ Feature: A pack modified since it was registered says so
     And the field at "/packs/0/registrationState" is "modified"
     And the field at "/packs/0/registeredRevision" is the remembered one
 
-  Scenario: Packs placed as files read unrecorded, with no registered revision, whatever level they declare
+  Scenario: Packs placed as files read unrecorded, with no registered revision, whatever label they declare
+    The offering lists the packs by configured id (ADR-0095, design section 14.8: no label has a position), so acme
+    comes before core although core is labelled built-in.
     Given the pack "core" with the file "pack.yaml":
       """
       schema_version: "2.0"
@@ -109,11 +111,11 @@ Feature: A pack modified since it was registered says so
     And I poll the registration until it ends
     And I GET "/offering"
     Then the response status is 200
-    And the field at "/packs/0/packId" is "core"
-    And the field at "/packs/0/registrationState" is "unrecorded"
-    And the field at "/packs/0/registeredRevision" is absent
-    And the field at "/packs/1/packId" is "acme"
-    And the field at "/packs/1/registrationState" is "registered"
+    And the field at "/packs/0/packId" is "acme"
+    And the field at "/packs/0/registrationState" is "registered"
+    And the field at "/packs/1/packId" is "core"
+    And the field at "/packs/1/registrationState" is "unrecorded"
+    And the field at "/packs/1/registeredRevision" is absent
     And the field at "/packs/2/packId" is "qa"
     And the field at "/packs/2/registrationState" is "unrecorded"
     And the field at "/packs/2/registeredRevision" is absent

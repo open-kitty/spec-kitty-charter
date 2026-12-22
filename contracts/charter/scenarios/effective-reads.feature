@@ -2869,9 +2869,10 @@ Feature: The effective reads answer what an activation puts in force, and why th
       """
 
   Scenario: B4 - a registration that changes only the version in force of a selected artifact lists the activation
-    FR-027, B4: the built-in pack core holds A. a-1 is rooted at core and house and selects A, which is in force from
-    core. house version 1.1.0 holds A as well, so the org version replaces the built-in one: the artifacts in force are
-    the same (A), but the version in force is another pack's at another level, and the effective set differs. The
+    FR-027, B4: core holds A. a-1 is rooted at core and house and selects A, which is in force from core. house version
+    1.1.0, which depends on core, holds A as well and names core's copy in a replacement entry (design section 3 step
+    1), so house's version replaces core's: the artifacts in force are the same (A), but the version in force is another
+    pack's, and the effective set differs. The
     succeeded registration lists a-1 in notices.activationsAffected. a-2, rooted at core alone, is the control: its closure
     does not hold house, so it is not listed, though A is in force there too.
     Given registration is switched on
@@ -2916,6 +2917,10 @@ Feature: The effective reads answer what an activation puts in force, and why th
       depends_on:
         - pack_id: 01M4P01D5TWB5FKZGNNQG3943R
           range: '>=1.0'
+      overrides:
+        - artifact: directive:A
+          replaces: 01M4P01D5TWB5FKZGNNQG3943R
+          version: 1.0.0
       """
     And the archive "house-v2" holds the file "directives/A.directive.yaml":
       """

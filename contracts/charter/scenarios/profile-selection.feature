@@ -1127,12 +1127,13 @@ Feature: The profile that fills a role is selected under an activation
       """
 
   Scenario: A Charter whose closure overrides a profile pinned to a human with an agent refuses that role; the pack serves elsewhere
-    #717: suspicious pins reviewer to human-reviewer, which it holds as human-performed. The project pack agent-review
-    builds on nothing and holds its own human-reviewer, an agent; it is a valid offering. Only a Charter that lists both
-    composes the override, and there the agent version wins across levels, so the pin would hand reviewer to an agent:
-    both selection reads refuse the role with role_pin_overridden, naming the profile and both packs, even against
-    If-None-Match *. Another role of the same Charter is answered. A Charter that lists agent-review alone holds no pin
-    and answers its agent: the refusal is scoped to the Charter that holds the pin, never global.
+    #717: suspicious pins reviewer to human-reviewer, which it holds as human-performed. agent-review depends on
+    suspicious and replaces its human-reviewer with an agent, naming suspicious's copy in a replacement entry (ADR-0095,
+    design section 3 step 1), so the agent version is in force and the pin would hand reviewer to an agent: both
+    selection reads refuse the role with role_pin_overridden, naming the profile and both packs, even against
+    If-None-Match *. Another role of the same Charter is answered. A Charter over suspicious alone composes no
+    replacement and answers its human: the refusal is scoped to the Charter whose closure replaces the pinned profile,
+    never global.
     Given the example pack "built-in" of the charter
     And the pack "suspicious" with the file "pack.yaml":
       """
@@ -1173,6 +1174,13 @@ Feature: The profile that fills a role is selected under an activation
       parent_pack: null
       name: agent-review
       pack_level: project
+      depends_on:
+        - pack_id: 01M7SVSP000000000000000RG1
+          range: '>=1.0'
+      overrides:
+        - artifact: agent_profile:human-reviewer
+          replaces: 01M7SVSP000000000000000RG1
+          version: 1.0.0
       """
     And the pack "agent-review" with the file "agent_profiles/human-reviewer.agent.yaml":
       """
@@ -1204,17 +1212,17 @@ Feature: The profile that fills a role is selected under an activation
       """
     Given the activation "alone" holds:
       """
-      {"schemaVersion": 2, "packs": [{"packId": "agent-review"}], "selected": {"agent_profile": ["human-reviewer"]}}
+      {"schemaVersion": 2, "packs": [{"packId": "suspicious"}], "selected": {"agent_profile": ["human-reviewer"]}}
       """
     When I GET "/activations/alone/roles/reviewer/profile-selection"
     Then the response status is 200
     And the selection answers exactly:
       """
-      human-reviewer in agent-review as primary
+      human-reviewer in suspicious as alt
       """
 
   Scenario: Repeating the pin over an agent override does not loosen it
-    #717: agent-review overrides human-reviewer with an agent and repeats suspicious's pin in its own policy.yaml. The
+    #717: agent-review depends on suspicious, replaces its human-reviewer with an agent and repeats suspicious's pin in its own policy.yaml. The
     pins agree, so there is no role_pin_conflict, but every pack that pins the role is an author of the pin, and
     suspicious still holds human-reviewer as human-performed, so the role is refused, naming suspicious.
     Given the example pack "built-in" of the charter
@@ -1258,6 +1266,13 @@ Feature: The profile that fills a role is selected under an activation
       name: agent-review
       pack_level: project
       mutability_policy: policy.yaml
+      depends_on:
+        - pack_id: 01M7SVSP000000000000000RG1
+          range: '>=1.0'
+      overrides:
+        - artifact: agent_profile:human-reviewer
+          replaces: 01M7SVSP000000000000000RG1
+          version: 1.0.0
       """
     And the pack "agent-review" with the file "policy.yaml":
       """
@@ -1283,8 +1298,8 @@ Feature: The profile that fills a role is selected under an activation
     And the problem code is "role_pin_overridden"
     And the field at "/detail" contains "The pack suspicious pins the role reviewer"
 
-  Scenario: An override a distribution pack settles at the same level is judged by the pin's author too
-    #717: suspicious and q are org packs, neither built on the other, that both hold human-reviewer; x depends on both
+  Scenario: An override a settling pack puts in force is judged by the pin's author too
+    #717: suspicious and q are packs, neither built on the other, that both hold human-reviewer; x depends on both
     and settles the contest for q's agent version with an overrides entry, which leaves no layer override behind.
     suspicious's own closure still holds human-reviewer as human-performed, so the role is refused.
     Given the example pack "built-in" of the charter
@@ -1367,7 +1382,8 @@ Feature: The profile that fills a role is selected under an activation
 
   Scenario: A pin to an agent whose profile a project overrides with a human keeps the role with that human
     #713, #717: pinned pins reviewer to built-in's reviewer-renata, an agent, and holds renata-bot, an agent that
-    specializes her. The project pack humanize overrides reviewer-renata with a human-performed version. The version
+    specializes her. humanize depends on pinned, so it builds on built-in, and replaces reviewer-renata
+    with a human-performed version, naming built-in's copy in a replacement entry (design section 3 step 1). The version
     in force is human, so the role stays with a human: renata-bot is no candidate, and the human reviewer-renata
     answers.
     Given the example pack "built-in" of the charter
@@ -1420,6 +1436,10 @@ Feature: The profile that fills a role is selected under an activation
       depends_on:
         - pack_id: 01M7PNNED00000000000000RG2
           range: '>=1.0,<2'
+      overrides:
+        - artifact: agent_profile:reviewer-renata
+          replaces: 01ARWG13C000000000000000FG
+          version: 1.0.0
       """
     And the pack "humanize" with the file "agent_profiles/reviewer-renata.agent.yaml":
       """

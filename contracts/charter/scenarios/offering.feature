@@ -2,19 +2,21 @@
 Feature: The offering lists the configured packs in force
   A client reads which Charter Packs the service answers from (ADR-0020 D1, FR-002): GET /offering
   judges each configured pack over its own depends_on and parent_pack closure (ruling B3-3, #704). It
-  answers in packs each pack whose closure composes, with its id, its configured level, the name and the
-  version its pack.yaml gives, and the link to its artifacts, and in refusedClosures each pack whose
-  closure does not, with that closure's refusal. The order is the merge order: by configured level
-  (built-in, then org, then project), then by pack id in code-point order, so a-zeta comes before
-  alpha. The level is the one the pack is configured at, never the one its pack.yaml declares.
+  answers in packs each pack whose closure composes, with its id, the pack_level label, the name and
+  the version its pack.yaml gives, and the link to its artifacts, and in refusedClosures each pack whose
+  closure does not, with that closure's refusal. The order is by configured id in code-point order, so
+  a-zeta comes before alpha. The label is a free display label, answered as the pack.yaml authors it and
+  absent when it declares none; it orders nothing (ADR-0095, design sections 14.3 and 14.8, DC-20, DC-23).
   Merging is not applied yet (#10, #11): the offering lists the packs, not a merged result. The
   answer is one read verified against the source fingerprint, and carries it; a configured pack
   that cannot be read refuses the whole answer with pack_unreadable, and inputs that change while
   it is read refuse it with stale_input.
 
-  Scenario: The packs are ordered by configured level, then by pack id in code-point order
-    The packs are configured out of order, project first and the letter-first id before the one with a
-    hyphen at every level; neither the configured order nor an order that ignores the hyphen is the answer.
+  Scenario: The packs are ordered by configured id in code-point order, whatever their labels
+    Design section 14.8 (the built-in-first order is retired): the packs are configured out of order, and their
+    labels run against the id order, so charlie, the last by id, is labelled built-in and a-zeta, the first, project.
+    Neither the configured order, an order by label, nor an order that ignores the hyphen is the answer. Each label is
+    answered as authored.
     Given the pack "charlie" with the file "pack.yaml":
       """
       schema_version: "2.0"
@@ -22,7 +24,7 @@ Feature: The offering lists the configured packs in force
       pack_version: 1.0.0
       parent_pack: null
       name: charlie-pack
-      pack_level: project
+      pack_level: built-in
       """
     And the pack "c-kilo" with the file "pack.yaml":
       """
@@ -31,7 +33,7 @@ Feature: The offering lists the configured packs in force
       pack_version: 1.0.0
       parent_pack: null
       name: kilo-pack
-      pack_level: project
+      pack_level: built-in
       """
     And the pack "bravo" with the file "pack.yaml":
       """
@@ -58,7 +60,7 @@ Feature: The offering lists the configured packs in force
       pack_version: 1.0.0
       parent_pack: null
       name: alpha-pack
-      pack_level: built-in
+      pack_level: project
       """
     And the pack "a-zeta" with the file "pack.yaml":
       """
@@ -67,7 +69,7 @@ Feature: The offering lists the configured packs in force
       pack_version: 1.0.0
       parent_pack: null
       name: zeta-pack
-      pack_level: built-in
+      pack_level: project
       """
     When I GET "/offering"
     Then the response status is 200
@@ -77,19 +79,21 @@ Feature: The offering lists the configured packs in force
       """
       {
         "packs": [
-          {"packId": "a-zeta", "descriptorPackId": "01ARWG13C0000000000000ZETA", "level": "built-in", "name": "zeta-pack", "version": "1.0.0", "dependsOn": [], "registrationState": "unrecorded", "_links": {"artifacts": {"href": "/api/v1/packs/a-zeta/artifacts"}}},
-          {"packId": "alpha", "descriptorPackId": "01ARWG13C000000000000A1PHA", "level": "built-in", "name": "alpha-pack", "version": "1.0.0", "dependsOn": [], "registrationState": "unrecorded", "_links": {"artifacts": {"href": "/api/v1/packs/alpha/artifacts"}}},
+          {"packId": "a-zeta", "descriptorPackId": "01ARWG13C0000000000000ZETA", "level": "project", "name": "zeta-pack", "version": "1.0.0", "dependsOn": [], "registrationState": "unrecorded", "_links": {"artifacts": {"href": "/api/v1/packs/a-zeta/artifacts"}}},
+          {"packId": "alpha", "descriptorPackId": "01ARWG13C000000000000A1PHA", "level": "project", "name": "alpha-pack", "version": "1.0.0", "dependsOn": [], "registrationState": "unrecorded", "_links": {"artifacts": {"href": "/api/v1/packs/alpha/artifacts"}}},
           {"packId": "b-zulu", "descriptorPackId": "01ARWG13C0000000000000MEGA", "level": "org", "name": "zulu-pack", "version": "1.0.0", "dependsOn": [], "registrationState": "unrecorded", "_links": {"artifacts": {"href": "/api/v1/packs/b-zulu/artifacts"}}},
           {"packId": "bravo", "descriptorPackId": "01ARWG13C000000000000BRAV0", "level": "org", "name": "bravo-pack", "version": "1.0.0", "dependsOn": [], "registrationState": "unrecorded", "_links": {"artifacts": {"href": "/api/v1/packs/bravo/artifacts"}}},
-          {"packId": "c-kilo", "descriptorPackId": "01ARWG13C0000000000000K110", "level": "project", "name": "kilo-pack", "version": "1.0.0", "dependsOn": [], "registrationState": "unrecorded", "_links": {"artifacts": {"href": "/api/v1/packs/c-kilo/artifacts"}}},
-          {"packId": "charlie", "descriptorPackId": "01ARWG13C0000000000CHAR11E", "level": "project", "name": "charlie-pack", "version": "1.0.0", "dependsOn": [], "registrationState": "unrecorded", "_links": {"artifacts": {"href": "/api/v1/packs/charlie/artifacts"}}}
+          {"packId": "c-kilo", "descriptorPackId": "01ARWG13C0000000000000K110", "level": "built-in", "name": "kilo-pack", "version": "1.0.0", "dependsOn": [], "registrationState": "unrecorded", "_links": {"artifacts": {"href": "/api/v1/packs/c-kilo/artifacts"}}},
+          {"packId": "charlie", "descriptorPackId": "01ARWG13C0000000000CHAR11E", "level": "built-in", "name": "charlie-pack", "version": "1.0.0", "dependsOn": [], "registrationState": "unrecorded", "_links": {"artifacts": {"href": "/api/v1/packs/charlie/artifacts"}}}
         ],
         "refusedClosures": [],
         "_links": {"self": {"href": "/api/v1/offering"}, "kinds": {"href": "/api/v1/offering/kinds"}}
       }
       """
 
-  Scenario: The configured level wins over the level pack.yaml declares
+  Scenario: The pack_level label is answered as authored, free text included
+    DC-3 and DC-23: the label is optional free text of at most 64 characters, passed through as the pack.yaml writes
+    it; no configured level replaces it.
     Given the pack "local" with the file "pack.yaml":
       """
       schema_version: "2.0"
@@ -97,14 +101,16 @@ Feature: The offering lists the configured packs in force
       pack_version: 1.0.0
       parent_pack: null
       name: local-pack
-      pack_level: org
+      pack_level: Team handbook
       """
     When I GET "/offering"
     Then the response status is 200
     And the field at "/packs/0/packId" is "local"
-    And the field at "/packs/0/level" is "project"
+    And the field at "/packs/0/level" is "Team handbook"
 
-  Scenario: A pack whose pack.yaml declares no level is listed at its configured level
+  Scenario: A pack whose pack.yaml declares no label is listed with no level
+    DC-23: OfferingPack.level is optional; a pack without a pack_level label answers none, and is listed all the
+    same.
     Given the pack "core" with the file "pack.yaml":
       """
       schema_version: "2.0"
@@ -116,7 +122,7 @@ Feature: The offering lists the configured packs in force
     When I GET "/offering"
     Then the response status is 200
     And the field at "/packs/0/packId" is "core"
-    And the field at "/packs/0/level" is "built-in"
+    And the field at "/packs/0/level" is absent
     And the field at "/packs/0/name" is "core-pack"
     And the field at "/packs/0/version" is "1.0.0"
 

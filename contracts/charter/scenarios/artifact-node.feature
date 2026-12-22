@@ -254,7 +254,8 @@ Feature: The item and references reads serve the provenance and tags a node decl
     And the response body has no field at "/node"
 
   Scenario: The winner's pack, the holding pack and the referring pack each serve their own node
-    Org pack base and project pack proj both hold directive TRACED, and each declares a provenance for it; proj's
+    base and proj both hold directive TRACED, and proj, which depends on base, names base's copy in a replacement
+    entry (design section 3 step 1), and each declares a provenance for it; proj's
     CITES requires base's copy. The item read under the activation serves the node of the winner's pack, proj; a
     reference to base's copy serves the node of base, the pack holdingPack names, on both references reads; and an
     inline body is what its artifact link answers, node included.
@@ -297,6 +298,10 @@ Feature: The item and references reads serve the provenance and tags a node decl
       depends_on:
       - pack_id: 01M4P01D5TWB5FKZGNNQG3943S
         range: '>=1.0'
+      overrides:
+        - artifact: directive:TRACED
+          replaces: 01M4P01D5TWB5FKZGNNQG3943S
+          version: 1.0.0
       """
     And the pack "proj" with the file "directives/TRACED.directive.yaml":
       """

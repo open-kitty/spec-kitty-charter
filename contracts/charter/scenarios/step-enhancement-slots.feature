@@ -2,7 +2,7 @@
 Feature: A step enhancement in force fills only a slot the prompt in force declares
   ADR-0066 decision 8, phase 2 (FR-001, FR-006, SC-002, SC-003; #438). C38, the slot declared: every slot a step
   enhancement in force names is declared by the prompt in force of its step. The prompt in force is the step prompt at
-  the step's place (research R8 as amended by operator ruling Q3, StepHolding.placeOf), so a layer override of the
+  the step's place (research R8 as amended by operator ruling Q3, StepHolding.placeOf), so a replacement of the
   mission type that replaces the step's prompt replaces its slots too. Only an enhancement in force refuses (OD-1 (B)), and only the
   winning copy of it is judged. The refusal is prompt_slot_missing, naming the enhancement, its pack, the slot and the
   pack that holds the prompt in force:
@@ -13,9 +13,10 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
     joins, the activation named in the detail (OD-4 (i), squad A2);
   - on an activation write that would put the enhancement in force, 422, and nothing is stored (squad A3).
 
-  Every fixture has two packs. The org pack base holds the mission type software-dev, whose step plan has a prompt
-  that declares the slot spdd:reasons-block, and the step enhancement spdd-plan that fills it. The project pack proj
-  replaces software-dev and its step plan with a prompt that does not declare the slot. Each rule is shown on each
+  Every fixture has two packs. The pack base holds the mission type software-dev, whose step plan has a prompt that
+  declares the slot spdd:reasons-block, and the step enhancement spdd-plan that fills it. The pack proj depends on base
+  and replaces software-dev and its step plan, naming base's copy in a replacement entry (ADR-0095, design section 3),
+  with a prompt that does not declare the slot. Each rule is shown on each
   surface with one failing fixture and one passing twin that differ only in the faulty part: whether the activation
   puts spdd-plan in force, or whether proj's prompt declares the slot.
 
@@ -92,6 +93,13 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
       parent_pack: null
       name: proj
       pack_level: project
+      depends_on:
+        - pack_id: 01M6ZRYK0000000000000000BS
+          range: '>=1.0'
+      overrides:
+        - artifact: mission_type:software-dev
+          replaces: 01M6ZRYK0000000000000000BS
+          version: 1.0.0
       """
     And the pack "proj" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
@@ -219,6 +227,13 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
       parent_pack: null
       name: proj
       pack_level: project
+      depends_on:
+        - pack_id: 01M6ZRYK0000000000000000BS
+          range: '>=1.0'
+      overrides:
+        - artifact: mission_type:software-dev
+          replaces: 01M6ZRYK0000000000000000BS
+          version: 1.0.0
       """
     And the pack "proj" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
@@ -342,6 +357,13 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
       parent_pack: null
       name: proj
       pack_level: project
+      depends_on:
+        - pack_id: 01M6ZRYK0000000000000000BS
+          range: '>=1.0'
+      overrides:
+        - artifact: mission_type:software-dev
+          replaces: 01M6ZRYK0000000000000000BS
+          version: 1.0.0
       """
     And the archive "proj" holds the file "missions/software-dev/software-dev.mission-type.yaml":
       """
@@ -464,6 +486,13 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
       parent_pack: null
       name: proj
       pack_level: project
+      depends_on:
+        - pack_id: 01M6ZRYK0000000000000000BS
+          range: '>=1.0'
+      overrides:
+        - artifact: mission_type:software-dev
+          replaces: 01M6ZRYK0000000000000000BS
+          version: 1.0.0
       """
     And the archive "proj" holds the file "missions/software-dev/software-dev.mission-type.yaml":
       """
@@ -574,6 +603,13 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
       parent_pack: null
       name: proj
       pack_level: project
+      depends_on:
+        - pack_id: 01M6ZRYK0000000000000000BS
+          range: '>=1.0'
+      overrides:
+        - artifact: mission_type:software-dev
+          replaces: 01M6ZRYK0000000000000000BS
+          version: 1.0.0
       """
     And the pack "proj" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
@@ -712,6 +748,13 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
       parent_pack: null
       name: proj
       pack_level: project
+      depends_on:
+        - pack_id: 01M6ZRYK0000000000000000BS
+          range: '>=1.0'
+      overrides:
+        - artifact: mission_type:software-dev
+          replaces: 01M6ZRYK0000000000000000BS
+          version: 1.0.0
       """
     And the pack "proj" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
@@ -850,6 +893,13 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
       parent_pack: null
       name: proj
       pack_level: project
+      depends_on:
+        - pack_id: 01M6ZRYK0000000000000000BS
+          range: '>=1.0'
+      overrides:
+        - artifact: mission_type:software-dev
+          replaces: 01M6ZRYK0000000000000000BS
+          version: 1.0.0
       """
     And the pack "proj" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
@@ -975,6 +1025,13 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
       parent_pack: null
       name: proj
       pack_level: project
+      depends_on:
+        - pack_id: 01M6ZRYK0000000000000000BS
+          range: '>=1.0'
+      overrides:
+        - artifact: mission_type:software-dev
+          replaces: 01M6ZRYK0000000000000000BS
+          version: 1.0.0
       """
     And the pack "proj" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """

@@ -10,15 +10,16 @@ Feature: Applying a preset to an activation
   selected and its deny entry stays; with force true the deny entries of the preset's members are cleared and
   reported in cleared. applied lists every id the write added to or removed from selected or deactivated, each with
   its change, added or removed, so the ids a replaced key drops are listed as removed; a kind is never an entry. A preset id no pack of
-  the closure holds is 404 preset_not_found; when two packs of the closure hold one preset id, the last in merge
-  order wins: a pack merges after the pack it extends by parent_pack, and two packs of one level that hold one
-  preset id without being related by parent_pack are refused (pack_sibling_conflict). The write requires If-Match and answers an ActivationChange with the new revision as its ETag; a
+  the closure holds is 404 preset_not_found; when two packs of the closure hold one preset id, the copy whose
+  selection applies is the one of the holder that builds on the other, which names the other's copy in a preset
+  replacement entry (ADR-0095, design section 6, DC-7); two holders neither of which builds on the other are refused
+  (pack_sibling_conflict). The write requires If-Match and answers an ActivationChange with the new revision as its ETag; a
   write that changes nothing answers 200 with the same revision and stores nothing.
 
   The fixture is one org pack, main, over a second, shared, and a third pack, other, the activation does not
   name. main holds directives A, B, C and M, tactic t and the mission types old-type and software-dev. Its
-  presets: team (directives B and C), also held by shared with tactic u, where main's wins because main extends
-  shared by parent_pack; force-me (directives B and M); no-kinds (directive A); mission-types
+  presets: team (directives B and C), also held by shared with tactic u, where main's selection applies because main
+  extends shared by parent_pack and names shared's copy in a preset replacement entry; force-me (directives B and M); no-kinds (directive A); mission-types
   (activated_mission_types [software-dev]). other holds the preset outside.
 
   Background:
@@ -58,6 +59,10 @@ Feature: Applying a preset to an activation
       depends_on:
       - pack_id: 01M4P01D5TWB5FKZGNNQG3943S
         range: '>=1.0'
+      overrides:
+      - preset: team
+        replaces: 01M4P01D5TWB5FKZGNNQG3943S
+        version: 1.0.0
       """
     And the pack "main" with the file "directives/A.directive.yaml":
       """

@@ -39,7 +39,7 @@ Feature: A task type's model is recommended under an activation, beside a profil
       """
       {
         "taskType": "design",
-        "catalog": {"id": "default", "packId": "built-in", "level": "built-in"},
+        "catalog": {"id": "default", "packId": "built-in"},
         "objective": "quality_first",
         "candidates": [
           {"source": "catalog", "modelId": "model-a", "score": 0.3, "fitScore": 0.3, "costTier": "premium",
@@ -71,7 +71,7 @@ Feature: A task type's model is recommended under an activation, beside a profil
       """
       {
         "taskType": "design",
-        "catalog": {"id": "default", "packId": "org-base", "level": "org"},
+        "catalog": {"id": "default", "packId": "org-base"},
         "objective": "balanced",
         "candidates": [
           {"source": "catalog", "modelId": "model-a", "score": 0.3, "fitScore": 0.3, "costTier": "premium",
@@ -99,7 +99,7 @@ Feature: A task type's model is recommended under an activation, beside a profil
       """
       {
         "taskType": "design",
-        "catalog": {"id": "cost-led", "packId": "org-base", "level": "org"},
+        "catalog": {"id": "cost-led", "packId": "org-base"},
         "objective": "cost_first",
         "candidates": [
           {"source": "catalog", "modelId": "model-b", "score": 0.55, "fitScore": 0.1, "costTier": "low",
@@ -120,7 +120,7 @@ Feature: A task type's model is recommended under an activation, beside a profil
       """
       {
         "taskType": "review",
-        "catalog": {"id": "default", "packId": "org-base", "level": "org"},
+        "catalog": {"id": "default", "packId": "org-base"},
         "objective": "balanced",
         "tierConstraint": "medium",
         "candidates": [
@@ -139,7 +139,7 @@ Feature: A task type's model is recommended under an activation, beside a profil
       """
       {
         "taskType": "review",
-        "catalog": {"id": "default", "packId": "org-base", "level": "org"},
+        "catalog": {"id": "default", "packId": "org-base"},
         "objective": "balanced",
         "tierConstraint": "medium",
         "modelTier": {"effective": "low", "source": "step", "offer": "low"},
@@ -167,7 +167,7 @@ Feature: A task type's model is recommended under an activation, beside a profil
       """
       {
         "taskType": "review",
-        "catalog": {"id": "default", "packId": "org-base", "level": "org"},
+        "catalog": {"id": "default", "packId": "org-base"},
         "objective": "balanced",
         "tierConstraint": "medium",
         "modelTier": {"effective": "premium", "source": "request", "offer": "low"},

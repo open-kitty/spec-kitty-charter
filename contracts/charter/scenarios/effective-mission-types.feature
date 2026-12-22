@@ -4,15 +4,16 @@
 # /activations/a-1/artifacts/mission_type/software-dev was answered by the generic read of an artifact (no body) and the
 # step and skeleton paths by the router's 404; the operations were then built in :missions-edge.
 #
-# The reads answer the winner of the layer merge across the levels of the activation's closure, as the generic read
+# The reads answer the winner of the layer merge over the activation's closure (ADR-0095), as the generic read
 # getEffectiveArtifact picks it: the mission type as the pack that holds the winner stores it, and that pack's skeletons
 # and step files. Every link stays under the
 # activation, but the artifact link, which is the pack-scoped read of the winner, as on getEffectiveArtifact and
 # getEffectiveAgentProfile. The vocabulary is the existing one (README.md); nothing is added.
 #
-# Fixture: main (org) holds software-dev, its step files, its skeletons spec-template.md and old-template.md, and
-# documentation. proj (project) holds its own software-dev, with its own step files and its own spec-template.md.
-# elsewhere (org) holds research and is not in the activation's closure. The activation selects software-dev and leaves
+# Fixture: main holds software-dev, its step files, its skeletons spec-template.md and old-template.md, and
+# documentation. proj depends on main and holds its own software-dev, with its own step files and its own
+# spec-template.md, naming main's copies of the mission type and of the template in replacement entries (ADR-0095,
+# design section 3: an entry naming the mission type covers its steps). elsewhere holds research and is not in the activation's closure. The activation selects software-dev and leaves
 # documentation out.
 #
 # Slice F retired the step contract kind and its literal read under an activation (D11): its substeps are the steps'
@@ -126,6 +127,16 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
       parent_pack: null
       name: proj-pack
       pack_level: project
+      depends_on:
+        - pack_id: 01M4P01D5TWB5FKZGNNQG3943R
+          range: '>=1.0'
+      overrides:
+        - artifact: mission_type:software-dev
+          replaces: 01M4P01D5TWB5FKZGNNQG3943R
+          version: 1.0.0
+        - artifact: template:software-dev/spec-template.md
+          replaces: 01M4P01D5TWB5FKZGNNQG3943R
+          version: 1.0.0
       """
     And the pack "proj" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
@@ -204,7 +215,8 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
 
   # requirement-kinds-01MAAC7F (FR-002): proj's winning software-dev declares no requirement kind, so requirementKinds is [].
   Scenario: The mission type the project overrides is answered from the project pack, with its links under the activation
-    FR-007, US4 AS1, SC-001. proj replaces main's software-dev at the project level, so the answer is proj's: its title,
+    FR-007, US4 AS1, SC-001. proj depends on main and replaces main's software-dev with a replacement entry
+    (design section 3 step 1), so the answer is proj's: its title,
     its steps and its one skeleton; main's old-template.md, a skeleton of the copy that lost, is not listed. Every step
     and skeleton link is under the activation and answers 200; the artifact link reads the winner in proj. The pack read
     of main's copy is the control that the losing copy is there and differs.
@@ -261,7 +273,8 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
     FR-008, ADR-0092. main's software-dev declares FR (reported) and SC (gated); proj's, which wins the layer merge,
     declares FR (gated), NFR, C and SC (reported). The effective read answers proj's four kinds in proj's order with
     proj's coverage, never a union or a per-prefix merge with main's; the pack read of main's version is the control
-    that the losing declaration is there and differs. Each pack holds the glossary its kinds cite.
+    that the losing declaration is there and differs. Each pack holds the glossary its kinds cite, under a context id
+    of its own (one context id held by both would need a replacement entry, design section 3 step 1).
     Given the pack "main" with the file "glossaries/spec-kitty-core.glossary.yaml":
       """
       schema_version: '1.0'
@@ -311,12 +324,12 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
           blocking: true
           template_path: templates/spec-template.md
       """
-    And the pack "proj" with the file "glossaries/spec-kitty-core.glossary.yaml":
+    And the pack "proj" with the file "glossaries/proj-kinds.glossary.yaml":
       """
       schema_version: '1.0'
-      id: spec-kitty-core
-      name: Spec Kitty core
-      description: The terms the requirement kinds cite.
+      id: proj-kinds
+      name: Project kinds
+      description: The terms the project's requirement kinds cite.
       terms:
         - id: functional-requirement
           name: functional requirement
@@ -343,16 +356,16 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
       description: The project's software development
       requirement_kinds:
       - prefix: FR
-        term: term:spec-kitty-core/functional-requirement
+        term: term:proj-kinds/functional-requirement
         coverage: gated
       - prefix: NFR
-        term: term:spec-kitty-core/non-functional-requirement
+        term: term:proj-kinds/non-functional-requirement
         coverage: untracked
       - prefix: C
-        term: term:spec-kitty-core/constraint
+        term: term:proj-kinds/constraint
         coverage: untracked
       - prefix: SC
-        term: term:spec-kitty-core/success-criterion
+        term: term:proj-kinds/success-criterion
         coverage: reported
       steps:
       - id: specify
@@ -378,16 +391,16 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
     And the field at "/packId" is "proj"
     And the field at "/missionType/requirementKinds" holds exactly 4 items
     And the field at "/missionType/requirementKinds/0/prefix" is "FR"
-    And the field at "/missionType/requirementKinds/0/term" is "term:spec-kitty-core/functional-requirement"
+    And the field at "/missionType/requirementKinds/0/term" is "term:proj-kinds/functional-requirement"
     And the field at "/missionType/requirementKinds/0/coverage" is "gated"
     And the field at "/missionType/requirementKinds/1/prefix" is "NFR"
-    And the field at "/missionType/requirementKinds/1/term" is "term:spec-kitty-core/non-functional-requirement"
+    And the field at "/missionType/requirementKinds/1/term" is "term:proj-kinds/non-functional-requirement"
     And the field at "/missionType/requirementKinds/1/coverage" is "untracked"
     And the field at "/missionType/requirementKinds/2/prefix" is "C"
-    And the field at "/missionType/requirementKinds/2/term" is "term:spec-kitty-core/constraint"
+    And the field at "/missionType/requirementKinds/2/term" is "term:proj-kinds/constraint"
     And the field at "/missionType/requirementKinds/2/coverage" is "untracked"
     And the field at "/missionType/requirementKinds/3/prefix" is "SC"
-    And the field at "/missionType/requirementKinds/3/term" is "term:spec-kitty-core/success-criterion"
+    And the field at "/missionType/requirementKinds/3/term" is "term:proj-kinds/success-criterion"
     And the field at "/missionType/requirementKinds/3/coverage" is "reported"
 
   Scenario: A step of the winner is served with the holding pack's files

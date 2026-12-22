@@ -254,10 +254,12 @@ Feature: The activation register and the packs an activation builds on
     When I GET "/activations/a-1"
     Then the response status is 404
 
-  Scenario: A child pack's preset takes the place of its parent's, and its must-have item stays required
-    The operator ruling of 2026-11-06: the parent_pack is an ordering edge, so "aaa-child", which sorts before
-    "zzz-parent", still merges after it, and its copy of the preset "team" is the governing one. Its must-have
-    item CHILD_ONLY is required and cannot be denied; the parent's losing copy requires nothing, so PARENT_ONLY can.
+  Scenario: A child pack's preset replaces its parent's selection, and both copies' must-have items stay required
+    The operator ruling of 2026-11-06: the parent_pack is a builds-on edge, so "aaa-child", which sorts before
+    "zzz-parent", still builds on it; it names the parent's copy of the preset "team" in a preset replacement entry
+    (design section 6, DC-7), so its selection applies. The floor is the union of every governing copy (DC-2 (b)), so
+    both CHILD_ONLY and PARENT_ONLY are required and cannot be denied; the relaxation under which the parent's copy
+    required nothing is gone (design section 8).
     Given the pack "zzz-parent" with the file "pack.yaml":
       """
       schema_version: "2.0"
@@ -292,6 +294,10 @@ Feature: The activation register and the packs an activation builds on
       parent_pack: 01M4P01D5TWB5FKZGNNQG3943T
       name: child-pack
       pack_level: org
+      overrides:
+        - preset: team
+          replaces: 01M4P01D5TWB5FKZGNNQG3943T
+          version: 1.0.0
       """
     And the pack "aaa-child" with the file "directives/CHILD_ONLY.directive.yaml":
       """
@@ -320,6 +326,13 @@ Feature: The activation register and the packs an activation builds on
     When I PUT "/activations/a-1" with the body:
       """
       {"schemaVersion": 2, "packs": [{"packId": "aaa-child"}], "deactivated": {"directive": ["PARENT_ONLY"]}}
+      """
+    Then the response status is 409
+    And the problem code is "artifact_required"
+    And the field at "/requiredBy/0/packId" is "zzz-parent"
+    When I PUT "/activations/a-1" with the body:
+      """
+      {"schemaVersion": 2, "packs": [{"packId": "aaa-child"}]}
       """
     Then the response status is 201
     When I GET "/activations/a-1/packs"
