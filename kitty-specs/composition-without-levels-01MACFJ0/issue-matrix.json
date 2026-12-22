@@ -25,15 +25,15 @@
       "wp": null
     },
     "#773": {
-      "evidence_ref": "<link or commit>",
+      "evidence_ref": "Delivered by #843 (S1); cited as context",
       "fr": null,
       "nfr": null,
       "repo": null,
       "sc": null,
       "scope": null,
       "source_file": "spec.md",
-      "title": "<fill at WP-implementation time>",
-      "verdict": "unknown",
+      "title": "Built-in pack registers ordinarily",
+      "verdict": "not-applicable",
       "wp": null
     },
     "#818": {
