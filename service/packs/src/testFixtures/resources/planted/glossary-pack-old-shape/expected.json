@@ -12,7 +12,6 @@
     }
   ],
   "load": {
-    "level": "org",
     "loads": false,
     "violations": [
       {

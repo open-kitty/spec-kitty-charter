@@ -13,7 +13,6 @@
     }
   ],
   "load": {
-    "level": "org",
     "diagnostics": [
       "pack_level_missing"
     ]

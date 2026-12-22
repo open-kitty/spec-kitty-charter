@@ -16,7 +16,6 @@
     }
   ],
   "load": {
-    "level": "org",
     "refusal": "drg_schema_error"
   }
 }

@@ -2,7 +2,6 @@
   "covers": [],
   "findings": [],
   "load": {
-    "level": "org",
     "loads": true
   }
 }

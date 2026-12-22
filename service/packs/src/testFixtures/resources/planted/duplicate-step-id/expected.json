@@ -17,7 +17,6 @@
     }
   ],
   "load": {
-    "level": "org",
     "loads": false
   }
 }

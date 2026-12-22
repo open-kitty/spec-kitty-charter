@@ -1,7 +1,6 @@
 {
   "pack": {
-    "name": "built-in",
-    "level": "built-in"
+    "name": "built-in"
   },
   "refusal": {
     "code": "drg_schema_error",

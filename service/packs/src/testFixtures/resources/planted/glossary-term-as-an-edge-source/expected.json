@@ -15,7 +15,6 @@
     }
   ],
   "load": {
-    "level": "org",
     "loads": false,
     "graphRefusal": "drg/fragment.yaml: edge endpoint 'term:core/lane' is not a URN"
   }
