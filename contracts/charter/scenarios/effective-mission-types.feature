@@ -229,9 +229,10 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
           "requiresSubstantiveSpec": false,
           "expectedOutputArtifacts": [],
           "requirementKinds": [],
+          "guards": [],
           "steps": [
-            {"id": "specify", "title": "Specification at project", "onDemand": false, "_links": {"self": {"href": "/api/v1/activations/a-1/artifacts/mission_type/software-dev/steps/specify"}}},
-            {"id": "implement", "title": "Implementation", "onDemand": false, "_links": {"self": {"href": "/api/v1/activations/a-1/artifacts/mission_type/software-dev/steps/implement"}}}
+            {"id": "specify", "title": "Specification at project", "onDemand": false, "transitions": [{"to": "implement", "event": "next", "guards": [], "implicit": true}], "_links": {"self": {"href": "/api/v1/activations/a-1/artifacts/mission_type/software-dev/steps/specify"}}},
+            {"id": "implement", "title": "Implementation", "onDemand": false, "transitions": [{"to": "end", "event": "next", "guards": [], "implicit": true}], "_links": {"self": {"href": "/api/v1/activations/a-1/artifacts/mission_type/software-dev/steps/implement"}}}
           ],
           "skeletons": [
             {"name": "spec-template.md", "path": "templates/spec-template.md", "_links": {"self": {"href": "/api/v1/activations/a-1/artifacts/mission_type/software-dev/skeletons/spec-template.md"}}}

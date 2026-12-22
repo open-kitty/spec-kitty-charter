@@ -20,9 +20,12 @@ properties:
       path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
       symbol: ResolvedDefinition.ResolvedGuardEntry.pack
   config:
-    type: object
-    additionalProperties: true
-    description: The entry's configuration as authored, checked against the guard's configSchema when the pack was registered; absent when the entry states none.
+    type: string
+    description: >-
+      The entry's configuration as authored, as its canonical JSON text, checked against the guard's configSchema when
+      the pack was registered; absent when the entry states none. An arbitrary configuration tree has no closed
+      response shape (the closed-response-objects convention admits no open object), so it is carried as JSON text,
+      as a styleguide's structural-lint config is, and the tree is reconstructed by parsing it.
     x-source:
       path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
       symbol: ResolvedDefinition.ResolvedGuardEntry.config

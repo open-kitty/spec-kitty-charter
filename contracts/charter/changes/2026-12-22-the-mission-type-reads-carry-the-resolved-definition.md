@@ -12,8 +12,8 @@
   `MissionGuardEntry`, `MissionGuardSource`, `MissionGuard`, `MissionStepTransition`, `MissionWorkPackageMove` and
   `MissionCompletesWhen`. Charter evaluates no guard and executes nothing: the reads supply the definition.
 - A guard entry names its `source`: the lifecycle's own transition guard (`lifecycle`), the mission type's
-  `add_guards` or a step transition's guard (`missionType`), or, on `getEffectiveMissionType` only, the
-  `add_lifecycle_guards` of a step enhancement in force (`stepEnhancement`). Every entry of a transition applies, and
+  `add_guards` or a step transition's guard (`mission_type`), or, on `getEffectiveMissionType` only, the
+  `add_lifecycle_guards` of a step enhancement in force (`step_enhancement`). Every entry of a transition applies, and
   any failing blocking entry blocks it; their order carries no meaning.
 - A reference to another pack resolves through the referring pack's `depends_on` closure among the registered packs.
   A definition whose reference no longer resolves when it is read is a 500 `pack_unreadable`, and no partial

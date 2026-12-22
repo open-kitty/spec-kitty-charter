@@ -50,6 +50,7 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * The wire bodies of the mission-type reads, the same for a pack and for an activation (#99): a mission type in the
@@ -57,6 +58,8 @@ import org.springframework.http.ResponseEntity;
  * links only its scope has (an activation's {@code artifact}) to the envelope's own.
  */
 final class MissionBodies {
+
+    private static final JsonMapper JSON = JsonMapper.builder().build();
 
     private MissionBodies() {}
 
@@ -249,7 +252,7 @@ final class MissionBodies {
                 .map(entry -> new MissionGuardEntry()
                         .guard(entry.guard())
                         .pack(entry.pack())
-                        .config(entry.config().map(MissionBodies::object).orElse(null))
+                        .config(entry.config().map(MissionBodies::json).orElse(null))
                         .blocking(entry.blocking())
                         .source(new MissionGuardSource()
                                 .kind(MissionGuardSource.KindEnum.fromValue(
@@ -287,18 +290,17 @@ final class MissionBodies {
                         guard.implementedBy(),
                         MissionLinks.wire(own))
                 .description(guard.description().orElse(null))
-                .configSchema(guard.configSchema().map(MissionBodies::object).orElse(null))
+                .configSchema(guard.configSchema().map(MissionBodies::json).orElse(null))
                 .limits(limits)
                 .onIndeterminate(guard.onIndeterminate().orElse(null));
     }
 
-    /** A configuration value that is a mapping, as the wire's JSON object; the schema refuses any other. */
-    @SuppressWarnings("unchecked")
-    private static Map<String, Object> object(ConfigValue value) {
-        if (value.toParsed() instanceof Map<?, ?> map) {
-            return (Map<String, Object>) map;
-        }
-        throw new IllegalStateException("a guard's config or config schema that is no mapping: " + value);
+    /**
+     * A configuration tree as its canonical JSON text: a closed response object admits no open object, so the tree is
+     * carried as text, as a styleguide's structural-lint config is.
+     */
+    private static String json(ConfigValue value) {
+        return JSON.writeValueAsString(value.toParsed());
     }
 
     /**

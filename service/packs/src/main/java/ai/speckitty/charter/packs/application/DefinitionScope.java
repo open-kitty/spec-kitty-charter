@@ -22,9 +22,9 @@ import java.util.function.Function;
 
 /**
  * The lifecycles and guards a mission type's definition may name, by the pack that holds each (ADR-0089 decisions 10
- * and 11): every registered pack a starting pack reaches through {@code depends_on}, the starting packs included. A
+ * and 11): every registered pack a starting pack reaches through its dependencies, the starting packs included. A
  * reference written in a pack resolves in that pack, or, qualified with another pack's name, in that pack when it is in
- * the writer's {@code depends_on} closure, as the compose judged it when the packs were registered
+ * the writer's dependency closure, as the compose judged it when the packs were registered
  * ({@code PackGraph#dependsOnClosure}). The scope is read inside the read's verified load, so its artifacts are of the
  * state the read's fingerprint names.
  *
@@ -48,7 +48,7 @@ public record DefinitionScope(Map<String, Member> members) {
      * One pack of the scope.
      *
      * @param name the name its descriptor declares
-     * @param reaches the names of the registered packs of its {@code depends_on} closure, its own included
+     * @param reaches the names of the registered packs of its dependency closure, its own included
      * @param lifecycles the lifecycles it holds
      * @param guards the guards it holds
      */
@@ -99,7 +99,7 @@ public record DefinitionScope(Map<String, Member> members) {
      * @param kind {@link ArtifactKind#LIFECYCLE} or {@link ArtifactKind#GUARD}
      * @param id the artifact's id
      * @return the artifact and its pack; empty when the writer is not in the scope, the named pack is outside the
-     *     writer's {@code depends_on} closure, or that pack holds no such artifact
+     *     writer's dependency closure, or that pack holds no such artifact
      */
     public Optional<Found> find(String writer, Optional<String> pack, ArtifactKind kind, String id) {
         Member writing = members.get(writer);

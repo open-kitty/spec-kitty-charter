@@ -235,9 +235,10 @@ Feature: A pack's mission types are read with their steps and skeletons
             {"prefix": "C", "term": "term:spec-kitty-core/constraint", "coverage": "untracked"},
             {"prefix": "SC", "term": "term:spec-kitty-core/success-criterion", "coverage": "reported"}
           ],
+          "guards": [],
           "steps": [
-            {"id": "specify", "title": "Specification", "onDemand": false, "_links": {"self": {"href": "/api/v1/packs/main/artifacts/mission_type/software-dev/steps/specify"}}},
-            {"id": "plan", "title": "Implementation Planning", "onDemand": false, "_links": {"self": {"href": "/api/v1/packs/main/artifacts/mission_type/software-dev/steps/plan"}}},
+            {"id": "specify", "title": "Specification", "onDemand": false, "transitions": [{"to": "plan", "event": "next", "guards": [], "implicit": true}], "_links": {"self": {"href": "/api/v1/packs/main/artifacts/mission_type/software-dev/steps/specify"}}},
+            {"id": "plan", "title": "Implementation Planning", "onDemand": false, "transitions": [{"to": "end", "event": "next", "guards": [], "implicit": true}], "_links": {"self": {"href": "/api/v1/packs/main/artifacts/mission_type/software-dev/steps/plan"}}},
             {"id": "retrospect", "title": "Retrospective", "onDemand": true, "_links": {"self": {"href": "/api/v1/packs/main/artifacts/mission_type/software-dev/steps/retrospect"}}}
           ],
           "skeletons": [

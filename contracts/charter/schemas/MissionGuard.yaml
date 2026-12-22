@@ -44,32 +44,15 @@ properties:
       path: service/packs/src/main/java/ai/speckitty/charter/packs/domain/Guard.java
       symbol: Guard.implementation
   configSchema:
-    type: object
-    additionalProperties: true
-    description: The JSON Schema an entry's config is checked against; absent when the guard declares none.
+    type: string
+    description: >-
+      The JSON Schema an entry's config is checked against, as its canonical JSON text; absent when the guard declares
+      none. It is carried as JSON text, as an entry's config is, because a closed response object admits no open object.
     x-source:
       path: service/packs/src/main/java/ai/speckitty/charter/packs/domain/Guard.java
       symbol: Guard.configSchema
   limits:
-    type: object
-    additionalProperties: false
-    description: The run limits as authored; absent when the guard declares none.
-    properties:
-      timeoutSeconds:
-        type: integer
-        description: The longest the guard may run, in seconds; absent when not stated.
-        x-source:
-          path: service/packs/src/main/java/ai/speckitty/charter/packs/domain/GuardLimits.java
-          symbol: GuardLimits.timeoutSeconds
-      network:
-        type: boolean
-        description: Whether the guard may reach the network; absent means false.
-        x-source:
-          path: service/packs/src/main/java/ai/speckitty/charter/packs/domain/GuardLimits.java
-          symbol: GuardLimits.network
-    x-source:
-      path: service/packs/src/main/java/ai/speckitty/charter/packs/domain/Guard.java
-      symbol: Guard.limits
+    $ref: MissionGuardLimits.yaml
   onIndeterminate:
     type: string
     description: What a could-not-evaluate answer counts as, as authored; absent when the guard declares none.

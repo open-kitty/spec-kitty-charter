@@ -1,15 +1,15 @@
 title: MissionGuardSource
 description: >-
   Where a guard entry of the resolved definition comes from: the lifecycle's own transition guard (lifecycle), the
-  mission type's add_guards or a step transition's guard (missionType), or a step enhancement's add_lifecycle_guards in
-  force under the activation (stepEnhancement; ADR-0089 decision 11).
+  mission type's add_guards or a step transition's guard (mission_type), or a step enhancement's add_lifecycle_guards in
+  force under the activation (step_enhancement; ADR-0089 decision 11).
 type: object
 additionalProperties: false
 required: [kind, pack, id]
 properties:
   kind:
     type: string
-    enum: [lifecycle, missionType, stepEnhancement]
+    enum: [lifecycle, mission_type, step_enhancement]
     description: The kind of the artifact the entry comes from. The value set may widen while the contract is 0.x.
     x-source:
       path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java

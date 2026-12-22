@@ -13,7 +13,7 @@ require.*
 | `getPackMissionStep`, `getEffectiveMissionStep` (`MissionStep`) | They gain the same three step members as the summary |
 
 The pack read answers the definition as the pack holds it. The activation read answers the layer-merge winner with
-the guards of the step enhancements in force added (`source.kind: stepEnhancement`). A reference to another pack
+the guards of the step enhancements in force added (`source.kind: step_enhancement`). A reference to another pack
 resolves through the referring pack's `depends_on` closure among the registered packs. If a reference no longer
 resolves at read time, the read refuses with the existing unreadable answer and serves no partial definition.
 
@@ -47,11 +47,11 @@ resolves at read time, the read refuses with the existing unreadable answer and 
 | `blocking` | boolean | `blocking` with its default applied (true) |
 | `source` | `MissionGuardSource` | Where the entry comes from |
 
-`MissionGuardSource` is `{kind: lifecycle | missionType | stepEnhancement, pack, id}`:
+`MissionGuardSource` is `{kind: lifecycle | mission_type | step_enhancement, pack, id}`:
 
 - `lifecycle`: the lifecycle's own transition guard;
-- `missionType`: the mission type's `add_guards` entry, or a step transition's guard;
-- `stepEnhancement`: an enhancement's `add_lifecycle_guards` entry, on the activation read only.
+- `mission_type`: the mission type's `add_guards` entry, or a step transition's guard;
+- `step_enhancement`: an enhancement's `add_lifecycle_guards` entry, on the activation read only.
 
 The schema states the semantics: every entry applies; any failing blocking entry blocks the transition; the order
 carries no meaning. Entries are listed lifecycle first, then the mission type's, then each enhancement's, in the

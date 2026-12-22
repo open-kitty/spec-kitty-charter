@@ -25,7 +25,7 @@ class MissionTypeEnvelopeTest {
                         "artifact": {"href": "/api/v1/packs/core/artifacts/mission_type/software-dev"}},
              "missionType": {"id": "software-dev", "schemaVersion": "1.0", "title": "Software Development",
                              "description": "Build software", "requiresSubstantiveSpec": true,
-                             "expectedOutputArtifacts": []%s, "steps": [], "skeletons": []}}""";
+                             "expectedOutputArtifacts": []%s, "guards": [], "steps": [], "skeletons": []}}""";
 
     @Test
     void theDeclaredKindsDecodeInOrder() throws IOException {

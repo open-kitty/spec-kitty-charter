@@ -55,7 +55,7 @@ public final class MissionTypeHoldingRead {
      * @param fingerprint the source fingerprint the read verified
      * @param packName the name the pack's descriptor declares
      * @param scope the lifecycles and guards the type's definition may name (ADR-0089 decisions 10 and 11): those of the
-     *     pack's {@code depends_on} closure among the registered packs, and of each enhancing pack's
+     *     pack's dependency closure among the registered packs, and of each enhancing pack's
      */
     public record Holding(
             CharterArtifact missionType,

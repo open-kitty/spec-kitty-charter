@@ -55,9 +55,9 @@ public record ResolvedDefinition(
         /** The lifecycle's own transition guard. */
         LIFECYCLE("lifecycle"),
         /** The mission type's {@code add_guards}, or a step transition's guard. */
-        MISSION_TYPE("missionType"),
+        MISSION_TYPE("mission_type"),
         /** A step enhancement's {@code add_lifecycle_guards}, in force under an activation. */
-        STEP_ENHANCEMENT("stepEnhancement");
+        STEP_ENHANCEMENT("step_enhancement");
 
         private final String token;
 
