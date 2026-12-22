@@ -404,6 +404,7 @@ class WorkPackageLifecycleStorageTest {
      */
     private static Path pack(Path root, String type) throws IOException {
         write(root.resolve("pack.yaml"), """
+                schema_version: "2.0"
                 pack_id: 01ARWG13C000000000000000FG
                 pack_version: 1.0.0
                 name: qa
