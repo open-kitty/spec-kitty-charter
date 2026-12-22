@@ -279,7 +279,7 @@ public class PacksAvailability implements AvailablePacks {
         return new ClosureSnapshot.PackEntry(
                 entry.id().value(),
                 entry.descriptorPackId().value(),
-                entry.level().token(),
+                entry.label(),
                 entry.name(),
                 entry.version(),
                 entry.dependencies().stream()

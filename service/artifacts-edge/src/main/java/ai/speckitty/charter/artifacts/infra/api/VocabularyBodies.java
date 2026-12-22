@@ -94,7 +94,6 @@ public class VocabularyBodies {
                 term.definition(),
                 VocabularyTerm.StatusEnum.fromValue(term.status()),
                 term.packId().value(),
-                VocabularyTerm.LevelEnum.fromValue(term.level().token()),
                 links);
         wire.setExamples(present(term.examples()));
         wire.setAliases(present(term.aliases()));

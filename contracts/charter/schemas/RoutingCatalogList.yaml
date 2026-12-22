@@ -4,7 +4,7 @@ description: >-
   (paging it later would be an additive change); a tree with none answers an empty list. In a pack
   (listPackRoutingCatalogs): every catalog the pack holds, and _links holds self. Under an activation
   (listEffectiveRoutingCatalogs): the catalog winners of the activation's closure, the copy of each id the layer merge
-  keeps across the levels (project over org over built-in), and _links holds self and up (the activation).
+  keeps (the copy of the holder that builds on every other holder), and _links holds self and up (the activation).
 type: object
 additionalProperties: false
 required:

@@ -160,7 +160,6 @@ public final class ActivationsArtifacts implements ActivationArtifacts, Activati
         return new Held(
                 winner.ref().id(),
                 new PackIdentifier(winner.packId()),
-                winner.level(),
                 winner.policy().token());
     }
 
@@ -183,7 +182,6 @@ public final class ActivationsArtifacts implements ActivationArtifacts, Activati
                 new Held(
                         artifact.ref().id(),
                         new PackIdentifier(artifact.packId()),
-                        artifact.level(),
                         artifact.policy().token()),
                 artifact.state().token(),
                 artifact.required(),

@@ -35,6 +35,7 @@ import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.CostTier;
+import ai.speckitty.charter.kernel.domain.DependencyOrder;
 import ai.speckitty.charter.kernel.domain.ModelBearer;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RelationType;
@@ -1075,8 +1076,8 @@ public class EffectiveReadService {
     /**
      * The marking's inputs for a fallback out of force, so it is marked as it would be in force (I-1 A2 with L22,
      * provisional resolution of 2026-12-13): its own conditions, and the overriders in force that write conditions and
-     * whose own {@code overrides} edge names it, in the resolution's order (the level of the winning pack, then the
-     * URN; #439). An {@code overrides} edge to a target that is not {@code open} is not applied (C27), so it names none.
+     * whose own {@code overrides} edge names it, in the resolution's ruled order (the dependency order of the winning
+     * packs, then the URN; DC-14). An {@code overrides} edge to a target that is not {@code open} is not applied (C27), so it names none.
      */
     private static EnvironmentMarking.Inputs outOfForce(
             ArtifactRef item,
@@ -1097,15 +1098,17 @@ public class EffectiveReadService {
                         .map(MergedSnapshot.Edge::source)
                         .distinct()
                         .filter(source -> !inputs.conditionsOf().apply(source).isEmpty())
-                        .sorted(Comparator.comparing((ArtifactRef source) -> Objects.requireNonNull(
-                                                inForce.get(source), "an overrider in force")
-                                        .level())
-                                .thenComparing(Comparator.naturalOrder()))
                         .toList();
+        List<ArtifactRef> ruled = DependencyOrder.sorted(
+                overriders,
+                source -> Objects.requireNonNull(inForce.get(source), "an overrider in force")
+                        .packId(),
+                merged::buildsOn,
+                Comparator.naturalOrder());
         List<Applicability.Condition> own = session.conditions(item, pack);
         return new EnvironmentMarking.Inputs(
                 ref -> ref.equals(item) ? own : inputs.conditionsOf().apply(ref),
-                ref -> ref.equals(item) ? overriders : inputs.overridersOf().apply(ref),
+                ref -> ref.equals(item) ? ruled : inputs.overridersOf().apply(ref),
                 inputs.environment(),
                 inputs.index());
     }
@@ -1404,8 +1407,7 @@ public class EffectiveReadService {
         }
         List<EffectiveHeldWinner> inForce = set.artifacts().stream()
                 .filter(artifact -> artifact.kind() == ArtifactKind.GLOSSARY && artifact.state() == State.ACTIVE)
-                .map(artifact ->
-                        new EffectiveHeldWinner(artifact.ref(), artifact.packId(), artifact.level(), artifact.policy()))
+                .map(artifact -> new EffectiveHeldWinner(artifact.ref(), artifact.packId(), artifact.policy()))
                 .toList();
         return new Read.Found<>(
                 new HeldWinners(stored, closure.fingerprint(), closure.closureFingerprint(), inForce), etag);

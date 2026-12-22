@@ -33,7 +33,7 @@ import org.springframework.stereotype.Component;
  * {@link #activationsAffected} is the affected-activations notice (FR-027, B4): given the closures a registration
  * composed, before and after, it asks the in-force resolution of each activation whose closure holds the pack, over both
  * closures, and names the activations whose effective set differs: the artifacts in force, or the version in force of one
- * of them (its pack, level or policy). {@link #requireComposable} is the registration gate of C38 over the same
+ * of them (its pack or policy). {@link #requireComposable} is the registration gate of C38 over the same
  * closures; unlike the notices it refuses. It composes nothing and reads no pack: the
  * closures are the impact check's own, and an activation whose closure does not hold the pack is not asked. A closure that
  * cannot be merged has no set in force, which differs from one that can be and equals another that cannot, so a
@@ -122,7 +122,7 @@ public class ActivationImpactAdapter implements ActivationImpact {
 
     /**
      * Whether the activation has another effective set over the closure after the write than before it: another set of
-     * artifacts in force, or the version in force of one of them (its pack, level or policy) another.
+     * artifacts in force, or the version in force of one of them (its pack or policy) another.
      */
     private static boolean differs(ClosureChange change, StoredActivation activation) {
         InForceRequest request = ClosureViewSession.requestOf(EffectiveSet.queryOf(activation.document()));
@@ -139,7 +139,7 @@ public class ActivationImpactAdapter implements ActivationImpact {
             ClosureView view, InForceRequest request) {
         try {
             Map<ArtifactRef, MergedSnapshot.Winner> winners =
-                    // The notice compares a winner's pack, level and policy (activationsAffected): a directive's
+                    // The notice compares a winner's pack and policy (activationsAffected): a directive's
                     // enforcement is pack content, as a body is, and names no affected activation.
                     ClosureViewSession.winnersOf(view.merged().closure(), (holder, urn) -> Optional.empty());
             Map<ArtifactRef, Optional<MergedSnapshot.Winner>> active = new TreeMap<>();

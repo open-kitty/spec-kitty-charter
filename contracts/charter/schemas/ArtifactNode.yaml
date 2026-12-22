@@ -19,7 +19,7 @@ description: >-
   tells a node it cannot know from one that declares nothing, whose read carries no diagnostics.
   The references reads and the effective reads compose the pack whole and refuse such a pack.
 
-  Not the provenance of an effective read, which names the pack and level the artifact won from.
+  Not the provenance of an effective read, which names the pack the artifact won from.
 type: object
 additionalProperties: false
 properties:

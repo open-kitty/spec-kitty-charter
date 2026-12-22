@@ -22,7 +22,6 @@ value:
   kind: agent_profile
   artifactId: java-jenny
   packId: built-in
-  level: built-in
   state: active
   required: false
   policy: open
@@ -217,7 +216,6 @@ value:
   - kind: directive
     artifactId: DIRECTIVE_001
     packId: built-in
-    level: built-in
     state: active
     required: true
     policy: locked
@@ -236,7 +234,6 @@ value:
   - kind: directive
     artifactId: DIRECTIVE_003
     packId: built-in
-    level: built-in
     state: active
     required: false
     policy: open
@@ -257,7 +254,6 @@ value:
   - kind: directive
     artifactId: DIRECTIVE_010
     packId: built-in
-    level: built-in
     state: active
     required: false
     policy: open
@@ -276,7 +272,6 @@ value:
   - kind: styleguide
     artifactId: boring-code-review
     packId: built-in
-    level: built-in
     state: active
     required: true
     policy: extendable
@@ -313,7 +308,6 @@ value:
   - kind: styleguide
     artifactId: java-conventions
     packId: built-in
-    level: built-in
     state: active
     required: false
     policy: open
@@ -332,7 +326,6 @@ value:
   - kind: tactic
     artifactId: autonomous-operation-protocol
     packId: built-in
-    level: built-in
     state: inactive
     required: false
     policy: open

@@ -16,7 +16,6 @@ import ai.speckitty.charter.api.model.GovernanceEdgeWords;
 import ai.speckitty.charter.api.model.LineageLink;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.profiles.application.EdgeWords;
 import ai.speckitty.charter.profiles.application.EffectiveProfileRead;
 import ai.speckitty.charter.profiles.application.GovernanceEntry;
@@ -44,7 +43,6 @@ class EffectiveProfileDtosTest {
     private static EffectiveProfileRead.Facts facts(
             String urn,
             String pack,
-            PackLevel level,
             String state,
             boolean required,
             String policy,
@@ -54,7 +52,6 @@ class EffectiveProfileDtosTest {
         return new EffectiveProfileRead.Facts(
                 urn(urn),
                 new PackIdentifier(pack),
-                level,
                 state,
                 required,
                 policy,
@@ -78,7 +75,6 @@ class EffectiveProfileDtosTest {
                         facts(
                                 "agent_profile:P",
                                 "house",
-                                PackLevel.PROJECT,
                                 "inactive",
                                 true,
                                 "extendable",
@@ -100,7 +96,6 @@ class EffectiveProfileDtosTest {
         assertThat(wire.getKind()).isEqualTo(EffectiveAgentProfileRead.KindEnum.AGENT_PROFILE);
         assertThat(wire.getArtifactId()).isEqualTo("P");
         assertThat(wire.getPackId()).isEqualTo("house");
-        assertThat(wire.getLevel()).isEqualTo(EffectiveAgentProfileRead.LevelEnum.PROJECT);
         assertThat(wire.getState()).isEqualTo(EffectiveAgentProfileRead.StateEnum.INACTIVE);
         assertThat(wire.getRequired()).isTrue();
         assertThat(wire.getPolicy()).isEqualTo(EffectiveAgentProfileRead.PolicyEnum.EXTENDABLE);
@@ -223,7 +218,6 @@ class EffectiveProfileDtosTest {
                         facts(
                                 "directive:D",
                                 "house",
-                                PackLevel.PROJECT,
                                 "active",
                                 true,
                                 "locked",
@@ -241,7 +235,6 @@ class EffectiveProfileDtosTest {
         assertThat(entry.getKind()).isEqualTo(EffectiveGovernanceEntry.KindEnum.DIRECTIVE);
         assertThat(entry.getArtifactId()).isEqualTo("D");
         assertThat(entry.getPackId()).isEqualTo("house");
-        assertThat(entry.getLevel()).isEqualTo(EffectiveGovernanceEntry.LevelEnum.PROJECT);
         assertThat(entry.getState()).isEqualTo(EffectiveGovernanceEntry.StateEnum.ACTIVE);
         assertThat(entry.getRequired()).isTrue();
         assertThat(entry.getPolicy()).isEqualTo(EffectiveGovernanceEntry.PolicyEnum.LOCKED);
@@ -291,7 +284,6 @@ class EffectiveProfileDtosTest {
         EffectiveProfileRead.Facts gate = new EffectiveProfileRead.Facts(
                 active.urn(),
                 active.pack(),
-                active.level(),
                 active.state(),
                 active.required(),
                 active.policy(),
@@ -363,16 +355,7 @@ class EffectiveProfileDtosTest {
     /** An org directive the profile P suggests, not selected, with the words of the edge. */
     private static EffectiveProfileRead.Entry suggestedOfP(String directive, EdgeWords words) {
         return new EffectiveProfileRead.Entry(
-                facts(
-                        directive,
-                        "main",
-                        PackLevel.ORG,
-                        "inactive",
-                        false,
-                        "open",
-                        "not_selected",
-                        List.of(),
-                        Optional.empty()),
+                facts(directive, "main", "inactive", false, "open", "not_selected", List.of(), Optional.empty()),
                 GovernanceEntry.Step.SUGGESTS,
                 urn("agent_profile:P"),
                 1,
@@ -388,7 +371,6 @@ class EffectiveProfileDtosTest {
                                 facts(
                                         "directive:E",
                                         "main",
-                                        PackLevel.ORG,
                                         "inactive",
                                         true,
                                         "open",
@@ -430,7 +412,6 @@ class EffectiveProfileDtosTest {
                         facts(
                                 "agent_profile:P",
                                 "main",
-                                PackLevel.ORG,
                                 "inactive",
                                 true,
                                 "open",
@@ -488,7 +469,6 @@ class EffectiveProfileDtosTest {
                                 facts(
                                         "directive:D",
                                         "main",
-                                        PackLevel.ORG,
                                         "active",
                                         false,
                                         "open",
@@ -503,7 +483,6 @@ class EffectiveProfileDtosTest {
                                 facts(
                                         "directive:E",
                                         "main",
-                                        PackLevel.ORG,
                                         "inactive",
                                         false,
                                         "open",
@@ -542,7 +521,6 @@ class EffectiveProfileDtosTest {
                 new EffectiveProfileRead.Facts(
                         winner.urn(),
                         winner.pack(),
-                        winner.level(),
                         winner.state(),
                         winner.required(),
                         winner.policy(),

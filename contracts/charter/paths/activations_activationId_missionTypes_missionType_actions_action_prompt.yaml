@@ -16,9 +16,9 @@ get:
     action:{missionType}/{action} when its version declares it, the place getEffectiveMissionStep and the action
     context's links name, and, for every slot that prompt
     declares, in declaration order, the fragments of the step enhancements in force that fill it. A slot nothing fills
-    is listed with no fragments. Fragments of one slot are ordered by the level of the enhancing pack (built-in, then
-    org, then project), then the pack's descriptor name (packName), then the enhancement's id, each compared by code
-    point (decision 5); each names its pack and enhancement. Only the winning copy of an enhancement after the layer
+    is listed with no fragments. Fragments of one slot follow the enhancing pack's closure order (dependencies before
+    the packs that build on them, then the pack id), then the enhancement's id compared by code point (decision 5 as
+    DC-11 amends it); each names its pack and enhancement. Only the winning copy of an enhancement after the layer
     merge contributes. A fragment is listed only while its enhancement is itself in force: nothing is pulled into force
     because its target is, or the other way round (decision 4, E12). A slot that still holds legacy text under an
     unversioned pack descriptor is listed with its fragments and no flag, and diagnostics lists prompt_slot_not_empty
@@ -61,8 +61,8 @@ get:
           schema:
             $ref: ../schemas/EffectiveStepPrompt.yaml
           examples:
-            three-levels:
-              $ref: ../examples/EffectiveStepPrompt.three-levels.yaml
+            closure-order:
+              $ref: ../examples/EffectiveStepPrompt.closure-order.yaml
             empty-slot:
               $ref: ../examples/EffectiveStepPrompt.empty-slot.yaml
             legacy-slot:

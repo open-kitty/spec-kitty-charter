@@ -1,7 +1,8 @@
 package ai.speckitty.charter.packs.domain;
 
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
-import ai.speckitty.charter.kernel.domain.PackLevel;
+import ai.speckitty.charter.kernel.domain.DependencyOrder;
+import ai.speckitty.charter.kernel.domain.PackIdentifier;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.kernel.metering.WorkMeter;
@@ -415,13 +416,13 @@ public final class InForceResolution {
         }
 
         /**
-         * Every artifact of the set that overrides the target, directly or through a chain, in the ruled order (operator
-         * ruling of 2026-11-12 on #439, option (b)): by the level of its winning pack, then by URN.
+         * Every artifact of the set that overrides the target, directly or through a chain, by URN: a listing, which no
+         * mark reads, so its order is the URN's alone (DC-11).
          */
         private List<Urn> overridersOf(Urn target, Set<Urn> among, Map<Urn, Set<Urn>> reach) {
             return among.stream()
                     .filter(overrider -> reach.getOrDefault(overrider, Set.of()).contains(target))
-                    .sorted(this::inRuledOrder)
+                    .sorted(InForceResolution::byCodePoint)
                     .toList();
         }
 
@@ -495,7 +496,7 @@ public final class InForceResolution {
                     bucketOf(urn, state, reason));
         }
 
-        /** Every artifact in force that satisfies a required artifact that is out of force (E5, E9), in the ruled order. */
+        /** Every artifact in force that satisfies a required artifact that is out of force (E5, E9), by URN. */
         private List<Urn> satisfiedBy(Urn urn, Outcome outcome) {
             if (!required.contains(urn)
                     || locked.contains(urn)
@@ -506,8 +507,8 @@ public final class InForceResolution {
         }
 
         /**
-         * Every artifact in force that hides an artifact whose reason is {@link Reason#OVERRIDDEN} (the same walk as E5), in
-         * the ruled order.
+         * Every artifact in force that hides an artifact whose reason is {@link Reason#OVERRIDDEN} (the same walk as E5), by
+         * URN.
          */
         private List<Urn> overriddenBy(Urn urn, Outcome outcome, Reason reason) {
             return reason == Reason.OVERRIDDEN ? overridersOf(urn, outcome.inForce(), outcome.reach()) : List.of();
@@ -515,30 +516,32 @@ public final class InForceResolution {
 
         /**
          * Every artifact in force with conditions whose own {@code overrides} edge names an {@code open} artifact in force
-         * (L22), in the ruled order: never through a chain, since a conditional specialisation hides nothing.
+         * (L22), in the ruled order: never through a chain, since a conditional specialisation hides nothing. The
+         * marking takes the first applicable or undetermined one, so this order decides which overrider a mark names.
          */
         private List<Urn> conditionallyOverriddenBy(Urn urn, Outcome outcome) {
             if (!outcome.inForce().contains(urn)) {
                 return List.of();
             }
-            return conditional.entrySet().stream()
+            return inRuledOrder(conditional.entrySet().stream()
                     .filter(entry -> outcome.inForce().contains(entry.getKey())
                             && entry.getValue().contains(urn))
                     .map(Map.Entry::getKey)
-                    .sorted(this::inRuledOrder)
-                    .toList();
+                    .toList());
         }
 
-        /** The ruled order of two overriders (#439): the level of the winning pack (built-in, org, project), then the URN. */
-        private int inRuledOrder(Urn left, Urn right) {
-            int byLevel = levelOf(left).compareTo(levelOf(right));
-            return byLevel != 0 ? byLevel : byCodePoint(left, right);
+        /**
+         * The ruled order of overriders (DC-14, amending the operator ruling of 2026-11-12 on #439): an overrider whose
+         * winning pack another's builds on comes first, then the URN.
+         */
+        private List<Urn> inRuledOrder(List<Urn> overriders) {
+            return DependencyOrder.sorted(overriders, this::packOf, merged::buildsOn, InForceResolution::byCodePoint);
         }
 
-        /** The level of the pack that holds the version in force of an artifact of the closure. */
-        private PackLevel levelOf(Urn urn) {
+        /** The pack that holds the version in force of an artifact of the closure. */
+        private PackIdentifier packOf(Urn urn) {
             return Objects.requireNonNull(merged.winners().get(urn), "an overrider in force has a winner")
-                    .level();
+                    .packId();
         }
 
         private State decided(Urn urn, Outcome outcome, Reason reason) {
@@ -616,7 +619,7 @@ public final class InForceResolution {
 
         /**
          * The overrides not applied because the target is not {@code open} (C27): each target in force once, with every
-         * overrider in force whose edge names it, in the ruled order.
+         * overrider in force whose edge names it, by URN (a listing, DC-11).
          */
         private List<OverrideNotApplied> overrideNotApplied(Outcome outcome) {
             Map<Urn, Set<Urn>> byTarget = new HashMap<>();
@@ -632,7 +635,7 @@ public final class InForceResolution {
                     .map(target -> new OverrideNotApplied(
                             target,
                             byTarget.getOrDefault(target, Set.of()).stream()
-                                    .sorted(this::inRuledOrder)
+                                    .sorted(InForceResolution::byCodePoint)
                                     .toList()))
                     .toList();
         }

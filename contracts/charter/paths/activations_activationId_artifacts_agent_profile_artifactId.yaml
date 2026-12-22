@@ -9,10 +9,10 @@ get:
   summary: Read the effective agent profile under an activation, with its lineage, its governance and the state of each entry.
   description: >-
     One agent profile under an activation (ADR-0020 D7; operator decisions of 2026-11-09; R8, #102): the winner the layer
-    merge keeps across the levels of the activation's closure, with the pack and the level that hold it, its state,
+    merge keeps across the activation's closure, with the pack that holds it, its state,
     reason, policy and required as listEffectiveArtifacts gives them for the same profile, the effective profile in
     agentProfile, its lineage and, in governance, the artifacts its governance walk lists, each with how it was reached
-    and the facts of its own winner (pack, level, state, reason). The effective profile resolves enhances and
+    and the facts of its own winner (pack, state, reason). The effective profile resolves enhances and
     specializes_from (rulings D5, D6 and D7 of ADR-0078): each profile of the chain, the in-force specializes_from
     ancestors and the profile itself, is merged with its own in-force enhancers, then the chain is folded root to leaf by
     per-field replacement, identity fields never merged and never inherited (EffectiveAgentProfileRead). A reference

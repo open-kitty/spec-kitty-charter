@@ -113,7 +113,6 @@ public class OfferingController implements OfferingApi {
         OfferingPack pack = new OfferingPack(
                 id,
                 entry.descriptorPackId().value(),
-                OfferingPack.LevelEnum.fromValue(entry.level().token()),
                 entry.name(),
                 entry.version(),
                 entry.dependencies().stream()
@@ -123,6 +122,7 @@ public class OfferingController implements OfferingApi {
                         registration.state().token()),
                 Hypermedia.wire(Map.of(Relation.ARTIFACTS, links.link("packs", id, "artifacts"))));
         registration.registered().ifPresent(revision -> pack.setRegisteredRevision(revision.token()));
+        entry.label().ifPresent(pack::setLevel);
         return pack;
     }
 }

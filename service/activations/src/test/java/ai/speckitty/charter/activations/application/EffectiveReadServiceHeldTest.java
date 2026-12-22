@@ -26,7 +26,6 @@ import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -53,12 +52,9 @@ class EffectiveReadServiceHeldTest {
     private static final ArtifactRef LOGO = new ArtifactRef(ArtifactKind.ASSET, "logo");
     private static final ArtifactRef RUN = new ArtifactRef(ArtifactKind.ASSET, "run");
     private static final ArtifactRef SKILL = new ArtifactRef(ArtifactKind.SKILL, "land-pr");
-    private static final EffectiveHeldWinner LOGO_WINNER =
-            new EffectiveHeldWinner(LOGO, "core", PackLevel.BUILT_IN, Policy.OPEN);
-    private static final EffectiveHeldWinner RUN_WINNER =
-            new EffectiveHeldWinner(RUN, "proj", PackLevel.PROJECT, Policy.EXTENDABLE);
-    private static final EffectiveHeldWinner SKILL_WINNER =
-            new EffectiveHeldWinner(SKILL, "core", PackLevel.BUILT_IN, Policy.OPEN);
+    private static final EffectiveHeldWinner LOGO_WINNER = new EffectiveHeldWinner(LOGO, "core", Policy.OPEN);
+    private static final EffectiveHeldWinner RUN_WINNER = new EffectiveHeldWinner(RUN, "proj", Policy.EXTENDABLE);
+    private static final EffectiveHeldWinner SKILL_WINNER = new EffectiveHeldWinner(SKILL, "core", Policy.OPEN);
 
     private final InMemoryActivationRepository repository = new InMemoryActivationRepository();
     private FakeAvailablePacks packs;
@@ -76,8 +72,8 @@ class EffectiveReadServiceHeldTest {
             default -> List.of();
         });
         Map<ArtifactRef, MergedSnapshot.Winner> winners = new LinkedHashMap<>();
-        winners.put(SKILL, new MergedSnapshot.Winner("core", PackLevel.BUILT_IN, Policy.OPEN, Optional.empty()));
-        packs.merged(new MergedSnapshot(winners, List.of(), List.of()));
+        winners.put(SKILL, new MergedSnapshot.Winner("core", Policy.OPEN, Optional.empty()));
+        packs.merged(new MergedSnapshot(winners, List.of(), List.of(), Map.of()));
         packs.resolves(query -> new InForceAnswer(
                 Map.of(
                         SKILL,
@@ -96,7 +92,7 @@ class EffectiveReadServiceHeldTest {
                 List.of(),
                 Map.of()));
         packs.winners(ask -> Optional.of(new EffectiveArtifactRead(
-                entity(ask.kind(), ask.id()), "core", PackLevel.BUILT_IN, Optional.empty(), ArtifactNodeFacts.NONE)));
+                entity(ask.kind(), ask.id()), "core", Optional.empty(), ArtifactNodeFacts.NONE)));
         service = new EffectiveReadService(repository, packs);
         stored = repository
                 .create(

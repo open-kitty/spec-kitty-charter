@@ -15,7 +15,6 @@ value:
     fragments:
     - packId: base
       packName: base
-      level: org
       enhancement: spdd-plan
       text: "Fill the REASONS canvas before the concern map.\n"
   diagnostics:

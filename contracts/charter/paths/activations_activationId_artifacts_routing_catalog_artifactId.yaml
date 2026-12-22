@@ -8,8 +8,8 @@ get:
     - activation:read
   summary: Read a routing catalog under an activation, with its state and the catalog as its winning pack declares it.
   description: >-
-    One routing catalog under an activation (ADR-0080 decision 6): the winner the layer merge keeps across the levels of
-    the activation's closure, with the pack and the level that hold it, its state, reason, policy and required as
+    One routing catalog under an activation (ADR-0080 decision 6): the winner the layer merge keeps across
+    the activation's closure, with the pack that holds it, its state, reason, policy and required as
     listEffectiveArtifacts gives them for the same catalog, and, in routingCatalog, the catalog as that pack declares
     it. A catalog is answered whatever its state: one the activation does not select is answered with state inactive and
     reason not_selected, as getEffectiveArtifact answers it. _links.self is this request, _links.artifact the

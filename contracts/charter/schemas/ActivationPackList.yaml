@@ -11,8 +11,8 @@ properties:
   packs:
     type: array
     description: >-
-      Every pack of the closure, in dependency order: dependencies and `parent_pack` parents before the packs that need them, each level
-      contiguous, as the offering orders them. A document names at least one pack (packs is required), so the list is
+      Every pack of the closure, in dependency order: dependencies and `parent_pack` parents before the packs that need
+      them, then by pack id, as the offering orders them. A document names at least one pack (packs is required), so the list is
       never empty.
     items:
       $ref: OfferingPack.yaml

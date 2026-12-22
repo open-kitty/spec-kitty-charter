@@ -81,8 +81,8 @@ properties:
     items:
       $ref: LayerOverride.yaml
     description: >-
-      The layer overrides whose artifact is a node of the graph, one record per losing version, sorted by artifact, then
-      by the loser's level and pack. An override of an artifact that is not in force, of a template or an asset, is not
+      The layer overrides whose artifact is a node of the graph, one record per replaced version, sorted by artifact,
+      then by the replaced version's pack id (DC-11). An override of an artifact that is not in force, of a template or an asset, is not
       listed.
     x-derived:
       rule: The versions the layer merge replaced, restricted to the nodes of the graph.

@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * What the layer merge answers for one composed closure (FR-009 to FR-012): which version of each held artifact is in
@@ -26,17 +27,21 @@ import java.util.Optional;
  *     (ruling B, DC-2, rule C31)
  * @param floor the must-have items of every governing preset copy of the closure that the merged closure holds, with the
  *     requiring packs; the items it holds no version of are in its {@link RequiredFloor#unheld()} report (A10)
+ * @param dependencies each pack of the closure, by configured identifier and in closure order, with the packs of the
+ *     closure it builds on ({@code depends_on}, {@code parent_pack}), directly or through others: the dependency order
+ *     the reads order overriders by (DC-14) and the closure order they order prompt fragments by (DC-11)
  */
 public record MergedClosure(
         Map<Urn, Winner> winners,
         List<LayerOverride> layerOverrides,
         List<Displacement> displacements,
         Map<String, MergedPreset> presets,
-        RequiredFloor floor) {
+        RequiredFloor floor,
+        Map<PackIdentifier, Set<PackIdentifier>> dependencies) {
 
     /** A closure that holds nothing: no winner, no override, no preset. */
     public static final MergedClosure EMPTY =
-            new MergedClosure(Map.of(), List.of(), List.of(), Map.of(), new RequiredFloor(Map.of()));
+            new MergedClosure(Map.of(), List.of(), List.of(), Map.of(), new RequiredFloor(Map.of()), Map.of());
 
     /**
      * One copy of an artifact that another pack's copy, or a settlement, takes the place of, as integrity judges it
@@ -135,6 +140,7 @@ public record MergedClosure(
      * @param displacements every displaced copy, for integrity
      * @param presets each preset id with its merged requirement
      * @param floor the floor over every governing preset copy
+     * @param dependencies the packs each closure pack builds on
      */
     public MergedClosure {
         winners = Collections.unmodifiableMap(new LinkedHashMap<>(Objects.requireNonNull(winners, "winners")));
@@ -142,6 +148,20 @@ public record MergedClosure(
         displacements = List.copyOf(Objects.requireNonNull(displacements, "displacements"));
         presets = Collections.unmodifiableMap(new LinkedHashMap<>(Objects.requireNonNull(presets, "presets")));
         Objects.requireNonNull(floor, "floor");
+        Map<PackIdentifier, Set<PackIdentifier>> copied = new LinkedHashMap<>();
+        Objects.requireNonNull(dependencies, "dependencies").forEach((pack, on) -> copied.put(pack, Set.copyOf(on)));
+        dependencies = Collections.unmodifiableMap(copied);
+    }
+
+    /**
+     * Whether one pack of the closure builds on another (DC-14).
+     *
+     * @param dependent the pack that may build on the other
+     * @param dependency the other pack
+     * @return {@code true} when {@code dependent} reaches {@code dependency} over its builds-on edges
+     */
+    public boolean buildsOn(PackIdentifier dependent, PackIdentifier dependency) {
+        return dependencies.getOrDefault(dependent, Set.of()).contains(dependency);
     }
 
     /**

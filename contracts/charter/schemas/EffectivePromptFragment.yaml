@@ -1,14 +1,13 @@
 title: EffectivePromptFragment
 description: >-
   One prompt fragment of a step enhancement in force, with where it came from: the pack that holds the winning copy of
-  the enhancement after the layer merge, that pack's descriptor name and level, and the enhancement. Only the winning
+  the enhancement after the layer merge, that pack's descriptor name, and the enhancement. Only the winning
   copy contributes.
 type: object
 additionalProperties: false
 required:
 - packId
 - packName
-- level
 - enhancement
 - text
 properties:
@@ -33,14 +32,6 @@ properties:
       packId, the configured identifier: two packs may sort one way by id and the other by name.
     x-derived:
       rule: The name of the descriptor of the winning pack after the layer merge.
-      inputs:
-      - schemas/ActivationConfig.yaml
-  level:
-    allOf:
-    - $ref: PackLevel.yaml
-    description: The level of that pack (built-in, org or project), the first ordering key.
-    x-derived:
-      rule: The level of the winning pack after the layer merge.
       inputs:
       - schemas/ActivationConfig.yaml
   enhancement:

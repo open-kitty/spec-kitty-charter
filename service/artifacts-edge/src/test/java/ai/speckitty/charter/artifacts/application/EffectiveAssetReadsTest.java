@@ -9,7 +9,6 @@ import ai.speckitty.charter.artifacts.application.ActivationArtifacts.Scope;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -31,8 +30,8 @@ class EffectiveAssetReadsTest {
     private static final PackIdentifier CORE = new PackIdentifier("core");
     private static final PackIdentifier PROJ = new PackIdentifier("proj");
     private static final Scope SCOPE = new Scope("a-1", "sha256:rev", "sha256:closure", FINGERPRINT);
-    private static final Held RUN = new Held("run", PROJ, PackLevel.PROJECT, "open");
-    private static final Held LOGO = new Held("logo", CORE, PackLevel.BUILT_IN, "open");
+    private static final Held RUN = new Held("run", PROJ, "open");
+    private static final Held LOGO = new Held("logo", CORE, "open");
     private static final String ETAG = "sha256:" + "e".repeat(64);
     private static final String STALE = "stale_input";
 
@@ -249,8 +248,7 @@ class EffectiveAssetReadsTest {
         ActivationArtifacts activation = new ActivationArtifacts() {
             @Override
             public Outcome<Winners> winners(String activationId, ArtifactKind kind, @Nullable String ifNoneMatch) {
-                return new Outcome.Found<>(
-                        new Winners(SCOPE, List.of(new Held("logo", PROJ, PackLevel.PROJECT, "open"))), ETAG);
+                return new Outcome.Found<>(new Winners(SCOPE, List.of(new Held("logo", PROJ, "open"))), ETAG);
             }
 
             @Override
