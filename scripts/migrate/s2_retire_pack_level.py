@@ -10,8 +10,8 @@ Then format with `./gradlew spotlessApply`: the script edits text and never re-f
 
 It is mechanical and re-runnable: a second run changes nothing, since every edit removes what it matches. It reads the
 `.java` files git tracks under `service/*/src/test/`, `service/*/src/testFixtures/` and `client-java/src/test/`, and
-the planted packs' `expected.json`, and it changes only the shape WP07 removed from main code, never an assertion's
-meaning:
+the `expected.json` of the planted packs and load fixtures, and it changes only the shape WP07 removed from main code,
+never an assertion's meaning:
 
 1. **The `PackLevel` import goes**, and so does a declaration whose type is `PackLevel` or `Optional<PackLevel>` (a
    local variable or a field, on its own statement), and a formal parameter of either type.
@@ -38,8 +38,10 @@ meaning:
 7. **A pack-doctor value loses its level suffix**: in a source that passes `"--pack"` or `"remediate"`, the
    concatenated suffix `x + ":built-in"` (or `:org`, `:project`) becomes `x.toString()`, a literal `":org=` becomes
    `"=`, and `x + ":" + ExamplePacks.level(name).token()` becomes `x.toString()`: pack-doctor takes `<dir>[=<id>]`.
-8. **A plant's expectation configures no level**: the `"configuredLevel"` member of a planted pack's `expected.json`
-   (`service/packs/src/testFixtures/resources/planted/`) goes, since nothing configures a pack's level.
+8. **A fixture's expectation names no level**: in the `expected.json` of a planted pack
+   (`service/packs/src/testFixtures/resources/planted/`) or a load fixture (`service/packs/src/test/resources/
+   load-fixtures/`), the `"configuredLevel"` member and the `"level"` of its `"load"` or `"pack"` object go, since
+   nothing configures, stores or loads a pack at a level. The file is rewritten as it was laid out (two-space JSON).
 
 What it leaves, for judgement: a test that asserts a level outcome, reads a level (`level()`, `fromToken`, `token()`),
 iterates over the levels, or names a retired code. Those fail to compile after the run, so none is missed.
@@ -48,19 +50,21 @@ iterates over the levels, or names a retired code. Those fail to compile after t
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import subprocess
 import sys
 from pathlib import Path
 
 SCOPES = (re.compile(r"^service/[^/]+/src/(test|testFixtures)/.*\.java$"), re.compile(r"^client-java/src/test/.*\.java$"))
-PLANT_EXPECTATION = re.compile(r"^service/packs/src/testFixtures/resources/planted/[^/]+/expected\.json$")
+PLANT_EXPECTATION = re.compile(
+    r"^service/packs/src/(?:testFixtures/resources/planted|test/resources/load-fixtures)/[^/]+/expected\.json$"
+)
 CLI = re.compile(r'"--pack"|"remediate"')
 OPERAND = r"([\w.]+(?:\([^()]*\))?)"
 CLI_SUFFIX = re.compile(OPERAND + r'\s*\+\s*":(?:built-in|org|project)"(?=[\s,);}])')
 CLI_SUFFIX_BEFORE_ID = re.compile(r'"(?::(?:built-in|org|project))=')
 CLI_LEVEL_OF = re.compile(OPERAND + r'\s*\+\s*":"\s*\+\s*(?:ExamplePacks\.)?level\([^()]*\)(?:\.token\(\))?')
-CONFIGURED_LEVEL = re.compile(r'^[ \t]*"configuredLevel":[ \t]*"[^"]*",?[ \t]*\n', re.M)
 
 IMPORT = re.compile(r"^import ai\.speckitty\.charter\.kernel\.domain\.PackLevel;\n", re.M)
 LEVEL_TYPE = r"(?:PackLevel|Optional<PackLevel>)"
@@ -325,8 +329,13 @@ def migrate(text: str, methods: dict[tuple[str, int], set[int]]) -> str:
 
 
 def unconfigured(text: str) -> str:
-    """A plant's expectation without its configured level: a member that precedes another, so its comma goes too."""
-    return CONFIGURED_LEVEL.sub("", text)
+    """A fixture's expectation without a level: its configured level, and the level of its load or of its pack."""
+    document = json.loads(text)
+    document.pop("configuredLevel", None)
+    for member in ("load", "pack"):
+        if isinstance(document.get(member), dict):
+            document[member].pop("level", None)
+    return json.dumps(document, indent=2, ensure_ascii=False) + "\n"
 
 
 def run(top: Path, check: bool) -> int:
