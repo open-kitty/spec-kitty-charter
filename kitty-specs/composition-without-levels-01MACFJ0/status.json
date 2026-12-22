@@ -90,7 +90,7 @@
     },
     "WP03": {
       "actor": "claude",
-      "agent": "claude::reviewer-renata",
+      "agent": null,
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
@@ -103,6 +103,7 @@
         "WP03 at ca6135d7b: preset winner is the dependency winner (DC-7), view floor is LayerMerge.floorOf's union (DC-2), closure tag charter-closure/v2 with no level input (DC-25), versionsWithin (#717) picks the pinner's own closure's dependency winner. Tests: PresetWithoutLevelsTest (6), ClosureViewPinnedVersionTest (2, out-of-map, runner amendment), RequiredFloorTest +1. Unit suites packs, activations, artifacts-edge, missions-edge, pack-doctor, pack-validation, profiles-edge, routing-edge, web-transport green; contracts:check, spotlessCheck, checkstyleMain/Test green. :deployable 152 reds, the same 152 as WP02's list (none fixed, none new; activation-presets reds are bare same-id preset redefinitions, WP05). No verifyAll."
       ],
       "provider": "__resolved_provider_absent__",
+      "review": null,
       "review_result": {
         "feedback_path": "kitty-specs/composition-without-levels-01MACFJ0/tasks/WP03-presets-and-the-floor/review-cycle-1.md",
         "reference": "review-cycle://composition-without-levels-01MACFJ0/WP03-presets-and-the-floor/review-cycle-1.md",
@@ -110,13 +111,13 @@
         "verdict": "changes_requested"
       },
       "role": "reviewer",
-      "shell_pid": 19603,
-      "shell_pid_created_at": "1797942708.38",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
       "subtasks": {
-        "T013": "done",
-        "T014": "done",
-        "T015": "done",
-        "T016": "done"
+        "T013": "planned",
+        "T014": "planned",
+        "T015": "planned",
+        "T016": "planned"
       }
     },
     "WP04": {
