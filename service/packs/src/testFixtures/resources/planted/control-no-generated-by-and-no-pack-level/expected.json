@@ -4,17 +4,8 @@
     "C9",
     "R8"
   ],
-  "findings": [
-    {
-      "code": "pack_level_missing",
-      "severity": "warning",
-      "file": "pack.yaml",
-      "place": []
-    }
-  ],
+  "findings": [],
   "load": {
-    "diagnostics": [
-      "pack_level_missing"
-    ]
+    "diagnostics": []
   }
 }

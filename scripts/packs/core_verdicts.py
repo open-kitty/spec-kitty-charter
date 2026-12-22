@@ -47,7 +47,7 @@ REGISTER_IDS: dict[str, str] = {
     "c5-fragment-kind-actions-is-accepted": "DIV-011",
     "c6-fragment-header-pack-name": "DIV-008",
     "c7-fragment-relation-extends": "DIV-015",
-    "c9-pack-version-missing-at-the-org-level": "DIV-004",
+    "c9-pack-version-missing": "DIV-004",
     "c10-agent-role-uppercase": "DIV-010",
     "c10-agent-scalar-role": "DIV-010",
     "c10-agent-quoted-integer": "DIV-010",
@@ -69,9 +69,10 @@ REGISTER_IDS: dict[str, str] = {
     "r15-glossary-urn-in-a-root-shard": "DIV-023",
     # Proposed, not in the register yet; PlantedFilesTest names them (PROPOSED) until the orchestrator registers them.
     "c5-fragment-node-id-unsafe": "DIV-020",
-    "org-fragment-missing": "DIV-022",
     "c3-root-shard-urn-malformed": "DIV-023",
-    "control-no-pack-level-on-a-bare-path": "DIV-024",
+    # Core advises PACK_LEVEL_MISSING for a pack.yaml with no pack_level; the service reads pack_level as an optional
+    # label and states nothing (ADR-0095). The plant carries no pack_level.
+    "control-no-generated-by-and-no-pack-level": "DIV-024",
     "artifact-utf16-with-a-byte-order-mark": "DIV-025",
 }
 
