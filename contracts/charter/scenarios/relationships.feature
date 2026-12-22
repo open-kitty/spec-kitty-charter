@@ -56,7 +56,7 @@ Feature: A relationship may be authored from a mission type
       """
       {
         "relationship": {"from": "mission_type:research", "to": "directive:GUARD", "type": "scope", "rationale": null, "when": null},
-        "notices": {"floorAdded": [], "floorRemoved": [], "locksAdded": [], "locksRemoved": [], "activationsAffected": []},
+        "notices": {"floorAdded": [], "floorRemoved": [], "locksAdded": [], "locksRemoved": [], "activationsAffected": [], "packsAwaitingUpgrade": []},
         "_links": {"artifacts": {"href": "/api/v1/packs/qa/artifacts"}}
       }
       """

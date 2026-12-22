@@ -76,7 +76,7 @@ Feature: Paradigms are read and registered functionally
         "id": "clean-architecture",
         "packId": "qa",
         "paradigm": {"id": "clean-architecture", "schemaVersion": "1.0", "name": "Clean", "summary": "inward", "principles": []},
-        "notices": {"floorAdded": [], "floorRemoved": [], "locksAdded": [], "locksRemoved": [], "activationsAffected": []},
+        "notices": {"floorAdded": [], "floorRemoved": [], "locksAdded": [], "locksRemoved": [], "activationsAffected": [], "packsAwaitingUpgrade": []},
         "_links": {
           "self": {"href": "/api/v1/packs/qa/artifacts/paradigm/clean-architecture"},
           "collection": {"href": "/api/v1/packs/qa/artifacts?kind=paradigm"}
