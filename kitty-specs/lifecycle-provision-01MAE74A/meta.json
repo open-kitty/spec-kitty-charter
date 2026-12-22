@@ -1,0 +1,20 @@
+{
+  "create_return_branch": "main",
+  "created_at": "2026-12-22T06:30:57.589373+00:00",
+  "flattened": false,
+  "friendly_name": "lifecycle provision",
+  "mid8": "01MAE74A",
+  "mission_base_sha": "203b78a47f273fd8202450c03e621db70af07ee4",
+  "mission_branch": "kitty/mission-lifecycle-provision-01MAE74A",
+  "mission_id": "01MAE74APAM54KS8XSX613MTKP",
+  "mission_number": null,
+  "mission_slug": "lifecycle-provision-01MAE74A",
+  "mission_type": "software-dev",
+  "purpose_context": "This mission advances lifecycle provision on main so stakeholders can track the work from mission creation onward.",
+  "purpose_tldr": "lifecycle provision",
+  "slug": "lifecycle-provision-01MAE74A",
+  "target_branch": "main",
+  "topology": "single_branch",
+  "topology_settled": false,
+  "topology_source": "default"
+}
