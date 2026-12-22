@@ -1587,7 +1587,7 @@
     },
     "composeRead" : "readable"
   },
-  "planted/c9-pack-version-missing-at-the-org-level" : {
+  "planted/c9-pack-version-missing" : {
     "registration" : {
       "refused" : {
         "code" : "validation_failed",
@@ -1735,14 +1735,6 @@
     "composeRead" : "readable"
   },
   "planted/control-no-generated-by-and-no-pack-level" : {
-    "registration" : {
-      "accepted" : {
-        "diagnostics" : [ ]
-      }
-    },
-    "composeRead" : "readable"
-  },
-  "planted/control-no-pack-level-on-a-bare-path" : {
     "registration" : {
       "accepted" : {
         "diagnostics" : [ ]
@@ -2037,14 +2029,6 @@
         "detail" : "the file glossaries/core.glossary.yaml of qa cannot be read: '/terms/2/id' breaks schema keyword 'uniqueItems'"
       }
     }
-  },
-  "planted/org-fragment-missing" : {
-    "registration" : {
-      "accepted" : {
-        "diagnostics" : [ ]
-      }
-    },
-    "composeRead" : "readable"
   },
   "planted/pack-entry-linked-file" : {
     "registration" : {
