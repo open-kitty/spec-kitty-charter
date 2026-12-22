@@ -21,15 +21,15 @@ meaning:
 3. **Records WP07 narrowed lose the removed component, by arity**: `MergedClosure.Winner` (5 to 4, its `level`),
    `EffectivePrompt` (4 to 3, its `diagnostics`), `PromptFacts.DeclaredSlot` (2 to 1, its `holdsText`),
    `WholePackStore.LoadedPack` (7 to 6, its `warnings`) and `PackSetVerdict.PackResult` (6 to 4, its `level` and its
-   `setCheck`), and `PromptSlotRules.faults(parse, versioned)` loses its `versioned` flag.
+   `setCheck`); `PromptSlotRules.faults(parse, versioned)` loses its `versioned` flag and
+   `StoreRead.assembly(..., warnings)` its `warnings`.
 4. **A level argument goes from any other call**: `PackLevel.X`, `Optional.of(PackLevel.X)`,
    `Optional.<PackLevel>empty()` and `ExamplePacks.level(...)` (or `Optional.of` of it), except as an argument of a
    collection factory or an assertion (`List.of`, `Map.of`, `tuple`, `assertThat`, `isEqualTo` and the like), which
    states a level outcome and is left for judgement. An argument that is a variable, or `Optional.empty()`, goes only
    from a call to a method of these sources whose declaration had a `PackLevel` parameter at that position, with that
-   arity, when the variable (or its `orElse(...)`) is declared with a level type in the same file; `Optional.empty()`
-   goes only when that method is declared in the same file.
-
+   arity, when the variable (its `orElse(...)`, or an accessor of that name) is declared with a level type in the same
+   file; `Optional.empty()` goes only when that method is declared in the same file.
 5. **A descriptor built from a level carries no label**: `Optional.of(level.token())`, where `level` is declared with a
    level type, becomes `Optional.empty()`: `pack_level` is optional, and a label has no meaning to compose by.
 6. **An overload that only supplied a level goes**: once its level parameter is gone it has the signature of the
@@ -61,7 +61,7 @@ DECLARATION = re.compile(
 )
 PARAMETER = re.compile(r"^(?:@\w+\s+)*(?:final\s+)?" + LEVEL_TYPE + r"\s+(\w+)$")
 PARAMETER_NAMES = re.compile(LEVEL_TYPE + r"\s+(\w+)\s*[,)]")
-CONSTANT = r"PackLevel\.[A-Z_]+"
+CONSTANT = r"(?:[a-z][\w]*\.)*PackLevel\.[A-Z_]+"
 EXAMPLE_LEVEL = r"ExamplePacks\.level\([^()]*\)"
 CERTAIN = re.compile(
     rf"^(?:{CONSTANT}|Optional\.of\(\s*(?:{CONSTANT}|{EXAMPLE_LEVEL})\s*\)|Optional\.<PackLevel>empty\(\)|{EXAMPLE_LEVEL})$"
@@ -75,15 +75,16 @@ NOT_A_LEVEL_SLOT = {
 
 # callee pattern -> (arity before, indices to drop)
 ARITY = (
-    (re.compile(r"new\s+ConfiguredPack$"), 2, (1,), None),
-    (re.compile(r"new\s+PackLocation$"), 3, (1,), None),
-    (re.compile(r"new\s+(?:\w+\.)?PackRoot$"), 3, (1,), None),
+    (re.compile(r"new\s+(?:[\w.]+\.)?ConfiguredPack$"), 2, (1,), None),
+    (re.compile(r"new\s+(?:[\w.]+\.)?PackLocation$"), 3, (1,), None),
+    (re.compile(r"new\s+(?:[\w.]+\.)?PackRoot$"), 3, (1,), None),
     (re.compile(r"new\s+(?:MergedClosure\.)?Winner$"), 5, (3,), "MergedClosure"),
     (re.compile(r"new\s+EffectivePrompt$"), 4, (3,), None),
     (re.compile(r"new\s+(?:PromptFacts\.)?DeclaredSlot$"), 2, (1,), None),
     (re.compile(r"new\s+(?:WholePackStore\.)?LoadedPack$"), 7, (6,), None),
     (re.compile(r"new\s+(?:PackSetVerdict\.)?PackResult$"), 6, (2, 5), None),
     (re.compile(r"PromptSlotRules\.faults$"), 2, (1,), None),
+    (re.compile(r"StoreRead\.assembly$"), 5, (4,), None),
 )
 
 
@@ -195,12 +196,15 @@ def edit_at(text: str, mask: list[bool], open_at: int, methods: dict, own: dict,
             drop |= set(positions)
     if not drop:
         drop |= {k for k, arg in enumerate(args) if PARAMETER.match(arg)}
-    if not drop and simple not in NOT_A_LEVEL_SLOT:
+    if not drop and (simple not in NOT_A_LEVEL_SLOT or (simple == "add" and len(args) > 2)):
         drop |= {k for k, arg in enumerate(args) if CERTAIN.match(arg)}
     if not drop:
         here = own.get((simple, len(args)), set())
         for k in methods.get((simple, len(args)), set()):
-            bare = re.sub(r"^Optional\.of\((\w+)\)$|^(\w+)\.orElse(?:Throw)?\([^()]*\)$", r"\1\2", args[k])
+            bare = re.sub(
+                r"^Optional\.of\((\w+)\)$|^(\w+)\.orElse(?:Throw)?\([^()]*\)$|^\w+(?:\.\w+\(\))*\.(\w+)\(\)$",
+                r"\1\2\3",
+                args[k])
             if bare in names or (args[k] == "Optional.empty()" and k in here):
                 drop.add(k)
     if not drop:
