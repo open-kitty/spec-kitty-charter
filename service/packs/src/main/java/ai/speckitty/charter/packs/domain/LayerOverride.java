@@ -6,10 +6,10 @@ import ai.speckitty.charter.kernel.domain.Urn;
 import java.util.Objects;
 
 /**
- * One version of an artifact that a later level replaced whole (FR-009, ADR-0059 D3): the artifact, the version in
- * force and the version it replaced. There is one record per losing version, so an id held at all three levels yields
- * two. A sibling contest that a descriptor {@code overrides} entry settles is no layer override and has no record
- * (research R3): the winner's provenance shows it.
+ * One version of an artifact that an explicit replacement replaced whole (FR-009, ADR-0059 D3 for the grain, ADR-0095):
+ * the artifact, the version in force and the replaced version. There is one record per replaced copy not in force, and
+ * its winner side names the copy in force, so a chain of three holders yields two. A contestant copy a settlement
+ * displaced has no record (research R3): the winner's provenance shows the settlement.
  *
  * @param urn the artifact
  * @param winner the version in force

@@ -24,8 +24,7 @@ get:
     whose closure the resolver cannot serve, with the code, detail and packs a read of that closure is refused with,
     and the answer is still 200. Those codes are pack_dependency_cycle (depends_on and parent_pack edges both count),
     pack_dependency_unknown, pack_dependency_out_of_range (also two ranges on one pack that share no version),
-    pack_parent_unresolved, pack_level_violation (a dependency or a parent further from built-in than the pack),
-    pack_name_conflict, pack_duplicate_id, pack_sibling_conflict (two packs of one level that change or define one
+    pack_parent_unresolved, pack_name_conflict, pack_duplicate_id, pack_sibling_conflict (two packs of one level that change or define one
     artifact with no overrides edge of the distribution pack settling it: only the pack that depends on every
     contestant and that no pack of the contest's level depends on settles, so an edge of any other pack, or of two
     distribution packs, is refused and named first, or that hold one preset id with no parent_pack line between them),

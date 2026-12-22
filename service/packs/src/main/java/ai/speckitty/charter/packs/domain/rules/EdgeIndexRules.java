@@ -6,7 +6,7 @@ import ai.speckitty.charter.kernel.domain.RefusalPack;
 import ai.speckitty.charter.kernel.domain.RefusalViolation;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.packs.domain.ClosureFault;
-import ai.speckitty.charter.packs.domain.LayerOverride;
+import ai.speckitty.charter.packs.domain.MergedClosure;
 import ai.speckitty.charter.packs.domain.MergedRelations;
 import ai.speckitty.charter.packs.domain.MergedRelations.PlacedEdge;
 import ai.speckitty.charter.packs.domain.MissionStepLinkRule;
@@ -33,8 +33,8 @@ final class EdgeIndexRules {
     private EdgeIndexRules() {}
 
     /**
-     * Every edge-index fault of a merged closure, rule by rule in the order the merge met them: a forbidden layer
-     * override, a locked step enhanced, a self-override, then a stray step link.
+     * Every edge-index fault of a merged closure, rule by rule in the order the merge met them: a forbidden
+     * displacement, a locked step enhanced, a self-override, then a stray step link.
      */
     static List<ClosureFault> faults(MergedRelations relations) {
         List<ClosureFault> faults = new ArrayList<>(forbiddenLayerOverride(relations));
@@ -45,40 +45,44 @@ final class EdgeIndexRules {
     }
 
     /**
-     * Every layer override the overridden artifact's level forbids (C21, FR-011, ADR-0063 D3): only an {@code open}
-     * artifact may be replaced by a later level. The level is judged along the closure with the winning pack left out,
-     * so the losers' own files and any pack that raised the level count, and a pack never blocks its own override
-     * (research R3).
+     * Every displaced copy integrity forbids (C21, FR-011, ADR-0063 D3; DC-5): only an {@code open} copy may be
+     * displaced. A replacement is judged along the closure without the replacing pack, so the replaced pack's own
+     * files and any pack that raised the level count, and a pack never blocks its own replacement (research R3); a
+     * copy a settlement displaces is judged along the closure without the member and the settlers, and when it is not
+     * open no settlement can displace it, which the refusal says. Each names the pack whose copy takes the place,
+     * then the owner of the displaced copy.
      */
     static List<ClosureFault> forbiddenLayerOverride(MergedRelations relations) {
         List<PackUlid> closurePackIds = relations.packs().stream()
                 .map(PackUnderResolution::descriptorId)
                 .toList();
         List<ClosureFault> faults = new ArrayList<>();
-        for (LayerOverride override : relations.layerOverrides()) {
-            PackUnderResolution winner = relations.packOf(override.winner().packId());
-            PackUnderResolution loser = relations.packOf(override.loser().packId());
+        for (MergedClosure.Displacement displacement : relations.displacements()) {
+            PackUnderResolution by = relations.packOf(displacement.by());
+            PackUnderResolution displaced = relations.packOf(displacement.displaced());
             List<PackUlid> judging = closurePackIds.stream()
-                    .filter(packId -> !packId.equals(winner.descriptorId()))
+                    .filter(packId -> !displacement.judgedWithout().contains(packId))
                     .toList();
-            PerPackPolicy.Level level = relations.policy().levelIn(judging, override.urn());
-            if (level.level() != MutabilityLevel.OPEN) {
-                faults.add(fault(
-                        RefusalCode.OVERRIDE_NOT_PERMITTED,
-                        "pack `" + winner.descriptor().name() + "` at "
-                                + winner.configured().level().token()
-                                + " replaces `" + override.urn() + "` of pack `"
-                                + loser.descriptor().name() + "` at "
-                                + loser.configured().level().token() + ", but the artifact is "
-                                + level.level().token()
-                                + " along the closure"
-                                + level.setBy()
-                                        .map(by -> " (set by pack " + by.value() + ")")
-                                        .orElse("")
-                                + "; only an open artifact may be replaced by a later level",
-                        List.of(winner, loser),
-                        List.of()));
+            PerPackPolicy.Level level = relations.policy().levelIn(judging, displacement.urn());
+            if (level.level() == MutabilityLevel.OPEN) {
+                continue;
             }
+            String along = level.level().token() + " along the closure"
+                    + level.setBy()
+                            .map(set -> " (set by pack " + set.value() + ")")
+                            .orElse("");
+            String detail = displacement.settled()
+                    ? "a settlement puts the copy of `" + displacement.urn() + "` of pack `"
+                            + by.descriptor().name() + "` in force over the copy of pack `"
+                            + displaced.descriptor().name() + "`, but the copy of pack `"
+                            + displaced.descriptor().name() + "` is " + along
+                            + ", so no settlement can displace it. Keep only one holder in the activation's closure,"
+                            + " or ask the author of pack `"
+                            + displaced.descriptor().name() + "` to open it"
+                    : "pack `" + by.descriptor().name() + "` replaces `" + displacement.urn() + "` of pack `"
+                            + displaced.descriptor().name() + "`, but the artifact is " + along
+                            + "; only an open artifact may be replaced";
+            faults.add(fault(RefusalCode.OVERRIDE_NOT_PERMITTED, detail, List.of(by, displaced), List.of()));
         }
         return List.copyOf(faults);
     }

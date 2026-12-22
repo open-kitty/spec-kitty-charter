@@ -96,7 +96,7 @@ public final class PackCodes {
             new ReasonCode(RefusalCode.PROMPT_SLOT_NOT_EMPTY.token(), Severity.WARNING);
 
     /**
-     * The codes of the {@code CLOSURE} composition: the resolver's cycle, dependency, parent, level and conflict kinds,
+     * The codes of the {@code CLOSURE} composition: the resolver's cycle, dependency, parent and conflict kinds,
      * and the preset-item rule's two ({@code PresetItemRules}, #629, #632 item 1).
      */
     public static final List<ReasonCode> CLOSURE = List.of(
@@ -104,7 +104,6 @@ public final class PackCodes {
             violation(RefusalCode.PACK_DEPENDENCY_UNKNOWN.token()),
             violation(RefusalCode.PACK_DEPENDENCY_OUT_OF_RANGE.token()),
             violation(RefusalCode.PACK_PARENT_UNRESOLVED.token()),
-            violation(RefusalCode.PACK_LEVEL_VIOLATION.token()),
             violation(RefusalCode.PACK_NAME_CONFLICT.token()),
             violation(RefusalCode.PACK_DUPLICATE_ID.token()),
             violation(RefusalCode.PACK_SIBLING_CONFLICT.token()),

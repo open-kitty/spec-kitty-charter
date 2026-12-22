@@ -246,7 +246,7 @@ public record ClosureView(
 
         /**
          * The merged closure as the edge-index rules judge it, never refused: built with the merge, or, for a merge
-         * that refused, the layer overrides it placed first ({@link MergedRelations#stopped}).
+         * that refused, the displacements it placed first ({@link MergedRelations#stopped}).
          */
         synchronized MergedRelations relations(PerPackPolicy policy, EdgeIndex edges) {
             return judged(policy, edges).relations();
@@ -277,7 +277,7 @@ public record ClosureView(
             }
             return switch (LayerMerge.attempt(packs, facts, policy)) {
                 case LayerMerge.Refused refused -> {
-                    MergedRelations stopped = MergedRelations.stopped(packs, policy, refused.overrides());
+                    MergedRelations stopped = MergedRelations.stopped(packs, policy, refused.displacements());
                     yield new Judged(
                             Optional.empty(),
                             stopped,
