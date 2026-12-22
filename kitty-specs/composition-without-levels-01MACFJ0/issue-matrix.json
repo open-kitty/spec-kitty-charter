@@ -36,6 +36,18 @@
       "verdict": "not-applicable",
       "wp": null
     },
+    "#285": {
+      "evidence_ref": "Existing reference re-wrapped or moved by WP07; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "A packs/ domain directory that is itself a link lists nothing, silently",
+      "verdict": "not-applicable",
+      "wp": null
+    },
     "#357": {
       "evidence_ref": "Closed; cited for the stale 'Until #357' texts FR-017 retires",
       "fr": null,
