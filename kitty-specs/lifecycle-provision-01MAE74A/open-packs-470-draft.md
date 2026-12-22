@@ -47,10 +47,11 @@ A lifecycle or guard of another pack is resolved through `depends_on`.
 4. The shipped `work-package` lifecycle: X-A found it omits five guarded edges Core checks. Whether the definition
    should state them is the authors' decision. Charter checks structure, not completeness against Core.
 
-**Not available yet:**
+**Also available:** a terminal state may declare `outcome: <author-defined id>` (the Architect's ruling of 22 December
+2026; no universal vocabulary). The shipped `work-package` lifecycle could declare `done: complete` and `canceled:
+abandoned`, as Charter's own example does.
 
-- a terminal-state `outcome` (pending the Architect's design);
-- actions and emits.
+**Not available:** actions and emits (separately scoped).
 
 **Sequencing:** after the Charter release that carries this (the S1+S2 RC if ready, else the next one) and after S4
 (#459), which moves descriptors to schema 2.0.
