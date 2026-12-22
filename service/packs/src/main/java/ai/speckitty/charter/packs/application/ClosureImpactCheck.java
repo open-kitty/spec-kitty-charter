@@ -6,9 +6,11 @@ import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
+import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
 import ai.speckitty.charter.kernel.domain.PackUlid;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RefusalPack;
+import ai.speckitty.charter.kernel.domain.Relationship;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.packs.domain.ClosureFault;
 import ai.speckitty.charter.packs.domain.ClosureVerdict;
@@ -17,10 +19,13 @@ import ai.speckitty.charter.packs.domain.ConfiguredPack;
 import ai.speckitty.charter.packs.domain.ImpactCheck;
 import ai.speckitty.charter.packs.domain.Ledger;
 import ai.speckitty.charter.packs.domain.Pack;
+import ai.speckitty.charter.packs.domain.PackArtifactRepository;
 import ai.speckitty.charter.packs.domain.PackCatalogRepository;
+import ai.speckitty.charter.packs.domain.PackCompositionFacts;
 import ai.speckitty.charter.packs.domain.PackDescriptorRepository;
 import ai.speckitty.charter.packs.domain.PackGraph;
 import ai.speckitty.charter.packs.domain.ProfileEnhancementGateway;
+import ai.speckitty.charter.packs.domain.SubstepDelegationRule;
 import ai.speckitty.charter.packs.domain.graph.Scope;
 import ai.speckitty.charter.packs.domain.rules.PackRulesets;
 import ai.speckitty.charter.packs.domain.rules.ProfileReader;
@@ -264,7 +269,8 @@ public final class ClosureImpactCheck implements ImpactCheck {
      * A stored pack whose descriptor predates 2.0 ({@link SchemaTwoUpgrade#isPreSchemaTwo}), other than the written one,
      * is treated as absent: it is left out of the catalog, and a readable pack's {@code depends_on} or
      * {@code parent_pack} edge to it, by the raw {@code pack_id} its refusal names, is left out of that pack's
-     * descriptor. That missing dependency is the one fault the absence causes, and the only one excused: every closure
+     * descriptor, and so is a reference, typed edge or substep delegation a readable pack qualifies with its name. Those
+     * are the faults the absence causes, and the only ones excused: every closure
      * is composed and judged on everything else, so any other fault the write causes refuses it as usual. A pre-2.0
      * pack's own {@code depends_on} is never read (DC-24 reads identity only), so its closure cannot be judged: every
      * such pack is named in {@code packsAwaitingUpgrade}. A pre-2.0 pack the written pack builds on refuses the write,
@@ -274,6 +280,7 @@ public final class ClosureImpactCheck implements ImpactCheck {
         private final StagedPackViews.View packs;
         private final Map<PackIdentifier, CharterRefusal> absent = new LinkedHashMap<>();
         private final Map<String, CharterRefusal> absentByPackId = new LinkedHashMap<>();
+        private final Set<String> absentNames = new LinkedHashSet<>();
 
         PreSchemaTwo(StagedPackViews.View packs, Optional<PackIdentifier> written) {
             this.packs = packs;
@@ -286,10 +293,10 @@ public final class ClosureImpactCheck implements ImpactCheck {
                 } catch (CharterRefusal unreadable) {
                     if (SchemaTwoUpgrade.isPreSchemaTwo(unreadable)) {
                         absent.put(pack.id(), unreadable);
-                        unreadable
-                                .packs()
-                                .forEach(named -> absentByPackId.putIfAbsent(
-                                        named.descriptorPackId().value(), unreadable));
+                        unreadable.packs().forEach(named -> {
+                            absentByPackId.putIfAbsent(named.descriptorPackId().value(), unreadable);
+                            absentNames.add(named.name());
+                        });
                     }
                 }
             }
@@ -357,7 +364,61 @@ public final class ClosureImpactCheck implements ImpactCheck {
                     throw new UnsupportedOperationException("the impact check reads packs and writes none");
                 }
             };
-            return new StagedPackViews.View(catalog, descriptors, packs.artifacts());
+            PackArtifactRepository artifacts =
+                    pack -> withoutAbsent(packs.artifacts().compositionFacts(pack));
+            return new StagedPackViews.View(catalog, descriptors, artifacts);
+        }
+
+        /**
+         * A readable pack's facts without what points into an absent pack: each reference, typed edge and substep
+         * delegation qualified with the name of a pre-2.0 pack ({@code <name>::...}). Keyed on the target pack, not on a
+         * refusal code: whatever rule would have judged it (a missing pack, a missing artifact, an unresolved endpoint
+         * or delegation), its only cause is the absence. A reference into a readable pack is kept and judged as usual.
+         */
+        private PackCompositionFacts withoutAbsent(PackCompositionFacts facts) {
+            if (absentNames.isEmpty()) {
+                return facts;
+            }
+            List<String> references = facts.references().stream()
+                    .filter(written -> !intoAbsent(written))
+                    .toList();
+            List<Relationship> edges = facts.edges().stream()
+                    .filter(edge -> !intoAbsent(edge.fromReference()) && !intoAbsent(edge.toReference()))
+                    .toList();
+            List<SubstepDelegationRule.QualifiedCandidate> delegations = facts.delegations().stream()
+                    .filter(candidate -> !intoAbsent(candidate.reference()))
+                    .toList();
+            if (references.size() == facts.references().size()
+                    && edges.size() == facts.edges().size()
+                    && delegations.size() == facts.delegations().size()) {
+                return facts;
+            }
+            return new PackCompositionFacts(
+                    facts.changed(),
+                    facts.held(),
+                    facts.declared(),
+                    references,
+                    facts.policy(),
+                    facts.presets(),
+                    edges,
+                    facts.prompts(),
+                    facts.terms(),
+                    delegations,
+                    facts.facets(),
+                    facts.conditions(),
+                    facts.enforcement());
+        }
+
+        private boolean intoAbsent(String written) {
+            try {
+                return intoAbsent(PackQualifiedReference.parse(written));
+            } catch (IllegalArgumentException malformed) {
+                return false; // a malformed reference is its own fault, judged as usual
+            }
+        }
+
+        private boolean intoAbsent(PackQualifiedReference reference) {
+            return reference.packName().filter(absentNames::contains).isPresent();
         }
 
         private PackDescriptor withoutAbsent(PackDescriptor descriptor) {

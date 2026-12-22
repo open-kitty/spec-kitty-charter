@@ -242,6 +242,62 @@ class UpgradeToSchemaTwoTest {
     }
 
     /**
+     * A reference into an absent pre-2.0 pack is caused by that absence alone, so it is excused too (review cycle 2):
+     * {@code hub} depends on {@code docs} and {@code base}, both pre-2.0, {@code docs} on {@code base}, and writes the
+     * edge {@code directive:D_ONE -> docs::directive:X_ONE}. Registering {@code base} is accepted, naming {@code docs},
+     * and {@code docs} is registered next. Refusing it would leave a deadlock only removing {@code hub} escapes.
+     */
+    @Test
+    void aReferenceIntoAnAbsentPreSchemaTwoPackIsExcused() throws IOException {
+        stored("base", "schema_version: \"1.0\"\npack_id: " + BASE + "\npack_version: 1.0.0\nname: base\n");
+        stored("docs", "pack_id: " + DOCS + "\npack_version: 1.0.0\nname: docs\n" + dependsOn(BASE));
+        hub(DOCS, "docs::directive:X_ONE");
+
+        RegistrationOutcome base = register("base", release("base", BASE, "1.1.0", ""));
+
+        assertThat(base.outcome()).isEqualTo(Outcome.REPLACED);
+        assertThat(base.notices().packsAwaitingUpgrade()).containsExactly("docs");
+        Path docs = release("docs", DOCS, "1.1.0", dependsOn(BASE));
+        write(
+                docs.resolve("directives/X_ONE.directive.yaml"),
+                "schema_version: \"1.0\"\nid: X_ONE\ntitle: Docs\nintent: Intent of X_ONE\nenforcement: required\n");
+        assertThat(register("docs", docs).outcome())
+                .as("docs's 2.0 release holds what hub references")
+                .isEqualTo(Outcome.REPLACED);
+    }
+
+    /** The control: a reference into a readable pack that does not hold the artifact still refuses the write. */
+    @Test
+    void aReferenceIntoAReadablePackIsJudgedAsUsual() throws IOException {
+        stored("base", "schema_version: \"1.0\"\npack_id: " + BASE + "\npack_version: 1.0.0\nname: base\n");
+        stored("docs", "pack_id: " + DOCS + "\npack_version: 1.0.0\nname: docs\n" + dependsOn(BASE));
+        stored("lib", "schema_version: \"2.0\"\npack_id: " + TEAM + "\npack_version: 1.0.0\nname: lib\n");
+        hub(TEAM, "lib::directive:X_ONE");
+
+        CharterRefusal refused =
+                catchThrowableOfType(CharterRefusal.class, () -> register("base", release("base", BASE, "1.1.0", "")));
+
+        assertThat(refused).as("lib holds no X_ONE").isNotNull();
+        assertThat(refused.code()).isEqualTo(RefusalCode.PACK_REFERENCE_ARTIFACT_MISSING);
+    }
+
+    /** {@code hub} (2.0): depends on {@code base} and on {@code target}, and writes one edge to {@code reference}. */
+    private void hub(String target, String reference) throws IOException {
+        stored(
+                "hub",
+                "schema_version: \"2.0\"\npack_id: " + HUB + "\npack_version: 1.0.0\nname: hub\ndepends_on:\n"
+                        + "  - pack_id: " + target + "\n    range: \">=1.0\"\n  - pack_id: " + BASE
+                        + "\n    range: \">=1.0\"\n");
+        write(
+                packs.resolve("hub/directives/D_ONE.directive.yaml"),
+                "schema_version: \"1.0\"\nid: D_ONE\ntitle: Own\nintent: Intent of D_ONE\nenforcement: required\n");
+        write(
+                packs.resolve("hub/refs.graph.yaml"),
+                "schema_version: '1.0'\ngenerated_at: STATIC\nnodes: []\nedges:\n- source: directive:D_ONE\n  target: "
+                        + reference + "\n  relation: requires\n");
+    }
+
+    /**
      * A pack in a read-only location (ADR-0081) cannot be registered over: its read names the re-provisioning remedy,
      * and a registration is refused by the location check first, as before (#844), never by its identity.
      */
