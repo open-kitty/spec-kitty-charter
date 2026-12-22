@@ -1,4 +1,4 @@
-# The built-in routing catalog (ADR-0080; research R7 row 1). quality_first ranks by fit alone, then by score:
+# The baseline routing catalog (ADR-0080; research R7 row 1). quality_first ranks by fit alone, then by score:
 # design: model-a fit 0.3, premium (cost 0): 1 x 0.3 + 0.2 x 0 = 0.3; model-b fit 0.1, low (cost 1):
 # 1 x 0.1 + 0.2 x 1 = 0.3. The scores tie; model-a's higher fit makes it the unique top.
 id: default

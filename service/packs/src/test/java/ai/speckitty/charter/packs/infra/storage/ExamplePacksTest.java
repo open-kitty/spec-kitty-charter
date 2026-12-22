@@ -37,7 +37,7 @@ class ExamplePacksTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {ExamplePacks.BUILT_IN, ExamplePacks.ORG, ExamplePacks.PROJECT, ExamplePacks.ORG_MANDATE})
+    @ValueSource(strings = {ExamplePacks.BASELINE, ExamplePacks.ORG, ExamplePacks.PROJECT, ExamplePacks.ORG_MANDATE})
     void everyExamplePackValidatesWithOnlyFileNotHeldWarnings(String name) {
         // A file the pack does not hold (an orientation README, an author's note) is a file_not_held warning, one for
         // each file the store's load lists not held, and nothing else is found (#554, open case 6).
@@ -51,7 +51,7 @@ class ExamplePacksTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {ExamplePacks.BUILT_IN, ExamplePacks.ORG, ExamplePacks.PROJECT, ExamplePacks.ORG_MANDATE})
+    @ValueSource(strings = {ExamplePacks.BASELINE, ExamplePacks.ORG, ExamplePacks.PROJECT, ExamplePacks.ORG_MANDATE})
     void aPackWithoutItsDescriptorIsCaught(String name, @TempDir Path dir) throws Exception {
         Path copy = ExamplePacks.copyOf(name, dir);
         Files.delete(copy.resolve("pack.yaml"));
@@ -88,7 +88,7 @@ class ExamplePacksTest {
     @ParameterizedTest
     @ValueSource(
             strings = {
-                ExamplePacks.BUILT_IN,
+                ExamplePacks.BASELINE,
                 ExamplePacks.ORG,
                 ExamplePacks.ORG_ALT,
                 ExamplePacks.PROJECT,
@@ -110,7 +110,7 @@ class ExamplePacksTest {
     @Test
     void theExampleLifecyclesReviewTransitionCarriesThePreReviewGuard() {
         Pack builtIn = new WholePackStore(new YamlSerializationStrategy())
-                .load(ExamplePacks.pack(ExamplePacks.BUILT_IN))
+                .load(ExamplePacks.pack(ExamplePacks.BASELINE))
                 .pack();
         Lifecycle workPackage = builtIn.artifacts(ArtifactKind.LIFECYCLE, Lifecycle.class).stream()
                 .filter(lifecycle -> lifecycle.localId().equals("work-package"))
@@ -138,7 +138,7 @@ class ExamplePacksTest {
         WholePackStore store = new WholePackStore(new YamlSerializationStrategy());
 
         WholePackStore.LoadedPack org = store.load(ExamplePacks.pack(ExamplePacks.ORG));
-        WholePackStore.LoadedPack builtIn = store.load(ExamplePacks.pack(ExamplePacks.BUILT_IN));
+        WholePackStore.LoadedPack builtIn = store.load(ExamplePacks.pack(ExamplePacks.BASELINE));
 
         assertThat(org.notHeld()).singleElement().satisfies(file -> {
             assertThat(file.path()).isEqualTo("docs/authoring-notes.md");

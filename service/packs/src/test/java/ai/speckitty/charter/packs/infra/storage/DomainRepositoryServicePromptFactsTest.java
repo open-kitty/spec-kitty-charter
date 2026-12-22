@@ -85,7 +85,7 @@ class DomainRepositoryServicePromptFactsTest {
 
     @Test
     void theBuiltInPackDeclaresTheReasonsBlockOnTheFiveSlottedStepsAndNothingOnTheOthers() {
-        PromptFacts prompts = promptsOf(ExamplePacks.BUILT_IN);
+        PromptFacts prompts = promptsOf(ExamplePacks.BASELINE);
 
         assertThat(prompts.declared()).isNotEmpty();
         prompts.declared().forEach((action, slots) -> {
@@ -106,9 +106,9 @@ class DomainRepositoryServicePromptFactsTest {
 
     @Test
     void theBuiltInPlanRiskNotesFillTheReasonsBlockWithTheirFragmentsCanonicalText() {
-        PromptFacts prompts = promptsOf(ExamplePacks.BUILT_IN);
+        PromptFacts prompts = promptsOf(ExamplePacks.BASELINE);
         String text = canonicalFragment(
-                contentsOf(ExamplePacks.BUILT_IN),
+                contentsOf(ExamplePacks.BASELINE),
                 "missions/software-dev/enhancements/plan-risk-notes.prompt-fragment.md");
 
         assertThat(prompts.fills())
@@ -138,7 +138,7 @@ class DomainRepositoryServicePromptFactsTest {
 
     @Test
     void theFactsCarryTheStepsEachMissionTypeDeclaresWhichPlaceAStepsPrompt() {
-        PromptFacts builtIn = promptsOf(ExamplePacks.BUILT_IN);
+        PromptFacts builtIn = promptsOf(ExamplePacks.BASELINE);
 
         assertThat(builtIn.steps().get(Urn.missionType("software-dev")))
                 .as("software-dev's steps, then its on-demand steps (operator ruling Q3)")
@@ -180,7 +180,7 @@ class DomainRepositoryServicePromptFactsTest {
 
     @Test
     void theStagedFactsCarryTheStagedPacksPrompts() throws IOException {
-        Path copy = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, scratch);
+        Path copy = ExamplePacks.copyOf(ExamplePacks.BASELINE, scratch);
         Path discovery = copy.resolve("missions/software-dev/steps/discovery.prompt.md");
         Files.writeString(
                 discovery,
@@ -203,7 +203,7 @@ class DomainRepositoryServicePromptFactsTest {
         assertThat(staged.fills().get(enhancement("plan-risk-notes")))
                 .singleElement()
                 .satisfies(fill -> assertThat(fill.text()).contains("list every staged risk"));
-        assertThat(promptsOf(ExamplePacks.BUILT_IN).declared().get(Urn.action("software-dev", "discovery")))
+        assertThat(promptsOf(ExamplePacks.BASELINE).declared().get(Urn.action("software-dev", "discovery")))
                 .as("the control: the example as it is declares none there")
                 .isEmpty();
     }

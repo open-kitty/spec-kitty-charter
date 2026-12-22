@@ -37,7 +37,7 @@ import org.junit.jupiter.api.io.TempDir;
 @DisplayName("a composing read lists a registration's violations for unreadable graph documents (#617)")
 class GraphFaultParityTest {
 
-    private static final String PACK = ExamplePacks.BUILT_IN;
+    private static final String PACK = ExamplePacks.BASELINE;
 
     @Test
     @DisplayName("a shard that is not YAML, a shard with malformed qualifiers, two that join an artifact"

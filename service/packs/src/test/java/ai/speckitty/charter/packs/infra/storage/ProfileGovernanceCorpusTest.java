@@ -49,7 +49,7 @@ class ProfileGovernanceCorpusTest {
     void everyProfileOfTheProjectClosureIsWalked() throws IOException {
         int listed = walkEveryProfile(
                 ExamplePacks.PROJECT,
-                List.of(ExamplePacks.BUILT_IN, ExamplePacks.ORG, ExamplePacks.ORG_ALT, ExamplePacks.PROJECT));
+                List.of(ExamplePacks.BASELINE, ExamplePacks.ORG, ExamplePacks.ORG_ALT, ExamplePacks.PROJECT));
         assertThat(listed).as("the example profiles carry governance").isPositive();
     }
 

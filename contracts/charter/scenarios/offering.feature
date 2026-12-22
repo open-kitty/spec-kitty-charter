@@ -370,8 +370,8 @@ Feature: The offering lists the configured packs in force
     #617: spec-kitty-open-packs' foundation pack carried in_tension_with edges, a relation charter does not know since
     #602. The offering refuses the pack 500 pack_unreadable, as designed; the problem names the graph document and the
     reason, and lists the violation a registration of the same pack lists (the pack-relative file as the pointer, the
-    code and the reason), so the author can see what to fix. The example pack built-in composes beside it (ADR-0070).
-    Given the example pack "built-in" of the charter
+    code and the reason), so the author can see what to fix. The example pack baseline composes beside it (ADR-0070).
+    Given the example pack "baseline" of the charter
     And the pack "foundation" with the file "pack.yaml":
       """
       schema_version: "2.0"

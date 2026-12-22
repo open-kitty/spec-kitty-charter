@@ -28,11 +28,11 @@ import org.junit.jupiter.api.Test;
 /**
  * The slot grammar reads the canonical text (ADR-0066 A5, T-05): load, validate mode and the read all parse
  * {@code MarkdownCodec.write(document)}, not the raw file. This test shows that the canonical render loses no marker,
- * no id, no order and no emptiness, over every built-in step prompt of the example packs and over fixtures
+ * no id, no order and no emptiness, over every baseline step prompt of the example packs and over fixtures
  * that the render does change. A mutant canonicaliser that drops a comment makes the property fail, so it is not
  * vacuous.
  *
- * <p>The five built-in software-dev {@code spdd:reasons-block} slots are empty: the org example pack fills them
+ * <p>The five baseline software-dev {@code spdd:reasons-block} slots are empty: the org example pack fills them
  * through prompt fragments (ADR-0066 amendment), one
  * {@code spdd-<step>.prompt-fragment.md} per step under {@code missions/software-dev/enhancements/}. The positive
  * control therefore splices each example fragment, below its H1 title, into its slot, so the parser is still shown to
@@ -50,8 +50,8 @@ class PromptSlotsCanonicalCorpusTest {
     private static final List<String> SLOT_PROMPTS = List.of(
             "implement.prompt.md", "plan.prompt.md", "review.prompt.md", "specify.prompt.md", "tasks.prompt.md");
 
-    /** The software-dev step prompts of the built-in pack. */
-    private static final String SOFTWARE_DEV_STEPS = "built-in/missions/software-dev/steps/";
+    /** The software-dev step prompts of the baseline pack. */
+    private static final String SOFTWARE_DEV_STEPS = "baseline/missions/software-dev/steps/";
 
     /** Where the spdd pack holds the step enhancements and prompt fragments that fill the slot (org example pack). */
     private static final String SPDD_ENHANCEMENTS = "org-base/missions/software-dev/enhancements/";
@@ -125,7 +125,7 @@ class PromptSlotsCanonicalCorpusTest {
     }
 
     private static List<Path> builtInPrompts() throws IOException {
-        Path missions = ExamplePacks.pack(ExamplePacks.BUILT_IN).resolve("missions");
+        Path missions = ExamplePacks.pack(ExamplePacks.BASELINE).resolve("missions");
         try (Stream<Path> walk = Files.walk(missions)) {
             return walk.filter(Files::isRegularFile)
                     .filter(p -> p.getFileName().toString().endsWith(".prompt.md"))
@@ -155,11 +155,11 @@ class PromptSlotsCanonicalCorpusTest {
     }
 
     @Test
-    @DisplayName("every built-in step prompt declares, in its canonical text, what its raw text declares")
+    @DisplayName("every baseline step prompt declares, in its canonical text, what its raw text declares")
     void pinnedPromptsAgree() throws IOException {
         Map<String, String> prompts = prompts();
 
-        assertThat(prompts).as("built-in step prompts in the examples").isNotEmpty();
+        assertThat(prompts).as("baseline step prompts in the examples").isNotEmpty();
         prompts.forEach((name, raw) -> assertAgrees(raw, MarkdownCodec::write));
     }
 
@@ -205,7 +205,7 @@ class PromptSlotsCanonicalCorpusTest {
     }
 
     @Test
-    @DisplayName("the example built-in prompts hold a start and an end marker per slot, every slot an empty"
+    @DisplayName("the example baseline prompts hold a start and an end marker per slot, every slot an empty"
             + " spdd:reasons-block (the org example pack fills them)")
     void pinnedCorpusFacts() throws IOException {
         Map<String, String> withSlots = new LinkedHashMap<>();
@@ -223,9 +223,9 @@ class PromptSlotsCanonicalCorpusTest {
             faults.addAll(parse.faults());
         }
 
-        assertThat(slots).as("slots in the built-in prompts").isNotEmpty();
+        assertThat(slots).as("slots in the baseline prompts").isNotEmpty();
         assertThat(markers)
-                .as("slot markers in the built-in prompts: one start and one end per slot, none stray")
+                .as("slot markers in the baseline prompts: one start and one end per slot, none stray")
                 .isEqualTo(2 * slots.size());
         assertThat(withSlots.keySet())
                 .as("prompts that declare a slot are the known slot prompts, one to one")
@@ -242,7 +242,7 @@ class PromptSlotsCanonicalCorpusTest {
     }
 
     @Test
-    @DisplayName("positive control: each example spdd prompt fragment, spliced into its built-in slot, reads as a"
+    @DisplayName("positive control: each example spdd prompt fragment, spliced into its baseline slot, reads as a"
             + " non-empty spdd:reasons-block in the raw and the canonical text")
     void pinnedFragmentsFillTheSlots() throws IOException {
         Path root = ExamplePacks.packsDirectory();

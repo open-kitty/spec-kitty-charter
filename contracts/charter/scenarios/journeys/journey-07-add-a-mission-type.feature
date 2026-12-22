@@ -50,11 +50,11 @@ Feature: Journey 07 — a pack author adds a mission type
     And the field at "/role" is "reviewer"
 
   Scenario: A specialist profile is chosen for the role it performs
-    appsec-reviewer specializes built-in's reviewer-renata and takes reviewer as its primary role, so the audit step of
+    appsec-reviewer specializes baseline's reviewer-renata and takes reviewer as its primary role, so the audit step of
     security-audit, which asks for reviewer, answers the specialist: the longer specializes_from chain wins (ADR-0078
     decision 2). The win comes from specialization depth alone: selection has no mission-type context, so this does
     not cover scoping a profile to a mission type.
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the pack "appsec" with the file "pack.yaml":
       """
       schema_version: "2.0"
@@ -64,7 +64,7 @@ Feature: Journey 07 — a pack author adds a mission type
       name: appsec
       pack_level: org
       depends_on:
-        - pack_id: 01ARWG13C000000000000000FG
+        - pack_id: 01MAFKF3P1FPM2JN46QW7EB9SE
           range: '>=1.0,<2'
       """
     And the pack "appsec" with the file "missions/security-audit/security-audit.mission-type.yaml":
@@ -94,7 +94,7 @@ Feature: Journey 07 — a pack author adds a mission type
       nodes: []
       edges:
       - source: agent_profile:appsec-reviewer
-        target: built-in::agent_profile:reviewer-renata
+        target: baseline::agent_profile:reviewer-renata
         relation: specializes_from
       """
     And the pack "appsec" with the file "mission_type.graph.yaml":

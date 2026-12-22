@@ -62,27 +62,27 @@ class PackFileKindTest {
     private static final List<String> EXCLUDED = List.of(
             "built-in.source.yaml",
             "core/missions/software-dev/templates/plan-field-declaration.yaml",
-            "built-in/assets/README.md",
-            "built-in/assets/audiences/README.md",
-            "built-in/assets/.DS_Store",
+            "baseline/assets/README.md",
+            "baseline/assets/audiences/README.md",
+            "baseline/assets/.DS_Store",
             "internal/assets/debrief/fonts/.gitkeep",
-            "built-in/templates/.pack-write-123.tmp",
-            "built-in/templates/writing/.gitkeep",
-            "built-in/missions/plan/templates/.gitkeep",
-            "built-in/missions/README.md",
-            "built-in/missions/plan/.pack-write-1.tmp",
-            "built-in/missions/plan/steps/.pack-write-2.tmp",
-            "built-in/missions/plan/README.md",
-            "built-in/missions/documentation/templates/README.md");
+            "baseline/templates/.pack-write-123.tmp",
+            "baseline/templates/writing/.gitkeep",
+            "baseline/missions/plan/templates/.gitkeep",
+            "baseline/missions/README.md",
+            "baseline/missions/plan/.pack-write-1.tmp",
+            "baseline/missions/plan/steps/.pack-write-2.tmp",
+            "baseline/missions/plan/README.md",
+            "baseline/missions/documentation/templates/README.md");
 
     /** Schema-less payload samples, nested on purpose (a trailing `**` would match one segment only), with their kind. */
     private static final Map<String, String> PAYLOADS = Map.ofEntries(
-            Map.entry("built-in/assets/audiences/line_manager.md", "asset-payload"),
+            Map.entry("baseline/assets/audiences/line_manager.md", "asset-payload"),
             Map.entry("internal/assets/debrief/fonts/FallingSky-Bold.otf", "asset-payload"),
             Map.entry("qa/assets/qa_carrier_lint.py", "asset-payload"),
-            Map.entry("built-in/assets/docs_structural_lint.config.yaml", "asset-payload"),
-            Map.entry("built-in/templates/writing/meeting-minutes.md", "template"),
-            Map.entry("built-in/missions/documentation/templates/divio/tutorial-template.md", "template"),
+            Map.entry("baseline/assets/docs_structural_lint.config.yaml", "asset-payload"),
+            Map.entry("baseline/templates/writing/meeting-minutes.md", "template"),
+            Map.entry("baseline/missions/documentation/templates/divio/tutorial-template.md", "template"),
             Map.entry("qa/missions/qa/templates/test-report-template.md", "template"));
 
     /** A table text whose only rules are {@code %s}, written as YAML flow mappings. */
@@ -137,10 +137,10 @@ class PackFileKindTest {
 
     @Test
     void aSidecarUnderAssetsIsMappedByItsFilesRuleBeforeThePayloadRule() {
-        assertThat(KINDS.classify("built-in/assets/audiences/line_manager.md.asset.yaml"))
+        assertThat(KINDS.classify("baseline/assets/audiences/line_manager.md.asset.yaml"))
                 .isEqualTo(new PackFileKind.Mapped(
                         "asset", Optional.of("packs/schemas/asset.schema.json"), ContentForm.YAML));
-        assertThat(KINDS.matchingPayloadRules("built-in/assets/audiences/line_manager.md.asset.yaml"))
+        assertThat(KINDS.matchingPayloadRules("baseline/assets/audiences/line_manager.md.asset.yaml"))
                 .as("the overlap with the payload rule is by design; the files rule is consulted first")
                 .containsExactly("*/assets/**/*");
     }
@@ -189,9 +189,9 @@ class PackFileKindTest {
         assertThat(KINDS.classify("qa/templates/.gitkeep")).isInstanceOf(PackFileKind.Excluded.class);
         assertThat(KINDS.classify("qa/templates/gitkeep"))
                 .isEqualTo(new PackFileKind.Mapped("template", Optional.empty(), ContentForm.BYTES));
-        assertThat(KINDS.classify("built-in/missions/plan/templates/.gitkeep"))
+        assertThat(KINDS.classify("baseline/missions/plan/templates/.gitkeep"))
                 .isInstanceOf(PackFileKind.Excluded.class);
-        assertThat(KINDS.classify("built-in/missions/plan/templates/gitkeep"))
+        assertThat(KINDS.classify("baseline/missions/plan/templates/gitkeep"))
                 .isEqualTo(new PackFileKind.Mapped("template", Optional.empty(), ContentForm.BYTES));
     }
 
@@ -203,7 +203,7 @@ class PackFileKindTest {
         "pack.yaml",
         "core/deep/er/pack.yaml",
         "core/docs/pack.txt",
-        "built-in/missions/templates/spec-template.txt",
+        "baseline/missions/templates/spec-template.txt",
         // The service reads graph shards at the pack root only, and no charter.yaml (#554, open case 6).
         "core/drg/tactic.graph.yaml",
         "core/graph/a.graph.yaml",
@@ -583,14 +583,14 @@ class PackFileKindTest {
 
         assertThat(markdownOverlaps(withMarkdownRule("**/*.md"), samples))
                 .contains(
-                        "**/*.md matches built-in/assets/README.md, excluded by */assets/**/README.md",
-                        "**/*.md matches built-in/assets/audiences/line_manager.md, a payload of */assets/**/*",
-                        "**/*.md matches built-in/templates/writing/meeting-minutes.md, a payload of */templates/**/*");
+                        "**/*.md matches baseline/assets/README.md, excluded by */assets/**/README.md",
+                        "**/*.md matches baseline/assets/audiences/line_manager.md, a payload of */assets/**/*",
+                        "**/*.md matches baseline/templates/writing/meeting-minutes.md, a payload of */templates/**/*");
         assertThat(markdownOverlaps(withMarkdownRule("*/notes/*.md"), samples)).isEmpty();
         assertThat(markdownOverlaps(withMarkdownRule("**/*.md"), examplePackPaths()))
                 .as("the example packs alone hold a Markdown payload an overlapping rule would claim")
                 .contains(
-                        "**/*.md matches built-in/templates/writing/meeting-minutes.md, a payload of */templates/**/*");
+                        "**/*.md matches baseline/templates/writing/meeting-minutes.md, a payload of */templates/**/*");
     }
 
     /** Every sample exclusion and payload path. */

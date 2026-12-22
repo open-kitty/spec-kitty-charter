@@ -81,13 +81,13 @@ class CompositionFactsBuilderTest {
     @Test
     @DisplayName("the example packs' own facts: what each holds, and the terms org-base's glossary holds")
     void theExamplePacksDeclareTheirFacts(@TempDir Path host) {
-        PackUnderResolution builtIn = underResolution(ExamplePacks.BUILT_IN, host);
+        PackUnderResolution builtIn = underResolution(ExamplePacks.BASELINE, host);
         PackUnderResolution org = underResolution(ExamplePacks.ORG, host);
 
         assertThat(builtIn.referableArtifacts()).contains("mission_type:software-dev");
-        assertThat(builtIn.descriptor().packId()).isEqualTo("01ARWG13C000000000000000FG");
+        assertThat(builtIn.descriptor().packId()).isEqualTo("01MAFKF3P1FPM2JN46QW7EB9SE");
         assertThat(org.descriptor().packId()).isEqualTo("01M6Y9ACNAAD96XPNQS0XWP2FF");
-        // Org-base holds nothing built-in holds but the routing catalog it overrides by the same id (ADR-0080, R7).
+        // Org-base holds nothing baseline holds but the routing catalog it overrides by the same id (ADR-0080, R7).
         assertThat(org.referableArtifacts())
                 .isNotEmpty()
                 .filteredOn(urn -> !urn.equals("routing_catalog:default"))
@@ -118,17 +118,17 @@ class CompositionFactsBuilderTest {
             "held is the artifact files and declared every graph node too: a directive file is in both, a mission type"
                     + " step only a graph node names is declared and never held, an anti-pattern file is in both")
     void heldIsTheFilesAndDeclaredTheGraphNodesToo(@TempDir Path host) {
-        Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
+        Path pack = ExamplePacks.copyOf(ExamplePacks.BASELINE, host);
         StoreRead read = StoreRead.of(
                 pack.toAbsolutePath().normalize(),
-                new PackIdentifier(ExamplePacks.BUILT_IN),
-                PackFileSet.walk(pack.toAbsolutePath().normalize(), ExamplePacks.BUILT_IN),
+                new PackIdentifier(ExamplePacks.BASELINE),
+                PackFileSet.walk(pack.toAbsolutePath().normalize(), ExamplePacks.BASELINE),
                 STRATEGY,
                 KindBindings.all(),
                 Companions.Rules.bundled());
 
         PackCompositionFacts facts =
-                ((PackReadout.Built) CompositionFactsBuilder.readoutFacts(ExamplePacks.BUILT_IN, read)).facts();
+                ((PackReadout.Built) CompositionFactsBuilder.readoutFacts(ExamplePacks.BASELINE, read)).facts();
 
         assertThat(facts.held())
                 .contains("directive:DIRECTIVE_001", "anti_pattern:indirection-for-repetition")
@@ -151,16 +151,16 @@ class CompositionFactsBuilderTest {
     @DisplayName(
             "a pack whose graph document cannot be read is refused pack_unreadable, as the composing read refuses it")
     void anUnreadableGraphIsRefused(@TempDir Path host) throws IOException {
-        Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
+        Path pack = ExamplePacks.copyOf(ExamplePacks.BASELINE, host);
         Files.writeString(pack.resolve("broken.graph.yaml"), "nodes: [valid\n", StandardCharsets.UTF_8);
-        ConfiguredPack configured = new ConfiguredPack(new PackIdentifier("built-in"));
+        ConfiguredPack configured = new ConfiguredPack(new PackIdentifier("baseline"));
 
         assertThatThrownBy(() -> CompositionFactsBuilder.underResolution(configured, pack, STRATEGY))
                 .isInstanceOfSatisfying(CharterRefusal.class, refusal -> {
                     assertThat(refusal.code()).isEqualTo(RefusalCode.PACK_UNREADABLE);
                     // #617, #628: the document, its reason and registration's violation of it.
                     assertThat(refusal.getMessage())
-                            .startsWith("a graph document of built-in cannot be read: built-in/broken.graph.yaml: ");
+                            .startsWith("a graph document of baseline cannot be read: baseline/broken.graph.yaml: ");
                     assertThat(refusal.violations()).singleElement().satisfies(violation -> {
                         assertThat(violation.pointer()).isEqualTo("broken.graph.yaml");
                         assertThat(violation.code()).isEqualTo("drg_schema_error");
@@ -179,14 +179,14 @@ class CompositionFactsBuilderTest {
             "a pack with a file the load refuses is refused pack_unreadable, naming the file, as the composing read"
                     + " refuses it")
     void aRefusedFileIsRefused(@TempDir Path host) throws IOException {
-        Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
+        Path pack = ExamplePacks.copyOf(ExamplePacks.BASELINE, host);
         Files.writeString(pack.resolve("tactics/broken.tactic.yaml"), "id: [\n", StandardCharsets.UTF_8);
-        ConfiguredPack configured = new ConfiguredPack(new PackIdentifier("built-in"));
+        ConfiguredPack configured = new ConfiguredPack(new PackIdentifier("baseline"));
 
         assertThatThrownBy(() -> CompositionFactsBuilder.underResolution(configured, pack, STRATEGY))
                 .isInstanceOfSatisfying(
                         CharterRefusal.class,
                         refusal -> assertThat(refusal.code()).isEqualTo(RefusalCode.PACK_UNREADABLE))
-                .hasMessageStartingWith("the file tactics/broken.tactic.yaml of built-in cannot be read");
+                .hasMessageStartingWith("the file tactics/broken.tactic.yaml of baseline cannot be read");
     }
 }

@@ -38,7 +38,7 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * NFR-001, SC-003 and SC-004 over the example packs (ADR-0070): every agent profile of the example packs,
- * {@code built-in}, {@code org-base} and {@code project}, is read through the service's {@link ProfileSource} and
+ * {@code baseline}, {@code org-base} and {@code project}, is read through the service's {@link ProfileSource} and
  * through its REST edge, and the body means what the pack YAML means. The expected wire is built here from the YAML
  * alone, by the rules the contract states (camel case, a list that is not declared is {@code []}, a field the pack
  * schema defaults is left out, a field it allows to be null is {@code null}, an empty specialization context or protocol
@@ -418,7 +418,7 @@ class ProfileCorpusTest {
 
     @Test
     void javaJennyRequiresTheJavaConventionsStyleguideAndTheEntryLinksItsRead() throws Exception {
-        ProfileRead read = source.read(new PackIdentifier("built-in"), "java-jenny", 0);
+        ProfileRead read = source.read(new PackIdentifier("baseline"), "java-jenny", 0);
 
         GovernanceEntry conventions = read.governance().stream()
                 .filter(entry -> entry.urn().toString().equals("styleguide:java-conventions"))
@@ -428,8 +428,8 @@ class ProfileCorpusTest {
         assertThat(conventions.step()).isEqualTo(GovernanceEntry.Step.REQUIRES);
         assertThat(conventions.via().toString()).isEqualTo("agent_profile:java-jenny");
         assertThat(conventions.held()).isTrue();
-        assertThat(conventions.holder().orElseThrow().value()).isEqualTo("built-in");
-        JsonNode body = json.readTree(mvc.perform(get("/api/v1/packs/built-in/artifacts/agent_profile/java-jenny")
+        assertThat(conventions.holder().orElseThrow().value()).isEqualTo("baseline");
+        JsonNode body = json.readTree(mvc.perform(get("/api/v1/packs/baseline/artifacts/agent_profile/java-jenny")
                         .header("Authorization", "Bearer " + TOKEN)
                         .accept(MediaType.APPLICATION_JSON))
                 .andReturn()
@@ -447,11 +447,11 @@ class ProfileCorpusTest {
         assertThat(entry.get("edge").get("reason").asString())
                 .startsWith("A language-specialist profile requires the conventions styleguide");
         assertThat(entry.get("_links").get("artifact").get("href").asString())
-                .isEqualTo("/api/v1/packs/built-in/artifacts/styleguide/java-conventions");
+                .isEqualTo("/api/v1/packs/baseline/artifacts/styleguide/java-conventions");
     }
 
     /**
-     * The governance of {@code EffectiveAgentProfileRead.java-jenny.yaml}, the contract's example, over the built-in
+     * The governance of {@code EffectiveAgentProfileRead.java-jenny.yaml}, the contract's example, over the baseline
      * example pack: the profile under an activation that selects it, three directives and two style guides. Every listed
      * entry, its relation, its state and the words of its edge are the pack's; DIRECTIVE_001 is reached through
      * DIRECTIVE_010 (hops 2) and is locked by the pack policy; the tactic java-jenny suggests is out of force; the procedure it requires is not selected, so
@@ -459,7 +459,7 @@ class ProfileCorpusTest {
      */
     @Test
     void javaJennyUnderASelectionListsWhatTheContractExampleShows() throws Exception {
-        String selected = "{\"schemaVersion\":2,\"packs\":[{\"packId\":\"built-in\"}],\"selected\":{"
+        String selected = "{\"schemaVersion\":2,\"packs\":[{\"packId\":\"baseline\"}],\"selected\":{"
                 + "\"agent_profile\":[\"java-jenny\"],"
                 + "\"directive\":[\"DIRECTIVE_001\",\"DIRECTIVE_003\",\"DIRECTIVE_010\"],"
                 + "\"styleguide\":[\"java-conventions\",\"boring-code-review\"]}}";

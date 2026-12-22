@@ -1,5 +1,5 @@
-# Org-base's copy of built-in's `minimal` preset (ADR-0095, DC-7): selecting `minimal` over a closure holding
-# org-base applies this copy, which keeps built-in's baseline and adds the org's structured-prompt directive.
+# Org-base's copy of baseline's `minimal` preset (ADR-0095, DC-7): selecting `minimal` over a closure holding
+# org-base applies this copy, which keeps baseline's baseline and adds the org's structured-prompt directive.
 # pack.yaml names the copy it replaces with a preset replacement entry.
 schema_version: "1.0"
 id: minimal

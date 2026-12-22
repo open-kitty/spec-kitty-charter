@@ -58,9 +58,9 @@ class ProblemsTest {
 
     @BeforeEach
     void readAnExamplePack() {
-        Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, temp);
+        Path builtIn = ExamplePacks.copyOf(ExamplePacks.BASELINE, temp);
         PackSetVerdict verdict = new PackSetCheck(new FileSystemPackInspector())
-                .check(List.of(new PackSetEntry(new PackRoot(ExamplePacks.BUILT_IN, builtIn.toString()))));
+                .check(List.of(new PackSetEntry(new PackRoot(ExamplePacks.BASELINE, builtIn.toString()))));
         real = verdict.packs().getFirst();
     }
 
@@ -81,7 +81,7 @@ class ProblemsTest {
 
     /** The pack's directory as a {@code file:} URI, built here from the directory, not by {@code Problems}. */
     private String instance() {
-        return temp.resolve(ExamplePacks.BUILT_IN).toUri().toString();
+        return temp.resolve(ExamplePacks.BASELINE).toUri().toString();
     }
 
     @Test

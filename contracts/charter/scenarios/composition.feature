@@ -1250,13 +1250,13 @@ Feature: The compose resolves the configured packs' dependency graph
     styleguide:reasons-canvas-writing and neither builds on the other, so they contest it. project depends on both and
     holds no copy, so its settlement, which names org-base, counts. The compose is served, the members before the
     distribution pack. The control is the next scenario, the same org packs with no distribution pack.
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the example pack "org-base" of the charter
     And the example pack "org-alt" of the charter
     And the example pack "project" of the charter
     When I GET "/offering"
     Then the response status is 200
-    And the field at "/packs/0/packId" is "built-in"
+    And the field at "/packs/0/packId" is "baseline"
     And the field at "/packs/1/packId" is "org-alt"
     And the field at "/packs/2/packId" is "org-base"
     And the field at "/packs/3/packId" is "project"
@@ -1265,7 +1265,7 @@ Feature: The compose resolves the configured packs' dependency graph
     The control of the scenario above (design section 3 step 5, no counting settler). Without the project pack,
     nothing settles the contest of org-base and
     org-alt over styleguide:reasons-canvas-writing, and the compose is refused, naming both.
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the example pack "org-base" of the charter
     And the example pack "org-alt" of the charter
     When I GET "/offering"

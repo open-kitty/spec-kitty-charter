@@ -258,7 +258,7 @@ class HeldSetAgreementTest {
     @DisplayName("open case 9 (WP05 review M1): a companion no artifact names, an orphan guide or step prompt, is not"
             + " held, with its own kind and reason; both surfaces warn about it, and the registration removes it")
     void anOrphanCompanionIsNotHeld(@TempDir Path host) throws IOException {
-        Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
+        Path pack = ExamplePacks.copyOf(ExamplePacks.BASELINE, host);
         String guide = "toolguides/orphan.guide.md";
         String prompt = "missions/software-dev/steps/orphan.prompt.md";
         write(pack, guide, "no heading, and no toolguide names it\n");
@@ -314,7 +314,7 @@ class HeldSetAgreementTest {
     void anUnnamedFileIsNeverClassified(@TempDir Path host) throws IOException {
         Path org = ExamplePacks.copyOf(ExamplePacks.ORG, host.resolve("org"));
         write(org, "policy.yaml", "schema_version: 1\npins: []\n");
-        Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host.resolve("built-in"));
+        Path builtIn = ExamplePacks.copyOf(ExamplePacks.BASELINE, host.resolve("built-in"));
         write(builtIn, "toolguides/orphan.guide.md", "# Orphan\n");
         write(builtIn, "missions/software-dev/steps/orphan.prompt.md", "# Orphan\n");
 

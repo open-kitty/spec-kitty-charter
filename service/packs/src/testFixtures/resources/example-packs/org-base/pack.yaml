@@ -1,21 +1,22 @@
-# Authored pack descriptor for the opt-in SPDD/REASONS (org-tier) Charter Pack.
+# Authored pack descriptor for the opt-in SPDD/REASONS Charter Pack.
 # schema_version 2.0 is the descriptor shape of ADR-0095; it includes the ADR-0066 prompt-slot and fragment rules.
 schema_version: "2.0"
 pack_id: 01M6Y9ACNAAD96XPNQS0XWP2FF
 pack_version: 1.0.0
 parent_pack: null
 name: org-base
-pack_level: org
+# A free display label (ADR-0095, DC-3): it orders, refuses and decides nothing, and is answered as written.
+pack_level: Opt-in SPDD practice
 pack_drg: drg/fragment.yaml
-# Replaces built-in's routing catalog `default` and its preset `minimal` with its own copies (ADR-0095: a holder names
+# Replaces baseline's routing catalog `default` and its preset `minimal` with its own copies (ADR-0095: a holder names
 # each copy it replaces).
 overrides:
   - artifact: routing_catalog:default
-    replaces: 01ARWG13C000000000000000FG
+    replaces: 01MAFKF3P1FPM2JN46QW7EB9SE
     version: 1.0.0
   - preset: minimal
-    replaces: 01ARWG13C000000000000000FG
+    replaces: 01MAFKF3P1FPM2JN46QW7EB9SE
     version: 1.0.0
 depends_on:
-  - pack_id: 01ARWG13C000000000000000FG
+  - pack_id: 01MAFKF3P1FPM2JN46QW7EB9SE
     range: ">=1.0,<2"

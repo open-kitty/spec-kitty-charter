@@ -41,7 +41,7 @@ Feature: Journey 03 — a non-engineer makes a plain-language request
   Scenario: A profile is chosen for the request's role
     The client has matched the request to small-change, whose one step asks for the role implementer. Resolving that
     step under the active charter chooses the profile; the person never names one (ADR-0032, ADR-0078 decision 1).
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the pack "requests" with the file "pack.yaml":
       """
       schema_version: "2.0"
@@ -51,7 +51,7 @@ Feature: Journey 03 — a non-engineer makes a plain-language request
       name: requests
       pack_level: org
       depends_on:
-        - pack_id: 01ARWG13C000000000000000FG
+        - pack_id: 01MAFKF3P1FPM2JN46QW7EB9SE
           range: '>=1.0,<2'
       """
     And the pack "requests" with the file "missions/small-change/small-change.mission-type.yaml":
@@ -86,5 +86,5 @@ Feature: Journey 03 — a non-engineer makes a plain-language request
     Then the response status is 200
     And the selection answers exactly:
       """
-      implementer-ivan in built-in as primary
+      implementer-ivan in baseline as primary
       """

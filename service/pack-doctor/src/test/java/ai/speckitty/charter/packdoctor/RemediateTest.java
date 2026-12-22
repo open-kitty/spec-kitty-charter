@@ -99,7 +99,7 @@ class RemediateTest {
     /** The built-in and org example packs under {@code temp/packs/}. */
     private Path packs() {
         Path packs = temp.resolve("packs");
-        ExamplePacks.copyOf(ExamplePacks.BUILT_IN, packs);
+        ExamplePacks.copyOf(ExamplePacks.BASELINE, packs);
         ExamplePacks.copyOf(ExamplePacks.ORG, packs);
         return packs;
     }
@@ -107,7 +107,7 @@ class RemediateTest {
     /** The two packs as {@code --pack} values, the built-in pack first. */
     private static String[] values(Path packs) {
         return new String[] {
-            packs.resolve(ExamplePacks.BUILT_IN).toString(),
+            packs.resolve(ExamplePacks.BASELINE).toString(),
             packs.resolve(ExamplePacks.ORG).toString()
         };
     }
@@ -180,7 +180,7 @@ class RemediateTest {
 
         assertThat(again.exit()).as(again.out() + again.err()).isEqualTo(PackDoctorMain.VALID);
         assertThat(again.out())
-                .startsWith(packs.resolve(ExamplePacks.BUILT_IN) + ": unchanged\n" + packs.resolve(ExamplePacks.ORG)
+                .startsWith(packs.resolve(ExamplePacks.BASELINE) + ": unchanged\n" + packs.resolve(ExamplePacks.ORG)
                         + ": unchanged\n");
         assertThat(treeHash(packs)).isEqualTo(remediated);
     }
@@ -202,7 +202,7 @@ class RemediateTest {
         // A pack directory whose name is no pack id, given with no =<id>, comes first: it is refused by name and
         // the packs after it are still remediated, never a crash that stops the run.
         Path misnamed = packs.resolve("Not_A_Pack_Id");
-        copy(packs.resolve(ExamplePacks.BUILT_IN), misnamed);
+        copy(packs.resolve(ExamplePacks.BASELINE), misnamed);
         SortedMap<String, String> misnamedBefore = treeHash(misnamed);
         String[] given = values(packs);
 
@@ -213,7 +213,7 @@ class RemediateTest {
                 .contains(misnamed + ": refused\n")
                 .contains("  pack_id_invalid at pack: pack directory 'Not_A_Pack_Id' is not a pack id.")
                 .contains("write `" + misnamed + "=<id>`")
-                .contains(packs.resolve(ExamplePacks.BUILT_IN) + ": rewritten\n")
+                .contains(packs.resolve(ExamplePacks.BASELINE) + ": rewritten\n")
                 .contains(org + ": refused\n")
                 .contains("  drg_schema_error at drg/fragment.yaml")
                 .contains("ghost");
@@ -369,7 +369,7 @@ class RemediateTest {
     @Timeout(120)
     void aScoreWhosePlainFormIsPastTheBoundIsUnreadableOnEveryCommand() throws IOException {
         Path packs = packs();
-        Path builtIn = packs.resolve(ExamplePacks.BUILT_IN);
+        Path builtIn = packs.resolve(ExamplePacks.BASELINE);
         Path catalog = builtIn.resolve("routing_catalogs/default.routing-catalog.yaml");
         Files.writeString(
                 catalog,
@@ -441,7 +441,7 @@ class RemediateTest {
     @Timeout(120)
     void aGraphShardWhoseCanonicalFormIsPastTheCapIsOneProblemNamingTheSize() throws IOException {
         Path packs = packs();
-        Path builtIn = packs.resolve(ExamplePacks.BUILT_IN);
+        Path builtIn = packs.resolve(ExamplePacks.BASELINE);
         Path shard = builtIn.resolve("directive.graph.yaml");
         Files.writeString(
                 shard,

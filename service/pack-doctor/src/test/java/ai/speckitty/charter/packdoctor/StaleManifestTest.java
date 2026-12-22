@@ -54,7 +54,7 @@ class StaleManifestTest {
     @EnumSource(Mode.class)
     void aStaleContentHashIsExactlyOneManifestStale(Mode mode) throws IOException {
         Path packs = temp.resolve("root").resolve(ConfigRoot.PACKS);
-        List<String> names = mode.configRoot ? ExamplePacks.names() : List.of(ExamplePacks.BUILT_IN, ExamplePacks.ORG);
+        List<String> names = mode.configRoot ? ExamplePacks.names() : List.of(ExamplePacks.BASELINE, ExamplePacks.ORG);
         names.forEach(name -> ExamplePacks.copyOf(name, packs));
         Path edited = packs.resolve(ExamplePacks.ORG).resolve(EDITED);
         Files.writeString(

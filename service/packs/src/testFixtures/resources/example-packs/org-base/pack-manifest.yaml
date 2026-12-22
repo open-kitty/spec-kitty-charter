@@ -1,6 +1,6 @@
 # The org-base pack's generated manifest (ADR-0042, #110): its constituents and presets, each with its content hash.
 schema_version: '1.0'
-manifest_hash: 383770f39d65bdca3d7853862eb1c94259901a04725112cecbe6c8f83b0e99cc
+manifest_hash: f9e81bc1ba64b9aa1d4eeb276cf9617de0addd253459037584dd016dad33fd4f
 constituents:
 - kind: agent_profile
   id: human-operator
@@ -9,15 +9,15 @@ constituents:
 - kind: agent_profile
   id: qa-defect-triager-dmitri
   path: agent_profiles/qa-defect-triager-dmitri.agent.yaml
-  content_hash: 588ab434a385d8d9db27dc73e4eb8b2c4582f39cb41fe7a0c041697b3e66bf0b
+  content_hash: 734120acabeabbd5943a3ed06daa20e68a8075da498b484b608eef9b88adcb0d
 - kind: agent_profile
   id: reviewer-renata-org
   path: agent_profiles/reviewer-renata-org.agent.yaml
-  content_hash: fc183e7a4c312ebfe237d55c83d43aeba96b8e8dd4a6c442021363d497f2020e
+  content_hash: 175f006003ca836a600ba7ca384b95c270a2c0528cb6ec1af8b255a3e82eeff9
 - kind: agent_profile
   id: reviewer-rita
   path: agent_profiles/reviewer-rita.agent.yaml
-  content_hash: 4b8da2e206f3eabd2fc7e23bb8b66f4c900fcfb26a83c4e317a1d792128bd69b
+  content_hash: fa8617f14fb80748d9f80506a1b9cad767b1c8b6d94fc7f9350b16ca65fba715
 - kind: directive
   id: DIRECTIVE_038
   path: directives/038-structured-prompt-boundary.directive.yaml
@@ -25,7 +25,7 @@ constituents:
 - kind: directive
   id: ORG_RELEASE_GATE
   path: directives/release-gate.directive.yaml
-  content_hash: b323fd8328820333a1d0cb73051ea5f99988dd1d9ac4c7747dcf0ef108eb475a
+  content_hash: 6094ff80987855fb51f7b2d352cfd65ce6aa0931e17a8fc8e9b7ff20fed2b345
 - kind: step_enhancement
   id: spdd-implement
   path: missions/software-dev/enhancements/spdd-implement.step-enhancement.yaml
@@ -57,7 +57,7 @@ constituents:
 - kind: routing_catalog
   id: default
   path: routing_catalogs/default.routing-catalog.yaml
-  content_hash: dc80cdb76b7feb64b8aed500d85cd5aef9f3a37ccd623bb5721fbda2fae89bdd
+  content_hash: 1e3c0c8555d0d8d5c8a179bf1b50a5b5e9b410448c611b24fac83785e86a0a26
 - kind: skill
   id: issue-triage
   path: skills/issue-triage.skill.yaml
@@ -69,7 +69,7 @@ constituents:
 - kind: styleguide
   id: java-conventions-while-implementing
   path: styleguides/java-conventions-while-implementing.styleguide.yaml
-  content_hash: df5fd33dcffefdf8860a3ce66f8345f5013a706aefe2b3cc6b801f15df454b4f
+  content_hash: 8229ef94fd60166c2ce456465ed271f168cc5ff269986712f4091ce00f3485d0
 - kind: styleguide
   id: reasons-canvas-writing
   path: styleguides/reasons-canvas-writing.styleguide.yaml
@@ -85,7 +85,7 @@ constituents:
 presets:
 - id: minimal
   path: presets/minimal.yaml
-  content_hash: b965fdcc250ad3ff3c9efb61916f25abb698d994622ba740a3f66d3113c8ffc5
+  content_hash: ea220dbc28bcaa454abf0bf77bd9b324b7fe9da6e2aaeac60b92e042ce981835
 - id: model-routing
   path: presets/model-routing.yaml
   content_hash: fcf1ad0b61f7e18fc544ba3c3920982dc3d4794098c11863fba2c20893bce4c8

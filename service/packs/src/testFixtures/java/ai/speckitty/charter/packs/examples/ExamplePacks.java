@@ -4,11 +4,11 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * The charter-owned example packs every pack-reading test reads (ADR-0070): {@code built-in}; the org packs
+ * The charter-owned example packs every pack-reading test reads (ADR-0070): {@code baseline}; the org packs
  * {@code org-base} and {@code org-alt} that depend on it, siblings that contest one styleguide; the project pack
- * {@code project} that depends on both and settles that contest as their distribution pack (#358); the org pack
- * {@code org-mandate}, which depends on {@code built-in} and on which no pack depends (ADR-0080, #108); and the org
- * pack {@code tensions}, which depends on {@code built-in} and holds one case of each tension (ADR-0045, #602); and the
+ * {@code project} that depends on both and settles that contest (ADR-0095); the org pack
+ * {@code org-mandate}, which depends on {@code baseline} and on which no pack depends (ADR-0080, #108); and the org
+ * pack {@code tensions}, which depends on {@code baseline} and holds one case of each tension (ADR-0045, #602); and the
  * book project of I-1 §5: the org pack {@code book-facets}, which declares facets only, and the project pack
  * {@code book-project}, which depends on it alone and holds labelled copies of Open-Packs artefacts. They carry only
  * canonical shapes; an invalid shape belongs to an error-handling fixture, never here.
@@ -19,29 +19,29 @@ import java.util.List;
  */
 public final class ExamplePacks {
 
-    /** The built-in example pack. */
-    public static final String BUILT_IN = "built-in";
+    /** The baseline example pack, which every other example pack but the book project's builds on. */
+    public static final String BASELINE = "baseline";
 
-    /** The org example pack; it depends on {@link #BUILT_IN}. */
+    /** The org example pack; it depends on {@link #BASELINE}. */
     public static final String ORG = "org-base";
 
     /**
-     * The second org example pack; it depends on {@link #BUILT_IN} and contests {@code styleguide:reasons-canvas-writing}
+     * The second org example pack; it depends on {@link #BASELINE} and contests {@code styleguide:reasons-canvas-writing}
      * with {@link #ORG}, neither building on the other, a contest {@link #PROJECT} settles (ADR-0095).
      */
     public static final String ORG_ALT = "org-alt";
 
     /**
-     * The tensions example pack; it depends on {@link #BUILT_IN}, holds one case of each tension between two
+     * The tensions example pack; it depends on {@link #BASELINE}, holds one case of each tension between two
      * guidance artifacts and leaves its directives and tactics open (ADR-0045, #602).
      */
     public static final String TENSIONS = "tensions";
 
-    /** The project example pack; it depends on {@link #ORG} and {@link #ORG_ALT}, and is their distribution pack. */
+    /** The project example pack; it depends on {@link #ORG} and {@link #ORG_ALT}, and settles their contest. */
     public static final String PROJECT = "project";
 
     /**
-     * The third org example pack; it depends on {@link #BUILT_IN}, requires its routing catalog by a governing preset,
+     * The third org example pack; it depends on {@link #BASELINE}, requires its routing catalog by a governing preset,
      * and is in no other example pack's closure (operator ruling of 2026-11-18 on #108, ADR-0080).
      */
     public static final String ORG_MANDATE = "org-mandate";
@@ -85,7 +85,7 @@ public final class ExamplePacks {
     /**
      * One example pack's directory.
      *
-     * @param name {@link #BUILT_IN}, {@link #ORG}, {@link #ORG_ALT}, {@link #PROJECT}, {@link #ORG_MANDATE},
+     * @param name {@link #BASELINE}, {@link #ORG}, {@link #ORG_ALT}, {@link #PROJECT}, {@link #ORG_MANDATE},
      *     {@link #TENSIONS}, {@link #BOOK_FACETS} or {@link #BOOK_PROJECT}
      * @return its directory
      */
@@ -100,11 +100,11 @@ public final class ExamplePacks {
      * The eight pack names in the compose's stable order (by configured id, which is the name here; C5, ADR-0095), as
      * the store configures them.
      *
-     * @return {@link #BOOK_FACETS}, {@link #BOOK_PROJECT}, {@link #BUILT_IN}, {@link #ORG_ALT}, {@link #ORG},
+     * @return {@link #BASELINE}, {@link #BOOK_FACETS}, {@link #BOOK_PROJECT}, {@link #ORG_ALT}, {@link #ORG},
      *     {@link #ORG_MANDATE}, {@link #PROJECT}, {@link #TENSIONS}
      */
     public static List<String> names() {
-        return List.of(BOOK_FACETS, BOOK_PROJECT, BUILT_IN, ORG_ALT, ORG, ORG_MANDATE, PROJECT, TENSIONS);
+        return List.of(BASELINE, BOOK_FACETS, BOOK_PROJECT, ORG_ALT, ORG, ORG_MANDATE, PROJECT, TENSIONS);
     }
 
     /**

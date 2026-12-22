@@ -41,8 +41,8 @@ get:
           schema:
             $ref: ../schemas/AssetList.yaml
           examples:
-            built-in:
-              $ref: ../examples/AssetList.built-in.yaml
+            baseline:
+              $ref: ../examples/AssetList.baseline.yaml
     '400':
       $ref: ../../_shared/responses/Problem.yaml
     '401':

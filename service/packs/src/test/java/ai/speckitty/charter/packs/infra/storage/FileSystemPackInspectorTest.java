@@ -56,7 +56,7 @@ class FileSystemPackInspectorTest {
 
     private static final FileSystemPackInspector INSPECTOR = new FileSystemPackInspector();
 
-    /** The files validate mode classifies in the built-in example pack. */
+    /** The files validate mode classifies in the baseline example pack. */
     private static PackRoot root(Path dir) {
         return new PackRoot("qa", dir.toString());
     }
@@ -939,15 +939,15 @@ class FileSystemPackInspectorTest {
     }
 
     /**
-     * Acceptance check 12: validate mode over the built-in example pack (ADR-0070) reports no finding and no exception
+     * Acceptance check 12: validate mode over the baseline example pack (ADR-0070) reports no finding and no exception
      * for its sidecar-less asset payload {@code assets/docs_structural_lint.config.yaml}, which it lists as an asset
      * payload. The listing is held to the listing rule restated from the file layout.
      * The control after it shows the same read reports a finding once a file the pack names is deleted.
      */
     @Test
-    void validateModeOverTheBuiltInExampleFindsNothingAndListsTheConfigPayload() throws IOException {
-        Path builtIn = ExamplePacks.pack(ExamplePacks.BUILT_IN);
-        PackRoot root = new PackRoot("built-in", builtIn.toString());
+    void validateModeOverTheBaselineExampleFindsNothingAndListsTheConfigPayload() throws IOException {
+        Path builtIn = ExamplePacks.pack(ExamplePacks.BASELINE);
+        PackRoot root = new PackRoot("baseline", builtIn.toString());
 
         PackReadout verdict = INSPECTOR.read(root);
 
@@ -968,7 +968,7 @@ class FileSystemPackInspectorTest {
         // with its exclusion class), and every payload or template file whatever its extension (#251): anything under
         // assets/, templates/ or missions/<type>/templates/. Hidden files are excluded there (the table's exclusion for
         // dot-files). An orientation README below the pack root is Markdown the table excludes (#451): it is listed
-        // with its exclusion class, never read. The rule is stated narrowly on purpose: the built-in pack holds no
+        // with its exclusion class, never read. The rule is stated narrowly on purpose: the baseline pack holds no
         // excluded Markdown but READMEs (any other unmodelled .md is the fallback's, pinned by the dedicated tests
         // above and in ExcludedFilesAgreementTest). The classifier is used below only to check each
         // listed file's kind, so a pattern regression cannot drop a file from both sides.
@@ -980,7 +980,7 @@ class FileSystemPackInspectorTest {
                     .toList();
         }
         assertThat(listedByTheRule)
-                .as("files the listing rule admits in the built-in pack")
+                .as("files the listing rule admits in the baseline pack")
                 .isNotEmpty();
         assertThat(verdict.files()).extracting(f -> f.file()).containsExactlyInAnyOrderElementsOf(listedByTheRule);
         assertThat(verdict.files())
@@ -1022,12 +1022,12 @@ class FileSystemPackInspectorTest {
         return underPayloadRoot && !name.equals("README.md") && !name.startsWith(".");
     }
 
-    /** Failing control for the check above: the built-in example with one asset payload deleted is not clean. */
+    /** Failing control for the check above: the baseline example with one asset payload deleted is not clean. */
     @Test
-    void validateModeOverTheBuiltInExampleWithADeletedPayloadFindsIt(@TempDir Path scratch) throws IOException {
-        Path copy = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, scratch);
+    void validateModeOverTheBaselineExampleWithADeletedPayloadFindsIt(@TempDir Path scratch) throws IOException {
+        Path copy = ExamplePacks.copyOf(ExamplePacks.BASELINE, scratch);
         Files.delete(copy.resolve("assets/carrier_lint.py"));
-        PackRoot root = new PackRoot("built-in", copy.toString());
+        PackRoot root = new PackRoot("baseline", copy.toString());
 
         PackReadout verdict = INSPECTOR.read(root);
 
@@ -1886,8 +1886,8 @@ class FileSystemPackInspectorTest {
 
     @Test
     void theCensusHoldsTheManifestsListsBesideTheDerivedOnes(@TempDir Path host) throws IOException {
-        Path dir = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
-        PackRoot root = new PackRoot("built-in", dir.toString());
+        Path dir = ExamplePacks.copyOf(ExamplePacks.BASELINE, host);
+        PackRoot root = new PackRoot("baseline", dir.toString());
 
         TreeCensus.Manifest manifest = INSPECTOR.readTree(root).census().manifest();
 
@@ -1897,7 +1897,7 @@ class FileSystemPackInspectorTest {
         assertThat(manifest.derived())
                 .as("the reader derives the held lists through PackManifestDerivation (T024)")
                 .contains(ManifestMembership.entries(PackManifestDerivation.derivedAt(
-                        new PackIdentifier(ExamplePacks.BUILT_IN), dir, new YamlSerializationStrategy())));
+                        new PackIdentifier(ExamplePacks.BASELINE), dir, new YamlSerializationStrategy())));
         assertThat(ManifestRules.mismatch(
                                 manifest.listed().orElseThrow(),
                                 manifest.derived().orElseThrow())
@@ -2002,12 +2002,12 @@ class FileSystemPackInspectorTest {
     }
 
     private static TreeRead builtIn(Path pack) {
-        return INSPECTOR.readTree(new PackRoot("built-in", pack.toString()));
+        return INSPECTOR.readTree(new PackRoot("baseline", pack.toString()));
     }
 
     @Test
     void theReadCarriesTheWholeAssemblyInputAndTheAggregateIsBuiltFromItAlone(@TempDir Path host) {
-        Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
+        Path pack = ExamplePacks.copyOf(ExamplePacks.BASELINE, host);
 
         PackContents.Assembly.Assembled held = assembled(builtIn(pack));
         Pack built = PackAssembly.build(held);
@@ -2019,15 +2019,15 @@ class FileSystemPackInspectorTest {
                 .containsExactlyElementsOf(held.artifacts().stream()
                         .map(PackContents.Assembly.Placed::artifact)
                         .toList());
-        assertThat(built.id().value()).as("the id the root is read under").isEqualTo("built-in");
-        assertThat(built.descriptor().packId()).isEqualTo("01ARWG13C000000000000000FG");
+        assertThat(built.id().value()).as("the id the root is read under").isEqualTo("baseline");
+        assertThat(built.descriptor().packId()).isEqualTo("01MAFKF3P1FPM2JN46QW7EB9SE");
         assertThat(held.artifacts())
                 .allSatisfy(placed -> assertThat(pack.resolve(placed.file())).exists());
     }
 
     @Test
     void aValueObjectBreachIsAFaultOfTheReadAtItsFile(@TempDir Path host) throws IOException {
-        Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
+        Path pack = ExamplePacks.copyOf(ExamplePacks.BASELINE, host);
         write(pack, "presets/dup.yaml", """
                 schema_version: '1.0'
                 id: dup
@@ -2047,7 +2047,7 @@ class FileSystemPackInspectorTest {
 
     @Test
     void aReferenceThatDoesNotCloseIsAFaultOfTheReadAtItsFile(@TempDir Path host) throws IOException {
-        Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
+        Path pack = ExamplePacks.copyOf(ExamplePacks.BASELINE, host);
         Files.delete(pack.resolve("missions/software-dev/templates/research-template.md"));
 
         assertThat(assembled(builtIn(pack)).violations())
@@ -2058,7 +2058,7 @@ class FileSystemPackInspectorTest {
 
     @Test
     void aMissingDescriptorIsTheReadsRefusalAtTheDescriptor(@TempDir Path host) throws IOException {
-        Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
+        Path pack = ExamplePacks.copyOf(ExamplePacks.BASELINE, host);
         Files.delete(pack.resolve("pack.yaml"));
 
         assertThat(builtIn(pack).contents().assembly())
@@ -2071,7 +2071,7 @@ class FileSystemPackInspectorTest {
 
     @Test
     void anUnreadableNamedPolicyFileIsAFaultOfTheReadAfterTheAssemblys(@TempDir Path host) throws IOException {
-        Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
+        Path pack = ExamplePacks.copyOf(ExamplePacks.BASELINE, host);
         write(pack, "policy.yaml", "schema_version: 1\npins: []\n");
 
         PackContents.Assembly.Assembled held = assembled(builtIn(pack));
@@ -2088,7 +2088,7 @@ class FileSystemPackInspectorTest {
 
     @Test
     void anUnreadableGraphIsAFaultOfTheReadAndTheFactsAreNotBuilt(@TempDir Path host) throws IOException {
-        Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
+        Path pack = ExamplePacks.copyOf(ExamplePacks.BASELINE, host);
         write(pack, "broken.graph.yaml", "nodes: [\n");
 
         PackContents.Assembly.Assembled held = assembled(builtIn(pack));

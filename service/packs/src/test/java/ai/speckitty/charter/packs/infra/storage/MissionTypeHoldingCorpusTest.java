@@ -33,14 +33,14 @@ import org.junit.jupiter.api.Test;
 @DisplayName("The example software-dev is served byte for byte (#99)")
 class MissionTypeHoldingCorpusTest {
 
-    private static final PackIdentifier BUILT_IN = new PackIdentifier("built-in");
+    private static final PackIdentifier BASELINE = new PackIdentifier("baseline");
     private static final String TYPE = "software-dev";
 
-    private static MissionTypeHoldingRead readsOverTheBuiltInPackAlone() {
-        // The built-in pack alone: the other packs of the example pack have no pack.yaml, which the first digest
+    private static MissionTypeHoldingRead readsOverTheBaselinePackAlone() {
+        // The baseline pack alone: the other packs of the example pack have no pack.yaml, which the first digest
         // refuses.
         List<PackLocation> locations = List.of(
-                new PackLocation("built-in", ExamplePacks.packsDirectory().resolve("built-in")));
+                new PackLocation("baseline", ExamplePacks.packsDirectory().resolve("baseline")));
         DomainRepositoryService store = new DomainRepositoryService(() -> locations, new YamlSerializationStrategy());
         return new MissionTypeHoldingRead(
                 store,
@@ -53,11 +53,11 @@ class MissionTypeHoldingCorpusTest {
     @Test
     @DisplayName("every step's prompt and guidelines are the stored files, byte for byte")
     void everyStepOfSoftwareDevIsServedByteForByte() throws IOException {
-        MissionTypeHoldingRead reads = readsOverTheBuiltInPackAlone();
-        Path mission = ExamplePacks.packsDirectory().resolve("built-in/missions/" + TYPE);
+        MissionTypeHoldingRead reads = readsOverTheBaselinePackAlone();
+        Path mission = ExamplePacks.packsDirectory().resolve("baseline/missions/" + TYPE);
         Path steps = mission.resolve("steps");
 
-        MissionTypeHoldingRead.Holding holding = reads.holding(BUILT_IN, TYPE);
+        MissionTypeHoldingRead.Holding holding = reads.holding(BASELINE, TYPE);
 
         MissionType type = (MissionType) holding.missionType();
         List<MissionStep> all = new ArrayList<>(type.steps());

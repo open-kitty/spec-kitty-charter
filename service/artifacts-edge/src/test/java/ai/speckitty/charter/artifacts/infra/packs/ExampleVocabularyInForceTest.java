@@ -47,7 +47,7 @@ class ExampleVocabularyInForceTest {
     private static final String FINGERPRINT = "sha256:" + "a".repeat(64);
     private static final String TAG = "sha256:" + "e".repeat(64);
     private static final int TERMS = 141;
-    private static final PackIdentifier BUILT_IN = new PackIdentifier(ExamplePacks.BUILT_IN);
+    private static final PackIdentifier BUILT_IN = new PackIdentifier(ExamplePacks.BASELINE);
     private static final Held KITTY = new Held("spec-kitty-core", BUILT_IN, "locked");
 
     /** The packs slice's read over the real store of the three example packs, counted. */

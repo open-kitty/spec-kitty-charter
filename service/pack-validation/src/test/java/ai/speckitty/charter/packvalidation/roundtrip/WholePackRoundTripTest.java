@@ -65,7 +65,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 @Tag("whole-pack")
 class WholePackRoundTripTest {
 
-    private static final String BUILT_IN = ExamplePacks.BUILT_IN;
+    private static final String BUILT_IN = ExamplePacks.BASELINE;
     private static final PackIdentifier BUILT_IN_ID = new PackIdentifier(BUILT_IN);
     private static final String ORG_FRAGMENT = "drg-fragment";
     private static final String FRAGMENT = "drg/fragment.yaml";

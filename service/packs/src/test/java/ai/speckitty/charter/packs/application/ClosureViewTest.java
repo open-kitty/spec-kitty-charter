@@ -735,10 +735,10 @@ class ClosureViewTest {
 
         EffectivePromptQuery.EffectivePrompt prompt = view.effectivePrompt("software-dev", "plan", states);
 
-        assertThat(prompt.promptPackId()).contains(new PackIdentifier(ExamplePacks.BUILT_IN));
+        assertThat(prompt.promptPackId()).contains(new PackIdentifier(ExamplePacks.BASELINE));
         assertThat(prompt.prompt().bytes())
                 .as("the stored companion, byte for byte")
-                .isEqualTo(Files.readAllBytes(ExamplePacks.pack(ExamplePacks.BUILT_IN)
+                .isEqualTo(Files.readAllBytes(ExamplePacks.pack(ExamplePacks.BASELINE)
                         .resolve("missions/software-dev/steps/plan.prompt.md")));
         assertThat(prompt.slots()).singleElement().satisfies(slot -> {
             assertThat(slot.slot()).isEqualTo(new SlotId("spdd:reasons-block"));
@@ -748,7 +748,7 @@ class ClosureViewTest {
                             EffectivePromptQuery.Fragment::packName,
                             EffectivePromptQuery.Fragment::enhancement)
                     .containsExactly(
-                            org.assertj.core.groups.Tuple.tuple(ExamplePacks.BUILT_IN, "built-in", "plan-risk-notes"),
+                            org.assertj.core.groups.Tuple.tuple(ExamplePacks.BASELINE, "baseline", "plan-risk-notes"),
                             org.assertj.core.groups.Tuple.tuple(ExamplePacks.ORG, "org-base", "spdd-plan"));
             assertThat(slot.fragments().get(0).text()).contains("### Risk Notes - Plan");
             assertThat(slot.fragments().get(1).text()).contains("### REASONS Guidance - Plan");

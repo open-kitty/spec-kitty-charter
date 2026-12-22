@@ -1,0 +1,9 @@
+# Example baseline pack (ADR-0070): every artifact kind, a locked generic fallback (ADR-0068). Every other example pack
+# but the book project's builds on it. It carries no pack_level label: the label is a free display label (ADR-0095).
+schema_version: "2.0"
+pack_id: 01MAFKF3P1FPM2JN46QW7EB9SE
+pack_version: 1.0.0
+parent_pack: null
+name: baseline
+mutability_policy: policy.yaml
+fallback_profile: generic-agent

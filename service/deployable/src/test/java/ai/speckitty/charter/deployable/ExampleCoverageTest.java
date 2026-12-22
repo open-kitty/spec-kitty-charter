@@ -68,7 +68,7 @@ import tools.jackson.databind.json.JsonMapper;
  * outline stands for every value of that column in its examples. The declaration pins of {@code errors.feature}
  * ({@code the contract declares the refusal code}) and its list of raised codes produce nothing and do not count.
  *
- * <p>Two request-level codes have no scenario, and this class produces them by registering a copy of the built-in
+ * <p>Two request-level codes have no scenario, and this class produces them by registering a copy of the baseline
  * example pack: {@code pack_storage_full} against the service's own {@link FreeSpaceCheck} over a volume that reports
  * 1 MiB free, and {@code registration_timed_out} with the job held at the service's job gate while the registration
  * clock passes {@link RegistrationJobs#DEADLINE}. Both seams are beans the service declares for tests to replace.
@@ -174,7 +174,7 @@ class ExampleCoverageTest {
         assertThat(producedCodes(List.of(feature))).containsExactly("closure_code", "outline_code", "plain_code");
     }
 
-    /** Registers the built-in example pack while the volume reports 1 MiB free; returns the refusal's code. */
+    /** Registers the baseline example pack while the volume reports 1 MiB free; returns the refusal's code. */
     private String storageFullCode(Path scratch) throws Exception {
         USABLE.set(MIB);
         try {
@@ -234,7 +234,7 @@ class ExampleCoverageTest {
     }
 
     private HttpResponse<String> put(byte[] archive) throws Exception {
-        return send(to("/packs/" + ExamplePacks.BUILT_IN)
+        return send(to("/packs/" + ExamplePacks.BASELINE)
                 .header("Authorization", "Bearer " + TOKEN)
                 .header("Content-Type", "application/zip")
                 .PUT(HttpRequest.BodyPublishers.ofByteArray(archive)));
@@ -250,9 +250,9 @@ class ExampleCoverageTest {
         return HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/v1" + path));
     }
 
-    /** A zip of a fresh copy of the built-in example pack, its files at the archive root. */
+    /** A zip of a fresh copy of the baseline example pack, its files at the archive root. */
     private static byte[] archive(Path target) throws IOException {
-        Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, target);
+        Path pack = ExamplePacks.copyOf(ExamplePacks.BASELINE, target);
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (ZipOutputStream zip = new ZipOutputStream(bytes);
                 Stream<Path> walk = Files.walk(pack)) {

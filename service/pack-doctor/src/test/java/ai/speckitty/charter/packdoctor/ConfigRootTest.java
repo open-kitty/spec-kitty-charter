@@ -50,7 +50,7 @@ class ConfigRootTest {
 
     @Test
     void aLinkToAPackDirectoryIsAPack() throws IOException {
-        Path elsewhere = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, temp.resolve("elsewhere"));
+        Path elsewhere = ExamplePacks.copyOf(ExamplePacks.BASELINE, temp.resolve("elsewhere"));
         link(packs().resolve("linked"), elsewhere);
 
         assertThat(ConfigRoot.packs(temp).packs()).extracting(PackRoot::name).containsExactly("linked");

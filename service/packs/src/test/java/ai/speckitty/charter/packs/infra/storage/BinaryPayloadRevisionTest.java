@@ -32,7 +32,7 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class BinaryPayloadRevisionTest {
 
-    private static final PackIdentifier PACK = new PackIdentifier(ExamplePacks.BUILT_IN);
+    private static final PackIdentifier PACK = new PackIdentifier(ExamplePacks.BASELINE);
     private static final String LOGO = "logo.png";
 
     @Test
@@ -96,7 +96,7 @@ class BinaryPayloadRevisionTest {
 
     /** Copies the built-in example pack, the pack with a binary payload; it depends on no other pack. */
     private static Path copyOfBuiltInExample(Path host) {
-        return ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
+        return ExamplePacks.copyOf(ExamplePacks.BASELINE, host);
     }
 
     private static boolean isUtf8(byte[] bytes) {

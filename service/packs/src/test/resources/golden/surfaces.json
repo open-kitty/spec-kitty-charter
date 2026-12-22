@@ -1,4 +1,15 @@
 {
+  "example-packs/baseline" : {
+    "registration" : {
+      "accepted" : {
+        "diagnostics" : [ {
+          "code" : "file_not_held",
+          "detail" : "missions/software-dev/templates/README.md: not held (Orientation notes beside the mission templates they describe. Not pack content and not templates.)"
+        } ]
+      }
+    },
+    "composeRead" : "readable"
+  },
   "example-packs/book-facets" : {
     "registration" : {
       "accepted" : {
@@ -11,17 +22,6 @@
     "registration" : {
       "accepted" : {
         "diagnostics" : [ ]
-      }
-    },
-    "composeRead" : "readable"
-  },
-  "example-packs/built-in" : {
-    "registration" : {
-      "accepted" : {
-        "diagnostics" : [ {
-          "code" : "file_not_held",
-          "detail" : "missions/software-dev/templates/README.md: not held (Orientation notes beside the mission templates they describe. Not pack content and not templates.)"
-        } ]
       }
     },
     "composeRead" : "readable"

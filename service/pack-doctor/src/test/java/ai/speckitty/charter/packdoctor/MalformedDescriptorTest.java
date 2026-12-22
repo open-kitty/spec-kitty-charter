@@ -61,8 +61,8 @@ class MalformedDescriptorTest {
                                 "dependency_range_invalid"),
                         new Plant(
                                 "requires_core",
-                                "pack_level: org",
-                                "pack_level: org\nrequires_core: \"not-a-range\"",
+                                "pack_level: Opt-in SPDD practice",
+                                "pack_level: Opt-in SPDD practice\nrequires_core: \"not-a-range\"",
                                 "requires_core_invalid"))
                 .flatMap(plant -> Stream.of(Mode.values()).map(mode -> Arguments.of(plant, mode)));
     }
@@ -70,7 +70,11 @@ class MalformedDescriptorTest {
     /** The schema fields: the loader already refused them, and the mode does not change that, so one run each. */
     static Stream<Arguments> schemaPlants() {
         return Stream.of(
-                        new Plant("pack_level", "pack_level: org", "pack_level: \"\"", "pack_unreadable"),
+                        new Plant(
+                                "pack_level",
+                                "pack_level: Opt-in SPDD practice",
+                                "pack_level: \"\"",
+                                "pack_unreadable"),
                         new Plant(
                                 "pack_id",
                                 "pack_id: 01M6Y9ACNAAD96XPNQS0XWP2FF",
@@ -78,7 +82,7 @@ class MalformedDescriptorTest {
                                 "pack_unreadable"),
                         new Plant(
                                 "depends_on pack_id",
-                                "- pack_id: 01ARWG13C000000000000000FG",
+                                "- pack_id: 01MAFKF3P1FPM2JN46QW7EB9SE",
                                 "- pack_id: nope",
                                 "pack_unreadable"),
                         new Plant(
@@ -89,8 +93,8 @@ class MalformedDescriptorTest {
                         new Plant("name", "name: org-base", "name: Org Base!", "pack_unreadable"),
                         new Plant(
                                 "undeclared key",
-                                "pack_level: org",
-                                "pack_level: org\nflavour: mint",
+                                "pack_level: Opt-in SPDD practice",
+                                "pack_level: Opt-in SPDD practice\nflavour: mint",
                                 "pack_unreadable"))
                 .map(plant -> Arguments.of(plant, Mode.PACKS));
     }
@@ -107,7 +111,7 @@ class MalformedDescriptorTest {
     void aMalformedDescriptorFieldFailsThePackWithItsCode(Plant plant, Mode mode) throws IOException {
         boolean configRoot = mode != Mode.PACKS;
         Path packs = temp.resolve("root").resolve(ConfigRoot.PACKS);
-        List<String> names = configRoot ? ExamplePacks.names() : List.of(ExamplePacks.BUILT_IN, ExamplePacks.ORG);
+        List<String> names = configRoot ? ExamplePacks.names() : List.of(ExamplePacks.BASELINE, ExamplePacks.ORG);
         names.forEach(name -> ExamplePacks.copyOf(name, packs));
         Path descriptor = packs.resolve(ExamplePacks.ORG).resolve(PACK_YAML);
         String text = Files.readString(descriptor);
@@ -167,7 +171,7 @@ class MalformedDescriptorTest {
     @MethodSource("unreadableDescriptors")
     void aPackGivenItsIdIsNamedByItsIdInTheSkipReasonToo(String text) throws IOException {
         Path packs = temp.resolve("packs");
-        ExamplePacks.copyOf(ExamplePacks.BUILT_IN, packs);
+        ExamplePacks.copyOf(ExamplePacks.BASELINE, packs);
         Path renamed = Files.move(ExamplePacks.copyOf(ExamplePacks.ORG, temp.resolve("copied")), packs.resolve("x"));
         if (text.isEmpty()) {
             Files.delete(renamed.resolve(PACK_YAML));
@@ -177,7 +181,7 @@ class MalformedDescriptorTest {
 
         Run run = run(
                 "--pack",
-                packs.resolve(ExamplePacks.BUILT_IN).toString(),
+                packs.resolve(ExamplePacks.BASELINE).toString(),
                 "--pack",
                 renamed.toString() + "=" + ExamplePacks.ORG);
 

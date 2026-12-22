@@ -1,5 +1,5 @@
-# ADR-0088 over charter's built-in example pack (ADR-0070): the consultation context in the representative work of
-# Operation Open Door, on a realistic graph. The built-in pack scopes most of its directives to software-dev steps and
+# ADR-0088 over charter's baseline example pack (ADR-0070): the consultation context in the representative work of
+# Operation Open Door, on a realistic graph. The baseline pack scopes most of its directives to software-dev steps and
 # three (DIRECTIVE_032, DIRECTIVE_041, DIRECTIVE_051) to nothing; its default preset requires the paradigm atomic-design,
 # the tactic adversarial-qa-handoff and the styleguide boring-code-review, which nothing scopes. java-jenny specializes
 # implementer-ivan, requires DIRECTIVE_010, DIRECTIVE_003, the java-conventions styleguide and the procedure
@@ -10,16 +10,16 @@
 #   and ` suggestion` after a suggested item.
 
 @contract @activations
-Feature: The consultation context over the built-in example pack: ordinary work, a defect, a review and a work package
+Feature: The consultation context over the baseline example pack: ordinary work, a defect, a review and a work package
   Each actor states what it knows. What applies is listed with the part that reached it; what is in force for other
   work is counted and named on request; what is required and not adopted is named; nothing unspecified, unadopted or
   unavailable is passed off as binding.
 
   Background:
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the activation "act" holds:
       """
-      {"schemaVersion": 2, "packs": [{"packId": "built-in"}],
+      {"schemaVersion": 2, "packs": [{"packId": "baseline"}],
        "selected": {
          "mission_type": ["software-dev"],
          "agent_profile": ["implementer-ivan", "java-jenny", "reviewer-renata"],

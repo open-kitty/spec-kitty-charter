@@ -35,10 +35,10 @@ Feature: The profile that fills a role is selected under an activation
     conditions, so he is applicable. java-jenny and python-pedro specialize him, each confined to a language, so with no
     language stated each is undetermined, and an applicable profile is preferred to an undetermined one. Both are
     listed as considered and outranked.
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the activation "b" holds:
       """
-      {"schemaVersion": 2, "packs": [{"packId": "built-in"}], "selected": {"agent_profile": ["implementer-ivan", "java-jenny", "python-pedro", "reviewer-renata"]}}
+      {"schemaVersion": 2, "packs": [{"packId": "baseline"}], "selected": {"agent_profile": ["implementer-ivan", "java-jenny", "python-pedro", "reviewer-renata"]}}
       """
     When I GET "/activations/b/roles/implementer/profile-selection"
     Then the response status is 200
@@ -48,13 +48,13 @@ Feature: The profile that fills a role is selected under an activation
         "role": "implementer",
         "environment": [],
         "candidates": [
-          {"id": "implementer-ivan", "pack": "built-in", "fit": "primary",
+          {"id": "implementer-ivan", "pack": "baseline", "fit": "primary",
            "_links": {"effective-artifact": {"href": "/api/v1/activations/b/artifacts/agent_profile/implementer-ivan"}}}
         ],
         "considered": [
-          {"id": "implementer-ivan", "pack": "built-in", "outcome": "applicable", "selection": "picked"},
-          {"id": "java-jenny", "pack": "built-in", "outcome": "undetermined", "selection": "outranked"},
-          {"id": "python-pedro", "pack": "built-in", "outcome": "undetermined", "selection": "outranked"}
+          {"id": "implementer-ivan", "pack": "baseline", "outcome": "applicable", "selection": "picked"},
+          {"id": "java-jenny", "pack": "baseline", "outcome": "undetermined", "selection": "outranked"},
+          {"id": "python-pedro", "pack": "baseline", "outcome": "undetermined", "selection": "outranked"}
         ],
         "tie": false,
         "_links": {"self": {"href": "/api/v1/activations/b/roles/implementer/profile-selection"}}
@@ -68,22 +68,22 @@ Feature: The profile that fills a role is selected under an activation
     conditions hold, as implementer-ivan's do (he writes none), and she is one specializes_from hop deeper than him;
     python-pedro is confined to python, so he is inapplicable and never selected. With the activity left unstated,
     her activity condition is open, so she is undetermined and implementer-ivan, applicable, is selected.
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the activation "b" holds:
       """
-      {"schemaVersion": 2, "packs": [{"packId": "built-in"}], "selected": {"agent_profile": ["implementer-ivan", "java-jenny", "python-pedro", "reviewer-renata"]}}
+      {"schemaVersion": 2, "packs": [{"packId": "baseline"}], "selected": {"agent_profile": ["implementer-ivan", "java-jenny", "python-pedro", "reviewer-renata"]}}
       """
     When I GET "/activations/b/roles/implementer/profile-selection?env=activity:implementation&env=language:java"
     Then the response status is 200
     And the selection answers exactly:
       """
-      java-jenny in built-in as primary
+      java-jenny in baseline as primary
       """
     And the field at "/tie" is false
     And the field at "/candidates/0/applicability/outcome" is "applicable"
-    And the field at "/environment/0/facet" is "built-in::activity"
+    And the field at "/environment/0/facet" is "baseline::activity"
     And the field at "/environment/0/origin" is "request"
-    And the field at "/environment/1/facet" is "built-in::language"
+    And the field at "/environment/1/facet" is "baseline::language"
     And the field at "/considered/2/id" is "python-pedro"
     And the field at "/considered/2/outcome" is "inapplicable"
     And the field at "/considered/2/selection" is "inapplicable"
@@ -92,7 +92,7 @@ Feature: The profile that fills a role is selected under an activation
     Then the response status is 200
     And the selection answers exactly:
       """
-      implementer-ivan in built-in as primary
+      implementer-ivan in baseline as primary
       """
     And the field at "/considered/1/id" is "java-jenny"
     And the field at "/considered/1/outcome" is "undetermined"
@@ -101,16 +101,16 @@ Feature: The profile that fills a role is selected under an activation
     I-1 A2: java-jenny and python-pedro are each confined to another language, so for shell both are inapplicable and
     shown as such; implementer-ivan writes no conditions and is applicable. A language the closure does not declare is
     refused as the effective reads refuse it.
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the activation "b" holds:
       """
-      {"schemaVersion": 2, "packs": [{"packId": "built-in"}], "selected": {"agent_profile": ["implementer-ivan", "java-jenny", "python-pedro", "reviewer-renata"]}}
+      {"schemaVersion": 2, "packs": [{"packId": "baseline"}], "selected": {"agent_profile": ["implementer-ivan", "java-jenny", "python-pedro", "reviewer-renata"]}}
       """
     When I GET "/activations/b/roles/implementer/profile-selection?env=language:shell"
     Then the response status is 200
     And the selection answers exactly:
       """
-      implementer-ivan in built-in as primary
+      implementer-ivan in baseline as primary
       """
     And the field at "/considered/1/selection" is "inapplicable"
     And the field at "/considered/2/selection" is "inapplicable"
@@ -119,28 +119,28 @@ Feature: The profile that fills a role is selected under an activation
     And the problem code is "validation_failed"
 
   Scenario: Built-in - facilitator, a role no profile fills, is the fallback generic-agent
-    US1.4, ADR-0068: no profile in force takes facilitator, so the fallback in force answers, marked fallback. built-in
+    US1.4, ADR-0068: no profile in force takes facilitator, so the fallback in force answers, marked fallback. baseline
     locks generic-agent, so the activation puts it in force without selecting it.
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the activation "b" holds:
       """
-      {"schemaVersion": 2, "packs": [{"packId": "built-in"}], "selected": {"agent_profile": ["implementer-ivan", "java-jenny", "python-pedro", "reviewer-renata"]}}
+      {"schemaVersion": 2, "packs": [{"packId": "baseline"}], "selected": {"agent_profile": ["implementer-ivan", "java-jenny", "python-pedro", "reviewer-renata"]}}
       """
     When I GET "/activations/b/roles/facilitator/profile-selection"
     Then the response status is 200
     And the selection answers exactly:
       """
-      generic-agent in built-in as fallback
+      generic-agent in baseline as fallback
       """
     And the field at "/tie" is false
 
   Scenario: Built-in - operator with no human-performed profile is no_profile_matched, never the fallback
     US1.5, US3.2, ruling D4: the role operator is served only by a human-performed profile, and it never falls back, so
     the fallback in force is not answered. The same activation answers facilitator with the fallback (the control).
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the activation "b" holds:
       """
-      {"schemaVersion": 2, "packs": [{"packId": "built-in"}], "selected": {"agent_profile": ["implementer-ivan", "java-jenny", "python-pedro", "reviewer-renata"]}}
+      {"schemaVersion": 2, "packs": [{"packId": "baseline"}], "selected": {"agent_profile": ["implementer-ivan", "java-jenny", "python-pedro", "reviewer-renata"]}}
       """
     When I GET "/activations/b/roles/operator/profile-selection"
     Then the response status is 404
@@ -151,9 +151,9 @@ Feature: The profile that fills a role is selected under an activation
 
   Scenario: Org-base - reviewer is the tie of reviewer-renata and reviewer-rita; the enhancer reviewer-renata-org is no candidate
     US1.3, SC-001: both are roots that take reviewer as their primary role at the default routing-priority, so both are
-    answered, built-in's first (closure position, then id), and the answer is marked a tie. reviewer-renata-org takes
+    answered, baseline's first (closure position, then id), and the answer is marked a tie. reviewer-renata-org takes
     reviewer too and is in force, but it enhances reviewer-renata, so it is never a candidate.
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the example pack "org-base" of the charter
     And the activation "o" holds:
       """
@@ -167,13 +167,13 @@ Feature: The profile that fills a role is selected under an activation
         "role": "reviewer",
         "environment": [],
         "candidates": [
-          {"id": "reviewer-renata", "pack": "built-in", "fit": "primary",
+          {"id": "reviewer-renata", "pack": "baseline", "fit": "primary",
            "_links": {"effective-artifact": {"href": "/api/v1/activations/o/artifacts/agent_profile/reviewer-renata"}}},
           {"id": "reviewer-rita", "pack": "org-base", "fit": "primary",
            "_links": {"effective-artifact": {"href": "/api/v1/activations/o/artifacts/agent_profile/reviewer-rita"}}}
         ],
         "considered": [
-          {"id": "reviewer-renata", "pack": "built-in", "outcome": "applicable", "selection": "picked"},
+          {"id": "reviewer-renata", "pack": "baseline", "outcome": "applicable", "selection": "picked"},
           {"id": "reviewer-rita", "pack": "org-base", "outcome": "applicable", "selection": "picked"}
         ],
         "tie": true,
@@ -184,7 +184,7 @@ Feature: The profile that fills a role is selected under an activation
 
   Scenario: Org-base - operator is human-operator, a human-performed primary fit
     US3.1, ruling D4: human-operator is performer human and takes operator, the one role a human serves unpinned.
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the example pack "org-base" of the charter
     And the activation "o" holds:
       """
@@ -201,7 +201,7 @@ Feature: The profile that fills a role is selected under an activation
   Scenario: Project - reviewer is reviewer-renata, by the project's pin; project-reviewer and reviewer-rita are no candidates
     US2.1, ruling D3: project pins reviewer to reviewer-renata in its policy.yaml, so only she and her specializations
     remain; project-reviewer and reviewer-rita take reviewer as their primary role too, and the org-base tie is gone.
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the example pack "org-base" of the charter
     And the example pack "org-alt" of the charter
     And the example pack "project" of the charter
@@ -213,14 +213,14 @@ Feature: The profile that fills a role is selected under an activation
     Then the response status is 200
     And the selection answers exactly:
       """
-      reviewer-renata in built-in as primary
+      reviewer-renata in baseline as primary
       """
     And the field at "/tie" is false
 
   Scenario: Project - implementer is implementer-ivan: project-reviewer's alt fit loses to a primary fit
     US1.1, ADR-0069 decision 4: project-reviewer lists implementer among its alt-roles, and an alt fit never outranks a
     primary one.
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the example pack "org-base" of the charter
     And the example pack "org-alt" of the charter
     And the example pack "project" of the charter
@@ -232,13 +232,13 @@ Feature: The profile that fills a role is selected under an activation
     Then the response status is 200
     And the selection answers exactly:
       """
-      implementer-ivan in built-in as primary
+      implementer-ivan in baseline as primary
       """
 
   Scenario: Project - with every primary implementer out of force, project-reviewer's alt fit answers, not the fallback
     US1.7 (squad M1): the activation selects project-reviewer alone, so the alt fit is the best tier left and it is
     answered marked alt; the fallback answers only when no candidate is left.
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the example pack "org-base" of the charter
     And the example pack "org-alt" of the charter
     And the example pack "project" of the charter
@@ -257,10 +257,10 @@ Feature: The profile that fills a role is selected under an activation
     The first answer, 200, is the positive control. The same request with its own ETag is a 304 without a body; the tag
     names the role and the resolved env, so another role and another stated language each answer 200 under another
     tag.
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the activation "b" holds:
       """
-      {"schemaVersion": 2, "packs": [{"packId": "built-in"}], "selected": {"agent_profile": ["implementer-ivan", "java-jenny", "python-pedro", "reviewer-renata"]}}
+      {"schemaVersion": 2, "packs": [{"packId": "baseline"}], "selected": {"agent_profile": ["implementer-ivan", "java-jenny", "python-pedro", "reviewer-renata"]}}
       """
     When I GET "/activations/b/roles/implementer/profile-selection"
     Then the response status is 200
@@ -279,10 +279,10 @@ Feature: The profile that fills a role is selected under an activation
   Scenario: The reserved role generic is a 400 without a code; an unknown activation is activation_not_found before any 304
     generic marks a fallback profile and fits no role (ADR-0068), so the path pattern refuses it. An unknown activation
     is judged first, also against If-None-Match: *, which matches any tag.
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the activation "b" holds:
       """
-      {"schemaVersion": 2, "packs": [{"packId": "built-in"}], "selected": {"agent_profile": ["implementer-ivan"]}}
+      {"schemaVersion": 2, "packs": [{"packId": "baseline"}], "selected": {"agent_profile": ["implementer-ivan"]}}
       """
     When I GET "/activations/b/roles/generic/profile-selection"
     Then the response status is 400
@@ -307,7 +307,7 @@ Feature: The profile that fills a role is selected under an activation
     pin too. The fallback is answered with its own mark: fallback-java applies to Java work, is
     undetermined with no language stated, and for Python work it is inapplicable, so it is never answered and the read
     is no_profile_matched.
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the pack "java-team" with the file "pack.yaml":
       """
       schema_version: "2.0"
@@ -319,7 +319,7 @@ Feature: The profile that fills a role is selected under an activation
       mutability_policy: policy.yaml
       fallback_profile: fallback-java
       depends_on:
-        - pack_id: 01ARWG13C000000000000000FG
+        - pack_id: 01MAFKF3P1FPM2JN46QW7EB9SE
           range: '>=1.0,<2'
       """
     And the pack "java-team" with the file "policy.yaml":
@@ -337,9 +337,9 @@ Feature: The profile that fills a role is selected under an activation
       specialization:
         primary-focus: Review of Java
       applicability:
-        - facet: built-in::language
+        - facet: baseline::language
           any_of: [java]
-        - facet: built-in::activity
+        - facet: baseline::activity
           none_of: [analysis]
       """
     And the pack "java-team" with the file "agent_profiles/fallback-java.agent.yaml":
@@ -351,7 +351,7 @@ Feature: The profile that fills a role is selected under an activation
       specialization:
         primary-focus: Any Java work
       applicability:
-        - facet: built-in::language
+        - facet: baseline::language
           any_of: [java]
       """
     And the activation "j" holds:
@@ -364,7 +364,7 @@ Feature: The profile that fills a role is selected under an activation
     And the field at "/pin/id" is "java-reviewer"
     And the field at "/pin/pack" is "java-team"
     And the field at "/pin/applicability/outcome" is "inapplicable"
-    And the field at "/pin/applicability/failed/0/facet" is "built-in::language"
+    And the field at "/pin/applicability/failed/0/facet" is "baseline::language"
     And the field at "/pin/_links/effective-artifact/href" is "/api/v1/activations/j/artifacts/agent_profile/java-reviewer"
     And the field at "/considered" holds exactly 1 item
     And the field at "/considered/0/id" is "java-reviewer"
@@ -374,7 +374,7 @@ Feature: The profile that fills a role is selected under an activation
     And the field at "/candidates" holds exactly 0 items
     And the field at "/pin/id" is "java-reviewer"
     And the field at "/pin/applicability/outcome" is "inapplicable"
-    And the field at "/pin/applicability/failed/0/facet" is "built-in::activity"
+    And the field at "/pin/applicability/failed/0/facet" is "baseline::activity"
     And the field at "/considered/0/selection" is "inapplicable"
     When I GET "/activations/j/roles/facilitator/profile-selection?env=activity:analysis&env=language:java"
     Then the response status is 200
@@ -409,12 +409,12 @@ Feature: The profile that fills a role is selected under an activation
 
   Scenario: A candidate a conditional overrider replaces is inapplicable where the overrider applies, naming it
     I-1 A2 with L22: selection marks each candidate as the effective reads mark it. ivan-while-implementing overrides
-    built-in's implementer-ivan and applies only while implementing, so implementer-ivan stays in force,
+    baseline's implementer-ivan and applies only while implementing, so implementer-ivan stays in force,
     conditionally_overridden. While implementing, implementer-ivan is inapplicable with replacedBy, and the overrider is
     answered, for the role and for the software-dev step implement, which names it; during analysis the overrider is
     inapplicable and implementer-ivan, unmarked, is answered; with the activity unstated, both are undetermined and tie,
     implementer-ivan naming the overrider that may replace it.
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the pack "impl-team" with the file "pack.yaml":
       """
       schema_version: "2.0"
@@ -425,7 +425,7 @@ Feature: The profile that fills a role is selected under an activation
       pack_level: org
       pack_drg: drg/fragment.yaml
       depends_on:
-        - pack_id: 01ARWG13C000000000000000FG
+        - pack_id: 01MAFKF3P1FPM2JN46QW7EB9SE
           range: '>=1.0,<2'
       """
     And the pack "impl-team" with the file "drg/fragment.yaml":
@@ -433,7 +433,7 @@ Feature: The profile that fills a role is selected under an activation
       nodes: []
       edges:
       - source: agent_profile:ivan-while-implementing
-        target: built-in::agent_profile:implementer-ivan
+        target: baseline::agent_profile:implementer-ivan
         relation: overrides
       """
     And the pack "impl-team" with the file "agent_profiles/ivan-while-implementing.agent.yaml":
@@ -445,7 +445,7 @@ Feature: The profile that fills a role is selected under an activation
       specialization:
         primary-focus: Implementation
       applicability:
-        - facet: built-in::activity
+        - facet: baseline::activity
           any_of: [implementation]
       """
     And the activation "o" holds:
@@ -473,7 +473,7 @@ Feature: The profile that fills a role is selected under an activation
     Then the response status is 200
     And the selection answers exactly:
       """
-      implementer-ivan in built-in as primary
+      implementer-ivan in baseline as primary
       """
     And the field at "/candidates/0/applicability" is absent
     And the field at "/considered/0/replacedBy" is absent
@@ -482,12 +482,12 @@ Feature: The profile that fills a role is selected under an activation
     Then the response status is 200
     And the selection answers exactly:
       """
-      implementer-ivan in built-in as primary
+      implementer-ivan in baseline as primary
       ivan-while-implementing in impl-team as primary
       """
     And the field at "/candidates/0/applicability/outcome" is "undetermined"
     And the field at "/candidates/0/applicability/replacementUndetermined/artifactId" is "ivan-while-implementing"
-    And the field at "/candidates/0/applicability/replacementUndetermined/open/0/facet" is "built-in::activity"
+    And the field at "/candidates/0/applicability/replacementUndetermined/open/0/facet" is "baseline::activity"
     When I GET "/activations/o/mission-types/software-dev/actions/implement/profile-selection?env=activity:implementation"
     Then the response status is 200
     And the selection answers exactly:
@@ -503,7 +503,7 @@ Feature: The profile that fills a role is selected under an activation
     replaced there by team-generic-implementing, which is applicable and agent-performed, so it is answered in its place,
     as the fallback. During analysis the overrider is inapplicable and team-generic is answered. operator never falls
     back, so its read is still no_profile_matched.
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the pack "generic-team" with the file "pack.yaml":
       """
       schema_version: "2.0"
@@ -515,7 +515,7 @@ Feature: The profile that fills a role is selected under an activation
       pack_drg: drg/fragment.yaml
       fallback_profile: team-generic
       depends_on:
-        - pack_id: 01ARWG13C000000000000000FG
+        - pack_id: 01MAFKF3P1FPM2JN46QW7EB9SE
           range: '>=1.0,<2'
       """
     And the pack "generic-team" with the file "drg/fragment.yaml":
@@ -544,7 +544,7 @@ Feature: The profile that fills a role is selected under an activation
       specialization:
         primary-focus: Implementation work
       applicability:
-        - facet: built-in::activity
+        - facet: baseline::activity
           any_of: [implementation]
       """
     And the activation "f" holds:
@@ -575,7 +575,7 @@ Feature: The profile that fills a role is selected under an activation
     implementing the overrider applies and is answered as the fallback, never team-generic beside it; during analysis
     the overrider is inapplicable and team-generic is answered; with the activity unstated, team-generic is answered
     undetermined, naming the overrider that may replace it.
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the pack "generic-team" with the file "pack.yaml":
       """
       schema_version: "2.0"
@@ -587,7 +587,7 @@ Feature: The profile that fills a role is selected under an activation
       pack_drg: drg/fragment.yaml
       fallback_profile: team-generic
       depends_on:
-        - pack_id: 01ARWG13C000000000000000FG
+        - pack_id: 01MAFKF3P1FPM2JN46QW7EB9SE
           range: '>=1.0,<2'
       """
     And the pack "generic-team" with the file "drg/fragment.yaml":
@@ -616,7 +616,7 @@ Feature: The profile that fills a role is selected under an activation
       specialization:
         primary-focus: Implementation work
       applicability:
-        - facet: built-in::activity
+        - facet: baseline::activity
           any_of: [implementation]
       """
     And the activation "u" holds:
@@ -649,7 +649,7 @@ Feature: The profile that fills a role is selected under an activation
     overrider is the publisher's, so the overrider never enters the pinned role. While implementing, implementer-ivan
     is replaced, so no suitable allocation exists under the pin: no candidate is answered, the pin is reported marked
     inapplicable with replacedBy naming ivan-while-implementing, and the consumer decides.
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the pack "pin-team" with the file "pack.yaml":
       """
       schema_version: "2.0"
@@ -661,7 +661,7 @@ Feature: The profile that fills a role is selected under an activation
       pack_drg: drg/fragment.yaml
       mutability_policy: policy.yaml
       depends_on:
-        - pack_id: 01ARWG13C000000000000000FG
+        - pack_id: 01MAFKF3P1FPM2JN46QW7EB9SE
           range: '>=1.0,<2'
       """
     And the pack "pin-team" with the file "policy.yaml":
@@ -675,7 +675,7 @@ Feature: The profile that fills a role is selected under an activation
       nodes: []
       edges:
       - source: agent_profile:ivan-while-implementing
-        target: built-in::agent_profile:implementer-ivan
+        target: baseline::agent_profile:implementer-ivan
         relation: overrides
       """
     And the pack "pin-team" with the file "agent_profiles/ivan-while-implementing.agent.yaml":
@@ -687,7 +687,7 @@ Feature: The profile that fills a role is selected under an activation
       specialization:
         primary-focus: Implementation
       applicability:
-        - facet: built-in::activity
+        - facet: baseline::activity
           any_of: [implementation]
       """
     And the activation "p" holds:
@@ -698,7 +698,7 @@ Feature: The profile that fills a role is selected under an activation
     Then the response status is 200
     And the field at "/candidates" holds exactly 0 items
     And the field at "/pin/id" is "implementer-ivan"
-    And the field at "/pin/pack" is "built-in"
+    And the field at "/pin/pack" is "baseline"
     And the field at "/pin/applicability/outcome" is "inapplicable"
     And the field at "/pin/applicability/replacedBy/artifactId" is "ivan-while-implementing"
     And the field at "/considered" holds exactly 1 item
@@ -862,7 +862,7 @@ Feature: The profile that fills a role is selected under an activation
     specializations, and a human-performed specialization serves through the pin. human-java-reviewer specializes the
     pinned human-reviewer and is confined to Java, so it answers for Java; for Python it is inapplicable, and the
     pinned profile serves.
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the pack "suspicious" with the file "pack.yaml":
       """
       schema_version: "2.0"
@@ -873,7 +873,7 @@ Feature: The profile that fills a role is selected under an activation
       pack_level: org
       mutability_policy: policy.yaml
       depends_on:
-        - pack_id: 01ARWG13C000000000000000FG
+        - pack_id: 01MAFKF3P1FPM2JN46QW7EB9SE
           range: '>=1.0,<2'
       """
     And the pack "suspicious" with the file "policy.yaml":
@@ -906,7 +906,7 @@ Feature: The profile that fills a role is selected under an activation
       specialization:
         primary-focus: Review of Java by a human.
       applicability:
-        - facet: built-in::language
+        - facet: baseline::language
           any_of: [java]
       """
     And the pack "suspicious" with the file "lineage.graph.yaml":
@@ -940,7 +940,7 @@ Feature: The profile that fills a role is selected under an activation
     #713, ADR-0078 decision 3: an org that pins reviewer to a human means it, and a project cannot re-pin the role. A
     project pack built on the org pack adds project-bot, an agent that specializes the pinned human-reviewer and takes
     reviewer as its primary role; it is no candidate, so the pinned human answers.
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the pack "suspicious" with the file "pack.yaml":
       """
       schema_version: "2.0"
@@ -951,7 +951,7 @@ Feature: The profile that fills a role is selected under an activation
       pack_level: org
       mutability_policy: policy.yaml
       depends_on:
-        - pack_id: 01ARWG13C000000000000000FG
+        - pack_id: 01MAFKF3P1FPM2JN46QW7EB9SE
           range: '>=1.0,<2'
       """
     And the pack "suspicious" with the file "policy.yaml":
@@ -1022,9 +1022,9 @@ Feature: The profile that fills a role is selected under an activation
 
   Scenario: A role pinned to a human never falls back to the agent fallback
     #713: the fallback is agent-performed (ADR-0078 decision 4), so a role pinned to a human, with no human candidate
-    in force, is no_profile_matched, as operator is. The activation deactivates the pinned human-reviewer, and built-in's
+    in force, is no_profile_matched, as operator is. The activation deactivates the pinned human-reviewer, and baseline's
     generic-agent is the fallback in force; the same activation answers facilitator with it (the control).
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the pack "suspicious" with the file "pack.yaml":
       """
       schema_version: "2.0"
@@ -1035,7 +1035,7 @@ Feature: The profile that fills a role is selected under an activation
       pack_level: org
       mutability_policy: policy.yaml
       depends_on:
-        - pack_id: 01ARWG13C000000000000000FG
+        - pack_id: 01MAFKF3P1FPM2JN46QW7EB9SE
           range: '>=1.0,<2'
       """
     And the pack "suspicious" with the file "policy.yaml":
@@ -1068,14 +1068,14 @@ Feature: The profile that fills a role is selected under an activation
     Then the response status is 200
     And the selection answers exactly:
       """
-      generic-agent in built-in as fallback
+      generic-agent in baseline as fallback
       """
 
   Scenario: Through a pin to an agent, a human specialization of the pinned profile serves
     ADR-0078 decision 4 as amended: a human-performed profile serves a role through a pin, as the pinned profile or a
-    specialization of it. The org pins reviewer to built-in's reviewer-renata, an agent; human-renata, a human who
+    specialization of it. The org pins reviewer to baseline's reviewer-renata, an agent; human-renata, a human who
     specializes her and takes reviewer as her primary role, is deeper, so she answers.
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the pack "pinned" with the file "pack.yaml":
       """
       schema_version: "2.0"
@@ -1086,7 +1086,7 @@ Feature: The profile that fills a role is selected under an activation
       pack_level: org
       mutability_policy: policy.yaml
       depends_on:
-        - pack_id: 01ARWG13C000000000000000FG
+        - pack_id: 01MAFKF3P1FPM2JN46QW7EB9SE
           range: '>=1.0,<2'
       """
     And the pack "pinned" with the file "policy.yaml":
@@ -1112,7 +1112,7 @@ Feature: The profile that fills a role is selected under an activation
       nodes: []
       edges:
       - source: agent_profile:human-renata
-        target: built-in::agent_profile:reviewer-renata
+        target: baseline::agent_profile:reviewer-renata
         relation: specializes_from
       """
     And the activation "a" holds:
@@ -1134,7 +1134,7 @@ Feature: The profile that fills a role is selected under an activation
     If-None-Match *. Another role of the same Charter is answered. A Charter over suspicious alone composes no
     replacement and answers its human: the refusal is scoped to the Charter whose closure replaces the pinned profile,
     never global.
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the pack "suspicious" with the file "pack.yaml":
       """
       schema_version: "2.0"
@@ -1145,7 +1145,7 @@ Feature: The profile that fills a role is selected under an activation
       pack_level: org
       mutability_policy: policy.yaml
       depends_on:
-        - pack_id: 01ARWG13C000000000000000FG
+        - pack_id: 01MAFKF3P1FPM2JN46QW7EB9SE
           range: '>=1.0,<2'
       """
     And the pack "suspicious" with the file "policy.yaml":
@@ -1208,7 +1208,7 @@ Feature: The profile that fills a role is selected under an activation
     Then the response status is 200
     And the selection answers exactly:
       """
-      implementer-ivan in built-in as primary
+      implementer-ivan in baseline as primary
       """
     Given the activation "alone" holds:
       """
@@ -1225,7 +1225,7 @@ Feature: The profile that fills a role is selected under an activation
     #717: agent-review depends on suspicious, replaces its human-reviewer with an agent and repeats suspicious's pin in its own policy.yaml. The
     pins agree, so there is no role_pin_conflict, but every pack that pins the role is an author of the pin, and
     suspicious still holds human-reviewer as human-performed, so the role is refused, naming suspicious.
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the pack "suspicious" with the file "pack.yaml":
       """
       schema_version: "2.0"
@@ -1236,7 +1236,7 @@ Feature: The profile that fills a role is selected under an activation
       pack_level: org
       mutability_policy: policy.yaml
       depends_on:
-        - pack_id: 01ARWG13C000000000000000FG
+        - pack_id: 01MAFKF3P1FPM2JN46QW7EB9SE
           range: '>=1.0,<2'
       """
     And the pack "suspicious" with the file "policy.yaml":
@@ -1302,7 +1302,7 @@ Feature: The profile that fills a role is selected under an activation
     #717: suspicious and q are packs, neither built on the other, that both hold human-reviewer; x depends on both
     and settles the contest for q's agent version with an overrides entry, which leaves no layer override behind.
     suspicious's own closure still holds human-reviewer as human-performed, so the role is refused.
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the pack "suspicious" with the file "pack.yaml":
       """
       schema_version: "2.0"
@@ -1313,7 +1313,7 @@ Feature: The profile that fills a role is selected under an activation
       pack_level: org
       mutability_policy: policy.yaml
       depends_on:
-        - pack_id: 01ARWG13C000000000000000FG
+        - pack_id: 01MAFKF3P1FPM2JN46QW7EB9SE
           range: '>=1.0,<2'
       """
     And the pack "suspicious" with the file "policy.yaml":
@@ -1381,12 +1381,12 @@ Feature: The profile that fills a role is selected under an activation
     And the field at "/detail" contains "the pack q"
 
   Scenario: A pin to an agent whose profile a project overrides with a human keeps the role with that human
-    #713, #717: pinned pins reviewer to built-in's reviewer-renata, an agent, and holds renata-bot, an agent that
-    specializes her. humanize depends on pinned, so it builds on built-in, and replaces reviewer-renata
-    with a human-performed version, naming built-in's copy in a replacement entry (design section 3 step 1). The version
+    #713, #717: pinned pins reviewer to baseline's reviewer-renata, an agent, and holds renata-bot, an agent that
+    specializes her. humanize depends on pinned, so it builds on baseline, and replaces reviewer-renata
+    with a human-performed version, naming baseline's copy in a replacement entry (design section 3 step 1). The version
     in force is human, so the role stays with a human: renata-bot is no candidate, and the human reviewer-renata
     answers.
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the pack "pinned" with the file "pack.yaml":
       """
       schema_version: "2.0"
@@ -1397,7 +1397,7 @@ Feature: The profile that fills a role is selected under an activation
       pack_level: org
       mutability_policy: policy.yaml
       depends_on:
-        - pack_id: 01ARWG13C000000000000000FG
+        - pack_id: 01MAFKF3P1FPM2JN46QW7EB9SE
           range: '>=1.0,<2'
       """
     And the pack "pinned" with the file "policy.yaml":
@@ -1422,7 +1422,7 @@ Feature: The profile that fills a role is selected under an activation
       nodes: []
       edges:
       - source: agent_profile:renata-bot
-        target: built-in::agent_profile:reviewer-renata
+        target: baseline::agent_profile:reviewer-renata
         relation: specializes_from
       """
     And the pack "humanize" with the file "pack.yaml":
@@ -1438,7 +1438,7 @@ Feature: The profile that fills a role is selected under an activation
           range: '>=1.0,<2'
       overrides:
         - artifact: agent_profile:reviewer-renata
-          replaces: 01ARWG13C000000000000000FG
+          replaces: 01MAFKF3P1FPM2JN46QW7EB9SE
           version: 1.0.0
       """
     And the pack "humanize" with the file "agent_profiles/reviewer-renata.agent.yaml":

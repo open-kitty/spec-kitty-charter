@@ -50,7 +50,7 @@ class GlossaryOldShapeRefusalTest {
 
     @BeforeEach
     void theBuiltInExamplePack(@TempDir Path host) {
-        pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
+        pack = ExamplePacks.copyOf(ExamplePacks.BASELINE, host);
     }
 
     private String name() {

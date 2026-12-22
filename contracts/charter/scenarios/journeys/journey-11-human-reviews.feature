@@ -9,9 +9,9 @@ Feature: Journey 11 — Suspicious Services Inc. has every review done by a huma
   Scenario: Every review step resolves to the human reviewer profile
     The org pack pins reviewer to its locked, human-performed human-reviewer, whose role is operator and who lists
     reviewer among its alt-roles, so the pin fits (ADR-0078 decisions 3 and 4). The software-dev review step asks for
-    reviewer and answers human-reviewer, although built-in's reviewer-renata takes reviewer as her primary role; the
+    reviewer and answers human-reviewer, although baseline's reviewer-renata takes reviewer as her primary role; the
     effective profile says a human performs it with the operator role.
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the pack "suspicious" with the file "pack.yaml":
       """
       schema_version: "2.0"
@@ -22,7 +22,7 @@ Feature: Journey 11 — Suspicious Services Inc. has every review done by a huma
       pack_level: org
       mutability_policy: policy.yaml
       depends_on:
-        - pack_id: 01ARWG13C000000000000000FG
+        - pack_id: 01MAFKF3P1FPM2JN46QW7EB9SE
           range: '>=1.0,<2'
       """
     And the pack "suspicious" with the file "policy.yaml":
@@ -138,7 +138,7 @@ Feature: Journey 11 — Suspicious Services Inc. has every review done by a huma
     human-appsec-reviewer specializes the pinned human-reviewer for Java work, so a review step in that context
     answers it (a pin keeps the pinned profile's specializations, ADR-0032 decision 4); outside that context the
     pinned profile serves (the control).
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the pack "suspicious" with the file "pack.yaml":
       """
       schema_version: "2.0"
@@ -149,7 +149,7 @@ Feature: Journey 11 — Suspicious Services Inc. has every review done by a huma
       pack_level: org
       mutability_policy: policy.yaml
       depends_on:
-        - pack_id: 01ARWG13C000000000000000FG
+        - pack_id: 01MAFKF3P1FPM2JN46QW7EB9SE
           range: '>=1.0,<2'
       """
     And the pack "suspicious" with the file "policy.yaml":
@@ -181,7 +181,7 @@ Feature: Journey 11 — Suspicious Services Inc. has every review done by a huma
         - reviewer
       performer: human
       applicability:
-        - facet: built-in::language
+        - facet: baseline::language
           any_of: [java]
       purpose: A human reviews the security of Java changes.
       specialization:

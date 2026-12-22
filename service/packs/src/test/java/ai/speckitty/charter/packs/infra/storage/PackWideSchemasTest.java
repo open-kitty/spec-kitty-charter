@@ -268,8 +268,8 @@ class PackWideSchemasTest {
 
         @ParameterizedTest(name = "{0} is accepted")
         @CsvSource({
-            "built-in/presets/default.yaml",
-            "built-in/presets/minimal.yaml",
+            "baseline/presets/default.yaml",
+            "baseline/presets/minimal.yaml",
             "org-base/presets/spdd.yaml",
             "project/presets/project.yaml"
         })
@@ -278,14 +278,14 @@ class PackWideSchemasTest {
         }
 
         @ParameterizedTest(name = "{0} is accepted")
-        @CsvSource({"built-in/pack-manifest.yaml", "project/pack-manifest.yaml"})
+        @CsvSource({"baseline/pack-manifest.yaml", "project/pack-manifest.yaml"})
         void anExampleManifestIsAccepted(String file) throws IOException {
             assertThat(manifest(example(file))).as(file).isEmpty();
         }
 
         @Test
         void failingControlAnExampleWithARequiredFieldRemovedIsRefused() throws IOException {
-            String manifest = example("built-in/pack-manifest.yaml");
+            String manifest = example("baseline/pack-manifest.yaml");
             String hashLine = manifest.lines()
                     .filter(line -> line.startsWith("manifest_hash:"))
                     .findFirst()

@@ -1,6 +1,6 @@
-# Built-in Charter Pack
+# Baseline Charter Pack
 
-The **built-in** pack ships with Spec Kitty itself: the baseline directives,
+The **baseline** example pack stands for the pack a distribution ships first: the baseline directives,
 tactics, styleguides, toolguides, paradigms, procedures, agent profiles, and
 mission types every project starts with before any org or project
 layer is applied.
@@ -23,6 +23,6 @@ whole-pack round trip, not a copy of the pack that ships with Spec Kitty.
 ## Facets
 
 `facets.yaml` declares the facets `language` and `activity` on this pack, and `org-base` extends them. The qualifier
-`built-in::` in the examples (`built-in::language`) is example-only: real content qualifies a facet by the pack that
+`baseline::` in the examples (`baseline::language`) is example-only: real content qualifies a facet by the pack that
 declares it, as the open packs do with `foundation::language`. A bare statement such as `env=language:java` works
 against either.

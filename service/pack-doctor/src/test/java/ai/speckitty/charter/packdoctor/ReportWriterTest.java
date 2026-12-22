@@ -51,9 +51,9 @@ class ReportWriterTest {
 
     @BeforeEach
     void readAnExamplePack() {
-        builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, temp.resolve("packs"));
+        builtIn = ExamplePacks.copyOf(ExamplePacks.BASELINE, temp.resolve("packs"));
         real = new PackSetCheck(new FileSystemPackInspector())
-                .check(List.of(new PackSetEntry(new PackRoot(ExamplePacks.BUILT_IN, builtIn.toString()))))
+                .check(List.of(new PackSetEntry(new PackRoot(ExamplePacks.BASELINE, builtIn.toString()))))
                 .packs()
                 .getFirst();
     }
@@ -109,7 +109,7 @@ class ReportWriterTest {
                 List.of(with(List.of(finding("duplicate_artifact_id", Severity.VIOLATION, "tactics/a.tactic.yaml")))),
                 List.of(),
                 List.of(Check.PACK),
-                List.of(new Skip(Check.CLOSURE, List.of(new Unjudged(ExamplePacks.BUILT_IN, "its level is unknown")))));
+                List.of(new Skip(Check.CLOSURE, List.of(new Unjudged(ExamplePacks.BASELINE, "its level is unknown")))));
         Problem problem = Problems.of(verdict).getFirst();
 
         ObjectNode tree = tree(parsed("--pack", builtIn.toString()), verdict);
@@ -119,7 +119,7 @@ class ReportWriterTest {
         assertThat(tree.get("checks")).isEqualTo(JSON.readTree("[\"PACK\"]"));
         assertThat(tree.get("packs"))
                 .isEqualTo(JSON.readTree(
-                        "[{\"name\":\"built-in\",\"path\":" + JSON.writeValueAsString(builtIn.toString()) + "}]"));
+                        "[{\"name\":\"baseline\",\"path\":" + JSON.writeValueAsString(builtIn.toString()) + "}]"));
         assertThat(tree.get("skipped"))
                 .isEqualTo(JSON.readTree("[{\"check\":\"CLOSURE\",\"reason\":"
                         + JSON.writeValueAsString(verdict.skipped().getFirst().reason()) + "}]"));

@@ -1,5 +1,5 @@
 schema_version: '1.0'
-manifest_hash: b7bfea73af2fab9c9bc01d5cc8f1e43bb82282deef7bf4535413fb94f1a55650
+manifest_hash: 76e099715454b512c1d68c19cb5c83a778f4af43eeadd0c77df6c04419e0448c
 constituents:
 - kind: agent_profile
   id: generic-agent
@@ -224,7 +224,7 @@ constituents:
 - kind: routing_catalog
   id: default
   path: routing_catalogs/default.routing-catalog.yaml
-  content_hash: 415b761f9c072b18da4e2cb4dec62420339e0b9d55dbd9501515ea72eb12022a
+  content_hash: 0a5c8b639581768814afda040b732fccf0c5403bbb26f26db3c3531854437530
 - kind: skill
   id: review-checklist
   path: skills/review-checklist.skill.yaml
@@ -320,7 +320,7 @@ constituents:
 presets:
 - id: default
   path: presets/default.yaml
-  content_hash: dafd072b2aaf5ad7342683a687610ff8da34830ffa653abaccfbc8283ff78563
+  content_hash: f2dfd711a5883d34cca6ae1b9be0ee5f9f1d8b6c1d1f757d99862613ebe9dcec
 - id: minimal
   path: presets/minimal.yaml
-  content_hash: a954e556493d039775a923fd81e7026340fe26287d97a90012f397830540b444
+  content_hash: 8b65b1c21a8b867891a887ff3e51195025ccc86d1631ac14ef7987081358b811

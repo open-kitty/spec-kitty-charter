@@ -36,7 +36,7 @@ class PerFileWriteContentTest {
     private static final FileSystemPackInspector READER = new FileSystemPackInspector();
     private static final PackIdentifier ORG = new PackIdentifier(ExamplePacks.ORG);
     private static final String ENHANCEMENT = "step_enhancement:spdd-plan";
-    private static final String STEP = "built-in::action:software-dev/plan";
+    private static final String STEP = "baseline::action:software-dev/plan";
     private static final String ENHANCEMENT_FILE = "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml";
     private static final String ENHANCES_EDGE =
             "- source: " + ENHANCEMENT + "\n  target: " + STEP + "\n  relation: enhances\n";
@@ -71,7 +71,7 @@ class PerFileWriteContentTest {
 
     private static Rig registered(Path host) throws IOException {
         Rig rig = new Rig(host);
-        ExamplePacks.copyOf(ExamplePacks.BUILT_IN, rig.packs);
+        ExamplePacks.copyOf(ExamplePacks.BASELINE, rig.packs);
         rig.register(ExamplePacks.ORG, orgBaseWithTwoEdgesRegistered(host), Preconditions.none());
         assertThat(violationsOfTheStoredPack(rig))
                 .as("the registered pack reads clean")

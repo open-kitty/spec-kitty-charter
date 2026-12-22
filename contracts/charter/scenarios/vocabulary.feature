@@ -257,13 +257,13 @@ Feature: The vocabulary in force under an activation is read as terms, a Context
       contexts: []
       """
 
-  Scenario: Every term of the built-in example vocabulary is served, and the projections are of them (NFR-005)
-    The built-in example pack holds spec-kitty-core with 141 terms of every status. The read count per winning pack is
+  Scenario: Every term of the baseline example vocabulary is served, and the projections are of them (NFR-005)
+    The baseline example pack holds spec-kitty-core with 141 terms of every status. The read count per winning pack is
     pinned by ExampleVocabularyInForceTest; here the whole service serves every term.
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the activation "a-9" holds:
       """
-      {"schemaVersion": 2, "packs": [{"packId": "built-in"}], "selected": {"glossary": ["spec-kitty-core"]}}
+      {"schemaVersion": 2, "packs": [{"packId": "baseline"}], "selected": {"glossary": ["spec-kitty-core"]}}
       """
     When I GET "/activations/a-9/vocabulary/terms"
     Then the response status is 200

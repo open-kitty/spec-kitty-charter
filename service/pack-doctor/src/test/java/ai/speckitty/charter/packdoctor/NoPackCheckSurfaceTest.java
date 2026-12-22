@@ -212,8 +212,8 @@ class NoPackCheckSurfaceTest {
 
         private Path examplePack() {
             Path packs = temp.resolve("packs");
-            ExamplePacks.copyOf(ExamplePacks.BUILT_IN, packs);
-            return packs.resolve(ExamplePacks.BUILT_IN);
+            ExamplePacks.copyOf(ExamplePacks.BASELINE, packs);
+            return packs.resolve(ExamplePacks.BASELINE);
         }
 
         @Test

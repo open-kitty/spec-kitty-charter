@@ -158,11 +158,11 @@ class PresetRoundTripTest {
     void aRegistrationLeavesThePresetsByteIdentical(@TempDir Path host) throws IOException, URISyntaxException {
         Path pack = fixture(host);
         Map<String, byte[]> before = presetBytes(pack);
-        // The fixture's presets name built-in's artifacts, so built-in is configured beside it: every preset item is in
+        // The fixture's presets name baseline's artifacts, so baseline is configured beside it: every preset item is in
         // the fixture's own closure, as registration requires (#629, #632 item 1).
-        Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host.resolve("closure"));
+        Path builtIn = ExamplePacks.copyOf(ExamplePacks.BASELINE, host.resolve("closure"));
         Locations locations =
-                () -> List.of(new PackLocation(ExamplePacks.BUILT_IN, builtIn), new PackLocation(FIXTURE, pack));
+                () -> List.of(new PackLocation(ExamplePacks.BASELINE, builtIn), new PackLocation(FIXTURE, pack));
         YamlSerializationStrategy strategy = new YamlSerializationStrategy();
         DomainRepositoryService service = new DomainRepositoryService(locations, strategy);
         CommitStorePackWriteStore writeStore =

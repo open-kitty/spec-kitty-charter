@@ -191,13 +191,13 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
       {"schemaVersion": 2, "packs": [{"packId": "base"}], "selected": {"mission_type": ["software-dev", "research"], "step_enhancement": ["spdd-plan", "risk-notes"]}}
       """
 
-  Scenario: SC-001 - on charter's example packs, plan's slot holds plan-risk-notes of built-in, then spdd-plan of org-base
+  Scenario: SC-001 - on charter's example packs, plan's slot holds plan-risk-notes of baseline, then spdd-plan of org-base
     SC-001, FR-003: the activation selects software-dev and the two example enhancements of software-dev/plan. The prompt
-    in force is built-in's plan prompt, as it is stored; it declares one slot, spdd:reasons-block, which both fragments
-    fill, built-in's first (DC-11: org-base builds on built-in, so built-in comes first in the closure order), each
+    in force is baseline's plan prompt, as it is stored; it declares one slot, spdd:reasons-block, which both fragments
+    fill, baseline's first (DC-11: org-base builds on baseline, so baseline comes first in the closure order), each
     with its pack, its pack's name and its enhancement. The pack
     is configured under its example name, so packId and packName agree here.
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the example pack "org-base" of the charter
     And the activation "a-3" holds:
       """
@@ -205,11 +205,11 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
       """
     When I GET "/activations/a-3/mission-types/software-dev/actions/plan/prompt"
     Then the response status is 200
-    And the field at "/prompt" is the file "missions/software-dev/steps/plan.prompt.md" of the pack "built-in"
-    And the field at "/promptPackId" is "built-in"
+    And the field at "/prompt" is the file "missions/software-dev/steps/plan.prompt.md" of the pack "baseline"
+    And the field at "/promptPackId" is "baseline"
     And the prompt holds exactly the slots:
       """
-      spdd:reasons-block built-in "built-in" plan-risk-notes
+      spdd:reasons-block baseline "baseline" plan-risk-notes
       spdd:reasons-block org-base "org-base" spdd-plan
       """
     And the field at "/slots/0/fragments/0/text" contains "### Risk Notes - Plan"

@@ -6,5 +6,4 @@ pack_id: 01M7B00K000000000000FACETS
 pack_version: 1.0.0
 parent_pack: null
 name: book-facets
-pack_level: org
 pack_drg: drg/fragment.yaml

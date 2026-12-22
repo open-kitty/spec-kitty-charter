@@ -89,11 +89,14 @@ with client(token) as c:
         return contains(sorted(k.lower() for k in headers),
                         ["charter-contract-version", "charter-source-fingerprint", "charter-worktree"]) and headers
     probe("getServiceInfo charter-* headers", info_headers, "ok")
-    probe("getOffering packs", lambda: contains([p.pack_id for p in off.get_offering().packs], ["built-in"]), "ok")
+    probe("getOffering packs", lambda: contains([p.pack_id for p in off.get_offering().packs], ["baseline"]), "ok")
     # A pack's level is its pack.yaml's optional display label, a free string answered as authored (DC-23, ADR-0095):
-    # the built-in example pack writes pack_level: built-in.
+    # the org-base example pack writes pack_level: Opt-in SPDD practice, and the baseline example pack writes none.
     probe("getOffering answers a pack's label as the string its pack.yaml writes",
-          lambda: equal(next(p for p in off.get_offering().packs if p.pack_id == "built-in").level, "built-in"), "ok")
+          lambda: equal(next(p for p in off.get_offering().packs if p.pack_id == "org-base").level,
+                        "Opt-in SPDD practice"), "ok")
+    probe("getOffering answers no label for a pack whose pack.yaml writes none",
+          lambda: equal(next(p for p in off.get_offering().packs if p.pack_id == "baseline").level, None), "ok")
     probe("getKindTaxonomy kinds", lambda: at_least(len(off.get_kind_taxonomy().kinds), 0), "ok")
     from charter_client.models.activation_config import ActivationConfig
     from charter_client.models.pack_pin import PackPin
@@ -101,12 +104,12 @@ with client(token) as c:
           lambda: act.create_activation(ActivationConfig(schema_version=2, packs=[PackPin(pack_id="no-such-pack")])), "http 422")
     created = {}
     def mk():
-        a = act.create_activation(ActivationConfig(schema_version=2, packs=[PackPin(pack_id="built-in")]))
+        a = act.create_activation(ActivationConfig(schema_version=2, packs=[PackPin(pack_id="baseline")]))
         created["id"] = a.activation_id
         at_least(len(a.activation_id), 0)
         created["revision"] = a.revision
         return {"activationId": a.activation_id, "revision": a.revision}
-    probe("createActivation built-in", mk, "ok")
+    probe("createActivation baseline", mk, "ok")
     aid = created.get("id", "missing")
     probe("getActivation", lambda: equal(act.get_activation(aid).revision, created.get("revision")), "ok")
     def ctx():

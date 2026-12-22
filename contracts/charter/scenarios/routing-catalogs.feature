@@ -13,9 +13,9 @@ Feature: A pack's routing catalogs are listed and read, as their files declare t
   artifact_not_found. A catalog layers by its id, as every activatable kind does: a pack's policy that locks a catalog
   refuses a later pack's same-id copy, and no edge may name a catalog.
 
-  Scenario: built-in's catalog is listed with its objective and counts, and read whole, every number exact
-    Given the example pack "built-in" of the charter
-    When I GET "/packs/built-in/artifacts/routing_catalog"
+  Scenario: baseline's catalog is listed with its objective and counts, and read whole, every number exact
+    Given the example pack "baseline" of the charter
+    When I GET "/packs/baseline/artifacts/routing_catalog"
     Then the response status is 200
     And the response body is:
       """
@@ -26,24 +26,24 @@ Feature: A pack's routing catalogs are listed and read, as their files declare t
             "objective": "quality_first",
             "taskTypeCount": 1,
             "modelCount": 2,
-            "_links": {"self": {"href": "/api/v1/packs/built-in/artifacts/routing_catalog/default"}}
+            "_links": {"self": {"href": "/api/v1/packs/baseline/artifacts/routing_catalog/default"}}
           }
         ],
-        "_links": {"self": {"href": "/api/v1/packs/built-in/artifacts/routing_catalog"}}
+        "_links": {"self": {"href": "/api/v1/packs/baseline/artifacts/routing_catalog"}}
       }
       """
     And following the link "self" of every element of "items" answers 200
-    When I GET "/packs/built-in/artifacts/routing_catalog/default"
+    When I GET "/packs/baseline/artifacts/routing_catalog/default"
     Then the response status is 200
     And the response body is:
       """
       {
         "kind": "routing_catalog",
         "id": "default",
-        "packId": "built-in",
+        "packId": "baseline",
         "_links": {
-          "self": {"href": "/api/v1/packs/built-in/artifacts/routing_catalog/default"},
-          "collection": {"href": "/api/v1/packs/built-in/artifacts/routing_catalog"}
+          "self": {"href": "/api/v1/packs/baseline/artifacts/routing_catalog/default"},
+          "collection": {"href": "/api/v1/packs/baseline/artifacts/routing_catalog"}
         },
         "routingCatalog": {
           "id": "default",
@@ -87,7 +87,7 @@ Feature: A pack's routing catalogs are listed and read, as their files declare t
       """
 
   Scenario: org-base lists its two catalogs in id order, and each optional member is answered when declared
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the example pack "org-base" of the charter
     When I GET "/packs/org-base/artifacts/routing_catalog"
     Then the response status is 200
@@ -123,15 +123,15 @@ Feature: A pack's routing catalogs are listed and read, as their files declare t
     And the field at "/routingCatalog/routingPolicy/tierConstraints/0/maxTier" is "medium"
 
   Scenario: The list and the item answer one pack revision as their ETag
-    Given the example pack "built-in" of the charter
-    When I GET "/packs/built-in/artifacts/routing_catalog"
+    Given the example pack "baseline" of the charter
+    When I GET "/packs/baseline/artifacts/routing_catalog"
     Then the response status is 200
     When I remember the header "ETag"
-    And I GET "/packs/built-in/artifacts/routing_catalog/default"
+    And I GET "/packs/baseline/artifacts/routing_catalog/default"
     Then the response header "ETag" is the remembered header
 
   Scenario Outline: <operation> of a pack no configured pack answers to is 404 pack_not_found
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     When I GET "<path>"
     Then the response status is 404
     And the problem code is "pack_not_found"
@@ -142,20 +142,20 @@ Feature: A pack's routing catalogs are listed and read, as their files declare t
       | getPackRoutingCatalog   | /packs/nope/artifacts/routing_catalog/default |
 
   Scenario: getPackRoutingCatalog of a catalog the pack does not hold is 404 artifact_not_found
-    Given the example pack "built-in" of the charter
-    When I GET "/packs/built-in/artifacts/routing_catalog/cost-led"
+    Given the example pack "baseline" of the charter
+    When I GET "/packs/baseline/artifacts/routing_catalog/cost-led"
     Then the response status is 404
     And the problem code is "artifact_not_found"
 
   Scenario Outline: getPackRoutingCatalog of an id off the kebab-case grammar is 400
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     When I GET "<path>"
     Then the response status is 400
 
     Examples:
       | path                                                 |
-      | /packs/built-in/artifacts/routing_catalog/Default    |
-      | /packs/built-in/artifacts/routing_catalog/de--fault  |
+      | /packs/baseline/artifacts/routing_catalog/Default    |
+      | /packs/baseline/artifacts/routing_catalog/de--fault  |
 
   Scenario: A replacement of a catalog its mutability level locks is 500 override_not_permitted, and of an open one it is served
     FR-005, ADR-0063 D3; design section 3 "Integrity" (C21): core locks its routing catalog default and leaves spare

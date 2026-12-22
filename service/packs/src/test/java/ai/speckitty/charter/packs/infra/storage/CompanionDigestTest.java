@@ -288,7 +288,7 @@ class CompanionDigestTest {
     @Test
     @DisplayName("failing control: with its skill, the built-in example digests more than without the skill kind")
     void aPackWithASkillDigestsItsSkillAndBody() {
-        Path builtIn = ExamplePacks.pack(ExamplePacks.BUILT_IN);
+        Path builtIn = ExamplePacks.pack(ExamplePacks.BASELINE);
 
         List<String> digested = PackFileSet.digested(builtIn);
 
@@ -304,7 +304,7 @@ class CompanionDigestTest {
     }
 
     private Path builtInWithoutSkills() throws IOException {
-        Path copy = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host.resolve("copy"));
+        Path copy = ExamplePacks.copyOf(ExamplePacks.BASELINE, host.resolve("copy"));
         try (Stream<Path> walk = Files.walk(copy.resolve("skills"))) {
             for (Path path : walk.sorted(Comparator.reverseOrder()).toList()) {
                 Files.delete(path);

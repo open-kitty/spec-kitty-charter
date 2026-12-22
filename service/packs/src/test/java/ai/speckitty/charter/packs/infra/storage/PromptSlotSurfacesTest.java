@@ -409,11 +409,11 @@ class PromptSlotSurfacesTest {
     }
 
     @Test
-    @DisplayName("the example built-in prompts that hold slots parse alike from the raw text and the stored document")
-    void theBuiltInPromptsAgreeOnTheLoadPath() throws IOException {
+    @DisplayName("the example baseline prompts that hold slots parse alike from the raw text and the stored document")
+    void theBaselinePromptsAgreeOnTheLoadPath() throws IOException {
         Path packs = ExamplePacks.packsDirectory();
         List<MissionTypeDso> types = new FilesystemPackStore(packs, strategy)
-                .read(new PackDirectory("built-in"), List.of(MissionTypeBinding.INSTANCE))
+                .read(new PackDirectory("baseline"), List.of(MissionTypeBinding.INSTANCE))
                 .dsos(MissionTypeBinding.INSTANCE);
         List<String> withSlots = new ArrayList<>();
         for (MissionTypeDso type : types) {
@@ -421,7 +421,7 @@ class PromptSlotSurfacesTest {
             steps.addAll(type.onDemandSteps());
             for (MissionTypeDso.Step step : steps) {
                 String file = "missions/" + type.id() + "/" + step.promptPath().orElseThrow();
-                String raw = Files.readString(packs.resolve("built-in").resolve(file));
+                String raw = Files.readString(packs.resolve("baseline").resolve(file));
                 List<PromptSlots.Slot> slots = PromptSlots.parse(raw).slots();
                 assertThat(PromptSlots.parse(MarkdownCodec.write(step.prompt().orElseThrow()))
                                 .slots())

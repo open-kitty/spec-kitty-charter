@@ -182,7 +182,7 @@ class PackDoctorMainTest {
     }
 
     /**
-     * base-pack holds the directive B_001 and, copied from the built-in example pack, the tactic problem-decomposition,
+     * base-pack holds the directive B_001 and, copied from the baseline example pack, the tactic problem-decomposition,
      * the toolguide execution-lanes, the styleguide boring-code-review and the procedure git-flow; org-pack depends on
      * it and holds the profile {@code p}, which writes {@code body} as its selection data (#673). other-pack, which some
      * references name, is in no compose.
@@ -209,14 +209,14 @@ class PackDoctorMainTest {
                 intent: Base one
                 enforcement: required
                 """);
-        Path builtIn = ExamplePacks.pack(ExamplePacks.BUILT_IN);
+        Path builtIn = ExamplePacks.pack(ExamplePacks.BASELINE);
         for (String file : List.of(
                 "tactics/problem-decomposition.tactic.yaml",
                 "toolguides/execution-lanes.toolguide.yaml",
                 "toolguides/execution-lanes.guide.md",
                 "styleguides/boring-code-review.styleguide.yaml",
                 "procedures/git-flow.procedure.yaml",
-                // boring-code-review names the built-in's own language facet, which the copy declares too
+                // boring-code-review names the baseline pack's own language facet, which the copy declares too
                 "facets.yaml")) {
             Files.copy(builtIn.resolve(file), base.resolve(file));
         }
@@ -464,7 +464,7 @@ class PackDoctorMainTest {
 
     private void assertOnePackIdInvalidProblem(boolean roundTrip) throws IOException {
         Path pack = Files.move(
-                ExamplePacks.copyOf(ExamplePacks.BUILT_IN, temp.resolve("packs")),
+                ExamplePacks.copyOf(ExamplePacks.BASELINE, temp.resolve("packs")),
                 temp.resolve("packs").resolve("Bad_Name"));
         List<String> args = new ArrayList<>(List.of("--pack", pack.toString()));
         if (roundTrip) {
@@ -499,10 +499,10 @@ class PackDoctorMainTest {
      */
     @Test
     void aPackInADirectoryNamedBadNameGivenItsIdIsValid() throws IOException {
-        Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, temp.resolve("packs"));
+        Path builtIn = ExamplePacks.copyOf(ExamplePacks.BASELINE, temp.resolve("packs"));
         Path pack = misnamed(ExamplePacks.ORG, "Bad_Name");
 
-        // org-base depends on built-in, so the set holds both (ruling D5).
+        // org-base depends on baseline, so the set holds both (ruling D5).
         Run run = run("--pack", builtIn.toString(), "--pack", pack + "=" + ExamplePacks.ORG);
 
         assertThat(run.exit()).as(run.err()).isEqualTo(PackDoctorMain.VALID);
@@ -511,7 +511,7 @@ class PackDoctorMainTest {
         JsonNode entry = run.report().get("packs").get(1);
         assertThat(entry.get("name").asString()).isEqualTo(ExamplePacks.ORG);
         assertThat(entry.get("path").asString()).isEqualTo(pack.toString());
-        assertThat(run.err().lines().filter(line -> !line.startsWith("warning: built-in: ")))
+        assertThat(run.err().lines().filter(line -> !line.startsWith("warning: baseline: ")))
                 .isNotEmpty()
                 .allSatisfy(line -> assertThat(line).startsWith("warning: " + ExamplePacks.ORG + ": file_not_held "));
     }
@@ -519,21 +519,21 @@ class PackDoctorMainTest {
     /** The round trip configures the pack under its given id too, not under its directory's name. */
     @Test
     void theRoundTripOfAPackGivenItsIdIsValid() throws IOException {
-        Path pack = misnamed(ExamplePacks.BUILT_IN, "Bad_Name");
+        Path pack = misnamed(ExamplePacks.BASELINE, "Bad_Name");
         Path temporary = temp.resolve("round-trip-tmp");
 
-        Run run = run(temporary, "--pack", pack + "=" + ExamplePacks.BUILT_IN, "--round-trip");
+        Run run = run(temporary, "--pack", pack + "=" + ExamplePacks.BASELINE, "--round-trip");
 
         assertThat(run.exit()).as(run.out()).isEqualTo(PackDoctorMain.VALID);
         assertThat(texts(run.report().get("checks"))).containsExactly("PACK", "CLOSURE", "ROUND_TRIP");
         assertThat(run.report().get("problems")).isEmpty();
-        assertThat(names(run.report())).containsExactly(ExamplePacks.BUILT_IN);
+        assertThat(names(run.report())).containsExactly(ExamplePacks.BASELINE);
     }
 
     /** The composition root hands the round trip the given id, never one taken from the directory. */
     @Test
     void theRoundTripIsHandedTheGivenId() throws IOException {
-        Path pack = misnamed(ExamplePacks.BUILT_IN, "Bad_Name");
+        Path pack = misnamed(ExamplePacks.BASELINE, "Bad_Name");
         List<String> handed = new ArrayList<>();
         PackDoctorMain.Composition recording = new PackDoctorMain.Composition(
                 new FileSystemPackInspector(),
@@ -545,26 +545,26 @@ class PackDoctorMainTest {
 
         Path temporary = Files.createDirectories(temp.resolve("tmp"));
 
-        Run run = run(temporary, recording, "--pack", pack + "=" + ExamplePacks.BUILT_IN, "--round-trip");
+        Run run = run(temporary, recording, "--pack", pack + "=" + ExamplePacks.BASELINE, "--round-trip");
 
         assertThat(run.exit()).as(run.err()).isEqualTo(PackDoctorMain.VALID);
-        assertThat(handed).containsExactly(ExamplePacks.BUILT_IN + " " + pack);
+        assertThat(handed).containsExactly(ExamplePacks.BASELINE + " " + pack);
     }
 
     /**
-     * CLOSURE over a set whose depended-on packs are given by id (#583, D5): built-in and org-base sit in directories
+     * CLOSURE over a set whose depended-on packs are given by id (#583, D5): baseline and org-base sit in directories
      * whose names are no pack ids, and every other example pack depends on one of them.
      */
     @Test
     void aSetWhosePacksDependOnPacksGivenByIdResolves() throws IOException {
         Path root = configRoot();
         Path packs = root.resolve(ConfigRoot.PACKS);
-        Path builtIn = Files.move(packs.resolve(ExamplePacks.BUILT_IN), packs.resolve("Core_Copy"));
+        Path builtIn = Files.move(packs.resolve(ExamplePacks.BASELINE), packs.resolve("Core_Copy"));
         Path org = Files.move(packs.resolve(ExamplePacks.ORG), packs.resolve("Org_Copy"));
         List<String> args = new ArrayList<>();
         for (String name : ExamplePacks.names().stream().sorted().toList()) {
             String directory = switch (name) {
-                case ExamplePacks.BUILT_IN -> builtIn + "=" + name;
+                case ExamplePacks.BASELINE -> builtIn + "=" + name;
                 case ExamplePacks.ORG -> org + "=" + name;
                 default -> packs.resolve(name).toString();
             };
@@ -748,7 +748,7 @@ class PackDoctorMainTest {
 
     @Test
     void aCaseVariantDescriptorIsRefusedAsACaseVariant() throws IOException {
-        Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, temp.resolve("packs"));
+        Path builtIn = ExamplePacks.copyOf(ExamplePacks.BASELINE, temp.resolve("packs"));
         Files.copy(builtIn.resolve("pack.yaml"), builtIn.resolve("Pack.yaml"));
 
         Run run = run("--pack", builtIn.toString());
@@ -766,7 +766,7 @@ class PackDoctorMainTest {
 
     @Test
     void aFileNotHeldIsAWarningOnStandardErrorNotAProblem() {
-        Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, temp.resolve("packs"));
+        Path builtIn = ExamplePacks.copyOf(ExamplePacks.BASELINE, temp.resolve("packs"));
 
         Run run = run("--pack", builtIn.toString());
 
@@ -774,7 +774,7 @@ class PackDoctorMainTest {
         assertThat(run.report().get("problems")).isEmpty();
         assertThat(run.err().lines().toList())
                 .isNotEmpty()
-                .allSatisfy(line -> assertThat(line).startsWith("warning: built-in: file_not_held "));
+                .allSatisfy(line -> assertThat(line).startsWith("warning: baseline: file_not_held "));
     }
 
     /**
@@ -784,7 +784,7 @@ class PackDoctorMainTest {
      */
     @Test
     void extraFilesInPacksAreNotProcessedAndAWarningIsLoggedOnIngest() throws IOException {
-        Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, temp.resolve("packs"));
+        Path builtIn = ExamplePacks.copyOf(ExamplePacks.BASELINE, temp.resolve("packs"));
         Files.createDirectories(builtIn.resolve("qa"));
         Files.writeString(builtIn.resolve("qa/notes.txt"), "a stray log line\n");
         Files.writeString(builtIn.resolve("qa/notes.md"), "# A stray note\n");
@@ -811,10 +811,10 @@ class PackDoctorMainTest {
             assertThat(run.err().lines())
                     .as("round trip %s: one file_not_held warning names each extra file", roundTrip)
                     .anySatisfy(line -> assertThat(line)
-                            .startsWith("warning: built-in: file_not_held ")
+                            .startsWith("warning: baseline: file_not_held ")
                             .contains("qa/notes.txt"))
                     .anySatisfy(line -> assertThat(line)
-                            .startsWith("warning: built-in: file_not_held ")
+                            .startsWith("warning: baseline: file_not_held ")
                             .contains("qa/notes.md"));
         }
         assertThat(results)
@@ -859,7 +859,7 @@ class PackDoctorMainTest {
 
     @Test
     void aReportThatCannotBeWrittenExitsTwo() {
-        Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, temp.resolve("packs"));
+        Path builtIn = ExamplePacks.copyOf(ExamplePacks.BASELINE, temp.resolve("packs"));
         ByteArrayOutputStream err = new ByteArrayOutputStream();
         PrintStream broken = new PrintStream(
                 new OutputStream() {
@@ -883,7 +883,7 @@ class PackDoctorMainTest {
 
     @Test
     void aRoundTripWhoseTemporaryDirectoryCannotBeMadeExitsTwo() {
-        Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, temp.resolve("packs"));
+        Path builtIn = ExamplePacks.copyOf(ExamplePacks.BASELINE, temp.resolve("packs"));
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         ByteArrayOutputStream err = new ByteArrayOutputStream();
 
@@ -948,7 +948,7 @@ class PackDoctorMainTest {
     /** Error handling: a reader that fails as no canonical pack makes it fail, an internal error of the run. */
     @Test
     void anInternalErrorExitsTwoWithNothingOnStandardOutput() {
-        Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, temp.resolve("packs"));
+        Path builtIn = ExamplePacks.copyOf(ExamplePacks.BASELINE, temp.resolve("packs"));
         PackDoctorMain.Composition failing = new PackDoctorMain.Composition(
                 root -> {
                     throw new IllegalStateException("the reader broke on " + root.name());
@@ -962,7 +962,7 @@ class PackDoctorMainTest {
         assertThat(run.out()).isEmpty();
         assertThat(run.err())
                 .startsWith(
-                        "pack-doctor: internal error: java.lang.IllegalStateException: the reader broke on built-in")
+                        "pack-doctor: internal error: java.lang.IllegalStateException: the reader broke on baseline")
                 .contains("\tat ");
     }
 
@@ -1021,8 +1021,8 @@ class PackDoctorMainTest {
         Path root = configRoot();
         Path packs = root.resolve(ConfigRoot.PACKS);
         Files.createDirectories(packs.resolve(".staging"));
-        ExamplePacks.copyOf(ExamplePacks.BUILT_IN, packs.resolve("aside"));
-        Files.move(packs.resolve("aside").resolve(ExamplePacks.BUILT_IN), packs.resolve("built-in.pack-old-123"));
+        ExamplePacks.copyOf(ExamplePacks.BASELINE, packs.resolve("aside"));
+        Files.move(packs.resolve("aside").resolve(ExamplePacks.BASELINE), packs.resolve("baseline.pack-old-123"));
         Files.delete(packs.resolve("aside"));
 
         Run run = run("--config-root", root.toString());

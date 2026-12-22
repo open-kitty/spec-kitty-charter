@@ -424,10 +424,10 @@ class ManifestMembershipTest {
     @Test
     @DisplayName("the derived lists are in path order (PackManifestDerivation, T024)")
     void theDerivedListsAreInPathOrder(@TempDir Path host) {
-        Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
+        Path pack = ExamplePacks.copyOf(ExamplePacks.BASELINE, host);
 
         PackManifestDso derived = PackManifestDerivation.derivedAt(
-                new PackIdentifier(ExamplePacks.BUILT_IN), pack, new YamlSerializationStrategy());
+                new PackIdentifier(ExamplePacks.BASELINE), pack, new YamlSerializationStrategy());
 
         assertThat(derived.constituents()).hasSizeGreaterThan(1);
         assertThat(derived.constituents())

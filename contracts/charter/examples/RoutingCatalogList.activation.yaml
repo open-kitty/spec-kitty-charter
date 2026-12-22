@@ -1,6 +1,6 @@
 summary: >-
   The routing catalogs of an activation's closure over org-base, in id order, each the copy the layer merge keeps:
-  org-base's default wins over built-in's by the same id. Each is linked to its read under the activation and to the
+  org-base's default wins over baseline's by the same id. Each is linked to its read under the activation and to the
   pack-scoped read of the winning copy.
 value:
   items:

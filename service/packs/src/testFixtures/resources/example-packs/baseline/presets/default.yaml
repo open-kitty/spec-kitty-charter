@@ -1,7 +1,7 @@
-# The built-in `default` preset (ADR-0042 shape), naming only artifacts the example pack holds.
+# The baseline `default` preset (ADR-0042 shape), naming only artifacts the example pack holds.
 schema_version: '1.0'
 id: default
-description: Every built-in artifact is effective; activates the built-in mission
+description: Every baseline artifact is effective; activates the baseline mission
   types.
 activated_mission_types:
 - id: software-dev

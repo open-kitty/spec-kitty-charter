@@ -541,7 +541,7 @@ class PackDoctorReportContractTest {
          */
         @Test
         void aFileNameWithAControlCharacterIsEscapedInTheXmlAndReadsBackAsTheSameTree() throws IOException {
-            Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, temp.resolve("packs"));
+            Path pack = ExamplePacks.copyOf(ExamplePacks.BASELINE, temp.resolve("packs"));
             Path profile;
             try (Stream<Path> profiles = Files.list(pack.resolve("agent_profiles"))) {
                 profile = profiles.sorted().findFirst().orElseThrow();
@@ -618,7 +618,7 @@ class PackDoctorReportContractTest {
         @DisplayName("validation_failed holding pack_id_invalid: a pack in a directory named Bad_Name")
         void packIdInvalid() throws IOException {
             Path pack = Files.move(
-                    ExamplePacks.copyOf(ExamplePacks.BUILT_IN, temp.resolve("packs")),
+                    ExamplePacks.copyOf(ExamplePacks.BASELINE, temp.resolve("packs")),
                     temp.resolve("packs").resolve("Bad_Name"));
 
             Run run = run("--pack", pack.toString());
@@ -638,7 +638,7 @@ class PackDoctorReportContractTest {
         @Test
         @DisplayName("pack_unreadable: a pack whose composition facts cannot be read and that has no violation")
         void packUnreadable() throws IOException {
-            Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, temp.resolve("packs"));
+            Path builtIn = ExamplePacks.copyOf(ExamplePacks.BASELINE, temp.resolve("packs"));
             Path temporary = Files.createDirectories(temp.resolve("tmp"));
 
             Run run = run((out, err) ->
@@ -646,7 +646,7 @@ class PackDoctorReportContractTest {
 
             assertThat(run.exit()).isEqualTo(1);
             assertConforms(run, builtIn);
-            PackReadout.Unreadable unreadable = PackReadout.Unreadable.noAssembly(ExamplePacks.BUILT_IN);
+            PackReadout.Unreadable unreadable = PackReadout.Unreadable.noAssembly(ExamplePacks.BASELINE);
             assertThat(run.problems())
                     .singleElement()
                     .satisfies(problem -> assertThat(withoutInstance(problem))
@@ -677,9 +677,9 @@ class PackDoctorReportContractTest {
         @Test
         @DisplayName("pack_duplicate_id and pack_name_conflict: the built-in pack twice, under two directory names")
         void packDuplicateId() throws IOException {
-            Path first = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, temp.resolve("one"));
+            Path first = ExamplePacks.copyOf(ExamplePacks.BASELINE, temp.resolve("one"));
             Path second = Files.move(
-                    ExamplePacks.copyOf(ExamplePacks.BUILT_IN, temp.resolve("two")),
+                    ExamplePacks.copyOf(ExamplePacks.BASELINE, temp.resolve("two")),
                     temp.resolve("two").resolve("built-in-again"));
 
             Run run = run("--pack", first.toString(), "--pack", second.toString());
@@ -746,7 +746,7 @@ class PackDoctorReportContractTest {
 
         @Test
         void aLossyRoundTripIsOneValidationFailedProblemInItsOwnWords() throws IOException {
-            Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, temp.resolve("packs"));
+            Path builtIn = ExamplePacks.copyOf(ExamplePacks.BASELINE, temp.resolve("packs"));
             Path temporary = Files.createDirectories(temp.resolve("tmp"));
 
             Run run = run((out, err) -> PackDoctorSeam.runWithRoundTrip(
@@ -868,7 +868,7 @@ class PackDoctorReportContractTest {
         /** The built-in and org example packs, the org pack's price and a profile's priority quoted. */
         private Path[] quoted() throws IOException {
             Path packs = temp.resolve("packs");
-            Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, packs);
+            Path builtIn = ExamplePacks.copyOf(ExamplePacks.BASELINE, packs);
             Path org = ExamplePacks.copyOf(ExamplePacks.ORG, packs);
             replace(org.resolve(CATALOG), "input_per_1m_usd: 15\n", "input_per_1m_usd: \"15\"\n");
             replace(
@@ -923,7 +923,7 @@ class PackDoctorReportContractTest {
         @Test
         void aRemediationThatRepairedNothingHasAnEmptyRepairsList() throws IOException {
             Path packs = temp.resolve("packs");
-            Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, packs);
+            Path builtIn = ExamplePacks.copyOf(ExamplePacks.BASELINE, packs);
             Path org = ExamplePacks.copyOf(ExamplePacks.ORG, packs);
 
             Run run = remediate(builtIn, org);

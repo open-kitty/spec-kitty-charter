@@ -54,7 +54,7 @@ class ReportFileTest {
     }
 
     private Path builtIn() {
-        return ExamplePacks.copyOf(ExamplePacks.BUILT_IN, temp.resolve("packs"));
+        return ExamplePacks.copyOf(ExamplePacks.BASELINE, temp.resolve("packs"));
     }
 
     private static JsonNode yaml(Path file) throws IOException {

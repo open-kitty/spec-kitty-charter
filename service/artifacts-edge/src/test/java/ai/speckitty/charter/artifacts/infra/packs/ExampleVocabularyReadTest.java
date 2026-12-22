@@ -58,7 +58,7 @@ class ExampleVocabularyReadTest {
 
     /** The term ids of the example vocabulary, each with its name, in authored order, as the file writes them. */
     private static Map<String, String> termsOfTheFile() throws IOException {
-        Path file = ExamplePacks.pack(ExamplePacks.BUILT_IN).resolve("glossaries/" + CONTEXT + ".glossary.yaml");
+        Path file = ExamplePacks.pack(ExamplePacks.BASELINE).resolve("glossaries/" + CONTEXT + ".glossary.yaml");
         Matcher matcher = TERM.matcher(Files.readString(file, StandardCharsets.UTF_8));
         Map<String, String> terms = new LinkedHashMap<>();
         while (matcher.find()) {
@@ -74,7 +74,7 @@ class ExampleVocabularyReadTest {
                 .as("the positive control: the example vocabulary's terms")
                 .hasSize(TERMS);
         GlossaryReads glossaries = examplePacks();
-        PackIdentifier builtIn = new PackIdentifier(ExamplePacks.BUILT_IN);
+        PackIdentifier builtIn = new PackIdentifier(ExamplePacks.BASELINE);
 
         terms.forEach((id, name) -> {
             GlossaryReads.TermRead read = glossaries.term(builtIn, CONTEXT, id);

@@ -138,12 +138,12 @@ class SpecialEntriesTest {
     @Test
     @DisplayName("a special file in place of a step prompt is stated once, at the prompt, not also at the mission type")
     void aSpecialStepPromptIsOneFaultAtThePrompt(@TempDir Path host) throws IOException {
-        Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host.resolve("packs"));
+        Path pack = ExamplePacks.copyOf(ExamplePacks.BASELINE, host.resolve("packs"));
         String prompt = "missions/software-dev/steps/charter.prompt.md";
         fifo(pack.resolve(prompt));
 
         List<Reason> violations = new FileSystemPackInspector()
-                .read(new PackRoot(ExamplePacks.BUILT_IN, pack.toString())).rationale().details().stream()
+                .read(new PackRoot(ExamplePacks.BASELINE, pack.toString())).rationale().details().stream()
                         .filter(reason -> reason.isFailing(Severity.VIOLATION))
                         .toList();
 

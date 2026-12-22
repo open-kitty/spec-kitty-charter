@@ -6,8 +6,7 @@ pack_id: 01M7QM0000000000000000RC4D
 pack_version: 1.0.0
 parent_pack: null
 name: org-mandate
-pack_level: org
 pack_drg: drg/fragment.yaml
 depends_on:
-  - pack_id: 01ARWG13C000000000000000FG
+  - pack_id: 01MAFKF3P1FPM2JN46QW7EB9SE
     range: ">=1.0,<2"

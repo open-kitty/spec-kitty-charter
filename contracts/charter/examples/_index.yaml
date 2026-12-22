@@ -72,7 +72,7 @@ files:
   - Preset.team.yaml
   - PresetList.two-presets.yaml
   - Artifact.asset.yaml
-  - AssetList.built-in.yaml
+  - AssetList.baseline.yaml
   - Artifact.skill.yaml
   - Artifact.skill-wrapper.yaml
   - SkillList.org-base.yaml

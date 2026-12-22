@@ -21,7 +21,7 @@ import org.snakeyaml.engine.v2.api.LoadSettings;
 /**
  * The {@code edge} of every governance entry in the two agent profile examples of the contract,
  * {@code Artifact.agent_profile.yaml} and {@code EffectiveAgentProfileRead.java-jenny.yaml}, is the one the
- * {@code built-in} example pack's graph files (ADR-0070) write for the edge the entry was reached through: the same {@code when} and
+ * {@code baseline} example pack's graph files (ADR-0070) write for the edge the entry was reached through: the same {@code when} and
  * {@code reason}, and {@code {}} where the edge states neither. The examples were wrong twice (a reason cut short, a
  * reason-only edge shown as {@code {}}); this keeps them equal to the pack.
  *
@@ -43,7 +43,7 @@ class ProfileExamplesEdgeTest {
     void everyEdgeOfTheProfileExamplesIsTheOneThePackGraphWrites() throws IOException {
         Path examples = contracts().resolve("examples");
         Map<String, Set<Map<String, String>>> written =
-                PackGraphEdges.words(ExamplePacks.packsDirectory(), List.of(ExamplePacks.BUILT_IN));
+                PackGraphEdges.words(ExamplePacks.packsDirectory(), List.of(ExamplePacks.BASELINE));
         Set<String> targets = new HashSet<>();
         written.keySet().forEach(key -> targets.add(key.substring(key.lastIndexOf(' ') + 1)));
         List<String> problems = new ArrayList<>();

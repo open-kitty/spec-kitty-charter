@@ -75,7 +75,7 @@ class ResolvedProfileCorpusTest {
                 .as("the enhancer's name is its own, never merged")
                 .isEqualTo("Reviewer Renata");
         assertThat(directiveCodes(merged))
-                .as("answered as built-in's: her own bare, org-base's own qualified with org-base (#673)")
+                .as("answered as baseline's: her own bare, org-base's own qualified with org-base (#673)")
                 .containsExactly(
                         "DIRECTIVE_001",
                         "DIRECTIVE_024",
@@ -121,7 +121,7 @@ class ResolvedProfileCorpusTest {
     @Test
     @DisplayName("java-jenny's lineage is implementer-ivan at depth 1 when he is in force, and nothing when he is not")
     void javaJennysLineage() {
-        ClosureView view = view(ExamplePacks.BUILT_IN);
+        ClosureView view = view(ExamplePacks.BASELINE);
 
         ClosureView.ResolvedProfile jenny = view.resolvedProfile(
                         "java-jenny", selecting(view, "java-jenny", "implementer-ivan"))
@@ -131,7 +131,7 @@ class ResolvedProfileCorpusTest {
 
         assertThat(jenny.lineage())
                 .containsExactly(new ProfileGovernance.LineageLink(
-                        new Urn(NodeKind.AGENT_PROFILE, "implementer-ivan"), new PackIdentifier("built-in"), 1));
+                        new Urn(NodeKind.AGENT_PROFILE, "implementer-ivan"), new PackIdentifier("baseline"), 1));
         assertThat(((AgentProfile) jenny.profile()).name()).isEqualTo("Java Jenny");
         assertThat(alone.lineage()).isEmpty();
     }
@@ -139,7 +139,7 @@ class ResolvedProfileCorpusTest {
     @Test
     @DisplayName("a profile no pack of the closure holds is not answered")
     void anUnknownProfileIsEmpty() {
-        ClosureView view = view(ExamplePacks.BUILT_IN);
+        ClosureView view = view(ExamplePacks.BASELINE);
 
         assertThat(view.resolvedProfile("nobody", selecting(view))).isEmpty();
         assertThat(view.heldIds().get(ArtifactKind.AGENT_PROFILE)).doesNotContain("nobody");
@@ -155,7 +155,7 @@ class ResolvedProfileCorpusTest {
         ConsistentRead read = new ConsistentRead(() -> DIGEST);
         OfferingReadService offering = new OfferingReadService(store, store, store, read);
         ClosureView view = new ClosureQueries(offering, store, read, store, store)
-                .snapshot(List.of(new PackIdentifier(ExamplePacks.BUILT_IN)));
+                .snapshot(List.of(new PackIdentifier(ExamplePacks.BASELINE)));
 
         assertThatThrownBy(() -> view.resolvedProfile("java-jenny", selecting(view, "java-jenny")))
                 .isInstanceOf(IllegalStateException.class)
