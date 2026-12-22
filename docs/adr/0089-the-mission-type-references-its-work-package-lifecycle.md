@@ -91,6 +91,13 @@ left to the schema and contract work.
   - It establishes no fulfilment (Wayfinder invariant I-01).
   - Whether a minimal outcome set is shared across definitions stays open.
   - The ruling does not broaden this work into action execution or event emission.
+- **A declared outcome for a Mission is deferred.** A Mission without work packages completes through its step graph:
+  a step transition to the reserved `end` (ADR-0050 decisions 8 to 11), behind guards. It declares no outcome of its
+  own. The Operator ruled on 22 December 2026, relayed by the Custodian Lab dispatcher: "Defer declared Mission outcomes
+  until Undertaking II establishes a consumer need. The terminal transition is sufficient information for now; it need
+  not be formally classified as an outcome." The event of the transition that reaches `end` (for example `accepted`)
+  tells a consumer how the Mission ended. Reopen when Core's consumption (Crossroads Undertaking II) shows it needs a
+  declared Mission-level outcome.
 
 ## Context
 
