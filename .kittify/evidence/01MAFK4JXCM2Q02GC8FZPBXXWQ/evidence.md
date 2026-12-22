@@ -81,6 +81,45 @@ The evidence applies to the composition below only. A later breaking change need
    - `scripts/release/rehearse-service-release.sh`: passes.
    - `scripts/release/smoke-service.sh` over the rc.8 jar, on linux-x64: passes.
 
+## Through the client generated from the rc.8 contract
+
+The checks above sent raw HTTP. To show that a consumer on the regenerated client can use this candidate, the
+Python client was generated from main's contract and run against the rc.8 build on a fresh root (`client_check.py`;
+result in `client-record.json`).
+
+- **The client:**
+  - generated with `:client-java:generatePythonClientPackage`;
+  - packed by `scripts/release/python-client-wheel.py` as `openkitty_charter_client-0.2.0rc8-py3-none-any.whl`,
+    SHA-256 `85ecf527870a39fd21999a02f9ec708cfedafff213240ef199e9ddd66869379d`;
+  - a local build, not the release asset.
+- **Registration and pack reads:**
+  - The 19 v0.3.0 registrations decode (`PackRegistration` without `level`): 19/19 `succeeded`, `created`,
+    `registered`.
+  - The offering and `getPack` decode, with `registrationState`: 19/19 `registered`.
+  - All 465 artifacts list (paginated) and read through `getPackArtifact`, with 0 decode or HTTP failures.
+- **One composition over all 19 packs** (an activation naming every pack, with presets `minimal` and `default`):
+  - it is created with `201`, and **no `pack_level_violation`** is raised;
+  - the `software-dev`/`implement` context, the tensions, the graph and the 13-step mission type all read.
+- **Re-sending each of the 19 archives:** 19/19 `unchanged`. No replace changes a declared level, so the `422` level
+  rule does not trip.
+- **The breaking changes, exercised through the client:**
+  - a granular directive write into `foundation` answers its `notices`, and the pack then reads `modified`;
+  - `deletePackArtifact` answers `200` with a `PackContentRemoved` body that carries `notices`;
+  - the pack then reads `registered` again, and re-sending its archive answers `unchanged`.
+- **Lifecycle files:** `foundation` carries `lifecycles/work-package.lifecycle.yaml`. It registers, and no lifecycle
+  artifact is served, as at rc.7, until #845 lands. This is a known limitation, not a blocker.
+
+## Known consumer impact: Open Packs' service check
+
+Open Packs `scripts/ci/charter_service_check.py`, read at `6b7b0b1b`, places the `pack_level: built-in` packs and
+registers only org and project packs (lines 20 and 443–452). Its docstring gives the reason as "read-only to
+registration (ADR-0065 D3)", which no longer holds on this candidate.
+
+- It reads levels from the offering, which still carries them, and sends no DELETE. So none of the breaking changes
+  above touch it, and placement still works.
+- It does not exercise built-in registration.
+- It was not run here. Open Packs S4 retires the assumption, and it is not changed from this session.
+
 ## Observations, not blockers
 
 - **Two Open Packs v0.3.0 archives are named for a short directory, not the pack name:**
