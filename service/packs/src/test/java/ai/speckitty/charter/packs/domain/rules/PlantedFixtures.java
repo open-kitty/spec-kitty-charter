@@ -192,7 +192,7 @@ final class PlantedFixtures {
                                 "1.0.0",
                                 Optional.empty(),
                                 PLANT_NAME,
-                                Optional.of(PackLevel.ORG),
+                                Optional.of("org"),
                                 Optional.empty())),
                 List.of(),
                 fragment,

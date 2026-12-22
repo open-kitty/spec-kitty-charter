@@ -42,7 +42,7 @@ class PackRegistrationMapperSourceTest {
                         "1.0.0",
                         Optional.empty(),
                         "acme",
-                        Optional.of(PackLevel.ORG),
+                        Optional.of("org"),
                         Optional.empty()),
                 PackRevision.compute(List.of("x")),
                 ImpactCheck.Notices.NONE,

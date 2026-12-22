@@ -255,7 +255,7 @@ public final class Wording {
             case "required" -> requiredDetail(v, o, descriptor, property);
             case "minLength" -> minLengthDetail(v, o, descriptor, place, key, fragmentNodeId);
             case "pattern" -> patternDetail(v, o, place, key, fragmentNodeId, value);
-            case "enum" -> enumDetail(v, o, descriptor, place, key, value);
+            case "enum" -> enumDetail(v, o, place, key, value);
             case "const" ->
                 v.args().containsKey(REASON)
                         ? o + ": " + v.args().get(REASON)
@@ -367,7 +367,7 @@ public final class Wording {
     }
 
     private static String enumDetail(
-            SchemaViolation v, String o, boolean descriptor, Place place, String key, String value) {
+            SchemaViolation v, String o, Place place, String key, String value) {
         if (place == Place.ITEM_FIELD && EDGES.equals(v.pointer().get(0)) && "relation".equals(key)) {
             return o + ": unknown relation '" + value + "'";
         }
@@ -378,9 +378,6 @@ public final class Wording {
                 return fallback(o, v);
             }
             return o + ": node " + id + " has unknown kind '" + value + "'";
-        }
-        if (descriptor && place == Place.ROOT_FIELD && "pack_level".equals(key)) {
-            return o + " declares an unknown pack_level '" + value + "'";
         }
         return o + ": '" + key + "' has an unsupported value '" + value + "'";
     }

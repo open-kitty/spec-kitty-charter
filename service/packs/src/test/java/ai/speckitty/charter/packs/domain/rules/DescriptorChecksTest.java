@@ -18,7 +18,7 @@ class DescriptorChecksTest {
                 version,
                 Optional.empty(),
                 "qa",
-                Optional.of(PackLevel.ORG),
+                Optional.of("org"),
                 requiresCore,
                 PackPaths.none(),
                 java.util.Arrays.stream(ranges)

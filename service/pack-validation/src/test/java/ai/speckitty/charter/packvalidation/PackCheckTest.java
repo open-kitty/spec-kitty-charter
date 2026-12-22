@@ -60,7 +60,7 @@ class PackCheckTest {
             "1.0.0",
             Optional.empty(),
             "qa",
-            Optional.of(PackLevel.ORG),
+            Optional.of("org"),
             Optional.empty());
 
     private static final List<ClassifiedFile> FILES =

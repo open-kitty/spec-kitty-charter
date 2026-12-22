@@ -146,8 +146,8 @@ class PackDescriptorReaderTest {
 
         assertThat(descriptor.overrides())
                 .containsExactly(
-                        new PackOverride("directive:DIRECTIVE_009", "01M4P01D5TWB5FKZGNNQG3943R"),
-                        new PackOverride("tactic:alpha-tactic", "01M4P01D5TWB5FKZGNNQG3943S"));
+                        new PackOverride.Settlement("directive:DIRECTIVE_009", "01M4P01D5TWB5FKZGNNQG3943R", "1.0.0"),
+                        new PackOverride.Settlement("tactic:alpha-tactic", "01M4P01D5TWB5FKZGNNQG3943S", "1.0.0"));
     }
 
     @Test

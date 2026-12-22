@@ -167,7 +167,7 @@ class DomainRepositoryServiceTest {
                 before.packVersion(),
                 before.parentPack(),
                 before.name(),
-                java.util.Optional.of(PackLevel.PROJECT),
+                java.util.Optional.of("project"),
                 before.requiresCore(),
                 before.paths());
         service.save(PACK, changed);

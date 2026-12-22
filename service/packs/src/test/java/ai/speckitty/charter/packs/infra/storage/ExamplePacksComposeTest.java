@@ -53,7 +53,8 @@ class ExamplePacksComposeTest {
               relation: overrides
             """;
     private static final String ORG_OVERRIDE =
-            "overrides:\n  - artifact: styleguide:reasons-canvas-writing\n    member: " + ORG_PACK_ID + "\n";
+            "overrides:\n  - artifact: styleguide:reasons-canvas-writing\n    member: " + ORG_PACK_ID
+                    + "\n    version: 1.0.0\n";
     private static final String DIGEST = "sha256:" + "a".repeat(64);
 
     @TempDir

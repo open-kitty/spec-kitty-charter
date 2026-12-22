@@ -1,7 +1,7 @@
 # Pack schemas
 
 JSON Schemas (Draft 2020-12) for everything an author writes in a Charter Pack: the pack
-descriptor, graph shards, the org fragment, the presets and the pack manifest,
+descriptor, graph shards, the DRG fragment, the presets and the pack manifest,
 the artifact kinds that have a schema (a template has none), the Markdown
 files with a structure (a toolguide's guide, the pack document `README.md`, a mission step's prompt
 and guidelines, and a step enhancement's prompt fragment), and the project `charter.yaml`, which is not pack
@@ -105,18 +105,16 @@ The `mission-step-prompt` structure schema and `prompt-fragment` structure schem
 they validate the parsed Markdown model, so raw-marker checks are **semantic checks beside those schemas**, not
 JSON Schema keywords. The service implementation of those checks and of compose resolution is #424.
 
-The pack descriptor's optional `schema_version` is the string `"1.0"` when written. That version declares the
-current `depends_on` shape and switches on the empty-slot check: every paired slot in the pack's mission step
-prompts holds only whitespace. An unversioned descriptor is the legacy shape and keeps legacy text between paired
-markers with a warning. Descriptor 1.0 makes that finding a refusal. There is no lenient flag; a pack empties its
-slots and moves to 1.0 in the same change.
+Every pack descriptor declares `schema_version: "2.0"` ([The pack descriptor](#the-pack-descriptor)), so the
+empty-slot check is always on: every paired slot in the pack's mission step prompts holds only whitespace, and text
+between paired markers is a refusal. There is no lenient flag.
 
 The load- and compose-time codes are:
 
 | Code | Meaning |
 |---|---|
 | `prompt_slot_malformed` | A base prompt has a malformed id or marker, duplicate declaration, nesting, wrong order or unpaired marker. Always a refusal. |
-| `prompt_slot_not_empty` | Non-whitespace occurs between paired markers. A refusal at descriptor 1.0, a warning for an unversioned descriptor. |
+| `prompt_slot_not_empty` | Non-whitespace occurs between paired markers. A refusal. |
 | `prompt_fragment_invalid` | An enhancement or fragment breaks a load rule: bad schema or slot grammar, a repeated slot, a missing or blank companion, frontmatter, a slot marker in a fragment, or a non-step `enhances` target. |
 | `prompt_slot_missing` | At compose, regardless of activation, the prompt in force (a layer override included) declares no slot the enhancement names. |
 
@@ -125,10 +123,50 @@ A missing target pack or artifact keeps `pack_reference_pack_missing` or
 with `raised: false` in `CharterRefusalCode` until #424 raises them. The warning spelling is reserved in
 `DiagnosticCode`.
 
+## The pack descriptor
+
+`pack.yaml` at a pack root is the pack descriptor (`pack-descriptor`). Its shape is version `2.0` (ADR-0095):
+
+- **`schema_version` is required and is `"2.0"`.** A descriptor that declares `"1.0"`, or no version, is refused.
+  There is no reader of an earlier shape: a pack moves to `2.0` in a new release.
+- **`pack_level` is an optional, free-text label** for display, like a description: one line, 1 to 64 characters.
+  It decides nothing, not composition, precedence, placement, registration, access or integrity, and `built-in`,
+  `org` and `project` carry no meaning. It is not required with `depends_on`.
+- **`overrides` holds explicit entries, each in one of three closed forms.** Each names the other pack by `pack_id`
+  and the `pack_version` of that pack the entry was authored against (`version`, a PEP 440 version, kept as
+  written):
+
+  | Form | Keys | Says |
+  |---|---|---|
+  | Replacement | `artifact`, `replaces`, `version` | This pack's own copy of the artifact (a bare URN; for a mission type, its steps too) wholly replaces the copy of `replaces`, a pack this pack builds on over `depends_on` or `parent_pack`. |
+  | Preset replacement | `preset`, `replaces`, `version` | This pack's copy of the preset replaces the selection of the copy `replaces` holds; the must-have items of both copies stay on the floor. |
+  | Settlement | `artifact`, `member`, `version` | In a contest of holders (or of packs that change the artifact) that none builds on all of, the copy of `member` is in force. It counts only from a pack that builds on every contestant and holds no copy. |
+
+  An entry with both `replaces` and `member`, or without `version`, is refused, and so is the earlier
+  `{artifact, member}` entry. Within one descriptor, `(artifact, replaces)`, `(preset, replaces)` and
+  `(artifact, member)` are each unique, and one artifact never carries both a replacement and a settlement; the
+  second such entry is refused on read. A holder that redefines an artifact or a preset of a pack it builds on
+  without a replacement entry naming it is refused at composition (`pack_sibling_conflict`).
+
+```yaml
+schema_version: "2.0"
+pack_id: 01M6Y9ACNAAD96XPNQS0XWP2FF
+pack_version: 1.2.0
+name: team-rules
+pack_level: team
+depends_on:
+  - {pack_id: 01M6Y9ACNAAD96XPNQS0XWP2FE, range: ">=1.0,<2.0"}
+overrides:
+  - {artifact: directive:DIRECTIVE_010, replaces: 01M6Y9ACNAAD96XPNQS0XWP2FE, version: 1.0.0}
+```
+
+A pack's DRG fragment, `drg/fragment.yaml`, is the file kind `drg-fragment` (`schemas/drg-fragment.schema.json`; it
+was `org-fragment`).
+
 ## Tensions (ADR-0045)
 
 A tension is an edge of relation `tension` between two guidance artifacts (directive, tactic, styleguide, toolguide,
-paradigm, procedure) of a graph shard or an org fragment, with an optional `when` and `reason`. It is written once,
+paradigm, procedure) of a graph shard or a DRG fragment, with an optional `when` and `reason`. It is written once,
 in its stored orientation: the side the pack holds is the `source`; when the pack holds both sides, or neither, the
 smaller bare URN is. A side the pack does not hold is written `<pack>::<kind>:<id>`. A tension may sit beside one
 structural edge on the same pair. A pack that writes a tension twice, against its stored orientation, or from an
@@ -151,7 +189,7 @@ recognises IDs in a document is the client's.
 ## Validate a file
 
 1. Find the schema for the file in `file-kinds.yaml`. `pack.yaml` at a pack root is
-   `pack-descriptor`, `*.graph.yaml` at a pack root is `graph-shard`, `drg/fragment.yaml` is `org-fragment`, and
+   `pack-descriptor`, `*.graph.yaml` at a pack root is `graph-shard`, `drg/fragment.yaml` is `drg-fragment`, and
    `*.tactic.yaml` is `tactic`. Files under `exclusions` have no schema, and files under `retired` are
    refused.
 2. Load the YAML and validate it against `schemas/<schema>.schema.json` with any Draft 2020-12

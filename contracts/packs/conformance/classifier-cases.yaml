@@ -52,7 +52,7 @@ cases:
   # files: one case per rule.
   - {path: core/pack.yaml, expect: mapped, rule: "*/pack.yaml", kind: pack-descriptor, schema: schemas/pack-descriptor.schema.json, content_form: yaml}
   - {path: core/a.graph.yaml, expect: mapped, rule: "*/*.graph.yaml", kind: graph-shard, schema: schemas/graph-shard.schema.json, content_form: yaml}
-  - {path: org/drg/fragment.yaml, expect: mapped, rule: "*/drg/fragment.yaml", kind: org-fragment, schema: schemas/org-fragment.schema.json, content_form: yaml}
+  - {path: org/drg/fragment.yaml, expect: mapped, rule: "*/drg/fragment.yaml", kind: drg-fragment, schema: schemas/drg-fragment.schema.json, content_form: yaml}
   - {path: core/directives/a.directive.yaml, expect: mapped, rule: "**/*.directive.yaml", kind: directive, schema: schemas/directive.schema.json, content_form: yaml}
   - {path: core/tactics/a.tactic.yaml, expect: mapped, rule: "**/*.tactic.yaml", kind: tactic, schema: schemas/tactic.schema.json, content_form: yaml}
   - {path: core/styleguides/a.styleguide.yaml, expect: mapped, rule: "**/*.styleguide.yaml", kind: styleguide, schema: schemas/styleguide.schema.json, content_form: yaml}

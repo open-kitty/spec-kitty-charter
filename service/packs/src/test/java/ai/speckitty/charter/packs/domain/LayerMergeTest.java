@@ -328,7 +328,7 @@ class LayerMergeTest {
                 .distribution(
                         "org-dist",
                         PackLevel.ORG,
-                        List.of(new PackOverride("directive:D", packId("org-a"))),
+                        List.of(new PackOverride.Settlement("directive:D", packId("org-a"), "1.0.0")),
                         "org-a",
                         "org-b",
                         "org-c")
@@ -350,7 +350,7 @@ class LayerMergeTest {
                 .distribution(
                         "org-x",
                         PackLevel.ORG,
-                        List.of(new PackOverride("directive:D", packId("org-b"))),
+                        List.of(new PackOverride.Settlement("directive:D", packId("org-b"), "1.0.0")),
                         "org-a",
                         "org-b")
                 .pack("project", PackLevel.PROJECT, "directive:D")
@@ -403,7 +403,7 @@ class LayerMergeTest {
             String names = side.equals("x") ? xNames : yNames;
             if (side.equals("x") || !yNames.equals(xNames)) {
                 fixture.distribution(
-                        "dist-" + side, PackLevel.ORG, List.of(new PackOverride(key, packId(names))), "org-x", "org-y");
+                        "dist-" + side, PackLevel.ORG, List.of(new PackOverride.Settlement(key, packId(names), "1.0.0")), "org-x", "org-y");
             }
         }
         return fixture;
@@ -450,7 +450,7 @@ class LayerMergeTest {
                 .pack(
                         "org-x",
                         PackLevel.ORG,
-                        List.of(new PackOverride("mission_type:M", packId("org-x"))),
+                        List.of(new PackOverride.Settlement("mission_type:M", packId("org-x"), "1.0.0")),
                         "action:M/s")
                 .pack("org-y", PackLevel.ORG, "action:M/s");
 
@@ -477,7 +477,7 @@ class LayerMergeTest {
                     .distribution(
                             "org-dist",
                             PackLevel.ORG,
-                            List.of(new PackOverride("mission_type:M", packId(winner))),
+                            List.of(new PackOverride.Settlement("mission_type:M", packId(winner), "1.0.0")),
                             "org-a",
                             "org-b",
                             "org-c")
@@ -504,7 +504,7 @@ class LayerMergeTest {
                 .distribution(
                         "org-dist",
                         PackLevel.ORG,
-                        List.of(new PackOverride("mission_type:M", packId("org-b"))),
+                        List.of(new PackOverride.Settlement("mission_type:M", packId("org-b"), "1.0.0")),
                         "org-a",
                         "org-b")
                 .merge();
@@ -524,7 +524,7 @@ class LayerMergeTest {
                 .distribution(
                         "org-dist",
                         PackLevel.ORG,
-                        List.of(new PackOverride("mission_type:M", packId("org-c"))),
+                        List.of(new PackOverride.Settlement("mission_type:M", packId("org-c"), "1.0.0")),
                         "org-a",
                         "org-b",
                         "org-c")

@@ -133,7 +133,7 @@ class InboundReferencesTest {
     @Test
     void aDescriptorOverridesEntryOnARemovedArtifactRefusesTheReplace(@TempDir Path host) {
         Rig rig = rigWith(
-                host, derived("1.0.0", "overrides:\n  - artifact: directive:A_ONE\n    member: " + BASE_ID + "\n"));
+                host, derived("1.0.0", "overrides:\n  - artifact: directive:A_ONE\n    member: " + BASE_ID + "\n    version: 1.0.0\n"));
 
         assertRemovalOfAIsRefusedAndOfBIsNot(rig, "overrides:directive:A_ONE");
     }

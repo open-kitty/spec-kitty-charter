@@ -167,7 +167,7 @@ files:
   - match: "*/*.graph.yaml"
     schema: graph-shard
   - match: "*/drg/fragment.yaml"
-    schema: org-fragment
+    schema: drg-fragment
   - match: "**/*.directive.yaml"
     schema: directive
   - match: "**/*.tactic.yaml"

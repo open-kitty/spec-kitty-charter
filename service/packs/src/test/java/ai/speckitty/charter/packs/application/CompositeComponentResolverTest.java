@@ -144,7 +144,7 @@ class CompositeComponentResolverTest {
                     "1.0.0",
                     Optional.empty(),
                     pack.equals(PACK_B) ? "bravo" : "alpha",
-                    Optional.of(PackLevel.ORG),
+                    Optional.of("org"),
                     Optional.empty(),
                     PackPaths.none(),
                     // alpha relies on bravo, so bravo is in alpha's own closure

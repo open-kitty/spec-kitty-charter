@@ -68,7 +68,7 @@ class PackRegistrationMapperStateTest {
                         "1.1.0",
                         Optional.empty(),
                         "acme",
-                        Optional.of(PackLevel.ORG),
+                        Optional.of("org"),
                         Optional.empty()),
                 STORED,
                 new ImpactCheck.Notices(List.of(), List.of(), List.of(), List.of()),

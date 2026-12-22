@@ -117,7 +117,7 @@ class StepEnhancementCompositionTest {
                 "pack_id: " + packId + "\npack_version: 1.0.0\nparent_pack: null\nname: " + name
                         + "\npack_level: org\ndepends_on:\n- pack_id: 01M6ZRYK0000000000000000E1\n  range: '>=1.0'\n"
                         + "- pack_id: 01M6ZRYK0000000000000000E2\n  range: '>=1.0'\n"
-                        + "overrides:\n- artifact: " + URN + "\n  member: " + member + "\n");
+                        + "overrides:\n- artifact: " + URN + "\n  member: " + member + "\n  version: 1.0.0\n");
         return new PackLocation(name, PackLevel.ORG, dir);
     }
 

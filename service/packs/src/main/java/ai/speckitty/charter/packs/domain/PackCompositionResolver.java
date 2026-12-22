@@ -951,7 +951,7 @@ public final class PackCompositionResolver {
         Map<PackUnderResolution, String> settlers = new LinkedHashMap<>();
         List<PackUnderResolution> notDistribution = new ArrayList<>();
         for (PackUnderResolution pack : compose) {
-            for (PackOverride override : pack.descriptor().overrides()) {
+            for (PackOverride.Settlement override : pack.descriptor().settlements()) {
                 if (!bare(override.artifact()).equals(artifact)) {
                     continue;
                 }

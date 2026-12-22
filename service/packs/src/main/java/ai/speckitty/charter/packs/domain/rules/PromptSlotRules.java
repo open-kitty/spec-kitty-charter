@@ -12,7 +12,6 @@ import ai.speckitty.charter.packs.domain.PackContents.FileRead;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 
 /**
  * The content rules of a mission type's step prompts (#554, FR-001, T037; FR-007 of ADR-0066): each slot marker is
@@ -22,8 +21,9 @@ import java.util.Optional;
  *
  * <p>A slot that holds text is the one condition with two severities (ADR-0066 version gate): a
  * {@link PackCodes#PROMPT_SLOT_NOT_EMPTY} violation when the descriptor declares {@code schema_version} {@value
- * #VERSIONED_SCHEMA}, and the {@link PackCodes#PROMPT_SLOT_NOT_EMPTY_WARNING} warning when it declares none (or could not
- * be read). The warning has this one source: the reader states none (C-9).
+ * #VERSIONED_SCHEMA}, which every readable descriptor does (ADR-0095), and the
+ * {@link PackCodes#PROMPT_SLOT_NOT_EMPTY_WARNING} warning when the descriptor could not be read. The warning has this
+ * one source: the reader states none (C-9).
  *
  * <p>The judgement of one prompt is a plain function ({@link #faults(PromptSlots.Parse, boolean)}): the rule states each
  * of its faults as a finding, and the store half, which the composing read answers from (S7), records the same faults
@@ -32,7 +32,7 @@ import java.util.Optional;
 public final class PromptSlotRules {
 
     /** The descriptor {@code schema_version} that makes a slot that holds text a refusal (ADR-0066 version gate). */
-    static final String VERSIONED_SCHEMA = "1.0";
+    static final String VERSIONED_SCHEMA = PackDescriptor.SCHEMA_VERSION;
 
     /** What the warning of an unversioned descriptor adds to the reason. */
     static final String UNVERSIONED_WARNING = "; the descriptor declares no schema_version, so this is a warning";
@@ -72,11 +72,11 @@ public final class PromptSlotRules {
     /**
      * Whether a descriptor's {@code schema_version} is the versioned one, {@value #VERSIONED_SCHEMA}.
      *
-     * @param schemaVersion the descriptor's {@code schema_version}; empty for an unversioned descriptor
+     * @param schemaVersion the descriptor's {@code schema_version}
      * @return whether a slot that holds text is a violation
      */
-    public static boolean versioned(Optional<String> schemaVersion) {
-        return schemaVersion.filter(VERSIONED_SCHEMA::equals).isPresent();
+    public static boolean versioned(String schemaVersion) {
+        return VERSIONED_SCHEMA.equals(schemaVersion);
     }
 
     /**
@@ -103,7 +103,7 @@ public final class PromptSlotRules {
      * descriptor's version picks.
      *
      * @param parse the parse of the prompt's canonical text
-     * @param versioned whether the descriptor declares the versioned schema ({@link #versioned(Optional)})
+     * @param versioned whether the descriptor declares the versioned schema ({@link #versioned(String)})
      * @return one fault per fault of the parse
      */
     public static List<Fault> faults(PromptSlots.Parse parse, boolean versioned) {

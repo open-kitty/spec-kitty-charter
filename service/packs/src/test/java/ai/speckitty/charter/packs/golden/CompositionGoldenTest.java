@@ -198,7 +198,7 @@ class CompositionGoldenTest {
                                         "1.0.0",
                                         Optional.of(u("MISSING")),
                                         "orphan",
-                                        Optional.of(PackLevel.ORG),
+                                        Optional.of("org"),
                                         Optional.empty()))));
     }
 
@@ -369,7 +369,7 @@ class CompositionGoldenTest {
                                             "1.0.0",
                                             Optional.of(u("TRGT")),
                                             "own",
-                                            Optional.of(own),
+                                            Optional.of(own.token()),
                                             Optional.empty()))
                             : pack(u("OWN0"), "own", "1.0.0", own, depends(u("TRGT"), ">=1.0"));
                     cases.add(new Case(
@@ -414,7 +414,7 @@ class CompositionGoldenTest {
                                         "1.0.0",
                                         Optional.empty(),
                                         "base-twin",
-                                        Optional.of(PackLevel.BUILT_IN),
+                                        Optional.of("built-in"),
                                         Optional.empty())),
                         pack(u("DEP"), "dependent", "1.0.0", PackLevel.ORG, depends(u("BASE"), ">=2.0"))),
                 new Case(
@@ -567,7 +567,7 @@ class CompositionGoldenTest {
                         version,
                         Optional.empty(),
                         name,
-                        Optional.of(level),
+                        Optional.of(level.token()),
                         Optional.empty(),
                         PackPaths.none(),
                         dependencies));
@@ -576,7 +576,7 @@ class CompositionGoldenTest {
     private static PackUnderResolution refining(String id, String name, PackLevel level, String artifact) {
         return new PackUnderResolution(
                 configured(id, level),
-                new PackDescriptor(id, "1.0.0", Optional.empty(), name, Optional.of(level), Optional.empty()),
+                new PackDescriptor(id, "1.0.0", Optional.empty(), name, Optional.of(level.token()), Optional.empty()),
                 List.of(artifact));
     }
 
@@ -589,13 +589,13 @@ class CompositionGoldenTest {
                         "1.0.0",
                         Optional.empty(),
                         name,
-                        Optional.of(PackLevel.ORG),
+                        Optional.of("org"),
                         Optional.empty(),
                         PackPaths.none(),
                         Arrays.stream(members)
                                 .map(target -> new PackDependency(target, ">=1.0"))
                                 .toList(),
-                        List.of(new PackOverride(artifact, member))));
+                        List.of(new PackOverride.Settlement(artifact, member, "1.0.0"))));
     }
 
     /** A sibling that changes {@code artifact} and declares an edge settling it. */
@@ -607,7 +607,7 @@ class CompositionGoldenTest {
     private static PackUnderResolution extending(String id, String name, PackLevel level, String parent) {
         return new PackUnderResolution(
                 configured(id, level),
-                new PackDescriptor(id, "1.0.0", Optional.of(parent), name, Optional.of(level), Optional.empty()));
+                new PackDescriptor(id, "1.0.0", Optional.of(parent), name, Optional.of(level.token()), Optional.empty()));
     }
 
     private static PackUnderResolution withParent(String id, String name, String parent) {
@@ -617,7 +617,7 @@ class CompositionGoldenTest {
     private static PackUnderResolution defining(String id, String name, PackLevel level, String... artifacts) {
         return new PackUnderResolution(
                 configured(id, level),
-                new PackDescriptor(id, "1.0.0", Optional.empty(), name, Optional.of(level), Optional.empty()),
+                new PackDescriptor(id, "1.0.0", Optional.empty(), name, Optional.of(level.token()), Optional.empty()),
                 List.of(),
                 Arrays.asList(artifacts));
     }
@@ -627,7 +627,7 @@ class CompositionGoldenTest {
         return new PackUnderResolution(
                 configured(configuredId, PackLevel.ORG),
                 new PackDescriptor(
-                        packId, "1.0.0", Optional.empty(), name, Optional.of(PackLevel.ORG), Optional.empty()));
+                        packId, "1.0.0", Optional.empty(), name, Optional.of("org"), Optional.empty()));
     }
 
     /** A descriptor {@code pack_id} in the order-keeping fixture encoding ({@link FixtureUlids#ordered}). */

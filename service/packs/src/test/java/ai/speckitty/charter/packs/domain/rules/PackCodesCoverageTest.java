@@ -670,7 +670,7 @@ class PackCodesCoverageTest {
                 "1.0.0",
                 Optional.empty(),
                 name,
-                Optional.of(level),
+                Optional.of(level.token()),
                 Optional.empty(),
                 PackPaths.none(),
                 dependencies);
@@ -684,7 +684,7 @@ class PackCodesCoverageTest {
     private static PackUnderResolution extending(String id, String name, PackLevel level, String parent) {
         return new PackUnderResolution(
                 configured(id, level),
-                new PackDescriptor(id, "1.0.0", Optional.of(parent), name, Optional.of(level), Optional.empty()));
+                new PackDescriptor(id, "1.0.0", Optional.of(parent), name, Optional.of(level.token()), Optional.empty()));
     }
 
     private static PackUnderResolution refining(String id, String name, PackLevel level) {

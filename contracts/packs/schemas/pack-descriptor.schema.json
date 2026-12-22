@@ -2,11 +2,11 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:org.open-kitty:schema:charter/packs/pack-descriptor.schema.json",
   "additionalProperties": false,
-  "description": "Authored descriptor for a pack's identity and lineage.\n\nFields\n------\npack_id : str\n    Stable, immutable ULID (26 chars). Sole runtime identity for the pack.\n    Minted once at creation; never changed. Mirrors the ``mission_id`` model.\npack_version : str\n    Semantic versioning string, required at every pack level, non-empty.\nparent_pack : str | None\n    ULID of the parent pack, if this pack extends another. Resolved via\n    identity→key adapter feeding ``extends.resolve_extends_order``.\n    ``None`` for root packs. An unresolvable ``parent_pack`` (pre-backfill)\n    fails closed, never silently degrades.\nname : str\n    Human-readable handle. No longer the identity key; used for display, in\n    resolved commands and as the ``<name>::`` qualifier of a cross-pack\n    reference, so it is a registered pack id, not the ``pack_id`` ULID: a kebab\n    slug of at most 63 characters (``^[a-z0-9]+(-[a-z0-9]+)*$``, ADR-0075\n    decision 2); a source registration requires it to equal the registered pack\n    id.\n    The resolver disambiguates with no silent fallback.\npack_level : PackTier | absent\n    The declared Charter Pack tier (``built-in`` / ``org`` / ``project``),\n    reusing the single :data:`kernel.pack_tiers.PackTier` authority — no new\n    enum. Required when ``depends_on`` is non-empty; otherwise optional (an\n    absent level is the ``pack_level_missing`` diagnostic, and the configured\n    level is used). An unknown value is a schema error.\nrequires_core : str | None\n    An optional PEP 440 version-specifier range (e.g. ``\">=4.0,<5.0\"``)\n    naming the Spec Kitty core versions this pack supports. Validated as a\n    :class:`packaging.specifiers.SpecifierSet`; an unparsable value is a\n    schema error naming the field. ``None`` means no constraint.\npack_drg : str | None\n    An optional pack-relative path to the DRG source. A plain string here;\n    in-pack path resolution is validated by ``charter pack validate``.\nmutability_policy : str | absent\n    An optional pack-relative path to the pack's mutability policy file, at the\n    pack root (ADR-0063). This version admits only ``policy.yaml``; the key is\n    kept so that a later version can widen it. The file is validated by the\n    ``policy`` schema; a named file that is missing or invalid makes the pack\n    unreadable. Absent, every artifact of the pack is open.\nfallback_profile : str | absent\n    The profile-id of the pack's declared fallback agent profile (ADR-0068). A\n    pack of the declaring pack's closure holds it, locked along the closure, with\n    ``role: generic`` and no alt-roles; a breach is a violation of pack.yaml (fallback_profile_unknown,\n    fallback_profile_not_locked, fallback_profile_not_role_neutral).\n\ndepends_on : list | absent\n    The packs this pack depends on, each by descriptor ``pack_id`` and a PEP 440\n    ``range`` the held ``pack_version`` must satisfy (ADR-0048 decision 1,\n    ADR-0053 decision 4). A pack that declares one must also declare\n    ``pack_level``.\noverrides : list | absent\n    The sibling conflicts this pack settles, each by the conflicting artifact\n    and the ``member`` pack meant to win (ADR-0048 decision 9, ADR-0053\n    decision 5). Until #358 any pack of the compose may declare it, not only\n    the distribution pack. Until #357 settling only clears the refusal; the\n    member's version is not yet put in force.\n\nThe schema is closed (ADR-0036 decision 3): a key it does not declare,\na retired field such as ``accompanies_doctrine_pack`` included, makes\n``pack.yaml`` unreadable.",
+  "description": "Authored descriptor for a pack's identity and lineage.\n\nFields\n------\nschema_version : str\n    The descriptor shape's version, ``\"2.0\"``. Required; a descriptor of\n    another version, or none, is refused.\npack_id : str\n    Stable, immutable ULID (26 chars). Sole runtime identity for the pack.\n    Minted once at creation; never changed. Mirrors the ``mission_id`` model.\npack_version : str\n    Semantic versioning string, required, non-empty.\nparent_pack : str | None\n    ULID of the parent pack, if this pack extends another. Resolved via\n    identity→key adapter feeding ``extends.resolve_extends_order``.\n    ``None`` for root packs. An unresolvable ``parent_pack`` (pre-backfill)\n    fails closed, never silently degrades.\nname : str\n    Human-readable handle. No longer the identity key; used for display, in\n    resolved commands and as the ``<name>::`` qualifier of a cross-pack\n    reference, so it is a registered pack id, not the ``pack_id`` ULID: a kebab\n    slug of at most 63 characters (``^[a-z0-9]+(-[a-z0-9]+)*$``, ADR-0075\n    decision 2); a source registration requires it to equal the registered pack\n    id.\n    The resolver disambiguates with no silent fallback.\npack_level : str | absent\n    An optional, free-text label for display, like a pack's description: at\n    most 64 characters on one line. It decides nothing: not composition,\n    precedence, placement, registration, access or integrity (ADR-0095).\nrequires_core : str | None\n    An optional PEP 440 version-specifier range (e.g. ``\">=4.0,<5.0\"``)\n    naming the Spec Kitty core versions this pack supports. Validated as a\n    :class:`packaging.specifiers.SpecifierSet`; an unparsable value is a\n    schema error naming the field. ``None`` means no constraint.\npack_drg : str | None\n    An optional pack-relative path to the DRG source. A plain string here;\n    in-pack path resolution is validated by ``charter pack validate``.\nmutability_policy : str | absent\n    An optional pack-relative path to the pack's mutability policy file, at the\n    pack root (ADR-0063). This version admits only ``policy.yaml``; the key is\n    kept so that a later version can widen it. The file is validated by the\n    ``policy`` schema; a named file that is missing or invalid makes the pack\n    unreadable. Absent, every artifact of the pack is open.\nfallback_profile : str | absent\n    The profile-id of the pack's declared fallback agent profile (ADR-0068). A\n    pack of the declaring pack's closure holds it, locked along the closure, with\n    ``role: generic`` and no alt-roles; a breach is a violation of pack.yaml (fallback_profile_unknown,\n    fallback_profile_not_locked, fallback_profile_not_role_neutral).\n\ndepends_on : list | absent\n    The packs this pack depends on, each by descriptor ``pack_id`` and a PEP 440\n    ``range`` the held ``pack_version`` must satisfy (ADR-0048 decision 1,\n    ADR-0053 decision 4).\noverrides : list | absent\n    The explicit overrides this pack declares (ADR-0095), each in one of three\n    forms. A replacement (``artifact``, ``replaces``, ``version``) says this\n    pack's own copy of the artifact wholly replaces the copy of a pack it\n    builds on. A preset replacement (``preset``, ``replaces``, ``version``)\n    says the same of a preset's selection. A settlement (``artifact``,\n    ``member``, ``version``) says which contestant's copy is in force in a\n    contest none of the holders builds on all of. Each names the other pack\n    by ``pack_id`` and the ``pack_version`` of it the entry was authored\n    against.\n\nThe schema is closed (ADR-0036 decision 3): a key it does not declare,\na retired field such as ``accompanies_doctrine_pack`` included, makes\n``pack.yaml`` unreadable.",
   "properties": {
     "schema_version": {
-      "const": "1.0",
-      "description": "The descriptor shape's version, the string \"1.0\". It declares the depends_on shape and switches on ADR-0066's empty-prompt-slot check: slots in this pack's mission step prompts must hold only whitespace or are refused as prompt_slot_not_empty. An unversioned descriptor is the legacy shape; legacy text between paired slot markers remains admitted and produces a prompt_slot_not_empty warning instead.",
+      "const": "2.0",
+      "description": "The descriptor shape's version, \"2.0\": overrides entries are replacements, preset replacements or settlements; pack_level is a free label (ADR-0095). A descriptor of another version, or none, is refused. It also makes a mission step prompt's slot that holds text a refusal, prompt_slot_not_empty (ADR-0066).",
       "title": "Schema Version",
       "type": "string"
     },
@@ -17,7 +17,7 @@
     },
     "pack_version": {
       "title": "Pack Version",
-      "description": "Semantic version string; required at every pack level, non-null and non-empty.",
+      "description": "Semantic version string; required, non-null and non-empty.",
       "type": "string",
       "minLength": 1
     },
@@ -43,18 +43,16 @@
       "maxLength": 63
     },
     "pack_level": {
-      "description": "Declared Charter Pack tier: built-in, org or project. Required when depends_on is non-empty; otherwise optional, and when present it is one of the three.",
-      "enum": [
-        "built-in",
-        "org",
-        "project"
-      ],
       "title": "Pack Level",
-      "type": "string"
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[^\\n]*$",
+      "description": "An optional, free-text label for display, like a pack's description. It decides nothing: not composition, precedence, placement, registration, access or integrity (ADR-0095). Any single-line text is accepted; built-in, org and project carry no meaning."
     },
     "depends_on": {
       "default": [],
-      "description": "The packs this pack depends on, each by pack id and a PEP 440 version range (ADR-0048 decision 1, ADR-0053 decision 4). The item is closed. A pack that declares a dependency must also declare pack_level.",
+      "description": "The packs this pack depends on, each by pack id and a PEP 440 version range (ADR-0048 decision 1, ADR-0053 decision 4). The item is closed.",
       "items": {
         "additionalProperties": false,
         "properties": {
@@ -83,28 +81,87 @@
     },
     "overrides": {
       "default": [],
-      "description": "The sibling conflicts this pack settles, each by the conflicting artifact and the member pack meant to win (ADR-0048 decision 9, ADR-0053 decision 5). Until #358 any pack of the compose may declare an edge, not only the distribution pack. Until #357 settling only clears the refusal; the member's version is not yet put in force. The item is closed; an edge names exactly one winner, and a second edge on the same artifact in one descriptor is refused on read.",
+      "description": "The explicit overrides this pack declares (ADR-0095): replacements, preset replacements and settlements, in one list. Each item is closed and takes exactly one form. Within one descriptor, (artifact, replaces), (preset, replaces) and (artifact, member) are each unique, and an artifact never carries both a replacement and a settlement; a second such entry is refused on read.",
       "items": {
-        "additionalProperties": false,
-        "properties": {
-          "artifact": {
-            "description": "The conflicting artifact's URN, kept opaque here; it must resolve inside the compose.",
-            "minLength": 1,
-            "title": "Artifact",
-            "type": "string"
-          },
-          "member": {
-            "$ref": "#/$defs/Ulid",
-            "description": "The pack_id (ULID, 26 characters) of the member whose version wins; it must be in the compose.",
-            "title": "Member"
-          }
-        },
-        "required": [
-          "artifact",
-          "member"
-        ],
         "title": "Pack Override",
-        "type": "object"
+        "description": "An explicit override (ADR-0095). A replacement (replaces) says that this pack's own copy of artifact wholly replaces the copy the named pack holds, a pack this pack builds on. A settlement (member) says which contestant's copy is in force in a contest of holders, or of packs that change the artifact, that none builds on all of; it counts only when this pack builds on every contestant and holds no copy. Both name the pack by pack_id and the version label of that pack the entry was authored against.",
+        "oneOf": [
+          {
+            "title": "Replacement",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "artifact",
+              "replaces",
+              "version"
+            ],
+            "properties": {
+              "artifact": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The bare URN of the artifact this pack holds and replaces (for a mission type, its steps too)."
+              },
+              "replaces": {
+                "$ref": "#/$defs/Ulid",
+                "description": "The pack_id of the pack whose copy this pack's copy replaces; a pack this pack builds on over depends_on or parent_pack."
+              },
+              "version": {
+                "$ref": "#/$defs/VersionLabel",
+                "description": "The pack_version of the replaced pack this replacement was authored against (Q8). Kept as written; a later selected version does not rewrite it."
+              }
+            }
+          },
+          {
+            "title": "Preset replacement",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "preset",
+              "replaces",
+              "version"
+            ],
+            "properties": {
+              "preset": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The id of a preset this pack holds whose selection replaces the named pack's copy; the must-have items of both copies stay on the floor (ruling B)."
+              },
+              "replaces": {
+                "$ref": "#/$defs/Ulid",
+                "description": "The pack_id of the pack, one this pack builds on, whose copy of the preset this pack's copy replaces."
+              },
+              "version": {
+                "$ref": "#/$defs/VersionLabel",
+                "description": "The pack_version of the replaced pack this replacement was authored against."
+              }
+            }
+          },
+          {
+            "title": "Settlement",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "artifact",
+              "member",
+              "version"
+            ],
+            "properties": {
+              "artifact": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The bare URN of the contested artifact (for a step, its mission type)."
+              },
+              "member": {
+                "$ref": "#/$defs/Ulid",
+                "description": "The pack_id of the contestant whose copy (or change) is in force."
+              },
+              "version": {
+                "$ref": "#/$defs/VersionLabel",
+                "description": "The pack_version of the member this settlement was authored against."
+              }
+            }
+          }
+        ]
       },
       "title": "Overrides",
       "type": "array",
@@ -152,28 +209,10 @@
     }
   },
   "required": [
+    "schema_version",
     "pack_id",
     "name",
     "pack_version"
-  ],
-  "allOf": [
-    {
-      "if": {
-        "properties": {
-          "depends_on": {
-            "minItems": 1
-          }
-        },
-        "required": [
-          "depends_on"
-        ]
-      },
-      "then": {
-        "required": [
-          "pack_level"
-        ]
-      }
-    }
   ],
   "title": "PackDescriptor",
   "type": "object",
@@ -183,6 +222,12 @@
       "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
       "title": "Ulid",
       "type": "string"
+    },
+    "VersionLabel": {
+      "title": "VersionLabel",
+      "type": "string",
+      "minLength": 1,
+      "description": "A pack_version as written; checked as a PEP 440 version on read."
     }
   }
 }
