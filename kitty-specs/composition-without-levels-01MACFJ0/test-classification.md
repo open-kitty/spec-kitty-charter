@@ -259,9 +259,9 @@ outcome, and no red exposed a defect of WP01 to WP08.
   are `activation-register.feature` (aaa-child), `activation-presets.feature` (main/shared), `layer-merge.feature`
   (house/core, aaa-child/zzz-parent) and `composition.feature` (left/right refused, parent/child with its entry and its
   refused twin, house/team refused).
-- Plants `planted/s2-pre-2-0-descriptor` and `planted/s2-old-settlement-entry`: the two single-pack shapes of design
-  section 8's list, judged by every surface the corpus feeds (registration, compose read, validate mode,
-  pack-doctor; goldens re-recorded with `-Dgolden.update=true`). The seven multi-pack rows of that list (a bare
+- Plants `planted/s2-pre-2-0-descriptor` and `planted/s2-old-settlement-entry`: the two old shapes design section 8
+  asks a plant of ("a new planted fixture per old shape"), judged by every surface the corpus feeds (registration, compose read, validate mode,
+  pack-doctor; goldens re-recorded with `-Dgolden.update=true`). The eight multi-pack rows of the plant list (WP05's create_intent) (a bare
   redefinition, a replacement naming a pack not built on, a settlement by a holder, an unordered preset pair, a
   settlement displacing an extendable copy, a dependent's preset copy without an entry, disagreeing settlers beside
   agreeing ones, a cycle beside a contest) are not plants: the planted corpus is a corpus of single packs, each judged
