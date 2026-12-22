@@ -16,6 +16,9 @@ requirement_refs:
 planning_base_branch: feat/keystone-s2-levels-out
 merge_target_branch: feat/keystone-s2-levels-out
 branch_strategy: Planning artifacts for this mission were generated on feat/keystone-s2-levels-out. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/keystone-s2-levels-out unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-composition-without-levels-01MACFJ0
+base_commit: 334e1c2fa2ca4e14d46c4d45d9bc0b6c0f33d6b3
+created_at: '2026-12-22T19:26:21.808979+00:00'
 subtasks:
 - T032
 - T033
