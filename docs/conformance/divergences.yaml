@@ -63,8 +63,12 @@
     refusal when core ADR 2026-10-11-2 closes its deprecation window.
   rationale: The service is deliberately stricter than core. Open-packs was brought into line.
   ruling: open-questions Q13 (2026-10-18); contracts/charter/CHANGELOG.md, Provisional (the PackSummary.diagnostics item)
-  status: open
+  status: retired
   since: 2026-10-19
+  note: >-
+    Retired 2026-12-22 (ADR-0095): the service has no pack_level_missing diagnostic; pack_level is an
+    optional display label that can be neither missing nor mismatched. The difference with core's
+    advisory is DIV-024.
   evidence:
     - "core: offering/packs/pack_validator.py:727-767"
     - "core: offering/drg/org_pack_loader.py:519-566"
@@ -395,8 +399,12 @@
   rationale: >-
     The doctor should report at validation time what the load refuses later.
   ruling: R11 register decision (2026-10-20, operator)
-  status: open
+  status: retired
   since: 2026-10-20
+  note: >-
+    Retired 2026-12-22 (ADR-0095): org_fragment_missing is gone, since no pack is an org pack that must
+    ship a fragment; validate mode is ok for a pack with no drg/fragment.yaml, as core's validate_pack
+    is, so nothing is left to record. The plant planted/org-fragment-missing is retired with it.
   evidence:
     - "core: offering/drg/org_pack_loader.py:626-628"
     - "core: offering/packs/pack_validator.py:893-900"
@@ -420,21 +428,26 @@
     - "charter: planted plants c3-root-shard-edge-bare-endpoint, c7-root-shard-relation-extends and r15-glossary-urn-in-a-root-shard, the root twins of three open-case-6 plants added at the #554 landing (their core verdicts await a run of scripts/packs/core_verdicts.py against the pinned core)"
 
 - id: DIV-024
-  surface: pack_level_missing on a bare path with no configured level
+  surface: pack_level_missing, an advisory for a pack.yaml with no pack_level
   core: >-
     Advises PACK_LEVEL_MISSING whenever pack.yaml has no pack_level key
     (offering/packs/pack_validator.py:746-766).
   service: >-
-    Raises no pack_level_missing on a bare path, where no level is configured to compare with.
+    Raises nothing, anywhere: pack_level is an optional free-text display label that decides
+    nothing (ADR-0095, DC-20), so a pack that declares none is complete. pack_level_missing and its
+    violation twin are gone from the contract.
   rationale: >-
-    Without a configured position the service has no level to expect, so it stays silent
-    instead of advising.
-  ruling: R11 register decision (2026-10-20, operator)
+    A pack is a pack: no level is expected of it, so there is nothing to advise. The planted core
+    verdict is kept as the record of core's answer, and its parity expectation records the
+    difference.
+  ruling: >-
+    R11 register decision (2026-10-20, operator); the Operator's ruling of 2026-12-21 (R9) and DC-20,
+    recorded in ADR-0095
   status: open
   since: 2026-10-20
   evidence:
     - "core: offering/packs/pack_validator.py:746-766"
-    - "charter: planted plant control-no-pack-level-on-a-bare-path (core verdict in planted/core-verdicts.json: one PACK_LEVEL_MISSING advisory)"
+    - "charter: planted plant control-no-generated-by-and-no-pack-level (core verdict in planted/core-verdicts.json: a PACK_LEVEL_MISSING advisory, which the service does not raise)"
 
 - id: DIV-025
   surface: UTF-16 with a byte order mark
@@ -1099,29 +1112,32 @@
 
 - id: DIV-218
   surface: >-
-    A same-level contest settled by an `overrides` entry; a step contest no entry settles
+    A contest settled by an `overrides` settlement entry; a step contest no entry settles
   core: >-
     Merges two org packs that declare one URN by load order: the later-declared pack wins (core
     `59d190a7`, #87). The service's understanding of core, to be confirmed against core: core
     has no settlement entry.
   service: >-
-    A contest at one level that exactly one descriptor `overrides` entry settles puts the named
-    member's version in force (#357, ADR-0053 d5), and no load order decides. A step
-    (`action:<mission type>/<step>`) shares its mission type's settlement. The compose refuses
-    an unsettled contest of every artifact but a step, so a step contest no entry settles
-    reaches the merge, which refuses it at read as `500 pack_sibling_conflict` (the compose lets
-    it through). A settled loser has no `LayerOverride` record; the winner's provenance shows
-    the settlement. Two copies of one preset at one level are parent and child, and the child
-    holds it.
+    Holders of one id none of which builds on all the others contest it. A settlement entry
+    `{artifact, member, version}` from a pack that builds on every contestant and holds no copy
+    puts the named member's version in force (ADR-0095), and no load order decides; of two such
+    settlers the one that builds on the other decides, and unordered settlers pass only when they
+    name the same member. A step (`action:<mission type>/<step>`) follows its mission type's
+    settlement. The compose refuses an unsettled contest of every artifact but a step, so a step
+    contest no entry settles reaches the merge, which refuses it at read as
+    `500 pack_sibling_conflict`. A displaced contestant copy has no `LayerOverride` record; the
+    winner's provenance shows the settlement. Two unordered holders of one preset id are refused.
   rationale: >-
-    A settled contest is a choice the distribution pack made, not a layer override. The merge
-    never answers part of a conflict.
+    A settled contest is a choice a pack that builds on every contestant made, not a replacement.
+    The merge never answers part of a conflict.
   ruling: >-
-    ADR-0048 d9; ADR-0053 d5; FR-012; research R3; WP21 review, cycle 1
+    ADR-0048 d9 and ADR-0053 d5, as ADR-0095 amends them (ruling A, answer 5, DC-6, DC-13); FR-012;
+    research R3; WP21 review, cycle 1
   status: open
   since: 2026-11-08
   evidence:
-    - "charter: contracts/charter/scenarios/layer-merge.feature (US6 AS1 - a distribution pack's settlement puts the named member's version in force (#357); US6 AS2 - the same conflict without a settlement is refused, and an activation that avoids it still answers)"
+    - "charter: contracts/charter/scenarios/layer-merge.feature (US6 AS1 - a settlement from a pack that builds on both contestants puts the named member's version in force (#357); US6 AS2 - the same conflict without a settlement is refused, and an activation that avoids it still answers)"
+    - "charter: contracts/charter/scenarios/composition-entries.feature (the settlement scenarios)"
     - "charter: service/packs/src/test/java/ai/speckitty/charter/packs/domain/LayerMergeTest.java (the unsettled step)"
     - "corpus case: sibling-settlement-in-force"
 
@@ -1142,8 +1158,13 @@
     overrides only, and #358 owns who may settle.
   ruling: >-
     ADR-0053 d5 as amended 2026-11-03; research R3; WP21 review, cycle 1, ruling (a); #358
-  status: open
+  status: retired
   since: 2026-11-08
+  note: >-
+    Retired 2026-12-22 (ADR-0095, DC-5): only a pack that builds on every contestant and holds no copy
+    settles, and a settlement may displace a contestant copy only when it is open along the closure
+    without the member and the settlers; otherwise it is refused override_not_permitted. The gap is
+    closed.
   evidence:
     - "charter: docs/architecture/composition-and-activation-rules.md (C15, C21)"
     - "charter: service/packs/src/main/java/ai/speckitty/charter/packs/domain/LayerMerge.java"
@@ -1297,11 +1318,11 @@
     overrides it, directly or through a chain (`satisfiedBy` names it), never by an enhancement.
     Otherwise it is put in force with reason `required`, and a deny entry on it is listed in
     `denyNotApplied`. A locked artifact is in force unless the enhancer or binding rule prunes
-    it (E9). The requirement is the union, across the levels, of the must-have items of the copy
-    of a preset id in force at each level, read from the merged closure (DIV-205); a must-have
-    item no pack holds is in `requiredNotHeld`. The writes' floor refusal and the registration
-    notices judge the floor by the same rule (DIV-204, DIV-205): a deny of an artifact only an
-    earlier level's copy requires, which a later level's copy replaced, is refused. A required
+    it (E9). The requirement is the union of the must-have items of every governing preset copy
+    in the closure, a replaced copy's included, read from the merged closure (DIV-205, DC-2); a
+    must-have item no pack holds is in `requiredNotHeld`. The writes' floor refusal and the
+    registration notices judge the floor by the same rule (DIV-204, DIV-205): a deny of an
+    artifact only a replaced copy requires is refused. A required
     or locked artifact that the enhancer or binding rule prunes stays out of force and is listed
     once, in `requiredNotInForce`. A required, unselected artifact an override hides is
     `not_selected` with `satisfiedBy`.
@@ -1310,14 +1331,14 @@
     override of it, must be in force (operator ruling Q6).
   ruling: >-
     Operator rulings Q6 and Q8 of 2026-11-06; decisions `DM-01M6R0TK6F4CC0Z00CZTS21V72`,
-    `DM-01M6RA7FHRC5K8QPX7KN5FZ4S8` (A1), `01M6YKZRM7VF19A57E40D59N81`,
-    `01M6ZCXAJ9MTTF9XJSR89F3NYG`, `DM-01M6R3YTNT1P2MBERBN7WV71ND`,
+    `DM-01M6RA7FHRC5K8QPX7KN5FZ4S8` (A1), `01M6YKZRM7VF19A57E40D59N81`, DC-2 (ADR-0095, superseding
+    `01M6ZCXAJ9MTTF9XJSR89F3NYG`), `DM-01M6R3YTNT1P2MBERBN7WV71ND`,
     `DM-01M6RFGFW3S0YJ222QMHD2W11B`; research R11
   status: open
   since: 2026-11-08
   evidence:
     - "charter: contracts/charter/scenarios/effective-reads.feature (US3 AS2 - a denied required directive stays in force with reason required, and the deny entry is not applied; An enhancer alone does not satisfy a required T, which is put in force; A required step whose mission type is not in force is dropped and reported; A10 - a must-have item no pack holds is in requiredNotHeld, and a held one is required and in force)"
-    - "charter: contracts/charter/scenarios/layer-merge.feature (A1 - the requirement of a preset id is the union of every governing copy across levels)"
+    - "charter: contracts/charter/scenarios/layer-merge.feature (A1 - the requirement of a preset id is the union of every governing copy in the closure)"
     - "corpus case: required-is-a-requirement"
 
 - id: DIV-226

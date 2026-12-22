@@ -2,7 +2,7 @@
 title: Run the service
 description: Install the charter service from its release, give it the Open Packs foundation packs, and read the effective guidance of an activation; packs placed or registered.
 doc_status: active
-updated: 2026-12-21T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -163,8 +163,11 @@ The service keeps its files under one directory, the **configuration root**, `ch
 - **Layout:** each pack is a directory `<root>/packs/<pack-id>/` holding its `pack.yaml`. The directory's name is the
   pack's id in the API, such as `/api/v1/packs/foundation/artifacts`: lower-case letters and digits, joined by single
   hyphens. Hidden entries, files and other names are not packs.
-- **Levels:** built-in, org and project packs sit side by side. Each pack's level is the `pack_level` its own
-  `pack.yaml` declares; a pack that declares none is read as an org pack.
+- **No levels:** every pack sits side by side and is served by its directory. A `pack_level` a pack declares is a
+  display label that places and decides nothing ([ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/)).
+- **Descriptor version:** a pack's `pack.yaml` declares `schema_version: "2.0"`. Releases after
+  `service-v0.1.0-rc.7` refuse a pack whose descriptor is older or unversioned, naming the remedy; see
+  [Upgrade a stored pack to schema_version 2.0](/guides/compose-packs/#upgrade-a-stored-pack-to-schema_version-20).
 - **When:** the directory is listed on every read, so a pack copied in while the service runs is served on the next
   request. A root or `packs` directory that does not exist yet holds no packs: the service starts and its offering is
   empty.
@@ -177,8 +180,11 @@ The service keeps its files under one directory, the **configuration root**, `ch
 Open Packs publishes each pack of a release `v<X.Y.Z>` as its own archive, `<pack>-v<X.Y.Z>.tar.gz`, with a
 `.sha256`, and a `registration-index-v<X.Y.Z>.json` that lists every pack's name, level, digest and dependencies.
 The foundation of Open Packs is the `built-in` pack: it holds no artifacts of its own and depends on six member packs,
-`foundation`, `writing`, `testing`, `refactoring`, `architecture` and `planning-analysis`, at the same release. All
-seven declare `pack_level: built-in`.
+`foundation`, `writing`, `testing`, `refactoring`, `architecture` and `planning-analysis`, at the same release. Their
+`pack_level` labels decide nothing. Open Packs `v0.2.1` packs predate `schema_version: "2.0"`, so the release after
+`service-v0.1.0-rc.7` refuses them until Open Packs publishes the release that moves its packs to 2.0 (and renames its
+aggregator); that release's notes name it. This page stays qualified on `rc.7` with `v0.2.1` until both are
+re-qualified.
 
 **The foundation packs are ordinary packs.** Open Packs publishes them and recommends them for initial provisioning;
 the service gives them no special place and no special rules
@@ -407,20 +413,19 @@ registration.
 The recorded walk-through registered this example pack and read it back as a project pack; adding it to an
 activation and consulting it was not part of it.
 
-Governance only your project holds goes in a pack of its own at the project level, registered like an org pack. It
-has the same shape as every other pack: a `pack.yaml` with a `pack_id` (a ULID), a `pack_version` and
-`pack_level: project`, the packs it builds on in `depends_on`, and its artifacts in the plural kind directories
+Governance only your project holds goes in a pack of its own, registered like any pack. It has the same shape as
+every other pack: a `pack.yaml` with a `pack_id` (a ULID) and a `pack_version`, the packs it builds on in
+`depends_on`, and its artifacts in the plural kind directories
 (`directives/`, `tactics/`, ...), each file valid under the packs contract the service reads. For example, a project
 directive that builds on the Open Packs `foundation` pack:
 
 ```bash
 mkdir -p my-project/directives
 cat > my-project/pack.yaml <<'YAML'
-schema_version: '1.0'
+schema_version: '2.0'
 pack_id: 01MA0E0000P0JECT0CA1PACK00
 pack_version: 0.1.0
 name: my-project
-pack_level: project
 depends_on:
 - pack_id: 01M75HSYR9S9KPA372PHGT0EX3   # foundation's pack_id, from its pack.yaml
   range: ==3.13.0
@@ -484,6 +489,9 @@ image's configuration root (`CHARTER_CONFIGROOT`); see [Run the service in a con
   read-only".** The service is `service-v0.1.0-rc.7` or earlier, where the level a pack declared decided its
   registration. Place the pack in `<root>/packs/` instead, or run a later release (see
   [Give it the Open Packs foundation packs](#give-it-the-open-packs-foundation-packs)).
+- **`500 pack_unreadable`, "`pack.yaml` of `<pack>` declares schema_version …; this service reads 2.0".** The pack
+  predates the descriptor version this release reads. Register its 2.0 release at a newer `pack_version`, dependencies
+  first, or remove it ([Compose packs](/guides/compose-packs/#upgrade-a-stored-pack-to-schema_version-20)).
 - **`400` on `POST /packs`.** The body breaks the `PackSource` schema. The problem's `violations` name each breach at
   its JSON pointer, for example `/packId` with `missing_member`.
 - **`422` on `PUT /activations/{activationId}` or `POST /activations`.** The activation document is refused; its `violations` name each refused part.

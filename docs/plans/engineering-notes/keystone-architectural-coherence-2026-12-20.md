@@ -2,7 +2,7 @@
 title: "Operation Keystone: Charter architectural coherence, 2026-12-20"
 description: Whether Charter's implementation, contracts, undertakings and plans realize its intended responsibilities, with discrepancies, open decisions and a sequence.
 doc_status: draft
-updated: 2026-12-21T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 type: Plan
 kind: Planning
 related:
@@ -1170,6 +1170,14 @@ Waiting ────────────── the proof of the upstream rel
     and ADR-0045 d1 and from the slot identity (`Relationship.equals`, `sameSlot`, `refuseSecondTension`). Keep a
     cardinality, symmetry or acyclicity rule only where a relationship's meaning justifies it. Delete before adding
     validation (D5). It joins S2's minor release if ready.
+  - *Built 2026-12-22, Mission `composition-without-levels-01MACFJ0`
+    ([ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/), Proposed;
+    marked delivered when it lands).* The winner is the holder that builds on every other holder, by an explicit
+    replacement entry; a settlement counts from a pack that builds on every contestant (a5, with DC-6's agreeing
+    settlers); the floor is every governing copy in the closure (DC-2, which supersedes item 5's "applied presets").
+    Widened by the Operator's ruling (R9): the pack level is retired as a concept, `pack_level` is an optional display
+    label (DC-20), the descriptor is `schema_version: "2.0"` (DC-12) and `org-fragment` is `drg-fragment` (DC-21).
+    The records of the table above carry their notes. S4 is drafted for Open Packs and Core in the Mission directory.
 - **S3. After S2.** The Q8 notice (a8). It is derived on read: the selected upstream version is newer than the
   authored-against version, or the upstream pack shows C's `modified`. A notice is also returned when a new upstream
   version is registered. There is no notification service. It generalizes ADR-0050 d24's drift warning. Restoring a

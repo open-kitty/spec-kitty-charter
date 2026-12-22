@@ -2,7 +2,7 @@
 title: Service contract
 description: The OpenAPI 3.1 contract of the charter service — the built operations, the planned reads and writes, the error model and the transports.
 doc_status: draft
-updated: 2026-12-21T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 type: API
 kind: Reference
 related:
@@ -59,7 +59,7 @@ every `href` starts with `/api/v1` and points to a built operation.
 | `getApiRoot` | The API root: links to `info`, `offering`, `kinds` (the kind taxonomy), `activations` (`/api/v1/activations`, `method: POST`, the register a client creates an activation in), `artifacts` (the template `/api/v1/packs/{packId}/artifacts{?kind}`) and `service-desc`, plus `self`. The root is `/api/v1/`, with the trailing slash; `/api/v1` is no operation and answers a 308 to the root once the token is checked (any valid token passes, whatever its scopes) | `GET /` |
 | `getServiceInfo` | The contract version, the released packs contract it reads packs with (`packsContractVersion`) and the `schema_version` each pack schema pins (`packSchemaVersions`), the service's build version (`serviceVersion`), the worktree it serves and a fingerprint of the sources it answers from, with `self` and `service-desc` links and a `Link` header to the contract document | `GET /info` |
 | `getOpenApiDocument` | The bundled contract the service was built from, as `application/yaml`, with a strong `ETag`; `304` on a matching `If-None-Match` | `GET /openapi.yaml` |
-| `getOffering` | The configured packs in force, in the merge order (dependencies before the packs that need them, each level contiguous; packs no dependency relates stay in configured-level, then pack-id order), each with its id, `descriptorPackId`, configured level, name, version, resolved `dependsOn` and an `artifacts` link; the offering links `kinds` | `GET /offering` |
+| `getOffering` | The configured packs in force, in the closure order (dependencies before the packs that need them; packs no dependency relates in pack-id order), each with its id, `descriptorPackId`, its `level` label when its `pack.yaml` declares `pack_level` (display only, ADR-0095), name, version, resolved `dependsOn` and an `artifacts` link; the offering links `kinds` | `GET /offering` |
 | `getKindTaxonomy` | The kind taxonomy of the charter's model (R18, [#112](https://github.com/open-kitty/spec-kitty-charter/issues/112); [ADR-0077](/adr/0077-kind-taxonomy-and-step-authority/) decision 1): every kind in the model's order, with its `plural` (absent when it has none), `artifactKind` (absent for `action`), `artifact`, `activatable`, `declarableInGraphs`, `edgeTarget` and, for a kind the pack list serves, a templated `artifacts` link built from its `artifactKind`; and every relation, then `in_tension_with`, with `directed`, `derived`, `heldAs` and the `{source, target}` kind pairs it may connect. Built from the kernel's enums, the same whatever packs are configured; no core org fact. A strong `ETag`, the sha256 of the body, and `304` on a matching `If-None-Match`; no source fingerprint | `GET /offering/kinds` |
 | `listPackArtifacts` | One configured pack's artifacts of the served kinds as summaries, filtered by an optional `kind` and paged (`pageSize` 1 to 200, 50 by default; `pageCursor`), with `self`, `first` and `next` links | `GET /packs/{packId}/artifacts` |
 | `getPackArtifact` | One artifact in the common `Artifact` envelope (`kind`, `id`, `packId`, `_links`, and one kind-named member with the kind's representation, and `node`, the provenance and tags the pack's graph shard declares for the artifact's node, when it declares either: the first declaration of its URN in the pack's shards; a graph document that cannot be read does not refuse the read, which then serves no `node` and `diagnostics` holding a `node_attribution_indeterminate` that names the documents by pack-relative path; `diagnostics` is absent otherwise); the pack revision as its `ETag` for every kind it serves, the `If-Match` of a write or a `DELETE`; no `If-None-Match` | `GET /packs/{packId}/artifacts/{kind}/{artifactId}` |
@@ -125,9 +125,9 @@ are judged in path order: the pack or the activation, then the context (detail `
 not held``), then the term (detail ``term `<termId>` is not held in glossary context `<contextId>` ``), both
 `404 artifact_not_found` (operator ruling `DM-01M7B1Q4BPQB95EVQBRWN4Q4F8`; no new refusal code).
 
-- **Under an activation** a context overrides across levels whole, as every artifact does (ADR-0076 decision 1): a
+- **Under an activation** a context is replaced whole, as every artifact is (ADR-0076 decision 1; ADR-0095): a
   term is in force when the winning copy of its context is in force and holds it, so a term only a replaced copy
-  holds is not in force. Two copies at one level are `500 pack_sibling_conflict`. A term has no state of its own and
+  holds is not in force. Two copies of packs that do not build on each other, unsettled, are `500 pack_sibling_conflict`. A term has no state of its own and
   carries its context's. `GlossaryContextList` serves both trees: its `packId` is present in a pack and absent under
   an activation, where each item names its own pack, and its items carry no state (a client that wants the contexts
   by state reads `listEffectiveArtifacts` with `?kind=glossary`).
@@ -248,10 +248,8 @@ document read depend only on the stored documents (ADR-0059 D5), and the closure
 No refusal, write, root, contract-document or kind-taxonomy answer carries it.
 
 **The offering in this version.** `GET /offering` is the pack list only, the smallest Gate-A set (operator ruling
-3 on [#126](https://github.com/open-kitty/spec-kitty-charter/issues/126), 2026-10-31). The level is the one
-storage serves the pack at: the `pack_level` its `pack.yaml` declares, `org` when it declares no valid one
-([ADR-0038](/adr/0038-one-configuration-root-a-directory-per-domain/)); the offering never recomputes it from
-`pack.yaml`. Merging is not applied yet
+3 on [#126](https://github.com/open-kitty/spec-kitty-charter/issues/126), 2026-10-31). A pack's `level` is its
+`pack_level` label as its `pack.yaml` writes it, absent when it declares none, and decides nothing ([ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/)). Merging is not applied yet
 ([#10](https://github.com/open-kitty/spec-kitty-charter/issues/10),
 [#11](https://github.com/open-kitty/spec-kitty-charter/issues/11)): the offering lists the packs, not a merged
 result. An operator ruling of 2026-10-31 (option A of the question the WP03 review raised) settles a gap the
@@ -488,8 +486,8 @@ writes come after the read stages, one at a time: charter document save and comp
 - `kind_not_found` (404) is raised when the path of an artifact read names a kind the service does not serve.
   The pack is judged first, so an unknown pack is `pack_not_found` whatever the kind; an id the pack does not hold
   is the not-found code of its kind (`tactic_not_found`, …).
-- The eleven refusals of the pack composition (`pack_dependency_cycle`, `pack_dependency_unknown`,
-  `pack_dependency_out_of_range`, `pack_parent_unresolved`, `pack_level_violation`, `pack_name_conflict`,
+- The ten refusals of the pack composition (`pack_dependency_cycle`, `pack_dependency_unknown`,
+  `pack_dependency_out_of_range`, `pack_parent_unresolved`, `pack_name_conflict`,
   `pack_duplicate_id`, `pack_sibling_conflict`, `pack_reference_unqualified`, `pack_reference_pack_missing` and
   `pack_reference_artifact_missing`) are 500 and not retryable. `getOffering` and `listArtifactReferences` raise
   them, and the `packs` member of the `Problem` lists the packs they name, the violating pack first, each as
@@ -501,7 +499,7 @@ writes come after the read stages, one at a time: charter document save and comp
   pack that owns the target does not permit the write (ADR-0012, epic #55). Each pack's `policy.yaml` is read, per
   pack, along the closure of the pack written ([ADR-0063](/adr/0063-pack-mutability-policy-file/)); no open pack ships one yet, so every target is open and
   no write is refused with it until one does.
-- `pack_level_mismatch` and `unresolved_edge_endpoint` are declared and raised by no operation. `ReservedRefusalCodesTest` reads every code the
+- `unresolved_edge_endpoint` is declared and raised by no operation (`pack_level_mismatch` and `pack_level_violation` are removed, ADR-0095). `ReservedRefusalCodesTest` reads every code the
   `x-refusal` map marks not raised and fails when a main class on the wire names one (#293).
   *(Amended 2026-11-12, slice C: `prompt_slot_missing` is raised, so it left this list. A composing read answers it
   `500` when a step enhancement in force names a slot the prompt in force of its step does not declare; a registration,

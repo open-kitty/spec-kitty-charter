@@ -3,7 +3,7 @@ okf_version: "0.2"
 title: REST resource conventions
 description: How the charter API names resources and paths, uses methods and parameters, negotiates media types and versions the contract.
 doc_status: draft
-updated: 2026-12-12T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 type: Guide
 kind: Reference
 related:
@@ -72,7 +72,7 @@ A path names a resource, never an action. Every resource is one of four archetyp
   `pack_id`, `{missionType}` and `{action}` are graph node names, and `{activationId}` (#125)
   is an opaque id the service never parses. A path never identifies by a query parameter.
 - **Query parameters shape.** They filter, sort, page or tune a read, never select the resource:
-  `?depth=2` on the action context; `?level=org` on `/packs` (proposed).
+  `?depth=2` on the action context; `?kind=directive` on a pack's artifacts.
 - **Bounded and defaulted.** Every query parameter declares its range and default
   (`depth`: 0 to 2, default 2). A value outside the range is a 400 `Problem`, not a charter refusal.
 - **Anti-pattern:** `/packs?id=…` for one pack; an unbounded integer parameter.
@@ -81,7 +81,7 @@ A path names a resource, never an action. Every resource is one of four archetyp
 
 - **Properties and query parameters are camelCase:** `packId`, `packVersion`, `nodeCount`,
   `governanceFingerprint`, `missionType`.
-- **Enum wire tokens are snake_case:** `pack_level_mismatch`, `action_not_found`. They never change
+- **Enum wire tokens are snake_case:** `pack_sibling_conflict`, `action_not_found`. They never change
   once released; consumers branch on them.
 - **Reserved hypermedia property:** `_links` (see
   [Hypermedia](/development/hypermedia-hateoas/)); nothing else starts with an underscore.

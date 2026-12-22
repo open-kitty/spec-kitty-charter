@@ -4,13 +4,13 @@
 #
 #   scripts/usability/j3-presets-demo.sh [--jar <path>] [--keep]
 #
-# It starts the service over the charter's example pack built-in (copied under CHARTER_CONFIGROOT/packs) with
+# It starts the service over the charter's example pack baseline (copied under CHARTER_CONFIGROOT/packs) with
 # CHARTER_TOKEN and three scoped tokens in CHARTER_SCOPED_TOKENS: composer (activation:compose activation:read
 # offering:read), modifier (activation:modify activation:read) and curator (activation:compose activation:modify
 # activation:read). It shows, against the built jar:
-#   - the composer establishes an activation over built-in and selects DIRECTIVE_024, DIRECTIVE_030 and the tactic
+#   - the composer establishes an activation over baseline and selects DIRECTIVE_024, DIRECTIVE_030 and the tactic
 #     autonomous-operation-protocol; the modifier selects DIRECTIVE_032;
-#   - the modifier applies built-in's preset minimal with {}: the four selections are kept, the preset's members are
+#   - the modifier applies baseline's preset minimal with {}: the four selections are kept, the preset's members are
 #     added, and every applied entry says added;
 #   - the modifier is refused replaceActivation and a preset with {"replace": true}: 403 scope_missing, each naming
 #     activation:compose;
@@ -56,7 +56,7 @@ fi
 
 EXAMPLES="$REPO/service/packs/src/testFixtures/resources/example-packs"
 mkdir -p "$WORK/config/packs"
-cp -R "$EXAMPLES/built-in" "$WORK/config/packs/"
+cp -R "$EXAMPLES/baseline" "$WORK/config/packs/"
 
 # Each token goes to its client in a curl config file only; the service is given the local token in the environment
 # and the others as digests, never as tokens.
@@ -113,8 +113,8 @@ check() { # description condition-result
 holds() { "$@" && echo true || echo false; }
 SCOPE_CHALLENGE='Bearer error="insufficient_scope", scope="activation:compose"'
 
-echo "== 1. the composer establishes an activation over built-in and selects 024, 030 and a tactic"
-S1=$(call composer POST /activations '{"schemaVersion":2,"packs":[{"packId":"built-in"}],"selected":{"directive":["DIRECTIVE_024","DIRECTIVE_030"],"tactic":["autonomous-operation-protocol"]}}')
+echo "== 1. the composer establishes an activation over baseline and selects 024, 030 and a tactic"
+S1=$(call composer POST /activations '{"schemaVersion":2,"packs":[{"packId":"baseline"}],"selected":{"directive":["DIRECTIVE_024","DIRECTIVE_030"],"tactic":["autonomous-operation-protocol"]}}')
 [[ $S1 == 201 ]] || { echo "error: create answered $S1: $(cat "$WORK/body.json")" >&2; exit 4; }
 AID=$(jq -r .activationId "$WORK/body.json")
 PACKS_BEFORE=$(jq -c '.config.packs' "$WORK/body.json")

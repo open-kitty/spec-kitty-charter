@@ -4,8 +4,8 @@
 #
 #   scripts/usability/quickstart.sh [--jar <path>] [--path a|b|both] [--keep]
 #
-# Path a places the example packs built-in and org-base in <config-root>/packs/ before the start. Path b places only
-# built-in and registers org-base at run time through POST /api/v1/packs with a filesystem source. Each path creates
+# Path a places the example packs baseline and org-base in <config-root>/packs/ before the start. Path b places only
+# baseline and registers org-base at run time through POST /api/v1/packs with a filesystem source. Each path creates
 # an activation and reads its effective directives. Every step is checked; the run prints each path's count of consumer
 # steps and its wall time from the start of the service to the first effective read. It exits 0 only when every check
 # of every path it ran holds. The last line is a one-line summary.
@@ -83,17 +83,17 @@ run_path() {
     printf 'header = "Authorization: Bearer %s"\n' "$token" >"$work/curl.cfg"
     chmod 600 "$work/curl.cfg"
 
-    # Step 3: place the packs. A built-in pack is always placed; on path a the org pack is placed too.
+    # Step 3: place the packs. baseline is always placed; on path a org-base is placed too.
     steps=$((steps + 1))
     mkdir -p "$work/charter/packs"
-    cp -R "$EXAMPLES/built-in" "$work/charter/packs/built-in"
+    cp -R "$EXAMPLES/baseline" "$work/charter/packs/baseline"
     if [[ $path == a ]]; then
         cp -R "$EXAMPLES/org-base" "$work/charter/packs/org-base"
     else
         mkdir -p "$work/sources"
         cp -R "$EXAMPLES/org-base" "$work/sources/org-base"
     fi
-    check 3 "place the packs in <config-root>/packs" $([[ -f $work/charter/packs/built-in/pack.yaml ]]; echo $?)
+    check 3 "place the packs in <config-root>/packs" $([[ -f $work/charter/packs/baseline/pack.yaml ]]; echo $?)
 
     # Step 4: start the service on a port of our choosing, with the configuration root.
     steps=$((steps + 1))
@@ -149,8 +149,8 @@ run_path() {
     # Next step: the offering lists both packs.
     steps=$((steps + 1))
     body=$(curl -s -K "$work/curl.cfg" "$base/offering")
-    check $steps "the offering lists built-in and org-base" \
-        $(jq -e '[.packs[].packId] | (index("built-in") != null) and (index("org-base") != null)' <<<"$body" \
+    check $steps "the offering lists baseline and org-base" \
+        $(jq -e '[.packs[].packId] | (index("baseline") != null) and (index("org-base") != null)' <<<"$body" \
             >/dev/null; echo $?)
 
     # Next step: create an activation over org-base and what it builds on.
