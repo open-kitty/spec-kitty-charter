@@ -79,18 +79,18 @@ properties:
       type: string
       minLength: 1
     description: >-
-      The stored packs whose pack.yaml predates descriptor schema_version 2.0 (ADR-0095) and leaves a closure the write
-      joins unreadable: each by the identifier it is configured under, sorted. A fault whose only cause is another
-      stored pack's pre-2.0 descriptor does not refuse the write, so packs are registered again in dependency order
-      without a deadlock; the closure stays pack_unreadable for that pack until its 2.0 release is registered (or, in a
-      read-only location, re-provisioned). A pre-2.0 pack the written pack itself builds on still refuses the write.
-      Empty, or absent, when no such pack is in a closure the write joins.
+      Every stored pack, other than the written one, whose pack.yaml predates descriptor schema_version 2.0
+      (ADR-0095), by the identifier it is configured under, sorted. Its own depends_on cannot be read, so the write's
+      impact on the closures it roots cannot be judged; the check treats it as absent, excuses only the missing
+      dependency on it, and judges every other fault of every closure the write joins as usual. Each such pack answers
+      pack_unreadable until its 2.0 release is registered (or, in a read-only location, re-provisioned), dependencies
+      first. A pre-2.0 pack the written pack builds on refuses the write instead. Empty, or absent, when no stored pack
+      predates 2.0.
     x-derived:
-      rule: The configured ids of the stored packs, other than the written one and the packs it builds on, whose
-        pre-2.0 descriptor is the only fault of a closure the write joins.
+      rule: The configured ids of the stored packs, other than the written one, whose pack.yaml declares a
+        schema_version other than 2.0.
       inputs:
       - the stored packs
-      - the staged pack
 x-derived:
   rule: The floor and lock items of the pack's presets and policy before and after the write.
   inputs:

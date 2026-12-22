@@ -26,6 +26,8 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * The upgrade to descriptor version 2.0 (ADR-0095, DC-12, DC-24, design §14.4), over the deployed wiring of a pack
@@ -131,7 +133,21 @@ class UpgradeToSchemaTwoTest {
                 catchThrowableOfType(CharterRefusal.class, () -> register("base", release("base", BASE, "1.1.0", "")));
 
         assertThat(refused.code()).isEqualTo(RefusalCode.REGISTRATION_CONFLICT);
-        assertThat(refused.getMessage()).contains("remove the pack, then register it");
+        assertThat(refused.getMessage())
+                .contains("declares no pack_id that is a ULID and no pack_version that is a PEP 440 version")
+                .contains("remove the pack, then register it");
+    }
+
+    @Test
+    void aStoredDescriptorWithNoRawPackVersionNamesThatField() throws IOException {
+        stored("base", "schema_version: \"1.0\"\npack_id: " + BASE + "\nname: base\n");
+
+        CharterRefusal refused =
+                catchThrowableOfType(CharterRefusal.class, () -> register("base", release("base", BASE, "1.1.0", "")));
+
+        assertThat(refused.code()).isEqualTo(RefusalCode.REGISTRATION_CONFLICT);
+        assertThat(refused.getMessage())
+                .contains("declares no pack_version that is a PEP 440 version, so there is nothing to replace it by");
     }
 
     /** The uniqueness checks no longer skip a pack whose descriptor cannot be read (review H1, second half). */
@@ -163,11 +179,39 @@ class UpgradeToSchemaTwoTest {
         assertThat(dependentFirst.code()).isEqualTo(RefusalCode.PACK_UNREADABLE);
         assertThat(dependentFirst.getMessage()).contains("pack.yaml of base declares schema_version 1.0");
 
-        assertThat(register("base", release("base", BASE, "1.1.0", "")).outcome())
-                .isEqualTo(Outcome.REPLACED);
-        assertThat(register("team", release("team", TEAM, "1.1.0", dependsOn(BASE)))
-                        .outcome())
-                .isEqualTo(Outcome.REPLACED);
+        RegistrationOutcome base = register("base", release("base", BASE, "1.1.0", ""));
+        assertThat(base.outcome()).isEqualTo(Outcome.REPLACED);
+        assertThat(base.notices().packsAwaitingUpgrade())
+                .as("team's own depends_on cannot be read, so base's impact on it cannot be judged")
+                .containsExactly("team");
+        RegistrationOutcome team = register("team", release("team", TEAM, "1.1.0", dependsOn(BASE)));
+        assertThat(team.outcome()).isEqualTo(Outcome.REPLACED);
+        assertThat(team.notices().packsAwaitingUpgrade()).isEmpty();
+    }
+
+    /**
+     * The exception excuses only the missing dependency on a pre-2.0 pack (design §14.4 addendum): the write's own
+     * break in the same closure still refuses it. Here {@code hub} takes {@code base >=1.0,<1.1} and depends on the
+     * pre-2.0 {@code docs}; registering {@code base} 1.1.0 breaks hub's range, whichever order hub lists its
+     * dependencies in, and is refused as it is with no {@code docs} at all.
+     */
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void aWritesOwnBreakInAClosureWithAPreSchemaTwoPackStillRefuses(boolean baseFirst) throws IOException {
+        stored("base", "schema_version: \"2.0\"\npack_id: " + BASE + "\npack_version: 1.0.0\nname: base\n");
+        stored("docs", "pack_id: " + DOCS + "\npack_version: 1.0.0\nname: docs\n");
+        String onBase = "  - pack_id: " + BASE + "\n    range: \">=1.0,<1.1\"\n";
+        String onDocs = "  - pack_id: " + DOCS + "\n    range: \">=1.0\"\n";
+        stored(
+                "hub",
+                "schema_version: \"2.0\"\npack_id: " + HUB + "\npack_version: 1.0.0\nname: hub\ndepends_on:\n"
+                        + (baseFirst ? onBase + onDocs : onDocs + onBase));
+
+        CharterRefusal refused =
+                catchThrowableOfType(CharterRefusal.class, () -> register("base", release("base", BASE, "1.1.0", "")));
+
+        assertThat(refused).as("base 1.1.0 breaks hub's range").isNotNull();
+        assertThat(refused.code()).isEqualTo(RefusalCode.PACK_DEPENDENCY_OUT_OF_RANGE);
     }
 
     /**

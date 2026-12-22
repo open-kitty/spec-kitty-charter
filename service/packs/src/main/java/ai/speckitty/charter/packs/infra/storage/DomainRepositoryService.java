@@ -686,13 +686,8 @@ public final class DomainRepositoryService
         // fails closed: it reads the pack's authored edges too, and that read refuses such a pack (authored()).
         // One walk, shared with the store's read, so the load records each link and special file as StoreRead.of does.
         PackFileSet.Walk walk = PackFileSet.walk(resolved.directory, pack.value());
-        // No read serves the warnings in phase 1: the list is filled and dropped.
         Pack.Builder builder = StoreRead.assembly(
-                pack,
-                resolved.store.read(resolved.key, KindBindings.all(), graphs, walk),
-                new HashMap<>(),
-                graphs,
-                new ArrayList<>());
+                pack, resolved.store.read(resolved.key, KindBindings.all(), graphs, walk), new HashMap<>(), graphs);
         StoreRead.refusedEntries(walk).forEach(builder::violation);
         return builder.build();
     }

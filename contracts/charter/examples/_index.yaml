@@ -52,6 +52,7 @@ files:
   - PackRegistration.stored.yaml
   - PackRegistrationStatus.accepted.yaml
   - PackRegistrationStatus.succeeded.yaml
+  - PackRegistrationStatus.awaiting-upgrade.yaml
   - PackRegistrationStatus.version-conflict.yaml
   - PackRegistrationStatus.version-not-newer.yaml
   - PackRegistrationStatus.dry-run.yaml

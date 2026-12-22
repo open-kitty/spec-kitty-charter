@@ -8,16 +8,14 @@ import ai.speckitty.charter.packs.domain.rules.Precedence;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Set;
 
 /**
  * Validate mode's mapper (#554, FR-008): the findings of a rationale as the verdict's, in the plan's precedence
- * ({@link Precedence#comparator}), beside the classification of every file. No rule of validate mode looks at the pack as
- * a whole, so the comparator's first group is empty. It reads a rationale's failures only, and names no storage code.
+ * ({@link Precedence#comparator}), beside the classification of every file. It reads a rationale's failures only, and names no storage code.
  */
 public final class PackVerdicts {
 
-    private static final Comparator<Reason> PRECEDENCE = Precedence.comparator(Set.of());
+    private static final Comparator<Reason> PRECEDENCE = Precedence.comparator();
 
     private PackVerdicts() {}
 

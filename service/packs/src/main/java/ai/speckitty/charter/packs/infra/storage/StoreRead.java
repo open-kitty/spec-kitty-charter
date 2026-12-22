@@ -170,10 +170,9 @@ record StoreRead(
         FilesystemPackStore.GraphRead graphs = dso.graphs();
         FilesystemPackStore.PackRead read = dso.read();
         Map<Urn, String> places = new HashMap<>();
-        List<Reason> warnings = new ArrayList<>();
         List<PackElementViolation> storeOnly = new ArrayList<>();
         List<ReferenceFacts> references = new ArrayList<>();
-        Pack.Builder builder = assembly(id, read, places, graphs, warnings, storeOnly::add, references::add);
+        Pack.Builder builder = assembly(id, read, places, graphs, storeOnly::add, references::add);
         refusedEntries(walk).forEach(builder::violation);
         List<PackElementViolation> trailing = new ArrayList<>();
         Optional<PackManifestDso> manifest = manifest(packDir, strategy, trailing);
@@ -209,7 +208,6 @@ record StoreRead(
                 pack.violations(),
                 pack.violations().size() - trailing.size(),
                 graphs.violations(),
-                warnings,
                 storeOnly,
                 policy.map(PolicyYaml.Named::text),
                 policyFault.stream().findFirst(),
@@ -443,28 +441,25 @@ record StoreRead(
      *
      * and last appends each rule fault as a violation at its file, after the violations of the store, of every bound
      * kind, the templates, the presets and the pack document, and after the slot faults of the step prompts (FR-007,
-     * IC-03): the order of {@code readable}'s first violation. A slot fault the descriptor's version only warns of is
-     * put on {@code warnings}, not on the violations.
+     * IC-03): the order of {@code readable}'s first violation.
      *
      * @param pack the pack the artifacts belong to
      * @param read what the store read
      * @param places receives each added artifact's pack-relative file
      * @param graphs what the store read of the pack's graph documents
-     * @param warnings receives the load findings that do not refuse the pack (A4, A8), filled as {@code places} is
      * @return the builder, ready to build
      */
     static Pack.Builder assembly(
             PackIdentifier pack,
             FilesystemPackStore.PackRead read,
             Map<Urn, String> places,
-            FilesystemPackStore.GraphRead graphs,
-            List<Reason> warnings) {
-        return assembly(pack, read, places, graphs, warnings, violation -> {});
+            FilesystemPackStore.GraphRead graphs) {
+        return assembly(pack, read, places, graphs, violation -> {});
     }
 
     /**
      * The store half's assembly ({@link #assembly(PackIdentifier, FilesystemPackStore.PackRead, Map,
-     * FilesystemPackStore.GraphRead, List)}), handing {@code storeOnly} each fault only the store half meets, which no
+     * FilesystemPackStore.GraphRead)}), handing {@code storeOnly} each fault only the store half meets, which no
      * reader or rule states (#554, A-M1, WP12 review MAJOR-2): a template read twice (row 16), a value-object breach
      * (row 17), and a companion the store cannot read (row 19; a reference or an output template that does not close,
      * row 18, is the PACK ruleset's since #355), a step enhancement's under {@code prompt_fragment_invalid} as the assembly keeps it. The rule families
@@ -475,7 +470,6 @@ record StoreRead(
      * @param read what the store read
      * @param places receives each added artifact's pack-relative file
      * @param graphs what the store read of the pack's graph documents
-     * @param warnings receives the load findings that do not refuse the pack
      * @param storeOnly receives each fault only the store half meets
      * @return the builder, ready to build
      */
@@ -484,9 +478,8 @@ record StoreRead(
             FilesystemPackStore.PackRead read,
             Map<Urn, String> places,
             FilesystemPackStore.GraphRead graphs,
-            List<Reason> warnings,
             Consumer<PackElementViolation> storeOnly) {
-        return assembly(pack, read, places, graphs, warnings, storeOnly, facts -> {});
+        return assembly(pack, read, places, graphs, storeOnly, facts -> {});
     }
 
     /**
@@ -497,7 +490,6 @@ record StoreRead(
      * @param read what the store read
      * @param places receives each added artifact's pack-relative file
      * @param graphs what the store read of the pack's graph documents
-     * @param warnings receives the load findings that do not refuse the pack
      * @param storeOnly receives each fault only the store half meets
      * @param references receives the reference closure's facts
      * @return the builder, ready to build
@@ -507,7 +499,6 @@ record StoreRead(
             FilesystemPackStore.PackRead read,
             Map<Urn, String> places,
             FilesystemPackStore.GraphRead graphs,
-            List<Reason> warnings,
             Consumer<PackElementViolation> storeOnly,
             Consumer<ReferenceFacts> references) {
         read.storeOnly()

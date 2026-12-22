@@ -500,8 +500,12 @@ public final class PackRegistrationService {
             Optional<String> version =
                     raw.flatMap(WholePackWriteStore.StoredIdentity::packVersion).filter(Pep440Range::isVersion);
             if (packId.isEmpty() || version.isEmpty()) {
-                throw conflict("The pack " + upload.packId() + " is stored with a pack.yaml that declares no pack_id"
-                        + " ULID and pack_version to replace it by (" + unreadable.getMessage() + "); remove the pack,"
+                String missing = packId.isEmpty()
+                        ? "no pack_id that is a ULID"
+                                + (version.isEmpty() ? " and no pack_version that is a PEP 440 version" : "")
+                        : "no pack_version that is a PEP 440 version";
+                throw conflict("The pack " + upload.packId() + " is stored with a pack.yaml that declares " + missing
+                        + ", so there is nothing to replace it by (" + unreadable.getMessage() + "); remove the pack,"
                         + " then register it.");
             }
             return new Stored(
