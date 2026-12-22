@@ -145,22 +145,21 @@ The ADRs leave these to "the schema work" or "the contract work".
      answer and does not serve a partial definition.
 7. **The outcome slot.** See below. Nothing is built.
 
-## Pending slot: terminal-state outcome (ADR-0089 decision 12, question 3)
+## Terminal-state outcome: built (was a pending slot)
 
-**Pending the Architect's design in Wayfinder.** He would "add the token" and is writing the design (22 Dec); the
-description was sent through the dispatcher.
+The Architect ruled on 22 December 2026, and the Operator confirmed it first-hand: "Lifecycle definitions may declare
+optional, author-defined terminal outcome identifiers. No universal outcome vocabulary is mandated." See the Wayfinder
+record `docs/context/architect-ruling-2026-12-22-lifecycle-outcomes-and-executable-capabilities.md` at `a2c93a2`.
 
-If it is ruled as recommended (an optional definition-owned `outcome` token on terminal states), it slots in as
-follows:
+It is built as Option A of the description sent to the Architect:
 
-- `lifecycle.schema.json` `State.outcome` (only with `terminal: true`);
-- `LifecycleState.outcome`;
-- the read's state entry `outcome`;
-- one planted refusal fixture (outcome on a non-terminal state);
-- a short ADR-0089 amendment.
+- `State.outcome`, only on a terminal state (a `LifecycleYaml` rule, and a domain guard);
+- spelling checked in the state-id token grammar, with no YAML 1.1 word;
+- round-tripped;
+- the built-in example declares `complete` and `abandoned`;
+- carried unchanged on the read (WP04).
 
-It goes into whichever WP is open when the ruling lands, or a follow-up PR. Until then, a state with `outcome` stays
-refused as an unknown key.
+ADR-0089 decision 12 is recorded as answered in its 2026-12-22 amendment.
 
 ## Risks
 

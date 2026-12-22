@@ -41,5 +41,8 @@ to 7 and 10, and [ADR-0050](/adr/0050-mission-types-and-lifecycles-as-declared-s
   The refusal comes per pack when the lifecycle is the type's own, and at composition when the lifecycle is another
   pack's.
 
+- **A terminal state may declare its outcome** (`outcome`), an author-defined identifier with no universal vocabulary
+  (decision 12, answered by the Architect's ruling of 22 December 2026).
+
 Still to come in the same work: the pack and activation mission-type reads serving the resolved definition (decision
-11). Not built: action points and emits, and a terminal-state outcome, which waits for the Architect's design.
+11). Not built: action points and emits.

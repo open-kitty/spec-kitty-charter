@@ -175,8 +175,8 @@ three materially different definitions and compare each answer with its authored
 - A YAML 1.1 boolean or null spelling as an event token is refused, as for lifecycle transitions (ADR-0050 decision 8
   as amended).
 - An unreferenced lifecycle in a pack stays valid.
-- The terminal-state `outcome` is not built (pending design); a state carrying it is refused as an unknown key, as
-  today.
+- A non-terminal state carrying `outcome` is refused; a terminal state may carry an author-defined outcome (Architect's
+  ruling of 22 December 2026).
 
 ## Requirements *(mandatory)*
 
@@ -211,7 +211,7 @@ three materially different definitions and compare each answer with its authored
 |---|---|
 | C-001 | No `submachine`, no alias, no reader of an old shape. |
 | C-002 | No action points (`on_enter`, `on_exit`, `on_transition`), no emits (Operator, 22 Dec: "guards but no actions"). |
-| C-003 | No terminal-state `outcome` until the Architect's design is recorded; it is a pending slot in the plan. |
+| C-003 | The terminal-state `outcome` follows the Architect's ruling of 22 December 2026: optional, author-defined, only on a terminal state, no universal vocabulary (built; was a pending slot). |
 | C-004 | No field for anything without a decision: conditions over Work Package states on Mission-level transitions, decomposition, performer constraints, undertaking outcomes or completion. |
 | C-005 | Charter does not evaluate guards, execute transitions or tie states to an events vocabulary. |
 | C-006 | The read work builds on Keystone S2's effective-read shape (PackLevel removed, closure digest v2): rebase onto S2 before it. |
@@ -237,7 +237,6 @@ three materially different definitions and compare each answer with its authored
 - Step-enhancement emits, action points, and a step enhancement's `add_guards` on its target step's Mission-level
   transitions (ADR-0053 decision 22; all stay in #434). This Mission builds only `add_lifecycle_guards` on
   enhancements, which ADR-0089 decision 6 and decision 11 name.
-- Terminal outcomes on lifecycle states (pending the Architect's design; ADR-0089 decision 12, question 3).
 - Open Packs authoring (open-kitty/open-packs#470, a separate Mission after a Charter snapshot).
 - Core's receiving side (after this contract exists).
 - #838's six needs; #821's revision identity on effective reads; #796's route shadowing.

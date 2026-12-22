@@ -79,8 +79,17 @@ left to the schema and contract work.
 - **A guard stands once per source and edge**: once in the lifecycle's own entries on a transition, once in the
   mission type's `add_guards` for an edge, and once in one enhancement's entries for an edge, as a lifecycle already
   required for its own transitions. Entries from different sources may name the same guard.
-- **Not built:** the terminal-state outcome of decision 12. It waits for the Architect's design, on the open
-  question 3 this record names.
+- **Decision 12 and open question 3 are answered in direction, and built.** The Architect ruled on
+  22 December 2026, first-hand in the Custodian Lab dispatcher session. The dispatcher relayed the ruling, the Operator
+  confirmed it first-hand, and Wayfinder records it as "Decided in direction"
+  ([source record](https://github.com/open-kitty/wayfinder/blob/a2c93a2/docs/context/architect-ruling-2026-12-22-lifecycle-outcomes-and-executable-capabilities.md)): "Lifecycle definitions may declare optional, author-defined terminal outcome identifiers. No
+  universal outcome vocabulary is mandated." The field is `outcome` on a state of the lifecycle.
+  - It is optional, and only a terminal state declares one.
+  - Its value is the definition's own identifier, in the state-id token grammar. A YAML 1.1 boolean or null word is
+    refused.
+  - It establishes no fulfilment (Wayfinder invariant I-01).
+  - Whether a minimal outcome set is shared across definitions stays open.
+  - The ruling does not broaden this work into action execution or event emission.
 
 ## Context
 
