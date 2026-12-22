@@ -24,6 +24,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
   Scenario: An enhancement in force of a slot the prompt in force does not declare refuses every composing read
     Given the org pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -85,6 +86,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
       """
     And the project pack "proj" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PJ
       pack_version: 1.0.0
       parent_pack: null
@@ -149,6 +151,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
   Scenario: The twin: the same enhancement, held and not in force, is read
     Given the org pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -210,6 +213,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
       """
     And the project pack "proj" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PJ
       pack_version: 1.0.0
       parent_pack: null
@@ -266,6 +270,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
     Given registration is switched on
     And the org pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -331,6 +336,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
       """
     And the archive "proj" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PJ
       pack_version: 1.0.0
       parent_pack: null
@@ -386,6 +392,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
     Given registration is switched on
     And the org pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -451,6 +458,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
       """
     And the archive "proj" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PJ
       pack_version: 1.0.0
       parent_pack: null
@@ -498,6 +506,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
   Scenario: A relationship write into a closure an activation puts an enhancement in force in without its slot is refused 422
     Given the org pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -559,6 +568,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
       """
     And the project pack "proj" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PJ
       pack_version: 1.0.0
       parent_pack: null
@@ -634,6 +644,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
   Scenario: The twin: the same relationship write, where proj's prompt declares the slot, is registered
     Given the org pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -695,6 +706,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
       """
     And the project pack "proj" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PJ
       pack_version: 1.0.0
       parent_pack: null
@@ -770,6 +782,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
   Scenario: An activation write that would put an enhancement in force without its slot is refused 422, and nothing is stored
     Given the org pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -831,6 +844,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
       """
     And the project pack "proj" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PJ
       pack_version: 1.0.0
       parent_pack: null
@@ -893,6 +907,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
   Scenario: The twin: the same activation writes, where proj's prompt declares the slot, are stored
     Given the org pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -954,6 +969,7 @@ Feature: A step enhancement in force fills only a slot the prompt in force decla
       """
     And the project pack "proj" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PJ
       pack_version: 1.0.0
       parent_pack: null

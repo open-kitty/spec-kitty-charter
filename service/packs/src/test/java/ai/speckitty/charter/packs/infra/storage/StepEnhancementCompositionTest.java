@@ -78,7 +78,8 @@ class StepEnhancementCompositionTest {
         write(
                 dir,
                 "pack.yaml",
-                "pack_id: " + BASE_ID + "\npack_version: 1.0.0\nparent_pack: null\nname: base\npack_level: org\n");
+                "schema_version: \"2.0\"\npack_id: " + BASE_ID
+                        + "\npack_version: 1.0.0\nparent_pack: null\nname: base\npack_level: org\n");
         write(dir, "missions/software-dev/software-dev.mission-type.yaml", BASE_MISSION);
         write(dir, "missions/software-dev/steps/plan.prompt.md", BASE_PROMPT);
         write(dir, "mission_type.graph.yaml", BASE_GRAPH);
@@ -92,8 +93,9 @@ class StepEnhancementCompositionTest {
         write(
                 dir,
                 "pack.yaml",
-                "pack_id: " + packId + "\npack_version: 1.0.0\nparent_pack: null\nname: " + name + "\npack_level: "
-                        + level.token() + "\ndepends_on:\n- pack_id: " + BASE_ID + "\n  range: '>=1.0'\n" + extra);
+                "schema_version: \"2.0\"\npack_id: " + packId + "\npack_version: 1.0.0\nparent_pack: null\nname: "
+                        + name + "\npack_level: " + level.token() + "\ndepends_on:\n- pack_id: " + BASE_ID
+                        + "\n  range: '>=1.0'\n" + extra);
         write(
                 dir,
                 "missions/software-dev/enhancements/" + id + ".step-enhancement.yaml",
@@ -108,16 +110,17 @@ class StepEnhancementCompositionTest {
         return new PackLocation(name, level, dir);
     }
 
-    /** The distribution pack of the two enhancers (#358): it depends on both and settles their contest. */
+    /** A settler of the two enhancers (ADR-0095): it depends on both, holds no copy and settles their contest. */
     private PackLocation settler(String name, String packId, String member) throws IOException {
         Path dir = Files.createDirectories(host.resolve(name));
         write(
                 dir,
                 "pack.yaml",
-                "pack_id: " + packId + "\npack_version: 1.0.0\nparent_pack: null\nname: " + name
+                "schema_version: \"2.0\"\npack_id: " + packId + "\npack_version: 1.0.0\nparent_pack: null\nname: "
+                        + name
                         + "\npack_level: org\ndepends_on:\n- pack_id: 01M6ZRYK0000000000000000E1\n  range: '>=1.0'\n"
                         + "- pack_id: 01M6ZRYK0000000000000000E2\n  range: '>=1.0'\n"
-                        + "overrides:\n- artifact: " + URN + "\n  member: " + member + "\n");
+                        + "overrides:\n- artifact: " + URN + "\n  member: " + member + "\n  version: 1.0.0\n");
         return new PackLocation(name, PackLevel.ORG, dir);
     }
 
@@ -183,13 +186,19 @@ class StepEnhancementCompositionTest {
     }
 
     @Test
-    @DisplayName("a same-id enhancement at a higher level replaces the lower one by layer override (ADR-0048 d10)")
-    void aHigherLevelCopyReplacesTheLowerOne() throws IOException {
+    @DisplayName("a same-id enhancement of a dependent replaces its dependency's copy by an explicit entry (ADR-0095)")
+    void aDependentsCopyReplacesItsDependencysOne() throws IOException {
         PackLocation base = base();
         PackLocation lower =
                 enhancer("enh-org", "01M6ZRYK0000000000000000E1", PackLevel.ORG, "spdd-plan", "From the org.\n", "");
         PackLocation higher = enhancer(
-                "enh-project", "01M6ZRYK0000000000000000E2", PackLevel.PROJECT, "spdd-plan", "From the project.\n", "");
+                "enh-project",
+                "01M6ZRYK0000000000000000E2",
+                PackLevel.PROJECT,
+                "spdd-plan",
+                "From the project.\n",
+                "- pack_id: 01M6ZRYK0000000000000000E1\n  range: '>=1.0'\noverrides:\n- artifact: " + URN
+                        + "\n  replaces: 01M6ZRYK0000000000000000E1\n  version: 1.0.0\n");
 
         MergedClosure merged = compose(List.of(base, lower, higher));
 
@@ -197,11 +206,11 @@ class StepEnhancementCompositionTest {
                 .hasValueSatisfying(
                         winner -> assertThat(winner.packId().value()).isEqualTo("enh-project"));
         assertThat(merged.layerOverrides())
-                .as("the lower copy is a layer override, not a conflict")
+                .as("the replaced copy is a layer override, not a conflict")
                 .anySatisfy(override -> assertThat(override.urn()).isEqualTo(urn()));
         assertThat(fragmentOf(higher)).isEqualTo("From the project.");
         assertThat(compose(List.of(base, lower)).winnerOf(urn()))
-                .as("the control: without the higher copy the lower one is in force")
+                .as("the control: without the dependent's copy the dependency's is in force")
                 .hasValueSatisfying(
                         winner -> assertThat(winner.packId().value()).isEqualTo("enh-org"));
     }

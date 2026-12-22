@@ -29,7 +29,7 @@ public final class ExamplePacks {
 
     /**
      * The second org example pack; it depends on {@link #BUILT_IN} and contests {@code styleguide:reasons-canvas-writing}
-     * with {@link #ORG}, a contest {@link #PROJECT} settles (#358).
+     * with {@link #ORG}, neither building on the other, a contest {@link #PROJECT} settles (ADR-0095).
      */
     public static final String ORG_ALT = "org-alt";
 
@@ -109,14 +109,14 @@ public final class ExamplePacks {
     }
 
     /**
-     * The eight pack names in the compose's stable order (by level, then by name), built-in first, as the store
-     * configures them.
+     * The eight pack names in the compose's stable order (by configured id, which is the name here; C5, ADR-0095), as
+     * the store configures them.
      *
-     * @return {@link #BUILT_IN}, {@link #BOOK_FACETS}, {@link #ORG_ALT}, {@link #ORG}, {@link #ORG_MANDATE},
-     *     {@link #TENSIONS}, {@link #BOOK_PROJECT}, {@link #PROJECT}
+     * @return {@link #BOOK_FACETS}, {@link #BOOK_PROJECT}, {@link #BUILT_IN}, {@link #ORG_ALT}, {@link #ORG},
+     *     {@link #ORG_MANDATE}, {@link #PROJECT}, {@link #TENSIONS}
      */
     public static List<String> names() {
-        return List.of(BUILT_IN, BOOK_FACETS, ORG_ALT, ORG, ORG_MANDATE, TENSIONS, BOOK_PROJECT, PROJECT);
+        return List.of(BOOK_FACETS, BOOK_PROJECT, BUILT_IN, ORG_ALT, ORG, ORG_MANDATE, PROJECT, TENSIONS);
     }
 
     /**

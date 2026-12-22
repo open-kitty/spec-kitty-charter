@@ -9,6 +9,7 @@ Feature: The item and references reads serve the provenance and tags a node decl
   Background:
     Given the org pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -259,6 +260,7 @@ Feature: The item and references reads serve the provenance and tags a node decl
     inline body is what its artifact link answers, node included.
     Given the org pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -286,6 +288,7 @@ Feature: The item and references reads serve the provenance and tags a node decl
       """
     And the project pack "proj" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null

@@ -54,6 +54,7 @@ class StepEnhancementSurfacesTest {
         Enhancer() throws IOException {
             this.dir = Files.createDirectories(host.resolve("enhancer"));
             file("pack.yaml", """
+                    schema_version: "2.0"
                     pack_id: 01M6ZRYK0000000000000000E1
                     pack_version: 1.0.0
                     parent_pack: null

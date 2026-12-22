@@ -88,7 +88,7 @@ class FileSystemPackInspectorTest {
         write(
                 dir,
                 "pack.yaml",
-                "pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
+                "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
         write(dir, "b.graph.yaml", "schema_version: '1.0'\ngenerated_at: S\nnodes: []\nedges: []\n");
         write(dir, "a.graph.yaml", "schema_version: '1.0'\ngenerated_at: S\nnodes: []\nedges: []\n");
         write(dir, "readme.md", "# not read\n");
@@ -114,7 +114,7 @@ class FileSystemPackInspectorTest {
         write(
                 dir,
                 "pack.yaml",
-                "pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
+                "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
         write(
                 dir,
                 "registered.graph.yaml",
@@ -280,7 +280,7 @@ class FileSystemPackInspectorTest {
         write(
                 real,
                 "pack.yaml",
-                "pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
+                "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
         write(real, "tactics/x.tactic.yaml", TACTIC.formatted("x"));
         write(real, "notes.yaml", "no: rule\n");
         Path outside = dir.resolve("outside");
@@ -305,7 +305,10 @@ class FileSystemPackInspectorTest {
 
     @Test
     void everyYamlFileIsClassifiedInPathOrderAndAnUnclassifiedOneIsLeftOut(@TempDir Path dir) throws IOException {
-        write(dir, "pack.yaml", "pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\n");
+        write(
+                dir,
+                "pack.yaml",
+                "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\n");
         write(dir, "a.graph.yaml", "schema_version: '1.0'\ngenerated_at: S\nnodes: []\nedges: []\n");
         write(dir, "drg/fragment.yaml", "nodes: []\nedges: []\n");
         write(dir, "org-charter.yaml", "schema_version: 2\n");
@@ -320,7 +323,7 @@ class FileSystemPackInspectorTest {
         assertThat(full(dir).census().files())
                 .containsExactly(
                         classified("a.graph.yaml", "graph-shard"),
-                        classified("drg/fragment.yaml", "org-fragment"),
+                        classified("drg/fragment.yaml", "drg-fragment"),
                         // A retired file (#194; the org-charter.yaml of #431) is refused by name, never listed; an
                         // excluded one is listed.
                         excluded(
@@ -333,7 +336,10 @@ class FileSystemPackInspectorTest {
 
     @Test
     void excludedMarkdownIsListedWithItsRuleButNeverReadAndNeverAFinding(@TempDir Path dir) throws IOException {
-        write(dir, "pack.yaml", "pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\n");
+        write(
+                dir,
+                "pack.yaml",
+                "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\n");
         // Text no Markdown reader would accept in a pack file: it must never be parsed (#451).
         write(dir, "docs/notes.md", "---\nunclosed: [\n");
         write(dir, "NOTES.MD", "---\nunclosed: [\n");
@@ -527,7 +533,7 @@ class FileSystemPackInspectorTest {
         write(
                 dir,
                 "pack.yaml",
-                "pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
+                "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
         toolguide(dir, "latin");
         Files.write(dir.resolve("toolguides/latin.guide.md"), new byte[] {'#', ' ', (byte) 0xC3, '\n'});
 
@@ -801,7 +807,7 @@ class FileSystemPackInspectorTest {
         write(
                 dir,
                 "pack.yaml",
-                "pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
+                "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
         write(dir, "assets/a.asset.yaml", ASSET.formatted("a", "text/markdown", "a.md"));
         write(dir, "assets/a.md", "# a\n");
         write(dir, "assets/b.asset.yaml", ASSET.formatted("b", "text/markdown", "b.md"));
@@ -858,6 +864,7 @@ class FileSystemPackInspectorTest {
             throws IOException {
         Path dir = host.resolve("qa");
         write(dir, "pack.yaml", """
+                schema_version: "2.0"
                 pack_id: 01ARWG13C00000000000001ABC
                 pack_version: 1.0.0
                 name: qa
@@ -906,7 +913,7 @@ class FileSystemPackInspectorTest {
         write(
                 dir,
                 "pack.yaml",
-                "pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
+                "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
         write(dir, "assets/f.asset.yaml", ASSET.formatted("f", "image/png", "out.png"));
         write(host, "outside.png", "png");
         SymbolicLinks.create(dir.resolve("assets/out.png"), host.resolve("outside.png"));
@@ -1187,7 +1194,7 @@ class FileSystemPackInspectorTest {
         write(
                 dir,
                 "pack.yaml",
-                "pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
+                "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
         String preset = "schema_version: '1.0'\nid: minimal\ndescription: d\n";
         write(dir, "presets/minimal.yaml", preset);
         write(dir, "presets/other.yaml", preset);
@@ -1847,7 +1854,7 @@ class FileSystemPackInspectorTest {
         write(
                 dir,
                 "pack.yaml",
-                "pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
+                "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
         write(host, "outside/pack-manifest.yaml", "schema_version: '1.0'\nconstituents: []\npresets: []\n");
         SymbolicLinks.create(dir.resolve("pack-manifest.yaml"), host.resolve("outside/pack-manifest.yaml"));
         write(host, "outside/notes.txt", "a linked author aid\n");
@@ -1871,7 +1878,7 @@ class FileSystemPackInspectorTest {
         write(
                 dir,
                 "pack.yaml",
-                "pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
+                "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
         write(dir, RelationshipShard.SHARD_PATH, RelationshipShard.write(List.of()));
         assertThat(full(dir).census().reservedShard()).isEqualTo(TreeCensus.ReservedShard.STAMPED);
 
@@ -1919,6 +1926,7 @@ class FileSystemPackInspectorTest {
     void theManifestsReadFaultAndTheNamedPolicysFaultTrailOnceEachTheManifestFirst(@TempDir Path dir)
             throws IOException {
         write(dir, "pack.yaml", """
+                schema_version: "2.0"
                 pack_id: 01ARWG13C00000000000001ABC
                 pack_version: 1.0.0
                 name: qa
@@ -1942,7 +1950,7 @@ class FileSystemPackInspectorTest {
         write(
                 dir,
                 "pack.yaml",
-                "pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
+                "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
 
         assertThat(full(dir).census().manifest()).isEqualTo(TreeCensus.Manifest.ABSENT);
     }
@@ -1950,6 +1958,7 @@ class FileSystemPackInspectorTest {
     @Test
     void theDescriptorFormatIsAPrecheckOfTheReadWithItsStorageCode(@TempDir Path dir) throws IOException {
         write(dir, "pack.yaml", """
+                schema_version: "2.0"
                 pack_id: 01ARWG13C00000000000001ABC
                 pack_version: not-pep440
                 name: qa

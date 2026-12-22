@@ -58,7 +58,6 @@ final class Problems {
             Map.entry(RefusalCode.PACK_DEPENDENCY_UNKNOWN, 422),
             Map.entry(RefusalCode.PACK_DEPENDENCY_OUT_OF_RANGE, 422),
             Map.entry(RefusalCode.PACK_PARENT_UNRESOLVED, 422),
-            Map.entry(RefusalCode.PACK_LEVEL_VIOLATION, 422),
             Map.entry(RefusalCode.PACK_NAME_CONFLICT, 422),
             Map.entry(RefusalCode.PACK_DUPLICATE_ID, 422),
             Map.entry(RefusalCode.PACK_SIBLING_CONFLICT, 422),

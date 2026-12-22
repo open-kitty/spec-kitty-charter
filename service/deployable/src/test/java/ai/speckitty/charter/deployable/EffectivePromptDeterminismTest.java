@@ -180,6 +180,7 @@ class EffectivePromptDeterminismTest {
         Path spdd = root.resolve("org/aa-spdd");
         if (!Files.exists(core)) {
             write(core, "pack.yaml", """
+                    schema_version: "2.0"
                     pack_id: 01M774HB000000000000000C0R
                     pack_version: 1.0.0
                     parent_pack: null
@@ -233,6 +234,7 @@ class EffectivePromptDeterminismTest {
 
     private static void org(Path pack, String packId, String name, String enhancement, String text) throws IOException {
         write(pack, "pack.yaml", """
+                schema_version: "2.0"
                 pack_id: %s
                 pack_version: 1.0.0
                 parent_pack: null

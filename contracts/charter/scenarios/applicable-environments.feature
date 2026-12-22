@@ -197,6 +197,7 @@ Feature: An effective read marks what applies in the environment it is asked in,
     Given the example pack "org-base" of the charter
     And the project pack "gate" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M9D1G0000000000000000GT1
       pack_version: 1.0.0
       parent_pack: null

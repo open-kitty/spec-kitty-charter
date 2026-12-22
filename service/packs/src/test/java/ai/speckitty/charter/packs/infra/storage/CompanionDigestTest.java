@@ -28,6 +28,7 @@ import org.junit.jupiter.api.io.TempDir;
 class CompanionDigestTest {
 
     private static final String PACK_YAML = """
+            schema_version: "2.0"
             pack_id: 01M5YVECC0MPAN10ND1GEST00A
             pack_version: 1.0.0
             name: p

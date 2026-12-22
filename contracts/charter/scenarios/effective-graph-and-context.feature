@@ -44,6 +44,7 @@ Feature: The effective graph and the effective action context answer what the ac
     both are selected: the control, the edge and both nodes are in the same answer.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -121,6 +122,7 @@ Feature: The effective graph and the effective action context answer what the ac
     force while it keeps the rest.
     Given the built-in pack "core" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -177,6 +179,7 @@ Feature: The effective graph and the effective action context answer what the ac
       """
     And the project pack "proj" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -220,6 +223,7 @@ Feature: The effective graph and the effective action context answer what the ac
     neither override is listed. The two listed are the controls in the same answer.
     Given the built-in pack "core" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -264,6 +268,7 @@ Feature: The effective graph and the effective action context answer what the ac
       """
     And the project pack "proj" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -332,6 +337,7 @@ Feature: The effective graph and the effective action context answer what the ac
     lists E project-wide; E2 is not in force and is listed nowhere.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -453,6 +459,7 @@ Feature: The effective graph and the effective action context answer what the ac
     of the rule and nothing listed reaches it, so it is the negative twin and stays out.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -607,6 +614,7 @@ Feature: The effective graph and the effective action context answer what the ac
     the activation reads each unselected one as inactive, not selected.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -905,6 +913,7 @@ Feature: The effective graph and the effective action context answer what the ac
     another action, research/gather (2026-11-12 ownership rule, FR-008).
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1002,6 +1011,7 @@ Feature: The effective graph and the effective action context answer what the ac
     A depth of 2 is outside 0 to 1, so it is 400 (the operation declares the Problem).
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1081,6 +1091,7 @@ Feature: The effective graph and the effective action context answer what the ac
     answers 200 on the same path.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1142,6 +1153,7 @@ Feature: The effective graph and the effective action context answer what the ac
     enhancements are loaded (#424): ClosureViewSessionStepRefsTest pins it from the in-force resolution.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1248,6 +1260,7 @@ Feature: The effective graph and the effective action context answer what the ac
     which then answers 200 again. The 304 has no body.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -1334,6 +1347,7 @@ Feature: The effective graph and the effective action context answer what the ac
     followed answers 200.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null

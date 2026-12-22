@@ -17,6 +17,7 @@ Feature: The offering lists the configured packs in force
     hyphen at every level; neither the configured order nor an order that ignores the hyphen is the answer.
     Given the project pack "charlie" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C0000000000CHAR11E
       pack_version: 1.0.0
       parent_pack: null
@@ -25,6 +26,7 @@ Feature: The offering lists the configured packs in force
       """
     And the project pack "c-kilo" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000K110
       pack_version: 1.0.0
       parent_pack: null
@@ -33,6 +35,7 @@ Feature: The offering lists the configured packs in force
       """
     And the org pack "bravo" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000BRAV0
       pack_version: 1.0.0
       parent_pack: null
@@ -41,6 +44,7 @@ Feature: The offering lists the configured packs in force
       """
     And the org pack "b-zulu" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000MEGA
       pack_version: 1.0.0
       parent_pack: null
@@ -49,6 +53,7 @@ Feature: The offering lists the configured packs in force
       """
     And the built-in pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000A1PHA
       pack_version: 1.0.0
       parent_pack: null
@@ -57,6 +62,7 @@ Feature: The offering lists the configured packs in force
       """
     And the built-in pack "a-zeta" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000ZETA
       pack_version: 1.0.0
       parent_pack: null
@@ -86,6 +92,7 @@ Feature: The offering lists the configured packs in force
   Scenario: The configured level wins over the level pack.yaml declares
     Given the project pack "local" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C00000000000010CA1
       pack_version: 1.0.0
       parent_pack: null
@@ -100,6 +107,7 @@ Feature: The offering lists the configured packs in force
   Scenario: A pack whose pack.yaml declares no level is listed at its configured level
     Given the built-in pack "core" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000C0RE
       pack_version: 1.0.0
       parent_pack: null
@@ -124,6 +132,7 @@ Feature: The offering lists the configured packs in force
   Scenario: The artifacts link of every pack answers its artifacts
     Given the built-in pack "core" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000C0RE
       pack_version: 1.0.0
       parent_pack: null
@@ -132,6 +141,7 @@ Feature: The offering lists the configured packs in force
       """
     And the org pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
       pack_version: 1.0.0
       parent_pack: null
@@ -155,6 +165,7 @@ Feature: The offering lists the configured packs in force
     answers nothing rather than a partial list.
     Given the org pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
       pack_version: 1.0.0
       parent_pack: null
@@ -163,6 +174,7 @@ Feature: The offering lists the configured packs in force
       """
     And the org pack "broken" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C00000000000BR0KEN
       pack_version: [unclosed
       """
@@ -177,6 +189,7 @@ Feature: The offering lists the configured packs in force
     canonical pack, so the offering cannot name it and answers nothing rather than a partial list.
     Given the org pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
       pack_version: 1.0.0
       parent_pack: null
@@ -199,6 +212,7 @@ Feature: The offering lists the configured packs in force
   Scenario: A configured pack whose directory is missing refuses the offering with pack_unreadable
     Given the org pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
       pack_version: 1.0.0
       parent_pack: null
@@ -207,6 +221,7 @@ Feature: The offering lists the configured packs in force
       """
     And the org pack "gone" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000G0NE
       pack_version: 1.0.0
       parent_pack: null
@@ -225,6 +240,7 @@ Feature: The offering lists the configured packs in force
     and composes every pack whole. A read scoped to that pack judges only the artifact it names.
     Given the org pack "docs" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000D0C5
       pack_version: 1.0.0
       parent_pack: null
@@ -259,6 +275,7 @@ Feature: The offering lists the configured packs in force
     offering names the pack and the file instead of answering the pack as sound.
     Given the org pack "team" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C00000000000000TEM
       pack_version: 1.0.0
       parent_pack: null
@@ -291,6 +308,7 @@ Feature: The offering lists the configured packs in force
       """
     And the org pack "docs" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000D0C5
       pack_version: 1.0.0
       parent_pack: null
@@ -314,6 +332,7 @@ Feature: The offering lists the configured packs in force
     the graph document cannot be read and the offering refuses the pack, as for any graph document it cannot read.
     Given the org pack "docs" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000D0C5
       pack_version: 1.0.0
       parent_pack: null
@@ -349,6 +368,7 @@ Feature: The offering lists the configured packs in force
     Given the example pack "built-in" of the charter
     And the org pack "foundation" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000F0ND
       pack_version: 1.0.0
       parent_pack: null
@@ -386,6 +406,7 @@ Feature: The offering lists the configured packs in force
   Scenario: An offering whose inputs change while it is answered is refused with stale_input
     Given the built-in pack "core" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000C0RE
       pack_version: 1.0.0
       parent_pack: null
@@ -503,6 +524,7 @@ Feature: The offering lists the configured packs in force
   Scenario: A kind's artifacts template, expanded with a configured pack, answers that pack's artifacts of the kind
     Given the org pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
       pack_version: 1.0.0
       parent_pack: null

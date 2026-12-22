@@ -44,6 +44,7 @@ class AntiPatternBindingTest {
             """;
 
     private static final String DESCRIPTOR = """
+            schema_version: "2.0"
             pack_id: 01M7Q0R0ANT1PATTERN0000000
             pack_version: 1.0.0
             name: anti-pattern

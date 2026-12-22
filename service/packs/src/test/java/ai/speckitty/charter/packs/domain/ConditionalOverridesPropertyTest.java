@@ -187,7 +187,7 @@ class ConditionalOverridesPropertyTest {
                 required.put(urn, List.of(FixtureUlids.of("pack")));
             }
         }
-        return new MergedClosure(winners, List.of(), Map.of(), new RequiredFloor(required, Map.of()));
+        return new MergedClosure(winners, List.of(), List.of(), Map.of(), new RequiredFloor(required, Map.of()));
     }
 
     /** Forward edges only, so no override cycle; each overrider is a replacement or a specialisation, at random. */

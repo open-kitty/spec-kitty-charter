@@ -14,6 +14,7 @@ Feature: Journey 11 — Suspicious Services Inc. has every review done by a huma
     Given the example pack "built-in" of the charter
     And the org pack "suspicious" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7SVSP000000000000000RG1
       pack_version: 1.0.0
       parent_pack: null
@@ -65,6 +66,7 @@ Feature: Journey 11 — Suspicious Services Inc. has every review done by a huma
     Given registration is switched on
     And the archive "org" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7SVSP000000000000000RG1
       pack_version: 1.0.0
       parent_pack: null
@@ -94,6 +96,7 @@ Feature: Journey 11 — Suspicious Services Inc. has every review done by a huma
       """
     And the archive "project" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7SVSP00000000000000PRJ1
       pack_version: 1.0.0
       parent_pack: null
@@ -138,6 +141,7 @@ Feature: Journey 11 — Suspicious Services Inc. has every review done by a huma
     Given the example pack "built-in" of the charter
     And the org pack "suspicious" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7SVSP000000000000000RG1
       pack_version: 1.0.0
       parent_pack: null

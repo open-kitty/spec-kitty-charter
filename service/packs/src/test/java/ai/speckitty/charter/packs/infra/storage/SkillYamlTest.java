@@ -257,6 +257,7 @@ class SkillYamlTest {
     private static Path pack(Path host) throws IOException {
         Path pack = Files.createDirectories(host.resolve("skill-pack"));
         write(pack.resolve("pack.yaml"), """
+                schema_version: "2.0"
                 pack_id: 01M5YVECSK111PACKF1XTVRE0A
                 pack_version: 1.0.0
                 name: skill-pack

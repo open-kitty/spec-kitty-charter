@@ -25,6 +25,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
   Scenario: A step enhancement of a step the named pack does not hold is refused on the reads as pack_reference_artifact_missing
     Given the org pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -64,6 +65,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       """
     And the org pack "enhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -123,6 +125,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
   Scenario: The twin: a step enhancement of the step the named pack holds is read
     Given the org pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -162,6 +165,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       """
     And the org pack "enhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -213,6 +217,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
   Scenario: A step enhancement whose qualifier names a pack outside its depends_on closure is refused on the reads as pack_reference_pack_missing
     Given the org pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -252,6 +257,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       """
     And the org pack "other" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000T1
       pack_version: 1.0.0
       parent_pack: null
@@ -291,6 +297,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       """
     And the org pack "enhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -338,6 +345,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
   Scenario: The twin: a step enhancement whose qualifier names a pack of its depends_on closure is read
     Given the org pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -377,6 +385,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       """
     And the org pack "other" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000T1
       pack_version: 1.0.0
       parent_pack: null
@@ -416,6 +425,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       """
     And the org pack "enhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -457,6 +467,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
     Given registration is switched on
     And the org pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -496,6 +507,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       """
     And the archive "enhancer" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -555,6 +567,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
   Scenario: A relationship write into a pack whose step enhancement names a step its base does not hold is refused 422
     Given the org pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -594,6 +607,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       """
     And the org pack "enhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -659,6 +673,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
   Scenario: The twin: the same relationship write into a pack whose step enhancement names the held step is registered
     Given the org pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -698,6 +713,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       """
     And the org pack "enhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -761,6 +777,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
   Scenario: An enhancement of a step whose mission type is locked refuses the activation reads override_not_permitted, whatever is selected
     Given the built-in pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -807,6 +824,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       """
     And the org pack "enhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -866,6 +884,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
   Scenario: The twin: an enhancement of a step whose mission type is extendable is read
     Given the built-in pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -912,6 +931,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       """
     And the org pack "enhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -963,6 +983,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
     Given registration is switched on
     And the built-in pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -1009,6 +1030,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       """
     And the archive "enhancer" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -1057,6 +1079,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
     Given registration is switched on
     And the built-in pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -1103,6 +1126,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       """
     And the archive "enhancer" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -1143,6 +1167,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
   Scenario: A relationship write into a pack that enhances a step whose mission type is locked is refused 422 override_not_permitted
     Given the built-in pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -1189,6 +1214,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       """
     And the org pack "enhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -1254,6 +1280,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
   Scenario: The twin: the same relationship write into a pack that enhances a step whose mission type is extendable is registered
     Given the built-in pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -1300,6 +1327,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       """
     And the org pack "enhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null

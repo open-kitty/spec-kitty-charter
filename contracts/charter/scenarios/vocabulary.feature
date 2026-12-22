@@ -20,6 +20,7 @@ Feature: The vocabulary in force under an activation is read as terms, a Context
   Background:
     Given the built-in pack "core" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -74,6 +75,7 @@ Feature: The vocabulary in force under an activation is read as terms, a Context
       """
     And the project pack "proj" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -315,6 +317,7 @@ Feature: The vocabulary in force under an activation is read as terms, a Context
     activation is stored past the API, as a pack change after the write would leave it.
     Given the org pack "left" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
@@ -335,6 +338,7 @@ Feature: The vocabulary in force under an activation is read as terms, a Context
       """
     And the org pack "right" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943V
       pack_version: 1.0.0
       parent_pack: null
@@ -387,6 +391,7 @@ Feature: The vocabulary in force under an activation is read as terms, a Context
     Given registration is switched on
     And the archive "acme-v1" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943W
       pack_version: 1.0.0
       parent_pack: null
@@ -409,6 +414,7 @@ Feature: The vocabulary in force under an activation is read as terms, a Context
     And the archive "acme-v2" is a copy of the archive "acme-v1"
     And the archive "acme-v2" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943W
       pack_version: 1.1.0
       parent_pack: null

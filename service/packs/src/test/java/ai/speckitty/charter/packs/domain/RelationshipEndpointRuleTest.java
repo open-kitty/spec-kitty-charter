@@ -246,7 +246,7 @@ class RelationshipEndpointRuleTest {
                                 "1.0.0",
                                 Optional.empty(),
                                 "main",
-                                Optional.of(PackLevel.ORG),
+                                Optional.of("org"),
                                 Optional.empty())),
                 shards,
                 new FileRead.Read<>(

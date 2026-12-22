@@ -149,8 +149,18 @@ public final class InboundReferences {
         }
     }
 
-    /** One thing a pack says about an artifact: where it says it, and what it points at. */
-    private record Reference(String label, Optional<Urn> source, PackQualifiedReference target) {}
+    /**
+     * One thing a pack says about an artifact: where it says it, what it points at, and, for a replacement entry, the
+     * {@code pack_id} of the pack whose copy it names (ADR-0095), which is that copy's one holder whatever else holds
+     * the id.
+     */
+    private record Reference(
+            String label, Optional<Urn> source, PackQualifiedReference target, Optional<String> namedPackId) {
+
+        Reference(String label, Optional<Urn> source, PackQualifiedReference target) {
+            this(label, source, target, Optional.empty());
+        }
+    }
 
     /**
      * Every referrer of an artifact the replace removes, judged against the staged tree in place of the stored pack.
@@ -261,7 +271,9 @@ public final class InboundReferences {
             references.addAll(removalReferencesOf(member));
         }
         for (Reference reference : references) {
-            Optional<Urn> hit = removedTarget(reference.target(), closure, staged, removed);
+            Optional<Urn> hit = reference.namedPackId().isPresent()
+                    ? namedRemovedTarget(reference, staged, removed)
+                    : removedTarget(reference.target(), closure, staged, removed);
             boolean sourceRemoved = member.staged()
                     && reference.source().filter(removed::contains).isPresent();
             if (hit.isPresent() && !sourceRemoved) {
@@ -301,6 +313,19 @@ public final class InboundReferences {
                         .isPresent()
                 : bareResolvesToStaged(judged, closure);
         return resolvesToStaged ? urn : Optional.empty();
+    }
+
+    /**
+     * The removed artifact a replacement entry names, when the pack it names is the staged pack: the entry says which
+     * copy it replaces, so the dependent's own copy of the id does not stand in for it (ADR-0095). A mission type's
+     * entry covers its steps, so it names the type.
+     */
+    private static Optional<Urn> namedRemovedTarget(Reference reference, StagedTree staged, Set<Urn> removed) {
+        boolean namesStaged = staged.descriptor()
+                .map(PackDescriptor::packId)
+                .filter(packId -> reference.namedPackId().filter(packId::equals).isPresent())
+                .isPresent();
+        return reference.target().asUrn().filter(removed::contains).filter(urn -> namesStaged);
     }
 
     /** A qualifier names the staged pack by the name it is uploaded with, or the one the stored pack had. */
@@ -375,11 +400,21 @@ public final class InboundReferences {
     }
 
     private static Optional<Reference> overrideReference(PackOverride override) {
+        String artifact;
+        Optional<String> named = Optional.empty();
+        switch (override) {
+            case PackOverride.Replacement replacement -> {
+                artifact = replacement.artifact();
+                named = Optional.of(replacement.replaces());
+            }
+            case PackOverride.Settlement settlement -> artifact = settlement.artifact();
+            case PackOverride.PresetReplacement preset -> {
+                return Optional.empty(); // a preset has no URN: a preset replacement refers to no artifact
+            }
+        }
         try {
             return Optional.of(new Reference(
-                    "overrides:" + override.artifact(),
-                    Optional.empty(),
-                    PackQualifiedReference.parse(override.artifact())));
+                    "overrides:" + artifact, Optional.empty(), PackQualifiedReference.parse(artifact), named));
         } catch (IllegalArgumentException malformed) {
             return Optional
                     .empty(); // an entry that is no reference refers to nothing; the descriptor's own read judges it

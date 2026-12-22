@@ -12,6 +12,7 @@ Feature: A replacement moves the pack's version forward
     Given registration is switched on
     And the archive "v1" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.1.0
       parent_pack: null
@@ -29,6 +30,7 @@ Feature: A replacement moves the pack's version forward
     And the archive "newer" is a copy of the archive "v1"
     And the archive "newer" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.2.0
       parent_pack: null
@@ -46,6 +48,7 @@ Feature: A replacement moves the pack's version forward
     And the archive "older" is a copy of the archive "v1"
     And the archive "older" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -99,6 +102,7 @@ Feature: A replacement moves the pack's version forward
     Given the archive "same-version" is a copy of the archive "newer"
     And the archive "same-version" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.1.0
       parent_pack: null
@@ -121,6 +125,7 @@ Feature: A replacement moves the pack's version forward
     Given the archive "local" is a copy of the archive "newer"
     And the archive "local" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.1.0+build2
       parent_pack: null
@@ -130,6 +135,7 @@ Feature: A replacement moves the pack's version forward
     And the archive "post" is a copy of the archive "newer"
     And the archive "post" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.1.0.post1
       parent_pack: null
