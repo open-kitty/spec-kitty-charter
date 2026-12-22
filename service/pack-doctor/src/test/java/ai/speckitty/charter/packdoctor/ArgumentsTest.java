@@ -221,6 +221,7 @@ class ArgumentsTest {
             // The level suffix is retired (ADR-0095): a:org names the directory a:org, which does not exist.
             Path a = pack("a");
 
+            // s2-migration: keep (the suffix is the subject)
             assertThat(fault(Arguments.validate(new String[] {"--pack", a + ":org"})))
                     .isEqualTo("--pack " + a + ":org is not a directory");
         }
