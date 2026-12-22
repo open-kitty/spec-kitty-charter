@@ -30,6 +30,58 @@ class EffectiveTagTest {
             .revision();
     private static final Query FIRST_PAGE = new Query(Optional.empty(), Optional.empty(), Optional.empty(), 100);
 
+    /**
+     * #821: the mission-type reads under an activation. Removing a mission type from the selections changes the
+     * activation's revision (not its governance fingerprint) and moves the tag; an edit of a step enhancement in force
+     * (or of a lifecycle or guard the definition names) changes the closure fingerprint and moves it; a pack outside
+     * the closure does not; each read and each step or skeleton has its own tag, never the generic artifact read's.
+     */
+    @Test
+    void aMissionReadsTagMovesWithASelectionChangeAndAnEditInTheClosureOnly() {
+        Revision selected = Revision.of("{\"schemaVersion\":2,\"selected\":{\"mission_type\":[\"software-dev\"]}}"
+                .getBytes(StandardCharsets.UTF_8));
+        Revision deselected = Revision.of("{\"schemaVersion\":2,\"selected\":{}}".getBytes(StandardCharsets.UTF_8));
+        EffectiveTag.MissionQuery type = EffectiveTag.MissionQuery.type("software-dev");
+        EffectiveTag before = EffectiveTag.mission(selected, closure("sha256:one"), type);
+
+        assertThat(EffectiveTag.mission(selected, closure("sha256:one"), type)).isEqualTo(before);
+        assertThat(EffectiveTag.mission(deselected, closure("sha256:one"), type))
+                .as("a selection change moves the revision, so the tag")
+                .isNotEqualTo(before);
+        assertThat(EffectiveTag.mission(selected, closure("sha256:enhancement-edited"), type))
+                .as("an edit of an enhancement in force moves the closure fingerprint, so the tag")
+                .isNotEqualTo(before);
+        ClosureSnapshot outside = ClosureSnapshots.snapshot()
+                .pack("alpha", "1.0.0")
+                .fingerprint("sha256:a-pack-outside-the-closure-changed")
+                .closureFingerprint("sha256:one")
+                .build();
+        assertThat(EffectiveTag.mission(selected, outside, type)).isEqualTo(before);
+
+        Set<EffectiveTag> tags = new HashSet<>();
+        tags.add(before);
+        tags.add(EffectiveTag.mission(
+                selected,
+                closure("sha256:one"),
+                new EffectiveTag.MissionQuery(
+                        EffectiveTag.Read.MISSION_STEP, "software-dev", Optional.of("implement"))));
+        tags.add(EffectiveTag.mission(
+                selected,
+                closure("sha256:one"),
+                new EffectiveTag.MissionQuery(EffectiveTag.Read.MISSION_STEP, "software-dev", Optional.of("review"))));
+        tags.add(EffectiveTag.mission(
+                selected,
+                closure("sha256:one"),
+                new EffectiveTag.MissionQuery(
+                        EffectiveTag.Read.MISSION_SKELETON, "software-dev", Optional.of("implement"))));
+        tags.add(EffectiveTag.mission(selected, closure("sha256:one"), EffectiveTag.MissionQuery.type("research")));
+        tags.add(EffectiveTag.artifact(
+                selected,
+                closure("sha256:one"),
+                new EffectiveTag.ArtifactQuery(ArtifactKind.MISSION_TYPE, "software-dev", 0)));
+        assertThat(tags).hasSize(6);
+    }
+
     private static ClosureSnapshot closure(String closureFingerprint) {
         return ClosureSnapshots.snapshot()
                 .pack("alpha", "1.0.0")

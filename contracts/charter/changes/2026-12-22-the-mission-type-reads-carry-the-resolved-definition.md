@@ -21,6 +21,13 @@
 - `getEffectiveMissionType`, `getEffectiveMissionStep` and `getEffectiveMissionSkeleton` answer an `ETag` and honour
   `If-None-Match` with a 304 (#821), as the other effective reads do: the tag changes with the activation's revision
   and with any file of a pack of the activation's closure. Every refusal comes before the tag is compared.
+- Packs already registered with lifecycle or guard files: nothing an earlier release accepted is refused now, and no
+  re-registration is needed. Those files are now served, but only inside the definition of a mission type that
+  references the lifecycle (`work_package_lifecycle`): there is still no kind read of a lifecycle or a guard, so
+  `/packs/{packId}/artifacts/lifecycle/{id}` and the guard reads keep their 404 and 422, and a lifecycle that no
+  mission type references is served nowhere. One rule is relaxed: a lifecycle's guard written with another pack's name,
+  which earlier releases refused at registration, now loads and is judged against the pack's `depends_on` closure when
+  the packs compose.
 - Consumers: regenerate your client. The closed `MissionType` schema gains the required `guards`, so a client
   generated from the previous contract fails to read it. Serving the lifecycle content also needs packs whose
   descriptors state `schema_version` "2.0" (Keystone S2; the Open Packs release that adopts it), so a consumer adopts

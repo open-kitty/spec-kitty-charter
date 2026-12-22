@@ -53,6 +53,10 @@ The work toward the next candidate (`0.1.0-rc.5`) or the final `0.1.0`, after th
   ending in that state means. Only a terminal state declares one; no universal vocabulary applies (ADR-0089 decision
   12, answered by the Architect's ruling of 22 December 2026).
 - `lifecycle.schema.json` no longer describes a lifecycle as a step's submachine (ADR-0089).
+- **A lifecycle may name a guard of another pack** (`<pack>::guard:<id>`) in a pack of its `depends_on` closure,
+  judged when the packs compose (ADR-0089 decision 10); earlier releases refused it at registration. Nothing an earlier
+  release accepted is refused now: a pack registered with lifecycle or guard files needs no change, and its files are
+  served inside the definition of a mission type that references the lifecycle.
 
 ## 0.1.0-rc.4
 
