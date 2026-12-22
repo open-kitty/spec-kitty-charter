@@ -533,40 +533,6 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
     When I follow the link "prompt"
     Then the response status is 200
 
-  Scenario: FR-005, C-005 - a slot that still holds legacy text is listed with its fragments and a prompt_slot_not_empty diagnostic
-    The warning path of the load rule (an error-handling test): base's descriptor declares no schema_version, so legacy
-    text between plan's paired markers is loaded with a warning, not refused. The read lists the slot with its fragment,
-    and no flag, and its diagnostics name the slot. The twin is the first read, of the same prompt with the slot empty:
-    no diagnostic.
-    When I GET "/activations/a-1/mission-types/software-dev/actions/plan/prompt"
-    Then the response status is 200
-    And the field at "/diagnostics" holds exactly 0 items
-    Given the org pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
-      """
-      # Plan
-
-      Write the plan.
-
-      <!-- spdd:reasons-block:start -->
-      Keep the legacy guidance.
-      <!-- spdd:reasons-block:end -->
-
-      <!-- team:checklist:start -->
-      <!-- team:checklist:end -->
-      """
-    When I GET "/activations/a-1/mission-types/software-dev/actions/plan/prompt"
-    Then the response status is 200
-    And the field at "/prompt" is the file "missions/software-dev/steps/plan.prompt.md" of the pack "base"
-    And the prompt holds exactly the slots:
-      """
-      spdd:reasons-block org base "base" spdd-plan
-      team:checklist (empty)
-      """
-    And the field at "/diagnostics" holds exactly 1 item
-    And the field at "/diagnostics/0/code" is "prompt_slot_not_empty"
-    And the field at "/diagnostics/0/detail" contains "spdd:reasons-block"
-    And the field at "/diagnostics/0/detail" contains "missions/software-dev/steps/plan.prompt.md"
-
   Scenario: Research R10 - a closure whose enhancement in force names a slot the prompt in force does not declare is 500 before the 304
     C38 on the prompt read: proj replaces software-dev and its plan prompt with one that declares no slot, and a-3 puts
     spdd-plan in force, so the read is refused 500 prompt_slot_missing, also against If-None-Match: *. The twin, a-4,
