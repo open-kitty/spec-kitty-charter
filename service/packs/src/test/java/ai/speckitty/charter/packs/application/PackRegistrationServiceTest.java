@@ -374,21 +374,28 @@ class PackRegistrationServiceTest {
     }
 
     @Test
-    void aPlacedPackWhoseHistoryCannotBeReadIsUnchangedAndNothingIsWritten(@TempDir Path host) throws IOException {
+    void aPlacedPackWhoseHistoryCannotBeReadIsRefusedUnreadableWhenItsOwnContentIsSentAgain(@TempDir Path host)
+            throws IOException {
         Rig rig = new Rig(host);
         Packs pack = Packs.of(ORG_PACK, "pack-x", "1.0.0", "org").directive("DIRECTIVE_001", "One");
         Path history = placed(rig, pack);
         Files.createDirectories(history.getParent());
         Files.writeString(history, "{ not json");
+        Map<String, String> before = rig.filesOf(rig.packs.resolve("pack-x"));
 
-        RegistrationOutcome again = rig.register("pack-x", rig.stage(pack), Preconditions.none());
-
-        assertThat(again.outcome())
-                .as("the identical re-send is judged before the history is read")
-                .isEqualTo(Outcome.UNCHANGED);
+        assertThat(refusalOf(() -> rig.register("pack-x", rig.stage(pack), Preconditions.none())))
+                .as("matching content does not establish the registration when the history cannot be read")
+                .isEqualTo(RefusalCode.PACK_UNREADABLE);
+        assertThat(refusalOf(() -> rig.service.register(
+                        "pack-x", rig.stage(pack), Preconditions.none(), () -> {}, Mode.DRY_RUN)))
+                .as("a dry run answers what the registration would")
+                .isEqualTo(RefusalCode.PACK_UNREADABLE);
         assertThat(history)
                 .as("never read as empty, so nothing is written (ADR-0093 D2)")
                 .hasContent("{ not json");
+        assertThat(rig.filesOf(rig.packs.resolve("pack-x")))
+                .as("the stored pack is kept as it was")
+                .isEqualTo(before);
     }
 
     private static RegistrationState stateOf(Rig rig) {

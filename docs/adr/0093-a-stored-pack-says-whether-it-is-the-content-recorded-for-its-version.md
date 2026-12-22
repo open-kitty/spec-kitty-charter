@@ -2,8 +2,8 @@
 title: "ADR-0093: A stored pack says whether it is the content recorded for its version, and that content can be restored"
 description: "Accepted (R1–R5, ruling C; ruling (b)); DC1–DC7 open review items. A pack's registrationState is derived on read; its recorded content restores; granular writes answer notices."
 doc_status: active
-updated: 2026-12-21T00:00:00Z
-decision_status: Accepted; decision 1's reference to #773 re-pointed and decision 7 noted 2026-12-21 (ADR-0094)
+updated: 2026-12-22T00:00:00Z
+decision_status: Accepted; decision 1's reference to #773 re-pointed and decision 7 noted 2026-12-21 (ADR-0094); amended 2026-12-22 (an unreadable history refuses the unchanged re-send)
 decision_date: '2026-12-21'
 type: ADR
 kind: ADR
@@ -119,7 +119,8 @@ records. The design is `kitty-specs/pack-modified-since-registered-01MABJMV/desi
    - When the live pack cannot be read there is no canonical form. The heal then records the raw revision, so the
      label stays taken; only restorability is lost.
    - A version history that cannot be read is never read as empty. It refuses the reads that answer the state, and
-     every write that would heal it, with `500 pack_unreadable`, and nothing is written.
+     every write that would heal it, with `500 pack_unreadable`, and nothing is written. A whole-pack registration
+     that re-sends the stored content is such a write (amendment of 2026-12-22).
 3. **Where it shows.** `PackRegistration` (`getPack` and the registration result) and `OfferingPack` (`getOffering`
    and `listActivationPacks`) carry `registrationState` (required) and `registeredRevision` (absent when
    `unrecorded`). The effective reads do not; a client joins a holder's `packId` to the activation's packs read. The
@@ -207,6 +208,16 @@ unchanged.
 - **A pin on a modified version still matches.** It is now visible. Revision pins are gap 4.
 - **The state can be transient across a whole-pack replace** that lands between the activation's packs read and its
   state read. The next read is consistent, and the entity tag never keeps such an answer.
+
+## Amendment, 2026-12-22: an unreadable history refuses the unchanged re-send
+
+The Operator ruled on 2026-12-22, as a follow-up correction: a whole-pack registration whose content equals the stored
+pack's, and whose version history cannot be read, is refused with the existing `500 pack_unreadable`. It no longer
+answers `unchanged`. Matching content does not establish a successful registration when the history that says what was
+registered cannot be read. The service reads the history before it judges the re-send `unchanged`, a dry run included.
+Nothing is written: the stored pack and the unreadable history are kept as they are, and the history is not treated as
+absent. This corrects the heal of the unchanged re-send, which the interim release `0.1.0-rc.8` shipped: on an
+unreadable history it skipped the heal and still answered `unchanged`.
 
 ## Alternatives considered
 
