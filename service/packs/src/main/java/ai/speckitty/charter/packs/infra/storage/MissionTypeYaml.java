@@ -191,52 +191,73 @@ enum MissionTypeYaml implements YamlFormat<MissionTypeDso> {
                 Map<?, ?> step = steps.get(i);
                 String at = String.valueOf(i);
                 String stepId = optional(step, "id").orElse(at);
-                List<Map<?, ?>> transitions = mappings(step, TRANSITIONS);
-                for (int t = 0; t < transitions.size(); t++) {
-                    Map<?, ?> transition = transitions.get(t);
-                    String to = optional(transition, "to").orElse("");
-                    if (!END.equals(to) && !stepIds.contains(to)) {
-                        violations.add(rule(
-                                file,
-                                List.of(list, at, TRANSITIONS, String.valueOf(t), "to"),
-                                "step '" + stepId + "' has a transition to '" + to
-                                        + "', which is no step of the type and not end (ADR-0050 decision 8)"));
-                    }
-                    List<String> guardAt = List.of(list, at, TRANSITIONS, String.valueOf(t), "guard");
-                    repeatedGuard(transition)
-                            .ifPresent(ref -> violations.add(rule(
-                                    file,
-                                    guardAt,
-                                    "step '" + stepId + "' has a transition to '" + to + "' that names guard '" + ref
-                                            + "' twice")));
-                }
-                List<Map<?, ?>> moves = mappings(step, MOVES);
-                if (!hasLifecycle && (!moves.isEmpty() || step.get(COMPLETES_WHEN) != null)) {
-                    String key = moves.isEmpty() ? COMPLETES_WHEN : MOVES;
+                violations.addAll(transitionRules(step, List.of(list, at), stepId, stepIds, file));
+                violations.addAll(moveRules(step, List.of(list, at), stepId, hasLifecycle, file));
+            }
+        }
+        return violations;
+    }
+
+    /** A step's transitions: each goes to a step of the type or to end, and names each guard once. */
+    private static List<SchemaViolation> transitionRules(
+            Map<?, ?> step, List<String> at, String stepId, Set<String> stepIds, String file) {
+        List<SchemaViolation> violations = new ArrayList<>();
+        List<Map<?, ?>> transitions = mappings(step, TRANSITIONS);
+        for (int t = 0; t < transitions.size(); t++) {
+            Map<?, ?> transition = transitions.get(t);
+            String to = optional(transition, "to").orElse("");
+            if (!END.equals(to) && !stepIds.contains(to)) {
+                violations.add(rule(
+                        file,
+                        pointer(at, TRANSITIONS, String.valueOf(t), "to"),
+                        "step '" + stepId + "' has a transition to '" + to
+                                + "', which is no step of the type and not end (ADR-0050 decision 8)"));
+            }
+            List<String> guardAt = pointer(at, TRANSITIONS, String.valueOf(t), "guard");
+            repeatedGuard(transition)
+                    .ifPresent(ref -> violations.add(rule(
+                            file,
+                            guardAt,
+                            "step '" + stepId + "' has a transition to '" + to + "' that names guard '" + ref
+                                    + "' twice")));
+        }
+        return violations;
+    }
+
+    /** A step's moves and completion: they need a lifecycle, and a move stands once (ADR-0089 decision 7). */
+    private static List<SchemaViolation> moveRules(
+            Map<?, ?> step, List<String> at, String stepId, boolean hasLifecycle, String file) {
+        List<SchemaViolation> violations = new ArrayList<>();
+        List<Map<?, ?>> moves = mappings(step, MOVES);
+        if (!hasLifecycle && (!moves.isEmpty() || step.get(COMPLETES_WHEN) != null)) {
+            String key = moves.isEmpty() ? COMPLETES_WHEN : MOVES;
+            violations.add(rule(
+                    file,
+                    pointer(at, key),
+                    "step '" + stepId + "' declares " + key
+                            + ", but the mission type has no work_package_lifecycle (ADR-0089 decision 7)"));
+        }
+        Set<List<String>> seen = new HashSet<>();
+        for (int m = 0; m < moves.size(); m++) {
+            if (moves.get(m).get("transition") instanceof Map<?, ?> edge) {
+                List<String> pair = List.of(
+                        optional(edge, "from").orElse(""), optional(edge, "to").orElse(""));
+                if (!seen.add(pair)) {
                     violations.add(rule(
                             file,
-                            List.of(list, at, key),
-                            "step '" + stepId + "' declares " + key
-                                    + ", but the mission type has no work_package_lifecycle (ADR-0089 decision 7)"));
-                }
-                Set<List<String>> seen = new HashSet<>();
-                for (int m = 0; m < moves.size(); m++) {
-                    if (moves.get(m).get("transition") instanceof Map<?, ?> edge) {
-                        List<String> pair = List.of(
-                                optional(edge, "from").orElse(""),
-                                optional(edge, "to").orElse(""));
-                        if (!seen.add(pair)) {
-                            violations.add(rule(
-                                    file,
-                                    List.of(list, at, MOVES, String.valueOf(m)),
-                                    "step '" + stepId + "' declares the move " + pair.get(0) + " -> " + pair.get(1)
-                                            + " twice (ADR-0089 decision 7)"));
-                        }
-                    }
+                            pointer(at, MOVES, String.valueOf(m)),
+                            "step '" + stepId + "' declares the move " + pair.get(0) + " -> " + pair.get(1)
+                                    + " twice (ADR-0089 decision 7)"));
                 }
             }
         }
         return violations;
+    }
+
+    private static List<String> pointer(List<String> at, String... more) {
+        List<String> pointer = new ArrayList<>(at);
+        pointer.addAll(List.of(more));
+        return pointer;
     }
 
     /**

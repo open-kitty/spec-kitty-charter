@@ -9,7 +9,6 @@ import ai.speckitty.charter.missions.domain.LifecycleTransition;
 import ai.speckitty.charter.missions.domain.MissionStep;
 import ai.speckitty.charter.missions.domain.MissionType;
 import ai.speckitty.charter.missions.domain.StepTransition;
-import ai.speckitty.charter.packs.domain.Guard;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -205,7 +204,7 @@ public record ResolvedDefinition(
      * @param pack the pack's name
      * @param guard the guard
      */
-    public record ResolvedGuard(String pack, Guard guard) {
+    public record ResolvedGuard(String pack, GuardDefinition guard) {
         /**
          * Checks the parts.
          *
@@ -289,58 +288,64 @@ public record ResolvedDefinition(
         Objects.requireNonNull(type, "type");
         Objects.requireNonNull(typePack, "typePack");
         Map<String, ResolvedGuard> named = new LinkedHashMap<>();
+        Source fromType = new Source(SourceKind.MISSION_TYPE, typePack, type.localId());
         Optional<ResolvedLifecycle> resolved = type.workPackageLifecycle().map(reference -> {
             Map.Entry<String, Lifecycle> held = lifecycle.orElseThrow(() -> new Unresolved("the lifecycle "
                     + reference.lifecycle().spelling() + " of mission type " + type.localId() + " does not resolve"));
-            String lifecyclePack = held.getKey();
-            Lifecycle machine = held.getValue();
-            List<ResolvedTransition> transitions = new ArrayList<>();
-            for (LifecycleTransition transition : machine.transitions()) {
-                for (String from : machine.sources(transition)) {
-                    List<ResolvedGuardEntry> entries = new ArrayList<>();
-                    transition
-                            .guards()
-                            .forEach(entry -> entries.add(entry(
-                                    entry,
-                                    lifecyclePack,
-                                    new Source(SourceKind.LIFECYCLE, lifecyclePack, machine.localId()),
-                                    guards,
-                                    named)));
-                    for (AddedGuards added : reference.addGuards()) {
-                        if (added.transition().from().equals(from)
-                                && added.transition().to().equals(transition.to())) {
-                            added.guards()
-                                    .forEach(entry -> entries.add(entry(
-                                            entry,
-                                            typePack,
-                                            new Source(SourceKind.MISSION_TYPE, typePack, type.localId()),
-                                            guards,
-                                            named)));
-                        }
-                    }
-                    for (EnhancementGuards enhancement : enhancements) {
-                        for (AddedGuards added : enhancement.added()) {
-                            if (added.transition().from().equals(from)
-                                    && added.transition().to().equals(transition.to())) {
-                                added.guards()
-                                        .forEach(entry -> entries.add(entry(
-                                                entry,
-                                                enhancement.pack(),
-                                                new Source(
-                                                        SourceKind.STEP_ENHANCEMENT,
-                                                        enhancement.pack(),
-                                                        enhancement.id()),
-                                                guards,
-                                                named)));
-                            }
-                        }
-                    }
-                    transitions.add(new ResolvedTransition(
-                            from, transition.to(), transition.event().orElse(StepTransition.NEXT), entries));
-                }
-            }
-            return new ResolvedLifecycle(reference.lifecycle().spelling(), lifecyclePack, machine, transitions);
+            List<Added> additions = new ArrayList<>();
+            reference.addGuards().forEach(added -> additions.add(new Added(added, typePack, fromType)));
+            enhancements.forEach(enhancement -> enhancement
+                    .added()
+                    .forEach(added -> additions.add(new Added(
+                            added,
+                            enhancement.pack(),
+                            new Source(SourceKind.STEP_ENHANCEMENT, enhancement.pack(), enhancement.id())))));
+            return new ResolvedLifecycle(
+                    reference.lifecycle().spelling(),
+                    held.getKey(),
+                    held.getValue(),
+                    transitions(held.getKey(), held.getValue(), additions, guards, named));
         });
+        return new ResolvedDefinition(
+                resolved, stepTransitions(type, typePack, guards, named), List.copyOf(named.values()));
+    }
+
+    /** One added-guards entry with the pack that writes it and its source. */
+    private record Added(AddedGuards added, String writer, Source source) {}
+
+    /** The lifecycle's edges, expanded, each with the lifecycle's own guards and the additions on that edge. */
+    private static List<ResolvedTransition> transitions(
+            String lifecyclePack,
+            Lifecycle machine,
+            List<Added> additions,
+            GuardLookup guards,
+            Map<String, ResolvedGuard> named) {
+        Source own = new Source(SourceKind.LIFECYCLE, lifecyclePack, machine.localId());
+        List<ResolvedTransition> transitions = new ArrayList<>();
+        for (LifecycleTransition transition : machine.transitions()) {
+            for (String from : machine.sources(transition)) {
+                List<ResolvedGuardEntry> entries = new ArrayList<>();
+                transition.guards().forEach(entry -> entries.add(entry(entry, lifecyclePack, own, guards, named)));
+                for (Added addition : additions) {
+                    if (addition.added().transition().from().equals(from)
+                            && addition.added().transition().to().equals(transition.to())) {
+                        addition.added()
+                                .guards()
+                                .forEach(entry ->
+                                        entries.add(entry(entry, addition.writer(), addition.source(), guards, named)));
+                    }
+                }
+                transitions.add(new ResolvedTransition(
+                        from, transition.to(), transition.event().orElse(StepTransition.NEXT), entries));
+            }
+        }
+        return transitions;
+    }
+
+    /** Each step of {@code steps}'s effective transitions: authored, or the one implicit to the next step or end. */
+    private static Map<String, List<ResolvedStepTransition>> stepTransitions(
+            MissionType type, String typePack, GuardLookup guards, Map<String, ResolvedGuard> named) {
+        Source fromType = new Source(SourceKind.MISSION_TYPE, typePack, type.localId());
         Map<String, List<ResolvedStepTransition>> steps = new LinkedHashMap<>();
         List<MissionStep> sequence = type.steps();
         for (int i = 0; i < sequence.size(); i++) {
@@ -349,23 +354,16 @@ public record ResolvedDefinition(
             if (step.progression().transitions().isEmpty()) {
                 String next = i + 1 < sequence.size() ? sequence.get(i + 1).id() : StepTransition.END;
                 effective.add(new ResolvedStepTransition(next, StepTransition.NEXT, List.of(), true));
-            } else {
-                for (StepTransition transition : step.progression().transitions()) {
-                    List<ResolvedGuardEntry> entries = transition.guards().stream()
-                            .map(entry -> entry(
-                                    entry,
-                                    typePack,
-                                    new Source(SourceKind.MISSION_TYPE, typePack, type.localId()),
-                                    guards,
-                                    named))
-                            .toList();
-                    effective.add(
-                            new ResolvedStepTransition(transition.to(), transition.effectiveEvent(), entries, false));
-                }
+            }
+            for (StepTransition transition : step.progression().transitions()) {
+                List<ResolvedGuardEntry> entries = transition.guards().stream()
+                        .map(entry -> entry(entry, typePack, fromType, guards, named))
+                        .toList();
+                effective.add(new ResolvedStepTransition(transition.to(), transition.effectiveEvent(), entries, false));
             }
             steps.put(step.id(), effective);
         }
-        return new ResolvedDefinition(resolved, steps, List.copyOf(named.values()));
+        return steps;
     }
 
     private static ResolvedGuardEntry entry(
@@ -373,7 +371,7 @@ public record ResolvedDefinition(
         ResolvedGuard guard = guards.find(writer, entry.ref())
                 .orElseThrow(() -> new Unresolved(
                         "the guard " + entry.ref().spelling() + " written in pack " + writer + " does not resolve"));
-        named.putIfAbsent(guard.pack() + "::" + guard.guard().localId(), guard);
-        return new ResolvedGuardEntry(guard.guard().localId(), guard.pack(), entry.config(), entry.blocks(), source);
+        named.putIfAbsent(guard.pack() + "::" + guard.guard().id(), guard);
+        return new ResolvedGuardEntry(guard.guard().id(), guard.pack(), entry.config(), entry.blocks(), source);
     }
 }

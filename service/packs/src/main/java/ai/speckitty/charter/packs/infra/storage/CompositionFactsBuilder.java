@@ -311,6 +311,13 @@ final class CompositionFactsBuilder {
                 default -> {}
             }
         }
+        Map<String, LifecycleFacts.EnhancementFacts> enhancements = enhancementFacts(read);
+        return new LifecycleFacts(
+                lifecycles, guards, types, lifecycleGuards, enhancements, EmbeddedSchemas.PORT, heldGuards);
+    }
+
+    /** Each step enhancement's {@code add_lifecycle_guards}, by its id, with its file. */
+    private static Map<String, LifecycleFacts.EnhancementFacts> enhancementFacts(FilesystemPackStore.PackRead read) {
         Map<String, LifecycleFacts.EnhancementFacts> enhancements = new LinkedHashMap<>();
         for (FilesystemPackStore.Stored<StepEnhancementDso> stored : read.elements(StepEnhancementBinding.INSTANCE)) {
             if (stored.dso().addLifecycleGuards().isEmpty()) {
@@ -328,8 +335,7 @@ final class CompositionFactsBuilder {
                                                     .toList()))
                                     .toList()));
         }
-        return new LifecycleFacts(
-                lifecycles, guards, types, lifecycleGuards, enhancements, EmbeddedSchemas.PORT, heldGuards);
+        return enhancements;
     }
 
     private static ReferenceFacts.GuardEntryView entry(LifecycleDso.GuardEntry written) {
