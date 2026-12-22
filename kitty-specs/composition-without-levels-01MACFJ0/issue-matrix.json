@@ -60,6 +60,18 @@
       "verdict": "not-applicable",
       "wp": null
     },
+    "#187": {
+      "evidence_ref": "lane-e 09b158615: existing reference moved or reflowed by WP05; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Whole-pack round-trip gate: read \u2192 domain \u2192 write \u2192 compare over real packs",
+      "verdict": "not-applicable",
+      "wp": "WP05"
+    },
     "#195": {
       "evidence_ref": "lane-h 54a57c80d: historical reference in retained test or comment text",
       "fr": null,
