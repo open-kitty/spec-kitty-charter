@@ -72,6 +72,18 @@
       "verdict": "not-applicable",
       "wp": null
     },
+    "#717": {
+      "evidence_ref": "Closed earlier by level; WP03 re-expresses its guarantee without level in ClosureView.versionsWithin (dependency winner, authored integrity)",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "A pack below the org can override a pinned human profile's performer",
+      "verdict": "in-mission",
+      "wp": "WP03"
+    },
     "#773": {
       "evidence_ref": "Delivered by #843 (S1); cited as context",
       "fr": null,
