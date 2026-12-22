@@ -36,6 +36,18 @@
       "verdict": "not-applicable",
       "wp": null
     },
+    "#154": {
+      "evidence_ref": "lane-e 09b158615: existing reference moved or reflowed by WP05; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "The anti_pattern kind: its schema and refusals (ADR-0052)",
+      "verdict": "not-applicable",
+      "wp": "WP05"
+    },
     "#174": {
       "evidence_ref": "Existing reference re-wrapped or moved by WP07; no work owed",
       "fr": null,
