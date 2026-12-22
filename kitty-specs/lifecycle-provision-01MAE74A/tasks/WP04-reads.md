@@ -1,20 +1,35 @@
 ---
 work_package_id: WP04
-title: 'The reads'
-dependencies: [WP03]
-requirement_refs: [FR-007, FR-008, NFR-001, NFR-004]
-subtasks: [T013, T014, T015, T016]
-agent: claude
+title: The reads
+dependencies:
+- WP03
+requirement_refs:
+- FR-007
+- FR-008
+- NFR-001
+- NFR-004
+planning_base_branch: main
+merge_target_branch: main
+branch_strategy: Planning artifacts for this mission were generated on main. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into main unless the human explicitly redirects the landing branch.
+subtasks:
+- T013
+- T014
+- T015
+- T016
+history: []
 agent_profile: java-jenny
-role: implementer
-task_type: implement
-execution_mode: code_change
 authoritative_surface: contracts/charter/
+create_intent: []
+execution_mode: code_change
 owned_files:
 - contracts/charter/**
 - service/missions-edge/src/**
 - service/packs/src/main/java/ai/speckitty/charter/packs/application/**
 - service/activations/src/main/java/ai/speckitty/charter/activations/**
+role: implementer
+tags: []
+task_type: implement
+tracker_refs: []
 ---
 
 # Work Package Prompt: WP04 - The reads

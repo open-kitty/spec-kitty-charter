@@ -1,15 +1,21 @@
 ---
 work_package_id: WP02
-title: 'Same-pack consistency'
-dependencies: [WP01]
-requirement_refs: [FR-005]
-subtasks: [T007, T008]
-agent: claude
+title: Same-pack consistency
+dependencies:
+- WP01
+requirement_refs:
+- FR-005
+planning_base_branch: main
+merge_target_branch: main
+branch_strategy: Planning artifacts for this mission were generated on main. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into main unless the human explicitly redirects the landing branch.
+subtasks:
+- T007
+- T008
+history: []
 agent_profile: java-jenny
-role: implementer
-task_type: implement
-execution_mode: code_change
 authoritative_surface: service/packs/src/main/java/ai/speckitty/charter/packs/domain/rules/
+create_intent: []
+execution_mode: code_change
 owned_files:
 - service/packs/src/main/java/ai/speckitty/charter/packs/domain/rules/**
 - service/packs/src/main/java/ai/speckitty/charter/packs/domain/ReferenceFacts.java
@@ -17,6 +23,10 @@ owned_files:
 - service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/PackAssembly.java
 - service/packs/src/testFixtures/resources/planted/**
 - service/packs/src/test/java/ai/speckitty/charter/packs/domain/**
+role: implementer
+tags: []
+task_type: implement
+tracker_refs: []
 ---
 
 # Work Package Prompt: WP02 - Same-pack consistency

@@ -1,18 +1,31 @@
 ---
 work_package_id: WP05
-title: 'Qualification'
-dependencies: [WP04]
-requirement_refs: [FR-011, SC-001, SC-002, SC-003]
-subtasks: [T017, T018]
-agent: claude
+title: Qualification
+dependencies:
+- WP04
+requirement_refs:
+- FR-011
+- SC-001
+- SC-002
+- SC-003
+planning_base_branch: main
+merge_target_branch: main
+branch_strategy: Planning artifacts for this mission were generated on main. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into main unless the human explicitly redirects the landing branch.
+subtasks:
+- T017
+- T018
+history: []
 agent_profile: java-jenny
-role: implementer
-task_type: implement
-execution_mode: code_change
 authoritative_surface: contracts/charter/scenarios/
+create_intent: []
+execution_mode: code_change
 owned_files:
 - contracts/charter/scenarios/**
 - service/deployable/src/test/**
+role: implementer
+tags: []
+task_type: implement
+tracker_refs: []
 ---
 
 # Work Package Prompt: WP05 - Qualification

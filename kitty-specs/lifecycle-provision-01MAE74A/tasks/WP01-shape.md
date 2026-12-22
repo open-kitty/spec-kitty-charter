@@ -1,15 +1,31 @@
 ---
 work_package_id: WP01
-title: 'The shape'
+title: The shape
 dependencies: []
-requirement_refs: [FR-001, FR-002, FR-003, FR-004, FR-005, FR-009, FR-010, NFR-003]
-subtasks: [T001, T002, T003, T004, T005, T006]
-agent: claude
+requirement_refs:
+- FR-001
+- FR-002
+- FR-003
+- FR-004
+- FR-005
+- FR-009
+- FR-010
+- NFR-003
+planning_base_branch: main
+merge_target_branch: main
+branch_strategy: Planning artifacts for this mission were generated on main. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into main unless the human explicitly redirects the landing branch.
+subtasks:
+- T001
+- T002
+- T003
+- T004
+- T005
+- T006
+history: []
 agent_profile: java-jenny
-role: implementer
-task_type: implement
-execution_mode: code_change
 authoritative_surface: contracts/packs/
+create_intent: []
+execution_mode: code_change
 owned_files:
 - contracts/packs/schemas/**
 - contracts/packs/CHANGELOG.md
@@ -21,6 +37,10 @@ owned_files:
 - service/packs/src/testFixtures/resources/example-packs/built-in/**
 - service/packs/src/test/java/ai/speckitty/charter/packs/infra/storage/**
 - contracts/src/test/**
+role: implementer
+tags: []
+task_type: implement
+tracker_refs: []
 ---
 
 # Work Package Prompt: WP01 - The shape
