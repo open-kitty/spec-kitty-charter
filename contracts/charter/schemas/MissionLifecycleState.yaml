@@ -1,0 +1,33 @@
+title: MissionLifecycleState
+description: One state of the work-package lifecycle, as the lifecycle declares it; its id is the definition's own (ADR-0089 decision 9).
+type: object
+additionalProperties: false
+required: [id, title, terminal]
+properties:
+  id:
+    type: string
+    description: The state's id.
+    x-source:
+      path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/LifecycleState.java
+      symbol: LifecycleState.id
+  title:
+    type: string
+    description: The state's title.
+    x-source:
+      path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/LifecycleState.java
+      symbol: LifecycleState.title
+  description:
+    type: string
+    description: The state's description; absent when it declares none.
+    x-source:
+      path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/LifecycleState.java
+      symbol: LifecycleState.description
+  terminal:
+    type: boolean
+    description: Whether the state ends the lifecycle; false when the lifecycle does not say.
+    x-source:
+      path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/LifecycleState.java
+      symbol: LifecycleState.terminal
+x-source:
+  path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/LifecycleState.java
+  symbol: LifecycleState

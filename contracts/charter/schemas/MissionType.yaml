@@ -5,6 +5,9 @@ description: >-
   skeletons of the type, each linked to its skeleton read. It is the missionType member of the Artifact envelope that
   getPackMissionType answers in a pack and getEffectiveMissionType under an activation (the layer-merge winner, with
   the skeletons of the pack that holds it). A step's prompt and guidelines are read on the step, not here.
+  It is also the complete definition a governed executor interprets (ADR-0089 decision 11): the work-package
+  lifecycle it references, resolved, with every guard that applies to each edge (under an activation, the guards of the
+  step enhancements in force too); each step's effective transitions, moves and completion; and the guards named.
 type: object
 additionalProperties: false
 required:
@@ -15,6 +18,7 @@ required:
   - requiresSubstantiveSpec
   - expectedOutputArtifacts
   - requirementKinds
+  - guards
   - steps
   - skeletons
 properties:
@@ -74,6 +78,18 @@ properties:
     x-source:
       path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/MissionType.java
       symbol: MissionType.requirementKinds
+  workPackageLifecycle:
+    $ref: MissionWorkPackageLifecycle.yaml
+  guards:
+    type: array
+    description: >-
+      Every guard the definition names, on the lifecycle's transitions or the steps' transitions, once each, in the
+      order of first mention; empty when it names none. A guard entry names one of these by its guard and pack.
+    items:
+      $ref: MissionGuard.yaml
+    x-source:
+      path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+      symbol: ResolvedDefinition.guards
   steps:
     type: array
     description: >-

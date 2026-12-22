@@ -1,0 +1,38 @@
+title: MissionStepTransition
+description: >-
+  One effective Mission-level transition of a step (ADR-0050 decisions 8 to 11): to another step of the type or to end,
+  on an event, behind guards. A step that authors none has exactly one, implicit: to the next step in steps, the last
+  to end, on next. It carries no action.
+type: object
+additionalProperties: false
+required: [to, event, guards, implicit]
+properties:
+  to:
+    type: string
+    description: The step it enters, or end, the reserved terminal.
+    x-source:
+      path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+      symbol: ResolvedDefinition.ResolvedStepTransition.to
+  event:
+    type: string
+    description: The triggering event, a free token the executor interprets; next when none is stated.
+    x-source:
+      path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+      symbol: ResolvedDefinition.ResolvedStepTransition.event
+  guards:
+    type: array
+    description: The transition's guard entries; empty when none.
+    items:
+      $ref: MissionGuardEntry.yaml
+    x-source:
+      path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+      symbol: ResolvedDefinition.ResolvedStepTransition.guards
+  implicit:
+    type: boolean
+    description: True for the transition a step has by default because it authors none.
+    x-source:
+      path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+      symbol: ResolvedDefinition.ResolvedStepTransition.implicit
+x-source:
+  path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+  symbol: ResolvedDefinition.ResolvedStepTransition
