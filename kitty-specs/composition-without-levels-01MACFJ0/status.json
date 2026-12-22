@@ -197,6 +197,9 @@
       "last_event_id": "01MAG31KKCGS54TM4MAZVRTTJN",
       "last_transition_at": "2026-12-22T23:58:02.860832+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "WP06 records and docs: ADR-0095 (Proposed, awaits the Architect's acceptance), supersession notes by clause, rules/models/glossary/diagrams without levels, guides (override route, upgrade remedy, check-packs without :<level>), divergences (DIV-218/225 reworded, DIV-219/022/003 retired, DIV-024 re-pointed), changelog, example pack baseline in docs/scripts (each script run against a bootJar and passed), design DC-22/§8/§14.7 amendments, S4 drafts for Open Packs and Core, Wayfinder note. check_docs all, plantuml, cspell, markdownlint green."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 29219,
