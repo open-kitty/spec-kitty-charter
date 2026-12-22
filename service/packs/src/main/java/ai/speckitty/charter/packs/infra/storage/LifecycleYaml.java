@@ -7,6 +7,7 @@ import static ai.speckitty.charter.packs.infra.storage.YamlFields.strings;
 
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.ConfigValue;
+import ai.speckitty.charter.packs.domain.PackContents;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -36,7 +37,11 @@ enum LifecycleYaml implements YamlFormat<LifecycleDso> {
         List<LifecycleDso.State> states = new ArrayList<>();
         for (Map<?, ?> s : mappings(root, "states")) {
             states.add(new LifecycleDso.State(
-                    required(s, "id"), required(s, "title"), optional(s, "description"), flag(s, "terminal")));
+                    required(s, "id"),
+                    required(s, "title"),
+                    optional(s, "description"),
+                    flag(s, "terminal"),
+                    optional(s, "outcome")));
         }
         List<LifecycleDso.Transition> transitions = new ArrayList<>();
         for (Map<?, ?> t : mappings(root, "transitions")) {
@@ -59,6 +64,33 @@ enum LifecycleYaml implements YamlFormat<LifecycleDso> {
                 transitions);
     }
 
+    /**
+     * The rule the schema does not state: only a terminal state declares an {@code outcome} (ADR-0089 decision 12, as
+     * answered by the Architect's ruling of 22 December 2026), reported at the state's {@code outcome}.
+     */
+    @Override
+    public List<PackContents.SchemaViolation> rules(Map<?, ?> root, String file) {
+        List<PackContents.SchemaViolation> violations = new ArrayList<>();
+        List<Map<?, ?>> states = mappings(root, "states");
+        for (int i = 0; i < states.size(); i++) {
+            Map<?, ?> state = states.get(i);
+            if (state.get("outcome") != null && !Boolean.TRUE.equals(state.get("terminal"))) {
+                violations.add(new PackContents.SchemaViolation(
+                        file,
+                        List.of("states", String.valueOf(i), "outcome"),
+                        "const",
+                        Optional.empty(),
+                        Optional.empty(),
+                        Map.of(
+                                Wording.REASON,
+                                "state '" + optional(state, "id").orElse(String.valueOf(i))
+                                        + "' declares an outcome, but only a terminal state does (ADR-0089 decision"
+                                        + " 12)")));
+            }
+        }
+        return violations;
+    }
+
     @Override
     public String write(LifecycleDso lifecycle) {
         List<Map<String, Object>> states = new ArrayList<>();
@@ -68,6 +100,7 @@ enum LifecycleYaml implements YamlFormat<LifecycleDso> {
             out.put("title", state.title());
             YamlDumpEmitter.scalarInto(out, "description", state.description());
             state.terminal().ifPresent(terminal -> out.put("terminal", terminal));
+            YamlDumpEmitter.scalarInto(out, "outcome", state.outcome());
             states.add(out);
         }
         List<Map<String, Object>> transitions = new ArrayList<>();

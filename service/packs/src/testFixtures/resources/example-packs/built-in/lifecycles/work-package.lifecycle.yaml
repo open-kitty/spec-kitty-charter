@@ -16,9 +16,11 @@ states:
 - id: done
   title: Done
   terminal: true
+  outcome: complete
 - id: canceled
   title: Canceled
   terminal: true
+  outcome: abandoned
 transitions:
 - from: planned
   to: in_progress

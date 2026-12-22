@@ -34,6 +34,9 @@ The work toward the next candidate (`0.1.0-rc.5`) or the final `0.1.0`, after th
 - **A step enhancement may add lifecycle guards** (`add_lifecycle_guards`) to the edges of its target mission type's
   work-package lifecycle, with or without prompt fragments (ADR-0089 decision 6). An enhancement that adds neither is
   refused.
+- **A terminal lifecycle state may declare its outcome** (`outcome`): an optional, author-defined identifier of what
+  ending in that state means. Only a terminal state declares one; no universal vocabulary applies (ADR-0089 decision
+  12, answered by the Architect's ruling of 22 December 2026).
 - `lifecycle.schema.json` no longer describes a lifecycle as a step's submachine (ADR-0089).
 
 ## 0.1.0-rc.4
