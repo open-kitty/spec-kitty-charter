@@ -65,9 +65,7 @@ class StaleManifestTest {
             args.addAll(List.of("--config-root", temp.resolve("root").toString()));
         } else {
             for (String name : names) {
-                args.addAll(List.of(
-                        "--pack",
-                        packs.resolve(name) + ":" + ExamplePacks.level(name).token()));
+                args.addAll(List.of("--pack", packs.resolve(name).toString()));
             }
         }
         if (mode.roundTrip) {

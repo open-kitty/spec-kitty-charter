@@ -415,8 +415,7 @@ class PackDoctorMainTest {
         List<String> args = new ArrayList<>();
         for (String name : ExamplePacks.names().stream().sorted().toList()) {
             args.add("--pack");
-            args.add(root.resolve(ConfigRoot.PACKS).resolve(name) + ":"
-                    + ExamplePacks.level(name).token());
+            args.add(root.resolve(ConfigRoot.PACKS).resolve(name).toString());
         }
 
         Run given = run(args.toArray(String[]::new));
@@ -437,7 +436,7 @@ class PackDoctorMainTest {
     void aDependentPackAloneFailsOnItsUnknownDependencies() {
         Path project = ExamplePacks.copyOf(ExamplePacks.PROJECT, temp.resolve("packs"));
 
-        Run run = run("--pack", project + ":project");
+        Run run = run("--pack", project.toString());
 
         assertThat(run.exit()).isEqualTo(PackDoctorMain.PROBLEMS);
         assertThat(run.codes()).containsExactly("pack_dependency_unknown", "pack_dependency_unknown");
@@ -504,7 +503,7 @@ class PackDoctorMainTest {
         Path pack = misnamed(ExamplePacks.ORG, "Bad_Name");
 
         // org-base depends on built-in, so the set holds both (ruling D5).
-        Run run = run("--pack", builtIn + ":built-in", "--pack", pack + "=" + ExamplePacks.ORG);
+        Run run = run("--pack", builtIn.toString(), "--pack", pack + "=" + ExamplePacks.ORG);
 
         assertThat(run.exit()).as(run.err()).isEqualTo(PackDoctorMain.VALID);
         assertThat(texts(run.report().get("checks"))).containsExactly("PACK", "CLOSURE");
@@ -523,7 +522,7 @@ class PackDoctorMainTest {
         Path pack = misnamed(ExamplePacks.BUILT_IN, "Bad_Name");
         Path temporary = temp.resolve("round-trip-tmp");
 
-        Run run = run(temporary, "--pack", pack + ":built-in=" + ExamplePacks.BUILT_IN, "--round-trip");
+        Run run = run(temporary, "--pack", pack + "=" + ExamplePacks.BUILT_IN, "--round-trip");
 
         assertThat(run.exit()).as(run.out()).isEqualTo(PackDoctorMain.VALID);
         assertThat(texts(run.report().get("checks"))).containsExactly("PACK", "CLOSURE", "ROUND_TRIP");
@@ -566,7 +565,7 @@ class PackDoctorMainTest {
         for (String name : ExamplePacks.names().stream().sorted().toList()) {
             String directory = switch (name) {
                 case ExamplePacks.BUILT_IN -> builtIn + "=" + name;
-                case ExamplePacks.ORG -> org + ":org=" + name;
+                case ExamplePacks.ORG -> org + "=" + name;
                 default -> packs.resolve(name).toString();
             };
             args.add("--pack");
@@ -588,7 +587,7 @@ class PackDoctorMainTest {
     void aProblemNamesThePackByItsGivenId() throws IOException {
         Path pack = misnamed(ExamplePacks.PROJECT, "Project_Copy");
 
-        Run run = run("--pack", pack + ":project=" + ExamplePacks.PROJECT);
+        Run run = run("--pack", pack + "=" + ExamplePacks.PROJECT);
 
         assertThat(run.exit()).isEqualTo(PackDoctorMain.PROBLEMS);
         assertThat(run.codes()).containsExactly("pack_dependency_unknown", "pack_dependency_unknown");
@@ -622,7 +621,7 @@ class PackDoctorMainTest {
         }
         Files.writeString(pack.resolve(tactic), text);
 
-        Run run = run("--pack", pack + ":org");
+        Run run = run("--pack", pack.toString());
 
         assertThat(run.exit()).as(run.err()).isEqualTo(PackDoctorMain.PROBLEMS);
         JsonNode problem = run.report().get("problems").get(0);
@@ -676,7 +675,7 @@ class PackDoctorMainTest {
             throw noLinks;
         }
 
-        Run run = run("--pack", pack + ":org");
+        Run run = run("--pack", pack.toString());
 
         assertThat(run.exit()).isEqualTo(PackDoctorMain.PROBLEMS);
         assertThat(run.codes()).containsExactly("validation_failed");
@@ -699,7 +698,7 @@ class PackDoctorMainTest {
             throw noLinks;
         }
 
-        Run run = run(temp.resolve("round-trip-tmp"), "--pack", pack + ":org", "--round-trip");
+        Run run = run(temp.resolve("round-trip-tmp"), "--pack", pack.toString(), "--round-trip");
 
         assertThat(run.exit()).isEqualTo(PackDoctorMain.PROBLEMS);
         assertThat(run.codes())
@@ -757,7 +756,7 @@ class PackDoctorMainTest {
         Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, temp.resolve("packs"));
         Files.copy(builtIn.resolve("pack.yaml"), builtIn.resolve("Pack.yaml"));
 
-        Run run = run("--pack", builtIn + ":built-in");
+        Run run = run("--pack", builtIn.toString());
 
         assertThat(run.exit()).as(run.out()).isEqualTo(PackDoctorMain.PROBLEMS);
         assertThat(run.codes()).containsExactly("validation_failed");
@@ -774,7 +773,7 @@ class PackDoctorMainTest {
     void aFileNotHeldIsAWarningOnStandardErrorNotAProblem() {
         Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, temp.resolve("packs"));
 
-        Run run = run("--pack", builtIn + ":built-in");
+        Run run = run("--pack", builtIn.toString());
 
         assertThat(run.exit()).isZero();
         assertThat(run.report().get("problems")).isEmpty();
@@ -807,8 +806,8 @@ class PackDoctorMainTest {
         for (boolean roundTrip : new boolean[] {false, true}) {
             Path temporary = Files.createDirectories(temp.resolve("tmp-" + roundTrip));
             Run run = roundTrip
-                    ? run(temporary, recording, "--pack", builtIn + ":built-in", "--round-trip")
-                    : run(temporary, recording, "--pack", builtIn + ":built-in");
+                    ? run(temporary, recording, "--pack", builtIn.toString(), "--round-trip")
+                    : run(temporary, recording, "--pack", builtIn.toString());
 
             assertThat(run.exit()).as("round trip %s: %s", roundTrip, run.out()).isEqualTo(PackDoctorMain.VALID);
             assertThat(run.report().get("problems"))
@@ -880,7 +879,7 @@ class PackDoctorMainTest {
                 StandardCharsets.UTF_8);
 
         int exit = PackDoctorMain.run(
-                new String[] {"validate", "--pack", builtIn + ":built-in"},
+                new String[] {"validate", "--pack", builtIn.toString()},
                 broken,
                 new PrintStream(err, true, StandardCharsets.UTF_8),
                 temp);
@@ -896,7 +895,7 @@ class PackDoctorMainTest {
         ByteArrayOutputStream err = new ByteArrayOutputStream();
 
         int exit = PackDoctorMain.run(
-                new String[] {"validate", "--pack", builtIn + ":built-in", "--round-trip"},
+                new String[] {"validate", "--pack", builtIn.toString(), "--round-trip"},
                 new PrintStream(out, true, StandardCharsets.UTF_8),
                 new PrintStream(err, true, StandardCharsets.UTF_8),
                 temp.resolve("no-such-directory"));
@@ -964,7 +963,7 @@ class PackDoctorMainTest {
                 PackRoundTrip::run,
                 PackDoctorMain::remediated);
 
-        Run run = run(temp, failing, "--pack", builtIn + ":built-in");
+        Run run = run(temp, failing, "--pack", builtIn.toString());
 
         assertThat(run.exit()).isEqualTo(PackDoctorMain.FAILED);
         assertThat(run.out()).isEmpty();

@@ -107,10 +107,8 @@ class RemediateTest {
     /** The two packs as {@code <dir>:<level>} values, the built-in pack first. */
     private static String[] values(Path packs) {
         return new String[] {
-            packs.resolve(ExamplePacks.BUILT_IN) + ":"
-                    + ExamplePacks.level(ExamplePacks.BUILT_IN).token(),
-            packs.resolve(ExamplePacks.ORG) + ":"
-                    + ExamplePacks.level(ExamplePacks.ORG).token()
+            packs.resolve(ExamplePacks.BUILT_IN).toString(),
+            packs.resolve(ExamplePacks.ORG).toString()
         };
     }
 
@@ -208,7 +206,7 @@ class RemediateTest {
         SortedMap<String, String> misnamedBefore = treeHash(misnamed);
         String[] given = values(packs);
 
-        Run run = run("remediate", misnamed + ":built-in", given[0], given[1]);
+        Run run = run("remediate", misnamed.toString(), given[0], given[1]);
 
         assertThat(run.exit()).as(run.out() + run.err()).isEqualTo(PackDoctorMain.PROBLEMS);
         assertThat(run.out())

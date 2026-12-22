@@ -122,7 +122,7 @@ class MalformedDescriptorTest {
             }
         } else {
             for (String name : names) {
-                args.addAll(List.of("--pack", packs.resolve(name) + ":" + level(name)));
+                args.addAll(List.of("--pack", packs.resolve(name).toString()));
             }
         }
         Run run = run(args.toArray(String[]::new));
@@ -176,8 +176,10 @@ class MalformedDescriptorTest {
         }
 
         Run run = run(
-                "--pack", packs.resolve(ExamplePacks.BUILT_IN) + ":" + level(ExamplePacks.BUILT_IN),
-                "--pack", renamed + ":" + level(ExamplePacks.ORG) + "=" + ExamplePacks.ORG);
+                "--pack",
+                packs.resolve(ExamplePacks.BUILT_IN).toString(),
+                "--pack",
+                renamed.toString() + "=" + ExamplePacks.ORG);
 
         assertThat(run.exit()).as(run.err()).isEqualTo(PackDoctorMain.PROBLEMS);
         assertThat(run.out())

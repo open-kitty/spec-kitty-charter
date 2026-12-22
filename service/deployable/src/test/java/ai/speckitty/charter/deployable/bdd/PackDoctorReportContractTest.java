@@ -347,7 +347,7 @@ class PackDoctorReportContractTest {
         void theProjectPackAloneACompositionFault() {
             Path project = ExamplePacks.copyOf(ExamplePacks.PROJECT, temp.resolve("packs"));
 
-            Run run = run("--pack", project + ":project");
+            Run run = run("--pack", project.toString());
 
             assertThat(run.exit()).isEqualTo(1);
             assertConforms(run, project);
@@ -363,7 +363,7 @@ class PackDoctorReportContractTest {
                     ExamplePacks.copyOf(ExamplePacks.PROJECT, temp.resolve("packs")),
                     temp.resolve("packs").resolve("Project_Copy"));
 
-            Run run = run("--pack", project + ":project=" + ExamplePacks.PROJECT);
+            Run run = run("--pack", project + "=" + ExamplePacks.PROJECT);
 
             assertThat(run.exit()).isEqualTo(1);
             assertConforms(run, project);
@@ -380,7 +380,7 @@ class PackDoctorReportContractTest {
         void aPlantedLink() throws IOException {
             Path pack = plant(LINK_PLANT);
 
-            Run run = run("--pack", pack + ":org");
+            Run run = run("--pack", pack.toString());
 
             assertThat(run.exit()).isEqualTo(1);
             assertConforms(run, pack);
@@ -528,7 +528,7 @@ class PackDoctorReportContractTest {
         void theProjectPackAloneACompositionFaultWithItsPacks() throws IOException {
             Path project = ExamplePacks.copyOf(ExamplePacks.PROJECT, temp.resolve("packs"));
 
-            List<JsonNode> trees = threeTrees(1, "--pack", project + ":project");
+            List<JsonNode> trees = threeTrees(1, "--pack", project.toString());
 
             assertOneTree(trees);
             assertThat(trees.getFirst().get("problems").get(0).get("packs")).isNotEmpty();
@@ -548,7 +548,7 @@ class PackDoctorReportContractTest {
             }
             Files.move(profile, profile.resolveSibling("x\u0001y.agent.yaml"));
 
-            List<JsonNode> trees = threeTrees(1, "--pack", pack + ":built-in");
+            List<JsonNode> trees = threeTrees(1, "--pack", pack.toString());
 
             assertOneTree(trees);
             assertThat(trees.getFirst().toString()).contains("x\\u0001y.agent.yaml");
@@ -641,8 +641,8 @@ class PackDoctorReportContractTest {
             Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, temp.resolve("packs"));
             Path temporary = Files.createDirectories(temp.resolve("tmp"));
 
-            Run run = run((out, err) -> PackDoctorSeam.runWithUnreadableFacts(
-                    validate("--pack", builtIn + ":built-in"), out, err, temporary));
+            Run run = run((out, err) ->
+                    PackDoctorSeam.runWithUnreadableFacts(validate("--pack", builtIn.toString()), out, err, temporary));
 
             assertThat(run.exit()).isEqualTo(1);
             assertConforms(run, builtIn);
@@ -659,7 +659,7 @@ class PackDoctorReportContractTest {
         void packDependencyUnknown() {
             Path project = ExamplePacks.copyOf(ExamplePacks.PROJECT, temp.resolve("packs"));
 
-            Run run = run("--pack", project + ":project");
+            Run run = run("--pack", project.toString());
 
             List<CharterRefusal> expected = composingRefusalsOf(Map.of(project, PackLevel.PROJECT));
             assertTheFirstIsTheRegistrations(run, Map.of(project, PackLevel.PROJECT));
@@ -682,7 +682,7 @@ class PackDoctorReportContractTest {
                     ExamplePacks.copyOf(ExamplePacks.BUILT_IN, temp.resolve("two")),
                     temp.resolve("two").resolve("built-in-again"));
 
-            Run run = run("--pack", first + ":built-in", "--pack", second + ":built-in");
+            Run run = run("--pack", first.toString(), "--pack", second.toString());
 
             assertConforms(run, first, second);
             Map<Path, PackLevel> set = new java.util.LinkedHashMap<>();
@@ -752,7 +752,7 @@ class PackDoctorReportContractTest {
             Path temporary = Files.createDirectories(temp.resolve("tmp"));
 
             Run run = run((out, err) -> PackDoctorSeam.runWithRoundTrip(
-                    validate("--pack", builtIn + ":built-in", "--round-trip"),
+                    validate("--pack", builtIn.toString(), "--round-trip"),
                     out,
                     err,
                     temporary,
