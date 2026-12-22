@@ -1,15 +1,15 @@
 {
   "rows": {
     "#357": {
-      "evidence_ref": "<link or commit>",
+      "evidence_ref": "Closed; cited for the stale 'Until #357' texts FR-017 retires",
       "fr": null,
       "nfr": null,
       "repo": null,
       "sc": null,
       "scope": null,
       "source_file": "spec.md",
-      "title": "<fill at WP-implementation time>",
-      "verdict": "unknown",
+      "title": "Serve the settled member's version when an overrides edge settles a sibling contest",
+      "verdict": "not-applicable",
       "wp": null
     },
     "#358": {
