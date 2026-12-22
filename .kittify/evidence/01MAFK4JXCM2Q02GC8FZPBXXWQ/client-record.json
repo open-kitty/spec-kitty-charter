@@ -239,16 +239,18 @@
   "spec-kitty-internal": "registered"
  },
  "artifacts": {
-  "tactic": 135,
-  "directive": 28,
-  "styleguide": 41,
-  "paradigm": 10,
-  "toolguide": 22,
-  "procedure": 52,
-  "asset": 21,
-  "agent_profile": 22,
-  "glossary": 3,
-  "mission_type": 2
+  "tactic": 148,
+  "directive": 63,
+  "styleguide": 42,
+  "paradigm": 12,
+  "toolguide": 28,
+  "procedure": 96,
+  "asset": 26,
+  "glossary": 5,
+  "agent_profile": 33,
+  "mission_type": 6,
+  "routing_catalog": 1,
+  "skill": 5
  },
  "artifact_read_failures_by_kind": {},
  "lifecycle_served": false,
@@ -282,6 +284,5 @@
   "None"
  ],
  "foundation_after_restore": "registered",
- "errors": [],
- "artifacts_note": "This run's driver followed only the first page of each listing (it read _links as an object; the client decodes it as a dict), hence 336. A paginated re-run on the same root read and decoded all 465 artifacts with 0 failures: tactic 148, directive 63, styleguide 42, paradigm 12, toolguide 28, procedure 96, asset 26, glossary 5, agent_profile 33, mission_type 6, routing_catalog 1, skill 5."
+ "errors": []
 }

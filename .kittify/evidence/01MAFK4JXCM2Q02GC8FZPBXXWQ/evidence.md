@@ -109,6 +109,33 @@ result in `client-record.json`).
 - **Lifecycle files:** `foundation` carries `lifecycles/work-package.lifecycle.yaml`. It registers, and no lifecycle
   artifact is served, as at rc.7, until #845 lands. This is a known limitation, not a blocker.
 
+## After the Operator's remediations (head `86b92fb38`)
+
+The Operator asked, relayed by the Root Dispatcher, that the two observations below be handled in the release PR.
+
+- **The re-send of a placed pack's archive** now records its baseline, so the pack reads `registered`. The fix is
+  `86b92fb38`, with tests, the CHANGELOG entry under `## 0.2.0-rc.8` and the compose-packs guide. Its test was seen to
+  fail without the fix: the outcome was `unchanged`, but the history stayed empty.
+- **The `qa/` and `internal/` archive layout** is Open Packs': open-kitty/open-packs#492, filed with the Operator's
+  consent.
+
+The affected checks were run again on the rc.8 build at `86b92fb38`:
+
+- **Jars:**
+  - `deployable-0.1.0-rc.8.jar`, SHA-256 `9c4456f83424e15477ae585ec84b15dcf0896d38cfa8657ac5752113477132e4`;
+  - `pack-doctor-0.1.0-rc.8.jar`, SHA-256 `127a6935a21e4d83aaeea67d1bae38cec03fd2be3327e5cf729dc394b659373f`.
+- **The walk-through** (`walkthrough-rc8-transcript.txt`): its output is identical to the earlier run but for one line.
+  After the re-send, `foundation` reads `registrationState: registered`, where it read `unrecorded`.
+- **`smoke-service.sh`:** passes.
+- **pack-doctor** `validate --round-trip --full` over the 19 packs: exit 0, 0 violations.
+- **The regenerated-client check** (`client_check.py`, now paginated; `client-record.json`): every answer decodes.
+  - All 19 registrations succeed with `created`, and every pack reads `registered`.
+  - All 465 artifacts read, with 0 failures; no lifecycle artifact is served.
+  - The all-packs activation is created (`201`), with no `pack_level_violation`.
+  - Re-sending the 19 archives answers 19/19 `unchanged`.
+  - The granular write answers its notices, the delete answers `200` `PackContentRemoved`, and `foundation` then reads
+    `registered`.
+
 ## Known consumer impact: Open Packs' service check
 
 Open Packs `scripts/ci/charter_service_check.py`, read at `6b7b0b1b`, places the `pack_level: built-in` packs and
@@ -127,7 +154,7 @@ registration (ADR-0065 D3)", which no longer holds on this candidate.
   - `internal-v0.3.0.tar.gz` unpacks to `internal/` but holds `name: spec-kitty-internal`.
 
   Registering them under the pack name works. Placing them by `tar -x` serves them under the directory name. The guide
-  places only the foundation packs, which are unaffected. This concerns Open Packs.
+  places only the foundation packs, which are unaffected. This concerns Open Packs: filed as open-kitty/open-packs#492.
 
 ## Not verified
 
