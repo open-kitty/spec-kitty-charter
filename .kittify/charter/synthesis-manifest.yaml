@@ -106,7 +106,7 @@ artifacts:
   provenance_path: 
     .kittify/charter/provenance/tactic-how-we-apply-directive-051.yaml
   slug: how-we-apply-directive-051
-- content_hash: e5ce1acf32052a5c9fbfcc058ce7826c1682c9a7f7c2460db25c32638fe57e91
+- content_hash: 78461307f1a130e6f936bb7168ff8d345a9d4dc67aa047ed3c6a36958418d72b
   kind: tactic
   path: 
     .kittify/charter-packs/tactic/how-we-apply-no-full-heavy-suites-in-mission.tactic.yaml
@@ -159,7 +159,7 @@ built_in_only: false
 bundle_content_hash: 
   sha256:d3a6eec9e9ee89ae3834e60c90c8decaa7013cbd7942c9d0e1ef23d8a7b05cf1
 created_at: '2026-10-29T05:38:46.605828+00:00'
-manifest_hash: 6864ce78ff85de67a73c5d732dbcaa900b9806d6558c458ae4313953a375a1ec
+manifest_hash: c3762812bae96b7956a833733d3e7c2ade40e9643a9375a9f86740da0ca8c94e
 mission_id:
 run_id: 01M632NYF4MPBMM1R3M9M8V69Q
 schema_version: '3'

@@ -2,7 +2,7 @@
 title: "ADR-0062: Weekly mutation floor"
 description: "The scheduled PIT run stops being an experiment: each mutated module and packs group has a fixed floor that turns the weekly run red, never a pull request."
 doc_status: active
-updated: 2026-12-20T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 decision_status: Accepted
 decision_date: '2026-11-05'
 type: ADR
@@ -627,3 +627,23 @@ deletion don't by themselves prove a requirement was violated."
   obeyed: it shows a requirement was violated only if it pins a behavior someone needs. Such a test is updated or
   removed with the code, with the reason in the pull request.
 - **Unchanged.** Decision 7's order otherwise, DIRECTIVE_041, the targeted-run rule and the weekly run.
+
+## Amendment, 2026-12-22 (Operator): bounded local runs for research
+
+Status: Accepted, as an amendment of this accepted ADR, by the Operator's approval of 2026-12-22, relayed by the
+Custodian Lab dispatcher and not published as a record. It extends the targeted-run rule of the amendment of
+2026-12-20, which named only undertakings that change code or review it. It settles a judgement call Operation Canary
+flagged (`.kittify/evidence/01MA9CY3VG7TSPK54DVSB9GDSQ/operation-canary-mutation-signal.md`, section 1): when the
+weekly run's reports could not be reached, its researcher ran the `others` shard (11 modules) and a narrowed run of
+three storage classes locally, for evidence only. Those runs are permitted research, not a deviation; the narrowed
+run's class-name wildcards are not the form this amendment allows.
+
+- **Research may run PIT locally.** An Op that investigates tests or the mutation signal, not only mission work, may
+  make a bounded local run for evidence: narrowed with `-I service/packs/pit-targets.init.gradle` and
+  `-Dpit.classes=<fully qualified names>`, never a wildcard or a mutation group, over the classes the investigation
+  needs evidence about. A wider local run (a module or a shard) is allowed only when the workflow's reports cannot be
+  reached. Its record states the exact command and holds the triage, in decision 7's order (with the 2026-12-20
+  fourth outcome). No floor, margin or score is measured or moved from such a run.
+- **Unchanged.** The weekly run, its scope (`infra.storage` included), floors, shards, cron and budget. Canary's
+  evidence found that the per-PR gates do not reach `infra.storage`'s consequential crash-repair, lock-release and
+  failure-cleanup paths, so no change to the run's scope may rest on the claim that per-PR verification covers them.
