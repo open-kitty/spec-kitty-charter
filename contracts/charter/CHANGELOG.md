@@ -13,21 +13,26 @@ pull request assembles into the top version section (`changes/README.md`, ADR-00
 
 What changes for a consumer of the charter contract:
 
-- **The foundation packs register ordinarily.** The level a pack declares no longer decides any registration, write,
-  removal or read (ADR-0094). A pack that declares `pack_level: built-in`, such as each Open Packs foundation pack, is
-  registered, written, removed and read as any pack, where `0.2.0-rc.7` refused it `409 registration_conflict` or
-  `404 pack_not_found`.
+- **The foundation packs register ordinarily.** No registration, write, removal or read is refused because a pack
+  declares a level (ADR-0094); a replace still may not change the level it declares (`422`). A pack that declares
+  `pack_level: built-in`, such as each Open Packs foundation pack, is registered, written, removed and read as any
+  pack, where `0.2.0-rc.7` refused it `409 registration_conflict` or `404 pack_not_found`.
 - **A stored pack says whether it is the content recorded for its version.** `getPack`, the registration result and the
   offering answer `registrationState` (`registered`, `modified` or `unrecorded`) and `registeredRevision`, and
-  registering the recorded release again restores a `modified` pack (ADR-0093).
+  registering the recorded release again restores a `modified` pack (ADR-0093). The restore discards the changes the
+  granular writes made: read `registrationState` first, or send `If-Match`, to keep them.
+- **A pack domain linked out of the configuration root is read-only on every write.** A create into it is refused
+  `422`, its `deletePack` `409 registration_conflict`, and a replace in it, even one that re-sends the stored pack,
+  `500 pack_unreadable`. A version history that cannot be read answers `500 pack_unreadable` in four more places.
 - **The registration result answers no level.** `PackRegistration.level` is removed; read a pack's level from the
   offering or its `pack.yaml`.
 - **The granular writes answer notices**, as a registration does, and `deletePackArtifact` and
   `deletePackRelationship` answer `200` with a body in place of `204`.
 
 To move from `0.2.0-rc.7`: regenerate your client from this contract, or take the one published with it, because a
-client generated from `0.2.0-rc.7` refuses a registration result without `level` and does not read
-`registrationState`; pair it with a service of `0.1.0-rc.8` or later. Test removals for `200` in place of `204`.
+client generated from `0.2.0-rc.7` refuses a `getPack` answer or a registration result without `level` and does not
+read `registrationState`; pair it with a service of `0.1.0-rc.8` or later. Test `deletePackArtifact` and
+`deletePackRelationship` for `200` in place of `204`; `deletePack` still answers `204`.
 
 The eighth release candidate, an interim candidate cut together with the service release candidate `0.1.0-rc.8`,
 which bundles it and the packs contract `0.1.0-rc.4`, unchanged since that release. It collects the 6 changes made
