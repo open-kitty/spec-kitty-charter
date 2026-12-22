@@ -13,8 +13,8 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /**
- * The closure-scoped required floor (FR-023, ADR-0031, planning decision DM-01M6PCWSA65497T9A7J80K6V56): the must-have
- * items of every governing preset of the closure, each with the packs that require it, in closure order.
+ * The closure-scoped required floor (FR-023, ADR-0031, planning decision DM-01M6PCWSA65497T9A7J80K6V56, DC-2): the
+ * must-have items of every governing preset copy of the closure, each with the packs that require it, in closure order.
  */
 class RequiredFloorTest {
 
@@ -75,6 +75,18 @@ class RequiredFloorTest {
         assertThat(floor.requiringPacks(D1))
                 .as("each pack once, in closure order")
                 .containsExactly("team", "org");
+    }
+
+    @Test
+    void everyCopyOfOnePresetIdRequiresItsMustHaveItemsWhicheverCopyApplies() {
+        RequiredFloor floor = floorOf(List.of(
+                Map.entry("base", List.of(governing("team", "D1"))),
+                Map.entry("dependent", List.of(governing("team", "D3")))));
+
+        assertThat(floor.requiringPacks(D1))
+                .as("DC-2: the replaced copy keeps its must-have items (R4)")
+                .containsExactly("base");
+        assertThat(floor.requiringPacks(new Urn(NodeKind.DIRECTIVE, "D3"))).containsExactly("dependent");
     }
 
     @Test
