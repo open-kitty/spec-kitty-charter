@@ -25,7 +25,7 @@ import java.util.function.Function;
 
 /**
  * Work-package lifecycle references across packs, judged in a composed closure (ADR-0089 decisions 6, 7 and 10): what
- * the per-pack closure ({@link ReferenceClosure}) leaves to the composition.
+ * the per-pack closure ({@link ai.speckitty.charter.packs.domain.rules.ReferenceClosure}) leaves to the composition.
  *
  * <ul>
  *   <li>A pack-qualified {@code <pack>::lifecycle:<id>} or {@code <pack>::guard:<id>} names a pack of the writer's own
