@@ -24,11 +24,11 @@ meaning:
    `setCheck`), and `PromptSlotRules.faults(parse, versioned)` loses its `versioned` flag.
 4. **A level argument goes from any other call**: `PackLevel.X`, `Optional.of(PackLevel.X)`,
    `Optional.<PackLevel>empty()` and `ExamplePacks.level(...)` (or `Optional.of` of it), except as an argument of a
-   collection factory or an assertion (`List.of`, `Map.of`, `assertThat`, `isEqualTo` and the like), which states a
-   level outcome and is left for judgement. An argument that is a variable, or `Optional.empty()`, goes only from a
-   call to a method of these sources whose declaration had a `PackLevel` parameter at that position, with that arity,
-   when the variable (or its `orElse(...)`) is declared with a level type in the same file; `Optional.empty()` goes only when that method is
-   declared in the same file.
+   collection factory or an assertion (`List.of`, `Map.of`, `tuple`, `assertThat`, `isEqualTo` and the like), which
+   states a level outcome and is left for judgement. An argument that is a variable, or `Optional.empty()`, goes only
+   from a call to a method of these sources whose declaration had a `PackLevel` parameter at that position, with that
+   arity, when the variable (or its `orElse(...)`) is declared with a level type in the same file; `Optional.empty()`
+   goes only when that method is declared in the same file.
 
 5. **A descriptor built from a level carries no label**: `Optional.of(level.token())`, where `level` is declared with a
    level type, becomes `Optional.empty()`: `pack_level` is optional, and a label has no meaning to compose by.
@@ -70,7 +70,7 @@ LABEL = re.compile(r"^Optional\.of\((\w+)\.token\(\)\)$")
 NOT_A_LEVEL_SLOT = {
     "of", "ofEntries", "entry", "put", "asList", "copyOf", "assertThat", "isEqualTo", "isNotEqualTo", "contains",
     "containsExactly", "containsExactlyInAnyOrder", "containsOnly", "hasValue", "isIn", "isSameAs", "add", "equals",
-    "orElse", "orElseGet", "or",
+    "orElse", "orElseGet", "or", "tuple",
 }
 
 # callee pattern -> (arity before, indices to drop)
