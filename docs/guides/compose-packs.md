@@ -339,11 +339,11 @@ A replacement moves the version forward ([ADR-0081](/adr/0081-pack-uninstall-and
   `409 pack_version_conflict`, not `412`. The `412` race needs a new version.
 - When the service records a lost history entry, the entry carries the time of the repair, not of the lost
   registration. It records only a `pack_version` the history does not hold at all.
-- A version history that cannot be read is never read as empty. A re-send of the stored content is still judged
-  `unchanged`, since that is decided before the history is read, but reading its result answers
-  `500 pack_unreadable`: an `unchanged` result reports the pack's registration state, which comes from the history.
-  Any other upload that passes the earlier checks (the location, the pack identity and validation, which keep their
-  own refusals), a different one with the same `pack_version` among them, is refused `500 pack_unreadable`.
+- A version history that cannot be read is never read as empty. Every upload that passes the earlier checks (the
+  location, the pack identity and validation, which keep their own refusals) is refused `500 pack_unreadable`, a dry
+  run included. A re-send of the stored content is no exception: matching content does not establish that the pack
+  is registered when its history cannot be read. Nothing is written; the stored pack and its history stay as they
+  are.
 - The location is judged first, before the pack identity, the `unchanged` answer and the preconditions. A replace of
   a pack in a pack domain linked out of the configuration root, which is read-only through the service (ADR-0094), is
   refused `500 pack_unreadable`, also when it re-sends the stored pack or sends a stale `If-Match`: it answers neither
@@ -369,7 +369,8 @@ pack whose version it has no record of, the service records the revision a regis
 store. A pack placed as files therefore reads `modified` after its first edit through the service, and uploading its
 original files restores it. Registering the release archive of a pack placed in the form a registration stores (an Open
 Packs release archive unpacked into the pack domain) answers `unchanged` and records that revision too, so the pack
-then reads `registered`; a dry run records nothing. Without a writable root, the service records nothing and the pack
+then reads `registered`; a dry run records nothing. When the history cannot be read, the re-send is refused
+`500 pack_unreadable` instead. Without a writable root, the service records nothing and the pack
 stays `unrecorded`.
 
 ## Removing a pack
