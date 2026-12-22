@@ -5,12 +5,14 @@ import ai.speckitty.charter.api.model.Artifact;
 import ai.speckitty.charter.api.model.Link;
 import ai.speckitty.charter.api.model.MissionSkeleton;
 import ai.speckitty.charter.api.model.MissionStep;
+import ai.speckitty.charter.kernel.transport.EntityTags;
 import ai.speckitty.charter.missions.application.EffectiveMissionTypeReadService;
-import ai.speckitty.charter.missions.application.Fingerprinted;
 import ai.speckitty.charter.missions.application.MissionTypeView;
 import ai.speckitty.charter.missions.application.SkeletonView;
 import java.util.EnumMap;
 import java.util.Objects;
+import org.jspecify.annotations.Nullable;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -27,7 +29,9 @@ import org.springframework.web.bind.annotation.RestController;
  * a version the winner replaced keeps (A7) is read from its place, and its skeleton links name that pack's reads, which
  * serve its version's skeletons. A refusal
  * the service throws is answered by the shared refusal handler. Each 200 carries the source fingerprint its read
- * verified and no ETag.
+ * verified and the read's effective tag as its {@code ETag} (#821); a matching {@code If-None-Match} is a {@code 304}
+ * that sends the tag alone. The tag is compared once the read has judged every refusal, so a {@code 304} names a
+ * resource that exists.
  */
 @RestController
 @RequestMapping("${charter.api.base-path:/api/v1}")
@@ -48,20 +52,28 @@ public class EffectiveMissionTypesController implements EffectiveMissionTypesApi
     }
 
     @Override
-    public ResponseEntity<Artifact> getEffectiveMissionType(String activationId, String missionTypeId) {
+    public ResponseEntity<Artifact> getEffectiveMissionType(
+            String activationId, String missionTypeId, @Nullable String ifNoneMatch) {
         EffectiveMissionTypeReadService.Held<MissionTypeView> held = reads.missionType(activationId, missionTypeId);
+        if (EntityTags.noneMatch(ifNoneMatch, held.etag())) {
+            return notModified(held.etag());
+        }
         String holder = held.holder().value();
         MissionLinks.Scope scope = links.activation(activationId);
         EnumMap<MissionRelation, Link> own = MissionBodies.envelopeLinks(scope, missionTypeId);
         own.put(MissionRelation.ARTIFACT, links.pack(holder).missionType(missionTypeId));
         return MissionBodies.ok(held.read())
+                .eTag(EntityTags.quote(held.etag()))
                 .body(MissionBodies.missionType(held.read().value(), holder, scope, own));
     }
 
     @Override
     public ResponseEntity<MissionStep> getEffectiveMissionStep(
-            String activationId, String missionTypeId, String stepId) {
+            String activationId, String missionTypeId, String stepId, @Nullable String ifNoneMatch) {
         EffectiveMissionTypeReadService.StepRead read = reads.step(activationId, missionTypeId, stepId);
+        if (EntityTags.noneMatch(ifNoneMatch, read.etag())) {
+            return notModified(read.etag());
+        }
         MissionLinks.Scope scope = links.activation(activationId);
         // A step only a replaced version keeps is read from its place, whose skeletons the place's pack serves (A7).
         MissionLinks.Scope skeletons =
@@ -71,13 +83,25 @@ public class EffectiveMissionTypesController implements EffectiveMissionTypesApi
         step.putLinksItem(
                 MissionRelation.PROFILE_SELECTION.wireKey(),
                 links.stepProfileSelection(activationId, missionTypeId, stepId));
-        return MissionBodies.ok(read.read()).body(step);
+        return MissionBodies.ok(read.read()).eTag(EntityTags.quote(read.etag())).body(step);
     }
 
     @Override
     public ResponseEntity<MissionSkeleton> getEffectiveMissionSkeleton(
-            String activationId, String missionTypeId, String skeletonName) {
-        Fingerprinted<SkeletonView> read = reads.skeleton(activationId, missionTypeId, skeletonName);
-        return MissionBodies.ok(read).body(MissionBodies.skeleton(read.value(), links.activation(activationId)));
+            String activationId, String missionTypeId, String skeletonName, @Nullable String ifNoneMatch) {
+        EffectiveMissionTypeReadService.Held<SkeletonView> read =
+                reads.skeleton(activationId, missionTypeId, skeletonName);
+        if (EntityTags.noneMatch(ifNoneMatch, read.etag())) {
+            return notModified(read.etag());
+        }
+        return MissionBodies.ok(read.read())
+                .eTag(EntityTags.quote(read.etag()))
+                .body(MissionBodies.skeleton(read.read().value(), links.activation(activationId)));
+    }
+
+    private static <T> ResponseEntity<T> notModified(String etag) {
+        return ResponseEntity.status(HttpStatus.NOT_MODIFIED)
+                .eTag(EntityTags.quote(etag))
+                .build();
     }
 }

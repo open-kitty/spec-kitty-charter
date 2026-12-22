@@ -2,25 +2,38 @@ package ai.speckitty.charter.missions.infra.api;
 
 import ai.speckitty.charter.api.model.Artifact;
 import ai.speckitty.charter.api.model.Link;
+import ai.speckitty.charter.api.model.MissionCompletesWhen;
 import ai.speckitty.charter.api.model.MissionExpectedArtifact;
 import ai.speckitty.charter.api.model.MissionExpectedInput;
+import ai.speckitty.charter.api.model.MissionGuard;
+import ai.speckitty.charter.api.model.MissionGuardEntry;
+import ai.speckitty.charter.api.model.MissionGuardLimits;
+import ai.speckitty.charter.api.model.MissionGuardSource;
+import ai.speckitty.charter.api.model.MissionLifecycleState;
+import ai.speckitty.charter.api.model.MissionLifecycleTransition;
 import ai.speckitty.charter.api.model.MissionPathConventions;
 import ai.speckitty.charter.api.model.MissionSkeleton;
 import ai.speckitty.charter.api.model.MissionSkeletonSummary;
 import ai.speckitty.charter.api.model.MissionStep;
 import ai.speckitty.charter.api.model.MissionStepSummary;
+import ai.speckitty.charter.api.model.MissionStepTransition;
 import ai.speckitty.charter.api.model.MissionSubstep;
 import ai.speckitty.charter.api.model.MissionSubstepDelegation;
 import ai.speckitty.charter.api.model.MissionSubstepDelegationCandidate;
 import ai.speckitty.charter.api.model.MissionSubstepInput;
 import ai.speckitty.charter.api.model.MissionType;
+import ai.speckitty.charter.api.model.MissionWorkPackageLifecycle;
+import ai.speckitty.charter.api.model.MissionWorkPackageMove;
 import ai.speckitty.charter.api.model.RequirementKind;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
+import ai.speckitty.charter.kernel.domain.ConfigValue;
 import ai.speckitty.charter.kernel.transport.HeaderNames;
 import ai.speckitty.charter.missions.application.Fingerprinted;
+import ai.speckitty.charter.missions.application.GuardDefinition;
 import ai.speckitty.charter.missions.application.HeldArtifact;
 import ai.speckitty.charter.missions.application.MissionTypeView;
 import ai.speckitty.charter.missions.application.PackRead;
+import ai.speckitty.charter.missions.application.ResolvedDefinition;
 import ai.speckitty.charter.missions.application.SkeletonView;
 import ai.speckitty.charter.missions.application.StepView;
 import ai.speckitty.charter.missions.domain.ExpectedArtifact;
@@ -28,9 +41,11 @@ import ai.speckitty.charter.missions.domain.PathConventions;
 import ai.speckitty.charter.missions.domain.Substep;
 import ai.speckitty.charter.missions.domain.SubstepCandidate;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 
@@ -82,12 +97,11 @@ final class MissionBodies {
                         type.requirementKinds().stream()
                                 .map(MissionBodies::requirementKind)
                                 .toList(),
+                        view.definition().guards().stream()
+                                .map(guard -> guard(guard, view.definition().pack(), scope))
+                                .toList(),
                         view.steps().stream()
-                                .map(step -> new MissionStepSummary(
-                                        step.id(),
-                                        step.title(),
-                                        step.onDemand(),
-                                        self(Optional.of(scope.step(missionTypeId, step.id())))))
+                                .map(step -> stepSummary(view, step, scope.step(missionTypeId, step.id())))
                                 .toList(),
                         view.skeletons().stream()
                                 .map(skeleton -> new MissionSkeletonSummary(
@@ -97,7 +111,11 @@ final class MissionBodies {
                                 .toList())
                 .content(type.content().orElse(null))
                 .pathConventions(
-                        type.pathConventions().map(MissionBodies::conventions).orElse(null));
+                        type.pathConventions().map(MissionBodies::conventions).orElse(null))
+                .workPackageLifecycle(view.definition()
+                        .lifecycle()
+                        .map(MissionBodies::lifecycle)
+                        .orElse(null));
         return new Artifact(ArtifactKind.MISSION_TYPE.token(), missionTypeId, packId, MissionLinks.wire(own))
                 .missionType(wire);
     }
@@ -156,7 +174,128 @@ final class MissionBodies {
                         .map(tier -> ai.speckitty.charter.api.model.MissionStep.ModelTierEnum.fromValue(tier.token()))
                         .orElse(null))
                 .prompt(view.prompt().orElse(null))
-                .guidelines(view.guidelines().orElse(null));
+                .guidelines(view.guidelines().orElse(null))
+                .transitions(view.transitions().map(MissionBodies::stepTransitions).orElse(null))
+                .workPackageMoves(moves(step))
+                .completesWhen(completesWhen(step));
+    }
+
+    private static MissionStepSummary stepSummary(MissionTypeView view, MissionTypeView.StepEntry entry, Link self) {
+        Optional<ai.speckitty.charter.missions.domain.MissionStep> step = view.type().step(entry.id());
+        return new MissionStepSummary(entry.id(), entry.title(), entry.onDemand(), self(Optional.of(self)))
+                .transitions(entry.onDemand()
+                        ? null
+                        : stepTransitions(view.definition()
+                                .stepTransitions()
+                                .getOrDefault(entry.id(), List.of())))
+                .workPackageMoves(step.isPresent() ? moves(step.get()) : null)
+                .completesWhen(step.isPresent() ? completesWhen(step.get()) : null);
+    }
+
+    private static List<MissionStepTransition> stepTransitions(
+            List<ResolvedDefinition.ResolvedStepTransition> transitions) {
+        return transitions.stream()
+                .map(transition -> new MissionStepTransition()
+                        .to(transition.to())
+                        .event(transition.event())
+                        .guards(entries(transition.guards()))
+                        .implicit(transition.implicit()))
+                .toList();
+    }
+
+    private static @Nullable List<MissionWorkPackageMove> moves(
+            ai.speckitty.charter.missions.domain.MissionStep step) {
+        List<MissionWorkPackageMove> moves = step.progression().workPackageMoves().stream()
+                .map(move -> new MissionWorkPackageMove().from(move.from()).to(move.to()))
+                .toList();
+        return moves.isEmpty() ? null : moves;
+    }
+
+    private static @Nullable MissionCompletesWhen completesWhen(
+            ai.speckitty.charter.missions.domain.MissionStep step) {
+        List<String> states = step.progression().completesWhen();
+        return states.isEmpty() ? null : new MissionCompletesWhen().workPackagesIn(states);
+    }
+
+    private static MissionWorkPackageLifecycle lifecycle(ResolvedDefinition.ResolvedLifecycle resolved) {
+        return new MissionWorkPackageLifecycle()
+                .ref(resolved.ref())
+                .pack(resolved.pack())
+                .id(resolved.lifecycle().localId())
+                .title(resolved.lifecycle().title())
+                .description(resolved.lifecycle().description().orElse(null))
+                .initial(resolved.lifecycle().initial())
+                .states(resolved.lifecycle().states().stream()
+                        .map(state -> new MissionLifecycleState()
+                                .id(state.id())
+                                .title(state.title())
+                                .description(state.description().orElse(null))
+                                .terminal(state.isTerminal())
+                                .outcome(state.outcome().orElse(null)))
+                        .toList())
+                .transitions(resolved.transitions().stream()
+                        .map(transition -> new MissionLifecycleTransition()
+                                .from(transition.from())
+                                .to(transition.to())
+                                .event(transition.event())
+                                .guards(entries(transition.guards())))
+                        .toList());
+    }
+
+    private static List<MissionGuardEntry> entries(List<ResolvedDefinition.ResolvedGuardEntry> entries) {
+        return entries.stream()
+                .map(entry -> new MissionGuardEntry()
+                        .guard(entry.guard())
+                        .pack(entry.pack())
+                        .config(entry.config().map(MissionBodies::object).orElse(null))
+                        .blocking(entry.blocking())
+                        .source(new MissionGuardSource()
+                                .kind(MissionGuardSource.KindEnum.fromValue(
+                                        entry.source().kind().token()))
+                                .pack(entry.source().pack())
+                                .id(entry.source().id())))
+                .toList();
+    }
+
+    /**
+     * A guard named by the definition. An asset-backed guard whose asset is in its own pack links the read of that
+     * asset in the read's scope, as a substep's candidate is linked: under an activation the effective read of the
+     * asset, and in a pack the pack's own read, which only names the asset when the guard is the pack's own.
+     */
+    private static MissionGuard guard(
+            ResolvedDefinition.ResolvedGuard resolved, String typePack, MissionLinks.Scope scope) {
+        GuardDefinition guard = resolved.guard();
+        EnumMap<MissionRelation, Link> own = new EnumMap<>(MissionRelation.class);
+        boolean underActivation = scope.artifactRelation() == MissionRelation.EFFECTIVE_ARTIFACT;
+        guard.assetId()
+                .filter(asset -> underActivation || resolved.pack().equals(typePack))
+                .ifPresent(asset ->
+                        own.put(scope.artifactRelation(), scope.artifact(ArtifactKind.ASSET.token(), asset)));
+        MissionGuardLimits limits = guard.timeoutSeconds().isPresent() || guard.network().isPresent()
+                ? new MissionGuardLimits()
+                        .timeoutSeconds(guard.timeoutSeconds().orElse(null))
+                        .network(guard.network().orElse(null))
+                : null;
+        return new MissionGuard(
+                        guard.id(),
+                        resolved.pack(),
+                        guard.title(),
+                        guard.interfaceName(),
+                        guard.implementedBy(),
+                        MissionLinks.wire(own))
+                .description(guard.description().orElse(null))
+                .configSchema(guard.configSchema().map(MissionBodies::object).orElse(null))
+                .limits(limits)
+                .onIndeterminate(guard.onIndeterminate().orElse(null));
+    }
+
+    /** A configuration value that is a mapping, as the wire's JSON object; the schema refuses any other. */
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> object(ConfigValue value) {
+        if (value.toParsed() instanceof Map<?, ?> map) {
+            return (Map<String, Object>) map;
+        }
+        throw new IllegalStateException("a guard's config or config schema that is no mapping: " + value);
     }
 
     /**

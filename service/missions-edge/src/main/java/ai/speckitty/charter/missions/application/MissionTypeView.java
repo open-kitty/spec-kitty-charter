@@ -11,8 +11,10 @@ import java.util.Objects;
  * @param type the mission type, for its stored fields
  * @param steps its steps, then its on-demand steps
  * @param skeletons its skeletons, by name
+ * @param definition its definition, resolved (ADR-0089 decision 11)
  */
-public record MissionTypeView(MissionType type, List<StepEntry> steps, List<SkeletonEntry> skeletons) {
+public record MissionTypeView(
+        MissionType type, List<StepEntry> steps, List<SkeletonEntry> skeletons, ResolvedDefinition definition) {
 
     /**
      * A view, its lists copied.
@@ -20,11 +22,13 @@ public record MissionTypeView(MissionType type, List<StepEntry> steps, List<Skel
      * @param type the mission type
      * @param steps its steps
      * @param skeletons its skeletons
+     * @param definition its resolved definition
      */
     public MissionTypeView {
         Objects.requireNonNull(type, "type");
         steps = List.copyOf(steps);
         skeletons = List.copyOf(skeletons);
+        Objects.requireNonNull(definition, "definition");
     }
 
     /**

@@ -1,6 +1,8 @@
 package ai.speckitty.charter.missions.infra.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import ai.speckitty.charter.missions.application.MissionRead;
+import ai.speckitty.charter.missions.application.EnhancementInForce;
 import static org.hamcrest.Matchers.contains;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.head;
@@ -59,12 +61,15 @@ class EffectiveMissionTypesControllerTest {
                             new EffectiveMissionTypeReadService(
                                     new ActivationMissionTypes() {
                                         @Override
-                                        public EffectiveMissionType missionType(String activation, String type) {
+                                        public EffectiveMissionType missionType(
+                                                String activation, String type, MissionRead read) {
                                             return new EffectiveMissionType(
                                                     new PackIdentifier("proj"),
                                                     holding().type(),
                                                     FINGERPRINT,
-                                                    Set.of());
+                                                    Set.of(),
+                                                    List.of(),
+                                                    "sha256:" + read.kind() + read.member().orElse(""));
                                         }
 
                                         @Override
@@ -80,7 +85,8 @@ class EffectiveMissionTypesControllerTest {
                                     },
                                     new PackMissionTypes() {
                                         @Override
-                                        public MissionTypeHolding holding(PackIdentifier pack, String type) {
+                                        public MissionTypeHolding holding(
+                                                PackIdentifier pack, String type, List<EnhancementInForce> enhancements) {
                                             return pack.value().equals("main")
                                                     ? EffectiveMissionTypesControllerTest.replaced()
                                                     : EffectiveMissionTypesControllerTest.holding();

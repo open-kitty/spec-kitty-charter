@@ -1,0 +1,23 @@
+title: MissionWorkPackageMove
+description: >-
+  One Work Package move a step performs, as authored (ADR-0089 decision 4): the step's activity moves a Work Package
+  along this edge of the work-package lifecycle. It does not make the move legal and does not restrict when it is made.
+type: object
+additionalProperties: false
+required: [from, to]
+properties:
+  from:
+    type: string
+    description: The state the moved edge leaves.
+    x-source:
+      path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/StateEdge.java
+      symbol: StateEdge.from
+  to:
+    type: string
+    description: The state it enters.
+    x-source:
+      path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/StateEdge.java
+      symbol: StateEdge.to
+x-source:
+  path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/StateEdge.java
+  symbol: StateEdge

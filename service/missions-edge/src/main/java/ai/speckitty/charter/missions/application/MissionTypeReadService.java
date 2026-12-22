@@ -75,7 +75,8 @@ public final class MissionTypeReadService {
                         SkeletonNames.encode(skeleton.path()), TEMPLATES + skeleton.path()))
                 .sorted(Comparator.comparing(MissionTypeView.SkeletonEntry::name, CodePoints::compare))
                 .toList();
-        return new Fingerprinted<>(new MissionTypeView(type, steps, skeletons), holding.fingerprint());
+        return new Fingerprinted<>(
+                new MissionTypeView(type, steps, skeletons, holding.definition()), holding.fingerprint());
     }
 
     /**
@@ -130,7 +131,10 @@ public final class MissionTypeReadService {
                         files.prompt().map(file -> utf8(file, read)),
                         files.guidelines().map(file -> utf8(file, read)),
                         outputs,
-                        holding.held()),
+                        holding.held(),
+                        inSequence.map(found -> holding.definition()
+                                .stepTransitions()
+                                .getOrDefault(found.id(), List.of()))),
                 holding.fingerprint());
     }
 

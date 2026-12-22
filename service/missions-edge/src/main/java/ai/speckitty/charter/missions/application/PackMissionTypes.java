@@ -1,6 +1,7 @@
 package ai.speckitty.charter.missions.application;
 
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
+import java.util.List;
 
 /**
  * The port through which the mission-type reads ask a pack for what it holds of one mission type (#99). Its adapter,
@@ -19,7 +20,22 @@ public interface PackMissionTypes {
      *     as the pack is judged first, then {@code mission_type_not_found}, or {@code stale_input} when the inputs
      *     changed while they were read
      */
-    MissionTypeHolding holding(PackIdentifier pack, String missionTypeId);
+    default MissionTypeHolding holding(PackIdentifier pack, String missionTypeId) {
+        return holding(pack, missionTypeId, List.of());
+    }
+
+    /**
+     * What a pack holds of one mission type, its definition resolved with the lifecycle guards the step enhancements
+     * in force add (ADR-0089 decision 11): the read of the type under an activation.
+     *
+     * @param pack the pack's identity
+     * @param missionTypeId the mission type's id
+     * @param enhancements the enhancements in force that add lifecycle guards, in the order of the prompt's fragments
+     * @return the type, its skeletons, its step files and its resolved definition, at one fingerprint
+     * @throws ai.speckitty.charter.kernel.domain.CharterRefusal as {@link #holding(PackIdentifier, String)} refuses, and
+     *     with {@code pack_unreadable} when a reference of the definition no longer resolves
+     */
+    MissionTypeHolding holding(PackIdentifier pack, String missionTypeId, List<EnhancementInForce> enhancements);
 
     /**
      * What a pack holds of one mission type with the pack revision it was read at, in one verified read: only the

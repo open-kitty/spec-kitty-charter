@@ -43,45 +43,12 @@ properties:
       The Work Package moves the step performs, as authored (ADR-0089 decision 4): which activity performs a move. It
       does not make the move legal and does not restrict when it is made. Absent when the step declares none.
     items:
-      type: object
-      additionalProperties: false
-      required: [from, to]
-      properties:
-        from:
-          type: string
-          description: The state the moved edges leave.
-          x-source:
-            path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/StateEdge.java
-            symbol: StateEdge.from
-        to:
-          type: string
-          description: The state they enter.
-          x-source:
-            path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/StateEdge.java
-            symbol: StateEdge.to
+      $ref: MissionWorkPackageMove.yaml
     x-source:
       path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/StepProgression.java
       symbol: StepProgression.workPackageMoves
   completesWhen:
-    type: object
-    additionalProperties: false
-    required: [workPackagesIn]
-    description: >-
-      When the step is complete over Work Package states (ADR-0089 decision 5): it may be left only while every Work
-      Package of the Mission is in one of the states; it holds while the Mission has none. Absent when the step states
-      no such condition.
-    properties:
-      workPackagesIn:
-        type: array
-        items:
-          type: string
-        description: The states, as authored.
-        x-source:
-          path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/StepProgression.java
-          symbol: StepProgression.completesWhen
-    x-source:
-      path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/StepProgression.java
-      symbol: StepProgression.completesWhen
+    $ref: MissionCompletesWhen.yaml
   _links:
     $ref: Links.yaml
 x-source:

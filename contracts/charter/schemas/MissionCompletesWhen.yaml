@@ -1,0 +1,20 @@
+title: MissionCompletesWhen
+description: >-
+  When a step is complete over Work Package states (ADR-0089 decision 5): it may be left only while every Work Package
+  of the Mission is in one of the states; it holds while the Mission has none. Absent when the step states no such
+  condition.
+type: object
+additionalProperties: false
+required: [workPackagesIn]
+properties:
+  workPackagesIn:
+    type: array
+    items:
+      type: string
+    description: The states, as authored.
+    x-source:
+      path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/StepProgression.java
+      symbol: StepProgression.completesWhen
+x-source:
+  path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/StepProgression.java
+  symbol: StepProgression.completesWhen

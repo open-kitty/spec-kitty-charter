@@ -19,6 +19,8 @@ import java.util.Set;
  * @param outputs its expected output artifacts, in stored order, each with the skeleton it names
  * @param heldCandidates the delegation candidates of its substeps that the scope holds and serves, by kind and the
  *     candidate as written: a candidate links its read only when it is one
+ * @param transitions its effective Mission-level transitions (ADR-0050 decisions 8 to 11), as the resolved definition
+ *     gives them; empty for an on-demand step, which has none
  */
 public record StepView(
         String missionTypeId,
@@ -27,7 +29,8 @@ public record StepView(
         Optional<String> prompt,
         Optional<String> guidelines,
         List<OutputView> outputs,
-        Set<HeldArtifact> heldCandidates) {
+        Set<HeldArtifact> heldCandidates,
+        Optional<List<ResolvedDefinition.ResolvedStepTransition>> transitions) {
 
     /**
      * A view, its outputs copied.
@@ -39,14 +42,17 @@ public record StepView(
      * @param guidelines the guidelines text
      * @param outputs the expected outputs
      * @param heldCandidates the held candidates
+     * @param transitions its effective transitions, empty for an on-demand step
      */
     public StepView {
         Objects.requireNonNull(missionTypeId, "missionTypeId");
         Objects.requireNonNull(step, "step");
         Objects.requireNonNull(prompt, "prompt");
         Objects.requireNonNull(guidelines, "guidelines");
+        Objects.requireNonNull(transitions, "transitions");
         outputs = List.copyOf(outputs);
         heldCandidates = Set.copyOf(heldCandidates);
+        transitions = transitions.map(List::copyOf);
     }
 
     /**

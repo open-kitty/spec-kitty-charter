@@ -5,7 +5,6 @@ import ai.speckitty.charter.kernel.domain.PackIdentifier;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -58,8 +57,9 @@ public final class EffectiveMissionTypeReadService {
      *     holding pack is configured no longer or no longer holds the type at the second read
      */
     public Held<MissionTypeView> missionType(String activationId, String missionTypeId) {
-        EffectiveMissionType winner = activations.missionType(activationId, missionTypeId);
-        return new Held<>(MissionTypeReadService.missionTypeOf(holding(activationId, winner)), winner.holder());
+        EffectiveMissionType winner = activations.missionType(activationId, missionTypeId, MissionRead.TYPE);
+        return new Held<>(
+                MissionTypeReadService.missionTypeOf(holding(activationId, winner)), winner.holder(), winner.etag());
     }
 
     /**
@@ -79,22 +79,23 @@ public final class EffectiveMissionTypeReadService {
      *     {@link RefusalCode#ACTION_NOT_FOUND} when no version of the closure holds the step
      */
     public StepRead step(String activationId, String missionTypeId, String stepId) {
-        EffectiveMissionType winner = activations.missionType(activationId, missionTypeId);
+        EffectiveMissionType winner = activations.missionType(activationId, missionTypeId, MissionRead.step(stepId));
         if (winner.type().step(stepId).isPresent()) {
             return new StepRead(
                     MissionTypeReadService.stepOf(
                             holding(activationId, winner), scopeOf(activationId), missionTypeId, stepId),
-                    Optional.empty());
+                    Optional.empty(),
+                    winner.etag());
         }
         EffectiveStepPlace place = activations.stepPlace(activationId, missionTypeId, stepId);
         if (!place.fingerprint().equals(winner.fingerprint())) {
             throw new CharterRefusal(RefusalCode.STALE_INPUT, STALE);
         }
-        MissionTypeHolding placed =
-                holding(activationId, place.pack(), missionTypeId, winner.fingerprint(), winner.held());
+        MissionTypeHolding placed = holding(activationId, place.pack(), missionTypeId, winner);
         return new StepRead(
                 MissionTypeReadService.stepOf(placed, scopeOf(activationId), missionTypeId, stepId),
-                Optional.of(place.pack()));
+                Optional.of(place.pack()),
+                winner.etag());
     }
 
     /**
@@ -109,9 +110,13 @@ public final class EffectiveMissionTypeReadService {
      *     holding pack is configured no longer or no longer holds the type at the second read, then with
      *     {@link RefusalCode#SKELETON_NOT_FOUND} when the name does not decode to a skeleton of the holding pack's type
      */
-    public Fingerprinted<SkeletonView> skeleton(String activationId, String missionTypeId, String name) {
-        MissionTypeHolding holding = holding(activationId, activations.missionType(activationId, missionTypeId));
-        return MissionTypeReadService.skeletonOf(holding, scopeOf(activationId), missionTypeId, name);
+    public Held<SkeletonView> skeleton(String activationId, String missionTypeId, String name) {
+        EffectiveMissionType winner = activations.missionType(activationId, missionTypeId, MissionRead.skeleton(name));
+        return new Held<>(
+                MissionTypeReadService.skeletonOf(
+                        holding(activationId, winner), scopeOf(activationId), missionTypeId, name),
+                winner.holder(),
+                winner.etag());
     }
 
     /**
@@ -119,14 +124,14 @@ public final class EffectiveMissionTypeReadService {
      * skeletons and step files.
      */
     private MissionTypeHolding holding(String activationId, EffectiveMissionType winner) {
-        MissionTypeHolding stored =
-                storedBeside(activationId, winner.holder(), winner.type().localId(), winner.fingerprint());
+        MissionTypeHolding stored = storedBeside(activationId, winner.holder(), winner.type().localId(), winner);
         return new MissionTypeHolding(
                 winner.type(),
                 stored.skeletons(),
                 stored.stepFiles(),
                 winner.fingerprint(),
-                MissionTypeHolding.heldCandidates(winner.type(), winner.held()));
+                MissionTypeHolding.heldCandidates(winner.type(), winner.held()),
+                stored.definition());
     }
 
     /**
@@ -134,18 +139,15 @@ public final class EffectiveMissionTypeReadService {
      * the winner's fingerprint.
      */
     private MissionTypeHolding holding(
-            String activationId,
-            PackIdentifier pack,
-            String missionTypeId,
-            String fingerprint,
-            Set<HeldArtifact> held) {
-        MissionTypeHolding stored = storedBeside(activationId, pack, missionTypeId, fingerprint);
+            String activationId, PackIdentifier pack, String missionTypeId, EffectiveMissionType winner) {
+        MissionTypeHolding stored = storedBeside(activationId, pack, missionTypeId, winner);
         return new MissionTypeHolding(
                 stored.type(),
                 stored.skeletons(),
                 stored.stepFiles(),
-                fingerprint,
-                MissionTypeHolding.heldCandidates(stored.type(), held));
+                winner.fingerprint(),
+                MissionTypeHolding.heldCandidates(stored.type(), winner.held()),
+                stored.definition());
     }
 
     /**
@@ -159,10 +161,11 @@ public final class EffectiveMissionTypeReadService {
      * is no change to read again.
      */
     private MissionTypeHolding storedBeside(
-            String activationId, PackIdentifier pack, String missionTypeId, String fingerprint) {
+            String activationId, PackIdentifier pack, String missionTypeId, EffectiveMissionType winner) {
+        String fingerprint = winner.fingerprint();
         MissionTypeHolding stored;
         try {
-            stored = packs.holding(pack, missionTypeId);
+            stored = packs.holding(pack, missionTypeId, winner.enhancements());
         } catch (CharterRefusal refusal) {
             if (refusal.code() == RefusalCode.PACK_NOT_FOUND || refusal.code() == RefusalCode.MISSION_TYPE_NOT_FOUND) {
                 throw new CharterRefusal(RefusalCode.STALE_INPUT, STALE, refusal);
@@ -201,18 +204,21 @@ public final class EffectiveMissionTypeReadService {
      *
      * @param read the step's view and the verified fingerprint
      * @param place the configured identifier of the pack of the step's place; empty for a step of the winning type
+     * @param etag the tag of the representation (#821), unquoted
      */
-    public record StepRead(Fingerprinted<StepView> read, Optional<PackIdentifier> place) {
+    public record StepRead(Fingerprinted<StepView> read, Optional<PackIdentifier> place, String etag) {
 
         /**
          * Checks the fields.
          *
          * @param read the read
          * @param place the pack of the step's place, if the step is read from it
+         * @param etag the tag
          */
         public StepRead {
             Objects.requireNonNull(read, "read");
             Objects.requireNonNull(place, "place");
+            Objects.requireNonNull(etag, "etag");
         }
     }
 
@@ -221,19 +227,22 @@ public final class EffectiveMissionTypeReadService {
      *
      * @param read the view and the verified fingerprint
      * @param holder the configured identifier of the pack that holds the winner
+     * @param etag the tag of the representation (#821), unquoted
      * @param <T> the type of the view
      */
-    public record Held<T>(Fingerprinted<T> read, PackIdentifier holder) {
+    public record Held<T>(Fingerprinted<T> read, PackIdentifier holder, String etag) {
 
         /**
          * Checks the fields.
          *
          * @param read the read
          * @param holder the holding pack
+         * @param etag the tag
          */
         public Held {
             Objects.requireNonNull(read, "read");
             Objects.requireNonNull(holder, "holder");
+            Objects.requireNonNull(etag, "etag");
         }
     }
 }

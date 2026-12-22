@@ -1,6 +1,7 @@
 package ai.speckitty.charter.missions.infra.activations;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import ai.speckitty.charter.activations.domain.EffectiveTag;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -42,9 +43,9 @@ class ActivationsMissionTypesTest {
     @Test
     void theWinnerIsTheMissionsSlicesOwnWithItsPackAndTheSourceFingerprint() {
         MissionType type = type();
-        when(effective.missionTypeWinner(ID, "software-dev"))
+        when(effective.missionTypeWinner(ID, EffectiveTag.MissionQuery.type("software-dev")))
                 .thenReturn(new EffectiveMissionTypeWinner(
-                        "proj", type, SOURCE, Set.of(new ArtifactRef(ArtifactKind.TACTIC, "tdd"))));
+                        "proj", type, SOURCE, Set.of(new ArtifactRef(ArtifactKind.TACTIC, "tdd")), List.of(), "sha256:t"));
 
         EffectiveMissionType winner = adapter.missionType("a-1", "software-dev");
 
@@ -57,16 +58,16 @@ class ActivationsMissionTypesTest {
 
     @Test
     void anArtifactThatIsNoMissionTypeIsABugAndARefusalPassesUnchanged() {
-        when(effective.missionTypeWinner(ID, "software-dev"))
+        when(effective.missionTypeWinner(ID, EffectiveTag.MissionQuery.type("software-dev")))
                 .thenReturn(new EffectiveMissionTypeWinner(
-                        "proj", new Stub(ArtifactKind.MISSION_TYPE, "software-dev"), SOURCE, Set.of()));
+                        "proj", new Stub(ArtifactKind.MISSION_TYPE, "software-dev"), SOURCE, Set.of(), List.of(), "sha256:t"));
         assertThatThrownBy(() -> adapter.missionType("a-1", "software-dev"))
                 .isInstanceOf(IllegalStateException.class)
                 .as("the fault names the read that lacks its mission type")
                 .hasMessageStartingWith("The read of the mission type software-dev under activation a-1 holds ")
                 .hasMessageEndingWith(", not a mission type.");
         CharterRefusal refused = new CharterRefusal(RefusalCode.ACTIVATION_NOT_FOUND, "no a-1");
-        when(effective.missionTypeWinner(ID, "software-dev")).thenThrow(refused);
+        when(effective.missionTypeWinner(ID, EffectiveTag.MissionQuery.type("software-dev"))).thenThrow(refused);
 
         assertThatThrownBy(() -> adapter.missionType("a-1", "software-dev")).isSameAs(refused);
     }

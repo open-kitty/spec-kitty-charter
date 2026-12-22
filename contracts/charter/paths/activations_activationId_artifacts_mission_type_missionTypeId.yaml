@@ -19,7 +19,17 @@ get:
     their code, and inputs that change while it is read are stale_input. The answer is two reads at one source
     fingerprint, which it carries: the winner under the activation, then what the pack that holds it stores beside it.
     Two fingerprints that differ, or a holding pack that is configured no longer or no longer holds the type at the
-    second read, are stale_input, never a refusal of a pack the request did not name. No ETag.
+    second read, are stale_input, never a refusal of a pack the request did not name. The ETag follows the rule of the effective reads (#821, E17 as amended): it changes with the activation's revision
+    and with any file of a pack of the activation's closure (the type, its skeletons and step files, the lifecycle and
+    guards its definition names and the step enhancements in force), and not with a pack outside it; a matching
+    If-None-Match is a 304 without a body. Every refusal comes before the ETag is compared, so none is a 304.
+
+    The type carries its resolved definition (ADR-0089 decision 11): the work-package lifecycle it references, each
+    transition with every guard entry that applies to it (the lifecycle's own, the type's add_guards, and here the
+    add_lifecycle_guards of the step enhancements in force, in the order of the prompt's fragments), each step's
+    effective transitions, moves and completion, and the definition of every guard named. A reference to another pack
+    resolves through the referring pack's depends_on closure. A reference that no longer resolves when the type is
+    read is a 500 pack_unreadable, and no partial definition is served.
 
     Where this read differs from the pack-scoped read of the same type (getPackMissionType): here the type is the
     layer-merge winner; its steps, skeletons and step files come from the pack that holds the winner; and its step
@@ -31,6 +41,7 @@ get:
   parameters:
     - $ref: ../parameters/ActivationId.yaml
     - $ref: ../parameters/MissionTypeId.yaml
+    - $ref: ../parameters/IfNoneMatch.yaml
   responses:
     '200':
       description: The mission type that wins the layer merge, in the Artifact envelope.
@@ -41,6 +52,8 @@ get:
           $ref: ../headers/CharterWorktree.yaml
         Charter-Source-Fingerprint:
           $ref: ../headers/CharterSourceFingerprint.yaml
+        ETag:
+          $ref: ../headers/EffectiveETag.yaml
       content:
         application/json:
           schema:
@@ -48,6 +61,8 @@ get:
           examples:
             research:
               $ref: ../examples/Artifact.activation-mission-type.yaml
+    '304':
+      $ref: ../responses/NotModified.yaml
     '400':
       $ref: ../../_shared/responses/Problem.yaml
     '401':

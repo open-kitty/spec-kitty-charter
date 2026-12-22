@@ -1,6 +1,7 @@
 package ai.speckitty.charter.missions.infra.api;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import ai.speckitty.charter.missions.application.EnhancementInForce;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -59,7 +60,8 @@ class MissionTypeControllerTest {
                     new MissionTypeController(
                             new MissionTypeReadService(new PackMissionTypes() {
                                 @Override
-                                public MissionTypeHolding holding(PackIdentifier pack, String type) {
+                                public MissionTypeHolding holding(
+                                        PackIdentifier pack, String type, List<EnhancementInForce> enhancements) {
                                     throw new AssertionError("a pack-scoped read asks for the revised holding");
                                 }
 

@@ -2,6 +2,7 @@ package ai.speckitty.charter.activations.application;
 
 import ai.speckitty.charter.activations.domain.ArtifactRef;
 import ai.speckitty.charter.kernel.domain.CharterArtifact;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
@@ -16,9 +17,17 @@ import java.util.Set;
  * @param sourceFingerprint the source fingerprint of the read
  * @param held every artifact of a listed kind the closure holds, as the layer merge keeps it: what a substep's
  *     delegation candidate is linked to under the activation
+ * @param enhancements the step enhancements in force that add lifecycle guards to the type's steps, in the order of the
+ *     prompt's fragments (ADR-0089 decision 11)
+ * @param etag the tag of the representation the read asked for (#821), unquoted
  */
 public record EffectiveMissionTypeWinner(
-        String packId, CharterArtifact missionType, String sourceFingerprint, Set<ArtifactRef> held) {
+        String packId,
+        CharterArtifact missionType,
+        String sourceFingerprint,
+        Set<ArtifactRef> held,
+        List<EffectiveLifecycleEnhancement> enhancements,
+        String etag) {
 
     /**
      * Checks and copies the fields.
@@ -27,11 +36,15 @@ public record EffectiveMissionTypeWinner(
      * @param missionType the winning type
      * @param sourceFingerprint the source fingerprint
      * @param held the held artifacts
+     * @param enhancements the enhancements in force that add lifecycle guards
+     * @param etag the representation's tag
      */
     public EffectiveMissionTypeWinner {
         Objects.requireNonNull(packId, "packId");
         Objects.requireNonNull(missionType, "missionType");
         Objects.requireNonNull(sourceFingerprint, "sourceFingerprint");
         held = Set.copyOf(Objects.requireNonNull(held, "held"));
+        enhancements = List.copyOf(enhancements);
+        Objects.requireNonNull(etag, "etag");
     }
 }

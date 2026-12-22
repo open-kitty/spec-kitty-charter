@@ -22,11 +22,13 @@ import java.util.Optional;
  * Mission-level transitions, and the definitions of the guards named. Charter supplies it and evaluates nothing
  * (ADR-0050 decision 2).
  *
+ * @param pack the name of the pack that holds the mission type
  * @param lifecycle the work-package lifecycle, resolved; empty when the type has none
  * @param stepTransitions each step of {@code steps}'s effective transitions, by step id, in step order
  * @param guards every guard the definition names, in the order of first mention
  */
 public record ResolvedDefinition(
+        String pack,
         Optional<ResolvedLifecycle> lifecycle,
         Map<String, List<ResolvedStepTransition>> stepTransitions,
         List<ResolvedGuard> guards) {
@@ -34,11 +36,13 @@ public record ResolvedDefinition(
     /**
      * Checks the parts and copies the collections, keeping their order.
      *
+     * @param pack the type's pack
      * @param lifecycle the lifecycle
      * @param stepTransitions the step transitions
      * @param guards the guards
      */
     public ResolvedDefinition {
+        Objects.requireNonNull(pack, "pack");
         Objects.requireNonNull(lifecycle, "lifecycle");
         Map<String, List<ResolvedStepTransition>> copy = new LinkedHashMap<>();
         stepTransitions.forEach((step, list) -> copy.put(step, List.copyOf(list)));
@@ -307,6 +311,7 @@ public record ResolvedDefinition(
                     transitions(held.getKey(), held.getValue(), additions, guards, named));
         });
         return new ResolvedDefinition(
+                typePack,
                 resolved, stepTransitions(type, typePack, guards, named), List.copyOf(named.values()));
     }
 

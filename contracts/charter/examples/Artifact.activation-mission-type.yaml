@@ -68,40 +68,71 @@ value:
       - prefix: QR
         term: term:spec-kitty-core/quality-requirement
         coverage: gated
+    guards: []
     steps:
       - id: scoping
         title: Research Scoping
         onDemand: false
+        transitions:
+          - to: methodology
+            event: next
+            guards: []
+            implicit: true
         _links:
           self:
             href: /api/v1/activations/a-1/artifacts/mission_type/research/steps/scoping
       - id: methodology
         title: Methodology Design
         onDemand: false
+        transitions:
+          - to: gathering
+            event: next
+            guards: []
+            implicit: true
         _links:
           self:
             href: /api/v1/activations/a-1/artifacts/mission_type/research/steps/methodology
       - id: gathering
         title: Source Gathering
         onDemand: false
+        transitions:
+          - to: synthesis
+            event: next
+            guards: []
+            implicit: true
         _links:
           self:
             href: /api/v1/activations/a-1/artifacts/mission_type/research/steps/gathering
       - id: synthesis
         title: Findings Synthesis
         onDemand: false
+        transitions:
+          - to: output
+            event: next
+            guards: []
+            implicit: true
         _links:
           self:
             href: /api/v1/activations/a-1/artifacts/mission_type/research/steps/synthesis
       - id: output
         title: Publication Output
         onDemand: false
+        transitions:
+          - to: accept
+            event: next
+            guards: []
+            implicit: true
         _links:
           self:
             href: /api/v1/activations/a-1/artifacts/mission_type/research/steps/output
       - id: accept
         title: Acceptance
         onDemand: false
+        transitions:
+          - to: end
+            event: next
+            guards: []
+            implicit: true
         _links:
           self:
             href: /api/v1/activations/a-1/artifacts/mission_type/research/steps/accept

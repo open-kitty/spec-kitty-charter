@@ -43,7 +43,8 @@ class MissionTypeReadServiceTest {
 
     private final MissionTypeReadService reads = new MissionTypeReadService(new PackMissionTypes() {
         @Override
-        public MissionTypeHolding holding(PackIdentifier pack, String type) {
+        public MissionTypeHolding holding(
+                PackIdentifier pack, String type, List<EnhancementInForce> enhancements) {
             throw new AssertionError("a pack-scoped read asks for the revised holding, in one verified read");
         }
 
