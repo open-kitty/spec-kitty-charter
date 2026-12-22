@@ -5,17 +5,17 @@ summary: >-
 value:
   role: implementer
   environment:
-  - facet: built-in::activity
+  - facet: baseline::activity
     values: [implementation]
     origin: request
     classification: supplement
-  - facet: built-in::language
+  - facet: baseline::language
     values: [java]
     origin: request
     classification: supplement
   candidates:
   - id: java-jenny
-    pack: built-in
+    pack: baseline
     fit: primary
     applicability:
       outcome: applicable
@@ -26,15 +26,15 @@ value:
         href: /api/v1/activations/a-1/artifacts/agent_profile/java-jenny
   considered:
   - id: implementer-ivan
-    pack: built-in
+    pack: baseline
     outcome: applicable
     selection: outranked
   - id: java-jenny
-    pack: built-in
+    pack: baseline
     outcome: applicable
     selection: picked
   - id: python-pedro
-    pack: built-in
+    pack: baseline
     outcome: inapplicable
     selection: inapplicable
   tie: false

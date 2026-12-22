@@ -1,7 +1,7 @@
 # The foundation packs register as ordinary packs (Mission built-in-pack-registers-ordinarily-01MACS5A, ADR-0094; #773).
 # A pack is a pack: the level a pack declares decides no registration, write, removal or read. The foundation packs are
-# ordinary packs that are published and recommended for initial provisioning; Charter's example pack `built-in` (it
-# declares pack_level built-in) stands in for Open Packs' `foundation` pack here, and `org-base`, which depends on it,
+# ordinary packs that are published and recommended for initial provisioning; Charter's example pack `baseline` (it
+# declares no pack_level label) stands in for Open Packs' `foundation` pack here, and `org-base`, which depends on it,
 # for a pack built on it (ADR-0070). Both are registered through the filesystem source, the same whole-pack registration
 # an archive upload runs.
 #

@@ -1,8 +1,8 @@
 summary: >-
   Four enhancements in force fill spdd:reasons-block of software-dev/plan, in the order of ADR-0066 decision 5 as
   DC-11 amends it: the enhancing pack's closure order first, dependencies before the packs that build on them and then
-  the configured id, then the enhancement id. aa-spdd and zz-org-arch both depend on built-in and neither on the
-  other, and team builds on both. So the built-in fragment leads although its enhancement id sorts last; aa-spdd
+  the configured id, then the enhancement id. aa-spdd and zz-org-arch both depend on baseline and neither on the
+  other, and team builds on both. So the baseline fragment leads although its enhancement id sorts last; aa-spdd
   precedes zz-org-arch by configured id although its pack name sorts after; and the team fragment closes the list
   although its id sorts first.
 value:
@@ -12,12 +12,12 @@ value:
   missionType: software-dev
   action: plan
   prompt: "# Plan\n\nWrite the plan.\n\n<!-- spdd:reasons-block:start -->\n<!-- spdd:reasons-block:end -->\n"
-  promptPackId: built-in
+  promptPackId: baseline
   slots:
   - slot: spdd:reasons-block
     fragments:
-    - packId: built-in
-      packName: built-in
+    - packId: baseline
+      packName: baseline
       enhancement: zz-base-note
       text: "Name the constraint each decision answers.\n"
     - packId: aa-spdd

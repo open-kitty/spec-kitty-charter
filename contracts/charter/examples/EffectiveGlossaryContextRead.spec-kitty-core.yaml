@@ -1,6 +1,6 @@
 summary: >-
   The glossary context spec-kitty-core under an activation that selects it, as the project pack's copy declares it:
-  the project copy overrides the built-in one whole, so it holds mission and not lane. self is this request, artifact
+  the project copy replaces baseline's whole by its replacement entry, so it holds mission and not lane. self is this request, artifact
   the pack-scoped read of the winner's pack, collection the activation's contexts, term the templated read of one of
   its terms under the activation, and up the activation.
 value:
@@ -31,7 +31,7 @@ value:
         avoid:
           - epic
         seeAlso:
-          - built-in::term:qa/flaky-test
+          - baseline::term:qa/flaky-test
   _links:
     self:
       href: /api/v1/activations/a-1/artifacts/glossary/spec-kitty-core

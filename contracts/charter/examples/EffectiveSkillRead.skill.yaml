@@ -1,6 +1,6 @@
 summary: >-
   The prompt skill review-checklist under an activation that does not select it: it is answered with state inactive
-  and reason not_selected, the facts of the built-in copy that won the layer merge, and the skill with its body
+  and reason not_selected, the facts of baseline's copy, the one in force, and the skill with its body
   verbatim. self is this request, artifact the pack-scoped read of the winner's pack, collection the activation's
   skills and up the activation.
 value:
@@ -9,7 +9,7 @@ value:
   governanceFingerprint: sha256:9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d
   kind: skill
   artifactId: review-checklist
-  packId: built-in
+  packId: baseline
   state: inactive
   required: false
   policy: open
@@ -48,7 +48,7 @@ value:
     self:
       href: /api/v1/activations/a-1/artifacts/skill/review-checklist
     artifact:
-      href: /api/v1/packs/built-in/artifacts/skill/review-checklist
+      href: /api/v1/packs/baseline/artifacts/skill/review-checklist
     collection:
       href: /api/v1/activations/a-1/artifacts/skill
     up:

@@ -1,8 +1,8 @@
 summary: >-
   The terms in force under an activation whose closure holds two glossary contexts in force: the project pack's copy
-  of spec-kitty-core, which replaced the built-in copy whole, and the built-in qa. They are ordered by context id, then
-  term id; the deprecated term is listed with its status. Each term links its read and its context's under the
-  activation.
+  of spec-kitty-core, which replaces the baseline copy whole by its replacement entry, and the baseline qa. They are
+  ordered by context id, then term id; the deprecated term is listed with its status. Each term links its read and
+  its context's under the activation.
 value:
   activationId: a-1
   revision: sha256:3f1b2c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f809

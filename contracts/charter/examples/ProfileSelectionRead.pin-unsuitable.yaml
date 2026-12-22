@@ -6,28 +6,28 @@ summary: >-
 value:
   role: implementer
   environment:
-  - facet: built-in::activity
+  - facet: baseline::activity
     values: [analysis]
     origin: request
     classification: supplement
-  - facet: built-in::language
+  - facet: baseline::language
     values: [java]
     origin: request
     classification: supplement
   candidates: []
   considered:
   - id: java-jenny
-    pack: built-in
+    pack: baseline
     outcome: inapplicable
     selection: inapplicable
   tie: false
   pin:
     id: java-jenny
-    pack: built-in
+    pack: baseline
     applicability:
       outcome: inapplicable
       failed:
-      - facet: built-in::activity
+      - facet: baseline::activity
         expected:
           mode: none_of
           values: [analysis]
