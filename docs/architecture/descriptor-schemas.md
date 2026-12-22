@@ -2,7 +2,7 @@
 title: Descriptor schemas
 description: PlantUML views of the charter descriptor kinds, their fields, enums and CRG edges, with the pack JSON Schemas as the structural authority.
 doc_status: draft
-updated: 2026-11-14T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 type: Architecture
 kind: Reference
 related:
@@ -56,7 +56,7 @@ Known core-derived details: the field lists of the project charter configuration
 the node and relation enums on the governance diagram, and of the directive, tactic, paradigm,
 styleguide and toolguide on the charter kinds diagram, are read from core's models and are not
 cross-checked field by field against the service schemas. Check the schema before relying on one.
-Whether `pack_level` becomes required is still open (ADR-0048 open question 7).
+`pack_level` is an optional display label that decides nothing ([ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/)); the diagrams draw it so.
 
 ## Pack write model
 
@@ -196,8 +196,9 @@ pinned built-in ones are refused until `spec-kitty-open-packs` adopts these.
 
 **`pack-descriptor`** (`pack.yaml`). The fields are unchanged. The schema is closed now: a key it
 does not declare, a retired one such as `accompanies_doctrine_pack` included, makes `pack.yaml`
-unreadable. Its description says that `pack_level` is optional and `pack_version` is required at
-every level.
+unreadable. Its description says that `pack_level` is optional and `pack_version` is required.
+*Amended 2026-12-22 (ADR-0095):* `schema_version: "2.0"` is required, `overrides` takes three entry forms and
+`pack_level` is a free-text label.
 
 **`preset`** (`presets/<id>.yaml`):
 

@@ -3,7 +3,7 @@ okf_version: "0.2"
 title: Context
 description: Why the charter is being extracted into a Java service, the vocabulary it uses, and the systems it sits between.
 doc_status: active
-updated: 2026-10-14T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 type: Context
 kind: Hub
 audience:
@@ -24,7 +24,7 @@ before the architecture.
   centrally governed, harness-independent agent behavior each project composes to its needs.
 - [Problem](/context/problem/) — why the charter leaves the CLI, and why it becomes Java.
 - [Domain](/context/domain/) — the charter vocabulary: Charter Pack, activation preset,
-  active charter, pack level, CRG and the rest.
+  active charter, packs and their dependencies, CRG and the rest.
 - [Conceptual model](/context/conceptual-model/) — what packs, the charter and its levers,
   mission types, profiles and values mean, before any field or endpoint.
 - [System context](/context/system-context/) — the systems around the charter: the core CLI

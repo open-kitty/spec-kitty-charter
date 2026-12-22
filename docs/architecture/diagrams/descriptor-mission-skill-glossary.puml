@@ -94,7 +94,7 @@ note bottom of Term
   Dropped (d5): confidence, introduced_in_mission, provenance.
   surface becomes name; synonyms_to_avoid becomes avoid;
   banned_synonyms folds into avoid.
-  A context overrides whole across levels (ADR-0076 d1).
+  A context is replaced whole by an explicit replacement (ADR-0076 d1, ADR-0095).
   Retired: glossary_packs/*.glossary-pack.yaml, refused by name.
 end note
 note right of PackSkill

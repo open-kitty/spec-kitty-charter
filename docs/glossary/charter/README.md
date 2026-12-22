@@ -107,7 +107,7 @@ A `src/charter/<facade>.py` module that re-exports (or thinly wraps) a charter s
 
 ## Charter offering
 
-Everything a project could adopt: the buffet. It is made of Charter Packs, mostly a foundation to build on rather than a set of rules, where a derived pack builds on a broader one (org on built-in) and customizes it. The offer side of the charter; the choice side is the Active charter. The service may hold several versions of a pack side by side (intended, ADR-0085 decision 2; the service as built holds one).
+Everything a project could adopt: the buffet. It is made of Charter Packs, mostly a foundation to build on rather than a set of rules, where a derived pack builds on a broader one (an organization's pack on a foundation pack) and customizes it. The offer side of the charter; the choice side is the Active charter. The service may hold several versions of a pack side by side (intended, ADR-0085 decision 2; the service as built holds one).
 
 **Meta:**
 
@@ -117,7 +117,7 @@ Everything a project could adopt: the buffet. It is made of Charter Packs, mostl
 
 ## Charter Pack
 
-A distributable bundle of charter components (artifacts and their CRG edges) together with optional activation presets shipped as `presets/<name>.yaml`. An org pack may also enforce activations through a governing preset, whose must-have items are the required floor of its projects, and lock artifacts through `policy.yaml`; `org-charter.yaml` and its `required_<kind>` lists are retired in the service (#431). A pack has two identities. Its configured pack id is the `charter_pack_id` it is configured under (`built-in`, an org pack's configured name, or `project`); org packs are configured under `charter_packs.org.packs` in `.kittify/config.yaml`. Its descriptor declares a pack id (a ULID) and a pack name (an identifier that qualifies cross-pack references). Pack ids and pack names are unique without exception. Every pack now declares its level in `pack.yaml` via the `pack_level` field — one of `built-in`, `org` or `project` (ADR 2026-10-11-2). The level names have one authority, `kernel.pack_tiers`; the tier token and the provenance/layer value now share a single spelling, `built-in` (the former no-hyphen `builtin` provenance spelling is folded away). Loading refuses a pack whose declared level disagrees with where it is configured (`PACK_LEVEL_MISMATCH`), and a `pack.yaml` missing the field (`PACK_LEVEL_MISSING`); for one release an org pack without a `pack.yaml` loads with a deprecation warning before that refusal takes effect. Validated with `spec-kitty charter pack validate`, listed with `spec-kitty charter pack list`. ADR-0048 composes packs through `depends_on`, and this part is built: the resolver orders the compose and the reads refuse a broken one. Still decided and not yet built: the named-packs split that makes `built-in` a distribution pack over the foundation, specialist, topical and stack packs.
+A distributable bundle of charter components (artifacts and their CRG edges) together with optional activation presets shipped as `presets/<name>.yaml`. Any pack may enforce activations through a governing preset, whose must-have items are the required floor of the closures that hold it, and lock artifacts through `policy.yaml`; `org-charter.yaml` and its `required_<kind>` lists are retired in the service (#431). A pack is a pack (ADR-0095): no pack has a level that decides composition, precedence, placement, registration, access or integrity. A pack has two identities. Its configured pack id is the identifier it is configured under, its directory's name. Its descriptor declares a pack id (a ULID) and a pack name (an identifier that qualifies cross-pack references). Pack ids and pack names are unique without exception. Its `pack.yaml` declares `schema_version: "2.0"` and may declare `pack_level`, a free-text display label that nothing reads. ADR-0048 composes packs through `depends_on`: the resolver orders the compose and the reads refuse a broken one.
 
 {#charter-mediated-selection}
 
@@ -155,7 +155,7 @@ The packs a pack's preset items are judged against: the pack and every pack it r
 
 ## Compose
 
-The closure rooted at one level's configured packs, including dependencies at levels nearer built-in. Today every configured pack is a root; roots from the activation set come with #360. It is ordered dependencies first, each level contiguous in merge order. A pack id and a pack name are each unique across it without exception, and an artifact id is unique within a level except where an `overrides` edge settles it (ADR-0048 decisions 8 and 10, ADR-0053 decision 6).
+The closure of `depends_on` and `parent_pack` rooted at a set of configured packs, with all their dependencies. Every configured pack is a root of the offering's compose; an activation's roots are its `packs` (#360). It is ordered dependencies first, ties by configured id; no level orders it. A pack id and a pack name are each unique across it without exception, and an artifact id is unique unless explicitly replaced: the holder that builds on every other holder wins by a replacement entry, and unordered holders are a contest refused unless settled (ADR-0048 decisions 8 and 10, ADR-0053 decision 6, as ADR-0095 supersedes them).
 
 **Meta:**
 
@@ -205,7 +205,7 @@ A pack the catalog offers and the service may hold, whether or not a project con
 
 ## Configured pack
 
-A pack named in the configuration, built-in, an org pack under `charter_packs.org.packs`, or the project layer. Every configured pack is a root of the compose today. Compare Available pack and Activated pack.
+A pack the service is configured with: a directory under its configuration root's `packs/`. Every configured pack is a root of the offering's compose. Compare Available pack and Activated pack.
 
 **Meta:**
 
@@ -215,7 +215,7 @@ A pack named in the configuration, built-in, an org pack under `charter_packs.or
 
 ## Configured pack id
 
-The identifier a pack is configured under: `built-in`, an org pack's configured name, or `project` (the `charter_pack_id`). It is `OfferingPack.packId` on the wire and the `packId` path parameter. It is a kebab slug of at most 63 characters (ADR-0075 decision 2): the service holds it as `PackIdentifier`, and refuses a stored pack directory whose name is not one with `pack_id_invalid` (#583). Not the descriptor's pack id, which is a ULID and is `OfferingPack.descriptorPackId`.
+The identifier a pack is configured under: its directory's name in the configuration root. It is `OfferingPack.packId` on the wire and the `packId` path parameter. It is a kebab slug of at most 63 characters (ADR-0075 decision 2): the service holds it as `PackIdentifier`, and refuses a stored pack directory whose name is not one with `pack_id_invalid` (#583). Not the descriptor's pack id, which is a ULID and is `OfferingPack.descriptorPackId`.
 
 **Meta:**
 
@@ -255,7 +255,7 @@ Retired as a relation (ADR-0077): a runtime handoff is a substep's `delegates_to
 
 ## Derived pack
 
-A Charter Pack that builds on a broader one (an org pack on built-in) and customizes it for its context. It may add artifacts, change existing ones within their integrity level, suggest a selection through presets, remove artifacts, lock or remove roles, pin the profile for a role and declare a fallback profile.
+A Charter Pack that builds on a broader one (an organization's pack on a foundation pack) and customizes it for its context. It may add artifacts, replace existing ones by an explicit replacement entry within their integrity level, suggest a selection through presets, remove artifacts, lock or remove roles, pin the profile for a role and declare a fallback profile.
 
 **Meta:**
 
@@ -271,11 +271,11 @@ A constraint-oriented governance rule that applies across flows or phases. Direc
 
 ## Distribution pack
 
-A pack that holds no artifacts of its own and aggregates the packs it depends on. `built-in` becomes one, over a slimmed foundation pack (ADR-0048). It is derived, never declared: for a sibling contest, the pack that depends on every contestant by `depends_on` or `parent_pack`, is not one of them, and that no pack of the contest's level depends on. Only its overrides edge settles the contest (#358).
+Retired by ADR-0095; see Settlement entry. It was a pack that holds no artifacts of its own and aggregates the packs it depends on, and, for a sibling contest at one level, the derived pack whose `overrides` entry alone could settle it. No pack is derived as a settler any more: a settlement counts when its pack builds on every contestant and holds no copy. Open Packs' aggregator, `built-in`, is an ordinary pack.
 
 **Meta:**
 
-- **status:** `canonical`
+- **status:** `deprecated`
 
 {#charter-domain}
 
@@ -303,7 +303,7 @@ Procedure `example-mapping-workshop`. Turns a behavior request into concrete rul
 
 ## Foundation pack
 
-The slimmed base pack the other packs build on: the cross-cutting directives, paradigms, glossary, base templates and assets, the shipped mission types, and the base agent profiles. `built-in` aggregates it (ADR-0048). The foundation packs, `built-in` and the packs it depends on, are ordinary packs that Open Packs publishes and recommends for initial provisioning; they are registered, written and read as any pack (ADR-0094).
+The slimmed base pack the other packs build on: the cross-cutting directives, paradigms, glossary, base templates and assets, the shipped mission types, and the base agent profiles. Open Packs' aggregator, today named `built-in`, depends on it (ADR-0048). The foundation packs, the aggregator and the packs it depends on, are ordinary packs that Open Packs publishes and recommends for initial provisioning; they are registered, written and read as any pack (ADR-0094) and compose as any pack (ADR-0095).
 
 **Meta:**
 
@@ -533,7 +533,7 @@ A playbook: a bounded, step-by-step way to handle one situation, with entry and 
 
 ## Held step
 
-A step `action:M/s` that a pack of the closure holds: some pack defines `mission_type:M` and declares the action, and a layer override of the step counts. One predicate decides which steps the write cascade follows, which ids `action_not_found` refuses and where the effective action context starts (rules W20 and E16, DIV-243). A step is a node of the effective graph, never an artifact in force.
+A step `action:M/s` that a pack of the closure holds: some pack defines `mission_type:M` and declares the action, and a replacement of the step counts. One predicate decides which steps the write cascade follows, which ids `action_not_found` refuses and where the effective action context starts (rules W20 and E16, DIV-243). A step is a node of the effective graph, never an artifact in force.
 
 **Meta:**
 
@@ -553,7 +553,7 @@ A node of the graph named by `{kind, id}` where it may be a step (kind `action`,
 
 ## Layer override
 
-The record that one version of an artifact, from a pack at a higher level (built-in, org, project), won over another version of the same artifact from a lower one, so the merged closure reads the winner whole. The effective graph lists one record per losing version of a node of the graph in `layerOverrides`. Not the Overrides edge, which settles a sibling conflict, nor Overlay Override, a CRG relation.
+The record that an explicit replacement entry replaced one version of an artifact whole, so the merged closure reads the version in force, the holder's that builds on every other holder, and nothing of the replaced one (ADR-0059 decision 3, ADR-0095). It names the artifact, the version in force and the replaced version, each by its pack; it carries no level. The effective graph lists one record per replaced version of a node of the graph in `layerOverrides`; a copy a settlement displaced has none. The name is kept (DC-10): "layer" in it names no level. Not the Overrides edge, nor Overlay Override, a CRG relation.
 
 **Meta:**
 
@@ -643,7 +643,7 @@ An artifact the activation's closure holds and does not put in force, which an a
 
 ## Overrides edge
 
-An `overrides: [{artifact, member}]` entry on a pack descriptor that settles a sibling conflict on `artifact` by naming `member`, the descriptor pack id of a contesting pack (ADR-0053 decision 5). Until #358 any pack of the compose may declare it. Settling puts the named member's version in force (#357).
+An entry of a pack descriptor's `overrides` list, in one of three forms, each naming the other pack by its descriptor pack id and the `version` of it the entry was authored against (ADR-0095): a replacement `{artifact, replaces, version}`, whose pack's own copy wholly replaces the copy of a pack it builds on; a preset replacement `{preset, replaces, version}`, the same for a preset's selection; and a settlement `{artifact, member, version}`, which contestant's copy is in force in a contest, counted only when its pack builds on every contestant and holds no copy. Not the graph's `overrides` relation between two different ids (Overlay Override).
 
 **Meta:**
 
@@ -817,7 +817,7 @@ A directional Three-layer CRG relation pointing at content that is relevant but 
 
 ## Specialist pack
 
-A pack that builds on the packs below it and only adds artifacts and graph edges. Two sibling packs that change the same artifact are refused unless the distribution pack settles it (ADR-0048).
+A pack that builds on the packs below it and only adds artifacts and graph edges. Two packs that change the same artifact and do not build on each other are refused unless a pack that builds on both settles it (ADR-0048, ADR-0095).
 
 **Meta:**
 
@@ -977,7 +977,7 @@ Retired (ADR-0077): "template" names only the template artifact kind. `template_
 
 ## Sibling conflict
 
-Two packs at the same level that both change, or both define, the same artifact id, of any kind; a definer and an enhancer do not conflict. It is refused as `pack_sibling_conflict` unless the contest's distribution pack (see Distribution pack) settles it with an overrides edge naming a contesting member (ADR-0048 decision 9, ADR-0053 decision 5, #358); an edge naming a contestant from any other pack, or from two distribution packs, is refused. Across levels the same id is a legitimate layer override, not a conflict.
+A contest: packs that hold, or change, one artifact id, none of which builds on all the others; a definer and an enhancer do not contest, and neither do two enhancers. It is refused as `pack_sibling_conflict` unless a settlement entry from a pack that builds on every contestant and holds no copy settles it; of two such settlers the one that builds on the other decides, and unordered settlers pass only when they name the same member (ADR-0095). The same code refuses a bare redefinition, a holder that builds on another holder of the id without a replacement entry naming it. A preset id held by two unordered packs is refused, and no entry settles it.
 
 **Meta:**
 

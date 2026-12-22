@@ -2,7 +2,7 @@
 title: Charter domain vocabulary
 description: The charter vocabulary the service uses, taken from the core glossary and core ADRs 2026-10-06-2 and 2026-10-11-2.
 doc_status: active
-updated: 2026-11-14T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 type: Context
 kind: Glossary
 tags: [glossary]
@@ -60,22 +60,20 @@ The charter has two sides, matching core's package split `src/charter/offering/`
 "Active" still describes one artifact's state ("an active directive"); **active charter**
 names the project's activated set as a whole.
 
-## Packs and levels
+## Packs
 
 | Term | Meaning |
 |---|---|
-| **Pack level** | [Glossary](/glossary/governance/#pack-level). Implementations check every level; core today refuses only org packs at load (see [Resolution model](/architecture/resolution-model/)). |
-| **Built-in pack** | The pack that ships with Spec Kitty. Its source of truth is `spec-kitty-open-packs`; core re-vendors a **pinned, checksummed** open-packs ref into its own `packs/built-in` at release — the committed tree stays, guarded by a pin + drift gate rather than materialized at build (core ADR [`2026-08-16-2`](https://github.com/open-kitty/spec-kitty/blob/main/docs/adr/3.x/2026-08-16-2-open-packs-is-source-of-truth-for-built-in-doctrine.md) Option B, amended by core #6045). The content is now seeded upstream (open-packs #32); the re-vendor pipeline (core #3504) is in progress. |
-| **Org pack** | A pack listed under `charter_packs.org.packs` in `.kittify/config.yaml`. It carries a single `drg/fragment.yaml`, and enforces what its projects must keep with a governing preset and `policy.yaml` ([Enforce presets on an organization's projects](/guides/enforce-org-presets/)). Core's org packs also carry `org-charter.yaml`, which the service retired (#431). |
-| **Project pack** (core glossary: *Project layer*) | The project's own charter components under `.kittify/charter-packs/`, `pack_level: project`. It ships no presets. |
-| **`parent_pack`** | A pack's declared parent. A pack with no parent is a *root pack*, which is why the level is not called "root". |
+| **Pack** | A pack is a pack ([ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/)): no pack has a level that decides composition, precedence, placement, registration, access or integrity. Precedence follows dependency: the pack that builds on another holder of an id wins, by an explicit replacement entry. |
+| **`pack_level`** | An optional free-text label a pack may declare in `pack.yaml`, for display, like its description. Nothing reads it; `built-in`, `org` and `project` carry no meaning. Core still has tiers and checks the label; that is core's to retire. |
+| **Foundation packs** | The packs `spec-kitty-open-packs` publishes and recommends for initial provisioning. They are ordinary packs. Core re-vendors a **pinned, checksummed** open-packs ref into its own `packs/built-in` at release (core ADR [`2026-08-16-2`](https://github.com/open-kitty/spec-kitty/blob/main/docs/adr/3.x/2026-08-16-2-open-packs-is-source-of-truth-for-built-in-doctrine.md) Option B, amended by core #6045). |
+| **An organization's pack** | A pack an organization ships to its projects, which enforces what they must keep with a governing preset and `policy.yaml` ([Enforce presets on an organization's projects](/guides/enforce-org-presets/)). In core it is listed under `charter_packs.org.packs` and also carries `org-charter.yaml`, which the service retired (#431). |
+| **Project pack** (core glossary: *Project layer*) | The project's own charter components, under `.kittify/charter-packs/` in core. |
+| **`parent_pack`** | A pack's declared parent. A pack with no parent is a *root pack*. A pack builds on its parent as on a dependency. |
 
-A pack has a *level*; the merged graph has *layers*, one per level. Do not say "tier" for
-either.
-
-Implementations must read the configured inputs explicitly. They never infer a pack's level,
-or the internal pack (core's in-house org pack, `packs/internal/`, never shipped to
-consumers), from directory presence (core ADR [`2026-10-03-1`](https://github.com/open-kitty/spec-kitty/blob/main/docs/adr/4.x/2026-10-03-1-charter-read-write-service-strangler.md) (the staged Java service strangler), "Cross-language
+Implementations must read the configured inputs explicitly. They never infer anything about a pack, or the internal
+pack (core's in-house pack, `packs/internal/`, never shipped to consumers), from directory presence (core ADR
+[`2026-10-03-1`](https://github.com/open-kitty/spec-kitty/blob/main/docs/adr/4.x/2026-10-03-1-charter-read-write-service-strangler.md) (the staged Java service strangler), "Cross-language
 contract").
 
 ## Artifacts and the graph
@@ -88,17 +86,15 @@ contract").
 | **`enhances` / `overrides`** | `enhances` merges fields and keeps the step sequence and step inputs and outputs; `overrides` replaces in full, an artifact of the same kind. Silently dropping steps is refused. |
 | **Removal / deactivation** | Removal is pack-wide, by a derived pack; deactivation is one project's choice ([ADR-0030](/adr/0030-removal-is-distinct-from-deactivation/)). |
 | **Cascade** | Activating an artifact follows its CRG `requires` and `suggests` edges to the artifacts it needs. Deactivation skips artifacts another active artifact still references. |
-| **Layer merge** | Built-in, org and project layers merge into one active graph under the semantics of core ADR [`2026-05-16-1`](https://github.com/open-kitty/spec-kitty/blob/main/docs/adr/3.x/2026-05-16-1-doctrine-layer-merge-semantics.md) (layer merge semantics). |
+| **Merge** | The packs of a closure merge into one active graph by dependency: the holder that builds on every other holder of an id wins whole ([Composition and activation rules](/architecture/composition-and-activation-rules/), C14 to C21). Core merges its built-in, org and project layers under core ADR [`2026-05-16-1`](https://github.com/open-kitty/spec-kitty/blob/main/docs/adr/3.x/2026-05-16-1-doctrine-layer-merge-semantics.md); the service has no layers. |
 
-## Pack findings and levels
+## Pack findings
 
 | Term | Meaning |
 |---|---|
 | **Pack finding** | One judgement on a pack file, with a code, a severity (blocking or warning), the file, the place in it and a detail. A blocking finding on a load-path file becomes a refusal; a warning becomes a diagnostic. |
-| **Declared level** | The `pack_level` a pack states in its own `pack.yaml`. It is optional; a pack that states none gets the diagnostic `pack_level_missing`. |
-| **Configured level** | The level the operator's configuration places a pack at: built-in, `charter_packs.org.packs`, or the project layer. A declared level that differs from it refuses the pack with `pack_level_mismatch`. |
 
-## Node kinds in an org fragment
+## Node kinds in a graph fragment
 
 One name per concept, with no aliases. A fragment node names its kind with the plural of an
 artifact kind (`mission_types` and `anti_patterns` included), or with `actions`.

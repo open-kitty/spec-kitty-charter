@@ -2,7 +2,7 @@
 title: Charter descriptor files
 description: Every charter descriptor file — pack, manifest, graph fragment, pack document, preset and each artifact kind — with its purpose, key fields, file naming, location and CRG links.
 doc_status: draft
-updated: 2026-12-13T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 type: Architecture
 kind: Reference
 related:
@@ -44,17 +44,19 @@ nest are drawn in the pack write model below.
 ## Where descriptors live
 
 The `built-in` root and the other `packs/` paths are paths in core, `spec-kitty/spec-kitty`. The charter service
-keeps every pack it serves, of any level, in its own configuration root, `<charter.config-root>/packs/<pack>/`, at the
-level the pack's `pack.yaml` declares ([ADR-0038](/adr/0038-one-configuration-root-a-directory-per-domain/)); inside
-a pack the layout below holds.
+keeps every pack it serves in its own configuration root, `<charter.config-root>/packs/<pack>/`, one directory per pack,
+whatever label its `pack.yaml` declares ([ADR-0038](/adr/0038-one-configuration-root-a-directory-per-domain/),
+[ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/)); inside a pack the layout below holds. The table is where core finds its packs, by core's tiers, which the
+service does not have: the service reads a pack's graph from its `*.graph.yaml` shards and its `drg/fragment.yaml`,
+whichever it ships.
 
-| Pack level | Root | Per-kind directory | Graph |
+| Core tier | Root | Per-kind directory | Graph |
 |---|---|---|---|
 | `built-in` | `packs/built-in/` | `<plural>/` (for example `directives/`, `agent_profiles/`) | one `<kind>.graph.yaml` shard per node kind that has built-in nodes, at the pack root |
 | `org` | the configured pack path | `<plural>/` | one `drg/fragment.yaml` |
 | `project` | `.kittify/charter-packs/` | `directive/`, `tactic/`, `styleguide/`, `procedure/` (singular); every other kind plural | project fragment |
 
-Where each level is configured: `built-in` ships with Spec Kitty (source home moving to
+Where core configures each: `built-in` ships with Spec Kitty (source home moving to
 `spec-kitty-open-packs`, core ADR [`2026-08-16-2`](https://github.com/open-kitty/spec-kitty/blob/main/docs/adr/3.x/2026-08-16-2-open-packs-is-source-of-truth-for-built-in-doctrine.md)) and uses sharded graph files plus a generated
 `pack-manifest.yaml`; `org` packs are listed under `charter_packs.org.packs` in
 `.kittify/config.yaml` (core's `packs/internal/` is an org pack that never ships to
@@ -72,23 +74,25 @@ but is not a content directory in this sense. Per-kind facts are in the
 
 ### `pack.yaml` — pack descriptor
 
-Authored, never machine-rewritten. Identifies the pack and declares its level.
+Authored, never machine-rewritten. Identifies the pack, its dependencies and its explicit overrides. It declares
+`schema_version: "2.0"`; a descriptor of another version, or none, is refused with a named remedy ({A}, DC-12).
 
 | Field | Meaning |
 |---|---|
-| `pack_id` | ULID (26 characters, `^[0-9A-HJKMNP-TV-Z]{26}$`), the pack's stable identity; `parent_pack`, `depends_on[].pack_id` and `overrides[].member` take the same shape |
-| `pack_version` | semantic version of the pack content; required at every level (open question 13; DIV-004) |
+| `schema_version` | required, the const `"2.0"` |
+| `pack_id` | ULID (26 characters, `^[0-9A-HJKMNP-TV-Z]{26}$`), the pack's stable identity; `parent_pack`, `depends_on[].pack_id`, `overrides[].replaces` and `overrides[].member` take the same shape |
+| `pack_version` | a PEP 440 version of the pack content; required (open question 13; DIV-004) |
 | `name` | human handle and the `<name>::` qualifier of a cross-pack reference, so it is a pack id: `^[a-z0-9]+(-[a-z0-9]+)*$`, at most 63 characters, lower-case letters and digits in hyphen-separated runs (#582) |
-| `parent_pack` | parent pack, or `null` for a root pack; lineage only, and a pack may take one only at its own level or one nearer built-in |
-| `pack_level` | required when `depends_on` is non-empty, otherwise optional; `built-in`, `org` or `project` (core ADR [`2026-10-11-2`](https://github.com/open-kitty/spec-kitty/blob/main/docs/adr/4.x/2026-10-11-2-a-pack-declares-its-level-in-pack-yaml.md)); a mismatch with where the pack is configured refuses with `pack_level_mismatch`; a missing value is the diagnostic `pack_level_missing` ([`DiagnosticCode`](https://github.com/open-kitty/spec-kitty-charter/blob/main/contracts/charter/schemas/DiagnosticCode.yaml)) |
+| `parent_pack` | parent pack, or `null` for a root pack; the pack builds on it, as on a dependency, for precedence and order |
+| `pack_level` | optional; a free-text display label of at most 64 characters on one line, like the pack's description. It decides nothing: not composition, precedence, placement, registration, access or integrity; `built-in`, `org` and `project` carry no meaning. It is passed through as written and answered as `OfferingPack.level` (DC-3, DC-20, DC-23) |
 | `requires_core` | optional; a PEP 440 range of supported core versions; a malformed value refuses the pack with `pack_unreadable` |
-| `pack_drg` | org packs: path to the graph fragment, usually `drg/fragment.yaml` |
-| `depends_on` | optional; the packs this pack builds on, each a closed item `{pack_id, range}` where `pack_id` is a ULID and `range` is a PEP 440 specifier set ([ADR-0048](/adr/0048-pack-composition-and-the-named-packs-split/), [ADR-0053](/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions/) decision 4). A pack that declares one must also declare `pack_level`. A pack may depend only on packs at its own level or one nearer built-in. The offering read resolves the compose and refuses a broken one; each refusal is in the table of [Compose packs](/guides/compose-packs/#read-a-refusal) |
-| `overrides` | optional; the sibling conflicts this pack settles, each a closed item `{artifact, member}` where `member` is the contesting member's `pack_id`, a ULID; until #358 any pack of the compose may declare it, and until #357 it only clears the refusal, the member's version is not yet put in force ([ADR-0048](/adr/0048-pack-composition-and-the-named-packs-split/) decision 9, [ADR-0053](/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions/) decision 5); a second edge on one artifact refuses the descriptor |
+| `pack_drg` | optional; path to the graph fragment, usually `drg/fragment.yaml` |
+| `depends_on` | optional; the packs this pack builds on, each a closed item `{pack_id, range}` where `pack_id` is a ULID and `range` is a PEP 440 specifier set ([ADR-0048](/adr/0048-pack-composition-and-the-named-packs-split/), [ADR-0053](/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions/) decision 4). A pack may depend on any pack; only a cycle is refused. The offering read resolves the compose and refuses a broken one; each refusal is in the table of [Compose packs](/guides/compose-packs/#read-a-refusal) |
+| `overrides` | optional; the explicit overrides this pack declares ([ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/)), each a closed item of one of three forms, each with the `version` (a PEP 440 version) of the named pack it was authored against: a **replacement** `{artifact, replaces, version}`, this pack's own copy of `artifact` wholly replacing the copy of `replaces`, a pack it builds on; a **preset replacement** `{preset, replaces, version}`, the same for a preset's selection (both copies' must-have items stay on the floor); a **settlement** `{artifact, member, version}`, which contestant's copy is in force in a contest none of the holders builds on all of, counted only when this pack builds on every contestant and holds no copy. `(artifact, replaces)`, `(preset, replaces)` and `(artifact, member)` are each unique, and an artifact never carries both a replacement and a settlement; a second entry refuses the descriptor. How each is judged: [Compose packs](/guides/compose-packs/#replace-an-artifact-of-a-pack-you-build-on) |
 | `fallback_profile` | optional; the profile-id (`^[a-z0-9][a-z0-9_-]*$`, 1 to 64 characters) of the agent profile the pack declares as its fallback, never `null` ([ADR-0068](/adr/0068-a-pack-declares-its-fallback-profile/)). A pack of the declaring pack's closure holds it, locked along the closure, with `role: generic` and no alt-roles; a breach refuses with `fallback_profile_unknown`, `fallback_profile_not_locked` or `fallback_profile_not_role_neutral` |
 
 > **Accepted, partly built:** [ADR-0048](/adr/0048-pack-composition-and-the-named-packs-split/) adds `depends_on:
-> [{pack_id, range}]` so packs compose into a graph, narrows `parent_pack` to lineage only, and adds a ULID pattern
+> [{pack_id, range}]` so packs compose into a graph, adds a ULID pattern
 > to `pack_id` and `parent_pack`. The schema accepts `depends_on` and `overrides` now, and the dependency resolver is
 > built: the offering read resolves one compose, dependencies first, and refuses a broken one instead of serving part
 > of it ([Compose packs](/guides/compose-packs/) has the refusal table). The offering response exposes what a compose
@@ -102,7 +106,7 @@ concern file from the main pack file, and a pack that has a policy file declares
 core version that understands it. Older CLIs then refuse the pack instead of ignoring its
 locks. Field names are fixed when the schema lands.
 
-An explicit `null` is refused ("must be a string") for `pack_id`, `pack_version`, `name` and
+An explicit `null` is refused ("must be a string") for `schema_version`, `pack_id`, `pack_version`, `name` and
 `pack_level`. `parent_pack`, `requires_core` and `pack_drg` accept `null`, as
 well as a string. Only the fields the schema marks optional may be left out. The schema is
 closed ([ADR-0036](/adr/0036-round-trip-fidelity-is-equality-of-meaning/) decision 3): a key it
@@ -139,9 +143,10 @@ The schema change is not yet decided.
 Unknown keys refuse the document, with the refusal `drg_schema_error`. So does an endpoint
 that is not a URN: there are no bare ids (DIV-007).
 
-### `drg/fragment.yaml` — org graph fragment
+### `drg/fragment.yaml` — graph fragment
 
-The single graph file of an org pack.
+The single graph file of a pack that does not ship `*.graph.yaml` shards. Its file kind is `drg-fragment` (it was
+`org-fragment`, DC-21).
 
 | Field | Meaning |
 |---|---|
@@ -150,8 +155,8 @@ The single graph file of an org pack.
 
 A fragment has no header fields: core overwrites `pack_name`, `source_kind`, `source_ref`,
 `layer_index` and `provenance_marker` from the operator's configuration, so a fragment that
-carries one is refused as an unknown key (DIV-008). An org pack must ship the fragment, or the load
-refuses it with `pack_unreadable`. The `kind` of a fragment node has one name per concept:
+carries one is refused as an unknown key (DIV-008). A pack need not ship one: no pack is required to by a level
+(`org_fragment_missing` is retired). The `kind` of a fragment node has one name per concept:
 the plural of an artifact kind (`anti_patterns`, `assets` and so on),
 or `mission_types` or `actions`. `mission_steps` and `mission_type` are refused (DIV-011).
 

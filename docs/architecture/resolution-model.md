@@ -1,8 +1,8 @@
 ---
 title: Resolution model
-description: What the charter domain computes (layer merge, activation, cascade, action-scoped context, profile resolution) and the fail-loud rules it inherits.
+description: What the charter domain computes (the merge of a closure, activation, cascade, action-scoped context, profile resolution) and the fail-loud rules it inherits.
 doc_status: draft
-updated: 2026-12-21T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 type: Architecture
 kind: Explanation
 related:
@@ -25,22 +25,24 @@ audience:
 
 # Resolution model
 
-What the charter domain computes from its inputs: layer merge, activation, cascade, action-scoped context and profile resolution, and the fail-loud rules it keeps.
+What the charter domain computes from its inputs: the merge of a closure, activation, cascade, action-scoped context and profile resolution, and the fail-loud rules it keeps.
 
 > **Status:** exists in core, and partly built in the service. Since PR B of the layer-merge mission (2026-11-08) the
-> service merges the layers of an activation's closure and resolves what is in force over the merge; the effective
+> service merges an activation's closure and resolves what is in force over the merge; the effective
 > reads that serve it answer: the artifact list and the skipped report since PR B, the effective graph and the effective
 > action context since PR C (2026-11-09). The Java domain must reproduce core fixture for fixture before it answers in production; a wrong core behavior is fixed in Python first, with a fixture. Mutability levels, persistent exclusions and the `impacts` relation are provisional decisions of 2026-10-19, not yet built in core; since 2026-10-26 the relation is `tension` and `impacts` is a per-value list ([ADR-0028](/adr/0028-impacts-is-a-value-list-and-tension-is-a-relationship/)), removal is distinct from deactivation ([ADR-0030](/adr/0030-removal-is-distinct-from-deactivation/)) and requirement is authored as a preset ([ADR-0031](/adr/0031-requirement-is-authored-as-a-preset/)). [What the labels mean](/#status).
 
 ## Inputs
 
-The service reads only configured inputs, never directory presence:
+The service reads only configured inputs, never directory presence. It serves every pack from its configuration root,
+each from its own directory, and no pack has a level that decides anything ([ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/)); the first three rows are where core's
+CLI finds its packs today, which core keeps until it retires its own tiers:
 
 | Input | Where | Notes |
 |---|---|---|
-| Built-in pack | the pack root the CLI resolves for `built-in` | sharded `*.graph.yaml` plus a generated `pack-manifest.yaml`; `pack_level: built-in` |
-| Org packs | each directory under `charter_packs.org.packs` in `.kittify/config.yaml` | `pack.yaml` (`pack_level: org`), one `drg/fragment.yaml`, optional presets and `policy.yaml`; core also reads `org-charter.yaml`, which the service retired (#431) |
-| Project pack | `.kittify/charter-packs/` | `pack_level: project` |
+| Packs (core: built-in) | the pack root the CLI resolves for `built-in` | sharded `*.graph.yaml` plus a generated `pack-manifest.yaml` |
+| Packs (core: org) | each directory under `charter_packs.org.packs` in `.kittify/config.yaml` | `pack.yaml`, one `drg/fragment.yaml`, optional presets and `policy.yaml`; core also reads `org-charter.yaml`, which the service retired (#431) |
+| Packs (core: project) | `.kittify/charter-packs/` | the project's own pack |
 | Active charter | `.kittify/config.yaml`, or `charter.yaml` for a migrated project | `activated_<kind>` keys, `activated_kinds` and `mission_type_activations`. In the service: the stored activation document, whose `packs` are the compose roots ([Offering and activation](/architecture/offering-and-activation/)) |
 | Mission type | the request (`--mission-type` in the CLI) or the mission's `meta.json` | keys the action grain: action nodes are `action:<mission-type>/<action>` |
 | `depth` | the request | the number of `suggests` hops of the action-context walk, 0 to 2, default 2; the seam maps a first load to 2, a recorded load to 1 and the public bundle read to 0 |
@@ -53,7 +55,7 @@ charter-pack cutover removes every read-side fallback after a one-time upgrade m
 
 ```mermaid
 flowchart LR
-  load["load packs<br/>check pack_level"] --> merge["merge layers<br/>built-in, org, project"]
+  load["load packs<br/>schema_version 2.0"] --> merge["merge the closure<br/>by dependency"]
   merge --> crg["active graph<br/>validated CRG"]
   act["active charter<br/>+ org required_kind"] --> crg
   crg --> ctx["action-scoped<br/>context"]
@@ -61,44 +63,42 @@ flowchart LR
   crg --> q["graph queries<br/>listings"]
 ```
 
-1. **Load.** Each pack's `pack.yaml` is read and its `pack_level` checked against where it
-   is configured (core ADR [`2026-10-11-2`](https://github.com/open-kitty/spec-kitty/blob/main/docs/adr/4.x/2026-10-11-2-a-pack-declares-its-level-in-pack-yaml.md), a pack declares its level). A mismatch refuses with
-   `pack_level_mismatch`. A missing level does not stop the load: it is the diagnostic
-   `pack_level_missing`, and [`DiagnosticCode`](https://github.com/open-kitty/spec-kitty-charter/blob/main/contracts/charter/schemas/DiagnosticCode.yaml) in the contract states when it applies.
-2. **Merge.** The three layers merge into one graph under core ADR [`2026-05-16-1`](https://github.com/open-kitty/spec-kitty/blob/main/docs/adr/3.x/2026-05-16-1-doctrine-layer-merge-semantics.md) (how the layers merge). Edge
+1. **Load.** Each pack's `pack.yaml` is read; it declares `schema_version: "2.0"`, or the pack is unreadable
+   (`pack_unreadable`, naming the remedy). Its `pack_level`, when present, is a display label that is neither checked
+   nor read ([ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/)). Core checks a declared level against where a pack is configured (core ADR
+   [`2026-10-11-2`](https://github.com/open-kitty/spec-kitty/blob/main/docs/adr/4.x/2026-10-11-2-a-pack-declares-its-level-in-pack-yaml.md));
+   the service retired `pack_level_mismatch` and `pack_level_missing`.
+2. **Merge.** The closure's packs merge into one graph by dependency (the composition rules C14 to C21); core merges
+   its three layers under core ADR [`2026-05-16-1`](https://github.com/open-kitty/spec-kitty/blob/main/docs/adr/3.x/2026-05-16-1-doctrine-layer-merge-semantics.md). Edge
    endpoints are URNs `<kind>:<id>` everywhere, so there is no endpoint resolution step and
    `unresolved_edge_endpoint` is no longer raised (DIV-007); a value that is not a URN never
-   gets this far, because the load refuses it as `drg_schema_error`. Edges from an org pack's `drg/fragment.yaml`
+   gets this far, because the load refuses it as `drg_schema_error`. Edges from a pack's `drg/fragment.yaml`
    land in the same graph that cascade reads; they are not kept on a separate,
    diagnostic-only path (a defect the charter-resolution program fixed). Each artifact's
-   mutability level is checked against what later packs do to it: a change the level does not
+   mutability level is checked against what the packs that build on it do to it: a change the level does not
    allow is a refusal ([ADR-0012](/adr/0012-pack-mutability-policy/)): the registration writes raise
-   `governance_policy_violation` (#293), and the merge refuses a layer override the level forbids as
+   `governance_policy_violation` (#293), and the merge refuses a replacement the level forbids as
    `override_not_permitted`, `500` on a read and `422` on a registration (DIV-217, #639). When org packs declare the same URN, core's later-declared pack wins for every URN and
-   every restated edge (core `59d190a7`, #87); the service does not: two siblings that define or change one artifact
-   are refused `pack_sibling_conflict` unless one `overrides` entry settles it (ADR-0048 d9, rules C14 and C15, the note
-   below), so the order of declaration never decides.
-   *2026-11-05: across levels the artifact from the level that applies takes the place of the other one whole; no
-   field merge ([ADR-0059](/adr/0059-switch-gate-cascade-edges-and-activation-rulings/) decision 3).*
+   every restated edge (core `59d190a7`, #87); the service does not: holders none of which builds on all the others
+   are refused `pack_sibling_conflict` unless a settlement from a pack that builds on all of them settles it (rules
+   C14 and C15), so the order of declaration never decides.
+   *2026-11-05, as amended 2026-12-22: the copy in force takes the place of the copies it replaces whole; no field
+   merge ([ADR-0059](/adr/0059-switch-gate-cascade-edges-and-activation-rulings/) decision 3).*
 
-   > **Built, with one gap:** for sibling packs at one level,
-   > [ADR-0048](/adr/0048-pack-composition-and-the-named-packs-split/) decision 9 is built: two siblings that both
-   > change or both define the same artifact, of any kind, are refused with `pack_sibling_conflict` unless an
-   > `overrides` entry naming a contesting member settles it, so siblings leave no "last loaded wins". A definer and an
-   > enhancer of one artifact do not conflict. Since PR B the merge applies the settled choice
-   > ([#357](https://github.com/open-kitty/spec-kitty-charter/issues/357)): the named member's version is the one in
-   > force at that level (DIV-218). The compose leaves out of its refusal a step contest that no entry settles, and the
-   > merge refuses it at read with `pack_sibling_conflict`. Until #358 any pack of the compose may declare the entry,
-   > and a settlement is not gated by level (DIV-219) (stale, noted 2026-12-21: #358 is closed, and only the distribution pack settles, ADR-0048 Amendment 2026-11-18 and C15; Keystone ruling A and answer 5 replace that rule in step S2 of [Operation Keystone, section 15](/plans/engineering-notes/keystone-architectural-coherence-2026-12-20/#15-addendum-the-keystone-rulings-of-20-and-21-december-and-the-follow-up-sequence)). Every composition refusal is in the table of
-   > [Compose packs](/guides/compose-packs/#read-a-refusal); the split's remaining moves are the open-packs work, not
-   > this page's pipeline.
+   > **Built (S2, [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/)).** The holder that builds on every other holder of an id wins, and names each copy it
+   > directly replaces with an explicit replacement entry; a holder that redefines without one is refused
+   > `pack_sibling_conflict`. Unordered holders contest, and only a settlement from a pack that builds on every
+   > contestant and holds no copy settles them; of two settlers the one that builds on the other decides, and
+   > unordered settlers pass only when they agree. A holder and an enhancer of one artifact do not contest. Every
+   > composition refusal is in the table of [Compose packs](/guides/compose-packs/#read-a-refusal); the split's
+   > remaining moves are the open-packs work, not this page's pipeline.
    **Compose roots** (built, #360). The offering composes each configured pack's own closure and reports the ones
    that do not compose (ruling B3-3, #704). An activation composes the `depends_on` and `parent_pack` closure of its
    `packs`, which it always names (B3-4), and that closure is what its writes are checked against and what its closure read answers.
    The per-artifact writes (select, unselect, deactivate, re-activate, apply a preset) are served
    over that closure, and a select or a deactivate with a `cascade` walks it; the rules are in
-   [The cascade](/architecture/offering-and-activation/#the-cascade). The closure's layers are merged for the
-   effective reads and for the write cascade ([The layer merge](#the-layer-merge)); `/offering` composes and never
+   [The cascade](/architecture/offering-and-activation/#the-cascade). The closure is merged for the
+   effective reads and for the write cascade ([The merge](#the-merge)); `/offering` composes and never
    merges.
 3. **Activate.** In core, a per-kind activation key that is absent means what the kind's
    `effective_when_absent` says (`all` for most kinds; `required` for `skill`). The service serves its own kind facts
@@ -159,50 +159,45 @@ artifact requires and the activation does not adopt; `activations` counts the fi
 and judges each asked artifact's standing. A stated profile or mission type that is held and not in force runs no part.
 An environment fact marks and never lists or removes, and no synthetic mission stands in for ordinary work.
 
-## The layer merge
+## The merge
 
-An activation reads its closure through a merge of the layers (built in PR B; FR-009 to FR-012, rules C15 and C17 to
-C21). `LayerMerge` in `packs` is pure: it reads a composed closure and the facts the verified read already holds, and
-answers a `MergedClosure`. `ClosureView.merged()` builds it once per read, on first use, and the `AvailablePacks` port
-carries it to `activations` as a value (C-002). `/offering` composes and never merges (FR-023).
+An activation reads its closure through a merge by dependency (built in PR B, by level; by dependency since S2,
+[ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/); rules C14 to C21). `LayerMerge` in `packs` is pure: it reads a composed closure and the facts the verified read
+already holds, and answers a `MergedClosure`. `ClosureView.merged()` builds it once per read, on first use, and the
+`AvailablePacks` port carries it to `activations` as a value (C-002). `/offering` composes and never merges (FR-023).
+The class keeps its name; "layer" in it and in `LayerOverride` names no level (DC-10).
 
-*Noted 2026-12-21:* the Architect's rulings of 2026-12-21 remove the level from this walk. Under ruling A the winner of
-an id is the holder that builds on every other holder (`depends_on` ∪ `parent_pack`), and unordered holders are a contest
-that only an `overrides` entry from a common dependent settles. Under ruling B the floor is the union of the applied
-presets' copies, and the `parent_pack` relaxation of decision `01M6ZCXAJ9MTTF9XJSR89F3NYG` ends. Steps 1 and 2 below,
-and the sort by level of `satisfiedBy` and `overriddenBy`, stay what the service does until step S2 of [Operation Keystone, section 15](/plans/engineering-notes/keystone-architectural-coherence-2026-12-20/#15-addendum-the-keystone-rulings-of-20-and-21-december-and-the-follow-up-sequence).
-
-1. **Per level** (C15, #357). The packs of one level that hold an id contest it. A contest that exactly one descriptor
-   `overrides` entry settles puts the named member's version in force at that level (ADR-0048 d9, ADR-0053 d5); an
-   unsettled one, and one whose entries name two different siblings, is refused `pack_sibling_conflict` (DIV-218; the
-   second case was settled by closure order until the #427 landing). A step of a mission type shares its mission type's settlement. Two copies of one
-   preset at one level are parent and child, and the child holds it (C29, C34; operator decision
-   `01M6ZCXAJ9MTTF9XJSR89F3NYG`: within a level the replacing copy wins).
-2. **Across levels** (C17, C18). In merge order (built-in, org, project) the level that applies wins (ADR-0053 d6), and its artifact
-   replaces the others whole: nothing of a losing version is read (ADR-0059 decision 3, DIV-216). A graph document's step node counts as holding
-   its URN only for a pack that holds the step's mission type (ADR-0083 R-v): an org pack that holds the type and
-   declares a built-in step's node replaces that step; a node alone, without its file, holds nothing (DIV-220).
-3. **Edges** (C19, C20). An edge from a losing version is dropped with it; an edge to the overridden id, bare or
+1. **The winner** (C14 to C17). The holder of an id that builds on every other holder wins, by its explicit
+   replacement entries; a contest of unordered holders is in force for the member a counting settlement names. A step
+   of a mission type follows its mission type's winner or settlement (A7, DIV-243). The copy whose selection of a
+   preset id applies is the holder's that builds on every other holder, by a preset replacement entry (C29); unordered
+   holders of a preset id are refused (C34).
+2. **Whole replacement** (C18). The copy in force replaces the others whole: nothing of a replaced version is read
+   (ADR-0059 decision 3, DIV-216). A graph document's step node counts as holding its URN only for a pack that holds
+   the step's mission type (ADR-0083 R-v): a pack that holds the type and declares a step of a pack it builds on
+   replaces that step; a node alone, without its file, holds nothing (DIV-220).
+3. **Edges** (C19, C20). An edge from a replaced version is dropped with it; an edge to the replaced id, bare or
    `<pack>::`-written, resolves to the winner.
-4. **The gate** (C21). An override is allowed only when the overridden artifact is `open`, judged along the closure
-   without the winning pack. Otherwise the merge refuses `override_not_permitted`, `500` on a read and `422` on a
-   registration (DIV-217, #639). A settled contest is not
-   level-gated until [#358](https://github.com/open-kitty/spec-kitty-charter/issues/358) (DIV-219) (stale, noted 2026-12-21: #358 is closed, and only the distribution pack settles, ADR-0048 Amendment 2026-11-18 and C15; Keystone ruling A and answer 5 replace that rule in step S2 of [Operation Keystone, section 15](/plans/engineering-notes/keystone-architectural-coherence-2026-12-20/#15-addendum-the-keystone-rulings-of-20-and-21-december-and-the-follow-up-sequence)).
+4. **The gate** (C21, C15). A replacement is allowed only when the replaced copy is `open`, judged along the closure
+   without the replacing pack; a copy a settlement displaces must be `open` along the closure without the member and
+   the settlers (DC-5). Otherwise the merge refuses `override_not_permitted`, `500` on a read and `422` on a
+   registration (DIV-217, #639).
 
-Every winner carries its `packId`, `level` and mutability level. The merge also keeps one `LayerOverride` record
-(artifact, winner, loser) per losing version, in merge order; a settled sibling loser has none, and the winner's
-provenance shows it. It carries the `applicability` conditions of each winner, one winner per preset id, and the required
-floor as the union, across the levels, of the must-have items of the copy of a preset id in force at each level, restricted to what the closure holds
-(C31, A1, [DIV-205](/conformance/divergence-register/)). The writes' floor refusal and the registration
-notices read the same union (decision `01M6YKZRM7VF19A57E40D59N81`); `/offering` keeps the winning copies. A winning mission type does not take the unique steps of its losers, so a built-in step survives
-under a project mission type of the same id (A7; decision `01M7037V93Y077H8M4W9V8Y6B3`, which keeps it and reports the
-architect's C17/C18 dissent to the operator: C18 governs one URN's content, and a step is a URN of its own). A step is
-held by a pack that defines its mission type and declares it, and by the closure when some pack holds it; the place of
-a held step is its merged winner, so a layer override of a held step counts (OD-9, DIV-243).
+Every winner carries its `packId` and mutability level. The merge also keeps one `LayerOverride` record (artifact,
+winner, replaced copy) per copy a replacement entry replaced that is not in force; a copy a settlement displaced has
+none, and the winner's provenance shows the settlement. It carries the `applicability` conditions of each winner, one
+winner per preset id, and the required floor as the union of the must-have items of every governing preset copy in
+the closure, restricted to what the closure holds (C31, DC-2, [DIV-205](/conformance/divergence-register/)). The
+writes' floor refusal and the registration notices read the same union (decision `01M6YKZRM7VF19A57E40D59N81`);
+`/offering` keeps the winning copies. A winning mission type keeps the unique steps of the versions it replaced (A7;
+decision `01M7037V93Y077H8M4W9V8Y6B3`, which reports the architect's C17/C18 dissent to the operator: C18 governs one
+URN's content, and a step is a URN of its own). A step is held by a pack that defines its mission type and declares
+it, and by the closure when some pack holds it; the place of a held step is its merged winner, so a replacement of a
+held step counts (OD-9, DIV-243).
 
 The write cascade walks the merged edges, so it never follows an edge a losing version declared (rule E20, DIV-230).
 Unless the write proposed the packs, an activation write over a closure whose merge refuses therefore answers `500`
-as a read does: `override_not_permitted` for a forbidden layer override, `self_override` for an `overrides` edge the merge re-points to its own source (#639).
+as a read does: `override_not_permitted` for a forbidden replacement, `self_override` for an `overrides` edge the merge re-points to its own source (#639).
 A create or replace that changes the packs the activation builds on answers those codes `422`: the request proposed the
 closure that does not merge (#722). The compose facts of each pack are
 kept between reads by `CompositionFactsCache`, which follows the invariants of #416, keys each pack on a digest of its files that includes their paths (so an
@@ -244,8 +239,8 @@ Each artifact then gets one state and one reason, the first row of the precedenc
 override hides, and `not_selected`. A denied artifact that the enhancer or binding row prunes is `inactive`, not
 `excluded`. An artifact that is not selected stays `not_selected` even when an override hides it (research R11 step 3), and a required one
 then carries `satisfiedBy`. `satisfiedBy` and `overriddenBy` list every artifact in force that satisfies or hides the
-artifact, sorted by the level of each one's winning pack (built-in, org, project), then by URN in code point order
-(operator ruling of 2026-11-12 on #439, option (b)). There is no `kind_default` or `kind_not_activated` (DIV-229). No language or environment takes an artifact out of
+artifact, by URN in code point order (operator ruling of 2026-11-12 on #439, option (b); no level orders them since
+S2). The environment marks and `conditionallyOverriddenBy` name overriders in dependency order, then by URN (DC-14). There is no `kind_default` or `kind_not_activated` (DIV-229). No language or environment takes an artifact out of
 force: the former language filter is removed (Architect ruling A1, revised 2026-12-12), and
 [Applicability](#applicability) marks items instead.
 
@@ -253,7 +248,7 @@ Two reads serve it, and both answer from one verified read of the closure (E19),
 `stale_input`:
 
 - `listEffectiveArtifacts` lists every winning artifact of an activatable kind with its state, reason, `required`,
-  policy, `packId`, `level`, `satisfiedBy` and `suggestion`, filtered by `kind` and `state` and paged by a keyset
+  policy, `packId`, `satisfiedBy` and `suggestion`, filtered by `kind` and `state` and paged by a keyset
   cursor; `summary` counts the whole set.
 - `getActivationSkippedReport` lists each artifact not in force once, in the bucket of its first deciding rule
   (DIV-228). `skippedByScope`, `unreachedBehindDeactivated` and `skippedShared` are the cascade's and stay empty.

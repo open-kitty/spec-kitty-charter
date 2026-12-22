@@ -2,7 +2,7 @@
 title: "Journey 12: Walk a whole mission under one activation"
 description: A client activates the charter, reads the implementer's governance, walks every mission step with its context and prompt, and finds the review squad, by links.
 doc_status: active
-updated: 2026-11-14T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 type: Context
 kind: Explanation
 related:
@@ -33,8 +33,8 @@ content (#572; ADR-0070).
 
 ## Concepts used
 
-- [Packs and derivation](/context/conceptual-model/#packs-and-derivation): an org pack that
-  depends on the built-in pack
+- [Packs and derivation](/context/conceptual-model/#packs-and-derivation): an org's pack that
+  depends on Charter's example pack `baseline`
 - [Mission types and roles](/context/conceptual-model/#mission-types-and-roles): steps in sequence
   and on demand, a step that names a role
 - [Profiles](/context/conceptual-model/#profiles-specialists-who-fill-roles): the governance a
@@ -42,7 +42,7 @@ content (#572; ADR-0070).
 
 ## Steps
 
-1. The org registers its pack beside the configured built-in pack.
+1. The org registers its pack beside the configured `baseline` pack.
 2. The client creates an activation from the root. Every selection is in force and nothing is
    refused.
 3. It reads the implementer profile under the activation: each governance item says how it applies,
@@ -83,7 +83,7 @@ sequenceDiagram
 
 ## Today
 
-- Charter's example `built-in` pack declares an action node for 5 of software-dev's 13 steps, so the
+- Charter's example `baseline` pack declares an action node for 5 of software-dev's 13 steps, so the
   other 8 have no action context or prompt. Slice F (#537) adds the missing nodes; until then the
   scenario that walks every step is `@WIP`.
 - No operation turns a step's role into a profile, so the client names the review profile.

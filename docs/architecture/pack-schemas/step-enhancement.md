@@ -2,7 +2,7 @@
 title: "Pack schema: Step enhancement"
 description: "The Step enhancement pack schema: its properties, required fields and a rendered diagram, for authors of pack files."
 doc_status: draft
-updated: 2026-11-08T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 type: Architecture
 kind: Schematic
 schematic_path: schemas/step-enhancement.schema.json
@@ -53,7 +53,8 @@ judged only when it is validated or registered, not on a read. The full rules, m
 | A fragment that is blank, has frontmatter, a carriage return or a byte order mark | `prompt_fragment_invalid`; at registration and on a read, at the enhancement that names the fragment. |
 
 At registration the answer is a violation `{pointer, code}` inside `422 validation_failed`, one for each fault; on a
-composing read it is `500 pack_unreadable` naming the first faulty file. Two packs at one level that define the same
-enhancement id are refused `pack_sibling_conflict` unless a descriptor `overrides` entry settles it.
+composing read it is `500 pack_unreadable` naming the first faulty file. Two packs that define the same enhancement
+id compose as any artifact does: a pack that builds on the other replaces it with an explicit replacement entry, and
+two that do not are refused `pack_sibling_conflict` unless a settlement settles it (ADR-0095).
 Checks made when packs compose, such as a slot the target prompt does not declare, are planned in the phase-2 mission
 ([#438](https://github.com/open-kitty/spec-kitty-charter/issues/438)).

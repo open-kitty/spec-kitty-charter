@@ -32,7 +32,7 @@ pages cannot drift from it. For entity diagrams of the descriptor kinds and thei
 - [Mission step guidelines](/architecture/pack-schemas/mission-step-guidelines/) — the parsed Markdown structure of a step guidelines file.
 - [Mission step prompt](/architecture/pack-schemas/mission-step-prompt/) — the parsed Markdown structure of a step prompt file.
 - [Mission type](/architecture/pack-schemas/mission-type/) — the ordered steps, their substeps, expected artifacts and guidance of a mission type. A step's substeps were a separate mission step contract until it was retired ([ADR-0077](/adr/0077-kind-taxonomy-and-step-authority/)).
-- [Organization graph fragment](/architecture/pack-schemas/org-fragment/) — a loaded organization-tier graph fragment with its provenance.
+- [Graph fragment](/architecture/pack-schemas/drg-fragment/) — a loaded graph fragment (`drg/fragment.yaml`) with its provenance.
 - [Pack descriptor](/architecture/pack-schemas/pack-descriptor/) — the identity and lineage of a charter pack.
 - [Pack document](/architecture/pack-schemas/pack-document/) — the parsed Markdown structure of the pack document, the pack's README.md.
 - [Pack manifest](/architecture/pack-schemas/pack-manifest/) — the generated list of a pack's constituent artifacts.

@@ -2,7 +2,7 @@
 title: Offering and activation
 description: "The /offering tree, the activation document, its closure read, the per-artifact writes and their cascade, the two ways core builds one, and how each maps onto the service."
 doc_status: draft
-updated: 2026-12-15T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 type: Architecture
 kind: Explanation
 related:
@@ -43,7 +43,7 @@ knows nothing of projects.
 > per-artifact writes (select, unselect, deactivate, re-activate, apply a preset) with their cascade are built
 > ([#291](https://github.com/open-kitty/spec-kitty-charter/issues/291),
 > [#360](https://github.com/open-kitty/spec-kitty-charter/issues/360)). Since PR B of the layer-merge mission
-> (2026-11-08) the layer merge is built and two of the four effective reads, `artifacts` and `skipped`, answer; since
+> (2026-11-08) the merge is built and two of the four effective reads, `artifacts` and `skipped`, answer; since
 > PR C (2026-11-09) the effective graph and the effective action context answer too, so no operation of the activation
 > set is reserved any more ([The effective reads](#the-effective-reads)).
 > The rest of this page is the design decided by ADR-0020 and
@@ -305,8 +305,8 @@ activation.
 ### Presets
 
 `applyActivationPreset` resolves the preset in the activation's own closure; when two packs of the closure hold one
-preset id, the last in merge order wins (rule C29, ADR-0053 d6; a child pack's copy replaces its parent's at one level,
-operator decision `01M6ZCXAJ9MTTF9XJSR89F3NYG`, and two unrelated copies at one level are refused, C34). Each key the preset lists replaces that key of the document
+preset id, the copy of the holder that builds on every other holder wins, by a preset replacement entry (rule C29,
+ADR-0095); two copies of packs that do not build on each other are refused (C34). Each key the preset lists replaces that key of the document
 ([ADR-0059](/adr/0059-switch-gate-cascade-edges-and-activation-rulings/) D6): each `selected.<kind>` it lists becomes
 exactly its members, and `activatedKinds` and `missionTypes` are replaced when it lists them. A key it does not list
 is left as it is, and so are `packs` and `environment`, which a preset never names. A preset lists a key when its file
@@ -583,7 +583,7 @@ artifact (its pack, level or policy) included (an activation whose closure canno
 | The interview, `answers.yaml`, the charter text and compile | Core | Unchanged |
 | The activation document | Core's files until activation routes to the service, then the service | Core keeps its own file layout and maps it to `ActivationConfig` in one seam module. Once a client uses the service, the service's stored document is the authoritative active charter; a local file is an optional copy that never competes, a write-through from it carries only that operation's authority, and the operator decides how to respond to a discrepancy ([ADR-0084](/adr/0084-the-charter-service-holds-the-authoritative-active-charter/), superseding ADR-0033's "local wins") |
 | First-load state (`context-state.json`) | Core | Sent as `depth` (ADR-0011 D3) |
-| Project-tier content | The service, as a registered pack of level `project` | ADR-0020 D11 |
+| A project's own content | The service, as a registered pack like any other | ADR-0020 D11; ADR-0095 |
 | `required_*`, `locked`, available artifacts | Derived from the packs | Never stored in the document |
 
 ## How each resource maps onto the service
@@ -594,7 +594,7 @@ artifact (its pack, level or policy) included (an activation whose closure canno
 | `/offering/…/context` | `ActionContextQuery` (built) | the walk (ADR-0018) |
 | `/activations`, `/activations/{id}` and `…/packs` (built) | activation services | the activation document and its write rules; `ActivationRepository` and `AvailablePacks` ports |
 | `/activations/{id}/…` writes (built) | `ActivationSelectionService`, `ActivationExclusionService`, `ActivationPresetService` over `ActivationWrites` | `CascadeRules`, `PresetRules`; walks through the `PacksSession` an `AvailablePacks` adapter opens on one `ClosureView` |
-| `/activations/{id}/artifacts` and `…/skipped` (built, PR B) | `EffectiveReadService`, `IfMatchTags` | `EffectiveSet`, `EffectiveTag`; the in-force resolution and the layer merge come through `AvailablePacks` from `packs` (`InForceResolution`, `LayerMerge`) |
+| `/activations/{id}/artifacts` and `…/skipped` (built, PR B) | `EffectiveReadService`, `IfMatchTags` | `EffectiveSet`, `EffectiveTag`; the in-force resolution and the merge come through `AvailablePacks` from `packs` (`InForceResolution`, `LayerMerge`) |
 | `/activations/{id}/graph` and the effective context (built, PR C) | `EffectiveReadService` | `EffectiveSet`, `EffectiveContext`, `EffectiveTag`; the projection and the walk (`GraphProjection`, `ActionContextWalk`) come through `PacksSession` from `packs`, over the same in-force set |
 | Every resource's problem and refusal bodies, and the JSON body guard | module `web-transport`, package `ai.speckitty.charter.web` (`RefusalHandler`, `ProblemHandler`, `Problems`, `JsonBodyGuard`, `ProblemJson`) | none: a transport ring shared by `packs.infra.api` and `activations.infra.api`, naming no slice |
 
