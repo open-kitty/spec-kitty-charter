@@ -9,6 +9,7 @@ Feature: Procedures are read by pack and under an activation (#484)
   Background:
     Given the built-in pack "core" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -28,6 +29,7 @@ Feature: Procedures are read by pack and under an activation (#484)
       """
     And the org pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
       pack_version: 1.0.0
       parent_pack: null

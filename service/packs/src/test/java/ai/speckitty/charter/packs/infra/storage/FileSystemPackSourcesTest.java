@@ -292,7 +292,9 @@ class FileSystemPackSourcesTest {
      * valid ULIDs (FR-003); their two fingerprints and the combined one were re-captured from the unchanged digest
      * code, so the pin still guards the digest scheme. pack-a's fingerprint (and so the combined one) was re-captured on
      * 2026-11-05 from the unchanged digest code after its alpha tactic lost its {@code references} (ADR-0064), and again
-     * on 2026-11-11 after its {@code pack.yaml} lost {@code active_charter} (#431).
+     * on 2026-11-11 after its {@code pack.yaml} lost {@code active_charter} (#431). The fixtures' fingerprints were
+     * re-captured on 2026-12-22 from the unchanged digest code after their {@code pack.yaml} gained
+     * {@code schema_version: "2.0"} (ADR-0095, by {@code scripts/migrate/s2_descriptor_2_0.py}).
      */
     private static final List<PinnedPack> PINNED = List.of(
             new PinnedPack(
@@ -303,20 +305,20 @@ class FileSystemPackSourcesTest {
                             "alpha-tactic.tactic.yaml",
                             "beta-tactic.tactic.yaml",
                             "broken-tactic.tactic.yaml"),
-                    "sha256:cc7368d14127760b10e8af87c2a897602a3568f4e285ae52afb80cd070fe4d2d"),
+                    "sha256:1f0b3a4908577393b101570b4e08ae467c3c0be9198e6680c36599c3f42968a6"),
             new PinnedPack(
                     "pack-descriptor-only",
                     "/roundtrip-fixtures/pack-descriptor-only",
                     List.of("pack.yaml"),
-                    "sha256:8778fb74bad78996a3e1d8d280a965bea99ae3bf886558a8aa33405b874b32fc"),
+                    "sha256:89fdf6ea84b8eb00feb4e495e27f2145f69393162b86243263a655002fb56a04"),
             new PinnedPack(
                     "shards-and-fragment",
                     "/load-fixtures/shards-and-fragment-merge-their-nodes/files",
                     List.of("pack.yaml", "a.graph.yaml", "b.graph.yaml", "drg/fragment.yaml"),
-                    "sha256:731c25459783e328fb650111f46747f0b9bdc84f80f96388a9e6cfff682ffa44"));
+                    "sha256:07d66098eaae4f13643667dbc33c6ded257689d9a27f6cecabe61b052fa05d07"));
 
     /** The fingerprint of the three {@link #PINNED} locations together, in that order (captured as above). */
-    private static final String PINNED_ALL = "sha256:a8fc6e9a42f24da52cc0bfebbdb0055933e2bde0b2572fdaf7e853246b908640";
+    private static final String PINNED_ALL = "sha256:91b13b167c848323d1384c38a2b10e5c7983d8a1f440d2386105a6360ff2b76d";
 
     private record PinnedPack(String name, String resource, List<String> digested, String fingerprint) {}
 

@@ -402,7 +402,6 @@ public class EffectiveReadMapper {
         ConsultedAgentProfile wire = new ConsultedAgentProfile(
                 profile.artifactId(),
                 profile.packId(),
-                ConsultedAgentProfile.LevelEnum.fromValue(profile.level().token()),
                 ConsultedAgentProfile.StateEnum.fromValue(profile.state().token()),
                 ConsultedAgentProfile.ReasonEnum.fromValue(profile.reason().token()),
                 Map.of(
@@ -512,12 +511,7 @@ public class EffectiveReadMapper {
                 slot.slot(),
                 slot.fragments().stream()
                         .map(fragment -> new EffectivePromptFragment(
-                                fragment.packId(),
-                                fragment.packName(),
-                                EffectivePromptFragment.LevelEnum.fromValue(
-                                        fragment.level().token()),
-                                fragment.enhancement(),
-                                fragment.text()))
+                                fragment.packId(), fragment.packName(), fragment.enhancement(), fragment.text()))
                         .toList());
     }
 
@@ -535,9 +529,7 @@ public class EffectiveReadMapper {
     }
 
     private static LayerOverrideSide side(MergedSnapshot.LayerOverride.Side side) {
-        return new LayerOverrideSide(
-                side.packId(),
-                LayerOverrideSide.LevelEnum.fromValue(side.level().token()));
+        return new LayerOverrideSide(side.packId());
     }
 
     private static ActivationSummary summary(EffectiveSet.Summary counts) {
@@ -588,8 +580,6 @@ public class EffectiveReadMapper {
                         artifact.kind().token()),
                 artifact.artifactId(),
                 artifact.packId(),
-                ai.speckitty.charter.api.model.EffectiveArtifact.LevelEnum.fromValue(
-                        artifact.level().token()),
                 ai.speckitty.charter.api.model.EffectiveArtifact.StateEnum.fromValue(
                         artifact.state().token()),
                 artifact.required(),
@@ -651,7 +641,6 @@ public class EffectiveReadMapper {
                 EffectiveContextArtifact.KindEnum.fromValue(artifact.kind().token()),
                 artifact.artifactId(),
                 artifact.packId(),
-                EffectiveContextArtifact.LevelEnum.fromValue(artifact.level().token()),
                 EffectiveContextArtifact.StateEnum.fromValue(artifact.state().token()),
                 artifact.required(),
                 EffectiveContextArtifact.PolicyEnum.fromValue(artifact.policy().token()),

@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -33,7 +32,7 @@ class PackGraphTest {
                 "1.0.0",
                 parent,
                 "pack-" + id,
-                Optional.of(PackLevel.ORG),
+                Optional.of("org"),
                 Optional.empty(),
                 PackPaths.none(),
                 List.of(dependsOn).stream()

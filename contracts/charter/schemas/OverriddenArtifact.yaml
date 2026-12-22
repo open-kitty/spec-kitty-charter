@@ -33,11 +33,9 @@ properties:
       $ref: ArtifactReference.yaml
     description: >-
       Every active artifact whose overrides edge reaches the artifact (in the overridden bucket directly or through a
-      chain), sorted by the level of the pack that holds the version in force of each (built-in, then org, then
-      project), then by full URN in Unicode code point order (operator ruling of 2026-11-12 on #439).
+      chain), sorted by full URN in Unicode code point order, a listing no mark reads (DC-11).
     x-derived:
       rule: >-
-        The artifacts of the effective set with an overrides edge to the artifact (rules E9, E14, C27), sorted by the
-        level of their winning pack, then by URN.
+        The artifacts of the effective set with an overrides edge to the artifact (rules E9, E14, C27), sorted by URN.
       inputs:
       - schemas/ActivationConfig.yaml

@@ -15,7 +15,6 @@ value:
     - kind: directive
       artifactId: DIRECTIVE_010
       packId: main
-      level: org
       state: active
       required: false
       policy: open
@@ -30,7 +29,6 @@ value:
     - kind: directive
       artifactId: DIRECTIVE_032
       packId: main
-      level: org
       state: active
       required: false
       policy: open
@@ -45,7 +43,6 @@ value:
     - kind: tactic
       artifactId: acceptance-test-first
       packId: main
-      level: org
       state: inactive
       required: false
       policy: open

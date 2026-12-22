@@ -3,14 +3,12 @@ package ai.speckitty.charter.packs.domain;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackUlid;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RefusalPack;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.packs.domain.PackCompositionResolver.PackUnderResolution;
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -18,37 +16,39 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 
 /**
  * The layer merge: the one winner function over a composed closure, its facts and its policies (FR-009 to FR-012,
- * rules C15, C17 and C18). It is pure: it reads what it is given and answers a {@link MergedClosure}; it reads no store,
- * holds no state and judges nothing the compose has not judged.
+ * rules C15, C17 and C18 as ADR-0095 restates them). It is pure: it reads what it is given and answers a
+ * {@link MergedClosure}; it reads no store, holds no state and judges nothing the compose has not judged.
  *
- * <p>The version of an artifact id in force is chosen in two steps, in the order the rules give:
+ * <p>The copy of an artifact id in force follows what the packs build on ({@code depends_on} and {@code parent_pack};
+ * ruling A), never a pack's label or place:
  *
  * <ol>
- *   <li><strong>Per level</strong> (C15, #357). The packs of one level that hold the id contest it. The compose has
- *       refused the contest unless the distribution pack's {@code overrides} entry settles it (#358,
- *       {@link PackCompositionResolver#settle}), and the member it names holds
- *       the version in force at that level. The step of a mission type ({@code action:<M>/<step>}) is part of {@code M},
- *       so the entry that settles {@code M} settles its steps. The compose refuses an unsettled contest of every
- *       artifact but a step, so a step contest no entry settles can reach this function: it is refused here with
- *       {@code pack_sibling_conflict}, never decided by load order. A preset has no such entry: two copies of one level
- *       are parent and child (C34), and the child, last in closure order, holds the level (ADR-0053 d6, C29).
- *   <li><strong>Across levels</strong> (C17, C18, ADR-0059 D3). In merge order (built-in, then org, then project) the
- *       level that applies wins, and its artifact replaces the others whole: nothing of a losing version is read.
+ *   <li>The holder that builds on every other holder wins, and its copy replaces the others whole: nothing of a
+ *       replaced copy is read. The compose has refused a holder that replaces a copy without a replacement entry (a1).
+ *   <li>Holders that no one holder builds on all of contest the id. The compose has refused the contest unless a
+ *       settlement settles it ({@link PackCompositionResolver#settle}), and the member it names holds the copy in
+ *       force.
+ *   <li>A step {@code action:<M>/<step>} is part of {@code M}: the step of the pack whose {@code M} is in force, or
+ *       else of the holder of the step that pack builds on, is in force (design section 3, Steps). A step contest no
+ *       entry settles can reach this function, since the compose leaves steps out of its contests: it is refused here
+ *       with {@code pack_sibling_conflict}, never decided by load order.
  * </ol>
+ *
+ * <p>Every replacement, and every copy a settlement displaces, is answered as a {@link MergedClosure.Displacement}, so
+ * the edge-index rules judge each by integrity (C21, DC-5).
  */
 public final class LayerMerge {
 
     private LayerMerge() {}
 
     /**
-     * What merging a closure answered: the merge, or the refusal the merge met and the layer overrides it had placed
-     * before it, in the order it met them, so a caller judges the overrides it met first (C21) ahead of the refusal, as
-     * the merge met them (#639).
+     * What merging a closure answered: the merge, or the refusal the merge met and the displacements it had placed
+     * before it, in the order it met them, so a caller judges the displacements it met first (C21) ahead of the
+     * refusal, as the merge met them (#639).
      */
     public sealed interface Attempt permits Merged, Refused {}
 
@@ -74,29 +74,35 @@ public final class LayerMerge {
      *
      * @param refusal the refusal the merge met
      * @param overrides the layer overrides placed before the refusal, in the order the merge met them
+     * @param displacements the replacements and settled displacements placed before the refusal, in the order the
+     *     merge met them
      */
-    public record Refused(CharterRefusal refusal, List<LayerOverride> overrides) implements Attempt {
+    public record Refused(
+            CharterRefusal refusal, List<LayerOverride> overrides, List<MergedClosure.Displacement> displacements)
+            implements Attempt {
 
         /**
          * Checks and copies the fields.
          *
          * @param refusal the refusal
          * @param overrides the overrides placed
+         * @param displacements the displacements placed
          */
         public Refused {
             Objects.requireNonNull(refusal, "refusal");
             overrides = List.copyOf(Objects.requireNonNull(overrides, "overrides"));
+            displacements = List.copyOf(Objects.requireNonNull(displacements, "displacements"));
         }
     }
 
     /**
-     * Merges a composed closure, and answers a refusal the merge meets beside the layer overrides it placed first: a
-     * step contest no entry settles ({@code pack_sibling_conflict}).
+     * Merges a composed closure, and answers a refusal the merge meets beside the displacements it placed first: a
+     * contest no entry settles ({@code pack_sibling_conflict}).
      *
      * @param closure the composed closure, in closure order
      * @param factsByConfiguredId the facts each pack was read with, by configured identifier
      * @param policy the mutability policies of the closure's packs
-     * @return the merge, or the refusal and the overrides placed before it
+     * @return the merge, or the refusal and the displacements placed before it
      */
     public static Attempt attempt(
             List<PackUnderResolution> closure,
@@ -107,31 +113,151 @@ public final class LayerMerge {
         Objects.requireNonNull(policy, "policy");
         List<PackUlid> closurePackIds =
                 closure.stream().map(PackUnderResolution::descriptorId).toList();
+        PackCompositionResolver.BuildsOn order = PackCompositionResolver.BuildsOn.of(closure);
         Map<Urn, MergedClosure.Winner> winners = new LinkedHashMap<>();
         List<LayerOverride> overrides = new ArrayList<>();
+        List<MergedClosure.Displacement> displacements = new ArrayList<>();
         Map<Urn, List<PackUnderResolution>> holdersByUrn = holdersByUrn(closure);
         for (Map.Entry<Urn, List<PackUnderResolution>> held : holdersByUrn.entrySet()) {
             Urn urn = held.getKey();
-            List<PackUnderResolution> byLevel;
+            List<PackUnderResolution> holders = held.getValue();
+            Optional<PackUnderResolution> inForce;
             try {
-                byLevel = levelWinners(held.getValue(), settledBy(urn, closure, holdersByUrn));
+                inForce = inForce(urn, holders, closure, order, holdersByUrn, displacements);
             } catch (CharterRefusal refused) {
-                return new Refused(refused, overrides);
+                return new Refused(refused, overrides, displacements);
             }
-            if (byLevel.isEmpty()) {
-                // Every copy is a step of a mission type that lost its contest: none is in force (C15, #358).
+            if (inForce.isEmpty()) {
+                // Every copy is a step held only on the lines of contestants that lost (design section 3, Steps).
                 continue;
             }
-            PackUnderResolution winner = byLevel.getLast();
+            PackUnderResolution winner = inForce.get();
             winners.put(urn, winnerOf(winner, urn, policy.levelIn(closurePackIds, urn)));
-            for (PackUnderResolution loser : byLevel.subList(0, byLevel.size() - 1)) {
-                overrides.add(overrideOf(urn, winner, loser));
+            // A step's copies are judged on the line of the copy in force: the entries on its mission type stand for
+            // it, and a step on a displaced contestant's line was displaced with the mission type.
+            List<PackUnderResolution> judged = StepHolding.missionTypeOf(urn).isPresent()
+                    ? holders.stream()
+                            .filter(holder -> holder.equals(winner) || order.on(winner, holder))
+                            .toList()
+                    : holders;
+            for (PackUnderResolution holder : judged) {
+                for (PackUnderResolution replaced : order.directlyBelow(holder, judged)) {
+                    displacements.add(displacement(urn, holder, replaced, List.of(holder), false));
+                }
+            }
+            for (PackUnderResolution loser : judged) {
+                if (!loser.equals(winner) && judged.stream().anyMatch(holder -> order.on(holder, loser))) {
+                    overrides.add(overrideOf(urn, winner, loser));
+                }
             }
         }
-        Map<String, MergedClosure.MergedPreset> presets = mergedPresets(closure, factsByConfiguredId);
-        MergedClosure merged =
-                new MergedClosure(winners, overrides, presets, floorOf(closure, factsByConfiguredId, winners.keySet()));
+        Map<String, MergedClosure.MergedPreset> presets = mergedPresets(closure, factsByConfiguredId, order);
+        MergedClosure merged = new MergedClosure(
+                winners,
+                overrides,
+                displacements,
+                presets,
+                floorOf(closure, factsByConfiguredId, winners.keySet()),
+                dependenciesOf(closure, order));
         return new Merged(merged);
+    }
+
+    /**
+     * The holder whose copy of an id is in force, or none (design section 3). A settled contest adds a displacement
+     * for each contestant copy it displaces (DC-5).
+     */
+    private static Optional<PackUnderResolution> inForce(
+            Urn urn,
+            List<PackUnderResolution> holders,
+            List<PackUnderResolution> closure,
+            PackCompositionResolver.BuildsOn order,
+            Map<Urn, List<PackUnderResolution>> holdersByUrn,
+            List<MergedClosure.Displacement> displacements) {
+        Optional<Urn> missionType = StepHolding.missionTypeOf(urn);
+        if (missionType.isEmpty()) {
+            return Optional.of(winnerAmong(urn, holders, closure, order, displacements));
+        }
+        List<PackUnderResolution> typeHolders = holdersByUrn.getOrDefault(missionType.get(), List.of());
+        if (typeHolders.isEmpty()) {
+            return Optional.of(stepAmong(urn, holders, order, Optional.empty()));
+        }
+        // M's own entry in the closure order judges M's displacements; the step reads M's copy in force only.
+        PackUnderResolution type = winnerAmong(missionType.get(), typeHolders, closure, order, new ArrayList<>());
+        if (holders.contains(type)) {
+            return Optional.of(type);
+        }
+        List<PackUnderResolution> below =
+                holders.stream().filter(holder -> order.on(type, holder)).toList();
+        if (below.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(stepAmong(urn, below, order, Optional.of(type)));
+    }
+
+    /**
+     * The one maximal holder of an id, or the member a settlement names when two or more contest it; a contest no
+     * settlement settles is refused, never decided by order.
+     */
+    private static PackUnderResolution winnerAmong(
+            Urn urn,
+            List<PackUnderResolution> holders,
+            List<PackUnderResolution> closure,
+            PackCompositionResolver.BuildsOn order,
+            List<MergedClosure.Displacement> displacements) {
+        List<PackUnderResolution> contestants = order.maximal(holders);
+        if (contestants.size() == 1) {
+            return contestants.getFirst();
+        }
+        return switch (PackCompositionResolver.settle(closure, urn.toString(), contestants)) {
+            case PackCompositionResolver.Settlement.Settled settled -> {
+                List<PackUnderResolution> judgedWithout = new ArrayList<>(List.of(settled.winner()));
+                judgedWithout.addAll(settled.settlers());
+                contestants.stream()
+                        .filter(contestant -> !contestant.equals(settled.winner()))
+                        .forEach(displaced ->
+                                displacements.add(displacement(urn, settled.winner(), displaced, judgedWithout, true)));
+                yield settled.winner();
+            }
+            case PackCompositionResolver.Settlement.Unsettled unsettled -> throw refused(urn, contestants, unsettled);
+        };
+    }
+
+    /**
+     * The one maximal holder of a step among the given holders; two or more are a step contest no entry settles, since
+     * the entries name the mission type, which is refused.
+     */
+    private static PackUnderResolution stepAmong(
+            Urn step,
+            List<PackUnderResolution> holders,
+            PackCompositionResolver.BuildsOn order,
+            Optional<PackUnderResolution> type) {
+        List<PackUnderResolution> contestants = order.maximal(holders);
+        if (contestants.size() == 1) {
+            return contestants.getFirst();
+        }
+        String clause = type.map(pack -> "the mission type in force is the copy of `"
+                        + pack.descriptor().name() + "` ("
+                        + pack.descriptor().packId() + "), which holds no copy of the step and builds on both; hold"
+                        + " the step there to replace them, or keep it in one of them")
+                .orElse("none builds on the others; declare depends_on between them, or keep the step in one of them");
+        throw new CharterRefusal(
+                RefusalCode.PACK_SIBLING_CONFLICT,
+                "packs " + describe(contestants) + " both hold `" + step + "`, and " + clause,
+                contestants.stream().map(LayerMerge::refusalPack).toList());
+    }
+
+    private static MergedClosure.Displacement displacement(
+            Urn urn,
+            PackUnderResolution by,
+            PackUnderResolution displaced,
+            List<PackUnderResolution> judgedWithout,
+            boolean settled) {
+        return new MergedClosure.Displacement(
+                urn,
+                by.configured().id(),
+                displaced.configured().id(),
+                judgedWithout.stream().map(PackUnderResolution::descriptorId).toList(),
+                settled);
     }
 
     private static RefusalPack refusalPack(PackUnderResolution pack) {
@@ -160,45 +286,33 @@ public final class LayerMerge {
     }
 
     /**
-     * Each preset id with the copy in force and the union of the must-have items of the copy in force at each level (A1,
-     * C29, C31). The same
-     * winner function as an artifact's picks the copy: the pack last in closure order holds its level (a child after the
-     * parent it extends), and the nearest project level applies. The requirement is computed beside it and only
-     * tightens across levels: a copy that wins never drops an item the copy in force at another level requires, and a
-     * copy a same-level copy replaced requires nothing.
+     * Each preset id with the copy whose selection applies and the union of the must-have items of every copy (ruling
+     * B, DC-2, DC-7; design section 6). The copy that applies is the one of the holder that builds on every other
+     * holder; the compose has refused a holder that replaces a copy without a preset replacement entry, and two
+     * holders of which neither builds on the other ({@link PackCompositionResolver#presetContests}). A preset id with
+     * no such holder has no copy applied, since no order may pick one. A replaced copy keeps its must-have items: the
+     * requirement only tightens.
      */
     private static Map<String, MergedClosure.MergedPreset> mergedPresets(
-            List<PackUnderResolution> closure, Map<String, PackCompositionFacts> facts) {
+            List<PackUnderResolution> closure,
+            Map<String, PackCompositionFacts> facts,
+            PackCompositionResolver.BuildsOn order) {
         Map<String, MergedClosure.MergedPreset> merged = new LinkedHashMap<>();
         copiesById(closure, facts).forEach((id, copies) -> {
-            List<PackUnderResolution> holders = copies.stream().map(Copy::pack).toList();
-            PackUnderResolution winner =
-                    levelWinners(holders, LayerMerge::lastHolder).getLast();
+            List<PackUnderResolution> winners =
+                    order.maximal(copies.stream().map(Copy::pack).distinct().toList());
+            if (winners.size() != 1) {
+                return;
+            }
+            PackUnderResolution winner = winners.getFirst();
             Preset applied = copies.stream()
-                    .filter(copy -> copy.pack().descriptorId().equals(winner.descriptorId()))
+                    .filter(copy -> copy.pack().equals(winner))
                     .findFirst()
                     .orElseThrow()
                     .preset();
-            merged.put(
-                    id,
-                    new MergedClosure.MergedPreset(
-                            applied, winner.descriptorId(), mustHaveOf(copiesInForceAtEachLevel(copies))));
+            merged.put(id, new MergedClosure.MergedPreset(applied, winner.descriptorId(), mustHaveOf(copies)));
         });
         return merged;
-    }
-
-    /**
-     * The copy of a preset id in force at each level: within a level the copy of the pack last in closure order (a
-     * child after the parent it extends) replaces the others, so a replaced copy requires nothing. The same winner
-     * function as {@link #mergedPresets} and the artifacts use; the requirement is the union across these copies (A1).
-     */
-    private static List<Copy> copiesInForceAtEachLevel(List<Copy> copies) {
-        Set<PackUlid> inForce = levelWinners(copies.stream().map(Copy::pack).toList(), LayerMerge::lastHolder).stream()
-                .map(PackUnderResolution::descriptorId)
-                .collect(Collectors.toSet());
-        return copies.stream()
-                .filter(copy -> inForce.contains(copy.pack().descriptorId()))
-                .toList();
     }
 
     /** The must-have items of the copies given, each once, in closure order. */
@@ -211,9 +325,9 @@ public final class LayerMerge {
     }
 
     /**
-     * The floor over the copy of every preset id in force at each level of the closure, restricted to the artifacts a pack of it holds (A1,
-     * C31, A10), which {@link #attempt} answers with the winners but which is judged on no override: a closure whose
-     * layer override the owner's level forbids still has this floor.
+     * The floor over every copy of every preset the closure holds, restricted to the artifacts a pack of it holds
+     * (ruling B, DC-2, A10), which {@link #attempt} answers with the winners but which is judged on no replacement: a
+     * closure whose replacement integrity forbids still has this floor.
      *
      * @param closure the composed closure, in closure order
      * @param factsByConfiguredId the facts each pack was read with, by configured identifier
@@ -226,32 +340,39 @@ public final class LayerMerge {
         return floorOf(closure, factsByConfiguredId, holdersByUrn(closure).keySet());
     }
 
-    /**
-     * The floor over the copy of every preset id in force at each level, restricted to what the merged closure holds
-     * (A1, C31, A10).
-     */
+    /** The floor over every copy of every preset, restricted to what the merged closure holds (DC-2, A10). */
     private static RequiredFloor floorOf(
             List<PackUnderResolution> closure, Map<String, PackCompositionFacts> facts, Set<Urn> held) {
-        Map<String, List<Copy>> inForce = new LinkedHashMap<>();
-        copiesById(closure, facts).forEach((id, copies) -> inForce.put(id, copiesInForceAtEachLevel(copies)));
         return RequiredFloor.of(
                 closure.stream()
                         .map(pack -> Map.entry(
-                                pack.descriptor().packId(), presetsInForce(pack, factsOf(pack, facts), inForce)))
+                                pack.descriptor().packId(), factsOf(pack, facts).presets()))
                         .toList(),
                 held);
     }
 
-    /** The presets of a pack that are the copy in force at its level. */
-    private static List<Preset> presetsInForce(
-            PackUnderResolution pack, PackCompositionFacts facts, Map<String, List<Copy>> inForce) {
-        return facts.presets().stream()
-                .filter(preset -> inForce.getOrDefault(preset.id(), List.of()).stream()
-                        .anyMatch(copy -> copy.pack().descriptorId().equals(pack.descriptorId())
-                                && copy.preset().equals(preset)))
-                .toList();
+    /**
+     * Each pack of the closure with the packs it builds on, by configured identifier: the dependency order the reads
+     * order overriders by (DC-14).
+     */
+    private static Map<PackIdentifier, Set<PackIdentifier>> dependenciesOf(
+            List<PackUnderResolution> closure, PackCompositionResolver.BuildsOn order) {
+        Map<PackIdentifier, Set<PackIdentifier>> dependencies = new LinkedHashMap<>();
+        for (PackUnderResolution pack : closure) {
+            dependencies.put(
+                    pack.configured().id(),
+                    closure.stream()
+                            .filter(other -> order.on(pack, other))
+                            .map(other -> other.configured().id())
+                            .collect(Collectors.toUnmodifiableSet()));
+        }
+        return dependencies;
     }
 
+    /**
+     * The winner as the reads answer it. The configured level is carried only for {@code ClosureView.Holder}, which no
+     * read answers any more; it decides nothing here, and goes with {@code PackLevel} (ADR-0095, DC-23).
+     */
     private static MergedClosure.Winner winnerOf(PackUnderResolution pack, Urn urn, PerPackPolicy.Level policy) {
         return new MergedClosure.Winner(
                 urn,
@@ -265,9 +386,9 @@ public final class LayerMerge {
         return new LayerOverride(urn, sideOf(winner), sideOf(loser));
     }
 
+    /** One side of a record: the pack that holds the version. */
     private static LayerOverride.Side sideOf(PackUnderResolution pack) {
-        PackIdentifier id = pack.configured().id();
-        return new LayerOverride.Side(id, pack.configured().level());
+        return new LayerOverride.Side(pack.configured().id());
     }
 
     /** Every held URN with the packs that hold it, in closure order; the URNs in the order the closure first holds them. */
@@ -286,69 +407,6 @@ public final class LayerMerge {
         return holders;
     }
 
-    /**
-     * The pack holding the version in force at each level that holds the id, from the nearest built-in level to the
-     * farthest. The picker gets every level's holders, one or more, and may pick none: a level whose copies are all
-     * steps of a losing mission type holds no version in force.
-     */
-    private static List<PackUnderResolution> levelWinners(
-            List<PackUnderResolution> holders, UnaryOperator<List<PackUnderResolution>> pickAmongSiblings) {
-        Map<PackLevel, List<PackUnderResolution>> byLevel = new EnumMap<>(PackLevel.class);
-        holders.forEach(pack -> byLevel.computeIfAbsent(pack.configured().level(), level -> new ArrayList<>())
-                .add(pack));
-        return byLevel.values().stream()
-                .map(pickAmongSiblings)
-                .filter(picked -> !picked.isEmpty())
-                .map(List::getLast)
-                .toList();
-    }
-
-    /**
-     * The copy in force at one level (C15, #358), settled as the compose settles a contest
-     * ({@link PackCompositionResolver#settle}). A lone holder is in force, a step of a replaced mission type included
-     * (A7, DIV-243: a winning {@code M} keeps the unique steps of the versions it replaced). A step
-     * ({@code action:<M>/<step>}) is part of {@code M}: when two or more packs of the level hold the step and two or more
-     * hold {@code M}, the step contest is settled by {@code M}'s settlement over all of {@code M}'s holders (Q5), and the
-     * step is in force only from the pack whose {@code M} won; when that pack does not hold the step, the level holds no
-     * copy of it, and a copy at another level, if any, wins across levels. Otherwise a contest is
-     * settled over its own holders, keyed by {@code M} for a step: the compose leaves a step out of the sibling contest,
-     * so an unsettled step contest is refused here, never decided by load order. An entry of a pack that is not the
-     * distribution pack, or entries of two distribution packs, refuse it as the compose does, naming the declaring packs.
-     */
-    private static UnaryOperator<List<PackUnderResolution>> settledBy(
-            Urn urn, List<PackUnderResolution> closure, Map<Urn, List<PackUnderResolution>> holdersByUrn) {
-        return siblings -> {
-            PackLevel level = siblings.getFirst().configured().level();
-            Optional<Urn> missionType = StepHolding.missionTypeOf(urn);
-            if (missionType.isPresent() && siblings.size() > 1) {
-                List<PackUnderResolution> typeHolders = holdersByUrn.getOrDefault(missionType.get(), List.of()).stream()
-                        .filter(pack -> pack.configured().level() == level)
-                        .toList();
-                if (typeHolders.size() > 1) {
-                    return switch (PackCompositionResolver.settle(
-                            closure, missionType.get().toString(), typeHolders)) {
-                        case PackCompositionResolver.Settlement.Settled settled ->
-                            siblings.contains(settled.winner()) ? List.of(settled.winner()) : List.of();
-                        case PackCompositionResolver.Settlement.Unsettled unsettled ->
-                            throw refused(missionType.get(), typeHolders, unsettled);
-                    };
-                }
-            }
-            if (siblings.size() == 1) {
-                return siblings;
-            }
-            return switch (PackCompositionResolver.settle(closure, settlementKey(urn), siblings)) {
-                case PackCompositionResolver.Settlement.Settled settled -> List.of(settled.winner());
-                case PackCompositionResolver.Settlement.Unsettled unsettled -> throw refused(urn, siblings, unsettled);
-            };
-        };
-    }
-
-    /** The preset copy of the sibling last in closure order: a child merges after the parent it extends (C29, C34). */
-    private static List<PackUnderResolution> lastHolder(List<PackUnderResolution> siblings) {
-        return List.of(siblings.getLast());
-    }
-
     private static String describe(List<PackUnderResolution> packs) {
         return packs.stream()
                 .map(pack -> "`" + pack.descriptor().name() + "` ("
@@ -356,32 +414,13 @@ public final class LayerMerge {
                 .collect(Collectors.joining(" and "));
     }
 
-    /**
-     * The refusal of a contest the distribution pack does not settle. With no entry naming a sibling it says no entry
-     * names the version in force; otherwise it gives the compose's reason, naming the declaring packs first.
-     */
+    /** The refusal of a contest no settlement settles, with the compose's reason and the packs it names. */
     private static CharterRefusal refused(
-            Urn urn, List<PackUnderResolution> siblings, PackCompositionResolver.Settlement.Unsettled unsettled) {
-        String clause = switch (unsettled.kind()) {
-            case NO_EDGE, NOT_A_CONTESTANT -> "no overrides entry names the one whose version is in force";
-            case NOT_THE_DISTRIBUTION, TWO_DISTRIBUTIONS -> unsettled.reason();
-        };
-        List<PackUnderResolution> named = switch (unsettled.kind()) {
-            case NO_EDGE, NOT_A_CONTESTANT -> siblings;
-            case NOT_THE_DISTRIBUTION, TWO_DISTRIBUTIONS -> unsettled.named();
-        };
+            Urn urn, List<PackUnderResolution> contestants, PackCompositionResolver.Settlement.Unsettled unsettled) {
         return new CharterRefusal(
                 RefusalCode.PACK_SIBLING_CONFLICT,
-                "packs " + describe(siblings) + " at "
-                        + siblings.getFirst().configured().level().token() + " both hold `" + urn + "`, and " + clause,
-                named.stream().map(LayerMerge::refusalPack).toList());
-    }
-
-    /**
-     * What settles a contest for the URN: the URN itself, or for a step {@code action:<M>/<step>} the mission type
-     * {@code M}, whose contest the step shares.
-     */
-    private static String settlementKey(Urn urn) {
-        return StepHolding.missionTypeOf(urn).orElse(urn).toString();
+                "packs " + describe(contestants) + " both hold `" + urn + "`, and none builds on the others; "
+                        + unsettled.reason(),
+                unsettled.named().stream().map(LayerMerge::refusalPack).toList());
     }
 }

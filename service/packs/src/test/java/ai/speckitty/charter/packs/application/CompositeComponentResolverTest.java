@@ -8,6 +8,7 @@ import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
 import ai.speckitty.charter.kernel.domain.PackLevel;
+import ai.speckitty.charter.kernel.domain.PackOverride;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
@@ -104,22 +105,30 @@ class CompositeComponentResolverTest {
     }
 
     /**
-     * The FR-014 fixture: alpha (project) and bravo (org) both hold {@code directive:SHARE}, so alpha's shadows
-     * bravo's, as a project artifact shadows an org one.
+     * The FR-014 fixture: alpha and bravo both hold {@code directive:SHARE}, and alpha, which builds on bravo, replaces
+     * bravo's copy with an explicit entry (ADR-0095), so alpha's shadows bravo's.
      */
     private CompositeComponentResolver.Composed shadowingResolver() {
         return composed(
-                Map.of(PACK, List.of("directive:SHARE"), PACK_B, List.of("directive:SHARE")), PackLevel.PROJECT);
+                Map.of(PACK, List.of("directive:SHARE"), PACK_B, List.of("directive:SHARE")),
+                PackLevel.PROJECT,
+                List.of(new PackOverride.Replacement("directive:SHARE", FixtureUlids.of(PACK_B.value()), "1.0.0")));
     }
 
     /** The compose over alpha at {@code alphaLevel} and bravo at org, resolved once, as a read resolves it. */
     private CompositeComponentResolver.Composed composed(Map<PackIdentifier, List<String>> held, PackLevel alphaLevel) {
+        return composed(held, alphaLevel, List.of());
+    }
+
+    /** As {@link #composed(Map, PackLevel)}, alpha declaring {@code alphaOverrides}. */
+    private CompositeComponentResolver.Composed composed(
+            Map<PackIdentifier, List<String>> held, PackLevel alphaLevel, List<PackOverride> alphaOverrides) {
         return new CompositeComponentResolver()
                 .over(new OfferingReadService(
                                 () -> List.of(
                                         new ConfiguredPack(PACK, alphaLevel),
                                         new ConfiguredPack(PACK_B, PackLevel.ORG)),
-                                new NamedDescriptors(),
+                                new NamedDescriptors(alphaOverrides),
                                 new PackArtifactRepository() {
                                     @Override
                                     public PackCompositionFacts compositionFacts(PackIdentifier pack) {
@@ -132,6 +141,13 @@ class CompositeComponentResolverTest {
 
     /** The descriptors of the two-pack compose: {@code pack-a} is alpha, {@code pack-b} is bravo. */
     private static final class NamedDescriptors implements PackDescriptorRepository {
+
+        private final List<PackOverride> alphaOverrides;
+
+        NamedDescriptors(List<PackOverride> alphaOverrides) {
+            this.alphaOverrides = List.copyOf(alphaOverrides);
+        }
+
         @Override
         public PackDescriptor get(PackIdentifier pack) {
             return find(pack).orElseThrow();
@@ -144,13 +160,14 @@ class CompositeComponentResolverTest {
                     "1.0.0",
                     Optional.empty(),
                     pack.equals(PACK_B) ? "bravo" : "alpha",
-                    Optional.of(PackLevel.ORG),
+                    Optional.of("org"),
                     Optional.empty(),
                     PackPaths.none(),
                     // alpha relies on bravo, so bravo is in alpha's own closure
                     pack.equals(PACK_B)
                             ? List.of()
-                            : List.of(new PackDependency(FixtureUlids.of(PACK_B.value()), ">=1.0"))));
+                            : List.of(new PackDependency(FixtureUlids.of(PACK_B.value()), ">=1.0")),
+                    pack.equals(PACK_B) ? List.of() : alphaOverrides));
         }
 
         @Override

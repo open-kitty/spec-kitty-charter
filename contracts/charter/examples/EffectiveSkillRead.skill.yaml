@@ -10,7 +10,6 @@ value:
   kind: skill
   artifactId: review-checklist
   packId: built-in
-  level: built-in
   state: inactive
   required: false
   policy: open

@@ -118,6 +118,7 @@ Feature: An agent profile is only ever added to, never quietly weakened
     pack-scoped read is the stored profile, without what she inherits.
     Given the built-in pack "built-in" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000FG
       pack_version: 1.0.0
       parent_pack: null

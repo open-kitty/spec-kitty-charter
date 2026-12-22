@@ -21,7 +21,7 @@ get:
   summary: List the references the version of one artifact in force under an activation writes.
   description: >-
     The references of the version in force: the pack read of the winner's pack (ADR-0074 decision 12; FR-012,
-    research R10). The winner is the version the layer merge keeps across the levels of the activation's closure, as
+    research R10). The winner is the version the layer merge keeps across the activation's closure, as
     getEffectiveArtifact names it, so an artifact a project copy overrides answers the references the project copy
     writes. The answer is listArtifactReferences of the pack that holds the winner, for the same kind and id, item for
     item: the same targets as written, relations, holding packs, URNs and artifact links, in the same order; this read

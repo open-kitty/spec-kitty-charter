@@ -42,8 +42,8 @@ import org.springframework.stereotype.Service;
 
 /**
  * The offering (ADR-0020 D1): the packs the service is configured with, in the compose's resolved order (dependencies
- * before the packs that need them, then the merge order across levels), each with its configured level and the name
- * and version its descriptor gives. Merging is not applied yet (#10, #11): the offering lists the packs, not a merged
+ * before the packs that need them, then the configured id), each with the name, the version and the optional display
+ * label its descriptor gives. Merging is not applied yet (#10, #11): the offering lists the packs, not a merged
  * result.
  *
  * <p>It is one read verified by {@link ConsistentRead}: the catalog and every descriptor are read between two
@@ -78,11 +78,15 @@ public final class OfferingReadService {
      *
      * @param id the registered id of the pack
      * @param descriptorPackId the {@code pack_id} its descriptor declares, the identity a dependency edge names
-     * @param level the level the pack is configured at
+     * @param level the level the pack is configured at: no read answers it; it is left only for the pin read of
+     *     {@code ClosureView.versionsWithin} until that read follows the dependency winner, and goes with
+     *     {@code PackLevel} (ADR-0095)
      * @param name the name its descriptor gives
      * @param version the version its descriptor gives
      * @param dependencies the dependency edges its descriptor declared, each with the range and the satisfying version
      *     the compose resolved (FR-020); empty when it declares none
+     * @param label the {@code pack_level} its descriptor writes, a display label as authored that decides nothing
+     *     (DC-20, DC-23); empty when it declares none
      */
     public record OfferingEntry(
             PackIdentifier id,
@@ -90,7 +94,8 @@ public final class OfferingReadService {
             PackLevel level,
             String name,
             String version,
-            List<ResolvedEdge> dependencies) {
+            List<ResolvedEdge> dependencies,
+            Optional<String> label) {
 
         /**
          * An entry.
@@ -101,6 +106,7 @@ public final class OfferingReadService {
          * @param name the descriptor's name
          * @param version the descriptor's version
          * @param dependencies the resolved edges the descriptor declares
+         * @param label the descriptor's display label
          */
         public OfferingEntry {
             Objects.requireNonNull(id, "id");
@@ -110,6 +116,7 @@ public final class OfferingReadService {
             Objects.requireNonNull(version, "version");
             Objects.requireNonNull(dependencies, "dependencies");
             dependencies = List.copyOf(dependencies);
+            Objects.requireNonNull(label, "label");
         }
     }
 
@@ -405,8 +412,8 @@ public final class OfferingReadService {
     }
 
     /**
-     * The offering, in the compose's resolved order: dependencies before the packs that need them, and the merge
-     * order across levels. A graph the resolver refuses refuses the offering, so a broken compose is never served
+     * The offering, in the compose's resolved order: dependencies before the packs that need them, then the configured
+     * id. A graph the resolver refuses refuses the offering, so a broken compose is never served
      * partially — two siblings changing one artifact among them, unless a pack of the compose settles it with an
      * {@code overrides} edge (FR-012), and so is a graph reference that breaks the pack-qualification rule (FR-015,
      * FR-017). Each entry carries the dependency edges its descriptor declared, with the range
@@ -431,7 +438,8 @@ public final class OfferingReadService {
                         pack.configured().level(),
                         pack.descriptor().name(),
                         pack.descriptor().packVersion(),
-                        dependenciesOf(pack, heldVersions)))
+                        dependenciesOf(pack, heldVersions),
+                        pack.descriptor().label()))
                 .toList();
     }
 

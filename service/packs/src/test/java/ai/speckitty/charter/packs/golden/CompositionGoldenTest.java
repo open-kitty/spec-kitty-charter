@@ -130,7 +130,6 @@ class CompositionGoldenTest {
         cases.addAll(siblingContests());
         cases.addAll(distributionSettlements());
         cases.addAll(referencesAndRootedComposes());
-        cases.addAll(levelViolations());
         return cases;
     }
 
@@ -198,7 +197,7 @@ class CompositionGoldenTest {
                                         "1.0.0",
                                         Optional.of(u("MISSING")),
                                         "orphan",
-                                        Optional.of(PackLevel.ORG),
+                                        Optional.of("org"),
                                         Optional.empty()))));
     }
 
@@ -273,7 +272,7 @@ class CompositionGoldenTest {
                         refining(u("LEFT"), "left", PackLevel.ORG, DIRECTIVE),
                         refining(u("RIGHT"), "right", PackLevel.ORG, DIRECTIVE)),
                 new Case(
-                        "a-member-beside-the-distribution-pack-is-refused",
+                        "a-settlement-that-does-not-count-beside-one-that-does-is-ignored",
                         settling(u("MEMB"), "member", DIRECTIVE, u("RIGHT")),
                         settling(u("DSTR"), "distribution", DIRECTIVE, u("LEFT"), u("LEFT"), u("RIGHT"), u("MEMB")),
                         refining(u("LEFT"), "left", PackLevel.ORG, DIRECTIVE),
@@ -351,38 +350,6 @@ class CompositionGoldenTest {
                         .rootedAt(u("FIRST")));
     }
 
-    /** The refused rows of the level matrix: a dependency or a parent further from built-in than the pack's own level. */
-    private static List<Case> levelViolations() {
-        List<PackLevel> fromBuiltIn = List.of(PackLevel.BUILT_IN, PackLevel.ORG, PackLevel.PROJECT);
-        List<Case> cases = new ArrayList<>();
-        for (boolean parentEdge : new boolean[] {false, true}) {
-            for (PackLevel own : fromBuiltIn) {
-                for (PackLevel target : fromBuiltIn) {
-                    if (fromBuiltIn.indexOf(target) <= fromBuiltIn.indexOf(own)) {
-                        continue;
-                    }
-                    PackUnderResolution ownPack = parentEdge
-                            ? new PackUnderResolution(
-                                    configured(u("OWN0"), own),
-                                    new PackDescriptor(
-                                            u("OWN0"),
-                                            "1.0.0",
-                                            Optional.of(u("TRGT")),
-                                            "own",
-                                            Optional.of(own),
-                                            Optional.empty()))
-                            : pack(u("OWN0"), "own", "1.0.0", own, depends(u("TRGT"), ">=1.0"));
-                    cases.add(new Case(
-                            "level-violation-" + (parentEdge ? "parent" : "dependency") + "-" + own.token() + "-to-"
-                                    + target.token(),
-                            ownPack,
-                            pack(u("TRGT"), "target", "1.0.0", target)));
-                }
-            }
-        }
-        return cases;
-    }
-
     /** Sets with more than one fault: which one the offering answers today is the order WP08 keeps. */
     private static List<Case> multiFaultSets() {
         return List.of(
@@ -414,14 +381,9 @@ class CompositionGoldenTest {
                                         "1.0.0",
                                         Optional.empty(),
                                         "base-twin",
-                                        Optional.of(PackLevel.BUILT_IN),
+                                        Optional.of("built-in"),
                                         Optional.empty())),
                         pack(u("DEP"), "dependent", "1.0.0", PackLevel.ORG, depends(u("BASE"), ">=2.0"))),
-                new Case(
-                        "multi-level-violation-and-parent-unresolved",
-                        pack(u("OWN0"), "own", "1.0.0", PackLevel.BUILT_IN, depends(u("TRGT"), ">=1.0")),
-                        pack(u("TRGT"), "target", "1.0.0", PackLevel.PROJECT),
-                        withParent(u("ORPH"), "orphan", u("MISSING"))),
                 new Case(
                                 "multi-sibling-contest-and-case-only-mention",
                                 refining(u("LEFT"), "left", PackLevel.ORG, DIRECTIVE),
@@ -567,7 +529,7 @@ class CompositionGoldenTest {
                         version,
                         Optional.empty(),
                         name,
-                        Optional.of(level),
+                        Optional.of(level.token()),
                         Optional.empty(),
                         PackPaths.none(),
                         dependencies));
@@ -576,7 +538,7 @@ class CompositionGoldenTest {
     private static PackUnderResolution refining(String id, String name, PackLevel level, String artifact) {
         return new PackUnderResolution(
                 configured(id, level),
-                new PackDescriptor(id, "1.0.0", Optional.empty(), name, Optional.of(level), Optional.empty()),
+                new PackDescriptor(id, "1.0.0", Optional.empty(), name, Optional.of(level.token()), Optional.empty()),
                 List.of(artifact));
     }
 
@@ -589,13 +551,13 @@ class CompositionGoldenTest {
                         "1.0.0",
                         Optional.empty(),
                         name,
-                        Optional.of(PackLevel.ORG),
+                        Optional.of("org"),
                         Optional.empty(),
                         PackPaths.none(),
                         Arrays.stream(members)
                                 .map(target -> new PackDependency(target, ">=1.0"))
                                 .toList(),
-                        List.of(new PackOverride(artifact, member))));
+                        List.of(new PackOverride.Settlement(artifact, member, "1.0.0"))));
     }
 
     /** A sibling that changes {@code artifact} and declares an edge settling it. */
@@ -607,7 +569,8 @@ class CompositionGoldenTest {
     private static PackUnderResolution extending(String id, String name, PackLevel level, String parent) {
         return new PackUnderResolution(
                 configured(id, level),
-                new PackDescriptor(id, "1.0.0", Optional.of(parent), name, Optional.of(level), Optional.empty()));
+                new PackDescriptor(
+                        id, "1.0.0", Optional.of(parent), name, Optional.of(level.token()), Optional.empty()));
     }
 
     private static PackUnderResolution withParent(String id, String name, String parent) {
@@ -617,7 +580,7 @@ class CompositionGoldenTest {
     private static PackUnderResolution defining(String id, String name, PackLevel level, String... artifacts) {
         return new PackUnderResolution(
                 configured(id, level),
-                new PackDescriptor(id, "1.0.0", Optional.empty(), name, Optional.of(level), Optional.empty()),
+                new PackDescriptor(id, "1.0.0", Optional.empty(), name, Optional.of(level.token()), Optional.empty()),
                 List.of(),
                 Arrays.asList(artifacts));
     }
@@ -626,8 +589,7 @@ class CompositionGoldenTest {
     private static PackUnderResolution configuredAs(String configuredId, String packId, String name) {
         return new PackUnderResolution(
                 configured(configuredId, PackLevel.ORG),
-                new PackDescriptor(
-                        packId, "1.0.0", Optional.empty(), name, Optional.of(PackLevel.ORG), Optional.empty()));
+                new PackDescriptor(packId, "1.0.0", Optional.empty(), name, Optional.of("org"), Optional.empty()));
     }
 
     /** A descriptor {@code pack_id} in the order-keeping fixture encoding ({@link FixtureUlids#ordered}). */

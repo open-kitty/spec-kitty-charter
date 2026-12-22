@@ -30,6 +30,7 @@ Feature: The consultation context says what applies to an actor who states no mi
   Background:
     Given the org pack "team" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3944A
       pack_version: 1.0.0
       parent_pack: null

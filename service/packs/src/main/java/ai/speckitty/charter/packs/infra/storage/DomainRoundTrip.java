@@ -86,7 +86,7 @@ final class DomainRoundTrip implements WholePackRoundTrip {
      * shape (nodes by bare id and plural kind), paired by path like a shard. Its {@code enhances} edges are what a step
      * enhancement's read-back needs, so it is written before the read-back with the shards.
      */
-    static final String ORG_FRAGMENT = "org-fragment";
+    static final String ORG_FRAGMENT = "drg-fragment";
     /** The read-back key that stands for every written file when the written pack does not load at all. */
     private static final String READ_BACK_FAILED = "";
 

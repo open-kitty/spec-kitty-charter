@@ -72,7 +72,12 @@ class OfferingReadServiceTest {
 
     private static PackDescriptor descriptor(String id, Optional<PackLevel> declared) {
         return new PackDescriptor(
-                FixtureUlids.of(id), "1.0." + id.length(), Optional.empty(), id + " pack", declared, Optional.empty());
+                FixtureUlids.of(id),
+                "1.0." + id.length(),
+                Optional.empty(),
+                id + " pack",
+                declared.map(PackLevel::token),
+                Optional.empty());
     }
 
     private OfferingReadService service(List<ConfiguredPack> packs, ConsistentRead read) {
@@ -84,8 +89,8 @@ class OfferingReadServiceTest {
     }
 
     @Test
-    void theOrderIsByConfiguredLevelThenByIdInCodePointOrder() {
-        // Configured out of order: project first, and the later id before the earlier one at every level.
+    void theOrderIsByConfiguredIdInCodePointOrderWhateverTheLevel() {
+        // Configured out of order, with levels that would have ordered them otherwise: the level orders nothing (C5).
         List<ConfiguredPack> packs = List.of(
                 configured("kilo", PackLevel.PROJECT),
                 configured("charlie", PackLevel.PROJECT),
@@ -97,7 +102,7 @@ class OfferingReadServiceTest {
         assertThat(service(packs).offering().value().entries())
                 .extracting(entry -> entry.id().value() + "@" + entry.level().token())
                 .containsExactly(
-                        "alpha@built-in", "zeta@built-in", "bravo@org", "omega@org", "charlie@project", "kilo@project");
+                        "alpha@built-in", "bravo@org", "charlie@project", "kilo@project", "omega@org", "zeta@built-in");
     }
 
     @Test
@@ -663,10 +668,9 @@ class OfferingReadServiceTest {
     }
 
     /**
-     * #358 on the load: the offering composes through the CLOSURE check, so only the distribution pack (the pack that
-     * depends on every contestant and that no pack of the contest's level depends on) settles a
-     * sibling contest; a member's or a contestant's edge is refused, naming it first, and two distribution packs that
-     * settle one artifact are refused.
+     * ADR-0095 on the load: the offering composes through the CLOSURE check, so only a pack that builds on every
+     * contestant and holds no copy settles a contest; any other settlement is ignored and named when the contest stays
+     * unsettled, a holder's settlement is refused, and unordered settlers are refused only when they disagree.
      */
     @Nested
     class DistributionPackSettles {
@@ -694,7 +698,8 @@ class OfferingReadServiceTest {
                             .toList(),
                     member == null
                             ? List.of()
-                            : List.of(new PackOverride("directive:DIRECTIVE_009", FixtureUlids.of(member))));
+                            : List.of(new PackOverride.Settlement(
+                                    "directive:DIRECTIVE_009", FixtureUlids.of(member), "1.0.0")));
         }
 
         @Test
@@ -716,11 +721,12 @@ class OfferingReadServiceTest {
 
             assertThat(refused.code()).isEqualTo(RefusalCode.PACK_SIBLING_CONFLICT);
             assertThat(refused.getMessage())
-                    .contains("declared by pack `member pack` (" + FixtureUlids.of("member")
-                            + "), which is not the distribution pack");
+                    .as("DC-13: the member does not build on every contestant, so its settlement is ignored and named")
+                    .contains("by pack `member pack` (" + FixtureUlids.of("member")
+                            + ") does not count, because it does not build on every contestant");
             assertThat(refused.packs())
                     .extracting(pack -> pack.packId().value())
-                    .containsExactly("member", "right", "left");
+                    .containsExactly("right", "left");
         }
 
         @Test
@@ -734,19 +740,28 @@ class OfferingReadServiceTest {
 
             assertThat(refused.code()).isEqualTo(RefusalCode.PACK_SIBLING_CONFLICT);
             assertThat(refused.getMessage())
-                    .contains("(" + FixtureUlids.of("left") + "), which is not the distribution pack");
+                    .as("DC-16: a holder replaces; it does not settle")
+                    .contains("pack `left pack` (" + FixtureUlids.of("left") + ") settles the artifact")
+                    .contains("but it holds a copy of it");
         }
 
         @Test
-        void twoRootsSettlingOneArtifactAreRefused() {
+        void twoUnorderedSettlersNamingDifferentMembersAreRefusedAndOnesThatAgreeAreNot() {
             List<ConfiguredPack> packs = siblingsAnd(
                     declared("dist", PackLevel.ORG, distribution("dist", "right", "left", "right")),
-                    declared("other", PackLevel.ORG, distribution("other", "right", "left", "right")));
+                    declared("other", PackLevel.ORG, distribution("other", "left", "left", "right")));
 
             CharterRefusal refused = refusalOf(() -> service(packs).composed(allConfiguredIds(packs)));
 
             assertThat(refused.code()).isEqualTo(RefusalCode.PACK_SIBLING_CONFLICT);
-            assertThat(refused.getMessage()).contains("more than one distribution pack");
+            assertThat(refused.getMessage()).contains("name different contestants");
+            // The descriptors are kept by name, so the agreeing set is declared once the disagreeing one is judged.
+            List<ConfiguredPack> agreeing = siblingsAnd(
+                    declared("dist", PackLevel.ORG, distribution("dist", "right", "left", "right")),
+                    declared("other", PackLevel.ORG, distribution("other", "right", "left", "right")));
+            assertThat(service(agreeing).composed(allConfiguredIds(agreeing)))
+                    .as("DC-6: settlers that name one member agree")
+                    .hasSize(4);
             assertThat(refused.packs())
                     .extracting(pack -> pack.packId().value())
                     .startsWith("dist", "other");
@@ -897,10 +912,6 @@ class OfferingReadServiceTest {
                                             "one pack",
                                             List.of(new PackDependency(FixtureUlids.of("base"), ">=9")))));
                 case PARENT_UNRESOLVED -> List.of(declared("one", PackLevel.ORG, withParent("one", "gone")));
-                case LEVEL_VIOLATION ->
-                    List.of(
-                            configured("top", PackLevel.PROJECT),
-                            declared("one", PackLevel.ORG, withDependencies("one", "top")));
                 case NAME_CONFLICT ->
                     List.of(
                             configured("one", PackLevel.ORG),
@@ -1007,7 +1018,7 @@ class OfferingReadServiceTest {
                 Optional.empty(),
                 PackPaths.none(),
                 List.of(),
-                List.of(new PackOverride("directive:DIRECTIVE_009", FixtureUlids.of(member))));
+                List.of(new PackOverride.Settlement("directive:DIRECTIVE_009", FixtureUlids.of(member), "1.0.0")));
     }
 
     private static List<PackIdentifier> roots(String... ids) {

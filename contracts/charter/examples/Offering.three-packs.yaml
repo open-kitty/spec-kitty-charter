@@ -1,0 +1,51 @@
+summary: >-
+  Three configured packs in the compose's order, dependencies first and then by configured id: spec-kitty, of which
+  the service holds no record and whose pack.yaml declares no label; then my-project and qa, which both depend on it
+  and neither on the other, so their configured ids order them. qa is the content registered for its version and
+  my-project was written since its registration. level is each pack's own label as its pack.yaml writes it, a display
+  string that orders and decides nothing.
+value:
+  packs:
+    - packId: spec-kitty
+      descriptorPackId: 01M4P01D5TWB5FKZGNNQG3943R
+      name: spec-kitty
+      version: 4.0.0
+      dependsOn: []
+      registrationState: unrecorded
+      _links:
+        artifacts:
+          href: /api/v1/packs/spec-kitty/artifacts
+    - packId: my-project
+      descriptorPackId: 01M4P01D5TWB5FKZGNNQG3943T
+      level: Project overlay
+      name: my-project
+      version: 0.1.0
+      dependsOn:
+        - descriptorPackId: 01M4P01D5TWB5FKZGNNQG3943R
+          range: '>=4.0.0'
+          version: 4.0.0
+      registrationState: modified
+      registeredRevision: 'sha256:2222222222222222222222222222222222222222222222222222222222222222'
+      _links:
+        artifacts:
+          href: /api/v1/packs/my-project/artifacts
+    - packId: qa
+      descriptorPackId: 01M4P01D5TWB5FKZGNNQG3943S
+      level: org
+      name: qa-house-rules
+      version: 1.2.0
+      dependsOn:
+        - descriptorPackId: 01M4P01D5TWB5FKZGNNQG3943R
+          range: '>=4.0.0'
+          version: 4.0.0
+      registrationState: registered
+      registeredRevision: 'sha256:1111111111111111111111111111111111111111111111111111111111111111'
+      _links:
+        artifacts:
+          href: /api/v1/packs/qa/artifacts
+  refusedClosures: []
+  _links:
+    self:
+      href: /api/v1/offering
+    kinds:
+      href: /api/v1/offering/kinds

@@ -125,7 +125,6 @@ public class EffectiveBodies {
                 EffectiveAssetRead.KindEnum.ASSET,
                 winner.id(),
                 winner.packId().value(),
-                EffectiveAssetRead.LevelEnum.fromValue(winner.level().token()),
                 EffectiveAssetRead.PolicyEnum.fromValue(winner.policy()),
                 assets.asset(read.asset()),
                 links);
@@ -172,7 +171,6 @@ public class EffectiveBodies {
                 EffectiveSkillRead.KindEnum.SKILL,
                 winner.id(),
                 winner.packId().value(),
-                EffectiveSkillRead.LevelEnum.fromValue(winner.level().token()),
                 EffectiveSkillRead.StateEnum.fromValue(facts.state()),
                 facts.required(),
                 EffectiveSkillRead.PolicyEnum.fromValue(winner.policy()),

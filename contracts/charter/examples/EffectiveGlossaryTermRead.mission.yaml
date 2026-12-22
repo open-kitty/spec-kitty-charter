@@ -9,7 +9,6 @@ value:
   kind: glossary
   artifactId: spec-kitty-core
   packId: project
-  level: project
   state: active
   required: false
   policy: open

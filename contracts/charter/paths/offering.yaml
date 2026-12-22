@@ -6,15 +6,13 @@ get:
   summary: List the configured packs in force.
   description: >-
     The packs the service is configured with (ADR-0020 D1), each with its id, its descriptor pack_id, the
-    level storage serves it at, the name and the version its pack.yaml gives, the dependencies it
+    name, the version and the optional display label (level) its pack.yaml gives, the dependencies it
     resolved (dependsOn), whether it is the content the service recorded for its version (registrationState,
     ADR-0093; a version history that cannot be read refuses the offering with pack_unreadable) and the link to its
     artifacts. The order is the merge order: dependencies and
-    parent_pack parents before the packs that need them, each level contiguous (built-in, then org, then project), and the
-    packs no dependency relates in configured-level, then pack-id code-point order, so a-zeta comes
-    before alpha. The level is the one storage serves the pack at:
-    the pack_level its pack.yaml declares, org when it declares no valid one (ADR-0038); the offering
-    never recomputes it from pack.yaml. Merging is not applied yet (#10, #11): the offering lists
+    parent_pack parents before the packs that need them, and the packs no dependency relates in pack-id code-point
+    order, so a-zeta comes before alpha. The label is the pack_level its pack.yaml writes, as authored, and decides
+    nothing (ADR-0095). Merging is not applied yet (#10, #11): the offering lists
     the packs, not a merged result. The answer is one read verified against the source fingerprint, and
     carries it.
 
@@ -24,11 +22,9 @@ get:
     whose closure the resolver cannot serve, with the code, detail and packs a read of that closure is refused with,
     and the answer is still 200. Those codes are pack_dependency_cycle (depends_on and parent_pack edges both count),
     pack_dependency_unknown, pack_dependency_out_of_range (also two ranges on one pack that share no version),
-    pack_parent_unresolved, pack_level_violation (a dependency or a parent further from built-in than the pack),
-    pack_name_conflict, pack_duplicate_id, pack_sibling_conflict (two packs of one level that change or define one
-    artifact with no overrides edge of the distribution pack settling it: only the pack that depends on every
-    contestant and that no pack of the contest's level depends on settles, so an edge of any other pack, or of two
-    distribution packs, is refused and named first, or that hold one preset id with no parent_pack line between them),
+    pack_parent_unresolved, pack_name_conflict, pack_duplicate_id, pack_sibling_conflict (holders of one artifact or preset id none of which builds on all the others, with no
+    counting settlement entry of a pack that builds on every contestant, unordered settlers that do not agree, or a
+    redefinition of an id a pack builds on without a replacement entry; ADR-0095),
     pack_reference_unqualified, pack_reference_pack_missing and pack_reference_artifact_missing (a qualified reference
     to a pack of the closure that does not hold the artifact, or a preset item or policy lock naming a held artifact
     only by case). Two packs that collide but share no closure are both served: neither closure holds the other.
@@ -55,8 +51,8 @@ get:
           schema:
             $ref: ../schemas/Offering.yaml
           examples:
-            three-levels:
-              $ref: ../examples/Offering.three-levels.yaml
+            three-packs:
+              $ref: ../examples/Offering.three-packs.yaml
     '401':
       $ref: ../responses/Unauthorized.yaml
     '403':

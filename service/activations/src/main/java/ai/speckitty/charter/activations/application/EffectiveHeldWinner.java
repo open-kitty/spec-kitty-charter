@@ -2,7 +2,6 @@ package ai.speckitty.charter.activations.application;
 
 import ai.speckitty.charter.activations.domain.ArtifactRef;
 import ai.speckitty.charter.activations.domain.EffectiveSet.Policy;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import java.util.Objects;
 
 /**
@@ -15,23 +14,20 @@ import java.util.Objects;
  *
  * @param ref the artifact
  * @param packId the configured identifier of the pack that holds the version in force
- * @param level the level that pack is configured at
  * @param policy the artifact's mutability level along the closure
  */
-public record EffectiveHeldWinner(ArtifactRef ref, String packId, PackLevel level, Policy policy) {
+public record EffectiveHeldWinner(ArtifactRef ref, String packId, Policy policy) {
 
     /**
      * Checks the fields.
      *
      * @param ref the artifact
      * @param packId the holding pack
-     * @param level its level
      * @param policy the mutability level
      */
     public EffectiveHeldWinner {
         Objects.requireNonNull(ref, "ref");
         Objects.requireNonNull(packId, "packId");
-        Objects.requireNonNull(level, "level");
         Objects.requireNonNull(policy, "policy");
     }
 }

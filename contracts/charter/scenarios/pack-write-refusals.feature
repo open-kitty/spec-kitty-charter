@@ -19,6 +19,7 @@ Feature: The per-artifact pack writes answer each refusal they declare
     Given registration is switched on
     And the org pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
       pack_version: 1.0.0
       parent_pack: null
@@ -86,6 +87,7 @@ Feature: The per-artifact pack writes answer each refusal they declare
       """
     And the project pack "proj" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000PJ
       pack_version: 1.0.0
       parent_pack: 01ARWG13C000000000000000QA
@@ -211,7 +213,7 @@ Feature: The per-artifact pack writes answer each refusal they declare
   Scenario Outline: <operation> into a pack that declares pack_level built-in is written, as into qa
     Given the built-in pack "core" with the file "pack.yaml":
       """
-      schema_version: "1.0"
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000CR
       pack_version: 1.0.0
       parent_pack: null
@@ -261,7 +263,7 @@ Feature: The per-artifact pack writes answer each refusal they declare
   Scenario: putPackRelationship, deletePackRelationship and deletePackArtifact on a pack that declares pack_level built-in are done, as on qa
     Given the built-in pack "core" with the file "pack.yaml":
       """
-      schema_version: "1.0"
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000CR
       pack_version: 1.0.0
       parent_pack: null
@@ -328,7 +330,7 @@ Feature: The per-artifact pack writes answer each refusal they declare
   Scenario: A write into a pack that declares pack_level built-in with If-Match * is done
     Given the built-in pack "core" with the file "pack.yaml":
       """
-      schema_version: "1.0"
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000CR
       pack_version: 1.0.0
       parent_pack: null
@@ -389,6 +391,7 @@ Feature: The per-artifact pack writes answer each refusal they declare
     decision DM-01M6TQ67C9ZTNGZB9CY28JS54F). Once the activation is deleted the removal is accepted.
     Given the org pack "rival" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null

@@ -13,7 +13,6 @@ value:
     - kind: directive
       artifactId: TENSION_REC_A
       packId: tensions
-      level: org
       state: active
       required: false
       policy: open
@@ -28,7 +27,6 @@ value:
     - kind: directive
       artifactId: TENSION_REC_B
       packId: tensions
-      level: org
       state: active
       required: false
       policy: open

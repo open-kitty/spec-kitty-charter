@@ -52,7 +52,7 @@ class ReferencesPhaseTest {
                         "1.0.0",
                         Optional.empty(),
                         name,
-                        Optional.of(PackLevel.ORG),
+                        Optional.of("org"),
                         Optional.empty(),
                         PackPaths.none(),
                         dependsOn.stream()

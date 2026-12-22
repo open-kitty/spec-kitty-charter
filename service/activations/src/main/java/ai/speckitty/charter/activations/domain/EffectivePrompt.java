@@ -1,6 +1,5 @@
 package ai.speckitty.charter.activations.domain;
 
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -74,25 +73,22 @@ public record EffectivePrompt(
      *
      * @param packId the configured identifier of the pack that holds the winning copy of the enhancement
      * @param packName the descriptor {@code name} of that pack
-     * @param level the level of that pack
      * @param enhancement the enhancement's id, without its kind
      * @param text the fragment's text
      */
-    public record Fragment(String packId, String packName, PackLevel level, String enhancement, String text) {
+    public record Fragment(String packId, String packName, String enhancement, String text) {
 
         /**
          * Checks the fields.
          *
          * @param packId the enhancing pack
          * @param packName its descriptor name
-         * @param level its level
          * @param enhancement the enhancement's id
          * @param text the fragment's text
          */
         public Fragment {
             Objects.requireNonNull(packId, "packId");
             Objects.requireNonNull(packName, "packName");
-            Objects.requireNonNull(level, "level");
             Objects.requireNonNull(enhancement, "enhancement");
             Objects.requireNonNull(text, "text");
         }

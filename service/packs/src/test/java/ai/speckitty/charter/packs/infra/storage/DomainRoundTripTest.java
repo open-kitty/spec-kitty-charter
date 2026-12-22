@@ -46,6 +46,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 class DomainRoundTripTest {
 
     private static final String PACK_YAML = """
+            schema_version: "2.0"
             pack_id: 01ARWG13C000000000000000FG
             pack_version: 1.0.0
             parent_pack: null
@@ -622,7 +623,7 @@ class DomainRoundTripTest {
         Set<String> expected = new HashSet<>(Set.of(
                 "pack-descriptor",
                 "graph-shard",
-                "org-fragment", // #509
+                "drg-fragment", // #509
                 "asset-payload",
                 "template",
                 "preset",

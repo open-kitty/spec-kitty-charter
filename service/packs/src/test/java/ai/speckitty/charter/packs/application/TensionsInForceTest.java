@@ -98,7 +98,7 @@ class TensionsInForceTest {
     }
 
     /**
-     * G2 symmetry: a later level's version of either side, whichever is the smaller URN, makes the authoring pack's
+     * G2 symmetry: a dependent's version of either side, whichever is the smaller URN, makes the authoring pack's
      * tension absent; the version it holds no longer stands for the pair it wrote.
      */
     @ParameterizedTest(name = "the project overrides {0}")
@@ -106,10 +106,10 @@ class TensionsInForceTest {
     void anOverrideOfEitherSideOfTheAuthoringPacksOwnVersionMakesTheTensionAbsent(String overridden) {
         Closure overriddenClosure = new Closure()
                 .pack("org", PackLevel.ORG, PAIR, tension("directive:A", "directive:B"))
-                .pack("project", PackLevel.PROJECT, List.of(overridden));
+                .pack("project", PackLevel.PROJECT, List.of("org"), List.of(overridden));
         Closure control = new Closure()
                 .pack("org", PackLevel.ORG, PAIR, tension("directive:A", "directive:B"))
-                .pack("project", PackLevel.PROJECT, List.of("directive:C"));
+                .pack("project", PackLevel.PROJECT, List.of("org"), List.of("directive:C"));
 
         assertThat(overriddenClosure.tensions(TensionsInForceTest::all).all()).isEmpty();
         assertThat(control.tensions(TensionsInForceTest::all).all())
@@ -126,7 +126,7 @@ class TensionsInForceTest {
                         List.of("core"),
                         List.of("directive:C"),
                         tension("core::directive:A", "core::directive:B"))
-                .pack("project", PackLevel.PROJECT, List.of("directive:B"));
+                .pack("project", PackLevel.PROJECT, List.of("org"), List.of("directive:B"));
 
         assertThat(closure.tensions(TensionsInForceTest::all).all())
                 .containsExactly(expected("directive:A", "directive:B"));
@@ -142,7 +142,7 @@ class TensionsInForceTest {
                         List.of("core"),
                         List.of("directive:A"),
                         tension("directive:A", "core::directive:B"))
-                .pack("project", PackLevel.PROJECT, List.of("directive:B"));
+                .pack("project", PackLevel.PROJECT, List.of("org"), List.of("directive:B"));
         Closure ownSideOverridden = new Closure()
                 .pack("core", PackLevel.BUILT_IN, List.of("directive:B"))
                 .pack(
@@ -151,7 +151,7 @@ class TensionsInForceTest {
                         List.of("core"),
                         List.of("directive:A"),
                         tension("directive:A", "core::directive:B"))
-                .pack("project", PackLevel.PROJECT, List.of("directive:A"));
+                .pack("project", PackLevel.PROJECT, List.of("org"), List.of("directive:A"));
 
         assertThat(foreignSideOverridden.tensions(TensionsInForceTest::all).all())
                 .containsExactly(expected("directive:A", "directive:B"));

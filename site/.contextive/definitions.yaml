@@ -230,7 +230,7 @@ contexts:
         meta:
           status: "canonical"
       - name: "Effective step prompt"
-        definition: "The prompt one step of a mission type gets under an activation (`getEffectiveStepPrompt`): the prompt in force of the step, as it is stored, and, for every slot it declares, the fragments of the step enhancements in force that fill it, ordered by pack level, then pack name, then enhancement id, each with its pack and enhancement (ADR-0066 decision 9). The charter serves it and does not render it. A mission type the activation does not put in force has none (`409 mission_type_not_in_force`). Not the rendered prompt."
+        definition: "The prompt one step of a mission type gets under an activation (`getEffectiveStepPrompt`): the prompt in force of the step, as it is stored, and, for every slot it declares, the fragments of the step enhancements in force that fill it, ordered by the enhancing pack's closure order (dependencies first), then enhancement id, each with its pack and enhancement (ADR-0066 decision 9). The charter serves it and does not render it. A mission type the activation does not put in force has none (`409 mission_type_not_in_force`). Not the rendered prompt."
         meta:
           status: "canonical"
       - name: "Project-wide artifact"

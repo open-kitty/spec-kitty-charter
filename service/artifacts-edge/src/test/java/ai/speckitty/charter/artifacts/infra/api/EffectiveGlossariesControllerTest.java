@@ -22,7 +22,6 @@ import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.kernel.transport.EntityTags;
@@ -56,7 +55,7 @@ class EffectiveGlossariesControllerTest {
     private static final String TAG = "sha256:" + "e".repeat(64);
     private static final PackIdentifier PROJ = new PackIdentifier("proj");
     private static final Scope SCOPE = new Scope("a-1", REVISION, CLOSURE, FINGERPRINT);
-    private static final Held KITTY = new Held("spec-kitty-core", PROJ, PackLevel.PROJECT, "open");
+    private static final Held KITTY = new Held("spec-kitty-core", PROJ, "open");
     private static final GlossaryView.Term MISSION = new GlossaryView.Term(
             "mission",
             "mission",
@@ -227,7 +226,6 @@ class EffectiveGlossariesControllerTest {
                           "kind": "glossary",
                           "artifactId": "spec-kitty-core",
                           "packId": "proj",
-                          "level": "project",
                           "state": "excluded",
                           "required": false,
                           "policy": "open",
@@ -276,7 +274,6 @@ class EffectiveGlossariesControllerTest {
                           "kind": "glossary",
                           "artifactId": "spec-kitty-core",
                           "packId": "proj",
-                          "level": "project",
                           "state": "excluded",
                           "required": false,
                           "policy": "open",

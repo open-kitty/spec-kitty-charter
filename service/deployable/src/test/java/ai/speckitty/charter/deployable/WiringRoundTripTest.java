@@ -49,6 +49,7 @@ class WiringRoundTripTest {
         packs = Files.createDirectories(
                 Files.createTempDirectory("charter-wiring-roundtrip").resolve(ConfigRoot.PACKS));
         write("fixture/pack.yaml", """
+                schema_version: "2.0"
                 pack_id: 01M5EET9W1R1NGF1XTVRE0000A
                 pack_version: 1.0.0
                 parent_pack: null

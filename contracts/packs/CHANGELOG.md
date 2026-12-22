@@ -19,6 +19,21 @@ while the major is 0 a minor may break and a patch may not, and a minor bump ove
 The work toward the next candidate (`0.1.0-rc.5`) or the final `0.1.0`, after the release candidate
 `0.1.0-rc.4`.
 
+### Breaking
+
+- `pack-descriptor.schema.json`: an `overrides` entry is a replacement (`artifact`, `replaces`, `version`), a preset
+  replacement (`preset`, `replaces`, `version`) or a settlement (`artifact`, `member`, `version`); the old
+  `{artifact, member}` entry is refused (ADR-0095). `schema_version` is required and is `2.0`: every earlier
+  descriptor, `"1.0"` or unversioned, is refused, with no reader of the earlier shape. The file kind `org-fragment` is
+  now `drg-fragment` (`schemas/drg-fragment.schema.json`). `pack_level` is an optional free-text display label (at
+  most 64 characters, one line) that decides nothing, no longer an enum and no longer required with `depends_on`.
+  An override's `version` must be a PEP 440 version, or the descriptor is refused. Within one descriptor, an entry
+  is unique per artifact and member (a settlement), per artifact and replaced pack (a replacement) and per preset
+  and replaced pack (a preset replacement), and one artifact never carries both a replacement and a settlement; the
+  earlier rule of one entry per artifact is gone, so one pack may settle two contests of one artifact.
+  Every `pack.yaml` moves to `schema_version: "2.0"` and gives each settlement the `version` of its member; Charter's
+  own fixtures were moved by `scripts/migrate/s2_descriptor_2_0.py`.
+
 ### Added
 
 - **A mission type may reference its work-package lifecycle** (`work_package_lifecycle: {lifecycle, add_guards?}`).

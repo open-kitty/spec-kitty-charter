@@ -20,6 +20,7 @@ Feature: A step enhancement is held, registers, and is selectable like any other
   Scenario: A held step enhancement is selectable, beside a tactic that is selectable too
     Given the org pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -67,6 +68,7 @@ Feature: A step enhancement is held, registers, and is selectable like any other
       """
     And the org pack "enhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -137,6 +139,7 @@ Feature: A step enhancement is held, registers, and is selectable like any other
     Given registration is switched on
     And the archive "base" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -176,6 +179,7 @@ Feature: A step enhancement is held, registers, and is selectable like any other
       """
     And the archive "enhancer" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -237,6 +241,7 @@ Feature: A step enhancement is held, registers, and is selectable like any other
   Scenario: Two packs of one level that define one step enhancement id are refused pack_sibling_conflict
     Given the org pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -276,6 +281,7 @@ Feature: A step enhancement is held, registers, and is selectable like any other
       """
     And the org pack "enhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -309,6 +315,7 @@ Feature: A step enhancement is held, registers, and is selectable like any other
       """
     And the org pack "rival" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E2
       pack_version: 1.0.0
       parent_pack: null
@@ -355,6 +362,7 @@ Feature: A step enhancement is held, registers, and is selectable like any other
   Scenario: Two packs of one level that enhance one step with different step enhancement ids compose
     Given the org pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -394,6 +402,7 @@ Feature: A step enhancement is held, registers, and is selectable like any other
       """
     And the org pack "enhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -427,6 +436,7 @@ Feature: A step enhancement is held, registers, and is selectable like any other
       """
     And the org pack "rival" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E2
       pack_version: 1.0.0
       parent_pack: null

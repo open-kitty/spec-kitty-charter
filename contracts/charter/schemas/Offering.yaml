@@ -1,8 +1,8 @@
 title: Offering
 description: >-
   The packs the service is configured with (ADR-0020 D1), in the merge order: dependencies before the
-  packs that need them, each level contiguous (built-in, then org, then project), and the packs no
-  dependency relates in configured-level, then pack-id code-point order, so a-zeta comes before alpha.
+  packs that need them, and the packs no dependency relates in pack-id code-point order, so a-zeta comes before
+  alpha. No label orders them (ADR-0095).
   Merging is not applied yet (#10, #11): the offering lists the packs, not a merged result. Each pack is judged over
   its own depends_on and parent_pack closure (ruling B3-3, #704): packs lists the packs whose closure composes, and
   refusedClosures the packs whose closure does not, so two packs that cannot compose together never refuse a pack that

@@ -731,13 +731,13 @@ class WholePackExpectationTest {
             assertThat(expectation.schemaProblems(Set.of("tactic", "pack-descriptor", "procedure"), MODELLED))
                     .as("procedure is listed with a reason")
                     .isEmpty();
-            assertThat(expectation.schemaProblems(Set.of("tactic", "procedure", "org-fragment", "guard"), MODELLED))
+            assertThat(expectation.schemaProblems(Set.of("tactic", "procedure", "drg-fragment", "guard"), MODELLED))
                     .containsExactly(
+                            "UNMODELLED_SCHEMA drg-fragment: the round trip does not model this file-kinds.yaml"
+                                    + " schema, and " + WholePackExpectation.EXPECTED_RED_RESOURCE
+                                    + " does not list it in kinds with a reason",
                             "UNMODELLED_SCHEMA guard: the round trip does not model this file-kinds.yaml schema, and "
                                     + WholePackExpectation.EXPECTED_RED_RESOURCE
-                                    + " does not list it in kinds with a reason",
-                            "UNMODELLED_SCHEMA org-fragment: the round trip does not model this file-kinds.yaml"
-                                    + " schema, and " + WholePackExpectation.EXPECTED_RED_RESOURCE
                                     + " does not list it in kinds with a reason");
             assertThat(expectation.schemaProblems(Set.of("tactic", "pack-descriptor"), MODELLED))
                     .containsExactly("STALE_BASELINE kind procedure: not a file-kinds.yaml schema; remove it from "
@@ -765,13 +765,13 @@ class WholePackExpectationTest {
 
         @Test
         void aModelledKindNoExamplePackHoldsFails() {
-            SortedMap<String, String> org = census("drg/fragment.yaml", "org-fragment");
+            SortedMap<String, String> org = census("drg/fragment.yaml", "drg-fragment");
             Map<String, SortedMap<String, String>> byPack = Map.of("built-in", PACK, "org-base", org);
 
-            assertThat(WholePackExpectation.emptyKindProblems(byPack, Set.of("tactic", "org-fragment")))
+            assertThat(WholePackExpectation.emptyKindProblems(byPack, Set.of("tactic", "drg-fragment")))
                     .as("each kind is held by one pack")
                     .isEmpty();
-            assertThat(WholePackExpectation.emptyKindProblems(byPack, Set.of("tactic", "org-fragment", "guard")))
+            assertThat(WholePackExpectation.emptyKindProblems(byPack, Set.of("tactic", "drg-fragment", "guard")))
                     .containsExactly("EMPTY_MODELLED_KIND guard: no example pack has a file of this modelled kind");
         }
 

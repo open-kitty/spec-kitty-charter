@@ -24,7 +24,6 @@ import ai.speckitty.charter.activations.domain.StatedEnvironment;
 import ai.speckitty.charter.activations.infra.storage.InMemoryActivationRepository;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
@@ -306,9 +305,8 @@ class EnvironmentMarkingPropertyTest {
                     .build();
             FakeAvailablePacks packs = new FakeAvailablePacks(closure);
             Map<ArtifactRef, MergedSnapshot.Winner> winners = new LinkedHashMap<>();
-            ITEMS.forEach(item ->
-                    winners.put(item, new MergedSnapshot.Winner("main", PackLevel.ORG, Policy.OPEN, Optional.empty())));
-            packs.merged(new MergedSnapshot(winners, List.of(), List.of()));
+            ITEMS.forEach(item -> winners.put(item, new MergedSnapshot.Winner("main", Policy.OPEN, Optional.empty())));
+            packs.merged(new MergedSnapshot(winners, List.of(), List.of(), Map.of()));
             Map<ArtifactRef, ArtifactState> answered = new LinkedHashMap<>();
             states.forEach((ref, state) -> answered.put(
                     ref,

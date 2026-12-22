@@ -1,0 +1,185 @@
+{
+  "event_count": 36,
+  "last_event_id": "01MAEZQ4BMW7SSSF6B80YBD81Y",
+  "materialized_at": "2026-12-22T13:40:39.412133+00:00",
+  "mission_number": "",
+  "mission_slug": "composition-without-levels-01MACFJ0",
+  "mission_type": "software-dev",
+  "schema_version": 2,
+  "summary": {
+    "approved": 2,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 0,
+    "for_review": 1,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 5
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "claude",
+      "agent": "claude::reviewer-renata",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude::java-jenny",
+      "lane": "approved",
+      "last_event_id": "01MAEEV8KHN3VV98E3ET6HAH8S",
+      "last_transition_at": "2026-12-22T08:45:49.042019+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Ready for review: descriptor 2.0 (schema_version required), three overrides forms, pack_level free label, drg-fragment, migration script (scripts/migrate/s2_descriptor_2_0.py, 258 files, re-run is a no-op). Commits 6bc8a06 (code), bbaf3cb (script run, reproducible from 6bc8a06), c87a979 (tests), 955fb2a. Green: kernel, packs (one exception), pack-validation, pack-doctor, activations, artifacts-edge, missions-edge, profiles-edge, contracts:check, wholePackRoundTrip, spotless, checkstyle. Red, expected: ExamplePackCoverageTest (2 methods: /overrides/*/preset has no example; design 8 says the examples hold no same-id preset; needs a decision) and 3 Cucumber scenarios of the retired unversioned ADR-0066 slot path (effective-step-prompt.feature legacy slot; prompt-slots.feature unversioned registers with warning; closure holding the unversioned pack reads), WP05's to rewrite or retire.",
+        "Re-review passed. Folds verified (d18f5ed, 31ecea7, 0192712, 70be870). HEAD script on 6bc8a06 equals bbaf3cb; --check clean on HEAD. 70be870: org-base minimal = built-in baseline + DIRECTIVE_038 (held), no scenario selects it, suites unchanged. Green: packs 7917, pack-validation 531, deployable 2833, contracts:check, spotless, checkstyle. LOW for WP05 to fold: prompt-slots.feature:116 still calls the 2.0 archive 'unversioned' (now duplicates :95) and :180 says 'schema_version 1.0'."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "kitty-specs/composition-without-levels-01MACFJ0/tasks/WP01-packs-contract-and-descriptor/review-cycle-1.md",
+        "reference": "review-cycle://composition-without-levels-01MACFJ0/WP01-packs-contract-and-descriptor/review-cycle-1.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 12613,
+      "shell_pid_created_at": "1797925399.74",
+      "subtasks": {
+        "T001": "done",
+        "T002": "done",
+        "T003": "done",
+        "T004": "done",
+        "T005": "done",
+        "T006": "done"
+      }
+    },
+    "WP02": {
+      "actor": "claude",
+      "agent": "claude::reviewer-renata",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude::java-jenny",
+      "lane": "approved",
+      "last_event_id": "01MAERTBA93TW34FK8SMET1EC4",
+      "last_transition_at": "2026-12-22T11:40:04.809163+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Lane-b c8e703dcd..ef5779efb. Composition by dependency and explicit entries (a1, a5/DC-6, DC-13, DC-15, DC-16, DC-5, DC-7, DC-2), cycles first, pack_level_violation retired. Unit suites green; 152 contract scenarios red, all decided by level, bare same-id redefinition, cross-level replacement or the retired settlement/level rules (WP05). Out-of-map: charter contract enum, example project (T032 part), ~30 test files (T029 part), ExplicitEntries fixture. Winner.level/Side.level stay as read pass-through for WP04.",
+        "Cycle 1 folded at 334e1e88c: replacement entry is an inbound reference (upstream drop/DELETE -> 409 artifact_referenced, tests on both paths); LOW-1 4-arg MergedClosure constructor removed; LOW-2 pair/duplicate preset test restored; LOW-3 golden case renamed. Unit suites, contracts:check, spotless, checkstyle green. :deployable 152 reds, identical to cycle 1. Level-text reds (allowed): composition.feature - Two siblings changing one artifact, unsettled, refuse the compose; Two siblings defining one artifact, unsettled, refuse the compose; A member's overrides edge does not settle a contest, and the refusal names the member; A contestant's overrides edge does not settle its own contest; On charter's example packs, the org contest without its distribution pack refuses the compose; Two siblings holding one preset id refuse the compose; registration-state.feature - Packs placed as files read unrecorded, with no registered revision, whatever level they declare.",
+        "Review cycle 2 passed (reviewer-renata). LOW-1 to LOW-3 folded and verified. The new 409 artifact_referenced for a dropped replaced artifact is pinned: disabling it turns both new InboundReferencesTest tests red. Unit suites (packs, activations, kernel, web-transport, pack-doctor) green. :deployable gives the same 152 reds as the hand-off list, none new. MEDIUM-1 accepted as moved to WP04 by the runner's ruling; the WP04 owned_files paths are corrected to packs/domain."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "kitty-specs/composition-without-levels-01MACFJ0/tasks/WP02-composition-without-levels/review-cycle-2.md",
+        "reference": "review-cycle://composition-without-levels-01MACFJ0/WP02-composition-without-levels/review-cycle-2.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 27014,
+      "shell_pid_created_at": "1797938160.49",
+      "subtasks": {
+        "T007": "done",
+        "T008": "done",
+        "T009": "done",
+        "T010": "done",
+        "T011": "done",
+        "T012": "done"
+      }
+    },
+    "WP03": {
+      "actor": "claude",
+      "agent": "claude::java-jenny",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude::java-jenny",
+      "lane": "for_review",
+      "last_event_id": "01MAEZQ4BMW7SSSF6B80YBD81Y",
+      "last_transition_at": "2026-12-22T13:40:39.412133+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "WP03 at ca6135d7b: preset winner is the dependency winner (DC-7), view floor is LayerMerge.floorOf's union (DC-2), closure tag charter-closure/v2 with no level input (DC-25), versionsWithin (#717) picks the pinner's own closure's dependency winner. Tests: PresetWithoutLevelsTest (6), ClosureViewPinnedVersionTest (2, out-of-map, runner amendment), RequiredFloorTest +1. Unit suites packs, activations, artifacts-edge, missions-edge, pack-doctor, pack-validation, profiles-edge, routing-edge, web-transport green; contracts:check, spotlessCheck, checkstyleMain/Test green. :deployable 152 reds, the same 152 as WP02's list (none fixed, none new; activation-presets reds are bare same-id preset redefinitions, WP05). No verifyAll.",
+        "Cycle 1 folded at b7f8aa4ec. MEDIUM 1: versionsWithin answers the copy a counting settlement among the pinner's own closure names, via WP02's PackCompositionResolver.settle; unsettled contests still answer every contestant (err toward refusal); Javadoc corrected; pinOf unchanged. Tests: pinner settles for agent copy -> only that copy, agreeing with the merge winner (pinOf then Pinned); settles for human -> human; a settlement outside the pinner's closure counts for nothing; no settlement -> both. LOW 2: PresetWithoutLevelsTest asserts parity of view.presets() with the merge's presets (3-holder chain, 2-holder case). LOW 3: correction of the cycle-0 hand-off: a lock does not refuse at compose; activation create answers 201, the read answers 500 override_not_permitted, and registration refuses the replacing pack. Unit suites packs, activations, profiles-edge, artifacts-edge, web-transport green (MixedReadConcurrencyTest timed out once under load, green alone), contracts:check, spotless, checkstyle green. :deployable 152 reds, identical to WP02's list."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "kitty-specs/composition-without-levels-01MACFJ0/tasks/WP03-presets-and-the-floor/review-cycle-1.md",
+        "reference": "review-cycle://composition-without-levels-01MACFJ0/WP03-presets-and-the-floor/review-cycle-1.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "changes_requested"
+      },
+      "role": "implementer",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
+      "subtasks": {
+        "T013": "done",
+        "T014": "done",
+        "T015": "done",
+        "T016": "done"
+      }
+    },
+    "WP04": {
+      "actor": "claude",
+      "agent": "claude::reviewer-renata",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude::java-jenny",
+      "lane": "planned",
+      "last_event_id": "01MAEZNPJGD5WQ35RM31C22B0T",
+      "last_transition_at": "2026-12-22T13:39:52.528331+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Lane-d 48de69426..a5603c591. PackLevel out of the charter contract and the reads (DC-23: OfferingPack.level an optional label); DC-14 overrider order via kernel DependencyOrder over MergedClosure.dependencies; listings by URN, fragments by closure order (DC-11); Breaking fragment. Unit suites, contracts:check, WireTokenParityTest, spotless, checkstyle green. :deployable 168 scenario reds = WP02's 152 + 16 level-text/level-order (allowed). Not done here, with reason: closure tag v2 and floor texts (WP03's code first), pack_level_mismatch/missing (parity with code WP07 retires), prompt-slot warning surfaces (size, ~30 files). Winner.level and OfferingEntry.level left only for ClosureView (WP03's file)."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "kitty-specs/composition-without-levels-01MACFJ0/tasks/WP04-reads-and-charter-contract/review-cycle-1.md",
+        "reference": "review-cycle://composition-without-levels-01MACFJ0/WP04-reads-and-charter-contract/review-cycle-1.md",
+        "reviewer": "claude::reviewer-renata",
+        "verdict": "changes_requested"
+      },
+      "role": "reviewer",
+      "shell_pid": 14195,
+      "shell_pid_created_at": "1797945067.4",
+      "subtasks": {
+        "T017": "done",
+        "T018": "done",
+        "T019": "done",
+        "T020": "done",
+        "T021": "done"
+      }
+    },
+    "WP05": {
+      "actor": "finalize-tasks",
+      "force_count": 0,
+      "lane": "planned",
+      "last_event_id": "01MAE5VTTF9NRZWM41HVN12B2M",
+      "last_transition_at": "2026-12-22T06:08:50.511489+00:00"
+    },
+    "WP06": {
+      "actor": "finalize-tasks",
+      "force_count": 0,
+      "lane": "planned",
+      "last_event_id": "01MAE5VY2Y6M6ZS969HX358S0D",
+      "last_transition_at": "2026-12-22T06:08:53.854719+00:00"
+    },
+    "WP07": {
+      "actor": "finalize-tasks",
+      "force_count": 0,
+      "lane": "planned",
+      "last_event_id": "01MAE5W1DS52VB1JB4AN54N4T8",
+      "last_transition_at": "2026-12-22T06:08:57.273840+00:00"
+    },
+    "WP08": {
+      "actor": "finalize-tasks",
+      "force_count": 0,
+      "lane": "planned",
+      "last_event_id": "01MAE5W4FZSYSBMY7A2GJJ2HHK",
+      "last_transition_at": "2026-12-22T06:09:00.415806+00:00"
+    }
+  }
+}

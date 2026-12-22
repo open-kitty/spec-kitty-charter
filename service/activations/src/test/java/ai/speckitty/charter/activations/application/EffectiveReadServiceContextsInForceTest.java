@@ -22,7 +22,6 @@ import ai.speckitty.charter.activations.infra.storage.InMemoryActivationReposito
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -66,12 +65,12 @@ class EffectiveReadServiceContextsInForceTest {
         packs = new FakeAvailablePacks(closure());
         packs.listedKinds(List.of(ArtifactKind.SKILL, ArtifactKind.GLOSSARY));
         Map<ArtifactRef, MergedSnapshot.Winner> winners = new LinkedHashMap<>();
-        winners.put(TESTING, new MergedSnapshot.Winner("core", PackLevel.BUILT_IN, Policy.OPEN, Optional.empty()));
-        winners.put(KITTY, new MergedSnapshot.Winner("proj", PackLevel.PROJECT, Policy.EXTENDABLE, Optional.empty()));
-        winners.put(QA, new MergedSnapshot.Winner("core", PackLevel.BUILT_IN, Policy.OPEN, Optional.empty()));
-        winners.put(LEGACY, new MergedSnapshot.Winner("core", PackLevel.BUILT_IN, Policy.OPEN, Optional.empty()));
-        winners.put(REVIEW, new MergedSnapshot.Winner("core", PackLevel.BUILT_IN, Policy.OPEN, Optional.empty()));
-        packs.merged(new MergedSnapshot(winners, List.of(), List.of()));
+        winners.put(TESTING, new MergedSnapshot.Winner("core", Policy.OPEN, Optional.empty()));
+        winners.put(KITTY, new MergedSnapshot.Winner("proj", Policy.EXTENDABLE, Optional.empty()));
+        winners.put(QA, new MergedSnapshot.Winner("core", Policy.OPEN, Optional.empty()));
+        winners.put(LEGACY, new MergedSnapshot.Winner("core", Policy.OPEN, Optional.empty()));
+        winners.put(REVIEW, new MergedSnapshot.Winner("core", Policy.OPEN, Optional.empty()));
+        packs.merged(new MergedSnapshot(winners, List.of(), List.of(), Map.of()));
         packs.resolves(query -> answer(Map.of(
                 KITTY, state(KITTY, State.ACTIVE, Reason.SELECTED),
                 TESTING, state(TESTING, State.ACTIVE, Reason.SELECTED),
@@ -134,8 +133,8 @@ class EffectiveReadServiceContextsInForceTest {
 
         assertThat(answer.winners())
                 .containsExactly(
-                        new EffectiveHeldWinner(KITTY, "proj", PackLevel.PROJECT, Policy.EXTENDABLE),
-                        new EffectiveHeldWinner(TESTING, "core", PackLevel.BUILT_IN, Policy.OPEN));
+                        new EffectiveHeldWinner(KITTY, "proj", Policy.EXTENDABLE),
+                        new EffectiveHeldWinner(TESTING, "core", Policy.OPEN));
         assertThat(answer.stored()).isEqualTo(stored);
         assertThat(answer.sourceFingerprint()).isEqualTo(SOURCE);
         assertThat(answer.governanceFingerprint()).isEqualTo(CLOSURE);
@@ -148,7 +147,6 @@ class EffectiveReadServiceContextsInForceTest {
                 .singleElement()
                 .satisfies(winner -> {
                     assertThat(winner.packId()).isEqualTo("proj");
-                    assertThat(winner.level()).isEqualTo(PackLevel.PROJECT);
                 });
     }
 

@@ -26,7 +26,6 @@ import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.TermHolder;
 import java.util.LinkedHashMap;
@@ -58,10 +57,8 @@ class EffectiveReadServiceGlossaryTest {
     private static final ArtifactRef CORE = new ArtifactRef(ArtifactKind.GLOSSARY, "spec-kitty-core");
     private static final ArtifactRef QA = new ArtifactRef(ArtifactKind.GLOSSARY, "qa");
     private static final ArtifactRef LEGACY = new ArtifactRef(ArtifactKind.GLOSSARY, "legacy");
-    private static final EffectiveHeldWinner CORE_WINNER =
-            new EffectiveHeldWinner(CORE, "proj", PackLevel.PROJECT, Policy.OPEN);
-    private static final EffectiveHeldWinner QA_WINNER =
-            new EffectiveHeldWinner(QA, "core", PackLevel.BUILT_IN, Policy.OPEN);
+    private static final EffectiveHeldWinner CORE_WINNER = new EffectiveHeldWinner(CORE, "proj", Policy.OPEN);
+    private static final EffectiveHeldWinner QA_WINNER = new EffectiveHeldWinner(QA, "core", Policy.OPEN);
 
     private final InMemoryActivationRepository repository = new InMemoryActivationRepository();
     private FakeAvailablePacks packs;
@@ -74,10 +71,10 @@ class EffectiveReadServiceGlossaryTest {
         packs.listedKinds(List.of(ArtifactKind.DIRECTIVE, ArtifactKind.SKILL, ArtifactKind.GLOSSARY));
         packs.heldWinners(kind -> kind == ArtifactKind.GLOSSARY ? List.of(QA_WINNER, CORE_WINNER) : List.of());
         Map<ArtifactRef, MergedSnapshot.Winner> winners = new LinkedHashMap<>();
-        winners.put(CORE, new MergedSnapshot.Winner("proj", PackLevel.PROJECT, Policy.OPEN, Optional.empty()));
-        winners.put(QA, new MergedSnapshot.Winner("core", PackLevel.BUILT_IN, Policy.OPEN, Optional.empty()));
-        winners.put(LEGACY, new MergedSnapshot.Winner("core", PackLevel.BUILT_IN, Policy.OPEN, Optional.empty()));
-        packs.merged(new MergedSnapshot(winners, List.of(), List.of()));
+        winners.put(CORE, new MergedSnapshot.Winner("proj", Policy.OPEN, Optional.empty()));
+        winners.put(QA, new MergedSnapshot.Winner("core", Policy.OPEN, Optional.empty()));
+        winners.put(LEGACY, new MergedSnapshot.Winner("core", Policy.OPEN, Optional.empty()));
+        packs.merged(new MergedSnapshot(winners, List.of(), List.of(), Map.of()));
         packs.resolves(query -> new InForceAnswer(
                 Map.of(
                         CORE, state(CORE, State.ACTIVE, Reason.SELECTED),
@@ -92,7 +89,6 @@ class EffectiveReadServiceGlossaryTest {
         packs.winners(ask -> Optional.of(new EffectiveArtifactRead(
                 context(ask.id(), ask.id().equals(CORE.id()) ? Set.of("mission") : Set.of("flaky-test")),
                 ask.id().equals(CORE.id()) ? "proj" : "core",
-                ask.id().equals(CORE.id()) ? PackLevel.PROJECT : PackLevel.BUILT_IN,
                 Optional.empty(),
                 ArtifactNodeFacts.NONE)));
         service = new EffectiveReadService(repository, packs);
@@ -146,7 +142,6 @@ class EffectiveReadServiceGlossaryTest {
         EffectiveArtifactAnswer answer = found(service.artifact(ID, ArtifactKind.GLOSSARY, "spec-kitty-core", 0, null));
 
         assertThat(answer.winner().packId()).isEqualTo("proj");
-        assertThat(answer.winner().level()).isEqualTo(PackLevel.PROJECT);
         assertThat(answer.artifact().localId()).isEqualTo("spec-kitty-core");
         assertThat(answer.artifact().packId()).isEqualTo(new PackIdentifier("proj"));
         assertThat(answer.governance()).isEmpty();
@@ -318,8 +313,8 @@ class EffectiveReadServiceGlossaryTest {
 
     @Test
     void aWinnerThatHoldsNoTermsIsAFaultAndNotANotFound() {
-        packs.winners(ask -> Optional.of(new EffectiveArtifactRead(
-                plain(ask.id()), "proj", PackLevel.PROJECT, Optional.empty(), ArtifactNodeFacts.NONE)));
+        packs.winners(ask -> Optional.of(
+                new EffectiveArtifactRead(plain(ask.id()), "proj", Optional.empty(), ArtifactNodeFacts.NONE)));
 
         assertThatThrownBy(() -> service.glossaryTerm(ID, "spec-kitty-core", "mission", null))
                 .isInstanceOf(IllegalStateException.class)

@@ -608,9 +608,10 @@ class GovernanceWalkTest {
                         List.of("term:g/lane", "term:g/mission"),
                         edge(P, RelationType.VOCABULARY, "term:g/lane"),
                         edge(P, RelationType.VOCABULARY, "term:g/mission"))
-                .glossaryHolder(
+                .replacingGlossary(
                         "project",
-                        ai.speckitty.charter.kernel.domain.PackLevel.PROJECT,
+                        "org",
+                        List.of("glossary_context:g"),
                         List.of("glossary_context:g"),
                         List.of("term:g/lane"));
 

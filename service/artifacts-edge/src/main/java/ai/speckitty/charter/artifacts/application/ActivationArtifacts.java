@@ -4,7 +4,6 @@ import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.Urn;
 import java.util.List;
 import java.util.Objects;
@@ -214,23 +213,20 @@ public interface ActivationArtifacts {
      *
      * @param id the artifact's id
      * @param packId the configured identifier of the pack that holds the version in force
-     * @param level that pack's level
      * @param policy the mutability level's token ({@code open}, {@code extendable} or {@code locked})
      */
-    record Held(String id, PackIdentifier packId, PackLevel level, String policy) {
+    record Held(String id, PackIdentifier packId, String policy) {
 
         /**
          * Checks the fields.
          *
          * @param id the id
          * @param packId the holding pack
-         * @param level its level
          * @param policy the policy token
          */
         public Held {
             Objects.requireNonNull(id, "id");
             Objects.requireNonNull(packId, "packId");
-            Objects.requireNonNull(level, "level");
             Objects.requireNonNull(policy, "policy");
         }
     }
