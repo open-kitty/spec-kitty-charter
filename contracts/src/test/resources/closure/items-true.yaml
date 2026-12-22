@@ -34,8 +34,8 @@ paths:
                       additionalProperties: false
                       if:
                         properties:
-                          level:
-                            const: org
+                          label:
+                            const: team
                       then:
                         required:
                           - name
@@ -46,17 +46,14 @@ paths:
                           x-source:
                             path: service/charter-domain/src/main/java/ai/speckitty/charter/domain/CharterPack.java
                             symbol: CharterPack.name
-                        level:
-                          title: PackLevel
-                          description: The level the pack declares.
+                        label:
+                          title: PackLabel
+                          description: The pack\'s free display label, as its pack.yaml writes it.
                           type: string
-                          enum:
-                            - built-in
-                            - org
-                            - project
+                          maxLength: 64
                           x-source:
-                            path: service/charter-domain/src/main/java/ai/speckitty/charter/domain/PackLevel.java
-                            symbol: PackLevel
+                            path: service/charter-domain/src/main/java/ai/speckitty/charter/domain/CharterPack.java
+                            symbol: CharterPack.label
                         nodeCount:
                           type: integer
                           description: The number of graph nodes of the pack.
@@ -114,7 +111,7 @@ paths:
                             path: service/charter-domain/src/main/java/ai/speckitty/charter/domain/CharterPack.java
                             symbol: CharterPack.diagnostics
                           x-provisional:
-                            open_decision: pack_level_missing becomes a refusal when its deprecation window closes
+                            open_decision: whether file_not_held becomes a refusal
                           items:
                             title: Diagnostic
                             description: One load finding.
@@ -126,7 +123,7 @@ paths:
                                 description: The kind of finding.
                                 type: string
                                 enum:
-                                  - pack_level_missing
+                                  - file_not_held
                                 x-source:
                                   path: service/charter-domain/src/main/java/ai/speckitty/charter/domain/Diagnostic.java
                                   symbol: Diagnostic.Code

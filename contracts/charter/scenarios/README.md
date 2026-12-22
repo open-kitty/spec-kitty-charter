@@ -10,8 +10,9 @@ any other implementation may bind the same steps.
 
 Keep it small; add a step only when a scenario cannot be written without it.
 
-- `Given the <level> pack "<name>" with the file "<path>":` followed by a doc string. Adds one
-  file to a pack; the pack is configured at the given level in the order first named.
+- `Given the pack "<name>" with the file "<path>":` followed by a doc string. Adds one file to a pack; the pack is
+  configured under its name, in a flat directory, in the order first named (ADR-0095: a pack is served by its
+  directory, at no level).
 - `Given the service fails unexpectedly while it reads the packs` — plants a failure that no
   refusal names, for the `internal_error` scenario.
 - `When I GET "<path>"` — a path below the `/api/v1` server prefix, with its query if it has
@@ -57,7 +58,7 @@ Keep it small; add a step only when a scenario cannot be written without it.
 - `Then the response body is:` — the JSON body, compared exactly (order of arrays and the
   `detail` sentences included).
 - `Then the response body is the text:` — a body that is text, not JSON (the `text/markdown` answer of the pack document
-  read), compared exactly with the doc string and the final newline that the `Given the <level> pack ... with the file`
+  read), compared exactly with the doc string and the final newline that the `Given the pack ... with the file`
   step writes after its own. `Then the response body is empty` — no body at all, as a `304` has none.
 - `Then the response body, apart from "<field>", is:` — the same, after taking that top-level
   field out of the body, which must have it; for a digest whose value no scenario pins.
@@ -155,8 +156,8 @@ Keep it small; add a step only when a scenario cannot be written without it.
   top-level string field of the JSON doc string until it is exactly `<n>` bytes of UTF-8; for a size cap no doc string
   can spell out.
 - `Then the graph holds exactly the nodes:`, `... the edges:` and `... the layer overrides:` followed by a doc string, one
-  line per member, in the answer's order: a URN; `<source> <relation> <target>`; `<artifact> won by <pack>@<level> over
-  <pack>@<level>`. `Then the context holds exactly the artifacts:` (`<kind>:<id> <state>/<reason> <appliesThrough>`,
+  line per member, in the answer's order: a URN; `<source> <relation> <target>`; `<artifact> won by <pack> over
+  <pack>`. `Then the context holds exactly the artifacts:` (`<kind>:<id> <state>/<reason> <appliesThrough>`,
   then `suggested when "<when>" because "<reason>"` after a space for a suggestion; an item without `appliesThrough` reads
   `(no appliesThrough)`) and `... the enhancements:` (`<kind>:<id> is enhanced by <kind>:<id>[,
   ...]`) read the action context the same way (`effective-graph-and-context.feature`, bound in `EffectiveGraphSteps`).
@@ -171,12 +172,12 @@ Keep it small; add a step only when a scenario cannot be written without it.
   "<source>" "<relation>" "<target>" has no tension words` reads one graph edge without `when`, `reason` or
   `reconciledBy`; and `When I follow the link "<relation>" of the finding <n> with the answer's revision and an empty
   body` follows a finding's link with its method, the answer's `revision` quoted as `If-Match`, and `{}`.
-- `Given the example pack "<name>" of the charter` — configures one of charter's example packs (ADR-0070; `built-in`,
-  `org-base`, `org-alt`, `tensions` or `project`, held in `service/packs/src/testFixtures/resources/example-packs`) under its own name and at
-  its own level, every file as it is held. `Then the field at "<json-pointer>" is the file "<path>" of the pack "<name>"`
+- `Given the example pack "<name>" of the charter` — configures one of charter's example packs (ADR-0070; `baseline`,
+  `org-base`, `org-alt`, `tensions` or `project`, held in `service/packs/src/testFixtures/resources/example-packs`) under its own name,
+  every file as it is held. `Then the field at "<json-pointer>" is the file "<path>" of the pack "<name>"`
   — the string member is that file of the configured pack, byte for byte. `Then the prompt holds exactly the slots:`
   followed by a doc string reads an effective prompt's `slots`, in the answer's order: one line per fragment, `<slot>
-  <level> <packId> "<packName>" <enhancement>`, and `<slot> (empty)` for a slot no fragment fills
+  <packId> "<packName>" <enhancement>`, and `<slot> (empty)` for a slot no fragment fills
   (`effective-step-prompt.feature`, bound in `CharterSteps` and `EffectiveGraphSteps`).
 - The mission walk of journey 12 (`journeys/journey-12-a-mission-walk-under-one-activation.feature`, #572, bound in
   `MissionWalkSteps`), business-language steps whose reads follow links from the API root:
@@ -354,8 +355,8 @@ from ready to held, is a breaking change of the contract.
 - `root.feature`: the API root, `GET /` (`/api/v1/`, with the trailing slash), its links and that each one resolves
   (FR-001). The server prefix without the slash, `/api/v1`, is no operation: it answers `308 Permanent Redirect` to
   `/api/v1/`, without a body, and no second mapping of the root is added for it.
-- `offering.feature`: the configured packs in force, `GET /offering`, in the merge order (configured level, then
-  pack id in code-point order), at their configured level, and its refusals (FR-002).
+- `offering.feature`: the configured packs in force, `GET /offering`, by configured id in code-point order, each with
+  its pack_level label as authored (a free display label that orders nothing, ADR-0095), and its refusals (FR-002).
 - `directives.feature`, `styleguides.feature`, `paradigms.feature`, `toolguides.feature`: the registrations of the
   writable kinds under the artifact tree (`POST /packs/{packId}/artifacts/<kind>`, `PUT
   /packs/{packId}/artifacts/<kind>/{artifactId}`), each answering the envelope of the generic item, their read-back
@@ -430,15 +431,19 @@ from ready to held, is a breaking change of the contract.
   absent, an unscoped procedure absent and its twin reached from a project-wide directive listed, and the
   `appliesThrough` of a suggestion. `effective-step-prompt.feature`: the effective prompt of a step (FR-003 to FR-005,
   FR-007, SC-001): the prompt in force as stored with the fragments in force of each slot in the order of ADR-0066
-  decision 5, on the example packs and on a three-level fixture, an empty slot listed, a legacy slot's diagnostic,
+  decision 5 as ADR-0095 amends it (the closure order, then the enhancement id), on the example packs and on a
+  four-pack fixture, an empty slot listed,
   `409 mission_type_not_in_force` where the context answers empty, the refusals before the `304`, the `ETag` and the
   context's `prompt` link. No operation is reserved any more, so no scenario pins a `501`
   (`ReservedOperationCoverageTest` keeps the machinery, with a planted contract as its control).
 - `relationships.feature`: a registered relationship from a mission type the pack holds, and the refusal of one it
   does not hold (#194, ADR-0044).
 - `composition.feature`: the compose of the configured packs' `depends_on` closure on `GET /offering`, in the
-  resolver's order with each entry's resolved dependencies, and the eleven pack-composition refusals, each with a
-  negative control (ADR-0048, ADR-0053).
+  resolver's order with each entry's resolved dependencies, and the pack-composition refusals, each with a negative
+  control (ADR-0048, ADR-0053, ADR-0095). `composition-entries.feature`: the explicit replacement and settlement entries
+  of ADR-0095 (design sections 3, 6, 8 and 14.4): each row of the refusal table that no other file states, beside its
+  passing twin (a cycle beside a contest, the entries that cannot stand, a chain, ordered settlers, an entry that does
+  not count, a settlement displacing an extendable copy, malformed entries, a pre-2.0 descriptor and its remedy).
 - `journeys/journey-NN-<slug>.feature`: the user journeys, each a mix of runnable and `@WIP` scenarios, and
   journey 12, the usability walk of 2026-11-14 (#572): one mission walked under one activation over charter's example
   packs, by links from the root.
@@ -457,7 +462,7 @@ from ready to held, is a breaking change of the contract.
   activation whose in-force set it changes and the must-have item it takes off the floor, a body-only `PUT` names
   none, and a relationship `PUT` and its `DELETE` that change nothing in force answer empty lists. `@contract`.
 - `registration/foundation-packs-register-ordinarily.feature`: the foundation packs register as ordinary packs
-  (ADR-0094, #773), with charter's example pack `built-in` standing in for a foundation pack and `org-base` built on it:
+  (ADR-0094, #773), with charter's example pack `baseline` standing in for a foundation pack and `org-base` built on it:
   registered into an empty root, written per artifact (`modified` on `getPack`, the offering and the activation's
   packs), restored by its release, its own lock not binding it while `org-base` cannot override it, written under an
   org pack's lock over one of its directives with the notices naming the activation (DC12), removed once no pack
@@ -480,7 +485,7 @@ from ready to held, is a breaking change of the contract.
   outside the cutover scope (ADR-0055 D1), so they are not executed, by decision (#374); each file's header says
   what changes when they are bound. Their fixtures stay in `src/test/resources/fixtures/`.
 - `step-enhancements.feature`: a held step enhancement (ADR-0066, #428): its file and Markdown companions register with
-  the pack, it is selectable directly and through a preset, two packs of one level that define one id are refused
+  the pack, it is selectable directly and through a preset, two packs neither of which builds on the other that define one id are refused
   `pack_sibling_conflict`, and two enhancers of one step with different ids compose.
 - `step-enhancement-compose.feature`: the two compose checks of a step enhancement (ADR-0066 decision 8, #438): its
   step held by a pack of the enhancing pack's `depends_on` closure (C37, `pack_reference_pack_missing` or
