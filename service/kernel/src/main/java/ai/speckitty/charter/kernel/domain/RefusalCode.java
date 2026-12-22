@@ -12,8 +12,6 @@ public enum RefusalCode {
     MISSION_TYPE_NOT_FOUND("mission_type_not_found"),
     /** The asked action is not a node of the merged graph. */
     ACTION_NOT_FOUND("action_not_found"),
-    /** A pack declares a level other than the one it is configured at. */
-    PACK_LEVEL_MISMATCH("pack_level_mismatch"),
     /** A pack's files cannot be read or parsed. */
     PACK_UNREADABLE("pack_unreadable"),
     /** A graph document breaks the DRG schema, for example with an unknown key or relation. */
@@ -200,7 +198,7 @@ public enum RefusalCode {
 
     /** A base prompt's slot declaration is malformed, repeated, nested or unpaired (ADR-0066; reserved for #424). */
     PROMPT_SLOT_MALFORMED("prompt_slot_malformed"),
-    /** A slot is not empty at descriptor schema_version 1.0 (ADR-0066; reserved for #424). */
+    /** A step prompt's slot holds text; every descriptor is schema_version 2.0, so it is refused (ADR-0066, ADR-0095). */
     PROMPT_SLOT_NOT_EMPTY("prompt_slot_not_empty"),
     /** An enhancement or Markdown prompt fragment breaks its load-time rules (ADR-0066; reserved for #424). */
     PROMPT_FRAGMENT_INVALID("prompt_fragment_invalid"),

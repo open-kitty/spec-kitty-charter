@@ -491,7 +491,6 @@ public class RefusalHandler {
         private static final Set<RefusalCode> FORBIDDEN_CODES = EnumSet.of(RefusalCode.SCOPE_MISSING);
 
         private static final Set<RefusalCode> SERVER_ERROR_CODES = EnumSet.of(
-                RefusalCode.PACK_LEVEL_MISMATCH,
                 RefusalCode.PACK_UNREADABLE,
                 RefusalCode.DRG_SCHEMA_ERROR,
                 RefusalCode.UNRESOLVED_EDGE_ENDPOINT,

@@ -226,18 +226,6 @@ public record PackDescriptor(
     }
 
     /**
-     * The level the display label happens to spell, for the callers that still place a pack by level.
-     *
-     * <p><b>Temporary.</b> The label decides nothing (DC-20); this accessor keeps the placement code that the
-     * retirement of the level removes compiling until then, and goes with {@link PackLevel}.
-     *
-     * @return the level whose token the label is; empty when there is no label or it spells no level
-     */
-    public Optional<PackLevel> declaredLevel() {
-        return label.flatMap(PackLevel::fromToken);
-    }
-
-    /**
      * The settlements among the overrides, in file order.
      *
      * @return the settlements

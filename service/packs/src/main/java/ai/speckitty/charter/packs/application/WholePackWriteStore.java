@@ -140,6 +140,41 @@ public interface WholePackWriteStore {
          *     cannot be determined at all, for example when the directory cannot be listed; it is never taken as empty
          */
         Remains salvageStored(PackIdentifier pack, Path directory);
+
+        /**
+         * Reads only the identity of a stored pack whose {@code pack.yaml} fails the descriptor schema (DC-24, design
+         * §14.4): its raw {@code pack_id}, {@code name} and {@code pack_version}, each a string as written or absent.
+         * Nothing else of the file is read, and nothing of an earlier shape's meaning: it is no reader of an old
+         * descriptor, only what lets a registration go over one and keeps the uniqueness checks whole.
+         *
+         * @param directory the stored pack's directory
+         * @return the identity; empty when the file is absent, a link, or no mapping a reader can walk
+         */
+        Optional<StoredIdentity> identityOf(Path directory);
+    }
+
+    /**
+     * The identity a stored pack's {@code pack.yaml} declares, each scalar as written (DC-24): read from the descriptor
+     * when it is valid, else raw ({@link Loader#identityOf}).
+     *
+     * @param packId its {@code pack_id}; empty when absent or not a string
+     * @param name its {@code name}; empty when absent or not a string
+     * @param packVersion its {@code pack_version}; empty when absent or not a string
+     */
+    record StoredIdentity(Optional<String> packId, Optional<String> name, Optional<String> packVersion) {
+
+        /**
+         * Checks the fields.
+         *
+         * @param packId the {@code pack_id}
+         * @param name the {@code name}
+         * @param packVersion the {@code pack_version}
+         */
+        public StoredIdentity {
+            Objects.requireNonNull(packId, "packId");
+            Objects.requireNonNull(name, "name");
+            Objects.requireNonNull(packVersion, "packVersion");
+        }
     }
 
     /**

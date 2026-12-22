@@ -95,7 +95,6 @@ files:
   - ArtifactReferenceList.activation.yaml
   - EffectiveStepPrompt.closure-order.yaml
   - EffectiveStepPrompt.empty-slot.yaml
-  - EffectiveStepPrompt.legacy-slot.yaml
   - CharterRefusal.mission-type-not-in-force.yaml
   - ModelRecommendation.balanced-tie.yaml
   - ModelRecommendation.request-tier.yaml

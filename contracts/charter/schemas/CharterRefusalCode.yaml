@@ -38,12 +38,11 @@ description: >-
   and action_not_found by the step reads for a step the type does not hold, since a step is
   the action action:<type>/<step>. The references read of a mission_type answers mission_type_not_found as the
   not-found code of its kind. skeleton_not_found (404) is answered by the
-  skeleton reads for a name that does not decode to a skeleton of the type. pack_level_mismatch is no longer raised: no
-  operation refuses a pack for declaring a level other than the one asked for any more. drg_schema_error is raised as a violation code of a refused
+  skeleton reads for a name that does not decode to a skeleton of the type. drg_schema_error is raised as a violation code of a refused
   registration (validation_failed), as the definition of raised below counts it: a graph document (a root
   *.graph.yaml shard or drg/fragment.yaml) that cannot be read, breaks its schema or breaks a graph rule (a
   fragment node whose body_path leaves the pack root, #254) is a violation per fault at its pack-relative file, and a registration lists every such fault beside the pack's other faults, not the first
-  only. pack_level_mismatch stays in the enum so that the contract keeps accepting it.
+  only.
 
   governance_policy_violation (409) is raised by the registration writes: a write the mutability level of
   the pack that owns its target does not permit is refused with it (ADR-0012, the mutability-policy epic
@@ -77,11 +76,7 @@ description: >-
   validation_failed, not activation_invalid); artifact_required and
   artifact_locked (409), a deactivation a pack requires or locks (a required artifact is accepted when an active
   override of it satisfies the requirement, a locked one never), whose refusal names every requiring pack in
-  requiredBy. The requirement of a governing preset id is the union, across the levels (built-in, org, project), of
-  the must-have items of the copy in force at each level. Within one level the copy of the pack last in closure order
-  replaces the others, a child pack's copy its parent's, and a replaced copy requires nothing. A deny of an artifact
-  only an earlier level's copy requires, which a later level's copy replaced, is 409 artifact_required naming that
-  earlier level's pack. No operation of the activation set is reserved any more (ADR-0020 D8), and
+  requiredBy. The requirement of a governing preset id is the union of the must-have items of every governing copy of it in the closure (DC-2): a copy that another copy replaces still requires its items, so a deny of an artifact any copy requires is 409 artifact_required naming that copy's pack. No operation of the activation set is reserved any more (ADR-0020 D8), and
   action_not_found is raised (above). A unit test of the service fails when any main class
   other than the enum and its mappings names a code the map marks not raised, outside the finding
   projection no operation reaches (PackFindingCode and PackFinding).
@@ -262,7 +257,7 @@ description: >-
   repeated id, or an absent prompt_fragments key) is listed at its file inside 422 validation_failed, and a composing
   read answers 500 pack_unreadable naming the file.
   prompt_slot_malformed (a bad, repeated, nested or unpaired slot declaration) and prompt_slot_not_empty
-  (non-whitespace between paired markers at descriptor schema_version "1.0") are raised the same way, at the prompt
+  (non-whitespace between paired markers; every pack descriptor is schema_version "2.0", ADR-0095) are raised the same way, at the prompt
   file. prompt_slot_missing was reserved until the phase-2 mission (#438) built the compose check that raises it (C38):
   the prompt in force declares no slot a step enhancement in force names. It was first worded for an active or inactive
   enhancement; an enhancement that is not in force never refuses (OD-1 (B)). A composing read answers it 500; a
@@ -292,7 +287,6 @@ type: string
 enum:
   - mission_type_not_found
   - action_not_found
-  - pack_level_mismatch
   - pack_unreadable
   - drg_schema_error
   - unresolved_edge_endpoint
@@ -374,10 +368,6 @@ x-refusal:
     status: 404
     retryable: false
     raised: true
-  pack_level_mismatch:
-    status: 500
-    retryable: false
-    raised: false
   pack_unreadable:
     status: 500
     retryable: false
@@ -1015,9 +1005,9 @@ x-refusal:
     retryable: false
     raised: true
     description: >-
-      a slot holds text at descriptor schema_version 1.0 (ADR-0066): a violation code of the prompt file inside 422
-      validation_failed at registration, and 500 pack_unreadable naming the file on a composing read; an unversioned
-      descriptor gets the warning DiagnosticCode.prompt_slot_not_empty instead, and the pack loads
+      a slot holds text (ADR-0066; every pack descriptor is schema_version 2.0, ADR-0095): a violation code of the
+      prompt file inside 422 validation_failed at registration, and 500 pack_unreadable naming the file on a composing
+      read
   prompt_fragment_invalid:
     status: 500
     retryable: false

@@ -5,7 +5,6 @@ import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.DoctrineGraph;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.validation.ConstraintBreachException;
 import ai.speckitty.charter.packs.domain.MutabilityPolicySource;
 import ai.speckitty.charter.packs.domain.Pack;
@@ -86,7 +85,7 @@ final class DomainRoundTrip implements WholePackRoundTrip {
      * shape (nodes by bare id and plural kind), paired by path like a shard. Its {@code enhances} edges are what a step
      * enhancement's read-back needs, so it is written before the read-back with the shards.
      */
-    static final String ORG_FRAGMENT = "drg-fragment";
+    static final String DRG_FRAGMENT = "drg-fragment";
     /** The read-back key that stands for every written file when the written pack does not load at all. */
     private static final String READ_BACK_FAILED = "";
 
@@ -127,7 +126,7 @@ final class DomainRoundTrip implements WholePackRoundTrip {
                     Stream.of(
                             DESCRIPTOR,
                             GRAPH_SHARD,
-                            ORG_FRAGMENT,
+                            DRG_FRAGMENT,
                             ASSET_PAYLOAD,
                             TEMPLATE,
                             PRESET,
@@ -285,7 +284,7 @@ final class DomainRoundTrip implements WholePackRoundTrip {
         kindOf.forEach((path, kind) -> {
             if (GRAPH_SHARD.equals(kind) && !companionPaths.contains(path)) {
                 shards.put(path, shard(name, source, target, path, Shape.SHARD));
-            } else if (ORG_FRAGMENT.equals(kind) && !companionPaths.contains(path)) {
+            } else if (DRG_FRAGMENT.equals(kind) && !companionPaths.contains(path)) {
                 shards.put(path, shard(name, source, target, path, Shape.FRAGMENT));
             }
         });
@@ -342,7 +341,7 @@ final class DomainRoundTrip implements WholePackRoundTrip {
                     rewrite.kindOf(),
                     rewrite.sourceIds(),
                     rewrite.assemblyFailure());
-        } else if (GRAPH_SHARD.equals(kind) || ORG_FRAGMENT.equals(kind)) {
+        } else if (GRAPH_SHARD.equals(kind) || DRG_FRAGMENT.equals(kind)) {
             return rewrite.shards().get(path);
         } else if (ASSET_PAYLOAD.equals(kind) || TEMPLATE.equals(kind)) {
             return payload(path, kind, rewrite.pack(), rewrite.assemblyFailure(), rewrite.reloaded());
@@ -535,8 +534,7 @@ final class DomainRoundTrip implements WholePackRoundTrip {
     }
 
     private DomainRepositoryService service(String name, Path directory) {
-        return new DomainRepositoryService(
-                () -> List.of(new PackLocation(name, PackLevel.BUILT_IN, directory)), strategy);
+        return new DomainRepositoryService(() -> List.of(new PackLocation(name, directory)), strategy);
     }
 
     // ---- artefacts -----------------------------------------------------------------------------

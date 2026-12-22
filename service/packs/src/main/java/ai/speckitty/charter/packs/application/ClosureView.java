@@ -6,7 +6,6 @@ import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.CostTier;
 import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackUlid;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RefusalPack;
@@ -437,19 +436,16 @@ public record ClosureView(
      * The pack that holds an artifact, as the reads name it.
      *
      * @param packId the configured identifier of the pack
-     * @param level the level the pack is configured at
      */
-    public record Holder(PackIdentifier packId, PackLevel level) {
+    public record Holder(PackIdentifier packId) {
 
         /**
          * Checks the fields.
          *
          * @param packId the holding pack's configured identifier
-         * @param level the holding pack's level
          */
         public Holder {
             Objects.requireNonNull(packId, "packId");
-            Objects.requireNonNull(level, "level");
         }
     }
 
@@ -459,7 +455,7 @@ public record ClosureView(
      *
      * @param artifact the winning entity, as the winner's pack stores it (a kernel {@link CharterArtifact}: a caller
      *     narrows it to its kind)
-     * @param holder the pack that holds the version in force: its configured identifier and level
+     * @param holder the pack that holds the version in force: its configured identifier
      * @param governance the profile's governance under the activation; empty for every kind but {@code agent_profile}
      * @param node the provenance and tags the holding pack's graph documents declare for the winner's node
      */
@@ -974,7 +970,7 @@ public record ClosureView(
     }
 
     private static Optional<Holder> winnerOf(MergedView view, Urn urn) {
-        return view.closure().winnerOf(urn).map(winner -> new Holder(winner.packId(), winner.level()));
+        return view.closure().winnerOf(urn).map(winner -> new Holder(winner.packId()));
     }
 
     /**
@@ -1013,8 +1009,8 @@ public record ClosureView(
         Optional<ProfileGovernance.Governance> governance = kind == ArtifactKind.AGENT_PROFILE
                 ? Optional.of(governance(won.urn(), depth, states))
                 : Optional.empty();
-        return Optional.of(new EffectiveArtifactView(
-                entity.artifact(), new Holder(won.packId(), won.level()), governance, entity.node()));
+        return Optional.of(
+                new EffectiveArtifactView(entity.artifact(), new Holder(won.packId()), governance, entity.node()));
     }
 
     /**

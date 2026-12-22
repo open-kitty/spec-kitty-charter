@@ -260,8 +260,7 @@ public final class WholePackStore implements WholePackWriteStore.Loader {
     private LoadedPack loadStrict(Path directory) {
         Path packDir = directory.toAbsolutePath().normalize();
         String name = packDir.getFileName() == null ? "pack" : String.valueOf(packDir.getFileName());
-        FileSystemPackInspector.OneRead one =
-                reader.readWithStore(new PackRoot(name, Optional.empty(), packDir.toString()));
+        FileSystemPackInspector.OneRead one = reader.readWithStore(new PackRoot(name, packDir.toString()));
         StoreRead read = one.store();
         requireReadableGraphs(name, read);
         if (!(read.assembly() instanceof Assembly.Assembled held)) {
@@ -866,5 +865,12 @@ public final class WholePackStore implements WholePackWriteStore.Loader {
         }
         Files.createDirectories(Objects.requireNonNull(file.getParent()));
         Files.write(file, content);
+    }
+
+    /** The raw identity scalars of the stored {@code pack.yaml} ({@link RawIdentity}, DC-24). */
+    @Override
+    public Optional<WholePackWriteStore.StoredIdentity> identityOf(Path directory) {
+        return RawIdentity.of(directory)
+                .map(raw -> new WholePackWriteStore.StoredIdentity(raw.packId(), raw.name(), raw.packVersion()));
     }
 }

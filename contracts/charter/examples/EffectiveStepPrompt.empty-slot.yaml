@@ -18,7 +18,6 @@ value:
       text: "Fill the REASONS canvas before the concern map.\n"
   - slot: team:checklist
     fragments: []
-  diagnostics: []
   _links:
     self:
       href: /api/v1/activations/a-1/mission-types/software-dev/actions/plan/prompt

@@ -1,7 +1,6 @@
 package ai.speckitty.charter.packs.domain;
 
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackUlid;
 import ai.speckitty.charter.kernel.domain.Urn;
 import java.util.Collections;
@@ -107,12 +106,10 @@ public record MergedClosure(
      * @param urn the artifact
      * @param packId the registered id of the pack that holds the version in force
      * @param descriptorPackId the {@code pack_id} that pack's descriptor declares
-     * @param level the level that pack is configured at
      * @param policy the artifact's mutability level along the closure, and the pack that set it
      *     ({@link PerPackPolicy#levelIn})
      */
-    public record Winner(
-            Urn urn, PackIdentifier packId, PackUlid descriptorPackId, PackLevel level, PerPackPolicy.Level policy) {
+    public record Winner(Urn urn, PackIdentifier packId, PackUlid descriptorPackId, PerPackPolicy.Level policy) {
 
         /**
          * Checks the fields.
@@ -120,14 +117,12 @@ public record MergedClosure(
          * @param urn the artifact
          * @param packId the holding pack's configured identifier
          * @param descriptorPackId the holding pack's descriptor {@code pack_id}
-         * @param level the holding pack's level
          * @param policy the artifact's level along the closure
          */
         public Winner {
             Objects.requireNonNull(urn, "urn");
             Objects.requireNonNull(packId, "packId");
             Objects.requireNonNull(descriptorPackId, "descriptorPackId");
-            Objects.requireNonNull(level, "level");
             Objects.requireNonNull(policy, "policy");
         }
     }

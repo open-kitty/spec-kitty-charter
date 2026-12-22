@@ -3,12 +3,8 @@ package ai.speckitty.charter.packs.infra.storage;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
-import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.validation.ConstraintBreachException;
-import ai.speckitty.charter.packs.application.PackWriteGeneration;
 import ai.speckitty.charter.packs.domain.ConfiguredPack;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -18,14 +14,13 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.ReentrantLock;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * The packs of the pack domain: which directories are packs, at which level, in which order. A link to a directory is
+ * The packs of the pack domain: which directories are packs, served by their names, in which order. A link to a directory is
  * a pack (#174, ADR-0038 as amended 2026-10-31); a link that resolves to no directory, to the domain itself or to a
  * directory another entry resolves to is not, and is reported once.
  */
@@ -45,64 +40,64 @@ class StorageRootLocationsTest {
     /** Every pack of these tests declares this id; the tests never put two packs in one compose. */
     private static final String PACK_ID = "01ARWG13C000000000000000QA";
 
-    /** A test pack: a directory holding only a {@code pack.yaml} that names it and the level it declares. */
-    private void pack(String name, String level) throws IOException {
+    /** A test pack: a directory holding only a {@code pack.yaml} that names it and writes a display label. */
+    private void pack(String name, String label) throws IOException {
         Files.createDirectories(packs.resolve(name));
         Files.writeString(
                 packs.resolve(name + "/pack.yaml"),
                 "schema_version: \"2.0\"\npack_id: " + PACK_ID + "\npack_version: 1.0.0\nname: " + name
-                        + "\npack_level: " + level + "\n");
+                        + "\npack_level: " + label + "\n");
     }
 
     /**
-     * Every directory is a pack at the level its own declaration names: the level is read, not inferred. Where a pack of
-     * a given level sits in the listing is deliberately not asserted: a pack's designation does not determine precedence
-     * (Keystone handover D3, Wayfinder, 2026-12-20). The listing's determinism is held by its sorted entry set and final
-     * sort, not by a test (spec G4 of storage-profile-guarantees-01MA9NHX).
+     * Every directory is a pack, served by its name: whatever {@code pack_level} label its {@code pack.yaml} writes,
+     * the label places nothing and is passed through as authored (ADR-0095, DC-20). The order of the listing is its
+     * configured names' ({@link ListingDeterminismPropertyTest} holds it over every entry order).
      */
     @Test
-    void everyDirectoryIsAPackAtTheLevelItDeclares() throws IOException {
+    void everyDirectoryIsAPackServedByItsNameItsLabelPassedThrough() throws IOException {
         pack("qa", "org");
         pack("built-in", "built-in");
         pack("my-project", "project");
+        StorageRootLocations locations = new StorageRootLocations(packs);
 
-        assertThat(new StorageRootLocations(packs).all())
-                .containsExactlyInAnyOrder(
-                        new PackLocation("built-in", PackLevel.BUILT_IN, packs.resolve("built-in")),
-                        new PackLocation("my-project", PackLevel.PROJECT, packs.resolve("my-project")),
-                        new PackLocation("qa", PackLevel.ORG, packs.resolve("qa")));
+        assertThat(locations.all())
+                .containsExactly(
+                        new PackLocation("built-in", packs.resolve("built-in")),
+                        new PackLocation("my-project", packs.resolve("my-project")),
+                        new PackLocation("qa", packs.resolve("qa")));
+        assertThat(new DomainRepositoryService(locations, new YamlSerializationStrategy())
+                        .get(new PackIdentifier("my-project"))
+                        .label())
+                .as("the label as authored")
+                .hasValue("project");
     }
 
+    /**
+     * A pack is served by its directory, so a {@code pack.yaml} that is missing, cannot be parsed, or that no reader can
+     * walk (a deep nesting, an alias bomb) does not keep the directory out of the listing, and never crashes it: the
+     * listing reads no {@code pack.yaml}, and the pack's reads refuse what is wrong with it.
+     */
     @Test
-    void aPackWithoutAReadableDeclarationIsAnOrgPack() throws IOException {
+    void aPackYamlThatCannotBeReadDoesNotKeepThePackOutOfTheListing() throws IOException {
         Files.createDirectories(packs.resolve("bare"));
         Files.writeString(packs.resolve("bare/notes.md"), "no declaration");
         Files.createDirectories(packs.resolve("garbled"));
         Files.writeString(packs.resolve("garbled/pack.yaml"), "pack_level: [unclosed\n");
-        Files.createDirectories(packs.resolve("galaxy"));
-        Files.writeString(packs.resolve("galaxy/pack.yaml"), "pack_level: galaxy\n");
-
-        assertThat(new StorageRootLocations(packs).all())
-                .extracting(PackLocation::level)
-                .containsOnly(PackLevel.ORG);
-    }
-
-    @Test
-    void aDeclarationNoReaderCanWalkIsAnOrgPackNeverACrash() throws IOException {
         Files.createDirectories(packs.resolve("deep"));
         Files.writeString(
                 packs.resolve("deep/pack.yaml"), "pack_level: " + "[".repeat(100_000) + "]".repeat(100_000) + "\n");
         Files.createDirectories(packs.resolve("bomb"));
         StringBuilder bomb = new StringBuilder("pack_level: built-in\na0: &a0 [x, x, x, x, x, x, x, x, x]\n");
-        for (int level = 1; level <= 6; level++) {
+        for (int depth = 1; depth <= 6; depth++) {
             bomb.append("a%d: &a%d [%s]\n"
-                    .formatted(level, level, String.join(", ", Collections.nCopies(9, "*a" + (level - 1)))));
+                    .formatted(depth, depth, String.join(", ", Collections.nCopies(9, "*a" + (depth - 1)))));
         }
         Files.writeString(packs.resolve("bomb/pack.yaml"), bomb.toString());
 
         assertThat(new StorageRootLocations(packs).all())
-                .extracting(PackLocation::level)
-                .containsOnly(PackLevel.ORG);
+                .extracting(PackLocation::name)
+                .containsExactly("bare", "bomb", "deep", "garbled");
     }
 
     @Test
@@ -139,8 +134,7 @@ class StorageRootLocationsTest {
 
         try (StorageLogCapture log = new StorageLogCapture()) {
             assertThat(locations.all()).extracting(PackLocation::name).containsExactly("good-pack");
-            assertThat(store.configured())
-                    .containsExactly(new ConfiguredPack(new PackIdentifier("good-pack"), PackLevel.ORG));
+            assertThat(store.configured()).containsExactly(new ConfiguredPack(new PackIdentifier("good-pack")));
             assertThat(store.find(new PackIdentifier("good-pack")))
                     .hasValueSatisfying(
                             descriptor -> assertThat(descriptor.name()).isEqualTo("good-pack"));
@@ -171,7 +165,7 @@ class StorageRootLocationsTest {
         StorageRootLocations locations = new StorageRootLocations(packs);
 
         assertThat(PackLocator.locate(locations, new PackIdentifier("good-pack")))
-                .isEqualTo(new PackLocation("good-pack", PackLevel.ORG, packs.resolve("good-pack")));
+                .isEqualTo(new PackLocation("good-pack", packs.resolve("good-pack")));
         assertThatThrownBy(() -> PackLocator.locate(locations, new PackIdentifier(ULID)))
                 .isInstanceOfSatisfying(
                         ConstraintBreachException.class,
@@ -179,8 +173,7 @@ class StorageRootLocationsTest {
     }
 
     @Test
-    void aLinkToADirectoryIsAPackNamedAfterTheLinkAtTheLevelItsTargetDeclares(@TempDir Path elsewhere)
-            throws IOException {
+    void aLinkToADirectoryIsAPackNamedAfterTheLink(@TempDir Path elsewhere) throws IOException {
         pack("qa", "org");
         Path target = elsewhere.resolve("real-name");
         Files.createDirectories(target);
@@ -189,8 +182,8 @@ class StorageRootLocationsTest {
 
         assertThat(new StorageRootLocations(packs).all())
                 .containsExactly(
-                        new PackLocation("external", PackLevel.PROJECT, packs.resolve("external")),
-                        new PackLocation("qa", PackLevel.ORG, packs.resolve("qa")));
+                        new PackLocation("external", packs.resolve("external")),
+                        new PackLocation("qa", packs.resolve("qa")));
     }
 
     @Test
@@ -335,10 +328,11 @@ class StorageRootLocationsTest {
         List<PackLocation> listed = locations.all();
 
         assertThat(listed)
-                .as("the linked domain is followed (#285), each pack named and placed under the configured domain")
+                .as(
+                        "the linked domain is followed (#285), each pack named and placed under the configured domain, in name order")
                 .containsExactly(
-                        new PackLocation("built-in", PackLevel.BUILT_IN, packs.resolve("built-in")),
-                        new PackLocation("qa", PackLevel.ORG, packs.resolve("qa")));
+                        new PackLocation("built-in", packs.resolve("built-in")),
+                        new PackLocation("qa", packs.resolve("qa")));
         for (PackLocation location : listed) {
             assertThat(locations.whyReadOnly(location.root().toRealPath()))
                     .as("%s lives outside the configuration root", location.name())
@@ -426,7 +420,7 @@ class StorageRootLocationsTest {
     }
 
     @Test
-    void theCatalogListsALinkedPackAtItsLevel(@TempDir Path elsewhere) throws IOException {
+    void theCatalogListsALinkedPackByItsName(@TempDir Path elsewhere) throws IOException {
         pack("qa", "org");
         Path target = elsewhere.resolve("real-name");
         Files.createDirectories(target);
@@ -439,8 +433,8 @@ class StorageRootLocationsTest {
 
         assertThat(store.configured())
                 .containsExactly(
-                        new ConfiguredPack(new PackIdentifier("external"), PackLevel.PROJECT),
-                        new ConfiguredPack(new PackIdentifier("qa"), PackLevel.ORG));
+                        new ConfiguredPack(new PackIdentifier("external")),
+                        new ConfiguredPack(new PackIdentifier("qa")));
         assertThat(store.find(new PackIdentifier("external")))
                 .hasValueSatisfying(descriptor -> assertThat(descriptor.name()).isEqualTo("external"));
     }
@@ -489,27 +483,8 @@ class StorageRootLocationsTest {
         }
     }
 
-    /** A listing that never reads a pack's level whole is refused, never answered with the pack at org (STALE_INPUT). */
     @Test
-    void aLevelReadAPackKeepsMovingUnderRefusesStaleInputInsteadOfListingTheOrgLevel() throws IOException {
-        pack("qa", "project");
-        PackWriteGeneration generation = new PackWriteGeneration();
-        AtomicInteger reads = new AtomicInteger();
-        StorageRootLocations locations = new StorageRootLocations(packs, generation, directory -> {
-            reads.incrementAndGet();
-            generation.moved("qa"); // a swap moves the pack's directory during every read
-            return PackLevel.PROJECT;
-        });
-
-        assertThatThrownBy(locations::all)
-                .isInstanceOfSatisfying(
-                        CharterRefusal.class,
-                        refusal -> assertThat(refusal.code()).isEqualTo(RefusalCode.STALE_INPUT));
-        assertThat(reads).hasValue(PackDirectories.MAX_PROGRESS);
-    }
-
-    @Test
-    void aHalfSwappedPackWhoseLockIsHeldIsListedThroughItsAsideAtItsLevelWithoutWaiting() throws Exception {
+    void aHalfSwappedPackWhoseLockIsHeldIsListedThroughItsAsideWithoutWaiting() throws Exception {
         pack("qa", "project");
         Path live = packs.resolve("qa");
         Path aside = packs.resolve("qa.pack-old-inflight");
@@ -540,9 +515,7 @@ class StorageRootLocationsTest {
                     .as("the listing did not wait for the lock")
                     .isLessThan(1000);
             assertThat(lock.hasQueuedThreads()).isFalse();
-            assertThat(listed)
-                    .as("listed under its own entry, at the level its aside copy declares")
-                    .containsExactly(new PackLocation("qa", PackLevel.PROJECT, live));
+            assertThat(listed).as("listed under its own entry").containsExactly(new PackLocation("qa", live));
             assertThat(aside).as("nothing was repaired under a held lock").isDirectory();
             assertThat(log.warnings())
                     .as("a swap in flight is not warned about")

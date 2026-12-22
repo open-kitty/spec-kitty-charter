@@ -6,7 +6,7 @@ import java.util.Objects;
 
 /**
  * One term in force under an activation (ADR-0076 decisions 2, 3 and 5): a term the winning copy of a context in force
- * holds, whatever its status, with the pack and the level of that copy. A term has no state of its own.
+ * holds, whatever its status, with the pack of that copy. A term has no state of its own.
  *
  * @param urn the term's URN, {@code term:<context-id>/<term-id>}
  * @param contextId the id of the context that holds it

@@ -316,7 +316,7 @@ jobs:
         run: ./gradlew :pack-doctor:packDoctorJar
 
       # NFR-002 (mission pack-doctor-coverage-01M7YMQK; the budget #478 set): `validate` over every example pack as one
-      # set, each at its declared level, with the round trip, in under 20 s of wall time. The time goes to the step
+      # set, each under its directory's name, with the round trip, in under 20 s of wall time. The time goes to the step
       # summary; a slower run, or any exit but 0, fails the job.
       - name: Check the example packs with pack-doctor validate --round-trip, timed (NFR-002)
         id: pack-doctor
@@ -326,7 +326,7 @@ jobs:
           jar="service/pack-doctor/build/pack-doctor/pack-doctor-${version}.jar"
           examples=service/packs/src/testFixtures/resources/example-packs
           args=()
-          # Each pack is given without a level, so the level its pack.yaml declares applies.
+          # Each pack is given by its directory; pack-doctor takes no level (ADR-0095).
           for pack in "$examples"/*/; do
             args+=(--pack "${pack%/}")
           done
@@ -358,7 +358,7 @@ jobs:
           jar="$PACK_DOCTOR_JAR"
           examples=service/packs/src/testFixtures/resources/example-packs
           args=()
-          # Each pack is given without a level, so the level its pack.yaml declares applies.
+          # Each pack is given by its directory; pack-doctor takes no level (ADR-0095).
           for pack in "$examples"/*/; do
             args+=(--pack "${pack%/}")
           done

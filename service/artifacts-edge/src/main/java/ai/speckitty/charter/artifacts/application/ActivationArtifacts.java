@@ -209,7 +209,7 @@ public interface ActivationArtifacts {
     }
 
     /**
-     * The version of an artifact the layer merge keeps: the pack and the level that hold it, and its policy.
+     * The version of an artifact the layer merge keeps: the pack that holds it, and its policy.
      *
      * @param id the artifact's id
      * @param packId the configured identifier of the pack that holds the version in force

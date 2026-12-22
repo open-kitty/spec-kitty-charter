@@ -10,7 +10,6 @@ import ai.speckitty.charter.kernel.markdown.PromptSlots;
 import ai.speckitty.charter.kernel.metering.WorkMeter;
 import ai.speckitty.charter.kernel.validation.ConstraintBreachException;
 import ai.speckitty.charter.kernel.validation.Reason;
-import ai.speckitty.charter.kernel.validation.Severity;
 import ai.speckitty.charter.packs.domain.MissionStepLinkRule;
 import ai.speckitty.charter.packs.domain.MissionTypeFacts;
 import ai.speckitty.charter.packs.domain.MutabilityPolicySource;
@@ -541,7 +540,7 @@ record StoreRead(
         }
         Pack.Builder builder = PackAssembly.assembly(pack, read, places, withheld, repeating, storeOnly, references);
         repeats.forEach(builder::violation);
-        recordPromptSlotFaults(read, builder, warnings);
+        recordPromptSlotFaults(read, builder);
         faults.stream()
                 .map(fault ->
                         PackElementViolation.wholeFile(fault.path(), PackCodes.PROMPT_FRAGMENT_INVALID, fault.reason()))
@@ -630,15 +629,12 @@ record StoreRead(
 
     /**
      * Judges the slots of every step prompt of the stored mission types (FR-007) and records each fault at the prompt's
-     * pack-relative file: a blocking fault as a violation, a warning on {@code warnings}, never on the violations
-     * (A4). The text parsed is the canonical text of the prompt document the store read into the mission type
+     * pack-relative file, each a violation: every readable descriptor is {@code schema_version} 2.0, so a slot that holds
+     * text is no longer a warning (ADR-0095). The text parsed is the canonical text of the prompt document the store read into the mission type
      * ({@code MissionTypeDso.Step#prompt}), frontmatter included (A5, A11): the same text validate mode parses. A step
      * with no prompt has nothing to judge.
      */
-    private static void recordPromptSlotFaults(
-            FilesystemPackStore.PackRead read, Pack.Builder builder, List<Reason> warnings) {
-        boolean versioned =
-                PromptSlotRules.versioned(read.descriptor().toDescriptor().schemaVersion());
+    private static void recordPromptSlotFaults(FilesystemPackStore.PackRead read, Pack.Builder builder) {
         for (FilesystemPackStore.Stored<MissionTypeDso> stored : read.elements(MissionTypeBinding.INSTANCE)) {
             List<MissionTypeDso.Step> steps = new ArrayList<>(stored.dso().steps());
             steps.addAll(stored.dso().onDemandSteps());
@@ -650,12 +646,8 @@ record StoreRead(
                         stored.file(), step.promptPath().get());
                 PromptSlots.Parse parse =
                         PromptSlots.parse(MarkdownCodec.write(step.prompt().get()));
-                for (PromptSlotRules.Fault fault : PromptSlotRules.faults(parse, versioned)) {
-                    if (fault.code().severity() == Severity.VIOLATION) {
-                        builder.violation(PackElementViolation.wholeFile(file, fault.code(), fault.reason()));
-                    } else {
-                        warnings.add(PromptSlotRules.finding(file, fault));
-                    }
+                for (PromptSlotRules.Fault fault : PromptSlotRules.faults(parse)) {
+                    builder.violation(PackElementViolation.wholeFile(file, fault.code(), fault.reason()));
                 }
             }
         }

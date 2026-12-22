@@ -47,7 +47,6 @@ import ai.speckitty.charter.packs.application.ProfileGovernance;
 import ai.speckitty.charter.packs.application.ReachRequest;
 import ai.speckitty.charter.packs.application.ReachResult;
 import ai.speckitty.charter.packs.application.TensionsInForce;
-import ai.speckitty.charter.packs.domain.Diagnostic;
 import ai.speckitty.charter.packs.domain.GlossaryTerm;
 import ai.speckitty.charter.packs.domain.InForceRequest;
 import ai.speckitty.charter.packs.domain.InForceStates;
@@ -287,7 +286,7 @@ final class ClosureViewSession implements PacksSession {
 
     /**
      * The activation domain's effective prompt for the packs slice's: the stored bytes as UTF-8 text (the load checks
-     * read every prompt as UTF-8), the configured id of each pack, and each diagnostic by an exhaustive switch.
+     * read every prompt as UTF-8) and the configured id of each pack.
      *
      * @param answer the packs slice's answer
      * @return the effective prompt, as values
@@ -308,23 +307,7 @@ final class ClosureViewSession implements PacksSession {
         return new EffectivePrompt(
                 new String(answer.prompt().bytes(), StandardCharsets.UTF_8),
                 answer.promptPackId().map(pack -> pack.value()),
-                slots,
-                answer.diagnostics().stream()
-                        .map(ClosureViewSession::diagnosticOf)
-                        .toList());
-    }
-
-    /**
-     * A finding of the prompt read. The prompt query lists only a slot that holds text, the one code it carries; any
-     * other is a fault (only the pack policy names the level diagnostic, {@code HexagonalArchitectureTest}).
-     */
-    private static EffectivePrompt.Diagnostic diagnosticOf(Diagnostic diagnostic) {
-        if (diagnostic.code() != Diagnostic.Code.PROMPT_SLOT_NOT_EMPTY) {
-            throw new IllegalStateException(
-                    "The prompt read lists no " + diagnostic.code().token() + " diagnostic: " + diagnostic.detail());
-        }
-        return new EffectivePrompt.Diagnostic(
-                EffectivePrompt.Diagnostic.Code.PROMPT_SLOT_NOT_EMPTY, diagnostic.detail());
+                slots);
     }
 
     @Override

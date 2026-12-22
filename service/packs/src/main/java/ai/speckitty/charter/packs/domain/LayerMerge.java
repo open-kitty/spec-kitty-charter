@@ -297,6 +297,29 @@ public final class LayerMerge {
             List<PackUnderResolution> closure,
             Map<String, PackCompositionFacts> facts,
             PackCompositionResolver.BuildsOn order) {
+        return presetsOf(closure, facts, order);
+    }
+
+    /**
+     * Each preset id of a composed closure with the copy whose selection applies and the union of every copy's must-have
+     * items, by the one rule the merge applies (ruling B, DC-2, DC-7; design section 6): the reads that list the
+     * closure's presets ask this, so the merge and the reads never pick two copies.
+     *
+     * @param closure the composed closure, in closure order
+     * @param factsByConfiguredId the facts each pack was read with, by configured identifier
+     * @return each preset id with an applied copy, in first-seen order of the ids
+     */
+    public static Map<String, MergedClosure.MergedPreset> mergedPresets(
+            List<PackUnderResolution> closure, Map<String, PackCompositionFacts> factsByConfiguredId) {
+        Objects.requireNonNull(closure, "closure");
+        Objects.requireNonNull(factsByConfiguredId, "factsByConfiguredId");
+        return presetsOf(closure, factsByConfiguredId, PackCompositionResolver.BuildsOn.of(closure));
+    }
+
+    private static Map<String, MergedClosure.MergedPreset> presetsOf(
+            List<PackUnderResolution> closure,
+            Map<String, PackCompositionFacts> facts,
+            PackCompositionResolver.BuildsOn order) {
         Map<String, MergedClosure.MergedPreset> merged = new LinkedHashMap<>();
         copiesById(closure, facts).forEach((id, copies) -> {
             List<PackUnderResolution> winners =
@@ -369,17 +392,9 @@ public final class LayerMerge {
         return dependencies;
     }
 
-    /**
-     * The winner as the reads answer it. The configured level is carried only for {@code ClosureView.Holder}, which no
-     * read answers any more; it decides nothing here, and goes with {@code PackLevel} (ADR-0095, DC-23).
-     */
+    /** The winner as the reads answer it: the artifact, the pack that holds it, and its policy along the closure. */
     private static MergedClosure.Winner winnerOf(PackUnderResolution pack, Urn urn, PerPackPolicy.Level policy) {
-        return new MergedClosure.Winner(
-                urn,
-                pack.configured().id(),
-                pack.descriptorId(),
-                pack.configured().level(),
-                policy);
+        return new MergedClosure.Winner(urn, pack.configured().id(), pack.descriptorId(), policy);
     }
 
     private static LayerOverride overrideOf(Urn urn, PackUnderResolution winner, PackUnderResolution loser) {

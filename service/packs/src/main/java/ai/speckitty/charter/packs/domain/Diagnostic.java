@@ -16,13 +16,6 @@ public record Diagnostic(Code code, String detail) {
      */
     public enum Code {
         /**
-         * The pack has no {@code pack.yaml}, or its {@code pack.yaml} declares no {@code pack_level}; the configured
-         * level is used.
-         */
-        PACK_LEVEL_MISSING("pack_level_missing"),
-        /** Legacy text in a slot of an unversioned pack descriptor (ADR-0066; reserved for #424). */
-        PROMPT_SLOT_NOT_EMPTY("prompt_slot_not_empty"),
-        /**
          * A file of the registered tree that is not pack content (an exclusion names it, or it is Markdown nothing
          * models): the registration does not hold it, and says so (#451).
          */
@@ -43,7 +36,7 @@ public record Diagnostic(Code code, String detail) {
         /**
          * The wire spelling of the code.
          *
-         * @return the snake_case token, for example {@code pack_level_missing}
+         * @return the snake_case token, for example {@code file_not_held}
          */
         public String token() {
             return token;

@@ -139,13 +139,17 @@ public interface ImpactCheck {
      * @param locksAdded artifacts locked now and not before
      * @param locksRemoved artifacts locked before and not now
      * @param activationsAffected the stored activations whose in-force set the write changes, sorted
+     * @param packsAwaitingUpgrade the stored packs, by configured id and sorted, whose pre-2.0 descriptor is the only
+     *     fault of a closure the write joins: the write is not refused for them (design §14.4), and the closure stays
+     *     unreadable until each one's 2.0 release is registered
      */
     record Notices(
             List<String> floorAdded,
             List<String> floorRemoved,
             List<String> locksAdded,
             List<String> locksRemoved,
-            List<String> activationsAffected) {
+            List<String> activationsAffected,
+            List<String> packsAwaitingUpgrade) {
 
         /** No change. */
         public static final Notices NONE = new Notices(List.of(), List.of(), List.of(), List.of());
@@ -158,6 +162,7 @@ public interface ImpactCheck {
          * @param locksAdded locks gained
          * @param locksRemoved locks lost
          * @param activationsAffected the activations whose in-force set changes
+         * @param packsAwaitingUpgrade the pre-2.0 packs the write was not refused for
          */
         public Notices {
             floorAdded = List.copyOf(floorAdded);
@@ -165,6 +170,36 @@ public interface ImpactCheck {
             locksAdded = List.copyOf(locksAdded);
             locksRemoved = List.copyOf(locksRemoved);
             activationsAffected = List.copyOf(activationsAffected);
+            packsAwaitingUpgrade = List.copyOf(packsAwaitingUpgrade);
+        }
+
+        /**
+         * Notices that name no pack awaiting its 2.0 release.
+         *
+         * @param floorAdded must-have items gained
+         * @param floorRemoved must-have items lost
+         * @param locksAdded locks gained
+         * @param locksRemoved locks lost
+         * @param activationsAffected the activations whose in-force set changes
+         */
+        public Notices(
+                List<String> floorAdded,
+                List<String> floorRemoved,
+                List<String> locksAdded,
+                List<String> locksRemoved,
+                List<String> activationsAffected) {
+            this(floorAdded, floorRemoved, locksAdded, locksRemoved, activationsAffected, List.of());
+        }
+
+        /**
+         * These notices, naming the packs awaiting their 2.0 release.
+         *
+         * @param packs the packs, by configured id
+         * @return the notices
+         */
+        public Notices awaitingUpgrade(List<String> packs) {
+            return new Notices(
+                    floorAdded, floorRemoved, locksAdded, locksRemoved, activationsAffected, List.copyOf(packs));
         }
 
         /**
@@ -187,7 +222,7 @@ public interface ImpactCheck {
     /**
      * The state a pack will have once the write is stored.
      *
-     * @param configured how the pack is configured: the name it is stored under and its level
+     * @param configured how the pack is configured: the name it is stored under
      * @param descriptor its descriptor
      * @param facts what the compose reads of it
      * @param pack the staged aggregate, when the write sends a whole pack (ADR-0068 reads the fallback profile here)

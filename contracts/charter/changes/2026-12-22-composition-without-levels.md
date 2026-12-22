@@ -26,3 +26,15 @@
   optional display label with no meaning. A client that ordered or grouped by level orders by dependency instead.
   Two examples are renamed: `Offering.three-levels` is `Offering.three-packs`, and `EffectiveStepPrompt.three-levels`
   is `EffectiveStepPrompt.closure-order`.
+- The last level codes are gone: `pack_level_mismatch` from `CharterRefusalCode` and `pack_level_missing` from
+  `DiagnosticCode`. A `pack_level` is a label, so it can be neither missing nor mismatched.
+- The prompt-slot warning is retired. Every readable pack descriptor is `schema_version` `"2.0"`, so a step prompt's
+  slot that holds text is always refused at load (`prompt_slot_not_empty`, a violation of `422 validation_failed` at
+  registration). `prompt_slot_not_empty` is gone from `DiagnosticCode`, and `EffectiveStepPrompt` has no
+  `diagnostics` member; the `EffectiveStepPrompt.legacy-slot` example is removed.
+- The closure digest is `charter-closure/v2`: the configured id of each pack of the activation's closure and those
+  packs' files, with no level. Every `governanceFingerprint` derived from it changes once (DC-25).
+- A closure that holds a stored pack whose `pack.yaml` is not `schema_version` `"2.0"` answers `pack_unreadable`
+  (`500` on a read), its violation at `/schema_version`, its detail naming the remedy: register the pack's 2.0
+  release at a newer `pack_version`, or remove the pack; for a pack in a read-only location, re-provision the
+  location. A registration goes over such a pack by its raw `pack_id`, `name` and `pack_version` (DC-24).

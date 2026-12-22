@@ -32,7 +32,6 @@ import ai.speckitty.charter.api.model.ArtifactStanding;
 import ai.speckitty.charter.api.model.ConsultedAgentProfile;
 import ai.speckitty.charter.api.model.ContextTension;
 import ai.speckitty.charter.api.model.DenyNotApplied;
-import ai.speckitty.charter.api.model.Diagnostic;
 import ai.speckitty.charter.api.model.EffectiveActionContext;
 import ai.speckitty.charter.api.model.EffectiveArtifactList;
 import ai.speckitty.charter.api.model.EffectiveArtifactSuggestion;
@@ -471,7 +470,7 @@ public class EffectiveReadMapper {
 
     /**
      * The effective prompt of a step: the prompt as stored, its slots with their fragments in the order the read gave
-     * them, its diagnostics, and its links: {@code self}, {@code effective-context} (the action context of the same
+     * them, and its links: {@code self}, {@code effective-context} (the action context of the same
      * action) and, while mission types are served, {@code effective-artifact} (the step under the activation). An
      * absent {@code promptPackId} stays absent.
      *
@@ -497,10 +496,6 @@ public class EffectiveReadMapper {
                 step,
                 prompt.prompt(),
                 prompt.slots().stream().map(EffectiveReadMapper::slot).toList(),
-                prompt.diagnostics().stream()
-                        .map(diagnostic -> new Diagnostic(
-                                Diagnostic.CodeEnum.fromValue(diagnostic.code().token()), diagnostic.detail()))
-                        .toList(),
                 links);
         prompt.promptPackId().ifPresent(wire::setPromptPackId);
         return wire;

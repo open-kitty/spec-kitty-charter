@@ -19,12 +19,10 @@ import ai.speckitty.charter.packs.domain.PackNodeRepository;
 import ai.speckitty.charter.packs.domain.PackRepository;
 import ai.speckitty.charter.packs.domain.Payload;
 import ai.speckitty.charter.packs.domain.PerPackPolicy;
-import ai.speckitty.charter.packs.domain.Preset;
 import ai.speckitty.charter.packs.domain.ProfileEnhancementGateway;
 import ai.speckitty.charter.packs.domain.ScopedPolicies;
 import ai.speckitty.charter.packs.domain.StepHolding;
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -65,8 +63,8 @@ public final class ClosureQueries {
     /**
      * The composes already verified, by roots, verified digest and configured packs (J5), when this instance remembers;
      * empty when it does not. The verified digest covers every configured pack's digested files and the project
-     * configuration, and the configured packs name which packs are configured and at which level, which a pack with no
-     * digested file does not move the digest for: a compose is a function of the three, so a remembered one is answered
+     * configuration, and the configured packs name which packs are configured, which a pack with no digested file does
+     * not move the digest for: a compose is a function of the three, so a remembered one is answered
      * only while all three are unchanged, and a changed pack composes afresh. A compose is remembered only after its
      * read is verified, never from inside the read.
      */
@@ -476,35 +474,15 @@ public final class ClosureQueries {
     }
 
     /**
-     * The closure's presets, each id once with the copy whose selection applies: the copy of the holder that builds on
-     * every other holder of the id (ruling B, DC-7; design section 6), as the layer merge applies it
-     * ({@link LayerMerge}). The compose has refused a holder that replaces a copy without a preset replacement entry,
-     * and two holders of which neither builds on the other, so every id the compose let through has that one holder;
-     * an id without it has no copy applied, as in the merge. The list is in first-seen order of the ids.
+     * The closure's presets, each id once with the copy whose selection applies, by the merge's own rule
+     * ({@link LayerMerge#mergedPresets}): the copy of the holder that builds on every other holder of the id (ruling B,
+     * DC-7; design section 6). An id without such a holder has no copy applied. The list is in first-seen order of the
+     * ids.
      */
     private static List<ClosureView.HeldPreset> winningPresets(OfferingReadService.ComposedClosure composed) {
-        Map<String, PackUnderResolution> byPackId = new HashMap<>();
-        composed.packs().forEach(pack -> byPackId.putIfAbsent(pack.descriptor().packId(), pack));
-        Map<String, Map<PackUnderResolution, Preset>> copies = new LinkedHashMap<>();
-        for (PackUnderResolution pack : composed.packs()) {
-            for (Preset preset : composed.factsOf(pack).presets()) {
-                copies.computeIfAbsent(preset.id(), ignored -> new LinkedHashMap<>())
-                        .putIfAbsent(pack, preset);
-            }
-        }
-        List<ClosureView.HeldPreset> presets = new ArrayList<>();
-        copies.values().forEach(byHolder -> {
-            List<Map.Entry<PackUnderResolution, Preset>> winners = byHolder.entrySet().stream()
-                    .filter(holder -> byHolder.keySet().stream()
-                            .noneMatch(other -> ClosureView.buildsOn(other, holder.getKey(), byPackId)))
-                    .toList();
-            if (winners.size() == 1) {
-                Map.Entry<PackUnderResolution, Preset> winner = winners.getFirst();
-                presets.add(new ClosureView.HeldPreset(
-                        winner.getValue(), winner.getKey().descriptorId()));
-            }
-        });
-        return List.copyOf(presets);
+        return LayerMerge.mergedPresets(composed.packs(), composed.facts()).values().stream()
+                .map(merged -> new ClosureView.HeldPreset(merged.preset(), merged.descriptorPackId()))
+                .toList();
     }
 
     /** Each closure pack's {@code parent_pack}, by descriptor {@code pack_id}, from the descriptors already read. */

@@ -1,8 +1,7 @@
 title: EffectivePromptSlot
 description: >-
   One slot the prompt in force declares, and the fragments of the step enhancements in force that fill it, in order.
-  A slot nothing fills is listed with no fragments. A slot that holds legacy text is listed the same way, with no
-  flag: the prompt read's diagnostics name it.
+  A slot nothing fills is listed with no fragments.
 type: object
 additionalProperties: false
 required:

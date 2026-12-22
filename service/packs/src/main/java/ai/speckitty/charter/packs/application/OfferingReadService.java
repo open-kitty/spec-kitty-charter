@@ -3,7 +3,6 @@ package ai.speckitty.charter.packs.application;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackUlid;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RefusalPack;
@@ -78,9 +77,6 @@ public final class OfferingReadService {
      *
      * @param id the registered id of the pack
      * @param descriptorPackId the {@code pack_id} its descriptor declares, the identity a dependency edge names
-     * @param level the level the pack is configured at: no read answers it; it is left only for the pin read of
-     *     {@code ClosureView.versionsWithin} until that read follows the dependency winner, and goes with
-     *     {@code PackLevel} (ADR-0095)
      * @param name the name its descriptor gives
      * @param version the version its descriptor gives
      * @param dependencies the dependency edges its descriptor declared, each with the range and the satisfying version
@@ -91,7 +87,6 @@ public final class OfferingReadService {
     public record OfferingEntry(
             PackIdentifier id,
             PackUlid descriptorPackId,
-            PackLevel level,
             String name,
             String version,
             List<ResolvedEdge> dependencies,
@@ -102,7 +97,6 @@ public final class OfferingReadService {
          *
          * @param id the configured identifier
          * @param descriptorPackId the descriptor's {@code pack_id}
-         * @param level the configured level
          * @param name the descriptor's name
          * @param version the descriptor's version
          * @param dependencies the resolved edges the descriptor declares
@@ -111,7 +105,6 @@ public final class OfferingReadService {
         public OfferingEntry {
             Objects.requireNonNull(id, "id");
             Objects.requireNonNull(descriptorPackId, "descriptorPackId");
-            Objects.requireNonNull(level, "level");
             Objects.requireNonNull(name, "name");
             Objects.requireNonNull(version, "version");
             Objects.requireNonNull(dependencies, "dependencies");
@@ -435,7 +428,6 @@ public final class OfferingReadService {
                 .map(pack -> new OfferingEntry(
                         pack.configured().id(),
                         pack.descriptorId(),
-                        pack.configured().level(),
                         pack.descriptor().name(),
                         pack.descriptor().packVersion(),
                         dependenciesOf(pack, heldVersions),
@@ -737,13 +729,50 @@ public final class OfferingReadService {
         if (missing.isEmpty() || unreadable.isEmpty()) {
             return;
         }
-        throw new CharterRefusal(
-                RefusalCode.PACK_UNREADABLE,
+        String detail =
                 "the compose needs pack_id " + String.join(", ", missing) + ", which no readable pack declares; "
                         + unreadable.stream()
                                 .map(read -> "pack " + read.configured().id().value() + " cannot be read ("
                                         + read.refusal().orElseThrow().getMessage() + ")")
-                                .collect(Collectors.joining("; ")));
+                                .collect(Collectors.joining("; "));
+        List<CharterRefusal> upgrades = preSchemaTwoDeclaring(unreadable, missing);
+        if (!upgrades.isEmpty()) {
+            throw CharterRefusal.withPacksAndViolations(
+                    RefusalCode.PACK_UNREADABLE,
+                    detail,
+                    upgrades.stream()
+                            .flatMap(refusal -> refusal.packs().stream())
+                            .toList(),
+                    upgrades.stream()
+                            .flatMap(refusal -> refusal.violations().stream())
+                            .toList());
+        }
+        throw new CharterRefusal(RefusalCode.PACK_UNREADABLE, detail);
+    }
+
+    /**
+     * The pre-2.0 refusals ({@link SchemaTwoUpgrade#isPreSchemaTwo}) of the unreadable packs that declare the missing
+     * {@code pack_id}s, by the raw {@code pack_id} each refusal names: every missing one must be declared so, or the
+     * cause is not only those descriptors and the answer is empty.
+     */
+    private static List<CharterRefusal> preSchemaTwoDeclaring(List<DescriptorRead> unreadable, List<String> missing) {
+        List<CharterRefusal> declaring = new ArrayList<>();
+        Set<String> declared = new HashSet<>();
+        for (DescriptorRead read : unreadable) {
+            CharterRefusal refusal = read.refusal().orElseThrow();
+            if (!SchemaTwoUpgrade.isPreSchemaTwo(refusal)) {
+                continue;
+            }
+            List<String> ids = refusal.packs().stream()
+                    .map(pack -> pack.descriptorPackId().value())
+                    .filter(missing::contains)
+                    .toList();
+            if (!ids.isEmpty()) {
+                declaring.add(refusal);
+                declared.addAll(ids);
+            }
+        }
+        return declared.containsAll(missing) ? declaring : List.of();
     }
 
     /**

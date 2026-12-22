@@ -32,7 +32,6 @@ value:
       packName: team
       enhancement: a-team-plan
       text: "Link the team's ADR index.\n"
-  diagnostics: []
   _links:
     self:
       href: /api/v1/activations/a-1/mission-types/software-dev/actions/plan/prompt
