@@ -18,10 +18,7 @@ import ai.speckitty.charter.packs.domain.ConfiguredPack;
 import ai.speckitty.charter.packs.domain.ImpactCheck;
 import ai.speckitty.charter.packs.domain.Ledger;
 import ai.speckitty.charter.packs.domain.Pack;
-import ai.speckitty.charter.packs.domain.PackArtifactRepository;
-import ai.speckitty.charter.packs.domain.PackCatalogRepository;
 import ai.speckitty.charter.packs.domain.PackCompositionFacts;
-import ai.speckitty.charter.packs.domain.PackDescriptorRepository;
 import ai.speckitty.charter.packs.domain.PackGraph;
 import ai.speckitty.charter.packs.domain.ProfileEnhancementGateway;
 import ai.speckitty.charter.packs.domain.SubstepDelegationRule;
@@ -237,10 +234,10 @@ public final class ClosureImpactCheck implements ImpactCheck {
      */
     private Impact judgeWrite(StagedPackViews.Session session, Replacement replacement) {
         PackIdentifier written = replacement.configured().id();
-        PreSchemaTwo after = new PreSchemaTwo(session.with(replacement), Optional.of(written));
+        PreSchemaTwo after = new PreSchemaTwo(session, session.with(replacement), Optional.of(written));
         after.requireNoneBuiltOn(replacement.descriptor());
         StagedPackViews.View staged = after.view();
-        StagedPackViews.View stored = new PreSchemaTwo(session.stored(), Optional.empty()).view();
+        StagedPackViews.View stored = new PreSchemaTwo(session, session.stored(), Optional.empty()).view();
         ClosureRoots.Found found =
                 ClosureRoots.of(staged, replacement.descriptor().packId(), rootSets(activations.activationRoots()));
         ProfileReader profiles =
@@ -276,6 +273,7 @@ public final class ClosureImpactCheck implements ImpactCheck {
      * so packs are registered again dependencies first.
      */
     private static final class PreSchemaTwo {
+        private final StagedPackViews.Session session;
         private final StagedPackViews.View packs;
         private final Map<PackIdentifier, CharterRefusal> absent = new LinkedHashMap<>();
         private final Map<String, CharterRefusal> absentByPackId = new LinkedHashMap<>();
@@ -289,7 +287,8 @@ public final class ClosureImpactCheck implements ImpactCheck {
 
         private final Map<PackIdentifier, CharterRefusal> refused = new LinkedHashMap<>();
 
-        PreSchemaTwo(StagedPackViews.View packs, Optional<PackIdentifier> written) {
+        PreSchemaTwo(StagedPackViews.Session session, StagedPackViews.View packs, Optional<PackIdentifier> written) {
+            this.session = session;
             this.packs = packs;
             for (ConfiguredPack pack : packs.catalog().configured()) {
                 if (written.filter(pack.id()::equals).isPresent()) {
@@ -346,45 +345,32 @@ public final class ClosureImpactCheck implements ImpactCheck {
             }
         }
 
-        /** The descriptor lookup of the view, answered from the scan for every pack it read. */
-        private Optional<PackDescriptor> find(PackIdentifier pack) {
+        /**
+         * The scan's own lookup of a pack's descriptor: what it read, or the refusal it met (thrown); empty for a pack it
+         * did not read (the written one).
+         */
+        private Optional<Optional<PackDescriptor>> read(PackIdentifier pack) {
             CharterRefusal unreadable = refused.get(pack);
             if (unreadable != null) {
                 throw unreadable;
             }
-            Optional<PackDescriptor> read = found.get(pack);
-            return read != null ? read : packs.descriptors().find(pack);
+            return Optional.ofNullable(found.get(pack));
+        }
+
+        /** The descriptor lookup of the view, answered from the scan for every pack it read. */
+        private Optional<PackDescriptor> find(PackIdentifier pack) {
+            return read(pack).orElseGet(() -> packs.descriptors().find(pack));
         }
 
         /**
          * The packs with every pre-2.0 pack absent and every edge to one left out; each descriptor the scan read is
-         * answered from it.
+         * answered from it. The persistence edge lays the overlay ({@link StagedPackViews.Session#overlaid}).
          */
         StagedPackViews.View view() {
-            PackCatalogRepository catalog = () -> packs.catalog().configured().stream()
-                    .filter(pack -> !absent.containsKey(pack.id()))
-                    .toList();
-            PackDescriptorRepository descriptors = new PackDescriptorRepository() {
-                @Override
-                public PackDescriptor get(PackIdentifier pack) {
-                    Optional<PackDescriptor> read = PreSchemaTwo.this.find(pack);
-                    return withoutAbsent(
-                            read.isPresent() ? read.get() : packs.descriptors().get(pack));
-                }
-
-                @Override
-                public Optional<PackDescriptor> find(PackIdentifier pack) {
-                    return PreSchemaTwo.this.find(pack).map(PreSchemaTwo.this::withoutAbsent);
-                }
-
-                @Override
-                public void save(PackIdentifier pack, PackDescriptor descriptor) {
-                    throw new UnsupportedOperationException("the impact check reads packs and writes none");
-                }
-            };
-            PackArtifactRepository artifacts =
-                    pack -> withoutAbsent(packs.artifacts().compositionFacts(pack));
-            return new StagedPackViews.View(catalog, descriptors, artifacts);
+            return session.overlaid(
+                    packs,
+                    new StagedPackViews.Overlay(
+                            absent::containsKey, this::read, this::withoutAbsent, this::withoutAbsent));
         }
 
         /**

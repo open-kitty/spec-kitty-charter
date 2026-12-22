@@ -1458,6 +1458,11 @@ class ClosureImpactCheckTest {
                 public View with(ImpactCheck.Replacement written) {
                     return counted(session.with(written));
                 }
+
+                @Override
+                public View overlaid(View view, Overlay overlay) {
+                    return session.overlaid(view, overlay);
+                }
             };
         }
 
