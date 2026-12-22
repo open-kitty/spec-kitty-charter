@@ -44,5 +44,6 @@ to 7 and 10, and [ADR-0050](/adr/0050-mission-types-and-lifecycles-as-declared-s
 - **A terminal state may declare its outcome** (`outcome`), an author-defined identifier with no universal vocabulary
   (decision 12, answered by the Architect's ruling of 22 December 2026).
 
-Still to come in the same work: the pack and activation mission-type reads serving the resolved definition (decision
-11). Not built: action points and emits.
+The fields are authored and validated, but no read serves them yet. The pack and activation mission-type reads that
+serve the resolved definition (decision 11) follow in a later change of the same Mission. Not built: action points and
+emits.

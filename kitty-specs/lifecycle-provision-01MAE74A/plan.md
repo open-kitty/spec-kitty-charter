@@ -181,6 +181,18 @@ It is built as Option A of the description sent to the Architect:
 
 ADR-0089 decision 12 is recorded as answered in its 2026-12-22 amendment.
 
+## Landing in two changes (Operator's integration ruling, 22 Dec)
+
+The Operator ruled that contributions land into main as each becomes coherent and safe, with no integration branch.
+WP01 to WP03 (the packs contract, storage, per-pack closure and composition) need nothing from Keystone S2: they merge
+cleanly into main, and `PackGraph.dependsOnClosure` is already there. WP04 (the reads and #821's tag) has no semantic
+dependency on S2 either, but it is built on S2's lanes because both rework the effective read service and the
+mission-type scenarios. So the dispatcher chose (22 Dec):
+
+1. #845 lands WP01 to WP03 and their docs after its review pass, once the interim Charter RC (current main) is merged or
+   tagged. Its release notes say the fields are authorable and validated but not yet served.
+2. WP04, then WP05's qualification and WP06's review of the reads, land as a second change after S2, rebased onto main.
+
 ## Risks
 
 | Risk | Mitigation |

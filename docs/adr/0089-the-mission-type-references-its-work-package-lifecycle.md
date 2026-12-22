@@ -59,7 +59,8 @@ on 2026-12-18; its original text stands.
 
 Decisions 1 to 7 and 10 are **built** by the lifecycle-provision Mission (`lifecycle-provision-01MAE74A`,
 [#845](https://github.com/open-kitty/spec-kitty-charter/pull/845); Operation Crossroads, Undertaking I). Decision 11,
-the read, is in progress there. The decision text stands. The build settles the following points that the decisions
+the read, follows with the reads, in a later change of the same Mission: until it lands, the definition can be authored
+and is validated but no read serves it. The decision text stands. The build settles the following points that the decisions
 left to the schema and contract work.
 
 - **Field names.** `work_package_lifecycle {lifecycle, add_guards?}`, `work_package_moves` and

@@ -21,6 +21,10 @@ The work toward the next candidate (`0.1.0-rc.5`) or the final `0.1.0`, after th
 
 ### Added
 
+The fields below can be authored and are validated (per pack and at composition), but no read serves them yet: the
+mission-type reads that serve the resolved definition (ADR-0089 decision 11) follow in a later change. A pack that
+declares them registers as before; a consumer sees no change until the reads land.
+
 - **A mission type may reference its work-package lifecycle** (`work_package_lifecycle: {lifecycle, add_guards?}`).
   The reference is the lifecycle's bare id, or `<pack>::lifecycle:<id>` in a pack of the `depends_on` closure.
   `add_guards` adds guards to the lifecycle's edges for this mission type only. Leave the field out for none; Charter
@@ -38,6 +42,9 @@ The work toward the next candidate (`0.1.0-rc.5`) or the final `0.1.0`, after th
   ending in that state means. Only a terminal state declares one; no universal vocabulary applies (ADR-0089 decision
   12, answered by the Architect's ruling of 22 December 2026).
 - `lifecycle.schema.json` no longer describes a lifecycle as a step's submachine (ADR-0089).
+- **A lifecycle may name a guard of another pack** (`<pack>::guard:<id>`) in a pack of its `depends_on` closure,
+  judged when the packs compose (ADR-0089 decision 10); earlier releases refused it at registration. Nothing an earlier
+  release accepted is refused now: a pack registered with lifecycle or guard files needs no change.
 
 ## 0.1.0-rc.4
 
