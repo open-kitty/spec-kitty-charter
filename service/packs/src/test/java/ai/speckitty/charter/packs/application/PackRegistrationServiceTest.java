@@ -30,6 +30,7 @@ import ai.speckitty.charter.packs.infra.storage.CommitStorePackWriteStore;
 import ai.speckitty.charter.packs.infra.storage.DomainRepositoryService;
 import ai.speckitty.charter.packs.infra.storage.FileSystemPackInspector;
 import ai.speckitty.charter.packs.infra.storage.FileSystemPackSources;
+import ai.speckitty.charter.packs.infra.storage.HistoryRegistrations;
 import ai.speckitty.charter.packs.infra.storage.PackCommitStore;
 import ai.speckitty.charter.packs.infra.storage.RelationshipShard;
 import ai.speckitty.charter.packs.infra.storage.SlowSwapCommitStores;
@@ -323,6 +324,104 @@ class PackRegistrationServiceTest {
 
         assertThat(again.outcome()).isEqualTo(Outcome.UNCHANGED);
         assertThat(again.diagnostics()).hasSize(1);
+    }
+
+    // ---- an unchanged re-send records the baseline of a pack placed as files (ADR-0093 D2) -------------------------
+
+    /**
+     * A pack whose files sit in the root with no history entry for its version, as an operator places a release: the
+     * pack is registered, then its history file is removed, which leaves exactly what placement leaves.
+     */
+    private static Path placed(Rig rig, Packs pack) throws IOException {
+        rig.register("pack-x", rig.stage(pack), Preconditions.none());
+        Path history = rig.packs.resolve(".history").resolve("pack-x.json");
+        assertThat(history).as("the registration recorded the version").exists();
+        Files.delete(history);
+        assertThat(rig.commits.versionHistory("pack-x"))
+                .as("the placed pack has no record")
+                .isEmpty();
+        return history;
+    }
+
+    @Test
+    void sendingAPlacedPacksOwnContentAgainIsUnchangedAndRecordsItsBaseline(@TempDir Path host) throws IOException {
+        Rig rig = new Rig(host);
+        Packs pack = Packs.of(ORG_PACK, "pack-x", "1.0.0", "org").directive("DIRECTIVE_001", "One");
+        placed(rig, pack);
+
+        RegistrationOutcome again = rig.register("pack-x", rig.stage(pack), Preconditions.none());
+
+        assertThat(again.outcome()).isEqualTo(Outcome.UNCHANGED);
+        assertThat(rig.commits.versionHistory("pack-x"))
+                .as("the re-send recorded the stored revision as the version's baseline, so the pack reads registered")
+                .singleElement()
+                .satisfies(entry -> {
+                    assertThat(entry.packVersion()).isEqualTo("1.0.0");
+                    assertThat(entry.revision()).isEqualTo(again.revision().token());
+                });
+        assertThat(stateOf(rig).state())
+                .as("getPack, the offering and the result read the state the history gives")
+                .isEqualTo(RegistrationState.State.REGISTERED);
+    }
+
+    @Test
+    void aPlacedPackReadsUnrecordedUntilItsOwnContentIsSentAgain(@TempDir Path host) throws IOException {
+        Rig rig = new Rig(host);
+        Packs pack = Packs.of(ORG_PACK, "pack-x", "1.0.0", "org").directive("DIRECTIVE_001", "One");
+        placed(rig, pack);
+
+        assertThat(stateOf(rig).state()).isEqualTo(RegistrationState.State.UNRECORDED);
+    }
+
+    @Test
+    void aPlacedPackWhoseHistoryCannotBeReadIsUnchangedAndNothingIsWritten(@TempDir Path host) throws IOException {
+        Rig rig = new Rig(host);
+        Packs pack = Packs.of(ORG_PACK, "pack-x", "1.0.0", "org").directive("DIRECTIVE_001", "One");
+        Path history = placed(rig, pack);
+        Files.createDirectories(history.getParent());
+        Files.writeString(history, "{ not json");
+
+        RegistrationOutcome again = rig.register("pack-x", rig.stage(pack), Preconditions.none());
+
+        assertThat(again.outcome())
+                .as("the identical re-send is judged before the history is read")
+                .isEqualTo(Outcome.UNCHANGED);
+        assertThat(history)
+                .as("never read as empty, so nothing is written (ADR-0093 D2)")
+                .hasContent("{ not json");
+    }
+
+    private static RegistrationState stateOf(Rig rig) {
+        return new HistoryRegistrations(rig.locations, rig.writeStore)
+                .registration(new PackIdentifier("pack-x"), "1.0.0");
+    }
+
+    @Test
+    void aDryRunOfAPlacedPacksOwnContentRecordsNothing(@TempDir Path host) throws IOException {
+        Rig rig = new Rig(host);
+        Packs pack = Packs.of(ORG_PACK, "pack-x", "1.0.0", "org").directive("DIRECTIVE_001", "One");
+        placed(rig, pack);
+
+        RegistrationOutcome dryRun =
+                rig.service.register("pack-x", rig.stage(pack), Preconditions.none(), () -> {}, Mode.DRY_RUN);
+
+        assertThat(dryRun.outcome()).isEqualTo(Outcome.UNCHANGED);
+        assertThat(rig.commits.versionHistory("pack-x"))
+                .as("a dry run writes nothing")
+                .isEmpty();
+    }
+
+    @Test
+    void anUnchangedReSendKeepsTheBaselineAVersionAlreadyHas(@TempDir Path host) {
+        Rig rig = new Rig(host);
+        Packs pack = Packs.of(ORG_PACK, "pack-x", "1.0.0", "org").directive("DIRECTIVE_001", "One");
+        rig.register("pack-x", rig.stage(pack), Preconditions.none());
+        List<PackVersionHistory.Entry> before = rig.commits.versionHistory("pack-x");
+
+        RegistrationOutcome again = rig.register("pack-x", rig.stage(pack), Preconditions.none());
+
+        assertThat(again.outcome()).isEqualTo(Outcome.UNCHANGED);
+        assertThat(rig.commits.versionHistory("pack-x")).as("nothing is added").isEqualTo(before);
     }
 
     // ---- excluded files are not refused, not held and reported (FR-004, FR-005, FR-021, #451) ---------------------

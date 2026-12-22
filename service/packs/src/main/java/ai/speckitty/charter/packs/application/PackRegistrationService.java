@@ -409,6 +409,12 @@ public final class PackRegistrationService {
         Optional<Stored> stored = checkIdentity(upload, view);
         VersionRule rule = applyVersionRule(upload, stored);
         if (rule.unchanged().isPresent()) {
+            // A whole-pack registration heals the history as a write does (ADR-0093 D2): the stored content sent again,
+            // as an operator who placed a pack registers its release, records the baseline of a version the history
+            // does not know, so the pack reads registered. A dry run writes nothing.
+            if (upload.mode() != Mode.DRY_RUN) {
+                store.recordBaseline(stored.orElseThrow().configured().id());
+            }
             return rule.unchanged().get();
         }
         checkPreconditions(upload.preconditions(), stored);
