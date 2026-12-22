@@ -24,6 +24,18 @@
       "verdict": "not-applicable",
       "wp": null
     },
+    "#439": {
+      "evidence_ref": "Closed; cited in CHANGELOG history only",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "In-force resolution: satisfiedBy and overriddenBy tie-break",
+      "verdict": "not-applicable",
+      "wp": null
+    },
     "#773": {
       "evidence_ref": "Delivered by #843 (S1); cited as context",
       "fr": null,
