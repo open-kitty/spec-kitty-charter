@@ -11,6 +11,7 @@ Feature: Journey 07 — a pack author adds a mission type
     Given registration is switched on
     And the archive "appsec" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7APPSEC0000000000000RG1
       pack_version: 1.0.0
       parent_pack: null
@@ -56,6 +57,7 @@ Feature: Journey 07 — a pack author adds a mission type
     Given the example pack "built-in" of the charter
     And the org pack "appsec" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7APPSEC0000000000000RG1
       pack_version: 1.0.0
       parent_pack: null

@@ -43,7 +43,7 @@ class PresetRoundTripTest {
 
     private static final String FIXTURE = "presets-pack";
     private static final String PACK_YAML =
-            "pack_id: 01M60H1APRESETSPACK0000000\npack_version: 0.1.0\nname: one-preset\npack_level: project\n";
+            "schema_version: \"2.0\"\npack_id: 01M60H1APRESETSPACK0000000\npack_version: 0.1.0\nname: one-preset\npack_level: project\n";
     private static final String PRESET =
             "schema_version: '1.0'\nid: p\ndescription: d\nactivated_tactics:\n  - id: t\n";
 

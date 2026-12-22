@@ -27,6 +27,7 @@ Feature: The A0 rulings on activation writes and on the packs
   Background:
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -113,6 +114,7 @@ Feature: The A0 rulings on activation writes and on the packs
       """
     And the project pack "proj" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943P
       pack_version: 1.0.0
       parent_pack: 01M4P01D5TWB5FKZGNNQG3943R
@@ -136,6 +138,7 @@ Feature: The A0 rulings on activation writes and on the packs
       """
     And the org pack "other" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
@@ -241,6 +244,7 @@ Feature: The A0 rulings on activation writes and on the packs
       """
     And the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.1.0
       parent_pack: null
@@ -343,6 +347,7 @@ Feature: The A0 rulings on activation writes and on the packs
     refused, composition.feature).
     Given the org pack "left" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943V
       pack_version: 1.0.0
       parent_pack: null
@@ -375,6 +380,7 @@ Feature: The A0 rulings on activation writes and on the packs
       """
     And the org pack "right" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943W
       pack_version: 1.0.0
       parent_pack: null
@@ -483,6 +489,7 @@ Feature: The A0 rulings on activation writes and on the packs
     Given registration is switched on
     And the org pack "other" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null

@@ -134,10 +134,10 @@ class GraphShardWriterTest {
         String written = GraphShardWriter.writeFragment(graph);
 
         MeaningOfTexts comparator = MeaningOfTexts.adr0036();
-        assertThat(comparator.compareTexts("org-fragment", source, written)).isEmpty();
+        assertThat(comparator.compareTexts("drg-fragment", source, written)).isEmpty();
         // Positive control: the comparator would see the body path go missing.
         assertThat(comparator.compareTexts(
-                        "org-fragment", source, written.replace("  body_path: directives/qa-001.directive.yaml\n", "")))
+                        "drg-fragment", source, written.replace("  body_path: directives/qa-001.directive.yaml\n", "")))
                 .isPresent();
     }
 
@@ -154,7 +154,7 @@ class GraphShardWriterTest {
     }
 
     /**
-     * #509: the org-fragment schema's edge ({@code _OrgDRGEdge}) holds a {@code when}, so a fragment's conditional
+     * #509: the drg-fragment schema's edge ({@code _OrgDRGEdge}) holds a {@code when}, so a fragment's conditional
      * relationship and conditional tension are written with it and read back the same, as open-packs' spdd fragment
      * and the org example pack carry one.
      */
@@ -189,9 +189,9 @@ class GraphShardWriterTest {
                 .contains("  relation: suggests\n  when: writing a REASONS canvas\n")
                 .contains("  relation: tension\n  when: under deadline\n");
         MeaningOfTexts comparator = MeaningOfTexts.adr0036();
-        assertThat(comparator.compareTexts("org-fragment", source, written)).isEmpty();
+        assertThat(comparator.compareTexts("drg-fragment", source, written)).isEmpty();
         // Positive control: the comparator would see the condition go missing.
-        assertThat(comparator.compareTexts("org-fragment", source, written.replace("  when: under deadline\n", "")))
+        assertThat(comparator.compareTexts("drg-fragment", source, written.replace("  when: under deadline\n", "")))
                 .isPresent();
     }
 }

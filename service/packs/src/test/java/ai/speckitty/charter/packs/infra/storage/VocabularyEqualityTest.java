@@ -151,7 +151,7 @@ class VocabularyEqualityTest {
      * then} branch per such kind binds its relation to {@code vocabulary}.
      */
     @ParameterizedTest
-    @CsvSource({"graph-shard,DRGEdge", "org-fragment,_OrgDRGEdge"})
+    @CsvSource({"graph-shard,DRGEdge", "drg-fragment,_OrgDRGEdge"})
     void aTargetOnlyKindIsTheTargetOfAVocabularyEdgeAloneInEveryEdgeSchema(String kind, String def) throws IOException {
         JsonNode edge = schema(kind).get("$defs").get(def);
         Set<String> targetOnly = new TreeSet<>(edgeTargetTokens());
@@ -193,7 +193,7 @@ class VocabularyEqualityTest {
 
     @Test
     void theFragmentsKindEnumIsTheFileKindsPluralsAndTheDomainOfFromPlural() throws IOException {
-        Set<String> enumValues = new TreeSet<>(texts(schema("org-fragment")
+        Set<String> enumValues = new TreeSet<>(texts(schema("drg-fragment")
                 .get("$defs")
                 .get("_OrgDRGNode")
                 .get("properties")
@@ -321,7 +321,7 @@ class VocabularyEqualityTest {
         Set<String> shard = new TreeSet<>(
                 texts(schema("graph-shard").get("$defs").get("Relation").get("enum")));
         Set<String> fragment = new TreeSet<>(
-                texts(schema("org-fragment").get("$defs").get("Relation").get("enum")));
+                texts(schema("drg-fragment").get("$defs").get("Relation").get("enum")));
 
         assertThat(shard)
                 .as("the shard schema accepts exactly the domain's authored relations")

@@ -11,6 +11,7 @@ Feature: A pack's mission types are read with their steps and skeletons
   Background:
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -732,6 +733,7 @@ Feature: A pack's mission types are read with their steps and skeletons
     Given registration is switched on
     And the archive "rxp" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7B19K0000000000000RXP01
       pack_version: 1.0.0
       parent_pack: null
@@ -794,6 +796,7 @@ Feature: A pack's mission types are read with their steps and skeletons
     Given registration is switched on
     And the archive "rxp" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7B19K0000000000000RXP01
       pack_version: 1.0.0
       parent_pack: null
@@ -851,6 +854,7 @@ Feature: A pack's mission types are read with their steps and skeletons
     Given registration is switched on
     And the archive "rxp" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7B19K0000000000000RXP01
       pack_version: 1.0.0
       parent_pack: null
@@ -896,6 +900,7 @@ Feature: A pack's mission types are read with their steps and skeletons
   Scenario: Another pack's requires edge at a mission type to an action that is no step of it refuses the closure's reads, beside the edge to its step
     Given the org pack "rxbase" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7B19K0000000000000RXB01
       pack_version: 1.0.0
       parent_pack: null
@@ -930,6 +935,7 @@ Feature: A pack's mission types are read with their steps and skeletons
       """
     And the org pack "rxext" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7B19K0000000000000RXE01
       pack_version: 1.0.0
       parent_pack: null
@@ -978,6 +984,7 @@ Feature: A pack's mission types are read with their steps and skeletons
   Scenario: A closure holding a pack whose mission type has an unlinked step is unreadable and names the type file
     Given the org pack "rxlone" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7B19K0000000000000RXN01
       pack_version: 1.0.0
       parent_pack: null
@@ -1033,6 +1040,7 @@ Feature: A pack's mission types are read with their steps and skeletons
   Scenario: A step serves its substeps in authored order, each bare candidate linked to its read in the pack
     Given the org pack "sdbase" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7B19K0000000000000SDB01
       pack_version: 1.0.0
       parent_pack: null
@@ -1051,6 +1059,7 @@ Feature: A pack's mission types are read with their steps and skeletons
       """
     And the org pack "sdext" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7B19K0000000000000SDE01
       pack_version: 1.0.0
       parent_pack: null
@@ -1142,6 +1151,7 @@ Feature: A pack's mission types are read with their steps and skeletons
     Given registration is switched on
     And the archive "sdp" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7B19K0000000000000SDP01
       pack_version: 1.0.0
       parent_pack: null
@@ -1230,6 +1240,7 @@ Feature: A pack's mission types are read with their steps and skeletons
   Scenario: A substep candidate another pack of the closure does not hold makes the closure unreadable, beside the one it holds
     Given the org pack "sdcbase" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7B19K0000000000000SDC01
       pack_version: 1.0.0
       parent_pack: null
@@ -1248,6 +1259,7 @@ Feature: A pack's mission types are read with their steps and skeletons
       """
     And the org pack "sdcext" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7B19K0000000000000SDC02
       pack_version: 1.0.0
       parent_pack: null
@@ -1315,6 +1327,7 @@ Feature: A pack's mission types are read with their steps and skeletons
     Given registration is switched on
     And the org pack "sdqbase" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7B19K0000000000000SDQ01
       pack_version: 1.0.0
       parent_pack: null
@@ -1333,6 +1346,7 @@ Feature: A pack's mission types are read with their steps and skeletons
       """
     And the archive "sdq" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7B19K0000000000000SDQ02
       pack_version: 1.0.0
       parent_pack: null

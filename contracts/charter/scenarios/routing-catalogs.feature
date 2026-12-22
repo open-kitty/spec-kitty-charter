@@ -164,6 +164,7 @@ Feature: A pack's routing catalogs are listed and read, as their files declare t
     control, an activation over core and replaces-spare, answers 200 and lists spare with that pack's provenance.
     Given the built-in pack "core" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -197,6 +198,7 @@ Feature: A pack's routing catalogs are listed and read, as their files declare t
       """
     And the org pack "mandate" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -214,6 +216,7 @@ Feature: A pack's routing catalogs are listed and read, as their files declare t
       """
     And the org pack "replaces-spare" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
@@ -254,6 +257,7 @@ Feature: A pack's routing catalogs are listed and read, as their files declare t
     write refuses it validation_failed, naming the catalog, and the pack keeps its revision.
     Given the org pack "cbase" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PB
       pack_version: 1.0.0
       parent_pack: null
@@ -271,6 +275,7 @@ Feature: A pack's routing catalogs are listed and read, as their files declare t
       """
     And the org pack "covr" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000PV
       pack_version: 1.0.0
       parent_pack: null

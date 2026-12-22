@@ -198,7 +198,7 @@ class PromptFragmentContractsTest {
 
     @Test
     void descriptor10IsTheEmptySlotVersionAndAnUnversionedDescriptorIsTheLegacyShape() {
-        String bare = "pack_id: 01ARZ3NDEKTSV4RRFFQ69G5FAV\nname: demo\npack_version: 1.0.0\n";
+        String bare = "schema_version: \"2.0\"\npack_id: 01ARZ3NDEKTSV4RRFFQ69G5FAV\nname: demo\npack_version: 1.0.0\n";
 
         assertThat(yaml("pack-descriptor", bare)).isEmpty();
         assertThat(yaml("pack-descriptor", "schema_version: \"1.0\"\n" + bare)).isEmpty();
@@ -256,7 +256,7 @@ class PromptFragmentContractsTest {
                 """.formatted(HASH);
 
         assertThat(yaml("graph-shard", shard)).isEmpty();
-        assertThat(yaml("org-fragment", fragment)).isEmpty();
+        assertThat(yaml("drg-fragment", fragment)).isEmpty();
         assertThat(yaml("pack-manifest", manifest)).isEmpty();
     }
 

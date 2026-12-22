@@ -22,7 +22,7 @@ Feature: A step prompt's slots are judged behind the descriptor-version gate
       parent_pack: null
       name: slots
       pack_level: org
-      schema_version: "1.0"
+      schema_version: "2.0"
       """
     And the archive "versioned" holds the file "missions/software-dev/software-dev.mission-type.yaml":
       """
@@ -54,6 +54,7 @@ Feature: A step prompt's slots are judged behind the descriptor-version gate
       """
     And the archive "unversioned" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000S1
       pack_version: 1.0.0
       parent_pack: null
@@ -230,6 +231,7 @@ Feature: A step prompt's slots are judged behind the descriptor-version gate
   Scenario: A closure holding a pack with a malformed slot is unreadable and names the prompt file
     Given the org pack "slots" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000S1
       pack_version: 1.0.0
       parent_pack: null
@@ -272,6 +274,7 @@ Feature: A step prompt's slots are judged behind the descriptor-version gate
   Scenario: A closure holding the same pack with paired markers reads
     Given the org pack "slots" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000S1
       pack_version: 1.0.0
       parent_pack: null
@@ -317,7 +320,7 @@ Feature: A step prompt's slots are judged behind the descriptor-version gate
       parent_pack: null
       name: slots
       pack_level: org
-      schema_version: "1.0"
+      schema_version: "2.0"
       """
     And the org pack "slots" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
@@ -357,6 +360,7 @@ Feature: A step prompt's slots are judged behind the descriptor-version gate
   Scenario: A closure holding the unversioned pack with the same text reads
     Given the org pack "slots" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000S1
       pack_version: 1.0.0
       parent_pack: null

@@ -37,6 +37,7 @@ class PackDirectoryResolutionTest {
     private Path pack(String dir, String packId) throws IOException {
         Path pack = Files.createDirectories(host.resolve(dir));
         Files.writeString(pack.resolve(PackFileSet.PACK_YAML), """
+                schema_version: "2.0"
                 pack_id: %s
                 pack_version: 1.0.0
                 name: %s

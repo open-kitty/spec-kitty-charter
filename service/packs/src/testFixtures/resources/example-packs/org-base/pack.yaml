@@ -1,6 +1,6 @@
 # Authored pack descriptor for the opt-in SPDD/REASONS (org-tier) Charter Pack.
 # schema_version 1.0 includes the ADR-0066 prompt-slot and fragment rules.
-schema_version: "1.0"
+schema_version: "2.0"
 pack_id: 01M6Y9ACNAAD96XPNQS0XWP2FF
 pack_version: 1.0.0
 parent_pack: null

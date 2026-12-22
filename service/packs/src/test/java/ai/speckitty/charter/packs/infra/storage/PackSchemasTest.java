@@ -237,6 +237,7 @@ class PackSchemasTest {
     @Test
     void aValidMinimalPackYamlHasNoViolations() {
         Object tree = Yaml.load("""
+                schema_version: "2.0"
                 pack_id: 01ARZ3NDEKTSV4RRFFQ69G5FAV
                 name: demo
                 pack_version: 1.0.0
@@ -269,7 +270,7 @@ class PackSchemasTest {
     }
 
     private static Object descriptorNamed(String name) {
-        return Yaml.load("pack_id: 01ARZ3NDEKTSV4RRFFQ69G5FAV\nname: " + name + "\npack_version: 1.0.0\n");
+        return Yaml.load("schema_version: \"2.0\"\npack_id: 01ARZ3NDEKTSV4RRFFQ69G5FAV\nname: " + name + "\npack_version: 1.0.0\n");
     }
 
     /** Every schema that lets a reference carry a {@code <pack-name>::} qualifier spells it as the Java grammar does. */
@@ -277,8 +278,8 @@ class PackSchemasTest {
     @CsvSource({
         "graph-shard,/$defs/DRGEdge/properties/source/pattern",
         "graph-shard,/$defs/DRGEdge/properties/target/pattern",
-        "org-fragment,/$defs/_OrgDRGEdge/properties/source/pattern",
-        "org-fragment,/$defs/_OrgDRGEdge/properties/target/pattern"
+        "drg-fragment,/$defs/_OrgDRGEdge/properties/source/pattern",
+        "drg-fragment,/$defs/_OrgDRGEdge/properties/target/pattern"
     })
     void aReferencePatternQualifiesWithThePackNameGrammar(String kind, String pointer) throws IOException {
         String pattern = MAPPER.readTree(bundledText(kind)).at(pointer).asString();
@@ -362,7 +363,7 @@ class PackSchemasTest {
                   relation: suggests
                   when: when the rule applies
                 """);
-        assertThat(PackSchemas.bundled().validate("org-fragment", "drg/fragment.yaml", tree))
+        assertThat(PackSchemas.bundled().validate("drg-fragment", "drg/fragment.yaml", tree))
                 .isEmpty();
     }
 
@@ -382,6 +383,7 @@ class PackSchemasTest {
     @Test
     void aMissingPackVersionIsARequiredViolationWithAnEmptyPointer() {
         Object tree = Yaml.load("""
+                schema_version: "2.0"
                 pack_id: 01ARZ3NDEKTSV4RRFFQ69G5FAV
                 name: demo
                 """);
@@ -403,6 +405,7 @@ class PackSchemasTest {
     @Test
     void aViolationDeepInTheTreeCarriesItsPointerSegmentsAndNoMessageText() {
         Object tree = Yaml.load("""
+                schema_version: "2.0"
                 pack_id: 01ARZ3NDEKTSV4RRFFQ69G5FAV
                 name: demo
                 pack_version: 1.0.0
@@ -522,7 +525,7 @@ class PackSchemasTest {
     void aNonFiniteNumberWhereAStringIsDeclaredIsRefusedAsTheWrongType() {
         assertThat(violationsAt(
                         "pack-descriptor",
-                        "pack_id: 01ARWG13C00000000000001ABC\npack_version: .nan\nname: qa\n",
+                        "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: .nan\nname: qa\n",
                         "pack_version"))
                 .singleElement()
                 .satisfies(v -> {
@@ -547,7 +550,7 @@ class PackSchemasTest {
                 });
         String fragment = "nodes: []\nedges:\n- {source: tactic:t, target: tactic:u, relation: requires, impacts: "
                 + written + "}\n";
-        assertThat(PackSchemas.bundled().validate("org-fragment", "drg/fragment.yaml", Yaml.load(fragment)))
+        assertThat(PackSchemas.bundled().validate("drg-fragment", "drg/fragment.yaml", Yaml.load(fragment)))
                 .singleElement()
                 .satisfies(v -> assertThat(v.property()).contains("impacts"));
     }

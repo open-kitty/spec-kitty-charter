@@ -34,6 +34,7 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
   Background:
     Given the org pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M774HB00000000000000BASE
       pack_version: 1.0.0
       parent_pack: null
@@ -165,6 +166,7 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
       """
     And the org pack "other" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M774HB00000000000000THER
       pack_version: 1.0.0
       parent_pack: null
@@ -221,6 +223,7 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
     id, by packId or by name alone, the four come out otherwise.
     Given the built-in pack "built-in" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M774HB000000000000000BN1
       pack_version: 1.0.0
       parent_pack: null
@@ -278,6 +281,7 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
       """
     And the org pack "zz-org-arch" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M774HB00000000000000ARCH
       pack_version: 1.0.0
       parent_pack: null
@@ -311,6 +315,7 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
       """
     And the org pack "aa-spdd" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M774HB00000000000000SPDD
       pack_version: 1.0.0
       parent_pack: null
@@ -344,6 +349,7 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
       """
     And the project pack "team" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M774HB00000000000000TEAM
       pack_version: 1.0.0
       parent_pack: null
@@ -568,6 +574,7 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
     409: research is held by a-3 but not in force, so its prompt read is 409 mission_type_not_in_force, never the 500.
     Given the project pack "proj" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M774HB00000000000000PR0J
       pack_version: 1.0.0
       parent_pack: null

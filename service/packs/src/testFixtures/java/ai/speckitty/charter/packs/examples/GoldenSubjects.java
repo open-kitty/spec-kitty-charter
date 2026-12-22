@@ -129,7 +129,7 @@ public final class GoldenSubjects {
 
     /** The plant with the clean control's descriptor written beside its files, at the level it is stored at. */
     private static Subject withDescriptor(Subject planted) {
-        String descriptor = "pack_id: 01ARWG13C000000000000000FG\npack_version: 1.0.0\nname: " + PLANT_NAME
+        String descriptor = "schema_version: \"2.0\"\npack_id: 01ARWG13C000000000000000FG\npack_version: 1.0.0\nname: " + PLANT_NAME
                 + "\npack_level: " + planted.storedLevel().token() + "\n";
         return new Subject(
                 planted.key() + WITH_DESCRIPTOR,

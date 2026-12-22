@@ -13,6 +13,7 @@ Feature: A pack's presets are listed and read
   Background:
     Given the org pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -122,6 +123,7 @@ Feature: A pack's presets are listed and read
   Scenario: A pack with no preset lists none
     Given the org pack "bare" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null

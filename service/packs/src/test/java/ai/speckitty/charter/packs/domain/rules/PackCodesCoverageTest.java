@@ -76,7 +76,7 @@ class PackCodesCoverageTest {
     }
 
     private static final String DESCRIPTOR =
-            "pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n";
+            "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n";
 
     /** A change written onto a pack directory. */
     @FunctionalInterface

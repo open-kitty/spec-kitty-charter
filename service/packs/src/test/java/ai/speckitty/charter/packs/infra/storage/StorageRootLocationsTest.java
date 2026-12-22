@@ -50,7 +50,7 @@ class StorageRootLocationsTest {
         Files.createDirectories(packs.resolve(name));
         Files.writeString(
                 packs.resolve(name + "/pack.yaml"),
-                "pack_id: " + PACK_ID + "\npack_version: 1.0.0\nname: " + name + "\npack_level: " + level + "\n");
+                "schema_version: \"2.0\"\npack_id: " + PACK_ID + "\npack_version: 1.0.0\nname: " + name + "\npack_level: " + level + "\n");
     }
 
     /**
@@ -125,7 +125,7 @@ class StorageRootLocationsTest {
         Files.createDirectories(packs.resolve(name));
         Files.writeString(
                 packs.resolve(name + "/pack.yaml"),
-                "pack_id: " + ULID + "\npack_version: 1.0.0\nname: " + name + "\npack_level: org\n");
+                "schema_version: \"2.0\"\npack_id: " + ULID + "\npack_version: 1.0.0\nname: " + name + "\npack_level: org\n");
     }
 
     @Test
@@ -430,7 +430,7 @@ class StorageRootLocationsTest {
         Files.createDirectories(target);
         Files.writeString(
                 target.resolve("pack.yaml"),
-                "pack_id: 01ARWG13C000000000EXTERNA1\npack_version: 1.0.0\nname: external\npack_level: project\n");
+                "schema_version: \"2.0\"\npack_id: 01ARWG13C000000000EXTERNA1\npack_version: 1.0.0\nname: external\npack_level: project\n");
         link(packs.resolve("external"), target);
         DomainRepositoryService store =
                 new DomainRepositoryService(new StorageRootLocations(packs), new YamlSerializationStrategy());

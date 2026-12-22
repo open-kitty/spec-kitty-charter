@@ -29,6 +29,7 @@ Feature: The effective action context lists what applies to the action under the
     project-wide, the org-required one and the two of the project pack among them. The context lists 15 of the 16.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -239,6 +240,7 @@ Feature: The effective action context lists what applies to the action under the
       """
     And the project pack "proj" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
@@ -304,6 +306,7 @@ Feature: The effective action context lists what applies to the action under the
     lists RT through its mission type while research is in force, and nothing while it is not.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -485,6 +488,7 @@ Feature: The effective action context lists what applies to the action under the
     project-wide, as the entry that suggests it. With no depth the context follows no suggests, and lists D and PW alone.
     Given the org pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null

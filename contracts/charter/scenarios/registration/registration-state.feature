@@ -13,6 +13,7 @@ Feature: A pack modified since it was registered says so
     Given registration is switched on
     And the archive "v1" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.1.0
       parent_pack: null
@@ -88,6 +89,7 @@ Feature: A pack modified since it was registered says so
   Scenario: Packs placed as files read unrecorded, with no registered revision, whatever level they declare
     Given the built-in pack "core" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943C
       pack_version: 4.0.0
       parent_pack: null
@@ -96,6 +98,7 @@ Feature: A pack modified since it was registered says so
       """
     And the org pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943Q
       pack_version: 1.0.0
       parent_pack: null
@@ -132,6 +135,7 @@ Feature: A pack modified since it was registered says so
     And I poll the registration until it ends
     And the stored pack "acme" has the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.5.0
       parent_pack: null

@@ -199,6 +199,7 @@ class FullPassParityTest {
     private static Map<String, String> beta() {
         Map<String, String> files = new LinkedHashMap<>();
         files.put("pack.yaml", """
+                schema_version: "2.0"
                 pack_id: %s
                 pack_version: 1.0.0
                 parent_pack: null
@@ -256,6 +257,7 @@ class FullPassParityTest {
     private static Map<String, String> alpha(String baseId, Map<String, String> added) {
         Map<String, String> files = new LinkedHashMap<>();
         files.put("pack.yaml", """
+                schema_version: "2.0"
                 pack_id: 01M4P01D5TWB5FKZGNNQG3943R
                 pack_version: 1.0.0
                 parent_pack: null
@@ -275,6 +277,7 @@ class FullPassParityTest {
     private static Map<String, String> acme(Map<String, String> added) {
         Map<String, String> files = new LinkedHashMap<>();
         files.put("pack.yaml", """
+                schema_version: "2.0"
                 pack_id: 01M4P01D5TWB5FKZGNNQG3943T
                 pack_version: 1.0.0
                 parent_pack: null
@@ -314,6 +317,7 @@ class FullPassParityTest {
     private static Map<String, String> base(String id, String name, Map<String, String> added) {
         Map<String, String> files = new LinkedHashMap<>();
         files.put("pack.yaml", """
+                schema_version: "2.0"
                 pack_id: %s
                 pack_version: 1.0.0
                 parent_pack: null

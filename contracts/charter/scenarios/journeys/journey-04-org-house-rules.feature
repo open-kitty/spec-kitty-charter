@@ -9,6 +9,7 @@ Feature: Journey 04 — a governance lead sets the organisation's house rules
   Background:
     Given the org pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
       pack_version: 1.0.0
       parent_pack: null
@@ -76,6 +77,7 @@ Feature: Journey 04 — a governance lead sets the organisation's house rules
     GUARD stays in force with the reason locked.
     Given the org pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
       pack_version: 1.0.0
       parent_pack: null

@@ -26,7 +26,7 @@ class PresetYamlTest {
     private static final List<String> SCALAR_KEYS = List.of("schema_version", "id", "description");
 
     private static final String PACK_YAML =
-            "pack_id: 01M60H1APRESETSPACK0000000\npack_version: 0.1.0\nname: one-preset\npack_level: project\n";
+            "schema_version: \"2.0\"\npack_id: 01M60H1APRESETSPACK0000000\npack_version: 0.1.0\nname: one-preset\npack_level: project\n";
 
     @Test
     @DisplayName("the form reads exactly the schema's activation lists")

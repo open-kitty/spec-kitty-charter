@@ -44,6 +44,7 @@ class MissionTypeCorpusTest {
 
     /** The descriptor added to a copy of a pack that has none, so the store can read it. */
     private static final String PACK_YAML = """
+            schema_version: "2.0"
             pack_id: 01M60H9B0000000000000000QA
             pack_version: 1.0.0
             name: built-in

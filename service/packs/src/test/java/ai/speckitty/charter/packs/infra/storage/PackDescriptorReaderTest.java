@@ -20,7 +20,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 /** The reader reports {@code pack.yaml} as facts; the texts below are the ones {@link Wording} writes from them. */
 class PackDescriptorReaderTest {
 
-    private static final String VALID = "pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\n";
+    private static final String VALID = "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\n";
 
     private static PackDescriptor read(String text) {
         FileRead<PackDescriptor> read = PackDescriptorReader.read(text);
@@ -182,6 +182,7 @@ class PackDescriptorReaderTest {
     @Test
     void everyFieldIsReportedAsWritten() {
         PackDescriptor descriptor = read("""
+                schema_version: "2.0"
                 pack_id: 01M4P01D5TWB5FKZGNNQG3943R
                 pack_version: 1.0.0
                 parent_pack: 01M4P01D5TWB5FKZGNNQG3943S
@@ -291,25 +292,25 @@ class PackDescriptorReaderTest {
             assertThat(v.keyword()).isEqualTo("required");
             assertThat(v.property()).contains("pack_version");
         });
-        assertThat(details("pack_id: 01ARWG13C00000000000001ABC\nname: qa\n"))
+        assertThat(details("schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\nname: qa\n"))
                 .containsExactly("pack.yaml of qa has no pack_version");
     }
 
     @Test
     void aNonStringValueIsTheKeywordTypeAtTheKey() {
-        FileRead.Unreadable<PackDescriptor> bad = unreadable("pack_id: [a]\npack_version: 1.0.0\nname: qa\n");
+        FileRead.Unreadable<PackDescriptor> bad = unreadable("schema_version: \"2.0\"\npack_id: [a]\npack_version: 1.0.0\nname: qa\n");
 
         SchemaViolation violation = bad.violations().get(0);
         assertThat(violation.keyword()).isEqualTo("type");
         assertThat(violation.pointer()).containsExactly("pack_id");
-        assertThat(details("pack_id: [a]\npack_version: 1.0.0\nname: qa\n"))
+        assertThat(details("schema_version: \"2.0\"\npack_id: [a]\npack_version: 1.0.0\nname: qa\n"))
                 .containsExactly("pack.yaml of qa: pack_id must be a string");
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"~", "Null", "NULL"})
     void aPlainNullFormInARequiredStringIsRefusedLikeAnExplicitNull(String form) {
-        assertThat(details("pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: " + form + "\n"))
+        assertThat(details("schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: " + form + "\n"))
                 .containsExactly("pack.yaml of qa: name must be a string");
     }
 
@@ -393,7 +394,7 @@ class PackDescriptorReaderTest {
 
     @Test
     void anEmptyPackVersionIsRefusedWithItsOwnDetail() {
-        assertThat(details("pack_id: 01ARWG13C00000000000001ABC\npack_version: ''\nname: qa\n"))
+        assertThat(details("schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: ''\nname: qa\n"))
                 .containsExactly("pack.yaml of qa: pack_version must not be empty");
     }
 

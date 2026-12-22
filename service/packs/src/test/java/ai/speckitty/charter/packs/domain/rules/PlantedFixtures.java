@@ -238,7 +238,7 @@ final class PlantedFixtures {
                     Path described = plantAt(plant, scratch.resolve(Integer.toString(n++)), symlinks);
                     Files.writeString(
                             described.resolve(PACK_YAML),
-                            "pack_id: 01ARWG13C000000000000000FG\npack_version: 1.0.0\nname: " + PLANT_NAME
+                            "schema_version: \"2.0\"\npack_id: 01ARWG13C000000000000000FG\npack_version: 1.0.0\nname: " + PLANT_NAME
                                     + "\npack_level: "
                                     + level.orElse(PackLevel.ORG).token() + "\n",
                             StandardCharsets.UTF_8);

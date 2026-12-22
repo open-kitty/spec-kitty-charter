@@ -1193,7 +1193,7 @@ class PackRegistrationServiceTest {
         }
 
         static String descriptorText(String packId, String name, String version, String level, String extra) {
-            return "pack_id: " + packId + "\npack_version: " + version + "\nname: " + name + "\npack_level: " + level
+            return "schema_version: \"2.0\"\npack_id: " + packId + "\npack_version: " + version + "\nname: " + name + "\npack_level: " + level
                     + "\n" + extra;
         }
 

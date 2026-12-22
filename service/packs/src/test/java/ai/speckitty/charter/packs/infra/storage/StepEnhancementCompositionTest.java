@@ -78,7 +78,7 @@ class StepEnhancementCompositionTest {
         write(
                 dir,
                 "pack.yaml",
-                "pack_id: " + BASE_ID + "\npack_version: 1.0.0\nparent_pack: null\nname: base\npack_level: org\n");
+                "schema_version: \"2.0\"\npack_id: " + BASE_ID + "\npack_version: 1.0.0\nparent_pack: null\nname: base\npack_level: org\n");
         write(dir, "missions/software-dev/software-dev.mission-type.yaml", BASE_MISSION);
         write(dir, "missions/software-dev/steps/plan.prompt.md", BASE_PROMPT);
         write(dir, "mission_type.graph.yaml", BASE_GRAPH);
@@ -92,7 +92,7 @@ class StepEnhancementCompositionTest {
         write(
                 dir,
                 "pack.yaml",
-                "pack_id: " + packId + "\npack_version: 1.0.0\nparent_pack: null\nname: " + name + "\npack_level: "
+                "schema_version: \"2.0\"\npack_id: " + packId + "\npack_version: 1.0.0\nparent_pack: null\nname: " + name + "\npack_level: "
                         + level.token() + "\ndepends_on:\n- pack_id: " + BASE_ID + "\n  range: '>=1.0'\n" + extra);
         write(
                 dir,
@@ -114,7 +114,7 @@ class StepEnhancementCompositionTest {
         write(
                 dir,
                 "pack.yaml",
-                "pack_id: " + packId + "\npack_version: 1.0.0\nparent_pack: null\nname: " + name
+                "schema_version: \"2.0\"\npack_id: " + packId + "\npack_version: 1.0.0\nparent_pack: null\nname: " + name
                         + "\npack_level: org\ndepends_on:\n- pack_id: 01M6ZRYK0000000000000000E1\n  range: '>=1.0'\n"
                         + "- pack_id: 01M6ZRYK0000000000000000E2\n  range: '>=1.0'\n"
                         + "overrides:\n- artifact: " + URN + "\n  member: " + member + "\n  version: 1.0.0\n");
