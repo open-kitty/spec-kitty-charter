@@ -169,17 +169,15 @@ class ReferenceClosureTest {
     }
 
     @Test
-    @DisplayName("a guard entry naming another pack's guard is refused until the closure resolves it")
-    void aCrossPackEntryIsRefused() {
+    @DisplayName("a guard entry naming another pack's guard is left to the composition (ADR-0089 decision 10)")
+    void aCrossPackEntryIsLeftToTheComposition() {
         LifecycleView foreign = new LifecycleView(
                 new Urn(NodeKind.LIFECYCLE, "wp"),
                 "wp",
                 List.of(new TransitionView(
                         "a -> b", List.of(new GuardEntryView(true, "other", "qa::guard:other", Optional.empty())))));
 
-        assertThat(reasons(List.of(foreign)))
-                .containsExactly("lifecycle 'wp' transition a -> b names guard qa::guard:other, a pack-qualified"
-                        + " reference; it is refused until the pack dependency closure resolves it");
+        assertThat(reasons(List.of(foreign))).isEmpty();
     }
 
     @Test

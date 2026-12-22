@@ -58,8 +58,9 @@ public enum ArtifactKind {
      */
     GUARD("guard", "guards", false),
     /**
-     * A lifecycle: a declared, reusable state machine a mission step runs as a submachine (ADR-0050 decision 17). It is
-     * in force with its pack, like a guard: never activated, required or selected.
+     * A lifecycle: a declared, reusable state machine (ADR-0050 decision 17) a mission type may reference as its
+     * work-package lifecycle (ADR-0089 decision 1). It is in force with its pack, like a guard: never activated,
+     * required or selected.
      */
     LIFECYCLE("lifecycle", "lifecycles", false),
     /**

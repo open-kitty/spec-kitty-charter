@@ -29,6 +29,8 @@ import java.util.Set;
  * @param expectedOutputArtifacts the step's postconditions, in authored order
  * @param substeps the step's substeps, in authored order: a flat list, one level deep, empty when none is authored;
  *     their ids are unique within the step (operator ruling DM-01M7B1YH1GF15RD0G4ZPSA8KW9, FR-004)
+ * @param progression what the step declares about progression: its Mission-level transitions, the Work Package moves
+ *     it performs and its completion over Work Package states ({@link StepProgression#NONE} when it declares none)
  */
 public record MissionStep(
         String id,
@@ -40,7 +42,8 @@ public record MissionStep(
         Optional<StepDocument> guidelines,
         List<ExpectedInput> expectedInputArtifacts,
         List<ExpectedArtifact> expectedOutputArtifacts,
-        List<Substep> substeps) {
+        List<Substep> substeps,
+        StepProgression progression) {
 
     /**
      * The longest step description, in characters (Unicode code points): a one-line summary for an overview. The
@@ -92,6 +95,7 @@ public record MissionStep(
      * @param expectedInputArtifacts the preconditions
      * @param expectedOutputArtifacts the postconditions
      * @param substeps the substeps
+     * @param progression the progression the step declares
      * @throws ai.speckitty.charter.kernel.validation.ConstraintBreachException when the id, a text or the role breaks
      *     its grammar, the description is longer than {@value #DESCRIPTION_MAX_LENGTH} characters, the guidelines carry
      *     a detailed description, an artifact key stands twice in one list, or a substep id stands twice
@@ -116,6 +120,46 @@ public record MissionStep(
                 .toList());
         substeps = List.copyOf(substeps);
         SUBSTEP_RULES.guard(substeps.stream().map(Substep::id).toList());
+        Objects.requireNonNull(progression, "progression");
+    }
+
+    /**
+     * A step that declares nothing about progression: it goes to the next step in the list (ADR-0050 decision 9).
+     *
+     * @param id the id
+     * @param title the title
+     * @param description the description, possibly empty
+     * @param role the role, possibly empty
+     * @param modelTier the model tier, possibly empty
+     * @param prompt the prompt, possibly empty
+     * @param guidelines the guidelines, possibly empty
+     * @param expectedInputArtifacts the preconditions
+     * @param expectedOutputArtifacts the postconditions
+     * @param substeps the substeps
+     */
+    public MissionStep(
+            String id,
+            String title,
+            Optional<String> description,
+            Optional<String> role,
+            Optional<CostTier> modelTier,
+            Optional<StepDocument> prompt,
+            Optional<StepDocument> guidelines,
+            List<ExpectedInput> expectedInputArtifacts,
+            List<ExpectedArtifact> expectedOutputArtifacts,
+            List<Substep> substeps) {
+        this(
+                id,
+                title,
+                description,
+                role,
+                modelTier,
+                prompt,
+                guidelines,
+                expectedInputArtifacts,
+                expectedOutputArtifacts,
+                substeps,
+                StepProgression.NONE);
     }
 
     /**

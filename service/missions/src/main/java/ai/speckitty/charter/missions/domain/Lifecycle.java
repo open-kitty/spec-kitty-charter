@@ -16,10 +16,12 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A lifecycle of a pack (ADR-0050 decisions 17 to 21): a declared, reusable state machine, run by a mission step as a
- * submachine, once per work package. It declares its states, its initial state and its transitions, each behind guard
- * entries (ADR-0054). The charter declares the machine and checks it is well formed; the client runs and enforces it.
- * Two lifecycles are equal when they have the same identity.
+ * A lifecycle of a pack (ADR-0050 decision 17): a declared, reusable state machine. A mission type may reference it as
+ * its work-package lifecycle, one instance per Work Package, from the Work Package's creation to a terminal state,
+ * whatever steps run meanwhile (ADR-0089 decisions 1 and 3). It declares its states, its initial state and its
+ * transitions, each behind guard entries (ADR-0054); its state and event names are its own (ADR-0089 decision 9). The
+ * charter declares the machine and checks it is well formed; operational coordination, the client, interprets and
+ * enforces it. Two lifecycles are equal when they have the same identity.
  *
  * <p>A transition's {@code from} is one state, a list of states, or {@code "*"} for every non-terminal state. A
  * terminal state has no transition out, and {@code "*"} leaves out the transition's own target. Action points ({@code on_enter}, {@code on_exit}, {@code on_transition}) come

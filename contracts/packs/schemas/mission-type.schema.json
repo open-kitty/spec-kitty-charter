@@ -10,7 +10,11 @@
           "title": "Id",
           "type": "string",
           "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
-          "maxLength": 64
+          "maxLength": 64,
+          "not": {
+            "const": "end"
+          },
+          "description": "The step's id, unique across steps and on_demand_steps; never end, the reserved terminal (ADR-0050 decision 11)."
         },
         "title": {
           "title": "Title",
@@ -82,6 +86,28 @@
           "minItems": 1,
           "title": "Substeps",
           "type": "array"
+        },
+        "transitions": {
+          "description": "The step's outgoing Mission-level transitions, all of them when present; absent means to the next step in steps, the last to end (ADR-0050 decisions 8 to 10).",
+          "items": {
+            "$ref": "#/$defs/StepTransition"
+          },
+          "minItems": 1,
+          "title": "Transitions",
+          "type": "array"
+        },
+        "work_package_moves": {
+          "description": "The Work Package moves the step performs, each once (ADR-0089 decision 4). Needs the mission type's work_package_lifecycle.",
+          "items": {
+            "$ref": "#/$defs/WorkPackageMove"
+          },
+          "minItems": 1,
+          "title": "Work Package Moves",
+          "type": "array"
+        },
+        "completes_when": {
+          "$ref": "#/$defs/CompletesWhen",
+          "description": "When the step is complete over Work Package states (ADR-0089 decision 5). Needs the mission type's work_package_lifecycle."
         }
       },
       "required": [
@@ -89,6 +115,112 @@
         "title"
       ],
       "title": "Step",
+      "type": "object"
+    },
+    "OnDemandStep": {
+      "additionalProperties": false,
+      "description": "A step invoked by an explicit command, outside the sequence (ADR-0050 decision 11): the Step's fields without transitions, since control returns to the step it was invoked from. It may declare the Work Package moves it performs and a completion condition.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "maxLength": 64,
+          "not": {
+            "const": "end"
+          },
+          "description": "The step's id, unique across steps and on_demand_steps; never end, the reserved terminal (ADR-0050 decision 11)."
+        },
+        "title": {
+          "title": "Title",
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "title": "Description",
+          "description": "The step's one-line, human-facing summary; a longer text is the prompt's detailed description (its frontmatter).",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "role": {
+          "title": "Role",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "maxLength": 64,
+          "not": {
+            "const": "generic"
+          },
+          "description": "An open role token of at most 64 characters, for example operator; absent when any role may act. Never the reserved 'generic', which marks a fallback profile and fits no role a step asks for (ADR-0068 decision 4)."
+        },
+        "model_tier": {
+          "title": "Model tier",
+          "description": "The cost tier of model this step advises (ADR-0080 decision 12): a recommendation the client may override, which the model recommendation reports and flags its catalog candidates against. One of the kernel's cost tiers, cheapest first.",
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "premium"
+          ]
+        },
+        "prompt_path": {
+          "title": "Prompt Path",
+          "type": "string",
+          "pattern": "^steps/[a-z][a-z0-9]*(-[a-z0-9]+)*\\.prompt\\.md$",
+          "description": "Derived: steps/<id>.prompt.md. Present when the step has a prompt."
+        },
+        "guidelines_path": {
+          "title": "Guidelines Path",
+          "type": "string",
+          "pattern": "^steps/[a-z][a-z0-9]*(-[a-z0-9]+)*\\.guidelines\\.md$",
+          "description": "Derived: steps/<id>.guidelines.md. Present when the step has guidelines."
+        },
+        "expected_input_artifacts": {
+          "description": "The step's preconditions.",
+          "items": {
+            "$ref": "#/$defs/ExpectedInputArtifact"
+          },
+          "minItems": 1,
+          "title": "Expected Input Artifacts",
+          "type": "array"
+        },
+        "expected_output_artifacts": {
+          "description": "The step's postconditions.",
+          "items": {
+            "$ref": "#/$defs/ExpectedOutputArtifact"
+          },
+          "minItems": 1,
+          "title": "Expected Output Artifacts",
+          "type": "array"
+        },
+        "substeps": {
+          "description": "The step's substeps, in authored order: a flat list, one level deep (operator ruling DM-01M7B1YH1GF15RD0G4ZPSA8KW9). A substep id stands once within the step.",
+          "items": {
+            "$ref": "#/$defs/Substep"
+          },
+          "minItems": 1,
+          "title": "Substeps",
+          "type": "array"
+        },
+        "work_package_moves": {
+          "description": "The Work Package moves the step performs, each once (ADR-0089 decision 4). Needs the mission type's work_package_lifecycle.",
+          "items": {
+            "$ref": "#/$defs/WorkPackageMove"
+          },
+          "minItems": 1,
+          "title": "Work Package Moves",
+          "type": "array"
+        },
+        "completes_when": {
+          "$ref": "#/$defs/CompletesWhen",
+          "description": "When the step is complete over Work Package states (ADR-0089 decision 5). Needs the mission type's work_package_lifecycle."
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "title": "OnDemandStep",
       "type": "object"
     },
     "Substep": {
@@ -360,6 +492,202 @@
         "term",
         "coverage"
       ]
+    },
+    "YamlWord": {
+      "description": "A word a YAML 1.1 reader takes for a boolean or null (core reads packs with one, so an id of this word would be read as true, false or null there).",
+      "enum": [
+        "y",
+        "n",
+        "yes",
+        "no",
+        "on",
+        "off",
+        "true",
+        "false",
+        "null"
+      ],
+      "title": "YamlWord"
+    },
+    "StateId": {
+      "description": "A state id: lower case, words joined by an underscore or a hyphen (core's lane names are snake_case). A word a YAML 1.1 reader takes for a boolean or null is refused, so every reader reads the same id.",
+      "not": {
+        "$ref": "#/$defs/YamlWord"
+      },
+      "pattern": "^[a-z][a-z0-9]*([_-][a-z0-9]+)*$",
+      "maxLength": 64,
+      "title": "StateId",
+      "type": "string"
+    },
+    "GuardEntry": {
+      "additionalProperties": false,
+      "description": "A guard a transition names (ADR-0054 decision 2).",
+      "properties": {
+        "ref": {
+          "description": "The guard: its bare id in the same pack, or <pack>::guard:<id> in another pack.",
+          "pattern": "^([a-z0-9]+(-[a-z0-9]+)*::guard:)?[a-z0-9]+(-[a-z0-9]+)*$",
+          "maxLength": 135,
+          "title": "Ref",
+          "type": "string",
+          "not": {
+            "$ref": "#/$defs/YamlWord"
+          }
+        },
+        "config": {
+          "description": "The entry's configuration, checked at load against the guard's config_schema; its content is open (ADR-0042 S4 as amended).",
+          "title": "Config",
+          "type": "object"
+        },
+        "blocking": {
+          "description": "Whether a failing guard blocks this transition (absent means true) or only reports.",
+          "title": "Blocking",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ref"
+      ],
+      "title": "GuardEntry",
+      "type": "object"
+    },
+    "StateEdge": {
+      "additionalProperties": false,
+      "description": "The lifecycle edges from one state to another (ADR-0089 decisions 4 and 6): two single states of the referenced lifecycle, never *; it covers every edge from from to to, whatever its event, once * and from lists are expanded.",
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/StateId"
+        },
+        "to": {
+          "$ref": "#/$defs/StateId"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "title": "StateEdge",
+      "type": "object"
+    },
+    "AddedGuards": {
+      "additionalProperties": false,
+      "description": "Guards added to the lifecycle edges from one state to another, for this mission type only and add-only; entries on the same edge combine (ADR-0089 decision 6).",
+      "properties": {
+        "transition": {
+          "$ref": "#/$defs/StateEdge"
+        },
+        "guard": {
+          "items": {
+            "$ref": "#/$defs/GuardEntry"
+          },
+          "minItems": 1,
+          "title": "Guard",
+          "type": "array"
+        }
+      },
+      "required": [
+        "transition",
+        "guard"
+      ],
+      "title": "AddedGuards",
+      "type": "object"
+    },
+    "WorkPackageLifecycle": {
+      "additionalProperties": false,
+      "description": "The work-package lifecycle the mission type references (ADR-0089 decision 1): its Work Packages move along it, one instance per Work Package, from creation to a terminal state, whatever steps run meanwhile (decision 3).",
+      "properties": {
+        "lifecycle": {
+          "description": "The lifecycle: its bare id in this pack, or <pack>::lifecycle:<id> in a pack of this pack's depends_on closure (ADR-0089 decision 10).",
+          "pattern": "^([a-z0-9]+(-[a-z0-9]+)*::lifecycle:)?[a-z0-9]+(-[a-z0-9]+)*$",
+          "maxLength": 139,
+          "title": "Lifecycle",
+          "type": "string",
+          "not": {
+            "$ref": "#/$defs/YamlWord"
+          }
+        },
+        "add_guards": {
+          "description": "Guards the mission type adds to the lifecycle's edges, add-only (ADR-0089 decision 6). Any edge may be guarded, whether or not a step declares it as a move.",
+          "items": {
+            "$ref": "#/$defs/AddedGuards"
+          },
+          "minItems": 1,
+          "title": "Add Guards",
+          "type": "array"
+        }
+      },
+      "required": [
+        "lifecycle"
+      ],
+      "title": "WorkPackageLifecycle",
+      "type": "object"
+    },
+    "WorkPackageMove": {
+      "additionalProperties": false,
+      "description": "A Work Package move the step performs (ADR-0089 decision 4). It says which activity performs the move; it does not make the move legal and carries no guards.",
+      "properties": {
+        "transition": {
+          "$ref": "#/$defs/StateEdge"
+        }
+      },
+      "required": [
+        "transition"
+      ],
+      "title": "WorkPackageMove",
+      "type": "object"
+    },
+    "CompletesWhen": {
+      "additionalProperties": false,
+      "description": "The step may be left only while every Work Package of the Mission is in one of the listed states; it guards every Mission-level transition out of the step, and holds while the Mission has no Work Package (ADR-0089 decision 5).",
+      "properties": {
+        "work_packages_in": {
+          "items": {
+            "$ref": "#/$defs/StateId"
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "title": "Work Packages In",
+          "type": "array"
+        }
+      },
+      "required": [
+        "work_packages_in"
+      ],
+      "title": "CompletesWhen",
+      "type": "object"
+    },
+    "StepTransition": {
+      "additionalProperties": false,
+      "description": "A Mission-level transition (ADR-0050 decision 8): to a step of steps, or to the reserved end, on an event, behind guards. It carries no action.",
+      "properties": {
+        "to": {
+          "description": "A step id of this type's steps, or end.",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "maxLength": 64,
+          "title": "To",
+          "type": "string"
+        },
+        "event": {
+          "description": "The triggering event, a free token the client interprets; absent counts as next (ADR-0050 decision 8, the key event as amended). A word a YAML 1.1 reader takes for a boolean or null is refused.",
+          "not": {
+            "$ref": "#/$defs/YamlWord"
+          },
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "title": "Event",
+          "type": "string"
+        },
+        "guard": {
+          "items": {
+            "$ref": "#/$defs/GuardEntry"
+          },
+          "minItems": 1,
+          "title": "Guard",
+          "type": "array"
+        }
+      },
+      "required": [
+        "to"
+      ],
+      "title": "StepTransition",
+      "type": "object"
     }
   },
   "additionalProperties": false,
@@ -411,6 +739,9 @@
     "path_conventions": {
       "$ref": "#/$defs/PathConventions"
     },
+    "work_package_lifecycle": {
+      "$ref": "#/$defs/WorkPackageLifecycle"
+    },
     "expected_output_artifacts": {
       "description": "The mission's own postconditions, not tied to a step.",
       "items": {
@@ -421,7 +752,7 @@
       "type": "array"
     },
     "steps": {
-      "description": "The sequence: the list order is the run order.",
+      "description": "The sequence: the list order is the run order, unless a step declares its transitions (ADR-0050 decisions 8 to 10).",
       "items": {
         "$ref": "#/$defs/Step"
       },
@@ -432,7 +763,7 @@
     "on_demand_steps": {
       "description": "Steps invoked by an explicit command, outside the sequence; authored order kept, not a run order.",
       "items": {
-        "$ref": "#/$defs/Step"
+        "$ref": "#/$defs/OnDemandStep"
       },
       "minItems": 1,
       "title": "On-Demand Steps",

@@ -74,8 +74,11 @@ public record StepEnhancementFacts(
      * @param typeDirectory the {@code <type>} of the {@code missions/<type>/enhancements/} directory it sits in
      * @param id its id, equal to its file stem (the store's stem rule refuses any other id first)
      * @param entries its {@code prompt_fragments} entries, in authored order; none when the key is absent
+     * @param addsLifecycleGuards whether it writes {@code add_lifecycle_guards} (ADR-0089 decision 6), so it adds
+     *     something without a prompt fragment
      */
-    public record Enhancement(String path, String typeDirectory, String id, List<Entry> entries) {
+    public record Enhancement(
+            String path, String typeDirectory, String id, List<Entry> entries, boolean addsLifecycleGuards) {
         /**
          * Copies the entries.
          *
@@ -89,6 +92,18 @@ public record StepEnhancementFacts(
             Objects.requireNonNull(typeDirectory, "typeDirectory");
             Objects.requireNonNull(id, "id");
             entries = List.copyOf(entries);
+        }
+
+        /**
+         * An enhancement that adds prompt fragments only.
+         *
+         * @param path the file path
+         * @param typeDirectory the type directory
+         * @param id the id
+         * @param entries the entries
+         */
+        public Enhancement(String path, String typeDirectory, String id, List<Entry> entries) {
+            this(path, typeDirectory, id, entries, false);
         }
 
         /**

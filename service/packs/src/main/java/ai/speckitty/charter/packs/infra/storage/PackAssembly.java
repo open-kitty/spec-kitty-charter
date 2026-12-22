@@ -341,7 +341,8 @@ final class PackAssembly {
                     stored.file(),
                     FileSystemPackInspector.typeDirectory(stored.file()),
                     stored.dso().id(),
-                    entries);
+                    entries,
+                    !stored.dso().addLifecycleGuards().isEmpty());
             enhancements.add(enhancement);
             for (int i = 0; i < entries.size(); i++) {
                 String companion = enhancement.companionPath(entries.get(i));

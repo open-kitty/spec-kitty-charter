@@ -173,7 +173,8 @@ class RequirementKindsStorageTest {
                 dso.pathConventions(),
                 dso.expectedOutputArtifacts(),
                 dso.steps(),
-                dso.onDemandSteps());
+                dso.onDemandSteps(),
+                dso.workPackageLifecycle());
 
         assertThat(strategy.write(MissionTypeBinding.INSTANCE, none)).doesNotContain("requirement_kinds");
     }

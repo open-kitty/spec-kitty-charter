@@ -98,7 +98,9 @@ class StoreHalfFaultsTest {
     }
 
     @Test
-    @DisplayName("row 18: a guard reference that does not close is stated at the lifecycle that names it")
+    @DisplayName(
+            "row 18: a guard reference that does not close is stated at the lifecycle that names it, and the cascade"
+                    + " at the mission type that references the lifecycle (ADR-0089)")
     void aReferenceThatDoesNotCloseIsStated(@TempDir Path host) throws IOException {
         Path pack = builtIn(host);
         write(pack, "guards/subtasks-ready.guard.yaml", """
@@ -113,9 +115,13 @@ class StoreHalfFaultsTest {
                 .extracting(
                         reason -> reason.code().value(),
                         reason -> reason.location().file())
-                .containsExactly(
+                .containsExactlyInAnyOrder(
                         tuple("artifact_schema_error", "guards/subtasks-ready.guard.yaml"),
-                        tuple("artifact_schema_error", "lifecycles/work-package.lifecycle.yaml"));
+                        tuple("artifact_schema_error", "lifecycles/work-package.lifecycle.yaml"),
+                        // The built-in example's software-dev references this lifecycle (ADR-0089 decision 1), so it
+                        // does not close either: the cascade "a lifecycle that does not close is named by no mission
+                        // type", stated at the type with the reason "..., which does not close".
+                        tuple("artifact_schema_error", "missions/software-dev/software-dev.mission-type.yaml"));
     }
 
     @Test

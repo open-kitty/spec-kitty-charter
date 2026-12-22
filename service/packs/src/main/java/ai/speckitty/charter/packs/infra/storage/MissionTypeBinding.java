@@ -4,20 +4,28 @@ import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CostTier;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
 import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
+import ai.speckitty.charter.missions.domain.AddedGuards;
 import ai.speckitty.charter.missions.domain.ArtifactClass;
 import ai.speckitty.charter.missions.domain.ExpectedArtifact;
 import ai.speckitty.charter.missions.domain.ExpectedInput;
+import ai.speckitty.charter.missions.domain.GuardEntry;
+import ai.speckitty.charter.missions.domain.GuardReference;
+import ai.speckitty.charter.missions.domain.LifecycleReference;
 import ai.speckitty.charter.missions.domain.MissionStep;
 import ai.speckitty.charter.missions.domain.MissionType;
 import ai.speckitty.charter.missions.domain.MissionTypeIdentifier;
 import ai.speckitty.charter.missions.domain.PathConventions;
 import ai.speckitty.charter.missions.domain.RequirementKind;
+import ai.speckitty.charter.missions.domain.StateEdge;
 import ai.speckitty.charter.missions.domain.StepDocument;
+import ai.speckitty.charter.missions.domain.StepProgression;
 import ai.speckitty.charter.missions.domain.StepSection;
+import ai.speckitty.charter.missions.domain.StepTransition;
 import ai.speckitty.charter.missions.domain.Substep;
 import ai.speckitty.charter.missions.domain.SubstepCandidate;
 import ai.speckitty.charter.missions.domain.SubstepDelegation;
 import ai.speckitty.charter.missions.domain.SubstepInput;
+import ai.speckitty.charter.missions.domain.WorkPackageLifecycle;
 import ai.speckitty.charter.packs.domain.markdown.MarkdownDocument;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -174,6 +182,12 @@ enum MissionTypeBinding implements KindBinding<MissionTypeDso, MissionType> {
         dso.expectedOutputArtifacts().forEach(a -> builder.expectedOutputArtifact(output(a)));
         dso.steps().forEach(s -> builder.step(step(dso.id(), s)));
         dso.onDemandSteps().forEach(s -> builder.onDemandStep(step(dso.id(), s)));
+        dso.workPackageLifecycle()
+                .ifPresent(w -> builder.workPackageLifecycle(new WorkPackageLifecycle(
+                        LifecycleReference.parse(w.lifecycle()),
+                        w.addGuards().stream()
+                                .map(MissionTypeBinding::addedGuards)
+                                .toList())));
         return builder.build();
     }
 
@@ -202,7 +216,69 @@ enum MissionTypeBinding implements KindBinding<MissionTypeDso, MissionType> {
                         .map(MissionTypeBinding::artifactDso)
                         .toList(),
                 type.steps().stream().map(MissionTypeBinding::stepDso).toList(),
-                type.onDemandSteps().stream().map(MissionTypeBinding::stepDso).toList());
+                type.onDemandSteps().stream().map(MissionTypeBinding::stepDso).toList(),
+                type.workPackageLifecycle()
+                        .map(w -> new MissionTypeDso.WorkPackageLifecycle(
+                                w.lifecycle().spelling(),
+                                w.addGuards().stream()
+                                        .map(MissionTypeBinding::addedGuardsDso)
+                                        .toList())));
+    }
+
+    /**
+     * An added-guards entry as the domain holds it (ADR-0089 decision 6).
+     *
+     * @param dso the entry as written
+     * @return the entry
+     * @throws IllegalArgumentException when a guard reference breaks its spelling
+     */
+    static AddedGuards addedGuards(MissionTypeDso.AddedGuards dso) {
+        return new AddedGuards(new StateEdge(dso.from(), dso.to()), guardEntries(dso.guard()));
+    }
+
+    /**
+     * An added-guards entry as written.
+     *
+     * @param added the entry
+     * @return the written shape
+     */
+    static MissionTypeDso.AddedGuards addedGuardsDso(AddedGuards added) {
+        return new MissionTypeDso.AddedGuards(
+                added.transition().from(), added.transition().to(), guardEntryDsos(added.guards()));
+    }
+
+    private static List<GuardEntry> guardEntries(List<LifecycleDso.GuardEntry> written) {
+        return written.stream()
+                .map(g -> new GuardEntry(GuardReference.parse(g.ref()), g.config(), g.blocking()))
+                .toList();
+    }
+
+    private static List<LifecycleDso.GuardEntry> guardEntryDsos(List<GuardEntry> entries) {
+        return entries.stream()
+                .map(g -> new LifecycleDso.GuardEntry(g.ref().spelling(), g.config(), g.blocking()))
+                .toList();
+    }
+
+    private static StepProgression progression(MissionTypeDso.Progression written) {
+        return new StepProgression(
+                written.transitions().stream()
+                        .map(t -> new StepTransition(t.to(), t.event(), guardEntries(t.guard())))
+                        .toList(),
+                written.moves().stream()
+                        .map(move -> new StateEdge(move.get(0), move.get(1)))
+                        .toList(),
+                written.completesWhen());
+    }
+
+    private static MissionTypeDso.Progression progressionDso(StepProgression progression) {
+        return new MissionTypeDso.Progression(
+                progression.transitions().stream()
+                        .map(t -> new MissionTypeDso.Transition(t.to(), t.event(), guardEntryDsos(t.guards())))
+                        .toList(),
+                progression.workPackageMoves().stream()
+                        .map(edge -> List.of(edge.from(), edge.to()))
+                        .toList(),
+                progression.completesWhen());
     }
 
     /**
@@ -259,7 +335,8 @@ enum MissionTypeBinding implements KindBinding<MissionTypeDso, MissionType> {
                 step.expectedOutputArtifacts().stream()
                         .map(MissionTypeBinding::output)
                         .toList(),
-                step.substeps().stream().map(MissionTypeBinding::substep).toList());
+                step.substeps().stream().map(MissionTypeBinding::substep).toList(),
+                progression(step.progression()));
     }
 
     /**
@@ -424,7 +501,8 @@ enum MissionTypeBinding implements KindBinding<MissionTypeDso, MissionType> {
                         .toList(),
                 step.substeps().stream().map(MissionTypeBinding::substepDso).toList(),
                 step.prompt().map(MissionTypeBinding::markdownOf),
-                step.guidelines().map(MissionTypeBinding::markdownOf));
+                step.guidelines().map(MissionTypeBinding::markdownOf),
+                progressionDso(step.progression()));
     }
 
     private static MarkdownDocument markdownOf(StepDocument document) {

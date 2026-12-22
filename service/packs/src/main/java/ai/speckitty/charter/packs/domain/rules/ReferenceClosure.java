@@ -5,13 +5,17 @@ import ai.speckitty.charter.packs.domain.Asset;
 import ai.speckitty.charter.packs.domain.ConfigSchemas;
 import ai.speckitty.charter.packs.domain.Guard;
 import ai.speckitty.charter.packs.domain.GuardImplementation;
+import ai.speckitty.charter.packs.domain.LifecycleBindingRule;
 import ai.speckitty.charter.packs.domain.ReferenceFacts;
+import ai.speckitty.charter.packs.domain.ReferenceFacts.AddedGuardsView;
 import ai.speckitty.charter.packs.domain.ReferenceFacts.AssetSubject;
+import ai.speckitty.charter.packs.domain.ReferenceFacts.BindingView;
 import ai.speckitty.charter.packs.domain.ReferenceFacts.GuardEntryView;
 import ai.speckitty.charter.packs.domain.ReferenceFacts.GuardSubject;
 import ai.speckitty.charter.packs.domain.ReferenceFacts.LifecycleView;
 import ai.speckitty.charter.packs.domain.ReferenceFacts.MissionTypeView;
 import ai.speckitty.charter.packs.domain.ReferenceFacts.OutputTemplate;
+import ai.speckitty.charter.packs.domain.ReferenceFacts.StepGuard;
 import ai.speckitty.charter.packs.domain.ReferenceFacts.Subject;
 import ai.speckitty.charter.packs.domain.ReferenceFacts.TransitionView;
 import ai.speckitty.charter.packs.domain.Template;
@@ -38,12 +42,19 @@ import java.util.stream.Collectors;
  *   <li>A lifecycle's guard entries name guards of the pack that close, and each entry's {@code config} fits its guard's
  *       {@code config_schema}; a {@code config} for a guard that declares none is refused, since nothing can check it.
  *   <li>A mission type's output templates are its own templates, filed under {@code missions/<type>/templates/}.
- *   <li>A reference to another pack ({@code <pack>::asset:<id>}, {@code <pack>::guard:<id>}, ADR-0053 decision 7) is
- *       refused until the pack dependency closure (ADR-0048) can resolve it.
+ *   <li>A mission type's {@code work_package_lifecycle} names a lifecycle of the pack that closes, and fits it
+ *       ({@link LifecycleBindingRule}, ADR-0089 decision 7); its {@code add_guards} entries and its steps' transition
+ *       guard entries name guards of the pack that close, each {@code config} fitting its guard's {@code
+ *       config_schema}. A reference to another pack's lifecycle or guard is judged at composition, through the
+ *       referring pack's {@code depends_on} closure (ADR-0089 decision 10), not here.
+ *   <li>A guard's {@code implemented_by} asset of another pack ({@code <pack>::asset:<id>}) is refused: the asset is
+ *       pinned by the guard's pack (ADR-0054 decision 11). A lifecycle's guard entry of another pack
+ *       ({@code <pack>::guard:<id>}) is judged at composition, through the lifecycle's own pack's {@code depends_on}
+ *       closure (ADR-0089 decision 10).
  * </ul>
  *
- * <p>The checks cascade, as the load applies them: an asset that does not close backs no guard, and a guard that does not
- * close is named by no lifecycle. Among candidates of one id, the first one that closes is the one named.
+ * <p>The checks cascade, as the load applies them: an asset that does not close backs no guard, a guard that does not
+ * close is named by no lifecycle, and a lifecycle that does not close is named by no mission type. Among candidates of one id, the first one that closes is the one named.
  */
 public final class ReferenceClosure {
 
@@ -55,6 +66,12 @@ public final class ReferenceClosure {
     private final ConfigSchemas schemas;
     private final Map<String, Asset> assets = new LinkedHashMap<>();
     private final Map<String, Guard> guards = new LinkedHashMap<>();
+    private final Map<String, LifecycleView> lifecycles = new LinkedHashMap<>();
+    private final Set<String> heldLifecycles = new java.util.HashSet<>();
+    private final Set<String> heldGuards = new java.util.HashSet<>();
+
+    /** How a mission type's reason ends when a lifecycle or guard it names is held but does not close: a cascade. */
+    private static final String DOES_NOT_CLOSE = ", which does not close";
 
     private ReferenceClosure(
             Collection<? extends Subject> candidates,
@@ -71,9 +88,22 @@ public final class ReferenceClosure {
             }
         }
         for (Subject candidate : candidates) {
+            if (candidate instanceof GuardSubject(Guard held)) {
+                heldGuards.add(held.localId());
+            }
+        }
+        for (Subject candidate : candidates) {
             if (candidate instanceof GuardSubject(Guard guard)
                     && unresolved(guard).isEmpty()) {
                 guards.putIfAbsent(guard.localId(), guard);
+            }
+        }
+        for (Subject candidate : candidates) {
+            if (candidate instanceof LifecycleView lifecycle) {
+                heldLifecycles.add(lifecycle.id());
+                if (unresolved(lifecycle).isEmpty()) {
+                    lifecycles.putIfAbsent(lifecycle.id(), lifecycle);
+                }
             }
         }
     }
@@ -169,6 +199,16 @@ public final class ReferenceClosure {
         }
 
         /**
+         * Whether the candidate does not close only because what it names does not: a mission type whose lifecycle or
+         * guard is held but does not close. A write refuses with the cause first.
+         *
+         * @return {@code true} for such a cascade
+         */
+        public boolean cascades() {
+            return subject instanceof MissionTypeView && reason.endsWith(DOES_NOT_CLOSE);
+        }
+
+        /**
          * The URN of the candidate that does not close.
          *
          * @return the URN
@@ -229,15 +269,82 @@ public final class ReferenceClosure {
             String where = "lifecycle '" + lifecycle.id() + "' transition " + transition.described();
             for (GuardEntryView entry : transition.guards()) {
                 if (entry.crossPack()) {
-                    return Optional.of(where + " names guard " + entry.spelling() + CROSS_PACK);
+                    continue; // judged at composition, in the lifecycle's own pack's closure (ADR-0089 decision 10)
                 }
-                Guard guard = guards.get(entry.guardId());
-                if (guard == null) {
-                    return Optional.of(where + " names guard '" + entry.guardId() + "', which the pack does not hold");
+                Optional<String> problem = entryProblem(where, entry);
+                if (problem.isPresent()) {
+                    return problem;
                 }
-                Optional<String> config = configProblem(guard, entry);
-                if (config.isPresent()) {
-                    return Optional.of(where + ": " + config.get());
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Why a same-pack guard entry of a lifecycle transition does not close: its guard is not one of the pack that closes,
+     * or its {@code config} does not fit.
+     */
+    private Optional<String> entryProblem(String where, GuardEntryView entry) {
+        Guard guard = guards.get(entry.guardId());
+        if (guard == null) {
+            return Optional.of(where + " names guard '" + entry.guardId() + "', which the pack does not hold");
+        }
+        return configProblem(guard, entry).map(config -> where + ": " + config);
+    }
+
+    /**
+     * Why a guard entry a mission type writes does not close, worded to follow {@code mission_type '<id>' names}:
+     * {@code guard '<id>' on <place>, which the pack does not hold}, or {@code guard '<id>' on <place>: <problem>}. A
+     * pack-qualified entry is judged at composition, not here.
+     */
+    private Optional<String> typeEntryProblem(String place, GuardEntryView entry) {
+        if (entry.crossPack()) {
+            return Optional.empty();
+        }
+        String named = "guard '" + entry.guardId() + "' on " + place;
+        Guard guard = guards.get(entry.guardId());
+        if (guard == null) {
+            return Optional.of(
+                    named + (heldGuards.contains(entry.guardId()) ? DOES_NOT_CLOSE : ", which the pack does not hold"));
+        }
+        return configProblem(guard, entry).map(config -> named + ": " + config);
+    }
+
+    /**
+     * Why a mission type's work-package lifecycle binding or a step transition's guard does not close: the guard entries
+     * of its steps' transitions, the lifecycle it names and how the binding fits it ({@link LifecycleBindingRule}), then
+     * its {@code add_guards} entries. Pack-qualified references are judged at composition.
+     */
+    private Optional<String> unresolvedProgression(MissionTypeView type) {
+        for (StepGuard guard : type.stepGuards()) {
+            Optional<String> problem = typeEntryProblem(guard.where(), guard.entry());
+            if (problem.isPresent()) {
+                return problem;
+            }
+        }
+        if (type.binding().isEmpty()) {
+            return Optional.empty();
+        }
+        BindingView binding = type.binding().get();
+        if (!binding.crossPack()) {
+            LifecycleView lifecycle = lifecycles.get(binding.lifecycleId());
+            if (lifecycle == null) {
+                return Optional.of("lifecycle '" + binding.lifecycleId() + "', its work_package_lifecycle"
+                        + (heldLifecycles.contains(binding.lifecycleId())
+                                ? DOES_NOT_CLOSE
+                                : ", which the pack does not hold"));
+            }
+            Optional<String> fault = LifecycleBindingRule.fault(binding, lifecycle);
+            if (fault.isPresent()) {
+                return fault;
+            }
+        }
+        for (AddedGuardsView added : binding.addGuards()) {
+            String place = "add_guards " + added.edge().described();
+            for (GuardEntryView entry : added.guards()) {
+                Optional<String> problem = typeEntryProblem(place, entry);
+                if (problem.isPresent()) {
+                    return problem;
                 }
             }
         }
@@ -271,6 +378,6 @@ public final class ReferenceClosure {
                         template.templatePath() + " (named by " + namedBy + "): is not a template of the type");
             }
         }
-        return Optional.empty();
+        return unresolvedProgression(type);
     }
 }

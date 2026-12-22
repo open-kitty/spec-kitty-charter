@@ -180,7 +180,8 @@ class MissionTypeBindingTest {
                 Map.of(),
                 List.of(),
                 fixture.steps(),
-                List.of());
+                List.of(),
+                Optional.empty());
 
         new FilesystemPackStore(host, strategy).write(PACK_DIRECTORY, MissionTypeBinding.INSTANCE, renamed);
 
@@ -197,7 +198,18 @@ class MissionTypeBindingTest {
         PackFixtures.copyOf(PACK, host);
         MissionTypeDso fixture = read().dsos(MissionTypeBinding.INSTANCE).getFirst();
         MissionTypeDso escaping = new MissionTypeDso(
-                id, "1.0", "T", "D", Optional.empty(), false, List.of(), Map.of(), List.of(), List.of(), List.of());
+                id,
+                "1.0",
+                "T",
+                "D",
+                Optional.empty(),
+                false,
+                List.of(),
+                Map.of(),
+                List.of(),
+                List.of(),
+                List.of(),
+                Optional.empty());
         FilesystemPackStore store = new FilesystemPackStore(host, strategy);
 
         assertThatThrownBy(() -> store.write(PACK_DIRECTORY, MissionTypeBinding.INSTANCE, escaping))
@@ -216,7 +228,8 @@ class MissionTypeBindingTest {
                 Map.of(),
                 List.of(),
                 fixture.steps(),
-                List.of());
+                List.of(),
+                Optional.empty());
         store.write(PACK_DIRECTORY, MissionTypeBinding.INSTANCE, neighbour);
         assertThat(read().dsos(MissionTypeBinding.INSTANCE))
                 .extracting(MissionTypeDso::id)
