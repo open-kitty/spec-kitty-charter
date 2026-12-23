@@ -164,6 +164,9 @@ builds-on order: `a < b` means `b` builds on `a`. Steps follow their own rule, b
        versions of it would be a refusal by proxy. S3's notice reads each entry's version on its own.
      - Settlers below a maximal settler do not take part: the maximal settler that builds on them decides over them
        (a5's "the one that builds on the other wins").
+     - **One settler's own entries** (DC-27, Charter's call): a maximal settler whose counting entries for one contest
+       name two or more members disagrees with itself, and is refused as disagreeing settlers are, naming it, then the
+       contestants. No file order picks one of its entries.
      - A pack that builds on every disagreeing settler and declares its own settlement becomes the one maximal settler.
        That is answer 5's "until a common dependent settles it".
 6. **Change contests (DC-15).**
@@ -218,6 +221,20 @@ builds-on order: `a < b` means `b` builds on `a`. Steps follow their own rule, b
   - Otherwise no copy of `s` is in force: `s` was held only on the losing contestants' lines.
 - **A step contest no entry settles** reaches the merge and is refused there `pack_sibling_conflict`, as today, because
   the compose leaves steps out of the definition contest.
+- **A step held without its mission type** (DC-26, Charter's call). A pack `p` that holds `action:M/s` but not `M`,
+  while the closure holds `M`, is refused `pack_sibling_conflict` by the compose unless a holder of `M` builds on `p`
+  (then `p`'s step is a step of that holder's `M`, as above):
+  - when `p` builds on a holder `q` of `M`, its copy is a bare redefinition of `M`: it changes `q`'s `M` without a
+    replacement entry, and would never be in force. The refusal names `p`, then each holder of `M` it directly builds
+    on, and the remedy: hold `M` and declare `{artifact: M, replaces: pid(q), version: v}`, which keeps the step in
+    force;
+  - when `p` builds on no holder of `M`, its step is a step of a mission type it does not build on. The refusal names
+    `p`, then the maximal holders of `M`.
+  - A step whose mission type no pack holds is placed by its holders, as before.
+  - A pack read from files holds a step only with its mission type (A7 Q1, `PackCompositionFacts.referable`), so
+    registration and pack-doctor never meet this case: a steps graph naming the step alone holds nothing, and a bare
+    edge from it is refused `pack_reference_unqualified`. The rule keeps the compose total over any closure it is
+    given, so the compose and the merge agree and no copy is dropped unrefused.
 
 **No order breaks a tie.**
 
@@ -234,6 +251,9 @@ builds-on order: `a < b` means `b` builds on `a`. Steps follow their own rule, b
 | A replacement by a non-holder, or one naming a pack not built on or not holding `u` | `pack_sibling_conflict` (DC-16) | the declarer, then the named pack |
 | A settlement declared by a holder of `u` | `pack_sibling_conflict` (DC-16) | the declarer, then the contestants |
 | Two or more maximal settlers that do not agree (a5 as refined by DC-6) | `pack_sibling_conflict` | the disagreeing maximal settlers, then the contestants |
+| One maximal settler whose counting entries for one contest name different members (DC-27) | `pack_sibling_conflict` | the settler, then the contestants |
+| A step held without its mission type by a pack that builds on a holder of the mission type, and that no holder of it builds on: a bare redefinition of the mission type (DC-26) | `pack_sibling_conflict` | the step's holder, then each holder of the mission type it directly builds on |
+| A step held without its mission type by a pack related to no holder of the mission type (DC-26) | `pack_sibling_conflict` | the step's holder, then the maximal holders of the mission type |
 | Two unordered holders of a preset id | `pack_sibling_conflict` | both holders |
 | A preset holder that builds on another holder of the id without a preset replacement entry naming it (DC-7) | `pack_sibling_conflict` | the redefining holder, then the replaced holder |
 | A replaced copy not `open` along `C ∖ {replacer}` (C21), or a displaced copy under DC-5 | `override_not_permitted` | the winner, then the owner of the copy |
@@ -502,6 +522,8 @@ The rows marked "also found" were not in the commission's list: (D) found by thi
 | Unrelated packs hold one preset id at different levels | Project copy applies | Refused |
 | A settlement displacing an extendable or locked contestant copy | Allowed (DIV-219, "recorded, not ruled") | Refused `override_not_permitted` (DC-5, Decided). `extendable` is the built-in default (ADR-0012 d5), so this can make many contests unsettleable; the refusal says so (§11) |
 | Two unordered settlers that name the same member | Refused (`TWO_DISTRIBUTIONS`) | Accepted: they agree (DC-6, Decided) |
+| A dependent holds a copy of a step of a mission type a pack it builds on holds, but not the mission type | The nearer level's step copy wins | Refused (bare redefinition of the mission type, DC-26) until it holds the mission type and declares a replacement entry; then its step is in force |
+| One settler declares two settlements of one contest naming different members | Its first entry counted (file order) | Refused: it disagrees with itself (DC-27) |
 | A dependent holds its own copy of a preset id its dependency holds | Its copy applies (by level, or as a `parent_pack` child) | Its copy applies only with a preset replacement entry; refused without one (DC-7, Decided) |
 | Marks naming an overrider where overriders sit at different levels | The nearest-built-in overrider is named | Related packs: unchanged in effect (the overrider of the pack built on is first). Unrelated packs: by URN (DC-14, Decided) |
 | A governing preset in the closure that the activation never applied | Its must-haves bind | Unchanged: they bind (DC-2, Decided) |
@@ -578,10 +600,18 @@ The two graph `overrides` edges are C27 relations between different ids and are 
   - a cycle beside a contest;
   - an old `{artifact, member}` entry with no `version`.
 
+*Amended 2026-12-22 (WP06; WP05 delivered it, its review approved it):* two single-pack plants were added:
+`planted/s2-pre-2-0-descriptor` (the old descriptor shape, with its remedy text) and `planted/s2-old-settlement-entry`
+(the list's last row). The other eight rows are closures of several packs, and the planted corpus judges single packs
+one by one, so a plant of a closure would have no consumer without new test machinery. Each is stated instead as a
+contract scenario beside its passing twin, in `composition-entries.feature`, `layer-merge.feature` and
+`composition.feature`, with WP02 to WP04's unit tests beside them; `test-classification.md`, "New evidence (T034,
+T035)", names each.
+
 ## 9. Records
 
 **ADR-0095** (provisional number), "Packs compose by dependency, and a whole replacement is an explicit override".
-Status: Proposed, and Accepted by the Architect before implementation (C-009). Like ADR-0093, it separates the ruled
+Status: Proposed, and Accepted by the Architect before the pull request merges (C-009). Like ADR-0093, it separates the ruled
 points from the design calls. Each ruled point is labelled with its provenance, as the Keystone page §15 does:
 
 - **Decided (Wayfinder):** recorded in Wayfinder at `d01c443`, in the rulings record or the Architect's answers.
@@ -695,6 +725,10 @@ announce that S2 replaces them.
   `descriptors.md:83`, `:86`.
 - The glossary source `site/.contextive/definitions.yaml`: "Overrides edge" (`:257`), "Layer override" and the
   governance entry that names `pack_level_violation`. `docs/glossary/` is regenerated from it, never edited.
+  *Amended 2026-12-22 (WP06):* "Pack Level" and "Distribution pack" are kept with status `deprecated`, each naming
+  its replacement, rather than dropped: the docs rule (`docs/_meta/doc-rules.yaml`, the glossary rule) keeps a
+  superseded term as deprecated. The generated pages were mirrored by hand, since the glossary generator was not
+  reachable; the next site build regenerates them.
 - `docs/development/http-status-codes.md` and `docs/api/service-contract.md` (§5).
 - The divergence register and `divergences.yaml`:
   - DIV-219 is retired (DC-5);
@@ -826,6 +860,36 @@ Moment in `decisions/`.
   (`01MACXQYD23SPCD9E2VGWG47QM`).
 - **DC-22, packs named `built-in`. Operator: "Rename it in the Open Packs follow-up".** Open Packs' aggregator gets a new
   name, which Open Packs proposes, in S4 (§14.6; `01MACX4H4SB403CPXH94TC7Z26`). Charter's example pack keeps its name.
+  - *Amended 2026-12-22 (WP06), by the Operator's later ruling, relayed by the dispatcher:* Open Packs' aggregator
+    becomes `general-purpose` in S4, and Charter's example pack must use neither that name nor `built-in`, nor the
+    synthetic id `01ARWG13C000000000000000FG` it shared with Open Packs' pack. WP05 renamed it `baseline`, with a fresh
+    ULID `pack_id`, `01MAFKF3P1FPM2JN46QW7EB9SE` (the runner's choice of name; `baseline` is unused in Open Packs).
+    Open Packs keeps its own `pack_id`. Inline scenario packs named `built-in` with the synthetic id stand in for Open
+    Packs' pack and stay. ADR-0095 records it (Decision Moment `01MAG3W4CWZK3FY7PE05H5XW1R`).
+
+- **The override route. Operator, 22 December: "Accept as designed"** (question dialog in the dispatcher session,
+  relayed; Decision Moment `01MAG3VH57Y7MPX631T480XX7F`). Adding an override is a descriptor decision made by a
+  whole-pack write: the `overrides` entry lives in `pack.yaml`, which only a whole-pack registration changes. Later
+  edits of the replacing copy stay granular, through the per-artifact writes. No new endpoint. ADR-0095 decision 10.
+
+### Decided by Charter, 23 December 2026 (WP02 reopened by the aggregate review)
+
+Derived by the runner from the Operator's rulings ("A pack is a pack"; precedence follows dependency, subject to
+authored integrity; a replacement must be explicit; a bare same-id redefinition is refused; no order breaks a tie).
+
+- **DC-26, a step held without its mission type.** Refused `pack_sibling_conflict` by the compose unless a holder of
+  the mission type builds on the holder of the step (§3, Steps). Before, the merge kept the mission type's line and
+  dropped such a copy with no refusal and no record. Every caller of the compose (composition, registration,
+  pack-doctor) shares the rule; a pack read from files cannot hold such a copy (§3, Steps), so in practice it is met by
+  closures built from facts.
+  The two sub-cases are a bare redefinition of the mission type (the holder of the step builds on a holder of it; the
+  remedy is to hold and replace the mission type) and a step of a mission type its holder does not build on.
+- **DC-27, one settler's two settlements of one contest.** Since `(artifact, member)`, not `artifact`, is unique in a
+  descriptor (§3 step 6), one pack may declare two settlements of one artifact. When both count in one contest and name
+  different members, the settler disagrees with itself, and the contest is refused as disagreeing settlers are (DC-6),
+  in `settle`, so the compose, the merge and `ClosureView.versionsWithin` agree. It is not refused on read: the same
+  pair is valid when each entry names a contestant of a different contest (holders and changers, DC-15), which only
+  the closure shows.
 
 ### Calls still open (Charter's, for the dispatcher; none for the Operator)
 
@@ -1274,6 +1338,10 @@ Structural Ossification:
 - **Fixtures and planted packs that exist only for level semantics:**
   - `planted/org-fragment-missing`, `planted/control-no-pack-level-on-a-bare-path` and
     `planted/control-no-generated-by-and-no-pack-level` are retired;
+    *amended 2026-12-22 (WP06): `control-no-generated-by-and-no-pack-level` is kept, not retired.* It is also C8's
+    plant (a shard with no `generated_by` is accepted), and with `pack_level` optional it is the plant of "a pack with
+    no label is clean" and the evidence of Core's `PACK_LEVEL_MISSING` advisory, which DIV-024 now cites. Its
+    expectation loses the `pack_level_missing` finding (WP08, `test-classification.md`);
   - `planted/c9-pack-version-missing-at-the-org-level` is kept for its `pack_version` subject and loses its level
     framing;
   - `load-fixtures/descriptor-pack-level-null`, `descriptor-unknown-level` and `scenario-level-mismatch` are retired,

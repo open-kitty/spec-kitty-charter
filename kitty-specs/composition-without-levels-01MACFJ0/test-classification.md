@@ -174,3 +174,113 @@ and are adapted above.
   whether the corpus is kept at all is outside this WP.
 - Commit hygiene: the deletion of the five placement test files was staged before commit 2238f4198 (a script commit),
   so that commit carries it; the deletion is judgement, classified above, and no script rule produced it.
+
+## WP05: the contract scenarios, the example packs and their consumers
+
+WP05 brought `contracts/charter/scenarios/*.feature` and the example packs to the model and ended the transient red.
+Every scenario the S2 model turned red (WP04's 168 and WP08's 2) is classified below, beside the scenarios WP05 also
+changed although they were not red (an assertion of a retired level order or label, which design section 14.7 names).
+The classes are WP08's. Scenarios are named by file and title as they stand after WP05; "was" gives the old title
+where it changed. No main code changed in WP05, so no row is REGRESSION FIXED: every red was the S2 model's planned
+outcome, and no red exposed a defect of WP01 to WP08.
+
+### Counts
+
+| Class of action | Rows |
+|---|---|
+| REGRESSION FIXED | 0 |
+| PRESERVED | 5 |
+| RETIRED | 10 |
+| ADAPTED | 30 |
+
+### The rows
+
+| File | Scenario | Action | Reason |
+|---|---|---|---|
+| composition.feature | was "An org pack depending on a project pack refuses the compose" | RETIRED | pack_level_violation is retired with the level (design section 14.7; ADR-0048 d7's level rule). Section 8's replacement row is stated directly: "A pack labelled org depending on a pack labelled project resolves, for the label orders nothing". |
+| composition.feature | was "An org pack naming a project pack as its parent_pack refuses the compose" | RETIRED | The same rule for parent_pack. Replaced by "A pack labelled org naming a pack labelled project as its parent_pack resolves". |
+| activation-write-proposed-packs.feature | Example #1.5 "The contract declares pack_level_violation 422 ..." and the pack_level_violation row of #1.1 and #1.2 | RETIRED | The code is gone from the contract (WP07); the outline still pins every remaining code of the create and the replace. |
+| errors.feature | "The refusal codes the contract marks raised ..." (the pack_level_violation row, the pack_level_mismatch sentence) | RETIRED (the rows) | Both codes are retired; the scenario still holds the raised table to the contract. |
+| registration/whole-pack-registration.feature | outline "a change of the level, and of the pack_id", row #1.1 (same pack_id, level changed) | RETIRED | S1 DC4's level clause of the replace identity check is retired (design section 14.3); the pack_id row is kept as a plain scenario, "A replace may not change the pack_id of the stored pack" (revision identity). |
+| registration/whole-pack-registration.feature | was "An upload that declares org over a pack stored at the built-in level is refused 422, and nothing is written" | RETIRED, restated | The guarantee "a replace keeps the level" is retired with the level. Restated as contract evidence of the pass-through: "A replace may change the pack_level label, and the offering answers the label as authored" (unit evidence: PackRegistrationServiceTest.aReplaceMayChangeTheLabel). |
+| offering.feature | was "The configured level wins over the level pack.yaml declares" | RETIRED, restated | There is no configured level. Restated as "The pack_level label is answered as authored, free text included" (DC-3, DC-23). |
+| prompt-slots.feature | "A slot opened and never closed is refused in an unversioned pack too" | RETIRED | After DC-12 both archives were 2.0 and identical, so it repeated the scenario above it; the unversioned descriptor it named is no longer read. The two archives became one, "slots". |
+| composition.feature | was "Two distribution packs settling one artifact refuse the compose" | RETIRED, replaced | TWO_DISTRIBUTIONS is gone: unordered settlers that name the same member agree (DC-6). Replaced by the agreeing scenario (accepted, left's copy in force) and its disagreeing twin (refused, naming the settlers first). |
+| composition.feature | was "An org pack and a project pack defining one artifact compose as a layer override" | RETIRED, replaced | The layer override across levels is retired (section 8 rows 3 and 4). Replaced by the refused contest of unrelated holders and its passing twin, where team builds on house and names its copy in a replacement entry. |
+| composition.feature | was "An org pack and a project pack holding one preset id compose as a layer override" | ADAPTED | Section 8: unrelated holders of one preset id are refused; the scenario now expects the refusal on the activation that holds both. |
+| composition.feature | "Two siblings changing one artifact, unsettled, refuse the compose"; "Two siblings defining one artifact, unsettled, refuse the compose"; "On charter's example packs, the org contest without its distribution pack refuses the compose" | PRESERVED | The refused unordered contest is section 3 step 5's first row; only the detail text changed (no "at org", the remedy names depends_on or a settler). |
+| composition.feature | "An overrides edge settling the contest serves the compose"; "On charter's example packs, the project settles the org contest ..." | PRESERVED | The counting settlement; text restated without "distribution pack". |
+| composition.feature | was "A member's overrides edge does not settle a contest, and the refusal names the member" | ADAPTED | DC-13: an entry that does not count is ignored, never refused alone; the unsettled refusal names the contestants and says why the entry did not count. |
+| composition.feature | was "A contestant's overrides edge does not settle its own contest" | ADAPTED | DC-16 and section 3 step 2: a settlement declared by a holder is refused structurally, naming the declarer first. |
+| composition.feature | "Two siblings holding one preset id refuse the compose" | PRESERVED | Section 6's unordered preset holders; the detail text changed. |
+| composition.feature | was "A child pack and the parent_pack it extends may hold one preset id" | ADAPTED | DC-7: the child now names the parent's copy in a preset replacement entry; a refused twin without the entry is new. |
+| composition.feature | "A bare reference is held by the pack that writes it ..." | ADAPTED | alpha built on beta and redefined SHARE bare; it now names beta's copy in a replacement entry. The reference guarantee is unchanged. |
+| layer-merge.feature | was "US3 AS1 - a directive held at built-in and at project level is listed once ..." | ADAPTED | Section 3 step 1: proj depends on core and names core's copy; two new twins state the bare redefinition and the unrelated holders (section 8 rows 2 to 4). |
+| layer-merge.feature | "A1 - the requirement of a preset id is the union ..."; "A1 - the union floor holds in the writes ..." | ADAPTED | DC-7: house names core's preset copy; the union floor (DC-2) is the guarantee kept. |
+| layer-merge.feature | was "A1 - within one level the child's copy of a preset replaces its parent's, so the parent-only item is not required" | ADAPTED (outcome changed) | DC-2 (b) and section 8's parent_pack row: the relaxation is gone; both copies' must-have items are required. The old outcome is not reproduced. |
+| layer-merge.feature | "US6 AS1 ..." (settlement), "US6 AS2 ..." (no settlement) | PRESERVED | The settlement and the unsettled 500; the level assertions are dropped (DC-23). |
+| layer-merge.feature, routing-catalogs.feature, activation-deny-satisfied.feature (IC-13), registration/closure-faults.feature (the locked replacement) | the C21 integrity refusals and their open twins | PRESERVED | Authored integrity (C21) is kept; the replacing pack now depends on the holder and names its copy, so the refusal is the integrity one, not a contest. Texts lose "a later level". |
+| registration/closure-faults.feature | the three self_override and enhances_cycle scenarios at :286, :332, :531 | ADAPTED | proj names acme's copy of C in a replacement entry; the faults the scenarios are about are unchanged. |
+| activation-presets.feature (Background) | 18 scenarios | ADAPTED | main extends shared by parent_pack and now names shared's `team` in a preset replacement entry (DC-7). |
+| activation-register.feature | was "A child pack's preset takes the place of its parent's ..." | ADAPTED (outcome changed) | DC-7 entry, and DC-2's union: PARENT_ONLY is now required too, so its deny is 409, and a control without the deny stores. |
+| vocabulary.feature, effective-glossary.feature, effective-assets-and-skills.feature, effective-artifact.feature, effective-mission-types.feature (Backgrounds) | 25, 16, 21, 8 and 16 scenarios | ADAPTED | The project pack held the built-in pack's id without depending on it (a layer override); it now depends on core or main and names the copies it replaces. Every guarantee of the reads (whole replacement, provenance, links, ETags, 304s, the 404 order) is asserted as before. The two "of one level" contests are restated as unrelated holders. |
+| effective-mission-types.feature | "The winner's requirement kinds are answered whole ..." | ADAPTED | proj's own glossary held main's context id bare; it is now its own context, proj-kinds, so the scenario still shows the winner's kinds whole. |
+| step-enhancement-slots.feature | 8 scenarios | ADAPTED | proj depends on base and names base's software-dev; C38 on every surface is unchanged. |
+| effective-step-prompt.feature | "SC-001 - on charter's example packs ..."; "Research R10 - a closure whose enhancement in force names a slot ..." | ADAPTED | The fragment line has no level; proj names base's mission type. |
+| effective-step-prompt.feature | "SC-001, squad R1 - the fragments of a slot are ordered by the closure order, then enhancement id ..." (was "... by level, then pack name ...") | ADAPTED | DC-11 amends ADR-0066 d5: closure order, then enhancement id. The fixture is rebuilt so that every other key, the labels included, gives another order. |
+| effective-step-prompt.feature | "FR-003 - an enhancement held and not in force is absent ..." | ADAPTED | The diagnostics member is gone (WP07); the fragment line has no level. |
+| effective-overriders.feature | "A selected T hidden by three overriders in force names them all, by URN" (was "... org before project, by URN within a level"); "A required T the document does not select ..." | ADAPTED | DC-11: satisfiedBy and overriddenBy are listings by URN; the fixture distinguishes URN order from dependency order. |
+| effective-graph-and-context.feature | the two US5 AS2 scenarios | ADAPTED | The replacing pack names the copies; a layer override's side names its pack, no level (DC-10 (a)). |
+| effective-references.feature, artifact-node.feature, agent-profile-reads.feature, effective-agent-profile.feature, effective-reads.feature (B4) | one scenario each | ADAPTED | The replacing pack depends on the holder and names its copy; the guarantee of each read is unchanged. |
+| profile-selection.feature | "A Charter whose closure overrides a profile pinned to a human ..."; "Repeating the pin over an agent override does not loosen it"; "A pin to an agent whose profile a project overrides with a human ..." | ADAPTED | #717 and #713: the overriding pack now depends on the pin's pack (or its dependency) and names the copy it replaces; role_pin_overridden still fires. The scoping control is now a Charter over the pin's pack alone, since the overriding pack builds on it. |
+| model-recommendation.feature, effective-routing-catalogs.feature | 6 and 1 scenarios | ADAPTED | The catalog object and the read carry no level (DC-23). |
+| offering.feature | "The packs are ordered by configured id in code-point order, whatever their labels" (was "... by configured level, then by pack id ...") | ADAPTED | Design section 14.8: the built-in-first order is retired; the guarantee kept is the deterministic order by configured id, shown with labels that run against it. |
+| offering.feature | "A pack whose pack.yaml declares no label is listed with no level" | ADAPTED | DC-23: an unlabelled pack answers no level. |
+| registration/registration-state.feature | "Packs placed as files read unrecorded, ... whatever label they declare" | ADAPTED | The listing is by configured id (section 14.8), so acme lists before core. |
+| prompt-slots.feature | "Text in a slot is refused, beside the pack whose slot is empty" (was "... under schema_version 1.0 ..."), and the archive names | ADAPTED | Every descriptor is 2.0 (DC-12); the text was wrong about the version. |
+| step-enhancements.feature, pack-removal.feature, activation-register.feature (US6 AS2 lock), composition.feature (the example settlement), journey-08 (@WIP), integrity/pin-and-verify.feature and trust/source-trust.feature (headers) | titles and texts that named a level for a dependency or a contest | ADAPTED | Wording only: "of one level", "nearer built-in", "distribution pack" and the requester-tier note restated for the model (design section 14.7's candidate files, confirmed scenario by scenario); the assertions were already dependency-based and are unchanged. |
+| every feature file | the step `the <level> pack "x" with the file` | ADAPTED | The word configured nothing (WP08); the step is now `the pack "x" with the file`, and ProfileSteps writes no label. |
+| service/packs/.../application/SurfaceSubsetTest | the S8 accounting (theRegistrationChangesOnlyOnTheListedRows, theListedRowsAreTheFortyThree) | ADAPTED | The two new descriptor plants below are S8 rows the frozen baseline predates; they are listed as such, and the 43 rows WP12 lists are still counted exactly. |
+| the example packs and their consumers | `built-in` renamed `baseline`, pack_id 01MAFKF3P1FPM2JN46QW7EB9SE; tier labels dropped, org-base keeps the one free-text label | ADAPTED | Carry-forward items 1 and 2: the tests, goldens (surfaces.json, validate.json, re-keyed only), facts/example-packs.json, contract examples that describe the example pack, and exercise.py follow the name and id; no assertion changes meaning. |
+
+### New evidence (T034, T035)
+
+- `composition-entries.feature` (new): the rows of design section 3's refusal table and section 8 that no other file
+  states, each beside its passing twin and naming its row: a cycle beside a contest (the cycle alone); a replacement
+  entry by a pack that holds no copy, naming a pack not built on, or naming a pack built on that holds no copy
+  (DC-16); a chain with DC-8's further entry, and its bare-redefinition twin; ordered settlers (a5); a settlement that
+  does not count beside one that does (DC-13); a settlement displacing an extendable copy (DC-5, remedy text) and its
+  open twin; both malformed entry shapes; a pre-2.0 stored descriptor, its remedy, and the 2.0 release registered over
+  it (section 14.4, DC-24).
+- In the files above: the bare redefinition and the unrelated holders beside the replacement (layer-merge.feature,
+  composition.feature), agreeing and disagreeing settlers (DC-6), a settlement by a holder (DC-16), the preset rows
+  (DC-7: the child with and without its preset replacement entry; unrelated preset holders refused), and section 8's
+  "a pack depends on a pack configured farther from built-in: accepted". The 7 same-id preset scenarios of section 8
+  are `activation-register.feature` (aaa-child), `activation-presets.feature` (main/shared), `layer-merge.feature`
+  (house/core, aaa-child/zzz-parent) and `composition.feature` (left/right refused, parent/child with its entry and its
+  refused twin, house/team refused).
+- Plants `planted/s2-pre-2-0-descriptor` and `planted/s2-old-settlement-entry`: the two old shapes design section 8
+  asks a plant of ("a new planted fixture per old shape"), judged by every surface the corpus feeds (registration, compose read, validate mode,
+  pack-doctor; goldens re-recorded with `-Dgolden.update=true`). The eight multi-pack rows of the plant list (WP05's create_intent) (a bare
+  redefinition, a replacement naming a pack not built on, a settlement by a holder, an unordered preset pair, a
+  settlement displacing an extendable copy, a dependent's preset copy without an entry, disagreeing settlers beside
+  agreeing ones, a cycle beside a contest) are not plants: the planted corpus is a corpus of single packs, each judged
+  alone, so a plant of a closure would have no consumer without new test machinery. Each is stated instead by a
+  contract scenario beside its twin (above), with WP02 to WP04's unit tests beside them.
+
+## WP02 reopened: the aggregate review's two defects (DC-26, DC-27)
+
+The aggregate review of the eight combined lanes found two outcomes the model leaves to no rule: a dependent's copy of
+a step without its mission type was dropped with no refusal, and one settler's two settlements of one contest were
+decided by file order. Both are now refused `pack_sibling_conflict` in the compose (design section 3, DC-26 and DC-27).
+
+| File | Method or scenario | Action | Reason |
+|---|---|---|---|
+| packs/application/ActionContextWalkTest | was theWalkStartsAtAHeldStepWhoseWinnerIsAPackThatDoesNotDefineTheMissionType, now theWalkStartsAtTheHeldStepOfTheMissionTypeInForce | PRESERVED (old scenario now refused) | Its old closure (project depends on org and holds `action:M/a` but not `M`) is refused as a bare redefinition of `M` (DC-26), so it can no longer be walked. The rewritten scenario, project holding and replacing `M`, is the refusal's remedy and keeps the walk's guarantee. The refusal is pinned by CompositionWithoutLevelsTest.aDependentsStepWithoutItsMissionTypeIsABareRedefinitionOfTheMissionTypeItBuildsOn. |
+| packs/application/GraphProjectionTest | was aStepAnotherLevelOverridesIsANodeAndItsLayerOverrideIsListed, now aStepADependentReplacesWithItsMissionTypeIsANodeAndItsLayerOverrideIsListed | PRESERVED (old scenario now refused) | The same old closure, refused under DC-26; the rewrite is the remedy, and the step's layer override is listed beside the mission type's. |
+| packs/application/ClosureViewTest | was aStepEnhancerOfAStepThatAnotherPackOverridesWithoutTheMissionTypeIsStillBoundToIt, now aStepEnhancerOfAStepThatADependentReplacesWithItsMissionTypeIsStillBoundToIt | PRESERVED (old scenario now refused) | The enhancer's binding to `org::action:M/s` is kept; project now holds and replaces `M`, since its step copy alone is refused (DC-26). |
+| packs/application/ClosureViewTest | aStepEnhancerOfAnActionDeclaredWithoutItsMissionTypeIsRefusedByTheComposeAsTargetMissing, and the new anActionDeclaredWithoutItsMissionTypeThatAPackBuiltOnHoldsIsRefusedAsABareRedefinitionOfIt | PRESERVED (split) | C37's target-missing refusal is kept where no pack holds `M`; where a pack beta builds on holds `M`, the compose now refuses beta's action first, as a bare redefinition of `M` (DC-26), and the new test pins it. |
+| packs/domain/CompositionWithoutLevelsTest | aDependentsStepWithoutItsMissionTypeIsABareRedefinitionOfTheMissionTypeItBuildsOn, aStepHeldBelowAHolderOfItsMissionTypeStaysInForceAndAStepWithNoHeldMissionTypeIsNoRedefinition, aStepHeldByAPackRelatedToNoHolderOfItsMissionTypeIsRefused, oneSettlerWhoseTwoEntriesNameDifferentContestantsDisagreesWithItselfAndIsRefused, aSettlerOfBothContestsOfOneIdNamesEachContestsMemberAndPasses, two order-independence cases | New evidence | Each refusal beside its passing twin: the remedy (hold and replace `M`), the step below a holder of `M` (A7, DIV-243), the step whose mission type no pack holds, the displaced contestant's line, one settlement, a settler above, and one settler of both contests (DC-15). |
+| pack-doctor/PackDoctorMainTest | aDependentNamesAStepWithoutItsMissionTypeOnlyAsAReferenceAndTheReplacingTwinIsValid | New evidence | The file surface of DC-26: a pack holds a step only with its mission type, so a dependent's steps graph naming core's step alone holds no copy, and its bare edge from the step is refused pack_reference_unqualified, as registration does; the twin that holds and replaces the mission type is valid. It passes before and after the fix: it shows the file surface never reached the silent drop. |
+| composition-entries.feature | "A dependent that names a step without its mission type holds no copy of it, so a bare edge from the step is refused" and its twin "the dependent holds the mission type and replaces it, so its step is in force" | New evidence | The same file surface at registration (422 pack_reference_unqualified) beside the remedy (201, both layer overrides listed). |
+| composition.feature | "One settler whose two settlements name different members disagrees with itself ..." | New evidence | DC-27 at registration; its twin is "An overrides edge settling the contest serves the compose". |

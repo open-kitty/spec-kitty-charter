@@ -377,6 +377,53 @@
       "status": "resolved",
       "step_id": null,
       "summary_json": null
+    },
+    {
+      "created_at": "2026-12-23T00:12:12.327921Z",
+      "decision_id": "01MAG3VH57Y7MPX631T480XX7F",
+      "final_answer": "Operator, 22 Dec, question dialog in the dispatcher session, relayed by the dispatcher: \"Accept as designed\". Adding an override is a descriptor decision made by a whole-pack write (the overrides entry lives in pack.yaml, which only a whole-pack registration changes); later edits of the replacing copy stay granular, through the per-artifact writes; no new endpoint. Recorded in ADR-0095.",
+      "input_key": "override_route_acceptance",
+      "mission_id": "01MACFJ0Q7R9M5YH2TR0JG3C16",
+      "mission_slug": "composition-without-levels-01MACFJ0",
+      "opened_by": "cli",
+      "options": [
+        "Accept as designed: a descriptor decision made by a whole-pack write; later edits of the copy stay granular; no new endpoint",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "The override route: adding an overrides entry, and whether a new endpoint is needed",
+      "rationale": null,
+      "resolved_at": "2026-12-23T00:12:28.930737Z",
+      "resolved_by": null,
+      "slot_key": "plan.override.route",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-23T00:12:32.028167Z",
+      "decision_id": "01MAG3W4CWZK3FY7PE05H5XW1R",
+      "final_answer": "Operator, 22 Dec, relayed by the dispatcher: Open Packs aggregator becomes \"general-purpose\" in S4, so Charter example pack must not use that name; it gets a FRESH ULID pack_id in place of the shared synthetic 01ARWG13C000000000000000FG, and Open Packs keeps its id. The runner chose the name \"baseline\" (unused in Open Packs main), pack_id 01MAFKF3P1FPM2JN46QW7EB9SE; WP05 carried it out. Refines DM-01MACX4H4SB403CPXH94TC7Z26.",
+      "input_key": "dc22_example_pack_name",
+      "mission_id": "01MACFJ0Q7R9M5YH2TR0JG3C16",
+      "mission_slug": "composition-without-levels-01MACFJ0",
+      "opened_by": "cli",
+      "options": [
+        "(a) keep built-in and the shared synthetic id",
+        "(b) a neutral name that is neither built-in nor general-purpose, with a fresh ULID",
+        "Other"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "DC-22 refined: the name and pack_id of Charter's example pack once named built-in",
+      "rationale": null,
+      "resolved_at": "2026-12-23T00:12:42.469633Z",
+      "resolved_by": null,
+      "slot_key": "plan.naming.example-pack",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
     }
   ],
   "mission_id": "01MACFJ0Q7R9M5YH2TR0JG3C16",

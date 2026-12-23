@@ -12,6 +12,30 @@
       "verdict": "not-applicable",
       "wp": null
     },
+    "#106": {
+      "evidence_ref": "lane-f ea2faf6be: existing reference moved or re-cited in WP06's records; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Cutover read R12: glossary contexts and terms (ADR-0049) as a served kind",
+      "verdict": "not-applicable",
+      "wp": "WP06"
+    },
+    "#108": {
+      "evidence_ref": "lane-e 09b158615: existing reference moved or reflowed by WP05; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Cutover read R14: the model-task routing catalog as pack content, served through the contr",
+      "verdict": "not-applicable",
+      "wp": "WP05"
+    },
     "#11": {
       "evidence_ref": "Existing reference reflowed by WP04; no work owed",
       "fr": null,
@@ -24,6 +48,54 @@
       "verdict": "not-applicable",
       "wp": null
     },
+    "#114": {
+      "evidence_ref": "lane-f ea2faf6be: existing reference moved or re-cited in WP06's records; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Import the pack schemas as canonical and validate packs against them in the YAML adapter",
+      "verdict": "not-applicable",
+      "wp": "WP06"
+    },
+    "#120": {
+      "evidence_ref": "lane-f ea2faf6be: existing reference moved or re-cited in WP06's records; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Pin that the source fingerprint digests exactly the files the pack load reads",
+      "verdict": "not-applicable",
+      "wp": "WP06"
+    },
+    "#126": {
+      "evidence_ref": "lane-f ea2faf6be: existing reference moved or re-cited in WP06's records; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Contract 0.x minor: move the action context under /offering, add the API root and _links (",
+      "verdict": "not-applicable",
+      "wp": "WP06"
+    },
+    "#154": {
+      "evidence_ref": "lane-e 09b158615: existing reference moved or reflowed by WP05; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "The anti_pattern kind: its schema and refusals (ADR-0052)",
+      "verdict": "not-applicable",
+      "wp": "WP05"
+    },
     "#174": {
       "evidence_ref": "Existing reference re-wrapped or moved by WP07; no work owed",
       "fr": null,
@@ -35,6 +107,30 @@
       "title": "A pack root configured through a symlink loads as an empty pack",
       "verdict": "not-applicable",
       "wp": null
+    },
+    "#187": {
+      "evidence_ref": "lane-e 09b158615: existing reference moved or reflowed by WP05; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Whole-pack round-trip gate: read \u2192 domain \u2192 write \u2192 compare over real packs",
+      "verdict": "not-applicable",
+      "wp": "WP05"
+    },
+    "#194": {
+      "evidence_ref": "lane-e 09b158615: existing reference moved or reflowed by WP05; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Round-trip procedure, anti_pattern and mission types (read and write only)",
+      "verdict": "not-applicable",
+      "wp": "WP05"
     },
     "#195": {
       "evidence_ref": "lane-h 54a57c80d: historical reference in retained test or comment text",
@@ -60,6 +156,54 @@
       "verdict": "not-applicable",
       "wp": null
     },
+    "#293": {
+      "evidence_ref": "lane-f ea2faf6be: existing reference moved or re-cited in WP06's records; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "x-refusal drift: governance_policy_violation and drg_schema_error are marked raised: false",
+      "verdict": "not-applicable",
+      "wp": "WP06"
+    },
+    "#32": {
+      "evidence_ref": "lane-f ea2faf6be: existing reference moved or re-cited in WP06's records; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "P1: Put the activated org authoring/QA doctrine in force (targeted charter synthesize + ac",
+      "verdict": "not-applicable",
+      "wp": "WP06"
+    },
+    "#3504": {
+      "evidence_ref": "lane-f ea2faf6be: existing reference moved or re-cited in WP06's records; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "{\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/issues/issues#get-an-issue\",\"status\":\"404\"}",
+      "verdict": "not-applicable",
+      "wp": "WP06"
+    },
+    "#355": {
+      "evidence_ref": "lane-f ea2faf6be: existing reference moved or re-cited in WP06's records; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Validate mode and per-file writes skip the guard, lifecycle and mission-template closure t",
+      "verdict": "not-applicable",
+      "wp": "WP06"
+    },
     "#357": {
       "evidence_ref": "Closed; cited for the stale 'Until #357' texts FR-017 retires",
       "fr": null,
@@ -84,6 +228,54 @@
       "verdict": "not-applicable",
       "wp": null
     },
+    "#360": {
+      "evidence_ref": "lane-f ea2faf6be: existing reference moved or re-cited in WP06's records; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "{\"message\":\"Session policy is temporarily unavailable; retry shortly.\",\"documentation_url\":\"https://docs.anthropic.com/en/docs/claude-code/github-actions\"}",
+      "verdict": "not-applicable",
+      "wp": "WP06"
+    },
+    "#361": {
+      "evidence_ref": "lane-f: cited as the routing rule for the S4 coordination drafts (pack content to Open Packs, core to Core); no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Epic: Core adopts the pack-ecosystem design (core follow-ups C2 to C11)",
+      "verdict": "not-applicable",
+      "wp": "WP06"
+    },
+    "#380": {
+      "evidence_ref": "lane-e 09b158615: existing reference moved or reflowed by WP05; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Refuse an agent-profile `enhances` merge that drops fields (effective profile resolution)",
+      "verdict": "not-applicable",
+      "wp": "WP05"
+    },
+    "#431": {
+      "evidence_ref": "lane-f ea2faf6be: existing reference moved or re-cited in WP06's records; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "org-charter.yaml: the earlier org-level preset-enforcement mechanism is validated but held",
+      "verdict": "not-applicable",
+      "wp": "WP06"
+    },
     "#439": {
       "evidence_ref": "Closed; cited in CHANGELOG history only",
       "fr": null,
@@ -96,6 +288,18 @@
       "verdict": "not-applicable",
       "wp": null
     },
+    "#447": {
+      "evidence_ref": "lane-f ea2faf6be: existing reference moved or re-cited in WP06's records; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "An overrides edge from a non-activatable kind onto a required artifact: the IC-13 write an",
+      "verdict": "not-applicable",
+      "wp": "WP06"
+    },
     "#554": {
       "evidence_ref": "lane-h 54a57c80d: historical reference in retained test or comment text",
       "fr": null,
@@ -107,6 +311,42 @@
       "title": "closed; cited in test/comment context only",
       "verdict": "not-applicable",
       "wp": "WP08"
+    },
+    "#583": {
+      "evidence_ref": "lane-e 09b158615: existing reference moved or reflowed by WP05; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Split PackIdentifier into the registered pack id and the descriptor identity",
+      "verdict": "not-applicable",
+      "wp": "WP05"
+    },
+    "#602": {
+      "evidence_ref": "lane-e 09b158615: existing reference moved or reflowed by WP05; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Serve tensions: in-force tension pairs with their reconcilers in the effective reads, and",
+      "verdict": "not-applicable",
+      "wp": "WP05"
+    },
+    "#6045": {
+      "evidence_ref": "lane-f ea2faf6be: existing reference moved or re-cited in WP06's records; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "{\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/issues/issues#get-an-issue\",\"status\":\"404\"}",
+      "verdict": "not-applicable",
+      "wp": "WP06"
     },
     "#608": {
       "evidence_ref": "Existing reference re-wrapped or moved by WP07; no work owed",
@@ -156,6 +396,18 @@
       "verdict": "not-applicable",
       "wp": null
     },
+    "#673": {
+      "evidence_ref": "lane-e 09b158615: existing reference moved or reflowed by WP05; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "pack-doctor `REFERENCES` does not judge an agent profile's references, though check-packs.",
+      "verdict": "not-applicable",
+      "wp": "WP05"
+    },
     "#704": {
       "evidence_ref": "Existing reference reworded or moved by WP02; no work owed",
       "fr": null,
@@ -168,6 +420,18 @@
       "verdict": "not-applicable",
       "wp": null
     },
+    "#713": {
+      "evidence_ref": "lane-e 09b158615: existing reference moved or reflowed by WP05; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "An agent specialisation of a profile pinned to a human takes the role, bypassing the tight",
+      "verdict": "not-applicable",
+      "wp": "WP05"
+    },
     "#717": {
       "evidence_ref": "Closed earlier by level; WP03 re-expresses its guarantee without level in ClosureView.versionsWithin (dependency winner, authored integrity)",
       "fr": null,
@@ -179,6 +443,18 @@
       "title": "A pack below the org can override a pinned human profile's performer",
       "verdict": "in-mission",
       "wp": "WP03"
+    },
+    "#722": {
+      "evidence_ref": "lane-f ea2faf6be: existing reference moved or re-cited in WP06's records; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "An activation write that proposes packs which do not compose answers 500, not 422",
+      "verdict": "not-applicable",
+      "wp": "WP06"
     },
     "#773": {
       "evidence_ref": "Delivered by #843 (S1); cited as context",
@@ -251,6 +527,18 @@
       "title": "Refusal order on a linked-out pack",
       "verdict": "not-applicable",
       "wp": null
+    },
+    "#87": {
+      "evidence_ref": "lane-f ea2faf6be: existing reference moved or re-cited in WP06's records; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Core: org pack precedence is inconsistent (first wins for non-built-in URNs, last wins for",
+      "verdict": "not-applicable",
+      "wp": "WP06"
     }
   },
   "schema_version": 1
