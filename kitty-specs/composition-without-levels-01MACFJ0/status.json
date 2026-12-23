@@ -1,7 +1,7 @@
 {
-  "event_count": 92,
-  "last_event_id": "01MAGGB4X1DBTJR39GRAQMF54J",
-  "materialized_at": "2026-12-23T03:50:26.977907+00:00",
+  "event_count": 93,
+  "last_event_id": "01MAGGBGNCGBD61Y120W2HQC9W",
+  "materialized_at": "2026-12-23T03:50:39.020939+00:00",
   "mission_number": "",
   "mission_slug": "composition-without-levels-01MACFJ0",
   "mission_type": "software-dev",
@@ -12,9 +12,9 @@
     "canceled": 0,
     "claimed": 0,
     "done": 0,
-    "for_review": 1,
+    "for_review": 0,
     "in_progress": 1,
-    "in_review": 0,
+    "in_review": 1,
     "planned": 0
   },
   "work_packages": {
@@ -201,9 +201,9 @@
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
       "implementer_of_record": "claude::architect-alphonso",
-      "lane": "for_review",
-      "last_event_id": "01MAGGB4X1DBTJR39GRAQMF54J",
-      "last_transition_at": "2026-12-23T03:50:26.977907+00:00",
+      "lane": "in_review",
+      "last_event_id": "01MAGGBGNCGBD61Y120W2HQC9W",
+      "last_transition_at": "2026-12-23T03:50:39.020939+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "WP06 records and docs: ADR-0095 (Proposed, awaits the Architect's acceptance), supersession notes by clause, rules/models/glossary/diagrams without levels, guides (override route, upgrade remedy, check-packs without :<level>), divergences (DIV-218/225 reworded, DIV-219/022/003 retired, DIV-024 re-pointed), changelog, example pack baseline in docs/scripts (each script run against a bootJar and passed), design DC-22/§8/§14.7 amendments, S4 drafts for Open Packs and Core, Wayfinder note. check_docs all, plantuml, cspell, markdownlint green.",
@@ -217,7 +217,7 @@
         "reviewer": "claude::reviewer-renata",
         "verdict": "approved"
       },
-      "role": "implementer",
+      "role": "reviewer",
       "shell_pid": 29219,
       "shell_pid_created_at": "1797981945.48",
       "subtasks": {
