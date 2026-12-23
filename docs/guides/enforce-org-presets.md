@@ -1,8 +1,8 @@
 ---
 title: Enforce presets on an organization's projects
-description: "How an org pack puts artifacts in force for every project with a governing preset and locks them with policy.yaml, and how to convert an org-charter.yaml."
+description: "How an organization's pack puts artifacts in force for every project with a governing preset and locks them with policy.yaml, and how to convert an org-charter.yaml."
 doc_status: draft
-updated: 2026-12-21T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -47,7 +47,7 @@ required says "always present", locked says "never changed" ([ADR-0063](/adr/006
 
 ## 1. Write the governing preset
 
-An org pack declares `pack_level: org` in `pack.yaml`. Add `presets/<id>.yaml`; its `id` is its file stem. Each
+An organization's pack is an ordinary pack. Add `presets/<id>.yaml`; its `id` is its file stem. Each
 `activated_<plural>` list holds items `{id}`; mark a required item with `must_have: true`. There is no `false`
 spelling, and a list holds at least one item.
 

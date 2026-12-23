@@ -2,7 +2,7 @@
 title: Check packs
 description: "Get the pack-doctor jar, check packs with no service, repair a pack's manifest, form and quoted numbers, read its report and exit codes, and know what only the service checks."
 doc_status: draft
-updated: 2026-11-28T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -73,28 +73,28 @@ usage and exits `0`.
 
 Give `validate` the packs in one of two forms:
 
-- **A config root:** `--config-root <dir>` checks every pack under `<dir>/packs/<name>/`, each at the level its
-  `pack.yaml` declares and under its directory's name, as the service reads it. A hidden entry (`.git`) is not a pack.
-- **Repeated `--pack`:** `--pack <dir>[:<level>][=<id>]` checks the pack in `<dir>`, at `<level>` (`built-in`, `org`
-  or `project`) when you give one, and under the pack id `<id>` when you give one. Repeat it to check a set of packs
-  together.
+- **A config root:** `--config-root <dir>` checks every pack under `<dir>/packs/<name>/`, each under its directory's
+  name, as the service reads it. A hidden entry (`.git`) is not a pack.
+- **Repeated `--pack`:** `--pack <dir>[=<id>]` checks the pack in `<dir>`, under the pack id `<id>` when you give one.
+  Repeat it to check a set of packs together. No pack takes a level: a pack's `pack_level`, if it declares one, is a
+  display label that no check reads ([ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/)).
 
 Add `--round-trip` to round-trip every pack through the charter's model as well: each file is read, written back from
 the model and compared by meaning ([ADR-0036](/adr/0036-round-trip-fidelity-is-equality-of-meaning/)). Add `--full`
 to run the reference and relation checks as well; see [Check what registration checks](#check-what-registration-checks).
 
 ```bash
-# A config root: packs/built-in, packs/org-base and packs/project under ./governance
+# A config root: packs/baseline, packs/org-base and packs/project under ./governance
 java -jar pack-doctor-<version>.jar validate --config-root governance --round-trip
 
 # The same, with the reference and relation checks, as an open-packs CI gate runs it
 java -jar pack-doctor-<version>.jar validate --config-root governance --round-trip --full
 
-# The same packs, given one by one with their levels
+# The same packs, given one by one
 java -jar pack-doctor-<version>.jar validate \
-  --pack governance/packs/built-in:built-in \
-  --pack governance/packs/org-base:org \
-  --pack governance/packs/project:project \
+  --pack governance/packs/baseline \
+  --pack governance/packs/org-base \
+  --pack governance/packs/project \
   --round-trip
 ```
 
@@ -108,19 +108,17 @@ then read, composed and round-tripped under that id, the report and its problems
 directory's name plays no part:
 
 ```bash
-java -jar pack-doctor-<version>.jar validate --pack build/staging:org=org-base --pack vendor/built-in
+java -jar pack-doctor-<version>.jar validate --pack build/staging=org-base --pack vendor/baseline
 ```
 
 How a `--pack` value is read:
 
-- The id is the text after the last `=`, when it is a pack id. The level is then the text after the last `:` of
-  what remains, when it is `built-in`, `org` or `project`. So `=<id>` comes last: `<dir>:org=org-base`.
-- A directory whose name holds `=` or `:` still works. When the value read without an id names a directory and the
+- The id is the text after the last `=`, when it is a pack id: `<dir>=org-base`. A `:` is part of the directory.
+- A directory whose name holds `=` still works. When the value read without an id names a directory and the
   value read with one does not, the value is that directory, under its own name. When both name a directory (both
-  `x=y` and `x` exist, or both `x:org` and `x`), the value is ambiguous and refused, naming both readings. Rename
-  one, or spell the reading you mean: `x/=y` is the directory `x` under the id `y`, and `x=y=<id>` is the directory
-  `x=y` under `<id>`; `x:org:<level>` is the directory `x:org`.
-- An empty directory part, as in `=<id>` or `:org`, is refused. It never checks the working directory.
+  `x=y` and `x` exist), the value is ambiguous and refused, naming both readings. Rename one, or spell the reading you
+  mean: `x/=y` is the directory `x` under the id `y`, and `x=y=<id>` is the directory `x=y` under `<id>`.
+- An empty directory part, as in `=<id>`, is refused. It never checks the working directory.
 - Text after the last `=` that is not a pack id, such as `dir=My_Id` or `dir=`, is refused unless the whole value
   names a directory. It is never read as part of a path that does not exist.
 - Two packs under one id, given or taken from the directory's name, are refused.
@@ -244,8 +242,9 @@ for an edge rule that needs the layer merge, or the closure walk of its own prof
 | `2` | The command line is wrong (no command, an unknown option, a missing directory, an `=<id>` that is not a pack id, two packs in one directory or under one id, a `--report` file inside a pack it checks, a pack to `remediate` that is or holds the working directory), a directory given on the command line cannot be listed, the output cannot be written, the report file cannot be written, a pack cannot be rewritten by `remediate`, or `pack-doctor` has a defect (`pack-doctor: internal error:`). The cause is on standard error. Nothing is on standard output, except that `remediate` keeps the outcome lines it printed for the packs before the failure, and that a report file whose last rename fails leaves the report on standard output. |
 
 What a pack holds is never a failure (`2`). A pack it cannot read, a malformed `pack.yaml` field (a `pack_version`
-that is not a version, a `depends_on` range or `requires_core` that is not a range, a `pack_level` the schema does not
-know) or a file it refuses is a problem (`1`), at the file that holds it. So are:
+that is not a version, a `depends_on` range or `requires_core` that is not a range, a `schema_version` other than
+`"2.0"`, a `pack_level` longer than 64 characters or on more than one line) or a file it refuses is a problem (`1`), at
+the file that holds it. So are:
 
 - a YAML file, or a Markdown file's front matter, of more than 1 048 576 code points, or one whose strings, a value
   shared through an alias counted each time it is used, add up to more than that (a number's digits count too), or that
@@ -265,11 +264,11 @@ An `internal error` is a defect of `pack-doctor` itself, whatever the packs hold
 
 ## Repair a pack
 
-`remediate` takes one or more pack directories, each written as a `--pack` value is (`<dir>[:<level>][=<id>]`), and
+`remediate` takes one or more pack directories, each written as a `--pack` value is (`<dir>[=<id>]`), and
 no option:
 
 ```bash
-java -jar pack-doctor-<version>.jar remediate packs/built-in:built-in packs/org-base:org
+java -jar pack-doctor-<version>.jar remediate packs/baseline packs/org-base
 ```
 
 For each pack, in the order given, it:
@@ -332,9 +331,9 @@ How it writes:
 Run it, then `validate`, to clear the problems it repairs:
 
 ```bash
-java -jar pack-doctor-<version>.jar validate --pack packs/org-base:org --pack packs/built-in:built-in
+java -jar pack-doctor-<version>.jar validate --pack packs/org-base --pack packs/baseline
 # exit 1: the report lists a manifest_stale violation at pack-manifest.yaml
-java -jar pack-doctor-<version>.jar remediate packs/built-in:built-in packs/org-base:org
+java -jar pack-doctor-<version>.jar remediate packs/baseline packs/org-base
 ```
 
 It prints one line per pack, `<dir>: rewritten`, `<dir>: unchanged` or `<dir>: refused` followed by the faults or the
@@ -369,10 +368,10 @@ The report goes to standard output, as one JSON object. Its schema is the contra
   could be read and its `pack.yaml` is well formed, `REFERENCES` with `--full` when `CLOSURE` found no composition
   problem, `RELATIONS` after it when at least one root's closure passed `REFERENCES`, and `ROUND_TRIP` with
   `--round-trip`.
-- **`packs`:** each pack checked, with its pack id as `name` (its `=<id>`, or its directory's name), its level and
+- **`packs`:** each pack checked, with its pack id as `name` (its `=<id>`, or its directory's name) and
   its path as you gave it. Every problem, warning and `skipped` reason names a pack by that id.
 - **`skipped`:** present only when a check was asked for and could not run. That is `CLOSURE`, and with `--full`
-  `REFERENCES` and `RELATIONS`, when a pack could not be read, its `pack.yaml` is malformed, or its level is unknown;
+  `REFERENCES` and `RELATIONS`, when a pack could not be read or its `pack.yaml` is malformed;
   its `reason` names the pack. `REFERENCES` and `RELATIONS` left out because `CLOSURE` found a composition problem are
   not listed here, nor is `RELATIONS` left out because no root's closure passed `REFERENCES`. The pack's own fault is
   its one problem, under `PACK`. One such pack skips `CLOSURE` for the whole set, on purpose: judging the others
@@ -446,8 +445,8 @@ a mission type that names it as a step's prompt or guidelines is not refused bes
 `pack-doctor` reaches no service state, and even with `--full` it does not yet run every closure check. These stay in
 the service (ADR-0075, decision 6; ADR-0083), so a pack that passes here can still be refused when you register it:
 
-- the edge rules that judge the layer merge: an override the level of the overridden artifact forbids, a `self_override`
-  that only the layer merge creates (a re-pointed override; the declared one is `RELATIONS` rule 1), an enhancement of a
+- the edge rules that judge the merge: a replacement the integrity level of the replaced artifact forbids, a `self_override`
+  that only the merge creates (a re-pointed override; the declared one is `RELATIONS` rule 1), an enhancement of a
   step whose mission type only the merge locks (a lock the closure declares is `RELATIONS` rule 3), and another pack's step link that names no step of the mission type in force;
 - the closure walk of a pack's own profiles: the fallback profile it declares
   ([ADR-0068](/adr/0068-a-pack-declares-its-fallback-profile/)), its role pins and its profile enhancements;

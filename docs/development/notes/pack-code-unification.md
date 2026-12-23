@@ -2,7 +2,7 @@
 title: "Note: one code per pack fault (the R2 table)"
 description: "The R2 code table of #554: for each pack fault, what validate mode and the registration answer today, and the one code and wording kept."
 doc_status: draft
-updated: 2026-11-26T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 type: Guide
 kind: Reference
 related:
@@ -156,7 +156,7 @@ WP04, WP05 and WP08 see it.
      explicit kind (`EXCLUDED` or `UNMODELLED`), a retired file is no longer also listed as not held, and
      `HeldSetAgreementTest` pins validate mode's not-held files to the store's until WP05's one census. Validate mode
      warns for every not-held file, an excluded one too, since holding is what counts and not the reason (WP11 review,
-     orchestrator decision): `example-packs/built-in` and `example-packs/org-base` gain their one warning. The C4 and
+     orchestrator decision): `example-packs/built-in` (now `example-packs/baseline`) and `example-packs/org-base` gain their one warning. The C4 and
      C16 plants (`c4-shard-urn-prefix-differs-from-kind`, `c16-shard-edge-provenance`) moved their shard to the pack
      root so that those rules keep a plant, so ten of the twelve stay open-case-6 subjects. DIV-021 is retired, and
      DIV-027 records that core refuses a nested shard the service does not hold.

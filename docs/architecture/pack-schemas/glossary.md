@@ -2,7 +2,7 @@
 title: "Pack schema: Glossary context"
 description: "The glossary schema: a glossary context and its terms, their addresses, how a context is overridden and served, and how it maps to a Contextive file, for pack authors."
 doc_status: draft
-updated: 2026-11-14T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 type: Architecture
 kind: Schematic
 schematic_path: schemas/glossary.schema.json
@@ -76,10 +76,11 @@ an unqualified reference, and an entry that no held context resolves is a broken
 
 ## Under an activation
 
-- **Whole-context override.** A context overrides across levels whole, as every artifact does: project over org over
-  built-in ([ADR-0076](/adr/0076-the-activation-vocabulary-reads-and-projections/) decision 1). Terms are not merged
-  across copies, so a project that adds one term to a built-in context copies the whole context. Two copies at one
-  level are refused `pack_sibling_conflict` unless settled.
+- **Whole-context replacement.** A context is replaced whole, as every artifact is: the holder that builds on every
+  other holder wins, by an explicit replacement entry ([ADR-0076](/adr/0076-the-activation-vocabulary-reads-and-projections/)
+  decision 1; ADR-0095). Terms are not merged across copies, so a pack that adds one term to a context of a pack it
+  builds on copies the whole context. Two copies of packs that do not build on each other are refused
+  `pack_sibling_conflict` unless settled.
 - **A term has no state of its own.** It is in force when the winning copy of its context is in force and holds it
   (ADR-0076 decision 2). An override is reported by the effective reads, as for every kind; there is no
   glossary-specific load warning.

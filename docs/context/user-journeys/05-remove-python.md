@@ -1,5 +1,5 @@
 ---
-title: "Journey 05: Remove the Python artifacts from our org pack"
+title: "Journey 05: Remove the Python artifacts from our organization's pack"
 description: How a governance lead at an org with no Python removes each Python artifact from built-in through a derived pack, and why removing a locked one is refused.
 doc_status: active
 updated: 2026-11-12T00:00:00Z
@@ -13,20 +13,20 @@ related:
   - adr/0005-service-registers-and-distributes-packs
 audience:
   - profile: governance-lead
-    guidance_text: Read this for how your org pack removes built-in artifacts one at a time, and what it cannot remove.
+    guidance_text: Read this for how your organization's pack removes artifacts of the packs it builds on one at a time, and what it cannot remove.
 ---
 
-# Journey 05: Remove the Python artifacts from our org pack
+# Journey 05: Remove the Python artifacts from our organization's pack
 
 ## Persona and goal
 
 A governance lead at "We Hate Snakes LLC". The company writes no Python, and it does not want any
 of its projects offered Python guidance. The lead wants the Python-related built-in artifacts gone
-for every project that uses the company's org pack, not switched off one project at a time.
+for every project that uses the company's pack, not switched off one project at a time.
 
 ## Concepts used
 
-- [Packs and derivation](/context/conceptual-model/#packs-and-derivation): the org pack is a derived pack built on
+- [Packs and derivation](/context/conceptual-model/#packs-and-derivation): the organization's pack is a derived pack built on
   built-in.
 - [Removal is not deactivation](/context/conceptual-model/#removal-is-not-deactivation): removal is pack-wide;
   deactivation is one project's choice.
@@ -40,16 +40,16 @@ for every project that uses the company's org pack, not switched off one project
 
 1. The lead lists the built-in artifacts that are about Python, by name. There is no filter such as
    "everything Python": each artifact is named one at a time.
-2. For each one, the lead adds a removal entry to the org pack's configuration (the pack-root
+2. For each one, the lead adds a removal entry to the organization's pack's configuration (the pack-root
    policy file).
-3. The lead registers the new version of the org pack with the charter service.
+3. The lead registers the new version of the organization's pack with the charter service.
 4. The service checks every removal against the integrity of the artifact it names:
    - an **open** or **extendable** artifact is removed from the offering;
    - a **locked** artifact is refused with `governance_policy_violation`, and the registration
      says which entry was refused.
 5. The lead drops the refused entry (or keeps the artifact and leaves it off individual plates by
    deactivation, which is a project's choice, not the org's).
-6. Projects that use the org pack no longer see the removed artifacts in their offering. A project
+6. Projects that use the organization's pack no longer see the removed artifacts in their offering. A project
    whose active charter named one of them gets it reported as skipped, never dropped silently.
 
 ## Diagram
@@ -57,11 +57,11 @@ for every project that uses the company's org pack, not switched off one project
 ```mermaid
 sequenceDiagram
     actor Lead as Governance lead
-    participant Store as Org pack store
+    participant Store as Pack store
     participant CLI as Core CLI
     participant Svc as Charter service
     Lead->>Store: Add one removal entry per Python artifact
-    Lead->>CLI: Register the new org pack version
+    Lead->>CLI: Register the new pack version
     CLI->>Svc: Register pack (by source)
     Svc->>Svc: Check each removal against the artifact's integrity
     alt Artifact is open or extendable
@@ -84,7 +84,7 @@ sequenceDiagram
 
 ## Today
 
-- Core has no removal. An org pack can add artifacts, override or enhance built-in ones
+- Core has no removal. In core an org pack can add artifacts, override or enhance built-in ones
   (`enhances` / `overrides` relations in `src/charter/offering/drg/models.py`) and declare
   `required_<plural>` lists (`src/charter/activation/org_charter.py`; the service retired that file, #431), but it cannot take a
   built-in artifact out of the offering.

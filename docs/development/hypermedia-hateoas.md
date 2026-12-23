@@ -3,7 +3,7 @@ okf_version: "0.2"
 title: Hypermedia (HATEOAS)
 description: How charter API responses link to what a client can do next, through one closed Links component and documented relation names.
 doc_status: draft
-updated: 2026-12-15T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 type: Guide
 kind: Reference
 related:
@@ -79,7 +79,6 @@ and [HATEOAS](https://restfulapi.net/hateoas/):
   ```json
   {
     "packId": "qa",
-    "level": "org",
     "name": "QA house rules",
     "version": "1.2.0",
     "_links": {
@@ -94,7 +93,6 @@ and [HATEOAS](https://restfulapi.net/hateoas/):
   {
     "packId": "01M4P01D5TWB5FKZGNNQG3943R",
     "name": "spec-kitty-internal",
-    "level": "org",
     "_links": {
       "self": { "href": "/api/v1/packs/01M4P01D5TWB5FKZGNNQG3943R" },
       "collection": { "href": "/api/v1/packs" },

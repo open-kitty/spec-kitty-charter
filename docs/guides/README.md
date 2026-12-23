@@ -3,7 +3,7 @@ okf_version: "0.2"
 title: Guides
 description: Task-oriented how-tos for contributors to the charter service and, later, for its consumers.
 doc_status: draft
-updated: 2026-12-20T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 type: Guide
 kind: Hub
 audience:
@@ -31,8 +31,9 @@ audience:
   container per configuration root.
 - [Author a procedure](/guides/author-a-procedure/) — the checklist for a procedure: what the closed
   schema refuses, and the three refusals of ADR-0052 that review applies.
-- [Compose packs](/guides/compose-packs/) — declaring `depends_on`, qualifying references across packs, settling
-  a sibling conflict, and the table of the eleven composition refusals.
+- [Compose packs](/guides/compose-packs/) — declaring `depends_on`, qualifying references across packs, replacing
+  an artifact of a pack you build on, settling a contest, upgrading a stored pack to `schema_version: "2.0"`, and the
+  table of the ten composition refusals.
 - [Enforce presets on an organization's projects](/guides/enforce-org-presets/) — a governing preset with must-have
   items and `policy.yaml` levels, and how to convert a pack that still ships `org-charter.yaml`.
 - [Check packs](/guides/check-packs/) — download and verify the `pack-doctor` jar, check a set of packs on your machine

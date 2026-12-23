@@ -22,7 +22,7 @@ contexts:
         meta:
           status: "canonical"
       - name: "Activation preset"
-        definition: "A named selection that a Charter Pack ships (`presets/<id>.yaml`, its `id` equal to the file stem) and a project applies to its active charter. A preset has two jobs: as a governor it states what must be on the plate (its must-have items are the requirement), and as a convenience it offers an author's sane defaults to a project that does not want to customize. For the convenience job, applying a preset is a one-time write to the active charter; a governing preset keeps holding. Its activation lists hold preset items, and a preset with at least one must-have item is a governing preset (ADR-0031, ADR-0042). The built-in pack ships `default` and `minimal`."
+        definition: "A named selection that a Charter Pack ships (`presets/<id>.yaml`, its `id` equal to the file stem) and a project applies to its active charter. A preset has two jobs: as a governor it states what must be on the plate (its must-have items are the requirement), and as a convenience it offers an author's sane defaults to a project that does not want to customize. For the convenience job, applying a preset is a one-time write to the active charter; a governing preset keeps holding. Its activation lists hold preset items, and a preset with at least one must-have item is a governing preset (ADR-0031, ADR-0042). Open Packs' `built-in` pack ships `default` and `minimal`."
         meta:
           status: "canonical"
       - name: "Activation Registry"
@@ -38,7 +38,7 @@ contexts:
       - name: "Cat-7 Grandfathered Orphan"
         definition: "A dead-module or dead-symbol violation that has been explicitly classified as category 7 (\"deferred — grandfathered\") in the remediation tracking spreadsheet. Cat-7 items are excluded from the active failure count tracked by the ratchet baseline but must not be added to the allowlist via side-effect imports (the C2 anti-pattern). Each cat-7 record must carry a deferral reason and a target WP for cleanup."
       - name: "Catalog Miss"
-        definition: "A charter artifact ID referenced by a charter selection (e.g. `selected_directives: [foo]`) that does not resolve to any known artifact in the shipped pack, any configured org pack, or the project-layer charter tree. Catalog misses are reported as errors by `spec-kitty doctor charter-packs` and by the `test_no_dead_symbols.py` gate when the referencing code reaches into the charter catalog."
+        definition: "A charter artifact ID referenced by a charter selection (e.g. `selected_directives: [foo]`) that does not resolve to any known artifact in a pack core reads for the project or in its charter tree. Catalog misses are reported as errors by `spec-kitty doctor charter-packs` and by the `test_no_dead_symbols.py` gate when the referencing code reaches into the charter catalog."
       - name: "charter"
         definition: "The governance document synthesizing a project's purpose, constraints, team norms, and the body of project-specific governance artifacts (directives, tactics, and styleguides) into a durable reference artifact, produced by the charter interview workflow. This is the canonical governing term (glossary authority 1/2/3: `.kittify/glossaries/spec_kitty_core.yaml`, the built-in pack's glossary, this entry)."
       - name: "Charter Bundle"
@@ -46,11 +46,11 @@ contexts:
       - name: "Charter Facade"
         definition: "A `src/charter/<facade>.py` module that re-exports (or thinly wraps) a charter surface so runtime callers can consume it as `from charter.<facade> import X` instead of `from charter.offering.<x> import X`. Examples: `charter.profiles`, `charter.mission_steps`, `charter.drg`, `charter.primitives`, `charter.resolution`, `charter.versioning`. The set of facades is the runtime → charter → offering boundary's public surface."
       - name: "Charter offering"
-        definition: "Everything a project could adopt: the buffet. It is made of Charter Packs, mostly a foundation to build on rather than a set of rules, where a derived pack builds on a broader one (org on built-in) and customizes it. The offer side of the charter; the choice side is the Active charter. The service may hold several versions of a pack side by side (intended, ADR-0085 decision 2; the service as built holds one)."
+        definition: "Everything a project could adopt: the buffet. It is made of Charter Packs, mostly a foundation to build on rather than a set of rules, where a derived pack builds on a broader one (an organization's pack on a foundation pack) and customizes it. The offer side of the charter; the choice side is the Active charter. The service may hold several versions of a pack side by side (intended, ADR-0085 decision 2; the service as built holds one)."
         meta:
           status: "canonical"
       - name: "Charter Pack"
-        definition: "A distributable bundle of charter components (artifacts and their CRG edges) together with optional activation presets shipped as `presets/<name>.yaml`. An org pack may also enforce activations through a governing preset, whose must-have items are the required floor of its projects, and lock artifacts through `policy.yaml`; `org-charter.yaml` and its `required_<kind>` lists are retired in the service (#431). A pack has two identities. Its configured pack id is the `charter_pack_id` it is configured under (`built-in`, an org pack's configured name, or `project`); org packs are configured under `charter_packs.org.packs` in `.kittify/config.yaml`. Its descriptor declares a pack id (a ULID) and a pack name (an identifier that qualifies cross-pack references). Pack ids and pack names are unique without exception. Every pack now declares its level in `pack.yaml` via the `pack_level` field — one of `built-in`, `org` or `project` (ADR 2026-10-11-2). The level names have one authority, `kernel.pack_tiers`; the tier token and the provenance/layer value now share a single spelling, `built-in` (the former no-hyphen `builtin` provenance spelling is folded away). Loading refuses a pack whose declared level disagrees with where it is configured (`PACK_LEVEL_MISMATCH`), and a `pack.yaml` missing the field (`PACK_LEVEL_MISSING`); for one release an org pack without a `pack.yaml` loads with a deprecation warning before that refusal takes effect. Validated with `spec-kitty charter pack validate`, listed with `spec-kitty charter pack list`. ADR-0048 composes packs through `depends_on`, and this part is built: the resolver orders the compose and the reads refuse a broken one. Still decided and not yet built: the named-packs split that makes `built-in` a distribution pack over the foundation, specialist, topical and stack packs."
+        definition: "A distributable bundle of charter components (artifacts and their CRG edges) together with optional activation presets shipped as `presets/<name>.yaml`. Any pack may enforce activations through a governing preset, whose must-have items are the required floor of the closures that hold it, and lock artifacts through `policy.yaml`; `org-charter.yaml` and its `required_<kind>` lists are retired in the service (#431). A pack is a pack (ADR-0095): no pack has a level that decides composition, precedence, placement, registration, access or integrity. A pack has two identities. Its configured pack id is the identifier it is configured under, its directory's name. Its descriptor declares a pack id (a ULID) and a pack name (an identifier that qualifies cross-pack references). Pack ids and pack names are unique without exception. Its `pack.yaml` declares `schema_version: \"2.0\"` and may declare `pack_level`, a free-text display label that nothing reads. ADR-0048 composes packs through `depends_on`: the resolver orders the compose and the reads refuse a broken one."
       - name: "Charter-Mediated Selection"
         definition: "Architectural pattern in which the project / org charter is the sole authority that decides which charter artifacts apply to a given mission run. The offering is the knowledge store; charter is the selector; runtime asks charter for the activated set rather than reaching into the offering directly. Enforced via the runtime → charter → offering boundary. This framing is correct at the architectural level; the MECHANISM by which the charter's activation decision is actually resolved today is activated_&lt;kind&gt; — not `selected_<kind>` alone. `selected_<kind>` is the authoring record of what an interview/pack once selected; `activated_<kind>` is what `PackContext.from_config` resolves via the INV-2 two-file pointer chase."
       - name: "CharterScope"
@@ -64,7 +64,7 @@ contexts:
         meta:
           status: "canonical"
       - name: "Compose"
-        definition: "The closure rooted at one level's configured packs, including dependencies at levels nearer built-in. Today every configured pack is a root; roots from the activation set come with #360. It is ordered dependencies first, each level contiguous in merge order. A pack id and a pack name are each unique across it without exception, and an artifact id is unique within a level except where an `overrides` edge settles it (ADR-0048 decisions 8 and 10, ADR-0053 decision 6)."
+        definition: "The closure of `depends_on` and `parent_pack` rooted at a set of configured packs, with all their dependencies. Every configured pack is a root of the offering's compose; an activation's roots are its `packs` (#360). It is ordered dependencies first, ties by configured id; no level orders it. A pack id and a pack name are each unique across it without exception, and an artifact id is unique unless explicitly replaced: the holder that builds on every other holder wins by a replacement entry, and unordered holders are a contest refused unless settled (ADR-0048 decisions 8 and 10, ADR-0053 decision 6, as ADR-0095 supersedes them)."
         meta:
           status: "canonical"
       - name: "Composed read"
@@ -72,7 +72,7 @@ contexts:
         meta:
           status: "canonical"
       - name: "Dependency Edge"
-        definition: "One `depends_on` entry a pack declares: the depended-on pack's `pack_id` and a PEP 440 version range the held version must satisfy. The item is closed, and a pack that declares one must also declare `pack_level` (ADR-0048 decision 1, ADR-0053 decision 4)."
+        definition: "One `depends_on` entry a pack declares: the depended-on pack's `pack_id` and a PEP 440 version range the held version must satisfy. The item is closed (ADR-0048 decision 1). Packs compose by these entries: precedence follows what a pack builds on, and nothing else is required beside them, `pack_level` included (ADR-0095)."
         meta:
           status: "canonical"
       - name: "Activated pack"
@@ -84,11 +84,11 @@ contexts:
         meta:
           status: "canonical"
       - name: "Configured pack"
-        definition: "A pack named in the configuration, built-in, an org pack under `charter_packs.org.packs`, or the project layer. Every configured pack is a root of the compose today. Compare Available pack and Activated pack."
+        definition: "A pack the service is configured with: a directory under its configuration root's `packs/`. Every configured pack is a root of the offering's compose. Compare Available pack and Activated pack."
         meta:
           status: "canonical"
       - name: "Configured pack id"
-        definition: "The identifier a pack is configured under: `built-in`, an org pack's configured name, or `project` (the `charter_pack_id`). It is `OfferingPack.packId` on the wire and the `packId` path parameter. It is a kebab slug of at most 63 characters (ADR-0075 decision 2): the service holds it as `PackIdentifier`, and refuses a stored pack directory whose name is not one with `pack_id_invalid` (#583). Not the descriptor's pack id, which is a ULID and is `OfferingPack.descriptorPackId`."
+        definition: "The identifier a pack is configured under: its directory's name in the configuration root. It is `OfferingPack.packId` on the wire and the `packId` path parameter. It is a kebab slug of at most 63 characters (ADR-0075 decision 2): the service holds it as `PackIdentifier`, and refuses a stored pack directory whose name is not one with `pack_id_invalid` (#583). Not the descriptor's pack id, which is a ULID and is `OfferingPack.descriptorPackId`."
         meta:
           status: "canonical"
       - name: "Context-Scoped Selection"
@@ -104,15 +104,15 @@ contexts:
         meta:
           status: "deprecated"
       - name: "Derived pack"
-        definition: "A Charter Pack that builds on a broader one (an org pack on built-in) and customizes it for its context. It may add artifacts, change existing ones within their integrity level, suggest a selection through presets, remove artifacts, lock or remove roles, pin the profile for a role and declare a fallback profile."
+        definition: "A Charter Pack that builds on a broader one (an organization's pack on a foundation pack) and customizes it for its context. It may add artifacts, replace existing ones by an explicit replacement entry within their integrity level, suggest a selection through presets, remove artifacts, lock or remove roles, pin the profile for a role and declare a fallback profile."
         meta:
           status: "canonical"
       - name: "Directive"
         definition: "A constraint-oriented governance rule that applies across flows or phases. Directives encode required or advisory expectations and can reference lower-level tactics for execution."
       - name: "Distribution pack"
-        definition: "A pack that holds no artifacts of its own and aggregates the packs it depends on. `built-in` becomes one, over a slimmed foundation pack (ADR-0048). It is derived, never declared: for a sibling contest, the pack that depends on every contestant by `depends_on` or `parent_pack`, is not one of them, and that no pack of the contest's level depends on. Only its overrides edge settles the contest (#358)."
+        definition: "Retired by ADR-0095; see Settlement entry. It was a pack that holds no artifacts of its own and aggregates the packs it depends on, and, for a sibling contest at one level, the derived pack whose `overrides` entry alone could settle it. No pack is derived as a settler any more: a settlement counts when its pack builds on every contestant and holds no copy. Open Packs' aggregator, `built-in`, is an ordinary pack."
         meta:
-          status: "canonical"
+          status: "deprecated"
       - name: "Charter Domain"
         definition: "The domain model that structures reusable governance knowledge in Spec Kitty. It organizes behavior and constraints into composable artifacts (paradigms, directives, tactics, templates, styleguides, and toolguides)."
       - name: "Event registry"
@@ -122,7 +122,7 @@ contexts:
       - name: "Example Mapping Workshop (Procedure)"
         definition: "Procedure `example-mapping-workshop`. Turns a behavior request into concrete rules, canonical examples, and open questions that stakeholders and implementers share as the current source of truth for the behavior."
       - name: "Foundation pack"
-        definition: "The slimmed base pack the other packs build on: the cross-cutting directives, paradigms, glossary, base templates and assets, the shipped mission types, and the base agent profiles. `built-in` aggregates it (ADR-0048). The foundation packs, `built-in` and the packs it depends on, are ordinary packs that Open Packs publishes and recommends for initial provisioning; they are registered, written and read as any pack (ADR-0094)."
+        definition: "The slimmed base pack the other packs build on: the cross-cutting directives, paradigms, glossary, base templates and assets, the shipped mission types, and the base agent profiles. Open Packs' aggregator, today named `built-in`, depends on it (ADR-0048). The foundation packs, the aggregator and the packs it depends on, are ordinary packs that Open Packs publishes and recommends for initial provisioning; they are registered, written and read as any pack (ADR-0094) and compose as any pack (ADR-0095)."
         meta:
           status: "canonical"
       - name: "Gate"
@@ -138,9 +138,9 @@ contexts:
         meta:
           status: "canonical"
       - name: "Glossary Vocabulary — `vocabulary` (CRG Relation)"
-        definition: "A directional Three-layer CRG relation from a node to the vocabulary it relies on: a glossary context (`glossary_context:<id>`) or one of its terms (`term:<context-id>/<term-id>`), per ADR-0049 decision 4. A graph document authors it like any other edge; a glossary context also derives one to each term its terms' `see_also` entries name, bare for a term of the same pack or `<pack>::` qualified for a term another pack holds. A `term:` URN is a valid target but is never declared as a node. An effective profile's governance entry follows one hop of it from the profile and from everything the earlier steps list. Glossary scopes are retired (ADR-0049 decision 11), and `glossary_pack` is no target. In core, the relation is described by `RELATION_DESCRIPTIONS[Relation.VOCABULARY]` in `src/charter/offering/drg/models.py`."
+        definition: "A directional CRG relation from a node to the vocabulary it relies on: a glossary context (`glossary_context:<id>`) or one of its terms (`term:<context-id>/<term-id>`), per ADR-0049 decision 4. A graph document authors it like any other edge; a glossary context also derives one to each term its terms' `see_also` entries name, bare for a term of the same pack or `<pack>::` qualified for a term another pack holds. A `term:` URN is a valid target but is never declared as a node. An effective profile's governance entry follows one hop of it from the profile and from everything the earlier steps list. Glossary scopes are retired (ADR-0049 decision 11), and `glossary_pack` is no target. In core, the relation is described by `RELATION_DESCRIPTIONS[Relation.VOCABULARY]` in `src/charter/offering/drg/models.py`."
       - name: "Governance Scope — `scope` (CRG Relation)"
-        definition: "A directional Three-layer CRG relation from a mission-step action node to the directives and tactics that govern performing that action. It is the entry point of governance-context resolution: the resolver first walks `scope` edges from the action node, then expands through Hard Dependency and Soft Recommendation edges from what it found. It is one of the most heavily emitted relations tied to action nodes in the built-in graph. Distinct from Workflow Application — see that entry for the contrast. Canonical source: `RELATION_DESCRIPTIONS[Relation.SCOPE]` in `src/charter/offering/drg/models.py`."
+        definition: "A directional CRG relation from a mission-step action node to the directives and tactics that govern performing that action. It is the entry point of governance-context resolution: the resolver first walks `scope` edges from the action node, then expands through Hard Dependency and Soft Recommendation edges from what it found. It is one of the most heavily emitted relations tied to action nodes in the built-in graph. Distinct from Workflow Application — see that entry for the contrast. Canonical source: `RELATION_DESCRIPTIONS[Relation.SCOPE]` in `src/charter/offering/drg/models.py`."
       - name: "Guard"
         definition: "An enforced check that must pass before a mission-type or lifecycle transition is taken. A guard is an artifact (`guards/<id>.guard.yaml`) `implemented_by` an executable asset or a closed built-in, run by the client to the guard/1 interface (context on stdin; exit 0 pass, 1 fail, 2 could not evaluate) and failing closed. A transition names it as `guard: [{ref, config?, blocking?}]`. The charter declares it and the client runs it (ADR-0050, ADR-0054). A `builtin:` guard runs in the client's own process and returns the same verdict shape; only an asset-backed guard speaks guard/1 (ADR-0054 decision 6)."
         meta:
@@ -148,7 +148,7 @@ contexts:
       - name: "Guideline"
         definition: "A high-level charter rule expressing non-negotiable or strongly preferred governance behavior. Guidelines sit at the highest precedence and bound what project-level charter may customize."
       - name: "Hard Dependency — `requires` (CRG Relation)"
-        definition: "A directional Three-layer CRG relation marking a mandatory prerequisite: the source artifact cannot be meaningfully resolved without the target also being present and considered. Governance-context resolution for a mission-step action walks `requires` edges transitively (no hop limit) once it has collected the action's scoped artifacts, and the charter activation cascade follows the same edge to pull in artifacts that must also be active. It is the most heavily used relation in the built-in graph. Canonical source: `RELATION_DESCRIPTIONS[Relation.REQUIRES]` in `src/charter/offering/drg/models.py`."
+        definition: "A directional CRG relation marking a mandatory prerequisite: the source artifact cannot be meaningfully resolved without the target also being present and considered. Governance-context resolution for a mission-step action walks `requires` edges transitively (no hop limit) once it has collected the action's scoped artifacts, and the charter activation cascade follows the same edge to pull in artifacts that must also be active. It is the most heavily used relation in the built-in graph. Canonical source: `RELATION_DESCRIPTIONS[Relation.REQUIRES]` in `src/charter/offering/drg/models.py`."
       - name: "Holding pack"
         definition: "The pack of the compose that holds the artifact a reference names: the referring pack itself for a bare reference it can resolve there, the pack the qualifier names for a qualified one. It is answered as `HoldingPack` (`packId`, `descriptorPackId`, `name`) on a resolved reference and is absent when no pack holds the target."
         meta:
@@ -164,7 +164,7 @@ contexts:
         meta:
           status: "canonical"
       - name: "Lineage — `specializes_from` (CRG Relation)"
-        definition: "A directional, static Three-layer CRG relation: a profile or artifact derives from a parent, narrowing or extending it. In the built-in graph this appears only between `agent_profile` nodes (e.g. a language-specialist implementer profile specializing from the generic implementer profile), and is resolved through `AgentProfileRepository.resolve_profile` graph traversal at composition time. Deliberately distinct from Delegation so inheritance never leaks into runtime handoff traversal. Canonical source: `RELATION_DESCRIPTIONS[Relation.SPECIALIZES_FROM]` in `src/charter/offering/drg/models.py`."
+        definition: "A directional, static CRG relation: a profile or artifact derives from a parent, narrowing or extending it. In the built-in graph this appears only between `agent_profile` nodes (e.g. a language-specialist implementer profile specializing from the generic implementer profile), and is resolved through `AgentProfileRepository.resolve_profile` graph traversal at composition time. Deliberately distinct from Delegation so inheritance never leaks into runtime handoff traversal. Canonical source: `RELATION_DESCRIPTIONS[Relation.SPECIALIZES_FROM]` in `src/charter/offering/drg/models.py`."
       - name: "Living Documentation Sync (Directive)"
         definition: "Directive DIRECTIVE_037. Requires behavior-describing artifacts to evolve together: when observable behavior changes, the canonical examples, acceptance checks, narrative specs, user docs, glossary entries, code-level docs, and architecture records are updated in the same change."
       - name: "Mission step"
@@ -184,11 +184,13 @@ contexts:
         meta:
           status: "canonical"
       - name: "Organization Tier"
-        definition: "The middle layer of the three-layer CRG model, contributed by one or more org Charter Packs configured under `charter_packs.org.packs` in `.kittify/config.yaml`. Each pack ships an optional `drg/fragment.yaml` (CRG extension nodes and edges), and may require artifacts of its projects through a governing preset's must-have items and lock them through `policy.yaml`. In core, an org pack also ships an `org-charter.yaml` (governance policies and required artifact selections), propagated to consumer projects via `apply_org_charter_to_interview`; the service retired that file (#431)."
+        definition: "Retired by ADR-0095; see Charter Pack and Derived pack. No pack occupies a tier: an organization's pack is an ordinary pack that builds on the packs it depends on, and precedence follows those dependencies. Core keeps its tiers until it retires them. Former definition, kept for history: The middle layer of the three-layer CRG model, contributed by one or more org Charter Packs configured under `charter_packs.org.packs` in `.kittify/config.yaml`. Each pack ships an optional `drg/fragment.yaml` (CRG extension nodes and edges), and may require artifacts of its projects through a governing preset's must-have items and lock them through `policy.yaml`. In core, an org pack also ships an `org-charter.yaml` (governance policies and required artifact selections), propagated to consumer projects via `apply_org_charter_to_interview`; the service retired that file (#431)."
+        meta:
+          status: "deprecated"
       - name: "Overlay Enhancement — `enhances` (CRG Relation)"
-        definition: "A directional org-pack overlay relation: a pack artifact field-merges additional content into a built-in artifact, preserving the built-in's existing action sequence and step I/O rather than discarding them. No built-in artifact emits this edge — by design, `enhances` only ever originates from an org- or project-tier pack fragment layered on top of a shipped artifact, never between two built-in nodes. Distinct from Overlay Override, which replaces rather than merges. Canonical source: `RELATION_DESCRIPTIONS[Relation.ENHANCES]` in `src/charter/offering/drg/models.py`."
+        definition: "A directional overlay relation: a pack artifact field-merges additional content into an artifact of a pack it builds on, preserving the target's existing action sequence and step I/O rather than discarding them. Distinct from Overlay Override, which replaces rather than merges. Canonical source in core: `RELATION_DESCRIPTIONS[Relation.ENHANCES]` in `src/charter/offering/drg/models.py`."
       - name: "Overlay Override — `overrides` (CRG Relation)"
-        definition: "A directional org-pack overlay relation: a pack artifact declares a full replacement of a built-in artifact's content rather than a field-merge. Like Overlay Enhancement, no built-in artifact emits this edge by design — it only ever originates from an org- or project-tier overlay. Silently dropping steps or stripping step input/output when applying an `overrides` edge is rejected rather than tolerated. Canonical source: `RELATION_DESCRIPTIONS[Relation.OVERRIDES]` in `src/charter/offering/drg/models.py`."
+        definition: "A directional overlay relation: a pack artifact declares a full replacement of an artifact of a pack it builds on, rather than a field-merge; only an `open` target may be replaced (C21). Two packs that do not build on each other and both override one target contest it (ADR-0095). Silently dropping steps or stripping step input/output when applying an `overrides` edge is rejected rather than tolerated. Not a descriptor's `overrides` entry (Overrides edge). Canonical source in core: `RELATION_DESCRIPTIONS[Relation.OVERRIDES]` in `src/charter/offering/drg/models.py`."
       - name: "Pack-scoped read"
         definition: "A read that judges only the pack and the artifact its path names, such as `GET /packs/{packId}/artifacts/{kind}/{artifactId}`. It does not resolve the compose, so it still answers while the compose is broken or while another file of the pack is unreadable. Compare Composed read."
         meta:
@@ -210,7 +212,7 @@ contexts:
         meta:
           status: "canonical"
       - name: "Held step"
-        definition: "A step `action:M/s` that a pack of the closure holds: some pack defines `mission_type:M` and declares the action, and a layer override of the step counts. One predicate decides which steps the write cascade follows, which ids `action_not_found` refuses and where the effective action context starts (rules W20 and E16, DIV-243). A step is a node of the effective graph, never an artifact in force."
+        definition: "A step `action:M/s` that a pack of the closure holds: some pack defines `mission_type:M` and declares the action, and a replacement of the step counts. One predicate decides which steps the write cascade follows, which ids `action_not_found` refuses and where the effective action context starts (rules W20 and E16, DIV-243). A step is a node of the effective graph, never an artifact in force."
         meta:
           status: "canonical"
       - name: "NodeReference"
@@ -218,7 +220,7 @@ contexts:
         meta:
           status: "canonical"
       - name: "Layer override"
-        definition: "The record that one version of an artifact, from a pack at a higher level (built-in, org, project), won over another version of the same artifact from a lower one, so the merged closure reads the winner whole. The effective graph lists one record per losing version of a node of the graph in `layerOverrides`. Not the Overrides edge, which settles a sibling conflict, nor Overlay Override, a CRG relation."
+        definition: "The record that an explicit replacement entry replaced one version of an artifact whole, so the merged closure reads the version in force, the holder's that builds on every other holder, and nothing of the replaced one (ADR-0059 decision 3, ADR-0095). It names the artifact, the version in force and the replaced version, each by its pack; it carries no level. The effective graph lists one record per replaced version of a node of the graph in `layerOverrides`; a copy a settlement displaced has none. The name is kept (DC-10): \"layer\" in it names no level. Not the Overrides edge, nor Overlay Override, a CRG relation."
         meta:
           status: "canonical"
       - name: "Effective graph"
@@ -230,7 +232,7 @@ contexts:
         meta:
           status: "canonical"
       - name: "Effective step prompt"
-        definition: "The prompt one step of a mission type gets under an activation (`getEffectiveStepPrompt`): the prompt in force of the step, as it is stored, and, for every slot it declares, the fragments of the step enhancements in force that fill it, ordered by pack level, then pack name, then enhancement id, each with its pack and enhancement (ADR-0066 decision 9). The charter serves it and does not render it. A mission type the activation does not put in force has none (`409 mission_type_not_in_force`). Not the rendered prompt."
+        definition: "The prompt one step of a mission type gets under an activation (`getEffectiveStepPrompt`): the prompt in force of the step, as it is stored, and, for every slot it declares, the fragments of the step enhancements in force that fill it, ordered by the enhancing pack's closure order (dependencies first), then enhancement id, each with its pack and enhancement (ADR-0066 decision 9). The charter serves it and does not render it. A mission type the activation does not put in force has none (`409 mission_type_not_in_force`). Not the rendered prompt."
         meta:
           status: "canonical"
       - name: "Project-wide artifact"
@@ -254,7 +256,7 @@ contexts:
         meta:
           status: "proposed"
       - name: "Overrides edge"
-        definition: "An `overrides: [{artifact, member}]` entry on a pack descriptor that settles a sibling conflict on `artifact` by naming `member`, the descriptor pack id of a contesting pack (ADR-0053 decision 5). Until #358 any pack of the compose may declare it. Settling puts the named member's version in force (#357)."
+        definition: "An entry of a pack descriptor's `overrides` list, in one of three forms, each naming the other pack by its descriptor pack id and the `version` of it the entry was authored against (ADR-0095): a replacement `{artifact, replaces, version}`, whose pack's own copy wholly replaces the copy of a pack it builds on; a preset replacement `{preset, replaces, version}`, the same for a preset's selection; and a settlement `{artifact, member, version}`, which contestant's copy is in force in a contest, counted only when its pack builds on every contestant and holds no copy. Not the graph's `overrides` relation between two different ids (Overlay Override)."
         meta:
           status: "canonical"
       - name: "Pair class"
@@ -274,7 +276,9 @@ contexts:
         meta:
           status: "canonical"
       - name: "Project layer"
-        definition: "The project's own charter components, under the one flat root `.kittify/charter-packs/` (`charter_pack_id` `project`). It is part of the Charter offering, ships no presets, and is listed by `spec-kitty charter pack list` as the `project` row. `spec-kitty charter synthesize` writes here."
+        definition: "Core's term, retired here by ADR-0095; see Charter Pack. The service has no layers: a project's own pack is an ordinary pack, registered like any other, and precedence follows dependency. Former definition, kept for history: The project's own charter components, under the one flat root `.kittify/charter-packs/` (`charter_pack_id` `project`). It is part of the Charter offering, ships no presets, and is listed by `spec-kitty charter pack list` as the `project` row. `spec-kitty charter synthesize` writes here."
+        meta:
+          status: "deprecated"
       - name: "Qualified reference"
         definition: "A cross-pack reference a pack writes, written `<pack-name>::<urn>`; the URN part stays opaque (ADR-0053 decision 7). It is an edge end in a graph document, a guard's `implemented_by`, a glossary term's `see_also`, or an agent profile's selection reference, whose kind comes from its list and may be left out (`<pack-name>::<id>`, #673). A reference inside the same pack stays bare. The pack is provenance on the relationship, not identity: the artifact's URN stays bare. A bare reference is the referring pack's own artifact first. A bare reference that would only resolve in another pack is refused, naming the holding pack (`pack_reference_unqualified`); one that names a pack outside the referring pack's own `depends_on` closure is refused, naming the missing pack (`pack_reference_pack_missing`); one whose pack does not hold the artifact is refused too (`pack_reference_artifact_missing`)."
         aliases:
@@ -282,7 +286,7 @@ contexts:
         meta:
           status: "canonical"
       - name: "Ratchet Baseline"
-        definition: "A snapshot of a quality metric (failure count, symbol count, dead-module count) recorded in `tests/architectural/ratchet-baseline-*.md` and enforced by the corresponding architectural gate. A ratchet baseline only moves in the decreasing direction during normal development; any increase fails CI. Org packs may declare additional ratchet metrics via governance policies, but cannot lower an existing shipped baseline."
+        definition: "A snapshot of a quality metric (failure count, symbol count, dead-module count) recorded in `tests/architectural/ratchet-baseline-*.md` and enforced by the corresponding architectural gate. A ratchet baseline only moves in the decreasing direction during normal development; any increase fails CI. Packs may declare additional ratchet metrics via governance policies, but cannot lower an existing shipped baseline."
       - name: "Reconciler"
         definition: "An artifact in force whose `reconciles_tension` edges in the merged closure reach both sides of a tension; an edge to one side only reconciles nothing. Every reconciler in force of a tension is answered with it as `reconciledBy` (ADR-0045 decision 9). Core calls it an arbiter."
         meta:
@@ -292,11 +296,11 @@ contexts:
         meta:
           status: "canonical"
       - name: "Reconciliation — `reconciles_tension` (CRG Relation)"
-        definition: "A directional Three-layer CRG relation linking an active reconciliation artifact to one side of a declared Tension pair. A tension pair is treated as resolved only when an active artifact carries this edge to both sides of the pair — an edge to just one side leaves the pair half-reconciled and still flagged. It is authored explicitly and is never inferred from a `tension` edge. An artifact in force that reaches both sides is the pair's reconciler (Reconciler). Canonical source: `RELATION_DESCRIPTIONS[Relation.RECONCILES_TENSION]` in `src/charter/offering/drg/models.py`; human-readable mirror in `docs/architecture/charter-relationships.md` (\"Tension vocabulary\")."
+        definition: "A directional CRG relation linking an active reconciliation artifact to one side of a declared Tension pair. A tension pair is treated as resolved only when an active artifact carries this edge to both sides of the pair — an edge to just one side leaves the pair half-reconciled and still flagged. It is authored explicitly and is never inferred from a `tension` edge. An artifact in force that reaches both sides is the pair's reconciler (Reconciler). Canonical source: `RELATION_DESCRIPTIONS[Relation.RECONCILES_TENSION]` in `src/charter/offering/drg/models.py`; human-readable mirror in `docs/architecture/charter-relationships.md` (\"Tension vocabulary\")."
       - name: "Refinement — `refines` (CRG Relation)"
-        definition: "A directional Three-layer CRG relation: an artifact narrows or sharpens the applicability or meaning of a parent or built-in target without replacing it. It is a first-class, traversable relation in its own right — never a stand-in for Workflow Application or Lineage. No built-in artifact currently emits a `refines` edge, so treat it as intended-but-dormant; an earlier version of the org-to-CRG bridge silently downgraded authored `refines` edges to `applies`, but that lossy downgrade has since been removed. Canonical source: `RELATION_DESCRIPTIONS[Relation.REFINES]` in `src/charter/offering/drg/models.py`."
+        definition: "A directional CRG relation: an artifact narrows or sharpens the applicability or meaning of a parent or built-in target without replacing it. It is a first-class, traversable relation in its own right — never a stand-in for Workflow Application or Lineage. No built-in artifact currently emits a `refines` edge, so treat it as intended-but-dormant; an earlier version of the org-to-CRG bridge silently downgraded authored `refines` edges to `applies`, but that lossy downgrade has since been removed. Canonical source: `RELATION_DESCRIPTIONS[Relation.REFINES]` in `src/charter/offering/drg/models.py`."
       - name: "Rejection — `rejects` (CRG Relation)"
-        definition: "A directional Three-layer CRG relation from a good artifact to a marked anti-pattern or smell node (`NodeKind.ANTI_PATTERN`), expressing rejection of a named bad practice. It is distinct from Tension — the target is not a competing equal, it is a bad practice — and from `replaces`/supersession, since the target was never a valid rule to begin with. Canonical source: `RELATION_DESCRIPTIONS[Relation.REJECTS]` in `src/charter/offering/drg/models.py`; human-readable mirror in `docs/architecture/charter-relationships.md` (\"Tension vocabulary\"). Built (ADR-0052, ADR-0064 decision 12, ADR-0083): guidance rejects an anti-pattern by a `rejects` edge in its pack's graph documents to the anti-pattern's node, which its file, `anti_patterns/<id>.anti-pattern.yaml`, holds; across packs the target is pack-qualified and its pack is in the rejecting pack's `depends_on` closure."
+        definition: "A directional CRG relation from a good artifact to a marked anti-pattern or smell node (`NodeKind.ANTI_PATTERN`), expressing rejection of a named bad practice. It is distinct from Tension — the target is not a competing equal, it is a bad practice — and from `replaces`/supersession, since the target was never a valid rule to begin with. Canonical source: `RELATION_DESCRIPTIONS[Relation.REJECTS]` in `src/charter/offering/drg/models.py`; human-readable mirror in `docs/architecture/charter-relationships.md` (\"Tension vocabulary\"). Built (ADR-0052, ADR-0064 decision 12, ADR-0083): guidance rejects an anti-pattern by a `rejects` edge in its pack's graph documents to the anti-pattern's node, which its file, `anti_patterns/<id>.anti-pattern.yaml`, holds; across packs the target is pack-qualified and its pack is in the rejecting pack's `depends_on` closure."
       - name: "Removal"
         definition: "A pack-wide act by a derived pack: one named artifact (or role) is taken out of the offering for every project that uses the pack. Allowed for `open` and `extendable` artifacts, refused for `locked` ones; declared one artifact at a time, never by filter. Not deactivation, which is a per-project choice on the active charter (ADR-0030)."
         meta:
@@ -320,9 +324,9 @@ contexts:
         meta:
           status: "deprecated"
       - name: "Soft Recommendation — `suggests` (CRG Relation)"
-        definition: "A directional Three-layer CRG relation pointing at content that is relevant but optional. Unlike Hard Dependency, which is walked transitively with no depth limit, governance-context resolution only follows `suggests` edges a bounded number of hops, and the charter activation cascade treats a `suggests` target as something an operator may accept or decline. It is emitted more often than any other relation in the built-in graph, but that volume is incidental — the depth-bounded walk, not the count, is what separates it from `requires`. Canonical source: `RELATION_DESCRIPTIONS[Relation.SUGGESTS]` in `src/charter/offering/drg/models.py`."
+        definition: "A directional CRG relation pointing at content that is relevant but optional. Unlike Hard Dependency, which is walked transitively with no depth limit, governance-context resolution only follows `suggests` edges a bounded number of hops, and the charter activation cascade treats a `suggests` target as something an operator may accept or decline. It is emitted more often than any other relation in the built-in graph, but that volume is incidental — the depth-bounded walk, not the count, is what separates it from `requires`. Canonical source: `RELATION_DESCRIPTIONS[Relation.SUGGESTS]` in `src/charter/offering/drg/models.py`."
       - name: "Specialist pack"
-        definition: "A pack that builds on the packs below it and only adds artifacts and graph edges. Two sibling packs that change the same artifact are refused unless the distribution pack settles it (ADR-0048)."
+        definition: "A pack that builds on the packs below it and only adds artifacts and graph edges. Two packs that change the same artifact and do not build on each other are refused unless a pack that builds on both settles it (ADR-0048, ADR-0095)."
         meta:
           status: "canonical"
       - name: "Stack pack"
@@ -378,13 +382,13 @@ contexts:
       - name: "Tactic"
         definition: "A reusable behavioral execution pattern that defines how work is performed. Tactics are operational and agent-consumable, and can be selected by directives and mission context."
       - name: "Template Instantiation — `instantiates` (CRG Relation)"
-        definition: "A directional Three-layer CRG relation from a mission-step action node to the template it produces as its concrete output. It appears only between `action` and `template` nodes in the built-in graph, in modest numbers, and is distinct from Governance Scope: `scope` links an action to content it must follow, `instantiates` links it to content it produces. Canonical source: `RELATION_DESCRIPTIONS[Relation.INSTANTIATES]` in `src/charter/offering/drg/models.py`."
+        definition: "A directional CRG relation from a mission-step action node to the template it produces as its concrete output. It appears only between `action` and `template` nodes in the built-in graph, in modest numbers, and is distinct from Governance Scope: `scope` links an action to content it must follow, `instantiates` links it to content it produces. Canonical source: `RELATION_DESCRIPTIONS[Relation.INSTANTIATES]` in `src/charter/offering/drg/models.py`."
       - name: "Template Set"
         definition: "Retired (ADR-0077): \"template\" names only the template artifact kind. `template_set` is refused as an unknown field in a mission type and in the project charter. Former definition, kept for history: A structured set of charter templates that shape output artifacts and interaction contracts for mission actions and procedures. Template sets allow consistent behavior across mission types while remaining configurable through charter selections."
         meta:
           status: "deprecated"
       - name: "Sibling conflict"
-        definition: "Two packs at the same level that both change, or both define, the same artifact id, of any kind; a definer and an enhancer do not conflict. It is refused as `pack_sibling_conflict` unless the contest's distribution pack (see Distribution pack) settles it with an overrides edge naming a contesting member (ADR-0048 decision 9, ADR-0053 decision 5, #358); an edge naming a contestant from any other pack, or from two distribution packs, is refused. Across levels the same id is a legitimate layer override, not a conflict."
+        definition: "A contest: packs that hold, or change, one artifact id, none of which builds on all the others; a definer and an enhancer do not contest, and neither do two enhancers. It is refused as `pack_sibling_conflict` unless a settlement entry from a pack that builds on every contestant and holds no copy settles it; of two such settlers the one that builds on the other decides, and unordered settlers pass only when they name the same member (ADR-0095). The same code refuses a bare redefinition, a holder that builds on another holder of the id without a replacement entry naming it. A preset id held by two unordered packs is refused, and no entry settles it."
         meta:
           status: "canonical"
       - name: "Tension — `in_tension_with` (CRG Relation)"
@@ -402,7 +406,9 @@ contexts:
         meta:
           status: "canonical"
       - name: "Three-layer CRG"
-        definition: "The three-tier Charter Reference Graph composed of: (1) the shipped built-in layer (the per-kind `*.graph.yaml` fragments under `packs/built-in/`), (2) zero or more org-tier extension fragments (`drg/fragment.yaml` inside each configured org pack), and (3) optional project-tier annotations declared in the project charter. Each tier is additive; org and project tiers may only extend or annotate shipped nodes — they cannot remove or reclassify them. Resolved at runtime by `charter.drg.merge_three_layers`."
+        definition: "Retired by ADR-0095; see Charter Pack. The Charter Reference Graph a closure answers is the merge of its packs' graphs by dependency: no pack is a layer or a tier, and the foundation packs are ordinary packs. Core keeps its three layers until it retires them. Former definition, kept for history: The three-tier Charter Reference Graph composed of: (1) the shipped built-in layer (the per-kind `*.graph.yaml` fragments under `packs/built-in/`), (2) zero or more org-tier extension fragments (`drg/fragment.yaml` inside each configured org pack), and (3) optional project-tier annotations declared in the project charter. Each tier is additive; org and project tiers may only extend or annotate shipped nodes — they cannot remove or reclassify them. Resolved at runtime by `charter.drg.merge_three_layers`."
+        meta:
+          status: "deprecated"
       - name: "Toolguide"
         definition: "A charter artifact defining tool-specific operational guidance, syntax, and constraints (for example PowerShell usage conventions) used by agents and contributors during execution."
       - name: "Topical pack"
@@ -426,11 +432,11 @@ contexts:
         meta:
           status: "canonical"
       - name: "Workflow Application — `applies` (CRG Relation)"
-        definition: "A directional Three-layer CRG relation from an agent profile to the concrete procedure or tactic it executes as its operating workflow. The built-in graph contains zero `applies` edges and authoring one into the shipped tree is refused by `tests/architectural/test_no_authored_applies_edge.py`: nothing traverses `applies` — not governance-context resolution, not the charter cascade, not the reference walk — so an authored edge names a relationship no reader follows. Use `requires` when the profile must actually reach the artifact. The relation itself is not retired: project-tier charter synthesis still emits it. Distinct from Governance Scope: `applies` names what a profile *does*, `scope` names what an action is *governed by*; the two edge-roles are never interchangeable even though both link an actor-adjacent node to guidance content. Canonical source: `RELATION_DESCRIPTIONS[Relation.APPLIES]` in `src/charter/offering/drg/models.py`."
+        definition: "A directional CRG relation from an agent profile to the concrete procedure or tactic it executes as its operating workflow. The built-in graph contains zero `applies` edges and authoring one into the shipped tree is refused by `tests/architectural/test_no_authored_applies_edge.py`: nothing traverses `applies` — not governance-context resolution, not the charter cascade, not the reference walk — so an authored edge names a relationship no reader follows. Use `requires` when the profile must actually reach the artifact. The relation itself is not retired: core's charter synthesis for a project still emits it. Distinct from Governance Scope: `applies` names what a profile *does*, `scope` names what an action is *governed by*; the two edge-roles are never interchangeable even though both link an actor-adjacent node to guidance content. Canonical source: `RELATION_DESCRIPTIONS[Relation.APPLIES]` in `src/charter/offering/drg/models.py`."
       - name: "Workflow ID"
-        definition: "The stable, kebab-case identifier of a Workflow Sequence (e.g. `software-dev-default`). Used as the lookup key in the workflow schema registry and in the `meta.json` `workflow_id` field to record which sequence drove a given mission run. Org packs must not reuse shipped workflow IDs without explicit override semantics."
+        definition: "The stable, kebab-case identifier of a Workflow Sequence (e.g. `software-dev-default`). Used as the lookup key in the workflow schema registry and in the `meta.json` `workflow_id` field to record which sequence drove a given mission run. Packs must not reuse shipped workflow IDs without explicit override semantics."
       - name: "Workflow Sequence"
-        definition: "A named, ordered list of mission-action steps with declared entry conditions, exit conditions, and optional per-step runtime hooks. Stored as a `WorkflowSequence` Pydantic model in `spec-kitty next`'s internal runtime schema registry. Org packs may contribute custom workflow sequences that extend or override the shipped set when activated via the Activation Registry."
+        definition: "A named, ordered list of mission-action steps with declared entry conditions, exit conditions, and optional per-step runtime hooks. Stored as a `WorkflowSequence` Pydantic model in `spec-kitty next`'s internal runtime schema registry. Packs may contribute custom workflow sequences that extend or override the shipped set when activated via the Activation Registry."
       - name: "Asset"
         definition: "A pack resource described by a sidecar manifest (`*.asset.yaml`: `id`, `mime`, `path`, optional `title`) and carrying one asset payload, the file its `path` names relative to the pack's `assets/` directory. Not activatable. A sidecar whose payload does not exist is refused. Its `mime` is metadata and never decides how the payload is read (ADR-0040). Decided, not built yet: an optional `executable` block makes the asset able to implement a guard (ADR-0054 decision 5)."
         meta:
@@ -484,12 +490,12 @@ contexts:
         meta:
           status: "canonical"
   - name: "Governance"
-    domainVisionStatement: "Rule ownership, precedence and policy controls: the charter interview and compiler, pack levels, and agent-profile activation."
+    domainVisionStatement: "Rule ownership, precedence and policy controls: the charter interview and compiler, pack composition by dependency, and agent-profile activation."
     terms:
       - name: "Abstract Base Profile"
         definition: "An agent profile that is referenced via a `specializes_from` lineage edge but is not itself activated in the project charter. It acts as a shared-element store that concrete profiles inherit from; it is not directly selectable as a runtime persona. Resolving a profile whose lineage traverses an abstract base (an ancestor not in the activated set) yields a lineage warning rather than an error."
       - name: "Activated vs Available Profile"
-        definition: "An available profile is any agent profile present in a layer of the charter offering (built-in, org pack, or project layer). An activated profile is an available profile that the project charter has explicitly turned on via `activated_agent_profiles`. Three-state semantics: when the key is absent, every available profile is activated; an explicit empty set activates none; an explicit set activates only the listed IDs. Only activated profiles are directly selectable by default surfaces; available-but-not-activated profiles surface only under `--all`/`--show-available`."
+        definition: "An available profile is any agent profile present in a pack of the charter offering. An activated profile is an available profile that the project charter has explicitly turned on via `activated_agent_profiles`. Three-state semantics: when the key is absent, every available profile is activated; an explicit empty set activates none; an explicit set activates only the listed IDs. Only activated profiles are directly selectable by default surfaces; available-but-not-activated profiles surface only under `--all`/`--show-available`."
       - name: "Activation Chokepoint"
         definition: "The single activation filter applied by `charter.activation.resolver.ActiveCharterService` (the activation-aware wrapper). It enforces the project charter's per-kind activation state on a charter service's `paradigms`, `procedures`, and `agent_profiles` surfaces, so every profile-resolving path passes through one consistent filter rather than re-implementing activation logic. The factory `charter.activation.active_charter_service_builder.build_active_charter_service` is the single construction seam that routes callers through this chokepoint."
       - name: "ADR (Architectural Decision Record)"
@@ -537,7 +543,9 @@ contexts:
         meta:
           status: "canonical"
       - name: "Pack Level"
-        definition: "The tier a Charter Pack occupies, declared by the `pack_level` field in the pack's `pack.yaml` — one of `built-in`, `org` or `project`, in ascending precedence (ADR 2026-10-11-2). The level is no longer inferred from where a pack is wired in; a pack states its own level. The three level names have one authority, `kernel.pack_tiers`, and the tier token and the provenance/layer value share a single spelling, `built-in` (the former no-hyphen `builtin` provenance spelling is folded away). Loading refuses a pack whose declared level disagrees with where it is configured (`PACK_LEVEL_MISMATCH`), and a `pack.yaml` that omits the field (`PACK_LEVEL_MISSING`); for one release an org pack with no `pack.yaml` loads with a deprecation warning that names the file to add, before the refusal takes effect. ADR-0048's composition is built: a pack may take a `parent_pack`, or `depends_on` a pack, only at its own level or one nearer built-in, and the resolver refuses a violation (`pack_level_violation`); `pack_level` is required when `depends_on` is non-empty. Since ADR-0094 the level decides no registration, write, removal or read, and the registration result answers no level; its remaining uses are retired in Keystone step S2."
+        definition: "Retired by ADR-0095; see Charter Pack. A pack has no level: nothing reads one for composition, precedence, placement, registration, access or integrity, and `PackLevel`, `pack_level_violation`, `pack_level_mismatch` and `pack_level_missing` are gone. What remains is the `pack_level` field of `pack.yaml`, an optional free-text label of at most 64 characters on one line, for display, like a pack's description; `built-in`, `org` and `project` carry no meaning. It is passed through as written and answered as `OfferingPack.level`, absent when the pack declares none. It was the tier a pack occupied (ADR 2026-10-11-2), merged built-in, then org, then project. Core keeps its own tiers until it retires them."
+        meta:
+          status: "deprecated"
       - name: "Performer"
         definition: "Who carries out an agent profile: `agent` or `human`, declared as `performer` on the profile. It is optional, and selection reads an absent performer as `agent`. Only a human-performed profile may take the operator role; a human-performed profile serves another role only through a role pin, as the pinned profile or a specialization of it; a role pinned to a human-performed profile is served only by human-performed profiles; and a fallback profile is always agent-performed. It replaces core's `sentinel` flag (ADR-0078)."
         meta:

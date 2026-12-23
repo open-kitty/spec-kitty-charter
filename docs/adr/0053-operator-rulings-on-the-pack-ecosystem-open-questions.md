@@ -2,8 +2,8 @@
 title: "ADR-0053: Operator rulings on the pack-ecosystem open questions"
 description: "The operator's rulings of 2026-11-02 on every open question of ADR-0048 to ADR-0052, and the decisions of those records that the rulings amend."
 doc_status: active
-updated: 2026-12-21T00:00:00Z
-decision_status: Accepted; layer-override grain of d6 settled by ADR-0059 (2026-11-04); Amendment 2026-11-05 (ADR-0064); Amendment 2026-11-08 (ADR-0066, prompt fragments and sibling enhancers); Amendment 2026-11-14 (ADR-0078, profile enhancements keep field-merge); Amendment 2026-12-17 (ADR-0089, accepted 2026-12-18; decision 19 replaced); notes of 2026-12-21 on the Keystone rulings (decisions 5, 6 and 8)
+updated: 2026-12-22T00:00:00Z
+decision_status: Accepted; layer-override grain of d6 settled by ADR-0059 (2026-11-04); Amendment 2026-11-05 (ADR-0064); Amendment 2026-11-08 (ADR-0066, prompt fragments and sibling enhancers); Amendment 2026-11-14 (ADR-0078, profile enhancements keep field-merge); Amendment 2026-12-17 (ADR-0089, accepted 2026-12-18; decision 19 replaced); superseded in part 2026-12-22 by ADR-0095 (decisions 6 and 8; decision 5 amended)
 decision_date: '2026-11-02'
 type: ADR
 kind: ADR
@@ -117,6 +117,9 @@ The operator also replaced ADR-0050's `gate` kind with asset-backed guards (ADR-
    *Amended 2026-11-03 (operator, #145 pre-PR review): a sibling conflict also covers two packs at one level that both define the same artifact id, not only two that both change it, and is refused as `pack_sibling_conflict`. Until [#358](https://github.com/open-kitty/spec-kitty-charter/issues/358) any pack of the compose may declare the edge, not only the distribution pack. Until [#357](https://github.com/open-kitty/spec-kitty-charter/issues/357) settling only clears the refusal; the named member's version is not yet put in force.*
    *(Stale, noted 2026-12-21: #357 and #358 are both closed. Only the distribution pack settles a contest (ADR-0048, Amendment 2026-11-18; C15). Keystone ruling A and answer 5 replace that rule in step S2 of [Operation Keystone, section 15](/plans/engineering-notes/keystone-architectural-coherence-2026-12-20/#15-addendum-the-keystone-rulings-of-20-and-21-december-and-the-follow-up-sequence).)*
    *2026-11-08 (layer-merge mission, PR B): #357 is built. The layer merge puts the named member's version in force at that level, a step shares its mission type's settlement, and a step contest no entry settles is refused at read as `pack_sibling_conflict`, which the compose lets through. #358 is still open: any pack of the compose may declare the entry, and a settlement is not gated by level. The divergence register records both (DIV-218, DIV-219).*
+   *Amended 2026-12-22 by [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/):* a contest is settled by an `overrides` entry `{artifact, member, version}` from a
+   pack that builds on every contestant and holds no copy, with no level and no derived distribution pack. Of two
+   such settlers the one that builds on the other decides; unordered settlers pass when they name the same member.
 6. **A compose is one `depends_on` closure at one level** (question 6). An id is unique within it, except where an
    explicit `overrides` replaces it. Across levels the layer merge applies (project over org over built-in).
    *Amended 2026-11-03 (operator, #145 pre-PR review): the closure is rooted at one level's configured packs and includes dependencies at levels nearer built-in. Today every configured pack is a root; roots from the activation set come with [#360](https://github.com/open-kitty/spec-kitty-charter/issues/360). Pack ids and pack names are unique across a compose without exception. An artifact id is unique within a level except where an `overrides` edge settles it; across levels the same id is a legitimate layer override.*
@@ -124,8 +127,12 @@ The operator also replaced ADR-0050's `gate` kind with asset-backed guards (ADR-
    inherited ([ADR-0059](/adr/0059-switch-gate-cascade-edges-and-activation-rulings/) decision 3).*
    *Noted 2026-12-21: Keystone ruling A removes level ordering. The winner is the holder that builds on every other
    holder (`depends_on` ∪ `parent_pack`), and a whole replacement is an explicit override naming its target and the
-   version it was authored against (answer 1). The layer merge stays what the service does until step S2 of
-   [Operation Keystone, section 15](/plans/engineering-notes/keystone-architectural-coherence-2026-12-20/#15-addendum-the-keystone-rulings-of-20-and-21-december-and-the-follow-up-sequence).*
+   version it was authored against (answer 1).*
+   *Superseded in part 2026-12-22 by [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/):* "one `depends_on` closure at one level", "across levels the layer merge
+   applies" and the amendment's "unique within a level … across levels … a legitimate layer override" no longer hold.
+   A compose is the `depends_on` ∪ `parent_pack` closure of its roots; the holder that builds on every other holder of
+   an id wins, by an explicit replacement entry. "Pack ids and pack names are unique across a compose without
+   exception", on which decision 7 relies, stands.
 7. **A reference that crosses a pack boundary is qualified with the target pack's name** (question 6, operator
    addition), written `<pack-name>::<urn>`, for example `foundation::directive:DIRECTIVE_001`.
    - The prefix is required on every reference to an artifact of another pack. A reference inside one pack stays
@@ -137,8 +144,8 @@ The operator also replaced ADR-0050's `gate` kind with asset-backed guards (ADR-
      unqualified; only references across packs carry the prefix.
 8. **An undeclared `pack_level`** (question 7): the level rule reads the configured level, and the
    pack-descriptor version that adds `depends_on` makes `pack_level` required.
-   *Noted 2026-12-21: Keystone disposition D3 leaves the level no say; the requirement goes in the descriptor break of
-   Keystone step S2.*
+   *Superseded 2026-12-22 by [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/), whole:* `pack_level` is an optional free-text label that decides nothing, and
+   nothing reads a configured level. The descriptor no longer requires it with `depends_on`.
 9. **The foundation pack's id is `foundation`** (question 8).
 10. **After the split, only what the charter activates is in force** (questions 1 and 9, both ruled on 2026-11-02). An
     absent activation key means none, not the per-kind default, so an empty active charter puts nothing in force and a

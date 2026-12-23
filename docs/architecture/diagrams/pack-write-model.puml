@@ -1,8 +1,9 @@
 @startuml pack-write-model
 ' Sources:
-'   contracts/packs/schemas/{pack-descriptor,graph-shard,org-fragment,asset}.schema.json
+'   contracts/packs/schemas/{pack-descriptor,graph-shard,drg-fragment,asset}.schema.json
 '   contracts/packs/file-kinds.yaml (node kinds, fragment kind vocabulary)
-'   service/kernel (kernel.domain): PackDescriptor, DrgNode, DrgEdge, Relation, PackLevel
+'   service/kernel (kernel.domain): PackDescriptor, DrgNode, DrgEdge, Relation
+'   ADR-0095: composition by dependency and explicit overrides; pack_level is a display label
 '   Decided design: ADR-0048 (composition), ADR-0049 (glossary), ADR-0050 (mission types, lifecycles, gates),
 '   ADR-0051 (event registry), ADR-0052 (anti-patterns). Accepted 2026-11-02; ADR-0052's anti-pattern file is built (ADR-0083).
 ' Edges carry no provenance: it is not authored and the schema refuses it (ADR-0017, DIV-019); a shard node may.
@@ -17,12 +18,14 @@ class Pack <<directory>> {
   one per Charter Pack
 }
 class PackDescriptor <<pack.yaml>> {
+  + schema_version : "2.0"
   + pack_id : string [ULID pattern, ADR-0048 Consequences]
-  + pack_version : string [every level]
+  + pack_version : string [PEP 440]
   + name : string
-  - parent_pack : string [ULID pattern; lineage only, sets no load order]
+  - parent_pack : string [ULID pattern; builds on, like depends_on]
   - depends_on : DependsOn[]
-  - pack_level : PackLevel <color:#8A6D00>[pending ADR-0048 OQ7: required?]</color>
+  - overrides : Override[]
+  - pack_level : string [display label, at most 64 characters; decides nothing]
   - requires_core : string [PEP 440]
   - pack_drg : path
   unknown keys : refused (additionalProperties: false)
@@ -31,18 +34,18 @@ class DependsOn <<item of depends_on>> {
   + pack_id : string [ULID]
   + range : string <color:#8A6D00>[pending ADR-0048 OQ4: grammar]</color>
 }
-enum PackLevel {
-  built-in
-  org
-  project
+class Override <<item of overrides, one of three forms>> {
+  replacement : artifact, replaces (pack_id), version
+  preset replacement : preset, replaces (pack_id), version
+  settlement : artifact, member (pack_id), version
 }
 class GraphShard <<*.graph.yaml>> {
   + schema_version : "1.0"
   + generated_at : string
   - generated_by : string
 }
-class OrgFragment <<drg/fragment.yaml>> {
-  required for org packs
+class DrgFragment <<drg/fragment.yaml>> {
+  kind drg-fragment (was org-fragment)
   no header fields
 }
 class ShardNode {
@@ -128,7 +131,7 @@ enum FragmentKind {
 
 Pack "1" *-- "0..1" PackDescriptor
 Pack "1" *-- "0..*" GraphShard
-Pack "1" *-- "0..1" OrgFragment : org packs: 1
+Pack "1" *-- "0..1" DrgFragment
 Pack "1" *-- "0..*" ArtifactFile
 Pack "1" *-- "0..*" GlossaryFile
 Pack "1" *-- "0..*" AntiPatternFile
@@ -139,30 +142,24 @@ Pack "1" *-- "0..*" MissionTypeBundle
 MissionTypeBundle "1" *-- "0..*" StepEnhancementFile
 Pack "1" *-- "0..*" AssetManifest
 PackDescriptor "1" *-- "0..*" DependsOn
-PackDescriptor ..> PackLevel
+PackDescriptor "1" *-- "0..*" Override
 GraphShard "1" *-- "0..*" ShardNode
 GraphShard "1" *-- "0..*" Edge
-OrgFragment "1" *-- "0..*" FragmentNode
-OrgFragment "1" *-- "0..*" Edge
+DrgFragment "1" *-- "0..*" FragmentNode
+DrgFragment "1" *-- "0..*" Edge
 FragmentNode ..> FragmentKind
 
 note right of PackDescriptor
-  Composition (ADR-0048). built-in is a distribution pack:
-  it holds no artifacts and aggregates members through depends_on (d12).
-  A member carries parent_pack: null (d15).
-  A specialist pack only adds; a sibling conflict is refused (d9).
-  Level rule: pack_level may not exceed the parent's (d7). <color:#8A6D00>[pending ADR-0048 OQ7]</color>
-  What a compose is <color:#8A6D00>[pending ADR-0048 OQ6]</color>
-end note
-
-note bottom of PackLevel
-  Level of our own opt-in packs (java, qa, ...):
-  org, or a new level? <color:#8A6D00>[pending ADR-0048 OQ1]</color>
+  Composition (ADR-0048, ADR-0095). The holder that builds on
+  every other holder of an id wins, by a replacement entry naming
+  each copy it directly replaces; unordered holders are a contest
+  that a settlement from a pack building on all of them settles.
+  No level orders or decides anything; any pack may build on any pack.
 end note
 
 note bottom of Edge
-  A sibling conflict is settled by the distribution pack's
-  own overrides edge, naming the winner. <color:#8A6D00>[pending ADR-0048 OQ5]</color>
+  A graph overrides edge (C27) relates two different ids;
+  the descriptor's overrides entries replace or settle one id.
 end note
 
 note bottom of FragmentKind

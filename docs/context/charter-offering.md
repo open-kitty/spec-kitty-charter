@@ -24,8 +24,8 @@ audience:
 # The charter offering
 
 In the charter's vocabulary, the **charter offering** is the *offer side* of the charter:
-everything a project can draw from — the built-in, organization and project Charter Packs and the
-project layer — as distinct from the *activation side*, the active charter (core ADR
+everything a project can draw from — the foundation packs, its organization's packs and its own, each an
+ordinary Charter Pack composed by dependency — as distinct from the *activation side*, the active charter (core ADR
 `2026-10-06-1`). Checking the active charter against the offering to get the guidance for one
 step is **governance resolution**.
 
@@ -44,9 +44,9 @@ follow are authored once, as governance, and distributed to every project that a
 offering is what makes that authored governance *in force* at the point of work:
 
 - **One authored source.** Directives, tactics, styleguides, procedures, profiles and glossary
-  live in Charter Packs — built-in, organization and project — authored in
+  live in Charter Packs — the foundation packs and the packs built on them — authored in
   `spec-kitty-open-packs`, not scattered through each repository's own setup.
-- **Governed from the center.** An organization ships its standards in an org pack; every
+- **Governed from the center.** An organization ships its standards in a pack of its own; every
   repository that registers it inherits them. Changing the standard in one place changes what
   governs every adopting repository, without editing each one.
 - **Executed at the edge.** The offering resolves that governance locally, per worktree, into the
@@ -72,11 +72,11 @@ particular tool's internals.
 Charter Packs are **layered** — built-in, then organization, then project — and a project
 **activates** only the entries it wants. That gives each repository a composition of its own:
 
-- A repository takes the built-in base, adds the org packs its team mandates, and activates
+- A repository takes the foundation packs, adds the organization's packs its team mandates, and activates
   per-entry what applies to its work (`spec-kitty charter activate`), leaving the rest inert.
 - A monorepo and a single-service repository in the same organization can draw on the same org
   governance yet put different subsets in force.
-- An org pack can **require** a rule for every adopter while still letting a project add or
+- An organization's pack can **require** a rule for every adopter while still letting a project add or
   override with its own, and unsound compositions are refused with a reason rather than quietly
   accepted.
 

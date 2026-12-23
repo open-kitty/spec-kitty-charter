@@ -2,7 +2,7 @@
 title: "Note: grounding for the glossary contexts and terms Mission (#106)"
 description: What the R12 glossary Mission builds, the rename surface it touches, its overlap with slice C and epic #549, and the tracked issues it closes or leaves, before the spec is written.
 doc_status: draft
-updated: 2026-11-13T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 type: Guide
 kind: Reference
 related:
@@ -66,7 +66,7 @@ About 820 occurrences in about 60 files outside `docs/`. The domain shape is new
 | Packs contract | `glossary-pack.schema.json`; `file-kinds.yaml` (node, artifact and fragment kinds, the `**/*.glossary-pack.yaml` rule); `graph-shard`, `org-fragment`, `pack-manifest`, `preset`, `charter`, `policy` and `mission-step-contract` schemas |
 | Charter contract | `ActivatableKind`, `CascadeKind`, `NodeKind`, `SelectedArtifacts`, `DeactivatedArtifacts`, `Preset` (`activatedGlossaryPacks`); `ArtifactKindToken` and the `Artifact` `oneOf` gain `glossary`; `effective-reads.feature` (a 400 detail lists every token) |
 | Offering contract | `ActivationConfig.schema.json` and corpus cases `valid/06` and `valid/07` |
-| Fixtures | example pack `built-in` (`glossary_packs/spec-kitty-core.glossary-pack.yaml`, `glossary_pack.graph.yaml`, manifest, policy, default preset); `digest-baseline` (`eta.glossary-pack.yaml`); `pack-level/presets-pack` |
+| Fixtures | example pack `built-in`, now `baseline` (`glossary_packs/spec-kitty-core.glossary-pack.yaml`, `glossary_pack.graph.yaml`, manifest, policy, default preset); `digest-baseline` (`eta.glossary-pack.yaml`); `pack-level/presets-pack` |
 | Tests | about 30 classes, including the wire-token parity tests, `VocabularyEqualityTest`, `ArtifactKindTest` and the preset tests |
 | Elsewhere | `.kittify/charter/charter.yaml`, `scripts/usability/charter-to-activation.py`, `site/.contextive/definitions.yaml`, about 20 docs pages |
 

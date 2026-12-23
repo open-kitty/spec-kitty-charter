@@ -16,7 +16,7 @@ Person(client, "API client", "Consumes the charter offering REST contract (read 
 System_Boundary(svc, "charter offering service") {
 
   Container_Boundary(kernel, "kernel  (shared kernel module · CORE)") {
-    Component(kdomain, "kernel.domain", "plain Java", "Shared Pack/DRG vocabulary: PackDescriptor, PackPaths, PackLevel, Urn/Fingerprint/Pep440, RefusalCode/CharterRefusal, ArtifactKind.", $tags="core")
+    Component(kdomain, "kernel.domain", "plain Java", "Shared Pack/DRG vocabulary: PackDescriptor, PackPaths, Urn/Fingerprint/Pep440, RefusalCode/CharterRefusal, ArtifactKind.", $tags="core")
 
     Boundary(kgraph, "kernel.domain.graph  (relationship model · ADR-0025)") {
       Component(relationship, "«ValueObject» Relationship", "plain Java", "from: Urn, to: Urn, type: RelationType, rationale. Identity = unordered {from,to} → at most one per component pair (simple graph).", $tags="graph")

@@ -2,7 +2,7 @@
 title: Conceptual model
 description: What packs, the charter, its two levers, artifacts, mission types, profiles, values and the active charter mean, before any field, file or endpoint.
 doc_status: active
-updated: 2026-12-12T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 type: Context
 kind: Explanation
 related:
@@ -83,11 +83,11 @@ A **[Charter Pack](/glossary/charter/#charter-pack)** is a unit of the offering:
 artifacts, presets, mission types and profiles shipped together.
 
 A **[derived pack](/glossary/charter/#derived-pack)** (for example an organization's pack) builds
-on a broader pack (for example the built-in pack) and customizes it for its context. A derived pack
+on a broader pack (for example a foundation pack) and customizes it for its context. A derived pack
 may do four things to the pack it builds on:
 
 - **Add** new artifacts.
-- **Change** existing artifacts, within their [integrity](#integrity) rules.
+- **Change** existing artifacts, by an explicit replacement of each one, within their [integrity](#integrity) rules.
 - **Suggest a selection**, through presets.
 - **Remove** an artifact, for every project that uses the derived pack
   ([removal](#removal-is-not-deactivation), ADR [0030](/adr/0030-removal-is-distinct-from-deactivation/)).
@@ -96,8 +96,8 @@ Removal is one artifact at a time and expected to be rare. There is no filter-ba
 "everything Python". Example: "We Hate Snakes LLC" removes each Python-related built-in artifact by
 name.
 
-**Direction: split the built-in pack.** Instead of heavy removal, the built-in pack is split into
-several packs, and built-in keeps only a minimal offering. Other packs are chosen when a project is
+**Direction: split the foundation.** Instead of heavy removal, the content once shipped as one `built-in` pack is
+split into several ordinary packs, and the aggregator keeps only a minimal offering. Other packs are chosen when a project is
 set up, and the command line points users to the open-packs offering. This is a direction, not yet
 done (epic #145).
 

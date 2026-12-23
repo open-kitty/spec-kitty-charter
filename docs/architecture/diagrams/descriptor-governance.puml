@@ -12,11 +12,11 @@ title Pack, DRG and charter configuration schemas â€” decided design (ADR-0048â€
 
 class PackDescriptor <<pack.yaml>> {
   + pack_id : string [ULID pattern]
-  + pack_version : string [every level]
+  + pack_version : string [PEP 440]
   - parent_pack : string [ULID pattern; lineage only, sets no load order]
   - depends_on : DependsOn[]
   + name : string
-  - pack_level : PackTier <color:#8A6D00>[pending ADR-0048 OQ7: required?]</color>
+  - pack_level : string [display label; decides nothing, ADR-0095]
   - requires_core : string
   - pack_drg : path
 }
@@ -83,7 +83,7 @@ DRGNode --> NodeKind
 DRGEdge --> Relation
 DRGEdge ..> DRGNode : source / target
 note bottom of NodeKind
-  glossary_scope is retired (ADR-0049 d11): scope comes from the pack level.
+  glossary_scope is retired (ADR-0049 d11); no pack level scopes it (ADR-0095).
   Token spelling is snake_case (mission_type, anti_pattern, event_registry) <color:#8A6D00>[pending ADR-0050 OQ9]</color>
   vocabulary targets glossary and term (ADR-0049 d4).
 end note
@@ -96,7 +96,7 @@ note bottom of GovernanceCharterConfig
   selected_mission_types and selected_anti_patterns are derived names, not in any schema yet.
 end note
 note bottom of DRGGraph
-  An org fragment (drg/fragment.yaml) has nodes and edges only, no header fields (DIV-008).
+  A graph fragment (drg/fragment.yaml) has nodes and edges only, no header fields (DIV-008).
   An edge carries no provenance (DIV-019); a shard node may.
 end note
 legend right

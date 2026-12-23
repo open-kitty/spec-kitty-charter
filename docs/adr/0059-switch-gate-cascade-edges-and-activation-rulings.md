@@ -3,7 +3,7 @@ title: "ADR-0059: The switch gate, the cascade edges, the layer-override grain a
 description: "Operator rulings of 2026-11-04 to 2026-11-09: BDD scenarios and contract tests gate each core switch; cascade edges; whole-artifact layer overrides; ADR-0020 questions 4 to 7."
 doc_status: active
 updated: 2026-12-12T00:00:00Z
-decision_status: Accepted
+decision_status: Accepted; D3 amended 2026-12-22 by ADR-0095 (the whole-replacement grain stays; the mechanism is the explicit entry)
 decision_date: '2026-11-04'
 type: ADR
 kind: ADR
@@ -189,6 +189,11 @@ overriding artifact, so what depends on the id stays connected.
 
 This differs from core's field merge (core ADR `3.x/2026-05-16-1`). The divergence register records the
 difference.
+
+*Amended 2026-12-22 by [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/):* the grain stays a whole replacement, and no field is inherited. What decides it is no
+longer a level: the copy in force is that of the holder that builds on every other holder of the id, and each holder
+names each copy it directly replaces with an explicit `overrides` entry `{artifact, replaces, version}`, where the
+replaced copy's integrity allows it (C21). "Nearer built-in" reads "of a pack the replacing pack builds on".
 
 **Why.** The overriding artifact says everything it takes from no lower level, with no partial-field surprises; an `enhances` edge into the id still adds to it, and that enhancer joins under D2.2.
 *Superseded 2026-11-06 (A4):* the enhancer does not join because the id is in force; a read returns it with the id

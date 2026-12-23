@@ -2,7 +2,7 @@
 title: "ADR-0011: At runtime the seam fails closed, a daemon serves every read, and the service stays fresh by fingerprint and push"
 description: No Python fallback or cache; one daemon per worktree (amended by ADR-0086); first-load state stays in core; the service rebuilds on a changed input fingerprint and on write.
 doc_status: active
-updated: 2026-12-18T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 decision_status: Accepted, with Amendment 2026-10-19; superseded in part by ADR-0034 (2026-10-26), ADR-0038 (2026-10-27) and ADR-0041 (2026-10-28); decision 2 amended by ADR-0086 (2026-12-12); decision 2's per-worktree token superseded by ADR-0087 (2026-12-12)
 decision_date: '2026-10-19'
 type: ADR
@@ -43,6 +43,8 @@ Superseded in part by [ADR-0041](/adr/0041-containerized-configuration-model/) (
 Superseded in part by [ADR-0087](/adr/0087-scoped-bearer-tokens-and-the-four-authorities/) (2026-12-12): decision 2's "every request carries a per-worktree token" becomes a bearer token the service is configured with, whose scopes decide which operations it may call. Decision 4 is unchanged by it.
 
 Amended 2026-12-12 by [ADR-0086](/adr/0086-the-deployer-decides-how-the-charter-service-runs/): decision 2's per-worktree daemon started by core's launcher becomes one supported arrangement, and the deployer decides how the service runs. Its trust model's narrow scope becomes the local profile's default.
+
+*Noted 2026-12-22:* `pack_level_mismatch`, cited below as an answer, is retired with the pack level by [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/). The text is kept as the record.
 
 ## Context
 

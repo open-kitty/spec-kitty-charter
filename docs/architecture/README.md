@@ -3,7 +3,7 @@ okf_version: "0.2"
 title: Architecture
 description: The Java charter service design — containers, hexagonal modules, the OpenAPI contract, strangler stages, and the local (per-worktree) and hosted deployment options.
 doc_status: draft
-updated: 2026-11-02T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 type: Architecture
 kind: Hub
 audience:
@@ -64,7 +64,7 @@ The design is grounded in three core ADRs and this repository's own records:
 - [Offering and activation](/architecture/offering-and-activation/) — the proposed `/offering`
   layer, the activation documents the service stores and how core registers or builds one
   (ADR-0020).
-- [Resolution model](/architecture/resolution-model/) — what the domain computes: layer merge,
+- [Resolution model](/architecture/resolution-model/) — what the domain computes: the merge,
   activation, cascade, action-scoped context and profile resolution.
 - [Composition and activation rules](/architecture/composition-and-activation-rules/) — every composition,
   registration, activation-write and effective-read rule as sets, closures and invariants, with its source and status.

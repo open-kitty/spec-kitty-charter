@@ -2,7 +2,7 @@
 title: System context
 description: The systems around the charter service — the core CLI and runtime, the Charter Packs, the event contracts and the integration package — and which contract each edge uses.
 doc_status: active
-updated: 2026-11-12T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 type: Context
 kind: Explanation
 related:
@@ -23,7 +23,7 @@ consumers of the event ledger at all.
 
 ```mermaid
 flowchart LR
-  packs["Charter Packs<br/>built-in · org · project<br/><i>spec-kitty-open-packs, .kittify/</i>"]
+  packs["Charter Packs<br/>foundation · an organization's · a project's<br/><i>spec-kitty-open-packs, .kittify/</i>"]
   charter["<b>charter service</b><br/>Java · this repository<br/><i>planned</i>"]
   contract(["charter OpenAPI contract<br/>contracts/charter/<br/><i>planned</i>"])
   core["<b>spec-kitty core</b><br/>CLI · runtime next state machine<br/>Python seam charter.offering.api"]
@@ -78,8 +78,8 @@ canonical event writer, not by the charter service. See [Events and the ledger](
 - **spec-kitty (core).** Owns the CLI, the runtime and its `next` state machine, the
   event ledger and the Python seam. Owns the GA gate this extraction is part of.
 - **spec-kitty-open-packs.** Source of truth for the built-in and internal pack
-  content, re-vendored into core at release as a pinned, checksummed ref (core ADR `2026-08-16-2` Option B; the content is seeded upstream per open-packs #32, and the re-vendor pipeline core #3504 is in progress). Its CI registers only packs that declare
-  `pack_level: org`.
+  content, re-vendored into core at release as a pinned, checksummed ref (core ADR `2026-08-16-2` Option B; the content is seeded upstream per open-packs #32, and the re-vendor pipeline core #3504 is in progress). Its packs are ordinary packs; any `pack_level` they declare is a display label
+  ([ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/)).
 - **spec-kitty-events.** The event contract package. Producers and consumers depend on it,
   not on each other.
 - **event-router (integration package).** The subscriber side of publish, ledger, subscribe, named in

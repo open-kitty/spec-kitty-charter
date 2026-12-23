@@ -2,7 +2,7 @@
 title: "ADR-0049: Glossary contexts and terms: one authored source of vocabulary"
 description: "glossary_pack becomes glossary: an artifact is a glossary context of terms addressed as term:<context>/<term>, scoped by pack level, the one source of vocabulary."
 doc_status: active
-updated: 2026-11-14T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 decision_status: 'Accepted, with Amendment 2026-11-02 (ADR-0053); decision 7 amended, decision 8 extended by ADR-0074 (2026-11-12); decisions 10 and 15 extended, decision 13 read and its load warning retired by ADR-0076 (2026-11-14); decision 3 see_also ruled a term reference that may name its pack (operator, 2026-11-14)'
 decision_date: '2026-11-02'
 type: ADR
@@ -59,6 +59,8 @@ note in its `decision_status`:
 The operator ruled every open question on 2026-11-02 ([ADR-0053](/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions/) decisions 11 to 14). One ruling changes a decision of
 this record: the glossary context URN token is `glossary_context`, not `glossary` (decision 4), so the seam does not
 wait for core to retire its own `glossary` node kind. The original text stands; the changed point is annotated.
+
+*Noted 2026-12-22:* decisions 11 and 13's scope and precedence by pack level are retired by [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/). A term's precedence follows dependency: the holder that builds on every other holder of a `term:` URN holds it, by an explicit replacement entry, and unordered holders contest. The text is kept as the record.
 
 ## Context
 

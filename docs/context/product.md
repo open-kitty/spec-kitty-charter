@@ -29,8 +29,8 @@ audience:
 Spec Kitty runs Missions from specification through review. At every step the agent doing
 the work needs to know which rules apply: the directives, tactics, styleguides, procedures,
 agent profiles and glossary that govern this project. The **charter** answers that
-question. It takes the Charter Packs a project draws from (the built-in pack, its
-organization's packs and its own project pack), applies what the project has activated, and
+question. It takes the Charter Packs a project draws from (the foundation packs, its
+organization's packs and its own pack, composed by what each builds on), applies what the project has activated, and
 returns the guidance for one action.
 
 Without a single answer to "what governs this step?", authored governance drops silently
@@ -81,7 +81,7 @@ Python implementation to this service, stage by stage
 - **Not an event producer.** The charter service does not write to the event ledger. Events come
   from the core CLI's one canonical event writer, which the runtime calls; see
   [Events and the ledger](/architecture/events-and-ledger/).
-- **Not the pack content.** The governance content itself (the built-in pack and open org packs) is
+- **Not the pack content.** The governance content itself (the foundation packs and the open packs of organizations) is
   authored in `spec-kitty-open-packs`. The charter service loads and resolves packs; it does not
   own their text.
 - **Not hosted.** The service is local and scoped to one worktree. A remote deployment is

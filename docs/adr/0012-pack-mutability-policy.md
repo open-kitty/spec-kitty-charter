@@ -3,7 +3,7 @@ title: "ADR-0012: The owning pack declares a mutability level per artifact: open
 description: A Charter Pack author sets what later packs may do with each artifact it introduces; the levels replace the consumer-side replaceable-builtins allowlist.
 doc_status: active
 updated: 2026-12-21T00:00:00Z
-decision_status: Accepted; superseded in part by ADR-0030 and ADR-0031 (2026-10-26); decision 1's Deactivate column annotated 2026-12-21 (an extendable artifact may be deactivated; Wayfinder #120 gap 6, ADR-0093)
+decision_status: Accepted; superseded in part by ADR-0030 and ADR-0031 (2026-10-26); decision 1's Deactivate column annotated 2026-12-21 (an extendable artifact may be deactivated; Wayfinder #120 gap 6, ADR-0093); decisions 1 and 8 amended 2026-12-22 by ADR-0095 (replaced by an explicit replacement, not by a later level)
 decision_date: '2026-10-19'
 type: ADR
 kind: ADR
@@ -147,6 +147,10 @@ introduces. Today:
    level binds every later pack: org over built-in, org over org, project over either, and any
    tier added later. This needs one consistent org precedence, so core's precedence defect is
    fixed first (see [Requests to core](#requests-to-core)).
+   *Amended 2026-12-22 by [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/):* there is no merge order of tiers. A later pack is a pack that builds on the owner
+   (`depends_on` ∪ `parent_pack`), and "override" in decision 1 means a replacement by an explicit `overrides`
+   entry, not a replacement by a later level. The integrity levels `open`, `extendable` and `locked` are unchanged;
+   they are not pack levels.
 9. **Violations are refusals, and policy reaches the API additively.** A later pack that breaks
    an owner's level is refused with `governance_policy_violation`, the code ADR-0009 reserves
    in contract 1.0. The finding names the artifact, the level, the owning pack and the
