@@ -344,6 +344,8 @@ reference instead is left to #434. It
 cannot declare a move: which activity performs a move is the base step's declaration, and an enhancement adds no
 declaration. The field's final name stays with
 [#434](https://github.com/open-kitty/spec-kitty-charter/issues/434).
+*Settled 2026-12-22 under #434 ([ADR-0089](/adr/0089-the-mission-type-references-its-work-package-lifecycle/),
+Amendment 2026-12-22): the field keeps the name `add_lifecycle_guards` on the step enhancement and is built.*
 
 ## Alternatives considered
 

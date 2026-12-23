@@ -85,7 +85,7 @@ PS ..> kinds : activates; must_have items\nare the required floor (ADR-0031)
 GC ..> kinds : selects (selected_* per activatable kind)
 
 ' Containment inside a mission type's bundle, and links between kinds
-MissionType ..> Lifecycle : work_package_lifecycle\n(on a step)\n<color:#8A6D00>[pending ADR-0050 OQ5]</color>
+MissionType ..> Lifecycle : work_package_lifecycle\n(on the type; ADR-0089 d1)
 MissionType ..> Gate : guard {gate, config}
 Lifecycle ..> Gate : guard {gate, config}
 MissionType ..> EventRegistry : emit resolves against\n(the depends_on closure)
