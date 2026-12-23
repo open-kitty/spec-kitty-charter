@@ -827,7 +827,7 @@ public record ClosureView(
                     .filter(InForceStates.ArtifactState::active)
                     .isPresent();
             if (typePack.isEmpty() || !inForce) {
-                continue; // guards on a type not in force apply to nothing either way
+                continue; // only saves work: a type not in force grounds no enhancer, so none would be judged
             }
             List<EffectivePromptQuery.LifecycleEnhancer> enhancers = EffectivePromptQuery.enhancersOfType(
                     missionType,
