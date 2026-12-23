@@ -8,6 +8,7 @@ import ai.speckitty.charter.packs.domain.ClosureFault;
 import ai.speckitty.charter.packs.domain.ComposedRelations;
 import ai.speckitty.charter.packs.domain.EnhancementCompose;
 import ai.speckitty.charter.packs.domain.GraphCheck;
+import ai.speckitty.charter.packs.domain.LifecycleCompose;
 import ai.speckitty.charter.packs.domain.MergedRelations;
 import ai.speckitty.charter.packs.domain.PackCompositionFacts;
 import ai.speckitty.charter.packs.domain.PackCompositionResolver;
@@ -225,6 +226,15 @@ public final class PackRulesets {
                                     return named.check().faults(closure, member, factsOf.apply(member));
                                 }))))
                 .toList());
+        // The work-package lifecycle references across packs (ADR-0089 decisions 6, 7 and 10): judged per member,
+        // after the references and the step enhancements' targets, reading the closure's lifecycles and guards.
+        phases.add(new ValidationWalker.Phase<PackGraphNode>(
+                LifecycleCompose.RULE,
+                List.of(new ValidationWalker.OnNode<PackGraphNode, PackNode>(
+                        LifecycleCompose.RULE,
+                        PackNode.class,
+                        node -> true,
+                        node -> LifecycleCompose.faultsOf(closure, memberOf.apply(node), factsOf)))));
         // The facets of the closure (I-1, D5): one catalogue per check, judged per member, after the references.
         Supplier<FacetCatalog> facets = once(() -> FacetRules.catalogOf(closure, factsOf));
         phases.add(new ValidationWalker.Phase<PackGraphNode>(

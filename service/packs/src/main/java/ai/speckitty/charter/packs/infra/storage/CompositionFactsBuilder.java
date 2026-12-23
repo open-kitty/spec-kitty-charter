@@ -2,6 +2,7 @@ package ai.speckitty.charter.packs.infra.storage;
 
 import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
+import ai.speckitty.charter.kernel.domain.ConfigValue;
 import ai.speckitty.charter.kernel.domain.EndpointRule;
 import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
@@ -12,9 +13,13 @@ import ai.speckitty.charter.kernel.domain.Relationship;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.kernel.domain.guidance.ApplicabilityCondition;
 import ai.speckitty.charter.kernel.markdown.PromptSlots;
+import ai.speckitty.charter.missions.domain.GuardReference;
+import ai.speckitty.charter.missions.domain.Lifecycle;
 import ai.speckitty.charter.missions.domain.MissionType;
 import ai.speckitty.charter.packs.domain.ConfiguredPack;
 import ai.speckitty.charter.packs.domain.GlossaryContext;
+import ai.speckitty.charter.packs.domain.Guard;
+import ai.speckitty.charter.packs.domain.LifecycleFacts;
 import ai.speckitty.charter.packs.domain.MissionTypeFacts;
 import ai.speckitty.charter.packs.domain.MutabilityPolicySource;
 import ai.speckitty.charter.packs.domain.Pack;
@@ -26,10 +31,12 @@ import ai.speckitty.charter.packs.domain.PackContents.Assembly;
 import ai.speckitty.charter.packs.domain.PackElementViolation;
 import ai.speckitty.charter.packs.domain.PackReadout;
 import ai.speckitty.charter.packs.domain.PromptFacts;
+import ai.speckitty.charter.packs.domain.ReferenceFacts;
 import ai.speckitty.charter.packs.domain.SubstepDelegationRule;
 import ai.speckitty.charter.packs.domain.facets.FacetsDocument;
 import ai.speckitty.charter.packs.domain.rules.DescriptorChecks;
 import ai.speckitty.charter.packs.domain.rules.GraphBinding;
+import ai.speckitty.charter.packs.domain.rules.ReferenceClosure;
 import ai.speckitty.charter.packs.infra.storage.markdown.MarkdownCodec;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -251,7 +258,90 @@ final class CompositionFactsBuilder {
                 delegations,
                 facets,
                 conditions,
-                enforcement);
+                enforcement,
+                lifecycleFacts(assembled, read));
+    }
+
+    /**
+     * The lifecycles and guards the pack holds that close, and the lifecycle and guard references its mission types,
+     * lifecycles and step enhancements write, for the composition to judge across packs (ADR-0089).
+     */
+    private static LifecycleFacts lifecycleFacts(Pack assembled, FilesystemPackStore.PackRead read) {
+        ReferenceClosure closure = ReferenceSubjects.closure(assembled);
+        Map<String, ReferenceFacts.LifecycleView> lifecycles = new LinkedHashMap<>();
+        Map<String, Optional<ConfigValue>> guards = new LinkedHashMap<>();
+        List<LifecycleFacts.TypeFacts> types = new ArrayList<>();
+        List<LifecycleFacts.OwnedEntries> lifecycleGuards = new ArrayList<>();
+        Set<String> heldGuards = new LinkedHashSet<>();
+        for (CharterArtifact artifact : assembled.artifacts()) {
+            if (artifact instanceof Guard held) {
+                heldGuards.add(held.localId());
+            }
+            Optional<ReferenceFacts.Subject> subject = ReferenceSubjects.of(artifact);
+            if (subject.isEmpty() || closure.firstUnresolved(subject.get()).isPresent()) {
+                continue;
+            }
+            switch (artifact) {
+                case Guard guard -> guards.putIfAbsent(guard.localId(), guard.configSchema());
+                case Lifecycle lifecycle -> {
+                    ReferenceFacts.LifecycleView view = (ReferenceFacts.LifecycleView) subject.get();
+                    lifecycles.putIfAbsent(lifecycle.localId(), view);
+                    List<ReferenceFacts.StepGuard> entries = new ArrayList<>();
+                    view.transitions()
+                            .forEach(transition -> transition.guards().stream()
+                                    .filter(ReferenceFacts.GuardEntryView::crossPack)
+                                    .forEach(entry -> entries.add(new ReferenceFacts.StepGuard(
+                                            "lifecycle '" + lifecycle.localId() + "' transition "
+                                                    + transition.described(),
+                                            entry))));
+                    if (!entries.isEmpty()) {
+                        lifecycleGuards.add(new LifecycleFacts.OwnedEntries(
+                                "lifecycles/" + lifecycle.localId() + ".lifecycle.yaml", entries));
+                    }
+                }
+                case MissionType type -> {
+                    ReferenceFacts.MissionTypeView view = (ReferenceFacts.MissionTypeView) subject.get();
+                    // Every mission type that closes, so an enhancement's target is told apart from a type left out.
+                    types.add(new LifecycleFacts.TypeFacts(
+                            type.localId(),
+                            "missions/" + type.localId() + "/" + type.localId() + ".mission-type.yaml",
+                            view.binding(),
+                            view.stepGuards()));
+                }
+                default -> {}
+            }
+        }
+        Map<String, LifecycleFacts.EnhancementFacts> enhancements = enhancementFacts(read);
+        return new LifecycleFacts(
+                lifecycles, guards, types, lifecycleGuards, enhancements, EmbeddedSchemas.PORT, heldGuards);
+    }
+
+    /** Each step enhancement's {@code add_lifecycle_guards}, by its id, with its file. */
+    private static Map<String, LifecycleFacts.EnhancementFacts> enhancementFacts(FilesystemPackStore.PackRead read) {
+        Map<String, LifecycleFacts.EnhancementFacts> enhancements = new LinkedHashMap<>();
+        for (FilesystemPackStore.Stored<StepEnhancementDso> stored : read.elements(StepEnhancementBinding.INSTANCE)) {
+            if (stored.dso().addLifecycleGuards().isEmpty()) {
+                continue;
+            }
+            enhancements.putIfAbsent(
+                    stored.dso().id(),
+                    new LifecycleFacts.EnhancementFacts(
+                            stored.file(),
+                            stored.dso().addLifecycleGuards().stream()
+                                    .map(added -> new ReferenceFacts.AddedGuardsView(
+                                            new ReferenceFacts.Edge(added.from(), added.to()),
+                                            added.guard().stream()
+                                                    .map(CompositionFactsBuilder::entry)
+                                                    .toList()))
+                                    .toList()));
+        }
+        return enhancements;
+    }
+
+    private static ReferenceFacts.GuardEntryView entry(LifecycleDso.GuardEntry written) {
+        GuardReference reference = GuardReference.parse(written.ref());
+        return new ReferenceFacts.GuardEntryView(
+                reference.crossPack(), reference.id(), reference.spelling(), written.config());
     }
 
     /** The terms a glossary context holds, as bare URNs, in authored order; every other kind holds none. */

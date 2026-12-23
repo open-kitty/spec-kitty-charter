@@ -285,8 +285,9 @@ public final class CommitStorePackWriteStore implements PackWriteStore, PackRemo
 
     /**
      * Whether a removal can leave an artifact naming what it removes: an asset (a guard names it), a guard (a lifecycle
-     * names it), or a template that a mission type which stays names. Nothing the closure judges names a lifecycle or a
-     * mission type, and a mission type goes with its own templates, so its removal reads no pack here.
+     * names it), a lifecycle (a mission type that stays may name it as its work_package_lifecycle, ADR-0089), or a
+     * template that a mission type which stays names. Nothing the closure judges names a mission type, and a mission
+     * type goes with its own templates, so its removal reads no pack here.
      */
     private static boolean mayBreakReferences(List<Urn> removed) {
         Set<String> types = removed.stream()
@@ -294,7 +295,7 @@ public final class CommitStorePackWriteStore implements PackWriteStore, PackRemo
                 .map(Urn::id)
                 .collect(Collectors.toSet());
         return removed.stream().anyMatch(urn -> switch (urn.kind()) {
-            case ASSET, GUARD -> true;
+            case ASSET, GUARD, LIFECYCLE -> true;
             case TEMPLATE ->
                 !types.contains(urn.id().substring(0, Math.max(0, urn.id().indexOf('/'))));
             default -> false;

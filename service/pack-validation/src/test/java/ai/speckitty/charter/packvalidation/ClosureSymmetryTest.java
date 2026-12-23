@@ -173,7 +173,6 @@ class ClosureSymmetryTest {
                 row04(),
                 row05(),
                 row06(),
-                row07(),
                 row08(),
                 row09(),
                 row10(),
@@ -279,22 +278,9 @@ class ClosureSymmetryTest {
                         + " the pack does not hold");
     }
 
-    /** The row: a lifecycle naming another pack's guard. */
-    private static Row row07() {
-        return new Row(
-                "a lifecycle naming another pack's guard",
-                edit(LIFECYCLE, text -> text.replace("  - ref: traceability-ready\n", "  - ref: qa::guard:other\n")),
-                List.of(Expected.exactly(
-                        LIFECYCLE,
-                        "lifecycle 'work-package' transition in_progress -> for_review names guard"
-                                + " qa::guard:other, a pack-qualified reference; it is refused until the pack"
-                                + " dependency closure resolves it")),
-                new Commit(pack ->
-                        withEntry(lifecycle(pack), 1, "traceability-ready", "qa::guard:other", Optional.empty())),
-                "lifecycle 'work-package' transition in_progress -> for_review names guard qa::guard:other, a"
-                        + " pack-qualified reference; it is refused until the pack dependency closure resolves"
-                        + " it");
-    }
+    // The row "a lifecycle naming another pack's guard" left this table with ADR-0089 decision 10: such a reference is
+    // no longer a per-pack closure fault but is resolved at composition, through the lifecycle's own pack's depends_on
+    // closure (LifecycleCompose; LifecycleComposeTest).
 
     /** The row: a guard entry whose config does not fit the guard's config_schema. */
     private static Row row08() {

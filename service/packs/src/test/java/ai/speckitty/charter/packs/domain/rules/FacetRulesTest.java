@@ -138,7 +138,17 @@ class FacetRulesTest {
                 .isEmpty();
         assertThat(read)
                 .as("each member's facts are read once per phase, and the facets phase reads no other member's")
-                .containsExactly(FOUNDATION, "book", FOUNDATION, "book", FOUNDATION, "book", FOUNDATION, "book");
+                .containsExactly(
+                        FOUNDATION,
+                        "book",
+                        FOUNDATION,
+                        "book",
+                        FOUNDATION,
+                        "book",
+                        FOUNDATION,
+                        "book",
+                        FOUNDATION,
+                        "book");
     }
 
     @Test

@@ -1,8 +1,107 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:org.open-kitty:schema:charter/packs/step-enhancement.schema.json",
+  "$defs": {
+    "YamlWord": {
+      "description": "A word a YAML 1.1 reader takes for a boolean or null (core reads packs with one, so an id of this word would be read as true, false or null there).",
+      "enum": [
+        "y",
+        "n",
+        "yes",
+        "no",
+        "on",
+        "off",
+        "true",
+        "false",
+        "null"
+      ],
+      "title": "YamlWord"
+    },
+    "StateId": {
+      "description": "A state id: lower case, words joined by an underscore or a hyphen (core's lane names are snake_case). A word a YAML 1.1 reader takes for a boolean or null is refused, so every reader reads the same id.",
+      "not": {
+        "$ref": "#/$defs/YamlWord"
+      },
+      "pattern": "^[a-z][a-z0-9]*([_-][a-z0-9]+)*$",
+      "maxLength": 64,
+      "title": "StateId",
+      "type": "string"
+    },
+    "GuardEntry": {
+      "additionalProperties": false,
+      "description": "A guard a transition names (ADR-0054 decision 2).",
+      "properties": {
+        "ref": {
+          "description": "The guard: its bare id in the same pack, or <pack>::guard:<id> in another pack.",
+          "pattern": "^([a-z0-9]+(-[a-z0-9]+)*::guard:)?[a-z0-9]+(-[a-z0-9]+)*$",
+          "maxLength": 135,
+          "title": "Ref",
+          "type": "string",
+          "not": {
+            "$ref": "#/$defs/YamlWord"
+          }
+        },
+        "config": {
+          "description": "The entry's configuration, checked at load against the guard's config_schema; its content is open (ADR-0042 S4 as amended).",
+          "title": "Config",
+          "type": "object"
+        },
+        "blocking": {
+          "description": "Whether a failing guard blocks this transition (absent means true) or only reports.",
+          "title": "Blocking",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ref"
+      ],
+      "title": "GuardEntry",
+      "type": "object"
+    },
+    "StateEdge": {
+      "additionalProperties": false,
+      "description": "The lifecycle edges from one state to another (ADR-0089 decisions 4 and 6): two single states of the referenced lifecycle, never *; it covers every edge from from to to, whatever its event, once * and from lists are expanded.",
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/StateId"
+        },
+        "to": {
+          "$ref": "#/$defs/StateId"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "title": "StateEdge",
+      "type": "object"
+    },
+    "AddedGuards": {
+      "additionalProperties": false,
+      "description": "Guards added to the lifecycle edges from one state to another, for this mission type only and add-only; entries on the same edge combine (ADR-0089 decision 6).",
+      "properties": {
+        "transition": {
+          "$ref": "#/$defs/StateEdge"
+        },
+        "guard": {
+          "items": {
+            "$ref": "#/$defs/GuardEntry"
+          },
+          "minItems": 1,
+          "title": "Guard",
+          "type": "array"
+        }
+      },
+      "required": [
+        "transition",
+        "guard"
+      ],
+      "title": "AddedGuards",
+      "type": "object"
+    }
+  },
   "title": "Mission step enhancement",
-  "description": "The additions a step enhancement contributes (missions/<type>/enhancements/<id>.step-enhancement.yaml). Its target is not a field: the enhancing pack's graph documents carry the only enhances edge, to action:<type>/<step> (ADR-0053 decision 22; ADR-0064). prompt_fragments names one Markdown companion per slot of that step's prompt (ADR-0066): one companion per entry, any stem matching the pattern, each named by exactly one entry. This schema refuses an id that breaks its pattern, a slot that breaks <namespace>:<name> and prompt_fragments: [] (minItems), and the store's stem rule refuses an id that differs from its file stem as a schema violation too. Semantic checks beside the schema refuse with prompt_fragment_invalid, naming the file: a slot that occurs twice, a companion that is missing, shared by two entries or named by none (an orphan), a fragment that is blank, has frontmatter, a carriage return or a byte order mark, or holds a slot marker or an unclosed comment, an enhancement without exactly one enhances edge to an action:<type>/<step>, with an overrides edge (an enhancement only adds), whose <type> directory differs from that edge's type, whose id repeats across type directories (the second file is refused and withheld from the pack) or with an absent prompt_fragments key. The guard and emit additions of ADR-0053 decision 22 are fields, add_guards, add_lifecycle_guards and emits, built under #434; they are not edges and not in this shape yet.",
+  "description": "The additions a step enhancement contributes (missions/<type>/enhancements/<id>.step-enhancement.yaml). Its target is not a field: the enhancing pack's graph documents carry the only enhances edge, to action:<type>/<step> (ADR-0053 decision 22; ADR-0064). prompt_fragments names one Markdown companion per slot of that step's prompt (ADR-0066): one companion per entry, any stem matching the pattern, each named by exactly one entry. This schema refuses an id that breaks its pattern, a slot that breaks <namespace>:<name> and prompt_fragments: [] (minItems), and the store's stem rule refuses an id that differs from its file stem as a schema violation too. Semantic checks beside the schema refuse with prompt_fragment_invalid, naming the file: a slot that occurs twice, a companion that is missing, shared by two entries or named by none (an orphan), a fragment that is blank, has frontmatter, a carriage return or a byte order mark, or holds a slot marker or an unclosed comment, an enhancement without exactly one enhances edge to an action:<type>/<step>, with an overrides edge (an enhancement only adds), whose <type> directory differs from that edge's type, whose id repeats across type directories (the second file is refused and withheld from the pack) or with neither prompt_fragments nor add_lifecycle_guards. add_lifecycle_guards adds guards to the edges of the target mission type's work-package lifecycle (ADR-0089 decision 6). The other guard and emit additions of ADR-0053 decision 22, add_guards and emits, are fields still to be built under #434; they are not edges and not in this shape yet.",
   "type": "object",
   "required": [
     "schema_version",
@@ -24,7 +123,7 @@
       "type": "string"
     },
     "prompt_fragments": {
-      "description": "Markdown companions to insert into named slots of the enhanced step's prompt, one companion per entry. An empty list is refused by this schema (minItems); an absent key is refused by a semantic check as prompt_fragment_invalid, since an enhancement adds nothing without an entry. Each slot id occurs at most once. No target, range, anchor, position or priority field exists (ADR-0066 decisions 3, 5 and 7).",
+      "description": "Markdown companions to insert into named slots of the enhanced step's prompt, one companion per entry. An empty list is refused by this schema (minItems); an enhancement with neither prompt_fragments nor add_lifecycle_guards is refused by a semantic check as prompt_fragment_invalid, since it adds nothing. Each slot id occurs at most once. No target, range, anchor, position or priority field exists (ADR-0066 decisions 3, 5 and 7).",
       "type": "array",
       "minItems": 1,
       "items": {
@@ -50,6 +149,15 @@
           }
         }
       }
+    },
+    "add_lifecycle_guards": {
+      "description": "Guards added to edges of the lifecycle the target step's mission type references (work_package_lifecycle), for the whole mission type and add-only; the target step only addresses the mission type, and the guards do not depend on that step running (ADR-0089 decision 6; ADR-0066 annotation of 2026-11-09). Refused when that mission type has no work_package_lifecycle, judged when the enhancement and its target are composed (ADR-0089 decision 7). Guard references resolve in the enhancing pack's closure (decision 10).",
+      "items": {
+        "$ref": "#/$defs/AddedGuards"
+      },
+      "minItems": 1,
+      "title": "Add Lifecycle Guards",
+      "type": "array"
     }
   }
 }

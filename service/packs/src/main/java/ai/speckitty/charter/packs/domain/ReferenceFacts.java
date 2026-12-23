@@ -125,24 +125,186 @@ public record ReferenceFacts(
     }
 
     /**
-     * A lifecycle, as the closure judges it: each transition's guard entries.
+     * A lifecycle, as the closure judges it: each transition's guard entries, and the states and edges a mission type
+     * that references it may name (ADR-0089 decision 7).
      *
      * @param urn the lifecycle's URN
      * @param id the lifecycle's id
      * @param transitions the transitions, in authored order
+     * @param states the state ids, in authored order
+     * @param edges every edge from one state to another, {@code "*"} and {@code from} lists expanded, whatever its event
      */
-    public record LifecycleView(Urn urn, String id, List<TransitionView> transitions) implements Subject {
+    public record LifecycleView(
+            Urn urn, String id, List<TransitionView> transitions, List<String> states, Set<Edge> edges)
+            implements Subject {
         /**
-         * Checks the fields and copies the list.
+         * Checks the fields and copies the collections.
          *
          * @param urn the URN
          * @param id the id
          * @param transitions the transitions
+         * @param states the states
+         * @param edges the expanded edges
          */
         public LifecycleView {
             Objects.requireNonNull(urn, "urn");
             Objects.requireNonNull(id, "id");
             transitions = List.copyOf(transitions);
+            states = List.copyOf(states);
+            edges = Set.copyOf(edges);
+        }
+
+        /**
+         * A lifecycle viewed for its guard entries only, with no states or edges a mission type could name.
+         *
+         * @param urn the URN
+         * @param id the id
+         * @param transitions the transitions
+         */
+        public LifecycleView(Urn urn, String id, List<TransitionView> transitions) {
+            this(urn, id, transitions, List.of(), Set.of());
+        }
+    }
+
+    /**
+     * The lifecycle edges from one state to another (ADR-0089 decisions 4 and 6).
+     *
+     * @param from the state the edges leave
+     * @param to the state they enter
+     */
+    public record Edge(String from, String to) {
+        /**
+         * Checks the fields.
+         *
+         * @param from the source state
+         * @param to the target state
+         */
+        public Edge {
+            Objects.requireNonNull(from, "from");
+            Objects.requireNonNull(to, "to");
+        }
+
+        /**
+         * The edge as the load words it.
+         *
+         * @return {@code <from> -> <to>}
+         */
+        public String described() {
+            return from + " -> " + to;
+        }
+    }
+
+    /**
+     * A mission type's {@code work_package_lifecycle}, as the closure judges it against the lifecycle it names
+     * (ADR-0089 decisions 1 to 7, 10).
+     *
+     * @param crossPack whether the reference names a lifecycle of another pack, judged at composition
+     * @param lifecycleId the lifecycle's id
+     * @param spelling the reference as written
+     * @param moves each step's declared moves, in authored order
+     * @param completion each step's {@code completes_when} states, in authored order
+     * @param addGuards the type's {@code add_guards} entries, in authored order
+     */
+    public record BindingView(
+            boolean crossPack,
+            String lifecycleId,
+            String spelling,
+            List<StepEdge> moves,
+            List<StepState> completion,
+            List<AddedGuardsView> addGuards) {
+        /**
+         * Checks the fields and copies the lists.
+         *
+         * @param crossPack whether the reference is pack-qualified
+         * @param lifecycleId the lifecycle's id
+         * @param spelling the reference as written
+         * @param moves the moves
+         * @param completion the completion states
+         * @param addGuards the added guards
+         */
+        public BindingView {
+            Objects.requireNonNull(lifecycleId, "lifecycleId");
+            Objects.requireNonNull(spelling, "spelling");
+            moves = List.copyOf(moves);
+            completion = List.copyOf(completion);
+            addGuards = List.copyOf(addGuards);
+        }
+    }
+
+    /**
+     * A move a step declares.
+     *
+     * @param step the step's id
+     * @param edge the edges it performs
+     */
+    public record StepEdge(String step, Edge edge) {
+        /**
+         * Checks the fields.
+         *
+         * @param step the step
+         * @param edge the edge
+         */
+        public StepEdge {
+            Objects.requireNonNull(step, "step");
+            Objects.requireNonNull(edge, "edge");
+        }
+    }
+
+    /**
+     * A state a step's {@code completes_when} names.
+     *
+     * @param step the step's id
+     * @param state the state
+     */
+    public record StepState(String step, String state) {
+        /**
+         * Checks the fields.
+         *
+         * @param step the step
+         * @param state the state
+         */
+        public StepState {
+            Objects.requireNonNull(step, "step");
+            Objects.requireNonNull(state, "state");
+        }
+    }
+
+    /**
+     * An added-guards entry: guards added to the lifecycle edges from one state to another (ADR-0089 decision 6).
+     *
+     * @param edge the edges
+     * @param guards the guard entries, in authored order
+     */
+    public record AddedGuardsView(Edge edge, List<GuardEntryView> guards) {
+        /**
+         * Checks the fields and copies the list.
+         *
+         * @param edge the edges
+         * @param guards the entries
+         */
+        public AddedGuardsView {
+            Objects.requireNonNull(edge, "edge");
+            guards = List.copyOf(guards);
+        }
+    }
+
+    /**
+     * A guard entry a step's Mission-level transition names (ADR-0050 decisions 8 and 12).
+     *
+     * @param where the transition as the load words it, {@code step '<id>' transition to '<to>'} (with its event when
+     *     stated)
+     * @param entry the entry
+     */
+    public record StepGuard(String where, GuardEntryView entry) {
+        /**
+         * Checks the fields.
+         *
+         * @param where the transition, worded
+         * @param entry the entry
+         */
+        public StepGuard {
+            Objects.requireNonNull(where, "where");
+            Objects.requireNonNull(entry, "entry");
         }
     }
 
@@ -190,24 +352,48 @@ public record ReferenceFacts(
     }
 
     /**
-     * A mission type, as the closure judges it: the output templates it names.
+     * A mission type, as the closure judges it: the output templates it names, its work-package lifecycle binding and
+     * the guard entries of its steps' Mission-level transitions.
      *
      * @param urn the type's URN
      * @param id the type's id
      * @param templates the output templates it names, in the order the missions domain lists them
+     * @param binding its {@code work_package_lifecycle}, when it has one
+     * @param stepGuards the guard entries its steps' transitions name, in authored order
      */
-    public record MissionTypeView(Urn urn, String id, List<OutputTemplate> templates) implements Subject {
+    public record MissionTypeView(
+            Urn urn,
+            String id,
+            List<OutputTemplate> templates,
+            Optional<BindingView> binding,
+            List<StepGuard> stepGuards)
+            implements Subject {
         /**
-         * Checks the fields and copies the list.
+         * Checks the fields and copies the lists.
          *
          * @param urn the URN
          * @param id the id
          * @param templates the output templates
+         * @param binding the work-package lifecycle binding, possibly empty
+         * @param stepGuards the step transitions' guard entries
          */
         public MissionTypeView {
             Objects.requireNonNull(urn, "urn");
             Objects.requireNonNull(id, "id");
             templates = List.copyOf(templates);
+            Objects.requireNonNull(binding, "binding");
+            stepGuards = List.copyOf(stepGuards);
+        }
+
+        /**
+         * A mission type viewed for its output templates only.
+         *
+         * @param urn the URN
+         * @param id the id
+         * @param templates the output templates
+         */
+        public MissionTypeView(Urn urn, String id, List<OutputTemplate> templates) {
+            this(urn, id, templates, Optional.empty(), List.of());
         }
     }
 

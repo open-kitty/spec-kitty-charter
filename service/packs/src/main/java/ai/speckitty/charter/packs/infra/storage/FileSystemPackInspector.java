@@ -951,7 +951,12 @@ public final class FileSystemPackInspector implements PackReading {
                 return;
             }
             if (StepEnhancementBinding.INSTANCE.schemaName().equals(kind) && map.get("id") instanceof String id) {
-                enhancements.add(new StepEnhancementFacts.Enhancement(file, typeDirectory(file), id, entriesOf(map)));
+                enhancements.add(new StepEnhancementFacts.Enhancement(
+                        file,
+                        typeDirectory(file),
+                        id,
+                        entriesOf(map),
+                        map.get("add_lifecycle_guards") instanceof List<?> added && !added.isEmpty()));
             }
             if (map.get("id") instanceof String id && !id.isEmpty()) {
                 artifacts.add(new ArtifactFacts(file, kind.replace('-', '_'), id));

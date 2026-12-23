@@ -1,5 +1,5 @@
 schema_version: '1.0'
-manifest_hash: b7bfea73af2fab9c9bc01d5cc8f1e43bb82282deef7bf4535413fb94f1a55650
+manifest_hash: ccf11eb255573dff2d495a6da0c2c27dc8efefbae67550fdeb80378116b39eb3
 constituents:
 - kind: agent_profile
   id: generic-agent
@@ -160,15 +160,15 @@ constituents:
 - kind: lifecycle
   id: work-package
   path: lifecycles/work-package.lifecycle.yaml
-  content_hash: cb64c6c2724ca2b1a8f4c5bac8cc74ffd89caf2e43044efe6c3b392ee53b4d92
+  content_hash: ea83f9eb6ffc64013f4daeac52ad9f144279a209561177e5da71999791f9887d
 - kind: step_enhancement
   id: plan-risk-notes
   path: missions/software-dev/enhancements/plan-risk-notes.step-enhancement.yaml
-  content_hash: 4003981bf8da61dd51a70835edc1d4bcc9d3fa60699f3a308680d77876415488
+  content_hash: a6ec7f09dcb86eadb9657440763cd7ca8d519bdf9691654e97ef4b2a66f83692
 - kind: mission_type
   id: software-dev
   path: missions/software-dev/software-dev.mission-type.yaml
-  content_hash: 7e753ff9546a4c494bb6e6ef896cafd7929f36ff4506b4b507126c763391b0be
+  content_hash: d8c6fc4215ec2204c34aa1a582f3ce867710ba4b2eb1506ca9d9c3c2ac39db01
 - kind: template
   id: software-dev/plan-template.md
   path: missions/software-dev/templates/plan-template.md

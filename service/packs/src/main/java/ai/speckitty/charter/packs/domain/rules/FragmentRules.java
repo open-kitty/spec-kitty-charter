@@ -253,11 +253,12 @@ public final class FragmentRules {
         Set<String> seen = new HashSet<>();
         for (Enhancement enhancement : ordered) {
             if (seen.add(enhancement.id())) {
-                if (enhancement.entries().isEmpty()) {
+                if (enhancement.entries().isEmpty() && !enhancement.addsLifecycleGuards()) {
                     found.add(new Finding(
                             StepEnhancementFault.NO_FRAGMENTS,
                             enhancement.path(),
-                            "the enhancement has no prompt_fragments entry"));
+                            "the enhancement adds nothing: it has no prompt_fragments entry and no"
+                                    + " add_lifecycle_guards"));
                 }
                 edges(enhancement, facts.edges(), found);
             } else {

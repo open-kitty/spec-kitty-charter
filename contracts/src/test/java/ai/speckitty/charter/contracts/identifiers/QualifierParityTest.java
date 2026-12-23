@@ -26,6 +26,9 @@ import org.junit.jupiter.api.Test;
  * in it must close a group that opens with the kernel's written slug, {@link IdentifierGrammar#SLUG_AS_WRITTEN},
  * wherever the group stands: at the start of the pattern, inside an alternation, or before {@code guard:}.
  *
+ * <p>Since ADR-0089 the mission type adds two sites (its lifecycle reference and its guard entry's ref) and the step
+ * enhancement one (its guard entry's ref).
+ *
  * <p>The documented exception: a pattern cannot cap one part of a longer string without lookahead, and the charter
  * contract carries none, so a qualifier of more than {@value PackIdentifier#MAX_LENGTH} characters passes the schema and
  * the service refuses it.
@@ -39,7 +42,8 @@ class QualifierParityTest {
     private static final String GROUP = "(" + IdentifierGrammar.SLUG_AS_WRITTEN + "::";
 
     /** The URN parts a qualifier site may be followed by; a site accepts at least one after {@code a::}. */
-    private static final List<String> SUFFIXES = List.of("directive:D1", "term:a/b", "tdd", "asset:x", "guard:x");
+    private static final List<String> SUFFIXES =
+            List.of("directive:D1", "term:a/b", "tdd", "asset:x", "guard:x", "lifecycle:x");
 
     /** The qualifier sites each schema file holds, the census of #582, with I-1's facet references. */
     private static final Map<String, Integer> SITES_PER_FILE = new TreeMap<>(Map.ofEntries(
@@ -59,9 +63,10 @@ class QualifierParityTest {
             Map.entry("packs/schemas/graph-shard.schema.json", 3),
             Map.entry("packs/schemas/guard.schema.json", 1),
             Map.entry("packs/schemas/lifecycle.schema.json", 1),
-            Map.entry("packs/schemas/mission-type.schema.json", 2),
+            Map.entry("packs/schemas/mission-type.schema.json", 4),
             Map.entry("packs/schemas/org-fragment.schema.json", 3),
             Map.entry("packs/schemas/procedure.schema.json", 1),
+            Map.entry("packs/schemas/step-enhancement.schema.json", 1),
             Map.entry("packs/schemas/styleguide.schema.json", 1),
             Map.entry("packs/schemas/tactic.schema.json", 1),
             Map.entry("packs/schemas/toolguide.schema.json", 1)));

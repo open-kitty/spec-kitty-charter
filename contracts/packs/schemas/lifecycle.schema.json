@@ -54,6 +54,16 @@
           "description": "Whether the state ends the machine: no transition leaves it.",
           "title": "Terminal",
           "type": "boolean"
+        },
+        "outcome": {
+          "description": "The terminal outcome the state declares: an author-defined identifier saying what ending in it means, known without the state's name (ADR-0089 decision 12, as answered by the Architect's ruling of 22 December 2026). Only a terminal state declares one; no universal vocabulary applies, and it establishes no fulfilment. A word a YAML 1.1 reader takes for a boolean or null is refused.",
+          "not": {
+            "$ref": "#/$defs/YamlWord"
+          },
+          "pattern": "^[a-z][a-z0-9]*([_-][a-z0-9]+)*$",
+          "maxLength": 64,
+          "title": "Outcome",
+          "type": "string"
         }
       },
       "required": [
@@ -143,7 +153,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "A declared, reusable state machine (ADR-0050 decision 17): states, an initial state and transitions, each transition guarded by guard artifacts (ADR-0054). A mission step runs it as a submachine; the client runs and enforces it.",
+  "description": "A declared, reusable state machine (ADR-0050 decision 17): states, an initial state and transitions, each transition guarded by guard artifacts (ADR-0054). A mission type references it as its work-package lifecycle (ADR-0089 decision 1); operational coordination, the client, interprets and enforces it.",
   "properties": {
     "schema_version": {
       "const": "1.0",
