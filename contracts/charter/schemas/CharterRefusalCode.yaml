@@ -895,9 +895,10 @@ x-refusal:
     retryable: false
     raised: true
     description: >-
-      an overrides edge onto a target that is not open, an enhancement of a step whose mission type is locked, or a
-      layer override the overridden artifact's level forbids (C21); 500 on a composing read, 422 where the request
-      leaves the closure so (ruling Q-A)
+      an overrides edge or a replacement entry onto a target that is not open along the closure without the replacing
+      pack (C21), a settlement that would displace a contestant's copy that is not open along the closure (DC-5: no
+      settlement can displace an extendable or locked copy, and the refusal says so), or an enhancement of a step whose
+      mission type is locked; 500 on a composing read, 422 where the request leaves the closure so (ruling Q-A)
     operations:
       getPackRegistration:
         status: 422
