@@ -83,7 +83,7 @@ def main(src, extensions, out):
     (xbase / "drg").mkdir()
     (xbase / "drg" / "fragment.yaml").write_text("nodes: []\nedges: []\n")
     descriptor = load(xdefs / "pack.yaml")
-    descriptor.pop("pack_level", None)  # S2 (ADR-0095): a descriptor declares no level
+    descriptor.pop("pack_level", None)  # S2 (ADR-0095): no level takes part in composition; the label is left out
     descriptor.update({"schema_version": "2.0", "pack_id": XDEFS_ID, "name": "xdefs",
                        "depends_on": [{"pack_id": XBASE_ID, "range": ">=1.0,<2"}]})
     dump(xdefs / "pack.yaml", descriptor)

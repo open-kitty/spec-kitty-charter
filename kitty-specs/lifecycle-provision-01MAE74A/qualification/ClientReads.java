@@ -2,6 +2,7 @@
  * WP05 part 2: read the three qualification definitions through the generated client (charter-client, okhttp-gson).
  *
  * Usage: java -cp <charter-client jar and its runtime classpath> ClientReads.java <base url> <token file> <activation>
+ * (Java 21 or later).
  *
  * For each mission type it reads the activation read (getEffectiveMissionType) and the pack read (getPackMissionType),
  * prints the resolved definition as the client models it, and asks the activation read again with the ETag it was
@@ -42,7 +43,11 @@ public class ClientReads {
             System.out.println("== " + id + " (activation " + activation + ", HTTP " + read.getStatusCode()
                     + ", winner pack " + artifact.getPackId() + ")");
             print(artifact.getMissionType());
-            String etag = read.getHeaders().get("etag").getFirst();
+            List<String> tags = read.getHeaders().get("etag"); // the client lower-cases header names
+            if (tags == null || tags.isEmpty()) {
+                throw new IllegalStateException("the read of " + id + " carries no ETag");
+            }
+            String etag = tags.getFirst();
             try {
                 ApiResponse<Artifact> again = effective.getEffectiveMissionTypeWithHttpInfo(activation, id, etag);
                 System.out.println("   If-None-Match " + etag + ": HTTP " + again.getStatusCode());
@@ -58,6 +63,9 @@ public class ClientReads {
 
     private static void print(MissionType type) {
         MissionWorkPackageLifecycle lifecycle = type.getWorkPackageLifecycle();
+        if (lifecycle == null) { // optional: a type that references no lifecycle
+            System.out.println("   no work-package lifecycle");
+        } else {
         System.out.println("   lifecycle " + lifecycle.getRef() + " held by " + lifecycle.getPack() + ", initial "
                 + lifecycle.getInitial() + ", " + lifecycle.getStates().size() + " states, "
                 + lifecycle.getTransitions().size() + " edges");
@@ -65,12 +73,14 @@ public class ClientReads {
             System.out.println("     " + edge.getFrom() + " -[" + edge.getEvent() + "]-> " + edge.getTo()
                     + entries(edge.getGuards()));
         }
+        }
         System.out.println("   guards named: " + type.getGuards().stream()
                 .map(ClientReads::guard)
                 .collect(Collectors.joining(", ")));
         for (MissionStepSummary step : type.getSteps()) {
             // An on-demand step carries no transitions (ADR-0089 decision 11): the member is absent.
-            System.out.println("   step " + step.getId() + ": " + (step.getTransitions() == null
+            // A step that is not on demand always carries at least one.
+            System.out.println("   step " + step.getId() + ": " + (Boolean.TRUE.equals(step.getOnDemand())
                             ? "on demand, no transitions"
                             : "transitions " + step.getTransitions().stream()
                                     .map(ClientReads::stepTransition)
@@ -113,6 +123,9 @@ public class ClientReads {
     }
 
     private static String guardCounts(MissionWorkPackageLifecycle lifecycle) {
+        if (lifecycle == null) {
+            return "no lifecycle";
+        }
         return lifecycle.getTransitions().stream()
                 .map(edge -> String.valueOf(edge.getGuards() == null ? 0 : edge.getGuards().size()))
                 .collect(Collectors.joining("/"));
