@@ -1,0 +1,50 @@
+{
+  "accept_commit": "ce9c991386cb91ab900566251d77c30476ed805f",
+  "acceptance_history": [
+    {
+      "accept_commit": "ce9c991386cb91ab900566251d77c30476ed805f",
+      "acceptance_mode": "pr",
+      "accepted_at": "2026-12-23T03:52:45.678073+00:00",
+      "accepted_by": "claude::reviewer-renata",
+      "accepted_from_commit": "a628b86b194901b9d2fc70eb0ad6abf4d634d085"
+    }
+  ],
+  "acceptance_mode": "pr",
+  "accepted_at": "2026-12-23T03:52:45.678073+00:00",
+  "accepted_by": "claude::reviewer-renata",
+  "accepted_from_commit": "a628b86b194901b9d2fc70eb0ad6abf4d634d085",
+  "baseline_merge_commit": "e5fea5392a9f2a1d42648de309f9cb94d3e40d6b",
+  "coordination_branch": "kitty/mission-composition-without-levels-01MACFJ0",
+  "create_return_branch": "feat/keystone-s2-levels-out",
+  "created_at": "2026-12-21T14:19:46.606566+00:00",
+  "flattened": false,
+  "friendly_name": "Composition without levels: dependency precedence, explicit overrides and the applied-preset floor",
+  "merged_at": "2026-12-23T04:06:42.693484+00:00",
+  "merged_commit": "5ce2e29b4883b47c68b23a7d3458d69e2c2f6fb3",
+  "mid8": "01MACFJ0",
+  "mission_base_sha": "82747511705634023e72b599380413cf1ed2bb29",
+  "mission_branch": "kitty/mission-composition-without-levels-01MACFJ0",
+  "mission_id": "01MACFJ0Q7R9M5YH2TR0JG3C16",
+  "mission_number": 34,
+  "mission_slug": "composition-without-levels-01MACFJ0",
+  "mission_type": "software-dev",
+  "pr_bound": true,
+  "purpose_context": "Keystone step S2 (A + B + a1 + a5, ruled by the Architect on 20-21 December 2026 and relayed by the Custodian Lab dispatcher): the layer merge ranks packs by built-in, org and project level, so a dependent cannot override at one level and an unrelated project pack silently replaces an org artifact. Charter replaces level ordering with dependency precedence, settles contests only by an overrides entry from a common dependent, refuses bare same-id redefinitions, and makes the preset floor the union of the applied presets' copies, as one breaking change to the packs and charter contracts.",
+  "purpose_tldr": "Let dependency, not pack level, decide which copy of an artifact or preset wins, make every whole replacement an explicit override, and keep the required floor as the union of applied presets.",
+  "slug": "composition-without-levels-01MACFJ0",
+  "status_phase": "1",
+  "target_branch": "feat/keystone-s2-levels-out",
+  "topology": "lanes_with_coord",
+  "topology_decision": {
+    "code_lane_count": 8,
+    "from": "single_branch",
+    "rule": "lanes_with_coord",
+    "target_protected": false,
+    "to": "lanes_with_coord",
+    "wp_count": 8
+  },
+  "topology_settled": true,
+  "topology_source": "default",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-22T06:11:47.272289+00:00"
+}

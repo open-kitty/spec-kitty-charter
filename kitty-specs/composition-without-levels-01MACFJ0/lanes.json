@@ -1,0 +1,267 @@
+{
+  "version": 1,
+  "mission_slug": "composition-without-levels-01MACFJ0",
+  "mission_id": "01MACFJ0Q7R9M5YH2TR0JG3C16",
+  "mission_branch": "kitty/mission-composition-without-levels-01MACFJ0",
+  "target_branch": "feat/keystone-s2-levels-out",
+  "lanes": [
+    {
+      "lane_id": "lane-a",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "contracts/packs/CHANGELOG.md",
+        "contracts/packs/README.md",
+        "contracts/packs/conformance/classifier-cases.yaml",
+        "contracts/packs/file-kinds.yaml",
+        "contracts/packs/schemas/drg-fragment.schema.json",
+        "contracts/packs/schemas/org-fragment.schema.json",
+        "contracts/packs/schemas/pack-descriptor.schema.json",
+        "scripts/migrate/s2_descriptor_2_0.py",
+        "service/kernel/src/main/java/ai/speckitty/charter/kernel/domain/PackDescriptor.java",
+        "service/kernel/src/main/java/ai/speckitty/charter/kernel/domain/PackOverride.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/domain/rules/Precedence.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/FileSystemPackInspector.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/PackDescriptorDso.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/PackDescriptorReader.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/PackFileKind.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/PackSchemas.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/Wording.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/YamlSerializationStrategy.java"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "artifact-rendering",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-b",
+      "wp_ids": [
+        "WP02"
+      ],
+      "write_scope": [
+        "service/kernel/src/main/java/ai/speckitty/charter/kernel/domain/RefusalCode.java",
+        "service/pack-doctor/src/main/java/ai/speckitty/charter/packdoctor/Problems.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/domain/LayerMerge.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/domain/LayerOverride.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/domain/MergedClosure.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/domain/PackCodes.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/domain/PackCompositionResolver.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/domain/PackGraph.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/domain/StepHolding.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/domain/rules/EdgeIndexRules.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/domain/CompositionWithoutLevelsTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/domain/LayerMergeTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/domain/PackCompositionResolverTest.java",
+        "service/web-transport/src/main/java/ai/speckitty/charter/web/RefusalHandler.java"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-c",
+      "wp_ids": [
+        "WP03"
+      ],
+      "write_scope": [
+        "service/activations/src/main/java/ai/speckitty/charter/activations/application/ActivationPresetService.java",
+        "service/activations/src/main/java/ai/speckitty/charter/activations/domain/PresetRules.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/application/ClosureQueries.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/application/ClosureView.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/domain/RequiredFloor.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/application/PresetWithoutLevelsTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/domain/RequiredFloorTest.java"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-b"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-d",
+      "wp_ids": [
+        "WP04"
+      ],
+      "write_scope": [
+        "contracts/charter/changes/2026-12-22-composition-without-levels.md",
+        "contracts/charter/examples/**",
+        "contracts/charter/schemas/ActivationConfig.yaml",
+        "contracts/charter/schemas/ActivationSkippedReport.yaml",
+        "contracts/charter/schemas/ActivationTensions.yaml",
+        "contracts/charter/schemas/CharterRefusalCode.yaml",
+        "contracts/charter/schemas/ConsultedAgentProfile.yaml",
+        "contracts/charter/schemas/DiagnosticCode.yaml",
+        "contracts/charter/schemas/Effective*.yaml",
+        "contracts/charter/schemas/LayerOverride.yaml",
+        "contracts/charter/schemas/LayerOverrideSide.yaml",
+        "contracts/charter/schemas/ModelRecommendationCatalog.yaml",
+        "contracts/charter/schemas/OfferingPack.yaml",
+        "contracts/charter/schemas/PackDoctorReport.yaml",
+        "contracts/charter/schemas/PackLevel.yaml",
+        "contracts/charter/schemas/PackRegistrationNotices.yaml",
+        "contracts/charter/schemas/VocabularyTerm.yaml",
+        "contracts/charter/schemas/_index.yaml",
+        "service/activations/src/main/java/ai/speckitty/charter/activations/application/EffectiveHeldWinner.java",
+        "service/activations/src/main/java/ai/speckitty/charter/activations/application/EffectiveReadService.java",
+        "service/activations/src/main/java/ai/speckitty/charter/activations/domain/EffectiveArtifactRead.java",
+        "service/activations/src/main/java/ai/speckitty/charter/activations/domain/EffectivePrompt.java",
+        "service/activations/src/main/java/ai/speckitty/charter/activations/domain/EffectiveSet.java",
+        "service/activations/src/main/java/ai/speckitty/charter/activations/domain/MergedSnapshot.java",
+        "service/activations/src/main/java/ai/speckitty/charter/activations/infra/api/EffectiveReadMapper.java",
+        "service/activations/src/main/java/ai/speckitty/charter/activations/infra/packs/ActivationImpactAdapter.java",
+        "service/activations/src/main/java/ai/speckitty/charter/activations/infra/packs/ClosureViewSession.java",
+        "service/artifacts-edge/src/main/java/ai/speckitty/charter/artifacts/application/ActivationArtifacts.java",
+        "service/artifacts-edge/src/main/java/ai/speckitty/charter/artifacts/application/VocabularyTerm.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/application/EffectivePromptQuery.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/application/GraphProjection.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/application/OfferingReadService.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/domain/InForceResolution.java",
+        "service/profiles-edge/src/main/java/ai/speckitty/charter/profiles/application/EffectiveProfileRead.java",
+        "service/routing-edge/src/main/java/ai/speckitty/charter/routing/application/ModelRecommendationCatalog.java"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "artifact-rendering",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-b"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-g",
+      "wp_ids": [
+        "WP07"
+      ],
+      "write_scope": [
+        "service/kernel/src/main/java/ai/speckitty/charter/kernel/domain/PackLevel.java",
+        "service/pack-doctor/src/main/java/ai/speckitty/charter/packdoctor/Arguments.java",
+        "service/pack-doctor/src/main/java/ai/speckitty/charter/packdoctor/ConfigRoot.java",
+        "service/pack-doctor/src/main/java/ai/speckitty/charter/packdoctor/ReportWriter.java",
+        "service/pack-validation/src/main/java/ai/speckitty/charter/packvalidation/PackCheck.java",
+        "service/pack-validation/src/main/java/ai/speckitty/charter/packvalidation/placement/LevelRules.java",
+        "service/pack-validation/src/main/java/ai/speckitty/charter/packvalidation/placement/OrgFragmentRules.java",
+        "service/pack-validation/src/main/java/ai/speckitty/charter/packvalidation/placement/Placement.java",
+        "service/pack-validation/src/main/java/ai/speckitty/charter/packvalidation/placement/PlacementCodes.java",
+        "service/pack-validation/src/main/java/ai/speckitty/charter/packvalidation/set/PackSetCheck.java",
+        "service/pack-validation/src/main/java/ai/speckitty/charter/packvalidation/set/PackSetVerdict.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/application/PackRegistrationService.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/domain/ConfiguredPack.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/domain/Diagnostic.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/domain/PackRoot.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/ConfigRoot.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/DomainRepositoryService.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/DomainRoundTrip.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/FileSystemPackSources.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/PackLocation.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/StorageRootLocations.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/application/UpgradeToSchemaTwoTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/infra/storage/ListingDeterminismPropertyTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/infra/storage/StorageRootLocationsTest.java"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-c",
+        "lane-d"
+      ],
+      "parallel_group": 3
+    },
+    {
+      "lane_id": "lane-h",
+      "wp_ids": [
+        "WP08"
+      ],
+      "write_scope": [
+        ".github/workflows/service.yml",
+        "client-java/src/test/java/org/openkitty/charter/client/AdditiveMinorTest.java",
+        "scripts/ci/generated-client/exercise.py",
+        "scripts/migrate/s2_retire_pack_level.py",
+        "service/deployable/src/test/java/ai/speckitty/charter/deployable/HexagonalArchitectureTest.java",
+        "service/deployable/src/test/java/ai/speckitty/charter/deployable/ReservedRefusalCodesTest.java",
+        "service/pack-validation/src/test/java/ai/speckitty/charter/packvalidation/placement/PlacementCodesCoverageTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/domain/rules/PackCodesCoverageTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/golden/CompositionGoldenTest.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/infra/api/WireTokenParityTest.java",
+        "service/packs/src/test/resources/golden/composition.json",
+        "service/packs/src/test/resources/golden/registration-before-wp12.json",
+        "service/packs/src/test/resources/golden/surfaces.json",
+        "service/packs/src/testFixtures/resources/planted/core-verdicts.json"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-g"
+      ],
+      "parallel_group": 4
+    },
+    {
+      "lane_id": "lane-e",
+      "wp_ids": [
+        "WP05"
+      ],
+      "write_scope": [
+        "contracts/charter/scenarios/**",
+        "service/packs/src/testFixtures/resources/example-packs/**",
+        "service/packs/src/testFixtures/resources/planted/s2-*/**"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-h"
+      ],
+      "parallel_group": 5
+    },
+    {
+      "lane_id": "lane-f",
+      "wp_ids": [
+        "WP06"
+      ],
+      "write_scope": [
+        "docs/adr/0048-pack-composition-and-the-named-packs-split.md",
+        "docs/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions.md",
+        "docs/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override.md",
+        "docs/api/service-contract.md",
+        "docs/architecture/**",
+        "docs/changelog/2026-12-22-composition-without-levels.md",
+        "docs/conformance/**",
+        "docs/development/http-status-codes.md",
+        "docs/guides/**",
+        "docs/plans/engineering-notes/keystone-architectural-coherence-2026-12-20.md"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-e"
+      ],
+      "parallel_group": 6
+    }
+  ],
+  "computed_at": "2026-12-22T06:09:02.193848+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "7c17cba3d1764c0296b8852cfdf5aa4edca2c627"
+}
