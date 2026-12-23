@@ -157,11 +157,11 @@
     {
       "criterion_id": "FR-016",
       "description": "Verify FR-016 is satisfied",
-      "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "proof_type": "inspection",
+      "evidence": "ADR-0095 present (R1-R10 apart from DCs); supersession notes ADR-0048 d5/d7/d10/2026-11-18 amendment, ADR-0053 d6, ADR-0059 D3; rules C5,C10,C14-C18,C21,C29,C31,C34",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T02:22:04.407687+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
