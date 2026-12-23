@@ -8,6 +8,9 @@ import com.tngtech.archunit.core.domain.JavaClasses;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -21,7 +24,18 @@ import org.springframework.context.annotation.Profile;
  */
 class NoBuildTimeProfilesTest {
 
-    private static final JavaClasses SERVICE = ServiceClasses.main();
+    /** The production classes, held only while this class's tests run ({@link ServiceClasses}). */
+    private static @Nullable JavaClasses classes;
+
+    @BeforeAll
+    static void importClasses() {
+        classes = ServiceClasses.importMain();
+    }
+
+    @AfterAll
+    static void releaseClasses() {
+        classes = null;
+    }
 
     @Test
     void noServiceClassIsGatedByAProfile() {
@@ -29,7 +43,7 @@ class NoBuildTimeProfilesTest {
                 .should()
                 .beAnnotatedWith(Profile.class)
                 .because("a profile is read at run time, so the container checks are always registered (ADR-0041)")
-                .check(SERVICE);
+                .check(classes);
     }
 
     @Test
@@ -38,7 +52,7 @@ class NoBuildTimeProfilesTest {
                 .should()
                 .beAnnotatedWith(Profile.class)
                 .because("a profile is read at run time, so the container checks are always registered (ADR-0041)")
-                .check(SERVICE);
+                .check(classes);
     }
 
     /**
