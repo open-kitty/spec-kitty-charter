@@ -1,7 +1,7 @@
 ---
 okf_version: "0.2"
 title: The install guide is re-qualified on service rc.8
-description: Run the service is re-qualified on Linux x64 with service-v0.1.0-rc.8, Open Packs v0.3.0 and Temurin 25.0.5, the foundation packs' registration included.
+description: Run the service is re-qualified on Linux x64 with service-v0.1.0-rc.8 and Open Packs v0.3.0; its walk-through now registers the foundation packs.
 doc_status: active
 updated: 2026-12-22T00:00:00Z
 type: Changelog
@@ -26,12 +26,13 @@ Temurin 25.0.5+8. Every step gave the result the guide states.
   reads (`0.1.0-rc.4`).
   - The rc.8 service serves the seven foundation packs placed, with no warning in its log.
   - It registers those seven, `python` and the guide's example project pack.
-  - The rc.8 `pack-doctor` finds no violation in the nine (17 warnings, each a `README.md` or `.gitkeep` that is not
-    pack content).
-- **Newly qualified: registering the foundation packs.** On a fresh configuration root, the six members and then
-  `built-in` each registered, and an activation over `built-in` was created. The guide no longer calls this path
-  unqualified.
+  - The rc.8 `pack-doctor` finds no violation in the nine.
+- **The walk-through now registers the foundation packs**, as any pack is registered: the six members, then
+  `built-in`, each `created`. A `register` shell function sends each archive and waits for its status. The org pack
+  and the project pack use it too. Placing the packs is the documented alternative, and it was run as well. Until now
+  the guide placed them and called registering them unqualified.
 - **Changed in the guide:**
+  - the foundation-pack journey, now registration;
   - the versions;
   - the pairing paragraph;
   - the example project pack's `range` on `foundation`, now `==3.14.0`, the `foundation` version of `v0.3.0`.

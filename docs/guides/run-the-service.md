@@ -35,7 +35,7 @@ give it packs.
 
 | Platform | State |
 |---|---|
-| Linux x64 | **Qualified by a recorded walk-through** on 2026-12-22, of `service-v0.1.0-rc.8` with Open Packs `v0.3.0`, on Ubuntu 24.04 with Eclipse Temurin 25.0.5+8: every command on this page from [Get the service](#get-the-service) to [Register an org pack while the service runs](#register-an-org-pack-while-the-service-runs), except [Other sources of a registration](#other-sources-of-a-registration); the registration of the seven foundation packs on a fresh root ([Give it the Open Packs foundation packs](#give-it-the-open-packs-foundation-packs)); and the registration of the example in [Add your project's own pack](#add-your-projects-own-pack). The record is `.kittify/evidence/01MAG1SH46E0583ZMBPNZSTS7Y/install-walkthrough.md` in this repository; the earlier ones, of `service-v0.1.0-rc.7` and `service-v0.1.0-rc.6`, are `.kittify/evidence/01MAC8TF4X84EYJ34HH095NB60/install-walkthrough.md` and `.kittify/evidence/01MA9CZG7MYJA9C2TCZAXVC5CR/install-walkthrough.md`. |
+| Linux x64 | **Qualified by a recorded walk-through** on 2026-12-22, of `service-v0.1.0-rc.8` with Open Packs `v0.3.0`, on Ubuntu 24.04 with Eclipse Temurin 25.0.5+8: every command on this page from [Get the service](#get-the-service) to [Register an org pack while the service runs](#register-an-org-pack-while-the-service-runs), the foundation packs registered, except [Other sources of a registration](#other-sources-of-a-registration); the alternative [Place them instead](#place-them-instead); and the registration of the example in [Add your project's own pack](#add-your-projects-own-pack). The record is `.kittify/evidence/01MAG1SH46E0583ZMBPNZSTS7Y/install-walkthrough.md` in this repository; the earlier ones, of `service-v0.1.0-rc.7` and `service-v0.1.0-rc.6`, are `.kittify/evidence/01MAC8TF4X84EYJ34HH095NB60/install-walkthrough.md` and `.kittify/evidence/01MA9CZG7MYJA9C2TCZAXVC5CR/install-walkthrough.md`. |
 | Linux arm64, Windows x64 | The jar's launch is qualified by the release's jar journey; **the user steps of this page are not yet qualified.** |
 | macOS arm64 | The release runs the jar journey and reports it, but it does not gate a release; **the user steps of this page are not yet qualified.** |
 | Any other platform (macOS x64, Windows arm64, ...) | **Not yet qualified**, neither the launch nor the user steps. |
@@ -187,15 +187,12 @@ the service gives them no special place and no special rules
 pack, makes them available and adopts them nowhere: an activation puts them in force only when it names them. You give
 them to the service in either of two ways:
 
-- **Place them** in the configuration root before you start it, as the steps below do. Placing files stays supported
-  ([ADR-0086](/adr/0086-the-deployer-decides-how-the-charter-service-runs/)).
-- **Register them** while the service runs, as you register any pack (see
-  [Register an org pack while the service runs](#register-an-org-pack-while-the-service-runs)): each pack after the
+- **Register them** while the service runs, as you register any pack, and as the steps below do: each pack after the
   packs it depends on, so `built-in` last, since a registration is refused `pack_dependency_unknown` while a pack it
-  depends on is not held. Registering the foundation packs works from `service-v0.1.0-rc.8` on, and the rc.8
-  walk-through qualified it on a fresh configuration root: `foundation`, `writing`, `testing`, `refactoring`,
-  `architecture` and `planning-analysis`, then `built-in`, each succeeded. `service-v0.1.0-rc.7` and earlier refuse it
+  depends on is not held. This works from `service-v0.1.0-rc.8` on. `service-v0.1.0-rc.7` and earlier refuse it
   `409 registration_conflict`, because there the level a pack declares decided its registration.
+- **Place them** in the configuration root before you start it (see [Place them instead](#place-them-instead)).
+  Placing files stays supported ([ADR-0086](/adr/0086-the-deployer-decides-how-the-charter-service-runs/)).
 
 Either way, a foundation pack can then be changed through the service like any pack, by a token that holds
 `offering:publish`. `GET /packs/{packId}` then reads its `registrationState` as `modified`, and registering the
@@ -221,26 +218,64 @@ warning, and [`pack-doctor`](/guides/check-packs/) of `service-v0.1.0-rc.8` find
    Each archive prints `OK`. The `.sha256` comes from the same release as the archive, so it shows that the download
    is complete, not who made it.
 
-2. Place them. Each archive holds one directory named after its pack, which becomes the pack's directory:
+2. Start the service again with registration on. **Registration is off by default**
+   (`charter.registration.enabled=false`): while it is off, every registration answers `503 pack_source_unavailable`,
+   whose detail names the property to set.
 
    ```bash
-   mkdir -p charter/packs
-   for a in downloads/*-v0.3.0.tar.gz; do tar -xzf "$a" -C charter/packs; done
-   ls charter/packs
+   CHARTER_TOKEN="$(cat token)" java -jar spec-kitty-charter-service-0.1.0-rc.8.jar \
+     --configRootLocation="$PWD/charter" --server.port=18080 \
+     --charter.registration.enabled=true
    ```
 
-   It lists `architecture`, `built-in`, `foundation`, `planning-analysis`, `refactoring`, `testing` and `writing`.
+   As an environment variable, a property is written in capitals with the dots replaced by underscores and the
+   hyphens dropped: `CHARTER_REGISTRATION_ENABLED=true`. Set `auth` and `api` in the second terminal if it is a new
+   one.
 
-3. Start the service again, with the same command as before, and set `auth` and `api` in the second terminal if it is
-   a new one. The offering now lists the seven packs:
+3. Register the seven packs, each after the packs it depends on. A registration sends the archive under the pack's
+   id, which must equal the `name` its `pack.yaml` declares. It answers `202` with `Location`, the registration's
+   status, which reads `pending`, then `running`, until its `state` is `succeeded` or `refused` (a refused one
+   carries its `problem`). This shell function sends one archive and waits for the end:
 
    ```bash
-   curl -sS -H "$auth" "$api/offering" | jq -c '[.packs[] | {packId, level}]'
+   register() { # register <pack id> <archive>
+     curl -sS -D headers -H "$auth" -H 'Content-Type: application/gzip' -X PUT \
+       --data-binary @"$2" "$api/packs/$1" -o /dev/null
+     status=$(tr -d '\r' < headers | awk -F': ' 'tolower($1)=="location" {print $2}')
+     until s=$(curl -sS -H "$auth" "http://127.0.0.1:18080$status" | jq -c '{state, outcome: .result.outcome, problem}') \
+       && echo "$s" | grep -qE '"state":"(succeeded|refused)"'; do sleep 1; done; echo "$1 $s"
+   }
+   for p in foundation writing testing refactoring architecture planning-analysis built-in; do
+     register "$p" "downloads/$p-v0.3.0.tar.gz"
+   done
    ```
+
+   Each line ends `{"state":"succeeded","outcome":"created","problem":null}`. The service stores each pack under
+   `charter/packs/<pack>/`, so it is served after a restart too.
+
+4. The offering now lists the seven packs, and each reads `registrationState` `registered`:
+
+   ```bash
+   curl -sS -H "$auth" "$api/offering" | jq -c '[.packs[] | {packId, level, registrationState}]'
+   ```
+
+### Place them instead
+
+To give the service the packs without registering them, place them before it starts. Each archive holds one directory
+named after its pack, which becomes the pack's directory:
+
+```bash
+mkdir -p charter/packs
+for a in downloads/*-v0.3.0.tar.gz; do tar -xzf "$a" -C charter/packs; done
+ls charter/packs
+```
+
+It lists `architecture`, `built-in`, `foundation`, `planning-analysis`, `refactoring`, `testing` and `writing`. Start
+the service as in [Start it and check it](#start-it-and-check-it), and the offering lists the seven packs.
 
 A later Open Packs release works the same way when it is written for the packs contract the service reads
-(`packsContractVersion` of `GET /info`). Check that before you place it: a pack written for another version may be
-refused (see [When something is refused](#when-something-is-refused)).
+(`packsContractVersion` of `GET /info`). Check that before you give it to the service: a pack written for another
+version may be refused (see [When something is refused](#when-something-is-refused)).
 
 ## Start a charter from a preset
 
@@ -307,23 +342,11 @@ call, not the service's: the service applies what you choose.
 
 ## Register an org pack while the service runs
 
-**Registration is off by default** (`charter.registration.enabled=false`). While it is off, every registration answers
-`503 pack_source_unavailable`, whose detail names the property to set. Once it is on, every pack can be registered,
-the foundation packs included from `service-v0.1.0-rc.8` on (see
-[Give it the Open Packs foundation packs](#give-it-the-open-packs-foundation-packs)).
+The service runs with registration on since [Give it the Open Packs foundation packs](#give-it-the-open-packs-foundation-packs),
+and the `register` function of that section is still defined in the second terminal. If you placed the foundation
+packs instead, start the service with `--charter.registration.enabled=true` and define the function first.
 
-1. Stop the service and start it again with registration on:
-
-   ```bash
-   CHARTER_TOKEN="$(cat token)" java -jar spec-kitty-charter-service-0.1.0-rc.8.jar \
-     --configRootLocation="$PWD/charter" --server.port=18080 \
-     --charter.registration.enabled=true
-   ```
-
-   As an environment variable, a property is written in capitals with the dots replaced by underscores and the
-   hyphens dropped: `CHARTER_REGISTRATION_ENABLED=true`.
-
-2. Download the Open Packs `python` org pack and check it. It depends on `foundation` and `testing`, which the service
+1. Download the Open Packs `python` org pack and check it. It depends on `foundation` and `testing`, which the service
    now holds. In a new terminal, set `op=https://github.com/open-kitty/open-packs/releases/download/v0.3.0` first:
 
    ```bash
@@ -331,32 +354,24 @@ the foundation packs included from `service-v0.1.0-rc.8` on (see
      && sha256sum --check python-v0.3.0.tar.gz.sha256)
    ```
 
-3. Register it by sending the archive, under the pack's id, which must equal the `name` its `pack.yaml` declares. The
-   answer is `202` with `Location`, the registration's status to poll until its `state` is `succeeded` or `refused` (a
-   refused one carries its `problem`):
+2. Register it under its id:
 
    ```bash
-   curl -sS -D headers -H "$auth" -H 'Content-Type: application/gzip' -X PUT \
-     --data-binary @downloads/python-v0.3.0.tar.gz "$api/packs/python" | jq .state
-   status=$(tr -d '\r' < headers | awk -F': ' 'tolower($1)=="location" {print $2}')
-   until s=$(curl -sS -H "$auth" "http://127.0.0.1:18080$status" | jq -c '{state, outcome: .result.outcome, problem}') \
-     && echo "$s" | grep -qE '"state":"(succeeded|refused)"'; do sleep 1; done; echo "$s"
+   register python downloads/python-v0.3.0.tar.gz
    ```
 
-   The first answer is `"pending"`, and the status reads `running` while the service works. The loop waits until it
-   ends: `{"state":"succeeded","outcome":"created","problem":null}`.
+   It prints `python {"state":"succeeded","outcome":"created","problem":null}`.
 
-4. Read the pack:
+3. Read the pack:
 
    ```bash
    curl -sS -H "$auth" "$api/packs/python" | jq -c '{packId, version}'
    curl -sS -H "$auth" "$api/packs/python/artifacts" | jq -c '[.items[] | {kind, id}]'
    ```
 
-   The offering now lists `python` as an org pack beside the seven foundation packs. The service stored it under
-   `charter/packs/python/`, so it is served after a restart too.
+   The offering now lists `python` as an org pack beside the seven foundation packs.
 
-5. To bring it into force, add it to the activation's packs. `GET` answers the activation with its `config`; a `PUT`
+4. To bring it into force, add it to the activation's packs. `GET` answers the activation with its `config`; a `PUT`
    takes the bare config, with `If-Match` on the revision:
 
    ```bash
@@ -435,10 +450,11 @@ validation_criteria:
 - Every feature specification references the mission type.
 YAML
 tar -czf my-project.tgz -C my-project .
-curl -sS -H "$auth" -H 'Content-Type: application/gzip' -X PUT --data-binary @my-project.tgz "$api/packs/my-project"
+register my-project my-project.tgz
 ```
 
-Poll the registration until it `succeeded` (the loop above), add `{"packId": "my-project"}` to the activation's packs
+It prints `my-project {"state":"succeeded","outcome":"created","problem":null}`, and the offering lists `my-project` as
+a `project` pack. Then add `{"packId": "my-project"}` to the activation's packs
 (as for `python`), and select
 `PROJECT_001`; a consultation then lists it as applying through `project`. [Check packs](/guides/check-packs/) shows how
 to check the pack on your machine before you register it, and [Compose packs](/guides/compose-packs/) how its
