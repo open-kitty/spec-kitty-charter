@@ -11,10 +11,10 @@
 # - When the surface is built, the scenarios change before @WIP comes off:
 #   - the refusal codes take the contract's snake_case names (../../schemas/CharterRefusalCode.yaml), not
 #     SOURCE_CONFLICT, SOURCE_NOT_ALLOWLISTED, INTEGRITY_FAILURE, PACK_ENGINE_INCOMPATIBLE or SOURCE_UNREACHABLE;
-#   - the requester tiers (built_in, org, consumer, private) become pack levels (built-in, org, project;
-#     ADR-0053 decision 1), plus an identity model the service does not have yet;
-#   - a constituent collision is refused only at one level: across levels the same id is a layer override
-#     (ADR-0053 decision 6, as amended).
+#   - the requester tiers (built_in, org, consumer, private) have no counterpart: a pack has no level (ADR-0095), and
+#     the service has no identity model yet;
+#   - a constituent collision is refused unless one holder builds on the other and names its copy in a replacement
+#     entry, or a pack that builds on both settles it (ADR-0095).
 # - Fixtures: the files the steps name (operator configuration, lockfiles, packs) stay in
 #   src/test/resources/fixtures/, outside the contract tree, because a YAML file here is read as part of the
 #   contract (README "Rules"). Their hashes and digests are illustrative.
@@ -67,8 +67,8 @@ Feature: Every tier pulls a registered pack through one canonical path
       | consumer | local-dev-pack          |
       | private  | acme-private-styleguide |
 
-  # Covered today, read side: built-in packs load through the same configured-pack compose as org and project
-  # packs (offering.feature ordering; composition.feature "A single pack with one graph shard still loads"). Not covered:
+  # Covered today, read side: the foundation packs load through the same configured-pack compose as any other
+  # pack (offering.feature ordering; composition.feature "A single pack with one graph shard still loads"). Not covered:
   # registration from a pinned source and distribution, which wait on this surface.
   @promise:PR-PACK-DISTRIBUTE-002
   Scenario: Built-in resolves through the same registration and distribution path as any other pack

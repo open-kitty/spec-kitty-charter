@@ -26,7 +26,7 @@ Feature: The effective action context lists what applies to the action under the
     SC-004, FR-008, FR-010: the 2026-11-12 evidence. Seven directives are scoped by action:software-dev/implement and are
     listed through the action. DIRECTIVE_003 is scoped by plan, review and specify, never by implement: it is in force and
     absent, scoped only by other actions. The eight others are scoped by no action and no mission type, so they are listed
-    project-wide, the org-required one and the two of the project's own pack among them. The context lists 15 of the 16.
+    project-wide, the preset-required one and the two of the project's own pack among them. The context lists 15 of the 16.
     Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"
@@ -287,12 +287,12 @@ Feature: The effective action context lists what applies to the action under the
       | DIRECTIVE_003                   | action:software-dev/plan, review and specify         | absent           |
       | DIRECTIVE_032                   | none                                                 | listed / project |
       | DIRECTIVE_041                   | none                                                 | listed / project |
-      | NO_FULL_HEAVY_SUITES_IN_MISSION | none (org-required)                                  | listed / project |
+      | NO_FULL_HEAVY_SUITES_IN_MISSION | none (its governing preset requires it)              | listed / project |
       | QA_003_NO_FAKE_GREEN            | none                                                 | listed / project |
       | RECONCILE_CHANGE_SCOPE_TENSIONS | none                                                 | listed / project |
       | USE_C4_MODEL_TECHNIQUES         | none                                                 | listed / project |
-      | PROJECT_001                     | none (project pack)                                  | listed / project |
-      | PROJECT_002                     | none (project pack)                                  | listed / project |
+      | PROJECT_001                     | none (the project's own pack holds it)              | listed / project |
+      | PROJECT_002                     | none (the project's own pack holds it)              | listed / project |
 
   Scenario Outline: A type-scoped directive is listed through the mission type, and another type's stays out while research is <research>
     FR-008, research R1 and R2, plan squad R2: mission_type:software-dev scopes TW, so the context of software-dev/implement
