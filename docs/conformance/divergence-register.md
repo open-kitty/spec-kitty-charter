@@ -474,14 +474,14 @@ ruling, its status and the evidence.
 
 ### DIV-029: The 2.0 pack descriptor, in validate mode of the released core
 
-- **Core:** Core 4.0.0rc9, the released CLI, refuses every `pack.yaml` that declares `schema_version: "2.0"`: its descriptor model (`charter/offering/packs/pack_descriptor.py`, extra keys forbidden) declares no `schema_version` and requires `pack_level`, so `charter pack validate` answers `schema_invalid` at `pack.yaml` (an extra input, and a missing `pack_level` when the pack declares none) before any rule of the pack is judged. All 40 planted packs that have a `pack.yaml` are refused, 37 of them for this alone.
+- **Core:** Core 4.0.0rc9, the released CLI, refuses every `pack.yaml` that declares `schema_version: "2.0"`: its descriptor model (`charter/offering/packs/pack_descriptor.py`, extra keys forbidden) declares no `schema_version` and requires `pack_level`, so `charter pack validate` answers `schema_invalid` at `pack.yaml` (an extra input, and a missing `pack_level` when the pack declares none) before any rule of the pack is judged. All 40 planted packs that have a `pack.yaml` are refused, 37 of them for this alone; the other three fail earlier in their descriptor.
 - **Service:** Requires `schema_version: "2.0"` and reads `pack_level` as an optional free-text label ([ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/), DC-12, DC-3); a `"1.0"` or unversioned descriptor is refused, with no reader of the earlier shape.
 - **Rationale:** The charter's model is canonical and the descriptor breaks once (NFR-005, C-004); core adopts the 2.0 descriptor through the packs contract, and until it does, its verdict on a plant with a descriptor is this refusal and says nothing of the plant's own rule. Core's change is core's (C-008).
 - **Ruling:** ADR-0095 (DC-12, DC-3); the charter's canonical-model rule (charter.md, 2026-11-10); the Mission's constraint C-008
 - **Status:** open, since 2026-12-23
 - **Evidence:**
   - Core: `charter/offering/packs/pack_descriptor.py:88` (`extra="forbid"`, no `schema_version` field) at 4.0.0rc9
-  - Charter: `planted/core-verdicts.json` (core 4.0.0rc9): the 40 plants with a `pack.yaml` answer `schema_invalid` at `pack.yaml`, 37 with "schema_version Extra inputs are not permitted" (for example `c9-pack-version-missing` and `control-no-generated-by-and-no-pack-level`), and `control-retired-pack-key-is-a-warning`, `pack-yaml-tilde-is-null` and `requires-core-invalid` for an earlier fault of their descriptor
+  - Charter: `planted/core-verdicts.json` (core 4.0.0rc9): the 40 plants with a `pack.yaml` are refused at `pack.yaml`: 37 `schema_invalid` with "schema_version Extra inputs are not permitted" (for example `c9-pack-version-missing` and `control-no-generated-by-and-no-pack-level`); `control-retired-pack-key-is-a-warning` (`schema_invalid` and `RETIRED_PACK_FIELD`) and `requires-core-invalid` (`schema_invalid`, `requires_core`) for an earlier fault of their descriptor; and `pack-yaml-tilde-is-null` with `parse_error`, its `pack.yaml` not YAML core reads
   - Charter: `contracts/packs/schemas/pack-descriptor.schema.json` (`schema_version` const `2.0`, required)
 
 ## Adding an entry

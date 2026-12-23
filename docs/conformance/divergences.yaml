@@ -547,7 +547,7 @@
     no schema_version and requires pack_level, so charter pack validate answers schema_invalid at
     pack.yaml (an extra input, and a missing pack_level when the pack declares none) before any rule
     of the pack is judged. All 40 planted packs that have a pack.yaml are refused, 37 of them for
-    this alone.
+    this alone; the other three fail earlier in their descriptor.
   service: >-
     Requires schema_version "2.0" and reads pack_level as an optional free-text label (ADR-0095,
     DC-12, DC-3); a "1.0" or unversioned descriptor is refused, with no reader of the earlier
@@ -564,7 +564,7 @@
   since: 2026-12-23
   evidence:
     - "core: charter/offering/packs/pack_descriptor.py:88 (extra=\"forbid\", no schema_version field) at 4.0.0rc9"
-    - "charter: planted/core-verdicts.json (core 4.0.0rc9): the 40 plants with a pack.yaml answer schema_invalid at pack.yaml, 37 with \"schema_version Extra inputs are not permitted\" (for example c9-pack-version-missing and control-no-generated-by-and-no-pack-level), and control-retired-pack-key-is-a-warning, pack-yaml-tilde-is-null and requires-core-invalid for an earlier fault of their descriptor"
+    - "charter: planted/core-verdicts.json (core 4.0.0rc9): the 40 plants with a pack.yaml are refused at pack.yaml: 37 schema_invalid with \"schema_version Extra inputs are not permitted\" (for example c9-pack-version-missing and control-no-generated-by-and-no-pack-level); control-retired-pack-key-is-a-warning (schema_invalid and RETIRED_PACK_FIELD) and requires-core-invalid (schema_invalid, requires_core) for an earlier fault of their descriptor; and pack-yaml-tilde-is-null with parse_error, its pack.yaml not YAML core reads"
     - "charter: contracts/packs/schemas/pack-descriptor.schema.json (schema_version const 2.0, required)"
 
 # Context read (DIV-101..110), decided in ADR-0018 and moved into this single register by operator
