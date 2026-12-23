@@ -45,8 +45,8 @@ import org.junit.jupiter.params.provider.CsvSource;
  * {@link EffectiveReadService#glossaryTerm} finds a term in the winning context, with the context's facts, judging the
  * activation, the context and the term in that order, each before any {@code If-None-Match}.
  *
- * <p>The closure: core (built-in) and proj (project) both hold the context spec-kitty-core, and proj's copy wins with
- * the term mission alone (core's copy, which it replaces whole, also holds lane). core holds qa, which the activation
+ * <p>The closure: core and proj both hold the context spec-kitty-core, and proj's copy wins, as the copy of a pack
+ * that builds on core and replaces core's copy whole does, with the term mission alone (core's copy also holds lane). core holds qa, which the activation
  * does not select, and legacy, which it deactivates.
  */
 class EffectiveReadServiceGlossaryTest {
@@ -138,7 +138,7 @@ class EffectiveReadServiceGlossaryTest {
     // ---- the context
 
     @Test
-    void theContextIsTheProjectCopyThatWinsAcrossTheLevelsWithItsFactsAndItsEntity() {
+    void theContextIsTheWinningCopyWithItsFactsAndItsEntity() {
         EffectiveArtifactAnswer answer = found(service.artifact(ID, ArtifactKind.GLOSSARY, "spec-kitty-core", 0, null));
 
         assertThat(answer.winner().packId()).isEqualTo("proj");

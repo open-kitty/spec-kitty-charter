@@ -33,7 +33,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 /**
  * Composition without levels (ADR-0095; design sections 3, 6 and 8): one test per row of design section 3's refusal
  * table and per behaviour change of section 8, each beside its passing twin, and the order-independence property
- * (NFR-003). The packs carry level labels that would have decided the old outcome, so no test passes by a level.
+ * (NFR-003). The packs declare no label, since nothing reads one (NFR-006); {@code builtin}, {@code org} and
+ * {@code project} are pack names only, so no test passes by a level.
  */
 class CompositionWithoutLevelsTest {
 
@@ -44,12 +45,12 @@ class CompositionWithoutLevelsTest {
         private final Map<String, List<String>> presetIds = new HashMap<>();
         private final Map<PackUlid, MutabilityPolicySource> policies = new HashMap<>();
 
-        /** A pack at a level, holding artifacts. */
+        /** A pack that builds on nothing and holds artifacts. */
         Packs pack(String name, String... held) {
             return pack(name, List.of(), List.of(), held);
         }
 
-        /** A pack at a level that builds on {@code dependsOn}, declares {@code overrides} and holds artifacts. */
+        /** A pack that builds on {@code dependsOn}, declares {@code overrides} and holds artifacts. */
         Packs pack(String name, List<String> dependsOn, List<PackOverride> overrides, String... held) {
             return add(name, dependsOn, overrides, List.of(), Arrays.asList(held));
         }
@@ -421,7 +422,7 @@ class CompositionWithoutLevelsTest {
     }
 
     @Test
-    void anUnrelatedPackThatHeldTheSameIdAtAnotherLevelNowContestsIt() {
+    void twoUnrelatedHoldersOfOneIdContestItAndADependencyWithAReplacementEntryComposes() {
         Packs unrelated = new Packs().pack("org", "directive:U").pack("project", "directive:U");
 
         assertThat(unrelated.faults())
@@ -436,7 +437,7 @@ class CompositionWithoutLevelsTest {
     }
 
     @Test
-    void aDependentAtTheSameLevelWinsWithAReplacementEntry() {
+    void aDependentThatHoldsTheIdOfAPackItBuildsOnWinsWithAReplacementEntry() {
         assertThat(new Packs()
                         .pack("base", "directive:U")
                         .pack("team", List.of("base"), List.of(replaces("directive:U", "base")), "directive:U")

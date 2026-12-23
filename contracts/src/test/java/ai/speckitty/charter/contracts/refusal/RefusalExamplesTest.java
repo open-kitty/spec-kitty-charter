@@ -36,15 +36,16 @@ class RefusalExamplesTest {
         RefusalExamples.Report report = RefusalExamples.check(resource("unraised-example.yaml"));
         assertThat(report.violations())
                 .contains(RESPONSE_500
-                        + "/content/application~1problem+json/examples/pack-level-mismatch/value/code: the example"
-                        + " names pack_level_mismatch, which CharterRefusalCode's x-refusal does not declare raised");
+                        + "/content/application~1problem+json/examples/unresolved-edge-endpoint/value/code: the example"
+                        + " names unresolved_edge_endpoint, which CharterRefusalCode's x-refusal does not declare"
+                        + " raised");
     }
 
     @Test
     void aDescriptionNamingAnUnraisedCodeIsReported() throws IOException, URISyntaxException {
         RefusalExamples.Report report = RefusalExamples.check(resource("unraised-example.yaml"));
         assertThat(report.violations())
-                .contains(RESPONSE_500 + "/description: the description names pack_level_mismatch, which"
+                .contains(RESPONSE_500 + "/description: the description names unresolved_edge_endpoint, which"
                         + " CharterRefusalCode's x-refusal does not declare raised");
         assertThat(report.violations()).hasSize(2);
     }
@@ -54,12 +55,12 @@ class RefusalExamplesTest {
         RefusalExamples.Report report = RefusalExamples.check(resource("unraised-example-by-ref.yaml"));
         assertThat(report.violations())
                 .containsExactlyInAnyOrder(
-                        RESPONSE_500 + "/description: the description names pack_level_mismatch, which"
+                        RESPONSE_500 + "/description: the description names unresolved_edge_endpoint, which"
                                 + " CharterRefusalCode's x-refusal does not declare raised",
                         RESPONSE_500
-                                + "/content/application~1problem+json/examples/pack-level-mismatch/value/code: the"
-                                + " example names pack_level_mismatch, which CharterRefusalCode's x-refusal does not"
-                                + " declare raised");
+                                + "/content/application~1problem+json/examples/unresolved-edge-endpoint/value/code: the"
+                                + " example names unresolved_edge_endpoint, which CharterRefusalCode's x-refusal"
+                                + " does not declare raised");
         assertThat(report.examples()).isEqualTo(1);
         assertThat(report.descriptions()).isEqualTo(1);
     }
@@ -134,19 +135,19 @@ class RefusalExamplesTest {
     }
 
     /**
-     * A code is named as a whole word, in backticks or not: {@code no_pack_level_mismatch} and {@code
-     * pack_level_mismatch_here} name none, a bare {@code pack_level_mismatch} names it.
+     * A code is named as a whole word, in backticks or not: {@code no_unresolved_edge_endpoint} and {@code
+     * unresolved_edge_endpoint_here} name none, a bare {@code unresolved_edge_endpoint} names it.
      */
     @ParameterizedTest
     @CsvSource(
             delimiter = '|',
             value = {
-                "Refused as no_pack_level_mismatch.                 | 0",
-                "Refused as pack_level_mismatch_here.               | 0",
-                "Refused as pack_level_mismatches.                  | 0",
-                "Refused as pack_level_mismatch.                    | 1",
-                "Refused as pack_level_mismatch, or pack_unreadable. | 1",
-                "Refused as (pack_level_mismatch).                  | 1"
+                "Refused as no_unresolved_edge_endpoint.                 | 0",
+                "Refused as unresolved_edge_endpoint_here.               | 0",
+                "Refused as unresolved_edge_endpointes.                  | 0",
+                "Refused as unresolved_edge_endpoint.                    | 1",
+                "Refused as unresolved_edge_endpoint, or pack_unreadable. | 1",
+                "Refused as (unresolved_edge_endpoint).                  | 1"
             })
     void aDescriptionNamesACodeOnlyAsAWholeWord(String description, int violations) {
         Map<String, Object> code = Map.of(
@@ -155,7 +156,7 @@ class RefusalExamplesTest {
                 "x-refusal",
                 Map.of(
                         "pack_unreadable", Map.of("raised", true),
-                        "pack_level_mismatch", Map.of("raised", false)));
+                        "unresolved_edge_endpoint", Map.of("raised", false)));
         Map<String, Object> document = Map.of(
                 "paths",
                 Map.of(

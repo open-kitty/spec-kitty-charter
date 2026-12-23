@@ -151,7 +151,7 @@ paths:
                             path: service/charter-domain/src/main/java/ai/speckitty/charter/domain/CharterPack.java
                             symbol: CharterPack.diagnostics
                           x-provisional:
-                            open_decision: pack_level_missing becomes a refusal when its deprecation window closes
+                            open_decision: which load findings become refusals is not decided yet
                           items:
                             title: Diagnostic
                             description: One load finding.

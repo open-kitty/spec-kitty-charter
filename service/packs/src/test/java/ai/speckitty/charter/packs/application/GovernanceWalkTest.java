@@ -64,7 +64,7 @@ class GovernanceWalkTest {
     }
 
     @Test
-    void theLineageOfTwoLevelsListsTheAncestorsAndTheirRequiresAndSuggestsWithTheAncestorAsParent() {
+    void theLineageOfTwoGenerationsListsTheAncestorsAndTheirRequiresAndSuggestsWithTheAncestorAsParent() {
         Closure closure = closure(
                 List.of(P, Q, R, "directive:Own", "directive:FromQ", "tactic:FromR"),
                 edge(P, RelationType.SPECIALIZES_FROM, Q),

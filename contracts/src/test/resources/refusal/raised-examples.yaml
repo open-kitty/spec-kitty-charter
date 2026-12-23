@@ -12,7 +12,7 @@ paths:
         '404':
           description: >-
             The pack is not configured, refused with 404 `pack_not_found`. A word that merely contains a code,
-            such as no_pack_level_mismatch_here, names none.
+            such as no_unresolved_edge_endpoint_here, names none.
           content:
             application/problem+json:
               schema: &charter-refusal
@@ -29,7 +29,7 @@ paths:
                           - pack_not_found
                           - pack_unreadable
                           - stale_input
-                          - pack_level_mismatch
+                          - unresolved_edge_endpoint
                         x-refusal:
                           pack_not_found:
                             status: 404
@@ -43,7 +43,7 @@ paths:
                             status: 500
                             retryable: true
                             raised: true
-                          pack_level_mismatch:
+                          unresolved_edge_endpoint:
                             status: 500
                             retryable: false
                             raised: false

@@ -1,0 +1,11 @@
+{
+  "pack": {
+    "name": "qa"
+  },
+  "diagnostics": [],
+  "nodeCount": 1,
+  "edgeCount": 1,
+  "edges": [
+    "directive:QA_001 suggests directive:DIRECTIVE_010"
+  ]
+}
