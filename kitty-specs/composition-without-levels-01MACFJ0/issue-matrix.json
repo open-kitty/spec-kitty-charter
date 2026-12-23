@@ -216,6 +216,18 @@
       "verdict": "not-applicable",
       "wp": null
     },
+    "#360": {
+      "evidence_ref": "lane-f ea2faf6be: existing reference moved or re-cited in WP06's records; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "{\"message\":\"Session policy is temporarily unavailable; retry shortly.\",\"documentation_url\":\"https://docs.anthropic.com/en/docs/claude-code/github-actions\"}",
+      "verdict": "not-applicable",
+      "wp": "WP06"
+    },
     "#361": {
       "evidence_ref": "lane-f: cited as the routing rule for the S4 coordination drafts (pack content to Open Packs, core to Core); no work owed",
       "fr": null,
