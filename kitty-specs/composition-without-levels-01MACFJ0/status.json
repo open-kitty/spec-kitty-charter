@@ -172,7 +172,8 @@
       "model": "__resolved_model_absent__",
       "notes": [
         "verifyAll green on Java 25 (deployable 2838/0, packs 7923/0, pack-validation 507/0, pack-doctor 424/0); wholePackRoundTrip 19/0, 217 files, 0 red; SC-005: Open Packs 9e754b15, 19 packs, 747 URNs, 0 shared, 0 refused. Classification appended to test-classification.md.",
-        "Independent review (reviewer-renata): MEDIUM baseline rename in contract examples, LOW feature header, NIT plant comment fixed in 3c26ddece; re-review LOWs (width, skill summary) fixed in 09b158615; final verdict approve. Reviewer ran :deployable:test 2838/0, wholePackRoundTrip 19/0, :contracts:test green. T035 2-of-9 plant deviation accepted (multi-pack rows covered by contract scenarios). Carry: RefusalExamplesTest unraised example renamed post-consolidation; WP06 amends design DC-22 and the §8 plant list."
+        "Independent review (reviewer-renata): MEDIUM baseline rename in contract examples, LOW feature header, NIT plant comment fixed in 3c26ddece; re-review LOWs (width, skill summary) fixed in 09b158615; final verdict approve. Reviewer ran :deployable:test 2838/0, wholePackRoundTrip 19/0, :contracts:test green. T035 2-of-9 plant deviation accepted (multi-pack rows covered by contract scenarios). Carry: RefusalExamplesTest unraised example renamed post-consolidation; WP06 amends design DC-22 and the §8 plant list.",
+        "Reopened: composition.feature still reasons in level terms (83-84, 114-115); tier naming of example packs (review 23 Dec)"
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
