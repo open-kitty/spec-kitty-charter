@@ -28,6 +28,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * Resolves one compose: the configured packs plus their descriptors become an ordered closure, dependencies before the
@@ -907,6 +908,68 @@ public final class PackCompositionResolver {
         faults.addAll(
                 contests(ordered, order, byArtifact(ordered, PackUnderResolution::changedArtifacts), Contest.CHANGE));
         faults.addAll(contests(ordered, order, holders, Contest.DEFINE));
+        faults.addAll(stepsWithoutTheirMissionType(ordered, order, holders));
+        return faults;
+    }
+
+    /**
+     * Every step a pack holds without holding its mission type where no holder of the mission type builds on the pack
+     * (design section 3, Steps): such a copy would be a step of no mission type in force, so it would silently never
+     * be in force. A pack that builds on a holder of {@code M} and holds {@code action:M/s} but not {@code M} redefines
+     * {@code M} without a replacement entry, which is a bare redefinition: the remedy is to hold {@code M} and replace
+     * it. A pack related to no holder of {@code M} holds a step of a mission type it does not build on. A step held by
+     * a pack that a holder of {@code M} builds on is a step of that holder's {@code M} (A7, DIV-243), and a step whose
+     * mission type no pack holds is placed by its holders, so neither is refused here.
+     */
+    private static List<Refusal> stepsWithoutTheirMissionType(
+            List<PackUnderResolution> ordered, BuildsOn order, Map<String, List<PackUnderResolution>> holders) {
+        List<Refusal> faults = new ArrayList<>();
+        for (PackUnderResolution pack : ordered) {
+            Set<String> steps = new LinkedHashSet<>();
+            pack.referableArtifacts().forEach(held -> steps.add(bare(held)));
+            for (String step : steps) {
+                Optional<Urn> type = Urn.parse(step).flatMap(StepHolding::missionTypeOf);
+                if (type.isEmpty()) {
+                    continue;
+                }
+                String missionType = type.get().toString();
+                List<PackUnderResolution> typeHolders = holders.getOrDefault(missionType, List.of());
+                if (typeHolders.isEmpty()
+                        || typeHolders.contains(pack)
+                        || typeHolders.stream().anyMatch(holder -> order.on(holder, pack))) {
+                    continue;
+                }
+                String holdsTheStep = label(pack) + " holds the step `" + step + "` but not its mission type `"
+                        + missionType + "`; a step is part of its mission type, so ";
+                List<PackUnderResolution> builtOn = order.maximal(typeHolders.stream()
+                        .filter(holder -> order.on(pack, holder))
+                        .toList());
+                if (builtOn.isEmpty()) {
+                    List<PackUnderResolution> named = new ArrayList<>(List.of(pack));
+                    named.addAll(order.maximal(typeHolders));
+                    faults.add(new Refusal(
+                            Failure.SIBLING_CONFLICT,
+                            named(named.toArray(PackUnderResolution[]::new)),
+                            holdsTheStep + "its copy would never be in force: " + labels(order.maximal(typeHolders))
+                                    + " hold `" + missionType + "`, and it builds on no pack that holds it; keep the"
+                                    + " step in a pack that holds `" + missionType + "`, or declare depends_on on one"
+                                    + " and hold and replace `" + missionType + "` with a replacement entry"));
+                    continue;
+                }
+                for (PackUnderResolution replaced : builtOn) {
+                    faults.add(new Refusal(
+                            Failure.SIBLING_CONFLICT,
+                            named(pack, replaced),
+                            holdsTheStep + "it redefines `" + missionType + "` of " + label(replaced)
+                                    + ", a pack it builds on, without a replacement entry, and its copy would never be"
+                                    + " in force; hold `" + missionType + "` and declare an overrides entry {artifact: "
+                                    + missionType + ", replaces: "
+                                    + replaced.descriptor().packId() + ", version: "
+                                    + replaced.descriptor().packVersion() + "} to replace it, or keep the step in "
+                                    + label(replaced)));
+                }
+            }
+        }
         return faults;
     }
 
@@ -1129,7 +1192,9 @@ public final class PackCompositionResolver {
             /** No settlement counts: none is declared by a pack that builds on every contestant and holds no copy. */
             NO_SETTLEMENT,
             /** Two or more maximal counting settlers name different contestants. */
-            SETTLERS_UNORDERED
+            SETTLERS_UNORDERED,
+            /** The one maximal counting settler names two or more contestants, so it disagrees with itself (DC-6). */
+            SETTLER_DISAGREES
         }
     }
 
@@ -1141,7 +1206,9 @@ public final class PackCompositionResolver {
      * entry on the artifact counts when it names a contestant and its pack builds on every contestant and holds no
      * copy; any other entry is ignored, and named only when the contest stays unsettled. Of the counting settlers, the
      * maximal ones (those no other settler builds on) decide: when they all name one member, it wins; otherwise the
-     * contest is unsettled until a pack that builds on all of them settles it. The authored-against version is each
+     * contest is unsettled until a pack that builds on all of them settles it. One settler's own counting entries
+     * that name different members disagree as two settlers would (DC-6), so neither its file order nor any other
+     * order picks one. The authored-against version is each
      * settler's provenance and need not match (DC-18). No order breaks a tie.
      *
      * @param compose the packs of the compose, each {@code pack_id} once
@@ -1157,7 +1224,7 @@ public final class PackCompositionResolver {
         BuildsOn order = BuildsOn.of(compose);
         Map<String, PackUnderResolution> members = new LinkedHashMap<>();
         contestants.forEach(pack -> members.put(pack.descriptor().packId(), pack));
-        Map<PackUnderResolution, String> counting = new LinkedHashMap<>();
+        Map<PackUnderResolution, Set<String>> counting = new LinkedHashMap<>();
         List<NotCounting> notCounting = new ArrayList<>();
         List<PackUnderResolution> ordered = new ArrayList<>(compose);
         ordered.sort(STABLE_ORDER);
@@ -1173,7 +1240,8 @@ public final class PackCompositionResolver {
                 } else if (!contestants.stream().allMatch(contestant -> order.on(declarer, contestant))) {
                     notCounting.add(new NotCounting(declarer, entry.member(), "does not build on every contestant"));
                 } else {
-                    counting.putIfAbsent(declarer, entry.member());
+                    counting.computeIfAbsent(declarer, ignored -> new LinkedHashSet<>())
+                            .add(entry.member());
                 }
             }
         }
@@ -1183,19 +1251,36 @@ public final class PackCompositionResolver {
         }
         List<PackUnderResolution> deciding = order.maximal(counting.keySet());
         Set<String> chosen = new LinkedHashSet<>();
-        deciding.forEach(settler -> chosen.add(counting.get(settler)));
+        deciding.forEach(settler -> chosen.addAll(Objects.requireNonNull(counting.get(settler), "its members")));
         if (chosen.size() == 1) {
             return new Settlement.Settled(
                     Objects.requireNonNull(members.get(chosen.iterator().next()), "a member"), deciding);
         }
         List<PackUnderResolution> declarersFirst = new ArrayList<>(deciding);
         named.stream().filter(pack -> !declarersFirst.contains(pack)).forEach(declarersFirst::add);
+        if (deciding.size() == 1) {
+            // One maximal settler whose entries name two or more contestants disagrees with itself (DC-6): no file
+            // order picks one of its entries.
+            PackUnderResolution settler = deciding.getFirst();
+            return new Settlement.Unsettled(
+                    Settlement.Kind.SETTLER_DISAGREES,
+                    disagreesWithItself(settler, Objects.requireNonNull(counting.get(settler), "its members")),
+                    declarersFirst);
+        }
         return new Settlement.Unsettled(
                 Settlement.Kind.SETTLERS_UNORDERED,
                 "the settlements of " + labels(deciding) + ", none of which builds on the others, name different"
                         + " contestants, so the contest stays unsettled until a pack that builds on all of them"
                         + " settles it",
                 declarersFirst);
+    }
+
+    /** The clause of a contest whose one maximal settler names two or more of its contestants (DC-6). */
+    private static String disagreesWithItself(PackUnderResolution settler, Set<String> members) {
+        return "the settlements of " + label(settler) + " name different contestants ("
+                + members.stream().sorted().map(member -> "`" + member + "`").collect(Collectors.joining(" and "))
+                + "), so the contest stays unsettled; keep one settlement of the artifact in that pack, or settle it"
+                + " from a pack that builds on it";
     }
 
     /** Whether a pack holds a copy of an artifact, by bare URN, steps included. */

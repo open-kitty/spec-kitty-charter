@@ -432,6 +432,124 @@ class PackDoctorMainTest {
         assertThat(given.err()).isEqualTo(configured.err());
     }
 
+    private static final String SOFTWARE_DEV = """
+            schema_version: "1.0"
+            id: software-dev
+            title: software-dev
+            description: software-dev
+            steps:
+              - id: implement
+                title: implement
+                role: implementer
+            """;
+
+    private static final String IMPLEMENT_OF_SOFTWARE_DEV = """
+            schema_version: '1.0'
+            generated_at: STATIC
+            nodes:
+            - urn: action:software-dev/implement
+              kind: action
+              label: implement
+            edges:
+            - source: mission_type:software-dev
+              target: action:software-dev/implement
+              relation: requires
+            """;
+
+    /** A pack holding the mission type software-dev and its step implement, under {@code pack.yaml}. */
+    private static Path plantSoftwareDev(Path pack, String descriptor) throws IOException {
+        Files.createDirectories(pack.resolve("missions/software-dev"));
+        Files.createDirectories(pack.resolve("drg"));
+        Files.writeString(pack.resolve("drg/fragment.yaml"), "nodes: []\nedges: []\n");
+        Files.writeString(pack.resolve("pack.yaml"), descriptor);
+        Files.writeString(pack.resolve("missions/software-dev/software-dev.mission-type.yaml"), SOFTWARE_DEV);
+        Files.writeString(pack.resolve("steps.graph.yaml"), IMPLEMENT_OF_SOFTWARE_DEV);
+        return pack;
+    }
+
+    /**
+     * core-pack holds the mission type software-dev and its step implement. proj-pack depends on it and, when
+     * {@code replacesTheMissionType}, holds both and replaces core's mission type; otherwise its steps graph names the
+     * step alone, scoping its own tactic {@code new} from it.
+     */
+    private static Path[] plantAStepCopy(Path root, boolean replacesTheMissionType) throws IOException {
+        Path core = plantSoftwareDev(root.resolve("core"), """
+                schema_version: "2.0"
+                pack_id: 01M4P01D5TWB5FKZGNNQG3943R
+                pack_version: 1.0.0
+                parent_pack: null
+                name: core-pack
+                pack_level: org
+                """);
+        String descriptor = """
+                schema_version: "2.0"
+                pack_id: 01M4P01D5TWB5FKZGNNQG3943S
+                pack_version: 1.0.0
+                parent_pack: null
+                name: proj-pack
+                pack_level: org
+                depends_on:
+                - pack_id: 01M4P01D5TWB5FKZGNNQG3943R
+                  range: '>=1.0'
+                """;
+        Path proj = root.resolve("proj");
+        if (replacesTheMissionType) {
+            return new Path[] {core, plantSoftwareDev(proj, descriptor + """
+                    overrides:
+                    - artifact: mission_type:software-dev
+                      replaces: 01M4P01D5TWB5FKZGNNQG3943R
+                      version: 1.0.0
+                    """)};
+        }
+        Files.createDirectories(proj.resolve("tactics"));
+        Files.createDirectories(proj.resolve("drg"));
+        Files.writeString(proj.resolve("drg/fragment.yaml"), "nodes: []\nedges: []\n");
+        Files.writeString(proj.resolve("pack.yaml"), descriptor);
+        Files.writeString(proj.resolve("tactics/new.tactic.yaml"), """
+                schema_version: '1.0'
+                id: new
+                name: new
+                steps:
+                - title: one
+                """);
+        Files.writeString(proj.resolve("steps.graph.yaml"), """
+                schema_version: '1.0'
+                generated_at: STATIC
+                nodes:
+                - urn: action:software-dev/implement
+                  kind: action
+                  label: implement
+                edges:
+                - source: action:software-dev/implement
+                  target: tactic:new
+                  relation: scope
+                """);
+        return new Path[] {core, proj};
+    }
+
+    /**
+     * A pack holds a step only with its mission type (A7 Q1; {@code PackCompositionFacts.referable}), so a dependent
+     * that names core's step without the mission type holds no copy of it, and the compose's refusal of such a copy
+     * (DC-26) is met only by a closure built from facts. What the doctor finds is the bare reference from the step,
+     * which resolves only in core-pack, as registration does; the twin that holds and replaces the mission type is
+     * valid.
+     */
+    @Test
+    void aDependentNamesAStepWithoutItsMissionTypeOnlyAsAReferenceAndTheReplacingTwinIsValid() throws IOException {
+        Path[] bare = plantAStepCopy(temp.resolve("step-bare"), false);
+        Path[] replacing = plantAStepCopy(temp.resolve("step-replacing"), true);
+
+        Run refused = run("--pack", bare[0].toString(), "--pack", bare[1].toString(), "--full");
+        Run valid = run("--pack", replacing[0].toString(), "--pack", replacing[1].toString(), "--full");
+
+        assertThat(refused.exit()).as(refused.out() + refused.err()).isEqualTo(PackDoctorMain.PROBLEMS);
+        assertThat(refused.codes()).containsExactly("pack_reference_unqualified");
+        assertThat(refused.report().get("problems").get(0).get("detail").asString())
+                .contains("writes the bare reference `action:software-dev/implement`, which resolves only in pack"
+                        + " `core-pack`");
+        assertThat(valid.exit()).as(valid.out() + valid.err()).isEqualTo(PackDoctorMain.VALID);
+    }
+
     @Test
     void aDependentPackAloneFailsOnItsUnknownDependencies() {
         Path project = ExamplePacks.copyOf(ExamplePacks.PROJECT, temp.resolve("packs"));

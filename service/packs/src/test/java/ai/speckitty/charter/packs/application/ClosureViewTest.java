@@ -206,15 +206,17 @@ class ClosureViewTest {
                 .contains(Bucket.MISSION_TYPE_NOT_IN_FORCE);
     }
 
+    // A dependent's copy of the step alone is refused as a bare redefinition of M (CompositionWithoutLevelsTest); the
+    // dependent here holds and replaces M, as that refusal's remedy says, and the enhancer stays bound.
     @Test
-    void aStepEnhancerOfAStepThatAnotherPackOverridesWithoutTheMissionTypeIsStillBoundToIt() {
+    void aStepEnhancerOfAStepThatADependentReplacesWithItsMissionTypeIsStillBoundToIt() {
         pack("org", List.of(), List.of("mission_type:M", "action:M/s"), link("M", "s"));
         pack(
                 "tools",
                 List.of("org"),
                 List.of("step_enhancement:x"),
                 edge("step_enhancement:x", RelationType.ENHANCES, "org::action:M/s"));
-        pack("project", List.of("org"), List.of("action:M/s"));
+        pack("project", List.of("org"), List.of("mission_type:M", "action:M/s"), link("M", "s"));
 
         assertThat(select("step_enhancement:x", "mission_type:M").stateOf(u("step_enhancement:x")))
                 .hasValueSatisfying(state -> assertThat(state.state()).isEqualTo(State.ACTIVE));
@@ -252,9 +254,26 @@ class ClosureViewTest {
         expect(select("step_enhancement:x", "mission_type:M"), "step_enhancement:x", State.ACTIVE, Reason.SELECTED);
     }
 
-    // beta is a project pack, so its mission type in the twin is a layer override of alpha's, no sibling contest.
+    // No pack holds M here, so beta's action is no held step and C37 refuses the enhancer. Where a pack beta builds on
+    // holds M, the compose refuses beta's action first, as a bare redefinition of M (below).
     @Test
     void aStepEnhancerOfAnActionDeclaredWithoutItsMissionTypeIsRefusedByTheComposeAsTargetMissing() {
+        pack("alpha", List.of("mission_type:N", "action:N/s"), link("N", "s"));
+        pack(
+                "beta",
+                List.of("alpha"),
+                List.of("action:M/other", "step_enhancement:x"),
+                edge("step_enhancement:x", RelationType.ENHANCES, "action:M/other"));
+
+        assertThatThrownBy(() -> select("step_enhancement:x", "mission_type:N"))
+                .isInstanceOfSatisfying(CharterRefusal.class, refused -> {
+                    assertThat(refused.code()).isEqualTo(RefusalCode.PACK_REFERENCE_ARTIFACT_MISSING);
+                    assertThat(refused.getMessage()).contains("action:M/other");
+                });
+    }
+
+    @Test
+    void anActionDeclaredWithoutItsMissionTypeThatAPackBuiltOnHoldsIsRefusedAsABareRedefinitionOfIt() {
         pack("alpha", List.of("mission_type:M", "action:M/s"), link("M", "s"));
         pack(
                 "beta",
@@ -264,8 +283,9 @@ class ClosureViewTest {
 
         assertThatThrownBy(() -> select("step_enhancement:x", "mission_type:M"))
                 .isInstanceOfSatisfying(CharterRefusal.class, refused -> {
-                    assertThat(refused.code()).isEqualTo(RefusalCode.PACK_REFERENCE_ARTIFACT_MISSING);
-                    assertThat(refused.getMessage()).contains("action:M/other");
+                    assertThat(refused.code()).isEqualTo(RefusalCode.PACK_SIBLING_CONFLICT);
+                    assertThat(refused.getMessage())
+                            .contains("holds the step `action:M/other` but not its mission type `mission_type:M`");
                 });
     }
 
