@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "mission_slug": "lifecycle-provision-01MAE74A",
+  "mission_id": "01MAE74APAM54KS8XSX613MTKP",
+  "mission_branch": "kitty/mission-lifecycle-provision-01MAE74A",
+  "target_branch": "main",
+  "lanes": [
+    {
+      "lane_id": "lane-a",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "contracts/packs/CHANGELOG.md",
+        "contracts/packs/schemas/**",
+        "contracts/src/test/**",
+        "service/kernel/src/main/java/ai/speckitty/charter/kernel/domain/ArtifactKind.java",
+        "service/missions/src/**",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/domain/StepEnhancement*.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/MissionType*.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/StepEnhancement*.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/infra/storage/**",
+        "service/packs/src/testFixtures/resources/example-packs/built-in/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-b",
+      "wp_ids": [
+        "WP02"
+      ],
+      "write_scope": [
+        "service/packs/src/main/java/ai/speckitty/charter/packs/domain/ReferenceFacts.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/domain/rules/**",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/PackAssembly.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/ReferenceSubjects.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/domain/**",
+        "service/packs/src/testFixtures/resources/planted/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-c",
+      "wp_ids": [
+        "WP03"
+      ],
+      "write_scope": [
+        "service/packs/src/main/java/ai/speckitty/charter/packs/domain/EnhancementCompose.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/domain/PackCompositionResolver.java",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/CompositionFactsBuilder.java",
+        "service/packs/src/test/java/ai/speckitty/charter/packs/application/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-b"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-d",
+      "wp_ids": [
+        "WP04",
+        "WP05"
+      ],
+      "write_scope": [
+        "contracts/charter/**",
+        "contracts/charter/scenarios/**",
+        "service/activations/src/main/java/ai/speckitty/charter/activations/**",
+        "service/deployable/src/test/**",
+        "service/missions-edge/src/**",
+        "service/packs/src/main/java/ai/speckitty/charter/packs/application/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-c"
+      ],
+      "parallel_group": 3
+    },
+    {
+      "lane_id": "lane-e",
+      "wp_ids": [
+        "WP06"
+      ],
+      "write_scope": [
+        "docs/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-d"
+      ],
+      "parallel_group": 4
+    }
+  ],
+  "computed_at": "2026-12-22T06:44:28.370285+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "203b78a47f273fd8202450c03e621db70af07ee4",
+  "collapse_report": {
+    "events": [
+      {
+        "wp_a": "WP04",
+        "wp_b": "WP05",
+        "rule": "write_scope_overlap",
+        "evidence": "overlapping globs: 'contracts/charter/**' vs 'contracts/charter/scenarios/**'; WP05 depends on WP04"
+      }
+    ],
+    "total_merges": 1,
+    "independent_wps_collapsed": 0,
+    "by_rule": {
+      "write_scope_overlap": 1
+    }
+  }
+}
