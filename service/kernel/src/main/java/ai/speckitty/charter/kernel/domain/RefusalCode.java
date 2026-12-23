@@ -204,6 +204,11 @@ public enum RefusalCode {
     PROMPT_FRAGMENT_INVALID("prompt_fragment_invalid"),
     /** The prompt in force declares no slot an enhancement names (ADR-0066; reserved for #424). */
     PROMPT_SLOT_MISSING("prompt_slot_missing"),
+    /**
+     * A step enhancement in force adds lifecycle guards to an edge the lifecycle of its mission type's version in force
+     * lacks, or to a type whose version in force references no lifecycle (ADR-0089 decision 6). Raised by writes only.
+     */
+    LIFECYCLE_EDGE_MISSING("lifecycle_edge_missing"),
 
     /**
      * The skeleton name does not decode to a skeleton of the asked mission type (RFC 6901 escaping, D9). Answered as

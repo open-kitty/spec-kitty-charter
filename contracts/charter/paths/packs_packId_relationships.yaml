@@ -125,6 +125,9 @@ put:
         A stored activation whose closure the write joins and whose step enhancement in force would fill a slot
         the prompt in force of its step does not declare is refused with prompt_slot_missing (C38), the activation
         named in the detail, and nothing is written.
+        One whose step enhancement in force would add lifecycle guards to an edge the lifecycle of its mission
+        type's version in force lacks is refused with lifecycle_edge_missing (ADR-0089 decision 6), the
+        activation named in the detail, and nothing is written.
         An edge that would give a held step enhancement an overrides edge or a second enhances edge, or replace its one
         enhances edge (prompt_fragment_invalid), is refused as well: an enhancement only adds and has exactly one
         enhances edge, and the detail names the enhancement. This is the one operation that answers the code as the
@@ -338,6 +341,9 @@ delete:
         A stored activation whose closure the write joins and whose step enhancement in force would fill a slot
         the prompt in force of its step does not declare is refused with prompt_slot_missing (C38), the activation
         named in the detail, and nothing is written.
+        One whose step enhancement in force would add lifecycle guards to an edge the lifecycle of its mission
+        type's version in force lacks is refused with lifecycle_edge_missing (ADR-0089 decision 6), the
+        activation named in the detail, and nothing is written.
       headers:
         Charter-Contract-Version:
           $ref: ../headers/CharterContractVersion.yaml

@@ -3,7 +3,7 @@ title: "ADR-0089: The mission type references its work-package lifecycle"
 description: "Accepted 2026-12-18. A mission type references its executable work-package lifecycle; steps declare the moves they perform and their completion over its states; submachine goes."
 doc_status: active
 updated: 2026-12-23T00:00:00Z
-decision_status: 'Accepted, with Amendment 2026-12-22 (decisions 1 to 7 and 10 to 12 built)'
+decision_status: 'Accepted, with Amendments 2026-12-22 and 2026-12-23 (decisions 1 to 7 and 10 to 12 built)'
 decision_date: '2026-12-18'
 type: ADR
 kind: ADR
@@ -110,7 +110,7 @@ left to the schema and contract work.
     served. An added guard that addresses no edge of the lifecycle, and an enhancement in force that adds lifecycle
     guards to a type naming no lifecycle, are refused alike, never dropped. Under a layer merge, an enhancement written
     for one version of a type meets the winning version: when the winner's lifecycle lacks the edge, the read refuses
-    until the packs agree. Whether composition should judge an enhancement against the winning version is open.
+    until the packs agree. A write that would put such an enhancement in force is refused (Amendment 2026-12-23).
   - The effective mission reads carry a tag of their own (#821), over the activation's revision and the closure
     fingerprint. The pack-scoped reads keep the pack revision, a concurrency token, and take no `If-None-Match`, as
     #487 says: their body carries content of the packs the pack depends on, which the revision does not cover.
@@ -121,6 +121,24 @@ left to the schema and contract work.
   not be formally classified as an outcome." The event of the transition that reaches `end` (for example `accepted`)
   tells a consumer how the Mission ended. Reopen when Core's consumption (Crossroads Undertaking II) shows it needs a
   declared Mission-level outcome.
+
+### Amendment 2026-12-23: an enhancement is judged against the winning version, at write
+
+The Architect ruled on 23 December 2026, relayed by the Custodian Lab dispatcher: "Refuse as write". It answers the
+question the layer-merge note under decision 11 left open. No first-hand source record is linked yet.
+
+- Composition judges each held enhancement against the version of the type its target pack holds. The version in
+  force can be another, when another pack replaces the type.
+- A write that would put in force an enhancement whose `add_lifecycle_guards` addresses an edge the winning version's
+  lifecycle lacks, or a type whose winning version references no lifecycle, is refused 422 `lifecycle_edge_missing`.
+  The detail names the enhancement, its pack, the edge and the winning version by its pack and `pack_version`. A type
+  not in force is not judged: its guards apply to nothing either way.
+  - The activation writes judge the document before it is stored.
+  - A registration and each impact-checked pack write judge every stored activation whose closure the write joins, as
+    the slot check does (C38). A registration can therefore be refused for leaving an activation mismatched.
+- The reads stay as they are and never raise the code. A stored activation in that state is read as before; its
+  mission-type reads (`getEffectiveMissionType`, `getEffectiveMissionStep`, `getEffectiveMissionSkeleton`) refuse its
+  definition with 500 `pack_unreadable`, as decision 11 built them.
 
 ## Context
 

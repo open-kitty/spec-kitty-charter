@@ -130,7 +130,8 @@ final class ClosureViewSession implements PacksSession {
      * The slot check of an activation write (C38, squad A3), asked of the document it is about to store. A closure whose
      * merge refuses has nothing to judge here: the write keeps the answer its own rules give it, as before this check,
      * and every composing read of the activation refuses with the merge's code (F6). The slot check's own refusal is
-     * never caught.
+     * never caught. Then the lifecycle-edge check ({@link ClosureView#requireLifecycleEdges}, ADR-0089 decision 6),
+     * which, unlike the slot check, only the writes ask.
      */
     @Override
     public void requireComposable(InForceQuery query) {
@@ -141,6 +142,8 @@ final class ClosureViewSession implements PacksSession {
             return;
         }
         requireSlotsOnce(states);
+        // Writes only (ADR-0089 decision 6; ruled at write, 23 December 2026): the composing reads do not ask it.
+        view.requireLifecycleEdges(states);
     }
 
     @Override
