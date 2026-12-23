@@ -231,6 +231,15 @@ Feature: Failures outside the charter's refusals
     And the contract says "activation_invalid" may not be retried
     And the contract says "activation_invalid" is raised by an operation
 
+  Scenario: lifecycle_edge_missing is a 422 raised by the writes
+    A declaration pin: the code is 422 wherever it is raised, and only the writes raise it (ADR-0089 decision 6): a
+    registration, each impact-checked pack write and each activation write. lifecycle-edge-missing.feature pins the
+    behavior; ReservedRefusalCodesTest holds the raised flag to the main code. Nothing here calls the service.
+    Then the contract declares the refusal code "lifecycle_edge_missing"
+    And the contract says "lifecycle_edge_missing" is answered with status 422
+    And the contract says "lifecycle_edge_missing" may not be retried
+    And the contract says "lifecycle_edge_missing" is raised by an operation
+
   Scenario Outline: prompt_slot_missing is a 422 on <operation>, which judges an enhancement in force before it stores
     A declaration pin (squad R4): the code is 500 on a composing read and 422 on every operation that refuses the
     request that would leave a step enhancement in force without its slot (OD-4 (i)): a registration, each
@@ -298,7 +307,10 @@ Feature: Failures outside the charter's refusals
     prompt_fragment_invalid, and a step prompt whose slot declaration is malformed, or whose slot holds text under
     schema_version 1.0, as prompt_slot_malformed and prompt_slot_not_empty. prompt_slot_missing is raised by the compose
     check of a step enhancement in force (C38): a composing read, a registration, the impact-checked pack writes and
-    the activation writes refuse an enhancement in force whose slot the prompt in force does not declare. The activation
+    the activation writes refuse an enhancement in force whose slot the prompt in force does not declare.
+    lifecycle_edge_missing is raised beside it by the writes alone (ADR-0089 decision 6): a registration, the
+    impact-checked pack writes and the activation writes refuse an enhancement in force whose lifecycle guards address
+    an edge the lifecycle of its mission type's version in force lacks. The activation
     register adds activation_not_found, activation_invalid, artifact_required and artifact_locked, its
     per-artifact writes add artifact_not_found and mission_type_not_found, and the preset application adds
     preset_not_found. The effective prompt read adds mission_type_not_in_force (OD-5). The model recommendation adds
@@ -358,6 +370,7 @@ Feature: Failures outside the charter's refusals
       | prompt_slot_malformed       |
       | prompt_slot_not_empty       |
       | prompt_slot_missing         |
+      | lifecycle_edge_missing      |
       | skeleton_not_found |
       | fallback_profile_unknown    |
       | fallback_profile_not_locked |

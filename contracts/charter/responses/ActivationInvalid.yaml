@@ -22,6 +22,11 @@ description: >-
   force of its step does not declare answers 422 prompt_slot_missing (C38, ADR-0066 decision 8), naming the
   enhancement, its pack, the slot, the step and the pack that holds the prompt in force, before the document is stored.
 
+  A write that would store a document whose closure puts in force a step enhancement adding lifecycle guards to an
+  edge the lifecycle of its mission type's version in force lacks, or to a type whose version in force references no
+  lifecycle, answers 422 lifecycle_edge_missing (ADR-0089 decision 6), naming the enhancement, its pack, the edge and
+  the version in force, before the document is stored.
+
   A create or replace that names packs other than those the activation builds on, whose closure then does not compose,
   answers 422 with the refusal of the compose: one of the eleven pack composition codes (pack_sibling_conflict among
   them), profile_enhancement_drops_field, self_override or override_not_permitted, with the packs it names (#722). The

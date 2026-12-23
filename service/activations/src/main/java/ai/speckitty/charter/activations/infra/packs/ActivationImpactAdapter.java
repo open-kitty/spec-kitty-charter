@@ -83,15 +83,17 @@ public class ActivationImpactAdapter implements ActivationImpact {
     /**
      * The registration gate of C38 (squad A2): for each stored activation whose closure the write joins, in id order,
      * the in-force resolution of its document over the closure as the write leaves it, and the slot check over it
-     * ({@link ClosureView#requireSlots}). The first {@code prompt_slot_missing} refuses the write, the activation named in
-     * the detail; it is never swallowed. Every activation whose closure the write joins is judged on the closure as the
+     * ({@link ClosureView#requireSlots}), then the lifecycle-edge check ({@link ClosureView#requireLifecycleEdges},
+     * ADR-0089 decision 6). The first {@code prompt_slot_missing} or {@code lifecycle_edge_missing} refuses the write,
+     * the activation named in the detail; it is never swallowed. Every activation whose closure the write joins is judged on the closure as the
      * write leaves it, whatever its state before (G8): a write that repairs a closure is let through only when the
      * closure composes after it, and one that leaves it broken is refused as before (G21). A closure whose merge refuses
      * after the write is judged at read, as the impact check judges a layer override (G8),
      * so the gate leaves it to the reads.
      *
      * @param closures the closures the write joins
-     * @throws CharterRefusal with {@code PROMPT_SLOT_MISSING} for the first activation the write leaves without a slot
+     * @throws CharterRefusal with {@code PROMPT_SLOT_MISSING} for the first activation the write leaves without a slot,
+     *     or {@code LIFECYCLE_EDGE_MISSING} for the first it leaves with guards for an edge its lifecycle lacks
      */
     @Override
     public void requireComposable(ClosureChanges closures) {
@@ -112,6 +114,7 @@ public class ActivationImpactAdapter implements ActivationImpact {
         }
         try {
             after.requireSlots(states);
+            after.requireLifecycleEdges(states);
         } catch (CharterRefusal missing) {
             throw new CharterRefusal(
                     missing.code(),

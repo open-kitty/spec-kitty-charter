@@ -499,7 +499,8 @@ public final class ClosureImpactCheck implements ImpactCheck {
                     delegations,
                     facts.facets(),
                     facts.conditions(),
-                    facts.enforcement());
+                    facts.enforcement(),
+                    facts.lifecycles());
         }
 
         private static boolean into(Set<String> names, String written) {

@@ -594,6 +594,27 @@ scenarios of `step-enhancement-slots.feature` (a composing read, a registration,
 write, each with its twin), and the `errors.feature` outline `prompt_slot_missing is a 422 on <operation>, which judges
 an enhancement in force before it stores`.
 
+**C39 Lifecycle edge of the winning version, at write only.** For every mission type `M` in force, its winning version
+`v(M)`, and every step enhancement `u ∈ Eff` (its winning copy) on a step of `M` with `add_lifecycle_guards`: when
+`v(M)` binds a lifecycle `L`, each entry's edge `(from, to) ∈ edges(L)`, the edges expanded one per source state; when
+`v(M)` binds none, `u` adds no guards. Else `lifecycle_edge_missing`, naming the enhancement, its pack, the edge and
+`v(M)` by its pack and `pack_version`. Composition already judges each held enhancement against the version its target
+pack holds (the load rules of `add_lifecycle_guards`); C39 judges the version in force, which another pack's replacement
+can make another. Moments and statuses (Architect ruling, 23 December 2026: refuse at write):
+
+- a registration and the impact-checked pack writes answer `422`, judged per stored activation through the same gate
+  as C38 (`ActivationImpact.requireComposable`), the activation named in the detail;
+- the activation writes answer `422` before the document is stored;
+- no read raises it: `ClosureView.requireLifecycleEdges(states)` is asked by the writes only. A stored activation in
+  that state is read as before; its mission-type reads refuse the definition with `500 pack_unreadable` (ADR-0089
+  decision 11).
+
+It reads the composition facts only, as C38 does. A type not in force, a type with no facts entry and a lifecycle the
+facts do not hold are not judged. *Source:* ADR-0089 decision 6 and its Amendment 2026-12-23. *Pinned by:* the
+scenarios of `lifecycle-edge-missing.feature` (an activation create and a selection, a registration, each with its
+twin; a winning version with no lifecycle; a cross-pack lifecycle; a type not in force; the reads unchanged), and the
+`errors.feature` scenario `lifecycle_edge_missing is a 422 raised by the writes`.
+
 ## 3. Registration rules
 
 Registration writes pack content. The per-artifact registrations are built (ADR-0026); the whole-pack registration

@@ -22,6 +22,7 @@ import ai.speckitty.charter.packs.domain.InForceRequest;
 import ai.speckitty.charter.packs.domain.InForceResolution;
 import ai.speckitty.charter.packs.domain.InForceStates;
 import ai.speckitty.charter.packs.domain.LayerMerge;
+import ai.speckitty.charter.packs.domain.LifecycleFacts;
 import ai.speckitty.charter.packs.domain.MergedClosure;
 import ai.speckitty.charter.packs.domain.MergedRelations;
 import ai.speckitty.charter.packs.domain.MutabilityLevel;
@@ -35,6 +36,10 @@ import ai.speckitty.charter.packs.domain.Payload;
 import ai.speckitty.charter.packs.domain.PerPackPolicy;
 import ai.speckitty.charter.packs.domain.Preset;
 import ai.speckitty.charter.packs.domain.ProfileEnhancementGateway;
+import ai.speckitty.charter.packs.domain.ReferenceFacts.AddedGuardsView;
+import ai.speckitty.charter.packs.domain.ReferenceFacts.BindingView;
+import ai.speckitty.charter.packs.domain.ReferenceFacts.Edge;
+import ai.speckitty.charter.packs.domain.ReferenceFacts.LifecycleView;
 import ai.speckitty.charter.packs.domain.RequiredFloor;
 import ai.speckitty.charter.packs.domain.RolePins;
 import ai.speckitty.charter.packs.domain.SlotCompose;
@@ -791,6 +796,128 @@ public record ClosureView(
                         .map(held -> held.descriptor().name())
                         .orElse(pack.value())),
                 missing.packs().stream().map(this::refusalPack).toList());
+    }
+
+    /**
+     * Refuses a request whose step enhancements in force add lifecycle guards to an edge the lifecycle of their mission
+     * type's version in force lacks (ADR-0089 decision 6; Architect ruling, 23 December 2026: refuse at write). Each
+     * mission type the closure holds and the request puts in force is judged against its winning version: the lifecycle
+     * that version's {@code work_package_lifecycle} references, resolved in the pack it names or else the version's
+     * own, its edges expanded one per source state. An entry for an edge that lifecycle lacks, or any entry where the
+     * version references no lifecycle, would add guards that apply to nothing. Only the writes ask this, as they ask
+     * {@link #requireSlots}: the activation writes before they store, and the registration gate per stored activation.
+     * The composing reads do not; they keep their own refusal of a definition that does not resolve. A lifecycle this
+     * view cannot find, and a type with no facts entry, are left to the reads, as an unmergeable closure is. It reads
+     * only the composition facts this view holds, as {@link #requireSlots} does, so the registration gate's view
+     * answers it too.
+     *
+     * @param states what {@link #inForce} answered for the request
+     * @throws CharterRefusal with {@code LIFECYCLE_EDGE_MISSING} for the first such entry, by mission type in id
+     *     order and then by enhancement in the order the prompt's fragments take, naming the enhancing pack and then the
+     *     pack of the version in force; or as {@link #merged()} does
+     */
+    public void requireLifecycleEdges(InForceStates states) {
+        Objects.requireNonNull(states, "states");
+        MergedClosure closure = merged().closure();
+        Map<String, PackCompositionFacts> facts = mergeInputs.facts();
+        for (MergedClosure.Winner winner : heldWinners(ArtifactKind.MISSION_TYPE)) {
+            String missionType = winner.urn().id();
+            Optional<PackUnderResolution> typePack = packUnderResolution(winner.packId());
+            boolean inForce = states.stateOf(winner.urn())
+                    .filter(InForceStates.ArtifactState::active)
+                    .isPresent();
+            if (typePack.isEmpty() || !inForce) {
+                continue; // guards on a type not in force apply to nothing either way
+            }
+            List<EffectivePromptQuery.LifecycleEnhancer> enhancers = EffectivePromptQuery.enhancersOfType(
+                    missionType,
+                    closure,
+                    facts,
+                    urn -> states.stateOf(urn)
+                            .filter(InForceStates.ArtifactState::active)
+                            .isPresent());
+            String version = "the version of mission type " + missionType + " in force, from "
+                    + typePack.get().descriptor().name() + " "
+                    + typePack.get().descriptor().packVersion();
+            // Every mission type that closes has a facts entry, bound or not; a type with none is left out and
+            // answers for itself, as LifecycleCompose leaves it.
+            Optional<LifecycleFacts.TypeFacts> typeFacts = lifecycleFactsOf(winner.packId())
+                    .flatMap(own -> own.types().stream()
+                            .filter(type -> type.id().equals(missionType))
+                            .findFirst());
+            if (typeFacts.isEmpty()) {
+                continue;
+            }
+            Optional<BindingView> binding = typeFacts.get().binding();
+            Optional<LifecycleView> lifecycle = binding.flatMap(bound -> lifecycleOf(bound, typePack.get()));
+            if (binding.isPresent() && lifecycle.isEmpty()) {
+                continue; // a lifecycle this view cannot find is left to the reads
+            }
+            for (EffectivePromptQuery.LifecycleEnhancer enhancer : enhancers) {
+                Optional<LifecycleFacts.EnhancementFacts> added = lifecycleFactsOf(enhancer.packId())
+                        .map(own -> own.enhancements().get(enhancer.enhancement()));
+                for (AddedGuardsView entry :
+                        added.map(LifecycleFacts.EnhancementFacts::added).orElse(List.of())) {
+                    if (binding.isEmpty()) {
+                        throw edgeMissing(
+                                enhancer,
+                                entry.edge(),
+                                version + ", which references no work_package_lifecycle",
+                                winner.packId());
+                    }
+                    if (!lifecycle.get().edges().contains(entry.edge())) {
+                        throw edgeMissing(
+                                enhancer,
+                                entry.edge(),
+                                "the lifecycle " + binding.get().spelling() + " of " + version + " does not have",
+                                winner.packId());
+                    }
+                }
+            }
+        }
+    }
+
+    private CharterRefusal edgeMissing(
+            EffectivePromptQuery.LifecycleEnhancer enhancer, Edge edge, String against, PackIdentifier typePack) {
+        String enhancing = packUnderResolution(enhancer.packId())
+                .map(held -> held.descriptor().name())
+                .orElse(enhancer.packId().value());
+        List<PackIdentifier> named =
+                enhancer.packId().equals(typePack) ? List.of(typePack) : List.of(enhancer.packId(), typePack);
+        return new CharterRefusal(
+                RefusalCode.LIFECYCLE_EDGE_MISSING,
+                "the step enhancement step_enhancement:" + enhancer.enhancement() + " of " + enhancing
+                        + " adds lifecycle guards to " + edge.from() + " -> " + edge.to() + ", an edge " + against,
+                named.stream().map(this::refusalPack).toList());
+    }
+
+    /** The pack of this closure configured under {@code pack}. */
+    private Optional<PackUnderResolution> packUnderResolution(PackIdentifier pack) {
+        return mergeInputs.packs().stream()
+                .filter(held -> held.configured().id().equals(pack))
+                .findFirst();
+    }
+
+    /** The lifecycle facts this view was composed with for one of its packs. */
+    private Optional<LifecycleFacts> lifecycleFactsOf(PackIdentifier pack) {
+        return Optional.ofNullable(mergeInputs.facts().get(pack.value())).map(PackCompositionFacts::lifecycles);
+    }
+
+    /**
+     * The lifecycle a binding names: in the pack of this closure its spelling names, or else the binding version's own
+     * pack. Empty when no such pack, or no such lifecycle in it, is in the facts.
+     */
+    private Optional<LifecycleView> lifecycleOf(BindingView binding, PackUnderResolution referring) {
+        Optional<PackUnderResolution> holder = binding.crossPack()
+                ? mergeInputs.packs().stream()
+                        .filter(held -> held.descriptor()
+                                .name()
+                                .equals(binding.spelling()
+                                        .substring(0, binding.spelling().indexOf("::"))))
+                        .findFirst()
+                : Optional.of(referring);
+        return holder.flatMap(held -> lifecycleFactsOf(held.configured().id()))
+                .map(own -> own.lifecycles().get(binding.lifecycleId()));
     }
 
     /**

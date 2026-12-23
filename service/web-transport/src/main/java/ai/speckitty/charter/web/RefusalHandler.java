@@ -451,6 +451,9 @@ public class RefusalHandler {
         private static final Set<RefusalCode> UNPROCESSABLE_CODES = EnumSet.of(
                 RefusalCode.VALIDATION_FAILED,
                 RefusalCode.ACTIVATION_INVALID,
+                // Raised by writes only (ADR-0089 decision 6): an activation write, a registration and the
+                // impact-checked pack writes, each 422; no read raises it.
+                RefusalCode.LIFECYCLE_EDGE_MISSING,
                 RefusalCode.PACK_SOURCE_REFUSED,
                 RefusalCode.ENHANCES_CYCLE,
                 RefusalCode.CONFLICTING_RELATIONS,

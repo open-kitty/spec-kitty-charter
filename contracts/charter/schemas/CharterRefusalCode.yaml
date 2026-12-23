@@ -208,7 +208,7 @@ description: >-
   500, and no entry repeats the status of its own code. A code with no entry for getPackRegistration
   is carried there with the status of its entry (pack_version_conflict 409, pack_source_refused 422,
   pack_source_unavailable 503, registration_timed_out 504, pack_storage_full 503, registration_conflict 409,
-  validation_failed 422). registerPackFromArchive and registerPackFromSource declare only
+  validation_failed 422, lifecycle_edge_missing 422). registerPackFromArchive and registerPackFromSource declare only
   their synchronous answers (202, 400, 401, 403, 412, 413, 415, 428 for the git branch-ref rule only, and 503). The two
   DELETEs are synchronous, so deletePackArtifact and deletePackRelationship answer their own 409 and 422, the
   composition codes as 422 there too. An artifact the pack does not hold is the not-found code of its kind there, as on
@@ -337,6 +337,7 @@ enum:
   - prompt_slot_not_empty
   - prompt_fragment_invalid
   - prompt_slot_missing
+  - lifecycle_edge_missing
   - skeleton_not_found
   - fallback_profile_unknown
   - fallback_profile_not_locked
@@ -1073,6 +1074,19 @@ x-refusal:
       500. A registration, each impact-checked pack write (judged for every stored activation whose closure the write
       joins, the activation named in the detail) and each activation write (before the document is stored) answer 422.
       The detail names the enhancement, its pack, the slot and the pack that holds the prompt in force
+  lifecycle_edge_missing:
+    status: 422
+    retryable: false
+    raised: true
+    description: >-
+      a step enhancement in force adds lifecycle guards to an edge the work-package lifecycle of its mission type's
+      version in force lacks, or to a type whose version in force references no lifecycle (ADR-0089 decision 6; the
+      Architect's ruling of 23 December 2026, refused at write). Composition judges each held enhancement against the
+      version of the type its target pack holds; this code judges the version in force, the one another pack's
+      replacement makes it. Only writes raise it, each 422: an activation write before the document is stored, and a
+      registration and each impact-checked pack write for every stored activation whose closure the write joins, the
+      activation named in the detail. A composing read never raises it. The detail names the enhancement, its pack,
+      the edge and the version in force by its pack and pack_version
   skeleton_not_found:
     status: 404
     retryable: false

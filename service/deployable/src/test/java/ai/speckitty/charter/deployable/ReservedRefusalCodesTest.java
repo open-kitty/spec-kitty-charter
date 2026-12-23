@@ -293,6 +293,7 @@ class ReservedRefusalCodesTest {
                 RefusalCode.PROMPT_SLOT_NOT_EMPTY,
                 RefusalCode.PROMPT_FRAGMENT_INVALID,
                 RefusalCode.PROMPT_SLOT_MISSING,
+                RefusalCode.LIFECYCLE_EDGE_MISSING,
                 RefusalCode.SKELETON_NOT_FOUND,
                 RefusalCode.FALLBACK_PROFILE_UNKNOWN,
                 RefusalCode.FALLBACK_PROFILE_NOT_LOCKED,
