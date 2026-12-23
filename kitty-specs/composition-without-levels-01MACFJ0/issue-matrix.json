@@ -288,6 +288,18 @@
       "verdict": "in-mission",
       "wp": "WP03"
     },
+    "#722": {
+      "evidence_ref": "lane-f ea2faf6be: existing reference moved or re-cited in WP06's records; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "An activation write that proposes packs which do not compose answers 500, not 422",
+      "verdict": "not-applicable",
+      "wp": "WP06"
+    },
     "#773": {
       "evidence_ref": "Delivered by #843 (S1); cited as context",
       "fr": null,
