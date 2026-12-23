@@ -336,6 +336,18 @@
       "verdict": "not-applicable",
       "wp": "WP05"
     },
+    "#6045": {
+      "evidence_ref": "lane-f ea2faf6be: existing reference moved or re-cited in WP06's records; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "{\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/issues/issues#get-an-issue\",\"status\":\"404\"}",
+      "verdict": "not-applicable",
+      "wp": "WP06"
+    },
     "#608": {
       "evidence_ref": "Existing reference re-wrapped or moved by WP07; no work owed",
       "fr": null,
