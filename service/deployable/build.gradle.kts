@@ -77,6 +77,16 @@ abstract class ContractBundleArguments : CommandLineArgumentProvider {
     }
 }
 
+// The test JVM's heap. Every test class of this module runs in the one JVM. At Gradle's default for a test worker,
+// 512 MB, the run filled the heap in December 2026 (#859). The cause was memory held after its use: an ArchUnit import
+// kept in a static, and every Spring context kept by the test context cache. Both are released now (ServiceClasses,
+// src/test/resources/spring.properties), which leaves the live set under 300 MB. The limit is 650 MB for safety (the
+// Operator, 2026-12-23), not to make room: a run that needs more is holding something after its use, so find what
+// with a heap dump before this is raised.
+tasks.test {
+    maxHeapSize = "650m"
+}
+
 tasks.test {
     jvmArgumentProviders.add(objects.newInstance<ContractBundleArguments>().apply { files.from(contractBundleFiles) })
 }

@@ -19,6 +19,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -52,7 +55,18 @@ class ReservedRefusalCodesTest {
     /** The methods of {@code RefusalHandler} that map every code to its status and title, raising none. */
     private static final Set<String> MAPPINGS = Set.of("statusOf", "title");
 
-    private static final JavaClasses MAIN = ServiceClasses.main();
+    /** The production classes, held only while this class's tests run ({@link ServiceClasses}). */
+    private static @Nullable JavaClasses classes;
+
+    @BeforeAll
+    static void importClasses() {
+        classes = ServiceClasses.importMain();
+    }
+
+    @AfterAll
+    static void releaseClasses() {
+        classes = null;
+    }
 
     /** A class and its nested and synthetic classes. */
     private static String pattern(String className) {
@@ -161,7 +175,7 @@ class ReservedRefusalCodesTest {
     @ParameterizedTest
     @MethodSource("unraisedCodes")
     void noMainClassButTheEnumAndTheMappingsNamesAnUnraisedCode(String constant) {
-        nothingRaises(constant).check(MAIN);
+        nothingRaises(constant).check(classes);
     }
 
     @ParameterizedTest
@@ -188,7 +202,7 @@ class ReservedRefusalCodesTest {
     void everyCodeMarkedRaisedIsNamedByAMainClassButTheEnumAndTheMappings() {
         // RefusalHandler raises internal_error itself (the refusal of an unexpected failure), so only its mappings
         // and its nested classes (the StatusByCode table) are left out, not the whole handler.
-        Set<String> named = MAIN.stream()
+        Set<String> named = classes.stream()
                 .flatMap(type -> type.getFieldAccessesFromSelf().stream())
                 .filter(access -> access.getTargetOwner().isEquivalentTo(RefusalCode.class))
                 .filter(access -> !mapping(access))
@@ -212,7 +226,7 @@ class ReservedRefusalCodesTest {
     @Test
     void theHandlerMappingsTheReverseCheckLeavesOutExist() {
         // A renamed mapping would count the handler's naming of every code as raising it, and pass vacuously.
-        assertThat(MAIN.get(HANDLER_CLASS).getMethods().stream().map(method -> method.getName()))
+        assertThat(classes.get(HANDLER_CLASS).getMethods().stream().map(method -> method.getName()))
                 .containsAll(MAPPINGS);
     }
 

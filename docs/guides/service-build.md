@@ -2,7 +2,7 @@
 title: Building the service
 description: How to build and test the charter service, what each verification task checks, how to change the contract or a dependency, and how a release is cut.
 doc_status: active
-updated: 2026-12-22T00:00:00Z
+updated: 2026-12-23T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -92,6 +92,21 @@ hand-written module. The generated `charter-api` does not apply it: it applies
 so it is exempt by construction and still compiles. A new hand-written module under `service/` must
 also be listed in `service/charter-reports/build.gradle.kts`; the build fails, naming it,
 until it is.
+
+`:deployable:test` runs every test class of the module in one JVM with a heap of 650 MB
+(`service/deployable/build.gradle.kts`). What a class still holds after its last test is taken from every class that
+follows, so the two largest things are released rather than kept
+([changelog](/changelog/2026-12-23-the-service-tests-release-what-they-hold/)):
+
+- **An ArchUnit import of the production classes** (about 190 MB) is held only while the class that uses it runs.
+  Import with `ServiceClasses.importMain()` in `@BeforeAll` and set the field to `null` in `@AfterAll`; never keep an
+  import in a `static final` field.
+- **Spring's test context cache** keeps the four most recently used contexts
+  (`service/deployable/src/test/resources/spring.properties`), not its default 32. Each `@SpringBootTest`
+  configuration is a whole service, about 11 MB, and starts in under a second.
+
+With both released the live set stays under 300 MB. A run that needs more heap is holding something after its use.
+Find what with a heap dump before the limit is raised.
 
 Not in `verifyAll`: mutation testing. It runs in a weekly scheduled run (or a manual dispatch), against a floor per module, and no pull request runs it; see
 [Mutation testing](#mutation-testing).

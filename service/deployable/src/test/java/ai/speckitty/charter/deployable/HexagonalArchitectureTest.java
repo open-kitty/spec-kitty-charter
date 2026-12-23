@@ -30,6 +30,8 @@ import com.tngtech.archunit.lang.SimpleConditionEvent;
 import java.util.List;
 import java.util.stream.Stream;
 import org.assertj.core.api.AbstractThrowableAssert;
+import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -37,11 +39,17 @@ import org.junit.jupiter.api.Test;
 /** The dependency rule of docs/architecture/hexagonal-service.md, as a gate. */
 class HexagonalArchitectureTest {
 
-    private static JavaClasses classes;
+    /** The production classes, held only while this class's tests run ({@link ServiceClasses}). */
+    private static @Nullable JavaClasses classes;
 
     @BeforeAll
     static void importClasses() {
-        classes = ServiceClasses.main();
+        classes = ServiceClasses.importMain();
+    }
+
+    @AfterAll
+    static void releaseClasses() {
+        classes = null;
     }
 
     // ---- ADR-0006 rules -------------------------------------------------------------------------------------
