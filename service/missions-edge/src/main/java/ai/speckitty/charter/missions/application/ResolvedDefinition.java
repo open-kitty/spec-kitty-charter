@@ -19,7 +19,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * The complete definition a governed executor interprets, as a mission-type read serves it (ADR-0089 decision 11):
+ * The complete definition a governed executor interprets, as a mission-type read will serve it (ADR-0089 decision 11, WP04; no read serves it yet):
  * the resolved work-package lifecycle with every guard that applies to each of its edges, each step's effective
  * Mission-level transitions, and the definitions of the guards named. Charter supplies it and evaluates nothing
  * (ADR-0050 decision 2).
