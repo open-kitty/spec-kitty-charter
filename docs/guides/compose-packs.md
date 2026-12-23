@@ -274,7 +274,9 @@ A composition refusal is not retryable. Its status depends on who proposed the c
 [HTTP status codes](/development/http-status-codes/)):
 
 - **500** on a read, and on a write over stored packs it did not change (the offering, the composed reads, an
-  activation write that keeps its packs): the configured packs do not compose, not the request.
+  activation write that keeps its packs): the configured packs do not compose, not the request. The exception is
+  `pack_sibling_conflict`, which an activation create or replace always answers `422`, a replace that keeps its packs
+  included (ruling B3-5, #704).
 - **422**, with the same code, before anything is written, where the request proposed the closure: a whole-pack
   registration, a per-artifact or relationship write or removal ([What a registration is refused
   for](#what-a-registration-is-refused-for)), and an activation create or replace that names other packs. Registering a
