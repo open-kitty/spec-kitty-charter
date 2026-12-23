@@ -25,7 +25,8 @@ What changes for a consumer of the charter contract:
   `prompt_slot_not_empty`. Packs no dependency relates are ordered by id or URN.
 - **A stored pack whose `pack.yaml` predates `schema_version` `"2.0"` is unreadable** (`500 pack_unreadable`, naming
   the remedy). A registration lists such packs in the new notice `packsAwaitingUpgrade` and treats them as absent, so
-  packs are registered again dependencies first. The packs of Open Packs `v0.3.0` are `1.0`.
+  packs are registered again dependencies first. The packs of Open Packs `v0.3.0` declare `schema_version`
+  `"1.0"`, so they are refused until Open Packs publishes 2.0 packs.
 - **Fingerprints change once.** The closure digest is `charter-closure/v2`, so every `governanceFingerprint` changes,
   and the configured packs are listed by configured id alone, so the configured-packs fingerprint and its entity
   tags change.
@@ -163,6 +164,13 @@ service of `0.1.0-rc.9` or later. Like `0.2.0-rc.8`, its release publishes the J
 - pack-doctor's `--pack <dir>[:<level>][=<id>]` is `--pack <dir>[=<id>]`, and `remediate <dir>[:<level>][=<id>]` is
   `remediate <dir>[=<id>]`: no pack takes a level. A colon is part of the path, so `--pack a:org` names the directory
   `a:org`.
+- **The contract scenarios follow.** The new `composition-entries.feature` pins the explicit entries of composition by
+  dependency (replacements, settlements and each refusal beside its passing twin, ADR-0095), and the new
+  `effective-mission-type-definition.feature` pins the resolved mission-type reads: the lifecycle with each edge's
+  guards, the enhancement's guards on the activation read only, and the `500 pack_unreadable`, never a `304`, of a
+  definition that stops resolving (ADR-0089 decision 11). `consultation-context-built-in.feature` is
+  `consultation-context-baseline.feature`, after the example pack `baseline`. The scenario packs declare
+  `schema_version: "2.0"`, and no scenario names a pack level or the warning `prompt_slot_not_empty`.
 
 ### Fixed
 
