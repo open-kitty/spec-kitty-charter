@@ -212,7 +212,8 @@
         "Independent review (reviewer-renata), three rounds. Round 1: HIGH divergence register described level behaviour as current; LOWs (dead org-fragment evidence, ADR-0095 code count, missing DMs, service-build name, compose-packs status contradiction) and NITs. Folded in lane-f 2774f7bcb + mission c8d20e9ac. Round 2: MEDIUM pack_sibling_conflict on activation writes is always 422 (B3-5); folded in ea2faf6be. Final verdict approve. check_docs all ok, cspell/markdownlint 0, DivergenceRegisterTest green. ADR-0095 stays Proposed until Architect accepts (C-009).",
         "Reopened: acceptance verification 23 Dec found FR-018/FR-025/FR-027 failing (accept refuses on fail)",
         "FR fixes round 2 committed",
-        "Round 2 re-review APPROVE (23 Dec)"
+        "Round 2 re-review APPROVE (23 Dec)",
+        "Reopened to declare two other-Mission supersession notes (7ef2cbddb) in owned_files; consolidate refused OTHER_MISSION_CHANGE_UNAUTHORIZED"
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
