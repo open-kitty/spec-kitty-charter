@@ -227,11 +227,11 @@
     {
       "criterion_id": "FR-023",
       "description": "Verify FR-023 is satisfied",
-      "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "proof_type": "inspection",
+      "evidence": "No PACK_LEVEL_*, ORG_FRAGMENT_MISSING or NO_LEVEL in service/*/src/main; ArgumentsTest.aSuffixAfterAColonIsPartOfThePathNotALevel",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T02:22:43.769528+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
