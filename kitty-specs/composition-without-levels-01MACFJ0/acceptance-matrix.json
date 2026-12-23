@@ -250,10 +250,10 @@
       "criterion_id": "FR-025",
       "description": "Verify FR-025 is satisfied",
       "proof_type": "inspection",
-      "evidence": "Acceptance verification 23 Dec on 1cef8617b; see s2 acceptance notes",
-      "pass_fail": "fail",
+      "evidence": "Glossary regenerated with deprecations, guides, docs/context, service-contract.md, http-status-codes.md (lane-f c907692c4 89c296410 6a707972d 620e65071); override_not_permitted description (lane-d); scenario wording (lane-e 081c85752 8a23ffc03); reviewed APPROVE",
+      "pass_fail": "pass",
       "verified_by": "claude::reviewer-renata",
-      "verified_at": "2026-12-23T02:25:17.909216+00:00",
+      "verified_at": "2026-12-23T03:52:24.507735+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
