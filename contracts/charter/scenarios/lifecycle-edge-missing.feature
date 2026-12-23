@@ -332,6 +332,9 @@ Feature: A write that would put in force lifecycle guards for an edge the winnin
     And the problem code is "lifecycle_edge_missing"
     And the field at "/detail" contains "step_enhancement:finish"
     And the field at "/detail" contains "no work_package_lifecycle"
+    And the field at "/detail" contains "edge-proj 2.1.0"
+    And the field at "/packs/0/packId" is "edge-gate"
+    And the field at "/packs/1/packId" is "edge-proj"
 
   # At registration (the gate of C38, extended): edge-late is registered while the stored activation a-1, whose
   # closure it joins, puts claim in force. The version in force becomes edge-late's, whose lifecycle lacks the edge, so
@@ -407,6 +410,8 @@ Feature: A write that would put in force lifecycle guards for an edge the winnin
     And the field at "/problem/detail" contains "step_enhancement:claim"
     And the field at "/problem/detail" contains "planned -> doing"
     And the field at "/problem/detail" contains "edge-late 1.4.0"
+    And the field at "/problem/packs/0/packId" is "edge-gate"
+    And the field at "/problem/packs/1/packId" is "edge-late"
     When I GET "/packs/edge-late"
     Then the response status is 404
 
