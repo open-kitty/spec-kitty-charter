@@ -6,6 +6,7 @@ import ai.speckitty.charter.packs.domain.ReferenceFacts.AddedGuardsView;
 import ai.speckitty.charter.packs.domain.ReferenceFacts.BindingView;
 import ai.speckitty.charter.packs.domain.ReferenceFacts.LifecycleView;
 import ai.speckitty.charter.packs.domain.ReferenceFacts.StepGuard;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -124,6 +125,69 @@ public record LifecycleFacts(
             }
             default -> this;
         };
+    }
+
+    /**
+     * The facts without the lifecycle and guard references into the named packs, which the composition then does not
+     * judge. A mission type whose lifecycle is one of theirs is left out, since neither its fit nor an enhancement of it
+     * can be judged without that lifecycle; its other guard entries are kept and judged.
+     *
+     * @param packNames the names of the packs
+     * @return the facts
+     */
+    public LifecycleFacts withoutReferencesInto(Set<String> packNames) {
+        List<TypeFacts> keptTypes = new ArrayList<>();
+        List<OwnedEntries> keptEntries = new ArrayList<>();
+        lifecycleGuards.forEach(
+                owned -> keptEntries.add(new OwnedEntries(owned.file(), stepGuards(owned.entries(), packNames))));
+        for (TypeFacts type : types) {
+            List<StepGuard> steps = stepGuards(type.stepGuards(), packNames);
+            Optional<BindingView> binding = type.binding()
+                    .map(bound -> new BindingView(
+                            bound.crossPack(),
+                            bound.lifecycleId(),
+                            bound.spelling(),
+                            bound.moves(),
+                            bound.completion(),
+                            addedGuards(bound.addGuards(), packNames)));
+            if (binding.filter(bound -> bound.crossPack() && into(packNames, bound.spelling()))
+                    .isEmpty()) {
+                keptTypes.add(new TypeFacts(type.id(), type.file(), binding, steps));
+                continue;
+            }
+            List<StepGuard> orphaned = new ArrayList<>(steps);
+            binding.orElseThrow()
+                    .addGuards()
+                    .forEach(added -> added.guards()
+                            .forEach(entry -> orphaned.add(
+                                    new StepGuard("add_guards " + added.edge().described(), entry))));
+            keptEntries.add(new OwnedEntries(type.file(), orphaned));
+        }
+        Map<String, EnhancementFacts> keptEnhancements = new LinkedHashMap<>();
+        enhancements.forEach((id, own) ->
+                keptEnhancements.put(id, new EnhancementFacts(own.file(), addedGuards(own.added(), packNames))));
+        return new LifecycleFacts(lifecycles, guards, keptTypes, keptEntries, keptEnhancements, schemas, heldGuards);
+    }
+
+    private static List<StepGuard> stepGuards(List<StepGuard> entries, Set<String> packNames) {
+        return entries.stream()
+                .filter(guard -> !(guard.entry().crossPack()
+                        && into(packNames, guard.entry().spelling())))
+                .toList();
+    }
+
+    private static List<AddedGuardsView> addedGuards(List<AddedGuardsView> added, Set<String> packNames) {
+        return added.stream()
+                .map(entry -> new AddedGuardsView(
+                        entry.edge(),
+                        entry.guards().stream()
+                                .filter(guard -> !(guard.crossPack() && into(packNames, guard.spelling())))
+                                .toList()))
+                .toList();
+    }
+
+    private static boolean into(Set<String> packNames, String spelling) {
+        return packNames.contains(LifecycleCompose.packOf(spelling));
     }
 
     /**

@@ -17,6 +17,7 @@ import ai.speckitty.charter.packs.domain.ComposedRelations;
 import ai.speckitty.charter.packs.domain.ConfiguredPack;
 import ai.speckitty.charter.packs.domain.ImpactCheck;
 import ai.speckitty.charter.packs.domain.Ledger;
+import ai.speckitty.charter.packs.domain.LifecycleFacts;
 import ai.speckitty.charter.packs.domain.Pack;
 import ai.speckitty.charter.packs.domain.PackCompositionFacts;
 import ai.speckitty.charter.packs.domain.PackGraph;
@@ -445,8 +446,8 @@ public final class ClosureImpactCheck implements ImpactCheck {
 
         /**
          * A readable pack's facts without what points into an absent pack it may build on ({@link #absentReachedBy}):
-         * each reference, typed edge and substep delegation qualified with the name of such a pre-2.0 pack
-         * ({@code <name>::...}). Keyed on
+         * each reference, typed edge, substep delegation, lifecycle reference and guard reference qualified with the
+         * name of such a pre-2.0 pack ({@code <name>::...}; {@link LifecycleFacts#withoutReferencesInto}). Keyed on
          * the target pack, not on a refusal code: whatever rule would have judged it (a missing pack, a missing
          * artifact, an unresolved endpoint or delegation), its only cause is the absence. A reference into a readable
          * pack, or into an absent pack when the declaring pack reaches none, is kept and judged as usual.
@@ -481,9 +482,11 @@ public final class ClosureImpactCheck implements ImpactCheck {
             List<SubstepDelegationRule.QualifiedCandidate> delegations = facts.delegations().stream()
                     .filter(candidate -> !into(names, candidate.reference()))
                     .toList();
+            LifecycleFacts lifecycles = facts.lifecycles().withoutReferencesInto(names);
             if (references.size() == facts.references().size()
                     && edges.size() == facts.edges().size()
-                    && delegations.size() == facts.delegations().size()) {
+                    && delegations.size() == facts.delegations().size()
+                    && lifecycles.equals(facts.lifecycles())) {
                 return facts;
             }
             return new PackCompositionFacts(
@@ -500,7 +503,7 @@ public final class ClosureImpactCheck implements ImpactCheck {
                     facts.facets(),
                     facts.conditions(),
                     facts.enforcement(),
-                    facts.lifecycles());
+                    lifecycles);
         }
 
         private static boolean into(Set<String> names, String written) {

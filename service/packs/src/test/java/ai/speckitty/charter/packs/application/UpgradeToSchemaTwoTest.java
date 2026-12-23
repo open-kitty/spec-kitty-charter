@@ -388,6 +388,63 @@ class UpgradeToSchemaTwoTest {
     }
 
     /**
+     * A lifecycle or guard reference into an absent pre-2.0 pack is excused as any other reference into it is: {@code
+     * hub}'s mission type takes {@code docs}'s lifecycle and a step guard of it, and its step enhancement adds a
+     * lifecycle guard to that type, which cannot be judged without the lifecycle.
+     */
+    @Test
+    void lifecycleAndGuardReferencesIntoAnAbsentPreSchemaTwoPackAreExcused() throws IOException {
+        stored("base", "schema_version: \"1.0\"\npack_id: " + BASE + "\npack_version: 1.0.0\nname: base\n");
+        stored("docs", "pack_id: " + DOCS + "\npack_version: 1.0.0\nname: docs\n");
+        hub(DOCS, "docs::directive:X_ONE");
+        write(packs.resolve("hub/missions/flow/flow.mission-type.yaml"), """
+                schema_version: "1.0"
+                id: flow
+                title: Flow
+                description: A flow on a lifecycle of docs
+                work_package_lifecycle:
+                  lifecycle: docs::lifecycle:review
+                steps:
+                  - id: work
+                    title: Work
+                    transitions:
+                      - to: end
+                        guard:
+                          - ref: docs::guard:ready
+                """);
+        write(packs.resolve("hub/mission_type.graph.yaml"), """
+                schema_version: '1.0'
+                generated_at: STATIC
+                nodes:
+                - {urn: 'action:flow/work', kind: action, label: work}
+                edges:
+                - {source: 'mission_type:flow', target: 'action:flow/work', relation: requires}
+                """);
+        write(packs.resolve("hub/missions/flow/enhancements/gate.step-enhancement.yaml"), """
+                schema_version: '1.0'
+                id: gate
+                add_lifecycle_guards:
+                - transition:
+                    from: planned
+                    to: done
+                  guard:
+                  - ref: docs::guard:ready
+                """);
+        write(packs.resolve("hub/step_enhancement.graph.yaml"), """
+                schema_version: '1.0'
+                generated_at: STATIC
+                nodes: []
+                edges:
+                - {source: 'step_enhancement:gate', target: 'action:flow/work', relation: enhances}
+                """);
+
+        RegistrationOutcome base = register("base", release("base", BASE, "1.1.0", ""));
+
+        assertThat(base.outcome()).isEqualTo(Outcome.REPLACED);
+        assertThat(base.notices().packsAwaitingUpgrade()).containsExactly("docs");
+    }
+
+    /**
      * A readable pack's name is its own: when a hand-placed pre-2.0 pack declares the same name as a readable one
      * (registration keeps names unique, so only a placed file can), a reference qualified with that name is the
      * readable pack's and is judged as usual, not excused as pointing into the absent pack.
