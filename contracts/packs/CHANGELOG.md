@@ -33,6 +33,19 @@ The work toward the next candidate (`0.1.0-rc.5`) or the final `0.1.0`, after th
   earlier rule of one entry per artifact is gone, so one pack may settle two contests of one artifact.
   Every `pack.yaml` moves to `schema_version: "2.0"` and gives each settlement the `version` of its member; Charter's
   own fixtures were moved by `scripts/migrate/s2_descriptor_2_0.py`.
+- Composition follows the `depends_on` and `overrides` entries, not `pack_level` (ADR-0095). A pack whose copy of an
+  artifact replaces the copy of a pack it does not depend on is now refused (`pack_sibling_conflict`): declare
+  `depends_on` on that pack and a replacement entry for the artifact. A pack that holds an id a pack it builds on
+  holds needs a replacement entry naming that pack, or it is refused the same way.
+- A settlement entry may displace only a copy that is `open` along the closure (DC-5): one whose displaced copy is
+  `extendable` or `locked` is refused `override_not_permitted`, and no settlement can pass that contest. A copy with
+  no policy entry is `open`; the foundation pack's `policy.yaml` declares `extendable` kind defaults, so a settlement
+  over a copy of a kind it covers is now refused unless that copy is marked `open`. Keep one holder in the closure,
+  or have the displaced copy's author open it.
+- The required floor is the union of the must-have items of every governing preset copy in the closure (DC-2): a
+  preset replacement selects the dependent's copy, but both copies' must-have items stay required, so a dependent's
+  copy can add must-have items and can no longer drop one. To stop requiring an upstream item, change the upstream
+  pack's preset, or leave that pack out of the closure.
 
 ## 0.1.0-rc.4
 

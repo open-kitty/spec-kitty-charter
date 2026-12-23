@@ -84,7 +84,7 @@
       "description": "The explicit overrides this pack declares (ADR-0095): replacements, preset replacements and settlements, in one list. Each item is closed and takes exactly one form. Within one descriptor, (artifact, replaces), (preset, replaces) and (artifact, member) are each unique, and an artifact never carries both a replacement and a settlement; a second such entry is refused on read.",
       "items": {
         "title": "Pack Override",
-        "description": "An explicit override (ADR-0095). A replacement (replaces) says that this pack's own copy of artifact wholly replaces the copy the named pack holds, a pack this pack builds on. A settlement (member) says which contestant's copy is in force in a contest of holders, or of packs that change the artifact, that none builds on all of; it counts only when this pack builds on every contestant and holds no copy. Both name the pack by pack_id and the version label of that pack the entry was authored against.",
+        "description": "An explicit override (ADR-0095). A replacement (replaces) says that this pack's own copy of artifact wholly replaces the copy the named pack holds, a pack this pack builds on. A settlement (member) says which contestant's copy is in force in a contest of holders, or of packs that change the artifact, that none builds on all of; it counts only when this pack builds on every contestant and holds no copy, and it may displace only a copy that is open along the closure: a settlement whose displaced copy is extendable or locked is refused override_not_permitted (DC-5). Both name the pack by pack_id and the version label of that pack the entry was authored against.",
         "oneOf": [
           {
             "title": "Replacement",
