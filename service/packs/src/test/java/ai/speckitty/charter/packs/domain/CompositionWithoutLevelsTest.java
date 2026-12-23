@@ -338,6 +338,177 @@ class CompositionWithoutLevelsTest {
                 .isEmpty();
     }
 
+    @Test
+    void oneSettlerWhoseTwoEntriesNameDifferentContestantsDisagreesWithItselfAndIsRefused() {
+        Packs selfDisagreeing = new Packs()
+                .pack("left", PackLevel.ORG, "directive:U")
+                .pack("right", PackLevel.ORG, "directive:U")
+                .pack(
+                        "dist",
+                        PackLevel.BUILT_IN,
+                        List.of("left", "right"),
+                        List.of(settles("directive:U", "left"), settles("directive:U", "right")));
+
+        assertThat(selfDisagreeing.faults())
+                .as("DC-6: one maximal settler naming two members does not agree with itself, and no file order picks")
+                .singleElement()
+                .satisfies(refusal -> {
+                    assertThat(refusal.failure()).isEqualTo(Failure.SIBLING_CONFLICT);
+                    assertThat(named(refusal)).containsExactly("dist", "right", "left");
+                    assertThat(refusal.detail())
+                            .contains("the settlements of pack `dist` (" + id("dist") + ") name different contestants")
+                            .contains("`" + id("left") + "`", "`" + id("right") + "`")
+                            .contains("keep one settlement of the artifact");
+                });
+        assertThat(PackCompositionResolver.settle(
+                        selfDisagreeing.packs,
+                        "directive:U",
+                        selfDisagreeing.packs.stream()
+                                .filter(pack -> pack.holds("directive:U"))
+                                .toList()))
+                .as("ClosureView.versionsWithin reads the same answer (#717)")
+                .isInstanceOf(PackCompositionResolver.Settlement.Unsettled.class);
+
+        Packs agreeing = new Packs()
+                .pack("left", PackLevel.ORG, "directive:U")
+                .pack("right", PackLevel.ORG, "directive:U")
+                .pack("dist", PackLevel.BUILT_IN, List.of("left", "right"), List.of(settles("directive:U", "right")));
+        assertThat(agreeing.faults()).as("the twin: one entry, one member").isEmpty();
+
+        Packs decidedAbove = selfDisagreeing.pack(
+                "top", PackLevel.PROJECT, List.of("dist"), List.of(settles("directive:U", "right")));
+        assertThat(decidedAbove.faults())
+                .as("a settler that builds on the self-disagreeing one decides over it (a5)")
+                .isEmpty();
+    }
+
+    @Test
+    void aSettlerOfBothContestsOfOneIdNamesEachContestsMemberAndPasses() {
+        Packs both = new Packs()
+                .pack("left", PackLevel.ORG, "directive:U")
+                .pack("right", PackLevel.ORG, "directive:U")
+                .changer("east", List.of(), List.of(), "directive:U")
+                .changer("west", List.of(), List.of(), "directive:U")
+                .pack(
+                        "dist",
+                        PackLevel.BUILT_IN,
+                        List.of("left", "right", "east", "west"),
+                        List.of(settles("directive:U", "left"), settles("directive:U", "west")));
+
+        assertThat(both.faults())
+                .as("DC-15: each entry counts in the contest whose contestant it names, so they do not disagree")
+                .isEmpty();
+    }
+
+    @Test
+    void aDependentsStepWithoutItsMissionTypeIsABareRedefinitionOfTheMissionTypeItBuildsOn() {
+        Packs stepOnly = new Packs()
+                .pack("org", PackLevel.ORG, "mission_type:M", "action:M/a")
+                .pack("project", PackLevel.PROJECT, List.of("org"), List.of(), "action:M/a");
+
+        assertThat(stepOnly.faults()).singleElement().satisfies(refusal -> {
+            assertThat(refusal.failure()).isEqualTo(Failure.SIBLING_CONFLICT);
+            assertThat(named(refusal)).containsExactly("project", "org");
+            assertThat(refusal.detail())
+                    .contains("holds the step `action:M/a` but not its mission type `mission_type:M`")
+                    .contains("redefines `mission_type:M` of pack `org` (" + id("org") + "), a pack it builds on,"
+                            + " without a replacement entry")
+                    .contains("hold `mission_type:M` and declare an overrides entry {artifact: mission_type:M,"
+                            + " replaces: " + id("org") + ", version: 1.0.0}");
+        });
+
+        Packs addsAStep = new Packs()
+                .pack("org", PackLevel.ORG, "mission_type:M")
+                .pack("project", PackLevel.PROJECT, List.of("org"), List.of(), "action:M/a");
+        assertThat(addsAStep.faults())
+                .as("adding a step to a mission type a pack builds on redefines it too")
+                .singleElement()
+                .satisfies(refusal -> assertThat(named(refusal)).containsExactly("project", "org"));
+
+        Packs replacing = new Packs()
+                .pack("org", PackLevel.ORG, "mission_type:M", "action:M/a")
+                .pack(
+                        "project",
+                        PackLevel.PROJECT,
+                        List.of("org"),
+                        List.of(replaces("mission_type:M", "org")),
+                        "mission_type:M",
+                        "action:M/a");
+        assertThat(replacing.faults())
+                .as("the twin: project holds and replaces M")
+                .isEmpty();
+        assertThat(merged(replacing).winnerOf(Urn.parse("action:M/a").orElseThrow()))
+                .map(MergedClosure.Winner::packId)
+                .as("the remedy keeps the dependent's step in force")
+                .contains(new PackIdentifier("project"));
+    }
+
+    @Test
+    void aStepHeldBelowAHolderOfItsMissionTypeStaysInForceAndAStepWithNoHeldMissionTypeIsNoRedefinition() {
+        Packs heldBelow = new Packs()
+                .pack("org", PackLevel.ORG, "mission_type:M")
+                .pack("mid", PackLevel.ORG, List.of("org"), List.of(), "action:M/a")
+                .pack(
+                        "project",
+                        PackLevel.PROJECT,
+                        List.of("mid"),
+                        List.of(replaces("mission_type:M", "org")),
+                        "mission_type:M");
+        assertThat(heldBelow.faults())
+                .as("the winner of M builds on mid, so mid's step is a step of the M in force (A7, DIV-243)")
+                .isEmpty();
+        assertThat(merged(heldBelow).winnerOf(Urn.parse("action:M/a").orElseThrow()))
+                .map(MergedClosure.Winner::packId)
+                .contains(new PackIdentifier("mid"));
+
+        Packs keptByTheReplacer = new Packs()
+                .pack("org", PackLevel.ORG, "mission_type:M", "action:M/a")
+                .pack(
+                        "project",
+                        PackLevel.PROJECT,
+                        List.of("org"),
+                        List.of(replaces("mission_type:M", "org")),
+                        "mission_type:M");
+        assertThat(keptByTheReplacer.faults()).isEmpty();
+        assertThat(merged(keptByTheReplacer).winnerOf(Urn.parse("action:M/a").orElseThrow()))
+                .map(MergedClosure.Winner::packId)
+                .contains(new PackIdentifier("org"));
+
+        Packs noMissionType = new Packs()
+                .pack("org", PackLevel.ORG, "action:M/a")
+                .pack("project", PackLevel.PROJECT, List.of("org"), List.of(), "action:M/a");
+        assertThat(noMissionType.faults())
+                .as("no pack holds M: no entry can name it, and the merge places the step by its holders")
+                .isEmpty();
+    }
+
+    @Test
+    void aStepHeldByAPackRelatedToNoHolderOfItsMissionTypeIsRefused() {
+        Packs unrelated = new Packs()
+                .pack("org", PackLevel.ORG, "mission_type:M", "action:M/a")
+                .pack("stray", PackLevel.PROJECT, "action:M/a");
+
+        assertThat(unrelated.faults()).singleElement().satisfies(refusal -> {
+            assertThat(refusal.failure()).isEqualTo(Failure.SIBLING_CONFLICT);
+            assertThat(named(refusal)).containsExactly("stray", "org");
+            assertThat(refusal.detail())
+                    .contains("holds the step `action:M/a` but not its mission type `mission_type:M`")
+                    .contains("builds on no pack that holds it");
+        });
+
+        Packs settledLine = new Packs()
+                .pack("left", PackLevel.ORG, "mission_type:M", "action:M/a")
+                .pack("right", PackLevel.ORG, "mission_type:M")
+                .pack(
+                        "dist",
+                        PackLevel.BUILT_IN,
+                        List.of("left", "right"),
+                        List.of(settles("mission_type:M", "right")));
+        assertThat(settledLine.faults())
+                .as("a step on a displaced contestant's line goes out of force with its mission type, as designed")
+                .isEmpty();
+    }
+
     private static Packs twoSettlers(String aNames, String bNames, String bVersion) {
         return new Packs()
                 .pack("left", PackLevel.ORG, "directive:U")
@@ -558,6 +729,18 @@ class CompositionWithoutLevelsTest {
                         .pack("half", PackLevel.PROJECT, List.of("org"), List.of(settles("directive:U", "org"))),
                 () -> twoSettlers("left", "right", "1.0.0"),
                 () -> twoSettlers("left", "left", "1.0.0"),
+                () -> new Packs()
+                        .pack("left", PackLevel.ORG, "directive:U")
+                        .pack("right", PackLevel.ORG, "directive:U")
+                        .pack(
+                                "dist",
+                                PackLevel.BUILT_IN,
+                                List.of("left", "right"),
+                                List.of(settles("directive:U", "left"), settles("directive:U", "right"))),
+                () -> new Packs()
+                        .pack("org", PackLevel.ORG, "mission_type:M", "action:M/a")
+                        .pack("project", PackLevel.PROJECT, List.of("org"), List.of(), "action:M/a")
+                        .pack("stray", PackLevel.PROJECT, "action:M/a"),
                 () -> new Packs()
                         .pack("a", PackLevel.ORG, "directive:U", "mission_type:M", "action:M/s")
                         .pack("b", PackLevel.ORG, List.of("a"), List.of(), "directive:U", "mission_type:M")
