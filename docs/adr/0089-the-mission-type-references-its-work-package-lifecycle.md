@@ -2,8 +2,8 @@
 title: "ADR-0089: The mission type references its work-package lifecycle"
 description: "Accepted 2026-12-18. A mission type references its executable work-package lifecycle; steps declare the moves they perform and their completion over its states; submachine goes."
 doc_status: active
-updated: 2026-12-22T00:00:00Z
-decision_status: 'Accepted, with Amendment 2026-12-22 (decisions 1 to 7, 10 and 12 built; decision 11 follows with the reads)'
+updated: 2026-12-23T00:00:00Z
+decision_status: 'Accepted, with Amendment 2026-12-22 (decisions 1 to 7 and 10 to 12 built)'
 decision_date: '2026-12-18'
 type: ADR
 kind: ADR
@@ -59,8 +59,7 @@ on 2026-12-18; its original text stands.
 
 Decisions 1 to 7 and 10 are **built** by the lifecycle-provision Mission (`lifecycle-provision-01MAE74A`,
 [#845](https://github.com/open-kitty/spec-kitty-charter/pull/845); Operation Crossroads, Undertaking I). Decision 11,
-the read, follows with the reads, in a later change of the same Mission: until it lands, the definition can be authored
-and is validated but no read serves it. The decision text stands. The build settles the following points that the decisions
+the read, is built by the same Mission's second change, the mission-type reads. The decision text stands. The build settles the following points that the decisions
 left to the schema and contract work.
 
 - **Field names.** `work_package_lifecycle {lifecycle, add_guards?}`, `work_package_moves` and
@@ -91,6 +90,27 @@ left to the schema and contract work.
   - It establishes no fulfilment (Wayfinder invariant I-01).
   - Whether a minimal outcome set is shared across definitions stays open.
   - The ruling does not broaden this work into action execution or event emission.
+- **Decision 11: what the reads serve.** The pack and the activation reads of a mission type and of a step serve the
+  definition resolved; the contract change fragment
+  (`contracts/charter/changes/2026-12-22-the-mission-type-reads-carry-the-resolved-definition.md`) has the shapes.
+  - The lifecycle is resolved in the pack that holds it. Its transitions are expanded to one per source state, each
+    with every guard entry that applies to it and the entry's source: the lifecycle, the mission type, or a step
+    enhancement in force (on the activation read only, in the order of the prompt's fragments).
+  - Every guard named is served once, with its pack, in the order of first mention. Its `config` and `config_schema`
+    are carried as compact JSON text, keys in authored order, as a styleguide's structural-lint config is, because a
+    closed response object admits no open object.
+  - Each step of `steps` carries its effective transitions: the authored ones, or the one implicit transition to the
+    next step or to `end`. An on-demand step carries none.
+  - A reference to another pack resolves through the referring pack's `depends_on` closure: under an activation among
+    the packs of its composed closure, and on a pack-scoped read among the registered packs, as registration resolves
+    it. A reference that no longer resolves when the type is read is `pack_unreadable`, and no partial definition is
+    served. An added guard that addresses no edge of the lifecycle, and an enhancement in force that adds lifecycle
+    guards to a type naming no lifecycle, are refused alike, never dropped. Under a layer merge, an enhancement written
+    for one version of a type meets the winning version: when the winner's lifecycle lacks the edge, the read refuses
+    until the packs agree. Whether composition should judge an enhancement against the winning version is open.
+  - The effective mission reads carry a tag of their own (#821), over the activation's revision and the closure
+    fingerprint. The pack-scoped reads keep the pack revision, a concurrency token, and take no `If-None-Match`, as
+    #487 says: their body carries content of the packs the pack depends on, which the revision does not cover.
 - **A declared outcome for a Mission is deferred.** A Mission without work packages completes through its step graph:
   a step transition to the reserved `end` (ADR-0050 decisions 8 to 11), behind guards. It declares no outcome of its
   own. The Operator ruled on 22 December 2026, relayed by the Custodian Lab dispatcher: "Defer declared Mission outcomes
