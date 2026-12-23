@@ -54,7 +54,7 @@
     },
     "WP02": {
       "actor": "claude",
-      "agent": "claude::java-jenny",
+      "agent": "claude::reviewer-renata",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 2,
@@ -68,7 +68,8 @@
         "Cycle 1 folded at 334e1e88c: replacement entry is an inbound reference (upstream drop/DELETE -> 409 artifact_referenced, tests on both paths); LOW-1 4-arg MergedClosure constructor removed; LOW-2 pair/duplicate preset test restored; LOW-3 golden case renamed. Unit suites, contracts:check, spotless, checkstyle green. :deployable 152 reds, identical to cycle 1. Level-text reds (allowed): composition.feature - Two siblings changing one artifact, unsettled, refuse the compose; Two siblings defining one artifact, unsettled, refuse the compose; A member's overrides edge does not settle a contest, and the refusal names the member; A contestant's overrides edge does not settle its own contest; On charter's example packs, the org contest without its distribution pack refuses the compose; Two siblings holding one preset id refuse the compose; registration-state.feature - Packs placed as files read unrecorded, with no registered revision, whatever level they declare.",
         "Review cycle 2 passed (reviewer-renata). LOW-1 to LOW-3 folded and verified. The new 409 artifact_referenced for a dropped replaced artifact is pinned: disabling it turns both new InboundReferencesTest tests red. Unit suites (packs, activations, kernel, web-transport, pack-doctor) green. :deployable gives the same 152 reds as the hand-off list, none new. MEDIUM-1 accepted as moved to WP04 by the runner's ruling; the WP04 owned_files paths are corrected to packs/domain.",
         "Reopened at closeout: the aggregate review (in-session subagents) found two composition defects only visible combined. HIGH F1: a dependent's step-only copy of a mission type it does not hold is silently dropped (LayerMerge.inForce), not refused as a bare redefinition. MEDIUM: one declarer's two settlement entries for one artifact naming different members are decided by file order (PackCompositionResolver.settle putIfAbsent).",
-        "Aggregate-review F1 (DC-26) and settle (DC-27) fixed in be6c6f70c"
+        "Aggregate-review F1 (DC-26) and settle (DC-27) fixed in be6c6f70c",
+        "Independent re-review of be6c6f70c/1cef8617b: APPROVE, no HIGH/MEDIUM. LOW (one refusal per built-on holder vs design wording) and 3 NITs folded on the PR branch after consolidation. DC-26 confirmed unreachable from pack files."
       ],
       "provider": "__resolved_provider_absent__",
       "review": null,
