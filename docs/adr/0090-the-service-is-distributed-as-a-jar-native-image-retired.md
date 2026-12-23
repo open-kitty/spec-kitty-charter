@@ -1,9 +1,9 @@
 ---
 title: "ADR-0090: The service is distributed as a jar; GraalVM native-image is retired"
-description: "Operator decision of 2026-12-18: the service ships as its JVM jar only, qualified on four platforms, three gating a release; native-image goes; NFR-001 is retired."
+description: "Operator decision of 2026-12-18: the service ships as its jar only, qualified on Linux x64/arm64 and Windows x64 (no macOS since 2026-12-23); native-image goes, NFR-001 is retired."
 doc_status: active
-updated: 2026-12-18T00:00:00Z
-decision_status: Accepted; supersedes ADR-0060, the native parts of ADR-0046 decisions 4, 5 and 7, and ADR-0079 decision 7 and its native amendments
+updated: 2026-12-23T00:00:00Z
+decision_status: Accepted; supersedes ADR-0060, the native parts of ADR-0046 decisions 4, 5 and 7, and ADR-0079 decision 7 and its native amendments; decision 4 amended, the macOS arm64 jar journey removed from the pipeline (2026-12-23)
 decision_date: '2026-12-18'
 type: ADR
 kind: ADR
@@ -155,6 +155,10 @@ new record, so this is one.
      `SHA256SUMS` line format (`<64 lowercase hex>  <bare name>`, sorted with `LC_ALL=C`), and a build-provenance
      attestation of every asset by `.github/workflows/service-release.yml` (Core verifies that signer).
 4. **The jar journey is qualified on every supported platform; a release requires it on three of them.**
+   *2026-12-23: amended. The macOS arm64 journey is removed from the pipeline, so the jar journey runs on, and a
+   release requires it on, linux-x64, linux-arm64 and Windows x64 only; macOS is no longer qualified in CI
+   ([Amendment 2026-12-23](#amendment-2026-12-23-the-macos-arm64-jar-journey-is-removed-from-the-pipeline)). The
+   macOS text below is the record of the decision of 2026-12-18.*
    - **The platforms:** linux-x64, linux-arm64, macOS arm64 and Windows x64, the four ADR-0046 named, now on the JVM.
      The Operator, clarifying the morning's option C at about 08:19–08:20 UTC (source record, section 4): "Do not
      confuse the absence of a particular distribution format with the absence of platform support." At about 10:25 UTC
@@ -227,7 +231,7 @@ new record, so this is one.
 
 - **A release needs no native build.** No release depends on a 7 GB macOS runner's variance, and no GraalVM is
   installed or verified anywhere.
-- **One artifact for every platform**, built once on Linux and qualified on four.
+- **One artifact for every platform**, built once on Linux and qualified on four (on three since 2026-12-23, amendment below).
 - **Less code to keep.** No reachability hints to keep in step with the code, and no nightly native build.
 - **Better qualification than before.** The journey adds a governed read and a restart, which no check had before, on
   every platform.
@@ -246,6 +250,8 @@ new record, so this is one.
 - **macOS and Windows have no native executable,** which a user may expect from a CLI-adjacent tool.
 
 ### Risks
+
+*2026-12-23: with the macOS journey removed (amendment below), a macOS-only defect is no longer seen in CI at all.*
 
 - **Java detection is the user's.** Run directly, the jar does not check its Java version. It fails with the JVM's own
   error, which the guides name. Core refuses with its own remedy when it runs the jar.
@@ -274,11 +280,28 @@ them.
 It would keep a requirement whose premise is gone and invest in meeting it. The Operator: "Do not introduce
 optimisations or compensatory machinery merely to satisfy a requirement inherited from a previous deployment model."
 
+## Amendment 2026-12-23: the macOS arm64 jar journey is removed from the pipeline
+
+The Operator, 23 December 2026, relayed by the dispatcher, of the macOS journey: "if it fails again, we are removing
+the Mac run from the pipeline.... what a mess that one is." It failed again. In service-release run 51445399615, both
+attempts of `jvm / jar-journey (macos-arm64)` never got a `macos-15` runner (no runner, no step run) and ended
+cancelled. `continue-on-error` does not cover a cancelled job, so the `jvm` job failed and the release's assembly and
+publishing were skipped, although linux-x64, linux-arm64 and Windows x64 had passed. The non-gating design of
+decision 4 did not hold: a macOS job that never starts still held the release.
+
+- **The pipeline no longer runs macOS.** `service.yml`'s `jar-journey` matrix holds linux-x64, linux-arm64 and
+  Windows x64, every one gating; the `gating` field and `continue-on-error` are gone, since no platform is
+  non-gating. `scripts/release/check-jar-journeys.sh` requires the three markers and expects no macOS one.
+- **macOS is not qualified in CI.** The service's Java 25 jar is expected to run on macOS arm64, as on any host with
+  Java 25 or later, but no release is qualified there. The macOS portability of `scripts/release/smoke-service.sh`
+  (`perl` for times) stays, so the journey can still be run there by hand.
+- A return of macOS to the pipeline needs a runner that starts reliably, and a new decision.
+
 ## Revisit when
 
 - A consumer needs the service without a Java install, or needs a start bound: for example, a deployment that starts
   the service per command again.
-- A platform beyond the four is to be qualified.
+- A platform beyond linux-x64, linux-arm64 and Windows x64 is to be qualified, macOS arm64 again included.
 
 ## References
 

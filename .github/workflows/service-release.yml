@@ -17,7 +17,7 @@ name: service-release
 #     candidate;
 #   - verifyAll and the jar built, the jar passed its jar journey on linux-x64, linux-arm64 and windows-x64 (launch,
 #     readiness, the smoke checks, a governed read, termination and cleanup), each journey naming the very jar released
-#     (scripts/release/check-jar-journeys.sh; macos-arm64 is run and reported but does not gate, ADR-0090), and the
+#     (scripts/release/check-jar-journeys.sh; macOS is not run in the pipeline since 2026-12-23, ADR-0090), and the
 #     pack-doctor jar built and checked the example packs;
 #   - the tag still names the built commit when publishing starts.
 # The gate is :checkServiceReleaseTag (ServiceReleaseGate in build-logic); the commit's place on main, the contract
@@ -307,7 +307,8 @@ jobs:
             echo "- The service: \`spec-kitty-charter-service-${VERSION}.jar\`. It needs Java 25 or later"
             echo "  (qualified on Temurin 25): \`java -jar spec-kitty-charter-service-${VERSION}.jar\`."
             echo "  Its journey (start, readiness, a governed read, termination and cleanup) passed on linux-x64,"
-            echo "  linux-arm64 and Windows x64. macOS arm64 is supported; its journey is reported, not gating."
+            echo "  linux-arm64 and Windows x64, the platforms the release is qualified on. macOS is not run in"
+            echo "  the pipeline: the jar is expected to run there on Java 25, but this release is not qualified on it."
             echo "  There are no native executables (ADR-0090)."
             echo "- \`pack-doctor-${VERSION}.jar\`: the pack checker, which checks a set of packs on your machine with no"
             echo "  service (ADR-0075 decision 9). It is a jar only: run it with Java 25 or later,"

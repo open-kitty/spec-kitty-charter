@@ -2,7 +2,7 @@
 title: "ADR-0046: The service releases on its own service-v* line, native per OS with the jar as fallback"
 description: A service-v tag line apart from the contract's; the service's own SemVer; four native executables and the jar under names core pins, with SHA256SUMS and provenance.
 doc_status: active
-updated: 2026-12-18T00:00:00Z
+updated: 2026-12-23T00:00:00Z
 decision_status: Accepted; decision 5's build-on-every-change superseded by ADR-0060 (2026-11-05); decision 4's asset set amended to add the pack-check jar (2026-11-19, #478); the pack-check jar renamed `pack-doctor-<ver>.jar` by ADR-0083 decision 6 (2026-11-22); decisions 3 and 7 amended: every release bundles released contracts (2026-11-25, #650); decision 7 amended: the tag ruleset precedes the first final tag, not the first tag (2026-11-25, #196); native executables (decisions 4, 5, 7) superseded by ADR-0090 (2026-12-18)
 decision_date: '2026-10-31'
 type: ADR
@@ -195,7 +195,9 @@ before it. Until it is applied, only the release procedure, not GitHub, limits w
    - Adding a target is additive. Renaming or removing an asset needs a new ADR.
 5. **Native per OS, with the jar as fallback.**
    *2026-12-18: superseded by [ADR-0090](/adr/0090-the-service-is-distributed-as-a-jar-native-image-retired/): the jar is the only distribution, on every host, with Java 25 or
-   later. The start checks below run against the jar on four platforms, with a governed read and a restart.*
+   later. The start checks below run against the jar on four platforms, with a governed read and a restart.
+   2026-12-23: on three, linux-x64, linux-arm64 and Windows x64; macOS is no longer run (ADR-0090, amendment
+   2026-12-23).*
    - The service is built with Spring AOT and GraalVM native-image for linux-x64, linux-arm64, macos-arm64
      and windows-x64.
    - Every other host, an Intel Mac included, runs the jar and needs Java 25. Java is needed only there.

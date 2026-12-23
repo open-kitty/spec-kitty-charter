@@ -580,13 +580,15 @@ GraalVM native-image is retired on every platform
 
 Every asset carries a build-provenance attestation.
 
-The supported platforms are linux-x64, linux-arm64, macOS arm64 and Windows x64. On every release, the jar journey runs
-the jar on each of them, and a release requires it to pass on linux-x64, linux-arm64 and Windows x64; macOS is run and
-reported but does not gate (ADR-0090): the `jar-journey` jobs of `service.yml` run `scripts/release/smoke-service.sh`,
+A release is qualified on linux-x64, linux-arm64 and Windows x64. On every release, the jar journey runs the jar on
+each of them, and a release requires it to pass on all three (ADR-0090): the `jar-journey` jobs of `service.yml` run
+`scripts/release/smoke-service.sh`,
 which launches the jar, waits for readiness on `GET /api/v1/info`, runs the smoke checks and a governed read (an
 activation's context), then stops it and checks termination and cleanup: the process has ended, its port and the
 configuration root's lock are released, and a restart on the same root serves the same read with its state intact.
-Another host with Java 25 or later is expected to work but is not qualified. Startup time is reported in milliseconds
+macOS is not run in the pipeline: the Operator removed its journey on 2026-12-23 after repeated runner failures
+(ADR-0090). Java 25 jars are expected to run on macOS, as on any other host with Java 25 or later, but the pipeline
+does not qualify them there. Startup time is reported in milliseconds
 and not gated beyond a 60 s liveness limit; NFR-001's 5 s cold start is retired (ADR-0090).
 
 Core's service pin fetches and verifies these assets by name.
@@ -630,8 +632,8 @@ Core's service pin fetches and verifies these assets by name.
    ```
 
    It names the cause of a refusal, or writes `build/service-release/gate.properties`.
-4. **Merge the pull request.** The release runs the jar journey on the four supported platforms itself. A failure on
-   linux-x64, linux-arm64 or Windows x64 stops the release; macOS is reported and does not gate. To see the journeys
+4. **Merge the pull request.** The release runs the jar journey on linux-x64, linux-arm64 and Windows x64 itself. A
+   failure on any of them stops the release. To see the journeys
    pass before you tag, run `service.yml` with `workflow_dispatch` on `main` while the merge commit is its head, with
    the cache off as a release does (`gh workflow run service.yml --ref main -f cache-disabled=true`). The pull request's
    CI runs the journey on linux-x64 only. The Operator then tags the merge commit on `main` and pushes the tag:
@@ -651,10 +653,10 @@ Pushing the tag runs `.github/workflows/service-release.yml`.
 - **What it does:**
   - judges the tag;
   - runs `verifyAll`;
-  - builds the jar, and runs its journey (`scripts/release/smoke-service.sh`) on linux-x64, linux-arm64, macOS arm64
-    and Windows x64;
-  - checks that the journeys on linux-x64, linux-arm64 and Windows x64 named the very jar released, and reports
-    macOS's (`scripts/release/check-jar-journeys.sh`);
+  - builds the jar, and runs its journey (`scripts/release/smoke-service.sh`) on linux-x64, linux-arm64 and
+    Windows x64;
+  - checks that the journeys on linux-x64, linux-arm64 and Windows x64 named the very jar released
+    (`scripts/release/check-jar-journeys.sh`);
   - builds the pack-doctor jar and runs `validate --round-trip` over the example packs, in under 20 s;
   - assembles the assets with `scripts/release/service-release-assets.sh`;
   - checks them, attests them, and creates a GitHub release that is never marked latest. A tag with a
@@ -668,7 +670,7 @@ Pushing the tag runs `.github/workflows/service-release.yml`.
   - a bundled contract's files changed since its released version's tag, or differ from that release's published
     assets: reopen the version as a `-SNAPSHOT` and release the changed contract first;
   - a final release bundles a contract release candidate;
-  - the jar's journey fails, or leaves no record, on linux-x64, linux-arm64 or Windows x64 (macOS does not gate);
+  - the jar's journey fails, is cancelled, or leaves no record, on linux-x64, linux-arm64 or Windows x64;
   - the tag moved while the assets were built;
   - a release of the tag already exists.
 - **Rehearsals:**
