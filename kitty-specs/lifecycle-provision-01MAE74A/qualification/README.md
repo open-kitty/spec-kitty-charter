@@ -1,8 +1,10 @@
-# Qualification: three materially different definitions (WP05, part 1: registration)
+# Qualification: three materially different definitions (WP05)
 
-**Status:** part 1 is done. It covers pack validation and composition through the branch's own `pack-doctor`.
+**Status:** both parts are done against artifacts built from main.
 
-Part 2 (registration, activation and the reads through the running service and the generated client) follows WP04.
+- Part 1 covers pack validation and composition through `pack-doctor`.
+- Part 2 covers registration, activation and the reads through the running service jar and the generated client.
+- Both re-run against the published rc.9 artifacts once they are released (see "Part 2" below).
 
 ## Inputs
 
@@ -12,8 +14,9 @@ Operation Crossroads' experiment definitions (Wayfinder `research/operation-cros
 
 | Pack | Holds |
 |---|---|
-| `xbase` (org) | The `work-package` lifecycle (the incumbent nine lanes, as Crossroads copied them) and its five built-in guards |
-| `xdefs` (project; `depends_on` xbase) | `software-delivery`, which references `xbase::lifecycle:work-package` across packs. `architectural-research`, with its own `research-inquiry` lifecycle and asset-backed guards. `retirement`, with its own `liability` lifecycle and asset-backed guards |
+| `xbase` | The `work-package` lifecycle (the incumbent nine lanes, as Crossroads copied them) and its five built-in guards |
+| `xdefs` (`depends_on` xbase) | `software-delivery`, which references `xbase::lifecycle:work-package` across packs. `architectural-research`, with its own `research-inquiry` lifecycle and asset-backed guards. `retirement`, with its own `liability` lifecycle and asset-backed guards |
+| `xgate` (`depends_on` xdefs; part 2) | One step enhancement, `evidence-first`, that adds `xdefs::guard:evidence-cited` to the research lifecycle's `proposed -> investigating` edge (ADR-0089 decision 6) |
 
 What each definition now carries in the contract, with the gaps closed:
 
@@ -57,4 +60,63 @@ java -jar service/pack-doctor/build/pack-doctor/pack-doctor-0.1.0-SNAPSHOT.jar \
 | `xdefs` drops its `depends_on` | `pack_reference_pack_missing`: "… writes the lifecycle `xbase::lifecycle:work-package`, but the compose holds no pack named `xbase`" |
 | `retirement` names `xbase::lifecycle:liability` | `pack_reference_artifact_missing`: "… but pack `xbase` does not hold `lifecycle:liability`" |
 
-The descriptors use `schema_version` "1.0" and `pack_level`. After the rebase onto S2 they move to "2.0".
+Part 1 ran with `schema_version` "1.0" descriptors and `pack_level`. `build_packs.py` now writes "2.0" descriptors with no
+level (ADR-0095). rc.9's `pack-doctor` accepts the three packs: the same five checks, 0 violations, 0 warnings, exit 0
+(`pack-doctor-full-report.json`).
+
+## Part 2: through the running service and the generated client
+
+### Run
+
+```bash
+python3 build_packs.py <crossroads-xdefs> <extensions> packs
+./gradlew :deployable:bootJar :client-java:jar     # plus the client's runtime classpath, ':'-separated, in a file
+./walk.sh service/deployable/build/libs/deployable-<version>.jar <client classpath file> packs <work dir>
+```
+
+`walk.sh` does the following:
+
+1. Starts the jar on an empty configuration root with registration on.
+2. Registers `xbase`, `xdefs` and `xgate` as archives.
+3. Creates the activation `q-1` over `xgate`, with the three mission types and `evidence-first` in force.
+4. Reads each definition over HTTP.
+5. Reads the same through the generated client with `ClientReads.java` (charter-client, okhttp-gson).
+
+The record is `part2-record.txt`.
+
+### What it ran against
+
+- **Service jar and client:** built from main at `f67edea6b`, which reports `serviceVersion` 0.1.0-rc.9,
+  `contractVersion` 0.2.0-rc.9 and `packsContractVersion` 0.1.0-rc.5. These are not the published, attested rc.9
+  artifacts, which were not released yet. The run is repeated with those once they are.
+- **Inputs:** the pack is part 1's copy of `crossroads-xdefs`. The extensions are from Wayfinder at `2e57a94b`
+  (`docs/research/operation-crossroads-2026-12/probes/definitions/extensions/`). Wayfinder now stores the pack's step
+  prompts as `.prompt.txt`; the pack contract needs `.prompt.md`, as part 1's copy has them.
+
+### Results
+
+- **Registration:** the three packs register, each `succeeded`, `created`, in dependency order.
+- **Activation:** `q-1` is created (201) over `xgate` alone; its closure takes in `xdefs` and `xbase`.
+- **The reads:** `getEffectiveMissionType` answers 200 for each definition. Through the client, each answers 304 to
+  `If-None-Match` with the tag it was given. The three are materially different:
+
+| Definition | Lifecycle (held by) | Edges | Guards named | Steps |
+|---|---|---|---|---|
+| `software-delivery` (control) | `xbase::lifecycle:work-package` (xbase, across packs) | 27, the nine lanes expanded | five built-ins of `xbase` | implicit `next` transitions; `accept -[accepted]-> end`; moves and `completes_when` on `implement`, `review`, `accept`; five on-demand steps with no transitions |
+| `architectural-research` | `research-inquiry` (xdefs) | 6 | asset-backed guards of `xdefs`; `opposed-review-recorded`'s entry carries its `config` as JSON text, `{"min_opposed":1}` | the back-edge `challenge-findings -[more_evidence]-> investigate`; `publish-findings -[published]-> end` |
+| `retirement` | `liability` (xdefs) | 5 | asset-backed guards of `xdefs` | the back-edge `qualify-absence -[residue_found]-> characterise-guarantees`, and `-[absence_qualified]-> end` |
+
+- **An enhancement in force:** the activation read and the pack read of the same type differ by exactly the guards of
+  the enhancements in force.
+  - On `architectural-research`, the `proposed -> investigating` edge carries `xdefs::evidence-cited` with source
+    `step_enhancement xgate/evidence-first` under the activation, and no guard on the pack read.
+  - Per edge, the guard entries are 1/0/1/0/1/1 on the activation read and 0/0/1/0/1/1 on the pack read.
+  - The other two definitions read the same both ways.
+- **Each guard entry carries its source:** the lifecycle, the mission type or the step enhancement, with its pack and
+  id. Each guard named is served once, with its pack and `implemented_by`.
+
+### Not covered here
+
+- The refusal of a write whose enhancement in force addresses an edge the winning lifecycle lacks
+  (`lifecycle_edge_missing`) is #868, not yet on main; its own scenarios pin it.
+- The gaps listed above stay left out of the definitions.

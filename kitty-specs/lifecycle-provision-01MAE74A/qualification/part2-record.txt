@@ -1,0 +1,107 @@
+
+=== Start the service, registration on
+{"serviceVersion":"0.1.0-rc.9","contractVersion":"0.2.0-rc.9","packsContractVersion":"0.1.0-rc.5"}
+
+=== Register xbase, xdefs and xgate (in dependency order)
+xbase {"state":"succeeded","outcome":"created","problem":null}
+xdefs {"state":"succeeded","outcome":"created","problem":null}
+xgate {"state":"succeeded","outcome":"created","problem":null}
+[{"packId":"xbase","registrationState":"registered"},{"packId":"xdefs","registrationState":"registered"},{"packId":"xgate","registrationState":"registered"}]
+
+=== Activate: the three mission types and xgate's enhancement in force
+201
+
+=== Read over HTTP: each definition's lifecycle, its edges with their guard entries, and the steps
+--- software-delivery
+HTTP HTTP/1.1 200  ETag "sha256:6dd9e49fbf09f6ad7b2a0ff3f53f2cb17f7204496ef4655aa224054bfc9909cc"
+{"ref":"xbase::lifecycle:work-package","pack":"xbase","initial":"planned","states":["planned","claimed","in_progress","for_review","in_review","approved","blocked","done","canceled"],"edges":["planned -[claim]-> claimed [\"xbase::dependency-ready<lifecycle>\"]","claimed -[start]-> in_progress [\"xbase::dependency-ready<lifecycle>\"]","blocked -[start]-> in_progress []","in_progress -[next]-> for_review [\"xbase::implementation-ready<lifecycle>\",\"xbase::spec-kitty-pre-review<lifecycle>\"]","for_review -[start_review]-> in_review []","in_progress -[approve]-> approved [\"xbase::review-approved<lifecycle>\"]","in_review -[approve]-> approved [\"xbase::review-approved<lifecycle>\"]","in_review -[complete]-> done [\"xbase::review-approved<lifecycle>\"]","approved -[complete]-> done [\"xbase::review-approved<lifecycle>\"]","in_review -[changes_requested]-> in_progress [\"xbase::review-ref<lifecycle>\"]","approved -[changes_requested]-> in_progress [\"xbase::review-ref<lifecycle>\"]","in_progress -[reset]-> planned []","in_review -[reset]-> planned []","approved -[reset]-> planned [\"xbase::review-ref<lifecycle>\"]","planned -[block]-> blocked []","claimed -[block]-> blocked []","in_progress -[block]-> blocked []","for_review -[block]-> blocked []","in_review -[block]-> blocked []","approved -[block]-> blocked []","planned -[cancel]-> canceled []","claimed -[cancel]-> canceled []","in_progress -[cancel]-> canceled []","for_review -[cancel]-> canceled []","in_review -[cancel]-> canceled []","approved -[cancel]-> canceled []","blocked -[cancel]-> canceled []"]}
+[{"id":"discovery","onDemand":false,"to":["specify/next"],"moves":null,"completes":null},{"id":"specify","onDemand":false,"to":["plan/next"],"moves":null,"completes":null},{"id":"plan","onDemand":false,"to":["tasks/next"],"moves":null,"completes":null},{"id":"tasks","onDemand":false,"to":["analyze/next"],"moves":null,"completes":null},{"id":"analyze","onDemand":false,"to":["implement/next"],"moves":null,"completes":null},{"id":"implement","onDemand":false,"to":["review/next"],"moves":[{"from":"planned","to":"claimed"},{"from":"claimed","to":"in_progress"},{"from":"blocked","to":"in_progress"},{"from":"in_progress","to":"for_review"}],"completes":["for_review","in_review","approved","done","canceled"]},{"id":"review","onDemand":false,"to":["accept/next"],"moves":[{"from":"for_review","to":"in_review"},{"from":"in_review","to":"approved"},{"from":"in_review","to":"in_progress"},{"from":"in_review","to":"planned"}],"completes":["approved","done","canceled"]},{"id":"accept","onDemand":false,"to":["end/accepted"],"moves":[{"from":"approved","to":"done"}],"completes":["done","canceled"]},{"id":"charter","onDemand":true,"to":[],"moves":null,"completes":null},{"id":"tasks-finalize","onDemand":true,"to":[],"moves":null,"completes":null},{"id":"tasks-outline","onDemand":true,"to":[],"moves":null,"completes":null},{"id":"tasks-packages","onDemand":true,"to":[],"moves":null,"completes":null},{"id":"retrospect","onDemand":true,"to":[],"moves":null,"completes":null}]
+--- architectural-research
+HTTP HTTP/1.1 200  ETag "sha256:b0108b2d8e1981112bff3b7bd6e81f8249f793374a30f102d61471007f888589"
+{"ref":"research-inquiry","pack":"xdefs","initial":"proposed","states":["proposed","investigating","challenged","accepted","rejected"],"edges":["proposed -[start]-> investigating [\"xdefs::evidence-cited<step_enhancement>\"]","proposed -[out_of_scope]-> rejected []","investigating -[submit]-> challenged [\"xdefs::evidence-cited<lifecycle>\"]","challenged -[more_evidence]-> investigating []","challenged -[sufficient]-> accepted [\"xdefs::opposed-review-recorded<lifecycle>\"]","challenged -[refuted]-> rejected [\"xdefs::opposed-review-recorded<lifecycle>\"]"]}
+[{"id":"frame-question","onDemand":false,"to":["investigate/next"],"moves":null,"completes":null},{"id":"investigate","onDemand":false,"to":["challenge-findings/next"],"moves":[{"from":"proposed","to":"investigating"},{"from":"proposed","to":"rejected"},{"from":"investigating","to":"challenged"}],"completes":["challenged","accepted","rejected"]},{"id":"challenge-findings","onDemand":false,"to":["investigate/more_evidence","publish-findings/sufficient"],"moves":[{"from":"challenged","to":"investigating"},{"from":"challenged","to":"accepted"},{"from":"challenged","to":"rejected"}],"completes":["investigating","accepted","rejected"]},{"id":"publish-findings","onDemand":false,"to":["end/published"],"moves":null,"completes":null}]
+--- retirement
+HTTP HTTP/1.1 200  ETag "sha256:620dcd3c8527024579229d275b0b836641e01bc79af1eef14cc7217bda9e4759"
+{"ref":"liability","pack":"xdefs","initial":"identified","states":["identified","characterised","removed","absent","retained"],"edges":["identified -[characterise]-> characterised []","characterised -[remove]-> removed [\"xdefs::kept-guarantees-covered<lifecycle>\"]","characterised -[retain]-> retained []","removed -[verify_absent]-> absent [\"xdefs::absence-demonstrated<lifecycle>\"]","removed -[residue_found]-> characterised []"]}
+[{"id":"inventory","onDemand":false,"to":["characterise-guarantees/next"],"moves":null,"completes":null},{"id":"characterise-guarantees","onDemand":false,"to":["remove/next"],"moves":[{"from":"identified","to":"characterised"},{"from":"characterised","to":"retained"}],"completes":["characterised","retained","removed","absent"]},{"id":"remove","onDemand":false,"to":["qualify-absence/next"],"moves":[{"from":"characterised","to":"removed"}],"completes":["removed","retained","absent"]},{"id":"qualify-absence","onDemand":false,"to":["characterise-guarantees/residue_found","end/absence_qualified"],"moves":[{"from":"removed","to":"absent"},{"from":"removed","to":"characterised"}],"completes":["absent","retained","characterised"]}]
+--- the guard xgate's enhancement adds, on the activation read and not on the pack read
+{"from":"proposed","to":"investigating","guards":[{"guard":"evidence-cited","pack":"xdefs","blocking":true,"source":{"kind":"step_enhancement","pack":"xgate","id":"evidence-first"}}]}
+{"from":"proposed","to":"investigating","guards":[]}
+--- a step read
+{"id":"qualify-absence","transitions":[{"to":"characterise-guarantees","event":"residue_found","guards":[],"implicit":false},{"to":"end","event":"absence_qualified","guards":[],"implicit":false}],"workPackageMoves":[{"from":"removed","to":"absent"},{"from":"removed","to":"characterised"}],"completesWhen":{"workPackagesIn":["absent","retained","characterised"]}}
+
+=== Read through the generated client (charter-client, okhttp-gson)
+== software-delivery (activation q-1, HTTP 200, winner pack xdefs)
+   lifecycle xbase::lifecycle:work-package held by xbase, initial planned, 9 states, 27 edges
+     planned -[claim]-> claimed  guards xbase::dependency-ready (from lifecycle xbase/work-package)
+     claimed -[start]-> in_progress  guards xbase::dependency-ready (from lifecycle xbase/work-package)
+     blocked -[start]-> in_progress
+     in_progress -[next]-> for_review  guards xbase::implementation-ready (from lifecycle xbase/work-package); xbase::spec-kitty-pre-review (from lifecycle xbase/work-package)
+     for_review -[start_review]-> in_review
+     in_progress -[approve]-> approved  guards xbase::review-approved (from lifecycle xbase/work-package)
+     in_review -[approve]-> approved  guards xbase::review-approved (from lifecycle xbase/work-package)
+     in_review -[complete]-> done  guards xbase::review-approved (from lifecycle xbase/work-package)
+     approved -[complete]-> done  guards xbase::review-approved (from lifecycle xbase/work-package)
+     in_review -[changes_requested]-> in_progress  guards xbase::review-ref (from lifecycle xbase/work-package)
+     approved -[changes_requested]-> in_progress  guards xbase::review-ref (from lifecycle xbase/work-package)
+     in_progress -[reset]-> planned
+     in_review -[reset]-> planned
+     approved -[reset]-> planned  guards xbase::review-ref (from lifecycle xbase/work-package)
+     planned -[block]-> blocked
+     claimed -[block]-> blocked
+     in_progress -[block]-> blocked
+     for_review -[block]-> blocked
+     in_review -[block]-> blocked
+     approved -[block]-> blocked
+     planned -[cancel]-> canceled
+     claimed -[cancel]-> canceled
+     in_progress -[cancel]-> canceled
+     for_review -[cancel]-> canceled
+     in_review -[cancel]-> canceled
+     approved -[cancel]-> canceled
+     blocked -[cancel]-> canceled
+   guards named: xbase::dependency-ready = builtin:dependency-ready, xbase::implementation-ready = builtin:implementation-ready, xbase::spec-kitty-pre-review = builtin:spec-kitty-pre-review, xbase::review-approved = builtin:review-approved, xbase::review-ref = builtin:review-ref
+   step discovery: transitions -[next]-> specify (implicit)
+   step specify: transitions -[next]-> plan (implicit)
+   step plan: transitions -[next]-> tasks (implicit)
+   step tasks: transitions -[next]-> analyze (implicit)
+   step analyze: transitions -[next]-> implement (implicit)
+   step implement: transitions -[next]-> review (implicit); moves planned->claimed, claimed->in_progress, blocked->in_progress, in_progress->for_review; completes when work packages in [for_review, in_review, approved, done, canceled]
+   step review: transitions -[next]-> accept (implicit); moves for_review->in_review, in_review->approved, in_review->in_progress, in_review->planned; completes when work packages in [approved, done, canceled]
+   step accept: transitions -[accepted]-> end; moves approved->done; completes when work packages in [done, canceled]
+   step charter: on demand, no transitions
+   step tasks-finalize: on demand, no transitions
+   step tasks-outline: on demand, no transitions
+   step tasks-packages: on demand, no transitions
+   step retrospect: on demand, no transitions
+   If-None-Match "sha256:6dd9e49fbf09f6ad7b2a0ff3f53f2cb17f7204496ef4655aa224054bfc9909cc": HTTP 304
+   pack read: guard entries per edge 1/1/0/2/0/1/1/1/1/1/1/0/0/1/0/0/0/0/0/0/0/0/0/0/0/0/0 (activation read 1/1/0/2/0/1/1/1/1/1/1/0/0/1/0/0/0/0/0/0/0/0/0/0/0/0/0)
+== architectural-research (activation q-1, HTTP 200, winner pack xdefs)
+   lifecycle research-inquiry held by xdefs, initial proposed, 5 states, 6 edges
+     proposed -[start]-> investigating  guards xdefs::evidence-cited (from step_enhancement xgate/evidence-first)
+     proposed -[out_of_scope]-> rejected
+     investigating -[submit]-> challenged  guards xdefs::evidence-cited (from lifecycle xdefs/research-inquiry)
+     challenged -[more_evidence]-> investigating
+     challenged -[sufficient]-> accepted  guards xdefs::opposed-review-recorded (from lifecycle xdefs/research-inquiry, config {"min_opposed":1})
+     challenged -[refuted]-> rejected  guards xdefs::opposed-review-recorded (from lifecycle xdefs/research-inquiry, config {"min_opposed":1})
+   guards named: xdefs::evidence-cited = asset:evidence-cited-guard, xdefs::opposed-review-recorded = asset:opposed-review-guard
+   step frame-question: transitions -[next]-> investigate (implicit)
+   step investigate: transitions -[next]-> challenge-findings (implicit); moves proposed->investigating, proposed->rejected, investigating->challenged; completes when work packages in [challenged, accepted, rejected]
+   step challenge-findings: transitions -[more_evidence]-> investigate, -[sufficient]-> publish-findings; moves challenged->investigating, challenged->accepted, challenged->rejected; completes when work packages in [investigating, accepted, rejected]
+   step publish-findings: transitions -[published]-> end
+   If-None-Match "sha256:b0108b2d8e1981112bff3b7bd6e81f8249f793374a30f102d61471007f888589": HTTP 304
+   pack read: guard entries per edge 0/0/1/0/1/1 (activation read 1/0/1/0/1/1)
+== retirement (activation q-1, HTTP 200, winner pack xdefs)
+   lifecycle liability held by xdefs, initial identified, 5 states, 5 edges
+     identified -[characterise]-> characterised
+     characterised -[remove]-> removed  guards xdefs::kept-guarantees-covered (from lifecycle xdefs/liability)
+     characterised -[retain]-> retained
+     removed -[verify_absent]-> absent  guards xdefs::absence-demonstrated (from lifecycle xdefs/liability)
+     removed -[residue_found]-> characterised
+   guards named: xdefs::kept-guarantees-covered = asset:kept-guarantees-guard, xdefs::absence-demonstrated = asset:absence-probe-guard
+   step inventory: transitions -[next]-> characterise-guarantees (implicit)
+   step characterise-guarantees: transitions -[next]-> remove (implicit); moves identified->characterised, characterised->retained; completes when work packages in [characterised, retained, removed, absent]
+   step remove: transitions -[next]-> qualify-absence (implicit); moves characterised->removed; completes when work packages in [removed, retained, absent]
+   step qualify-absence: transitions -[residue_found]-> characterise-guarantees, -[absence_qualified]-> end; moves removed->absent, removed->characterised; completes when work packages in [absent, retained, characterised]
+   If-None-Match "sha256:620dcd3c8527024579229d275b0b836641e01bc79af1eef14cc7217bda9e4759": HTTP 304
+   pack read: guard entries per edge 0/1/0/1/0 (activation read 0/1/0/1/0)

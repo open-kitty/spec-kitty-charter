@@ -3,12 +3,13 @@
 Input: the crossroads-xdefs scratch pack and its three d8-extension files, from Wayfinder's
 research/operation-crossroads branch (docs/research/operation-crossroads-2026-12/probes/definitions/).
 
-Output, in OUT: two packs.
+Output, in OUT: three packs.
   xbase  the work-package lifecycle and its five built-in guards (the incumbent nine lanes, as Crossroads copied them).
   xdefs  depends on xbase; three materially different mission types:
          software-delivery     references xbase::lifecycle:work-package (cross-pack, ADR-0089 decision 10)
          architectural-research references its own research-inquiry lifecycle, with asset-backed guards
          retirement            references its own liability lifecycle, with asset-backed guards
+  xgate  depends on xdefs; one step enhancement that adds a guard to an edge of the research lifecycle (part 2)
 
 What the contract now expresses is folded from the extension: work_package_lifecycle, step transitions (event and
 guard, ADR-0050 decisions 8 to 11), work_package_moves and completes_when. What it still cannot express is left out
@@ -26,6 +27,7 @@ import yaml
 
 XBASE_ID = "01MAE74A00000000000000XB01"
 XDEFS_ID = "01MAE74A00000000000000XD01"
+XGATE_ID = "01MAE74A00000000000000XG01"
 
 
 def load(path):
@@ -76,12 +78,13 @@ def main(src, extensions, out):
             (xbase / "guards").mkdir(exist_ok=True)
             shutil.move(str(guard), xbase / "guards")
             builtin.append(guard.name)
-    dump(xbase / "pack.yaml", {"schema_version": "1.0", "pack_id": XBASE_ID, "pack_version": "1.0.0",
-                               "name": "xbase", "pack_level": "org"})
+    dump(xbase / "pack.yaml", {"schema_version": "2.0", "pack_id": XBASE_ID, "pack_version": "1.0.0",
+                               "parent_pack": None, "name": "xbase"})
     (xbase / "drg").mkdir()
     (xbase / "drg" / "fragment.yaml").write_text("nodes: []\nedges: []\n")
     descriptor = load(xdefs / "pack.yaml")
-    descriptor.update({"pack_id": XDEFS_ID, "name": "xdefs", "pack_level": "project",
+    descriptor.pop("pack_level", None)  # S2 (ADR-0095): a descriptor declares no level
+    descriptor.update({"schema_version": "2.0", "pack_id": XDEFS_ID, "name": "xdefs",
                        "depends_on": [{"pack_id": XBASE_ID, "range": ">=1.0,<2"}]})
     dump(xdefs / "pack.yaml", descriptor)
     refs = {"software-delivery": "xbase::lifecycle:work-package",
@@ -89,6 +92,20 @@ def main(src, extensions, out):
     for mission_id, ref in refs.items():
         path = xdefs / "missions" / mission_id / f"{mission_id}.mission-type.yaml"
         dump(path, fold(load(path), load(extensions / f"{mission_id}.d8-extension.yaml"), ref))
+    # xgate (part 2): a step enhancement in force under an activation adds a guard to an edge of the research
+    # lifecycle (ADR-0089 decision 6), so the activation read and the pack read of the same type differ by it.
+    xgate = out / "xgate"
+    dump(xgate / "pack.yaml", {"schema_version": "2.0", "pack_id": XGATE_ID, "pack_version": "1.0.0",
+                               "parent_pack": None, "name": "xgate",
+                               "depends_on": [{"pack_id": XDEFS_ID, "range": ">=0.0.1"}]})
+    dump(xgate / "missions" / "architectural-research" / "enhancements" / "evidence-first.step-enhancement.yaml",
+         {"schema_version": "1.0", "id": "evidence-first",
+          "add_lifecycle_guards": [{"transition": {"from": "proposed", "to": "investigating"},
+                                    "guard": [{"ref": "xdefs::guard:evidence-cited"}]}]})
+    dump(xgate / "step_enhancement.graph.yaml",
+         {"schema_version": "1.0", "generated_at": "STATIC", "nodes": [],
+          "edges": [{"source": "step_enhancement:evidence-first",
+                     "target": "xdefs::action:architectural-research/frame-question", "relation": "enhances"}]})
     print("xbase guards:", ", ".join(builtin))
 
 
