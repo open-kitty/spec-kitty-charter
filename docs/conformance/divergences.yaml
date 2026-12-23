@@ -79,17 +79,17 @@
   surface: pack.yaml, pack_version
   core: Required for built-in packs only (offering/packs/pack_descriptor.py:143-148).
   service: >-
-    Required at every level, as a non-empty string. A missing, null or empty value is refused by
+    Required of every pack, as a non-empty string. A missing, null or empty value is refused by
     the schema.
   rationale: >-
-    One rule for every pack level. Q13 already requires it and open-packs declares it everywhere,
+    One rule for every pack. Q13 already requires it and open-packs declares it everywhere,
     so no real pack changes.
   ruling: open-questions Q13 (2026-10-18); R4 (2026-10-19)
   status: open
   since: 2026-10-19
   evidence:
     - "core: offering/packs/pack_descriptor.py:143-148"
-    - "charter: contracts/packs/schemas/pack-descriptor.schema.json: pack_version is required at every level as a non-empty string (import change C9, and its C13 exception; see kitty-specs/pack-schemas-and-level-policy-01M5AFMA/research.md, Import changes C1-C16)"
+    - "charter: contracts/packs/schemas/pack-descriptor.schema.json: pack_version is required of every pack as a non-empty string (import change C9, and its C13 exception; see kitty-specs/pack-schemas-and-level-policy-01M5AFMA/research.md, Import changes C1-C16)"
     - "charter: docs/adr/0017-pack-schemas-imported-as-canonical-json-schema.md, Amendment 2026-10-19"
 
 - id: DIV-005
@@ -142,7 +142,7 @@
   since: 2026-10-19
   evidence:
     - "core: offering/drg/merge.py:580-660"
-    - "charter: contracts/packs/schemas/graph-shard.schema.json and org-fragment.schema.json: every edge endpoint matches the URN pattern, so a bare local id is refused (import change C3; see kitty-specs/pack-schemas-and-level-policy-01M5AFMA/research.md, Import changes C1-C16)"
+    - "charter: contracts/packs/schemas/graph-shard.schema.json and drg-fragment.schema.json: every edge endpoint matches the URN pattern, so a bare local id is refused (import change C3; see kitty-specs/pack-schemas-and-level-policy-01M5AFMA/research.md, Import changes C1-C16)"
 
 - id: DIV-008
   surface: Org-fragment header fields pack_name, source_kind, source_ref, layer_index, provenance_marker
@@ -156,7 +156,7 @@
   since: 2026-10-19
   evidence:
     - "core: offering/drg/org_pack_loader.py:648-655"
-    - "charter: contracts/packs/schemas/org-fragment.schema.json: the five header fields are removed from the closed top level (import change C6; see kitty-specs/pack-schemas-and-level-policy-01M5AFMA/research.md, Import changes C1-C16)"
+    - "charter: contracts/packs/schemas/drg-fragment.schema.json: the five header fields are removed from the closed top level (import change C6; see kitty-specs/pack-schemas-and-level-policy-01M5AFMA/research.md, Import changes C1-C16)"
 
 - id: DIV-009
   surface: Graph shard generated_by
@@ -208,7 +208,7 @@
   evidence:
     - "core: offering/drg/org_pack_loader.py:72-100 (mission_steps is the canonical plural; mission_step_contracts is the input alias)"
     - "core: offering/drg/org_pack_loader.py:118-139"
-    - "charter: contracts/packs/schemas/org-fragment.schema.json: the node kind is an enum of the 15 fragment plurals (import change C5; see kitty-specs/pack-schemas-and-level-policy-01M5AFMA/research.md, Import changes C1-C16)"
+    - "charter: contracts/packs/schemas/drg-fragment.schema.json: the node kind is an enum of the 15 fragment plurals (import change C5; see kitty-specs/pack-schemas-and-level-policy-01M5AFMA/research.md, Import changes C1-C16)"
     - "charter: contracts/packs/file-kinds.yaml fragment_kinds (no step-contract plural since ADR-0077)"
 
 - id: DIV-012
@@ -271,7 +271,7 @@
   since: 2026-10-19
   evidence:
     - "core: offering/drg/merge.py:100-102"
-    - "charter: contracts/packs/schemas/org-fragment.schema.json: the edge relation is a reference to the Relation enum, which has no extends (import change C7; see kitty-specs/pack-schemas-and-level-policy-01M5AFMA/research.md, Import changes C1-C16)"
+    - "charter: contracts/packs/schemas/drg-fragment.schema.json: the edge relation is a reference to the Relation enum, which has no extends (import change C7; see kitty-specs/pack-schemas-and-level-policy-01M5AFMA/research.md, Import changes C1-C16)"
 
 - id: DIV-016
   surface: The asset MIME type check
@@ -330,7 +330,7 @@
     replaces and delegates_to, which the service also retired, are DIV-026.
   evidence:
     - "core: offering/drg/models.py:83-148"
-    - "charter: contracts/packs/schemas/graph-shard.schema.json and org-fragment.schema.json: the Relation enum adds impacts and keeps in_tension_with, and an edge has an optional impacts number (import changes C7 and C12, and the known C7 difference; see kitty-specs/pack-schemas-and-level-policy-01M5AFMA/research.md, Import changes C1-C16)"
+    - "charter: contracts/packs/schemas/graph-shard.schema.json and drg-fragment.schema.json: the Relation enum adds impacts and keeps in_tension_with, and an edge has an optional impacts number (import changes C7 and C12, and the known C7 difference; see kitty-specs/pack-schemas-and-level-policy-01M5AFMA/research.md, Import changes C1-C16)"
 
 - id: DIV-019
   surface: Edge provenance
@@ -363,7 +363,7 @@
   evidence:
     - "core: offering/drg/org_pack_loader.py:371"
     - "charter: service/packs/src/testFixtures/resources/planted/c5-fragment-node-id-unsafe (core verdict in planted/core-verdicts.json: ok, no findings)"
-    - "charter: contracts/packs/schemas/org-fragment.schema.json: the node id has minLength 1 and the pattern ^[A-Za-z0-9_/.-]+$ (import change C5; see kitty-specs/pack-schemas-and-level-policy-01M5AFMA/research.md, Import changes C1-C16)"
+    - "charter: contracts/packs/schemas/drg-fragment.schema.json: the node id has minLength 1 and the pattern ^[A-Za-z0-9_/.-]+$ (import change C5; see kitty-specs/pack-schemas-and-level-policy-01M5AFMA/research.md, Import changes C1-C16)"
 
 - id: DIV-021
   surface: charter.yaml inside a pack
@@ -408,7 +408,7 @@
   evidence:
     - "core: offering/drg/org_pack_loader.py:626-628"
     - "core: offering/packs/pack_validator.py:893-900"
-    - "charter: planted plant org-fragment-missing (core verdict in planted/core-verdicts.json: ok, no findings)"
+    - "charter: planted plant org-fragment-missing, removed 2026-12-22 with the code (its core verdict, ok with no findings, left planted/core-verdicts.json with it); see test-classification.md of mission composition-without-levels-01MACFJ0"
 
 - id: DIV-023
   surface: A root *.graph.yaml in a pack
@@ -487,7 +487,7 @@
   since: 2026-11-13
   evidence:
     - "core: offering/drg/models.py:83-148"
-    - "charter: contracts/packs/schemas/graph-shard.schema.json and org-fragment.schema.json (the Relation enum); planted plants r30-edge-procedure-requires-action and r31-edge-overrides-across-kinds; load fixture shard-retired-relation"
+    - "charter: contracts/packs/schemas/graph-shard.schema.json and drg-fragment.schema.json (the Relation enum); planted plants r30-edge-procedure-requires-action and r31-edge-overrides-across-kinds; load fixture shard-retired-relation"
 
 - id: DIV-027
   surface: A graph shard below the pack root (drg/<kind>.graph.yaml)
@@ -530,7 +530,7 @@
   rationale: >-
     One fault answers one code on every surface (operator ruling R2): a pack the registration
     refuses for its missing descriptor is not valid in validate mode. A pack's descriptor names it,
-    its version and its level, so a pack without one has no identity to store or compose.
+    and its version, so a pack without one has no identity to store or compose.
   ruling: "#554 operator rulings R2 (b) and S6 (2026-11-16); R2 row 24, landed by WP09"
   status: open
   since: 2026-11-17
@@ -607,13 +607,13 @@
   surface: Vocabulary targets, in the action-context answer
   core: >-
     Computes glossary_scopes and discards it. The charter retires those scopes (ADR-0049
-    decision 11): a context's scope is its pack level.
+    decision 11); no pack level scopes a context (ADR-0095).
   service: >-
     Lists vocabulary targets as entries with relation vocabulary, a glossary_context: or term:
     URN since #106; the seam drops them from delivery. The vocabulary in force is its own read of
     the activation, the terms of the glossary contexts in force and their Contextive and taboo
-    projections (ADR-0076), ordered by Unicode code point. A context overrides across levels
-    whole, and the load warning of ADR-0049 decision 13 is retired (ADR-0076 decision 2).
+    projections (ADR-0076), ordered by Unicode code point. A context is replaced whole by the
+    holder that builds on every other holder, by an explicit replacement entry (ADR-0095), and the load warning of ADR-0049 decision 13 is retired (ADR-0076 decision 2).
   rationale: >-
     Decided in ADR-0018. The vocabulary reads are ADR-0076's, after ADR-0049 decisions 10 and 15.
   ruling: ADR-0018; operator ruling R10 (2026-10-19); ADR-0076 (2026-11-14)
@@ -771,21 +771,19 @@
     is accepted. A later write that removes the override is not refused; the read lists the deny
     entry in denyNotApplied. The floor judgement of a create, a replace and a deactivate asks the
     resolution only for a deny entry on a required artifact; the per-artifact writes ask it
-    whenever they apply anything (DIV-230). A layer merge that refuses (DIV-217, DIV-218)
-    therefore reaches a write as its 500 (override_not_permitted for a forbidden layer override
+    whenever they apply anything (DIV-230). A merge that refuses (DIV-217, DIV-218)
+    therefore reaches a write as its 500 (override_not_permitted for a forbidden replacement
     since #639), where it answered 409 before PR C. The
     requirement follows A1 (DIV-205). Where the write and the read can disagree, each
     failing closed on the write except the last (#447): an overrider of a non-activatable kind (a
     template, a guard, a lifecycle) hides a required artifact in the read but satisfies nothing on
     the write, so the deny entry is refused; a deny entry on a required artifact that pruning
     already removed from force is refused by the write, while the read applies it silently; and a
-    deny entry stored over a closure whose layer merge refuses is accepted (201), while every
+    deny entry stored over a closure whose merge refuses is accepted (201), while every
     effective read of it is 500 (the merge-refusal control of activation-deny-satisfied.feature).
-    The requirement of a governing preset id is the union, across the levels (built-in, org, project),
-    of the must-have items of the copy in force at each level. Within one level the copy of the
-    pack last in closure order replaces the others, a child pack's copy its parent's, and a
-    replaced copy requires nothing. A deny of an artifact only an earlier level's copy requires,
-    which a later level's copy replaced, is 409 artifact_required naming that earlier level's pack.
+    The requirement of a governing preset id is the union of the must-have items of every
+    governing copy in the closure, a replaced copy's included (DC-2, ADR-0095). A deny of an
+    artifact only a replaced copy requires is 409 artifact_required naming that copy's pack.
   rationale: >-
     A deny entry that can never apply misleads the reader of the document. Refusing it at write
     keeps every stored deny entry meaningful; a stale entry left by a pack upgrade is served as
@@ -818,17 +816,16 @@
     operator ruling of 2026-11-06, decision DM-01M6R0TK6F4CC0Z00CZTS21V72 of mission
     layer-merge-and-effective-reads-01M6R0J6 (ratified; decision DM-01M6PCWSA65497T9A7J80K6V56
     of mission activation-register-and-closure-01M6NXBD had assumed it on 2026-11-05); decision
-    DM-01M6RA7FHRC5K8QPX7KN5FZ4S8 (A1); decision 01M6YKZRM7VF19A57E40D59N81; ruling
-    01M6ZCXAJ9MTTF9XJSR89F3NYG
+    DM-01M6RA7FHRC5K8QPX7KN5FZ4S8 (A1); decision 01M6YKZRM7VF19A57E40D59N81; DC-2 (ADR-0095,
+    superseding ruling 01M6ZCXAJ9MTTF9XJSR89F3NYG)
   status: open
   since: 2026-11-05
   note: >-
     Ratified on 2026-11-06, and since 2026-11-08 the effective reads take the floor from the
-    merged closure: the union, across the levels (built-in, org, project), of the must-have
-    items of the copy of a preset id in force at each level (decision
-    DM-01M6RA7FHRC5K8QPX7KN5FZ4S8, A1; ruling 01M6ZCXAJ9MTTF9XJSR89F3NYG). Within one level the
-    copy of the pack last in closure order replaces the others, a child pack's copy its
-    parent's, and a replaced copy requires nothing. The writes' floor refusal (DIV-204) and the
+    merged closure. Since 2026-12-22 (ADR-0095, DC-2) it is the union of the must-have items of
+    every governing preset copy in the closure, with no level, and a replaced copy keeps its
+    must-have items (the per-level union of A1 and ruling 01M6ZCXAJ9MTTF9XJSR89F3NYG are
+    superseded). The writes' floor refusal (DIV-204) and the
     registration notices `floorAdded` and `floorRemoved` follow the same rule (decision
     01M6YKZRM7VF19A57E40D59N81).
   evidence:
@@ -1058,21 +1055,21 @@
 
 - id: DIV-216
   surface: >-
-    A layer override: the version from the level that applies replaces the artifact whole
+    A replacement: the copy in force replaces the artifact whole
   core: >-
     Merges the layers field by field (core ADR `3.x/2026-05-16-1`, as ADR-0059 D3 cites it); not
     re-run against core's code here.
   service: >-
-    The version from the level that applies (built-in, then org, then project) is the artifact
-    in force, whole: no field of a losing version is read and nothing is inherited. The answer
-    names the winner's `packId` and `level`. An edge that starts at a losing version is dropped
+    The copy of the holder that builds on every other holder, by its explicit replacement entries
+    (ADR-0095), is the artifact in force, whole: no field of a replaced version is read and
+    nothing is inherited. The answer names the winner's `packId`. An edge that starts at a replaced version is dropped
     with it; an edge that ends at the overridden id, written bare or as `<pack>::<id>`, resolves
     to the winner. One winner function picks the version of an artifact and the copy of a
     preset. `/offering` stays the unmerged catalog and merges nothing; only the effective reads
     and the writes build the merge.
   rationale: >-
-    An overriding artifact says everything it takes from no lower level, so no field of a lower
-    one surprises a reader. An `enhances` edge adds to an artifact without replacing it.
+    A replacing artifact says everything it takes from the copy it replaces, so no field of the
+    replaced copy surprises a reader. An `enhances` edge adds to an artifact without replacing it.
   ruling: >-
     ADR-0059 D3; ADR-0053 d6; decision `DM-01M6R0TNEBR7KGJMW2SQXQGJ0A` (provenance); FR-009,
     FR-010, FR-023
@@ -1080,25 +1077,26 @@
   since: 2026-11-08
   evidence:
     - "charter: service/packs/src/main/java/ai/speckitty/charter/packs/domain/LayerMerge.java"
-    - "charter: contracts/charter/scenarios/layer-merge.feature (US3 AS1 - a directive held at built-in and at project level is listed once, with the project version's provenance)"
+    - "charter: contracts/charter/scenarios/layer-merge.feature (US3 AS1 - a directive replaced by a pack that builds on its holder is listed once, with the replacer's provenance)"
     - "corpus case: layer-override-replaces-whole"
 
 - id: DIV-217
   surface: >-
-    The mutability gate on a layer override
+    The mutability gate on a replacement
   core: >-
     A collision warning (ADR-0059 D3). The service's understanding of core, to be confirmed
-    against core: no mutability level refuses a layer override.
+    against core: no mutability level refuses a layer override (core's term).
   service: >-
-    A layer override is allowed only when the overridden artifact is `open`. The level is judged
-    along the closure with the winning pack left out, so the losers' own files and any pack that
-    raised the level count, and a pack never blocks its own override. Otherwise it is refused
-    `override_not_permitted`, naming the artifact, both packs and the level: `500` on a read and on
+    A replacement is allowed only when the replaced artifact is `open`. Its integrity level is
+    judged along the closure with the replacing pack left out, so the replaced copies' own files and
+    any pack that raised the integrity level count, and a pack never blocks its own replacement; a
+    copy a settlement displaces is judged the same way (DC-5). Otherwise it is refused
+    `override_not_permitted`, naming the artifact, both packs and the integrity level: `500` on a read and on
     every activation write that builds the merge (DIV-230), `422` at registration and on the
     impact-checked writes, every such override named (#639, operator rulings D2, Q-A and Q-B); it
     is not `governance_policy_violation`, which ADR-0012 d9 names.
   rationale: >-
-    Only an `open` artifact may be replaced by a later level (ADR-0012 d1). The contract answers
+    Only an `open` artifact may be replaced, by an explicit replacement (ADR-0012 d1, as ADR-0095 amends it). The contract answers
     a read that cannot merge with the composition's `500` codes, and a refusal of the closure is
     never a partial answer.
   ruling: >-
@@ -1106,7 +1104,7 @@
   status: open
   since: 2026-11-08
   evidence:
-    - "charter: contracts/charter/scenarios/layer-merge.feature (A layer override the overridden artifact's level forbids is 500 override_not_permitted, and one of an open artifact is served)"
+    - "charter: contracts/charter/scenarios/layer-merge.feature (A replacement the replaced artifact's mutability level forbids is 500 override_not_permitted, and one of an open artifact is served)"
     - "charter: service/packs/src/test/java/ai/speckitty/charter/packs/domain/LayerMergeTest.java"
     - "corpus case: layer-override-mutability-gate"
 
@@ -1180,8 +1178,8 @@
     The merge counts every holder of a URN by what a reference can name in the pack (its
     referable artifacts, ADR-0083 R-v): every artifact file it holds, and every step node its
     graph documents declare of a mission type it holds. A pack that holds the mission type and
-    declares the node of a step replaces that step whole at its level and drops the step's
-    lower-level edges. A step node of a mission type the pack does not hold, and a node of any
+    declares the node of a step replaces that step whole, as the holder that builds on the
+    step's other holders (ADR-0095), and drops the replaced copy's edges. A step node of a mission type the pack does not hold, and a node of any
     other kind without its file, hold nothing. A qualified source (`built-in::action:<mission
     type>/<step>`) restates an edge without holding the node.
   rationale: >-
@@ -1210,10 +1208,10 @@
     unselected one stays `not_selected`. A required target an override satisfies keeps its state
     and gains `satisfiedBy`. A target that is not `open` (locked, or `extendable`) is never
     hidden: it stays, and the pair is in `overrideNotApplied`. The edge is judged at
-    registration and again at read, because a later pack may tighten the target.
+    registration and again at read, because a pack that builds on the target's pack may tighten it.
   rationale: >-
-    One gate for both override paths: only an `open` artifact can be replaced, by a later level
-    or by an edge (A6).
+    One gate for both override paths: only an `open` artifact can be replaced, by an explicit
+    replacement entry or by an edge (A6).
   ruling: >-
     Decisions `DM-01M6R0TGX3DSR54EVS58Q1V8FV`, `DM-01M6R2X2SW8KVAJCDX23PGJBMT`,
     `DM-01M6RA7RPNZS810FTFC98Z13GH` (A3), `DM-01M6RA86QPBM1VE5QZTB9AZ195` (A6); research R11,
@@ -1461,8 +1459,8 @@
   service: >-
     The cascade of a select or a deactivate walks the edges of the merged closure, so it never
     follows an edge a losing version declared. Where no layer override exists the answer is
-    unchanged. A write over a closure whose layer merge refuses (DIV-217, DIV-218) answers `500`
-    with the merge's code (`override_not_permitted` for a forbidden layer override, `self_override`
+    unchanged. A write over a closure whose merge refuses (DIV-217, DIV-218) answers `500`
+    with the merge's code (`override_not_permitted` for a forbidden replacement, `self_override`
     for an `overrides` edge re-pointed to its own source since #639, `pack_unreadable`, or
     `pack_sibling_conflict`), as a read does; before PR B no write could. A
     write's preconditions are judged before the packs are read, except that an `If-Match` that
@@ -1543,7 +1541,7 @@
     judged against the packs of the closure. It changes when a pack of the closure changes, and
     not when a pack outside it does. `getActivation` can also answer `500` with a composition
     code or `pack_unreadable`. A document that names a pack no longer configured, a closure
-    whose layer merge refuses and an in-force refusal are `500` too, so the "served unchanged"
+    whose merge refuses and an in-force refusal are `500` too, so the "served unchanged"
     of ADR-0059 D4 holds only while the closure can be read. It sends no
     `Charter-Source-Fingerprint`, as before. A write's answer keeps the revision as its `ETag`
     and carries no `denyNotApplied`.
@@ -1924,7 +1922,7 @@
     code retired); the closed descriptor refuses active_charter as an unknown key (pack_unreadable).
     The org-charter schema and the validate-mode finding org_charter_schema_error are deleted. Org
     enforcement is a governing preset whose must-have items are the required floor, plus policy.yaml
-    levels.
+    integrity levels.
   rationale: >-
     A requirement is authored as a preset (ADR-0031); a second, list-shaped authoring form would
     say one thing two ways. The charter's model is canonical, so the old file is not read beside it.

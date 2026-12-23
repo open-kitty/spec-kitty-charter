@@ -1,6 +1,6 @@
 ---
 title: "ADR-0038: The service keeps its files under one configuration root, a directory per domain"
-description: charter.config-root holds packs/ and activations/; every registered pack lives in packs/, one directory per pack, so one layout serves a local machine and a hosted store.
+description: charter.config-root holds packs/ and activations/; every registered pack lives in packs/ at its declared level, so one layout serves a local machine and a hosted store.
 doc_status: active
 updated: 2026-12-22T00:00:00Z
 decision_status: 'Accepted; superseded in part by ADR-0041 (2026-10-28) and by ADR-0095 (2026-12-22, the level of decision 3 and the built-in-first order)'

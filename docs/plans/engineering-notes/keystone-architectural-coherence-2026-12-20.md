@@ -1177,7 +1177,7 @@ Waiting ────────────── the proof of the upstream rel
     settlers); the floor is every governing copy in the closure (DC-2, which supersedes item 5's "applied presets").
     Widened by the Operator's ruling (R9): the pack level is retired as a concept, `pack_level` is an optional display
     label (DC-20), the descriptor is `schema_version: "2.0"` (DC-12) and `org-fragment` is `drg-fragment` (DC-21).
-    The records of the table above carry their notes. S4 is drafted for Open Packs and Core in the Mission directory.
+    The records of the table above carry their notes. S4 is drafted for Open Packs and Core in the Mission's `research/`.
 - **S3. After S2.** The Q8 notice (a8). It is derived on read: the selected upstream version is newer than the
   authored-against version, or the upstream pack shows C's `modified`. A notice is also returned when a new upstream
   version is registered. There is no notification service. It generalizes ADR-0050 d24's drift warning. Restoring a

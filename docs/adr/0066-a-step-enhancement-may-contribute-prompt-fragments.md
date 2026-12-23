@@ -227,8 +227,7 @@ Nothing below is applied in this record. The order is the operator's: core suppo
   good.
   *Retired 2026-12-22 by [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/)
   (DC-12):* every readable descriptor declares `schema_version: "2.0"`, and an older or unversioned one is refused.
-  The unversioned path, its warning and the `prompt_slot_not_empty` diagnostic are gone: a slot that holds text is
-  always refused at load (`prompt_slot_not_empty`, a violation of `422 validation_failed` at registration).
+  The unversioned path and its `DiagnosticCode` warning are gone: a slot that holds text is always refused at load (`prompt_slot_not_empty`, a violation of `422 validation_failed` at registration).
 
 ## Annotations
 

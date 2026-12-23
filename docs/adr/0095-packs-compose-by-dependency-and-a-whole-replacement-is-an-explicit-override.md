@@ -97,11 +97,11 @@ has a Decision Moment):
 | DC-3, the label's shape | Operator | "Free text, optional, ≤64 chars" (`01MACXQJYKTJJPDX34NKV3674C`) |
 | DC-12, `schema_version` | Operator | "Update the schema, we are going to have a set of RC releases anyway, and the schema hasn't been released as a non RC relecently." (`01MACXQRYPD79YRV68WE5TB0B9`) |
 | DC-21, the fragment kind | Operator | "Rename to '`drg-fragment`'" (`01MACXR3RHQBY1WFCR4MAHPJYP`) |
-| DC-22, packs named `built-in` | Operator | "Rename it in the Open Packs follow-up" (`01MACX4H4SB403CPXH94TC7Z26`). By a later Operator ruling (22 December, relayed), Open Packs' aggregator becomes `general-purpose` in S4, so Charter's example pack, which shared the name and a synthetic id, is renamed `baseline` with its own `pack_id`, `01MAFKF3P1FPM2JN46QW7EB9SE` |
+| DC-22, packs named `built-in` | Operator | "Rename it in the Open Packs follow-up" (`01MACX4H4SB403CPXH94TC7Z26`). By a later Operator ruling (22 December, relayed), Open Packs' aggregator becomes `general-purpose` in S4, so Charter's example pack, which shared the name and a synthetic id, is renamed `baseline` with its own `pack_id`, `01MAFKF3P1FPM2JN46QW7EB9SE` (`01MAG3W4CWZK3FY7PE05H5XW1R`) |
 | DC-23, the label in the charter contract | Operator (relayed: the recommendation stands) | `level` stays only on `OfferingPack`, as an optional display string (`01MACXQYD23SPCD9E2VGWG47QM`) |
 
 **The Operator's acceptance of the override route** (22 December 2026, question dialog in the dispatcher session,
-relayed by the dispatcher: "Accept as designed"). Adding an override is a descriptor decision, made by a whole-pack
+relayed by the dispatcher: "Accept as designed"; Decision Moment `01MAG3VH57Y7MPX631T480XX7F`). Adding an override is a descriptor decision, made by a whole-pack
 write: the `overrides` entry lives in `pack.yaml`, which only a whole-pack registration changes. Later edits of the
 replacing copy stay granular, through the per-artifact writes. No new endpoint is added.
 
@@ -184,12 +184,16 @@ dispatcher approved them:
    it is refused `409 registration_conflict`, naming the remedy "remove the pack, then register it". There is no
    reader of the old shape and no deprecation window.
 10. **The override route (the Operator's acceptance).** A pack adds, changes or drops an `overrides` entry by a
-    whole-pack registration of its new `pack.yaml`. A per-artifact write that would make its pack redefine an id without an entry,
-    or leave a contest unsettled, is refused as the compose refuses it. Once the entry is registered, the replacing
+    whole-pack registration of its new `pack.yaml`. A per-artifact write that would make its pack redefine an id without
+    an entry, or leave a contest unsettled, is refused as the compose refuses it (`422 pack_sibling_conflict`); one
+    that writes a copy of an id an ancestor holds `extendable` or `locked` is refused first by the mutability gate
+    (`409 governance_policy_violation`). Once the entry is registered, the replacing
     copy is edited through the per-artifact writes. No endpoint is added.
 
 Both contracts take a `### Breaking` minor (ADR-0022, 0.x). The charter contract loses `PackLevel`, the `level` member
-of 16 schemas and three refusal and diagnostic codes, and `OfferingPack.level` becomes an optional string; the packs
+of 16 schemas, four codes (`pack_level_violation` and `pack_level_mismatch` from `CharterRefusalCode`,
+`pack_level_missing` and `prompt_slot_not_empty` from `DiagnosticCode`) and `EffectiveStepPrompt.diagnostics`, and
+`OfferingPack.level` becomes an optional string; the packs
 contract requires `schema_version: "2.0"`, changes the `overrides` item and renames the fragment kind.
 
 ### Supersedes and amends

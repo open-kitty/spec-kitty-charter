@@ -207,14 +207,16 @@ overrides:
 - **The replaced copy must be `open`.** If the author of the copy you replace made it `extendable` or `locked` along the
   closure without your pack, the closure is refused `override_not_permitted` (C21). `extendable` is the default of many
   foundation artifacts; enhance it instead, or ask its author to open it.
-- **A mission type's entry covers its steps.** There is no entry for a step. A step you do not hold stays the copy of
-  the nearest pack you build on that holds it.
+- **A mission type's entry covers its steps.** There is no entry for a step. Your winning mission type keeps the
+  unique steps of the versions it replaced: a step you do not hold is the copy of the holder of that step, among the
+  packs you build on, that builds on every other such holder (rule C17).
 - **The `version` is provenance.** It is checked for its form only, a PEP 440 version, and kept as written; a later
   version of the replaced pack does not rewrite it.
 - **The entry is a whole-pack decision.** `pack.yaml` changes only by a registration of the whole pack, so you add,
   change or drop an `overrides` entry by registering the pack (see [Register a pack](#register-a-pack)). A per-artifact
   write that would add a copy of an id a pack you build on holds, with no entry for it, is refused as the compose
-  refuses it, `422 pack_sibling_conflict`. Once the entry is registered, edit your copy with the per-artifact writes as
+  refuses it, `422 pack_sibling_conflict`; when that pack holds the id `extendable` or `locked`, the mutability gate
+  refuses it first, `409 governance_policy_violation`. Once the entry is registered, edit your copy with the per-artifact writes as
   usual (the Operator's acceptance, 22 December 2026, recorded in ADR-0095).
 
 A replacement is refused `pack_sibling_conflict`, naming your pack first, when your pack holds no copy of the artifact,
@@ -267,12 +269,19 @@ preset id and do not build on each other are refused, and no entry settles them.
 
 ## Read a refusal
 
-Every composition refusal answers **500** and is not retryable, like every offering refusal
-([HTTP status codes](/development/http-status-codes/)), with one exception: registering a relationship
-(`PUT /packs/{packId}/relationships`) answers its `to` that the compose cannot resolve with **422** and the same code
-(`pack_reference_pack_missing`, `pack_reference_unqualified` or `pack_reference_artifact_missing`), before anything is
-written, because there the request is what is wrong
-([ADR-0056](/adr/0056-a-refusal-code-may-declare-a-status-per-operation/)). Each carries a detail in words and a `packs`
+A composition refusal is not retryable. Its status depends on who proposed the closure
+([ADR-0056](/adr/0056-a-refusal-code-may-declare-a-status-per-operation/);
+[HTTP status codes](/development/http-status-codes/)):
+
+- **500** on a read, and on a write over stored packs it did not change (the offering, the composed reads, an
+  activation write that keeps its packs): the configured packs do not compose, not the request.
+- **422**, with the same code, before anything is written, where the request proposed the closure: a whole-pack
+  registration, a per-artifact or relationship write or removal ([What a registration is refused
+  for](#what-a-registration-is-refused-for)), and an activation create or replace that names other packs. Registering a
+  relationship answers its `to` that the compose cannot resolve this way too (`pack_reference_pack_missing`,
+  `pack_reference_unqualified` or `pack_reference_artifact_missing`).
+
+Each refusal carries a detail in words and a `packs`
 member, a list of `{descriptorPackId, packId, name}` that names the packs involved, the violating pack first.
 `descriptorPackId` is the `pack_id` its `pack.yaml` declares and `packId` the identifier it is configured under, the one
 the pack-scoped paths take.

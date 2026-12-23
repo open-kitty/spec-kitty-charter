@@ -263,7 +263,7 @@ spec-kitty-open-packs#311.
 
 The gate ([#187](https://github.com/open-kitty/spec-kitty-charter/issues/187), epic
 [#186](https://github.com/open-kitty/spec-kitty-charter/issues/186)) reads every file of every example pack
-(`built-in`, `org-base` and `project`, one run each of a single parameterized test, #547) into the domain, writes it to a fresh directory through the storage service, and reads it back. That flow is production code, `PackRoundTrip` in
+(`baseline`, `org-base` and `project`, one run each of a single parameterized test, #547) into the domain, writes it to a fresh directory through the storage service, and reads it back. That flow is production code, `PackRoundTrip` in
 `:packs` main. `pack-validation`'s `WholePackRoundTripRule` then compares each written file with its source **by meaning**
 ([ADR-0075](/adr/0075-one-pack-validation-module-on-the-kernel-rule-vocabulary-and-pack-check/) decision 8, as amended
 on 2026-11-15), as [ADR-0036](/adr/0036-round-trip-fidelity-is-equality-of-meaning/)
