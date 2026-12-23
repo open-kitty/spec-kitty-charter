@@ -238,10 +238,10 @@
       "criterion_id": "FR-024",
       "description": "Verify FR-024 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "UpgradeToSchemaTwoTest (refusal with remedy, registers over pre-2.0, raw pack_id, uniqueness, bystander, read-only); composition-entries.feature:1063",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T02:22:49.910561+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
