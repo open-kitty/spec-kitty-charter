@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Checks that the service jar a release attaches passed its jar journey on every gating platform (ADR-0090), and
-# reports the non-gating ones.
+# Checks that the service jar a release attaches passed its jar journey on every platform the release is qualified
+# on (ADR-0090).
 #
 # Usage: scripts/release/check-jar-journeys.sh <markers-dir> <jar>
 #
@@ -9,11 +9,10 @@
 # service.yml's jar-journey job writes it once scripts/release/smoke-service.sh has passed on that platform.
 # <jar>         the jar the release attaches.
 #
-# Gating: linux-x64, linux-arm64, windows-x64. A missing marker (the job failed or was skipped), or a marker for
-# another jar, fails the run and names it: a release is not published on a journey that did not run, or ran with
-# different bytes.
-# Reported, not gating: macos-arm64 (the Operator, 2026-12-18: its hosted runner proved troublesome). Its result is
-# printed either way, and never fails the run.
+# Platforms: linux-x64, linux-arm64, windows-x64, every one gating. A missing marker (the job failed, was cancelled or
+# was skipped), or a marker for another jar, fails the run and names it: a release is not published on a journey that
+# did not run, or ran with different bytes. macOS is not run (the Operator, 2026-12-23, ADR-0090), and any other
+# marker in <markers-dir> is ignored.
 set -euo pipefail
 
 if [[ $# -ne 2 ]]; then
@@ -22,8 +21,7 @@ if [[ $# -ne 2 ]]; then
 fi
 markers="$1"
 jar="$2"
-gating=(linux-x64 linux-arm64 windows-x64)
-reported=(macos-arm64)
+platforms=(linux-x64 linux-arm64 windows-x64)
 
 [[ -f "$jar" ]] || { echo "error: no jar at $jar" >&2; exit 1; }
 sum="$(sha256sum "$jar")"
@@ -43,21 +41,13 @@ problem() { # problem <platform>
 }
 
 failed=0
-for platform in "${gating[@]}"; do
+for platform in "${platforms[@]}"; do
   why="$(problem "$platform")"
   if [[ -n "$why" ]]; then
     echo "error: $why" >&2
     failed=1
   else
     echo "ok: $(basename "$jar") passed its jar journey on $platform"
-  fi
-done
-for platform in "${reported[@]}"; do
-  why="$(problem "$platform")"
-  if [[ -n "$why" ]]; then
-    echo "note: $why; $platform does not gate the release"
-  else
-    echo "ok: $(basename "$jar") passed its jar journey on $platform (reported, not gating)"
   fi
 done
 exit "$failed"

@@ -2,7 +2,7 @@
 title: Run the service
 description: Install the charter service from its release, give it the Open Packs foundation packs, and read the effective guidance of an activation; packs placed or registered.
 doc_status: active
-updated: 2026-12-22T00:00:00Z
+updated: 2026-12-23T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -37,15 +37,15 @@ give it packs.
 |---|---|
 | Linux x64 | **Qualified by a recorded walk-through** on 2026-12-22, of `service-v0.1.0-rc.8` with Open Packs `v0.3.0`, on Ubuntu 24.04 with Eclipse Temurin 25.0.5+8: every command on this page from [Get the service](#get-the-service) to [Register a pack while the service runs](#register-a-pack-while-the-service-runs), the foundation packs registered, except [Other sources of a registration](#other-sources-of-a-registration); the alternative [Place them instead](#place-them-instead); and the registration of the example in [Add your project's own pack](#add-your-projects-own-pack). The record is `.kittify/evidence/01MAG1SH46E0583ZMBPNZSTS7Y/install-walkthrough.md` in this repository; the earlier ones, of `service-v0.1.0-rc.7` and `service-v0.1.0-rc.6`, are `.kittify/evidence/01MAC8TF4X84EYJ34HH095NB60/install-walkthrough.md` and `.kittify/evidence/01MA9CZG7MYJA9C2TCZAXVC5CR/install-walkthrough.md`. |
 | Linux arm64, Windows x64 | The jar's launch is qualified by the release's jar journey; **the user steps of this page are not yet qualified.** |
-| macOS arm64 | The release runs the jar journey and reports it, but it does not gate a release; **the user steps of this page are not yet qualified.** |
+| macOS arm64 | **Not qualified by the pipeline**, neither the launch nor the user steps: the release no longer runs a jar journey there (since 2026-12-23, [ADR-0090](/adr/0090-the-service-is-distributed-as-a-jar-native-image-retired/)). The jar is expected to run on Java 25 there. |
 | Any other platform (macOS x64, Windows arm64, ...) | **Not yet qualified**, neither the launch nor the user steps. |
 
 **What the jar journey covers, and what it does not.** On every release, the `jar-journey` jobs of `service.yml` start
 the jar the build produced, the very file that is then released (each journey records its SHA-256, and the release
 checks it), with stock Temurin 25, and run `scripts/release/smoke-service.sh` under bash (Git Bash on Windows). It
 checks the launch, readiness on `GET /api/v1/info`, a governed read over a small smoke pack, registration of an
-uploaded pack, and termination and cleanup. A release requires it to pass on linux-x64, linux-arm64 and windows-x64; on
-`service-v0.1.0-rc.8` it passed on all four platforms, macOS arm64 included (runs
+uploaded pack, and termination and cleanup. A release requires it to pass on linux-x64, linux-arm64 and windows-x64, the only platforms it runs on since
+2026-12-23; on `service-v0.1.0-rc.8` it passed on those and on macOS arm64, which it then still ran (runs
 [51186501510](https://github.com/open-kitty/spec-kitty-charter/actions/runs/51186501510) and
 [51188070396](https://github.com/open-kitty/spec-kitty-charter/actions/runs/51188070396), the release). It does not download the release, check its
 digests or attestations, use Open Packs content, or follow the steps of this page: on those platforms the user steps
