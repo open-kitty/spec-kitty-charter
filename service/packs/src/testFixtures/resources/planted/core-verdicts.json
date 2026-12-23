@@ -24,8 +24,8 @@
         ],
         "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "artifact-not-utf8"
   },
@@ -54,8 +54,8 @@
         ],
         "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "artifact-not-yaml"
   },
@@ -75,11 +75,49 @@
         "errors": [],
         "ok": true
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "artifact-utf16-with-a-byte-order-mark",
     "register_id": "DIV-025"
+  },
+  {
+    "core": {
+      "command": [
+        "spec-kitty",
+        "charter",
+        "pack",
+        "validate",
+        "--json",
+        "<pack>"
+      ],
+      "exit_code": 1,
+      "raw": {
+        "advisories": [],
+        "errors": [
+          {
+            "artifact_id": null,
+            "artifact_type": "drg",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
+            "severity": "error"
+          }
+        ],
+        "ok": false
+      },
+      "sha": null,
+      "version": "4.0.0rc9"
+    },
+    "plant": "asset-id-not-kebab"
   },
   {
     "core": {
@@ -106,8 +144,8 @@
         ],
         "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "asset-mime-does-not-match-the-extension"
   },
@@ -136,8 +174,8 @@
         ],
         "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "asset-mime-malformed"
   },
@@ -160,14 +198,14 @@
             "artifact_type": "assets",
             "category": "asset_path_escape",
             "file": "assets/a.asset.yaml",
-            "message": "asset path '/etc/hosts' escapes the pack's assets/ root: path '/etc/hosts' must be a relative path, got an absolute path",
+            "message": "org pack 'pack': asset 'a' path '/etc/hosts' is not contained in the pack's assets/ root: path '/etc/hosts' must be a relative path, got an absolute path",
             "severity": "error"
           }
         ],
         "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "asset-path-escape-absolute"
   },
@@ -190,14 +228,14 @@
             "artifact_type": "assets",
             "category": "asset_path_escape",
             "file": "assets/a.asset.yaml",
-            "message": "asset path '../../outside.png' escapes the pack's assets/ root: path '../../outside.png' must not contain '..' components",
+            "message": "org pack 'pack': asset 'a' path '../../outside.png' is not contained in the pack's assets/ root: path '../../outside.png' must not contain '..' components",
             "severity": "error"
           }
         ],
         "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "asset-path-escape-dot-dot"
   },
@@ -220,14 +258,14 @@
             "artifact_type": "assets",
             "category": "asset_path_escape",
             "file": "assets/a.asset.yaml",
-            "message": "asset path 'out/etc/hostname' escapes the pack's assets/ root: path 'out/etc/hostname' resolves outside root assets: /etc/hostname",
+            "message": "org pack 'pack': asset 'a' path 'out/etc/hostname' is not contained in the pack's assets/ root: path 'out/etc/hostname' resolves outside root assets: /etc/hostname",
             "severity": "error"
           }
         ],
         "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "asset-path-escape-through-a-symlink"
   },
@@ -250,14 +288,14 @@
             "artifact_type": "assets",
             "category": "asset_path_escape",
             "file": "assets/a.asset.yaml",
-            "message": "asset path 'C:\\\\Windows\\\\x.txt' escapes the pack's assets/ root: path 'C:\\\\Windows\\\\x.txt' must be a relative path, got an absolute path",
+            "message": "org pack 'pack': asset 'a' path 'C:\\\\Windows\\\\x.txt' is not contained in the pack's assets/ root: path 'C:\\\\Windows\\\\x.txt' must be a relative path, got an absolute path",
             "severity": "error"
           }
         ],
         "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "asset-path-escape-windows-drive"
   },
@@ -277,8 +315,8 @@
         "errors": [],
         "ok": true
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "asset-path-inside-through-a-symlink-is-contained"
   },
@@ -301,14 +339,14 @@
             "artifact_type": "assets",
             "category": "asset_path_escape",
             "file": "assets/a.asset.yaml",
-            "message": "asset path 'loop/x.txt' escapes the pack's assets/ root: path 'loop/x.txt' could not be resolved under root assets: [Errno 40] Too many levels of symbolic links: 'assets/loop/x.txt'",
+            "message": "org pack 'pack': asset 'a' path 'loop/x.txt' is not contained in the pack's assets/ root: path 'loop/x.txt' could not be resolved under root assets: [Errno 40] Too many levels of symbolic links: 'assets/loop/x.txt'",
             "severity": "error"
           }
         ],
         "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "asset-path-symlink-loop"
   },
@@ -337,8 +375,8 @@
         ],
         "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "asset-repeated-id-only-the-first-owner-is-checked"
   },
@@ -369,14 +407,14 @@
             "artifact_type": "assets",
             "category": "asset_path_escape",
             "file": "assets/a.asset.yaml",
-            "message": "asset path '../../escape.txt' escapes the pack's assets/ root: path '../../escape.txt' must not contain '..' components",
+            "message": "org pack 'pack': asset 'same' path '../../escape.txt' is not contained in the pack's assets/ root: path '../../escape.txt' must not contain '..' components",
             "severity": "error"
           }
         ],
         "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "asset-repeated-id-the-first-owner-escapes"
   },
@@ -404,8 +442,8 @@
         "errors": [],
         "ok": true
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "c10-agent-quoted-integer",
     "register_id": "DIV-010"
@@ -426,8 +464,8 @@
         "errors": [],
         "ok": true
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "c10-agent-role-uppercase",
     "register_id": "DIV-010"
@@ -448,8 +486,8 @@
         "errors": [],
         "ok": true
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "c10-agent-scalar-role",
     "register_id": "DIV-010"
@@ -479,8 +517,8 @@
         ],
         "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "c10-tactic-schema-version-unquoted"
   },
@@ -509,8 +547,8 @@
         ],
         "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "c11-agent-routing-priority-101"
   },
@@ -548,8 +586,8 @@
         ],
         "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "c11-directive-lenient-adherence-without-allowances"
   },
@@ -587,23 +625,14 @@
         "--json",
         "<pack>"
       ],
-      "exit_code": 1,
+      "exit_code": 0,
       "raw": {
         "advisories": [],
-        "errors": [
-          {
-            "artifact_id": null,
-            "artifact_type": "drg",
-            "category": "drg_root_graph_missing",
-            "file": "<pack>",
-            "message": "DRG content exists under drg/*.graph.yaml with no pack-root *.graph.yaml. The runtime (src/charter/activation/_drg_helpers.py:load_validated_graph) reads pack-root *.graph.yaml and drg/fragment.yaml; drg/*.graph.yaml graph fragments are the unread shape \u2014 this pack's drg/*.graph.yaml content will not be read as authored.",
-            "severity": "error"
-          }
-        ],
-        "ok": false
+        "errors": [],
+        "ok": true
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "c16-shard-edge-provenance",
     "register_id": "DIV-023"
@@ -624,8 +653,8 @@
         "errors": [],
         "ok": true
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "c2-agent-nested-unknown-key",
     "register_id": "DIV-013"
@@ -646,8 +675,8 @@
         "errors": [],
         "ok": true
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "c2-charter-nested-unknown-key"
   },
@@ -661,14 +690,31 @@
         "--json",
         "<pack>"
       ],
-      "exit_code": 0,
+      "exit_code": 1,
       "raw": {
         "advisories": [],
-        "errors": [],
-        "ok": true
+        "errors": [
+          {
+            "artifact_id": null,
+            "artifact_type": "drg",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
+            "severity": "error"
+          }
+        ],
+        "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "c3-fragment-bare-local-id-declared",
     "register_id": "DIV-007"
@@ -688,18 +734,26 @@
         "advisories": [],
         "errors": [
           {
-            "artifact_id": "QA_404",
+            "artifact_id": null,
             "artifact_type": "drg",
-            "category": "drg_dangling_edge",
-            "file": "drg/fragment.yaml",
-            "message": "dangling DRG edge \u2014 source endpoint 'QA_404' (unresolved_edge_endpoint; qualify as <kind>:<id>) cannot bind to a built-in or to this pack's declared/schema-trusted identities; correct the endpoint",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
             "severity": "error"
           }
         ],
         "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "c3-fragment-edge-bare-endpoint"
   },
@@ -719,8 +773,30 @@
         "errors": [],
         "ok": true
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
+    },
+    "plant": "c3-root-shard-edge-bare-endpoint",
+    "register_id": "DIV-023"
+  },
+  {
+    "core": {
+      "command": [
+        "spec-kitty",
+        "charter",
+        "pack",
+        "validate",
+        "--json",
+        "<pack>"
+      ],
+      "exit_code": 0,
+      "raw": {
+        "advisories": [],
+        "errors": [],
+        "ok": true
+      },
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "c3-root-shard-urn-malformed",
     "register_id": "DIV-023"
@@ -757,8 +833,8 @@
         ],
         "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "c3-shard-edge-bare-endpoint",
     "register_id": "DIV-027"
@@ -795,8 +871,8 @@
         ],
         "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "c3-shard-urn-malformed",
     "register_id": "DIV-027"
@@ -811,30 +887,14 @@
         "--json",
         "<pack>"
       ],
-      "exit_code": 1,
+      "exit_code": 0,
       "raw": {
         "advisories": [],
-        "errors": [
-          {
-            "artifact_id": null,
-            "artifact_type": "drg",
-            "file": "drg/tactic.graph.yaml",
-            "message": "failed to load DRG fragment: Validation error in drg/tactic.graph.yaml: 1 validation error for DRGGraph\nnodes.0\n  Value error, URN prefix 'directive' does not match kind 'tactic' [type=value_error, input_value={'urn': 'directive:X', 'kind': 'tactic'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-            "severity": "error"
-          },
-          {
-            "artifact_id": null,
-            "artifact_type": "drg",
-            "category": "drg_root_graph_missing",
-            "file": "<pack>",
-            "message": "DRG content exists under drg/*.graph.yaml with no pack-root *.graph.yaml. The runtime (src/charter/activation/_drg_helpers.py:load_validated_graph) reads pack-root *.graph.yaml and drg/fragment.yaml; drg/*.graph.yaml graph fragments are the unread shape \u2014 this pack's drg/*.graph.yaml content will not be read as authored.",
-            "severity": "error"
-          }
-        ],
-        "ok": false
+        "errors": [],
+        "ok": true
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "c4-shard-urn-prefix-differs-from-kind",
     "register_id": "DIV-023"
@@ -857,15 +917,23 @@
             "artifact_id": null,
             "artifact_type": "drg",
             "category": "schema_invalid",
-            "file": "drg/fragment.yaml",
-            "message": "Org pack 'pack': schema validation error in drg/fragment.yaml: 1 validation error for OrgDRGFragment\nnodes.0.kind\n  Value error, unknown kind 'actions': not in the canonical org-pack kind universe (C-009 binding, FR-032 mission-type expansion): ['agent_profiles', 'assets', 'directives', 'glossary_packs', 'mission_step_contracts', 'mission_steps', 'mission_type', 'mission_types', 'paradigms', 'procedures', 'skills', 'styleguides', 'tactics', 'templates', 'toolguides'] [type=value_error, input_value='actions', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
             "severity": "error"
           }
         ],
         "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "c5-fragment-kind-actions-is-accepted",
     "register_id": "DIV-011"
@@ -880,14 +948,31 @@
         "--json",
         "<pack>"
       ],
-      "exit_code": 0,
+      "exit_code": 1,
       "raw": {
         "advisories": [],
-        "errors": [],
-        "ok": true
+        "errors": [
+          {
+            "artifact_id": null,
+            "artifact_type": "drg",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
+            "severity": "error"
+          }
+        ],
+        "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "c5-fragment-kind-mission-steps",
     "register_id": "DIV-011"
@@ -902,14 +987,31 @@
         "--json",
         "<pack>"
       ],
-      "exit_code": 0,
+      "exit_code": 1,
       "raw": {
         "advisories": [],
-        "errors": [],
-        "ok": true
+        "errors": [
+          {
+            "artifact_id": null,
+            "artifact_type": "drg",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
+            "severity": "error"
+          }
+        ],
+        "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "c5-fragment-kind-mission-type",
     "register_id": "DIV-011"
@@ -924,14 +1026,31 @@
         "--json",
         "<pack>"
       ],
-      "exit_code": 0,
+      "exit_code": 1,
       "raw": {
         "advisories": [],
-        "errors": [],
-        "ok": true
+        "errors": [
+          {
+            "artifact_id": null,
+            "artifact_type": "drg",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
+            "severity": "error"
+          }
+        ],
+        "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "c5-fragment-node-id-unsafe",
     "register_id": "DIV-020"
@@ -946,17 +1065,73 @@
         "--json",
         "<pack>"
       ],
-      "exit_code": 0,
+      "exit_code": 1,
       "raw": {
         "advisories": [],
-        "errors": [],
-        "ok": true
+        "errors": [
+          {
+            "artifact_id": null,
+            "artifact_type": "drg",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
+            "severity": "error"
+          }
+        ],
+        "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "c6-fragment-header-pack-name",
     "register_id": "DIV-008"
+  },
+  {
+    "core": {
+      "command": [
+        "spec-kitty",
+        "charter",
+        "pack",
+        "validate",
+        "--json",
+        "<pack>"
+      ],
+      "exit_code": 1,
+      "raw": {
+        "advisories": [],
+        "errors": [
+          {
+            "artifact_id": null,
+            "artifact_type": "drg",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
+            "severity": "error"
+          }
+        ],
+        "ok": false
+      },
+      "sha": null,
+      "version": "4.0.0rc9"
+    },
+    "plant": "c7-fragment-relation-extends",
+    "register_id": "DIV-015"
   },
   {
     "core": {
@@ -974,11 +1149,11 @@
         "errors": [],
         "ok": true
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
-    "plant": "c7-fragment-relation-extends",
-    "register_id": "DIV-015"
+    "plant": "c7-root-shard-relation-extends",
+    "register_id": "DIV-023"
   },
   {
     "core": {
@@ -1012,8 +1187,8 @@
         ],
         "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "c7-shard-relation-extends",
     "register_id": "DIV-027"
@@ -1050,8 +1225,8 @@
         ],
         "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "c8-shard-without-generated-by-is-accepted",
     "register_id": "DIV-027"
@@ -1066,14 +1241,31 @@
         "--json",
         "<pack>"
       ],
-      "exit_code": 0,
+      "exit_code": 1,
       "raw": {
         "advisories": [],
-        "errors": [],
-        "ok": true
+        "errors": [
+          {
+            "artifact_id": null,
+            "artifact_type": "drg",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
+            "severity": "error"
+          }
+        ],
+        "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "c9-pack-version-missing",
     "register_id": "DIV-004"
@@ -1094,8 +1286,8 @@
         "errors": [],
         "ok": true
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "charter-cli-timeout-not-a-number"
   },
@@ -1115,8 +1307,8 @@
         "errors": [],
         "ok": true
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "charter-invalid"
   },
@@ -1136,10 +1328,10 @@
         "errors": [],
         "ok": true
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
-    "plant": "charter-valid"
+    "plant": "charter-template-set"
   },
   {
     "core": {
@@ -1157,8 +1349,46 @@
         "errors": [],
         "ok": true
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
+    },
+    "plant": "charter-valid"
+  },
+  {
+    "core": {
+      "command": [
+        "spec-kitty",
+        "charter",
+        "pack",
+        "validate",
+        "--json",
+        "<pack>"
+      ],
+      "exit_code": 1,
+      "raw": {
+        "advisories": [],
+        "errors": [
+          {
+            "artifact_id": null,
+            "artifact_type": "drg",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
+            "severity": "error"
+          }
+        ],
+        "ok": false
+      },
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "control-a-clean-org-pack"
   },
@@ -1172,25 +1402,34 @@
         "--json",
         "<pack>"
       ],
-      "exit_code": 0,
+      "exit_code": 1,
       "raw": {
-        "advisories": [
+        "advisories": [],
+        "errors": [
+          {
+            "artifact_id": null,
+            "artifact_type": "drg",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 2 validation errors for PackDescriptor\npack_level\n  Field required [type=missing, input_value={'schema_version': '2.0',...: '1.0.0', 'name': 'qa'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
           {
             "artifact_id": null,
             "artifact_type": "pack",
-            "category": "PACK_LEVEL_MISSING",
+            "category": "schema_invalid",
             "file": "pack.yaml",
-            "message": "PACK_LEVEL_MISSING: pack.yaml has no 'pack_level'; add 'pack_level: built-in|org|project' (required once the deprecation window closes)",
-            "severity": "advisory"
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
+            "severity": "error"
           }
         ],
-        "errors": [],
-        "ok": true
+        "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
-    "plant": "control-no-generated-by-and-no-pack-level"
+    "plant": "control-no-generated-by-and-no-pack-level",
+    "register_id": "DIV-024"
   },
   {
     "core": {
@@ -1225,8 +1464,8 @@
         ],
         "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "control-retired-pack-key-is-a-warning"
   },
@@ -1249,7 +1488,7 @@
             "artifact_type": "drg",
             "category": "schema_invalid",
             "file": "pack.yaml",
-            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nmystery\n  Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 2 validation errors for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden\nmystery\n  Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
             "severity": "error"
           },
           {
@@ -1263,8 +1502,8 @@
         ],
         "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "control-unknown-pack-key-is-a-warning"
   },
@@ -1293,8 +1532,8 @@
         ],
         "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "duplicate-artifact-id"
   },
@@ -1314,17 +1553,490 @@
         "errors": [
           {
             "artifact_id": null,
+            "artifact_type": "drg",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
             "artifact_type": "pack",
             "category": "schema_invalid",
             "file": "pack.yaml",
-            "message": "pack.yaml schema validation failed: Input should be a valid string",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
             "severity": "error"
           }
         ],
         "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
+    },
+    "plant": "duplicate-step-id"
+  },
+  {
+    "core": {
+      "command": [
+        "spec-kitty",
+        "charter",
+        "pack",
+        "validate",
+        "--json",
+        "<pack>"
+      ],
+      "exit_code": 1,
+      "raw": {
+        "advisories": [],
+        "errors": [
+          {
+            "artifact_id": null,
+            "artifact_type": "drg",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
+            "severity": "error"
+          }
+        ],
+        "ok": false
+      },
+      "sha": null,
+      "version": "4.0.0rc9"
+    },
+    "plant": "glossary-context-id-not-kebab"
+  },
+  {
+    "core": {
+      "command": [
+        "spec-kitty",
+        "charter",
+        "pack",
+        "validate",
+        "--json",
+        "<pack>"
+      ],
+      "exit_code": 1,
+      "raw": {
+        "advisories": [],
+        "errors": [
+          {
+            "artifact_id": null,
+            "artifact_type": "drg",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
+            "severity": "error"
+          }
+        ],
+        "ok": false
+      },
+      "sha": null,
+      "version": "4.0.0rc9"
+    },
+    "plant": "glossary-context-id-not-the-stem"
+  },
+  {
+    "core": {
+      "command": [
+        "spec-kitty",
+        "charter",
+        "pack",
+        "validate",
+        "--json",
+        "<pack>"
+      ],
+      "exit_code": 1,
+      "raw": {
+        "advisories": [],
+        "errors": [
+          {
+            "artifact_id": null,
+            "artifact_type": "drg",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
+            "severity": "error"
+          }
+        ],
+        "ok": false
+      },
+      "sha": null,
+      "version": "4.0.0rc9"
+    },
+    "plant": "glossary-context-valid"
+  },
+  {
+    "core": {
+      "command": [
+        "spec-kitty",
+        "charter",
+        "pack",
+        "validate",
+        "--json",
+        "<pack>"
+      ],
+      "exit_code": 1,
+      "raw": {
+        "advisories": [],
+        "errors": [
+          {
+            "artifact_id": null,
+            "artifact_type": "drg",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
+            "severity": "error"
+          }
+        ],
+        "ok": false
+      },
+      "sha": null,
+      "version": "4.0.0rc9"
+    },
+    "plant": "glossary-pack-old-shape"
+  },
+  {
+    "core": {
+      "command": [
+        "spec-kitty",
+        "charter",
+        "pack",
+        "validate",
+        "--json",
+        "<pack>"
+      ],
+      "exit_code": 1,
+      "raw": {
+        "advisories": [],
+        "errors": [
+          {
+            "artifact_id": null,
+            "artifact_type": "drg",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
+            "severity": "error"
+          }
+        ],
+        "ok": false
+      },
+      "sha": null,
+      "version": "4.0.0rc9"
+    },
+    "plant": "glossary-see-also-not-a-urn"
+  },
+  {
+    "core": {
+      "command": [
+        "spec-kitty",
+        "charter",
+        "pack",
+        "validate",
+        "--json",
+        "<pack>"
+      ],
+      "exit_code": 1,
+      "raw": {
+        "advisories": [],
+        "errors": [
+          {
+            "artifact_id": null,
+            "artifact_type": "drg",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
+            "severity": "error"
+          }
+        ],
+        "ok": false
+      },
+      "sha": null,
+      "version": "4.0.0rc9"
+    },
+    "plant": "glossary-term-as-a-non-vocabulary-target"
+  },
+  {
+    "core": {
+      "command": [
+        "spec-kitty",
+        "charter",
+        "pack",
+        "validate",
+        "--json",
+        "<pack>"
+      ],
+      "exit_code": 1,
+      "raw": {
+        "advisories": [],
+        "errors": [
+          {
+            "artifact_id": null,
+            "artifact_type": "drg",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
+            "severity": "error"
+          }
+        ],
+        "ok": false
+      },
+      "sha": null,
+      "version": "4.0.0rc9"
+    },
+    "plant": "glossary-term-as-an-edge-source"
+  },
+  {
+    "core": {
+      "command": [
+        "spec-kitty",
+        "charter",
+        "pack",
+        "validate",
+        "--json",
+        "<pack>"
+      ],
+      "exit_code": 1,
+      "raw": {
+        "advisories": [],
+        "errors": [
+          {
+            "artifact_id": null,
+            "artifact_type": "drg",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
+            "severity": "error"
+          }
+        ],
+        "ok": false
+      },
+      "sha": null,
+      "version": "4.0.0rc9"
+    },
+    "plant": "glossary-term-id-digit-first"
+  },
+  {
+    "core": {
+      "command": [
+        "spec-kitty",
+        "charter",
+        "pack",
+        "validate",
+        "--json",
+        "<pack>"
+      ],
+      "exit_code": 1,
+      "raw": {
+        "advisories": [],
+        "errors": [
+          {
+            "artifact_id": null,
+            "artifact_type": "drg",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
+            "severity": "error"
+          }
+        ],
+        "ok": false
+      },
+      "sha": null,
+      "version": "4.0.0rc9"
+    },
+    "plant": "glossary-term-id-double-hyphen"
+  },
+  {
+    "core": {
+      "command": [
+        "spec-kitty",
+        "charter",
+        "pack",
+        "validate",
+        "--json",
+        "<pack>"
+      ],
+      "exit_code": 1,
+      "raw": {
+        "advisories": [],
+        "errors": [
+          {
+            "artifact_id": null,
+            "artifact_type": "drg",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
+            "severity": "error"
+          }
+        ],
+        "ok": false
+      },
+      "sha": null,
+      "version": "4.0.0rc9"
+    },
+    "plant": "glossary-term-id-duplicate"
+  },
+  {
+    "core": {
+      "command": [
+        "spec-kitty",
+        "charter",
+        "pack",
+        "validate",
+        "--json",
+        "<pack>"
+      ],
+      "exit_code": 1,
+      "raw": {
+        "advisories": [
+          {
+            "artifact_id": "DIRECTIVE_001",
+            "artifact_type": "directives",
+            "category": "same_id_collision",
+            "file": "directives/001-a.directive.yaml",
+            "message": "artifact id 'DIRECTIVE_001' will field-merge into the built-in directive \u2014 declare 'enhances: DIRECTIVE_001' to suppress this advisory, or 'overrides: DIRECTIVE_001' to declare a full replacement",
+            "severity": "advisory"
+          }
+        ],
+        "errors": [
+          {
+            "artifact_id": "DIRECTIVE_001",
+            "artifact_type": "directives",
+            "category": "duplicate_id",
+            "file": "directives/002-b.directive.yaml",
+            "message": "duplicate id 'DIRECTIVE_001' (also defined in 001-a.directive.yaml)",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "drg",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
+            "severity": "error"
+          }
+        ],
+        "ok": false
+      },
+      "sha": null,
+      "version": "4.0.0rc9"
+    },
+    "plant": "pack-entry-linked-file"
+  },
+  {
+    "core": {
+      "command": [
+        "spec-kitty",
+        "charter",
+        "pack",
+        "validate",
+        "--json",
+        "<pack>"
+      ],
+      "exit_code": 1,
+      "raw": {
+        "advisories": [],
+        "errors": [
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "parse_error",
+            "file": "pack.yaml",
+            "message": "unreadable pack.yaml: sequence entries are not allowed here\n  in \"<unicode string>\", line 4, column 7:\n    name: -\n          ^ (line: 4)",
+            "severity": "error"
+          }
+        ],
+        "ok": false
+      },
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "pack-yaml-tilde-is-null"
   },
@@ -1338,26 +2050,56 @@
         "--json",
         "<pack>"
       ],
-      "exit_code": 0,
+      "exit_code": 1,
       "raw": {
-        "advisories": [
+        "advisories": [],
+        "errors": [
           {
-            "artifact_id": "glossary:term",
+            "artifact_id": null,
             "artifact_type": "drg",
-            "category": "drg_external_endpoint",
-            "file": "drg/fragment.yaml",
-            "message": "external DRG endpoint \u2014 source endpoint 'glossary:term' is neither built-in nor declared in this pack; it may live in a sibling org pack. Configure both packs and run `spec-kitty doctor charter-packs` to check the assembled closure",
-            "severity": "advisory"
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
+            "severity": "error"
           }
         ],
-        "errors": [],
-        "ok": true
+        "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "r15-glossary-urn-as-an-edge-endpoint",
     "register_id": "DIV-012"
+  },
+  {
+    "core": {
+      "command": [
+        "spec-kitty",
+        "charter",
+        "pack",
+        "validate",
+        "--json",
+        "<pack>"
+      ],
+      "exit_code": 0,
+      "raw": {
+        "advisories": [],
+        "errors": [],
+        "ok": true
+      },
+      "sha": null,
+      "version": "4.0.0rc9"
+    },
+    "plant": "r15-glossary-urn-in-a-root-shard",
+    "register_id": "DIV-023"
   },
   {
     "core": {
@@ -1384,11 +2126,444 @@
         ],
         "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "r15-glossary-urn-in-a-shard",
     "register_id": "DIV-027"
+  },
+  {
+    "core": {
+      "command": [
+        "spec-kitty",
+        "charter",
+        "pack",
+        "validate",
+        "--json",
+        "<pack>"
+      ],
+      "exit_code": 1,
+      "raw": {
+        "advisories": [],
+        "errors": [
+          {
+            "artifact_id": "p",
+            "artifact_type": "procedures",
+            "category": "schema_invalid",
+            "file": "procedures/p.procedure.yaml",
+            "message": "schema validation failed: Field required",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "drg",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
+            "severity": "error"
+          }
+        ],
+        "ok": false
+      },
+      "sha": null,
+      "version": "4.0.0rc9"
+    },
+    "plant": "r30-edge-procedure-requires-action"
+  },
+  {
+    "core": {
+      "command": [
+        "spec-kitty",
+        "charter",
+        "pack",
+        "validate",
+        "--json",
+        "<pack>"
+      ],
+      "exit_code": 1,
+      "raw": {
+        "advisories": [],
+        "errors": [
+          {
+            "artifact_id": null,
+            "artifact_type": "drg",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
+            "severity": "error"
+          }
+        ],
+        "ok": false
+      },
+      "sha": null,
+      "version": "4.0.0rc9"
+    },
+    "plant": "r31-edge-overrides-across-kinds"
+  },
+  {
+    "core": {
+      "command": [
+        "spec-kitty",
+        "charter",
+        "pack",
+        "validate",
+        "--json",
+        "<pack>"
+      ],
+      "exit_code": 1,
+      "raw": {
+        "advisories": [],
+        "errors": [
+          {
+            "artifact_id": null,
+            "artifact_type": "drg",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
+            "severity": "error"
+          }
+        ],
+        "ok": false
+      },
+      "sha": null,
+      "version": "4.0.0rc9"
+    },
+    "plant": "r32-mission-step-unlinked"
+  },
+  {
+    "core": {
+      "command": [
+        "spec-kitty",
+        "charter",
+        "pack",
+        "validate",
+        "--json",
+        "<pack>"
+      ],
+      "exit_code": 1,
+      "raw": {
+        "advisories": [],
+        "errors": [
+          {
+            "artifact_id": null,
+            "artifact_type": "drg",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
+            "severity": "error"
+          }
+        ],
+        "ok": false
+      },
+      "sha": null,
+      "version": "4.0.0rc9"
+    },
+    "plant": "r33-authored-action-sequence"
+  },
+  {
+    "core": {
+      "command": [
+        "spec-kitty",
+        "charter",
+        "pack",
+        "validate",
+        "--json",
+        "<pack>"
+      ],
+      "exit_code": 1,
+      "raw": {
+        "advisories": [],
+        "errors": [
+          {
+            "artifact_id": null,
+            "artifact_type": "drg",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
+            "severity": "error"
+          }
+        ],
+        "ok": false
+      },
+      "sha": null,
+      "version": "4.0.0rc9"
+    },
+    "plant": "r34-authored-template-set"
+  },
+  {
+    "core": {
+      "command": [
+        "spec-kitty",
+        "charter",
+        "pack",
+        "validate",
+        "--json",
+        "<pack>"
+      ],
+      "exit_code": 1,
+      "raw": {
+        "advisories": [],
+        "errors": [
+          {
+            "artifact_id": null,
+            "artifact_type": "drg",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
+            "severity": "error"
+          }
+        ],
+        "ok": false
+      },
+      "sha": null,
+      "version": "4.0.0rc9"
+    },
+    "plant": "r35-substep-delegation-unresolved"
+  },
+  {
+    "core": {
+      "command": [
+        "spec-kitty",
+        "charter",
+        "pack",
+        "validate",
+        "--json",
+        "<pack>"
+      ],
+      "exit_code": 1,
+      "raw": {
+        "advisories": [],
+        "errors": [
+          {
+            "artifact_id": null,
+            "artifact_type": "drg",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
+            "severity": "error"
+          }
+        ],
+        "ok": false
+      },
+      "sha": null,
+      "version": "4.0.0rc9"
+    },
+    "plant": "r36-substep-delegation-unscoped"
+  },
+  {
+    "core": {
+      "command": [
+        "spec-kitty",
+        "charter",
+        "pack",
+        "validate",
+        "--json",
+        "<pack>"
+      ],
+      "exit_code": 1,
+      "raw": {
+        "advisories": [],
+        "errors": [
+          {
+            "artifact_id": null,
+            "artifact_type": "drg",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
+            "severity": "error"
+          }
+        ],
+        "ok": false
+      },
+      "sha": null,
+      "version": "4.0.0rc9"
+    },
+    "plant": "requirement-kinds-duplicate-prefix"
+  },
+  {
+    "core": {
+      "command": [
+        "spec-kitty",
+        "charter",
+        "pack",
+        "validate",
+        "--json",
+        "<pack>"
+      ],
+      "exit_code": 1,
+      "raw": {
+        "advisories": [],
+        "errors": [
+          {
+            "artifact_id": null,
+            "artifact_type": "drg",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
+            "severity": "error"
+          }
+        ],
+        "ok": false
+      },
+      "sha": null,
+      "version": "4.0.0rc9"
+    },
+    "plant": "requirement-kinds-empty-list"
+  },
+  {
+    "core": {
+      "command": [
+        "spec-kitty",
+        "charter",
+        "pack",
+        "validate",
+        "--json",
+        "<pack>"
+      ],
+      "exit_code": 1,
+      "raw": {
+        "advisories": [],
+        "errors": [
+          {
+            "artifact_id": null,
+            "artifact_type": "drg",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
+            "severity": "error"
+          }
+        ],
+        "ok": false
+      },
+      "sha": null,
+      "version": "4.0.0rc9"
+    },
+    "plant": "requirement-kinds-prefix-lower-case"
+  },
+  {
+    "core": null,
+    "plant": "requirement-kinds-term-unqualified-across-packs",
+    "proven_by": [
+      "packs:RequirementKindPlantsTest#aBareTermOnlyAnotherPackHoldsIsRefusedUnqualified"
+    ]
+  },
+  {
+    "core": {
+      "command": [
+        "spec-kitty",
+        "charter",
+        "pack",
+        "validate",
+        "--json",
+        "<pack>"
+      ],
+      "exit_code": 1,
+      "raw": {
+        "advisories": [],
+        "errors": [
+          {
+            "artifact_id": null,
+            "artifact_type": "drg",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "Org pack pack.yaml: invalid pack descriptor: 1 validation error for PackDescriptor\nschema_version\n  Extra inputs are not permitted [type=extra_forbidden, input_value='2.0', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+            "severity": "error"
+          },
+          {
+            "artifact_id": null,
+            "artifact_type": "pack",
+            "category": "schema_invalid",
+            "file": "pack.yaml",
+            "message": "pack.yaml schema validation failed: Extra inputs are not permitted",
+            "severity": "error"
+          }
+        ],
+        "ok": false
+      },
+      "sha": null,
+      "version": "4.0.0rc9"
+    },
+    "plant": "requirement-kinds-term-unresolved"
   },
   {
     "core": {
@@ -1415,8 +2590,8 @@
         ],
         "ok": false
       },
-      "sha": "9554e7b26afe7a61519f7744d0147346ab36f197",
-      "version": "4.0.0rc8"
+      "sha": null,
+      "version": "4.0.0rc9"
     },
     "plant": "requires-core-invalid"
   }
