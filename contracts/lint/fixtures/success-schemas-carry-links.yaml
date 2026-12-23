@@ -149,7 +149,7 @@ paths:
                             path: service/charter-domain/src/main/java/ai/speckitty/charter/domain/CharterPack.java
                             symbol: CharterPack.diagnostics
                           x-provisional:
-                            open_decision: which load findings become refusals is not decided yet
+                            open_decision: whether file_not_held becomes a refusal
                           items:
                             title: Diagnostic
                             description: One load finding.
