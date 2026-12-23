@@ -216,8 +216,9 @@ pack's, and whose version history cannot be read, is refused with the existing `
 answers `unchanged`. Matching content does not establish a successful registration when the history that says what was
 registered cannot be read. The service reads the history before it judges the re-send `unchanged`, a dry run included.
 Nothing is written: the stored pack and the unreadable history are kept as they are, and the history is not treated as
-absent. This corrects the heal of the unchanged re-send, which the interim release `0.1.0-rc.8` shipped: on an
-unreadable history it skipped the heal and still answered `unchanged`.
+absent. This corrects the heal of the unchanged re-send that the interim release shipped (service `0.1.0-rc.8`, contract
+`0.2.0-rc.8`): on an unreadable history it skipped the heal, and the registration ended as an `unchanged` success
+whose status read then answered `500 pack_unreadable`. The registration now ends `refused` with that problem.
 
 ## Alternatives considered
 
