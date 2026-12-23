@@ -72,6 +72,18 @@
       "verdict": "not-applicable",
       "wp": "WP06"
     },
+    "#126": {
+      "evidence_ref": "lane-f ea2faf6be: existing reference moved or re-cited in WP06's records; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Contract 0.x minor: move the action context under /offering, add the API root and _links (",
+      "verdict": "not-applicable",
+      "wp": "WP06"
+    },
     "#154": {
       "evidence_ref": "lane-e 09b158615: existing reference moved or reflowed by WP05; no work owed",
       "fr": null,
