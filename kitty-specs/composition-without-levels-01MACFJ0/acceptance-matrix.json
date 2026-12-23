@@ -167,11 +167,11 @@
     {
       "criterion_id": "FR-017",
       "description": "Verify FR-017 is satisfied",
-      "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "proof_type": "inspection",
+      "evidence": "Until #357/#358 only in history and retired DIV-219; glossary Overrides edge rewritten",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T02:22:10.234135+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
