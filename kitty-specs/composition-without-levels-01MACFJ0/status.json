@@ -198,7 +198,7 @@
     },
     "WP06": {
       "actor": "claude",
-      "agent": "claude::java-jenny",
+      "agent": "claude::reviewer-renata",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 2,
@@ -214,7 +214,8 @@
         "FR fixes round 2 committed",
         "Round 2 re-review APPROVE (23 Dec)",
         "Reopened to declare two other-Mission supersession notes (7ef2cbddb) in owned_files; consolidate refused OTHER_MISSION_CHANGE_UNAUTHORIZED",
-        "owned_files declare the two supersession notes (78b0f1cf1)"
+        "owned_files declare the two supersession notes (78b0f1cf1)",
+        "Supersession notes in DM-01M6ZCXAJ9 and storage-profile-guarantees G4: append-only, accurate after lanes e/h merge; APPROVE"
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
