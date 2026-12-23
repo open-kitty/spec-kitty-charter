@@ -180,10 +180,10 @@
       "criterion_id": "FR-018",
       "description": "Verify FR-018 is satisfied",
       "proof_type": "inspection",
-      "evidence": "Acceptance verification 23 Dec on 1cef8617b; see s2 acceptance notes",
-      "pass_fail": "fail",
+      "evidence": "Charter fragment Breaking DC-2/DC-5 (lane-d e3769701e, e37511bac); packs CHANGELOG Breaking unrelated replacement, DC-5, DC-2 and schema settlement clause (lane-a 5251530ea); reviewed APPROVE",
+      "pass_fail": "pass",
       "verified_by": "claude::reviewer-renata",
-      "verified_at": "2026-12-23T02:25:11.922614+00:00",
+      "verified_at": "2026-12-23T03:52:19.679051+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
