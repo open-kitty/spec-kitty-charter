@@ -26,8 +26,9 @@ resolver once and shares it across dumps and threads. Once it is built, a snakey
 table of patterns (a `java.util.regex.Pattern` is safe to share), and nothing adds to the table after it is built.
 
 **The same output.** `YamlDumpSchemaResolutionTest` pins what each schema resolves a plain scalar as, and the exact
-text of a dump that quotes every YAML 1.1 form. It was written and passed before the change, and it also runs the
-dump on eight threads at once. The storage round-trip tests pass unchanged.
+text of a dump that quotes every YAML 1.1 form. It was written and passed before the change. It also checks that the
+loading schema never reads the dump's YAML 1.1 forms once the dump resolver is built. The storage round-trip tests
+pass unchanged.
 
 **Observed, not a budget.** One machine, one 400-entry document (about 4,000 scalars), the mean of 50 dumps after
 warm-up: 85.8 ms and 249 MiB allocated per dump before, 6.0 ms and 4.1 MiB after.
