@@ -563,14 +563,14 @@ public final class PackRegistrationService {
     private record VersionRule(Optional<RegistrationOutcome> unchanged, boolean restore, Optional<Replaced> replaced) {}
 
     /**
-     * The version history is read first: a history that cannot be read refuses the registration {@code pack_unreadable},
-     * and the stored content sent again is no exception, since matching content does not establish that the pack is
-     * registered when its history cannot be read; nothing is written. With the history read, the same revision is a
-     * no-op, whatever the precondition says. The stored version with the content the history
-     * recorded for it is a restore (ADR-0093). The stored version with any other revision is a conflict, and so is a
-     * version the name was registered at before with another revision, stored or not (IC-16, ADR-0065 D9): a label never
-     * names two contents, and that is judged before the preconditions. That a replacement moves the version forward
-     * (ADR-0081 D2) is judged after them ({@link #requireNewer}).
+     * The version history is read first: a history that cannot be read refuses the registration
+     * {@code pack_unreadable}, and the stored content sent again is no exception, since matching content does not
+     * establish that the pack is registered when its history cannot be read; nothing is written. With the history read, the same
+     * revision is a no-op, whatever the precondition says. The stored version with the content the history recorded for
+     * it is a restore (ADR-0093). The stored version with any other revision is a conflict, and so is a version the
+     * name was registered at before with another revision, stored or not (IC-16, ADR-0065 D9): a label never names two
+     * contents, and that is judged before the preconditions. That a replacement moves the version forward (ADR-0081 D2)
+     * is judged after them ({@link #requireNewer}).
      */
     private VersionRule applyVersionRule(Upload upload, Optional<Stored> stored) {
         List<PackVersionHistory.Entry> history = store.versionHistory(upload.packId());

@@ -386,8 +386,8 @@ class PackRegistrationServiceTest {
         assertThat(refusalOf(() -> rig.register("pack-x", rig.stage(pack), Preconditions.none())))
                 .as("matching content does not establish the registration when the history cannot be read")
                 .isEqualTo(RefusalCode.PACK_UNREADABLE);
-        assertThat(refusalOf(() -> rig.service.register(
-                        "pack-x", rig.stage(pack), Preconditions.none(), () -> {}, Mode.DRY_RUN)))
+        assertThat(refusalOf(() ->
+                        rig.service.register("pack-x", rig.stage(pack), Preconditions.none(), () -> {}, Mode.DRY_RUN)))
                 .as("a dry run answers what the registration would")
                 .isEqualTo(RefusalCode.PACK_UNREADABLE);
         assertThat(history)
