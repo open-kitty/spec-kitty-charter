@@ -276,6 +276,18 @@
       "verdict": "not-applicable",
       "wp": null
     },
+    "#447": {
+      "evidence_ref": "lane-f ea2faf6be: existing reference moved or re-cited in WP06's records; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "An overrides edge from a non-activatable kind onto a required artifact: the IC-13 write an",
+      "verdict": "not-applicable",
+      "wp": "WP06"
+    },
     "#554": {
       "evidence_ref": "lane-h 54a57c80d: historical reference in retained test or comment text",
       "fr": null,
