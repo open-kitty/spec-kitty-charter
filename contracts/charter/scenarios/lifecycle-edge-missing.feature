@@ -332,6 +332,7 @@ Feature: A write that would put in force lifecycle guards for an edge the winnin
     And the problem code is "lifecycle_edge_missing"
     And the field at "/detail" contains "step_enhancement:finish"
     And the field at "/detail" contains "no work_package_lifecycle"
+    And the field at "/detail" contains "but the version of mission type flow"
     And the field at "/detail" contains "edge-proj 2.1.0"
     And the field at "/packs/0/packId" is "edge-gate"
     And the field at "/packs/1/packId" is "edge-proj"

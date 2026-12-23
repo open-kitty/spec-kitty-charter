@@ -371,14 +371,7 @@ class UpgradeToSchemaTwoTest {
                   - id: work
                     title: Work
                 """);
-        write(packs.resolve("hub/mission_type.graph.yaml"), """
-                schema_version: '1.0'
-                generated_at: STATIC
-                nodes:
-                - {urn: 'action:flow/work', kind: action, label: work}
-                edges:
-                - {source: 'mission_type:flow', target: 'action:flow/work', relation: requires}
-                """);
+        linkFlowStep();
 
         CharterRefusal refused =
                 catchThrowableOfType(CharterRefusal.class, () -> register("base", release("base", BASE, "1.1.0", "")));
@@ -404,6 +397,10 @@ class UpgradeToSchemaTwoTest {
                 description: A flow on a lifecycle of docs
                 work_package_lifecycle:
                   lifecycle: docs::lifecycle:review
+                  add_guards:
+                    - transition: {from: planned, to: done}
+                      guard:
+                        - ref: docs::guard:ready
                 steps:
                   - id: work
                     title: Work
@@ -412,14 +409,7 @@ class UpgradeToSchemaTwoTest {
                         guard:
                           - ref: docs::guard:ready
                 """);
-        write(packs.resolve("hub/mission_type.graph.yaml"), """
-                schema_version: '1.0'
-                generated_at: STATIC
-                nodes:
-                - {urn: 'action:flow/work', kind: action, label: work}
-                edges:
-                - {source: 'mission_type:flow', target: 'action:flow/work', relation: requires}
-                """);
+        linkFlowStep();
         write(packs.resolve("hub/missions/flow/enhancements/gate.step-enhancement.yaml"), """
                 schema_version: '1.0'
                 id: gate
@@ -427,6 +417,20 @@ class UpgradeToSchemaTwoTest {
                 - transition:
                     from: planned
                     to: done
+                  guard:
+                  - ref: docs::guard:ready
+                """);
+        write(packs.resolve("hub/lifecycles/own.lifecycle.yaml"), """
+                schema_version: '1.0'
+                id: own
+                title: Own
+                initial: planned
+                states:
+                - {id: planned, title: Planned}
+                - {id: done, title: Done, terminal: true}
+                transitions:
+                - from: planned
+                  to: done
                   guard:
                   - ref: docs::guard:ready
                 """);
@@ -442,6 +446,40 @@ class UpgradeToSchemaTwoTest {
 
         assertThat(base.outcome()).isEqualTo(Outcome.REPLACED);
         assertThat(base.notices().packsAwaitingUpgrade()).containsExactly("docs");
+    }
+
+    /**
+     * The control of the excuse above: the mission type left out for its lifecycle in {@code docs} still has its step
+     * guard of the readable {@code base} judged, and {@code base} holds no such guard.
+     */
+    @Test
+    void aGuardOfAReadablePackIsStillJudgedWhenTheTypesLifecycleIsInAnAbsentPack() throws IOException {
+        stored("base", "schema_version: \"1.0\"\npack_id: " + BASE + "\npack_version: 1.0.0\nname: base\n");
+        stored("docs", "pack_id: " + DOCS + "\npack_version: 1.0.0\nname: docs\n");
+        hub(DOCS, "docs::directive:X_ONE");
+        write(packs.resolve("hub/missions/flow/flow.mission-type.yaml"), """
+                schema_version: "1.0"
+                id: flow
+                title: Flow
+                description: A flow on a lifecycle of docs
+                work_package_lifecycle:
+                  lifecycle: docs::lifecycle:review
+                steps:
+                  - id: work
+                    title: Work
+                    transitions:
+                      - to: end
+                        guard:
+                          - ref: base::guard:absent-one
+                """);
+        linkFlowStep();
+
+        CharterRefusal refused =
+                catchThrowableOfType(CharterRefusal.class, () -> register("base", release("base", BASE, "1.1.0", "")));
+
+        assertThat(refused).as("base 1.1.0 holds no guard absent-one").isNotNull();
+        assertThat(refused.code()).isEqualTo(RefusalCode.PACK_REFERENCE_ARTIFACT_MISSING);
+        assertThat(refused.getMessage()).contains("base::guard:absent-one");
     }
 
     /**
@@ -844,6 +882,18 @@ class UpgradeToSchemaTwoTest {
                 packs.resolve("hub/refs.graph.yaml"),
                 "schema_version: '1.0'\ngenerated_at: STATIC\nnodes: []\nedges:\n- source: directive:D_ONE\n  target: "
                         + reference + "\n  relation: requires\n");
+    }
+
+    /** Links {@code hub}'s mission type {@code flow} to its step {@code work}. */
+    private void linkFlowStep() throws IOException {
+        write(packs.resolve("hub/mission_type.graph.yaml"), """
+                schema_version: '1.0'
+                generated_at: STATIC
+                nodes:
+                - {urn: 'action:flow/work', kind: action, label: work}
+                edges:
+                - {source: 'mission_type:flow', target: 'action:flow/work', relation: requires}
+                """);
     }
 
     /**
