@@ -108,6 +108,18 @@
       "verdict": "not-applicable",
       "wp": null
     },
+    "#32": {
+      "evidence_ref": "lane-f ea2faf6be: existing reference moved or re-cited in WP06's records; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "P1: Put the activated org authoring/QA doctrine in force (targeted charter synthesize + ac",
+      "verdict": "not-applicable",
+      "wp": "WP06"
+    },
     "#357": {
       "evidence_ref": "Closed; cited for the stale 'Until #357' texts FR-017 retires",
       "fr": null,
