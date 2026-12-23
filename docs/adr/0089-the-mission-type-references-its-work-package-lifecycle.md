@@ -110,7 +110,8 @@ left to the schema and contract work.
     served. An added guard that addresses no edge of the lifecycle, and an enhancement in force that adds lifecycle
     guards to a type naming no lifecycle, are refused alike, never dropped. Under a layer merge, an enhancement written
     for one version of a type meets the winning version: when the winner's lifecycle lacks the edge, the read refuses
-    until the packs agree. A write that would put such an enhancement in force is refused (Amendment 2026-12-23).
+    until the packs agree. Whether composition should judge an enhancement against the winning version is open.
+    *(Answered by Amendment 2026-12-23.)*
   - The effective mission reads carry a tag of their own (#821), over the activation's revision and the closure
     fingerprint. The pack-scoped reads keep the pack revision, a concurrency token, and take no `If-None-Match`, as
     #487 says: their body carries content of the packs the pack depends on, which the revision does not cover.
@@ -125,7 +126,8 @@ left to the schema and contract work.
 ### Amendment 2026-12-23: an enhancement is judged against the winning version, at write
 
 The Architect ruled on 23 December 2026, relayed by the Custodian Lab dispatcher: "Refuse as write". It answers the
-question the layer-merge note under decision 11 left open. No first-hand source record is linked yet.
+question the layer-merge note left open, in Amendment 2026-12-22's Decision 11 bullet. The ruling is recorded on
+[PR #868](https://github.com/open-kitty/spec-kitty-charter/pull/868).
 
 - Composition judges each held enhancement against the version of the type its target pack holds. The version in
   force can be another, when another pack replaces the type.
