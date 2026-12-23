@@ -58,10 +58,9 @@ class ProblemsTest {
 
     @BeforeEach
     void readAnExamplePack() {
-        Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, temp);
+        Path builtIn = ExamplePacks.copyOf(ExamplePacks.BASELINE, temp);
         PackSetVerdict verdict = new PackSetCheck(new FileSystemPackInspector())
-                .check(List.of(
-                        new PackSetEntry(new PackRoot(ExamplePacks.BUILT_IN, Optional.empty(), builtIn.toString()))));
+                .check(List.of(new PackSetEntry(new PackRoot(ExamplePacks.BASELINE, builtIn.toString()))));
         real = verdict.packs().getFirst();
     }
 
@@ -72,8 +71,8 @@ class ProblemsTest {
                 "test", TEST, Evaluation.FAIL, new ReasonCode(code, Severity.VIOLATION), Location.in(file), detail);
     }
 
-    private PackResult with(List<Reason> findings, PackReadout.Facts facts, List<Reason> roundTrip, List<Reason> set) {
-        return new PackResult(real.entry(), new PackVerdict(List.of(), findings), real.level(), facts, roundTrip, set);
+    private PackResult with(List<Reason> findings, PackReadout.Facts facts, List<Reason> roundTrip) {
+        return new PackResult(real.entry(), new PackVerdict(List.of(), findings), facts, roundTrip);
     }
 
     private static PackSetVerdict verdict(List<PackResult> packs, List<ClosureFault> faults) {
@@ -82,7 +81,7 @@ class ProblemsTest {
 
     /** The pack's directory as a {@code file:} URI, built here from the directory, not by {@code Problems}. */
     private String instance() {
-        return temp.resolve(ExamplePacks.BUILT_IN).toUri().toString();
+        return temp.resolve(ExamplePacks.BASELINE).toUri().toString();
     }
 
     @Test
@@ -98,7 +97,6 @@ class ProblemsTest {
                                 "duplicate_artifact_id", "tactics/b.tactic.yaml", "tactic id 'a' is already declared"),
                         violation("drg_schema_error", "drg/fragment.yaml", "drg/fragment.yaml: not a mapping")),
                 real.facts(),
-                List.of(),
                 List.of());
 
         assertThat(Problems.of(verdict(List.of(pack), List.of())))
@@ -129,23 +127,8 @@ class ProblemsTest {
                 Location.in("notes.md"),
                 "no schema models it");
 
-        assertThat(Problems.of(verdict(List.of(with(List.of(warning), real.facts(), List.of(), List.of())), List.of())))
+        assertThat(Problems.of(verdict(List.of(with(List.of(warning), real.facts(), List.of())), List.of())))
                 .isEmpty();
-    }
-
-    @Test
-    void theSetChecksLevelFindingJoinsThePacksProblem() {
-        PackResult pack = with(
-                List.of(), real.facts(), List.of(), List.of(violation("pack_level_missing", "pack.yaml", "no level")));
-
-        assertThat(Problems.of(verdict(List.of(pack), List.of())))
-                .singleElement()
-                .satisfies(problem -> {
-                    assertThat(problem.code()).isEqualTo("validation_failed");
-                    assertThat(problem.violations())
-                            .extracting(RefusalViolation::code)
-                            .containsExactly("pack_level_missing");
-                });
     }
 
     @Test
@@ -153,7 +136,6 @@ class ProblemsTest {
         PackResult pack = with(
                 List.of(),
                 new PackReadout.Unreadable(RefusalCode.PACK_UNREADABLE, "a graph cannot be read"),
-                List.of(),
                 List.of());
 
         assertThat(Problems.of(verdict(List.of(pack), List.of())))
@@ -173,7 +155,6 @@ class ProblemsTest {
         PackResult pack = with(
                 List.of(violation("drg_schema_error", "drg/fragment.yaml", "not a mapping")),
                 new PackReadout.Unreadable(RefusalCode.PACK_UNREADABLE, "a graph cannot be read"),
-                List.of(),
                 List.of());
 
         assertThat(Problems.of(verdict(List.of(pack), List.of())))
@@ -186,8 +167,7 @@ class ProblemsTest {
         PackResult pack = with(
                 List.of(violation("duplicate_artifact_id", "tactics/b.tactic.yaml", "repeated")),
                 real.facts(),
-                List.of(WholePackRoundTripRule.refused("pack_unreadable", "pack.yaml cannot be read")),
-                List.of());
+                List.of(WholePackRoundTripRule.refused("pack_unreadable", "pack.yaml cannot be read")));
 
         List<Problem> problems = Problems.of(verdict(List.of(pack), List.of()));
 
@@ -204,7 +184,7 @@ class ProblemsTest {
     @Test
     void theRoundTripsProblemHasItsOwnLeadAndTheRegistrationsViolationWording() {
         Reason red = WholePackRoundTripRule.refused("pack_unreadable", "pack.yaml cannot be read");
-        PackResult pack = with(List.of(), real.facts(), List.of(red), List.of());
+        PackResult pack = with(List.of(), real.facts(), List.of(red));
 
         Problem problem = Problems.of(verdict(List.of(pack), List.of())).getFirst();
 
@@ -231,7 +211,7 @@ class ProblemsTest {
                         Location.in("f" + n + ".yaml"),
                         "red"))
                 .toList();
-        PackResult pack = with(List.of(), real.facts(), reds, List.of());
+        PackResult pack = with(List.of(), real.facts(), reds);
 
         Problem problem = Problems.of(verdict(List.of(pack), List.of())).getFirst();
 
@@ -265,8 +245,8 @@ class ProblemsTest {
 
     @Test
     void thePacksProblemsComeBeforeTheCompositionProblems() {
-        PackResult pack = with(
-                List.of(violation("duplicate_artifact_id", "a.yaml", "repeated")), real.facts(), List.of(), List.of());
+        PackResult pack =
+                with(List.of(violation("duplicate_artifact_id", "a.yaml", "repeated")), real.facts(), List.of());
         ClosureFault fault = ClosureFault.of(
                 PackOrigins.of(new PackIdentifier("y")),
                 PackCodes.refusalOf(PackCodes.CLOSURE.getFirst()),
@@ -306,7 +286,6 @@ class ProblemsTest {
                         .mapToObj(n -> violation("duplicate_artifact_id", "f" + n + ".yaml", "repeated"))
                         .toList(),
                 real.facts(),
-                List.of(),
                 List.of());
     }
 
@@ -396,7 +375,7 @@ class ProblemsTest {
                     "no schema models it");
 
             assertThat(Problems.violations(
-                            verdict(List.of(with(List.of(warning), real.facts(), List.of(), List.of())), List.of())))
+                            verdict(List.of(with(List.of(warning), real.facts(), List.of())), List.of())))
                     .isZero();
         }
 
@@ -407,8 +386,7 @@ class ProblemsTest {
                             violation("duplicate_artifact_id", "a.yaml", "repeated"),
                             violation("drg_schema_error", "drg/fragment.yaml", "not a mapping")),
                     real.facts(),
-                    List.of(WholePackRoundTripRule.refused("pack_unreadable", "pack.yaml cannot be read")),
-                    List.of());
+                    List.of(WholePackRoundTripRule.refused("pack_unreadable", "pack.yaml cannot be read")));
             ClosureFault fault = ClosureFault.of(
                     PackOrigins.of(new PackIdentifier("y")),
                     PackCodes.refusalOf(PackCodes.CLOSURE.getFirst()),
@@ -426,7 +404,6 @@ class ProblemsTest {
             PackResult pack = with(
                     List.of(),
                     new PackReadout.Unreadable(RefusalCode.PACK_UNREADABLE, "a graph cannot be read"),
-                    List.of(),
                     List.of());
 
             assertThat(Problems.violations(verdict(List.of(pack), List.of()))).isEqualTo(1);

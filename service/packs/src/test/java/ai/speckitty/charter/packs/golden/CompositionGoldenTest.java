@@ -8,7 +8,6 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackOverride;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
@@ -61,11 +60,10 @@ class CompositionGoldenTest {
     private static final String DIRECTIVE = "directive:DIRECTIVE_009";
 
     /** The rooted fixture of {@code PackCompositionResolverTest.Rooted}: alpha depends on beta, gamma is unrelated. */
-    private static final PackUnderResolution BETA = pack(u("BETA"), "beta", "1.0.0", PackLevel.ORG);
+    private static final PackUnderResolution BETA = pack(u("BETA"), "beta", "1.0.0");
 
-    private static final PackUnderResolution ALPHA =
-            pack(u("ALPHA"), "alpha", "1.0.0", PackLevel.ORG, depends(u("BETA"), ">=1.0"));
-    private static final PackUnderResolution GAMMA = pack(u("GAMMA"), "gamma", "1.0.0", PackLevel.ORG);
+    private static final PackUnderResolution ALPHA = pack(u("ALPHA"), "alpha", "1.0.0", depends(u("BETA"), ">=1.0"));
+    private static final PackUnderResolution GAMMA = pack(u("GAMMA"), "gamma", "1.0.0");
 
     /**
      * One compose: the packs available, the roots it is rooted at, and what each member's facts say.
@@ -130,39 +128,38 @@ class CompositionGoldenTest {
         cases.addAll(siblingContests());
         cases.addAll(distributionSettlements());
         cases.addAll(referencesAndRootedComposes());
-        cases.addAll(levelViolations());
         return cases;
     }
 
     /** The parent cycles, the preset contests and a mention that matches only by case. */
     private static List<Case> cyclesPresetsAndMentions() {
         return List.of(
-                new Case("parent-names-itself", extending(u("LOOP"), "loop", PackLevel.ORG, u("LOOP"))),
+                new Case("parent-names-itself", extending(u("LOOP"), "loop", u("LOOP"))),
                 new Case(
                         "parents-name-each-other",
-                        extending(u("FIRST"), "first", PackLevel.ORG, u("SECOND")),
-                        extending(u("SECOND"), "second", PackLevel.ORG, u("FIRST"))),
+                        extending(u("FIRST"), "first", u("SECOND")),
+                        extending(u("SECOND"), "second", u("FIRST"))),
                 new Case(
                         "parent-cycle-through-a-dependency",
-                        pack(u("PARENT"), "parent", "1.0.0", PackLevel.ORG, depends(u("CHILD"), ">=1.0")),
-                        extending(u("CHILD"), "child", PackLevel.ORG, u("PARENT"))),
+                        pack(u("PARENT"), "parent", "1.0.0", depends(u("CHILD"), ">=1.0")),
+                        extending(u("CHILD"), "child", u("PARENT"))),
                 new Case(
                                 "preset-contest-of-two-unrelated-packs",
-                                pack(u("LEFT"), "left", "1.0.0", PackLevel.ORG),
-                                pack(u("RIGHT"), "right", "1.0.0", PackLevel.ORG))
+                                pack(u("LEFT"), "left", "1.0.0"),
+                                pack(u("RIGHT"), "right", "1.0.0"))
                         .presets(u("LEFT"), "team")
                         .presets(u("RIGHT"), "team"),
                 new Case(
                                 "preset-contest-of-two-children-of-one-parent",
-                                pack(u("PARENT"), "parent", "1.0.0", PackLevel.ORG),
-                                extending(u("ONE"), "one", PackLevel.ORG, u("PARENT")),
-                                extending(u("TWO"), "two", PackLevel.ORG, u("PARENT")))
+                                pack(u("PARENT"), "parent", "1.0.0"),
+                                extending(u("ONE"), "one", u("PARENT")),
+                                extending(u("TWO"), "two", u("PARENT")))
                         .presets(u("ONE"), "team")
                         .presets(u("TWO"), "team"),
                 new Case(
                                 "mention-of-a-held-id-only-by-case",
-                                defining(u("HOLD"), "holder", PackLevel.ORG, "directive:DIRECTIVE_001"),
-                                defining(u("MENT"), "mentioner", PackLevel.ORG))
+                                defining(u("HOLD"), "holder", "directive:DIRECTIVE_001"),
+                                defining(u("MENT"), "mentioner"))
                         .mentions(u("MENT"), "directive:directive_001"));
     }
 
@@ -171,34 +168,30 @@ class CompositionGoldenTest {
         return List.of(
                 new Case(
                         "cycle-with-a-pack-downstream-of-it",
-                        pack(u("AAA"), "a", "1.0.0", PackLevel.ORG, depends(u("BBB"), ">=1.0")),
-                        pack(u("BBB"), "b", "1.0.0", PackLevel.ORG, depends(u("CCC"), ">=1.0")),
-                        pack(u("CCC"), "c", "1.0.0", PackLevel.ORG, depends(u("BBB"), ">=1.0"))),
-                new Case(
-                        "pack-depends-on-itself",
-                        pack(u("SELF"), "self", "1.0.0", PackLevel.ORG, depends(u("SELF"), ">=1.0"))),
-                new Case(
-                        "unknown-dependency",
-                        pack(u("DEP"), "dependent", "1.0.0", PackLevel.ORG, depends(u("GONE"), ">=1.0"))),
+                        pack(u("AAA"), "a", "1.0.0", depends(u("BBB"), ">=1.0")),
+                        pack(u("BBB"), "b", "1.0.0", depends(u("CCC"), ">=1.0")),
+                        pack(u("CCC"), "c", "1.0.0", depends(u("BBB"), ">=1.0"))),
+                new Case("pack-depends-on-itself", pack(u("SELF"), "self", "1.0.0", depends(u("SELF"), ">=1.0"))),
+                new Case("unknown-dependency", pack(u("DEP"), "dependent", "1.0.0", depends(u("GONE"), ">=1.0"))),
                 new Case(
                         "ranges-no-version-satisfies-together",
-                        pack(u("TWO"), "two", "1.0.0", PackLevel.ORG, depends(u("BASE"), ">=2.0")),
-                        pack(u("ONE"), "one", "1.0.0", PackLevel.ORG, depends(u("BASE"), ">=1.0,<2")),
-                        pack(u("BASE"), "base", "1.5.0", PackLevel.BUILT_IN)),
+                        pack(u("TWO"), "two", "1.0.0", depends(u("BASE"), ">=2.0")),
+                        pack(u("ONE"), "one", "1.0.0", depends(u("BASE"), ">=1.0,<2")),
+                        pack(u("BASE"), "base", "1.5.0")),
                 new Case(
                         "two-packs-with-one-name",
-                        pack(u("AAA"), "shared-name", "1.0.0", PackLevel.ORG),
-                        pack(u("BBB"), "shared-name", "1.0.0", PackLevel.ORG)),
+                        pack(u("AAA"), "shared-name", "1.0.0"),
+                        pack(u("BBB"), "shared-name", "1.0.0")),
                 new Case(
                         "parent-unresolved",
                         new PackUnderResolution(
-                                configured(u("ORPH"), PackLevel.ORG),
+                                configured(u("ORPH")),
                                 new PackDescriptor(
                                         u("ORPH"),
                                         "1.0.0",
                                         Optional.of(u("MISSING")),
                                         "orphan",
-                                        Optional.of(PackLevel.ORG),
+                                        Optional.of("org"),
                                         Optional.empty()))));
     }
 
@@ -207,42 +200,42 @@ class CompositionGoldenTest {
         return List.of(
                 new Case(
                         "siblings-changing-one-artifact",
-                        refining(u("LEFT"), "left", PackLevel.ORG, DIRECTIVE),
-                        refining(u("RIGHT"), "right", PackLevel.ORG, DIRECTIVE)),
+                        refining(u("LEFT"), "left", DIRECTIVE),
+                        refining(u("RIGHT"), "right", DIRECTIVE)),
                 new Case(
                         "siblings-defining-one-artifact",
-                        defining(u("RIGHT"), "right", PackLevel.ORG, DIRECTIVE),
-                        defining(u("LEFT"), "left", PackLevel.ORG, DIRECTIVE)),
+                        defining(u("RIGHT"), "right", DIRECTIVE),
+                        defining(u("LEFT"), "left", DIRECTIVE)),
                 new Case(
                         "siblings-defining-one-mission-type-and-its-step",
-                        defining(u("RIGHT"), "right", PackLevel.ORG, "mission_type:m", "action:m/implement"),
-                        defining(u("LEFT"), "left", PackLevel.ORG, "mission_type:m", "action:m/implement")),
+                        defining(u("RIGHT"), "right", "mission_type:m", "action:m/implement"),
+                        defining(u("LEFT"), "left", "mission_type:m", "action:m/implement")),
                 new Case(
                         "a-qualifier-does-not-make-two-contests",
-                        refining(u("LEFT"), "left", PackLevel.ORG, DIRECTIVE),
-                        refining(u("RIGHT"), "right", PackLevel.ORG, "base::" + DIRECTIVE)),
+                        refining(u("LEFT"), "left", DIRECTIVE),
+                        refining(u("RIGHT"), "right", "base::" + DIRECTIVE)),
                 new Case(
                         "two-distribution-packs-naming-different-winners",
                         settling(u("DTWO"), "dtwo", "org::" + DIRECTIVE, u("RIGHT"), u("LEFT"), u("RIGHT")),
                         settling(u("DONE"), "done", DIRECTIVE, u("LEFT"), u("LEFT"), u("RIGHT")),
-                        refining(u("RIGHT"), "right", PackLevel.ORG, DIRECTIVE),
-                        refining(u("LEFT"), "left", PackLevel.ORG, DIRECTIVE)),
+                        refining(u("RIGHT"), "right", DIRECTIVE),
+                        refining(u("LEFT"), "left", DIRECTIVE)),
                 new Case(
                         "a14-two-settlements-naming-two-winners",
                         settling(u("DSTR"), "distribution", DIRECTIVE, u("LEFT"), u("LEFT"), u("RIGHT")),
                         settling(u("DTWO"), "dtwo", DIRECTIVE, u("RIGHT"), u("LEFT"), u("RIGHT")),
-                        refining(u("LEFT"), "left", PackLevel.ORG, DIRECTIVE),
-                        refining(u("RIGHT"), "right", PackLevel.ORG, DIRECTIVE)),
+                        refining(u("LEFT"), "left", DIRECTIVE),
+                        refining(u("RIGHT"), "right", DIRECTIVE)),
                 new Case(
                         "overrides-naming-a-member-outside-the-compose",
                         settling(u("DSTR"), "distribution", DIRECTIVE, u("GHOST")),
-                        refining(u("LEFT"), "left", PackLevel.ORG, DIRECTIVE),
-                        refining(u("RIGHT"), "right", PackLevel.ORG, DIRECTIVE)),
+                        refining(u("LEFT"), "left", DIRECTIVE),
+                        refining(u("RIGHT"), "right", DIRECTIVE)),
                 new Case(
                         "overrides-naming-a-member-that-is-not-a-contestant",
                         settling(u("DSTR"), "distribution", DIRECTIVE, u("DSTR")),
-                        refining(u("LEFT"), "left", PackLevel.ORG, DIRECTIVE),
-                        refining(u("RIGHT"), "right", PackLevel.ORG, DIRECTIVE)));
+                        refining(u("LEFT"), "left", DIRECTIVE),
+                        refining(u("RIGHT"), "right", DIRECTIVE)));
     }
 
     /** Who settles a sibling contest (#358): the distribution pack only. */
@@ -251,8 +244,8 @@ class CompositionGoldenTest {
                 new Case(
                         "the-distribution-pack-settles",
                         settling(u("DSTR"), "distribution", DIRECTIVE, u("LEFT"), u("LEFT"), u("RIGHT")),
-                        refining(u("LEFT"), "left", PackLevel.ORG, DIRECTIVE),
-                        refining(u("RIGHT"), "right", PackLevel.ORG, DIRECTIVE)),
+                        refining(u("LEFT"), "left", DIRECTIVE),
+                        refining(u("RIGHT"), "right", DIRECTIVE)),
                 new Case(
                         "a-member-of-the-distribution-does-not-settle",
                         settling(u("MEMB"), "member", DIRECTIVE, u("LEFT")),
@@ -260,34 +253,33 @@ class CompositionGoldenTest {
                                 u("DSTR"),
                                 "distribution",
                                 "1.0.0",
-                                PackLevel.ORG,
                                 List.of(
                                         new PackDependency(u("LEFT"), ">=1.0"),
                                         new PackDependency(u("RIGHT"), ">=1.0"),
                                         new PackDependency(u("MEMB"), ">=1.0"))),
-                        refining(u("LEFT"), "left", PackLevel.ORG, DIRECTIVE),
-                        refining(u("RIGHT"), "right", PackLevel.ORG, DIRECTIVE)),
+                        refining(u("LEFT"), "left", DIRECTIVE),
+                        refining(u("RIGHT"), "right", DIRECTIVE)),
                 new Case(
                         "a-pack-that-does-not-depend-on-the-contestants-does-not-settle",
                         settling(u("UNRL"), "unrelated", DIRECTIVE, u("LEFT")),
-                        refining(u("LEFT"), "left", PackLevel.ORG, DIRECTIVE),
-                        refining(u("RIGHT"), "right", PackLevel.ORG, DIRECTIVE)),
+                        refining(u("LEFT"), "left", DIRECTIVE),
+                        refining(u("RIGHT"), "right", DIRECTIVE)),
                 new Case(
-                        "a-member-beside-the-distribution-pack-is-refused",
+                        "a-settlement-that-does-not-count-beside-one-that-does-is-ignored",
                         settling(u("MEMB"), "member", DIRECTIVE, u("RIGHT")),
                         settling(u("DSTR"), "distribution", DIRECTIVE, u("LEFT"), u("LEFT"), u("RIGHT"), u("MEMB")),
-                        refining(u("LEFT"), "left", PackLevel.ORG, DIRECTIVE),
-                        refining(u("RIGHT"), "right", PackLevel.ORG, DIRECTIVE)),
+                        refining(u("LEFT"), "left", DIRECTIVE),
+                        refining(u("RIGHT"), "right", DIRECTIVE)),
                 new Case(
                         "a-contestant-does-not-settle-its-own-contest",
                         settlingRefiner(u("LEFT"), "left", DIRECTIVE, u("LEFT")),
-                        refining(u("RIGHT"), "right", PackLevel.ORG, DIRECTIVE)),
+                        refining(u("RIGHT"), "right", DIRECTIVE)),
                 new Case(
                         "two-distribution-packs-naming-one-winner",
                         settling(u("DSTR"), "distribution", DIRECTIVE, u("LEFT"), u("LEFT"), u("RIGHT")),
                         settling(u("DTWO"), "dtwo", DIRECTIVE, u("LEFT"), u("LEFT"), u("RIGHT")),
-                        refining(u("LEFT"), "left", PackLevel.ORG, DIRECTIVE),
-                        refining(u("RIGHT"), "right", PackLevel.ORG, DIRECTIVE)));
+                        refining(u("LEFT"), "left", DIRECTIVE),
+                        refining(u("RIGHT"), "right", DIRECTIVE)));
     }
 
     /** The reference refusals, and the refusals of a rooted compose. */
@@ -295,23 +287,21 @@ class CompositionGoldenTest {
         return List.of(
                 new Case(
                                 "qualified-reference-to-an-artifact-the-pack-does-not-hold",
-                                pack(u("WRI"), "writing", "1.0.0", PackLevel.BUILT_IN),
-                                pack(u("REA"), "reader", "1.0.0", PackLevel.PROJECT, depends(u("WRI"), ">=1.0")))
+                                pack(u("WRI"), "writing", "1.0.0"),
+                                pack(u("REA"), "reader", "1.0.0", depends(u("WRI"), ">=1.0")))
                         .references(u("REA"), "writing::" + DIRECTIVE),
                 new Case(
                                 "qualified-reference-to-a-pack-only-another-pack-depends-on",
-                                defining(u("WRI"), "writing", PackLevel.BUILT_IN, DIRECTIVE),
-                                pack(u("REA"), "reader", "1.0.0", PackLevel.PROJECT),
-                                pack(u("OTH"), "other", "1.0.0", PackLevel.PROJECT, depends(u("WRI"), ">=1.0")))
+                                defining(u("WRI"), "writing", DIRECTIVE),
+                                pack(u("REA"), "reader", "1.0.0"),
+                                pack(u("OTH"), "other", "1.0.0", depends(u("WRI"), ">=1.0")))
                         .references(u("REA"), "writing::" + DIRECTIVE),
                 new Case(
                                 "bare-reference-that-resolves-only-in-another-pack",
-                                defining(u("WRI"), "writing", PackLevel.BUILT_IN, "anti_pattern:big-ball-of-mud"),
-                                pack(u("REA"), "reader", "1.0.0", PackLevel.PROJECT))
+                                defining(u("WRI"), "writing", "anti_pattern:big-ball-of-mud"),
+                                pack(u("REA"), "reader", "1.0.0"))
                         .references(u("REA"), "anti_pattern:big-ball-of-mud"),
-                new Case(
-                                "qualified-reference-to-a-pack-outside-the-compose",
-                                pack(u("REA"), "reader", "1.0.0", PackLevel.PROJECT))
+                new Case("qualified-reference-to-a-pack-outside-the-compose", pack(u("REA"), "reader", "1.0.0"))
                         .references(u("REA"), "writing::" + DIRECTIVE),
                 new Case(
                                 "rooted-parent-cycle",
@@ -325,15 +315,10 @@ class CompositionGoldenTest {
                         BETA,
                         GAMMA,
                         configuredAs("twin", u("GAMMA"), "gamma-twin")),
-                new Case(
-                        "whole-compose-duplicate-name",
-                        ALPHA,
-                        BETA,
-                        GAMMA,
-                        pack(u("OTHER"), "gamma", "1.0.0", PackLevel.ORG)),
+                new Case("whole-compose-duplicate-name", ALPHA, BETA, GAMMA, pack(u("OTHER"), "gamma", "1.0.0")),
                 new Case(
                                 "rooted-missing-dependency",
-                                pack(u("DEP"), "dependent", "1.0.0", PackLevel.ORG, depends(u("GONE"), ">=1.0")),
+                                pack(u("DEP"), "dependent", "1.0.0", depends(u("GONE"), ">=1.0")),
                                 GAMMA)
                         .rootedAt(u("DEP")),
                 new Case(
@@ -345,42 +330,10 @@ class CompositionGoldenTest {
                         .rootedAt(u("ALPHA")),
                 new Case(
                                 "rooted-dependency-cycle",
-                                pack(u("FIRST"), "first", "1.0.0", PackLevel.ORG, depends(u("SECOND"), ">=1.0")),
-                                pack(u("SECOND"), "second", "1.0.0", PackLevel.ORG, depends(u("FIRST"), ">=1.0")),
+                                pack(u("FIRST"), "first", "1.0.0", depends(u("SECOND"), ">=1.0")),
+                                pack(u("SECOND"), "second", "1.0.0", depends(u("FIRST"), ">=1.0")),
                                 GAMMA)
                         .rootedAt(u("FIRST")));
-    }
-
-    /** The refused rows of the level matrix: a dependency or a parent further from built-in than the pack's own level. */
-    private static List<Case> levelViolations() {
-        List<PackLevel> fromBuiltIn = List.of(PackLevel.BUILT_IN, PackLevel.ORG, PackLevel.PROJECT);
-        List<Case> cases = new ArrayList<>();
-        for (boolean parentEdge : new boolean[] {false, true}) {
-            for (PackLevel own : fromBuiltIn) {
-                for (PackLevel target : fromBuiltIn) {
-                    if (fromBuiltIn.indexOf(target) <= fromBuiltIn.indexOf(own)) {
-                        continue;
-                    }
-                    PackUnderResolution ownPack = parentEdge
-                            ? new PackUnderResolution(
-                                    configured(u("OWN0"), own),
-                                    new PackDescriptor(
-                                            u("OWN0"),
-                                            "1.0.0",
-                                            Optional.of(u("TRGT")),
-                                            "own",
-                                            Optional.of(own),
-                                            Optional.empty()))
-                            : pack(u("OWN0"), "own", "1.0.0", own, depends(u("TRGT"), ">=1.0"));
-                    cases.add(new Case(
-                            "level-violation-" + (parentEdge ? "parent" : "dependency") + "-" + own.token() + "-to-"
-                                    + target.token(),
-                            ownPack,
-                            pack(u("TRGT"), "target", "1.0.0", target)));
-                }
-            }
-        }
-        return cases;
     }
 
     /** Sets with more than one fault: which one the offering answers today is the order WP08 keeps. */
@@ -388,57 +341,52 @@ class CompositionGoldenTest {
         return List.of(
                 new Case(
                         "multi-cycle-and-unknown-dependency",
-                        pack(u("AAA"), "a", "1.0.0", PackLevel.ORG, depends(u("BBB"), ">=1.0")),
-                        pack(u("BBB"), "b", "1.0.0", PackLevel.ORG, depends(u("AAA"), ">=1.0")),
-                        pack(u("CCC"), "c", "1.0.0", PackLevel.ORG, depends(u("GONE"), ">=1.0"))),
+                        pack(u("AAA"), "a", "1.0.0", depends(u("BBB"), ">=1.0")),
+                        pack(u("BBB"), "b", "1.0.0", depends(u("AAA"), ">=1.0")),
+                        pack(u("CCC"), "c", "1.0.0", depends(u("GONE"), ">=1.0"))),
                 new Case(
                         "multi-name-conflict-and-sibling-contest",
-                        defining(u("LEFT"), "left", PackLevel.ORG, DIRECTIVE),
-                        defining(u("RIGHT"), "right", PackLevel.ORG, DIRECTIVE),
-                        pack(u("AAA"), "shared-name", "1.0.0", PackLevel.ORG),
-                        pack(u("BBB"), "shared-name", "1.0.0", PackLevel.ORG)),
+                        defining(u("LEFT"), "left", DIRECTIVE),
+                        defining(u("RIGHT"), "right", DIRECTIVE),
+                        pack(u("AAA"), "shared-name", "1.0.0"),
+                        pack(u("BBB"), "shared-name", "1.0.0")),
                 new Case(
                                 "multi-preset-contest-and-unqualified-reference",
-                                defining(u("LEFT"), "left", PackLevel.ORG, "anti_pattern:big-ball-of-mud"),
-                                pack(u("RIGHT"), "right", "1.0.0", PackLevel.ORG))
+                                defining(u("LEFT"), "left", "anti_pattern:big-ball-of-mud"),
+                                pack(u("RIGHT"), "right", "1.0.0"))
                         .presets(u("LEFT"), "team")
                         .presets(u("RIGHT"), "team")
                         .references(u("RIGHT"), "anti_pattern:big-ball-of-mud"),
                 new Case(
                         "multi-duplicate-id-and-out-of-range",
-                        pack(u("BASE"), "base", "1.0.0", PackLevel.BUILT_IN),
+                        pack(u("BASE"), "base", "1.0.0"),
                         new PackUnderResolution(
-                                configured("base-twin", PackLevel.BUILT_IN),
+                                configured("base-twin"),
                                 new PackDescriptor(
                                         u("BASE"),
                                         "1.0.0",
                                         Optional.empty(),
                                         "base-twin",
-                                        Optional.of(PackLevel.BUILT_IN),
+                                        Optional.of("built-in"),
                                         Optional.empty())),
-                        pack(u("DEP"), "dependent", "1.0.0", PackLevel.ORG, depends(u("BASE"), ">=2.0"))),
-                new Case(
-                        "multi-level-violation-and-parent-unresolved",
-                        pack(u("OWN0"), "own", "1.0.0", PackLevel.BUILT_IN, depends(u("TRGT"), ">=1.0")),
-                        pack(u("TRGT"), "target", "1.0.0", PackLevel.PROJECT),
-                        withParent(u("ORPH"), "orphan", u("MISSING"))),
+                        pack(u("DEP"), "dependent", "1.0.0", depends(u("BASE"), ">=2.0"))),
                 new Case(
                                 "multi-sibling-contest-and-case-only-mention",
-                                refining(u("LEFT"), "left", PackLevel.ORG, DIRECTIVE),
-                                refining(u("RIGHT"), "right", PackLevel.ORG, DIRECTIVE),
-                                defining(u("HOLD"), "holder", PackLevel.ORG, "directive:DIRECTIVE_001"))
+                                refining(u("LEFT"), "left", DIRECTIVE),
+                                refining(u("RIGHT"), "right", DIRECTIVE),
+                                defining(u("HOLD"), "holder", "directive:DIRECTIVE_001"))
                         .mentions(u("LEFT"), "directive:directive_001"),
                 new Case(
                                 "multi-unknown-dependency-and-missing-artifact",
-                                pack(u("WRI"), "writing", "1.0.0", PackLevel.BUILT_IN),
-                                pack(u("REA"), "reader", "1.0.0", PackLevel.PROJECT, depends(u("WRI"), ">=1.0")),
-                                pack(u("DEP"), "dependent", "1.0.0", PackLevel.ORG, depends(u("GONE"), ">=1.0")))
+                                pack(u("WRI"), "writing", "1.0.0"),
+                                pack(u("REA"), "reader", "1.0.0", depends(u("WRI"), ">=1.0")),
+                                pack(u("DEP"), "dependent", "1.0.0", depends(u("GONE"), ">=1.0")))
                         .references(u("REA"), "writing::" + DIRECTIVE),
                 new Case(
                                 "multi-unqualified-reference-preset-contest-and-case-only-mention",
-                                defining(u("WRI"), "writing", PackLevel.ORG, "anti_pattern:big-ball-of-mud"),
-                                defining(u("HOLD"), "holder", PackLevel.ORG, "directive:DIRECTIVE_001"),
-                                pack(u("REA"), "reader", "1.0.0", PackLevel.ORG))
+                                defining(u("WRI"), "writing", "anti_pattern:big-ball-of-mud"),
+                                defining(u("HOLD"), "holder", "directive:DIRECTIVE_001"),
+                                pack(u("REA"), "reader", "1.0.0"))
                         .references(u("REA"), "anti_pattern:big-ball-of-mud")
                         .presets(u("WRI"), "team")
                         .presets(u("REA"), "team")
@@ -550,52 +498,51 @@ class CompositionGoldenTest {
         return List.of(new PackDependency(packId, range));
     }
 
-    private static ConfiguredPack configured(String id, PackLevel level) {
-        return new ConfiguredPack(registeredIdOf(id), level);
+    private static ConfiguredPack configured(String id) {
+        return new ConfiguredPack(registeredIdOf(id));
     }
 
-    private static PackUnderResolution pack(String id, String name, String version, PackLevel level) {
-        return pack(id, name, version, level, List.of());
+    private static PackUnderResolution pack(String id, String name, String version) {
+        return pack(id, name, version, List.of());
     }
 
-    private static PackUnderResolution pack(
-            String id, String name, String version, PackLevel level, List<PackDependency> dependencies) {
+    private static PackUnderResolution pack(String id, String name, String version, List<PackDependency> dependencies) {
         return new PackUnderResolution(
-                configured(id, level),
+                configured(id),
                 new PackDescriptor(
                         id,
                         version,
                         Optional.empty(),
                         name,
-                        Optional.of(level),
+                        Optional.empty(),
                         Optional.empty(),
                         PackPaths.none(),
                         dependencies));
     }
 
-    private static PackUnderResolution refining(String id, String name, PackLevel level, String artifact) {
+    private static PackUnderResolution refining(String id, String name, String artifact) {
         return new PackUnderResolution(
-                configured(id, level),
-                new PackDescriptor(id, "1.0.0", Optional.empty(), name, Optional.of(level), Optional.empty()),
+                configured(id),
+                new PackDescriptor(id, "1.0.0", Optional.empty(), name, Optional.empty(), Optional.empty()),
                 List.of(artifact));
     }
 
     private static PackUnderResolution settling(
             String id, String name, String artifact, String member, String... members) {
         return new PackUnderResolution(
-                configured(id, PackLevel.ORG),
+                configured(id),
                 new PackDescriptor(
                         id,
                         "1.0.0",
                         Optional.empty(),
                         name,
-                        Optional.of(PackLevel.ORG),
+                        Optional.of("org"),
                         Optional.empty(),
                         PackPaths.none(),
                         Arrays.stream(members)
                                 .map(target -> new PackDependency(target, ">=1.0"))
                                 .toList(),
-                        List.of(new PackOverride(artifact, member))));
+                        List.of(new PackOverride.Settlement(artifact, member, "1.0.0"))));
     }
 
     /** A sibling that changes {@code artifact} and declares an edge settling it. */
@@ -604,20 +551,20 @@ class CompositionGoldenTest {
         return new PackUnderResolution(settler.configured(), settler.descriptor(), List.of(artifact));
     }
 
-    private static PackUnderResolution extending(String id, String name, PackLevel level, String parent) {
+    private static PackUnderResolution extending(String id, String name, String parent) {
         return new PackUnderResolution(
-                configured(id, level),
-                new PackDescriptor(id, "1.0.0", Optional.of(parent), name, Optional.of(level), Optional.empty()));
+                configured(id),
+                new PackDescriptor(id, "1.0.0", Optional.of(parent), name, Optional.empty(), Optional.empty()));
     }
 
     private static PackUnderResolution withParent(String id, String name, String parent) {
-        return extending(id, name, PackLevel.ORG, parent);
+        return extending(id, name, parent);
     }
 
-    private static PackUnderResolution defining(String id, String name, PackLevel level, String... artifacts) {
+    private static PackUnderResolution defining(String id, String name, String... artifacts) {
         return new PackUnderResolution(
-                configured(id, level),
-                new PackDescriptor(id, "1.0.0", Optional.empty(), name, Optional.of(level), Optional.empty()),
+                configured(id),
+                new PackDescriptor(id, "1.0.0", Optional.empty(), name, Optional.empty(), Optional.empty()),
                 List.of(),
                 Arrays.asList(artifacts));
     }
@@ -625,9 +572,8 @@ class CompositionGoldenTest {
     /** A pack configured under one id whose descriptor declares another {@code pack_id}. */
     private static PackUnderResolution configuredAs(String configuredId, String packId, String name) {
         return new PackUnderResolution(
-                configured(configuredId, PackLevel.ORG),
-                new PackDescriptor(
-                        packId, "1.0.0", Optional.empty(), name, Optional.of(PackLevel.ORG), Optional.empty()));
+                configured(configuredId),
+                new PackDescriptor(packId, "1.0.0", Optional.empty(), name, Optional.of("org"), Optional.empty()));
     }
 
     /** A descriptor {@code pack_id} in the order-keeping fixture encoding ({@link FixtureUlids#ordered}). */

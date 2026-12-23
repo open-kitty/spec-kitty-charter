@@ -1,15 +1,14 @@
 package ai.speckitty.charter.packs.domain;
 
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.Urn;
 import java.util.Objects;
 
 /**
- * One version of an artifact that a later level replaced whole (FR-009, ADR-0059 D3): the artifact, the version in
- * force and the version it replaced. There is one record per losing version, so an id held at all three levels yields
- * two. A sibling contest that a descriptor {@code overrides} entry settles is no layer override and has no record
- * (research R3): the winner's provenance shows it.
+ * One version of an artifact that an explicit replacement replaced whole (FR-009, ADR-0059 D3 for the grain, ADR-0095):
+ * the artifact, the version in force and the replaced version. There is one record per replaced copy not in force, and
+ * its winner side names the copy in force, so a chain of three holders yields two. A contestant copy a settlement
+ * displaced has no record (research R3): the winner's provenance shows the settlement.
  *
  * @param urn the artifact
  * @param winner the version in force
@@ -18,22 +17,19 @@ import java.util.Objects;
 public record LayerOverride(Urn urn, Side winner, Side loser) {
 
     /**
-     * One version of the artifact: the pack that holds it and that pack's level.
+     * One version of the artifact: the pack that holds it.
      *
      * @param packId the configured identifier of the holding pack
-     * @param level the level the pack is configured at
      */
-    public record Side(PackIdentifier packId, PackLevel level) {
+    public record Side(PackIdentifier packId) {
 
         /**
-         * Checks the fields.
+         * Checks the field.
          *
          * @param packId the holding pack
-         * @param level its level
          */
         public Side {
             Objects.requireNonNull(packId, "packId");
-            Objects.requireNonNull(level, "level");
         }
     }
 

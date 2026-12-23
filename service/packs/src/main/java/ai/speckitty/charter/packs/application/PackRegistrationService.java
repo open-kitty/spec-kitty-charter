@@ -3,7 +3,7 @@ package ai.speckitty.charter.packs.application;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
+import ai.speckitty.charter.kernel.domain.PackUlid;
 import ai.speckitty.charter.kernel.domain.Pep440Range;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RefusalViolation;
@@ -32,6 +32,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.log.LogAccessor;
 import org.springframework.stereotype.Service;
 
 /**
@@ -41,6 +42,8 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public final class PackRegistrationService {
+
+    private static final LogAccessor LOG = new LogAccessor(PackRegistrationService.class);
 
     /** What a registration did to the stored pack. */
     public enum Outcome {
@@ -265,14 +268,25 @@ public final class PackRegistrationService {
         PackDescriptor descriptor() {
             return contents.pack().descriptor();
         }
-
-        PackLevel level() {
-            return descriptor().declaredLevel().orElse(PackLevel.ORG);
-        }
     }
 
-    /** The pack the upload replaces: how it is configured, what its descriptor says and its revision. */
-    private record Stored(ConfiguredPack configured, PackDescriptor descriptor, PackRevision revision) {}
+    /**
+     * The pack the upload replaces: how it is configured, the identity its {@code pack.yaml} declares and its revision.
+     * The identity is read from the descriptor, or raw when the descriptor fails the schema, as a pre-2.0 one does
+     * (DC-24): a replace goes over any stored descriptor whose {@code pack_id} and {@code pack_version} can be read.
+     *
+     * @param configured how it is configured
+     * @param packId its {@code pack_id}, a ULID
+     * @param name its {@code name}, when it declares one
+     * @param packVersion its {@code pack_version}, a PEP 440 version
+     * @param revision its revision
+     */
+    private record Stored(
+            ConfiguredPack configured,
+            String packId,
+            Optional<String> name,
+            String packVersion,
+            PackRevision revision) {}
 
     /**
      * Registers a pack: the stored pack becomes exactly the staged tree, or nothing changes.
@@ -384,8 +398,7 @@ public final class PackRegistrationService {
      */
     public static ReadUpload readUpload(
             PackReading reading, WholePackWriteStore.Loader loader, String packId, StagedPack staged) {
-        PackReadout read = reading.read(
-                new PackRoot(packId, Optional.empty(), staged.directory().toString()));
+        PackReadout read = reading.read(new PackRoot(packId, staged.directory().toString()));
         if (read.rationale().isFailing()) {
             throw PackRefusals.of(read.rationale());
         }
@@ -422,8 +435,7 @@ public final class PackRegistrationService {
         // writer, learns that from its precondition (412), not from the version the winner left (ADR-0081 D2).
         // A restore keeps the stored version, so the order does not apply to it (ADR-0093).
         if (!rule.restore()) {
-            stored.ifPresent(
-                    replaced -> requireNewer(upload, replaced.descriptor().packVersion()));
+            stored.ifPresent(replaced -> requireNewer(upload, replaced.packVersion()));
         }
         Before before = beforeOf(stored);
         PackRefusals.require(
@@ -466,13 +478,49 @@ public final class PackRegistrationService {
             requireFreeName(upload, configured, Optional.empty(), view.descriptors());
             return Optional.empty();
         }
-        Stored replaced = new Stored(
-                named.get(),
-                view.descriptors().get(named.get().id()),
-                revisions.currentRevision(named.get().id()));
+        Stored replaced = storedOf(upload, named.get(), view.descriptors());
         requireSameIdentity(upload, replaced);
         requireFreeName(upload, configured, Optional.of(named.get()), view.descriptors());
         return Optional.of(replaced);
+    }
+
+    /**
+     * The stored pack a replace goes over. A descriptor that fails the schema is read for its identity alone (DC-24):
+     * without a {@code pack_id} that is a ULID and a {@code pack_version} that is a PEP 440 version, there is nothing to
+     * hold the upload to, and the replace is refused {@code registration_conflict} with the remedy of removing the pack
+     * first, which reads leniently (ADR-0081 D6).
+     */
+    private Stored storedOf(Upload upload, ConfiguredPack named, PackDescriptorRepository descriptors) {
+        PackRevision revision = revisions.currentRevision(named.id());
+        try {
+            PackDescriptor descriptor = descriptors.get(named.id());
+            return new Stored(
+                    named, descriptor.packId(), Optional.of(descriptor.name()), descriptor.packVersion(), revision);
+        } catch (CharterRefusal unreadable) {
+            if (unreadable.code() != RefusalCode.PACK_UNREADABLE) {
+                throw unreadable;
+            }
+            Optional<WholePackWriteStore.StoredIdentity> raw = loader.identityOf(store.liveDirectory(named.id()));
+            Optional<String> packId =
+                    raw.flatMap(WholePackWriteStore.StoredIdentity::packId).filter(PackUlid::isUlid);
+            Optional<String> version =
+                    raw.flatMap(WholePackWriteStore.StoredIdentity::packVersion).filter(Pep440Range::isVersion);
+            if (packId.isEmpty() || version.isEmpty()) {
+                String missing = packId.isEmpty()
+                        ? "no pack_id that is a ULID"
+                                + (version.isEmpty() ? " and no pack_version that is a PEP 440 version" : "")
+                        : "no pack_version that is a PEP 440 version";
+                throw conflict("The pack " + upload.packId() + " is stored with a pack.yaml that declares " + missing
+                        + ", so there is nothing to replace it by (" + unreadable.getMessage() + "); remove the pack,"
+                        + " then register it.");
+            }
+            return new Stored(
+                    named,
+                    packId.get(),
+                    raw.flatMap(WholePackWriteStore.StoredIdentity::name),
+                    version.get(),
+                    revision);
+        }
     }
 
     /**
@@ -489,55 +537,65 @@ public final class PackRegistrationService {
         });
     }
 
+    /** A replace keeps the {@code pack_id}; the display label may change, like any authored text (DC-20). */
     private static void requireSameIdentity(Upload upload, Stored stored) {
-        if (upload.level() != stored.configured().level()) {
-            throw invalid("The pack " + upload.packId() + " is stored at level "
-                    + stored.configured().level().token() + "; a replace keeps the level, and the upload declares "
-                    + upload.level().token() + ".");
-        }
-        if (!upload.descriptor().packId().equals(stored.descriptor().packId())) {
-            throw invalid("The pack " + upload.packId() + " is stored with pack_id "
-                    + stored.descriptor().packId() + "; a replace keeps the pack_id, and the upload declares "
+        if (!upload.descriptor().packId().equals(stored.packId())) {
+            throw invalid("The pack " + upload.packId() + " is stored with pack_id " + stored.packId()
+                    + "; a replace keeps the pack_id, and the upload declares "
                     + upload.descriptor().packId() + ".");
         }
     }
 
     /** A new pack may not take the {@code pack_id} of a pack that is stored. */
-    private static void requireFreePackId(
+    private void requireFreePackId(
             Upload upload, List<ConfiguredPack> configured, PackDescriptorRepository descriptors) {
         for (ConfiguredPack other : configured) {
-            Optional<PackDescriptor> held = descriptorOf(descriptors, other);
-            if (held.isPresent()
-                    && held.get().packId().equals(upload.descriptor().packId())) {
-                throw conflict("The pack_id " + held.get().packId() + " is held by the stored pack "
+            Optional<String> held = identityOf(descriptors, other).flatMap(WholePackWriteStore.StoredIdentity::packId);
+            if (held.filter(upload.descriptor().packId()::equals).isPresent()) {
+                throw conflict("The pack_id " + held.get() + " is held by the stored pack "
                         + other.id().value() + ".");
             }
         }
     }
 
     /** A pack, new or replaced, may not take the name of another stored pack. */
-    private static void requireFreeName(
+    private void requireFreeName(
             Upload upload,
             List<ConfiguredPack> configured,
             Optional<ConfiguredPack> replaced,
             PackDescriptorRepository descriptors) {
         for (ConfiguredPack other : configured) {
-            Optional<PackDescriptor> held = descriptorOf(descriptors, other);
-            if (!replaced.filter(other::equals).isPresent()
-                    && held.isPresent()
-                    && held.get().name().equals(upload.descriptor().name())) {
-                throw conflict("The name " + held.get().name() + " is held by the stored pack "
+            if (replaced.filter(other::equals).isPresent()) {
+                continue;
+            }
+            Optional<String> held = identityOf(descriptors, other).flatMap(WholePackWriteStore.StoredIdentity::name);
+            if (held.filter(upload.descriptor().name()::equals).isPresent()) {
+                throw conflict("The name " + held.get() + " is held by the stored pack "
                         + other.id().value() + ".");
             }
         }
     }
 
-    /** A stored pack whose descriptor cannot be read holds no identity this check can compare. */
-    private static Optional<PackDescriptor> descriptorOf(PackDescriptorRepository descriptors, ConfiguredPack stored) {
+    /**
+     * The identity another stored pack holds. A pack whose descriptor cannot be read still holds the {@code pack_id}
+     * and {@code name} its file declares (DC-24, review H1): they are read raw, so the uniqueness checks never skip it.
+     * A pack with no readable raw identity holds none, and is named in a log line.
+     */
+    private Optional<WholePackWriteStore.StoredIdentity> identityOf(
+            PackDescriptorRepository descriptors, ConfiguredPack stored) {
         try {
-            return descriptors.find(stored.id());
+            return descriptors
+                    .find(stored.id())
+                    .map(held -> new WholePackWriteStore.StoredIdentity(
+                            Optional.of(held.packId()), Optional.of(held.name()), Optional.of(held.packVersion())));
         } catch (CharterRefusal unreadable) {
-            return Optional.empty();
+            Optional<WholePackWriteStore.StoredIdentity> raw = loader.identityOf(store.liveDirectory(stored.id()));
+            if (raw.isEmpty()) {
+                LOG.warn(() -> "The stored pack " + stored.id().value()
+                        + " has no pack.yaml identity that can be read (" + unreadable.getMessage()
+                        + "); it holds no pack_id or name the registration can compare.");
+            }
+            return raw;
         }
     }
 
@@ -582,9 +640,8 @@ public final class PackRegistrationService {
         if (!restore
                 && stored.isPresent()
                 && PackVersionHistory.sameLabel(
-                        stored.get().descriptor().packVersion(),
-                        upload.descriptor().packVersion())) {
-            requireNewer(upload, stored.get().descriptor().packVersion());
+                        stored.get().packVersion(), upload.descriptor().packVersion())) {
+            requireNewer(upload, stored.get().packVersion());
         }
         PackVersionHistory.requireNotReused(
                 upload.packId(), history, upload.descriptor().packVersion(), upload.revision());
@@ -598,7 +655,7 @@ public final class PackRegistrationService {
      * the registration {@code pack_unreadable}, as the pack read does.
      */
     private static Replaced replacedOf(Stored stored, List<PackVersionHistory.Entry> history) {
-        String version = stored.descriptor().packVersion();
+        String version = stored.packVersion();
         RegistrationState state = RegistrationState.judged(
                 stored.configured().id(),
                 version,
@@ -614,7 +671,7 @@ public final class PackRegistrationService {
      * older version's recorded content is still a downgrade.
      */
     private static boolean restores(Upload upload, Stored stored, List<PackVersionHistory.Entry> history) {
-        String storedVersion = stored.descriptor().packVersion();
+        String storedVersion = stored.packVersion();
         return PackVersionHistory.sameLabel(storedVersion, upload.descriptor().packVersion())
                 && PackVersionHistory.registeredFor(history, storedVersion)
                         .filter(entry ->
@@ -841,7 +898,7 @@ public final class PackRegistrationService {
                 view,
                 new InboundReferences.StagedTree(
                         new PackIdentifier(upload.packId()),
-                        Optional.of(stored.get().descriptor().name()),
+                        stored.get().name(),
                         Optional.of(upload.descriptor()),
                         upload.contents().facts()),
                 removed);
@@ -865,8 +922,8 @@ public final class PackRegistrationService {
 
     /** The pack as it will be once stored: the upload's descriptor and facts, under the name the pack is stored by. */
     private static ImpactCheck.Replacement replacementOf(Upload upload, Optional<Stored> stored) {
-        ConfiguredPack configured = stored.map(Stored::configured)
-                .orElseGet(() -> new ConfiguredPack(new PackIdentifier(upload.packId()), upload.level()));
+        ConfiguredPack configured =
+                stored.map(Stored::configured).orElseGet(() -> new ConfiguredPack(new PackIdentifier(upload.packId())));
         return new ImpactCheck.Replacement(
                 configured,
                 upload.descriptor(),

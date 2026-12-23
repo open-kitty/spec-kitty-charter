@@ -155,7 +155,7 @@ public interface PacksSession {
 
     /**
      * The winning copy of one artifact under a document's request (FR-007): the entity of the version the layer merge
-     * keeps, read from the pack that holds it, with that pack and its level and, for an agent profile, the governance
+     * keeps, read from the pack that holds it, with that pack and, for an agent profile, the governance
      * its walk lists over the artifacts in force. It answers from this session's read and its in-force resolution; the
      * entity is read lazily and against the digest the session was verified at, so a change since is a refusal and never
      * a mix of two states.
@@ -240,7 +240,7 @@ public interface PacksSession {
 
     /**
      * The winners of one kind under the layer merge, whatever the kind (research R2): the version of each artifact of
-     * the kind the merge keeps, with the pack and level that hold it and its policy, and no state. It is how an
+     * the kind the merge keeps, with the pack that holds it and its policy, and no state. It is how an
      * activation lists a kind the effective set does not resolve (an asset), which {@link #merged} leaves out, and the
      * winners of a kind it lists. It answers from this session's read, with no in-force resolution.
      *

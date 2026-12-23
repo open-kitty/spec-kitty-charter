@@ -7,7 +7,6 @@ import ai.speckitty.charter.activations.domain.EffectiveSet.State;
 import ai.speckitty.charter.activations.domain.EffectiveSkippedReport.DenyNotApplied;
 import ai.speckitty.charter.activations.domain.EffectiveSkippedReport.OverrideNotApplied;
 import ai.speckitty.charter.activations.domain.EffectiveSkippedReport.RequiredNotInForce;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -28,34 +27,37 @@ import java.util.Set;
  *
  * @param winners each artifact with the version in force, in the order the closure first holds them
  * @param edges the typed edges among the winners, after the merge re-homed them through the winners
- * @param layerOverrides every version a later level replaced, in merge order
+ * @param layerOverrides every version an explicit replacement replaced, in merge order
+ * @param dependencies each pack of the closure, by configured id, with the packs of the closure it builds on, directly
+ *     or through others: the dependency order a mark's overriders follow (DC-14)
  */
-public record MergedSnapshot(Map<ArtifactRef, Winner> winners, List<Edge> edges, List<LayerOverride> layerOverrides) {
+public record MergedSnapshot(
+        Map<ArtifactRef, Winner> winners,
+        List<Edge> edges,
+        List<LayerOverride> layerOverrides,
+        Map<String, Set<String>> dependencies) {
 
-    private static final MergedSnapshot EMPTY = new MergedSnapshot(Map.of(), List.of(), List.of());
+    private static final MergedSnapshot EMPTY = new MergedSnapshot(Map.of(), List.of(), List.of(), Map.of());
 
     /**
      * The version of an artifact in force.
      *
      * @param packId the configured id of the pack that holds it
-     * @param level the level that pack is configured at
      * @param policy the artifact's mutability level along the closure
      * @param enforcement the enforcement a directive declares in that pack, as authored (I-1, D1); empty for any other
      *     kind
      */
-    public record Winner(String packId, PackLevel level, Policy policy, Optional<String> enforcement) {
+    public record Winner(String packId, Policy policy, Optional<String> enforcement) {
 
         /**
          * Checks the fields.
          *
          * @param packId the holding pack
-         * @param level its level
          * @param policy the mutability level
          * @param enforcement the directive's enforcement
          */
         public Winner {
             Objects.requireNonNull(packId, "packId");
-            Objects.requireNonNull(level, "level");
             Objects.requireNonNull(policy, "policy");
             Objects.requireNonNull(enforcement, "enforcement");
         }
@@ -96,7 +98,7 @@ public record MergedSnapshot(Map<ArtifactRef, Winner> winners, List<Edge> edges,
     }
 
     /**
-     * One version of a node that a later level replaced.
+     * One version of a node that an explicit replacement replaced.
      *
      * @param ref the node: an artifact, or a step of a mission type held by the closure
      * @param winner the version in force
@@ -108,19 +110,16 @@ public record MergedSnapshot(Map<ArtifactRef, Winner> winners, List<Edge> edges,
          * One version of the artifact.
          *
          * @param packId the configured id of the holding pack
-         * @param level the level the pack is configured at
          */
-        public record Side(String packId, PackLevel level) {
+        public record Side(String packId) {
 
             /**
              * Checks the fields.
              *
              * @param packId the holding pack
-             * @param level its level
              */
             public Side {
                 Objects.requireNonNull(packId, "packId");
-                Objects.requireNonNull(level, "level");
             }
         }
 
@@ -172,10 +171,11 @@ public record MergedSnapshot(Map<ArtifactRef, Winner> winners, List<Edge> edges,
      * @param reason the first rule that decided the state
      * @param required whether a governing preset requires it or a pack locks it
      * @param satisfiedBy every artifact in force that satisfies the requirement of a required artifact that is out of
-     *     force, in the order the resolution gives (the level of its winning pack, then its URN; #439)
+     *     force, by URN (a listing, DC-11)
      * @param overriddenBy every artifact in force that hides it, for the reason {@link Reason#OVERRIDDEN}, or every
-     *     overrider with conditions in force that names it, for {@link Reason#CONDITIONALLY_OVERRIDDEN} (L22); in the
-     *     same order, and non-empty exactly for those two reasons
+     *     overrider with conditions in force that names it, for {@link Reason#CONDITIONALLY_OVERRIDDEN} (L22): the first by
+     *     URN, the second in the ruled order (the dependency order of the winning packs, then the URN; DC-14); non-empty
+     *     exactly for those two reasons
      * @param bucket the skipped-report bucket, present only for an artifact the document names that is not in force
      */
     public record ArtifactState(
@@ -272,11 +272,26 @@ public record MergedSnapshot(Map<ArtifactRef, Winner> winners, List<Edge> edges,
      * @param winners each artifact with its winner
      * @param edges the typed edges among the winners
      * @param layerOverrides every replaced version
+     * @param dependencies the packs each closure pack builds on
      */
     public MergedSnapshot {
         winners = Collections.unmodifiableMap(new LinkedHashMap<>(Objects.requireNonNull(winners, "winners")));
         edges = List.copyOf(Objects.requireNonNull(edges, "edges"));
         layerOverrides = List.copyOf(Objects.requireNonNull(layerOverrides, "layerOverrides"));
+        Map<String, Set<String>> copied = new LinkedHashMap<>();
+        Objects.requireNonNull(dependencies, "dependencies").forEach((pack, on) -> copied.put(pack, Set.copyOf(on)));
+        dependencies = Collections.unmodifiableMap(copied);
+    }
+
+    /**
+     * Whether one pack of the closure builds on another (DC-14).
+     *
+     * @param dependent the configured id of the pack that may build on the other
+     * @param dependency the configured id of the other pack
+     * @return {@code true} when {@code dependent} reaches {@code dependency} over its builds-on edges
+     */
+    public boolean buildsOn(String dependent, String dependency) {
+        return dependencies.getOrDefault(dependent, Set.of()).contains(dependency);
     }
 
     /**

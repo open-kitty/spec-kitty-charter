@@ -229,11 +229,12 @@ class ActivationMapperTest {
         String registered = "sha256:" + "1".repeat(64);
         ClosureSnapshot snapshot = new ClosureSnapshot(
                         List.of(
-                                new ClosureSnapshot.PackEntry("beta", "PID-B", "org", "beta-pack", "1.0.0", List.of()),
+                                new ClosureSnapshot.PackEntry(
+                                        "beta", "PID-B", Optional.empty(), "beta-pack", "1.0.0", List.of()),
                                 new ClosureSnapshot.PackEntry(
                                         "alpha",
                                         "PID-A",
-                                        "built-in",
+                                        Optional.of("Shared base, v2"),
                                         "alpha-pack",
                                         "2.0.0",
                                         List.of(new ClosureSnapshot.Dependency("PID-B", ">=1.0", "1.0.0")))),
@@ -253,15 +254,20 @@ class ActivationMapperTest {
         OfferingPack alpha = list.getPacks().get(1);
         assertThat(alpha.getPackId()).isEqualTo("alpha");
         assertThat(alpha.getDescriptorPackId()).isEqualTo("PID-A");
-        assertThat(alpha.getLevel()).isEqualTo(OfferingPack.LevelEnum.BUILT_IN);
         assertThat(alpha.getName()).isEqualTo("alpha-pack");
         assertThat(alpha.getVersion()).isEqualTo("2.0.0");
+        assertThat(alpha.getLevel())
+                .as("the label as authored, a display string that decides nothing (DC-23)")
+                .isEqualTo("Shared base, v2");
         assertThat(alpha.getDependsOn()).containsExactly(new ResolvedDependency("PID-B", ">=1.0", "1.0.0"));
         assertThat(alpha.getLinks()).containsOnlyKeys("artifacts");
         assertThat(alpha.getLinks().get("artifacts").getHref()).isEqualTo("/api/v1/packs/alpha/artifacts");
         assertThat(alpha.getRegistrationState()).isEqualTo(OfferingPack.RegistrationStateEnum.UNRECORDED);
         assertThat(alpha.getRegisteredRevision()).isNull();
         assertThat(list.getPacks().getFirst().getDependsOn()).isEmpty();
+        assertThat(list.getPacks().getFirst().getLevel())
+                .as("a pack that declares no label answers none")
+                .isNull();
         assertThat(list.getPacks().getFirst().getRegistrationState())
                 .isEqualTo(OfferingPack.RegistrationStateEnum.MODIFIED);
         assertThat(list.getPacks().getFirst().getRegisteredRevision()).isEqualTo(registered);

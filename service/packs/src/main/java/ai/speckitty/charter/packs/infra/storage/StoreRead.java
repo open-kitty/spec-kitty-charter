@@ -10,7 +10,6 @@ import ai.speckitty.charter.kernel.markdown.PromptSlots;
 import ai.speckitty.charter.kernel.metering.WorkMeter;
 import ai.speckitty.charter.kernel.validation.ConstraintBreachException;
 import ai.speckitty.charter.kernel.validation.Reason;
-import ai.speckitty.charter.kernel.validation.Severity;
 import ai.speckitty.charter.packs.domain.MissionStepLinkRule;
 import ai.speckitty.charter.packs.domain.MissionTypeFacts;
 import ai.speckitty.charter.packs.domain.MutabilityPolicySource;
@@ -171,10 +170,9 @@ record StoreRead(
         FilesystemPackStore.GraphRead graphs = dso.graphs();
         FilesystemPackStore.PackRead read = dso.read();
         Map<Urn, String> places = new HashMap<>();
-        List<Reason> warnings = new ArrayList<>();
         List<PackElementViolation> storeOnly = new ArrayList<>();
         List<ReferenceFacts> references = new ArrayList<>();
-        Pack.Builder builder = assembly(id, read, places, graphs, warnings, storeOnly::add, references::add);
+        Pack.Builder builder = assembly(id, read, places, graphs, storeOnly::add, references::add);
         refusedEntries(walk).forEach(builder::violation);
         List<PackElementViolation> trailing = new ArrayList<>();
         Optional<PackManifestDso> manifest = manifest(packDir, strategy, trailing);
@@ -210,7 +208,6 @@ record StoreRead(
                 pack.violations(),
                 pack.violations().size() - trailing.size(),
                 graphs.violations(),
-                warnings,
                 storeOnly,
                 policy.map(PolicyYaml.Named::text),
                 policyFault.stream().findFirst(),
@@ -444,28 +441,25 @@ record StoreRead(
      *
      * and last appends each rule fault as a violation at its file, after the violations of the store, of every bound
      * kind, the templates, the presets and the pack document, and after the slot faults of the step prompts (FR-007,
-     * IC-03): the order of {@code readable}'s first violation. A slot fault the descriptor's version only warns of is
-     * put on {@code warnings}, not on the violations.
+     * IC-03): the order of {@code readable}'s first violation.
      *
      * @param pack the pack the artifacts belong to
      * @param read what the store read
      * @param places receives each added artifact's pack-relative file
      * @param graphs what the store read of the pack's graph documents
-     * @param warnings receives the load findings that do not refuse the pack (A4, A8), filled as {@code places} is
      * @return the builder, ready to build
      */
     static Pack.Builder assembly(
             PackIdentifier pack,
             FilesystemPackStore.PackRead read,
             Map<Urn, String> places,
-            FilesystemPackStore.GraphRead graphs,
-            List<Reason> warnings) {
-        return assembly(pack, read, places, graphs, warnings, violation -> {});
+            FilesystemPackStore.GraphRead graphs) {
+        return assembly(pack, read, places, graphs, violation -> {});
     }
 
     /**
      * The store half's assembly ({@link #assembly(PackIdentifier, FilesystemPackStore.PackRead, Map,
-     * FilesystemPackStore.GraphRead, List)}), handing {@code storeOnly} each fault only the store half meets, which no
+     * FilesystemPackStore.GraphRead)}), handing {@code storeOnly} each fault only the store half meets, which no
      * reader or rule states (#554, A-M1, WP12 review MAJOR-2): a template read twice (row 16), a value-object breach
      * (row 17), and a companion the store cannot read (row 19; a reference or an output template that does not close,
      * row 18, is the PACK ruleset's since #355), a step enhancement's under {@code prompt_fragment_invalid} as the assembly keeps it. The rule families
@@ -476,7 +470,6 @@ record StoreRead(
      * @param read what the store read
      * @param places receives each added artifact's pack-relative file
      * @param graphs what the store read of the pack's graph documents
-     * @param warnings receives the load findings that do not refuse the pack
      * @param storeOnly receives each fault only the store half meets
      * @return the builder, ready to build
      */
@@ -485,9 +478,8 @@ record StoreRead(
             FilesystemPackStore.PackRead read,
             Map<Urn, String> places,
             FilesystemPackStore.GraphRead graphs,
-            List<Reason> warnings,
             Consumer<PackElementViolation> storeOnly) {
-        return assembly(pack, read, places, graphs, warnings, storeOnly, facts -> {});
+        return assembly(pack, read, places, graphs, storeOnly, facts -> {});
     }
 
     /**
@@ -498,7 +490,6 @@ record StoreRead(
      * @param read what the store read
      * @param places receives each added artifact's pack-relative file
      * @param graphs what the store read of the pack's graph documents
-     * @param warnings receives the load findings that do not refuse the pack
      * @param storeOnly receives each fault only the store half meets
      * @param references receives the reference closure's facts
      * @return the builder, ready to build
@@ -508,7 +499,6 @@ record StoreRead(
             FilesystemPackStore.PackRead read,
             Map<Urn, String> places,
             FilesystemPackStore.GraphRead graphs,
-            List<Reason> warnings,
             Consumer<PackElementViolation> storeOnly,
             Consumer<ReferenceFacts> references) {
         read.storeOnly()
@@ -541,7 +531,7 @@ record StoreRead(
         }
         Pack.Builder builder = PackAssembly.assembly(pack, read, places, withheld, repeating, storeOnly, references);
         repeats.forEach(builder::violation);
-        recordPromptSlotFaults(read, builder, warnings);
+        recordPromptSlotFaults(read, builder);
         faults.stream()
                 .map(fault ->
                         PackElementViolation.wholeFile(fault.path(), PackCodes.PROMPT_FRAGMENT_INVALID, fault.reason()))
@@ -630,15 +620,12 @@ record StoreRead(
 
     /**
      * Judges the slots of every step prompt of the stored mission types (FR-007) and records each fault at the prompt's
-     * pack-relative file: a blocking fault as a violation, a warning on {@code warnings}, never on the violations
-     * (A4). The text parsed is the canonical text of the prompt document the store read into the mission type
+     * pack-relative file, each a violation: every readable descriptor is {@code schema_version} 2.0, so a slot that holds
+     * text is no longer a warning (ADR-0095). The text parsed is the canonical text of the prompt document the store read into the mission type
      * ({@code MissionTypeDso.Step#prompt}), frontmatter included (A5, A11): the same text validate mode parses. A step
      * with no prompt has nothing to judge.
      */
-    private static void recordPromptSlotFaults(
-            FilesystemPackStore.PackRead read, Pack.Builder builder, List<Reason> warnings) {
-        boolean versioned =
-                PromptSlotRules.versioned(read.descriptor().toDescriptor().schemaVersion());
+    private static void recordPromptSlotFaults(FilesystemPackStore.PackRead read, Pack.Builder builder) {
         for (FilesystemPackStore.Stored<MissionTypeDso> stored : read.elements(MissionTypeBinding.INSTANCE)) {
             List<MissionTypeDso.Step> steps = new ArrayList<>(stored.dso().steps());
             steps.addAll(stored.dso().onDemandSteps());
@@ -650,12 +637,8 @@ record StoreRead(
                         stored.file(), step.promptPath().get());
                 PromptSlots.Parse parse =
                         PromptSlots.parse(MarkdownCodec.write(step.prompt().get()));
-                for (PromptSlotRules.Fault fault : PromptSlotRules.faults(parse, versioned)) {
-                    if (fault.code().severity() == Severity.VIOLATION) {
-                        builder.violation(PackElementViolation.wholeFile(file, fault.code(), fault.reason()));
-                    } else {
-                        warnings.add(PromptSlotRules.finding(file, fault));
-                    }
+                for (PromptSlotRules.Fault fault : PromptSlotRules.faults(parse)) {
+                    builder.violation(PackElementViolation.wholeFile(file, fault.code(), fault.reason()));
                 }
             }
         }

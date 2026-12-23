@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RelationType;
@@ -98,8 +97,8 @@ class RelationRulesTest {
                 Optional.empty(),
                 PackPaths.none(),
                 List.of());
-        List<PackUnderResolution> packs = List.of(new PackUnderResolution(
-                new ConfiguredPack(new PackIdentifier("acme"), PackLevel.ORG), descriptor, List.of(), held));
+        List<PackUnderResolution> packs = List.of(
+                new PackUnderResolution(new ConfiguredPack(new PackIdentifier("acme")), descriptor, List.of(), held));
         Map<String, PackCompositionFacts> facts = new LinkedHashMap<>();
         facts.put(
                 "acme",

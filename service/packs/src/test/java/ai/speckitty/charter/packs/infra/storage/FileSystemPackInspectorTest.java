@@ -8,7 +8,6 @@ import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RefusalViolation;
 import ai.speckitty.charter.kernel.validation.Reason;
@@ -43,7 +42,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.stream.Stream;
 import org.assertj.core.groups.Tuple;
 import org.junit.jupiter.api.Test;
@@ -58,9 +56,9 @@ class FileSystemPackInspectorTest {
 
     private static final FileSystemPackInspector INSPECTOR = new FileSystemPackInspector();
 
-    /** The files validate mode classifies in the built-in example pack. */
+    /** The files validate mode classifies in the baseline example pack. */
     private static PackRoot root(Path dir) {
-        return new PackRoot("qa", Optional.of(PackLevel.ORG), dir.toString());
+        return new PackRoot("qa", dir.toString());
     }
 
     private static <T> FileRead.Read<T> read(FileRead<T> file) {
@@ -88,7 +86,7 @@ class FileSystemPackInspectorTest {
         write(
                 dir,
                 "pack.yaml",
-                "pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
+                "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
         write(dir, "b.graph.yaml", "schema_version: '1.0'\ngenerated_at: S\nnodes: []\nedges: []\n");
         write(dir, "a.graph.yaml", "schema_version: '1.0'\ngenerated_at: S\nnodes: []\nedges: []\n");
         write(dir, "readme.md", "# not read\n");
@@ -99,7 +97,7 @@ class FileSystemPackInspectorTest {
 
         assertThat(contents.root()).isEqualTo(root(dir));
         assertThat(read(contents.descriptor()).file()).isEqualTo("pack.yaml");
-        assertThat(read(contents.descriptor()).value().declaredLevel()).contains(PackLevel.ORG);
+        assertThat(read(contents.descriptor()).value().label()).contains("org");
         assertThat(contents.shards()).extracting(FileRead::file).containsExactly("a.graph.yaml", "b.graph.yaml");
         assertThat(contents.shards()).allSatisfy(s -> assertThat(s).isInstanceOf(FileRead.Read.class));
         assertThat(read(contents.fragment()).file()).isEqualTo("drg/fragment.yaml");
@@ -114,7 +112,7 @@ class FileSystemPackInspectorTest {
         write(
                 dir,
                 "pack.yaml",
-                "pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
+                "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
         write(
                 dir,
                 "registered.graph.yaml",
@@ -224,7 +222,7 @@ class FileSystemPackInspectorTest {
                         .getResource("/pack-order/pack.yaml")
                         .toURI()),
                 dir.resolve("pack.yaml"));
-        PackRoot project = new PackRoot("demo", Optional.of(PackLevel.PROJECT), dir.toString());
+        PackRoot project = new PackRoot("demo", dir.toString());
 
         // The closed descriptor schema (ADR-0036 decision 3) refuses each key at the root, naming it in the detail.
         assertThat(verdict(project))
@@ -250,7 +248,7 @@ class FileSystemPackInspectorTest {
      */
     private static List<Reason> verdict(PackRoot root) {
         List<Reason> findings = new ArrayList<>(INSPECTOR.read(root).rationale().failures());
-        findings.sort(Precedence.comparator(Set.of()));
+        findings.sort(Precedence.comparator());
         return findings;
     }
 
@@ -280,7 +278,7 @@ class FileSystemPackInspectorTest {
         write(
                 real,
                 "pack.yaml",
-                "pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
+                "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
         write(real, "tactics/x.tactic.yaml", TACTIC.formatted("x"));
         write(real, "notes.yaml", "no: rule\n");
         Path outside = dir.resolve("outside");
@@ -305,7 +303,10 @@ class FileSystemPackInspectorTest {
 
     @Test
     void everyYamlFileIsClassifiedInPathOrderAndAnUnclassifiedOneIsLeftOut(@TempDir Path dir) throws IOException {
-        write(dir, "pack.yaml", "pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\n");
+        write(
+                dir,
+                "pack.yaml",
+                "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\n");
         write(dir, "a.graph.yaml", "schema_version: '1.0'\ngenerated_at: S\nnodes: []\nedges: []\n");
         write(dir, "drg/fragment.yaml", "nodes: []\nedges: []\n");
         write(dir, "org-charter.yaml", "schema_version: 2\n");
@@ -320,7 +321,7 @@ class FileSystemPackInspectorTest {
         assertThat(full(dir).census().files())
                 .containsExactly(
                         classified("a.graph.yaml", "graph-shard"),
-                        classified("drg/fragment.yaml", "org-fragment"),
+                        classified("drg/fragment.yaml", "drg-fragment"),
                         // A retired file (#194; the org-charter.yaml of #431) is refused by name, never listed; an
                         // excluded one is listed.
                         excluded(
@@ -333,7 +334,10 @@ class FileSystemPackInspectorTest {
 
     @Test
     void excludedMarkdownIsListedWithItsRuleButNeverReadAndNeverAFinding(@TempDir Path dir) throws IOException {
-        write(dir, "pack.yaml", "pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\n");
+        write(
+                dir,
+                "pack.yaml",
+                "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\n");
         // Text no Markdown reader would accept in a pack file: it must never be parsed (#451).
         write(dir, "docs/notes.md", "---\nunclosed: [\n");
         write(dir, "NOTES.MD", "---\nunclosed: [\n");
@@ -527,7 +531,7 @@ class FileSystemPackInspectorTest {
         write(
                 dir,
                 "pack.yaml",
-                "pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
+                "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
         toolguide(dir, "latin");
         Files.write(dir.resolve("toolguides/latin.guide.md"), new byte[] {'#', ' ', (byte) 0xC3, '\n'});
 
@@ -801,7 +805,7 @@ class FileSystemPackInspectorTest {
         write(
                 dir,
                 "pack.yaml",
-                "pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
+                "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
         write(dir, "assets/a.asset.yaml", ASSET.formatted("a", "text/markdown", "a.md"));
         write(dir, "assets/a.md", "# a\n");
         write(dir, "assets/b.asset.yaml", ASSET.formatted("b", "text/markdown", "b.md"));
@@ -858,6 +862,7 @@ class FileSystemPackInspectorTest {
             throws IOException {
         Path dir = host.resolve("qa");
         write(dir, "pack.yaml", """
+                schema_version: "2.0"
                 pack_id: 01ARWG13C00000000000001ABC
                 pack_version: 1.0.0
                 name: qa
@@ -906,7 +911,7 @@ class FileSystemPackInspectorTest {
         write(
                 dir,
                 "pack.yaml",
-                "pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
+                "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
         write(dir, "assets/f.asset.yaml", ASSET.formatted("f", "image/png", "out.png"));
         write(host, "outside.png", "png");
         SymbolicLinks.create(dir.resolve("assets/out.png"), host.resolve("outside.png"));
@@ -934,15 +939,15 @@ class FileSystemPackInspectorTest {
     }
 
     /**
-     * Acceptance check 12: validate mode over the built-in example pack (ADR-0070) reports no finding and no exception
+     * Acceptance check 12: validate mode over the baseline example pack (ADR-0070) reports no finding and no exception
      * for its sidecar-less asset payload {@code assets/docs_structural_lint.config.yaml}, which it lists as an asset
      * payload. The listing is held to the listing rule restated from the file layout.
      * The control after it shows the same read reports a finding once a file the pack names is deleted.
      */
     @Test
-    void validateModeOverTheBuiltInExampleFindsNothingAndListsTheConfigPayload() throws IOException {
-        Path builtIn = ExamplePacks.pack(ExamplePacks.BUILT_IN);
-        PackRoot root = new PackRoot("built-in", Optional.of(PackLevel.BUILT_IN), builtIn.toString());
+    void validateModeOverTheBaselineExampleFindsNothingAndListsTheConfigPayload() throws IOException {
+        Path builtIn = ExamplePacks.pack(ExamplePacks.BASELINE);
+        PackRoot root = new PackRoot("baseline", builtIn.toString());
 
         PackReadout verdict = INSPECTOR.read(root);
 
@@ -963,7 +968,7 @@ class FileSystemPackInspectorTest {
         // with its exclusion class), and every payload or template file whatever its extension (#251): anything under
         // assets/, templates/ or missions/<type>/templates/. Hidden files are excluded there (the table's exclusion for
         // dot-files). An orientation README below the pack root is Markdown the table excludes (#451): it is listed
-        // with its exclusion class, never read. The rule is stated narrowly on purpose: the built-in pack holds no
+        // with its exclusion class, never read. The rule is stated narrowly on purpose: the baseline pack holds no
         // excluded Markdown but READMEs (any other unmodelled .md is the fallback's, pinned by the dedicated tests
         // above and in ExcludedFilesAgreementTest). The classifier is used below only to check each
         // listed file's kind, so a pattern regression cannot drop a file from both sides.
@@ -975,7 +980,7 @@ class FileSystemPackInspectorTest {
                     .toList();
         }
         assertThat(listedByTheRule)
-                .as("files the listing rule admits in the built-in pack")
+                .as("files the listing rule admits in the baseline pack")
                 .isNotEmpty();
         assertThat(verdict.files()).extracting(f -> f.file()).containsExactlyInAnyOrderElementsOf(listedByTheRule);
         assertThat(verdict.files())
@@ -1017,12 +1022,12 @@ class FileSystemPackInspectorTest {
         return underPayloadRoot && !name.equals("README.md") && !name.startsWith(".");
     }
 
-    /** Failing control for the check above: the built-in example with one asset payload deleted is not clean. */
+    /** Failing control for the check above: the baseline example with one asset payload deleted is not clean. */
     @Test
-    void validateModeOverTheBuiltInExampleWithADeletedPayloadFindsIt(@TempDir Path scratch) throws IOException {
-        Path copy = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, scratch);
+    void validateModeOverTheBaselineExampleWithADeletedPayloadFindsIt(@TempDir Path scratch) throws IOException {
+        Path copy = ExamplePacks.copyOf(ExamplePacks.BASELINE, scratch);
         Files.delete(copy.resolve("assets/carrier_lint.py"));
-        PackRoot root = new PackRoot("built-in", Optional.of(PackLevel.BUILT_IN), copy.toString());
+        PackRoot root = new PackRoot("baseline", copy.toString());
 
         PackReadout verdict = INSPECTOR.read(root);
 
@@ -1187,7 +1192,7 @@ class FileSystemPackInspectorTest {
         write(
                 dir,
                 "pack.yaml",
-                "pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
+                "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
         String preset = "schema_version: '1.0'\nid: minimal\ndescription: d\n";
         write(dir, "presets/minimal.yaml", preset);
         write(dir, "presets/other.yaml", preset);
@@ -1847,7 +1852,7 @@ class FileSystemPackInspectorTest {
         write(
                 dir,
                 "pack.yaml",
-                "pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
+                "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
         write(host, "outside/pack-manifest.yaml", "schema_version: '1.0'\nconstituents: []\npresets: []\n");
         SymbolicLinks.create(dir.resolve("pack-manifest.yaml"), host.resolve("outside/pack-manifest.yaml"));
         write(host, "outside/notes.txt", "a linked author aid\n");
@@ -1871,7 +1876,7 @@ class FileSystemPackInspectorTest {
         write(
                 dir,
                 "pack.yaml",
-                "pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
+                "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
         write(dir, RelationshipShard.SHARD_PATH, RelationshipShard.write(List.of()));
         assertThat(full(dir).census().reservedShard()).isEqualTo(TreeCensus.ReservedShard.STAMPED);
 
@@ -1881,8 +1886,8 @@ class FileSystemPackInspectorTest {
 
     @Test
     void theCensusHoldsTheManifestsListsBesideTheDerivedOnes(@TempDir Path host) throws IOException {
-        Path dir = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
-        PackRoot root = new PackRoot("built-in", Optional.of(PackLevel.BUILT_IN), dir.toString());
+        Path dir = ExamplePacks.copyOf(ExamplePacks.BASELINE, host);
+        PackRoot root = new PackRoot("baseline", dir.toString());
 
         TreeCensus.Manifest manifest = INSPECTOR.readTree(root).census().manifest();
 
@@ -1892,7 +1897,7 @@ class FileSystemPackInspectorTest {
         assertThat(manifest.derived())
                 .as("the reader derives the held lists through PackManifestDerivation (T024)")
                 .contains(ManifestMembership.entries(PackManifestDerivation.derivedAt(
-                        new PackIdentifier(ExamplePacks.BUILT_IN), dir, new YamlSerializationStrategy())));
+                        new PackIdentifier(ExamplePacks.BASELINE), dir, new YamlSerializationStrategy())));
         assertThat(ManifestRules.mismatch(
                                 manifest.listed().orElseThrow(),
                                 manifest.derived().orElseThrow())
@@ -1919,6 +1924,7 @@ class FileSystemPackInspectorTest {
     void theManifestsReadFaultAndTheNamedPolicysFaultTrailOnceEachTheManifestFirst(@TempDir Path dir)
             throws IOException {
         write(dir, "pack.yaml", """
+                schema_version: "2.0"
                 pack_id: 01ARWG13C00000000000001ABC
                 pack_version: 1.0.0
                 name: qa
@@ -1942,7 +1948,7 @@ class FileSystemPackInspectorTest {
         write(
                 dir,
                 "pack.yaml",
-                "pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
+                "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n");
 
         assertThat(full(dir).census().manifest()).isEqualTo(TreeCensus.Manifest.ABSENT);
     }
@@ -1950,6 +1956,7 @@ class FileSystemPackInspectorTest {
     @Test
     void theDescriptorFormatIsAPrecheckOfTheReadWithItsStorageCode(@TempDir Path dir) throws IOException {
         write(dir, "pack.yaml", """
+                schema_version: "2.0"
                 pack_id: 01ARWG13C00000000000001ABC
                 pack_version: not-pep440
                 name: qa
@@ -1995,12 +2002,12 @@ class FileSystemPackInspectorTest {
     }
 
     private static TreeRead builtIn(Path pack) {
-        return INSPECTOR.readTree(new PackRoot("built-in", Optional.of(PackLevel.BUILT_IN), pack.toString()));
+        return INSPECTOR.readTree(new PackRoot("baseline", pack.toString()));
     }
 
     @Test
     void theReadCarriesTheWholeAssemblyInputAndTheAggregateIsBuiltFromItAlone(@TempDir Path host) {
-        Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
+        Path pack = ExamplePacks.copyOf(ExamplePacks.BASELINE, host);
 
         PackContents.Assembly.Assembled held = assembled(builtIn(pack));
         Pack built = PackAssembly.build(held);
@@ -2012,15 +2019,15 @@ class FileSystemPackInspectorTest {
                 .containsExactlyElementsOf(held.artifacts().stream()
                         .map(PackContents.Assembly.Placed::artifact)
                         .toList());
-        assertThat(built.id().value()).as("the id the root is read under").isEqualTo("built-in");
-        assertThat(built.descriptor().packId()).isEqualTo("01ARWG13C000000000000000FG");
+        assertThat(built.id().value()).as("the id the root is read under").isEqualTo("baseline");
+        assertThat(built.descriptor().packId()).isEqualTo("01MAFKF3P1FPM2JN46QW7EB9SE");
         assertThat(held.artifacts())
                 .allSatisfy(placed -> assertThat(pack.resolve(placed.file())).exists());
     }
 
     @Test
     void aValueObjectBreachIsAFaultOfTheReadAtItsFile(@TempDir Path host) throws IOException {
-        Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
+        Path pack = ExamplePacks.copyOf(ExamplePacks.BASELINE, host);
         write(pack, "presets/dup.yaml", """
                 schema_version: '1.0'
                 id: dup
@@ -2040,7 +2047,7 @@ class FileSystemPackInspectorTest {
 
     @Test
     void aReferenceThatDoesNotCloseIsAFaultOfTheReadAtItsFile(@TempDir Path host) throws IOException {
-        Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
+        Path pack = ExamplePacks.copyOf(ExamplePacks.BASELINE, host);
         Files.delete(pack.resolve("missions/software-dev/templates/research-template.md"));
 
         assertThat(assembled(builtIn(pack)).violations())
@@ -2051,7 +2058,7 @@ class FileSystemPackInspectorTest {
 
     @Test
     void aMissingDescriptorIsTheReadsRefusalAtTheDescriptor(@TempDir Path host) throws IOException {
-        Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
+        Path pack = ExamplePacks.copyOf(ExamplePacks.BASELINE, host);
         Files.delete(pack.resolve("pack.yaml"));
 
         assertThat(builtIn(pack).contents().assembly())
@@ -2064,7 +2071,7 @@ class FileSystemPackInspectorTest {
 
     @Test
     void anUnreadableNamedPolicyFileIsAFaultOfTheReadAfterTheAssemblys(@TempDir Path host) throws IOException {
-        Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
+        Path pack = ExamplePacks.copyOf(ExamplePacks.BASELINE, host);
         write(pack, "policy.yaml", "schema_version: 1\npins: []\n");
 
         PackContents.Assembly.Assembled held = assembled(builtIn(pack));
@@ -2081,7 +2088,7 @@ class FileSystemPackInspectorTest {
 
     @Test
     void anUnreadableGraphIsAFaultOfTheReadAndTheFactsAreNotBuilt(@TempDir Path host) throws IOException {
-        Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
+        Path pack = ExamplePacks.copyOf(ExamplePacks.BASELINE, host);
         write(pack, "broken.graph.yaml", "nodes: [\n");
 
         PackContents.Assembly.Assembled held = assembled(builtIn(pack));

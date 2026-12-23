@@ -6,8 +6,7 @@ version: 1
 snapshot_algorithm: spec-kitty-snapshot-sha256
 
 packs:
-  - pack_id: acme-review-pack
-    tier: org
+  - pack_id: 01M8FXTRPACK00000000000002   # acme-review-pack
     source:
       kind: git
       url: https://github.com/acme/acme-charter-packs

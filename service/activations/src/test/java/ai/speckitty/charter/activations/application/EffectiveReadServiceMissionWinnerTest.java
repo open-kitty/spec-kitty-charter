@@ -17,7 +17,6 @@ import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -54,14 +53,13 @@ class EffectiveReadServiceMissionWinnerTest {
                 .closureFingerprint("sha256:closure")
                 .build());
         Map<ArtifactRef, MergedSnapshot.Winner> winners = new LinkedHashMap<>();
-        winners.put(SD, winner("proj", PackLevel.PROJECT));
-        winners.put(OTHER, winner("main", PackLevel.ORG));
-        packs.merged(new MergedSnapshot(winners, List.of(), List.of()));
+        winners.put(SD, winner("proj"));
+        winners.put(OTHER, winner("main"));
+        packs.merged(new MergedSnapshot(winners, List.of(), List.of(), Map.of()));
         packs.winners(ask -> Optional.ofNullable(winners.get(new ArtifactRef(ask.kind(), ask.id())))
                 .map(won -> new EffectiveArtifactRead(
                         entity(won.packId(), ask.kind(), ask.id()),
                         won.packId(),
-                        won.level(),
                         Optional.empty(),
                         ArtifactNodeFacts.NONE)));
         service = new EffectiveReadService(repository, packs);
@@ -179,8 +177,8 @@ class EffectiveReadServiceMissionWinnerTest {
                         refusal -> assertThat(refusal.code()).isEqualTo(RefusalCode.ACTIVATION_NOT_FOUND));
     }
 
-    private static MergedSnapshot.Winner winner(String packId, PackLevel level) {
-        return new MergedSnapshot.Winner(packId, level, Policy.OPEN, Optional.empty());
+    private static MergedSnapshot.Winner winner(String packId) {
+        return new MergedSnapshot.Winner(packId, Policy.OPEN, Optional.empty());
     }
 
     static CharterArtifact entity(String pack, ArtifactKind kind, String id) {

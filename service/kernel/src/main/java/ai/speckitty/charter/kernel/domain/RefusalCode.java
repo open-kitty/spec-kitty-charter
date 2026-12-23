@@ -12,8 +12,6 @@ public enum RefusalCode {
     MISSION_TYPE_NOT_FOUND("mission_type_not_found"),
     /** The asked action is not a node of the merged graph. */
     ACTION_NOT_FOUND("action_not_found"),
-    /** A pack declares a level other than the one it is configured at. */
-    PACK_LEVEL_MISMATCH("pack_level_mismatch"),
     /** A pack's files cannot be read or parsed. */
     PACK_UNREADABLE("pack_unreadable"),
     /** A graph document breaks the DRG schema, for example with an unknown key or relation. */
@@ -106,13 +104,11 @@ public enum RefusalCode {
     PACK_DEPENDENCY_OUT_OF_RANGE("pack_dependency_out_of_range"),
     /** A {@code parent_pack} names an id no configured pack declares. */
     PACK_PARENT_UNRESOLVED("pack_parent_unresolved"),
-    /** A pack depends across a level boundary it may not cross. */
-    PACK_LEVEL_VIOLATION("pack_level_violation"),
     /** Two packs in a compose declare the same name. */
     PACK_NAME_CONFLICT("pack_name_conflict"),
     /** Two configured packs declare the same {@code pack_id}. */
     PACK_DUPLICATE_ID("pack_duplicate_id"),
-    /** Two sibling packs change or define one artifact and no pack of the compose declares an {@code overrides} edge settling the sibling conflict. */
+    /** Holders, or changers, of one artifact that none builds on all of and no counting settlement settles; a holder that redefines a copy it builds on without a replacement entry; or an {@code overrides} entry that cannot stand (ADR-0095). */
     PACK_SIBLING_CONFLICT("pack_sibling_conflict"),
     /** A reference that resolves only in another pack is written bare rather than pack-qualified. */
     PACK_REFERENCE_UNQUALIFIED("pack_reference_unqualified"),
@@ -202,7 +198,7 @@ public enum RefusalCode {
 
     /** A base prompt's slot declaration is malformed, repeated, nested or unpaired (ADR-0066; reserved for #424). */
     PROMPT_SLOT_MALFORMED("prompt_slot_malformed"),
-    /** A slot is not empty at descriptor schema_version 1.0 (ADR-0066; reserved for #424). */
+    /** A step prompt's slot holds text; every descriptor is schema_version 2.0, so it is refused (ADR-0066, ADR-0095). */
     PROMPT_SLOT_NOT_EMPTY("prompt_slot_not_empty"),
     /** An enhancement or Markdown prompt fragment breaks its load-time rules (ADR-0066; reserved for #424). */
     PROMPT_FRAGMENT_INVALID("prompt_fragment_invalid"),
@@ -234,7 +230,7 @@ public enum RefusalCode {
      * agent-performed. Answered as 422, naming the packs.
      */
     FALLBACK_PROFILE_NOT_AGENT("fallback_profile_not_agent"),
-    /** The built-in pack declares no fallback profile (ADR-0068; reserved until open-packs ships the declaration). */
+    /** No pack of a closure declares a fallback profile (ADR-0068; reserved until open-packs ships the declaration). */
     FALLBACK_PROFILE_MISSING("fallback_profile_missing"),
     /**
      * Two packs of one closure, neither derived from the other, declare different fallbacks (ADR-0068; reserved for the

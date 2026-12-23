@@ -9,15 +9,16 @@ Feature: A pack's mission types are read with their steps and skeletons
   the skeleton (FR-009).
 
   Background:
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "main" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: '1.0'
       id: software-dev
@@ -78,7 +79,7 @@ Feature: A pack's mission types are read with their steps and skeletons
         role: facilitator
         prompt_path: steps/retrospect.prompt.md
       """
-    And the org pack "main" with the file "missions/software-dev/steps/specify.prompt.md":
+    And the pack "main" with the file "missions/software-dev/steps/specify.prompt.md":
       """
       ---
       description: Create a mission specification
@@ -92,7 +93,7 @@ Feature: A pack's mission types are read with their steps and skeletons
 
       Ask the operator what the mission is for.
       """
-    And the org pack "main" with the file "missions/software-dev/steps/specify.guidelines.md":
+    And the pack "main" with the file "missions/software-dev/steps/specify.guidelines.md":
       """
       # Specify Action - Governance Guidelines
 
@@ -100,30 +101,30 @@ Feature: A pack's mission types are read with their steps and skeletons
 
       - Focus on **WHAT** users need and **WHY**.
       """
-    And the org pack "main" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "main" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # /spec-kitty.plan - Create Implementation Plan
 
       Design the architecture before any code is written.
       """
-    And the org pack "main" with the file "missions/software-dev/steps/retrospect.prompt.md":
+    And the pack "main" with the file "missions/software-dev/steps/retrospect.prompt.md":
       """
       # /spec-kitty.retrospect - Mission Retrospective
 
       Record what helped and what did not.
       """
-    And the org pack "main" with the file "missions/software-dev/templates/spec-template.md":
+    And the pack "main" with the file "missions/software-dev/templates/spec-template.md":
       """
       # Mission Specification: [MISSION NAME]
       <!-- Replace [MISSION NAME] with the confirmed friendly title. -->
 
       ## User Scenarios & Testing
       """
-    And the org pack "main" with the file "missions/software-dev/templates/a~1b.md":
+    And the pack "main" with the file "missions/software-dev/templates/a~1b.md":
       """
       # A skeleton whose file name holds a tilde and a one
       """
-    And the org pack "main" with the file "missions/documentation/documentation.mission-type.yaml":
+    And the pack "main" with the file "missions/documentation/documentation.mission-type.yaml":
       """
       schema_version: '1.0'
       id: documentation
@@ -133,7 +134,7 @@ Feature: A pack's mission types are read with their steps and skeletons
       - id: discover
         title: Discover
       """
-    And the org pack "main" with the file "missions/documentation/templates/divio/howto-template.md":
+    And the pack "main" with the file "missions/documentation/templates/divio/howto-template.md":
       """
       # How to [do the thing]
 
@@ -141,7 +142,7 @@ Feature: A pack's mission types are read with their steps and skeletons
 
       1. State the goal.
       """
-    And the org pack "main" with the file "glossaries/spec-kitty-core.glossary.yaml":
+    And the pack "main" with the file "glossaries/spec-kitty-core.glossary.yaml":
       """
       schema_version: '1.0'
       id: spec-kitty-core
@@ -165,7 +166,7 @@ Feature: A pack's mission types are read with their steps and skeletons
           definition: A measurable outcome that shows the mission succeeded.
           status: active
       """
-    And the org pack "main" with the file "directives/guard.directive.yaml":
+    And the pack "main" with the file "directives/guard.directive.yaml":
       """
       schema_version: '1.0'
       id: GUARD
@@ -173,7 +174,7 @@ Feature: A pack's mission types are read with their steps and skeletons
       intent: Guard it.
       enforcement: required
       """
-    And the org pack "main" with the file "edges.graph.yaml":
+    And the pack "main" with the file "edges.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -522,7 +523,7 @@ Feature: A pack's mission types are read with their steps and skeletons
     Operator ruling of 2026-10-31, FR-009: a configured pack without a readable pack.yaml cannot be read, whatever its
     other files hold, so every mission type read of it is a 500 pack_unreadable, after the pack is found and before the
     mission type is judged.
-    Given the org pack "bare" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    Given the pack "bare" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: '1.0'
       id: software-dev
@@ -532,7 +533,7 @@ Feature: A pack's mission types are read with their steps and skeletons
       - id: specify
         title: Specification
       """
-    And the org pack "bare" with the file "software-dev.graph.yaml":
+    And the pack "bare" with the file "software-dev.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -558,7 +559,7 @@ Feature: A pack's mission types are read with their steps and skeletons
     their ETag, equal to a directive's, and a different one once a DELETE has changed the
     pack. It is a concurrency token, not a cache validator: no read takes If-None-Match.
     Given registration is switched on
-    And the org pack "main" with the file "tactics/rehearse.tactic.yaml":
+    And the pack "main" with the file "tactics/rehearse.tactic.yaml":
       """
       id: rehearse
       schema_version: '1.0'
@@ -566,7 +567,7 @@ Feature: A pack's mission types are read with their steps and skeletons
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "tactics/discard.tactic.yaml":
+    And the pack "main" with the file "tactics/discard.tactic.yaml":
       """
       id: discard
       schema_version: '1.0'
@@ -615,7 +616,7 @@ Feature: A pack's mission types are read with their steps and skeletons
     impact check. A DELETE needs the pack revision: none is 428, a stale one is 412, and neither changes anything. The
     other mission type keeps its skeletons.
     Given registration is switched on
-    And the org pack "main" with the file "missions/documentation/documentation.mission-type.yaml":
+    And the pack "main" with the file "missions/documentation/documentation.mission-type.yaml":
       """
       schema_version: '1.0'
       id: documentation
@@ -627,13 +628,13 @@ Feature: A pack's mission types are read with their steps and skeletons
         prompt_path: steps/discover.prompt.md
         guidelines_path: steps/discover.guidelines.md
       """
-    And the org pack "main" with the file "missions/documentation/steps/discover.prompt.md":
+    And the pack "main" with the file "missions/documentation/steps/discover.prompt.md":
       """
       # /spec-kitty.discover - Discover the audience
 
       Ask who reads the documentation.
       """
-    And the org pack "main" with the file "missions/documentation/steps/discover.guidelines.md":
+    And the pack "main" with the file "missions/documentation/steps/discover.guidelines.md":
       """
       # Discover Action - Governance Guidelines
 
@@ -680,7 +681,7 @@ Feature: A pack's mission types are read with their steps and skeletons
     edge is in a document the author wrote and is no edge that goes with the type (an applies edge, not a scope edge),
     so the DELETE refuses and the pack is byte-identical; another kind's DELETE still goes.
     Given registration is switched on
-    And the org pack "main" with the file "tactics/discard.tactic.yaml":
+    And the pack "main" with the file "tactics/discard.tactic.yaml":
       """
       id: discard
       schema_version: '1.0'
@@ -688,7 +689,7 @@ Feature: A pack's mission types are read with their steps and skeletons
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "actions.graph.yaml":
+    And the pack "main" with the file "actions.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -732,6 +733,7 @@ Feature: A pack's mission types are read with their steps and skeletons
     Given registration is switched on
     And the archive "rxp" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7B19K0000000000000RXP01
       pack_version: 1.0.0
       parent_pack: null
@@ -794,6 +796,7 @@ Feature: A pack's mission types are read with their steps and skeletons
     Given registration is switched on
     And the archive "rxp" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7B19K0000000000000RXP01
       pack_version: 1.0.0
       parent_pack: null
@@ -851,6 +854,7 @@ Feature: A pack's mission types are read with their steps and skeletons
     Given registration is switched on
     And the archive "rxp" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7B19K0000000000000RXP01
       pack_version: 1.0.0
       parent_pack: null
@@ -894,15 +898,16 @@ Feature: A pack's mission types are read with their steps and skeletons
   # (operator rulings D2 and Q-C), as a registration of the closure is refused; the twin, naming a step of the type,
   # is read.
   Scenario: Another pack's requires edge at a mission type to an action that is no step of it refuses the closure's reads, beside the edge to its step
-    Given the org pack "rxbase" with the file "pack.yaml":
+    Given the pack "rxbase" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7B19K0000000000000RXB01
       pack_version: 1.0.0
       parent_pack: null
       name: rxbase
       pack_level: org
       """
-    And the org pack "rxbase" with the file "missions/rx/rx.mission-type.yaml":
+    And the pack "rxbase" with the file "missions/rx/rx.mission-type.yaml":
       """
       schema_version: '1.0'
       id: rx
@@ -912,7 +917,7 @@ Feature: A pack's mission types are read with their steps and skeletons
       - id: a
         title: A
       """
-    And the org pack "rxbase" with the file "mission_type.graph.yaml":
+    And the pack "rxbase" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -928,8 +933,9 @@ Feature: A pack's mission types are read with their steps and skeletons
         target: action:rx/a
         relation: requires
       """
-    And the org pack "rxext" with the file "pack.yaml":
+    And the pack "rxext" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7B19K0000000000000RXE01
       pack_version: 1.0.0
       parent_pack: null
@@ -939,7 +945,7 @@ Feature: A pack's mission types are read with their steps and skeletons
       - pack_id: 01M7B19K0000000000000RXB01
         range: '>=1.0'
       """
-    And the org pack "rxext" with the file "extra.graph.yaml":
+    And the pack "rxext" with the file "extra.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -960,7 +966,7 @@ Feature: A pack's mission types are read with their steps and skeletons
     And the field at "/detail" contains "action:rx/c"
     And the field at "/violations/0/code" is "mission_step_unlinked"
     And the field at "/packs/0/packId" is "rxbase"
-    Given the org pack "rxext" with the file "extra.graph.yaml":
+    Given the pack "rxext" with the file "extra.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -976,15 +982,16 @@ Feature: A pack's mission types are read with their steps and skeletons
   # FR-011 on a composing read: a configured pack whose own mission type has a step without its requires edge makes
   # every read of a closure that holds it refuse, naming the mission type file; the twin with the edge is read.
   Scenario: A closure holding a pack whose mission type has an unlinked step is unreadable and names the type file
-    Given the org pack "rxlone" with the file "pack.yaml":
+    Given the pack "rxlone" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7B19K0000000000000RXN01
       pack_version: 1.0.0
       parent_pack: null
       name: rxlone
       pack_level: org
       """
-    And the org pack "rxlone" with the file "missions/rx/rx.mission-type.yaml":
+    And the pack "rxlone" with the file "missions/rx/rx.mission-type.yaml":
       """
       schema_version: '1.0'
       id: rx
@@ -996,7 +1003,7 @@ Feature: A pack's mission types are read with their steps and skeletons
       - id: b
         title: B
       """
-    And the org pack "rxlone" with the file "mission_type.graph.yaml":
+    And the pack "rxlone" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1011,7 +1018,7 @@ Feature: A pack's mission types are read with their steps and skeletons
     And the problem code is "pack_unreadable"
     And the field at "/detail" contains "missions/rx/rx.mission-type.yaml"
     And the field at "/detail" contains "the step b of mission_type:rx has no requires edge"
-    Given the org pack "rxlone" with the file "mission_type.graph.yaml":
+    Given the pack "rxlone" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1031,15 +1038,16 @@ Feature: A pack's mission types are read with their steps and skeletons
   # kept. A candidate the pack holds, written bare, links its pack-scoped read; one written with another pack's name is
   # resolved in a closure, which a pack read does not have, so it links nothing.
   Scenario: A step serves its substeps in authored order, each bare candidate linked to its read in the pack
-    Given the org pack "sdbase" with the file "pack.yaml":
+    Given the pack "sdbase" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7B19K0000000000000SDB01
       pack_version: 1.0.0
       parent_pack: null
       name: sdbase
       pack_level: org
       """
-    And the org pack "sdbase" with the file "tactics/tdd.tactic.yaml":
+    And the pack "sdbase" with the file "tactics/tdd.tactic.yaml":
       """
       schema_version: "1.0"
       id: tdd
@@ -1049,8 +1057,9 @@ Feature: A pack's mission types are read with their steps and skeletons
         - title: Write the test
           description: Write a test that fails.
       """
-    And the org pack "sdext" with the file "pack.yaml":
+    And the pack "sdext" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7B19K0000000000000SDE01
       pack_version: 1.0.0
       parent_pack: null
@@ -1060,7 +1069,7 @@ Feature: A pack's mission types are read with their steps and skeletons
       - pack_id: 01M7B19K0000000000000SDB01
         range: '>=1.0'
       """
-    And the org pack "sdext" with the file "tactics/own.tactic.yaml":
+    And the pack "sdext" with the file "tactics/own.tactic.yaml":
       """
       schema_version: "1.0"
       id: own
@@ -1070,7 +1079,7 @@ Feature: A pack's mission types are read with their steps and skeletons
         - title: Do it
           description: Do it.
       """
-    And the org pack "sdext" with the file "missions/rx/rx.mission-type.yaml":
+    And the pack "sdext" with the file "missions/rx/rx.mission-type.yaml":
       """
       schema_version: '1.0'
       id: rx
@@ -1096,7 +1105,7 @@ Feature: A pack's mission types are read with their steps and skeletons
             - sdbase::tdd
           guidance: Prefer the smallest change.
       """
-    And the org pack "sdext" with the file "mission_type.graph.yaml":
+    And the pack "sdext" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1142,6 +1151,7 @@ Feature: A pack's mission types are read with their steps and skeletons
     Given registration is switched on
     And the archive "sdp" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7B19K0000000000000SDP01
       pack_version: 1.0.0
       parent_pack: null
@@ -1228,15 +1238,16 @@ Feature: A pack's mission types are read with their steps and skeletons
   # does not hold it, so every read of a closure that holds the writer refuses, by the candidate's own code and before
   # the reference of its scope edge is judged; the twin, the named pack holding it, is read.
   Scenario: A substep candidate another pack of the closure does not hold makes the closure unreadable, beside the one it holds
-    Given the org pack "sdcbase" with the file "pack.yaml":
+    Given the pack "sdcbase" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7B19K0000000000000SDC01
       pack_version: 1.0.0
       parent_pack: null
       name: sdcbase
       pack_level: org
       """
-    And the org pack "sdcbase" with the file "tactics/other.tactic.yaml":
+    And the pack "sdcbase" with the file "tactics/other.tactic.yaml":
       """
       schema_version: "1.0"
       id: other
@@ -1246,8 +1257,9 @@ Feature: A pack's mission types are read with their steps and skeletons
         - title: Do it
           description: Do it.
       """
-    And the org pack "sdcext" with the file "pack.yaml":
+    And the pack "sdcext" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7B19K0000000000000SDC02
       pack_version: 1.0.0
       parent_pack: null
@@ -1257,7 +1269,7 @@ Feature: A pack's mission types are read with their steps and skeletons
       - pack_id: 01M7B19K0000000000000SDC01
         range: '>=1.0'
       """
-    And the org pack "sdcext" with the file "missions/rx/rx.mission-type.yaml":
+    And the pack "sdcext" with the file "missions/rx/rx.mission-type.yaml":
       """
       schema_version: '1.0'
       id: rx
@@ -1274,7 +1286,7 @@ Feature: A pack's mission types are read with their steps and skeletons
             candidates:
             - sdcbase::tdd
       """
-    And the org pack "sdcext" with the file "mission_type.graph.yaml":
+    And the pack "sdcext" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1294,7 +1306,7 @@ Feature: A pack's mission types are read with their steps and skeletons
     And the field at "/detail" contains "substep_delegation_unresolved"
     And the field at "/violations/0/code" is "substep_delegation_unresolved"
     And the field at "/violations/0/pointer" is "missions/rx/rx.mission-type.yaml"
-    Given the org pack "sdcbase" with the file "tactics/tdd.tactic.yaml":
+    Given the pack "sdcbase" with the file "tactics/tdd.tactic.yaml":
       """
       schema_version: "1.0"
       id: tdd
@@ -1313,15 +1325,16 @@ Feature: A pack's mission types are read with their steps and skeletons
   # archive differs only in the candidate and its scope edge, which name the tactic the base holds.
   Scenario: A registration whose substep candidate the named base pack does not hold is refused, and its twin is accepted
     Given registration is switched on
-    And the org pack "sdqbase" with the file "pack.yaml":
+    And the pack "sdqbase" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7B19K0000000000000SDQ01
       pack_version: 1.0.0
       parent_pack: null
       name: sdqbase
       pack_level: org
       """
-    And the org pack "sdqbase" with the file "tactics/other.tactic.yaml":
+    And the pack "sdqbase" with the file "tactics/other.tactic.yaml":
       """
       schema_version: "1.0"
       id: other
@@ -1333,6 +1346,7 @@ Feature: A pack's mission types are read with their steps and skeletons
       """
     And the archive "sdq" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7B19K0000000000000SDQ02
       pack_version: 1.0.0
       parent_pack: null
@@ -1419,17 +1433,17 @@ Feature: A pack's mission types are read with their steps and skeletons
     Then the field at "/state" is "succeeded"
 
   Scenario: A step's model tier is served on the pack step read, and a step without one omits it (ADR-0080, #108)
-    On charter's example packs: built-in's software-dev review step declares model_tier low, its on-demand charter
+    On charter's example packs: baseline's software-dev review step declares model_tier low, its on-demand charter
     step model_tier high, and its plan step none. The pack step read answers the tier as modelTier, and omits the key
     when the step declares none.
-    Given the example pack "built-in" of the charter
-    When I GET "/packs/built-in/artifacts/mission_type/software-dev/steps/review"
+    Given the example pack "baseline" of the charter
+    When I GET "/packs/baseline/artifacts/mission_type/software-dev/steps/review"
     Then the response status is 200
     And the field at "/id" is "review"
     And the field at "/modelTier" is "low"
-    When I GET "/packs/built-in/artifacts/mission_type/software-dev/steps/charter"
+    When I GET "/packs/baseline/artifacts/mission_type/software-dev/steps/charter"
     Then the response status is 200
     And the field at "/modelTier" is "high"
-    When I GET "/packs/built-in/artifacts/mission_type/software-dev/steps/plan"
+    When I GET "/packs/baseline/artifacts/mission_type/software-dev/steps/plan"
     Then the response status is 200
     And the field at "/modelTier" is absent

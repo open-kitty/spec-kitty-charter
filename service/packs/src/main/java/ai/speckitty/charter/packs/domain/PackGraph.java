@@ -5,6 +5,7 @@ import ai.speckitty.charter.kernel.domain.GraphWalker;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
+import ai.speckitty.charter.kernel.domain.PackOverride;
 import ai.speckitty.charter.kernel.domain.Relationship;
 import ai.speckitty.charter.packs.domain.graph.EdgeKind;
 import ai.speckitty.charter.packs.domain.graph.EdgeNode;
@@ -253,6 +254,57 @@ public final class PackGraph {
     }
 
     /**
+     * The descriptor with every builds-on edge into the given packs left out, and every {@code overrides} entry naming
+     * one of them: each {@code depends_on} entry and the {@code parent_pack} naming one, and each replacement, preset
+     * replacement or settlement whose {@code replaces} or {@code member} is one. The impact check composes a closure
+     * with a stored pre-2.0 pack treated as absent (ADR-0095, design §14.4 addendum), and hands this only the absent
+     * packs the descriptor's pack builds on: for such a pack the edges into them and the entries naming them are the
+     * faults that absence alone causes, since an entry naming an absent pack would otherwise be refused as naming a pack
+     * its declarer does not build on.
+     *
+     * @param descriptor the pack's descriptor
+     * @param absent the descriptor {@code pack_id}s of the packs treated as absent
+     * @return the descriptor itself when it names none of them, else a copy without those edges and entries
+     */
+    public static PackDescriptor withoutEdgesInto(PackDescriptor descriptor, Set<String> absent) {
+        Objects.requireNonNull(descriptor, "descriptor");
+        Objects.requireNonNull(absent, "absent");
+        List<PackDependency> dependencies = descriptor.dependencies().stream()
+                .filter(dependency -> !absent.contains(dependency.packId()))
+                .toList();
+        Optional<String> parent = descriptor.parentPack().filter(id -> !absent.contains(id));
+        List<PackOverride> overrides = descriptor.overrides().stream()
+                .filter(entry -> !absent.contains(namedPack(entry)))
+                .toList();
+        if (dependencies.size() == descriptor.dependencies().size()
+                && parent.equals(descriptor.parentPack())
+                && overrides.size() == descriptor.overrides().size()) {
+            return descriptor;
+        }
+        return new PackDescriptor(
+                descriptor.packId(),
+                descriptor.packVersion(),
+                parent,
+                descriptor.name(),
+                descriptor.label(),
+                descriptor.requiresCore(),
+                descriptor.paths(),
+                dependencies,
+                overrides,
+                descriptor.schemaVersion(),
+                descriptor.fallbackProfile());
+    }
+
+    /** The {@code pack_id} an {@code overrides} entry names: the pack it replaces, or the member it settles for. */
+    private static String namedPack(PackOverride entry) {
+        return switch (entry) {
+            case PackOverride.Replacement replacement -> replacement.replaces();
+            case PackOverride.PresetReplacement replacement -> replacement.replaces();
+            case PackOverride.Settlement settlement -> settlement.member();
+        };
+    }
+
+    /**
      * The starts and every pack they build on, transitively, each once, in breadth-first first-seen order. The caller
      * supplies the edges, keyed its own way: either {@link #buildsOn} of each pack's descriptor, or the builds-on edges a
      * composed closure already resolved ({@code ClosureView#parentOf}). The domain owns the descent; the caller owns only
@@ -488,7 +540,7 @@ public final class PackGraph {
     /**
      * Orders packs so each comes after the packs it depends on (Kahn's pass). Among the packs ready at once, the one
      * first in {@code stable} order is taken, not the first that became ready: a pack whose dependency is met late
-     * would otherwise land after a dependency-free pack of a nearer level.
+     * would otherwise land after a dependency-free pack that sorts later.
      *
      * @param packs the packs, each once
      * @param idOf a pack's {@code pack_id}

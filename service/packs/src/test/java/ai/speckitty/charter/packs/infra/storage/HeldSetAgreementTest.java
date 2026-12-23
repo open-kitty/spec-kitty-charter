@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalViolation;
 import ai.speckitty.charter.kernel.validation.Reason;
 import ai.speckitty.charter.packs.application.PackRegistrationService;
@@ -68,10 +67,10 @@ class HeldSetAgreementTest {
     }
 
     private static final String DESCRIPTOR =
-            "pack_id: 01ARWG13C000000000000000FG\npack_version: 1.0.0\nname: qa\npack_level: org\n";
+            "schema_version: \"2.0\"\npack_id: 01ARWG13C000000000000000FG\npack_version: 1.0.0\nname: qa\npack_level: org\n";
 
-    /** A pack the agreement is checked on: its name, its level, and how a copy of it is made. */
-    record Subject(String name, PackLevel level, Function<Path, Path> copy) {
+    /** A pack the agreement is checked on: its name, and how a copy of it is made. */
+    record Subject(String name, Function<Path, Path> copy) {
         @Override
         public String toString() {
             return name;
@@ -85,9 +84,9 @@ class HeldSetAgreementTest {
             if (!Files.isDirectory(files) || plantsLinks(plant)) {
                 continue;
             }
-            subjects.add(new Subject("planted/" + plant, PackLevel.ORG, host -> PlantedPacks.copyOf(plant, host)));
+            subjects.add(new Subject("planted/" + plant, host -> PlantedPacks.copyOf(plant, host)));
             if (!Files.exists(files.resolve("pack.yaml"))) {
-                subjects.add(new Subject("planted/" + plant + "+pack.yaml", PackLevel.ORG, host -> {
+                subjects.add(new Subject("planted/" + plant + "+pack.yaml", host -> {
                     Path pack = PlantedPacks.copyOf(plant, host);
                     write(pack, "pack.yaml", DESCRIPTOR);
                     return pack;
@@ -95,8 +94,7 @@ class HeldSetAgreementTest {
             }
         }
         for (String name : ExamplePacks.names()) {
-            subjects.add(new Subject(
-                    "example-packs/" + name, ExamplePacks.level(name), host -> ExamplePacks.copyOf(name, host)));
+            subjects.add(new Subject("example-packs/" + name, host -> ExamplePacks.copyOf(name, host)));
         }
         return List.copyOf(subjects);
     }
@@ -116,9 +114,7 @@ class HeldSetAgreementTest {
     @DisplayName("each pack: the census's not-held files are the golden's file_not_held diagnostics, on both surfaces")
     void theCensusListsTheGoldensNotHeldFiles(Subject subject, @TempDir Path host) {
         Path pack = subject.copy().apply(host);
-        List<String> census = validated(pack, subject.level()).stream()
-                .map(NotHeldFile::detail)
-                .toList();
+        List<String> census = validated(pack).stream().map(NotHeldFile::detail).toList();
         JsonNode golden = GOLDEN.get(subject.name());
         assertThat(golden).as("%s has a golden entry", subject).isNotNull();
 
@@ -128,11 +124,11 @@ class HeldSetAgreementTest {
                     .as("%s: the census's not-held files against the registration's diagnostics", subject)
                     .containsExactlyInAnyOrderElementsOf(notHeld(accepted.get("diagnostics")));
         }
-        assertNeverClassified(pack, subject.level(), subject.toString());
+        assertNeverClassified(pack, subject.toString());
         stored(pack)
                 .ifPresent(list -> assertThat(list)
                         .as("%s: the store's load lists what the census lists", subject)
-                        .containsExactlyElementsOf(validated(pack, subject.level())));
+                        .containsExactlyElementsOf(validated(pack)));
     }
 
     /** The details of the golden's file_not_held rows, findings or diagnostics. */
@@ -182,7 +178,7 @@ class HeldSetAgreementTest {
         write(pack, "assets/.DS_Store", "x");
         write(pack, "PROVENANCE.md", "# Provenance\n");
 
-        List<NotHeldFile> validated = validated(pack, PackLevel.ORG);
+        List<NotHeldFile> validated = validated(pack);
 
         assertThat(validated)
                 .extracting(NotHeldFile::path)
@@ -209,8 +205,8 @@ class HeldSetAgreementTest {
         write(pack, "PROVENANCE.md", "# Provenance\n");
 
         assertThat(store().load(pack).notHeld()).extracting(NotHeldFile::path).doesNotContain("PROVENANCE.md");
-        assertThat(validated(pack, PackLevel.ORG)).extracting(NotHeldFile::path).doesNotContain("PROVENANCE.md");
-        assertThat(findings(pack, PackLevel.ORG))
+        assertThat(validated(pack)).extracting(NotHeldFile::path).doesNotContain("PROVENANCE.md");
+        assertThat(findings(pack))
                 .filteredOn(finding -> finding.location().file().equals("PROVENANCE.md"))
                 .extracting(Reason::code)
                 .doesNotContain(StorageCodes.FILE_NOT_HELD)
@@ -226,8 +222,8 @@ class HeldSetAgreementTest {
         write(pack, "policy.yaml", "not: [a, valid, policy\n");
 
         NotHeldFile unnamed = NotHeldFile.unnamedPolicy("policy.yaml");
-        assertThat(validated(pack, PackLevel.ORG)).contains(unnamed);
-        assertThat(findings(pack, PackLevel.ORG))
+        assertThat(validated(pack)).contains(unnamed);
+        assertThat(findings(pack))
                 .filteredOn(finding -> finding.location().file().equals("policy.yaml"))
                 .extracting(Reason::code, Reason::detail)
                 .containsExactly(tuple(StorageCodes.FILE_NOT_HELD, unnamed.detail()));
@@ -244,8 +240,8 @@ class HeldSetAgreementTest {
         String orphan = "missions/software-dev/enhancements/stray.prompt-fragment.md";
         write(pack, orphan, "## Stray\n\nNobody names this.\n");
 
-        assertThat(validated(pack, PackLevel.ORG)).extracting(NotHeldFile::path).doesNotContain(orphan);
-        assertThat(findings(pack, PackLevel.ORG))
+        assertThat(validated(pack)).extracting(NotHeldFile::path).doesNotContain(orphan);
+        assertThat(findings(pack))
                 .filteredOn(finding -> finding.location().file().equals(orphan))
                 .extracting(Reason::code)
                 .containsExactly(PackCodes.PROMPT_FRAGMENT_INVALID);
@@ -262,15 +258,15 @@ class HeldSetAgreementTest {
     @DisplayName("open case 9 (WP05 review M1): a companion no artifact names, an orphan guide or step prompt, is not"
             + " held, with its own kind and reason; both surfaces warn about it, and the registration removes it")
     void anOrphanCompanionIsNotHeld(@TempDir Path host) throws IOException {
-        Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
+        Path pack = ExamplePacks.copyOf(ExamplePacks.BASELINE, host);
         String guide = "toolguides/orphan.guide.md";
         String prompt = "missions/software-dev/steps/orphan.prompt.md";
         write(pack, guide, "no heading, and no toolguide names it\n");
         write(pack, prompt, "---\nunclosed: [\n");
 
-        List<NotHeldFile> census = validated(pack, PackLevel.BUILT_IN);
+        List<NotHeldFile> census = validated(pack);
         assertThat(census).contains(NotHeldFile.unnamedCompanion(guide), NotHeldFile.unnamedCompanion(prompt));
-        assertThat(findings(pack, PackLevel.BUILT_IN))
+        assertThat(findings(pack))
                 .as("validate mode warns and judges nothing in either")
                 .filteredOn(finding -> finding.location().file().equals(guide)
                         || finding.location().file().equals(prompt))
@@ -296,8 +292,8 @@ class HeldSetAgreementTest {
      * An unnamed not-held file, a policy file or a companion nothing names though a rule maps it (open case 9), is never
      * one the read classifies: it is listed once, as not held. Any other not-held file is one no rule maps or retires.
      */
-    private static void assertNeverClassified(Path pack, PackLevel level, String subject) {
-        PackReadout read = inspect(pack, level);
+    private static void assertNeverClassified(Path pack, String subject) {
+        PackReadout read = inspect(pack);
         Set<String> classified = new HashSet<>();
         read.files().forEach(file -> classified.add(file.file()));
         assertThat(read.notHeld())
@@ -318,31 +314,30 @@ class HeldSetAgreementTest {
     void anUnnamedFileIsNeverClassified(@TempDir Path host) throws IOException {
         Path org = ExamplePacks.copyOf(ExamplePacks.ORG, host.resolve("org"));
         write(org, "policy.yaml", "schema_version: 1\npins: []\n");
-        Path builtIn = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host.resolve("built-in"));
+        Path builtIn = ExamplePacks.copyOf(ExamplePacks.BASELINE, host.resolve("built-in"));
         write(builtIn, "toolguides/orphan.guide.md", "# Orphan\n");
         write(builtIn, "missions/software-dev/steps/orphan.prompt.md", "# Orphan\n");
 
-        assertThat(inspect(org, PackLevel.ORG).notHeld()).contains(NotHeldFile.unnamedPolicy("policy.yaml"));
-        assertThat(inspect(builtIn, PackLevel.BUILT_IN).notHeld())
+        assertThat(inspect(org).notHeld()).contains(NotHeldFile.unnamedPolicy("policy.yaml"));
+        assertThat(inspect(builtIn).notHeld())
                 .contains(
                         NotHeldFile.unnamedCompanion("toolguides/orphan.guide.md"),
                         NotHeldFile.unnamedCompanion("missions/software-dev/steps/orphan.prompt.md"));
-        assertNeverClassified(org, PackLevel.ORG, "org with an unnamed policy file");
-        assertNeverClassified(builtIn, PackLevel.BUILT_IN, "built-in with an orphan guide and step prompt");
+        assertNeverClassified(org, "org with an unnamed policy file");
+        assertNeverClassified(builtIn, "built-in with an orphan guide and step prompt");
     }
 
-    private static List<NotHeldFile> validated(Path pack, PackLevel level) {
-        return inspect(pack, level).notHeld();
+    private static List<NotHeldFile> validated(Path pack) {
+        return inspect(pack).notHeld();
     }
 
-    private static PackReadout inspect(Path pack, PackLevel level) {
-        return new FileSystemPackInspector()
-                .read(new PackRoot(String.valueOf(pack.getFileName()), Optional.of(level), pack.toString()));
+    private static PackReadout inspect(Path pack) {
+        return new FileSystemPackInspector().read(new PackRoot(String.valueOf(pack.getFileName()), pack.toString()));
     }
 
     /** The one read's findings, which validate mode and a registration judge. */
-    private static List<Reason> findings(Path pack, PackLevel level) {
-        return inspect(pack, level).rationale().failures();
+    private static List<Reason> findings(Path pack) {
+        return inspect(pack).rationale().failures();
     }
 
     /** The store's not-held list, or empty when the store refuses to load the pack at all. */

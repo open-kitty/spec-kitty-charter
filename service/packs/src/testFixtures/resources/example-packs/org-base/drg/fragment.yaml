@@ -1,6 +1,6 @@
 # The SPDD pack's only DRG document (ADR-0064). Prompt-fragment text lives in
 # Markdown companions; only these relationships live here.
-# Preserve the built-in architect's suggestion without leaving a built-in edge
+# Preserve the baseline architect's suggestion without leaving a baseline edge
 # to an opt-in artifact. There is one edge on this unordered pair (ADR-0027).
 # The enhancements' only target relationship. Their activation comes from the
 # spdd preset (or explicit selection), never from these targets (ADR-0066 d4).
@@ -55,26 +55,26 @@ edges:
   when: writing a REASONS canvas
   reason: the canvas has its own writing rules
 - source: step_enhancement:spdd-specify
-  target: built-in::action:software-dev/specify
+  target: baseline::action:software-dev/specify
   relation: enhances
 - source: step_enhancement:spdd-plan
-  target: built-in::action:software-dev/plan
+  target: baseline::action:software-dev/plan
   relation: enhances
 - source: step_enhancement:spdd-tasks
-  target: built-in::action:software-dev/tasks
+  target: baseline::action:software-dev/tasks
   relation: enhances
 - source: step_enhancement:spdd-implement
-  target: built-in::action:software-dev/implement
+  target: baseline::action:software-dev/implement
   relation: enhances
 - source: step_enhancement:spdd-review
-  target: built-in::action:software-dev/review
+  target: baseline::action:software-dev/review
   relation: enhances
-# The org's implementation-only Java conventions specialise built-in's general ones (L22): the styleguide writes a
+# The org's implementation-only Java conventions specialise baseline's general ones (L22): the styleguide writes a
 # condition, so the override is conditional and java-conventions stays in force, replaced only while implementing.
 - source: styleguide:java-conventions-while-implementing
-  target: built-in::styleguide:java-conventions
+  target: baseline::styleguide:java-conventions
   relation: overrides
-# The org's enhancement of the built-in reviewer (ruling D5): it restates her and adds a directive reference.
+# The org's enhancement of the baseline reviewer (ruling D5): it restates her and adds a directive reference.
 - source: agent_profile:reviewer-renata-org
-  target: built-in::agent_profile:reviewer-renata
+  target: baseline::agent_profile:reviewer-renata
   relation: enhances

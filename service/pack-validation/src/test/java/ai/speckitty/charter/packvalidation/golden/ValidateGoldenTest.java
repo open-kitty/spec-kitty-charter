@@ -89,7 +89,7 @@ class ValidateGoldenTest {
         Function<String, String> normaliser = normaliser(scratch);
 
         List<String> notHeld = new FileSystemPackInspector()
-                .read(new PackRoot(subject.name(), subject.configuredLevel(), pack.toString())).notHeld().stream()
+                .read(new PackRoot(subject.name(), pack.toString())).notHeld().stream()
                         .map(file -> normaliser.apply(file.detail()))
                         .toList();
         List<String> warned = new ArrayList<>();
@@ -138,7 +138,7 @@ class ValidateGoldenTest {
         try {
             List<Map<String, Object>> findings = new ArrayList<>();
             for (Reason finding : new PackCheck(new FileSystemPackInspector())
-                    .validate(new PackRoot(subject.name(), subject.configuredLevel(), pack.toString()))
+                    .validate(new PackRoot(subject.name(), pack.toString()))
                     .findings()) {
                 Map<String, Object> row = new LinkedHashMap<>();
                 row.put("code", finding.code().value());

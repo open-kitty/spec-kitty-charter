@@ -1,5 +1,5 @@
 summary: >-
-  The term mission under an activation, as the project pack's copy of spec-kitty-core declares it, with that
+  The term mission under an activation, as the copy of spec-kitty-core in the pack project declares it, with that
   context's facts: a term has no state of its own. self is this request, artifact the pack-scoped read of the term in
   the winner's pack, and up the context under the activation.
 value:
@@ -9,7 +9,6 @@ value:
   kind: glossary
   artifactId: spec-kitty-core
   packId: project
-  level: project
   state: active
   required: false
   policy: open
@@ -24,7 +23,7 @@ value:
     avoid:
       - epic
     seeAlso:
-      - built-in::term:qa/flaky-test
+      - baseline::term:qa/flaky-test
   _links:
     self:
       href: /api/v1/activations/a-1/artifacts/glossary/spec-kitty-core/terms/mission

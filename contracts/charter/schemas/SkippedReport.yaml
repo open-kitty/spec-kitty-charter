@@ -96,7 +96,7 @@ properties:
       $ref: OverriddenArtifact.yaml
     description: >-
       The artifacts hidden by an active overrides edge, each once, with every active artifact that overrides it, by
-      level then URN (#439). Only an overrider that writes no applicability condition hides its target; the target of
+      URN (DC-11). Only an overrider that writes no applicability condition hides its target; the target of
       one that writes conditions stays in force as conditionally_overridden (L22), and is not listed here.
     x-derived:
       rule: The targets of the overrides edges from active artifacts, a locked target excepted.
@@ -121,7 +121,7 @@ properties:
       $ref: OverriddenArtifact.yaml
     description: >-
       An override of a locked artifact, not applied: the target stays in force and so do the overriding artifacts. Each
-      locked target is listed once, with every active artifact that tried to override it, by level then URN (#439).
+      locked target is listed once, with every active artifact that tried to override it, by URN (DC-11).
     x-derived:
       rule: The active overrides edges whose target is locked.
       inputs:

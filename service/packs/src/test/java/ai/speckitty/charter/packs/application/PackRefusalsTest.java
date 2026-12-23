@@ -97,14 +97,15 @@ class PackRefusalsTest {
             "a passing verdict refuses nothing; its warnings are the diagnostics, in order, by the token they spell")
     void aPassingVerdictsWarningsAreTheDiagnostics() {
         Rationale verdict = new Rationale(List.of(
-                failing(PackCodes.PROMPT_SLOT_NOT_EMPTY_WARNING, "p.prompt.md", "p.prompt.md: slot x holds text"),
+                failing(NOT_HELD, "zz.txt", "not held (no pack file kind models this file)"),
                 failing(NOT_HELD, "notes.txt", "not held (no pack file kind models this file)"),
                 Reason.passed("checked")));
 
         assertThatThrownBy(() -> PackRefusals.of(verdict)).isInstanceOf(IllegalArgumentException.class);
         assertThat(PackRefusals.diagnostics(verdict))
                 .containsExactly(
-                        new Diagnostic(Diagnostic.Code.PROMPT_SLOT_NOT_EMPTY, "p.prompt.md: slot x holds text"),
+                        new Diagnostic(
+                                Diagnostic.Code.FILE_NOT_HELD, "zz.txt: not held (no pack file kind models this file)"),
                         new Diagnostic(
                                 Diagnostic.Code.FILE_NOT_HELD,
                                 "notes.txt: not held (no pack file kind models this file)"));
@@ -246,7 +247,7 @@ class PackRefusalsTest {
         Path pack = GoldenSubjects.copy(subject, Files.createDirectories(host.resolve("registration")));
         // As the registration reads a staged tree: under the name it is registered as, with no configured level.
         return new FileSystemPackInspector()
-                .read(new PackRoot(subject.name(), Optional.empty(), pack.toString()))
+                .read(new PackRoot(subject.name(), pack.toString()))
                 .rationale();
     }
 

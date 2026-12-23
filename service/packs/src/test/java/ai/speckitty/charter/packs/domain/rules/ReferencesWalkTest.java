@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
@@ -119,7 +118,7 @@ class ReferencesWalkTest {
         // zeta is linked to alpha only by parent_pack, and both come before the base they build on: the walk keeps
         // the order of the list, whatever the edges say.
         PackUnderResolution zeta = new PackUnderResolution(
-                new ConfiguredPack(new PackIdentifier("zeta"), PackLevel.ORG),
+                new ConfiguredPack(new PackIdentifier("zeta")),
                 new PackDescriptor(
                         FixtureUlids.of("zeta"),
                         "1.0.0",
@@ -201,10 +200,7 @@ class ReferencesWalkTest {
                         .map(other -> new PackDependency(FixtureUlids.of(other), ">=0"))
                         .toList());
         return new PackUnderResolution(
-                new ConfiguredPack(new PackIdentifier(name), PackLevel.ORG),
-                descriptor,
-                List.of(),
-                Arrays.asList(held));
+                new ConfiguredPack(new PackIdentifier(name)), descriptor, List.of(), Arrays.asList(held));
     }
 
     private static PackCompositionFacts facts(

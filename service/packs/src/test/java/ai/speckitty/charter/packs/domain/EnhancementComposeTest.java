@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
 import ai.speckitty.charter.kernel.domain.PackUlid;
@@ -40,10 +39,6 @@ class EnhancementComposeTest {
     }
 
     private static PackUnderResolution pack(String name, List<String> dependsOn, String... held) {
-        return pack(name, PackLevel.ORG, dependsOn, held);
-    }
-
-    private static PackUnderResolution pack(String name, PackLevel level, List<String> dependsOn, String... held) {
         PackDescriptor descriptor = new PackDescriptor(
                 FixtureUlids.of(name),
                 "1.0.0",
@@ -56,7 +51,7 @@ class EnhancementComposeTest {
                         .map(other -> new PackDependency(FixtureUlids.of(other), ">=0"))
                         .toList());
         return new PackUnderResolution(
-                new ConfiguredPack(new PackIdentifier(name), level), descriptor, List.of(), Arrays.asList(held));
+                new ConfiguredPack(new PackIdentifier(name)), descriptor, List.of(), Arrays.asList(held));
     }
 
     private static Relationship edge(String from, RelationType type, String to) {

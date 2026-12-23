@@ -10,15 +10,16 @@ Feature: A pack's artifacts are read through one generic list and one generic it
   (FR-007), whose detail names the parameter, the value it carried and what it accepts (#411). Each answer is one verified read and carries the fingerprint it verified.
 
   Background:
-    Given the org pack "qa" with the file "pack.yaml":
+    Given the pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
       pack_version: 1.0.0
       parent_pack: null
       name: qa
       pack_level: org
       """
-    And the org pack "qa" with the file "tactics/rehearse.tactic.yaml":
+    And the pack "qa" with the file "tactics/rehearse.tactic.yaml":
       """
       schema_version: '1.0'
       id: rehearse
@@ -26,7 +27,7 @@ Feature: A pack's artifacts are read through one generic list and one generic it
       steps:
         - title: Only step
       """
-    And the org pack "qa" with the file "directives/guard.directive.yaml":
+    And the pack "qa" with the file "directives/guard.directive.yaml":
       """
       schema_version: '1.0'
       id: GUARD
@@ -34,7 +35,7 @@ Feature: A pack's artifacts are read through one generic list and one generic it
       intent: Guard it.
       enforcement: required
       """
-    And the org pack "qa" with the file "styleguides/java-style.styleguide.yaml":
+    And the pack "qa" with the file "styleguides/java-style.styleguide.yaml":
       """
       schema_version: '1.0'
       id: java-style
@@ -44,14 +45,14 @@ Feature: A pack's artifacts are read through one generic list and one generic it
         - name: Name things plainly
           description: Name things plainly, in one sentence.
       """
-    And the org pack "qa" with the file "paradigms/layered.paradigm.yaml":
+    And the pack "qa" with the file "paradigms/layered.paradigm.yaml":
       """
       schema_version: '1.0'
       id: layered
       name: Layered architecture
       summary: Keep the layers apart.
       """
-    And the org pack "qa" with the file "toolguides/git.toolguide.yaml":
+    And the pack "qa" with the file "toolguides/git.toolguide.yaml":
       """
       schema_version: '1.0'
       id: git
@@ -60,7 +61,7 @@ Feature: A pack's artifacts are read through one generic list and one generic it
       guide_path: git.guide.md
       summary: Using git under governance.
       """
-    And the org pack "qa" with the file "toolguides/git.guide.md":
+    And the pack "qa" with the file "toolguides/git.guide.md":
       """
       # How to use git
 
@@ -193,7 +194,7 @@ Feature: A pack's artifacts are read through one generic list and one generic it
       """
 
   Scenario: A list filtered by agent_profile lists the pack's profiles last in the served-kind order, each linking to its read
-    Given the org pack "qa" with the file "agent_profiles/jenny.agent.yaml":
+    Given the pack "qa" with the file "agent_profiles/jenny.agent.yaml":
       """
       profile-id: jenny
       name: Java Jenny
@@ -202,7 +203,7 @@ Feature: A pack's artifacts are read through one generic list and one generic it
       specialization:
         primary-focus: Java
       """
-    And the org pack "qa" with the file "agent_profiles/ivan.agent.yaml":
+    And the pack "qa" with the file "agent_profiles/ivan.agent.yaml":
       """
       profile-id: ivan
       name: Implementer Ivan
@@ -240,7 +241,7 @@ Feature: A pack's artifacts are read through one generic list and one generic it
     And the field at "/page/hasNextPage" is false
 
   Scenario: A list filtered by asset lists the pack's assets, each titled by its title or, without one, by its id
-    Given the org pack "qa" with the file "assets/run.py.asset.yaml":
+    Given the pack "qa" with the file "assets/run.py.asset.yaml":
       """
       id: run
       mime: text/x-python
@@ -250,17 +251,17 @@ Feature: A pack's artifacts are read through one generic list and one generic it
         runtime: python
         entry: run.py
       """
-    And the org pack "qa" with the file "assets/run.py":
+    And the pack "qa" with the file "assets/run.py":
       """
       print("run")
       """
-    And the org pack "qa" with the file "assets/logo.png.asset.yaml":
+    And the pack "qa" with the file "assets/logo.png.asset.yaml":
       """
       id: logo
       mime: image/png
       path: logo.png
       """
-    And the org pack "qa" with the file "assets/logo.png":
+    And the pack "qa" with the file "assets/logo.png":
       """
       not really a png
       """
@@ -283,7 +284,7 @@ Feature: A pack's artifacts are read through one generic list and one generic it
       """
 
   Scenario: A list filtered by skill lists the pack's skills, each titled by its title
-    Given the org pack "qa" with the file "skills/land-pr.skill.yaml":
+    Given the pack "qa" with the file "skills/land-pr.skill.yaml":
       """
       schema_version: '1.0'
       id: land-pr
@@ -292,11 +293,11 @@ Feature: A pack's artifacts are read through one generic list and one generic it
       form: prompt
       body_path: land-pr.skill.md
       """
-    And the org pack "qa" with the file "skills/land-pr.skill.md":
+    And the pack "qa" with the file "skills/land-pr.skill.md":
       """
       Goal: land it.
       """
-    And the org pack "qa" with the file "skills/status.skill.yaml":
+    And the pack "qa" with the file "skills/status.skill.yaml":
       """
       schema_version: '1.0'
       id: status
@@ -332,7 +333,7 @@ Feature: A pack's artifacts are read through one generic list and one generic it
     And the field at "/items/6/id" is "status"
 
   Scenario: A list filtered by glossary lists the pack's glossary contexts after its skills, each titled by its name
-    Given the org pack "qa" with the file "glossaries/spec-kitty-core.glossary.yaml":
+    Given the pack "qa" with the file "glossaries/spec-kitty-core.glossary.yaml":
       """
       schema_version: '1.0'
       id: spec-kitty-core
@@ -344,7 +345,7 @@ Feature: A pack's artifacts are read through one generic list and one generic it
           definition: A unit of planned work.
           status: active
       """
-    And the org pack "qa" with the file "skills/status.skill.yaml":
+    And the pack "qa" with the file "skills/status.skill.yaml":
       """
       schema_version: '1.0'
       id: status
@@ -385,7 +386,7 @@ Feature: A pack's artifacts are read through one generic list and one generic it
     And the field at "/detail" is "glossary context `nothing` is not held"
 
   Scenario: The references of an agent profile are the edges its pack writes from it, each resolved through the compose
-    Given the org pack "qa" with the file "agent_profiles/jenny.agent.yaml":
+    Given the pack "qa" with the file "agent_profiles/jenny.agent.yaml":
       """
       profile-id: jenny
       name: Java Jenny
@@ -394,7 +395,7 @@ Feature: A pack's artifacts are read through one generic list and one generic it
       specialization:
         primary-focus: Java
       """
-    And the org pack "qa" with the file "jenny.graph.yaml":
+    And the pack "qa" with the file "jenny.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -468,22 +469,23 @@ Feature: A pack's artifacts are read through one generic list and one generic it
     case of an id (directives upper case, the other kinds lower case), so code-point order shows in the
     punctuation: "-" (U+002D) before the digits, the digits before the letters, and "_" (U+005F) after the
     upper-case letters, which a locale-aware collation that ignores punctuation would not give.
-    Given the org pack "order" with the file "pack.yaml":
+    Given the pack "order" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000RDER
       pack_version: 1.0.0
       parent_pack: null
       name: order
       pack_level: org
       """
-    And the org pack "order" with the file "paradigms/p1.paradigm.yaml":
+    And the pack "order" with the file "paradigms/p1.paradigm.yaml":
       """
       schema_version: '1.0'
       id: p1
       name: First paradigm
       summary: One.
       """
-    And the org pack "order" with the file "directives/1.directive.yaml":
+    And the pack "order" with the file "directives/1.directive.yaml":
       """
       schema_version: '1.0'
       id: A_B
@@ -491,7 +493,7 @@ Feature: A pack's artifacts are read through one generic list and one generic it
       intent: One.
       enforcement: required
       """
-    And the org pack "order" with the file "directives/2.directive.yaml":
+    And the pack "order" with the file "directives/2.directive.yaml":
       """
       schema_version: '1.0'
       id: AB
@@ -499,7 +501,7 @@ Feature: A pack's artifacts are read through one generic list and one generic it
       intent: One.
       enforcement: required
       """
-    And the org pack "order" with the file "directives/3.directive.yaml":
+    And the pack "order" with the file "directives/3.directive.yaml":
       """
       schema_version: '1.0'
       id: A-B
@@ -507,7 +509,7 @@ Feature: A pack's artifacts are read through one generic list and one generic it
       intent: One.
       enforcement: required
       """
-    And the org pack "order" with the file "directives/4.directive.yaml":
+    And the pack "order" with the file "directives/4.directive.yaml":
       """
       schema_version: '1.0'
       id: A1
@@ -515,7 +517,7 @@ Feature: A pack's artifacts are read through one generic list and one generic it
       intent: One.
       enforcement: required
       """
-    And the org pack "order" with the file "tactics/a.tactic.yaml":
+    And the pack "order" with the file "tactics/a.tactic.yaml":
       """
       schema_version: '1.0'
       id: zeta
@@ -523,7 +525,7 @@ Feature: A pack's artifacts are read through one generic list and one generic it
       steps:
         - title: Only step
       """
-    And the org pack "order" with the file "tactics/b.tactic.yaml":
+    And the pack "order" with the file "tactics/b.tactic.yaml":
       """
       schema_version: '1.0'
       id: alpha
@@ -545,8 +547,9 @@ Feature: A pack's artifacts are read through one generic list and one generic it
     And the field at "/page/hasNextPage" is false
 
   Scenario: An empty pack answers an empty page
-    Given the org pack "empty" with the file "pack.yaml":
+    Given the pack "empty" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000EMPTY
       pack_version: 1.0.0
       parent_pack: null
@@ -569,15 +572,16 @@ Feature: A pack's artifacts are read through one generic list and one generic it
       """
 
   Scenario: A kind the pack holds none of answers an empty page
-    Given the org pack "order" with the file "pack.yaml":
+    Given the pack "order" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000RDER
       pack_version: 1.0.0
       parent_pack: null
       name: order
       pack_level: org
       """
-    And the org pack "order" with the file "tactics/alpha.tactic.yaml":
+    And the pack "order" with the file "tactics/alpha.tactic.yaml":
       """
       schema_version: '1.0'
       id: alpha
@@ -639,15 +643,16 @@ Feature: A pack's artifacts are read through one generic list and one generic it
     And the answer has no link "next"
 
   Scenario: A next link keeps the kind filter and the page size, and its page keeps first without the cursor
-    Given the org pack "order" with the file "pack.yaml":
+    Given the pack "order" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000RDER
       pack_version: 1.0.0
       parent_pack: null
       name: order
       pack_level: org
       """
-    And the org pack "order" with the file "tactics/alpha.tactic.yaml":
+    And the pack "order" with the file "tactics/alpha.tactic.yaml":
       """
       schema_version: '1.0'
       id: alpha
@@ -655,7 +660,7 @@ Feature: A pack's artifacts are read through one generic list and one generic it
       steps:
         - title: Only step
       """
-    And the org pack "order" with the file "tactics/zeta.tactic.yaml":
+    And the pack "order" with the file "tactics/zeta.tactic.yaml":
       """
       schema_version: '1.0'
       id: zeta
@@ -663,7 +668,7 @@ Feature: A pack's artifacts are read through one generic list and one generic it
       steps:
         - title: Only step
       """
-    And the org pack "order" with the file "directives/d1.directive.yaml":
+    And the pack "order" with the file "directives/d1.directive.yaml":
       """
       schema_version: '1.0'
       id: D1
@@ -682,15 +687,16 @@ Feature: A pack's artifacts are read through one generic list and one generic it
     And the field at "/_links/first/href" is "/api/v1/packs/order/artifacts?kind=tactic&pageSize=1"
 
   Scenario: The anchor of a cursor deleted between two pages still pages on from its position
-    Given the org pack "order" with the file "pack.yaml":
+    Given the pack "order" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000RDER
       pack_version: 1.0.0
       parent_pack: null
       name: order
       pack_level: org
       """
-    And the org pack "order" with the file "tactics/alpha.tactic.yaml":
+    And the pack "order" with the file "tactics/alpha.tactic.yaml":
       """
       schema_version: '1.0'
       id: alpha
@@ -698,7 +704,7 @@ Feature: A pack's artifacts are read through one generic list and one generic it
       steps:
         - title: Only step
       """
-    And the org pack "order" with the file "tactics/zeta.tactic.yaml":
+    And the pack "order" with the file "tactics/zeta.tactic.yaml":
       """
       schema_version: '1.0'
       id: zeta
@@ -765,7 +771,7 @@ Feature: A pack's artifacts are read through one generic list and one generic it
     Operator ruling of 2026-10-31: a configured pack without a readable pack.yaml is not a readable
     canonical pack. It is configured, so it is not pack_not_found; it cannot be read, whatever its
     other files hold, so every read of it is a 500 pack_unreadable, never a partial answer.
-    Given the org pack "bare" with the file "tactics/rehearse.tactic.yaml":
+    Given the pack "bare" with the file "tactics/rehearse.tactic.yaml":
       """
       schema_version: '1.0'
       id: rehearse

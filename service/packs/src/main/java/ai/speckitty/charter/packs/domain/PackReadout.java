@@ -72,7 +72,7 @@ public record PackReadout(
          * {@code overrides} edges change, the artifacts it holds and the terms it holds. The one mapping of the facts to
          * a {@link PackUnderResolution}, for the facts builder and the pack-set check alike.
          *
-         * @param configured how the set configures the pack: its id and level
+         * @param configured how the set configures the pack: its id
          * @return the pack under resolution
          */
         public PackUnderResolution underResolution(ConfiguredPack configured) {

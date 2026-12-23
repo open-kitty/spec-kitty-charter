@@ -12,18 +12,19 @@ Feature: The replaced glossary_pack member is refused on an activation write
   document does not declare is: 422 activation_invalid with an unknown_member violation at its pointer. The same body
   under glossary is accepted (the positive control).
 
-  The fixture is one org pack, main, holding the glossary context core.
+  The fixture is one pack, main, holding the glossary context core.
 
   Background:
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
       name: main-pack
       pack_level: org
       """
-    And the org pack "main" with the file "glossaries/core.glossary.yaml":
+    And the pack "main" with the file "glossaries/core.glossary.yaml":
       """
       schema_version: '1.0'
       id: core

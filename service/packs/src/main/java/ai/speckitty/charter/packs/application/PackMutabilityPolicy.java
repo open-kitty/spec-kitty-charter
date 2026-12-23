@@ -44,8 +44,8 @@ import org.springframework.stereotype.Component;
  * the write exceeds is refused with {@link RefusalCode#GOVERNANCE_POLICY_VIOLATION} (409), naming the pack that set it.
  * The level&rarr;operation mapping is documented on {@link MutabilityLevel}.
  *
- * <p>The written pack's own level decides nothing: a write into a pack is judged by the policies of the packs it builds
- * on, whatever level it declares.
+ * <p>The written pack's own {@code pack_level} label decides nothing: a write into a pack is judged by the policies of the packs it builds
+ * on, whatever label it declares.
  *
  * <p>Lock scope (A15, decision {@code DM-01M6RA97220XBR7RR447FE2JXD}, rule C22): a pack's declaration counts only for
  * what the pack or a pack it builds on ({@code depends_on} and {@code parent_pack}, transitively) holds. A pack may lock

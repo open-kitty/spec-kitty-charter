@@ -5,8 +5,8 @@
 # every flag, never containment. The 401 and 403 are asserted in every-operation.feature and the 500 of an unexpected
 # failure in unexpected-failure.feature.
 #
-# built-in's default is quality_first (design: model-a fit 0.3 premium, model-b fit 0.1 low). org-base's default
-# replaces it: balanced, weights 1 and 0.2, design as built-in's, review capped at medium (model-c 0.9 premium, model-d
+# baseline's default is quality_first (design: model-a fit 0.3 premium, model-b fit 0.1 low). org-base's default
+# replaces it: balanced, weights 1 and 0.2, design as baseline's, review capped at medium (model-c 0.9 premium, model-d
 # 0.6 medium, model-e 0.5 low), triage with no fit. project depends on org-base and org-alt (#358); org-alt holds no
 # routing catalog and no profile, so the project closure's catalog in force is org-base's default. org-base's cost-led is cost_first, weights 0.5 and 0.5. java-jenny
 # declares model-x with effort high; generic-agent declares no model. software-dev's review step offers low.
@@ -19,13 +19,13 @@ Feature: A task type's model is recommended under an activation, beside a profil
   ETag is compared.
 
   Background:
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the example pack "org-base" of the charter
     And the example pack "org-alt" of the charter
     And the example pack "project" of the charter
     And the activation "b" holds:
       """
-      {"schemaVersion": 2, "packs": [{"packId": "built-in"}], "selected": {"routing_catalog": ["default"]}}
+      {"schemaVersion": 2, "packs": [{"packId": "baseline"}], "selected": {"routing_catalog": ["default"]}}
       """
     And the activation "p" holds:
       """
@@ -39,7 +39,7 @@ Feature: A task type's model is recommended under an activation, beside a profil
       """
       {
         "taskType": "design",
-        "catalog": {"id": "default", "packId": "built-in", "level": "built-in"},
+        "catalog": {"id": "default", "packId": "baseline"},
         "objective": "quality_first",
         "candidates": [
           {"source": "catalog", "modelId": "model-a", "score": 0.3, "fitScore": 0.3, "costTier": "premium",
@@ -71,7 +71,7 @@ Feature: A task type's model is recommended under an activation, beside a profil
       """
       {
         "taskType": "design",
-        "catalog": {"id": "default", "packId": "org-base", "level": "org"},
+        "catalog": {"id": "default", "packId": "org-base"},
         "objective": "balanced",
         "candidates": [
           {"source": "catalog", "modelId": "model-a", "score": 0.3, "fitScore": 0.3, "costTier": "premium",
@@ -99,7 +99,7 @@ Feature: A task type's model is recommended under an activation, beside a profil
       """
       {
         "taskType": "design",
-        "catalog": {"id": "cost-led", "packId": "org-base", "level": "org"},
+        "catalog": {"id": "cost-led", "packId": "org-base"},
         "objective": "cost_first",
         "candidates": [
           {"source": "catalog", "modelId": "model-b", "score": 0.55, "fitScore": 0.1, "costTier": "low",
@@ -120,7 +120,7 @@ Feature: A task type's model is recommended under an activation, beside a profil
       """
       {
         "taskType": "review",
-        "catalog": {"id": "default", "packId": "org-base", "level": "org"},
+        "catalog": {"id": "default", "packId": "org-base"},
         "objective": "balanced",
         "tierConstraint": "medium",
         "candidates": [
@@ -139,7 +139,7 @@ Feature: A task type's model is recommended under an activation, beside a profil
       """
       {
         "taskType": "review",
-        "catalog": {"id": "default", "packId": "org-base", "level": "org"},
+        "catalog": {"id": "default", "packId": "org-base"},
         "objective": "balanced",
         "tierConstraint": "medium",
         "modelTier": {"effective": "low", "source": "step", "offer": "low"},
@@ -167,7 +167,7 @@ Feature: A task type's model is recommended under an activation, beside a profil
       """
       {
         "taskType": "review",
-        "catalog": {"id": "default", "packId": "org-base", "level": "org"},
+        "catalog": {"id": "default", "packId": "org-base"},
         "objective": "balanced",
         "tierConstraint": "medium",
         "modelTier": {"effective": "premium", "source": "request", "offer": "low"},

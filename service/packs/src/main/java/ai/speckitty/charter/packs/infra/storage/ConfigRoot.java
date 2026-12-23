@@ -9,14 +9,14 @@ import java.util.Objects;
  *
  * <pre>
  * &lt;root&gt;/
- *   packs/&lt;pack&gt;/            every pack, placed or registered, of any level (built-in, org, project)
+ *   packs/&lt;pack&gt;/            every pack, placed or registered, served by its directory
  *   activations/&lt;id&gt;/        the activation documents, keyed by their opaque activationId (ADR-0020)
  * </pre>
  *
  * <p>Nothing here creates a directory: a root or a domain directory that does not exist yet holds nothing. The writer
  * lock creates the root itself at startup ({@link ConfigRootLock}, #729); the domain directories are created by the
- * first write. A built-in pack is provisioned by copying it into {@code packs/}; org and project packs may also be
- * registered, when registration is switched on (ADR-0065).
+ * first write. A pack is provisioned by copying it into {@code packs/}, or registered when registration is switched
+ * on (ADR-0065); a pack is a pack, whatever display label its {@code pack_level} writes (ADR-0095).
  *
  * @param root the configuration root, absolute and normalized
  */

@@ -9,7 +9,6 @@ import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
@@ -77,13 +76,8 @@ class PacksProfileSourceTest {
     }
 
     private void pack(
-            String name,
-            PackLevel level,
-            List<String> dependsOn,
-            List<String> profiles,
-            List<String> held,
-            Relationship... edges) {
-        configured.add(new ConfiguredPack(new PackIdentifier(name), level));
+            String name, List<String> dependsOn, List<String> profiles, List<String> held, Relationship... edges) {
+        configured.add(new ConfiguredPack(new PackIdentifier(name)));
         PackDescriptor descriptor = new PackDescriptor(
                 FixtureUlids.of(name),
                 "1.0.0",
@@ -155,14 +149,12 @@ class PacksProfileSourceTest {
     private void everyStep() {
         pack(
                 "builtin",
-                PackLevel.BUILT_IN,
                 List.of(),
                 List.of("Q"),
                 List.of("directive:D", "directive:S", "directive:R", "glossary_context:G"),
                 edge("directive:S", RelationType.REQUIRES, "directive:R", Optional.empty(), Optional.of("S needs R")));
         pack(
                 "project",
-                PackLevel.PROJECT,
                 List.of("builtin"),
                 List.of("P"),
                 List.of(),
@@ -262,7 +254,6 @@ class PacksProfileSourceTest {
     void aParentNoPackOfTheClosureHoldsIsNotHeldAndNamesNoPack() {
         pack(
                 "project",
-                PackLevel.PROJECT,
                 List.of(),
                 List.of("P"),
                 List.of(),

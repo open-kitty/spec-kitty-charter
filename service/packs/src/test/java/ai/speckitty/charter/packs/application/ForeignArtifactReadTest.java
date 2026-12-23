@@ -10,7 +10,6 @@ import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
@@ -101,12 +100,11 @@ class ForeignArtifactReadTest {
 
     private void pack(
             String name,
-            PackLevel level,
             List<String> dependsOn,
             List<String> profiles,
             List<String> directives,
             Relationship... edges) {
-        configured.add(new ConfiguredPack(new PackIdentifier(name), level));
+        configured.add(new ConfiguredPack(new PackIdentifier(name)));
         PackDescriptor descriptor = new PackDescriptor(
                 FixtureUlids.of(name),
                 "1.0.0",
@@ -196,27 +194,25 @@ class ForeignArtifactReadTest {
         return new ForeignArtifactRead(packs, repository, catalog, read, revisions, new ProfileGovernance(queries));
     }
 
-    /** built-in holds Q, which requires D; project holds P, which specializes from Q and suggests nothing. */
-    private void projectOverBuiltIn() {
+    /** base holds Q, which requires D; project holds P, which specializes from Q and suggests nothing. */
+    private void projectOverBase() {
         pack(
-                "builtin",
-                PackLevel.BUILT_IN,
+                "base",
                 List.of(),
                 List.of("Q"),
                 List.of("D"),
                 edge("agent_profile:Q", RelationType.REQUIRES, "directive:D"));
         pack(
                 "project",
-                PackLevel.PROJECT,
-                List.of("builtin"),
+                List.of("base"),
                 List.of("P"),
                 List.of(),
-                edge("agent_profile:P", RelationType.SPECIALIZES_FROM, "builtin::agent_profile:Q"));
+                edge("agent_profile:P", RelationType.SPECIALIZES_FROM, "base::agent_profile:Q"));
     }
 
     @Test
     void theProfileItsRevisionAndItsGovernanceAreOneVerifiedReadWithTheWholeSourceFingerprint() {
-        projectOverBuiltIn();
+        projectOverBase();
         ForeignArtifactRead service = service();
 
         ConsistentRead.Verified<ForeignArtifactRead.Foreign> verified =
@@ -242,7 +238,7 @@ class ForeignArtifactReadTest {
 
     @Test
     void theServedKindsAreTheGenericRoutesSoTheApiRingCanTellWhichEntriesLink() {
-        projectOverBuiltIn();
+        projectOverBase();
 
         ForeignArtifactRead.Foreign read =
                 service().read(PROJECT, ArtifactKind.AGENT_PROFILE, "P", 0).value();
@@ -253,7 +249,7 @@ class ForeignArtifactReadTest {
 
     @Test
     void aProfileOnlyTheClosureHoldsIsNotThePacksOwnAndIsArtifactNotFound() {
-        projectOverBuiltIn();
+        projectOverBase();
         ForeignArtifactRead service = service();
 
         assertThatThrownBy(() -> service.read(PROJECT, ArtifactKind.AGENT_PROFILE, "Q", 0))
@@ -265,7 +261,7 @@ class ForeignArtifactReadTest {
 
     @Test
     void aProfileNoPackHoldsIsArtifactNotFound() {
-        projectOverBuiltIn();
+        projectOverBase();
         ForeignArtifactRead service = service();
 
         assertThatThrownBy(() -> service.read(PROJECT, ArtifactKind.AGENT_PROFILE, "nobody", 0))
@@ -276,7 +272,7 @@ class ForeignArtifactReadTest {
 
     @Test
     void aPackThatIsNotConfiguredIsPackNotFoundWhateverTheProfile() {
-        projectOverBuiltIn();
+        projectOverBase();
         ForeignArtifactRead service = service();
 
         assertThatThrownBy(() -> service.read(new PackIdentifier("nope"), ArtifactKind.AGENT_PROFILE, "P", 0))
@@ -287,7 +283,7 @@ class ForeignArtifactReadTest {
 
     @Test
     void aConfiguredPackWithoutAReadablePackYamlIsPackUnreadableBeforeAnyArtifactIsLooked() {
-        projectOverBuiltIn();
+        projectOverBase();
         descriptors.remove("project");
         ForeignArtifactRead service = service();
 
@@ -299,11 +295,11 @@ class ForeignArtifactReadTest {
 
     @Test
     void aClosureThatCannotComposeRefusesWithTheCodeTheComposeRefusesWith() {
-        pack("builtin", PackLevel.BUILT_IN, List.of(), List.of("Q"), List.of());
-        pack("broken", PackLevel.ORG, List.of("nowhere"), List.of("P"), List.of());
+        pack("base", List.of(), List.of("Q"), List.of());
+        pack("broken", List.of("nowhere"), List.of("P"), List.of());
         ForeignArtifactRead service = service();
         RefusalCode composeCode = ((CharterRefusal) catchThrowable(
-                        () -> offering.composed(List.of(new PackIdentifier("builtin"), new PackIdentifier("broken")))))
+                        () -> offering.composed(List.of(new PackIdentifier("base"), new PackIdentifier("broken")))))
                 .code();
 
         assertThatThrownBy(() -> service.read(new PackIdentifier("broken"), ArtifactKind.AGENT_PROFILE, "P", 0))
@@ -315,7 +311,7 @@ class ForeignArtifactReadTest {
 
     @Test
     void aChangeOfThePackFilesDuringTheReadIsStaleInput() {
-        projectOverBuiltIn();
+        projectOverBase();
         ForeignArtifactRead moving = movingWhileLoading();
 
         assertThatThrownBy(() -> moving.read(PROJECT, ArtifactKind.AGENT_PROFILE, "P", 0))
@@ -363,7 +359,7 @@ class ForeignArtifactReadTest {
 
     @Test
     void aNegativeDepthIsRefusedBeforeAnythingIsRead() {
-        projectOverBuiltIn();
+        projectOverBase();
         ForeignArtifactRead service = service();
 
         assertThatThrownBy(() -> service.read(PROJECT, ArtifactKind.AGENT_PROFILE, "P", -1))
@@ -373,10 +369,10 @@ class ForeignArtifactReadTest {
 
     @Test
     void anArtifactOfAnotherKindIsReadWithItsRevisionAndNoGovernance() {
-        pack("builtin", PackLevel.BUILT_IN, List.of(), List.of(), List.of("D"));
+        pack("base", List.of(), List.of(), List.of("D"));
         ForeignArtifactRead service = service();
 
-        ForeignArtifactRead.Foreign read = service.read(new PackIdentifier("builtin"), ArtifactKind.DIRECTIVE, "D", 0)
+        ForeignArtifactRead.Foreign read = service.read(new PackIdentifier("base"), ArtifactKind.DIRECTIVE, "D", 0)
                 .value();
 
         CharterArtifact artifact = read.artifact();
@@ -384,22 +380,22 @@ class ForeignArtifactReadTest {
         assertThat(read.governance()).isEmpty();
     }
 
-    /** built-in holds the glossary contexts spec-kitty-core and qa beside the directive D (#106). */
+    /** base holds the glossary contexts spec-kitty-core and qa beside the directive D (#106). */
     private void builtInWithGlossaries() {
-        pack("builtin", PackLevel.BUILT_IN, List.of(), List.of(), List.of("D"));
+        pack("base", List.of(), List.of(), List.of("D"));
         Pack.Builder pack = Pack.builder()
-                .id(new PackIdentifier("builtin"))
-                .descriptor(descriptors.get("builtin"))
-                .artifact(directive("builtin", "D"))
+                .id(new PackIdentifier("base"))
+                .descriptor(descriptors.get("base"))
+                .artifact(directive("base", "D"))
                 .artifact(glossary("spec-kitty-core", "mission", "lane"))
                 .artifact(glossary("qa", "flaky-test"));
-        stored.put("builtin", pack.build());
+        stored.put("base", pack.build());
     }
 
     private static GlossaryContext glossary(String id, String... terms) {
         GlossaryContext.Builder context = GlossaryContext.builder()
                 .id(new GlossaryContextIdentifier(id))
-                .packId(new PackIdentifier("builtin"))
+                .packId(new PackIdentifier("base"))
                 .name("Name of " + id)
                 .description("Where " + id + " applies.");
         for (String term : terms) {
@@ -422,14 +418,14 @@ class ForeignArtifactReadTest {
         ForeignArtifactRead service = service();
 
         ConsistentRead.Verified<ForeignArtifactRead.Foreign> verified =
-                service.read(new PackIdentifier("builtin"), ArtifactKind.GLOSSARY, "spec-kitty-core", 0);
+                service.read(new PackIdentifier("base"), ArtifactKind.GLOSSARY, "spec-kitty-core", 0);
 
         assertThat(verified.value().artifact()).isInstanceOfSatisfying(GlossaryContext.class, context -> {
             assertThat(context.localId()).isEqualTo("spec-kitty-core");
             assertThat(context.terms()).extracting(term -> term.id().value()).containsExactly("mission", "lane");
         });
         assertThat(verified.value().governance()).isEmpty();
-        assertThat(verified.value().revision()).isEqualTo(PackRevision.compute(List.of("builtin", "1")));
+        assertThat(verified.value().revision()).isEqualTo(PackRevision.compute(List.of("base", "1")));
         assertThat(verified.fingerprint()).isEqualTo("sha256:" + "1".repeat(64));
     }
 
@@ -439,12 +435,12 @@ class ForeignArtifactReadTest {
         ForeignArtifactRead service = service();
 
         ConsistentRead.Verified<ForeignArtifactRead.Held> verified =
-                service.held(new PackIdentifier("builtin"), ArtifactKind.GLOSSARY);
+                service.held(new PackIdentifier("base"), ArtifactKind.GLOSSARY);
 
         assertThat(verified.value().artifacts())
                 .extracting(CharterArtifact::localId)
                 .containsExactlyInAnyOrder("spec-kitty-core", "qa");
-        assertThat(verified.value().revision()).isEqualTo(PackRevision.compute(List.of("builtin", "1")));
+        assertThat(verified.value().revision()).isEqualTo(PackRevision.compute(List.of("base", "1")));
         assertThat(whole).as("one verified read: two whole-source digests").hasValue(2);
     }
 
@@ -453,7 +449,7 @@ class ForeignArtifactReadTest {
         builtInWithGlossaries();
         ForeignArtifactRead service = service();
 
-        assertThatThrownBy(() -> service.read(new PackIdentifier("builtin"), ArtifactKind.GLOSSARY, "nope", 0))
+        assertThatThrownBy(() -> service.read(new PackIdentifier("base"), ArtifactKind.GLOSSARY, "nope", 0))
                 .isInstanceOfSatisfying(CharterRefusal.class, refusal -> {
                     assertThat(refusal.code()).isEqualTo(RefusalCode.ARTIFACT_NOT_FOUND);
                     assertThat(refusal.getMessage()).isEqualTo("glossary context `nope` is not held");

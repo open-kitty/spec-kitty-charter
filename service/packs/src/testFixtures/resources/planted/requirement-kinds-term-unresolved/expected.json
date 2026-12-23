@@ -2,10 +2,8 @@
   "covers": [
     "FR-006"
   ],
-  "configuredLevel": "org",
   "findings": [],
   "load": {
-    "level": "org",
     "loads": true
   }
 }

@@ -27,8 +27,8 @@ import org.snakeyaml.engine.v2.exceptions.YamlEngineException;
  *   <li>for each media type whose schema is titled {@code CharterRefusal}, its {@code example.code} and every
  *       {@code examples.*.value.code} must be a raised code;
  *   <li>its {@code description} must not name a code of the map that is not raised, as a whole word, in
- *       backticks or not ({@code pack_level_mismatch} is named by {@code `pack_level_mismatch`}, not by {@code
- *       no_pack_level_mismatch}).
+ *       backticks or not ({@code retired_code} is named by {@code `retired_code`}, not by {@code
+ *       no_retired_code}).
  * </ul>
  *
  * <p>An operation that carries {@code x-reserved} is not judged (ADR-0020 D8): it is declared in full ahead of being

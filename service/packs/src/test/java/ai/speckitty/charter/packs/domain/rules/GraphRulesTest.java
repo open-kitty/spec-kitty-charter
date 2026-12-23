@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.validation.Location;
 import ai.speckitty.charter.kernel.validation.Reason;
 import ai.speckitty.charter.kernel.validation.Severity;
@@ -66,7 +65,7 @@ class GraphRulesTest {
     private static PackContents holding(
             List<String> held, List<FileRead<RawGraph>> shards, FileRead<RawGraph> fragment) {
         return new PackContents(
-                new PackRoot("qa", Optional.of(PackLevel.ORG), "loc"),
+                new PackRoot("qa", "loc"),
                 new FileRead.Read<>(
                         "pack.yaml",
                         new PackDescriptor(
@@ -74,7 +73,7 @@ class GraphRulesTest {
                                 "1.0.0",
                                 Optional.empty(),
                                 "declared",
-                                Optional.of(PackLevel.ORG),
+                                Optional.of("org"),
                                 Optional.empty())),
                 shards,
                 fragment,

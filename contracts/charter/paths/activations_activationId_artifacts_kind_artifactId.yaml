@@ -20,7 +20,7 @@ get:
   summary: Read the version of one artifact that an activation's merged closure keeps.
   description: >-
     The winner of one artifact under an activation (ADR-0020 D7; operator decisions of 2026-11-09): the version the
-    layer merge keeps across the levels of the activation's closure, with the pack and the level that hold it, and its
+    layer merge keeps across the activation's closure, with the pack that holds it, and its
     state, reason, policy and required as listEffectiveArtifacts gives them for the same artifact, so a client that
     holds an item of the list reads the same facts here. "In force" is state=active. The answer embeds no body: its
     _links.artifact is the pack-scoped read of the artifact in the pack that holds the version in force (the

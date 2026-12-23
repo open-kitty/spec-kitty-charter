@@ -21,7 +21,6 @@ import ai.speckitty.charter.artifacts.application.VocabularyReads;
 import ai.speckitty.charter.artifacts.application.VocabularyTerm;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.packs.application.ClosureQueries;
 import ai.speckitty.charter.packs.application.ConsistentRead;
 import ai.speckitty.charter.packs.application.ForeignArtifactRead;
@@ -37,7 +36,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * NFR-005 end to end over charter's example vocabulary (ADR-0070): the three vocabulary reads of an activation that
- * holds the built-in example pack's {@code spec-kitty-core} in force compose the application ring, the production
+ * holds the baseline example pack's {@code spec-kitty-core} in force compose the application ring, the production
  * {@link PacksVocabulary} adapter and the packs slice's own read over the real store, and each reads the winning pack
  * exactly once, however many terms the context holds. The positive control is the size: all 141 terms of the file are
  * served, and the projections are of those 141 terms. The activations port is the one stub: it names the context in
@@ -48,8 +47,8 @@ class ExampleVocabularyInForceTest {
     private static final String FINGERPRINT = "sha256:" + "a".repeat(64);
     private static final String TAG = "sha256:" + "e".repeat(64);
     private static final int TERMS = 141;
-    private static final PackIdentifier BUILT_IN = new PackIdentifier(ExamplePacks.BUILT_IN);
-    private static final Held KITTY = new Held("spec-kitty-core", BUILT_IN, PackLevel.BUILT_IN, "locked");
+    private static final PackIdentifier BUILT_IN = new PackIdentifier(ExamplePacks.BASELINE);
+    private static final Held KITTY = new Held("spec-kitty-core", BUILT_IN, "locked");
 
     /** The packs slice's read over the real store of the three example packs, counted. */
     private final ForeignArtifactRead packs = spy(examplePacks());
@@ -58,7 +57,7 @@ class ExampleVocabularyInForceTest {
 
     private static ForeignArtifactRead examplePacks() {
         List<PackLocation> locations = ExamplePacks.names().stream()
-                .map(name -> new PackLocation(name, ExamplePacks.level(name), ExamplePacks.pack(name)))
+                .map(name -> new PackLocation(name, ExamplePacks.pack(name)))
                 .toList();
         DomainRepositoryService store = new DomainRepositoryService(() -> locations, new YamlSerializationStrategy());
         ConsistentRead read = new ConsistentRead(() -> FINGERPRINT);

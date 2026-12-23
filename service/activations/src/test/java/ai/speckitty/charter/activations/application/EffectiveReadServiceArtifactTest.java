@@ -30,7 +30,6 @@ import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import java.util.LinkedHashMap;
@@ -103,22 +102,22 @@ class EffectiveReadServiceArtifactTest {
                 .build();
     }
 
-    /** A is held by main and replaced by house at the project level; B is held by main; C and P are held by main. */
+    /** A is held by main and replaced by house; B is held by main; C and P are held by main. */
     private static MergedSnapshot merged() {
         Map<ArtifactRef, MergedSnapshot.Winner> winners = new LinkedHashMap<>();
-        winners.put(A, new MergedSnapshot.Winner("house", PackLevel.PROJECT, Policy.EXTENDABLE, Optional.empty()));
-        winners.put(B, new MergedSnapshot.Winner("main", PackLevel.ORG, Policy.OPEN, Optional.empty()));
-        winners.put(C, new MergedSnapshot.Winner("main", PackLevel.ORG, Policy.OPEN, Optional.empty()));
-        winners.put(P, new MergedSnapshot.Winner("main", PackLevel.ORG, Policy.OPEN, Optional.empty()));
+        winners.put(A, new MergedSnapshot.Winner("house", Policy.EXTENDABLE, Optional.empty()));
+        winners.put(B, new MergedSnapshot.Winner("main", Policy.OPEN, Optional.empty()));
+        winners.put(C, new MergedSnapshot.Winner("main", Policy.OPEN, Optional.empty()));
+        winners.put(P, new MergedSnapshot.Winner("main", Policy.OPEN, Optional.empty()));
         MergedSnapshot.LayerOverride override = new MergedSnapshot.LayerOverride(
                 NodeRef.of(A),
-                new MergedSnapshot.LayerOverride.Side("house", PackLevel.PROJECT),
-                new MergedSnapshot.LayerOverride.Side("main", PackLevel.ORG));
+                new MergedSnapshot.LayerOverride.Side("house"),
+                new MergedSnapshot.LayerOverride.Side("main"));
         MergedSnapshot.Edge suggests =
                 new MergedSnapshot.Edge(P, C, RelationType.SUGGESTS, Optional.of("when"), Optional.of("why"));
         MergedSnapshot.Edge requires =
                 new MergedSnapshot.Edge(P, B, RelationType.REQUIRES, Optional.empty(), Optional.empty());
-        return new MergedSnapshot(winners, List.of(suggests, requires), List.of(override));
+        return new MergedSnapshot(winners, List.of(suggests, requires), List.of(override), Map.of());
     }
 
     private static ArtifactState state(ArtifactRef ref, State state, Reason reason) {
@@ -173,11 +172,10 @@ class EffectiveReadServiceArtifactTest {
             List<GovernanceFacts.Candidate> candidates) {
         ArtifactRef ref = new ArtifactRef(kind, id);
         String holder = ref.equals(A) ? "house" : "main";
-        PackLevel level = ref.equals(A) ? PackLevel.PROJECT : PackLevel.ORG;
         Optional<GovernanceFacts> governance = kind == ArtifactKind.AGENT_PROFILE
                 ? Optional.of(new GovernanceFacts(P, entries, candidates))
                 : Optional.empty();
-        return new EffectiveArtifactRead(entity(kind, id, holder), holder, level, governance, ArtifactNodeFacts.NONE);
+        return new EffectiveArtifactRead(entity(kind, id, holder), holder, governance, ArtifactNodeFacts.NONE);
     }
 
     private static CharterArtifact entity(ArtifactKind kind, String id, String pack) {
@@ -223,14 +221,11 @@ class EffectiveReadServiceArtifactTest {
     // ---- the winner and its state
 
     @Test
-    void theWinnerIsTheLayerMergeWinnerWithItsPackLevelEntityAndState() {
+    void theWinnerIsTheLayerMergeWinnerWithItsPackPolicyEntityAndState() {
         EffectiveArtifactAnswer answer = answered(ArtifactKind.DIRECTIVE, "A", 0);
 
         assertThat(answer.winner().ref()).isEqualTo(A);
-        assertThat(answer.winner().packId())
-                .as("the project's copy replaces main's")
-                .isEqualTo("house");
-        assertThat(answer.winner().level()).isEqualTo(PackLevel.PROJECT);
+        assertThat(answer.winner().packId()).as("the winning copy is house's").isEqualTo("house");
         assertThat(answer.winner().policy()).isEqualTo(Policy.EXTENDABLE);
         assertThat(answer.winner().state()).isEqualTo(State.ACTIVE);
         assertThat(answer.winner().reason()).isEqualTo(Reason.SELECTED);
@@ -251,7 +246,6 @@ class EffectiveReadServiceArtifactTest {
         assertThat(answer.winner().state()).isEqualTo(State.INACTIVE);
         assertThat(answer.winner().reason()).isEqualTo(Reason.NOT_SELECTED);
         assertThat(answer.winner().packId()).isEqualTo("main");
-        assertThat(answer.winner().level()).isEqualTo(PackLevel.ORG);
     }
 
     @Test

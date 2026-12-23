@@ -1,6 +1,6 @@
 # J5: one read per action context. include is repeatable on the effective list, item and context reads, and body serves
 # each tactic, directive, styleguide, paradigm, toolguide and procedure item the envelope its artifact link answers, so a
-# client that assembles the context of each action needs no read per item. The built-in example pack's implement action
+# client that assembles the context of each action needs no read per item. The baseline example pack's implement action
 # lists a directive, a paradigm, a styleguide, a tactic and a toolguide; the tactic adversarial-qa-handoff writes
 # considerations.
 
@@ -10,10 +10,10 @@ Feature: An effective read serves each item's body inline when it is asked to
   contract's order, and the tag of the answer digests them.
 
   Background:
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the activation "a-1" holds:
       """
-      {"schemaVersion": 2, "packs": [{"packId": "built-in"}], "selected": {"mission_type": ["software-dev"], "tactic": ["adversarial-qa-handoff"]}}
+      {"schemaVersion": 2, "packs": [{"packId": "baseline"}], "selected": {"mission_type": ["software-dev"], "tactic": ["adversarial-qa-handoff"]}}
       """
 
   Scenario: the context serves each item the body its artifact link answers, and no considerations unasked

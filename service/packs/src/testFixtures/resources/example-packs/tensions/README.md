@@ -6,7 +6,7 @@ maintainers:
 # Tensions example pack
 
 An org pack that holds one case of each way a tension between two guidance artifacts can stand (ADR-0045, #602). It
-depends on the built-in pack, and no pack depends on it. Its directives and tactics are open, so a scenario can register
+depends on the baseline pack, and no pack depends on it. Its directives and tactics are open, so a scenario can register
 a relationship into it. Every tension is written once, from the smaller bare URN (ADR-0045 ruling G1).
 
 | Case | Artifacts | Edges in `drg/fragment.yaml` |

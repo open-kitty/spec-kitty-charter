@@ -19,6 +19,7 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
     Given registration is switched on
     And the archive "base" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -82,6 +83,7 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
       """
     And the archive "enhancer" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -573,6 +575,7 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
   Scenario: A pack with four faulty enhancements is refused with all four faults at once, each at its file
     Given the archive "quad" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -703,15 +706,16 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
   # composing read runs the edge rules. No read answers a prompt code as the top-level code: it is 500
   # pack_unreadable.
   Scenario: A closure holding a pack whose enhancement overrides is unreadable and names the file
-    Given the org pack "rbase" with the file "pack.yaml":
+    Given the pack "rbase" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000RB
       pack_version: 1.0.0
       parent_pack: null
       name: rbase
       pack_level: org
       """
-    And the org pack "rbase" with the file "missions/rdev/rdev.mission-type.yaml":
+    And the pack "rbase" with the file "missions/rdev/rdev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: rdev
@@ -723,13 +727,13 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the org pack "rbase" with the file "missions/rdev/steps/plan.prompt.md":
+    And the pack "rbase" with the file "missions/rdev/steps/plan.prompt.md":
       """
       # Plan
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the org pack "rbase" with the file "missions/rres/rres.mission-type.yaml":
+    And the pack "rbase" with the file "missions/rres/rres.mission-type.yaml":
       """
       schema_version: "1.0"
       id: rres
@@ -741,13 +745,13 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
           role: researcher
           prompt_path: steps/gather.prompt.md
       """
-    And the org pack "rbase" with the file "missions/rres/steps/gather.prompt.md":
+    And the pack "rbase" with the file "missions/rres/steps/gather.prompt.md":
       """
       # Gather
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the org pack "rbase" with the file "mission_type.graph.yaml":
+    And the pack "rbase" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -766,8 +770,9 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
         target: action:rdev/plan
         relation: requires
       """
-    And the org pack "renhancer" with the file "pack.yaml":
+    And the pack "renhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000RE
       pack_version: 1.0.0
       parent_pack: null
@@ -777,7 +782,7 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
       - pack_id: 01M6ZRYK0000000000000000RB
         range: '>=1.0'
       """
-    And the org pack "renhancer" with the file "missions/rdev/enhancements/spdd-plan.step-enhancement.yaml":
+    And the pack "renhancer" with the file "missions/rdev/enhancements/spdd-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: spdd-plan
@@ -785,12 +790,12 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
         - slot: spdd:reasons-block
           path: spdd-plan.prompt-fragment.md
       """
-    And the org pack "renhancer" with the file "missions/rdev/enhancements/spdd-plan.prompt-fragment.md":
+    And the pack "renhancer" with the file "missions/rdev/enhancements/spdd-plan.prompt-fragment.md":
       """
       Fill or update the REASONS canvas while composing the plan: the approach, its structure and the
       rejected alternatives.
       """
-    And the org pack "renhancer" with the file "enhancements.graph.yaml":
+    And the pack "renhancer" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -810,15 +815,16 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
 
   # E-1, the composing read, a second edge fault.
   Scenario: A closure holding a pack whose enhancement has two enhances edges is unreadable and names the file
-    Given the org pack "rbase" with the file "pack.yaml":
+    Given the pack "rbase" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000RB
       pack_version: 1.0.0
       parent_pack: null
       name: rbase
       pack_level: org
       """
-    And the org pack "rbase" with the file "missions/rdev/rdev.mission-type.yaml":
+    And the pack "rbase" with the file "missions/rdev/rdev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: rdev
@@ -830,13 +836,13 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the org pack "rbase" with the file "missions/rdev/steps/plan.prompt.md":
+    And the pack "rbase" with the file "missions/rdev/steps/plan.prompt.md":
       """
       # Plan
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the org pack "rbase" with the file "missions/rres/rres.mission-type.yaml":
+    And the pack "rbase" with the file "missions/rres/rres.mission-type.yaml":
       """
       schema_version: "1.0"
       id: rres
@@ -848,13 +854,13 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
           role: researcher
           prompt_path: steps/gather.prompt.md
       """
-    And the org pack "rbase" with the file "missions/rres/steps/gather.prompt.md":
+    And the pack "rbase" with the file "missions/rres/steps/gather.prompt.md":
       """
       # Gather
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the org pack "rbase" with the file "mission_type.graph.yaml":
+    And the pack "rbase" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -873,8 +879,9 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
         target: action:rdev/plan
         relation: requires
       """
-    And the org pack "renhancer" with the file "pack.yaml":
+    And the pack "renhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000RE
       pack_version: 1.0.0
       parent_pack: null
@@ -884,7 +891,7 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
       - pack_id: 01M6ZRYK0000000000000000RB
         range: '>=1.0'
       """
-    And the org pack "renhancer" with the file "missions/rdev/enhancements/spdd-plan.step-enhancement.yaml":
+    And the pack "renhancer" with the file "missions/rdev/enhancements/spdd-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: spdd-plan
@@ -892,12 +899,12 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
         - slot: spdd:reasons-block
           path: spdd-plan.prompt-fragment.md
       """
-    And the org pack "renhancer" with the file "missions/rdev/enhancements/spdd-plan.prompt-fragment.md":
+    And the pack "renhancer" with the file "missions/rdev/enhancements/spdd-plan.prompt-fragment.md":
       """
       Fill or update the REASONS canvas while composing the plan: the approach, its structure and the
       rejected alternatives.
       """
-    And the org pack "renhancer" with the file "enhancements.graph.yaml":
+    And the pack "renhancer" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -917,15 +924,16 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
 
   # The 200 beside the two 500s above: the closure differs only in the enhancement's edges.
   Scenario: The positive control: the same closure with the valid pack is read
-    Given the org pack "rbase" with the file "pack.yaml":
+    Given the pack "rbase" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000RB
       pack_version: 1.0.0
       parent_pack: null
       name: rbase
       pack_level: org
       """
-    And the org pack "rbase" with the file "missions/rdev/rdev.mission-type.yaml":
+    And the pack "rbase" with the file "missions/rdev/rdev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: rdev
@@ -937,13 +945,13 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the org pack "rbase" with the file "missions/rdev/steps/plan.prompt.md":
+    And the pack "rbase" with the file "missions/rdev/steps/plan.prompt.md":
       """
       # Plan
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the org pack "rbase" with the file "missions/rres/rres.mission-type.yaml":
+    And the pack "rbase" with the file "missions/rres/rres.mission-type.yaml":
       """
       schema_version: "1.0"
       id: rres
@@ -955,13 +963,13 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
           role: researcher
           prompt_path: steps/gather.prompt.md
       """
-    And the org pack "rbase" with the file "missions/rres/steps/gather.prompt.md":
+    And the pack "rbase" with the file "missions/rres/steps/gather.prompt.md":
       """
       # Gather
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the org pack "rbase" with the file "mission_type.graph.yaml":
+    And the pack "rbase" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -980,8 +988,9 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
         target: action:rdev/plan
         relation: requires
       """
-    And the org pack "renhancer" with the file "pack.yaml":
+    And the pack "renhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000RE
       pack_version: 1.0.0
       parent_pack: null
@@ -991,7 +1000,7 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
       - pack_id: 01M6ZRYK0000000000000000RB
         range: '>=1.0'
       """
-    And the org pack "renhancer" with the file "missions/rdev/enhancements/spdd-plan.step-enhancement.yaml":
+    And the pack "renhancer" with the file "missions/rdev/enhancements/spdd-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: spdd-plan
@@ -999,12 +1008,12 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
         - slot: spdd:reasons-block
           path: spdd-plan.prompt-fragment.md
       """
-    And the org pack "renhancer" with the file "missions/rdev/enhancements/spdd-plan.prompt-fragment.md":
+    And the pack "renhancer" with the file "missions/rdev/enhancements/spdd-plan.prompt-fragment.md":
       """
       Fill or update the REASONS canvas while composing the plan: the approach, its structure and the
       rejected alternatives.
       """
-    And the org pack "renhancer" with the file "enhancements.graph.yaml":
+    And the pack "renhancer" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1021,15 +1030,16 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
   # enhancement an overrides edge (R-OVR). It is the one operation that carries prompt_fragment_invalid as the
   # top-level code (422); a read of the pack keeps its ETag.
   Scenario: An overrides edge from a held step enhancement is refused and nothing is written
-    Given the org pack "rbase" with the file "pack.yaml":
+    Given the pack "rbase" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000RB
       pack_version: 1.0.0
       parent_pack: null
       name: rbase
       pack_level: org
       """
-    And the org pack "rbase" with the file "missions/rdev/rdev.mission-type.yaml":
+    And the pack "rbase" with the file "missions/rdev/rdev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: rdev
@@ -1041,13 +1051,13 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the org pack "rbase" with the file "missions/rdev/steps/plan.prompt.md":
+    And the pack "rbase" with the file "missions/rdev/steps/plan.prompt.md":
       """
       # Plan
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the org pack "rbase" with the file "missions/rres/rres.mission-type.yaml":
+    And the pack "rbase" with the file "missions/rres/rres.mission-type.yaml":
       """
       schema_version: "1.0"
       id: rres
@@ -1059,13 +1069,13 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
           role: researcher
           prompt_path: steps/gather.prompt.md
       """
-    And the org pack "rbase" with the file "missions/rres/steps/gather.prompt.md":
+    And the pack "rbase" with the file "missions/rres/steps/gather.prompt.md":
       """
       # Gather
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the org pack "rbase" with the file "mission_type.graph.yaml":
+    And the pack "rbase" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1084,8 +1094,9 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
         target: action:rdev/plan
         relation: requires
       """
-    And the org pack "renhancer" with the file "pack.yaml":
+    And the pack "renhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000RE
       pack_version: 1.0.0
       parent_pack: null
@@ -1095,7 +1106,7 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
       - pack_id: 01M6ZRYK0000000000000000RB
         range: '>=1.0'
       """
-    And the org pack "renhancer" with the file "missions/rdev/enhancements/spdd-plan.step-enhancement.yaml":
+    And the pack "renhancer" with the file "missions/rdev/enhancements/spdd-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: spdd-plan
@@ -1103,12 +1114,12 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
         - slot: spdd:reasons-block
           path: spdd-plan.prompt-fragment.md
       """
-    And the org pack "renhancer" with the file "missions/rdev/enhancements/spdd-plan.prompt-fragment.md":
+    And the pack "renhancer" with the file "missions/rdev/enhancements/spdd-plan.prompt-fragment.md":
       """
       Fill or update the REASONS canvas while composing the plan: the approach, its structure and the
       rejected alternatives.
       """
-    And the org pack "renhancer" with the file "enhancements.graph.yaml":
+    And the pack "renhancer" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1118,7 +1129,7 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
         target: rbase::action:rdev/plan
         relation: enhances
       """
-    And the org pack "renhancer" with the file "directives/A.directive.yaml":
+    And the pack "renhancer" with the file "directives/A.directive.yaml":
       """
       schema_version: '1.0'
       id: A
@@ -1126,7 +1137,7 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
       intent: A
       enforcement: required
       """
-    And the org pack "renhancer" with the file "directives/B.directive.yaml":
+    And the pack "renhancer" with the file "directives/B.directive.yaml":
       """
       schema_version: '1.0'
       id: B
@@ -1151,15 +1162,16 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
 
   # R-REL: the held enhancement already has its one enhances edge (the pack loaded), so any new one is a second.
   Scenario: A second enhances edge from a held step enhancement is refused and nothing is written
-    Given the org pack "rbase" with the file "pack.yaml":
+    Given the pack "rbase" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000RB
       pack_version: 1.0.0
       parent_pack: null
       name: rbase
       pack_level: org
       """
-    And the org pack "rbase" with the file "missions/rdev/rdev.mission-type.yaml":
+    And the pack "rbase" with the file "missions/rdev/rdev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: rdev
@@ -1171,13 +1183,13 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the org pack "rbase" with the file "missions/rdev/steps/plan.prompt.md":
+    And the pack "rbase" with the file "missions/rdev/steps/plan.prompt.md":
       """
       # Plan
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the org pack "rbase" with the file "missions/rres/rres.mission-type.yaml":
+    And the pack "rbase" with the file "missions/rres/rres.mission-type.yaml":
       """
       schema_version: "1.0"
       id: rres
@@ -1189,13 +1201,13 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
           role: researcher
           prompt_path: steps/gather.prompt.md
       """
-    And the org pack "rbase" with the file "missions/rres/steps/gather.prompt.md":
+    And the pack "rbase" with the file "missions/rres/steps/gather.prompt.md":
       """
       # Gather
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the org pack "rbase" with the file "mission_type.graph.yaml":
+    And the pack "rbase" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1214,8 +1226,9 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
         target: action:rdev/plan
         relation: requires
       """
-    And the org pack "renhancer" with the file "pack.yaml":
+    And the pack "renhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000RE
       pack_version: 1.0.0
       parent_pack: null
@@ -1225,7 +1238,7 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
       - pack_id: 01M6ZRYK0000000000000000RB
         range: '>=1.0'
       """
-    And the org pack "renhancer" with the file "missions/rdev/enhancements/spdd-plan.step-enhancement.yaml":
+    And the pack "renhancer" with the file "missions/rdev/enhancements/spdd-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: spdd-plan
@@ -1233,12 +1246,12 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
         - slot: spdd:reasons-block
           path: spdd-plan.prompt-fragment.md
       """
-    And the org pack "renhancer" with the file "missions/rdev/enhancements/spdd-plan.prompt-fragment.md":
+    And the pack "renhancer" with the file "missions/rdev/enhancements/spdd-plan.prompt-fragment.md":
       """
       Fill or update the REASONS canvas while composing the plan: the approach, its structure and the
       rejected alternatives.
       """
-    And the org pack "renhancer" with the file "enhancements.graph.yaml":
+    And the pack "renhancer" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1248,7 +1261,7 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
         target: rbase::action:rdev/plan
         relation: enhances
       """
-    And the org pack "renhancer" with the file "directives/A.directive.yaml":
+    And the pack "renhancer" with the file "directives/A.directive.yaml":
       """
       schema_version: '1.0'
       id: A
@@ -1256,7 +1269,7 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
       intent: A
       enforcement: required
       """
-    And the org pack "renhancer" with the file "directives/B.directive.yaml":
+    And the pack "renhancer" with the file "directives/B.directive.yaml":
       """
       schema_version: '1.0'
       id: B
@@ -1284,15 +1297,16 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
   # decision 13), so the directive overrides the pack's other directive, not mission_type:rdev; R-REL is judged before
   # the endpoint table, so the first scenario's refusal is the enhancement's whatever its target.
   Scenario: The twin: an overrides edge from a directive of the pack is registered
-    Given the org pack "rbase" with the file "pack.yaml":
+    Given the pack "rbase" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000RB
       pack_version: 1.0.0
       parent_pack: null
       name: rbase
       pack_level: org
       """
-    And the org pack "rbase" with the file "missions/rdev/rdev.mission-type.yaml":
+    And the pack "rbase" with the file "missions/rdev/rdev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: rdev
@@ -1304,13 +1318,13 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the org pack "rbase" with the file "missions/rdev/steps/plan.prompt.md":
+    And the pack "rbase" with the file "missions/rdev/steps/plan.prompt.md":
       """
       # Plan
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the org pack "rbase" with the file "missions/rres/rres.mission-type.yaml":
+    And the pack "rbase" with the file "missions/rres/rres.mission-type.yaml":
       """
       schema_version: "1.0"
       id: rres
@@ -1322,13 +1336,13 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
           role: researcher
           prompt_path: steps/gather.prompt.md
       """
-    And the org pack "rbase" with the file "missions/rres/steps/gather.prompt.md":
+    And the pack "rbase" with the file "missions/rres/steps/gather.prompt.md":
       """
       # Gather
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the org pack "rbase" with the file "mission_type.graph.yaml":
+    And the pack "rbase" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1347,8 +1361,9 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
         target: action:rdev/plan
         relation: requires
       """
-    And the org pack "renhancer" with the file "pack.yaml":
+    And the pack "renhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000RE
       pack_version: 1.0.0
       parent_pack: null
@@ -1358,7 +1373,7 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
       - pack_id: 01M6ZRYK0000000000000000RB
         range: '>=1.0'
       """
-    And the org pack "renhancer" with the file "missions/rdev/enhancements/spdd-plan.step-enhancement.yaml":
+    And the pack "renhancer" with the file "missions/rdev/enhancements/spdd-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: spdd-plan
@@ -1366,12 +1381,12 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
         - slot: spdd:reasons-block
           path: spdd-plan.prompt-fragment.md
       """
-    And the org pack "renhancer" with the file "missions/rdev/enhancements/spdd-plan.prompt-fragment.md":
+    And the pack "renhancer" with the file "missions/rdev/enhancements/spdd-plan.prompt-fragment.md":
       """
       Fill or update the REASONS canvas while composing the plan: the approach, its structure and the
       rejected alternatives.
       """
-    And the org pack "renhancer" with the file "enhancements.graph.yaml":
+    And the pack "renhancer" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1381,7 +1396,7 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
         target: rbase::action:rdev/plan
         relation: enhances
       """
-    And the org pack "renhancer" with the file "directives/A.directive.yaml":
+    And the pack "renhancer" with the file "directives/A.directive.yaml":
       """
       schema_version: '1.0'
       id: A
@@ -1389,7 +1404,7 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
       intent: A
       enforcement: required
       """
-    And the org pack "renhancer" with the file "directives/B.directive.yaml":
+    And the pack "renhancer" with the file "directives/B.directive.yaml":
       """
       schema_version: '1.0'
       id: B

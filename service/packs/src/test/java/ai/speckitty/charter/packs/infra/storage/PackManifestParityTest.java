@@ -38,7 +38,7 @@ class PackManifestParityTest {
     private Path scratch;
 
     @ParameterizedTest(name = "{0}")
-    @ValueSource(strings = {"built-in", "project"})
+    @ValueSource(strings = {"baseline", "project"})
     @DisplayName("every constituent and preset hash an example manifest lists is reproduced")
     void everyHashIsReproduced(String name) {
         Path pack = ExamplePacks.pack(name);
@@ -57,7 +57,7 @@ class PackManifestParityTest {
     @Test
     @DisplayName("failing control: a directive file the manifest does not list is caught")
     void anUnlistedFileIsCaught() throws IOException {
-        Path copy = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, scratch);
+        Path copy = ExamplePacks.copyOf(ExamplePacks.BASELINE, scratch);
         PackManifestDso manifest = manifest(copy);
         String listed = manifest.constituents().stream()
                 .filter(c -> c.kind().equals("directive"))
@@ -106,7 +106,7 @@ class PackManifestParityTest {
     @Test
     @DisplayName("failing control: a deleted artifact file and a changed one are both caught")
     void aDeletedAndAChangedFileAreCaught() throws IOException {
-        Path copy = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, scratch);
+        Path copy = ExamplePacks.copyOf(ExamplePacks.BASELINE, scratch);
         PackManifestDso manifest = manifest(copy);
         String deleted = manifest.constituents().get(0).path();
         String changed = manifest.constituents().get(1).path();

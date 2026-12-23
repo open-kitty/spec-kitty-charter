@@ -10,7 +10,7 @@ get:
   description: >-
     The payload of the asset under an activation (FR-009, research R15), byte for byte: the bytes the pack that holds
     the winning copy (getEffectiveAsset) holds at assets/<path>, the path that copy's sidecar names, whatever they are,
-    text or binary. A project copy of an asset that wins over a built-in one answers the project copy's bytes. The asset
+    text or binary. A copy that replaces the copy of a pack it builds on answers its own bytes when it wins. The asset
     is addressed by its id, never by the file's path. It is answered as getPackAssetPayload answers the pack's copy: the
     Content-Type is the winning copy's mime when it is a well-formed type/subtype, and application/octet-stream
     otherwise (and, as a limit of the transport, when a well-formed mime cannot be written as a header value); Accept

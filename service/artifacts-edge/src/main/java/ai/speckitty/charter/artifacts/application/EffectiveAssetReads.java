@@ -19,7 +19,7 @@ import org.springframework.stereotype.Service;
 /**
  * The asset reads under an activation (#105; FR-009 to FR-011, research R2, R3 and R15): the assets the activation's
  * closure holds, one asset and its payload, each the copy the layer merge keeps. Each composes two reads, as the
- * missions edge composes a mission type's: the activation names the winner, its pack and level and the source
+ * missions edge composes a mission type's: the activation names the winner, its pack and the source
  * fingerprint ({@link ActivationArtifacts}), and the winner's pack is read for the descriptor or the bytes against that
  * fingerprint ({@link AssetReads}), so the answer never mixes two states of the packs. An asset carries no state.
  *

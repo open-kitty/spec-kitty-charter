@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * The pack locations of a scenario: the packs its steps wrote, a set fixed by name and level, and the pack domain of its
+ * The pack locations of a scenario: the packs its steps wrote, a set fixed by name, and the pack domain of its
  * directory, {@code <root>/packs}, where a whole-pack registration writes and reads what it stored.
  */
 final class ScenarioLocations implements Locations {

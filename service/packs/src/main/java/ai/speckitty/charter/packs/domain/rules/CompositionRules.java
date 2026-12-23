@@ -4,6 +4,7 @@ import ai.speckitty.charter.kernel.validation.ModularRuleset;
 import ai.speckitty.charter.kernel.validation.Reason;
 import ai.speckitty.charter.kernel.validation.ReasonCode;
 import ai.speckitty.charter.packs.domain.ClosureFault;
+import ai.speckitty.charter.packs.domain.MutabilityPolicySource;
 import ai.speckitty.charter.packs.domain.PackCodes;
 import ai.speckitty.charter.packs.domain.PackCompositionResolver;
 import ai.speckitty.charter.packs.domain.PackCompositionResolver.Failure;
@@ -16,7 +17,7 @@ import java.util.Objects;
 import java.util.function.Function;
 
 /**
- * {@code CLOSURE} (#554, FR-003, IC-07): the composition checks of a set of packs with levels as a kernel ruleset, for
+ * {@code CLOSURE} (#554, FR-003, IC-07): the composition checks of a set of packs as a kernel ruleset, for
  * pack-doctor (#478) and every caller that wants each fault, not the first. It reports every duplicate {@code pack_id},
  * name conflict, pair of disjoint ranges, dependency and parent fault, sibling contest and dependency cycle that
  * {@link PackCompositionResolver#faults} collects, in the order the resolver judges them, so the first {@link Reason}
@@ -70,6 +71,24 @@ public final class CompositionRules {
     }
 
     /**
+     * {@link #faults(List)}, reading each pack's declared mutability policy
+     * ({@link PackCompositionResolver#faults(List, Function)}), so a contest no settlement could pass integrity for
+     * says so, as the offering says it (DC-5).
+     *
+     * @param packs the packs with their descriptors
+     * @param policyOf each pack's declared mutability policy
+     * @return the faults; empty when the set resolves
+     * @throws IllegalStateException when a descriptor is not well formed, as {@link PackCompositionResolver#resolve}
+     *     refuses it
+     */
+    public static List<ClosureFault> faults(
+            List<PackUnderResolution> packs, Function<PackUnderResolution, MutabilityPolicySource> policyOf) {
+        return PackCompositionResolver.faults(packs, policyOf).stream()
+                .map(refusal -> faultOf(refusal, RULE))
+                .toList();
+    }
+
+    /**
      * Every preset contest of a set of packs ({@link PackCompositionResolver#presetContests}), judged in the set's merge
      * order ({@link PackCompositionResolver#mergeOrder}): the order the offering judges a resolved set in, and the
      * stable order for the packs a set that does not resolve leaves unplaced. So the answer does not depend on the
@@ -77,7 +96,7 @@ public final class CompositionRules {
      *
      * @param packs the packs, in any order
      * @param presetIdsOf the ids of the presets a pack holds
-     * @return the faults; empty when no two unrelated packs of one level hold one preset id
+     * @return the faults; empty when no preset id has a fault (design section 6)
      * @throws IllegalStateException when a descriptor is not well formed, as {@link #faults} refuses it
      */
     public static List<ClosureFault> presetFaults(

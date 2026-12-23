@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CostTier;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.packs.domain.Pack;
 import ai.speckitty.charter.packs.domain.PackCodes;
 import ai.speckitty.charter.routing.domain.Grade;
@@ -49,8 +48,7 @@ class RoutingCatalogBindingTest {
     }
 
     private RoutingCatalog loaded(Path pack) {
-        Pack loaded = new DomainRepositoryService(() -> List.of(new PackLocation(PACK, PackLevel.ORG, pack)), strategy)
-                .load(PACK_ID);
+        Pack loaded = new DomainRepositoryService(() -> List.of(new PackLocation(PACK, pack)), strategy).load(PACK_ID);
         assertThat(loaded.violations()).isEmpty();
         return loaded.artifacts().stream()
                 .filter(RoutingCatalog.class::isInstance)
@@ -125,8 +123,7 @@ class RoutingCatalogBindingTest {
                 Files.readString(file)
                         .replace("generated_at: '2026-11-18T00:00:00Z'", "generated_at: '" + generatedAt + "'"));
 
-        Pack loaded = new DomainRepositoryService(() -> List.of(new PackLocation(PACK, PackLevel.ORG, pack)), strategy)
-                .load(PACK_ID);
+        Pack loaded = new DomainRepositoryService(() -> List.of(new PackLocation(PACK, pack)), strategy).load(PACK_ID);
 
         assertThat(loaded.violations()).as(generatedAt).singleElement().satisfies(violation -> {
             assertThat(violation.file()).isEqualTo(FILE);

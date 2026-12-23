@@ -8,7 +8,6 @@ import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackOverride;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.PackUlid;
@@ -32,8 +31,9 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 /**
  * The layer merge as a table, one row per rule of the composition and activation rules page that the merge decides
- * (C15, C17, C18, C21, C22, C29, C31; the edge rules C19, C20 and C36 are the merged {@code EdgeIndex}'s, in its own
- * test). Each row composes a closure with the resolver, as a read does, and merges it.
+ * (C15, C17, C18, C21, C22, C29, C31 as ADR-0095 restates them; the edge rules C19, C20 and C36 are the merged
+ * {@code EdgeIndex}'s, in its own test). Each row composes a closure with the resolver, as a read does, and merges it.
+ * No pack carries a {@code pack_level} label: precedence is what the packs build on and the entries they declare.
  */
 class LayerMergeTest {
 
@@ -44,31 +44,20 @@ class LayerMergeTest {
         private final Map<String, List<Preset>> presets = new HashMap<>();
         private final Map<PackUlid, MutabilityPolicySource> policies = new HashMap<>();
 
-        Fixture pack(String name, PackLevel level, String... held) {
-            return pack(name, level, List.of(), held);
-        }
-
-        Fixture pack(String name, PackLevel level, List<PackOverride> overrides, String... held) {
-            PackDescriptor descriptor = new PackDescriptor(
-                    packId(name),
-                    "1.0.0",
-                    Optional.empty(),
-                    name,
-                    Optional.empty(),
-                    Optional.empty(),
-                    PackPaths.none(),
-                    List.of(),
-                    overrides);
-            packs.add(new PackUnderResolution(
-                    new ConfiguredPack(new PackIdentifier(name), level), descriptor, List.of(), Arrays.asList(held)));
-            return this;
+        Fixture pack(String name, String... held) {
+            return pack(name, List.of(), List.of(), held);
         }
 
         /**
-         * A distribution pack of the level (#358): it depends on {@code members} and declares {@code overrides}, and it
-         * holds nothing.
+         * A pack that builds on {@code dependsOn} and declares {@code overrides}.
+         *
+         * @param name the pack's name, configured id and the seed of its {@code pack_id}
+         * @param dependsOn the names of the packs it depends on
+         * @param overrides its explicit entries
+         * @param held the artifacts it holds
+         * @return this fixture
          */
-        Fixture distribution(String name, PackLevel level, List<PackOverride> overrides, String... members) {
+        Fixture pack(String name, List<String> dependsOn, List<PackOverride> overrides, String... held) {
             PackDescriptor descriptor = new PackDescriptor(
                     packId(name),
                     "1.0.0",
@@ -77,11 +66,12 @@ class LayerMergeTest {
                     Optional.empty(),
                     Optional.empty(),
                     PackPaths.none(),
-                    Arrays.stream(members)
-                            .map(member -> new PackDependency(packId(member), ">=1.0"))
+                    dependsOn.stream()
+                            .map(dependency -> new PackDependency(packId(dependency), ">=1.0"))
                             .toList(),
                     overrides);
-            packs.add(new PackUnderResolution(new ConfiguredPack(new PackIdentifier(name), level), descriptor));
+            packs.add(new PackUnderResolution(
+                    new ConfiguredPack(new PackIdentifier(name)), descriptor, List.of(), Arrays.asList(held)));
             return this;
         }
 
@@ -151,6 +141,27 @@ class LayerMergeTest {
         return new PackIdentifier(name);
     }
 
+    /** A replacement entry: the declaring pack's copy of {@code artifact} replaces {@code pack}'s. */
+    static PackOverride replaces(String artifact, String pack) {
+        return new PackOverride.Replacement(artifact, packId(pack), "1.0.0");
+    }
+
+    /** A settlement entry: {@code member}'s copy of {@code artifact} is in force. */
+    static PackOverride settles(String artifact, String member) {
+        return new PackOverride.Settlement(artifact, packId(member), "1.0.0");
+    }
+
+    /** A preset replacement entry: the declaring pack's copy of {@code preset} replaces {@code pack}'s selection. */
+    static PackOverride replacesPreset(String preset, String pack) {
+        return new PackOverride.PresetReplacement(preset, packId(pack), "1.0.0");
+    }
+
+    /** One record of a replaced copy not in force. */
+    static LayerOverride record(String urn, String winner, String loser) {
+        return new LayerOverride(
+                urn(urn), new LayerOverride.Side(configured(winner)), new LayerOverride.Side(configured(loser)));
+    }
+
     /** One row of the table: the rule it pins and the check. */
     record Row(String rule, String scenario, Runnable check) {
         @Override
@@ -160,43 +171,51 @@ class LayerMergeTest {
     }
 
     static Stream<Row> rows() {
-        return Stream.of(levelAndSiblingRows(), mutabilityRows(), stepContestRows(), presetAndMustHaveRows())
+        return Stream.of(winnerAndSettlementRows(), mutabilityRows(), stepRows(), presetAndMustHaveRows())
                 .flatMap(rows -> rows);
     }
 
-    private static Stream<Row> levelAndSiblingRows() {
+    private static Stream<Row> winnerAndSettlementRows() {
         return Stream.of(
-                new Row("C17", "the level that applies wins, built-in then org then project", LayerMergeTest::c17),
+                new Row("C17", "the holder that builds on every other holder wins", LayerMergeTest::c17),
                 new Row("C17", "an id held once is its own winner, and replaces nothing", LayerMergeTest::c17Single),
                 new Row("C18", "the winner replaces the others whole, per artifact", LayerMergeTest::c18),
-                new Row("C15", "a settled sibling contest puts the named member in force", LayerMergeTest::c15),
+                new Row("C15", "a settled contest puts the named member in force", LayerMergeTest::c15),
                 new Row(
                         "C15",
-                        "a settled sibling loser is no layer override, the level winner is",
-                        LayerMergeTest::c15BelowALayerWinner),
-                new Row("C15", "an unsettled sibling contest still refuses in the compose", LayerMergeTest::c15Open));
+                        "a settled contest keeps the records of the copies each contestant replaced",
+                        LayerMergeTest::c15RecordsBelowTheContest),
+                new Row("C15", "an unsettled contest still refuses in the compose", LayerMergeTest::c15Open));
     }
 
     private static Stream<Row> mutabilityRows() {
         return Stream.of(
                 new Row(
                         "C21",
-                        "a locked artifact refuses its override and names both packs",
+                        "a locked artifact refuses its replacement and names both packs",
                         LayerMergeTest::c21Locked),
-                new Row("C21", "an extendable artifact refuses its override too", LayerMergeTest::c21Extendable),
-                new Row("C21", "an open artifact is overridden", LayerMergeTest::c21Open),
+                new Row("C21", "an extendable artifact refuses its replacement too", LayerMergeTest::c21Extendable),
+                new Row("C21", "an open artifact is replaced", LayerMergeTest::c21Open),
                 new Row(
                         "C21",
-                        "the winning pack's own lock never blocks its override",
+                        "the replacing pack's own lock never blocks its replacement",
                         LayerMergeTest::c21WinnerExcluded),
                 new Row(
                         "C21",
-                        "a third pack that raised the level refuses the override",
+                        "a third pack that raised the level refuses the replacement",
                         LayerMergeTest::c21RaisedByAnotherPack),
+                new Row(
+                        "C21",
+                        "in a chain each replacement is judged without its own replacer",
+                        LayerMergeTest::c21EachReplacementOfAChain),
+                new Row(
+                        "DC-5",
+                        "a settlement displaces only an open contestant copy, and says when none can",
+                        LayerMergeTest::dc5SettlementDisplacesOnlyAnOpenCopy),
                 new Row("C22", "the policy of the closure is each winner's policy", LayerMergeTest::c22));
     }
 
-    private static Stream<Row> stepContestRows() {
+    private static Stream<Row> stepRows() {
         return Stream.of(
                 new Row(
                         "C15",
@@ -204,47 +223,31 @@ class LayerMergeTest {
                         LayerMergeTest::c15UnsettledStep),
                 new Row(
                         "C15",
-                        "a step contest whose overrides entries name different siblings refuses in either closure order",
-                        LayerMergeTest::c15StepEntriesNameDifferentSiblings),
-                new Row(
-                        "C15",
-                        "a slash-less action contest whose entries name different siblings refuses in either order",
-                        LayerMergeTest::c15ActionEntriesNameDifferentSiblings),
-                new Row(
-                        "C15",
-                        "a step contest settled by one entry puts the named sibling in force in either order",
-                        LayerMergeTest::c15StepSettledByOneEntry),
-                new Row(
-                        "C15",
-                        "#358: a sibling's own entry settles no step contest; the merge names it, as the compose does",
-                        LayerMergeTest::c15StepSettledByASiblingIsUnsettled),
-                new Row(
-                        "C15",
-                        "#358 Q5: a step settles from its mission type's settlement, even to a pack that lacks the step",
+                        "a step settles from its mission type's settlement, even to a pack that lacks the step",
                         LayerMergeTest::c15StepSettlesFromItsMissionType),
                 new Row(
-                        "C15",
-                        "A7: a lone step of a replaced mission type stays in force; Q5 settles only a step contest",
-                        LayerMergeTest::c15LoneStepOfAReplacedMissionTypeStays),
+                        "A7",
+                        "a winning mission type keeps the unique step of the copy it replaced",
+                        LayerMergeTest::a7LoneStepOfAReplacedMissionTypeStays),
+                new Row(
+                        "A7",
+                        "a settled member that lacks the step takes it from the pack it builds on",
+                        LayerMergeTest::a7SettledMemberTakesTheStepFromBelow),
                 new Row(
                         "C15",
-                        "#358 Q5: a level whose M winner lacks the contested step yields to another level's copy",
-                        LayerMergeTest::c15DroppedStepYieldsToAnotherLevel),
-                new Row(
-                        "C15",
-                        "an action that names no step (action:M/) shares no contest with its mission type",
-                        LayerMergeTest::c15ActionWithoutAStepNameIsNoStep));
+                        "two steps below a mission type in force that holds neither are refused",
+                        LayerMergeTest::c15StepsBelowAWinnerThatHoldsNeither));
     }
 
     private static Stream<Row> presetAndMustHaveRows() {
         return Stream.of(
                 new Row(
                         "C29",
-                        "the copy of a preset id held last in merge order is the one applied",
+                        "the copy of the holder that builds on the other is the one applied",
                         LayerMergeTest::c29),
                 new Row(
                         "C31",
-                        "a project copy without the org's must-have items does not drop them (A1)",
+                        "a dependent copy without its dependency's must-have items does not drop them",
                         LayerMergeTest::c31Union),
                 new Row(
                         "C31",
@@ -257,12 +260,8 @@ class LayerMergeTest {
                 new Row("C31", "a mission type is a must-have item like any other", LayerMergeTest::c31MissionType),
                 new Row(
                         "C31",
-                        "within one level the child's copy replaces its parent's, and the replaced copy requires nothing",
-                        LayerMergeTest::c31SameLevel),
-                new Row(
-                        "C31",
-                        "the union is across levels: a same-level replaced copy drops out, the other levels' stay",
-                        LayerMergeTest::c31SameLevelBesideOtherLevels));
+                        "a replaced copy keeps its must-have items along a chain (ruling B, DC-2)",
+                        LayerMergeTest::c31ReplacedCopyKeepsItsItems));
     }
 
     @ParameterizedTest(name = "{0}")
@@ -273,100 +272,103 @@ class LayerMergeTest {
 
     private static void c17() {
         MergedClosure merged = new Fixture()
-                .pack("builtin", PackLevel.BUILT_IN, "directive:D", "directive:B")
-                .pack("org", PackLevel.ORG, "directive:D", "directive:O")
-                .pack("project", PackLevel.PROJECT, "directive:D")
+                .pack("a-top", List.of("z-mid"), List.of(replaces("directive:D", "z-mid")), "directive:D")
+                .pack(
+                        "z-mid",
+                        List.of("m-base"),
+                        List.of(replaces("directive:D", "m-base")),
+                        "directive:D",
+                        "directive:O")
+                .pack("m-base", "directive:D", "directive:B")
                 .merge();
 
         MergedClosure.Winner winner = winner(merged, urn("directive:D"));
-        assertThat(winner.packId()).isEqualTo(configured("project"));
-        assertThat(winner.descriptorPackId()).isEqualTo(FixtureUlids.ulid("project"));
-        assertThat(winner.level()).isEqualTo(PackLevel.PROJECT);
-        assertThat(winner(merged, urn("directive:O")).level()).isEqualTo(PackLevel.ORG);
-        assertThat(winner(merged, urn("directive:B")).level()).isEqualTo(PackLevel.BUILT_IN);
+        assertThat(winner.packId())
+                .as("the holder that builds on every other holder, whatever the ids sort")
+                .isEqualTo(configured("a-top"));
+        assertThat(winner.descriptorPackId()).isEqualTo(FixtureUlids.ulid("a-top"));
+        assertThat(winner(merged, urn("directive:O")).packId()).isEqualTo(configured("z-mid"));
+        assertThat(winner(merged, urn("directive:B")).packId()).isEqualTo(configured("m-base"));
         assertThat(merged.layerOverrides())
-                .as("one record per losing version, in merge order")
-                .containsExactly(
-                        new LayerOverride(
-                                urn("directive:D"),
-                                new LayerOverride.Side(configured("project"), PackLevel.PROJECT),
-                                new LayerOverride.Side(configured("builtin"), PackLevel.BUILT_IN)),
-                        new LayerOverride(
-                                urn("directive:D"),
-                                new LayerOverride.Side(configured("project"), PackLevel.PROJECT),
-                                new LayerOverride.Side(configured("org"), PackLevel.ORG)));
+                .as("one record per replaced copy not in force, each naming the copy in force, in closure order")
+                .containsExactly(record("directive:D", "a-top", "m-base"), record("directive:D", "a-top", "z-mid"));
     }
 
     private static void c17Single() {
         MergedClosure merged = new Fixture()
-                .pack("builtin", PackLevel.BUILT_IN, "directive:B")
-                .pack("org", PackLevel.ORG, "directive:O")
+                .pack("base", "directive:B")
+                .pack("org", List.of("base"), List.of(), "directive:O")
                 .merge();
 
         assertThat(merged.winners()).containsOnlyKeys(urn("directive:B"), urn("directive:O"));
         assertThat(merged.layerOverrides()).isEmpty();
+        assertThat(merged.displacements()).isEmpty();
     }
 
     private static void c18() {
         MergedClosure merged = new Fixture()
-                .pack("org", PackLevel.ORG, "directive:D", "directive:E")
-                .pack("project", PackLevel.PROJECT, "directive:D")
+                .pack("org", "directive:D", "directive:E")
+                .pack("project", List.of("org"), List.of(replaces("directive:D", "org")), "directive:D")
                 .merge();
 
         assertThat(winner(merged, urn("directive:D")).packId()).isEqualTo(configured("project"));
         assertThat(winner(merged, urn("directive:E")).packId())
-                .as("the merge is per artifact: what the project does not hold stays the org's")
+                .as("the merge is per artifact: what the dependent does not hold stays the dependency's")
                 .isEqualTo(configured("org"));
         assertThat(merged.layerOverrides()).extracting(LayerOverride::urn).containsExactly(urn("directive:D"));
     }
 
     private static void c15() {
         MergedClosure merged = new Fixture()
-                .pack("org-a", PackLevel.ORG, "directive:D")
-                .pack("org-b", PackLevel.ORG, "directive:D")
-                .pack("org-c", PackLevel.ORG, "directive:C")
-                .distribution(
-                        "org-dist",
-                        PackLevel.ORG,
-                        List.of(new PackOverride("directive:D", packId("org-a"))),
-                        "org-a",
-                        "org-b",
-                        "org-c")
+                .pack("org-a", "directive:D")
+                .pack("org-b", "directive:D")
+                .pack("org-c", "directive:C")
+                .pack("org-dist", List.of("org-a", "org-b", "org-c"), List.of(settles("directive:D", "org-a")))
                 .merge();
 
-        MergedClosure.Winner winner = winner(merged, urn("directive:D"));
-        assertThat(winner.packId())
+        assertThat(winner(merged, urn("directive:D")).packId())
                 .as("the named member's version is in force, not the last one loaded")
                 .isEqualTo(configured("org-a"));
         assertThat(merged.layerOverrides())
-                .as("a settled sibling contest is no layer override")
+                .as("a contestant copy a settlement displaced has no record")
                 .isEmpty();
+        assertThat(merged.displacements())
+                .as("the displaced copy is judged without the member and the settler (DC-5)")
+                .containsExactly(new MergedClosure.Displacement(
+                        urn("directive:D"),
+                        configured("org-a"),
+                        configured("org-b"),
+                        List.of(FixtureUlids.ulid("org-a"), FixtureUlids.ulid("org-dist")),
+                        true));
     }
 
-    private static void c15BelowALayerWinner() {
+    private static void c15RecordsBelowTheContest() {
+        // Design section 3: A holds u; B and C build on A, hold u and replace A's copy; D settles for B.
         MergedClosure merged = new Fixture()
-                .pack("org-a", PackLevel.ORG, "directive:D")
-                .pack("org-b", PackLevel.ORG, "directive:D")
-                .distribution(
-                        "org-x",
-                        PackLevel.ORG,
-                        List.of(new PackOverride("directive:D", packId("org-b"))),
-                        "org-a",
-                        "org-b")
-                .pack("project", PackLevel.PROJECT, "directive:D")
+                .pack("a", "directive:U")
+                .pack("b", List.of("a"), List.of(replaces("directive:U", "a")), "directive:U")
+                .pack("c", List.of("a"), List.of(replaces("directive:U", "a")), "directive:U")
+                .pack("d", List.of("b", "c"), List.of(settles("directive:U", "b")))
                 .merge();
 
-        assertThat(winner(merged, urn("directive:D")).packId()).isEqualTo(configured("project"));
+        assertThat(winner(merged, urn("directive:U")).packId()).isEqualTo(configured("b"));
         assertThat(merged.layerOverrides())
-                .containsExactly(new LayerOverride(
-                        urn("directive:D"),
-                        new LayerOverride.Side(configured("project"), PackLevel.PROJECT),
-                        new LayerOverride.Side(configured("org-b"), PackLevel.ORG)));
+                .as("one record, for the copy a replacement replaced; C's displaced copy has none")
+                .containsExactly(record("directive:U", "b", "a"));
+        assertThat(merged.displacements())
+                .extracting(
+                        MergedClosure.Displacement::by,
+                        MergedClosure.Displacement::displaced,
+                        MergedClosure.Displacement::settled)
+                .as("each contestant's replacement is judged, and the displaced contestant copy")
+                .containsExactlyInAnyOrder(
+                        org.assertj.core.groups.Tuple.tuple(configured("b"), configured("c"), true),
+                        org.assertj.core.groups.Tuple.tuple(configured("b"), configured("a"), false),
+                        org.assertj.core.groups.Tuple.tuple(configured("c"), configured("a"), false));
     }
 
     private static void c15Open() {
-        Fixture contested =
-                new Fixture().pack("org-a", PackLevel.ORG, "directive:D").pack("org-b", PackLevel.ORG, "directive:D");
+        Fixture contested = new Fixture().pack("org-a", "directive:D").pack("org-b", "directive:D");
 
         assertThatThrownBy(contested::closure)
                 .isInstanceOfSatisfying(
@@ -376,118 +378,32 @@ class LayerMergeTest {
     }
 
     private static void c15UnsettledStep() {
-        Fixture contested =
-                new Fixture().pack("org-a", PackLevel.ORG, "action:M/s").pack("org-b", PackLevel.ORG, "action:M/s");
+        Fixture contested = new Fixture().pack("org-a", "action:M/s").pack("org-b", "action:M/s");
 
         assertThat(contested.closure())
-                .as("the compose leaves a step out of the sibling contest")
+                .as("the compose leaves a step out of its contests")
                 .hasSize(2);
         assertThatThrownBy(contested::merge).isInstanceOfSatisfying(CharterRefusal.class, refusal -> {
             assertThat(refusal.code()).isEqualTo(RefusalCode.PACK_SIBLING_CONFLICT);
-            assertThat(refusal.getMessage()).contains("action:M/s", "org-a", "org-b", "org");
+            assertThat(refusal.getMessage()).contains("action:M/s", "org-a", "org-b");
             assertThat(refusal.packs()).extracting(RefusalPack::name).containsExactlyInAnyOrder("org-a", "org-b");
         });
     }
 
-    /**
-     * Two org packs that define {@code urn}, settled by the distribution packs (#358): one root naming {@code xNames}
-     * and, when it names another sibling, a second root naming {@code yNames}. The definers settle nothing.
-     */
-    private static Fixture twoDefiners(String urn, String key, String xNames, String yNames, boolean xFirst) {
-        Fixture fixture = new Fixture();
-        List<String> order = xFirst ? List.of("x", "y") : List.of("y", "x");
-        for (String side : order) {
-            fixture.pack("org-" + side, PackLevel.ORG, urn);
-        }
-        for (String side : order) {
-            String names = side.equals("x") ? xNames : yNames;
-            if (side.equals("x") || !yNames.equals(xNames)) {
-                fixture.distribution(
-                        "dist-" + side, PackLevel.ORG, List.of(new PackOverride(key, packId(names))), "org-x", "org-y");
-            }
-        }
-        return fixture;
-    }
-
-    private static void refusesAsConflict(Fixture fixture, String urn) {
-        assertThat(fixture.closure())
-                .as("the compose leaves an action out of the sibling contest")
-                .hasSize(4);
-        assertThatThrownBy(fixture::merge).isInstanceOfSatisfying(CharterRefusal.class, refusal -> {
-            assertThat(refusal.code()).isEqualTo(RefusalCode.PACK_SIBLING_CONFLICT);
-            assertThat(refusal.getMessage())
-                    .contains(urn, "org-x", "org-y", "dist-x", "dist-y", "more than one distribution pack");
-            assertThat(refusal.packs())
-                    .extracting(RefusalPack::name)
-                    .containsExactlyInAnyOrder("org-x", "org-y", "dist-x", "dist-y");
-        });
-    }
-
-    private static void c15StepEntriesNameDifferentSiblings() {
-        for (boolean xFirst : new boolean[] {true, false}) {
-            refusesAsConflict(twoDefiners("action:M/s", "mission_type:M", "org-x", "org-y", xFirst), "action:M/s");
-        }
-    }
-
-    private static void c15ActionEntriesNameDifferentSiblings() {
-        for (boolean xFirst : new boolean[] {true, false}) {
-            refusesAsConflict(twoDefiners("action:A", "action:A", "org-x", "org-y", xFirst), "action:A");
-        }
-    }
-
-    private static void c15StepSettledByOneEntry() {
-        for (boolean xFirst : new boolean[] {true, false}) {
-            MergedClosure merged = twoDefiners("action:M/s", "mission_type:M", "org-y", "org-y", xFirst)
-                    .merge();
-            assertThat(winner(merged, urn("action:M/s")).packId())
-                    .as("the named sibling is in force whatever the closure order")
-                    .isEqualTo(configured("org-y"));
-        }
-    }
-
-    private static void c15StepSettledByASiblingIsUnsettled() {
-        Fixture contested = new Fixture()
-                .pack(
-                        "org-x",
-                        PackLevel.ORG,
-                        List.of(new PackOverride("mission_type:M", packId("org-x"))),
-                        "action:M/s")
-                .pack("org-y", PackLevel.ORG, "action:M/s");
-
-        assertThat(contested.closure())
-                .as("the compose leaves a step out of the sibling contest")
-                .hasSize(2);
-        assertThatThrownBy(contested::merge).isInstanceOfSatisfying(CharterRefusal.class, refusal -> {
-            assertThat(refusal.code()).isEqualTo(RefusalCode.PACK_SIBLING_CONFLICT);
-            assertThat(refusal.getMessage())
-                    .contains(
-                            "action:M/s",
-                            "declared by pack `org-x` (" + FixtureUlids.of("org-x")
-                                    + "), which is not the distribution pack");
-            assertThat(refusal.packs()).extracting(RefusalPack::name).containsExactly("org-x", "org-y");
-        });
-    }
-
     private static void c15StepSettlesFromItsMissionType() {
-        for (String winner : List.of("org-c", "org-a")) {
+        for (String member : List.of("org-c", "org-a")) {
             MergedClosure merged = new Fixture()
-                    .pack("org-a", PackLevel.ORG, "mission_type:M", "action:M/s")
-                    .pack("org-b", PackLevel.ORG, "mission_type:M", "action:M/s")
-                    .pack("org-c", PackLevel.ORG, "mission_type:M")
-                    .distribution(
-                            "org-dist",
-                            PackLevel.ORG,
-                            List.of(new PackOverride("mission_type:M", packId(winner))),
-                            "org-a",
-                            "org-b",
-                            "org-c")
+                    .pack("org-a", "mission_type:M", "action:M/s")
+                    .pack("org-b", "mission_type:M", "action:M/s")
+                    .pack("org-c", "mission_type:M")
+                    .pack("org-dist", List.of("org-a", "org-b", "org-c"), List.of(settles("mission_type:M", member)))
                     .merge();
 
-            assertThat(winner(merged, urn("mission_type:M")).packId()).isEqualTo(configured(winner));
-            if (winner.equals("org-c")) {
+            assertThat(winner(merged, urn("mission_type:M")).packId()).isEqualTo(configured(member));
+            if (member.equals("org-c")) {
                 assertThat(merged.winnerOf(urn("action:M/s")))
-                        .as(
-                                "M is settled to C, which lacks the step: the losers' steps are not in force, and no refusal")
+                        .as("M is settled to C, which lacks the step: the losers' steps are not in force, and no"
+                                + " refusal")
                         .isEmpty();
             } else {
                 assertThat(winner(merged, urn("action:M/s")).packId())
@@ -497,16 +413,10 @@ class LayerMergeTest {
         }
     }
 
-    private static void c15LoneStepOfAReplacedMissionTypeStays() {
+    private static void a7LoneStepOfAReplacedMissionTypeStays() {
         MergedClosure merged = new Fixture()
-                .pack("org-a", PackLevel.ORG, "mission_type:M", "action:M/s")
-                .pack("org-b", PackLevel.ORG, "mission_type:M")
-                .distribution(
-                        "org-dist",
-                        PackLevel.ORG,
-                        List.of(new PackOverride("mission_type:M", packId("org-b"))),
-                        "org-a",
-                        "org-b")
+                .pack("org-a", "mission_type:M", "action:M/s")
+                .pack("org-b", List.of("org-a"), List.of(replaces("mission_type:M", "org-a")), "mission_type:M")
                 .merge();
 
         assertThat(winner(merged, urn("mission_type:M")).packId()).isEqualTo(configured("org-b"));
@@ -515,57 +425,70 @@ class LayerMergeTest {
                 .isEqualTo(configured("org-a"));
     }
 
-    private static void c15DroppedStepYieldsToAnotherLevel() {
+    private static void a7SettledMemberTakesTheStepFromBelow() {
         MergedClosure merged = new Fixture()
-                .pack("base", PackLevel.BUILT_IN, "mission_type:M", "action:M/s")
-                .pack("org-a", PackLevel.ORG, "mission_type:M", "action:M/s")
-                .pack("org-b", PackLevel.ORG, "mission_type:M", "action:M/s")
-                .pack("org-c", PackLevel.ORG, "mission_type:M")
-                .distribution(
-                        "org-dist",
-                        PackLevel.ORG,
-                        List.of(new PackOverride("mission_type:M", packId("org-c"))),
+                .pack("base", "mission_type:M", "action:M/s")
+                .pack(
                         "org-a",
-                        "org-b",
-                        "org-c")
+                        List.of("base"),
+                        List.of(replaces("mission_type:M", "base")),
+                        "mission_type:M",
+                        "action:M/s")
+                .pack("org-c", List.of("base"), List.of(replaces("mission_type:M", "base")), "mission_type:M")
+                .pack("org-dist", List.of("org-a", "org-c"), List.of(settles("mission_type:M", "org-c")))
                 .merge();
 
         assertThat(winner(merged, urn("mission_type:M")).packId()).isEqualTo(configured("org-c"));
         assertThat(winner(merged, urn("action:M/s")).packId())
-                .as("org holds no copy of the contested step, so built-in's copy is the one in force")
+                .as("org-c holds no copy of the step, so the copy of the pack it builds on is in force")
                 .isEqualTo(configured("base"));
+        assertThat(merged.layerOverrides())
+                .as("the step on the displaced contestant's line has no record")
+                .doesNotContain(record("action:M/s", "base", "org-a"));
     }
 
-    private static void c15ActionWithoutAStepNameIsNoStep() {
-        for (boolean xFirst : new boolean[] {true, false}) {
-            Fixture contested = twoDefiners("action:M/", "mission_type:M", "org-y", "org-y", xFirst);
+    private static void c15StepsBelowAWinnerThatHoldsNeither() {
+        Fixture fixture = new Fixture()
+                .pack("left", "mission_type:M", "action:M/s")
+                .pack("right", "mission_type:M", "action:M/s")
+                .pack(
+                        "top",
+                        List.of("left", "right"),
+                        List.of(replaces("mission_type:M", "left"), replaces("mission_type:M", "right")),
+                        "mission_type:M");
 
-            assertThatThrownBy(contested::merge).isInstanceOfSatisfying(CharterRefusal.class, refusal -> {
-                assertThat(refusal.code()).isEqualTo(RefusalCode.PACK_SIBLING_CONFLICT);
-                assertThat(refusal.getMessage())
-                        .as("the entry names the mission type, and an action that names no step is not its step")
-                        .contains("action:M/", "no overrides entry names");
-            });
-        }
+        assertThat(fixture.closure()).hasSize(3);
+        assertThatThrownBy(fixture::merge).isInstanceOfSatisfying(CharterRefusal.class, refusal -> {
+            assertThat(refusal.code()).isEqualTo(RefusalCode.PACK_SIBLING_CONFLICT);
+            assertThat(refusal.getMessage()).contains("action:M/s", "top", "holds no copy of the step");
+            assertThat(refusal.packs()).extracting(RefusalPack::name).containsExactlyInAnyOrder("left", "right");
+        });
     }
 
     private static MutabilityPolicySource level(String urn, MutabilityLevel level) {
         return MutabilityPolicySource.builder().entry(urn(urn), level).build();
     }
 
+    /** The dependent {@code project} replaces {@code org}'s copy of {@code directive:D}, with an entry. */
+    private static Fixture replacement() {
+        return new Fixture()
+                .pack("org", "directive:D")
+                .pack("project", List.of("org"), List.of(replaces("directive:D", "org")), "directive:D");
+    }
+
     /**
-     * C21 as ruling Q-B places it: the merge answers the layer override, and the edge-index rules refuse it
+     * C21 as ruling Q-B places it: the merge answers the replacement, and the edge-index rules refuse it
      * {@code override_not_permitted}, on a read and a registration alike.
      */
     private static void refuses(Fixture fixture, String... mentions) {
         assertThat(winner(fixture.merge(), urn("directive:D")).packId())
-                .as("the merge itself judges no level")
+                .as("the merge itself judges no integrity")
                 .isEqualTo(configured("project"));
         assertThat(fixture.edgeIndexFaults()).singleElement().satisfies(fault -> {
             assertThat(fault.code()).isEqualTo(RefusalCode.OVERRIDE_NOT_PERMITTED);
-            assertThat(fault.detail()).contains(mentions);
+            assertThat(fault.detail()).contains(mentions).doesNotContain(" at org");
             assertThat(fault.packs())
-                    .as("the winning pack first, then the pack it replaces")
+                    .as("the replacing pack first, then the pack it replaces")
                     .extracting(RefusalPack::name)
                     .containsExactly("project", "org");
         });
@@ -573,10 +496,7 @@ class LayerMergeTest {
 
     private static void c21Locked() {
         refuses(
-                new Fixture()
-                        .pack("org", PackLevel.ORG, "directive:D")
-                        .pack("project", PackLevel.PROJECT, "directive:D")
-                        .policy("org", level("directive:D", MutabilityLevel.LOCKED)),
+                replacement().policy("org", level("directive:D", MutabilityLevel.LOCKED)),
                 "directive:D",
                 "locked",
                 "project",
@@ -585,19 +505,13 @@ class LayerMergeTest {
 
     private static void c21Extendable() {
         refuses(
-                new Fixture()
-                        .pack("org", PackLevel.ORG, "directive:D")
-                        .pack("project", PackLevel.PROJECT, "directive:D")
-                        .policy("org", level("directive:D", MutabilityLevel.EXTENDABLE)),
+                replacement().policy("org", level("directive:D", MutabilityLevel.EXTENDABLE)),
                 "directive:D",
                 "extendable");
     }
 
     private static void c21Open() {
-        Fixture fixture = new Fixture()
-                .pack("org", PackLevel.ORG, "directive:D")
-                .pack("project", PackLevel.PROJECT, "directive:D")
-                .policy("org", level("directive:D", MutabilityLevel.OPEN));
+        Fixture fixture = replacement().policy("org", level("directive:D", MutabilityLevel.OPEN));
 
         assertThat(winner(fixture.merge(), urn("directive:D")).packId()).isEqualTo(configured("project"));
         assertThat(fixture.edgeIndexFaults())
@@ -606,13 +520,10 @@ class LayerMergeTest {
     }
 
     private static void c21WinnerExcluded() {
-        Fixture fixture = new Fixture()
-                .pack("org", PackLevel.ORG, "directive:D")
-                .pack("project", PackLevel.PROJECT, "directive:D")
-                .policy("project", level("directive:D", MutabilityLevel.LOCKED));
+        Fixture fixture = replacement().policy("project", level("directive:D", MutabilityLevel.LOCKED));
 
         assertThat(fixture.edgeIndexFaults())
-                .as("a pack never blocks its own override")
+                .as("a pack never blocks its own replacement")
                 .isEmpty();
         MergedClosure.Winner winner = winner(fixture.merge(), urn("directive:D"));
         assertThat(winner.packId()).isEqualTo(configured("project"));
@@ -623,25 +534,72 @@ class LayerMergeTest {
 
     private static void c21RaisedByAnotherPack() {
         refuses(
-                new Fixture()
-                        .pack("org", PackLevel.ORG, "directive:D")
-                        .pack("org-guard", PackLevel.ORG)
-                        .pack("project", PackLevel.PROJECT, "directive:D")
-                        .policy("org-guard", level("directive:D", MutabilityLevel.LOCKED)),
+                replacement().pack("org-guard").policy("org-guard", level("directive:D", MutabilityLevel.LOCKED)),
                 "directive:D",
                 "locked",
                 "set by pack " + FixtureUlids.of("org-guard"));
     }
 
+    private static void c21EachReplacementOfAChain() {
+        // B replaces A over the closure without B, and C replaces B over the closure without C: B's own lock blocks
+        // C's replacement of B, and never its own replacement of A.
+        Fixture fixture = new Fixture()
+                .pack("a", "directive:D")
+                .pack("b", List.of("a"), List.of(replaces("directive:D", "a")), "directive:D")
+                .pack("c", List.of("b"), List.of(replaces("directive:D", "b")), "directive:D")
+                .policy("b", level("directive:D", MutabilityLevel.LOCKED));
+
+        assertThat(fixture.merge().layerOverrides())
+                .containsExactly(record("directive:D", "c", "a"), record("directive:D", "c", "b"));
+        assertThat(fixture.edgeIndexFaults())
+                .singleElement()
+                .satisfies(fault ->
+                        assertThat(fault.packs()).extracting(RefusalPack::name).containsExactly("c", "b"));
+    }
+
+    private static void dc5SettlementDisplacesOnlyAnOpenCopy() {
+        for (MutabilityLevel level : List.of(MutabilityLevel.EXTENDABLE, MutabilityLevel.LOCKED)) {
+            Fixture fixture = new Fixture()
+                    .pack("org-a", "directive:D")
+                    .pack("org-b", "directive:D")
+                    .pack("org-dist", List.of("org-a", "org-b"), List.of(settles("directive:D", "org-a")))
+                    .policy("org-b", level("directive:D", level));
+
+            assertThat(fixture.edgeIndexFaults()).singleElement().satisfies(fault -> {
+                assertThat(fault.code()).isEqualTo(RefusalCode.OVERRIDE_NOT_PERMITTED);
+                assertThat(fault.detail())
+                        .contains(
+                                "the copy of pack `org-b` is " + level.token() + " along the closure",
+                                "so no settlement can displace it",
+                                "Keep only one holder in the activation's closure, or ask the author of pack `org-b`"
+                                        + " to open it")
+                        .doesNotContain("settle from a common dependent");
+                assertThat(fault.packs())
+                        .as("the member in force, then the owner of the displaced copy")
+                        .extracting(RefusalPack::name)
+                        .containsExactly("org-a", "org-b");
+            });
+        }
+        Fixture open = new Fixture()
+                .pack("org-a", "directive:D")
+                .pack("org-b", "directive:D")
+                .pack("org-dist", List.of("org-a", "org-b"), List.of(settles("directive:D", "org-a")))
+                .policy("org-a", level("directive:D", MutabilityLevel.LOCKED))
+                .policy("org-dist", level("directive:D", MutabilityLevel.LOCKED));
+        assertThat(open.edgeIndexFaults())
+                .as("the member's and the settler's own policies are left out: org-b's copy is open without them")
+                .isEmpty();
+    }
+
     private static void c22() {
         MergedClosure merged = new Fixture()
-                .pack("builtin", PackLevel.BUILT_IN, "directive:D", "directive:E")
-                .pack("org", PackLevel.ORG, "directive:D")
-                .policy("builtin", level("directive:E", MutabilityLevel.LOCKED))
+                .pack("base", "directive:D", "directive:E")
+                .pack("org", List.of("base"), List.of(replaces("directive:D", "base")), "directive:D")
+                .policy("base", level("directive:E", MutabilityLevel.LOCKED))
                 .merge();
 
         assertThat(winner(merged, urn("directive:E")).policy())
-                .isEqualTo(new PerPackPolicy.Level(MutabilityLevel.LOCKED, Optional.of(FixtureUlids.ulid("builtin"))));
+                .isEqualTo(new PerPackPolicy.Level(MutabilityLevel.LOCKED, Optional.of(FixtureUlids.ulid("base"))));
         assertThat(winner(merged, urn("directive:D")).policy()).isEqualTo(PerPackPolicy.Level.OPEN);
     }
 
@@ -658,52 +616,55 @@ class LayerMergeTest {
         return new Preset(id, "a preset", Map.of(ArtifactKind.DIRECTIVE, List.of(PresetItem.of(directive))));
     }
 
+    /** A dependent {@code project} whose copy of the preset {@code team} replaces {@code org}'s selection. */
+    private static Fixture dependentPreset(String... orgHeld) {
+        return new Fixture()
+                .pack("z-org", orgHeld)
+                .pack("a-project", List.of("z-org"), List.of(replacesPreset("team", "z-org")), "directive:C");
+    }
+
     private static void c29() {
-        MergedClosure merged = new Fixture()
-                .pack("org", PackLevel.ORG, "directive:A")
-                .pack("project", PackLevel.PROJECT, "directive:B")
-                .preset("org", preset("team", "A"))
-                .preset("project", preset("team", "B"))
+        MergedClosure merged = dependentPreset("directive:A")
+                .preset("z-org", preset("team", "A"))
+                .preset("a-project", preset("team", "C"))
                 .merge();
 
         assertThat(merged.presets()).containsOnlyKeys("team");
-        assertThat(merged.presets().get("team").descriptorPackId()).isEqualTo(FixtureUlids.ulid("project"));
-        assertThat(merged.presets().get("team").preset()).isEqualTo(preset("team", "B"));
+        assertThat(merged.presets().get("team").descriptorPackId())
+                .as("the dependent's copy, whatever the ids sort")
+                .isEqualTo(FixtureUlids.ulid("a-project"));
+        assertThat(merged.presets().get("team").preset()).isEqualTo(preset("team", "C"));
     }
 
     private static void c31Union() {
-        MergedClosure merged = new Fixture()
-                .pack("org", PackLevel.ORG, "directive:A", "directive:B")
-                .pack("project", PackLevel.PROJECT, "directive:C")
-                .preset("org", preset("team", "A", "B"))
-                .preset("project", preset("team", "C"))
+        MergedClosure merged = dependentPreset("directive:A", "directive:B")
+                .preset("z-org", preset("team", "A", "B"))
+                .preset("a-project", preset("team", "C"))
                 .merge();
 
         assertThat(merged.presets().get("team").mustHave())
-                .containsExactly(urn("directive:A"), urn("directive:B"), urn("directive:C"));
+                .containsExactlyInAnyOrder(urn("directive:A"), urn("directive:B"), urn("directive:C"));
         assertThat(merged.floor().requiredBy())
                 .containsOnlyKeys(urn("directive:A"), urn("directive:B"), urn("directive:C"));
-        assertThat(merged.floor().requiringPacks(urn("directive:A"))).containsExactly(packId("org"));
-        assertThat(merged.floor().requiringPacks(urn("directive:C"))).containsExactly(packId("project"));
+        assertThat(merged.floor().requiringPacks(urn("directive:A"))).containsExactly(packId("z-org"));
+        assertThat(merged.floor().requiringPacks(urn("directive:C"))).containsExactly(packId("a-project"));
     }
 
     private static void c31Tighten() {
-        MergedClosure merged = new Fixture()
-                .pack("org", PackLevel.ORG, "directive:A", "directive:D")
-                .pack("project", PackLevel.PROJECT, "directive:B")
-                .preset("org", preset("team", "A"))
-                .preset("project", convenience("team", "D"))
+        MergedClosure merged = dependentPreset("directive:A", "directive:D")
+                .preset("z-org", preset("team", "A"))
+                .preset("a-project", convenience("team", "D"))
                 .merge();
 
         assertThat(merged.presets().get("team").preset()).isEqualTo(convenience("team", "D"));
         assertThat(merged.floor().requiredBy())
-                .as("the winning copy requires nothing, and the org's requirement stays")
+                .as("the applied copy requires nothing, and the dependency's requirement stays")
                 .containsOnlyKeys(urn("directive:A"));
     }
 
     private static void c31Unheld() {
         MergedClosure merged = new Fixture()
-                .pack("org", PackLevel.ORG, "directive:A")
+                .pack("org", "directive:A")
                 .preset("org", preset("team", "A", "GONE"))
                 .merge();
 
@@ -714,7 +675,7 @@ class LayerMergeTest {
 
     private static void c31MissionType() {
         MergedClosure merged = new Fixture()
-                .pack("org", PackLevel.ORG, "mission_type:M")
+                .pack("org", "mission_type:M")
                 .preset(
                         "org",
                         new Preset(
@@ -726,42 +687,25 @@ class LayerMergeTest {
         assertThat(merged.floor().requiredBy()).containsOnlyKeys(urn("mission_type:M"));
     }
 
-    private static void c31SameLevel() {
+    private static void c31ReplacedCopyKeepsItsItems() {
         Fixture fixture = new Fixture()
-                .pack("a-parent", PackLevel.ORG, "directive:A")
-                .pack("b-child", PackLevel.ORG, "directive:B")
-                .preset("a-parent", preset("team", "A"))
-                .preset("b-child", preset("team", "B"));
+                .pack("core", "directive:K")
+                .pack("parent", List.of("core"), List.of(replacesPreset("team", "core")), "directive:A")
+                .pack("child", List.of("parent"), List.of(replacesPreset("team", "parent")), "directive:B")
+                .preset("core", preset("team", "K"))
+                .preset("parent", preset("team", "A"))
+                .preset("child", preset("team", "B"));
         MergedClosure merged = fixture.merge();
 
         assertThat(merged.presets().get("team").preset()).isEqualTo(preset("team", "B"));
         assertThat(merged.presets().get("team").mustHave())
-                .as("the replaced parent copy contributes no must-have item")
-                .containsExactly(urn("directive:B"));
-        assertThat(merged.floor().requiredBy()).containsOnlyKeys(urn("directive:B"));
+                .as("every replaced copy keeps its must-have items (ruling B, DC-2)")
+                .containsExactly(urn("directive:K"), urn("directive:A"), urn("directive:B"));
+        assertThat(merged.floor().requiredBy())
+                .containsOnlyKeys(urn("directive:K"), urn("directive:A"), urn("directive:B"));
         assertThat(fixture.floorOf().requiredBy())
                 .as("floorOf feeds the writes and answers as the merge does")
-                .containsOnlyKeys(urn("directive:B"));
-    }
-
-    private static void c31SameLevelBesideOtherLevels() {
-        Fixture fixture = new Fixture()
-                .pack("core", PackLevel.BUILT_IN, "directive:K")
-                .pack("a-parent", PackLevel.ORG, "directive:A")
-                .pack("b-child", PackLevel.ORG, "directive:B")
-                .pack("project", PackLevel.PROJECT, "directive:C")
-                .preset("core", preset("team", "K"))
-                .preset("a-parent", preset("team", "A"))
-                .preset("b-child", preset("team", "B"))
-                .preset("project", preset("team", "C"));
-        MergedClosure merged = fixture.merge();
-
-        assertThat(merged.presets().get("team").mustHave())
-                .containsExactly(urn("directive:K"), urn("directive:B"), urn("directive:C"));
-        assertThat(merged.floor().requiredBy())
-                .containsOnlyKeys(urn("directive:K"), urn("directive:B"), urn("directive:C"));
-        assertThat(fixture.floorOf().requiredBy())
-                .containsOnlyKeys(urn("directive:K"), urn("directive:B"), urn("directive:C"));
+                .isEqualTo(merged.floor().requiredBy());
     }
 
     @Test

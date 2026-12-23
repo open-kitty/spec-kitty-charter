@@ -1,6 +1,6 @@
 summary: >-
-  A tension the org pack acme registers between two built-in directives it holds neither of, so its from names the
-  built-in pack (ADR-0045 decision 1).
+  A tension the pack acme registers between two directives of the pack core it builds on, holding neither of them, so
+  its from names core (ADR-0045 decision 1).
 value:
   relationship:
     from: core::directive:DIRECTIVE_024

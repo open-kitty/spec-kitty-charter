@@ -7,8 +7,9 @@ Feature: Journey 06 — a pack author publishes a pack
   Registering a version published at a git tag is in the contract; linking a companion asset to a rule is not.
 
   Background:
-    Given the org pack "qa" with the file "pack.yaml":
+    Given the pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
       pack_version: 1.0.0
       parent_pack: null
@@ -93,6 +94,7 @@ Feature: Journey 06 — a pack author publishes a pack
     Given registration is switched on
     And the archive "rules" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7PVB0000000000000000RG1
       pack_version: 1.0.0
       parent_pack: null

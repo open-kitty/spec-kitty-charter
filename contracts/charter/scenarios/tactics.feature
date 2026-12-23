@@ -7,15 +7,16 @@ Feature: The tactic reads answer with the source fingerprint they verified
   fingerprint.
 
   Background:
-    Given the org pack "qa" with the file "pack.yaml":
+    Given the pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
       pack_version: 1.0.0
       parent_pack: null
       name: qa
       pack_level: org
       """
-    And the org pack "qa" with the file "rehearse.tactic.yaml":
+    And the pack "qa" with the file "rehearse.tactic.yaml":
       """
       id: rehearse
       schema_version: '1.0'
@@ -91,7 +92,7 @@ Feature: The tactic reads answer with the source fingerprint they verified
     And the response has no "Charter-Source-Fingerprint" header
 
   Scenario: A missing sibling pack directory refuses a tactic read of a healthy pack
-    Given the org pack "other" with the file "notes.md":
+    Given the pack "other" with the file "notes.md":
       """
       Nothing to see.
       """

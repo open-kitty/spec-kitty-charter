@@ -27,7 +27,6 @@ import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.PackUlid;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
@@ -158,17 +157,17 @@ class PacksAvailabilityTest {
                         new OfferingEntry(
                                 new PackIdentifier("beta"),
                                 new PackUlid(BETA),
-                                PackLevel.BUILT_IN,
                                 "beta-pack",
                                 "1.0.0",
-                                List.of()),
+                                List.of(),
+                                Optional.empty()),
                         new OfferingEntry(
                                 new PackIdentifier("alpha"),
                                 new PackUlid(ALPHA),
-                                PackLevel.ORG,
                                 "alpha-pack",
                                 "2.0.0",
-                                List.of(new ResolvedEdge(ALPHA, BETA, ">=1.0", "1.0.0")))),
+                                List.of(new ResolvedEdge(ALPHA, BETA, ">=1.0", "1.0.0")),
+                                Optional.of("Team alpha"))),
                 held,
                 holderOf,
                 new RequiredFloor(Map.of(d2, List.of(ALPHA))),
@@ -193,14 +192,8 @@ class PacksAvailabilityTest {
     private static ClosureView.MergeInputs mergeInputs(Preset governing) {
         List<String> held = List.of("directive:D1", "directive:D2");
         Merging merging = new Merging(Map.of("beta", BETA, "alpha", ALPHA))
-                .pack("beta", PackLevel.BUILT_IN, List.of(), held, List.of(), MutabilityPolicySource.empty())
-                .pack(
-                        "alpha",
-                        PackLevel.ORG,
-                        List.of("beta"),
-                        List.of(),
-                        List.of(governing),
-                        MutabilityPolicySource.empty());
+                .pack("beta", List.of(), held, List.of(), MutabilityPolicySource.empty())
+                .pack("alpha", List.of("beta"), List.of(), List.of(governing), MutabilityPolicySource.empty());
         return merging.mergeInputs();
     }
 
@@ -253,11 +246,13 @@ class PacksAvailabilityTest {
                 .containsExactly("beta", "alpha");
         ClosureSnapshot.PackEntry alpha = snapshot.pack("alpha").orElseThrow();
         assertThat(alpha.descriptorPackId()).isEqualTo(ALPHA);
-        assertThat(alpha.level()).isEqualTo("org");
+        assertThat(alpha.label())
+                .as("the label as authored, passed through as a display string")
+                .contains("Team alpha");
         assertThat(alpha.name()).isEqualTo("alpha-pack");
         assertThat(alpha.version()).isEqualTo("2.0.0");
         assertThat(alpha.dependsOn()).containsExactly(new ClosureSnapshot.Dependency(BETA, ">=1.0", "1.0.0"));
-        assertThat(snapshot.pack("beta").orElseThrow().level()).isEqualTo("built-in");
+        assertThat(snapshot.pack("beta").orElseThrow().label()).isEmpty();
         assertThat(alpha.parentPackId())
                 .as("alpha's parent_pack, named by the id it is configured under")
                 .contains("beta");
@@ -287,18 +282,11 @@ class PacksAvailabilityTest {
         return new Merging()
                 .pack(
                         "core",
-                        PackLevel.BUILT_IN,
                         List.of(),
                         List.of("directive:D1", "directive:D2"),
                         List.of(core),
                         MutabilityPolicySource.empty())
-                .pack(
-                        "house",
-                        PackLevel.ORG,
-                        List.of("core"),
-                        List.of(),
-                        List.of(house),
-                        MutabilityPolicySource.empty());
+                .pack("house", List.of("core"), List.of(), List.of(house), MutabilityPolicySource.empty());
     }
 
     private static ClosureView unionView() {
@@ -494,10 +482,9 @@ class PacksAvailabilityTest {
             this.ids = ids;
         }
 
-        /** A pack at a level, holding bare URNs, depending on the named packs and writing the edges. */
+        /** A pack holding bare URNs, depending on the named packs and writing the edges. */
         Merging pack(
                 String name,
-                PackLevel level,
                 List<String> dependsOn,
                 List<String> held,
                 List<Preset> presets,
@@ -514,8 +501,8 @@ class PacksAvailabilityTest {
                     dependsOn.stream()
                             .map(other -> new PackDependency(descriptorId(other), ">=0"))
                             .toList());
-            packs.add(new PackUnderResolution(
-                    new ConfiguredPack(new PackIdentifier(name), level), descriptor, List.of(), held));
+            packs.add(
+                    new PackUnderResolution(new ConfiguredPack(new PackIdentifier(name)), descriptor, List.of(), held));
             facts.put(
                     name,
                     CompositionFacts.of(List.of(), held, List.of(), List.of(), policy, presets, Arrays.asList(edges)));
@@ -565,10 +552,10 @@ class PacksAvailabilityTest {
                     .map(pack -> new OfferingEntry(
                             pack.configured().id(),
                             pack.descriptorId(),
-                            pack.configured().level(),
                             pack.descriptor().name(),
                             "1.0.0",
-                            List.of()))
+                            List.of(),
+                            pack.descriptor().label()))
                     .toList();
         }
 
@@ -597,7 +584,6 @@ class PacksAvailabilityTest {
         return new Merging()
                 .pack(
                         "beta",
-                        PackLevel.BUILT_IN,
                         List.of(),
                         List.of("directive:D1", "tactic:T", "tactic:L", "template:tpl"),
                         List.of(),
@@ -606,7 +592,6 @@ class PacksAvailabilityTest {
                                 .build())
                 .pack(
                         "alpha",
-                        PackLevel.ORG,
                         List.of("beta"),
                         List.of("directive:D1", "mission_type:M", "action:M/step"),
                         List.of(),
@@ -626,17 +611,15 @@ class PacksAvailabilityTest {
                 .containsExactlyInAnyOrder(
                         ref("directive:D1"), ref("tactic:T"), ref("tactic:L"), ref("mission_type:M"));
         assertThat(merged.winners().get(ref("directive:D1")))
-                .isEqualTo(
-                        new MergedSnapshot.Winner("alpha", PackLevel.ORG, EffectiveSet.Policy.OPEN, Optional.empty()));
+                .isEqualTo(new MergedSnapshot.Winner("alpha", EffectiveSet.Policy.OPEN, Optional.empty()));
         assertThat(merged.winners().get(ref("tactic:T")))
-                .isEqualTo(new MergedSnapshot.Winner(
-                        "beta", PackLevel.BUILT_IN, EffectiveSet.Policy.OPEN, Optional.empty()));
+                .isEqualTo(new MergedSnapshot.Winner("beta", EffectiveSet.Policy.OPEN, Optional.empty()));
         assertThat(merged.winners().get(ref("tactic:L")).policy()).isEqualTo(EffectiveSet.Policy.LOCKED);
         assertThat(merged.layerOverrides())
                 .containsExactly(new MergedSnapshot.LayerOverride(
                         NodeRef.of(ref("directive:D1")),
-                        new MergedSnapshot.LayerOverride.Side("alpha", PackLevel.ORG),
-                        new MergedSnapshot.LayerOverride.Side("beta", PackLevel.BUILT_IN)));
+                        new MergedSnapshot.LayerOverride.Side("alpha"),
+                        new MergedSnapshot.LayerOverride.Side("beta")));
         assertThat(merged.edges())
                 .containsExactly(new MergedSnapshot.Edge(
                         ref("directive:D1"),
@@ -698,7 +681,6 @@ class PacksAvailabilityTest {
         Merging closure = new Merging()
                 .pack(
                         "alpha",
-                        PackLevel.ORG,
                         List.of(),
                         List.of("tactic:E", "tactic:T", "tactic:U"),
                         List.of(governing),
@@ -772,7 +754,7 @@ class PacksAvailabilityTest {
 
     private static ClosureQueries closureQueriesOver(Map<String, Path> roots) {
         List<ConfiguredPack> configured = roots.keySet().stream()
-                .map(name -> new ConfiguredPack(new PackIdentifier(name), PackLevel.ORG))
+                .map(name -> new ConfiguredPack(new PackIdentifier(name)))
                 .toList();
         Map<String, PackDescriptor> descriptors = new LinkedHashMap<>();
         roots.keySet()
@@ -807,7 +789,7 @@ class PacksAvailabilityTest {
         };
         PackCatalogRepository catalog = () -> configured;
         ConsistentRead read = new ConsistentRead(new FileSystemPackSources(() -> roots.entrySet().stream()
-                .map(entry -> new PackLocation(entry.getKey(), PackLevel.ORG, entry.getValue()))
+                .map(entry -> new PackLocation(entry.getKey(), entry.getValue()))
                 .toList()));
         OfferingReadService offering =
                 new OfferingReadService(catalog, repository, pack -> PackCompositionFacts.NONE, read);
@@ -836,20 +818,13 @@ class PacksAvailabilityTest {
         Merging closure = new Merging()
                 .pack(
                         "beta",
-                        PackLevel.BUILT_IN,
                         List.of(),
                         List.of("directive:D1"),
                         List.of(),
                         MutabilityPolicySource.builder()
                                 .entry(urn("directive:D1"), MutabilityLevel.LOCKED)
                                 .build())
-                .pack(
-                        "alpha",
-                        PackLevel.ORG,
-                        List.of("beta"),
-                        List.of("directive:D1"),
-                        List.of(),
-                        MutabilityPolicySource.empty());
+                .pack("alpha", List.of("beta"), List.of("directive:D1"), List.of(), MutabilityPolicySource.empty());
         closures.answers(ALPHA_ROOTS, closure.view());
         PacksSession session = adapter.session(ALPHA_ROOTS);
 

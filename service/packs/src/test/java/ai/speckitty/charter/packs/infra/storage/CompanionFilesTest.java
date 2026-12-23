@@ -38,7 +38,7 @@ class CompanionFilesTest {
 
     private static final PackDirectory PACK_DIRECTORY = PackDirectory.of(PACK);
     private static final String PACK_YAML =
-            "pack_id: 01ARWG13C0000000000000000P\npack_version: 1.0.0\nname: p\npack_level: org\n";
+            "schema_version: \"2.0\"\npack_id: 01ARWG13C0000000000000000P\npack_version: 1.0.0\nname: p\npack_level: org\n";
 
     @TempDir
     Path root;
@@ -337,7 +337,7 @@ class CompanionFilesTest {
     @Test
     @DisplayName("a bound kind without companions reads exactly as its strategy reads it (positive control)")
     void aKindWithoutCompanionsIsUnchanged() throws IOException {
-        Path tactics = ExamplePacks.pack(ExamplePacks.BUILT_IN).resolve("tactics");
+        Path tactics = ExamplePacks.pack(ExamplePacks.BASELINE).resolve("tactics");
         Path source;
         try (java.util.stream.Stream<Path> files = Files.list(tactics)) {
             source = files.filter(f -> f.toString().endsWith(".tactic.yaml"))

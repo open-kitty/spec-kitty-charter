@@ -20,7 +20,6 @@ import ai.speckitty.charter.artifacts.application.ActivationArtifacts.Scope;
 import ai.speckitty.charter.artifacts.application.ContextsInForce;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -52,7 +51,7 @@ class ActivationsArtifactsVocabularyTest {
     void eachVocabularyReadIsAskedUnderItsOwnTagAndTheAnswerIsMappedUnchanged(
             ContextsInForce.Vocabulary vocabulary, EffectiveTag.Read read) {
         EffectiveHeldWinner winner = new EffectiveHeldWinner(
-                new ArtifactRef(ArtifactKind.GLOSSARY, "spec-kitty-core"), "proj", PackLevel.PROJECT, Policy.LOCKED);
+                new ArtifactRef(ArtifactKind.GLOSSARY, "spec-kitty-core"), "proj", Policy.LOCKED);
         when(effective.contextsInForce(ID, read, "\"x\""))
                 .thenReturn(new Read.Found<>(
                         new EffectiveReadService.HeldWinners(
@@ -66,8 +65,7 @@ class ActivationsArtifactsVocabularyTest {
                 .isEqualTo(new Outcome.Found<>(
                         new ContextsInForce(
                                 new Scope("a-1", STORED.revision().token(), "sha256:closure", "sha256:source"),
-                                List.of(new Held(
-                                        "spec-kitty-core", new PackIdentifier("proj"), PackLevel.PROJECT, "locked"))),
+                                List.of(new Held("spec-kitty-core", new PackIdentifier("proj"), "locked"))),
                         "sha256:tag"));
     }
 

@@ -103,6 +103,7 @@ final class RetiredFileFixture {
 
     /** A {@code pack.yaml} the store reads. */
     static final String PACK_YAML = """
+            schema_version: "2.0"
             pack_id: 01ARWG13C000000000000000FG
             pack_version: 1.0.0
             name: qa

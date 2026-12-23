@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.validation.ConstraintBreachException;
 import ai.speckitty.charter.packs.domain.Directive;
 import ai.speckitty.charter.packs.domain.DirectiveIdentifier;
@@ -252,7 +251,7 @@ class DoctrineValidationParityTest {
     }
 
     private static DomainRepositoryService serviceOver(Path pack) {
-        PackLocation location = new PackLocation("pack-a", PackLevel.ORG, pack);
+        PackLocation location = new PackLocation("pack-a", pack);
         return new DomainRepositoryService(() -> List.of(location), new YamlSerializationStrategy());
     }
 

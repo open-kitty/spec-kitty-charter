@@ -10,7 +10,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.packs.application.ConsistentRead;
 import ai.speckitty.charter.packs.application.KindTaxonomyReadService;
@@ -88,7 +87,7 @@ class OfferingControllerTest {
                         version,
                         Optional.empty(),
                         pack.value() + " pack",
-                        Optional.empty(),
+                        pack.value().equals("qa") ? Optional.of("Quality team, org") : Optional.empty(),
                         Optional.empty()));
             }
 
@@ -102,8 +101,7 @@ class OfferingControllerTest {
     @Test
     void theOfferingAnswersEveryPackInOrderWithItsArtifactsLinkAndTheFingerprint() throws Exception {
         List<ConfiguredPack> packs = List.of(
-                new ConfiguredPack(new PackIdentifier("qa"), PackLevel.ORG),
-                new ConfiguredPack(new PackIdentifier("my-pack"), PackLevel.BUILT_IN));
+                new ConfiguredPack(new PackIdentifier("qa")), new ConfiguredPack(new PackIdentifier("my-pack")));
 
         mvc(packs, named("2.0.0"))
                 .perform(get("/api/v1/offering"))
@@ -113,13 +111,13 @@ class OfferingControllerTest {
                 .andExpect(header().doesNotExist("Link"))
                 .andExpect(jsonPath("$.packs.length()").value(2))
                 .andExpect(jsonPath("$.packs[0].packId").value("my-pack"))
-                .andExpect(jsonPath("$.packs[0].level").value("built-in"))
+                .andExpect(jsonPath("$.packs[0].level").doesNotExist())
                 .andExpect(jsonPath("$.packs[0].name").value("my-pack pack"))
                 .andExpect(jsonPath("$.packs[0].version").value("2.0.0"))
                 .andExpect(jsonPath("$.packs[0]._links.artifacts.href").value("/api/v1/packs/my-pack/artifacts"))
                 .andExpect(jsonPath("$.packs[0]._links.self").doesNotExist())
                 .andExpect(jsonPath("$.packs[1].packId").value("qa"))
-                .andExpect(jsonPath("$.packs[1].level").value("org"))
+                .andExpect(jsonPath("$.packs[1].level").value("Quality team, org"))
                 .andExpect(jsonPath("$._links.self.href").value("/api/v1/offering"))
                 .andExpect(jsonPath("$._links.self.templated").doesNotExist())
                 .andExpect(jsonPath("$._links.kinds.href").value("/api/v1/offering/kinds"));
@@ -145,9 +143,9 @@ class OfferingControllerTest {
             }
         };
         List<ConfiguredPack> packs = List.of(
-                new ConfiguredPack(new PackIdentifier("built"), PackLevel.BUILT_IN),
-                new ConfiguredPack(new PackIdentifier("qa"), PackLevel.ORG),
-                new ConfiguredPack(new PackIdentifier("mine"), PackLevel.PROJECT));
+                new ConfiguredPack(new PackIdentifier("built")),
+                new ConfiguredPack(new PackIdentifier("qa")),
+                new ConfiguredPack(new PackIdentifier("mine")));
 
         mvc(packs, named("2.0.0"), registrations)
                 .perform(get("/api/v1/offering"))
@@ -155,11 +153,11 @@ class OfferingControllerTest {
                 .andExpect(jsonPath("$.packs[0].packId").value("built"))
                 .andExpect(jsonPath("$.packs[0].registrationState").value("unrecorded"))
                 .andExpect(jsonPath("$.packs[0].registeredRevision").doesNotExist())
-                .andExpect(jsonPath("$.packs[1].packId").value("qa"))
-                .andExpect(jsonPath("$.packs[1].registrationState").value("registered"))
+                .andExpect(jsonPath("$.packs[1].packId").value("mine"))
+                .andExpect(jsonPath("$.packs[1].registrationState").value("modified"))
                 .andExpect(jsonPath("$.packs[1].registeredRevision").value(registered.token()))
-                .andExpect(jsonPath("$.packs[2].packId").value("mine"))
-                .andExpect(jsonPath("$.packs[2].registrationState").value("modified"))
+                .andExpect(jsonPath("$.packs[2].packId").value("qa"))
+                .andExpect(jsonPath("$.packs[2].registrationState").value("registered"))
                 .andExpect(jsonPath("$.packs[2].registeredRevision").value(registered.token()));
     }
 
@@ -192,7 +190,7 @@ class OfferingControllerTest {
             }
         };
 
-        mvc(List.of(new ConfiguredPack(new PackIdentifier("qa"), PackLevel.ORG)), refusing)
+        mvc(List.of(new ConfiguredPack(new PackIdentifier("qa"))), refusing)
                 .perform(get("/api/v1/offering"))
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.code").value("pack_unreadable"))

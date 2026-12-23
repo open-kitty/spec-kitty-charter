@@ -19,7 +19,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -43,7 +42,7 @@ class LinkSwapReadTest {
     private static final String DIRECTIVE = "directives/A.directive.yaml";
 
     private static final String DESCRIPTOR =
-            "pack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n";
+            "schema_version: \"2.0\"\npack_id: 01ARWG13C00000000000001ABC\npack_version: 1.0.0\nname: qa\npack_level: org\n";
 
     /** A text no pack file holds: if a read went through the link, it would surface. */
     private static final String MARKER = "zqswapmarker9c1e";
@@ -117,7 +116,7 @@ class LinkSwapReadTest {
                     return walk;
                 });
 
-        PackReadout readout = inspector.read(new PackRoot(PACK, Optional.empty(), pack.toString()));
+        PackReadout readout = inspector.read(new PackRoot(PACK, pack.toString()));
 
         assertThat(Files.isSymbolicLink(pack.resolve(DIRECTIVE)))
                 .as("the swap happened")

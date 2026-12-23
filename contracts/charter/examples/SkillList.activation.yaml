@@ -25,7 +25,7 @@ value:
         effective-artifact:
           href: /api/v1/activations/a-1/artifacts/skill/review-checklist
         artifact:
-          href: /api/v1/packs/built-in/artifacts/skill/review-checklist
+          href: /api/v1/packs/baseline/artifacts/skill/review-checklist
   _links:
     self:
       href: /api/v1/activations/a-1/artifacts/skill

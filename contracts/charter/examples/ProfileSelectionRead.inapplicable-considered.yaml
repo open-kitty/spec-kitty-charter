@@ -4,32 +4,32 @@ summary: >-
 value:
   role: implementer
   environment:
-  - facet: built-in::activity
+  - facet: baseline::activity
     values: [analysis]
     origin: request
     classification: supplement
-  - facet: built-in::language
+  - facet: baseline::language
     values: [java]
     origin: request
     classification: supplement
   candidates:
   - id: implementer-ivan
-    pack: built-in
+    pack: baseline
     fit: primary
     _links:
       effective-artifact:
         href: /api/v1/activations/a-1/artifacts/agent_profile/implementer-ivan
   considered:
   - id: implementer-ivan
-    pack: built-in
+    pack: baseline
     outcome: applicable
     selection: picked
   - id: java-jenny
-    pack: built-in
+    pack: baseline
     outcome: inapplicable
     selection: inapplicable
   - id: python-pedro
-    pack: built-in
+    pack: baseline
     outcome: inapplicable
     selection: inapplicable
   tie: false

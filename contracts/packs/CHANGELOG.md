@@ -21,6 +21,32 @@ The work toward the next candidate (`0.1.0-rc.5`) or the final `0.1.0`, after th
 
 ### Breaking
 
+- `pack-descriptor.schema.json`: an `overrides` entry is a replacement (`artifact`, `replaces`, `version`), a preset
+  replacement (`preset`, `replaces`, `version`) or a settlement (`artifact`, `member`, `version`); the old
+  `{artifact, member}` entry is refused (ADR-0095). `schema_version` is required and is `2.0`: every earlier
+  descriptor, `"1.0"` or unversioned, is refused, with no reader of the earlier shape. The file kind `org-fragment` is
+  now `drg-fragment` (`schemas/drg-fragment.schema.json`). `pack_level` is an optional free-text display label (at
+  most 64 characters, one line) that decides nothing, no longer an enum and no longer required with `depends_on`.
+  An override's `version` must be a PEP 440 version, or the descriptor is refused. Within one descriptor, an entry
+  is unique per artifact and member (a settlement), per artifact and replaced pack (a replacement) and per preset
+  and replaced pack (a preset replacement), and one artifact never carries both a replacement and a settlement; the
+  earlier rule of one entry per artifact is gone, so one pack may settle two contests of one artifact.
+  Every `pack.yaml` moves to `schema_version: "2.0"` and gives each settlement the `version` of its member; Charter's
+  own fixtures were moved by `scripts/migrate/s2_descriptor_2_0.py`.
+- Composition follows the `depends_on` and `overrides` entries, not `pack_level` (ADR-0095). A pack whose copy of an
+  artifact replaces the copy of a pack it does not depend on is now refused (`pack_sibling_conflict`): declare
+  `depends_on` on that pack and a replacement entry for the artifact. A pack that holds an id a pack it builds on
+  holds needs a replacement entry naming that pack, or it is refused the same way.
+- A settlement entry may displace only a copy that is `open` along the closure (DC-5): one whose displaced copy is
+  `extendable` or `locked` is refused `override_not_permitted`, and no settlement can pass that contest. A copy with
+  no policy entry is `open`; the foundation pack's `policy.yaml` declares `extendable` kind defaults, which reach the
+  copies the foundation pack and the packs it builds on hold, so a settlement over such a copy, of a kind those
+  defaults cover, is now refused unless that copy is marked `open`. Keep one holder in the closure,
+  or have the displaced copy's author open it.
+- The required floor is the union of the must-have items of every governing preset copy in the closure (DC-2): a
+  preset replacement selects the dependent's copy, but both copies' must-have items stay required, so a dependent's
+  copy can add must-have items and can no longer drop one. To stop requiring an upstream item, change the upstream
+  pack's preset, or leave that pack out of the closure.
 - **`end` is refused as a step id** (`mission-type.schema.json`, ADR-0050 decision 8): it names the end of the
   Mission in a step's `transitions`. A mission type with a step or an on-demand step whose id is `end`, which earlier
   releases accepted, is refused at registration: rename the step.

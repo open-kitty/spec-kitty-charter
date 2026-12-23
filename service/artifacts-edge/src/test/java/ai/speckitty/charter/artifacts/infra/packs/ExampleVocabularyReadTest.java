@@ -40,7 +40,7 @@ class ExampleVocabularyReadTest {
     /** The adapter over the packs slice's own read, over the real store of the three example packs. */
     private static GlossaryReads examplePacks() {
         List<PackLocation> locations = ExamplePacks.names().stream()
-                .map(name -> new PackLocation(name, ExamplePacks.level(name), ExamplePacks.pack(name)))
+                .map(name -> new PackLocation(name, ExamplePacks.pack(name)))
                 .toList();
         DomainRepositoryService store = new DomainRepositoryService(() -> locations, new YamlSerializationStrategy());
         ConsistentRead read = new ConsistentRead(() -> "sha256:" + "a".repeat(64));
@@ -58,7 +58,7 @@ class ExampleVocabularyReadTest {
 
     /** The term ids of the example vocabulary, each with its name, in authored order, as the file writes them. */
     private static Map<String, String> termsOfTheFile() throws IOException {
-        Path file = ExamplePacks.pack(ExamplePacks.BUILT_IN).resolve("glossaries/" + CONTEXT + ".glossary.yaml");
+        Path file = ExamplePacks.pack(ExamplePacks.BASELINE).resolve("glossaries/" + CONTEXT + ".glossary.yaml");
         Matcher matcher = TERM.matcher(Files.readString(file, StandardCharsets.UTF_8));
         Map<String, String> terms = new LinkedHashMap<>();
         while (matcher.find()) {
@@ -74,7 +74,7 @@ class ExampleVocabularyReadTest {
                 .as("the positive control: the example vocabulary's terms")
                 .hasSize(TERMS);
         GlossaryReads glossaries = examplePacks();
-        PackIdentifier builtIn = new PackIdentifier(ExamplePacks.BUILT_IN);
+        PackIdentifier builtIn = new PackIdentifier(ExamplePacks.BASELINE);
 
         terms.forEach((id, name) -> {
             GlossaryReads.TermRead read = glossaries.term(builtIn, CONTEXT, id);

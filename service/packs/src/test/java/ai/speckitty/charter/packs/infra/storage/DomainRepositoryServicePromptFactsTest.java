@@ -19,7 +19,6 @@ import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
@@ -41,7 +40,7 @@ class DomainRepositoryServicePromptFactsTest {
     private Path scratch;
 
     private static PromptFacts promptsOf(String name) {
-        return promptsOf(new PackLocation(name, ExamplePacks.level(name), ExamplePacks.pack(name)));
+        return promptsOf(new PackLocation(name, ExamplePacks.pack(name)));
     }
 
     private static PromptFacts promptsOf(PackLocation location) {
@@ -53,8 +52,7 @@ class DomainRepositoryServicePromptFactsTest {
     /** The steps each mission type of the pack declares, from the whole-pack load: its steps, then its on-demand steps. */
     private static Map<Urn, List<String>> stepsOf(String name) {
         DomainRepositoryService store = new DomainRepositoryService(
-                () -> List.of(new PackLocation(name, ExamplePacks.level(name), ExamplePacks.pack(name))),
-                new YamlSerializationStrategy());
+                () -> List.of(new PackLocation(name, ExamplePacks.pack(name))), new YamlSerializationStrategy());
         Map<Urn, List<String>> steps = new LinkedHashMap<>();
         store.load(new PackIdentifier(name)).artifacts(ArtifactKind.MISSION_TYPE).stream()
                 .map(MissionType.class::cast)
@@ -68,10 +66,7 @@ class DomainRepositoryServicePromptFactsTest {
 
     private static PackContents contentsOf(String name) {
         return new FileSystemPackInspector()
-                .readTree(new PackRoot(
-                        name,
-                        Optional.of(ExamplePacks.level(name)),
-                        ExamplePacks.pack(name).toString()))
+                .readTree(new PackRoot(name, ExamplePacks.pack(name).toString()))
                 .contents();
     }
 
@@ -90,14 +85,14 @@ class DomainRepositoryServicePromptFactsTest {
 
     @Test
     void theBuiltInPackDeclaresTheReasonsBlockOnTheFiveSlottedStepsAndNothingOnTheOthers() {
-        PromptFacts prompts = promptsOf(ExamplePacks.BUILT_IN);
+        PromptFacts prompts = promptsOf(ExamplePacks.BASELINE);
 
         assertThat(prompts.declared()).isNotEmpty();
         prompts.declared().forEach((action, slots) -> {
             assertThat(action.id()).startsWith("software-dev/");
             String step = action.id().substring("software-dev/".length());
             if (SLOTTED.contains(step)) {
-                assertThat(slots).as(action.toString()).containsExactly(new PromptFacts.DeclaredSlot(REASONS, false));
+                assertThat(slots).as(action.toString()).containsExactly(new PromptFacts.DeclaredSlot(REASONS));
             } else {
                 assertThat(slots).as(action.toString()).isEmpty();
             }
@@ -111,9 +106,9 @@ class DomainRepositoryServicePromptFactsTest {
 
     @Test
     void theBuiltInPlanRiskNotesFillTheReasonsBlockWithTheirFragmentsCanonicalText() {
-        PromptFacts prompts = promptsOf(ExamplePacks.BUILT_IN);
+        PromptFacts prompts = promptsOf(ExamplePacks.BASELINE);
         String text = canonicalFragment(
-                contentsOf(ExamplePacks.BUILT_IN),
+                contentsOf(ExamplePacks.BASELINE),
                 "missions/software-dev/enhancements/plan-risk-notes.prompt-fragment.md");
 
         assertThat(prompts.fills())
@@ -143,7 +138,7 @@ class DomainRepositoryServicePromptFactsTest {
 
     @Test
     void theFactsCarryTheStepsEachMissionTypeDeclaresWhichPlaceAStepsPrompt() {
-        PromptFacts builtIn = promptsOf(ExamplePacks.BUILT_IN);
+        PromptFacts builtIn = promptsOf(ExamplePacks.BASELINE);
 
         assertThat(builtIn.steps().get(Urn.missionType("software-dev")))
                 .as("software-dev's steps, then its on-demand steps (operator ruling Q3)")
@@ -185,7 +180,7 @@ class DomainRepositoryServicePromptFactsTest {
 
     @Test
     void theStagedFactsCarryTheStagedPacksPrompts() throws IOException {
-        Path copy = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, scratch);
+        Path copy = ExamplePacks.copyOf(ExamplePacks.BASELINE, scratch);
         Path discovery = copy.resolve("missions/software-dev/steps/discovery.prompt.md");
         Files.writeString(
                 discovery,
@@ -204,11 +199,11 @@ class DomainRepositoryServicePromptFactsTest {
 
         assertThat(staged.declared().get(Urn.action("software-dev", "discovery")))
                 .as("the staged prompt, not the example's")
-                .containsExactly(new PromptFacts.DeclaredSlot(REASONS, false));
+                .containsExactly(new PromptFacts.DeclaredSlot(REASONS));
         assertThat(staged.fills().get(enhancement("plan-risk-notes")))
                 .singleElement()
                 .satisfies(fill -> assertThat(fill.text()).contains("list every staged risk"));
-        assertThat(promptsOf(ExamplePacks.BUILT_IN).declared().get(Urn.action("software-dev", "discovery")))
+        assertThat(promptsOf(ExamplePacks.BASELINE).declared().get(Urn.action("software-dev", "discovery")))
                 .as("the control: the example as it is declares none there")
                 .isEmpty();
     }

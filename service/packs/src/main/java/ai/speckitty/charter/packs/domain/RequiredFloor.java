@@ -11,9 +11,11 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * The required floor of a composition closure (FR-023, FR-028): every must-have item of every governing preset the
+ * The required floor of a composition closure (FR-023, FR-028): every must-have item of every governing preset copy the
  * closure holds that some pack of the closure holds, each with the packs that require it. A requirement is authored as
  * a preset (ADR-0031, ADR-0042), so a convenience preset, and a convenience item of a governing preset, require nothing.
+ * Every copy of a preset id counts, whichever copy's selection applies (ruling B, DC-2): a copy another replaces keeps
+ * its must-have items, with no level in the rule.
  *
  * <p>The floor is closure-scoped: only the presets of the closure's packs count (operator ruling of
  * 2026-11-06, which confirms planning decision {@code DM-01M6PCWSA65497T9A7J80K6V56}). It holds held ids only (A10,

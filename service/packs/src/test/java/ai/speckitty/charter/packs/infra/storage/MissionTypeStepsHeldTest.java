@@ -3,7 +3,6 @@ package ai.speckitty.charter.packs.infra.storage;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.packs.application.EdgeIndex;
@@ -87,7 +86,7 @@ class MissionTypeStepsHeldTest {
     }
 
     private static DomainRepositoryService over(Path pack) {
-        PackLocation location = new PackLocation(PACK, PackLevel.ORG, pack);
+        PackLocation location = new PackLocation(PACK, pack);
         return new DomainRepositoryService(() -> List.of(location), new YamlSerializationStrategy());
     }
 
@@ -108,8 +107,8 @@ class MissionTypeStepsHeldTest {
         DomainRepositoryService service = over(packWithSteps(host));
         PackIdentifier id = new PackIdentifier(PACK);
         PackCompositionFacts facts = service.compositionFacts(id);
-        PackUnderResolution pack = new PackUnderResolution(
-                new ConfiguredPack(id, PackLevel.ORG), service.get(id), facts.changed(), facts.referable());
+        PackUnderResolution pack =
+                new PackUnderResolution(new ConfiguredPack(id), service.get(id), facts.changed(), facts.referable());
         EdgeIndex index = EdgeIndex.of(List.of(pack), Map.of(PACK, facts));
 
         ReachResult result = Reachability.reach(

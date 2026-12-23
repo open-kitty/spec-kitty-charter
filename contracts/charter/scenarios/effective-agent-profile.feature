@@ -28,22 +28,23 @@
 @contract @activations @agent-profiles
 Feature: An agent profile is read under an activation, with its governance and the state of each entry
   GET /activations/{activationId}/artifacts/agent_profile/{artifactId} answers the winner of the profile under the
-  activation: the pack and level that hold it, its state and reason, the effective profile, its lineage and the artifacts
+  activation: the pack that holds it, its state and reason, the effective profile, its lineage and the artifacts
   its governance walk lists, each with the facts of its own winner. The walk is judged by the activation: what is in force
   is listed, a suggestion out of force is listed with its state, and an ancestor that is not in force is dropped. The
   activation is judged first, then whether a pack of the closure holds the profile, both before any If-None-Match. The ETag
   names the revision, the packs of the closure, the profile and the depth, and a matching If-None-Match is a 304.
 
   Background:
-    Given the built-in pack "built-in" with the file "pack.yaml":
+    Given the pack "built-in" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000FG
       pack_version: 1.0.0
       parent_pack: null
       name: built-in
       pack_level: built-in
       """
-    And the built-in pack "built-in" with the file "facets.yaml":
+    And the pack "built-in" with the file "facets.yaml":
       """
       schema_version: "1.0"
       facets:
@@ -56,7 +57,7 @@ Feature: An agent profile is read under an activation, with its governance and t
             - id: java
               title: Java
       """
-    And the built-in pack "built-in" with the file "agent_profiles/java-jenny.agent.yaml":
+    And the pack "built-in" with the file "agent_profiles/java-jenny.agent.yaml":
       """
       profile-id: java-jenny
       name: Java Jenny
@@ -78,7 +79,7 @@ Feature: An agent profile is read under an activation, with its governance and t
           name: Test-First Development
           rationale: Tests define the contract.
       """
-    And the built-in pack "built-in" with the file "agent_profiles/implementer-ivan.agent.yaml":
+    And the pack "built-in" with the file "agent_profiles/implementer-ivan.agent.yaml":
       """
       profile-id: implementer-ivan
       name: Implementer Ivan
@@ -87,7 +88,7 @@ Feature: An agent profile is read under an activation, with its governance and t
       specialization:
         primary-focus: Implementation
       """
-    And the built-in pack "built-in" with the file "directives/DIRECTIVE_010.directive.yaml":
+    And the pack "built-in" with the file "directives/DIRECTIVE_010.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_010
@@ -95,7 +96,7 @@ Feature: An agent profile is read under an activation, with its governance and t
       intent: Follow the specification.
       enforcement: required
       """
-    And the built-in pack "built-in" with the file "directives/DIRECTIVE_024.directive.yaml":
+    And the pack "built-in" with the file "directives/DIRECTIVE_024.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_024
@@ -103,7 +104,7 @@ Feature: An agent profile is read under an activation, with its governance and t
       intent: Keep the change local.
       enforcement: required
       """
-    And the built-in pack "built-in" with the file "directives/DIRECTIVE_037.directive.yaml":
+    And the pack "built-in" with the file "directives/DIRECTIVE_037.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_037
@@ -111,7 +112,7 @@ Feature: An agent profile is read under an activation, with its governance and t
       intent: Keep the documentation alive.
       enforcement: advisory
       """
-    And the built-in pack "built-in" with the file "directives/DIRECTIVE_041.directive.yaml":
+    And the pack "built-in" with the file "directives/DIRECTIVE_041.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_041
@@ -119,7 +120,7 @@ Feature: An agent profile is read under an activation, with its governance and t
       intent: Keep tests a scaffold.
       enforcement: advisory
       """
-    And the built-in pack "built-in" with the file "directives/DIRECTIVE_052.directive.yaml":
+    And the pack "built-in" with the file "directives/DIRECTIVE_052.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_052
@@ -127,7 +128,7 @@ Feature: An agent profile is read under an activation, with its governance and t
       intent: Keep commits reviewable.
       enforcement: advisory
       """
-    And the built-in pack "built-in" with the file "directives/DIRECTIVE_053.directive.yaml":
+    And the pack "built-in" with the file "directives/DIRECTIVE_053.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_053
@@ -135,7 +136,7 @@ Feature: An agent profile is read under an activation, with its governance and t
       intent: Keep pull requests small.
       enforcement: advisory
       """
-    And the built-in pack "built-in" with the file "styleguides/java-conventions.styleguide.yaml":
+    And the pack "built-in" with the file "styleguides/java-conventions.styleguide.yaml":
       """
       schema_version: '1.0'
       id: java-conventions
@@ -145,7 +146,7 @@ Feature: An agent profile is read under an activation, with its governance and t
         - name: Name things plainly
           description: Name things plainly, in one sentence.
       """
-    And the built-in pack "built-in" with the file "agent_profile.graph.yaml":
+    And the pack "built-in" with the file "agent_profile.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -191,7 +192,7 @@ Feature: An agent profile is read under an activation, with its governance and t
       """
 
   Scenario: java-jenny is read under a charter-like activation, with its body, its governance and every link resolving
-    java-jenny is selected, and so is its parent. The answer names the pack and the level that hold the version in force
+    java-jenny is selected, and so is its parent. The answer names the pack that holds the version in force
     and says the profile is in force and selected. Its governance lists the parent (lineage), what the profile requires
     and what only the parent requires, each in force with the pack that holds it, and its lineage is the parent, one hop
     away. At the default depth no suggestion is walked. Every entry links the pack-scoped read of its winner, and the
@@ -205,7 +206,6 @@ Feature: An agent profile is read under an activation, with its governance and t
     And the field at "/kind" is "agent_profile"
     And the field at "/artifactId" is "java-jenny"
     And the field at "/packId" is "built-in"
-    And the field at "/level" is "built-in"
     And the field at "/state" is "active"
     And the field at "/reason" is "selected"
     And the field at "/required" is false
@@ -232,7 +232,6 @@ Feature: An agent profile is read under an activation, with its governance and t
       """
     And the field at "/governance/1/kind" is "directive"
     And the field at "/governance/1/artifactId" is "DIRECTIVE_010"
-    And the field at "/governance/1/level" is "built-in"
     And the field at "/governance/1/policy" is "open"
     And the field at "/governance/1/relation" is "requires"
     And the field at "/governance/1/enforcement" is "required"
@@ -346,19 +345,28 @@ Feature: An agent profile is read under an activation, with its governance and t
     And the field at "/agentProfile/profileId" is "java-jenny"
 
   Scenario: The copy that won the layer merge is the one answered, and its links read the winner's pack
-    The project pack replaces java-jenny at the project level. The answer names it, its body is the project copy's, the
-    artifact link reads the project pack, and the governance of the winner is walked from the merged closure: the edges of
-    the built-in pack still apply. The project copy is the profile the effective profile is composed from; with its parent
-    out of force and no enhancer, it is answered as the project pack stores it.
-    Given the project pack "house" with the file "pack.yaml":
+    Design section 3 step 1: house depends on built-in and replaces java-jenny, naming built-in's copy in a replacement
+    entry. The answer names house, its body is house's copy, the artifact link reads house, and the governance of the
+    winner is walked from the merged closure: the edges of built-in still apply. House's copy is the profile the
+    effective profile is composed from; with its parent out of force and no enhancer, it is answered as house stores
+    it.
+    Given the pack "house" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
       name: house
       pack_level: project
+      depends_on:
+        - pack_id: 01ARWG13C000000000000000FG
+          range: '>=1.0'
+      overrides:
+        - artifact: agent_profile:java-jenny
+          replaces: 01ARWG13C000000000000000FG
+          version: 1.0.0
       """
-    And the project pack "house" with the file "agent_profiles/java-jenny.agent.yaml":
+    And the pack "house" with the file "agent_profiles/java-jenny.agent.yaml":
       """
       profile-id: java-jenny
       name: House Jenny
@@ -377,7 +385,6 @@ Feature: An agent profile is read under an activation, with its governance and t
     When I GET "/activations/layered/artifacts/agent_profile/java-jenny"
     Then the response status is 200
     And the field at "/packId" is "house"
-    And the field at "/level" is "project"
     And the field at "/agentProfile/name" is "House Jenny"
     And the field at "/_links/artifact/href" is "/api/v1/packs/house/artifacts/agent_profile/java-jenny"
     When I follow the link "artifact"

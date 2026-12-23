@@ -26,7 +26,7 @@ public interface RecommendationInputs {
     /**
      * The activation's half of one recommendation.
      *
-     * @param catalog the catalog in force, with the pack and level that hold it
+     * @param catalog the catalog in force, with the pack that holds it
      * @param routingCatalog the catalog as its winning pack declares it
      * @param profileModel the effective profile's model, when it declares one
      * @param profileEffort the effective profile's effort, when it declares one

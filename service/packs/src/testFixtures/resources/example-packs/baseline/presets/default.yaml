@@ -1,0 +1,46 @@
+# The baseline `default` preset (ADR-0042 shape), naming only artifacts the example pack holds.
+schema_version: '1.0'
+id: default
+description: Every baseline artifact is effective; activates the baseline mission
+  types.
+activated_mission_types:
+- id: software-dev
+  must_have: true
+activated_directives:
+- id: DIRECTIVE_001
+  must_have: true
+- id: DIRECTIVE_003
+- id: DIRECTIVE_010
+activated_tactics:
+- id: adversarial-qa-handoff
+  must_have: true
+- id: architectural-gate-non-vacuity
+- id: autonomous-operation-protocol
+activated_styleguides:
+- id: boring-code-review
+  must_have: true
+- id: aggregate-design-rules
+activated_toolguides:
+- id: efficient-local-tooling
+  must_have: true
+activated_paradigms:
+- id: atomic-design
+  must_have: true
+activated_procedures:
+- id: action-item-attribution-gate
+  must_have: true
+- id: adversarial-squad-deployment
+activated_agent_profiles:
+- id: generic-agent
+  must_have: true
+- id: java-jenny
+activated_glossaries:
+- id: spec-kitty-core
+  must_have: true
+activated_anti_patterns:
+- id: indirection-for-repetition
+  must_have: true
+# The catalog is selected, never required: a must-have would hold it in force in every closure, so no activation could
+# deselect it (ADR-0031 decision 3; research R7 rows 3 and 9).
+activated_routing_catalogs:
+- id: default

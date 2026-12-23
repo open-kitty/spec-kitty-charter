@@ -5,7 +5,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
 import ai.speckitty.charter.activations.infra.storage.InMemoryActivationRepository;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.packs.infra.storage.Locations;
 import ai.speckitty.charter.packs.infra.storage.PackLocation;
 import java.io.IOException;
@@ -38,8 +37,8 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
  * a byte-identical body and the same {@code ETag} over 100 repeated reads, and over every permutation of the order in
  * which the closure's three packs are configured, and so loaded, the activation's revision held fixed. The service runs
  * whole, over real pack directories: a built-in pack holds the mission type and the step's prompt with two slots, and
- * it and two org packs each hold one enhancement in force of the same slot, so the order of the fragments is the
- * service's to decide (ADR-0066 decision 5), never the configuration's.
+ * it and two packs that depend on it each hold one enhancement in force of the same slot, so the order of the fragments
+ * is the service's to decide (ADR-0066 decision 5 as DC-11 amends it), never the configuration's.
  */
 @SpringBootTest(classes = {CharterServiceApplication.class, EffectivePromptDeterminismTest.Packs.class})
 @AutoConfigureMockMvc
@@ -125,9 +124,10 @@ class EffectivePromptDeterminismTest {
         MockHttpServletResponse first = read();
         String body = first.getContentAsString();
         assertThat(body.indexOf("z-core-note"))
-                .as("built-in first, then the org packs by name: architecture-notes, then spdd")
-                .isLessThan(body.indexOf("y-arch-plan"));
-        assertThat(body.indexOf("y-arch-plan")).isLessThan(body.indexOf("spdd-plan"));
+                .as("closure order (DC-11): core first, since both other packs depend on it, then the two unrelated"
+                        + " packs by configured id, aa-spdd before zz-arch")
+                .isLessThan(body.indexOf("spdd-plan"));
+        assertThat(body.indexOf("spdd-plan")).isLessThan(body.indexOf("y-arch-plan"));
 
         List<List<PackLocation>> orders = permutations(packs);
         assertThat(orders).hasSize(6);
@@ -180,6 +180,7 @@ class EffectivePromptDeterminismTest {
         Path spdd = root.resolve("org/aa-spdd");
         if (!Files.exists(core)) {
             write(core, "pack.yaml", """
+                    schema_version: "2.0"
                     pack_id: 01M774HB000000000000000C0R
                     pack_version: 1.0.0
                     parent_pack: null
@@ -226,13 +227,12 @@ class EffectivePromptDeterminismTest {
             org(spdd, "01M774HB00000000000000SPDD", "spdd", "spdd-plan", "Fill the REASONS canvas.");
         }
         return List.of(
-                new PackLocation("core", PackLevel.BUILT_IN, core),
-                new PackLocation("zz-arch", PackLevel.ORG, arch),
-                new PackLocation("aa-spdd", PackLevel.ORG, spdd));
+                new PackLocation("core", core), new PackLocation("zz-arch", arch), new PackLocation("aa-spdd", spdd));
     }
 
     private static void org(Path pack, String packId, String name, String enhancement, String text) throws IOException {
         write(pack, "pack.yaml", """
+                schema_version: "2.0"
                 pack_id: %s
                 pack_version: 1.0.0
                 parent_pack: null

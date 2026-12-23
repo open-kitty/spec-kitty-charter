@@ -10,7 +10,6 @@ import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.kernel.domain.Relationship;
 import ai.speckitty.charter.kernel.domain.Urn;
-import ai.speckitty.charter.kernel.validation.Reason;
 import ai.speckitty.charter.packs.application.PackRevision;
 import ai.speckitty.charter.packs.application.StagedPack;
 import ai.speckitty.charter.packs.application.WholePackWriteStore;
@@ -90,9 +89,6 @@ public final class WholePackStore implements WholePackWriteStore.Loader {
      * @param policy the text of the mutability policy file the descriptor names, as read and checked against the
      *     {@code policy} schema (ADR-0063); empty when the descriptor names none, or the named file is missing or
      *     invalid (then a violation on the aggregate)
-     * @param warnings the load findings that do not refuse the pack, kept apart from the aggregate's violations
-     *     (A4): the {@code prompt_slot_not_empty} warning of a step prompt in a pack whose descriptor declares no
-     *     {@code schema_version}
      */
     public record LoadedPack(
             Pack pack,
@@ -100,8 +96,7 @@ public final class WholePackStore implements WholePackWriteStore.Loader {
             List<GraphDocument> graphs,
             List<NotHeldFile> notHeld,
             Optional<PackManifestDso> manifest,
-            Optional<String> policy,
-            List<Reason> warnings) {
+            Optional<String> policy) {
         /**
          * Checks the fields and copies the lists.
          *
@@ -111,7 +106,6 @@ public final class WholePackStore implements WholePackWriteStore.Loader {
          * @param notHeld the files the pack does not hold, path-sorted, with their reasons
          * @param manifest the manifest, if the pack holds a readable one
          * @param policy the named policy file's text, if the pack holds a valid one
-         * @param warnings the load warnings
          */
         public LoadedPack {
             Objects.requireNonNull(pack, "pack");
@@ -120,27 +114,6 @@ public final class WholePackStore implements WholePackWriteStore.Loader {
             notHeld = List.copyOf(notHeld);
             Objects.requireNonNull(manifest, "manifest");
             Objects.requireNonNull(policy, "policy");
-            warnings = List.copyOf(warnings);
-        }
-
-        /**
-         * A loaded pack with no warning.
-         *
-         * @param pack the aggregate
-         * @param layout the layout
-         * @param graphs the DRG documents
-         * @param notHeld the files the pack does not hold
-         * @param manifest the manifest, if the pack holds a readable one
-         * @param policy the named policy file's text, if the pack holds a valid one
-         */
-        public LoadedPack(
-                Pack pack,
-                PackLayout layout,
-                List<GraphDocument> graphs,
-                List<NotHeldFile> notHeld,
-                Optional<PackManifestDso> manifest,
-                Optional<String> policy) {
-            this(pack, layout, graphs, notHeld, manifest, policy, List.of());
         }
 
         /**
@@ -260,8 +233,7 @@ public final class WholePackStore implements WholePackWriteStore.Loader {
     private LoadedPack loadStrict(Path directory) {
         Path packDir = directory.toAbsolutePath().normalize();
         String name = packDir.getFileName() == null ? "pack" : String.valueOf(packDir.getFileName());
-        FileSystemPackInspector.OneRead one =
-                reader.readWithStore(new PackRoot(name, Optional.empty(), packDir.toString()));
+        FileSystemPackInspector.OneRead one = reader.readWithStore(new PackRoot(name, packDir.toString()));
         StoreRead read = one.store();
         requireReadableGraphs(name, read);
         if (!(read.assembly() instanceof Assembly.Assembled held)) {
@@ -273,8 +245,7 @@ public final class WholePackStore implements WholePackWriteStore.Loader {
                 read.graphs(),
                 one.tree().census().notHeld(),
                 read.manifest(),
-                held.policyText(),
-                held.warnings());
+                held.policyText());
     }
 
     /** The refusal the store's read answered, as the strict load throws it. */
@@ -866,5 +837,12 @@ public final class WholePackStore implements WholePackWriteStore.Loader {
         }
         Files.createDirectories(Objects.requireNonNull(file.getParent()));
         Files.write(file, content);
+    }
+
+    /** The raw identity scalars of the stored {@code pack.yaml} ({@link RawIdentity}, DC-24). */
+    @Override
+    public Optional<WholePackWriteStore.StoredIdentity> identityOf(Path directory) {
+        return RawIdentity.of(directory)
+                .map(raw -> new WholePackWriteStore.StoredIdentity(raw.packId(), raw.name(), raw.packVersion()));
     }
 }

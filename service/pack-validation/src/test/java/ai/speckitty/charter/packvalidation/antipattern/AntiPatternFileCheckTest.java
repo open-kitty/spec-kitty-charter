@@ -14,7 +14,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -49,8 +48,7 @@ class AntiPatternFileCheckTest {
         Files.createDirectories(at.getParent());
         Files.writeString(at, text, StandardCharsets.UTF_8);
         return new PackCheck(new FileSystemPackInspector())
-                .validate(new PackRoot(
-                        ExamplePacks.PROJECT, Optional.of(ExamplePacks.level(ExamplePacks.PROJECT)), pack.toString()))
+                .validate(new PackRoot(ExamplePacks.PROJECT, pack.toString()))
                 .findings();
     }
 

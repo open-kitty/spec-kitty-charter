@@ -23,15 +23,16 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
 
   # C37 on the reads (FR-002): the twin differs only in the step the edge names.
   Scenario: A step enhancement of a step the named pack does not hold is refused on the reads as pack_reference_artifact_missing
-    Given the org pack "base" with the file "pack.yaml":
+    Given the pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
       name: base
       pack_level: org
       """
-    And the org pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -43,13 +44,13 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the org pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the org pack "base" with the file "mission_type.graph.yaml":
+    And the pack "base" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -62,8 +63,9 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
         target: action:software-dev/plan
         relation: requires
       """
-    And the org pack "enhancer" with the file "pack.yaml":
+    And the pack "enhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -73,7 +75,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       - pack_id: 01M6ZRYK0000000000000000BS
         range: '>=1.0'
       """
-    And the org pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
+    And the pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: spdd-plan
@@ -81,11 +83,11 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
         - slot: spdd:reasons-block
           path: spdd-plan.prompt-fragment.md
       """
-    And the org pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
+    And the pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
       """
       Fill or update the REASONS canvas while composing the plan.
       """
-    And the org pack "enhancer" with the file "enhancements.graph.yaml":
+    And the pack "enhancer" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -121,15 +123,16 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
 
   # C37 on the reads (FR-002): the twin differs only in the step the edge names.
   Scenario: The twin: a step enhancement of the step the named pack holds is read
-    Given the org pack "base" with the file "pack.yaml":
+    Given the pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
       name: base
       pack_level: org
       """
-    And the org pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -141,13 +144,13 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the org pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the org pack "base" with the file "mission_type.graph.yaml":
+    And the pack "base" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -160,8 +163,9 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
         target: action:software-dev/plan
         relation: requires
       """
-    And the org pack "enhancer" with the file "pack.yaml":
+    And the pack "enhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -171,7 +175,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       - pack_id: 01M6ZRYK0000000000000000BS
         range: '>=1.0'
       """
-    And the org pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
+    And the pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: spdd-plan
@@ -179,11 +183,11 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
         - slot: spdd:reasons-block
           path: spdd-plan.prompt-fragment.md
       """
-    And the org pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
+    And the pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
       """
       Fill or update the REASONS canvas while composing the plan.
       """
-    And the org pack "enhancer" with the file "enhancements.graph.yaml":
+    And the pack "enhancer" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -211,15 +215,16 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
   # C37 on the reads: the pack other is in the compose but not in the enhancer's depends_on closure. The twin
   # differs only in the pack the edge's qualifier names.
   Scenario: A step enhancement whose qualifier names a pack outside its depends_on closure is refused on the reads as pack_reference_pack_missing
-    Given the org pack "base" with the file "pack.yaml":
+    Given the pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
       name: base
       pack_level: org
       """
-    And the org pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -231,13 +236,13 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the org pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the org pack "base" with the file "mission_type.graph.yaml":
+    And the pack "base" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -250,15 +255,16 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
         target: action:software-dev/plan
         relation: requires
       """
-    And the org pack "other" with the file "pack.yaml":
+    And the pack "other" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000T1
       pack_version: 1.0.0
       parent_pack: null
       name: other
       pack_level: org
       """
-    And the org pack "other" with the file "missions/research/research.mission-type.yaml":
+    And the pack "other" with the file "missions/research/research.mission-type.yaml":
       """
       schema_version: "1.0"
       id: research
@@ -270,13 +276,13 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
           role: researcher
           prompt_path: steps/gather.prompt.md
       """
-    And the org pack "other" with the file "missions/research/steps/gather.prompt.md":
+    And the pack "other" with the file "missions/research/steps/gather.prompt.md":
       """
       # Gather
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the org pack "other" with the file "mission_type.graph.yaml":
+    And the pack "other" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -289,8 +295,9 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
         target: action:research/gather
         relation: requires
       """
-    And the org pack "enhancer" with the file "pack.yaml":
+    And the pack "enhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -300,7 +307,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       - pack_id: 01M6ZRYK0000000000000000BS
         range: '>=1.0'
       """
-    And the org pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
+    And the pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: spdd-plan
@@ -308,11 +315,11 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
         - slot: spdd:reasons-block
           path: spdd-plan.prompt-fragment.md
       """
-    And the org pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
+    And the pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
       """
       Fill or update the REASONS canvas while composing the plan.
       """
-    And the org pack "enhancer" with the file "enhancements.graph.yaml":
+    And the pack "enhancer" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -336,15 +343,16 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
   # C37 on the reads: the pack other is in the compose but not in the enhancer's depends_on closure. The twin
   # differs only in the pack the edge's qualifier names.
   Scenario: The twin: a step enhancement whose qualifier names a pack of its depends_on closure is read
-    Given the org pack "base" with the file "pack.yaml":
+    Given the pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
       name: base
       pack_level: org
       """
-    And the org pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -356,13 +364,13 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the org pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the org pack "base" with the file "mission_type.graph.yaml":
+    And the pack "base" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -375,15 +383,16 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
         target: action:software-dev/plan
         relation: requires
       """
-    And the org pack "other" with the file "pack.yaml":
+    And the pack "other" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000T1
       pack_version: 1.0.0
       parent_pack: null
       name: other
       pack_level: org
       """
-    And the org pack "other" with the file "missions/research/research.mission-type.yaml":
+    And the pack "other" with the file "missions/research/research.mission-type.yaml":
       """
       schema_version: "1.0"
       id: research
@@ -395,13 +404,13 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
           role: researcher
           prompt_path: steps/gather.prompt.md
       """
-    And the org pack "other" with the file "missions/research/steps/gather.prompt.md":
+    And the pack "other" with the file "missions/research/steps/gather.prompt.md":
       """
       # Gather
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the org pack "other" with the file "mission_type.graph.yaml":
+    And the pack "other" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -414,8 +423,9 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
         target: action:research/gather
         relation: requires
       """
-    And the org pack "enhancer" with the file "pack.yaml":
+    And the pack "enhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -425,7 +435,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       - pack_id: 01M6ZRYK0000000000000000BS
         range: '>=1.0'
       """
-    And the org pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
+    And the pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: spdd-plan
@@ -433,11 +443,11 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
         - slot: spdd:reasons-block
           path: spdd-plan.prompt-fragment.md
       """
-    And the org pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
+    And the pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
       """
       Fill or update the REASONS canvas while composing the plan.
       """
-    And the org pack "enhancer" with the file "enhancements.graph.yaml":
+    And the pack "enhancer" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -455,15 +465,16 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
   # the composition code as 422. The twin archive differs only in the step the edge names.
   Scenario: A registration whose step enhancement names a step its base does not hold is refused, and its twin is accepted
     Given registration is switched on
-    And the org pack "base" with the file "pack.yaml":
+    And the pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
       name: base
       pack_level: org
       """
-    And the org pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -475,13 +486,13 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the org pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the org pack "base" with the file "mission_type.graph.yaml":
+    And the pack "base" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -496,6 +507,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       """
     And the archive "enhancer" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -553,15 +565,16 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
   # C37 on an impact-checked write (G8): putPackRelationship judges the closure as it will be after the write. The
   # edge it adds is the same in both; the fixtures differ only in the step the enhancement names.
   Scenario: A relationship write into a pack whose step enhancement names a step its base does not hold is refused 422
-    Given the org pack "base" with the file "pack.yaml":
+    Given the pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
       name: base
       pack_level: org
       """
-    And the org pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -573,13 +586,13 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the org pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the org pack "base" with the file "mission_type.graph.yaml":
+    And the pack "base" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -592,8 +605,9 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
         target: action:software-dev/plan
         relation: requires
       """
-    And the org pack "enhancer" with the file "pack.yaml":
+    And the pack "enhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -603,7 +617,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       - pack_id: 01M6ZRYK0000000000000000BS
         range: '>=1.0'
       """
-    And the org pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
+    And the pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: spdd-plan
@@ -611,11 +625,11 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
         - slot: spdd:reasons-block
           path: spdd-plan.prompt-fragment.md
       """
-    And the org pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
+    And the pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
       """
       Fill or update the REASONS canvas while composing the plan.
       """
-    And the org pack "enhancer" with the file "enhancements.graph.yaml":
+    And the pack "enhancer" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -625,7 +639,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
         target: base::action:software-dev/nosuch
         relation: enhances
       """
-    And the org pack "enhancer" with the file "directives/A.directive.yaml":
+    And the pack "enhancer" with the file "directives/A.directive.yaml":
       """
       schema_version: '1.0'
       id: A
@@ -633,7 +647,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       intent: A
       enforcement: required
       """
-    And the org pack "enhancer" with the file "directives/B.directive.yaml":
+    And the pack "enhancer" with the file "directives/B.directive.yaml":
       """
       schema_version: '1.0'
       id: B
@@ -657,15 +671,16 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
   # C37 on an impact-checked write (G8): putPackRelationship judges the closure as it will be after the write. The
   # edge it adds is the same in both; the fixtures differ only in the step the enhancement names.
   Scenario: The twin: the same relationship write into a pack whose step enhancement names the held step is registered
-    Given the org pack "base" with the file "pack.yaml":
+    Given the pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
       name: base
       pack_level: org
       """
-    And the org pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -677,13 +692,13 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the org pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the org pack "base" with the file "mission_type.graph.yaml":
+    And the pack "base" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -696,8 +711,9 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
         target: action:software-dev/plan
         relation: requires
       """
-    And the org pack "enhancer" with the file "pack.yaml":
+    And the pack "enhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -707,7 +723,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       - pack_id: 01M6ZRYK0000000000000000BS
         range: '>=1.0'
       """
-    And the org pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
+    And the pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: spdd-plan
@@ -715,11 +731,11 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
         - slot: spdd:reasons-block
           path: spdd-plan.prompt-fragment.md
       """
-    And the org pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
+    And the pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
       """
       Fill or update the REASONS canvas while composing the plan.
       """
-    And the org pack "enhancer" with the file "enhancements.graph.yaml":
+    And the pack "enhancer" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -729,7 +745,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
         target: base::action:software-dev/plan
         relation: enhances
       """
-    And the org pack "enhancer" with the file "directives/A.directive.yaml":
+    And the pack "enhancer" with the file "directives/A.directive.yaml":
       """
       schema_version: '1.0'
       id: A
@@ -737,7 +753,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       intent: A
       enforcement: required
       """
-    And the org pack "enhancer" with the file "directives/B.directive.yaml":
+    And the pack "enhancer" with the file "directives/B.directive.yaml":
       """
       schema_version: '1.0'
       id: B
@@ -759,8 +775,9 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
   # selects nothing and its reads still refuse, and so does a selection write, which resolves what is in force
   # before it stores. The twin differs only in the mission type's level.
   Scenario: An enhancement of a step whose mission type is locked refuses the activation reads override_not_permitted, whatever is selected
-    Given the built-in pack "base" with the file "pack.yaml":
+    Given the pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -768,13 +785,13 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       pack_level: built-in
       mutability_policy: policy.yaml
       """
-    And the built-in pack "base" with the file "policy.yaml":
+    And the pack "base" with the file "policy.yaml":
       """
       schema_version: 1
       artifacts:
         mission_type:software-dev: locked
       """
-    And the built-in pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -786,13 +803,13 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the built-in pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the built-in pack "base" with the file "mission_type.graph.yaml":
+    And the pack "base" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -805,8 +822,9 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
         target: action:software-dev/plan
         relation: requires
       """
-    And the org pack "enhancer" with the file "pack.yaml":
+    And the pack "enhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -816,7 +834,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       - pack_id: 01M6ZRYK0000000000000000BS
         range: '>=1.0'
       """
-    And the org pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
+    And the pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: spdd-plan
@@ -824,11 +842,11 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
         - slot: spdd:reasons-block
           path: spdd-plan.prompt-fragment.md
       """
-    And the org pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
+    And the pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
       """
       Fill or update the REASONS canvas while composing the plan.
       """
-    And the org pack "enhancer" with the file "enhancements.graph.yaml":
+    And the pack "enhancer" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -864,8 +882,9 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
   # selects nothing and its reads still refuse, and so does a selection write, which resolves what is in force
   # before it stores. The twin differs only in the mission type's level.
   Scenario: The twin: an enhancement of a step whose mission type is extendable is read
-    Given the built-in pack "base" with the file "pack.yaml":
+    Given the pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -873,13 +892,13 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       pack_level: built-in
       mutability_policy: policy.yaml
       """
-    And the built-in pack "base" with the file "policy.yaml":
+    And the pack "base" with the file "policy.yaml":
       """
       schema_version: 1
       artifacts:
         mission_type:software-dev: extendable
       """
-    And the built-in pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -891,13 +910,13 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the built-in pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the built-in pack "base" with the file "mission_type.graph.yaml":
+    And the pack "base" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -910,8 +929,9 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
         target: action:software-dev/plan
         relation: requires
       """
-    And the org pack "enhancer" with the file "pack.yaml":
+    And the pack "enhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -921,7 +941,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       - pack_id: 01M6ZRYK0000000000000000BS
         range: '>=1.0'
       """
-    And the org pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
+    And the pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: spdd-plan
@@ -929,11 +949,11 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
         - slot: spdd:reasons-block
           path: spdd-plan.prompt-fragment.md
       """
-    And the org pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
+    And the pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
       """
       Fill or update the REASONS canvas while composing the plan.
       """
-    And the org pack "enhancer" with the file "enhancements.graph.yaml":
+    And the pack "enhancer" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -961,8 +981,9 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
   # locks the mission type. The twin differs only in the mission type's level.
   Scenario: A registration that enhances a step whose mission type is locked is refused override_not_permitted
     Given registration is switched on
-    And the built-in pack "base" with the file "pack.yaml":
+    And the pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -970,13 +991,13 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       pack_level: built-in
       mutability_policy: policy.yaml
       """
-    And the built-in pack "base" with the file "policy.yaml":
+    And the pack "base" with the file "policy.yaml":
       """
       schema_version: 1
       artifacts:
         mission_type:software-dev: locked
       """
-    And the built-in pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -988,13 +1009,13 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the built-in pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the built-in pack "base" with the file "mission_type.graph.yaml":
+    And the pack "base" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1009,6 +1030,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       """
     And the archive "enhancer" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -1055,8 +1077,9 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
   # locks the mission type. The twin differs only in the mission type's level.
   Scenario: The twin: a registration that enhances a step whose mission type is extendable is accepted
     Given registration is switched on
-    And the built-in pack "base" with the file "pack.yaml":
+    And the pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -1064,13 +1087,13 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       pack_level: built-in
       mutability_policy: policy.yaml
       """
-    And the built-in pack "base" with the file "policy.yaml":
+    And the pack "base" with the file "policy.yaml":
       """
       schema_version: 1
       artifacts:
         mission_type:software-dev: extendable
       """
-    And the built-in pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -1082,13 +1105,13 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the built-in pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the built-in pack "base" with the file "mission_type.graph.yaml":
+    And the pack "base" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1103,6 +1126,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       """
     And the archive "enhancer" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -1141,8 +1165,9 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
   # The inherited lock on an impact-checked write (G8): the edge the write adds is the same in both; the fixtures
   # differ only in the mission type's level.
   Scenario: A relationship write into a pack that enhances a step whose mission type is locked is refused 422 override_not_permitted
-    Given the built-in pack "base" with the file "pack.yaml":
+    Given the pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -1150,13 +1175,13 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       pack_level: built-in
       mutability_policy: policy.yaml
       """
-    And the built-in pack "base" with the file "policy.yaml":
+    And the pack "base" with the file "policy.yaml":
       """
       schema_version: 1
       artifacts:
         mission_type:software-dev: locked
       """
-    And the built-in pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -1168,13 +1193,13 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the built-in pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the built-in pack "base" with the file "mission_type.graph.yaml":
+    And the pack "base" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1187,8 +1212,9 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
         target: action:software-dev/plan
         relation: requires
       """
-    And the org pack "enhancer" with the file "pack.yaml":
+    And the pack "enhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -1198,7 +1224,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       - pack_id: 01M6ZRYK0000000000000000BS
         range: '>=1.0'
       """
-    And the org pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
+    And the pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: spdd-plan
@@ -1206,11 +1232,11 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
         - slot: spdd:reasons-block
           path: spdd-plan.prompt-fragment.md
       """
-    And the org pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
+    And the pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
       """
       Fill or update the REASONS canvas while composing the plan.
       """
-    And the org pack "enhancer" with the file "enhancements.graph.yaml":
+    And the pack "enhancer" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1220,7 +1246,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
         target: base::action:software-dev/plan
         relation: enhances
       """
-    And the org pack "enhancer" with the file "directives/A.directive.yaml":
+    And the pack "enhancer" with the file "directives/A.directive.yaml":
       """
       schema_version: '1.0'
       id: A
@@ -1228,7 +1254,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       intent: A
       enforcement: required
       """
-    And the org pack "enhancer" with the file "directives/B.directive.yaml":
+    And the pack "enhancer" with the file "directives/B.directive.yaml":
       """
       schema_version: '1.0'
       id: B
@@ -1252,8 +1278,9 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
   # The inherited lock on an impact-checked write (G8): the edge the write adds is the same in both; the fixtures
   # differ only in the mission type's level.
   Scenario: The twin: the same relationship write into a pack that enhances a step whose mission type is extendable is registered
-    Given the built-in pack "base" with the file "pack.yaml":
+    Given the pack "base" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000BS
       pack_version: 1.0.0
       parent_pack: null
@@ -1261,13 +1288,13 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       pack_level: built-in
       mutability_policy: policy.yaml
       """
-    And the built-in pack "base" with the file "policy.yaml":
+    And the pack "base" with the file "policy.yaml":
       """
       schema_version: 1
       artifacts:
         mission_type:software-dev: extendable
       """
-    And the built-in pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
+    And the pack "base" with the file "missions/software-dev/software-dev.mission-type.yaml":
       """
       schema_version: "1.0"
       id: software-dev
@@ -1279,13 +1306,13 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
           role: planner
           prompt_path: steps/plan.prompt.md
       """
-    And the built-in pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
+    And the pack "base" with the file "missions/software-dev/steps/plan.prompt.md":
       """
       # Plan
 
       <!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->
       """
-    And the built-in pack "base" with the file "mission_type.graph.yaml":
+    And the pack "base" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1298,8 +1325,9 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
         target: action:software-dev/plan
         relation: requires
       """
-    And the org pack "enhancer" with the file "pack.yaml":
+    And the pack "enhancer" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M6ZRYK0000000000000000E1
       pack_version: 1.0.0
       parent_pack: null
@@ -1309,7 +1337,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       - pack_id: 01M6ZRYK0000000000000000BS
         range: '>=1.0'
       """
-    And the org pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
+    And the pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.step-enhancement.yaml":
       """
       schema_version: '1.0'
       id: spdd-plan
@@ -1317,11 +1345,11 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
         - slot: spdd:reasons-block
           path: spdd-plan.prompt-fragment.md
       """
-    And the org pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
+    And the pack "enhancer" with the file "missions/software-dev/enhancements/spdd-plan.prompt-fragment.md":
       """
       Fill or update the REASONS canvas while composing the plan.
       """
-    And the org pack "enhancer" with the file "enhancements.graph.yaml":
+    And the pack "enhancer" with the file "enhancements.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -1331,7 +1359,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
         target: base::action:software-dev/plan
         relation: enhances
       """
-    And the org pack "enhancer" with the file "directives/A.directive.yaml":
+    And the pack "enhancer" with the file "directives/A.directive.yaml":
       """
       schema_version: '1.0'
       id: A
@@ -1339,7 +1367,7 @@ Feature: A step enhancement composes only onto a held step whose mission type ta
       intent: A
       enforcement: required
       """
-    And the org pack "enhancer" with the file "directives/B.directive.yaml":
+    And the pack "enhancer" with the file "directives/B.directive.yaml":
       """
       schema_version: '1.0'
       id: B

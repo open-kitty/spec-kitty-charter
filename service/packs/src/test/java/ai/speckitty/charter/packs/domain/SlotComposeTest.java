@@ -2,9 +2,10 @@ package ai.speckitty.charter.packs.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
+import ai.speckitty.charter.kernel.domain.PackOverride;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
 import ai.speckitty.charter.kernel.domain.RelationType;
@@ -75,7 +76,12 @@ class SlotComposeTest {
         }
     }
 
-    private static PackUnderResolution pack(String name, PackLevel level, String... held) {
+    /**
+     * A pack holding artifacts. The project pack proj builds on base and replaces, with an explicit entry, its copy of
+     * each artifact it holds but a step, which its mission type's entry covers (ADR-0095).
+     */
+    private static PackUnderResolution pack(String name, String... held) {
+        boolean dependent = name.equals("proj");
         PackDescriptor descriptor = new PackDescriptor(
                 FixtureUlids.of(name),
                 "1.0.0",
@@ -84,9 +90,16 @@ class SlotComposeTest {
                 Optional.empty(),
                 Optional.empty(),
                 PackPaths.none(),
-                List.of());
+                dependent ? List.of(new PackDependency(FixtureUlids.of("base"), ">=1.0")) : List.of(),
+                dependent
+                        ? java.util.Arrays.stream(held)
+                                .filter(urn -> !urn.startsWith("action:"))
+                                .map(urn -> (PackOverride)
+                                        new PackOverride.Replacement(urn, FixtureUlids.of("base"), "1.0.0"))
+                                .toList()
+                        : List.of());
         return new PackUnderResolution(
-                new ConfiguredPack(new PackIdentifier(name), level), descriptor, List.of(), List.of(held));
+                new ConfiguredPack(new PackIdentifier(name)), descriptor, List.of(), List.of(held));
     }
 
     private static Relationship enhances(String from, String to) {
@@ -104,7 +117,7 @@ class SlotComposeTest {
 
     private static List<PromptFacts.DeclaredSlot> slots(String... ids) {
         return java.util.Arrays.stream(ids)
-                .map(id -> new PromptFacts.DeclaredSlot(new SlotId(id), false))
+                .map(id -> new PromptFacts.DeclaredSlot(new SlotId(id)))
                 .toList();
     }
 
@@ -122,7 +135,7 @@ class SlotComposeTest {
     /** The org pack base: mission type M with step s, whose prompt declares the slots, and the enhancement x. */
     private static Held base(List<PromptFacts.DeclaredSlot> declared, List<PromptFacts.Fill> xFills) {
         return new Held(
-                pack("base", PackLevel.ORG, "mission_type:M", "action:M/s", "step_enhancement:x"),
+                pack("base", "mission_type:M", "action:M/s", "step_enhancement:x"),
                 List.of(enhances("step_enhancement:x", "action:M/s")),
                 new PromptFacts(
                         Map.of(u("action:M/s"), declared), Map.of(u("step_enhancement:x"), xFills), declaring("s")));
@@ -131,7 +144,7 @@ class SlotComposeTest {
     /** The project pack proj, which replaces M and its step s with a prompt that declares the slots. */
     private static Held override(List<PromptFacts.DeclaredSlot> declared) {
         return new Held(
-                pack("proj", PackLevel.PROJECT, "mission_type:M", "action:M/s"),
+                pack("proj", "mission_type:M", "action:M/s"),
                 List.of(),
                 new PromptFacts(Map.of(u("action:M/s"), declared), Map.of(), declaring("s")));
     }
@@ -142,7 +155,7 @@ class SlotComposeTest {
      */
     private static Held winningVersionOnly(List<PromptFacts.DeclaredSlot> declared) {
         return new Held(
-                pack("proj", PackLevel.PROJECT, "mission_type:M"),
+                pack("proj", "mission_type:M"),
                 List.of(),
                 new PromptFacts(Map.of(u("action:M/s"), declared), Map.of(), declaring("s")));
     }
@@ -207,7 +220,7 @@ class SlotComposeTest {
     @Test
     void aStepWithNoPromptInForceDeclaresNoSlot() {
         Held base = new Held(
-                pack("base", PackLevel.ORG, "mission_type:M", "action:M/s", "step_enhancement:x"),
+                pack("base", "mission_type:M", "action:M/s", "step_enhancement:x"),
                 List.of(enhances("step_enhancement:x", "action:M/s")),
                 new PromptFacts(Map.of(), Map.of(u("step_enhancement:x"), fills(REASONS)), declaring("s")));
 
@@ -223,7 +236,7 @@ class SlotComposeTest {
     @Test
     void ofTwoEnhancementsOnlyTheOneWhoseSlotIsMissingRefuses() {
         Held base = new Held(
-                pack("base", PackLevel.ORG, "mission_type:M", "action:M/s", "step_enhancement:x", "step_enhancement:y"),
+                pack("base", "mission_type:M", "action:M/s", "step_enhancement:x", "step_enhancement:y"),
                 List.of(enhances("step_enhancement:x", "action:M/s"), enhances("step_enhancement:y", "action:M/s")),
                 new PromptFacts(
                         Map.of(u("action:M/s"), slots(REASONS)),
@@ -258,11 +271,11 @@ class SlotComposeTest {
 
     @Test
     void onlyTheWinningCopyOfASameIdEnhancementIsJudged() {
-        // base's copy of x fills a slot no prompt declares; proj's copy, which wins across levels, fills the declared
+        // base's copy of x fills a slot no prompt declares; proj's copy, which replaces it, fills the declared
         // one. The losing copy refuses nothing.
         Held base = base(slots(REASONS), fills(NOTES));
         Held winner = new Held(
-                pack("proj", PackLevel.PROJECT, "step_enhancement:x"),
+                pack("proj", "step_enhancement:x"),
                 List.of(enhances("step_enhancement:x", "base::action:M/s")),
                 new PromptFacts(Map.of(), Map.of(u("step_enhancement:x"), fills(REASONS))));
 
@@ -274,7 +287,7 @@ class SlotComposeTest {
     void theTwinTheWinningCopyThatNamesAnUndeclaredSlotRefuses() {
         Held base = base(slots(REASONS), fills(REASONS));
         Held winner = new Held(
-                pack("proj", PackLevel.PROJECT, "step_enhancement:x"),
+                pack("proj", "step_enhancement:x"),
                 List.of(enhances("step_enhancement:x", "base::action:M/s")),
                 new PromptFacts(Map.of(), Map.of(u("step_enhancement:x"), fills(NOTES))));
 
@@ -292,9 +305,7 @@ class SlotComposeTest {
         // proj replaces M but does not declare s: the step's place is base's version, which keeps it (R8, A7), so the
         // prompt in force is base's, which declares the slot.
         Held replacingType = new Held(
-                pack("proj", PackLevel.PROJECT, "mission_type:M"),
-                List.of(),
-                new PromptFacts(Map.of(), Map.of(), declaring("t")));
+                pack("proj", "mission_type:M"), List.of(), new PromptFacts(Map.of(), Map.of(), declaring("t")));
 
         Fixture fixture =
                 new Fixture().with(base(slots(REASONS), fills(REASONS))).with(replacingType);
@@ -306,7 +317,7 @@ class SlotComposeTest {
     @Test
     void eachEnhancementIsVisitedOnceAndEachMissingSlotIsNamedOnce() {
         Held base = new Held(
-                pack("base", PackLevel.ORG, "mission_type:M", "action:M/s", "step_enhancement:x"),
+                pack("base", "mission_type:M", "action:M/s", "step_enhancement:x"),
                 List.of(enhances("step_enhancement:x", "action:M/s")),
                 new PromptFacts(
                         Map.of(u("action:M/s"), slots()),
@@ -348,7 +359,7 @@ class SlotComposeTest {
     @Test
     void aStepNoVersionAtEitherPlaceDeclaresHasNoPromptInForceAndIsNotJudged() {
         Held base = new Held(
-                pack("base", PackLevel.ORG, "mission_type:M", "action:M/s", "step_enhancement:x"),
+                pack("base", "mission_type:M", "action:M/s", "step_enhancement:x"),
                 List.of(enhances("step_enhancement:x", "action:M/s")),
                 new PromptFacts(
                         Map.of(u("action:M/s"), slots()),

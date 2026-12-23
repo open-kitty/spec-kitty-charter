@@ -11,7 +11,7 @@ files:
   - ArtifactReferenceList.cross-pack.yaml
   - CharterRefusal.action-not-found.yaml
   - CharterRefusal.tactic-not-found.yaml
-  - Offering.three-levels.yaml
+  - Offering.three-packs.yaml
   - RelationshipRegistered.requires.yaml
   - RelationshipRegistered.tension.yaml
   - RelationshipRegistration.tension.yaml
@@ -52,6 +52,7 @@ files:
   - PackRegistration.stored.yaml
   - PackRegistrationStatus.accepted.yaml
   - PackRegistrationStatus.succeeded.yaml
+  - PackRegistrationStatus.awaiting-upgrade.yaml
   - PackRegistrationStatus.version-conflict.yaml
   - PackRegistrationStatus.version-not-newer.yaml
   - PackRegistrationStatus.dry-run.yaml
@@ -71,7 +72,7 @@ files:
   - Preset.team.yaml
   - PresetList.two-presets.yaml
   - Artifact.asset.yaml
-  - AssetList.built-in.yaml
+  - AssetList.baseline.yaml
   - Artifact.skill.yaml
   - Artifact.skill-wrapper.yaml
   - SkillList.org-base.yaml
@@ -93,9 +94,8 @@ files:
   - Contextive.two-contexts.yaml
   - TabooList.shared-word.yaml
   - ArtifactReferenceList.activation.yaml
-  - EffectiveStepPrompt.three-levels.yaml
+  - EffectiveStepPrompt.closure-order.yaml
   - EffectiveStepPrompt.empty-slot.yaml
-  - EffectiveStepPrompt.legacy-slot.yaml
   - CharterRefusal.mission-type-not-in-force.yaml
   - ModelRecommendation.balanced-tie.yaml
   - ModelRecommendation.request-tier.yaml

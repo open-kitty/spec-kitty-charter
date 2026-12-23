@@ -25,9 +25,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Every procedure, every toolguide and every toolguide guide of the example packs round-trips (#194): the
- * built-in, org and project example packs are each read through the gate's own round trip ({@link DomainRoundTrip}) and every
+ * baseline, org and project example packs are each read through the gate's own round trip ({@link DomainRoundTrip}) and every
  * procedure and toolguide file, and every guide modelled with its toolguide, is compared with its source by the gate's
- * own comparison (YAML by meaning, ADR-0036; a guide by its Markdown model). The #187 gate covers only the built-in
+ * own comparison (YAML by meaning, ADR-0036; a guide by its Markdown model). The #187 gate covers only the baseline
  * pack; this reads every example pack and holds the gate to every such file on disk.
  *
  * <p>Reads the charter-owned example packs ({@code ExamplePacks}, ADR-0070) and runs under {@code :packs:test}.
@@ -46,7 +46,7 @@ class ProcedureAndGuideCorpusTest {
     Path host;
 
     @ParameterizedTest(name = "{0}")
-    @ValueSource(strings = {"built-in", "org-base", "project"})
+    @ValueSource(strings = {"baseline", "org-base", "project"})
     @DisplayName("each pack's procedures, toolguides and guides round-trip, and the gate observes every one on disk")
     void everyProcedureToolguideAndGuideRoundTrips(String pack) throws IOException {
         Map<String, Optional<String>> observed = observe(pack);

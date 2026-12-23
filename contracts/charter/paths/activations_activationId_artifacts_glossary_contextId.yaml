@@ -9,7 +9,7 @@ get:
   summary: Read a glossary context under an activation, with its state and the context as its winning pack declares it.
   description: >-
     One glossary context under an activation (#106, FR-011; ADR-0074 decision 12, research R5 and R7): the winner the
-    layer merge keeps across the levels of the activation's closure, with the pack and the level that hold it, its
+    layer merge keeps across the activation's closure, with the pack that holds it, its
     state, reason, policy and required as listEffectiveArtifacts gives them for the same context, and, in glossary, the
     context as that pack declares it, with every term. A context overrides whole: a term the winning copy does not hold
     is not in force, whatever a copy it replaced holds. A context is answered whatever its state: one the activation
@@ -23,7 +23,7 @@ get:
     The order of the refusals: an unknown activation is a 404 activation_not_found; then a context that no pack of the
     activation's closure holds is a 404 artifact_not_found whose detail names the context, judged before any
     If-None-Match, so a name no pack holds is a 404 whatever the header says. A pack of the closure that is no longer
-    configured, a closure that cannot compose or merge (two packs of one level holding the context are
+    configured, a closure that cannot compose or merge (two packs neither of which builds on the other holding the context are
     pack_sibling_conflict), and a winner whose pack cannot read it are 500, with their code (override_not_permitted for
     a layer override that the mutability level forbids, #639); stale_input and internal_error may be retried. The answer
     is never partial: the state and the context are one verified read against the source fingerprint, which the answer

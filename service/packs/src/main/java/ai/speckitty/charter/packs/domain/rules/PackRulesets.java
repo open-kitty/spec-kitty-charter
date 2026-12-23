@@ -106,7 +106,8 @@ public final class PackRulesets {
 
     /**
      * {@code CLOSURE}, the set check pack-doctor runs (#478), so pack-doctor names one composition and defines no rule
-     * of its own: every composition fault of a set of packs with levels ({@link CompositionRules#faults}), then the
+     * of its own: every composition fault of a set of packs, read with each pack's declared mutability policy as the
+     * offering reads it ({@link CompositionRules#faults(List, Function)}), then the
      * preset contests ({@link CompositionRules#presetFaults}), judged in merge order so the answer does not depend on
      * the order the packs are given in, then the preset items ({@link PresetItemRules}, #629, #632 item 1), judged over
      * each pack's own closure (R-k), then the case-only answer ({@link CaseOnlyRules}, rulings R-y, R-z), judged over
@@ -144,7 +145,8 @@ public final class PackRulesets {
             List<PackUnderResolution> packs, Function<PackUnderResolution, PackCompositionFacts> factsOf) {
         Objects.requireNonNull(factsOf, "factsOf");
         return Stream.of(
-                        CompositionRules.faults(packs),
+                        CompositionRules.faults(
+                                packs, pack -> factsOf.apply(pack).policy()),
                         CompositionRules.presetFaults(
                                 packs,
                                 pack -> factsOf.apply(pack).presets().stream()

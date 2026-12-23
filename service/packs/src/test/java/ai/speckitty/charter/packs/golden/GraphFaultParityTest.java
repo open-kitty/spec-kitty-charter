@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RefusalViolation;
 import ai.speckitty.charter.packs.application.PackRegistrationService;
@@ -38,7 +37,7 @@ import org.junit.jupiter.api.io.TempDir;
 @DisplayName("a composing read lists a registration's violations for unreadable graph documents (#617)")
 class GraphFaultParityTest {
 
-    private static final String PACK = ExamplePacks.BUILT_IN;
+    private static final String PACK = ExamplePacks.BASELINE;
 
     @Test
     @DisplayName("a shard that is not YAML, a shard with malformed qualifiers, two that join an artifact"
@@ -51,8 +50,7 @@ class GraphFaultParityTest {
         CharterRefusal compose = catchThrowableOfType(
                 CharterRefusal.class,
                 () -> new DomainRepositoryService(
-                                () -> List.of(new PackLocation(PACK, PackLevel.BUILT_IN, composed)),
-                                new YamlSerializationStrategy())
+                                () -> List.of(new PackLocation(PACK, composed)), new YamlSerializationStrategy())
                         .compositionFacts(new PackIdentifier(PACK)));
         CharterRefusal registration = catchThrowableOfType(
                 CharterRefusal.class,
@@ -106,8 +104,7 @@ class GraphFaultParityTest {
         CharterRefusal compose = catchThrowableOfType(
                 CharterRefusal.class,
                 () -> new DomainRepositoryService(
-                                () -> List.of(new PackLocation(PACK, PackLevel.BUILT_IN, composed)),
-                                new YamlSerializationStrategy())
+                                () -> List.of(new PackLocation(PACK, composed)), new YamlSerializationStrategy())
                         .compositionFacts(new PackIdentifier(PACK)));
         CharterRefusal registration = catchThrowableOfType(
                 CharterRefusal.class,

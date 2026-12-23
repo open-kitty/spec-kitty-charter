@@ -23,6 +23,7 @@ Feature: An anti_pattern node needs its file in the same pack, and a rejects edg
     Given registration is switched on
     And the archive "v1" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -113,15 +114,16 @@ Feature: An anti_pattern node needs its file in the same pack, and a rejects edg
     Then the field at "/state" is "succeeded"
 
   Scenario: A rejects edge to another pack's anti-pattern outside the depends_on closure refuses the compose
-    Given the org pack "beta" with the file "pack.yaml":
+    Given the pack "beta" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
       name: beta-pack
       pack_level: org
       """
-    And the org pack "beta" with the file "anti_patterns/x.anti-pattern.yaml":
+    And the pack "beta" with the file "anti_patterns/x.anti-pattern.yaml":
       """
       schema_version: '1.0'
       id: x
@@ -130,15 +132,16 @@ Feature: An anti_pattern node needs its file in the same pack, and a rejects edg
       severity: smell
       bad_example: the bad example
       """
-    And the org pack "alpha" with the file "pack.yaml":
+    And the pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
       name: alpha-pack
       pack_level: org
       """
-    And the org pack "alpha" with the file "directives/A.directive.yaml":
+    And the pack "alpha" with the file "directives/A.directive.yaml":
       """
       schema_version: '1.0'
       id: A
@@ -146,7 +149,7 @@ Feature: An anti_pattern node needs its file in the same pack, and a rejects edg
       intent: The directive that rejects
       enforcement: required
       """
-    And the org pack "alpha" with the file "directive.graph.yaml":
+    And the pack "alpha" with the file "directive.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -167,15 +170,16 @@ Feature: An anti_pattern node needs its file in the same pack, and a rejects edg
     And the field "detail" of the response body is "pack `alpha-pack` (01M4P01D5TWB5FKZGNNQG3943T) writes the reference `beta-pack::anti_pattern:x`, but pack `beta-pack` (01M4P01D5TWB5FKZGNNQG3943S) is outside its depends_on closure"
 
   Scenario: A rejects edge to another pack's anti-pattern inside the depends_on closure resolves
-    Given the org pack "beta" with the file "pack.yaml":
+    Given the pack "beta" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
       name: beta-pack
       pack_level: org
       """
-    And the org pack "beta" with the file "anti_patterns/x.anti-pattern.yaml":
+    And the pack "beta" with the file "anti_patterns/x.anti-pattern.yaml":
       """
       schema_version: '1.0'
       id: x
@@ -184,8 +188,9 @@ Feature: An anti_pattern node needs its file in the same pack, and a rejects edg
       severity: smell
       bad_example: the bad example
       """
-    And the org pack "alpha" with the file "pack.yaml":
+    And the pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
@@ -195,7 +200,7 @@ Feature: An anti_pattern node needs its file in the same pack, and a rejects edg
       - pack_id: 01M4P01D5TWB5FKZGNNQG3943S
         range: '>=1.0'
       """
-    And the org pack "alpha" with the file "directives/A.directive.yaml":
+    And the pack "alpha" with the file "directives/A.directive.yaml":
       """
       schema_version: '1.0'
       id: A
@@ -203,7 +208,7 @@ Feature: An anti_pattern node needs its file in the same pack, and a rejects edg
       intent: The directive that rejects
       enforcement: required
       """
-    And the org pack "alpha" with the file "directive.graph.yaml":
+    And the pack "alpha" with the file "directive.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -219,16 +224,18 @@ Feature: An anti_pattern node needs its file in the same pack, and a rejects edg
     And the field at "/packs/1/packId" is "alpha"
 
   Scenario: A rejects edge to an anti-pattern another pack of the depends_on closure does not hold refuses the compose
-    Given the org pack "beta" with the file "pack.yaml":
+    Given the pack "beta" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
       name: beta-pack
       pack_level: org
       """
-    And the org pack "alpha" with the file "pack.yaml":
+    And the pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
@@ -238,7 +245,7 @@ Feature: An anti_pattern node needs its file in the same pack, and a rejects edg
       - pack_id: 01M4P01D5TWB5FKZGNNQG3943S
         range: '>=1.0'
       """
-    And the org pack "alpha" with the file "directives/A.directive.yaml":
+    And the pack "alpha" with the file "directives/A.directive.yaml":
       """
       schema_version: '1.0'
       id: A
@@ -246,7 +253,7 @@ Feature: An anti_pattern node needs its file in the same pack, and a rejects edg
       intent: The directive that rejects
       enforcement: required
       """
-    And the org pack "alpha" with the file "directive.graph.yaml":
+    And the pack "alpha" with the file "directive.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC

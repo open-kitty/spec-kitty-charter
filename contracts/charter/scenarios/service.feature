@@ -7,7 +7,7 @@ Feature: What the service says about itself
   worktree id scenario-worktree.
 
   Background:
-    Given the built-in pack "built-in" with the file "mission_type.graph.yaml":
+    Given the pack "built-in" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -82,7 +82,7 @@ Feature: What the service says about itself
     And I remember the field "sourceFingerprint" of the response body
     And I GET "/info"
     Then the field "sourceFingerprint" of the response body is the remembered one
-    Given the built-in pack "built-in" with the file "tactic.graph.yaml":
+    Given the pack "built-in" with the file "tactic.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -95,7 +95,7 @@ Feature: What the service says about itself
   Scenario: The source fingerprint follows a tactic file
     A tactic file is loaded by the tactic reads, so editing it changes the fingerprint; editing a
     file the service does not load does not.
-    Given the org pack "qa" with the file "rehearse.tactic.yaml":
+    Given the pack "qa" with the file "rehearse.tactic.yaml":
       """
       id: rehearse
       schema_version: '1.0'
@@ -105,13 +105,13 @@ Feature: What the service says about itself
       """
     When I GET "/info"
     And I remember the field "sourceFingerprint" of the response body
-    Given the org pack "qa" with the file "notes.yaml":
+    Given the pack "qa" with the file "notes.yaml":
       """
       a: 1
       """
     When I GET "/info"
     Then the field "sourceFingerprint" of the response body is the remembered one
-    Given the org pack "qa" with the file "rehearse.tactic.yaml":
+    Given the pack "qa" with the file "rehearse.tactic.yaml":
       """
       id: rehearse
       schema_version: '1.0'
@@ -192,7 +192,7 @@ Feature: What the service says about itself
     And I remember the field "sourceFingerprint" of the response body
     And I GET "/info"
     Then the field "sourceFingerprint" of the response body is the remembered one
-    Given the built-in pack "built-in" with the file "tactic.graph.yaml":
+    Given the pack "built-in" with the file "tactic.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC

@@ -18,7 +18,7 @@ import org.springframework.stereotype.Service;
  * The read of one stored pack as a summary (FR-039): its identity, version, revision and registration state
  * (ADR-0093), verified against the source fingerprint as every read is. The identifier is judged as every pack path
  * judges it: a configured name, or the {@code pack_id} a pack declares. Every configured pack is read alike, whatever
- * level it declares (ADR-0094).
+ * {@code pack_level} label it declares (ADR-0094, ADR-0095).
  */
 @Service
 public final class PackSummaryQuery {
@@ -140,7 +140,7 @@ public final class PackSummaryQuery {
     }
 
     /**
-     * The stored pack an identifier names, judged as every pack path judges it, whatever level it declares. Call it
+     * The stored pack an identifier names, judged as every pack path judges it, whatever label it declares. Call it
      * inside a verified read.
      *
      * @param identifier the registered id, the configured name

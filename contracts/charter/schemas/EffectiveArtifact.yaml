@@ -3,10 +3,10 @@ description: >-
   One artifact of the merged closure under an activation (ADR-0020 D7): the version the layer merge keeps, with its
   state and the reason for it. Every artifact of the closure is listed, so "in force" is state active (operator
   ruling Q1). satisfiedBy is present only for a required artifact that is out of force: it lists every active artifact
-  that overrides it and so satisfies the requirement, never an enhancer (research R11), by level then URN (#439). suggestion is present only for an artifact whose reason is not_selected and whose suggesting artifact is in force, reached only through a suggests edge,
+  that overrides it and so satisfies the requirement, never an enhancer (research R11), by URN (DC-11). suggestion is present only for an artifact whose reason is not_selected and whose suggesting artifact is in force, reached only through a suggests edge,
   with that edge's when and reason, and absent for one reached through requires or another hard relation (#408 ruling 3).
   conditionallyOverriddenBy is present exactly for the reason conditionally_overridden (L22): it names every active
-  overrider with applicability conditions of the artifact, by level then URN (#439). considerations and
+  overrider with applicability conditions of the artifact, in dependency order of their packs, then by URN (DC-14). considerations and
   explicitAllowances are served on include=considerations, and body on include=body (J5): the Artifact envelope the
   item's artifact link answers, the same JSON, for a tactic, directive, styleguide, paradigm, toolguide or procedure
   item, absent for every other kind and on every read that does not ask for it.
@@ -24,7 +24,6 @@ required:
 - kind
 - artifactId
 - packId
-- level
 - state
 - required
 - policy
@@ -56,14 +55,6 @@ properties:
       rule: The pack of the winning version of the artifact after the layer merge (ADR-0059 D3).
       inputs:
       - schemas/ActivationConfig.yaml
-  level:
-    allOf:
-    - $ref: PackLevel.yaml
-    description: The level of the pack that holds the version in force (built-in, org or project).
-    x-derived:
-      rule: The level of the winning pack after the layer merge.
-      inputs:
-      - schemas/ActivationConfig.yaml
   state:
     allOf:
     - $ref: EffectiveArtifactState.yaml
@@ -91,13 +82,12 @@ properties:
       $ref: ArtifactReference.yaml
     description: >-
       Present only for a required artifact that is out of force: every active artifact that overrides it, directly or
-      through a chain, and so satisfies the requirement, never an enhancer. Sorted by the level of the pack that holds
-      the version in force of each (built-in, then org, then project), then by full URN in Unicode code point order
-      (operator ruling of 2026-11-12 on #439); absent, never empty, when none does.
+      through a chain, and so satisfies the requirement, never an enhancer. Sorted by full URN in Unicode code point
+      order, a listing no mark reads (DC-11); absent, never empty, when none does.
     x-derived:
       rule: >-
         The artifacts of the effective set whose overrides edges reach the artifact, directly or through a chain (rules
-        E5, E9), sorted by the level of their winning pack, then by URN.
+        E5, E9), sorted by URN.
       inputs:
       - schemas/ActivationConfig.yaml
   conditionallyOverriddenBy:
@@ -108,13 +98,14 @@ properties:
     description: >-
       Present exactly when the reason is conditionally_overridden (L22): every active artifact that writes
       applicability conditions and overrides this one directly, so the reason names its overriders (D3: nothing is
-      dropped silently). Sorted by the level of the pack that holds the version in force of each (built-in, then org,
-      then project), then by full URN in Unicode code point order (#439); absent otherwise. Whether one replaces this
+      dropped silently). In the ruled order: an overrider whose winning pack another's builds on comes first, then the
+      full URN in Unicode code point order (DC-14, amending #439). The applicability mark takes the first that applies
+      or is undetermined, so this order decides which overrider it names. Absent otherwise. Whether one replaces this
       artifact in the read's environment is the applicability mark's (replacedBy, replacementUndetermined).
     x-derived:
       rule: >-
         The active artifacts with applicability conditions whose own overrides edge names the artifact (rules E4, E9 as
-        amended for L22), sorted by the level of their winning pack, then by URN.
+        amended for L22), in dependency order of their winning packs, then by URN (DC-14).
       inputs:
       - schemas/ActivationConfig.yaml
   suggestion:

@@ -8,7 +8,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackOverride;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
@@ -40,31 +39,29 @@ import org.junit.jupiter.params.provider.CsvSource;
  */
 class PackCompositionResolverTest {
 
-    private static PackUnderResolution pack(String id, String name, String version, PackLevel level) {
-        return pack(id, name, version, level, List.of());
+    private static PackUnderResolution pack(String id, String name, String version) {
+        return pack(id, name, version, List.of());
     }
 
-    private static PackUnderResolution pack(
-            String id, String name, String version, PackLevel level, List<PackDependency> dependencies) {
+    private static PackUnderResolution pack(String id, String name, String version, List<PackDependency> dependencies) {
         return new PackUnderResolution(
-                new ConfiguredPack(registeredIdOf(id), level),
+                new ConfiguredPack(registeredIdOf(id)),
                 new PackDescriptor(
                         id,
                         version,
                         Optional.empty(),
                         name,
-                        Optional.of(level),
+                        Optional.empty(),
                         Optional.empty(),
                         PackPaths.none(),
                         dependencies));
     }
 
     /** A pack whose graphs say it changes one artifact (an {@code overrides} relation on it; A14). */
-    private static PackUnderResolution refining(
-            String id, String name, String version, PackLevel level, String artifact) {
+    private static PackUnderResolution refining(String id, String name, String version, String artifact) {
         return new PackUnderResolution(
-                new ConfiguredPack(registeredIdOf(id), level),
-                new PackDescriptor(id, version, Optional.empty(), name, Optional.of(level), Optional.empty()),
+                new ConfiguredPack(registeredIdOf(id)),
+                new PackDescriptor(id, version, Optional.empty(), name, Optional.empty(), Optional.empty()),
                 List.of(artifact));
     }
 
@@ -73,28 +70,28 @@ class PackCompositionResolverTest {
      * both contestants, {@code 01KZEFT0000000000000000000} and {@code 01RHZGHT000000000000000000}, as a distribution depends on its members (#358).
      */
     private static PackUnderResolution settling(
-            String id, String name, String version, PackLevel level, String artifact, String member) {
+            String id, String name, String version, String artifact, String member) {
         return new PackUnderResolution(
-                new ConfiguredPack(registeredIdOf(id), level),
+                new ConfiguredPack(registeredIdOf(id)),
                 new PackDescriptor(
                         id,
                         version,
                         Optional.empty(),
                         name,
-                        Optional.of(level),
+                        Optional.empty(),
                         Optional.empty(),
                         PackPaths.none(),
                         List.of(
                                 new PackDependency("01KZEFT0000000000000000000", ">=1.0"),
                                 new PackDependency("01RHZGHT000000000000000000", ">=1.0")),
-                        List.of(new PackOverride(artifact, member))));
+                        List.of(new PackOverride.Settlement(artifact, member, "1.0.0"))));
     }
 
     /** A pack that extends another by {@code parent_pack}, with no dependencies. */
-    private static PackUnderResolution extending(String id, String name, PackLevel level, String parent) {
+    private static PackUnderResolution extending(String id, String name, String parent) {
         return new PackUnderResolution(
-                new ConfiguredPack(registeredIdOf(id), level),
-                new PackDescriptor(id, "1.0.0", Optional.of(parent), name, Optional.of(level), Optional.empty()));
+                new ConfiguredPack(registeredIdOf(id)),
+                new PackDescriptor(id, "1.0.0", Optional.of(parent), name, Optional.empty(), Optional.empty()));
     }
 
     private static List<String> ids(List<PackUnderResolution> resolved) {
@@ -105,18 +102,16 @@ class PackCompositionResolverTest {
     // order this.
     @Test
     void aDependencyComesBeforeThePackThatDeclaresItAcrossAChain() {
-        PackUnderResolution base = pack("01ZBASE0000000000000000000", "base", "1.0.0", PackLevel.ORG);
+        PackUnderResolution base = pack("01ZBASE0000000000000000000", "base", "1.0.0");
         PackUnderResolution middle = pack(
                 "01MHZD01000000000000000000",
                 "middle",
                 "1.0.0",
-                PackLevel.ORG,
                 List.of(new PackDependency("01ZBASE0000000000000000000", ">=1.0")));
         PackUnderResolution top = pack(
                 "01AATNZP000000000000000000",
                 "top",
                 "1.0.0",
-                PackLevel.ORG,
                 List.of(new PackDependency("01MHZD01000000000000000000", ">=1.0")));
 
         assertThat(ids(PackCompositionResolver.resolve(List.of(top, middle, base))))
@@ -127,9 +122,8 @@ class PackCompositionResolverTest {
     // The child's id sorts before its parent's: only the parent_pack edge can put the parent first (ADR-0048).
     @Test
     void aParentPackComesBeforeTheChildThatExtendsItWhateverTheirIdsSort() {
-        PackUnderResolution parent = pack("01ZPARENT00000000000000000", "parent", "1.0.0", PackLevel.ORG);
-        PackUnderResolution child =
-                extending("01ACHHZKZD0000000000000000", "child", PackLevel.ORG, "01ZPARENT00000000000000000");
+        PackUnderResolution parent = pack("01ZPARENT00000000000000000", "parent", "1.0.0");
+        PackUnderResolution child = extending("01ACHHZKZD0000000000000000", "child", "01ZPARENT00000000000000000");
 
         assertThat(ids(PackCompositionResolver.resolve(List.of(child, parent))))
                 .containsExactly("01ZPARENT00000000000000000", "01ACHHZKZD0000000000000000");
@@ -137,11 +131,9 @@ class PackCompositionResolverTest {
 
     @Test
     void aParentChainIsOrderedFromTheTopDownAcrossAChain() {
-        PackUnderResolution top = pack("01ZTNZP0000000000000000000", "top", "1.0.0", PackLevel.ORG);
-        PackUnderResolution middle =
-                extending("01MHZD00000000000000000000", "middle", PackLevel.ORG, "01ZTNZP0000000000000000000");
-        PackUnderResolution leaf =
-                extending("01AKZEAF000000000000000000", "leaf", PackLevel.ORG, "01MHZD00000000000000000000");
+        PackUnderResolution top = pack("01ZTNZP0000000000000000000", "top", "1.0.0");
+        PackUnderResolution middle = extending("01MHZD00000000000000000000", "middle", "01ZTNZP0000000000000000000");
+        PackUnderResolution leaf = extending("01AKZEAF000000000000000000", "leaf", "01MHZD00000000000000000000");
 
         assertThat(ids(PackCompositionResolver.resolve(List.of(leaf, middle, top))))
                 .containsExactly(
@@ -159,24 +151,21 @@ class PackCompositionResolverTest {
 
     @Test
     void theMergeOrderIsTheResolvedOrderThenTheUnplacedPacksInTheStableOrder() {
-        PackUnderResolution base = pack("01ZBASE0000000000000000000", "base", "1.0.0", PackLevel.ORG);
+        PackUnderResolution base = pack("01ZBASE0000000000000000000", "base", "1.0.0");
         PackUnderResolution top = pack(
                 "01AATNZP000000000000000000",
                 "top",
                 "1.0.0",
-                PackLevel.ORG,
                 List.of(new PackDependency("01ZBASE0000000000000000000", ">=1.0")));
         PackUnderResolution first = pack(
                 "01MFHZRST00000000000000000",
                 "first",
                 "1.0.0",
-                PackLevel.ORG,
                 List.of(new PackDependency("01NSECNZND0000000000000000", ">=1.0")));
         PackUnderResolution second = pack(
                 "01NSECNZND0000000000000000",
                 "second",
                 "1.0.0",
-                PackLevel.ORG,
                 List.of(new PackDependency("01MFHZRST00000000000000000", ">=1.0")));
 
         assertThat(ids(PackCompositionResolver.mergeOrder(List.of(top, base))))
@@ -192,11 +181,9 @@ class PackCompositionResolverTest {
 
     @Test
     void theRefusalIsTheFirstFaultTheResolverCollectsAndAComposeThatResolvesHasNone() {
-        PackUnderResolution loop =
-                extending("01KZNZNZP00000000000000000", "loop", PackLevel.ORG, "01KZNZNZP00000000000000000");
-        PackUnderResolution orphan =
-                extending("01NZRPH0000000000000000000", "orphan", PackLevel.ORG, "01MHZSSHZNG000000000000000");
-        PackUnderResolution base = pack("01BASE00000000000000000000", "base", "1.0.0", PackLevel.ORG);
+        PackUnderResolution loop = extending("01KZNZNZP00000000000000000", "loop", "01KZNZNZP00000000000000000");
+        PackUnderResolution orphan = extending("01NZRPH0000000000000000000", "orphan", "01MHZSSHZNG000000000000000");
+        PackUnderResolution base = pack("01BASE00000000000000000000", "base", "1.0.0");
 
         List<PackCompositionResolver.Refusal> faults = PackCompositionResolver.faults(List.of(orphan, loop));
 
@@ -219,18 +206,16 @@ class PackCompositionResolverTest {
 
     @Test
     void aSharedDependencyAppearsOnce() {
-        PackUnderResolution base = pack("01ZBASE0000000000000000000", "base", "1.0.0", PackLevel.ORG);
+        PackUnderResolution base = pack("01ZBASE0000000000000000000", "base", "1.0.0");
         PackUnderResolution left = pack(
                 "01AKZEFT000000000000000000",
                 "left",
                 "1.0.0",
-                PackLevel.ORG,
                 List.of(new PackDependency("01ZBASE0000000000000000000", ">=1.0")));
         PackUnderResolution right = pack(
                 "01BRHZGHT00000000000000000",
                 "right",
                 "1.0.0",
-                PackLevel.ORG,
                 List.of(new PackDependency("01ZBASE0000000000000000000", "<2.0")));
 
         assertThat(ids(PackCompositionResolver.resolve(List.of(left, base, right))))
@@ -244,12 +229,11 @@ class PackCompositionResolverTest {
             delimiter = '|',
             value = {"1.0.0|banana", "1.0.0|~=1", "1.0.0-alpha.beta|>=1.0"})
     void aDescriptorThatIsNotWellFormedIsAPreconditionFailureNotARefusal(String baseVersion, String range) {
-        PackUnderResolution base = pack("01BASE00000000000000000000", "base", baseVersion, PackLevel.BUILT_IN);
+        PackUnderResolution base = pack("01BASE00000000000000000000", "base", baseVersion);
         PackUnderResolution dependent = pack(
                 "01DEP000000000000000000000",
                 "dependent",
                 "1.0.0",
-                PackLevel.ORG,
                 List.of(new PackDependency("01BASE00000000000000000000", range)));
 
         assertThatThrownBy(() -> PackCompositionResolver.resolve(List.of(dependent, base)))
@@ -260,10 +244,10 @@ class PackCompositionResolverTest {
 
     // ---- the sibling refinement contest (FR-012) -----------------------------------------------------
 
-    private static PackUnderResolution defining(String id, String name, PackLevel level, String... artifacts) {
+    private static PackUnderResolution defining(String id, String name, String... artifacts) {
         return new PackUnderResolution(
-                new ConfiguredPack(registeredIdOf(id), level),
-                new PackDescriptor(id, "1.0.0", Optional.empty(), name, Optional.of(level), Optional.empty()),
+                new ConfiguredPack(registeredIdOf(id)),
+                new PackDescriptor(id, "1.0.0", Optional.empty(), name, Optional.empty(), Optional.empty()),
                 List.of(),
                 List.of(artifacts));
     }
@@ -273,16 +257,11 @@ class PackCompositionResolverTest {
         // A step is part of its mission type: the distribution pack's edge that settles m leaves no contest over m's
         // steps.
         PackUnderResolution left =
-                defining("01KZEFT0000000000000000000", "left", PackLevel.ORG, "mission_type:m", "action:m/implement");
+                defining("01KZEFT0000000000000000000", "left", "mission_type:m", "action:m/implement");
         PackUnderResolution right =
-                defining("01RHZGHT000000000000000000", "right", PackLevel.ORG, "mission_type:m", "action:m/implement");
+                defining("01RHZGHT000000000000000000", "right", "mission_type:m", "action:m/implement");
         PackUnderResolution distribution = settling(
-                "01DSTR00000000000000000000",
-                "distribution",
-                "1.0.0",
-                PackLevel.ORG,
-                "mission_type:m",
-                "01RHZGHT000000000000000000");
+                "01DSTR00000000000000000000", "distribution", "1.0.0", "mission_type:m", "01RHZGHT000000000000000000");
 
         assertThat(ids(PackCompositionResolver.resolve(List.of(distribution, right, left))))
                 .containsExactly(
@@ -291,36 +270,21 @@ class PackCompositionResolverTest {
 
     @Test
     void siblingsDeclaringOneStepNodeWithoutItsMissionTypeCompose() {
-        PackUnderResolution left = defining("01KZEFT0000000000000000000", "left", PackLevel.ORG, "action:m/implement");
-        PackUnderResolution right =
-                defining("01RHZGHT000000000000000000", "right", PackLevel.ORG, "action:m/implement");
+        PackUnderResolution left = defining("01KZEFT0000000000000000000", "left", "action:m/implement");
+        PackUnderResolution right = defining("01RHZGHT000000000000000000", "right", "action:m/implement");
 
         assertThat(ids(PackCompositionResolver.resolve(List.of(right, left))))
                 .containsExactly("01KZEFT0000000000000000000", "01RHZGHT000000000000000000");
     }
 
     @Test
-    void packsAtDifferentLevelsDefiningOneArtifactComposeAsALayerOverride() {
-        PackUnderResolution org =
-                defining("01NZRGP0000000000000000000", "org-pack", PackLevel.ORG, "directive:DIRECTIVE_009");
-        PackUnderResolution project =
-                defining("01PRNZJ0000000000000000000", "project-pack", PackLevel.PROJECT, "directive:DIRECTIVE_009");
-
-        assertThat(ids(PackCompositionResolver.resolve(List.of(project, org))))
-                .containsExactly("01NZRGP0000000000000000000", "01PRNZJ0000000000000000000");
-    }
-
-    @Test
     void aSettlingOverridesEdgeResolvesTheContestInOrder() {
-        PackUnderResolution left =
-                refining("01KZEFT0000000000000000000", "left", "1.0.0", PackLevel.ORG, "directive:DIRECTIVE_009");
-        PackUnderResolution right =
-                refining("01RHZGHT000000000000000000", "right", "1.0.0", PackLevel.ORG, "directive:DIRECTIVE_009");
+        PackUnderResolution left = refining("01KZEFT0000000000000000000", "left", "1.0.0", "directive:DIRECTIVE_009");
+        PackUnderResolution right = refining("01RHZGHT000000000000000000", "right", "1.0.0", "directive:DIRECTIVE_009");
         PackUnderResolution distribution = settling(
                 "01DSTR00000000000000000000",
                 "distribution",
                 "1.0.0",
-                PackLevel.ORG,
                 "directive:DIRECTIVE_009",
                 "01RHZGHT000000000000000000");
 
@@ -330,69 +294,53 @@ class PackCompositionResolverTest {
     }
 
     @Test
-    void aContestantDoesNotSettleItsOwnContest() {
-        // #358: only the distribution pack settles a contest; a contestant's own edge is refused, naming it.
+    void aContestantsOwnSettlementDoesNotCount() {
+        // ADR-0095 (DC-13): a contestant does not build on every contestant, so its settlement is ignored, and named
+        // when the contest stays unsettled.
         PackUnderResolution left = new PackUnderResolution(
-                new ConfiguredPack(new PackIdentifier("left"), PackLevel.ORG),
+                new ConfiguredPack(new PackIdentifier("left")),
                 new PackDescriptor(
                         "01KZEFT0000000000000000000",
                         "1.0.4",
                         Optional.empty(),
                         "left",
-                        Optional.of(PackLevel.ORG),
+                        Optional.of("org"),
                         Optional.empty(),
                         PackPaths.none(),
                         List.of(),
-                        List.of(new PackOverride("directive:DIRECTIVE_009", "01RHZGHT000000000000000000"))),
+                        List.of(new PackOverride.Settlement(
+                                "directive:DIRECTIVE_009", "01RHZGHT000000000000000000", "1.0.0"))),
                 List.of("directive:DIRECTIVE_009"));
-        PackUnderResolution right =
-                refining("01RHZGHT000000000000000000", "right", "1.0.0", PackLevel.ORG, "directive:DIRECTIVE_009");
+        PackUnderResolution right = refining("01RHZGHT000000000000000000", "right", "1.0.0", "directive:DIRECTIVE_009");
 
         assertThatThrownBy(() -> PackCompositionResolver.resolve(List.of(right, left)))
                 .isInstanceOfSatisfying(PackCompositionResolver.Refusal.class, refusal -> {
                     assertThat(refusal.failure()).isEqualTo(PackCompositionResolver.Failure.SIBLING_CONFLICT);
                     assertThat(refusal.detail())
-                            .contains(
-                                    "declared by pack `left` (01KZEFT0000000000000000000), which is not the distribution pack");
+                            .contains("both change the artifact `directive:DIRECTIVE_009`")
+                            .contains("by pack `left` (01KZEFT0000000000000000000) does not count, because it does not"
+                                    + " build on every contestant");
                 });
     }
 
     @Test
     void siblingsChangingDifferentArtifactsResolve() {
-        PackUnderResolution left =
-                refining("01KZEFT0000000000000000000", "left", "1.0.0", PackLevel.ORG, "directive:DIRECTIVE_009");
-        PackUnderResolution right =
-                refining("01RHZGHT000000000000000000", "right", "1.0.0", PackLevel.ORG, "tactic:alpha-tactic");
+        PackUnderResolution left = refining("01KZEFT0000000000000000000", "left", "1.0.0", "directive:DIRECTIVE_009");
+        PackUnderResolution right = refining("01RHZGHT000000000000000000", "right", "1.0.0", "tactic:alpha-tactic");
 
         assertThat(ids(PackCompositionResolver.resolve(List.of(right, left))))
                 .containsExactly("01KZEFT0000000000000000000", "01RHZGHT000000000000000000");
     }
 
     @Test
-    void packsAtDifferentLevelsChangingOneArtifactComposeAsALayerMerge() {
-        PackUnderResolution org =
-                refining("01NZRGP0000000000000000000", "org-pack", "1.0.0", PackLevel.ORG, "directive:DIRECTIVE_009");
-        PackUnderResolution project = refining(
-                "01PRNZJ0000000000000000000", "project-pack", "1.0.0", PackLevel.PROJECT, "directive:DIRECTIVE_009");
-
-        assertThat(ids(PackCompositionResolver.resolve(List.of(project, org))))
-                .containsExactly("01NZRGP0000000000000000000", "01PRNZJ0000000000000000000");
-    }
-
-    @Test
     void aQualifiedReferenceToAnArtifactThePackHoldsIsAcceptedWhateverItsKind() {
         // an anti_pattern is held by its file, and the qualified form must stand like a directive's
         PackUnderResolution writing = defining(
-                "01WRHZ00000000000000000000",
-                "writing",
-                PackLevel.BUILT_IN,
-                "directive:DIRECTIVE_009",
-                "anti_pattern:big-ball-of-mud");
+                "01WRHZ00000000000000000000", "writing", "directive:DIRECTIVE_009", "anti_pattern:big-ball-of-mud");
         PackUnderResolution reader = pack(
                 "01REA000000000000000000000",
                 "reader",
                 "1.0.0",
-                PackLevel.PROJECT,
                 List.of(new PackDependency("01WRHZ00000000000000000000", ">=1.0")));
 
         assertThatCode(() -> check(
@@ -405,12 +353,11 @@ class PackCompositionResolverTest {
 
     @Test
     void aQualifiedReferenceToAnArtifactThePackDoesNotHoldIsRefusedNamingTheReferrerThenTheTarget() {
-        PackUnderResolution writing = pack("01WRHZ00000000000000000000", "writing", "1.0.0", PackLevel.BUILT_IN);
+        PackUnderResolution writing = pack("01WRHZ00000000000000000000", "writing", "1.0.0");
         PackUnderResolution reader = pack(
                 "01REA000000000000000000000",
                 "reader",
                 "1.0.0",
-                PackLevel.PROJECT,
                 List.of(new PackDependency("01WRHZ00000000000000000000", ">=1.0")));
 
         assertThatThrownBy(() -> check(
@@ -436,13 +383,11 @@ class PackCompositionResolverTest {
 
     @Test
     void everyReferenceFaultOfAPackIsFoundInTheReferencesOrder() {
-        PackUnderResolution writing =
-                defining("01WRHZ00000000000000000000", "writing", PackLevel.BUILT_IN, "directive:DIRECTIVE_009");
+        PackUnderResolution writing = defining("01WRHZ00000000000000000000", "writing", "directive:DIRECTIVE_009");
         PackUnderResolution reader = pack(
                 "01REA000000000000000000000",
                 "reader",
                 "1.0.0",
-                PackLevel.PROJECT,
                 List.of(new PackDependency("01WRHZ00000000000000000000", ">=1.0")));
         List<PackUnderResolution> packs = List.of(writing, reader);
         PackIdentifier from = registeredIdOf("01REA000000000000000000000");
@@ -470,14 +415,12 @@ class PackCompositionResolverTest {
 
     @Test
     void aQualifiedReferenceToAPackOnlyAnotherPackDependsOnIsRefusedNamingThatPack() {
-        PackUnderResolution writing =
-                defining("01WRHZ00000000000000000000", "writing", PackLevel.BUILT_IN, "directive:DIRECTIVE_009");
-        PackUnderResolution reader = pack("01REA000000000000000000000", "reader", "1.0.0", PackLevel.PROJECT);
+        PackUnderResolution writing = defining("01WRHZ00000000000000000000", "writing", "directive:DIRECTIVE_009");
+        PackUnderResolution reader = pack("01REA000000000000000000000", "reader", "1.0.0");
         PackUnderResolution other = pack(
                 "01NZTH00000000000000000000",
                 "other",
                 "1.0.0",
-                PackLevel.PROJECT,
                 List.of(new PackDependency("01WRHZ00000000000000000000", ">=1.0")));
 
         assertThatThrownBy(() -> check(
@@ -505,10 +448,8 @@ class PackCompositionResolverTest {
     void aBareReferenceIsHeldByTheReferringPackWhichShadowsAnotherPacksArtifactOfTheSameId() {
         // FR-014: the reader holds directive:DIRECTIVE_009 and so does the writing pack; the reader's own shadows it.
         // A bare reference no pack holds (an unwired kind) resolves nowhere and refuses nothing.
-        PackUnderResolution writing =
-                defining("01WRHZ00000000000000000000", "writing", PackLevel.BUILT_IN, "directive:DIRECTIVE_009");
-        PackUnderResolution reader =
-                defining("01REA000000000000000000000", "reader", PackLevel.PROJECT, "directive:DIRECTIVE_009");
+        PackUnderResolution writing = defining("01WRHZ00000000000000000000", "writing", "directive:DIRECTIVE_009");
+        PackUnderResolution reader = defining("01REA000000000000000000000", "reader", "directive:DIRECTIVE_009");
         PackQualifiedReference own = PackQualifiedReference.parse("directive:DIRECTIVE_009");
 
         assertThat(PackCompositionResolver.holderOf(
@@ -525,8 +466,7 @@ class PackCompositionResolverTest {
     @Test
     void aReferenceQualifiedWithTheReferringPacksOwnNameIsHeldByIt() {
         // FR-013: the pack's own artifacts are reachable both bare and qualified (another artifact than the writer's).
-        PackUnderResolution reader =
-                defining("01REA000000000000000000000", "reader", PackLevel.PROJECT, "directive:OWN_1");
+        PackUnderResolution reader = defining("01REA000000000000000000000", "reader", "directive:OWN_1");
         PackQualifiedReference own = PackQualifiedReference.parse("reader::directive:OWN_1");
 
         assertThat(PackCompositionResolver.holderOf(
@@ -539,9 +479,8 @@ class PackCompositionResolverTest {
     @Test
     void aBareReferenceThatResolvesOnlyInAnotherPackIsRefusedNamingTheHoldingPack() {
         // an anti_pattern is held by its file, as any artifact is: the bare form still finds its holder
-        PackUnderResolution writing =
-                defining("01WRHZ00000000000000000000", "writing", PackLevel.BUILT_IN, "anti_pattern:big-ball-of-mud");
-        PackUnderResolution reader = pack("01REA000000000000000000000", "reader", "1.0.0", PackLevel.PROJECT);
+        PackUnderResolution writing = defining("01WRHZ00000000000000000000", "writing", "anti_pattern:big-ball-of-mud");
+        PackUnderResolution reader = pack("01REA000000000000000000000", "reader", "1.0.0");
 
         assertThatThrownBy(() ->
                         check(List.of(writing, reader), "01REA000000000000000000000", "anti_pattern:big-ball-of-mud"))
@@ -562,7 +501,7 @@ class PackCompositionResolverTest {
 
     @Test
     void aQualifiedReferenceToAPackOutsideTheComposeIsRefusedNamingTheMissingPack() {
-        PackUnderResolution reader = pack("01REA000000000000000000000", "reader", "1.0.0", PackLevel.PROJECT);
+        PackUnderResolution reader = pack("01REA000000000000000000000", "reader", "1.0.0");
 
         assertThatThrownBy(
                         () -> check(List.of(reader), "01REA000000000000000000000", "writing::directive:DIRECTIVE_009"))
@@ -581,14 +520,13 @@ class PackCompositionResolverTest {
     @Timeout(value = 10, unit = TimeUnit.SECONDS, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
     class Rooted {
 
-        private final PackUnderResolution beta = pack("01BETA00000000000000000000", "beta", "1.0.0", PackLevel.ORG);
+        private final PackUnderResolution beta = pack("01BETA00000000000000000000", "beta", "1.0.0");
         private final PackUnderResolution alpha = pack(
                 "01AKZPHA000000000000000000",
                 "alpha",
                 "1.0.0",
-                PackLevel.ORG,
                 List.of(new PackDependency("01BETA00000000000000000000", ">=1.0")));
-        private final PackUnderResolution gamma = pack("01GAMMA0000000000000000000", "gamma", "1.0.0", PackLevel.ORG);
+        private final PackUnderResolution gamma = pack("01GAMMA0000000000000000000", "gamma", "1.0.0");
 
         private List<PackUnderResolution> rooted(List<PackUnderResolution> available, String... roots) {
             PackCompositionResolver.Rooted composed =
@@ -626,7 +564,6 @@ class PackCompositionResolverTest {
                     "01TWZ00000000000000000000Z",
                     "two",
                     "1.0.0",
-                    PackLevel.ORG,
                     List.of(
                             new PackDependency("01NZNE00000000000000000000", ">=1.0"),
                             new PackDependency("01NZNE00000000000000000001", ">=1.0")));
@@ -679,7 +616,7 @@ class PackCompositionResolverTest {
 
         @Test
         void aDuplicateNameOutsideTheClosureIsNeverJudged() {
-            PackUnderResolution namesake = pack("01NZTHER000000000000000000", "gamma", "1.0.0", PackLevel.ORG);
+            PackUnderResolution namesake = pack("01NZTHER000000000000000000", "gamma", "1.0.0");
             List<PackUnderResolution> all = List.of(alpha, beta, gamma, namesake);
 
             assertThat(ids(rooted(all, "01AKZPHA000000000000000000")))
@@ -694,7 +631,6 @@ class PackCompositionResolverTest {
                     "01DEP000000000000000000000",
                     "dependent",
                     "1.0.0",
-                    PackLevel.ORG,
                     List.of(new PackDependency("01GNZNE0000000000000000000", ">=1.0")));
 
             PackCompositionResolver.Refusal rooted =
@@ -732,13 +668,11 @@ class PackCompositionResolverTest {
                     "01FHZRST000000000000000000",
                     "first",
                     "1.0.0",
-                    PackLevel.ORG,
                     List.of(new PackDependency("01SECNZND00000000000000000", ">=1.0")));
             PackUnderResolution second = pack(
                     "01SECNZND00000000000000000",
                     "second",
                     "1.0.0",
-                    PackLevel.ORG,
                     List.of(new PackDependency("01FHZRST000000000000000000", ">=1.0")));
 
             assertThat(PackGraph.compositionClosure(List.of("01FHZRST000000000000000000"), byPackId(first, second)))
@@ -772,17 +706,15 @@ class PackCompositionResolverTest {
 
         private PackUnderResolution withParent(String id, String name, String parent) {
             return new PackUnderResolution(
-                    new ConfiguredPack(registeredIdOf(id), PackLevel.ORG),
-                    new PackDescriptor(
-                            id, "1.0.0", Optional.of(parent), name, Optional.of(PackLevel.ORG), Optional.empty()));
+                    new ConfiguredPack(registeredIdOf(id)),
+                    new PackDescriptor(id, "1.0.0", Optional.of(parent), name, Optional.of("org"), Optional.empty()));
         }
 
         /** A pack configured under one id whose descriptor declares another {@code pack_id}. */
         private PackUnderResolution configuredAs(String configuredId, String packId, String name) {
             return new PackUnderResolution(
-                    new ConfiguredPack(registeredIdOf(configuredId), PackLevel.ORG),
-                    new PackDescriptor(
-                            packId, "1.0.0", Optional.empty(), name, Optional.of(PackLevel.ORG), Optional.empty()));
+                    new ConfiguredPack(registeredIdOf(configuredId)),
+                    new PackDescriptor(packId, "1.0.0", Optional.empty(), name, Optional.of("org"), Optional.empty()));
         }
 
         private Function<String, Optional<PackDescriptor>> byPackId(PackUnderResolution... packs) {
@@ -834,12 +766,11 @@ class PackCompositionResolverTest {
 
     @Test
     void onePacksDelegationFaultsWithinAClosureAreEveryFaultOfTheCollectAllForm() {
-        PackUnderResolution writing = pack("01WRHZ00000000000000000000", "writing", "1.0.0", PackLevel.BUILT_IN);
+        PackUnderResolution writing = pack("01WRHZ00000000000000000000", "writing", "1.0.0");
         PackUnderResolution reader = pack(
                 "01REA000000000000000000000",
                 "reader",
                 "1.0.0",
-                PackLevel.PROJECT,
                 List.of(new PackDependency("01WRHZ00000000000000000000", ">=1.0")));
         List<PackUnderResolution> closure = List.of(writing, reader);
         List<SubstepDelegationRule.QualifiedCandidate> candidates =
@@ -863,13 +794,11 @@ class PackCompositionResolverTest {
 
     @Test
     void onePacksReferenceFaultsWithinAClosureAreEveryFaultAndTheFirstIsWhatAOneRefusalCallerAnswers() {
-        PackUnderResolution writing =
-                defining("01WRHZ00000000000000000000", "writing", PackLevel.BUILT_IN, "directive:DIRECTIVE_009");
+        PackUnderResolution writing = defining("01WRHZ00000000000000000000", "writing", "directive:DIRECTIVE_009");
         PackUnderResolution reader = pack(
                 "01REA000000000000000000000",
                 "reader",
                 "1.0.0",
-                PackLevel.PROJECT,
                 List.of(new PackDependency("01WRHZ00000000000000000000", ">=1.0")));
         List<PackUnderResolution> closure = List.of(writing, reader);
         String[] written = {"writing::directive:DIRECTIVE_001", "writing::directive:DIRECTIVE_009", "gone::directive:X"

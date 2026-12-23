@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.packs.application.CompositionFactsCache;
 import ai.speckitty.charter.packs.application.PackRevision;
 import ai.speckitty.charter.packs.application.PackRevisions;
@@ -55,7 +54,7 @@ class LinkedEntryFreshnessTest {
                 }
             }
         }
-        List<PackLocation> locations = List.of(new PackLocation("pack-a", PackLevel.ORG, pack));
+        List<PackLocation> locations = List.of(new PackLocation("pack-a", pack));
         store = new DomainRepositoryService(() -> locations, new YamlSerializationStrategy());
         PackRevisions revisions = new PackRevisions() {
             @Override

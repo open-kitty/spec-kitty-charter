@@ -343,7 +343,7 @@ public final class EdgeIndex implements ComposeResolver {
      * held or not. An edge counts whether or not its source is a held step, whether or not any pack holds its source,
      * and whether or not its target resolves to a held place, because ownership is where the author placed the
      * artifact and turning a mission type off must not make what it scopes project-wide. In a merged index the edges
-     * of a version a later level replaced are gone (C19), so they own nothing. Worked out once, in one pass over the
+     * of a version another copy replaced are gone (C19), so they own nothing. Worked out once, in one pass over the
      * edges, on first use.
      *
      * @return the owners by target, each set in URN order; a target no action and no mission type scopes is absent
@@ -444,7 +444,7 @@ public final class EdgeIndex implements ComposeResolver {
     /**
      * Every edge between two held places, one per written edge, in no promised order: the callers sort. An edge from a
      * place that does not hold its source, or to a place that holds nothing (a target no pack of the closure holds, or a
-     * version a later level replaced), is not among them.
+     * version another copy replaced), is not among them.
      */
     List<Link> links() {
         List<Link> links = new ArrayList<>();
@@ -466,7 +466,7 @@ public final class EdgeIndex implements ComposeResolver {
      * two lists agree on every edge; a link is {@link Link#held() held} exactly when {@link #links()} holds the same edge,
      * and an edge whose resolved place holds nothing, or whose named pack the compose does not give, is a link with
      * {@code held} false to the URN the edge names. A walk that lists an unheld target and goes no further asks for these
-     * ({@link GovernanceWalk}). In a merged index the edges of a version a later level replaced are not among them.
+     * ({@link GovernanceWalk}). In a merged index the edges of a version another copy replaced are not among them.
      */
     List<Link> writtenLinks() {
         List<Link> links = new ArrayList<>();

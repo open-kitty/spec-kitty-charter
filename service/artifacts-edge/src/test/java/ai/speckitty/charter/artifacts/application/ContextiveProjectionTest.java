@@ -8,7 +8,6 @@ import ai.speckitty.charter.artifacts.application.ContextiveProjection.Document;
 import ai.speckitty.charter.artifacts.application.ContextiveProjection.Meta;
 import ai.speckitty.charter.artifacts.application.ContextiveProjection.Term;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -49,8 +48,7 @@ class ContextiveProjectionTest {
                 aliases,
                 List.of("avoided"),
                 List.of("term:" + contextId + "/other"),
-                CORE,
-                PackLevel.BUILT_IN);
+                CORE);
     }
 
     @Test

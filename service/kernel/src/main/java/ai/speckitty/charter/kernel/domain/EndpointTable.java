@@ -86,8 +86,8 @@ final class EndpointTable {
     /**
      * The activatable kinds an edge may reach, less the excluded ones: the diagonals of {@code enhances} and
      * {@code overrides}. A kind that is activatable but no edge target, the routing catalog (ADR-0080 decision 5), is
-     * left out, so no relation admits it; a layer override needs no edge, because the same id across levels is the
-     * override.
+     * left out, so no relation admits it; a layer override needs no edge, because the same id held by a pack that
+     * builds on another holder, with a replacement entry, is the override.
      */
     private static Set<NodeKind> activatableExcept(NodeKind... excluded) {
         Set<NodeKind> kinds = EnumSet.noneOf(NodeKind.class);

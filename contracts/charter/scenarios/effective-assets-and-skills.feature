@@ -1,51 +1,52 @@
 # The activation twins of the asset and skill reads (#105, #107; FR-009 to FR-011, research R1, R2, R3 and R15):
 # listEffectiveAssets, getEffectiveAsset and getEffectiveAssetPayload answer the copy of each asset the layer merge keeps
-# across the levels of the activation's closure, with no state; listEffectiveSkills and getEffectiveSkill answer the
+# over the activation's closure (ADR-0095), with no state; listEffectiveSkills and getEffectiveSkill answer the
 # skill winners, the item whatever its state. The 400, 401, 403 and 500 answers of the five operations are asserted in
 # read-refusals.feature, every-operation.feature and unexpected-failure.feature.
 #
-# Fixture: core (built-in) holds the assets run and logo and the skills land-pr and terse; proj (project) holds its own
-# copy of run, which wins. The activation selects land-pr and leaves terse out.
+# Fixture: core holds the assets run and logo and the skills land-pr and terse; proj depends on core and replaces its
+# copy of run, naming it in a replacement entry, so proj's copy wins. The activation selects land-pr and leaves terse out.
 
 @contract @activations
 Feature: The assets and skills of an activation are read as the copies the layer merge keeps
   Under an activation, an asset is in force when a pack of the closure holds it: the read answers the winning copy's
-  pack, level, policy and descriptor, and its payload is that copy's bytes, with no state. A skill is answered with the
+  pack, policy and descriptor, and its payload is that copy's bytes, with no state. A skill is answered with the
   state and reason the activation gives it, whatever they are, and the skill as its winning pack declares it. Each read
   answers its own ETag and a 304 to a matching If-None-Match. The activation is judged first, then whether a pack of the
   closure holds what the path names.
 
   Background:
-    Given the built-in pack "core" with the file "pack.yaml":
+    Given the pack "core" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
       name: core-pack
       pack_level: built-in
       """
-    And the built-in pack "core" with the file "assets/run.py.asset.yaml":
+    And the pack "core" with the file "assets/run.py.asset.yaml":
       """
       id: run
       mime: text/x-python
       path: run.py
-      title: Run, built-in copy
+      title: Run, the replaced copy
       """
-    And the built-in pack "core" with the file "assets/run.py":
+    And the pack "core" with the file "assets/run.py":
       """
-      print("built-in")
+      print("core")
       """
-    And the built-in pack "core" with the file "assets/logo.png.asset.yaml":
+    And the pack "core" with the file "assets/logo.png.asset.yaml":
       """
       id: logo
       mime: image/png
       path: logo.png
       """
-    And the built-in pack "core" with the file "assets/logo.png" in base64:
+    And the pack "core" with the file "assets/logo.png" in base64:
       """
       iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==
       """
-    And the built-in pack "core" with the file "skills/land-pr.skill.yaml":
+    And the pack "core" with the file "skills/land-pr.skill.yaml":
       """
       schema_version: "1.0"
       id: land-pr
@@ -54,11 +55,11 @@ Feature: The assets and skills of an activation are read as the copies the layer
       form: prompt
       body_path: land-pr.skill.md
       """
-    And the built-in pack "core" with the file "skills/land-pr.skill.md":
+    And the pack "core" with the file "skills/land-pr.skill.md":
       """
       Land the pull request.
       """
-    And the built-in pack "core" with the file "skills/terse.skill.yaml":
+    And the pack "core" with the file "skills/terse.skill.yaml":
       """
       schema_version: "1.0"
       id: terse
@@ -67,31 +68,39 @@ Feature: The assets and skills of an activation are read as the copies the layer
       form: prompt
       body_path: terse.skill.md
       """
-    And the built-in pack "core" with the file "skills/terse.skill.md":
+    And the pack "core" with the file "skills/terse.skill.md":
       """
       Be terse.
       """
-    And the project pack "proj" with the file "pack.yaml":
+    And the pack "proj" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null
       name: proj-pack
       pack_level: project
+      depends_on:
+        - pack_id: 01M4P01D5TWB5FKZGNNQG3943R
+          range: '>=1.0'
+      overrides:
+        - artifact: asset:run
+          replaces: 01M4P01D5TWB5FKZGNNQG3943R
+          version: 1.0.0
       """
-    And the project pack "proj" with the file "assets/run.py.asset.yaml":
+    And the pack "proj" with the file "assets/run.py.asset.yaml":
       """
       id: run
       mime: text/x-python
       path: run.py
-      title: Run, project copy
+      title: Run, the replacing copy
       executable:
         runtime: python
         entry: run.py
         args:
         - --strict
       """
-    And the project pack "proj" with the file "assets/run.py":
+    And the pack "proj" with the file "assets/run.py":
       """
       print("project")
       """
@@ -137,8 +146,9 @@ Feature: The assets and skills of an activation are read as the copies the layer
     When I GET "/activations/a-1/artifacts/asset"
     Then following the link "artifact" of every element of "items" answers 200
 
-  Scenario: The project copy of an asset wins over the built-in copy, for its descriptor and for its payload's bytes
-    run is held by core and by proj, which replaces it at the project level. The answer names proj and project, carries
+  Scenario: The replacing copy of an asset wins over the replaced copy, for its descriptor and for its payload's bytes
+    Design section 3 step 1: run is held by core and by proj, which depends on core and names core's copy in a
+    replacement entry. The answer names proj, carries
     no state, and its payload is proj's bytes, not core's. logo is the control: core alone holds it.
     When I GET "/activations/a-1/artifacts/asset/run"
     Then the response status is 200
@@ -148,9 +158,8 @@ Feature: The assets and skills of an activation are read as the copies the layer
     And the field at "/kind" is "asset"
     And the field at "/artifactId" is "run"
     And the field at "/packId" is "proj"
-    And the field at "/level" is "project"
     And the field at "/policy" is "open"
-    And the field at "/asset/title" is "Run, project copy"
+    And the field at "/asset/title" is "Run, the replacing copy"
     And the field at "/asset/executable/runtime" is "python"
     And the field at "/state" is absent
     And the field at "/reason" is absent
@@ -170,11 +179,10 @@ Feature: The assets and skills of an activation are read as the copies the layer
     When I GET "/activations/a-1/artifacts/asset/run"
     And I follow the link "artifact"
     Then the response status is 200
-    And the field at "/asset/title" is "Run, project copy"
+    And the field at "/asset/title" is "Run, the replacing copy"
     When I GET "/activations/a-1/artifacts/asset/logo"
     Then the response status is 200
     And the field at "/packId" is "core"
-    And the field at "/level" is "built-in"
     When I GET "/activations/a-1/artifacts/asset/logo/payload"
     Then the response status is 200
     And the response header "Content-Type" is "image/png"
@@ -224,7 +232,6 @@ Feature: The assets and skills of an activation are read as the copies the layer
     And the field at "/kind" is "skill"
     And the field at "/artifactId" is "land-pr"
     And the field at "/packId" is "core"
-    And the field at "/level" is "built-in"
     And the field at "/state" is "active"
     And the field at "/reason" is "selected"
     And the field at "/required" is false

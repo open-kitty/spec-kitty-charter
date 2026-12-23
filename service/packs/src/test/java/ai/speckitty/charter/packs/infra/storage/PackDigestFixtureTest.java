@@ -49,6 +49,15 @@ import org.junit.jupiter.api.Test;
  * <p>Recaptures: the anti-pattern kind bound (ADR-0052 decision 8, #154, 2026-11-21). The fixture gained
  * {@code anti_patterns/nu.anti-pattern.yaml}, digested after the routing catalog's file as the binding is appended
  * last; the others keep their order, and the fingerprint moved.
+ *
+ * <p>Recaptures: the descriptor shape 2.0 (ADR-0095, DC-12, 2026-12-22). The fixture's {@code pack.yaml} was edited on
+ * purpose, by {@code scripts/migrate/s2_descriptor_2_0.py}, to declare {@code schema_version: "2.0"}; the digested
+ * list is unchanged, and the fingerprint moved because the file's bytes are part of what the digest hashes.
+ *
+ * <p>Recaptures: the fixture's {@code pack_id} made a ULID (review D7, 2026-12-23). {@code 01M7DIGESTBASEL1NE0000000F}
+ * held I and L, which Crockford base32 excludes; the fixture's {@code pack.yaml} was edited on purpose to
+ * {@code 01M7DGSTBASE0000000000000F}. The digested list is unchanged, and the fingerprint moved because the file's
+ * bytes are part of what the digest hashes.
  */
 @DisplayName("A fixed pack keeps its fingerprint and its digested file order (NFR-001)")
 class PackDigestFixtureTest {
@@ -88,7 +97,7 @@ class PackDigestFixtureTest {
             "pack-manifest.yaml",
             "policy.yaml");
 
-    private static final String FINGERPRINT = "sha256:7de521d31b9945bc9e21dd88770ef6f752ac8d2198422c5c9ac2826f1c06595a";
+    private static final String FINGERPRINT = "sha256:46552d690c0808d326a765e47e08af6f3fabd5127c415213793217d408a34787";
 
     @Test
     void theFixedPackKeepsItsDigestedFilesAndItsFingerprint() throws URISyntaxException {

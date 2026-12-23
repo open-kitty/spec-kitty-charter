@@ -2,7 +2,6 @@
   "covers": [
     "D1"
   ],
-  "configuredLevel": "org",
   "findings": [
     {
       "code": "pack_entry_linked",

@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.packs.application.PackRevision;
 import ai.speckitty.charter.packs.application.PackVersionHistory.Entry;
@@ -184,7 +183,7 @@ class CanonicalHealTest {
     @Test
     void aFixedSetOfLocationsHasNoHistoryAndTheWriteLands(@TempDir Path host) throws IOException {
         Path live = placed(host);
-        Locations fixed = () -> List.of(new PackLocation("pack-a", PackLevel.ORG, live));
+        Locations fixed = () -> List.of(new PackLocation("pack-a", live));
         PackCommitStore store = new PackCommitStore(fixed, STRATEGY);
 
         PackRevision written = store.commit(PACK, null, toolguide("ripgrep"), SHARD);

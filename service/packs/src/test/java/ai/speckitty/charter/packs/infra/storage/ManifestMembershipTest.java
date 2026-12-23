@@ -7,7 +7,6 @@ import static org.assertj.core.api.Assertions.tuple;
 import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RefusalViolation;
 import ai.speckitty.charter.packs.application.StagedPack;
@@ -43,9 +42,9 @@ import org.junit.jupiter.api.io.TempDir;
 class ManifestMembershipTest {
 
     private static final String PROJECT = ExamplePacks.PROJECT;
-    private static final String STYLEGUIDE = "styleguides/reasons-canvas-writing.styleguide.yaml";
-    private static final String STYLEGUIDE_ENTRY =
-            "- kind: styleguide\n  id: reasons-canvas-writing\n  path: " + STYLEGUIDE + "\n";
+    private static final String PROFILE = "agent_profiles/project-reviewer.agent.yaml";
+    private static final String PROFILE_ENTRY =
+            "- kind: agent_profile\n  id: project-reviewer\n  path: " + PROFILE + "\n";
 
     private static final String DIRECTIVE_ENTRY =
             "- kind: directive\n  id: PROJECT_001\n  path: directives/PROJECT_001.directive.yaml\n";
@@ -56,7 +55,7 @@ class ManifestMembershipTest {
     // ---- the derivation ------------------------------------------------------------------------------------------
 
     @Test
-    @DisplayName("the project pack's derived lists are its four artifact files and its preset, in path order")
+    @DisplayName("the project pack's derived lists are its three artifact files and its preset, in path order")
     void theProjectPacksDerivedListsAreItsFiles() {
         Path pack = ExamplePacks.pack(PROJECT);
         WholePackStore.LoadedPack loaded = store.load(pack);
@@ -65,10 +64,9 @@ class ManifestMembershipTest {
         assertThat(derived.constituents())
                 .extracting(c -> c.kind() + ":" + c.id() + "@" + c.path())
                 .containsExactly(
-                        "agent_profile:project-reviewer@agent_profiles/project-reviewer.agent.yaml",
+                        "agent_profile:project-reviewer@" + PROFILE,
                         "directive:PROJECT_001@directives/PROJECT_001.directive.yaml",
-                        "skill:project-triage@skills/project-triage.skill.yaml",
-                        "styleguide:reasons-canvas-writing@" + STYLEGUIDE);
+                        "skill:project-triage@skills/project-triage.skill.yaml");
         assertThat(derived.presets())
                 .extracting(p -> p.id() + "@" + p.path())
                 .containsExactly("project@presets/project.yaml");
@@ -131,15 +129,14 @@ class ManifestMembershipTest {
                         loaded.graphs(),
                         loaded.notHeld(),
                         Optional.of(skewed),
-                        loaded.policy(),
-                        loaded.warnings()),
+                        loaded.policy()),
                 target);
 
         assertFreshAndDerived(target);
         assertThat(manifestOf(target).constituents())
                 .extracting(PackManifestDso.Constituent::id)
                 .doesNotContain("ghost")
-                .contains("reasons-canvas-writing");
+                .contains("project-reviewer");
     }
 
     // ---- the whole-pack registration -----------------------------------------------------------------------------
@@ -151,7 +148,7 @@ class ManifestMembershipTest {
         Path pack = ExamplePacks.copyOf(PROJECT, host);
         editManifest(
                 pack,
-                text -> text.replace(STYLEGUIDE_ENTRY + contentHashLine(text, STYLEGUIDE), "")
+                text -> text.replace(PROFILE_ENTRY + contentHashLine(text, PROFILE), "")
                                 .replace(
                                         "presets:\n",
                                         "- kind: tactic\n  id: ghost\n  path: tactics/ghost.tactic.yaml\n  content_hash: "
@@ -189,8 +186,8 @@ class ManifestMembershipTest {
                                             PackFileSet.MANIFEST,
                                             "manifest_membership",
                                             PackFileSet.MANIFEST
-                                                    + ": leaves out constituent styleguide:reasons-canvas-writing at "
-                                                    + STYLEGUIDE + ", which the pack holds"));
+                                                    + ": leaves out constituent agent_profile:project-reviewer at "
+                                                    + PROFILE + ", which the pack holds"));
                 });
     }
 
@@ -243,8 +240,7 @@ class ManifestMembershipTest {
         var restampedRead = StagedReads.read(store, restamped).read();
         // #630: an upload with a stale hash is refused at its read, so the file changes after the read: the stamp
         // hashes the staged bytes, never the hashes the manifest carried.
-        Files.writeString(
-                restamped.resolve(STYLEGUIDE), Files.readString(restamped.resolve(STYLEGUIDE)) + "# edited\n");
+        Files.writeString(restamped.resolve(PROFILE), Files.readString(restamped.resolve(PROFILE)) + "# edited\n");
 
         store.stampManifest(
                 new StagedPack(generated), StagedReads.read(store, generated).read());
@@ -307,12 +303,12 @@ class ManifestMembershipTest {
     void aDeleteDropsTheEntry(@TempDir Path host) {
         Path pack = ExamplePacks.copyOf(PROJECT, host);
 
-        commitStore(pack).remove(new PackIdentifier(PROJECT), List.of(STYLEGUIDE), null, Map.of());
+        commitStore(pack).remove(new PackIdentifier(PROJECT), List.of(PROFILE), null, Map.of());
 
         assertFreshAndDerived(pack);
         assertThat(manifestOf(pack).constituents())
                 .extracting(PackManifestDso.Constituent::path)
-                .doesNotContain(STYLEGUIDE);
+                .doesNotContain(PROFILE);
     }
 
     // ---- the gate ------------------------------------------------------------------------------------------------
@@ -322,12 +318,12 @@ class ManifestMembershipTest {
     void theGateRefusesAMembershipMismatch(@TempDir Path host) throws IOException {
         Path clean = ExamplePacks.copyOf(PROJECT, host.resolve("clean"));
         Path skewed = ExamplePacks.copyOf(PROJECT, host.resolve("skewed"));
-        editManifest(skewed, text -> text.replace(STYLEGUIDE_ENTRY + contentHashLine(text, STYLEGUIDE), ""));
+        editManifest(skewed, text -> text.replace(PROFILE_ENTRY + contentHashLine(text, PROFILE), ""));
 
         assertThat(gate(clean, host.resolve("out/clean").resolve(PROJECT)))
                 .isEqualTo(new Written(PackFileSet.MANIFEST));
         assertThat(gate(skewed, host.resolve("out/skewed").resolve(PROJECT)))
-                .isEqualTo(new Refused("leaves out constituent styleguide:reasons-canvas-writing at " + STYLEGUIDE
+                .isEqualTo(new Refused("leaves out constituent agent_profile:project-reviewer at " + PROFILE
                         + ", which the pack holds"));
     }
 
@@ -357,7 +353,7 @@ class ManifestMembershipTest {
     }
 
     private PackCommitStore commitStore(Path pack) {
-        Locations locations = () -> List.of(new PackLocation(PROJECT, PackLevel.PROJECT, pack));
+        Locations locations = () -> List.of(new PackLocation(PROJECT, pack));
         return new PackCommitStore(locations, strategy);
     }
 
@@ -428,10 +424,10 @@ class ManifestMembershipTest {
     @Test
     @DisplayName("the derived lists are in path order (PackManifestDerivation, T024)")
     void theDerivedListsAreInPathOrder(@TempDir Path host) {
-        Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
+        Path pack = ExamplePacks.copyOf(ExamplePacks.BASELINE, host);
 
         PackManifestDso derived = PackManifestDerivation.derivedAt(
-                new PackIdentifier(ExamplePacks.BUILT_IN), pack, new YamlSerializationStrategy());
+                new PackIdentifier(ExamplePacks.BASELINE), pack, new YamlSerializationStrategy());
 
         assertThat(derived.constituents()).hasSizeGreaterThan(1);
         assertThat(derived.constituents())

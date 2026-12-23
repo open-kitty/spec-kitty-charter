@@ -89,7 +89,7 @@ pack() { # dir pack_id name [depends_on pack_id...]
     shift 3
     mkdir -p "$dir/directives"
     {
-        printf 'pack_id: %s\npack_version: 1.0.0\nparent_pack: null\nname: %s\npack_level: org\n' "$id" "$name"
+        printf 'schema_version: "2.0"\npack_id: %s\npack_version: 1.0.0\nparent_pack: null\nname: %s\n' "$id" "$name"
         if [[ $# -gt 0 ]]; then
             printf 'depends_on:\n'
             for dep in "$@"; do printf -- "- pack_id: %s\n  range: '>=1.0.0'\n" "$dep"; done

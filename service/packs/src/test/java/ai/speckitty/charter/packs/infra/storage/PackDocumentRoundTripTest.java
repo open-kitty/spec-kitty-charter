@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.validation.Reason;
 import ai.speckitty.charter.packs.domain.NotHeldFile;
@@ -46,7 +45,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 class PackDocumentRoundTripTest {
 
     private static final String PACK_YAML =
-            "pack_id: 01M65MBWPACKD0CVMENT000000\npack_version: 0.1.0\nname: documented\npack_level: project\n";
+            "schema_version: \"2.0\"\npack_id: 01M65MBWPACKD0CVMENT000000\npack_version: 0.1.0\nname: documented\npack_level: project\n";
 
     private static final String WITH_FRONTMATTER = """
             ---
@@ -463,7 +462,7 @@ class PackDocumentRoundTripTest {
 
     /** The one read's findings on the pack document of a pack directory, which validate mode reports. */
     private static List<Reason> validateFindings(Path pack) {
-        PackRoot root = new PackRoot("documented", Optional.of(PackLevel.PROJECT), pack.toString());
+        PackRoot root = new PackRoot("documented", pack.toString());
         return new FileSystemPackInspector()
                 .read(root).rationale().failures().stream()
                         .filter(finding -> finding.location().file().equals(PackDocumentMarkdown.FILE))

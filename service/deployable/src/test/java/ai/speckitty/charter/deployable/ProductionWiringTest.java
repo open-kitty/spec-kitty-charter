@@ -40,6 +40,7 @@ class ProductionWiringTest {
         packs = Files.createDirectories(
                 Files.createTempDirectory("charter-wiring").resolve(ConfigRoot.PACKS));
         write("built-in/pack.yaml", """
+                schema_version: "2.0"
                 pack_id: 01ARWG13C000000000000000FG
                 pack_version: 1.0.0
                 parent_pack: null

@@ -3,7 +3,6 @@ package ai.speckitty.charter.packs.infra.storage;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.packs.domain.PackCodes;
 import ai.speckitty.charter.packs.domain.PackElementViolation;
 import ai.speckitty.charter.packs.domain.PackRoot;
@@ -12,7 +11,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -56,12 +54,11 @@ class PackRootSpellingTest {
     }
 
     private static TreeRead validate(String locator) {
-        return new FileSystemPackInspector().readTree(new PackRoot(PACK, Optional.of(PackLevel.ORG), locator));
+        return new FileSystemPackInspector().readTree(new PackRoot(PACK, locator));
     }
 
     private List<PackElementViolation> loadViolations(String locator) {
-        return new DomainRepositoryService(
-                        () -> List.of(new PackLocation(PACK, PackLevel.ORG, Path.of(locator))), strategy)
+        return new DomainRepositoryService(() -> List.of(new PackLocation(PACK, Path.of(locator))), strategy)
                 .load(PACK_ID)
                 .violations();
     }

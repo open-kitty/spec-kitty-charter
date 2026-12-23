@@ -6,14 +6,15 @@
 
 @contract @activations
 Feature: An activation's routing catalogs are listed and read with their state, the winner of the layer merge
-  A routing catalog layers by its id, as every activatable kind does: org-base's default replaces built-in's. Under an
+  A routing catalog is composed by its id, as every activatable kind is: org-base depends on baseline and names
+  baseline's default in a replacement entry, so org-base's default replaces baseline's (ADR-0095). Under an
   activation the list answers each winner, whatever its state, linked to its read under the activation and to the
-  winning copy's pack read; the item read answers the winner's pack, level, state, reason, policy and required, and the
+  winning copy's pack read; the item read answers the winner's pack, state, reason, policy and required, and the
   catalog. A catalog is in force when the document selects it or a governing preset requires it; it is excluded when
   the document denies it, and inactive when the document does not select it.
 
   Background:
-    Given the example pack "built-in" of the charter
+    Given the example pack "baseline" of the charter
     And the example pack "org-base" of the charter
     And the example pack "org-mandate" of the charter
     And the activation "a-1" holds:
@@ -21,7 +22,7 @@ Feature: An activation's routing catalogs are listed and read with their state, 
       {"schemaVersion": 2, "packs": [{"packId": "org-base"}], "selected": {"routing_catalog": ["default"]}}
       """
 
-  Scenario: org-base's default wins over built-in's, in force with its pack, level, policy and required
+  Scenario: org-base's default wins over baseline's, in force with its pack, policy and required
     When I GET "/activations/a-1/artifacts/routing_catalog"
     Then the response status is 200
     And the response body is:
@@ -64,7 +65,6 @@ Feature: An activation's routing catalogs are listed and read with their state, 
     And the field at "/kind" is "routing_catalog"
     And the field at "/artifactId" is "default"
     And the field at "/packId" is "org-base"
-    And the field at "/level" is "org"
     And the field at "/state" is "active"
     And the field at "/reason" is "selected"
     And the field at "/policy" is "open"

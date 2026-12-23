@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.groups.Tuple.tuple;
 
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.validation.Reason;
 import ai.speckitty.charter.missions.domain.MissionStep;
 import ai.speckitty.charter.missions.domain.MissionType;
@@ -23,7 +22,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -393,7 +391,7 @@ class WorkPackageLifecycleStorageTest {
 
     private static List<Reason> validate(Path pack) {
         return new PackCheck(new FileSystemPackInspector())
-                .validate(new PackRoot("qa", Optional.of(PackLevel.ORG), pack.toString()))
+                .validate(new PackRoot("qa", pack.toString()))
                 .findings();
     }
 
@@ -404,6 +402,7 @@ class WorkPackageLifecycleStorageTest {
      */
     private static Path pack(Path root, String type) throws IOException {
         write(root.resolve("pack.yaml"), """
+                schema_version: "2.0"
                 pack_id: 01ARWG13C000000000000000FG
                 pack_version: 1.0.0
                 name: qa

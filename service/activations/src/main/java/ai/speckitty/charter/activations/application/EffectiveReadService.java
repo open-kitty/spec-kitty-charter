@@ -35,6 +35,7 @@ import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.CostTier;
+import ai.speckitty.charter.kernel.domain.DependencyOrder;
 import ai.speckitty.charter.kernel.domain.ModelBearer;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RelationType;
@@ -462,7 +463,7 @@ public class EffectiveReadService {
      * @param stored the stored activation
      * @param sourceFingerprint the source fingerprint of the read
      * @param governanceFingerprint the digest of the closure's own packs
-     * @param catalogWinner the catalog in force, with the pack and level that hold it
+     * @param catalogWinner the catalog in force, with the pack that holds it
      * @param catalog the catalog as its winning pack declares it
      * @param profileModel the effective profile's model, when it declares one
      * @param profileEffort the effective profile's effort, when it declares one
@@ -1075,8 +1076,8 @@ public class EffectiveReadService {
     /**
      * The marking's inputs for a fallback out of force, so it is marked as it would be in force (I-1 A2 with L22,
      * provisional resolution of 2026-12-13): its own conditions, and the overriders in force that write conditions and
-     * whose own {@code overrides} edge names it, in the resolution's order (the level of the winning pack, then the
-     * URN; #439). An {@code overrides} edge to a target that is not {@code open} is not applied (C27), so it names none.
+     * whose own {@code overrides} edge names it, in the resolution's ruled order (the dependency order of the winning
+     * packs, then the URN; DC-14). An {@code overrides} edge to a target that is not {@code open} is not applied (C27), so it names none.
      */
     private static EnvironmentMarking.Inputs outOfForce(
             ArtifactRef item,
@@ -1097,15 +1098,17 @@ public class EffectiveReadService {
                         .map(MergedSnapshot.Edge::source)
                         .distinct()
                         .filter(source -> !inputs.conditionsOf().apply(source).isEmpty())
-                        .sorted(Comparator.comparing((ArtifactRef source) -> Objects.requireNonNull(
-                                                inForce.get(source), "an overrider in force")
-                                        .level())
-                                .thenComparing(Comparator.naturalOrder()))
                         .toList();
+        List<ArtifactRef> ruled = DependencyOrder.sorted(
+                overriders,
+                source -> Objects.requireNonNull(inForce.get(source), "an overrider in force")
+                        .packId(),
+                merged::buildsOn,
+                Comparator.naturalOrder());
         List<Applicability.Condition> own = session.conditions(item, pack);
         return new EnvironmentMarking.Inputs(
                 ref -> ref.equals(item) ? own : inputs.conditionsOf().apply(ref),
-                ref -> ref.equals(item) ? overriders : inputs.overridersOf().apply(ref),
+                ref -> ref.equals(item) ? ruled : inputs.overridersOf().apply(ref),
                 inputs.environment(),
                 inputs.index());
     }
@@ -1221,7 +1224,7 @@ public class EffectiveReadService {
 
     /**
      * {@code getEffectiveArtifact}: the winner of one artifact under an activation (FR-007): the version the layer merge
-     * keeps, the pack and level that hold it, its state and reason as the effective list gives them, and the entity as the
+     * keeps, the pack that holds it, its state and reason as the effective list gives them, and the entity as the
      * winner's pack stores it. A kind token is the kind it spells exactly; the activation is judged first, then the kind.
      *
      * @param id the activation's id
@@ -1335,7 +1338,7 @@ public class EffectiveReadService {
     /**
      * The winners of one kind under an activation, in id order (research R2, R3): {@code listEffectiveSkills},
      * {@code listEffectiveAssets}, {@code listEffectiveGlossaryContexts} and {@code listEffectiveRoutingCatalogs}. Each is the version the layer merge keeps
-     * across the levels of the closure, with the pack and level that hold it and its policy, and no state; a skill's and
+     * across the closure, with the pack that holds it and its policy, and no state; a skill's and
      * a glossary context's state is its own read's, and an asset has none. The whole set is answered, unpaged, from one
      * {@link PacksSession}, with no in-force resolution; what each winner's pack stores is the packs slice's to read,
      * against the source fingerprint of the answer.
@@ -1375,8 +1378,8 @@ public class EffectiveReadService {
      * The glossary contexts in force under an activation (ADR-0076 decisions 1, 2 and 8): the vocabulary reads'
      * {@code listActivationVocabularyTerms}, {@code getActivationVocabularyContextive} and
      * {@code listActivationVocabularyTaboos}. Each is the winning copy of a {@code glossary} context whose state in the
-     * effective set is {@link State#ACTIVE}, with the pack and level that hold it; a context the document deselects,
-     * denies or does not select is not listed, and a context overrides across levels whole, so no copy the winner
+     * effective set is {@link State#ACTIVE}, with the pack that holds it; a context the document deselects,
+     * denies or does not select is not listed, and a context is replaced whole, so no copy the winner
      * replaced is named. The contexts are filtered from the one effective set the list read builds
      * ({@link #list}), in id order, from one {@link PacksSession}; what each winner's pack stores is the packs slice's
      * to read, against the source fingerprint of the answer.
@@ -1404,8 +1407,7 @@ public class EffectiveReadService {
         }
         List<EffectiveHeldWinner> inForce = set.artifacts().stream()
                 .filter(artifact -> artifact.kind() == ArtifactKind.GLOSSARY && artifact.state() == State.ACTIVE)
-                .map(artifact ->
-                        new EffectiveHeldWinner(artifact.ref(), artifact.packId(), artifact.level(), artifact.policy()))
+                .map(artifact -> new EffectiveHeldWinner(artifact.ref(), artifact.packId(), artifact.policy()))
                 .toList();
         return new Read.Found<>(
                 new HeldWinners(stored, closure.fingerprint(), closure.closureFingerprint(), inForce), etag);
@@ -1413,8 +1415,8 @@ public class EffectiveReadService {
 
     /**
      * {@code getEffectiveAsset}: the winner of one artifact of a kind the activation does not resolve (an asset, research
-     * R2, operator ruling {@code DM-01M78S3RNPZ5ZFV5AR6H1X6HV1}): the version the layer merge keeps, the pack and level
-     * that hold it and its policy, and no state, reason or required, which would be invented. The activation is judged
+     * R2, operator ruling {@code DM-01M78S3RNPZ5ZFV5AR6H1X6HV1}): the version the layer merge keeps, the pack
+     * that holds it and its policy, and no state, reason or required, which would be invented. The activation is judged
      * first, then whether a pack of the closure holds the artifact, both before any {@code If-None-Match}.
      *
      * @param id the activation's id

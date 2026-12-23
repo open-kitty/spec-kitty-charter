@@ -65,18 +65,18 @@ class ExamplePackCoverageTest {
 
     /**
      * ADR-0080, ADR-0070 decision 2 (#108): the routing content the recommendation's scenarios read is required. A
-     * routing catalog sits at two levels (built-in's {@code default} and org-base's same-id override), a profile
+     * routing catalog is held twice (baseline's {@code default} and org-base's replacement of it, ADR-0095), a profile
      * declares a {@code model} and a step a {@code model_tier}.
      */
     @Test
-    void theRoutingContentIsHeldAtTwoLevelsWithAProfileModelAndAStepTier() throws IOException {
+    void theRoutingContentIsHeldAsACatalogAndItsReplacementWithAProfileModelAndAStepTier() throws IOException {
         Path packs = ExamplePacks.packsDirectory();
         List<String> files = ExampleCoverage.files(packs);
 
         assertThat(files)
-                .as("a routing catalog at two levels")
+                .as("a routing catalog and its replacement")
                 .contains(
-                        "built-in/routing_catalogs/default.routing-catalog.yaml",
+                        "baseline/routing_catalogs/default.routing-catalog.yaml",
                         "org-base/routing_catalogs/default.routing-catalog.yaml");
         assertThat(lines(packs, files, ".agent.yaml")).as("a profile's model").contains("model: model-x");
         assertThat(lines(packs, files, ".mission-type.yaml"))
@@ -85,7 +85,7 @@ class ExamplePackCoverageTest {
     }
 
     /**
-     * WP10, T040 (ADR-0052 decision 8, #154): {@code built-in} holds the anti-pattern its default preset requires as a
+     * WP10, T040 (ADR-0052 decision 8, #154): {@code baseline} holds the anti-pattern its default preset requires as a
      * file, and every {@code activated_anti_patterns} item of an example preset names an anti-pattern file its own pack
      * holds, so a {@code must_have} is held, not only declared.
      */
@@ -94,7 +94,7 @@ class ExamplePackCoverageTest {
         Path packs = ExamplePacks.packsDirectory();
         List<String> files = ExampleCoverage.files(packs);
 
-        assertThat(files).contains("built-in/anti_patterns/indirection-for-repetition.anti-pattern.yaml");
+        assertThat(files).contains("baseline/anti_patterns/indirection-for-repetition.anti-pattern.yaml");
         List<String> presetItems = new ArrayList<>();
         for (String file : files) {
             if (ExampleCoverage.matches("*/presets/*.yaml", file)) {
@@ -209,7 +209,7 @@ class ExamplePackCoverageTest {
         for (String name : ExamplePacks.names()) {
             ExamplePacks.copyOf(name, packs);
         }
-        Path policy = packs.resolve(ExamplePacks.BUILT_IN).resolve("policy.yaml");
+        Path policy = packs.resolve(ExamplePacks.BASELINE).resolve("policy.yaml");
         Files.writeString(policy, Files.readString(policy).replace("  guard: open\n", ""));
 
         assertThat(schemaGaps(packs)).containsExactly("policy: /kind_defaults/guard has no example");

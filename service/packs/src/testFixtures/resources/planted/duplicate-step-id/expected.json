@@ -2,7 +2,6 @@
   "covers": [
     "FR-004"
   ],
-  "configuredLevel": "org",
   "findings": [
     {
       "code": "duplicate_step_id",
@@ -18,7 +17,6 @@
     }
   ],
   "load": {
-    "level": "org",
     "loads": false
   }
 }

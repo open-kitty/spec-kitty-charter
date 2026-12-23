@@ -1,6 +1,6 @@
 summary: >-
   The Contextive v1 definitions file of an activation with two glossary contexts in force, ordered by id: qa, which
-  declares no paths, and the project pack's spec-kitty-core, which declares two. Each term carries meta.urn and
+  declares no paths, and the copy of spec-kitty-core in the pack project, which declares two. Each term carries meta.urn and
   meta.status; a member the term does not have (examples, aliases) is absent.
 value: |
   contexts:

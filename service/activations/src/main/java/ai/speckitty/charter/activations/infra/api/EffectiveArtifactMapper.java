@@ -80,7 +80,6 @@ public class EffectiveArtifactMapper {
                 EffectiveArtifactRead.KindEnum.fromValue(kind),
                 winner.artifactId(),
                 winner.packId(),
-                EffectiveArtifactRead.LevelEnum.fromValue(winner.level().token()),
                 EffectiveArtifactRead.StateEnum.fromValue(winner.state().token()),
                 winner.required(),
                 EffectiveArtifactRead.PolicyEnum.fromValue(winner.policy().token()),

@@ -3,7 +3,6 @@ package ai.speckitty.charter.packs.infra.storage;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.validation.Reason;
 import ai.speckitty.charter.packs.application.PackMutabilityPolicy;
 import ai.speckitty.charter.packs.application.ToolguideRegistrationService;
@@ -127,7 +126,7 @@ class PackManifestRoundTripTest {
     void aRegistrationRestampsTheManifest(@TempDir Path host) throws IOException, URISyntaxException {
         Path pack = fixture(host);
         byte[] before = Files.readAllBytes(pack.resolve(PackFileSet.MANIFEST));
-        Locations locations = () -> List.of(new PackLocation(FIXTURE, PackLevel.PROJECT, pack));
+        Locations locations = () -> List.of(new PackLocation(FIXTURE, pack));
         YamlSerializationStrategy strategy = new YamlSerializationStrategy();
         DomainRepositoryService service = new DomainRepositoryService(locations, strategy);
         CommitStorePackWriteStore writeStore =
@@ -341,7 +340,7 @@ class PackManifestRoundTripTest {
 
     /** The one read's findings on the manifest of a pack directory, which validate mode reports. */
     private static List<Reason> validateFindings(Path pack) {
-        PackRoot root = new PackRoot(FIXTURE, Optional.of(PackLevel.PROJECT), pack.toString());
+        PackRoot root = new PackRoot(FIXTURE, pack.toString());
         return new FileSystemPackInspector()
                 .read(root).rationale().failures().stream()
                         .filter(finding -> finding.location().file().equals(PackFileSet.MANIFEST))

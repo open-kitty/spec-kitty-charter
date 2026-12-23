@@ -1,9 +1,12 @@
 #!/usr/bin/env python
 """Record core's own verdict on every planted pack, as the raw output of its CLI.
 
-Run with the venv core pins, isolated, from the repository root (not part of the build, never gating):
+Run with the interpreter of an installed core, isolated, from the repository root (not part of the build, never
+gating). Core is either a checkout at the pinned CORE_COMMIT, installed into a venv, or the released spec-kitty-cli
+CORE_RELEASE installed from the package index, the instrument of this repository's cloud environment:
 
     ~/.venv-sk/bin/python -I scripts/packs/core_verdicts.py
+    /opt/spec-kitty-cli/bin/python -I scripts/packs/core_verdicts.py
 
 It writes service/packs/src/testFixtures/resources/planted/core-verdicts.json, one record per directory of
 planted/. For each plant that has files it copies the pack into a scratch directory, creates the symlinks the plant's
@@ -12,13 +15,18 @@ expected.json asks for, and runs
     spec-kitty charter pack validate --json <pack>
 
 with a scratch HOME, from a scratch working directory (a bare-path validation needs no project, research R5). A record
-holds the core commit, the command, the exit code and the raw {ok, errors, advisories} with every path made
-pack-relative. A plant with no files is proven by a named test instead and has a record that says so.
+holds the core commit (null for a released core, which names no checkout), the core version, the command, the exit
+code and the raw {ok, errors, advisories} with every path made pack-relative. A plant with no files is proven by a
+named test instead and has a record that says so.
 
-The record says nothing about agreement. PlantedFilesTest derives agreement from the raw output through the FR-016
-mapping of contracts/pack-finding-codes.md and compares it with the service's own findings. The only judgement kept
-here is REGISTER_IDS: for a plant whose rule is a recorded divergence, the id of its entry in
-docs/conformance/divergences.yaml. A proposed id that the register does not list yet is named in PlantedFilesTest.
+The record says what core answers, not what the rule under a plant is: core 4.0.0rc9 refuses every schema_version
+"2.0" pack.yaml (schema_invalid at pack.yaml, DIV-029), so a plant with a descriptor records that refusal and not a
+verdict on its own rule.
+
+The record says nothing about agreement. PlantedFilesTest, which derived agreement from the raw output, was removed
+in 2bb3f7626, and no test reads the file now; the divergence register cites its records as evidence. The only
+judgement kept here is REGISTER_IDS: for a plant whose rule is a recorded divergence, the id of its entry in
+docs/conformance/divergences.yaml.
 """
 
 import importlib.metadata
@@ -34,10 +42,11 @@ ROOT = Path(__file__).resolve().parents[2]
 PLANTED = ROOT / "service/packs/src/testFixtures/resources/planted"
 # The core commit the plants were judged against (the commit the divergence register cites).
 CORE_COMMIT = "9554e7b26afe7a61519f7744d0147346ab36f197"
+# The released core accepted in place of a checkout. It is recorded by its version and no commit.
+CORE_RELEASE = "4.0.0rc9"
 OUT = PLANTED / "core-verdicts.json"
 
-# plant -> id of the divergence that explains why core's verdict and the service's differ. The test fails a plant
-# that has an id and agrees (stale), and a plant that differs and has none.
+# plant -> id of the divergence that explains why core's verdict and the service's differ on the plant's rule.
 REGISTER_IDS: dict[str, str] = {
     "c2-agent-nested-unknown-key": "DIV-013",
     "c3-fragment-bare-local-id-declared": "DIV-007",
@@ -47,7 +56,7 @@ REGISTER_IDS: dict[str, str] = {
     "c5-fragment-kind-actions-is-accepted": "DIV-011",
     "c6-fragment-header-pack-name": "DIV-008",
     "c7-fragment-relation-extends": "DIV-015",
-    "c9-pack-version-missing-at-the-org-level": "DIV-004",
+    "c9-pack-version-missing": "DIV-004",
     "c10-agent-role-uppercase": "DIV-010",
     "c10-agent-scalar-role": "DIV-010",
     "c10-agent-quoted-integer": "DIV-010",
@@ -67,11 +76,13 @@ REGISTER_IDS: dict[str, str] = {
     "c3-root-shard-edge-bare-endpoint": "DIV-023",
     "c7-root-shard-relation-extends": "DIV-023",
     "r15-glossary-urn-in-a-root-shard": "DIV-023",
-    # Proposed, not in the register yet; PlantedFilesTest names them (PROPOSED) until the orchestrator registers them.
+    # Recorded in the register by the ids below.
     "c5-fragment-node-id-unsafe": "DIV-020",
-    "org-fragment-missing": "DIV-022",
     "c3-root-shard-urn-malformed": "DIV-023",
-    "control-no-pack-level-on-a-bare-path": "DIV-024",
+    # Core requires pack_level (4.0.0rc9 refuses a pack.yaml without it; core at CORE_COMMIT advised
+    # PACK_LEVEL_MISSING); the service reads pack_level as an optional label and states nothing (ADR-0095). The plant
+    # carries no pack_level.
+    "control-no-generated-by-and-no-pack-level": "DIV-024",
     "artifact-utf16-with-a-byte-order-mark": "DIV-025",
 }
 
@@ -80,12 +91,18 @@ class VerdictError(Exception):
     pass
 
 
-def core_commit() -> str:
-    """The commit of the core checkout the installed spec-kitty-cli was built from; it must be the pinned one."""
+def core_commit() -> str | None:
+    """The commit of the core checkout the installed spec-kitty-cli was built from, which must be the pinned one; or
+    None for the released CORE_RELEASE installed from the package index."""
     dist = importlib.metadata.distribution("spec-kitty-cli")
     raw = dist.read_text("direct_url.json")
     if not raw:
-        raise VerdictError("the installed spec-kitty-cli has no direct_url.json")
+        if dist.version != CORE_RELEASE:
+            raise VerdictError(
+                f"the installed spec-kitty-cli {dist.version} is a release,"
+                f" not the accepted CORE_RELEASE {CORE_RELEASE}"
+            )
+        return None
     url = json.loads(raw)["url"]
     if not url.startswith("file://"):
         raise VerdictError(f"the installed core comes from {url}, not a checkout")
@@ -151,7 +168,8 @@ def main() -> int:
             record["register_id"] = REGISTER_IDS[plant.name]
         records.append(record)
     OUT.write_text(json.dumps(records, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(f"wrote {len(records)} records to {OUT.relative_to(ROOT)} (core {commit[:8]}, spec-kitty-cli {version})")
+    core = commit[:8] if commit else "release"
+    print(f"wrote {len(records)} records to {OUT.relative_to(ROOT)} (core {core}, spec-kitty-cli {version})")
     return 0
 
 

@@ -47,14 +47,13 @@ public class RefusalHandler {
     /** The operation whose 200 body carries the problem of a refused registration (ADR-0056). */
     static final String REGISTRATION_STATUS = "getPackRegistration";
 
-    /** The eleven pack composition codes, which a refused registration carries as 422 where a read answers 500. */
+    /** The ten pack composition codes, which a refused registration carries as 422 where a read answers 500. */
     private static Map<RefusalCode, HttpStatus> registrationStatusCodes() {
         return java.util.stream.Stream.of(
                         RefusalCode.PACK_DEPENDENCY_CYCLE,
                         RefusalCode.PACK_DEPENDENCY_UNKNOWN,
                         RefusalCode.PACK_DEPENDENCY_OUT_OF_RANGE,
                         RefusalCode.PACK_PARENT_UNRESOLVED,
-                        RefusalCode.PACK_LEVEL_VIOLATION,
                         RefusalCode.PACK_NAME_CONFLICT,
                         RefusalCode.PACK_DUPLICATE_ID,
                         RefusalCode.PACK_SIBLING_CONFLICT,
@@ -111,7 +110,7 @@ public class RefusalHandler {
      * The refusal codes an operation answers with a status other than the code's own, by the operation's
      * {@code operationId} (the name of its controller method): the {@code operations} map of the code's entry in the
      * contract's {@code x-refusal}, which the contract scenarios hold this table to. A refused registration, and each
-     * write that is judged over the closures its pack joins, answers the eleven composition codes, and the two codes of
+     * write that is judged over the closures its pack joins, answers the ten composition codes, and the two codes of
      * a closure's layer merge, as 422 where a read is refused by packs that do not compose (500): the request is what
      * leaves them unable to. Each of them, and each activation write, answers {@code prompt_slot_missing} as 422 (OD-4
      * (i), squad R4): the request is what would leave a step enhancement in force without its slot, where a composing
@@ -148,7 +147,7 @@ public class RefusalHandler {
     }
 
     /**
-     * A registration's and each impact-checked write's: the eleven composition codes, the slot check, the profile
+     * A registration's and each impact-checked write's: the ten composition codes, the slot check, the profile
      * enhancement merge (ruling D5) and the two codes a read and a registration share for the faults of a closure's
      * layer merge, {@code self_override} and {@code override_not_permitted} (#639, rulings D2 and Q-A), all 422.
      */
@@ -257,7 +256,7 @@ public class RefusalHandler {
 
     /**
      * The problem a refused registration ends with, as the status resource answers it: the refusal the synchronous
-     * answer would have been, with the status its {@code x-refusal} entry gives {@code getPackRegistration} (the eleven
+     * answer would have been, with the status its {@code x-refusal} entry gives {@code getPackRegistration} (the ten
      * composition codes are {@code 422} there, not {@code 500}).
      *
      * @param refusal the domain refusal the job ended with
@@ -492,7 +491,6 @@ public class RefusalHandler {
         private static final Set<RefusalCode> FORBIDDEN_CODES = EnumSet.of(RefusalCode.SCOPE_MISSING);
 
         private static final Set<RefusalCode> SERVER_ERROR_CODES = EnumSet.of(
-                RefusalCode.PACK_LEVEL_MISMATCH,
                 RefusalCode.PACK_UNREADABLE,
                 RefusalCode.DRG_SCHEMA_ERROR,
                 RefusalCode.UNRESOLVED_EDGE_ENDPOINT,
@@ -500,7 +498,6 @@ public class RefusalHandler {
                 RefusalCode.PACK_DEPENDENCY_UNKNOWN,
                 RefusalCode.PACK_DEPENDENCY_OUT_OF_RANGE,
                 RefusalCode.PACK_PARENT_UNRESOLVED,
-                RefusalCode.PACK_LEVEL_VIOLATION,
                 RefusalCode.PACK_NAME_CONFLICT,
                 RefusalCode.PACK_DUPLICATE_ID,
                 RefusalCode.PACK_SIBLING_CONFLICT,

@@ -988,7 +988,12 @@ final class FilesystemPackStore {
             case FileRead.Read<PackDescriptorDso> good -> good.value();
             // The refusal names why, in validate mode's words: the parse failure, or each schema fault (an undeclared
             // key such as the retired active_charter named), so the author sees what to fix (FR-010, #554 R2).
-            case FileRead.Unreadable<PackDescriptorDso> bad -> throw descriptorRefusal(descriptorFault(named, bad));
+            // A file that parses but predates version 2.0 is refused with its remedy (ADR-0095, design §14.4).
+            case FileRead.Unreadable<PackDescriptorDso> bad ->
+                throw (bad.parse() == null
+                                ? RawIdentity.of(directory).flatMap(raw -> raw.preSchemaTwoRefusal(named, false))
+                                : Optional.<CharterRefusal>empty())
+                        .orElseGet(() -> descriptorRefusal(descriptorFault(named, bad)));
             case FileRead.Absent<PackDescriptorDso> absent ->
                 throw descriptorRefusal("pack " + named + " has no pack.yaml");
         };

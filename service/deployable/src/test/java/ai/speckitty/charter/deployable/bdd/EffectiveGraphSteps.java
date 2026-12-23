@@ -119,7 +119,7 @@ public class EffectiveGraphSteps {
 
     /**
      * The slots of an effective prompt (effective-step-prompt.feature, mission effective-step-and-action-context, WP07):
-     * one line per fragment, {@code <slot> <level> <packId> "<packName>" <enhancement>}, in the answer's order, and
+     * one line per fragment, {@code <slot> <packId> "<packName>" <enhancement>}, in the answer's order, and
      * {@code <slot> (empty)} for a slot no fragment fills, so the order of the slots and of the fragments is pinned.
      *
      * @param expected the lines
@@ -141,7 +141,6 @@ public class EffectiveGraphSteps {
                 found.add(id + " (empty)");
             }
             fragments.forEach(fragment -> found.add(id + " "
-                    + fragment.path("level").asString() + " "
                     + fragment.path("packId").asString() + " \""
                     + fragment.path("packName").asString() + "\" "
                     + fragment.path("enhancement").asString()));
@@ -150,7 +149,7 @@ public class EffectiveGraphSteps {
     }
 
     private static String side(JsonNode side) {
-        return side.path("packId").asString() + "@" + side.path("level").asString();
+        return side.path("packId").asString();
     }
 
     private static String artifact(JsonNode artifact) {

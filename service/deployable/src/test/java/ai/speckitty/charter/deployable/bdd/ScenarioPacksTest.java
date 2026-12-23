@@ -2,7 +2,6 @@ package ai.speckitty.charter.deployable.bdd;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
@@ -18,7 +17,7 @@ class ScenarioPacksTest {
     void aResetDeletesTheDirectoryOfThePreviousScenario() {
         ScenarioPacks packs = new ScenarioPacks();
         packs.reset();
-        packs.addFile(PackLevel.ORG, "qa", "drg/fragment.yaml", "nodes: []");
+        packs.addFile("qa", "drg/fragment.yaml", "nodes: []");
         Path previous = packRoot(packs);
         assertThat(previous.resolve("drg/fragment.yaml")).hasContent("nodes: []");
 
@@ -33,7 +32,7 @@ class ScenarioPacksTest {
     void deletingRemovesTheWholeDirectoryAndCanBeRepeated() {
         ScenarioPacks packs = new ScenarioPacks();
         packs.reset();
-        packs.addFile(PackLevel.BUILT_IN, "built-in", "pack.yaml", "name: built-in\n");
+        packs.addFile("built-in", "pack.yaml", "name: built-in\n");
         Path scenarioRoot = packRoot(packs).getParent().getParent();
 
         packs.delete();

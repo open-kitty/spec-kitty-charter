@@ -8,7 +8,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.kernel.domain.Relationship;
@@ -434,8 +433,8 @@ class ActionContextWalkTest {
         // OD-9: the predicate is "a pack defines the mission type and declares the action", so the walk and the
         // name check cannot use "the mission type is held and the action is declared somewhere".
         Closure closure = new Closure()
-                .pack("alpha", PackLevel.ORG, List.of("mission_type:M", "action:M/a"), linked("M", List.of("a")))
-                .pack("beta", PackLevel.PROJECT, List.of("action:M/stray", "tactic:T"));
+                .pack("alpha", List.of("mission_type:M", "action:M/a"), linked("M", List.of("a")))
+                .pack("beta", List.of("action:M/stray", "tactic:T"));
 
         assertThatThrownBy(() -> new ActionContextWalk(closure.merged())
                         .walk("M", "stray", 0, ActionContextWalkTest::everything))
@@ -445,20 +444,16 @@ class ActionContextWalkTest {
     }
 
     @Test
-    void theWalkStartsAtAHeldStepWhoseWinnerIsAPackThatDoesNotDefineTheMissionType() {
-        // OD-9, closure form: the project pack overrides action:M/a without defining M, and the walk starts from the
-        // winner and follows its edges.
+    void theWalkStartsAtTheHeldStepOfTheMissionTypeInForce() {
+        // A step follows its mission type (ADR-0095): the project pack replaces M and holds action:M/a, so the walk
+        // starts from the project's step and follows its edges, never the replaced one's.
         Closure closure = new Closure()
-                .pack(
-                        "org",
-                        PackLevel.ORG,
-                        List.of("mission_type:M", "action:M/a", "tactic:Old"),
-                        linked("M", List.of("a")))
+                .pack("org", List.of("mission_type:M", "action:M/a", "tactic:Old"), linked("M", List.of("a")))
                 .pack(
                         "project",
-                        PackLevel.PROJECT,
-                        List.of("action:M/a", "tactic:New"),
-                        edge(START, RelationType.SCOPE, "tactic:New"));
+                        List.of("org"),
+                        List.of("mission_type:M", "action:M/a", "tactic:New"),
+                        linked("M", List.of("a"), edge(START, RelationType.SCOPE, "tactic:New")));
 
         Context context = walk(closure, 0, ActionContextWalkTest::everything);
 

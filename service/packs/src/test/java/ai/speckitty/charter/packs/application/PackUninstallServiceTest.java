@@ -98,8 +98,8 @@ class PackUninstallServiceTest {
     }
 
     @Test
-    void aPackThatDeclaresPackLevelBuiltInIsRemovedAsAnyPack(@TempDir Path host) {
-        // A pack is a pack: the level a pack declares refuses no removal.
+    void aPackLabelledBuiltInIsRemovedAsAnyPack(@TempDir Path host) {
+        // A pack is a pack: the pack_level label a pack declares refuses no removal.
         Rig rig = new Rig(host);
         PackRevision revision = rig.register(
                         "qa",
@@ -286,6 +286,77 @@ class PackUninstallServiceTest {
                 .isEqualTo(RefusalCode.PACK_UNREADABLE);
         assertThat(refused.getMessage()).contains("broken");
         assertThat(rig.packs.resolve("qa")).isDirectory();
+    }
+
+    /**
+     * Two stored pre-2.0 packs, {@code older} building on {@code oldest}, do not block each other's removal, the remedy
+     * their refusal names (design §14.4, review C2): a pack whose descriptor predates 2.0 names no dependent, since its
+     * closure is refused on every read until its 2.0 release is registered, which judges its {@code depends_on} again.
+     */
+    @Test
+    void twoPreSchemaTwoPacksDoNotBlockEachOthersRemoval(@TempDir Path host) throws IOException {
+        for (String removed : List.of("oldest", "older")) {
+            Rig rig = new Rig(host.resolve(removed));
+            preSchemaTwo(rig, "oldest", QA_ID, "");
+            preSchemaTwo(rig, "older", OTHER_ID, "depends_on:\n  - pack_id: " + QA_ID + "\n    range: \">=1.0\"\n");
+
+            PackUninstallService.Outcome outcome = uninstall(rig, removed, "*", Mode.COMMIT);
+
+            assertThat(outcome.refused()).as("removing %s", removed).isEmpty();
+            assertThat(rig.packs.resolve(removed)).doesNotExist();
+        }
+    }
+
+    /**
+     * The removal a pre-2.0 dependent does not block leaves it refused, not served (design §14.4 addendum, review C2):
+     * {@code older}, pre-2.0, depends on {@code qa}; once qa is removed, a read of older's closure answers
+     * {@code pack_unreadable}, and older's 2.0 release, which still depends on qa, is refused at its registration,
+     * which judges its {@code depends_on} again.
+     */
+    @Test
+    void aPreSchemaTwoPackWhoseDependencyIsRemovedStaysRefusedAndItsReleaseIsJudgedAgain(@TempDir Path host)
+            throws IOException {
+        Rig rig = new Rig(host);
+        rig.register("qa", rig.stage(qa()), Preconditions.none());
+        String onQa = "depends_on:\n  - pack_id: " + QA_ID + "\n    range: \">=1.0\"\n";
+        preSchemaTwo(rig, "older", OTHER_ID, onQa);
+
+        assertThat(uninstall(rig, "qa", "*", Mode.COMMIT).refused()).isEmpty();
+
+        OfferingReadService reads = new OfferingReadService(
+                rig.repository, rig.repository, rig.repository, new ConsistentRead(() -> "fixed"));
+        CharterRefusal read = refusalOf(() -> reads.composedWithFacts(List.of(new PackIdentifier("older"))));
+        assertThat(read.code()).isEqualTo(RefusalCode.PACK_UNREADABLE);
+        assertThat(read.getMessage()).contains("pack.yaml of older declares schema_version 1.0");
+        CharterRefusal release = refusalOf(() -> rig.register(
+                "older",
+                rig.stage(Packs.of(OTHER_ID, "older", "1.1.0", "org", onQa).directive("R", "R")),
+                Preconditions.none()));
+        assertThat(release.code()).isEqualTo(RefusalCode.PACK_DEPENDENCY_UNKNOWN);
+    }
+
+    /** A pre-2.0 pack names no dependent, but a corrupt one still fails the removal closed beside it. */
+    @Test
+    void aCorruptPackStillFailsTheRemovalClosedBesideAPreSchemaTwoOne(@TempDir Path host) throws IOException {
+        Rig rig = new Rig(host);
+        rig.register("qa", rig.stage(qa()), Preconditions.none());
+        preSchemaTwo(rig, "older", OTHER_ID, "depends_on:\n  - pack_id: " + QA_ID + "\n    range: \">=1.0\"\n");
+        Files.createDirectories(rig.packs.resolve("broken"));
+        Files.writeString(rig.packs.resolve("broken").resolve("pack.yaml"), "pack_id: [\n");
+
+        CharterRefusal refused = refusalOf(() -> uninstall(rig, "qa", "*", Mode.COMMIT));
+
+        assertThat(refused.code()).isEqualTo(RefusalCode.PACK_UNREADABLE);
+        assertThat(refused.getMessage()).contains("broken").doesNotContain("older");
+        assertThat(rig.packs.resolve("qa")).isDirectory();
+    }
+
+    /** Places a pack whose {@code pack.yaml} declares {@code schema_version: "1.0"}, as one stored before 2.0. */
+    private static void preSchemaTwo(Rig rig, String name, String packId, String extra) throws IOException {
+        Path directory = Files.createDirectories(rig.packs.resolve(name));
+        Files.writeString(
+                directory.resolve("pack.yaml"),
+                "schema_version: \"1.0\"\npack_id: " + packId + "\npack_version: 1.0.0\nname: " + name + "\n" + extra);
     }
 
     @Test

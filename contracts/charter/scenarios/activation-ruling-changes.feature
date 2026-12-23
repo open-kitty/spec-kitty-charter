@@ -20,13 +20,14 @@ Feature: The A0 rulings on activation writes and on the packs
   enhance one artifact compose (A14). A pack's policy locks only its own artifacts and those of the packs it builds on
   (A15), and never binds the pack itself (B8).
 
-  The fixture: the org pack main holds directives D1, LK, R and X, the tactic t and the profiles p and q (p
-  specializes from q, q requires R); main's policy locks directive:LK. The project pack proj extends main, holds
-  directive PD and locks every directive (kind_defaults). The org pack other, unrelated to both, holds directive OD.
+  The fixture: the pack main holds directives D1, LK, R and X, the tactic t and the profiles p and q (p
+  specializes from q, q requires R); main's policy locks directive:LK. The pack proj extends main, holds
+  directive PD and locks every directive (kind_defaults). The pack other, unrelated to both, holds directive OD.
 
   Background:
-    Given the org pack "main" with the file "pack.yaml":
+    Given the pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -34,13 +35,13 @@ Feature: The A0 rulings on activation writes and on the packs
       pack_level: org
       mutability_policy: policy.yaml
       """
-    And the org pack "main" with the file "policy.yaml":
+    And the pack "main" with the file "policy.yaml":
       """
       schema_version: 1
       artifacts:
         directive:LK: locked
       """
-    And the org pack "main" with the file "directives/D1.directive.yaml":
+    And the pack "main" with the file "directives/D1.directive.yaml":
       """
       schema_version: '1.0'
       id: D1
@@ -48,7 +49,7 @@ Feature: The A0 rulings on activation writes and on the packs
       intent: D1
       enforcement: required
       """
-    And the org pack "main" with the file "directives/LK.directive.yaml":
+    And the pack "main" with the file "directives/LK.directive.yaml":
       """
       schema_version: '1.0'
       id: LK
@@ -56,7 +57,7 @@ Feature: The A0 rulings on activation writes and on the packs
       intent: The directive main locks
       enforcement: required
       """
-    And the org pack "main" with the file "directives/R.directive.yaml":
+    And the pack "main" with the file "directives/R.directive.yaml":
       """
       schema_version: '1.0'
       id: R
@@ -64,7 +65,7 @@ Feature: The A0 rulings on activation writes and on the packs
       intent: The directive q requires
       enforcement: required
       """
-    And the org pack "main" with the file "directives/X.directive.yaml":
+    And the pack "main" with the file "directives/X.directive.yaml":
       """
       schema_version: '1.0'
       id: X
@@ -72,7 +73,7 @@ Feature: The A0 rulings on activation writes and on the packs
       intent: The directive an upgrade removes
       enforcement: required
       """
-    And the org pack "main" with the file "tactics/t.tactic.yaml":
+    And the pack "main" with the file "tactics/t.tactic.yaml":
       """
       schema_version: '1.0'
       id: t
@@ -80,7 +81,7 @@ Feature: The A0 rulings on activation writes and on the packs
       steps:
         - title: Only step
       """
-    And the org pack "main" with the file "agent_profiles/p.agent.yaml":
+    And the pack "main" with the file "agent_profiles/p.agent.yaml":
       """
       profile-id: p
       name: p
@@ -89,7 +90,7 @@ Feature: The A0 rulings on activation writes and on the packs
       specialization:
         primary-focus: Implementation.
       """
-    And the org pack "main" with the file "agent_profiles/q.agent.yaml":
+    And the pack "main" with the file "agent_profiles/q.agent.yaml":
       """
       profile-id: q
       name: q
@@ -98,7 +99,7 @@ Feature: The A0 rulings on activation writes and on the packs
       specialization:
         primary-focus: Implementation in general.
       """
-    And the org pack "main" with the file "lineage.graph.yaml":
+    And the pack "main" with the file "lineage.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -111,8 +112,9 @@ Feature: The A0 rulings on activation writes and on the packs
         target: directive:R
         relation: requires
       """
-    And the project pack "proj" with the file "pack.yaml":
+    And the pack "proj" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943P
       pack_version: 1.0.0
       parent_pack: 01M4P01D5TWB5FKZGNNQG3943R
@@ -120,13 +122,13 @@ Feature: The A0 rulings on activation writes and on the packs
       pack_level: project
       mutability_policy: policy.yaml
       """
-    And the project pack "proj" with the file "policy.yaml":
+    And the pack "proj" with the file "policy.yaml":
       """
       schema_version: 1
       kind_defaults:
         directive: locked
       """
-    And the project pack "proj" with the file "directives/PD.directive.yaml":
+    And the pack "proj" with the file "directives/PD.directive.yaml":
       """
       schema_version: '1.0'
       id: PD
@@ -134,15 +136,16 @@ Feature: The A0 rulings on activation writes and on the packs
       intent: The project's directive
       enforcement: required
       """
-    And the org pack "other" with the file "pack.yaml":
+    And the pack "other" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
       name: other-pack
       pack_level: org
       """
-    And the org pack "other" with the file "directives/OD.directive.yaml":
+    And the pack "other" with the file "directives/OD.directive.yaml":
       """
       schema_version: '1.0'
       id: OD
@@ -161,7 +164,7 @@ Feature: The A0 rulings on activation writes and on the packs
       """
       {"schemaVersion": 2, "packs": [{"packId": "main"}], "selected": {"directive": ["D1"]}, "deactivated": {"directive": ["R"]}}
       """
-    And the org pack "main" with the file "presets/governing.yaml":
+    And the pack "main" with the file "presets/governing.yaml":
       """
       schema_version: '1.0'
       id: governing
@@ -239,8 +242,9 @@ Feature: The A0 rulings on activation writes and on the packs
       """
       {"schemaVersion": 2, "packs": [{"packId": "main", "version": "1.0.0"}]}
       """
-    And the org pack "main" with the file "pack.yaml":
+    And the pack "main" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.1.0
       parent_pack: null
@@ -307,7 +311,7 @@ Feature: The A0 rulings on activation writes and on the packs
   Scenario: A10 - a must-have item no pack holds is not on the floor, and a held one of the same preset is
     The governing preset names D1, which main holds, and GONE, which no pack holds. GONE leaves the floor (it is
     reported by PR B's reads, below), so a document of main is created; D1 stays required (the control).
-    Given the org pack "main" with the file "presets/governing.yaml":
+    Given the pack "main" with the file "presets/governing.yaml":
       """
       schema_version: '1.0'
       id: governing
@@ -337,19 +341,20 @@ Feature: The A0 rulings on activation writes and on the packs
 
   # A14: enhances is not a sibling conflict.
 
-  Scenario: A14 - two org packs that enhance one artifact compose
+  Scenario: A14 - two packs that enhance one artifact compose
     Before A14 two sibling packs that both enhance an artifact contested it, so the compose was refused
     pack_sibling_conflict. An enhances edge is additive: the closure of both is served (the overrides contest stays
     refused, composition.feature).
-    Given the org pack "left" with the file "pack.yaml":
+    Given the pack "left" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943V
       pack_version: 1.0.0
       parent_pack: null
       name: left-pack
       pack_level: org
       """
-    And the org pack "left" with the file "directives/LEFT-WAY.directive.yaml":
+    And the pack "left" with the file "directives/LEFT-WAY.directive.yaml":
       """
       schema_version: '1.0'
       id: LEFT-WAY
@@ -357,7 +362,7 @@ Feature: The A0 rulings on activation writes and on the packs
       intent: LEFT-WAY
       enforcement: advisory
       """
-    And the org pack "left" with the file "enhancing.graph.yaml":
+    And the pack "left" with the file "enhancing.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -373,15 +378,16 @@ Feature: The A0 rulings on activation writes and on the packs
         target: directive:software-dev/test-first
         relation: enhances
       """
-    And the org pack "right" with the file "pack.yaml":
+    And the pack "right" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943W
       pack_version: 1.0.0
       parent_pack: null
       name: right-pack
       pack_level: org
       """
-    And the org pack "right" with the file "directives/RIGHT-WAY.directive.yaml":
+    And the pack "right" with the file "directives/RIGHT-WAY.directive.yaml":
       """
       schema_version: '1.0'
       id: RIGHT-WAY
@@ -389,7 +395,7 @@ Feature: The A0 rulings on activation writes and on the packs
       intent: RIGHT-WAY
       enforcement: advisory
       """
-    And the org pack "right" with the file "enhancing.graph.yaml":
+    And the pack "right" with the file "enhancing.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -430,7 +436,7 @@ Feature: The A0 rulings on activation writes and on the packs
 
   # A15: a pack's policy locks only its own artifacts and those of the packs it builds on.
 
-  Scenario: A15 - a project pack's kind default locks its own and its ancestors' directives, not an unrelated pack's
+  Scenario: A15 - a dependent pack's kind default locks its own and its ancestors' directives, not an unrelated pack's
     Before A15 proj's kind_defaults locked every directive of the closure, OD of the unrelated other included. Now a
     deny entry on OD is accepted, while PD (proj's own) and D1 (main's, which proj extends) stay locked (the controls).
     When I POST "/activations" as JSON with the body:
@@ -481,8 +487,9 @@ Feature: The A0 rulings on activation writes and on the packs
   Scenario: A10 - an artifact another pack's preset names cannot be deleted
     The preset of the pack "other" names main's D1, so main's D1 cannot be deleted while it is named.
     Given registration is switched on
-    And the org pack "other" with the file "pack.yaml":
+    And the pack "other" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
@@ -492,7 +499,7 @@ Feature: The A0 rulings on activation writes and on the packs
         - pack_id: 01M4P01D5TWB5FKZGNNQG3943R
           range: '>=1.0'
       """
-    And the org pack "other" with the file "presets/governing.yaml":
+    And the pack "other" with the file "presets/governing.yaml":
       """
       schema_version: '1.0'
       id: governing
@@ -514,7 +521,7 @@ Feature: The A0 rulings on activation writes and on the packs
     The report of an unheld must-have item is the skipped report's requiredNotHeld. The preset item is spelled as a bare
     id, as the preset item grammar requires (a pack-qualified main::D1 is refused), and names main's D1. The held item
     D1 is the control: it is required and in force, and it is not in the bucket.
-    Given the org pack "other" with the file "presets/governing.yaml":
+    Given the pack "other" with the file "presets/governing.yaml":
       """
       schema_version: '1.0'
       id: governing

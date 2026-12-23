@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import java.util.List;
 import java.util.Optional;
@@ -18,7 +17,7 @@ class DescriptorChecksTest {
                 version,
                 Optional.empty(),
                 "qa",
-                Optional.of(PackLevel.ORG),
+                Optional.of("org"),
                 requiresCore,
                 PackPaths.none(),
                 java.util.Arrays.stream(ranges)
