@@ -156,6 +156,18 @@
       "verdict": "not-applicable",
       "wp": null
     },
+    "#293": {
+      "evidence_ref": "lane-f ea2faf6be: existing reference moved or re-cited in WP06's records; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "x-refusal drift: governance_policy_violation and drg_schema_error are marked raised: false",
+      "verdict": "not-applicable",
+      "wp": "WP06"
+    },
     "#32": {
       "evidence_ref": "lane-f ea2faf6be: existing reference moved or re-cited in WP06's records; no work owed",
       "fr": null,
