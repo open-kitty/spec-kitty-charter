@@ -1,6 +1,8 @@
 {
+  "accept_commit": "ce9c991386cb91ab900566251d77c30476ed805f",
   "acceptance_history": [
     {
+      "accept_commit": "ce9c991386cb91ab900566251d77c30476ed805f",
       "acceptance_mode": "pr",
       "accepted_at": "2026-12-23T03:52:45.678073+00:00",
       "accepted_by": "claude::reviewer-renata",
