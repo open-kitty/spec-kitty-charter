@@ -10,23 +10,46 @@ xgate {"state":"succeeded","outcome":"created","problem":null}
 
 === Activate: the three mission types and xgate's enhancement in force
 201
+mission types in force, by the pack of each winner:
+[{"artifactId":"architectural-research","packId":"xdefs","state":"active"},{"artifactId":"retirement","packId":"xdefs","state":"active"},{"artifactId":"software-delivery","packId":"xdefs","state":"active"}]
 
 === Read over HTTP: each definition's lifecycle, its edges with their guard entries, and the steps
 --- software-delivery
-HTTP HTTP/1.1 200  ETag "sha256:6dd9e49fbf09f6ad7b2a0ff3f53f2cb17f7204496ef4655aa224054bfc9909cc"
+200, ETag "sha256:6dd9e49fbf09f6ad7b2a0ff3f53f2cb17f7204496ef4655aa224054bfc9909cc"
 {"ref":"xbase::lifecycle:work-package","pack":"xbase","initial":"planned","states":["planned","claimed","in_progress","for_review","in_review","approved","blocked","done","canceled"],"edges":["planned -[claim]-> claimed [\"xbase::dependency-ready<lifecycle>\"]","claimed -[start]-> in_progress [\"xbase::dependency-ready<lifecycle>\"]","blocked -[start]-> in_progress []","in_progress -[next]-> for_review [\"xbase::implementation-ready<lifecycle>\",\"xbase::spec-kitty-pre-review<lifecycle>\"]","for_review -[start_review]-> in_review []","in_progress -[approve]-> approved [\"xbase::review-approved<lifecycle>\"]","in_review -[approve]-> approved [\"xbase::review-approved<lifecycle>\"]","in_review -[complete]-> done [\"xbase::review-approved<lifecycle>\"]","approved -[complete]-> done [\"xbase::review-approved<lifecycle>\"]","in_review -[changes_requested]-> in_progress [\"xbase::review-ref<lifecycle>\"]","approved -[changes_requested]-> in_progress [\"xbase::review-ref<lifecycle>\"]","in_progress -[reset]-> planned []","in_review -[reset]-> planned []","approved -[reset]-> planned [\"xbase::review-ref<lifecycle>\"]","planned -[block]-> blocked []","claimed -[block]-> blocked []","in_progress -[block]-> blocked []","for_review -[block]-> blocked []","in_review -[block]-> blocked []","approved -[block]-> blocked []","planned -[cancel]-> canceled []","claimed -[cancel]-> canceled []","in_progress -[cancel]-> canceled []","for_review -[cancel]-> canceled []","in_review -[cancel]-> canceled []","approved -[cancel]-> canceled []","blocked -[cancel]-> canceled []"]}
 [{"id":"discovery","onDemand":false,"to":["specify/next"],"moves":null,"completes":null},{"id":"specify","onDemand":false,"to":["plan/next"],"moves":null,"completes":null},{"id":"plan","onDemand":false,"to":["tasks/next"],"moves":null,"completes":null},{"id":"tasks","onDemand":false,"to":["analyze/next"],"moves":null,"completes":null},{"id":"analyze","onDemand":false,"to":["implement/next"],"moves":null,"completes":null},{"id":"implement","onDemand":false,"to":["review/next"],"moves":[{"from":"planned","to":"claimed"},{"from":"claimed","to":"in_progress"},{"from":"blocked","to":"in_progress"},{"from":"in_progress","to":"for_review"}],"completes":["for_review","in_review","approved","done","canceled"]},{"id":"review","onDemand":false,"to":["accept/next"],"moves":[{"from":"for_review","to":"in_review"},{"from":"in_review","to":"approved"},{"from":"in_review","to":"in_progress"},{"from":"in_review","to":"planned"}],"completes":["approved","done","canceled"]},{"id":"accept","onDemand":false,"to":["end/accepted"],"moves":[{"from":"approved","to":"done"}],"completes":["done","canceled"]},{"id":"charter","onDemand":true,"to":[],"moves":null,"completes":null},{"id":"tasks-finalize","onDemand":true,"to":[],"moves":null,"completes":null},{"id":"tasks-outline","onDemand":true,"to":[],"moves":null,"completes":null},{"id":"tasks-packages","onDemand":true,"to":[],"moves":null,"completes":null},{"id":"retrospect","onDemand":true,"to":[],"moves":null,"completes":null}]
 --- architectural-research
-HTTP HTTP/1.1 200  ETag "sha256:b0108b2d8e1981112bff3b7bd6e81f8249f793374a30f102d61471007f888589"
+200, ETag "sha256:b0108b2d8e1981112bff3b7bd6e81f8249f793374a30f102d61471007f888589"
 {"ref":"research-inquiry","pack":"xdefs","initial":"proposed","states":["proposed","investigating","challenged","accepted","rejected"],"edges":["proposed -[start]-> investigating [\"xdefs::evidence-cited<step_enhancement>\"]","proposed -[out_of_scope]-> rejected []","investigating -[submit]-> challenged [\"xdefs::evidence-cited<lifecycle>\"]","challenged -[more_evidence]-> investigating []","challenged -[sufficient]-> accepted [\"xdefs::opposed-review-recorded<lifecycle>\"]","challenged -[refuted]-> rejected [\"xdefs::opposed-review-recorded<lifecycle>\"]"]}
 [{"id":"frame-question","onDemand":false,"to":["investigate/next"],"moves":null,"completes":null},{"id":"investigate","onDemand":false,"to":["challenge-findings/next"],"moves":[{"from":"proposed","to":"investigating"},{"from":"proposed","to":"rejected"},{"from":"investigating","to":"challenged"}],"completes":["challenged","accepted","rejected"]},{"id":"challenge-findings","onDemand":false,"to":["investigate/more_evidence","publish-findings/sufficient"],"moves":[{"from":"challenged","to":"investigating"},{"from":"challenged","to":"accepted"},{"from":"challenged","to":"rejected"}],"completes":["investigating","accepted","rejected"]},{"id":"publish-findings","onDemand":false,"to":["end/published"],"moves":null,"completes":null}]
 --- retirement
-HTTP HTTP/1.1 200  ETag "sha256:620dcd3c8527024579229d275b0b836641e01bc79af1eef14cc7217bda9e4759"
+200, ETag "sha256:620dcd3c8527024579229d275b0b836641e01bc79af1eef14cc7217bda9e4759"
 {"ref":"liability","pack":"xdefs","initial":"identified","states":["identified","characterised","removed","absent","retained"],"edges":["identified -[characterise]-> characterised []","characterised -[remove]-> removed [\"xdefs::kept-guarantees-covered<lifecycle>\"]","characterised -[retain]-> retained []","removed -[verify_absent]-> absent [\"xdefs::absence-demonstrated<lifecycle>\"]","removed -[residue_found]-> characterised []"]}
 [{"id":"inventory","onDemand":false,"to":["characterise-guarantees/next"],"moves":null,"completes":null},{"id":"characterise-guarantees","onDemand":false,"to":["remove/next"],"moves":[{"from":"identified","to":"characterised"},{"from":"characterised","to":"retained"}],"completes":["characterised","retained","removed","absent"]},{"id":"remove","onDemand":false,"to":["qualify-absence/next"],"moves":[{"from":"characterised","to":"removed"}],"completes":["removed","retained","absent"]},{"id":"qualify-absence","onDemand":false,"to":["characterise-guarantees/residue_found","end/absence_qualified"],"moves":[{"from":"removed","to":"absent"},{"from":"removed","to":"characterised"}],"completes":["absent","retained","characterised"]}]
---- the guard xgate's enhancement adds, on the activation read and not on the pack read
-{"from":"proposed","to":"investigating","guards":[{"guard":"evidence-cited","pack":"xdefs","blocking":true,"source":{"kind":"step_enhancement","pack":"xgate","id":"evidence-first"}}]}
-{"from":"proposed","to":"investigating","guards":[]}
+--- the activation read against the pack read, whole bodies, links dropped (diff -u; no output: the same)
+- software-delivery
+- architectural-research
+@@ -190,7 +190,18 @@
+         {
+           "event": "start",
+           "from": "proposed",
+-          "guards": [],
++          "guards": [
++            {
++              "blocking": true,
++              "guard": "evidence-cited",
++              "pack": "xdefs",
++              "source": {
++                "id": "evidence-first",
++                "kind": "step_enhancement",
++                "pack": "xgate"
++              }
++            }
++          ],
+           "to": "investigating"
+         },
+         {
+- retirement
 --- a step read
 {"id":"qualify-absence","transitions":[{"to":"characterise-guarantees","event":"residue_found","guards":[],"implicit":false},{"to":"end","event":"absence_qualified","guards":[],"implicit":false}],"workPackageMoves":[{"from":"removed","to":"absent"},{"from":"removed","to":"characterised"}],"completesWhen":{"workPackagesIn":["absent","retained","characterised"]}}
 

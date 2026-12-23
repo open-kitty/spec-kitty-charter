@@ -42,9 +42,12 @@ Left out, because no decision exists for them:
 ```bash
 python3 build_packs.py <crossroads-xdefs> <extensions> packs
 ./gradlew :pack-doctor:packDoctorJar
-java -jar service/pack-doctor/build/pack-doctor/pack-doctor-0.1.0-SNAPSHOT.jar \
-  validate --pack packs/xbase:org --pack packs/xdefs:project --round-trip --full
+java -jar service/pack-doctor/build/pack-doctor/pack-doctor-<version>.jar \
+  validate --pack packs/xbase --pack packs/xdefs --pack packs/xgate --round-trip --full
 ```
+
+Part 1 ran this with two packs and `--pack <dir>:<level>` (the 1.0 shape). The committed
+`pack-doctor-full-report.json` is the three-pack run: re-indented, with the local work directory replaced by `<work>`.
 
 ## Results, at the mission branch (WP01–WP03 merged)
 
@@ -60,9 +63,10 @@ java -jar service/pack-doctor/build/pack-doctor/pack-doctor-0.1.0-SNAPSHOT.jar \
 | `xdefs` drops its `depends_on` | `pack_reference_pack_missing`: "… writes the lifecycle `xbase::lifecycle:work-package`, but the compose holds no pack named `xbase`" |
 | `retirement` names `xbase::lifecycle:liability` | `pack_reference_artifact_missing`: "… but pack `xbase` does not hold `lifecycle:liability`" |
 
-Part 1 ran with `schema_version` "1.0" descriptors and `pack_level`. `build_packs.py` now writes "2.0" descriptors with no
-level (ADR-0095). rc.9's `pack-doctor` accepts the three packs: the same five checks, 0 violations, 0 warnings, exit 0
-(`pack-doctor-full-report.json`).
+Part 1 ran with `schema_version` "1.0" descriptors and `pack_level`. `build_packs.py` now writes "2.0" descriptors and
+leaves the level label out (ADR-0095). `pack-doctor` 0.1.0-rc.9, built from main at `f67edea6b`, accepts the three
+packs: the same five checks, 0 violations, 0 warnings, exit 0 (`pack-doctor-full-report.json`). Only the acceptance
+was re-run in the 2.0 shape; the refusal twins above are part 1's, from the 1.0 run.
 
 ## Part 2: through the running service and the generated client
 
@@ -96,7 +100,8 @@ The record is `part2-record.txt`.
 ### Results
 
 - **Registration:** the three packs register, each `succeeded`, `created`, in dependency order.
-- **Activation:** `q-1` is created (201) over `xgate` alone; its closure takes in `xdefs` and `xbase`.
+- **Activation:** `q-1` is created (201) over `xgate` alone. The three mission types are in force, each won by
+  `xdefs`, and `software-delivery`'s lifecycle is held by `xbase`: the closure takes in both packs.
 - **The reads:** `getEffectiveMissionType` answers 200 for each definition. Through the client, each answers 304 to
   `If-None-Match` with the tag it was given. The three are materially different:
 
@@ -106,14 +111,16 @@ The record is `part2-record.txt`.
 | `architectural-research` | `research-inquiry` (xdefs) | 6 | asset-backed guards of `xdefs`; `opposed-review-recorded`'s entry carries its `config` as JSON text, `{"min_opposed":1}` | the back-edge `challenge-findings -[more_evidence]-> investigate`; `publish-findings -[published]-> end` |
 | `retirement` | `liability` (xdefs) | 5 | asset-backed guards of `xdefs` | the back-edge `qualify-absence -[residue_found]-> characterise-guarantees`, and `-[absence_qualified]-> end` |
 
-- **An enhancement in force:** the activation read and the pack read of the same type differ by exactly the guards of
-  the enhancements in force.
-  - On `architectural-research`, the `proposed -> investigating` edge carries `xdefs::evidence-cited` with source
-    `step_enhancement xgate/evidence-first` under the activation, and no guard on the pack read.
-  - Per edge, the guard entries are 1/0/1/0/1/1 on the activation read and 0/0/1/0/1/1 on the pack read.
-  - The other two definitions read the same both ways.
-- **Each guard entry carries its source:** the lifecycle, the mission type or the step enhancement, with its pack and
-  id. Each guard named is served once, with its pack and `implemented_by`.
+- **An enhancement in force:** the record diffs each type's whole activation read against its pack read (links
+  dropped).
+  - `software-delivery` and `retirement`: no difference.
+  - `architectural-research`: one hunk, the guard entry `xdefs::evidence-cited` on `proposed -> investigating`,
+    with source `step_enhancement xgate/evidence-first`. Per edge, the guard entries are 1/0/1/0/1/1 on the activation
+    read and 0/0/1/0/1/1 on the pack read.
+- **Each guard entry carries its source**, with its pack and id. These definitions exercise the `lifecycle` and
+  `step_enhancement` sources; none adds guards on its `work_package_lifecycle` reference, so no entry here has the
+  `mission_type` source (the contract scenarios pin that one). Each guard named is served once, with its pack and
+  `implemented_by`.
 
 ### Not covered here
 
