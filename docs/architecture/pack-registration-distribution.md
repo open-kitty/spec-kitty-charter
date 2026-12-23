@@ -2,7 +2,7 @@
 title: Pack registration and distribution
 description: "How the charter service registers, stores, verifies and distributes packs of every level: layering, the four source kinds, the trust and lockfile model, and the API surface."
 doc_status: draft
-updated: 2026-11-14T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 type: Architecture
 kind: Explanation
 related:
@@ -102,7 +102,7 @@ Dependency rule, in one line: **arrows only point toward the domain.** The entry
 ```text
 be.sddevelopment.charter
 ├── kernel                         # Gradle module: shared domain kernel (cross-slice primitives)
-│   └── domain                     #   Pack, PackId, PackLevel, PackVersion, DrgNode, DrgEdge,
+│   └── domain                     #   Pack, PackId, PackVersion, DrgNode, DrgEdge,
 │                                  #   Urn, ArtifactKind, RefusalCode, PackSource (value type)
 │                                  #   (no infra — the kernel is pure)
 │
@@ -147,11 +147,11 @@ Plain-Java POJOs (records / sealed types), repository **ports** (interfaces), an
 
 ### 3.0 Shared kernel (`kernel.domain`)
 
-- `Pack` — a registered pack: `PackId` (a ULID), `PackVersion`, `PackLevel {built_in, org, project}`, `parentPack`, declared `PackSource`, `PackManifest`.
+- `Pack` — a registered pack: `PackId` (a ULID), `PackVersion`, `parentPack`, declared `PackSource`, `PackManifest`.
 - `PackSource` — **sealed, four kinds** (ledger decision 7): `GitSource {url, ref, rev(pinned sha), subdir?}`, `FilesystemSource {path}`, `StoredSource {storedRef}` (uploaded/service-held), `PublishedArtifactSource {purl}` — a **purl-style locator `pkg:charter/<id>@<version>`** (ledger decision 17) for a versioned package pulled from a registry. `rev`/`version` is the trust anchor, never a floating ref. `bundled` is a *resolve-time materialization outcome*, not a registration kind.
 - `PackManifest` — generated manifest: per-constituent `{id, kind, path, contentHash, provenancePath}`; the file-level integrity primitive (reuse the open-packs `content_hash`; do not reinvent).
 - `DrgNode`, `DrgEdge`, `Urn (<kind>:<id>)`, `ArtifactKind`, `NodeKind`, `Relation`.
-- `RefusalCode` — canonical refusals as domain values (`PACK_LEVEL_MISMATCH`, `SOURCE_CONFLICT`, `INTEGRITY_FAILURE`, `PACK_ENGINE_INCOMPATIBLE`, `SOURCE_UNREACHABLE`, …). Part of the contract ([Contract and DTOs](/architecture/contract-and-dtos/)), surfaced as `Problem`. Codes are snake_case on the wire. `UNRESOLVED_EDGE_ENDPOINT` stays in the contract's enum but is no longer raised: edge endpoints are URNs only, and a non-URN endpoint is `DRG_SCHEMA_ERROR` (DIV-007). A missing `pack_level` is not a refusal: it is a diagnostic, `pack_level_missing`, and a key in `pack.yaml` that the schema does not declare makes the pack unreadable (`pack_unreadable`; the retired diagnostic `pack_unknown_key` is never raised, ADR-0036) ([`DiagnosticCode`](https://github.com/open-kitty/spec-kitty-charter/blob/main/contracts/charter/schemas/DiagnosticCode.yaml)).
+- `RefusalCode` — canonical refusals as domain values (`SOURCE_CONFLICT`, `INTEGRITY_FAILURE`, `PACK_ENGINE_INCOMPATIBLE`, `SOURCE_UNREACHABLE`, …). Part of the contract ([Contract and DTOs](/architecture/contract-and-dtos/)), surfaced as `Problem`. Codes are snake_case on the wire. `UNRESOLVED_EDGE_ENDPOINT` stays in the contract's enum but is no longer raised: edge endpoints are URNs only, and a non-URN endpoint is `DRG_SCHEMA_ERROR` (DIV-007). `pack_level` is a display label, never a refusal or a diagnostic (ADR-0095), and a key in `pack.yaml` that the schema does not declare makes the pack unreadable (`pack_unreadable`; the retired diagnostic `pack_unknown_key` is never raised, ADR-0036) ([`DiagnosticCode`](https://github.com/open-kitty/spec-kitty-charter/blob/main/contracts/charter/schemas/DiagnosticCode.yaml)).
 
 ### 3.1 Pack registration & validation (`registration.domain`) — the heart of this design
 

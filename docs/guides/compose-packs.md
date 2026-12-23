@@ -1,6 +1,6 @@
 ---
 title: Compose packs
-description: "Declare depends_on, qualify cross-pack references, settle a sibling conflict, register and remove packs, artifacts and edges, and fix each refusal."
+description: "Declare depends_on, qualify references, replace an artifact of a pack you build on, settle a contest, register, upgrade and remove packs, and fix each refusal."
 doc_status: draft
 updated: 2026-12-22T00:00:00Z
 type: Guide
@@ -9,6 +9,7 @@ related:
   - adr/0048-pack-composition-and-the-named-packs-split
   - adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions
   - adr/0094-the-pack-level-decides-no-write-registration-or-read
+  - adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override
   - adr/0055-cutover-sequencing-the-java-service-first
   - architecture/descriptors
   - architecture/logical-model
@@ -36,35 +37,42 @@ audience:
 # Compose packs
 
 This page is for a pack author whose pack builds on another pack, and for whoever reviews that pack. It covers
-declaring the dependency, writing references across packs, seeing how they resolve, settling a conflict between
-sibling packs, reading a refusal, and changing a registered pack: registering it whole, removing an artifact or an
-edge, and what the strict check refuses. The concepts are in the [logical model](/architecture/logical-model/#charter-packs-and-pack-levels);
-the decisions are [ADR-0048](/adr/0048-pack-composition-and-the-named-packs-split/) and
-[ADR-0053](/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions/).
+declaring the dependency, writing references across packs, seeing how they resolve, replacing an artifact of a pack
+you build on, settling a contest between packs that do not build on each other, reading a refusal, and changing a
+registered pack: registering it whole, upgrading it to `schema_version: "2.0"`, removing an artifact or an edge, and
+what the strict check refuses. The concepts are in the [logical model](/architecture/logical-model/#charter-packs);
+the decisions are [ADR-0048](/adr/0048-pack-composition-and-the-named-packs-split/),
+[ADR-0053](/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions/) and [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/).
 
 The offering judges each configured pack over its own [compose](/glossary/charter/#compose): the
-[closure](/glossary/charter/#closure) of `depends_on` and `parent_pack` rooted at that pack, across levels, dependencies
-first, each level contiguous (built-in, then org, then project). It serves the packs whose closure composes and lists
-each pack whose closure does not in `refusedClosures`, with the refusal and the packs it names. Two packs that cannot
-compose together but share no closure are both served. Packs that no dependency relates keep the configured-level, then
-pack-id order.
+[closure](/glossary/charter/#closure) of `depends_on` and `parent_pack` rooted at that pack, dependencies first. It
+serves the packs whose closure composes and lists each pack whose closure does not in `refusedClosures`, with the
+refusal and the packs it names. Two packs that cannot compose together but share no closure are both served. Packs that
+no dependency relates are ordered by configured id.
+
+A pack is a pack: no pack has a level that decides what it may build on, which copy wins, or where it is stored. A
+pack's `pack_level`, if it declares one, is a free-text label for display, like its description, and nothing reads it.
+The packs Open Packs publishes as the foundation are ordinary packs.
 
 ## Migrating an existing pack
 
-`pack.yaml` identities are now checked, and this is a breaking change. A pack that breaks any of these is
-unreadable (`pack_unreadable`):
+A pack's `pack.yaml` declares `schema_version: "2.0"` ([ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/)). A descriptor that declares another version, or none, is
+unreadable (`pack_unreadable`), with a detail naming the remedy; see
+[Upgrade a stored pack to schema_version 2.0](#upgrade-a-stored-pack-to-schema_version-20). A pack that breaks any of
+these is unreadable too:
 
-- `pack_id`, `parent_pack`, `depends_on[].pack_id` and `overrides[].member` are ULIDs;
+- `pack_id`, `parent_pack`, `depends_on[].pack_id`, `overrides[].replaces` and `overrides[].member` are ULIDs;
 - `name` is a pack id, `^[a-z0-9]+(-[a-z0-9]+)*$` and at most 63 characters, because the name is the qualifier of a
   cross-pack reference, and a source registration requires it to equal the pack id it registers;
-- `pack_level` is present whenever `depends_on` is non-empty.
+- every `overrides` entry takes one of its three forms, each with a `version` (see
+  [Replace an artifact of a pack you build on](#replace-an-artifact-of-a-pack-you-build-on)); the old
+  `{artifact, member}` entry without a `version` is refused.
 
-An **org or project pack that references a built-in artifact bare is now refused**
-(`pack_reference_unqualified`). To migrate:
+A **pack that references another pack's artifact bare is refused** (`pack_reference_unqualified`). To migrate:
 
-1. Add `depends_on` on built-in, with a range:
-   `{pack_id: 01ARWG13C000000000000000FG, range: ">=1.0"}`. Declare `pack_level` too.
-2. Qualify each such edge end: `built-in::directive:DIRECTIVE_001`. See
+1. Add `depends_on` on the pack that holds the artifact, with a range, for example on Charter's example pack
+   `baseline`: `{pack_id: 01MAFKF3P1FPM2JN46QW7EB9SE, range: ">=1.0"}`.
+2. Qualify each such edge end: `baseline::directive:DIRECTIVE_001`. See
    [Reference another pack's artifact](#reference-another-packs-artifact).
 
 The packs in spec-kitty-open-packs are migrated, and `OpenPacksComposeTest` composes the real ones at the pin.
@@ -74,9 +82,9 @@ The packs in spec-kitty-open-packs are migrated, and `OpenPacksComposeTest` comp
 In `pack.yaml`:
 
 ```yaml
-pack_level: org
+schema_version: "2.0"
 depends_on:
-  - pack_id: 01ARWG13C000000000000000FG   # the descriptor pack_id of the pack you build on
+  - pack_id: 01MAFKF3P1FPM2JN46QW7EB9SE   # the descriptor pack_id of the pack you build on
     range: ">=1.2,<2"
 ```
 
@@ -92,16 +100,13 @@ depends_on:
   `parent_pack` cycle, a pack that names itself included, is `pack_dependency_cycle`. It adds no `depends_on` entry and no
   version range.
 
-## Respect the level rule
-
-A pack may take a `parent_pack` only at its own level or one nearer built-in. A pack may `depends_on` only packs
-at its own level or one nearer built-in. A project pack may build on project, org or built-in packs; an org pack
-on org or built-in packs; a built-in pack on built-in packs only.
+A pack may build on any pack, whatever label either declares. Only a cycle is refused, and a cycle is reported before
+any other composition refusal.
 
 ## Reference another pack's artifact
 
 A reference across packs is an end of a graph edge. Edges are written only in a pack's graph documents: the root
-`*.graph.yaml` shards in built-in, `drg/fragment.yaml` in an org or project pack. No artifact field carries a reference
+`*.graph.yaml` shards, or `drg/fragment.yaml`. No artifact field carries a reference
 ([ADR-0064](/adr/0064-graph-documents-are-the-only-source-of-relationships/)). Either end of an edge (`source` or
 `target`) is written `<pack-name>::<kind>:<id>`. The `<pack-name>` is the `name` in the other pack's `pack.yaml`,
 whatever its directory is called.
@@ -109,7 +114,7 @@ whatever its directory is called.
 ```yaml
 edges:
   - source: directive:ORG_001
-    target: built-in::directive:DIRECTIVE_001
+    target: baseline::directive:DIRECTIVE_001
     relation: requires
 ```
 
@@ -122,7 +127,7 @@ edges:
   wrote.
 - A bare reference to the artifact's own id, or one qualified with the pack that writes it, is a self-loop, and the
   pack is refused as unreadable (`pack_unreadable`). A reference to the same id qualified with another pack, such as a
-  project pack's `SHARE` writing `base-pack::SHARE`, is legal: it names a different artifact.
+  dependent pack's `SHARE` writing `base-pack::SHARE`, is legal: it names a different artifact.
 - When you register a relationship, its `to` may be qualified and its `from` may not: `from` is an artifact of the
   pack you register into. The registration resolves the whole compose, so it is refused with the composition code
   (500) when another configured pack is broken.
@@ -180,40 +185,105 @@ A consumer reads the kinds from `requirementKinds` on the mission-type reads, in
 empty list means the type has no requirement kinds; it is never a cue to fall back to a built-in set. Whether a kind
 gates planning or is reported comes from its `coverage`, not from the mission type's id.
 
-## Settle a sibling conflict
+## Replace an artifact of a pack you build on
 
-Two packs at the same level that both change, or both define, the same artifact id, of any artifact kind, are a
-[sibling conflict](/glossary/charter/#sibling-conflict). A pack that defines an artifact and a sibling that
-enhances it do not conflict. The conflict is refused unless an
-[`overrides` edge](/glossary/charter/#overrides-edge) settles it. Across levels the same id is a legitimate layer
-override, so no edge is needed.
-
-Presets contest the same way, with one difference: no `overrides` edge settles them. Two packs at one level that both
-hold a preset with the same id are refused as `pack_sibling_conflict` unless one is on the other's `parent_pack`
-line, where the child, which merges after its parent, takes the place of the parent's copy. Across levels the preset of
-the level nearer the project wins, as a layer override (ADR-0059 decision 3).
+When your pack holds an artifact id that a pack it builds on also holds, your copy is the one in force, whole, but only
+when you say so. Declare a replacement entry in `pack.yaml` naming the artifact, the pack whose copy you replace, by
+its `pack_id`, and the `pack_version` of that pack you wrote against:
 
 ```yaml
 overrides:
-  - artifact: directive:DIRECTIVE_001
-    member: 01ARZ3NDEKTSV4RRFFQ69G5FAV   # descriptor pack_id of a pack that contests it
+  - artifact: styleguide:reasons-canvas-writing
+    replaces: 01ARZ3NDEKTSV4RRFFQ69G5FAV   # the pack_id of the pack you build on whose copy you replace
+    version: "1.0.0"                       # that pack's pack_version you authored against
 ```
 
-A second edge on one artifact refuses the descriptor. Two caveats hold until the deferred work lands:
+- **The holder that builds on every other holder wins** (`depends_on` ∪ `parent_pack`). Nothing else decides: not the
+  order packs are listed in, not a label.
+- **Name each copy you replace directly.** In a chain `A < B < C` that all hold the id, `B` names `A` and `C` names
+  `B`. Naming one further down as well changes nothing. A holder that builds on another holder of the id without an
+  entry for it is refused `pack_sibling_conflict` (a bare redefinition): the detail names your pack, then the other,
+  and says to declare the entry.
+- **The replaced copy must be `open`.** If the author of the copy you replace made it `extendable` or `locked` along the
+  closure without your pack, the closure is refused `override_not_permitted` (C21). `extendable` is the default of many
+  foundation artifacts; enhance it instead, or ask its author to open it.
+- **A mission type's entry covers its steps.** There is no entry for a step. Your winning mission type keeps the
+  unique steps of the versions it replaced: a step you do not hold is the copy of the holder of that step, among the
+  packs you build on, that builds on every other such holder (rule C17).
+- **The `version` is provenance.** It is checked for its form only, a PEP 440 version, and kept as written; a later
+  version of the replaced pack does not rewrite it.
+- **The entry is a whole-pack decision.** `pack.yaml` changes only by a registration of the whole pack, so you add,
+  change or drop an `overrides` entry by registering the pack (see [Register a pack](#register-a-pack)). A per-artifact
+  write that would add a copy of an id a pack you build on holds, with no entry for it, is refused as the compose
+  refuses it, `422 pack_sibling_conflict`; when that pack holds the id `extendable` or `locked`, the mutability gate
+  refuses it first, `409 governance_policy_violation`. Once the entry is registered, edit your copy with the per-artifact writes as
+  usual (the Operator's acceptance, 22 December 2026, recorded in ADR-0095).
 
-- until [#358](https://github.com/open-kitty/spec-kitty-charter/issues/358), any pack of the compose may declare
-  the edge, not only the distribution pack;
-- until [#357](https://github.com/open-kitty/spec-kitty-charter/issues/357), settling only clears the refusal. The
-  named member's version is not yet put in force.
+A replacement is refused `pack_sibling_conflict`, naming your pack first, when your pack holds no copy of the artifact,
+or when `replaces` names a pack you do not build on or one that holds no copy.
+
+## Settle a contest
+
+Packs that hold one artifact id, none of which builds on all the others, are a **contest**, refused
+`pack_sibling_conflict` unless it is settled. A pack that defines an artifact and one that enhances it do not contest,
+and neither do two enhancers. The first remedy is usually a `depends_on` between them, which turns the contest into a
+replacement. Otherwise a pack that builds on every contestant, and holds no copy itself, settles it with a settlement
+entry naming the contestant whose copy is in force:
+
+```yaml
+overrides:
+  - artifact: styleguide:reasons-canvas-writing
+    member: 01ARZ3NDEKTSV4RRFFQ69G5FAV   # the pack_id of the contestant whose copy is in force
+    version: "1.0.0"                     # that pack's pack_version you authored against
+```
+
+- **Of two settlers, the one that builds on the other decides.** Settlers that do not build on each other pass when
+  they name the same member, and are refused when they disagree, until a pack that builds on all of them settles it.
+- **An entry that does not count is ignored**, never refused on its own: one from a pack that does not build on every
+  contestant, or one naming a pack that is not a contestant. When the contest stays unsettled, the refusal names those
+  entries and why they did not count.
+- **A displaced copy must be `open`.** A settlement may displace a contestant's copy only when it is `open` along the
+  closure without the member and the settler. Otherwise the closure is refused `override_not_permitted`, and the
+  detail says that no settlement can displace it: keep only one holder in the activation's closure, or ask the author
+  to open it.
+- **A holder does not settle.** A settlement declared by a pack that holds the artifact is refused
+  `pack_sibling_conflict`; declare a replacement instead.
+- Packs that change one artifact with graph `overrides` edges contest the same way, apart from its holders, and are
+  settled by the same entry form.
+
+## Presets
+
+A preset id held by two packs follows the same order. The copy whose selection applies is that of the holder that
+builds on every other holder, and that holder names each copy it directly replaces with a preset replacement entry:
+
+```yaml
+overrides:
+  - preset: default
+    replaces: 01ARZ3NDEKTSV4RRFFQ69G5FAV   # the pack_id of the pack you build on whose copy you replace
+    version: "1.0.0"
+```
+
+Without the entry the closure is refused `pack_sibling_conflict`. The entry replaces the selection only: the must-have
+items of every governing copy in the closure, the replaced one included, stay on the floor. Two packs that hold one
+preset id and do not build on each other are refused, and no entry settles them.
 
 ## Read a refusal
 
-Every composition refusal answers **500** and is not retryable, like every offering refusal
-([HTTP status codes](/development/http-status-codes/)), with one exception: registering a relationship
-(`PUT /packs/{packId}/relationships`) answers its `to` that the compose cannot resolve with **422** and the same code
-(`pack_reference_pack_missing`, `pack_reference_unqualified` or `pack_reference_artifact_missing`), before anything is
-written, because there the request is what is wrong
-([ADR-0056](/adr/0056-a-refusal-code-may-declare-a-status-per-operation/)). Each carries a detail in words and a `packs`
+A composition refusal is not retryable. Its status depends on who proposed the closure
+([ADR-0056](/adr/0056-a-refusal-code-may-declare-a-status-per-operation/);
+[HTTP status codes](/development/http-status-codes/)):
+
+- **500** on a read, and on a write over stored packs it did not change (the offering, the composed reads, an
+  activation write that keeps its packs): the configured packs do not compose, not the request. The exception is
+  `pack_sibling_conflict`, which an activation create or replace always answers `422`, a replace that keeps its packs
+  included (ruling B3-5, #704).
+- **422**, with the same code, before anything is written, where the request proposed the closure: a whole-pack
+  registration, a per-artifact or relationship write or removal ([What a registration is refused
+  for](#what-a-registration-is-refused-for)), and an activation create or replace that names other packs. Registering a
+  relationship answers its `to` that the compose cannot resolve this way too (`pack_reference_pack_missing`,
+  `pack_reference_unqualified` or `pack_reference_artifact_missing`).
+
+Each refusal carries a detail in words and a `packs`
 member, a list of `{descriptorPackId, packId, name}` that names the packs involved, the violating pack first.
 `descriptorPackId` is the `pack_id` its `pack.yaml` declares and `packId` the identifier it is configured under, the one
 the pack-scoped paths take.
@@ -232,14 +302,13 @@ still answer. A composition fault refuses only the closures that hold it: the of
 
 | Code | Cause | Fix |
 |---|---|---|
-| `pack_dependency_cycle` | `depends_on` and `parent_pack` edges lead from a pack back to itself, or a pack names itself as its parent. The detail names a pack on the cycle and the cycle path. | Remove an edge to break the cycle; a shared base belongs in a pack both depend on. |
+| `pack_dependency_cycle` | `depends_on` and `parent_pack` edges lead from a pack back to itself, or a pack names itself as its parent. The detail names a pack on the cycle and the cycle path. It is judged first: a closure with a cycle reports nothing else. | Remove an edge to break the cycle; a shared base belongs in a pack both depend on. |
 | `pack_dependency_unknown` | A `depends_on[].pack_id` names no configured pack. | Correct the ULID, or configure the dependency's pack. |
 | `pack_dependency_out_of_range` | The held version misses the range, or two ranges on one dependency share no version. A malformed range is not this code: it makes `pack.yaml` unreadable (`pack_unreadable`). | Widen the range, update the held pack, or align the dependents' ranges. |
 | `pack_parent_unresolved` | `parent_pack` names no configured pack. | Correct the ULID, configure the parent pack, or set `parent_pack: null`. |
-| `pack_level_violation` | A `parent_pack` or `depends_on` target is not at the pack's own level or one nearer built-in. | Depend on a pack at your level or nearer built-in, or move your pack's level. |
 | `pack_duplicate_id` | Two packs declare the same descriptor `pack_id`. | Give each pack its own ULID; a copied `pack.yaml` is the usual cause. |
 | `pack_name_conflict` | Two packs declare the same `name`. | Rename one. Names are the qualifier of references and are unique without exception. |
-| `pack_sibling_conflict` | Two packs at one level both change, or both define, the same artifact id, and no `overrides` edge settles it. | Remove one change, or declare `overrides` naming a contesting member (see the caveats above). |
+| `pack_sibling_conflict` | Holders (or changers) of one artifact id none of which builds on all the others, with no counting settlement; settlers that disagree; a holder that redefines a copy of a pack it builds on without a replacement entry; a replacement or settlement entry that cannot stand; or two packs that hold one preset id unordered, or a dependent's preset copy without a preset replacement entry. The detail names the packs and says which. | Declare `depends_on` between the contestants, a [replacement entry](#replace-an-artifact-of-a-pack-you-build-on), or a [settlement](#settle-a-contest) from a pack that builds on all of them. |
 | `pack_reference_unqualified` | A bare edge end names an artifact only another pack holds. | Write it `<pack-name>::<urn>` and depend on that pack. |
 | `pack_reference_pack_missing` | A qualified reference names a pack outside the referring pack's own `depends_on` closure. | Add a `depends_on` on that pack, or correct the name. |
 | `pack_reference_artifact_missing` | A qualified reference names a pack in the closure, but that pack holds no such artifact. Also: a preset item or a `policy.yaml` lock names an artifact the closure holds only under another case (`directive_001` for `DIRECTIVE_001`); ids are matched exactly, so it would govern nothing (operator ruling of 2026-11-06). | Correct the URN or the id to the declared spelling, or reference the pack that holds it. |
@@ -252,15 +321,14 @@ not held. An artifact, an edge, a preset item or a file the upload does not carr
 per-relationship writes stay for a small change.
 
 Registration is off by default (`charter.registration.enabled`). While it is off, every registration and both removals
-(`DELETE` of an artifact and of a relationship) answer `503 pack_source_unavailable`. The level a pack declares
-no longer decides access: no registration, write, removal or read is refused because a pack declares a level
-([ADR-0094](/adr/0094-the-pack-level-decides-no-write-registration-or-read/)): every pack, the foundation packs
-included, is registered, written per artifact or relationship, removed and read by the same rules below. The
+(`DELETE` of an artifact and of a relationship) answer `503 pack_source_unavailable`. Every pack, the foundation
+packs included, is registered, written per artifact or relationship, removed and read by the same rules below
+([ADR-0094](/adr/0094-the-pack-level-decides-no-write-registration-or-read/)). The
 location still does: a pack the service does not own, because its entry is a link or its directory lies outside the
 configuration root, is read-only through the service on every write (see [Removing a pack](#removing-a-pack)). A
-replace keeps the stored pack's `pack_id` and the level it declares: an upload that declares another `pack_level` is
-refused `422 validation_failed` (ADR-0065 D3's identity clause, which ADR-0094 keeps). The operator
-settings are in [Building the service](/guides/service-build/#registering-packs).
+replace keeps the stored pack's `pack_id`: an upload that declares another is refused `422 validation_failed`. Its
+`pack_level` label may change, like any authored text ([ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/)). The operator settings are in
+[Building the service](/guides/service-build/#registering-packs).
 
 1. **Send the pack.** Either `PUT /packs/{packId}` with the pack directory as one archive (gzip tar or zip, at most
    32 MiB), or `POST /packs` with a source: an allowlisted https archive, a git repository and ref, or a path under a
@@ -354,6 +422,29 @@ To go back to older content, publish it under a newer version, or remove the pac
 The history still holds that version, so the older version is accepted only with the very content it was registered
 with.
 
+## Upgrade a stored pack to schema_version 2.0
+
+After the service is upgraded, a stored pack whose `pack.yaml` does not declare `schema_version: "2.0"` (an older or
+unversioned descriptor, or an old `overrides` entry with no `version`) refuses every closure that holds it
+`pack_unreadable` (`500` on a read, `422` where a write proposes the closure), with the violation at `/schema_version`
+and a detail that names the remedy: "`pack.yaml` of `<pack>` declares schema_version `<value or none>`; this service
+reads 2.0 (ADR-0095). Register this pack's schema_version 2.0 release, at a newer pack_version, or remove the pack." A
+closure that does not hold the pack is not judged.
+
+- **Register its 2.0 release over it.** `PUT /packs/{packId}` or `POST /packs` with the pack's 2.0 descriptor at a newer
+  `pack_version`. The service reads only the stored pack's raw `pack_id`, `name` and `pack_version` to judge the
+  replace, nothing else of the old descriptor. When the stored `pack.yaml` has no `pack_id` that is a ULID, or no
+  `pack_version` that is a PEP 440 version, the replace is refused `409 registration_conflict`, naming the remedy:
+  remove the pack, then register it.
+- **Dependencies first.** A pack whose dependency is still pre-2.0 is refused `pack_unreadable`, naming that dependency,
+  so register the packs in dependency order, as a pack set's release orders them. A write is not refused only because
+  another stored pack that depends on it is still pre-2.0: the result's notices name such packs in
+  `packsAwaitingUpgrade`, and their closures stay refused until they are upgraded too.
+- **A read-only location** (a built-in location, or a pack domain linked out of the configuration root) cannot be
+  registered over. Re-provision the location with the 2.0 release, outside the service.
+
+There is no migration at start-up and no reader of the old shape.
+
 ## Whether a pack is the content registered for its version
 
 `getPack`, the registration result, the offering and an activation's packs read answer `registrationState` and
@@ -383,7 +474,7 @@ stays `unrecorded`.
   every dependent; remove or change them first.
 - An activation names its root packs, so any activation whose closure holds the pack names it or a pack that depends
   on it, and those dependents refuse the delete first.
-- A pack in a read-only location, or a linked pack, cannot be removed (`409 registration_conflict`), whatever level it
+- A pack in a read-only location, or a linked pack, cannot be removed (`409 registration_conflict`), whatever label it
   declares. A pack domain linked out of the configuration root is a read-only location (ADR-0094).
 - A pack whose own `pack.yaml` no longer reads can still be removed; it is judged by its configured name. Any other
   pack that cannot be read refuses the delete `500 pack_unreadable`, since it might depend on the pack.
@@ -403,7 +494,7 @@ without making it. The same checks run under the same locks, and nothing is writ
 
 A registration, and every per-artifact write and removal, is judged over every closure the pack joins, as it will be
 after the write. PR A is strict: the write is refused `422`, and nothing is written, when a closure no longer composes
-(one of the [eleven composition codes](#read-a-refusal)) or breaks a relation rule (`override_not_permitted`,
+(one of the [ten composition codes](#read-a-refusal)) or breaks a relation rule (`override_not_permitted`,
 `enhances_cycle`, `conflicting_relations`, `self_override`, `override_cycle`). The detail names the packs. Core warns
 here ([DIV-604](/conformance/divergence-register/#div-604-the-impact-check-is-strict-and-an-unreadable-pack-is-repaired-by-a-whole-pack-replace)).
 The refusal is not repaired for you: the repair writes of [#404](https://github.com/open-kitty/spec-kitty-charter/issues/404)
@@ -482,9 +573,9 @@ A routing catalog says which models suit which task types
 pack's manifest like any other artifact. It declares its task types, its models (each with a fit per task type and a
 cost tier), a routing policy (an objective, weights and per-task-type tier caps) and its sources.
 
-- **Layering.** A catalog layers by its id: an org pack's `default` replaces built-in's `default`, whole. A catalog
-  its pack's `policy.yaml` marks `locked` cannot be replaced by a pack at a higher level (an org pack over built-in);
-  one marked `open` can.
+- **Replacement.** A catalog is replaced by its id, as any artifact: a pack that builds on the pack holding
+  `default` replaces it whole with a replacement entry. A catalog its pack's `policy.yaml` marks `locked` cannot be
+  replaced by a pack that builds on it; one marked `open` can.
 - **One in force.** An activation selects the catalog it uses (`"selected": {"routing_catalog": ["default"]}`), or a
   preset lists it in `activated_routing_catalogs`. The recommendation reads exactly one catalog in force: none is
   `409 routing_catalog_not_in_force`, and two are `409 routing_catalog_conflict`, naming both.

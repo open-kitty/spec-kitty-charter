@@ -1,8 +1,8 @@
 ---
 title: Logical model
-description: How each concept of the conceptual model is represented — packs, levels, artifact kinds, the CRG, activation, mission types, profiles and deployment.
+description: How each concept of the conceptual model is represented — packs and their dependencies, artifact kinds, the CRG, activation, mission types, profiles and deployment.
 doc_status: draft
-updated: 2026-12-21T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 type: Architecture
 kind: Explanation
 related:
@@ -62,14 +62,12 @@ Three labels keep current state and target apart:
 classDiagram
   direction LR
   class CharterOffering {
-    built-in pack
-    org packs
-    project pack
+    configured packs
   }
   class CharterPack {
     pack_id (ULID)
     pack_version
-    pack_level
+    pack_level (label)
     parent_pack
   }
   class ActivationPreset {
@@ -108,13 +106,13 @@ classDiagram
   DRGNode "1" -- "0..*" DRGEdge : source / target
   ActivationPreset ..> ActiveCharter : applied into
   ActivationPreset ..> ActiveCharter : must-have items are the required floor
-  CharterOffering ..> ActiveGraph : layer merge
+  CharterOffering ..> ActiveGraph : merge by dependency
   ActiveCharter ..> ActiveGraph : filters
 ```
 
 Read it left to right: a project draws on a **charter offering** made of Charter Packs. Each
 pack contributes **artifacts**, which appear as **nodes** of the Charter Reference Graph
-(CRG) and are linked by typed **edges**. The pack layers merge into one graph; the project's
+(CRG) and are linked by typed **edges**. The packs of a closure merge into one graph by dependency; the project's
 **active charter** (plus the required floor of the governing presets) decides which artifacts are in force. The
 result is the **active graph** that every read answers from. The diagram shows the target
 placement of `impacts` on the artifact ([ADR-0028](/adr/0028-impacts-is-a-value-list-and-tension-is-a-relationship/));
@@ -149,51 +147,47 @@ The charter has two sides that match core's package split (core ADR [`2026-10-06
 `charter.offering` (what is offered) and `charter.activation` (what is chosen, and the
 answers computed from the choice).
 
-## Charter Packs and pack levels
+## Charter Packs
 
 **What this means:** [Packs and derivation](/context/conceptual-model/#packs-and-derivation).
 
 A **Charter Pack** is a distributable bundle of artifacts and their CRG edges, optionally with
-**activation presets**. Every pack declares its level in `pack.yaml` (core ADR
-`2026-10-11-2`):
+**activation presets**. A pack is a pack ([ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/)): no pack has a level that decides composition, precedence,
+placement, registration, access or integrity. Any pack may enforce activations through a governing preset's must-have
+items and lock artifacts through `policy.yaml`; the foundation packs Open Packs publishes are ordinary packs. A pack may
+declare `pack_level`, an optional free-text label for display, like its description. The shape of a pack's files and
+its directory layout are tabulated in [Descriptors](/architecture/descriptors/#where-descriptors-live). Core still
+places packs by its tiers (`built-in`, `org`, `project`; core ADR `2026-10-11-2`); that is core's to retire.
 
-The three levels are `built-in` (ships with Spec Kitty; ships the `default` and `minimal`
-presets), `org` (each path under `charter_packs.org.packs`; may enforce activations through a governing
-preset's must-have items and lock artifacts through `policy.yaml`) and `project` (the project's own layer; ships no presets). Where each
-level is configured, the shape of its files and its directory layout are tabulated in
-[Descriptors](/architecture/descriptors/#where-descriptors-live).
-
-A pack may name a `parent_pack`; a pack without one is a root pack. A pack has a *level*; the
-merged graph has *layers*, one per level. The layers merge built-in, then org, then project,
-under core ADR [`2026-05-16-1`](https://github.com/open-kitty/spec-kitty/blob/main/docs/adr/3.x/2026-05-16-1-doctrine-layer-merge-semantics.md) (how the layers merge). Implementations read the configured inputs and never infer a
-level from directory presence.
+A pack may name a `parent_pack`; a pack without one is a root pack. A pack **builds on** the packs it reaches over
+`depends_on` and `parent_pack`, and that relation, not a level, orders and decides the merge. Implementations read the
+configured inputs and never infer anything from directory presence.
 
 **Composition** (built for one compose;
 [ADR-0048](/adr/0048-pack-composition-and-the-named-packs-split/),
 [ADR-0053](/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions/)). A pack declares what it builds on
 as `depends_on`, a list of dependency edges, each naming a pack and a PEP 440 range on its version. The
 [compose](/glossary/charter/#compose) is the [closure](/glossary/charter/#closure) of `depends_on` and `parent_pack`
-rooted at a set of configured packs, including dependencies at levels nearer built-in. The offering composes each
+rooted at a set of configured packs, with all their dependencies. The offering composes each
 configured pack's own closure (ruling B3-3, #704). An activation's closure read composes from the activation's `packs`
 as roots (#360; `packs` is required, ruling B3-4), and the activation writes are checked against that closure alone. A
 pack's references read and its relationship write use the pack's own closure (B3-1, B3-2). The resolver orders a
-compose with dependencies first and each level contiguous, in merge order: built-in, then org, then project. A closure
+compose with dependencies first, ties by configured id. A closure
 that does not compose is never served in part: the offering lists its root in `refusedClosures` and serves the packs
 whose closure composes.
 
-- **Level direction.** A pack may take a `parent_pack`, and may `depends_on` a pack, only at its own level or one
-  nearer built-in. `parent_pack` is an ordering and a cycle edge, as `depends_on` is (operator ruling of 2026-11-06): the
-  pack a child extends merges before it, and a `parent_pack` cycle is refused as `pack_dependency_cycle`.
-- **Identity.** A pack id and a pack name are unique across a compose without exception. An artifact id is unique
-  within a level, except where an `overrides` edge settles it (ADR-0053 d6; rules C14 and C15). Across levels the same id is a
-  layer override, and the level that applies wins whole (ADR-0059 decision 3; rules C17 and C18).
-- **Sibling conflict.** Two packs at one level that both change or both define the same artifact id, of any kind, are a
-  [sibling conflict](/glossary/charter/#sibling-conflict), refused unless an
-  [`overrides` edge](/glossary/charter/#overrides-edge) naming a contesting member settles it. A pack that defines an
-  artifact and a sibling that enhances it do not conflict (ADR-0048 d9, A14). There is no "last loaded wins": the refusal
-  is `pack_sibling_conflict`, and exactly one `overrides` entry settles it (rule C15; an entry naming two different
-  siblings leaves it refused). Since PR B the merge puts the named member's version in force (#357, DIV-218); until #358
-  any pack of the compose may declare the edge (DIV-219) (stale, noted 2026-12-21: #358 is closed, and only the distribution pack settles, ADR-0048 Amendment 2026-11-18 and C15; Keystone ruling A and answer 5 replace that rule in step S2 of [Operation Keystone, section 15](/plans/engineering-notes/keystone-architectural-coherence-2026-12-20/#15-addendum-the-keystone-rulings-of-20-and-21-december-and-the-follow-up-sequence)).
+- **Dependencies, not levels.** A pack may take a `parent_pack`, and may `depends_on`, any pack. `parent_pack` is an
+  ordering and a cycle edge, as `depends_on` is (operator ruling of 2026-11-06): the pack a child extends merges before
+  it, and a cycle is refused as `pack_dependency_cycle`, before any other rule is judged.
+- **Identity and replacement.** A pack id and a pack name are unique across a compose without exception. An artifact
+  id is unique unless explicitly replaced: the holder that builds on every other holder wins whole, and names each copy
+  it directly replaces with an `overrides` replacement entry `{artifact, replaces, version}`; without one it is refused
+  as a bare redefinition (rules C16 to C18; ADR-0059 decision 3).
+- **Contest.** Holders of one artifact id none of which builds on all the others are a contest, refused
+  `pack_sibling_conflict` unless a settlement entry `{artifact, member, version}` from a pack that builds on every
+  contestant and holds no copy settles it (rules C14, C15). Of two settlers the one that builds on the other decides;
+  unordered settlers pass only when they name the same member. A copy a settlement displaces must be `open`. A pack
+  that defines an artifact and one that enhances it do not contest (A14). There is no "last loaded wins".
 - **Qualified reference.** A reference to an artifact of another pack is written `<pack-name>::<urn>`
   ([qualified reference](/glossary/charter/#qualified-reference)). The pack is provenance, not identity: the
   artifact's URN stays bare, and the qualifier is provenance on the edge. A reference is an edge end in a graph
@@ -209,8 +203,7 @@ whose closure composes.
 
 The offering response carries what a compose resolved: each pack lists its configured `packId`, its
 `descriptorPackId` (the descriptor ULID that dependency edges name) and its declared dependencies with the range and
-the version that satisfied each. Not built yet: `built-in` becomes a distribution pack with no artifacts of its own,
-over a slimmed foundation pack, and stack packs are opt-in. That is the open-packs split, not this model's code. The
+the version that satisfied each, and `level`, the pack's `pack_level` label as written, absent when it declares none. The
 pack pin itself carries no resolved facts; an activation's closure read
 (`GET /activations/{activationId}/packs`) answers each pack of the closure in the offering's pack shape, with the
 same dependency facts (#359, #360).
@@ -253,7 +246,7 @@ pinned file in another shape is refused, never tolerated, and fixed in the pack.
 **What this means:** [Integrity](/context/conceptual-model/#integrity) and
 [Removal is not deactivation](/context/conceptual-model/#removal-is-not-deactivation).
 
-The author of the pack that introduces an artifact decides what packs merged after it may do
+The author of the pack that introduces an artifact decides what the packs that build on it may do
 with it (provisional, [ADR-0012](/adr/0012-pack-mutability-policy/), with removal from
 [ADR-0030](/adr/0030-removal-is-distinct-from-deactivation/)):
 
@@ -269,9 +262,9 @@ time; deactivation is one project's choice ([Activation](#activation)) and is no
 operation ([ADR-0030](/adr/0030-removal-is-distinct-from-deactivation/)).
 
 Each level is a set of allowed operations. The levels are declared in a policy file at the
-pack root, which `pack.yaml` references. Ownership follows merge order, not a fixed ladder of
-three tiers: the owner is the pack that introduced the artifact, and every pack merged after
-it is a later pack. A later pack may tighten a level, never loosen it. This replaces the
+pack root, which `pack.yaml` references. Ownership follows dependency, not a ladder of tiers: the
+owner is the pack that introduced the artifact, and every pack that builds on it is a later pack. A later pack may
+tighten a level, never loosen it. These integrity levels are not pack levels. This replaces the
 consumer-declared `replaceable-builtins.yaml` allowlist, with a migration. The same policy file
 holds role locks and role pins ([ADR-0030](/adr/0030-removal-is-distinct-from-deactivation/),
 [ADR-0032](/adr/0032-steps-name-roles-and-profile-selection-order/)).
@@ -730,8 +723,8 @@ these are resources, used rather than followed.
   ([ADR-0049](/adr/0049-glossary-contexts-and-terms/), [ADR-0076](/adr/0076-the-activation-vocabulary-reads-and-projections/),
   [#106](https://github.com/open-kitty/spec-kitty-charter/issues/106)): it is the artifact of the kind `glossary`, a
   ubiquitous-language bounded context close to Contextive's, one per `glossaries/<id>.glossary.yaml`, addressed as
-  `glossary_context:<id>` and holding terms addressed as `term:<context-id>/<term-id>`. A context overrides whole
-  across levels, project over org over built-in; a term has no state of its own and is in force with the winning
+  `glossary_context:<id>` and holding terms addressed as `term:<context-id>/<term-id>`. A context is replaced whole
+  by the holder that builds on every other holder, as any artifact is; a term has no state of its own and is in force with the winning
   copy of its context. The pack glossary is the only authored source of vocabulary: the activation's vocabulary
   reads project the contexts in force as a term list, a Contextive definitions file and a taboo list
   ([Glossary context](/architecture/pack-schemas/glossary/)).

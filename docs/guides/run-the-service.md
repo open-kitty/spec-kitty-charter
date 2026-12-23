@@ -26,7 +26,7 @@ audience:
 This page installs the charter service from its published release and takes you to the effective guidance of an
 activation. You download the service jar and check it, give the service the foundation packs of
 [Open Packs](https://github.com/open-kitty/open-packs) by placing them in its configuration root, create an activation
-from a preset, and register an org pack while the service runs.
+from a preset, and register a pack while the service runs.
 
 The service jar holds no packs. A service started on an empty configuration root serves an empty offering until you
 give it packs.
@@ -35,7 +35,7 @@ give it packs.
 
 | Platform | State |
 |---|---|
-| Linux x64 | **Qualified by a recorded walk-through** on 2026-12-22, of `service-v0.1.0-rc.8` with Open Packs `v0.3.0`, on Ubuntu 24.04 with Eclipse Temurin 25.0.5+8: every command on this page from [Get the service](#get-the-service) to [Register an org pack while the service runs](#register-an-org-pack-while-the-service-runs), the foundation packs registered, except [Other sources of a registration](#other-sources-of-a-registration); the alternative [Place them instead](#place-them-instead); and the registration of the example in [Add your project's own pack](#add-your-projects-own-pack). The record is `.kittify/evidence/01MAG1SH46E0583ZMBPNZSTS7Y/install-walkthrough.md` in this repository; the earlier ones, of `service-v0.1.0-rc.7` and `service-v0.1.0-rc.6`, are `.kittify/evidence/01MAC8TF4X84EYJ34HH095NB60/install-walkthrough.md` and `.kittify/evidence/01MA9CZG7MYJA9C2TCZAXVC5CR/install-walkthrough.md`. |
+| Linux x64 | **Qualified by a recorded walk-through** on 2026-12-22, of `service-v0.1.0-rc.8` with Open Packs `v0.3.0`, on Ubuntu 24.04 with Eclipse Temurin 25.0.5+8: every command on this page from [Get the service](#get-the-service) to [Register a pack while the service runs](#register-a-pack-while-the-service-runs), the foundation packs registered, except [Other sources of a registration](#other-sources-of-a-registration); the alternative [Place them instead](#place-them-instead); and the registration of the example in [Add your project's own pack](#add-your-projects-own-pack). The record is `.kittify/evidence/01MAG1SH46E0583ZMBPNZSTS7Y/install-walkthrough.md` in this repository; the earlier ones, of `service-v0.1.0-rc.7` and `service-v0.1.0-rc.6`, are `.kittify/evidence/01MAC8TF4X84EYJ34HH095NB60/install-walkthrough.md` and `.kittify/evidence/01MA9CZG7MYJA9C2TCZAXVC5CR/install-walkthrough.md`. |
 | Linux arm64, Windows x64 | The jar's launch is qualified by the release's jar journey; **the user steps of this page are not yet qualified.** |
 | macOS arm64 | The release runs the jar journey and reports it, but it does not gate a release; **the user steps of this page are not yet qualified.** |
 | Any other platform (macOS x64, Windows arm64, ...) | **Not yet qualified**, neither the launch nor the user steps. |
@@ -164,8 +164,11 @@ The service keeps its files under one directory, the **configuration root**, `ch
 - **Layout:** each pack is a directory `<root>/packs/<pack-id>/` holding its `pack.yaml`. The directory's name is the
   pack's id in the API, such as `/api/v1/packs/foundation/artifacts`: lower-case letters and digits, joined by single
   hyphens. Hidden entries, files and other names are not packs.
-- **Levels:** built-in, org and project packs sit side by side. Each pack's level is the `pack_level` its own
-  `pack.yaml` declares; a pack that declares none is read as an org pack.
+- **No levels:** every pack sits side by side and is served by its directory. A `pack_level` a pack declares is a
+  display label that places and decides nothing ([ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/)).
+- **Descriptor version:** a pack's `pack.yaml` declares `schema_version: "2.0"`. Releases after
+  `service-v0.1.0-rc.8` refuse a pack whose descriptor is older or unversioned, naming the remedy; see
+  [Upgrade a stored pack to schema_version 2.0](/guides/compose-packs/#upgrade-a-stored-pack-to-schema_version-20).
 - **When:** the directory is listed on every read, so a pack copied in while the service runs is served on the next
   request. A root or `packs` directory that does not exist yet holds no packs: the service starts and its offering is
   empty.
@@ -178,8 +181,11 @@ The service keeps its files under one directory, the **configuration root**, `ch
 Open Packs publishes each pack of a release `v<X.Y.Z>` as its own archive, `<pack>-v<X.Y.Z>.tar.gz`, with a
 `.sha256`, and a `registration-index-v<X.Y.Z>.json` that lists every pack's name, level, digest and dependencies.
 The foundation of Open Packs is the `built-in` pack: it holds no artifacts of its own and depends on six member packs,
-`foundation`, `writing`, `testing`, `refactoring`, `architecture` and `planning-analysis`, at the same release. All
-seven declare `pack_level: built-in`.
+`foundation`, `writing`, `testing`, `refactoring`, `architecture` and `planning-analysis`, at the same release. Their
+`pack_level` labels decide nothing. Open Packs `v0.3.0` packs predate `schema_version: "2.0"`, so the release after
+`service-v0.1.0-rc.8` refuses them until Open Packs publishes the release that moves its packs to 2.0 (and renames its
+aggregator); that release's notes name it. This page stays qualified on `rc.8` with `v0.3.0` until both are
+re-qualified.
 
 **The foundation packs are ordinary packs.** Open Packs publishes them and recommends them for initial provisioning;
 the service gives them no special place and no special rules
@@ -340,13 +346,13 @@ curl -sS -H "$auth" "$api/activations/my-project/mission-types/software-dev/acti
 `GET /packs/{packId}/presets` lists the presets a pack holds. Which preset is a good start is the packs' authors'
 call, not the service's: the service applies what you choose.
 
-## Register an org pack while the service runs
+## Register a pack while the service runs
 
 The service runs with registration on since [Give it the Open Packs foundation packs](#give-it-the-open-packs-foundation-packs),
 and the `register` function of that section is still defined in the second terminal. If you placed the foundation
 packs instead, start the service with `--charter.registration.enabled=true` and define the function first.
 
-1. Download the Open Packs `python` org pack and check it. It depends on `foundation` and `testing`, which the service
+1. Download the Open Packs `python` pack and check it. It depends on `foundation` and `testing`, which the service
    now holds. In a new terminal, set `op=https://github.com/open-kitty/open-packs/releases/download/v0.3.0` first:
 
    ```bash
@@ -369,7 +375,7 @@ packs instead, start the service with `--charter.registration.enabled=true` and 
    curl -sS -H "$auth" "$api/packs/python/artifacts" | jq -c '[.items[] | {kind, id}]'
    ```
 
-   The offering now lists `python` as an org pack beside the seven foundation packs.
+   The offering now lists `python` beside the seven foundation packs, an ordinary pack like them.
 
 4. To bring it into force, add it to the activation's packs. `GET` answers the activation with its `config`; a `PUT`
    takes the bare config, with `If-Match` on the revision:
@@ -397,7 +403,7 @@ start the service. The full list, with defaults, is in [Building the service](/g
 | A git repository | `charter.pack-sources.git.enabled=true`, `charter.pack-sources.git.allowed-hosts=<host>,...` and **git 2.43.0 or later** on the `PATH` or at `charter.pack-sources.git.executable` |
 
 `POST /api/v1/packs` names the source and the pack id to register it under, and answers `202` with `Location` as
-above. For example, with the filesystem source on and the org pack's directory under `<dir>`:
+above. For example, with the filesystem source on and the pack's directory under `<dir>`:
 
 ```bash
 curl -sS -D headers -H "$auth" -H 'Content-Type: application/json' "$api/packs" \
@@ -418,23 +424,22 @@ registration.
 
 ## Add your project's own pack
 
-The recorded walk-through registered this example pack and read it back as a project pack; adding it to an
+The recorded walk-through registered this example pack and read it back through the pack reads; adding it to an
 activation and consulting it was not part of it.
 
-Governance only your project holds goes in a pack of its own at the project level, registered like an org pack. It
-has the same shape as every other pack: a `pack.yaml` with a `pack_id` (a ULID), a `pack_version` and
-`pack_level: project`, the packs it builds on in `depends_on`, and its artifacts in the plural kind directories
+Governance only your project holds goes in a pack of its own, registered like any pack. It has the same shape as
+every other pack: a `pack.yaml` with a `pack_id` (a ULID) and a `pack_version`, the packs it builds on in
+`depends_on`, and its artifacts in the plural kind directories
 (`directives/`, `tactics/`, ...), each file valid under the packs contract the service reads. For example, a project
 directive that builds on the Open Packs `foundation` pack:
 
 ```bash
 mkdir -p my-project/directives
 cat > my-project/pack.yaml <<'YAML'
-schema_version: '1.0'
+schema_version: '2.0'
 pack_id: 01MA0E0000P0JECT0CA1PACK00
 pack_version: 0.1.0
 name: my-project
-pack_level: project
 depends_on:
 - pack_id: 01M75HSYR9S9KPA372PHGT0EX3   # foundation's pack_id, from its pack.yaml
   range: ==3.14.0
@@ -460,7 +465,7 @@ a `project` pack. Then add `{"packId": "my-project"}` to the activation's packs
 to check the pack on your machine before you register it, and [Compose packs](/guides/compose-packs/) how its
 references to other packs are written.
 
-The project pack that Spec Kitty core synthesizes into `.kittify/charter-packs` (4.0.0 release candidates) has an
+The pack that Spec Kitty core synthesizes for a project into `.kittify/charter-packs` (4.0.0 release candidates) has an
 older shape: no `pack_version`, singular kind directories, a single `graph.yaml` instead of the graph files the packs contract reads (`drg/fragment.yaml`, or `<kind>.graph.yaml`
 files at the pack root, as Open Packs ships them), keys the
 schemas do not declare (`procedures` on a directive) and unqualified references. The service refuses it with
@@ -499,6 +504,9 @@ image's configuration root (`CHARTER_CONFIGROOT`); see [Run the service in a con
   read-only".** The service is `service-v0.1.0-rc.7` or earlier, where the level a pack declared decided its
   registration. Place the pack in `<root>/packs/` instead, or run a later release (see
   [Give it the Open Packs foundation packs](#give-it-the-open-packs-foundation-packs)).
+- **`500 pack_unreadable`, "`pack.yaml` of `<pack>` declares schema_version …; this service reads 2.0".** The pack
+  predates the descriptor version this release reads. Register its 2.0 release at a newer `pack_version`, dependencies
+  first, or remove it ([Compose packs](/guides/compose-packs/#upgrade-a-stored-pack-to-schema_version-20)).
 - **`400` on `POST /packs`.** The body breaks the `PackSource` schema. The problem's `violations` name each breach at
   its JSON pointer, for example `/packId` with `missing_member`.
 - **`422` on `PUT /activations/{activationId}` or `POST /activations`.** The activation document is refused; its `violations` name each refused part.

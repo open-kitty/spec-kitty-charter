@@ -2,7 +2,7 @@
 title: "ADR-0075: One pack-validation module on the kernel's rule vocabulary, packaged as pack-check"
 description: Every pack check runs as a kernel ruleset in one Spring-free module that the service and a standalone pack-check CLI share; the expensive closure walks stay behind ports.
 doc_status: active
-updated: 2026-11-27T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 decision_status: Accepted, with an amendment of decision 2 (ADR-0077, 2026-11-13), of decision 8 (2026-11-15, #555) and of decisions 3, 4 and 7 (2026-11-16, #554), and a status note on decision 2 (2026-11-19, #583); decision 9 landed (2026-11-19, #478); and an amendment of decision 6 (2026-11-20, #556; its ports transitional under ADR-0082); a status note on decision 8 (2026-11-21, #631); and an amendment of decisions 6, 7 and 9 (2026-11-22, ADR-0083: pack-doctor, its preset phase and --full); and an amendment of decision 9 (2026-11-25, #651: remediate repairs a quoted number); and an amendment of AA5 (2026-11-26, #659, accepted 2026-11-26: the read counters are a meter bound per call)
 decision_date: '2026-11-13'
 type: ADR
@@ -404,6 +404,8 @@ decision carries a note where it stands.
 
 **A note on the title.** The title and the file name still say pack-check. ADR file names never change, and the operator
 has not ruled a new title, so both stand as history; this amendment names the tool.
+
+*Noted 2026-12-22:* by [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/), `pack-doctor` takes no level (`--pack <dir>[=<id>]`), and `pack_level_missing`, its violation twin, `pack_level_mismatch`, `org_fragment_missing` and the set check's level precondition are retired. The text is kept as the record.
 
 ## Context
 

@@ -6,14 +6,14 @@ kind: Glossary
 glossary_context: "Governance"
 doc_status: active
 generated:
-  by: "doc-kitty-glossary/0.7.0"
-  at: "2026-12-13T11:16:23Z"
-  content_hash: "sha256:3d32a48aa0cf"
+  by: "doc-kitty-glossary/0.8.2"
+  at: "2026-12-23T02:48:22Z"
+  content_hash: "sha256:b6680bae88d1"
 ---
 
 # Governance
 
-Rule ownership, precedence and policy controls: the charter interview and compiler, pack levels, and agent-profile activation.
+Rule ownership, precedence and policy controls: the charter interview and compiler, pack composition by dependency, and agent-profile activation.
 
 {#abstract-base-profile}
 
@@ -25,7 +25,7 @@ An agent profile that is referenced via a `specializes_from` lineage edge but is
 
 ## Activated vs Available Profile
 
-An available profile is any agent profile present in a layer of the charter offering (built-in, org pack, or project layer). An activated profile is an available profile that the project charter has explicitly turned on via `activated_agent_profiles`. Three-state semantics: when the key is absent, every available profile is activated; an explicit empty set activates none; an explicit set activates only the listed IDs. Only activated profiles are directly selectable by default surfaces; available-but-not-activated profiles surface only under `--all`/`--show-available`.
+An available profile is any agent profile present in a pack of the charter offering. An activated profile is an available profile that the project charter has explicitly turned on via `activated_agent_profiles`. Three-state semantics: when the key is absent, every available profile is activated; an explicit empty set activates none; an explicit set activates only the listed IDs. Only activated profiles are directly selectable by default surfaces; available-but-not-activated profiles surface only under `--all`/`--show-available`.
 
 {#activation-chokepoint}
 
@@ -153,7 +153,11 @@ The role a human fills, the Human in Charge. Only a profile whose performer is `
 
 ## Pack Level
 
-The tier a Charter Pack occupies, declared by the `pack_level` field in the pack's `pack.yaml` — one of `built-in`, `org` or `project`, in ascending precedence (ADR 2026-10-11-2). The level is no longer inferred from where a pack is wired in; a pack states its own level. The three level names have one authority, `kernel.pack_tiers`, and the tier token and the provenance/layer value share a single spelling, `built-in` (the former no-hyphen `builtin` provenance spelling is folded away). Loading refuses a pack whose declared level disagrees with where it is configured (`PACK_LEVEL_MISMATCH`), and a `pack.yaml` that omits the field (`PACK_LEVEL_MISSING`); for one release an org pack with no `pack.yaml` loads with a deprecation warning that names the file to add, before the refusal takes effect. ADR-0048's composition is built: a pack may take a `parent_pack`, or `depends_on` a pack, only at its own level or one nearer built-in, and the resolver refuses a violation (`pack_level_violation`); `pack_level` is required when `depends_on` is non-empty. Since ADR-0094 the level decides no registration, write, removal or read, and the registration result answers no level; its remaining uses are retired in Keystone step S2.
+Retired by ADR-0095; see Charter Pack. A pack has no level: nothing reads one for composition, precedence, placement, registration, access or integrity, and `PackLevel`, `pack_level_violation`, `pack_level_mismatch` and `pack_level_missing` are gone. What remains is the `pack_level` field of `pack.yaml`, an optional free-text label of at most 64 characters on one line, for display, like a pack's description; `built-in`, `org` and `project` carry no meaning. It is passed through as written and answered as `OfferingPack.level`, absent when the pack declares none. It was the tier a pack occupied (ADR 2026-10-11-2), merged built-in, then org, then project. Core keeps its own tiers until it retires them.
+
+**Meta:**
+
+- **status:** `deprecated`
 
 {#performer}
 

@@ -2,7 +2,7 @@
 title: Packs resource model
 description: "The proposed REST resource tree for packs and their contents: the API root, the per-pack sub-resources, the link graph and example responses."
 doc_status: draft
-updated: 2026-10-31T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 type: Architecture
 kind: Explanation
 related:
@@ -118,7 +118,6 @@ The action-context read is reached from `/offering`, not from the root.
 {
   "packId": "01M4P01D5TWB5FKZGNNQG3943R",
   "name": "spec-kitty-internal",
-  "level": "org",
   "packVersion": "1.0.0",
   "parentPack": null,
   "nodeCount": 35,
@@ -189,12 +188,12 @@ Scenario: A client follows a pack from the listing
   And the response has a "self" link to the same URL
 
 Scenario: A client lists one kind of artifact in a pack
-  Given I followed the "artifacts" link of the built-in pack with kind "directive"
+  Given I followed the "artifacts" link of the pack "built-in" with kind "directive"
   Then the response status is 200
   And every item has kind "directive"
   And every item has a "self" link
 
 Scenario: A link is absent when its action is unavailable
-  When I GET the built-in pack
+  When I GET the pack "built-in"
   Then the response has no "distribute" link
 ```

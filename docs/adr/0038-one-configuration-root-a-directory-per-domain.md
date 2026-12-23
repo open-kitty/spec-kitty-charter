@@ -2,8 +2,8 @@
 title: "ADR-0038: The service keeps its files under one configuration root, a directory per domain"
 description: charter.config-root holds packs/ and activations/; every registered pack lives in packs/ at its declared level, so one layout serves a local machine and a hosted store.
 doc_status: active
-updated: 2026-12-20T00:00:00Z
-decision_status: Accepted; superseded in part by ADR-0041 (2026-10-28)
+updated: 2026-12-22T00:00:00Z
+decision_status: 'Accepted; superseded in part by ADR-0041 (2026-10-28) and by ADR-0095 (2026-12-22, the level of decision 3 and the built-in-first order)'
 decision_date: '2026-10-27'
 type: ADR
 kind: ADR
@@ -82,6 +82,8 @@ a local directory, a shared drive or, later, a database behind the same ports.
    policy reports what is wrong with it. Hidden directories, a commit's `<name>.pack-old-*` aside copy
    and symbolic links are not packs: a commit stages a copy and swaps it in, which on a link would
    replace the link with a copy holding only the written file.
+   *Superseded in part 2026-12-22 by [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/):* a pack is served by its directory; "at the level it declares" and "an org
+   pack" no longer hold. `pack_level` is an optional display label that places nothing.
    *(Amended 2026-10-31: a link to a directory is a pack, read-only when it is linked from outside
    the configuration root; see
    [the amendment](#amendment-2026-10-31-a-linked-pack-is-a-pack).)*
@@ -127,6 +129,9 @@ a local directory, a shared drive or, later, a database behind the same ports.
   configured order.
   *(Note 2026-12-20: whether a pack's level should place it anywhere in this order is open under the Keystone
   handover's D3, "a pack is a pack" (Wayfinder); Charter's tests no longer pin it.)*
+  *Superseded 2026-12-22 by [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/):* the listing is ordered by configured id (code points) only, with no built-in-first
+  position. The guarantee kept is determinism: the same packs list in the same order, and give the same fingerprint,
+  whatever order the file system lists them in.
 
 ### Risks
 

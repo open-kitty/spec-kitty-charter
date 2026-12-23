@@ -2,7 +2,7 @@
 title: "ADR-0050: Mission types and lifecycles as declared state machines"
 description: "A mission type declares a state machine (explicit transitions, guards, emit actions); a lifecycle kind holds the per-work-package lanes; packs enhance or override steps."
 doc_status: active
-updated: 2026-12-18T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 decision_status: 'Accepted, with Amendment 2026-11-02 (ADR-0053; decision 14 superseded by ADR-0054), Amendment 2026-11-05 (ADR-0064), Amendment 2026-11-07 (decision 6 built) and Amendment 2026-11-08 (ADR-0066: prompt fragments; ADR-0053 decision 21: sibling enhancers compose), Amendment 2026-11-13 (ADR-0077: the step contract retires), Amendment 2026-12-17 (ADR-0089, accepted 2026-12-18; decisions 18 and 21 superseded, decision 10 amended), Amendment 2026-12-22 (decisions 8 to 11 built, guards and no actions)'
 decision_date: '2026-11-02'
 type: ADR
@@ -181,6 +181,8 @@ by the Custodian Lab dispatcher: "Build them, guards but no actions". The decisi
   - a transition into an on-demand step;
   - a step that no transition reaches.
 - **Not built:** the action points of decisions 15 and 16 (`on_enter`, `on_exit`, `on_transition`).
+
+*Noted 2026-12-22:* the pack level this record speaks of (built-in, org and project as tiers, a pack's level) is retired by [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/). It decides nothing, and `pack_level` is an optional display label. The text is kept as the record.
 
 ## Context
 

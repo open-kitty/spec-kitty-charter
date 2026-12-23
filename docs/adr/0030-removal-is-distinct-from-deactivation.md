@@ -3,7 +3,7 @@ title: "ADR-0030: Removal by a derived pack is distinct from deactivation by a p
 description: A derived pack may remove open and extendable artifacts pack-wide, never locked ones; deactivation stays per project; role locks and pins live in the pack-root policy file.
 doc_status: active
 updated: 2026-12-21T00:00:00Z
-decision_status: Accepted, with Amendment 2026-11-14 (ADR-0078, the role pin's shape); Context noted 2026-12-21 (an extendable artifact may be deactivated; ADR-0093)
+decision_status: Accepted, with Amendment 2026-11-14 (ADR-0078, the role pin's shape); Context noted 2026-12-21 (an extendable artifact may be deactivated; ADR-0093); decision 2 amended 2026-12-22 by ADR-0095
 decision_date: '2026-10-26'
 type: ADR
 kind: ADR
@@ -91,6 +91,8 @@ same integrity rules as artifacts: a derived pack can remove or lock them.
    - **Deactivation** is per project. It is the project's choice and persists as ADR-0013 says.
 2. **What a derived pack may do to the pack it builds on**: add artifacts; change existing ones
    within their level; suggest a selection (presets); remove artifacts.
+   *Amended 2026-12-22 by [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/):* "change existing ones within their level" reads "replace existing ones by an
+   explicit replacement entry, as their integrity level allows".
 3. **Only `locked` is fully protected.** Removal of an `open` or `extendable` artifact is allowed;
    removal of a `locked` one is refused with `governance_policy_violation`.
 4. **No filter-based removal.** There is no "remove everything Python". Removal is expected to be

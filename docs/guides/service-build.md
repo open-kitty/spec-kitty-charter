@@ -2,7 +2,7 @@
 title: Building the service
 description: How to build and test the charter service, what each verification task checks, how to change the contract or a dependency, and how a release is cut.
 doc_status: active
-updated: 2026-12-21T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -206,7 +206,10 @@ is recorded, and triage each surviving mutant in
 `build/reports/pitest` in ADR-0062 decision 7's order before relying on it. A survivor may also show that the code it
 mutates is unnecessary or misplaced; then simplify, remove or move the code (ADR-0062, amendment of 2026-12-20
 "survivors that show code to remove"). A survivor of a module-scoped run may be
-killed by another module's tests: read it, do not count it.
+killed by another module's tests: read it, do not count it. A bounded local run of this kind is permitted for
+research too, not only for a Mission's or an Op's work: for example, to see which behavior of a class no test pins
+before you design a change to it. It is no floor measurement either, and its findings are evidence for the work it
+informs, not a score.
 
 **The mutation run.** `.github/workflows/mutation-testing.yml` runs on its schedule and on `workflow_dispatch` only;
 the schedule is the operator's to set. PIT runs in nine shards, each on its own runner with a 120-minute timeout, 110
@@ -260,7 +263,7 @@ spec-kitty-open-packs#311.
 
 The gate ([#187](https://github.com/open-kitty/spec-kitty-charter/issues/187), epic
 [#186](https://github.com/open-kitty/spec-kitty-charter/issues/186)) reads every file of every example pack
-(`built-in`, `org-base` and `project`, one run each of a single parameterized test, #547) into the domain, writes it to a fresh directory through the storage service, and reads it back. That flow is production code, `PackRoundTrip` in
+(`baseline`, `org-base` and `project`, one run each of a single parameterized test, #547) into the domain, writes it to a fresh directory through the storage service, and reads it back. That flow is production code, `PackRoundTrip` in
 `:packs` main. `pack-validation`'s `WholePackRoundTripRule` then compares each written file with its source **by meaning**
 ([ADR-0075](/adr/0075-one-pack-validation-module-on-the-kernel-rule-vocabulary-and-pack-check/) decision 8, as amended
 on 2026-11-15), as [ADR-0036](/adr/0036-round-trip-fidelity-is-equality-of-meaning/)
@@ -301,7 +304,7 @@ service defect (expected red) nor a file the gate does not compare (an exclusion
 `service/packs/src/testFixtures/resources/whole-pack/known-failures.yaml`, the third list next to `expected-red.yaml` and
 `exclusions.yaml`. It ships empty. One entry per file, with four fields:
 
-- `path`: the file, its example pack's name first (`built-in/…`);
+- `path`: the file, its example pack's name first (`baseline/…`);
 - `at`: where it differs, exactly as the report's detail shows it before the colon; for a refused file, the whole
   `refused: …` detail;
 - `reason`: one line;

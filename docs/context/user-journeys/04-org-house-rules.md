@@ -1,6 +1,6 @@
 ---
 title: "Journey 04: Set an organization's house rules"
-description: A governance lead ships an org pack with a required preset and a locked directive, and every project using it keeps the directive on its plate unaltered.
+description: A governance lead ships an organization's pack with a required preset and a locked directive, and every project using it keeps the directive on its plate unaltered.
 doc_status: active
 updated: 2026-11-12T00:00:00Z
 type: Context
@@ -13,7 +13,7 @@ related:
   - adr/0033-local-active-charter-is-source-of-truth
 audience:
   - profile: governance-lead
-    guidance_text: Read this to see how to make a rule required and unalterable for every project that uses your org pack.
+    guidance_text: Read this to see how to make a rule required and unalterable for every project that uses your organization's pack.
 ---
 
 # Journey 04: Set an organization's house rules
@@ -26,7 +26,7 @@ weakened by anyone downstream.
 
 ## Concepts used
 
-- [Packs and derivation](/context/conceptual-model/#packs-and-derivation): the org pack is a derived pack
+- [Packs and derivation](/context/conceptual-model/#packs-and-derivation): the organization's pack is a derived pack
 - [Requirement](/context/conceptual-model/#requirement): a preset in its governor job
 - [Integrity](/context/conceptual-model/#integrity): locked, tightened never loosened
 - [Removal is not deactivation](/context/conceptual-model/#removal-is-not-deactivation)
@@ -34,13 +34,13 @@ weakened by anyone downstream.
 
 ## Steps
 
-1. The governance lead creates an org pack derived from the built-in pack.
+1. The governance lead creates a pack for the organization, derived from the foundation packs.
 2. They add the house directive and set its integrity to locked.
 3. They write a governing preset whose must-have items include the directive. The service derives
    the required set from it.
-4. They publish the org pack; it is registered with the service.
-5. A project adopts the org pack and applies its preset. The directive is on the plate.
-6. A developer tries to deactivate the directive: refused, required by the org pack.
+4. They publish the pack; it is registered with the service.
+5. A project adopts the organization's pack and applies its preset. The directive is on the plate.
+6. A developer tries to deactivate the directive: refused, required by the organization's pack.
 7. A further derived pack tries to change or remove the directive: refused, the directive is
    locked.
 
@@ -48,7 +48,7 @@ weakened by anyone downstream.
 
 ```mermaid
 flowchart TD
-    Lead[Governance lead] --> Pack[Org pack: locked directive + governing preset]
+    Lead[Governance lead] --> Pack[Organization's pack: locked directive + governing preset]
     Pack --> Reg[Register pack with service]
     Reg --> Proj[Project applies org preset]
     Proj --> Plate[Directive on the active charter]
@@ -62,7 +62,7 @@ flowchart TD
 
 | Operation | Status | Source |
 | --- | --- | --- |
-| Register an org pack | envisioned | ADR-0005, ADR-0019 |
+| Register an organization's pack | envisioned | ADR-0005, ADR-0019 |
 | Register one artifact into a pack (five kinds) | exists | `contracts/charter/paths/packs_packId_*.yaml`; ADR-0026 |
 | Set an artifact's integrity level when registering it | envisioned | ADR-0026, ADR-0012 |
 | Derive the required set from a governing preset | missing | ADR-0031 (decision, no operation) |
@@ -85,7 +85,7 @@ Gaps against the conceptual model:
 - Requirement is authored as lists, not as a preset (ADR-0031). How a governing preset is told
   from a convenience preset is an open question.
 - Locked integrity is not enforced against a derived pack's change or removal in core.
-- Checking that every repository in the org uses the org pack is out of scope for open-core; it
+- Checking that every repository in the org uses the organization's pack is out of scope for open-core; it
   belongs to org CI or code scans. The cross-project admin view is commercial (Brain Kitty).
 
 ## Scenarios

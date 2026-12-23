@@ -65,7 +65,7 @@ choose an implementation — each step constrained by the one before it.
 ## Authoring and ownership
 
 New scenarios follow the `feature-and-scenario-authoring` styleguide and the
-`charter-offering-scenario-extraction` procedure (authored and vendored in the org packs, to be
+`charter-offering-scenario-extraction` procedure (authored and vendored in Open Packs' packs, to be
 put in force in P1 — see [the overhaul approach](/plans/overhaul-approach/)): outcomes rather
 than output surfaces, one
 promise per scenario, the consumer's language only, and desired behavior rather than a defect

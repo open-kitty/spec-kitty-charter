@@ -16,7 +16,7 @@ package "Charter Pack (pack.yaml)" as pack {
   entity "PackDescriptor" as PD <<authored>> {
     pack_id
     name
-    pack_level : PackTier <color:#8A6D00>[pending ADR-0048 OQ7: required?]</color>
+    pack_level : string [display label, ADR-0095]
     parent_pack : ref? [lineage only]
     depends_on : {pack_id, range}[] <color:#8A6D00>[pending ADR-0048 OQ4]</color>
     pack_drg : path?

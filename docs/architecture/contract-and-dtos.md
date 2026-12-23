@@ -83,7 +83,7 @@ the OpenAPI document plus four more parts:
    `charter.yaml`);
 2. the **semantic rules**: merge, activation, traversal and resolution;
 3. **canonical identifiers and diagnostics**: refusal and diagnostic codes such as
-   `pack_level_mismatch` are part of the contract, not implementation detail. They are
+   `pack_sibling_conflict` are part of the contract, not implementation detail. They are
    snake_case on the wire; the integration seam in core maps them to core's own spellings;
 4. **fixtures**: positive, negative, provenance and conflict cases;
 5. **expected results**: action-scoped context and graph-query answers for each fixture.

@@ -22,7 +22,7 @@ PR B builds the read side. Divergences: DIV-216 to DIV-237 ([register](/conforma
 `2026-11-07-b-*.md` and `2026-11-08-b-*.md` fragments.
 
 - **Layer merge.** The version from the level that applies replaces the artifact whole
-  ([Resolution model](/architecture/resolution-model/#the-layer-merge)).
+  ([Resolution model](/architecture/resolution-model/#the-merge)).
 - **Two reads answer.** `listEffectiveArtifacts` and `getActivationSkippedReport` no longer answer `501`.
 - **Writes.** `warnings` on a write, `activationsAffected` on a registration, and a cascade over the merged edges.
 - **Tags.** Each read's `ETag` names one representation and the closure. `If-Match` takes either tag.

@@ -11,7 +11,7 @@ goals:
   - Know which rules were in force for a given step, and why
 responsibilities:
   - Choose which Charter Packs and activations the team adopts
-  - Rule on what an org pack requires of every project
+  - Rule on what the organization's pack requires of every project
 audience:
   - profile: governance-lead
     guidance_text: This page describes the reader the product, problem and domain pages explain the charter to.
@@ -29,8 +29,8 @@ audience:
 
 - A plain answer to what the charter does: it resolves the packs a project draws from into
   the guidance for one action, so that agents act on the team's agreed rules.
-- The vocabulary of packs, levels, activation and presets, without reading the schemas.
-- To see that a rule authored in an org pack reaches the agent, or fails loudly when it
+- The vocabulary of packs, dependencies, activation and presets, without reading the schemas.
+- To see that a rule authored in the organization's pack reaches the agent, or fails loudly when it
   cannot.
 - What is designed and what exists today, stated once and honestly.
 

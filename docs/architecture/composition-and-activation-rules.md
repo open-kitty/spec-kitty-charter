@@ -2,7 +2,7 @@
 title: Composition and activation rules
 description: Every composition, registration, activation-write and effective-read rule as sets, relations, closures and invariants, each with its source and build status.
 doc_status: draft
-updated: 2026-12-21T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 type: Architecture
 kind: Reference
 related:
@@ -84,14 +84,16 @@ read and carries a **⚠ Unclear** note. The prose pages remain the design: [Log
 > C31 and G9 as dated amendments: a write is refused when a preset item fails its own-closure rule, and the reads keep
 > the floor as A10 left it.
 >
-> **Keystone rulings of 2026-12-21.** The Architect's rulings A and B, and answers 1 and 5, remove the pack level from
-> precedence and from the floor: the winner is the holder that builds on every other holder (`depends_on` ∪
-> `parent_pack`); unordered holders are a contest that only an `overrides` entry from a common dependent settles; the
-> floor is the union of the applied presets' copies. C15, C17, C18, C21, C29, C31 and C34 still state what the service
-> does, and step S2 of [Operation Keystone, section 15](/plans/engineering-notes/keystone-architectural-coherence-2026-12-20/#15-addendum-the-keystone-rulings-of-20-and-21-december-and-the-follow-up-sequence) replaces them.
+> **Keystone rulings of 2026-12-21, built in step S2 (2026-12-22, [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/)).** The Architect's rulings A and B, and
+> answers 1 and 5, take the pack level out of precedence and out of the floor, and the Operator's ruling ("A pack is a
+> pack") retires it as a concept. The winner is the holder that builds on every other holder (`depends_on` ∪
+> `parent_pack`), by an explicit replacement entry; unordered holders are a contest that only a settlement from a pack
+> that builds on every contestant settles; the floor is the union of every governing preset copy in the closure. No
+> rule reads `pack_level`: it is an optional display label (DC-20). C5, C10, C14 to C18, C21, C29, C31 and C34 are
+> restated below; C10 is retired.
 >
-> *Note 2026-11-12:* #439 is ruled (option (b)): `satisfiedBy` and `overriddenBy` name every overrider in force, by level
-> then URN, so no tie is left (E9).
+> *Note 2026-11-12:* #439 is ruled (option (b)): `satisfiedBy` and `overriddenBy` name every overrider in force, so no
+> tie is left (E9). *Amended 2026-12-22 (DC-14):* in dependency order, then by URN.
 
 ## 1. Notation
 
@@ -99,18 +101,21 @@ Plain Unicode set notation. `⊥` is "absent". A rule written `lfp X. f(X)` is t
 over a finite set, reached by iterating `f` from `∅`; `gfp X. f(X)` is the greatest one, reached by iterating `f` down
 from its starting set. Both always exist here, because every universe is finite.
 
-### Levels and packs
+### Packs
 
-- `L = {B, O, R}`: the pack levels built-in, org and project. **Merge order** is `B ≺ O ≺ R`. `ℓ ⪯ ℓ'` reads "`ℓ` is
-  `ℓ'` or nearer built-in". The **level that applies** to a set of levels is its `≺`-last member.
 - `P`: the configured packs. For `p ∈ P`:
   - `cid(p)` the configured identifier (the directory name), `pid(p)` the descriptor `pack_id`, `name(p)` its name;
   - `ver(p)` its `pack_version`;
-  - `lv(p) ∈ L` its level, read from configuration (ADR-0053 d8);
   - `deps(p) ⊆ P × Range` its `depends_on` edges, each with a PEP 440 range `ρ`;
   - `par(p) ∈ P ∪ {⊥}` its `parent_pack`;
-  - `ovr(p)` its descriptor `overrides` entries `{artifact, member}`, which settle sibling conflicts.
-- `succ(p) = {q | (q, ρ) ∈ deps(p)} ∪ {par(p)} ∖ {⊥}`: the packs `p` builds on.
+  - `ovr(p)` its descriptor `overrides` entries, each of one of three forms: a **replacement** `{artifact: u,
+    replaces: pid(q), version: v}`, a **preset replacement** `{preset: i, replaces: pid(q), version: v}` and a
+    **settlement** `{artifact: u, member: pid(m), version: v}`. `v` is the `pack_version` of the named pack the entry
+    was authored against, a PEP 440 version, checked for its form only (DC-9).
+  - `pack_level`, when it declares one, is a display label: no rule reads it (DC-20).
+- `succ(p) = {q | (q, ρ) ∈ deps(p)} ∪ {par(p)} ∖ {⊥}`: the packs `p` builds on directly.
+- `q < p` (**`p` builds on `q`**): `q` is reachable from `p` over `succ`, `p ≠ q`. On an acyclic closure (C6) it is a
+  strict partial order. Two packs neither of which builds on the other are **unordered**.
 - `Cdep(S) = lfp X. S ∪ ⋃ {q | (q, ρ) ∈ deps(p), p ∈ X}`: the `depends_on`-only closure, without `parent_pack`.
 
 ### Artifacts, kinds and edges
@@ -138,7 +143,7 @@ from its starting set. Both always exist here, because every universe is finite.
 - `hold(p, M, s) ⇔ holds(p, mission_type:M) ∧ holds(p, action:M/s)`: pack `p` **holds** the step `action:M/s` (OD-9,
   the per-pack form, the operator's wording). `held(C, M, s) ⇔ ∃p ∈ C. hold(p, M, s)`: the closure holds the step
   (the closure form, decision `01M7037V93Y077H8M4W9V8Y6B3`). The place of a held step is the merged winner (C17), so a
-  layer override of a held step counts, and a step declared where no pack defines its mission type is held by none.
+  replacement of a held step counts, and a step declared where no pack defines its mission type is held by none.
   `steps(M) = {action:M/s | held(C, M, s)}`.
 - `defines(p, u) ⇔ holds(p, u)`; `changes(p, u) ⇔ ∃x. holds(p, x) ∧ overrides(x, u)`. An enhancement is additive and
   changes nothing (A14).
@@ -154,7 +159,7 @@ from its starting set. Both always exist here, because every universe is finite.
 - `μ_S(u) = max {μ_p(u) | p ∈ S}` for a set of packs `S`: the strictest declared level.
 - `ops(open) = {replace, register, relate}`, `ops(extendable) = {register, relate}`, `ops(locked) = ∅`, as
   `MutabilityLevel.permits` names them (`REPLACE`, `REGISTER`, `RELATIONSHIP`): replacing an artifact, adding one, and
-  adding an edge that touches one. A layer override and an `overrides` edge are a `replace`; an enhancement and a
+  adding an edge that touches one. A replacement (C17) and an `overrides` edge are a `replace`; an enhancement and a
   removal by a derived pack (C26) are judged separately.
 
 ### Presets and the floor
@@ -203,15 +208,19 @@ An unrelated broken pack does not refuse an activation's closure.
 *Source:* activation mission research R2, US2 AS2; `PackCompositionResolver.resolveRooted`. **Built.**
 
 **C5 Order.** `C` is listed in a topological order of `succ` (dependencies first, a `parent_pack` before its child),
-ties broken by `lv` in merge order, then by `cid` in code points (a total order, so I1 holds; ADR-0048 d9).
-Each level stays contiguous, and the order never depends on how the packs were listed.
-*Source:* ADR-0048 d9; logical model (Composition); `PackGraph.topologicalOrder`,
+ties broken by `cid` in code points (a total order, so I1 holds; ADR-0048 d9).
+The order never depends on how the packs were listed. It names packs in refusals and orders lists; it decides no
+winner (C17).
+*Source:* ADR-0048 d9; [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/) decision 8; logical model (Composition); `PackGraph.topologicalOrder`,
 `PackCompositionResolver.dependenciesOf`, `STABLE_ORDER` (`service/packs/.../domain/PackCompositionResolver.java`). **Built.**
+*Amended 2026-12-22 (S2):* the tie is the configured id alone; the level no longer orders, so the closure order changes
+once.
 
 **C6 No dependency cycle.** The graph of `succ` on `C` (`depends_on` and `parent_pack` edges) is acyclic, else
 `pack_dependency_cycle`; a pack that depends on itself or names itself as its `parent_pack` is a cycle.
-A dependency or lineage cycle refuses the compose.
-*Source:* ADR-0048 d4; `PackCompositionResolver.dependenciesOf`, `PackGraph.leftoverCycles` (package-private). **Built.**
+A dependency or lineage cycle refuses the compose. It is judged **first**: over a cyclic closure no per-id rule (C14
+to C17, C29, C34) runs, and the only refusal is the cycle.
+*Source:* ADR-0048 d4; [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/) decision 1; `PackCompositionResolver.dependenciesOf`, `PackGraph.leftoverCycles` (package-private). **Built.**
 
 **C7 Known dependency.** `∀p ∈ C, (q, ρ) ∈ deps(p): q ∈ P`, else `pack_dependency_unknown`.
 *Source:* ADR-0048 d4. **Built.**
@@ -224,9 +233,10 @@ A shared dependency is loaded once, at one version every dependent accepts.
 **C9 Parent resolves.** `par(p) ≠ ⊥ ⇒ par(p) ∈ P`, else `pack_parent_unresolved`.
 *Source:* ADR-0048 d6. **Built.**
 
-**C10 Level direction.** `∀q ∈ succ(p): lv(q) ⪯ lv(p)`, else `pack_level_violation`.
-A pack may build on, or derive from, only packs at its own level or one nearer built-in.
-*Source:* ADR-0048 d7 (amended 2026-11-03); ADR-0053 d8. **Built.**
+**C10 Level direction.** *Retired 2026-12-22 ([ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/)).* It read `∀q ∈ succ(p): lv(q) ⪯ lv(p)`, else
+`pack_level_violation`. A pack may build on any pack; only a cycle is refused (C6). `pack_level_violation` is gone
+from the contract.
+*Source:* ADR-0048 d7 and ADR-0053 d8, both superseded. **Retired.**
 
 **C11 Pack identity.** `pid` and `name` are each unique within `C`, else `pack_duplicate_id` or `pack_name_conflict`.
 *Source:* ADR-0053 d6, d7 (amended); `PackCompositionResolver.duplicateIds`, `nameConflicts`. **Built.**
@@ -246,41 +256,62 @@ line), and that pack must hold the artifact.
 > action-context walk passes through an undeclared node. Whether the d2 closure check is meant to refuse a dangling
 > bare edge is not settled.
 
-**C14 Sibling conflict.** For `u ∈ U` and `ℓ ∈ L`: `|{p ∈ C | lv(p) = ℓ ∧ defines(p, u)}| ≥ 2` or
-`|{p ∈ C | lv(p) = ℓ ∧ changes(p, u)}| ≥ 2` is a conflict, refused `pack_sibling_conflict` unless settled (C15).
-Two packs at one level that both define, or both override, one artifact conflict; a definer and an enhancer do not,
-and two enhancers do not.
-*Source:* ADR-0048 d9; ADR-0053 d5 (amended 2026-11-03), d21; A14, decision `DM-01M6RA92BS6GGCYTRCFQDYYY5S`.
-**Built (PR A0):** `changedArtifacts` no longer counts `enhances`, so two sibling enhancers compose, and a settlement names exactly one winner.
+For an id `u`, `Hd(u) = {p ∈ C | defines(p, u)}` are its **holders** and `Ch(u) = {p ∈ C | changes(p, u)}` its
+**changers**. A step `action:M/s` is judged with its mission type: entries name `M` and cover `M`'s steps, and no
+entry names a step.
 
-**C15 Sibling settlement.** For a conflict on `u` among siblings `S` at level `ℓ`, let
-`Dist(ℓ, S) = {p ∈ C | p ∉ S ∧ S ⊆ reach(p) ∧ ¬∃q ∈ C, q ≠ p, lv(q) = ℓ. pid(p) ∈ deps(q) ∪ parent(q)}`,
-where `reach(p)` is what `p` reaches over `depends_on` and `parent_pack`, and let `E(u, S)` be the packs that declare
-`{artifact: u, member: m} ∈ ovr(p)` with `m ∈ {pid(s) | s ∈ S}`. The conflict is settled iff `E(u, S) = {d}` with
-`d ∈ Dist(ℓ, S)`; then the `m` that `d` names has the version of `u` in force at level `ℓ`. No entry, an entry naming
-a non-contestant only, an entry of a pack outside `Dist(ℓ, S)` (named first), or entries of two packs of
-`Dist(ℓ, S)` (whether or not they name one winner) leave it refused.
-The compose names exactly one winning sibling; there is no "last loaded wins".
-*Source:* ADR-0048 d9; ADR-0053 d5; spec FR-012 of the layer-merge mission;
-`PackCompositionResolver.contests`. **Built (PR B):** settlement by exactly one winner clears the refusal, and the merge puts `m`'s version in force (#357, DIV-218). A step contest no entry settles passes the compose and is refused at read as `pack_sibling_conflict`. **Built (#358, Q5):** a step `action:M/s` that two or more packs of a level hold, where two or more packs of that level hold `M`, is settled by `M`'s settlement over all of `M`'s holders, and is in force only from the pack whose `M` won; a level where that pack does not hold the step holds no copy of it, and a copy at another level, if any, wins across levels. A lone holder of a step keeps it (A7, DIV-243). **Built (#358):** only the distribution pack settles, derived as `Dist(ℓ, S)` (operator ruling (a), 2026-11-17, refined on Q4, 2026-11-18, ADR-0048 amendment); the compose and the layer merge settle through one function (`PackCompositionResolver.settle`), and the settlement is not gated by mutability (DIV-219). At the #427 landing a contest whose entries name two different siblings, which closure order had settled, was made a refusal (`pack_sibling_conflict`): no tie among contestants is broken by order.
-> **Resolved (#358):** ADR-0053 d5 says the conflict is settled by "the distribution pack's own `overrides` edge". The
-> edge is the descriptor `overrides` entry `{artifact, member}` in `pack.yaml`, and only the distribution pack's counts:
-> the pack that depends on every contestant and that no pack of the contest's level depends on.
+**C14 Contest.** For `u ∈ U`, the contestants `T(u) = {h ∈ Hd(u) | ¬∃h' ∈ Hd(u). h < h'}` are the maximal holders.
+`|T(u)| ≥ 2` is a **contest**, refused `pack_sibling_conflict` unless settled (C15). Likewise the maximal changers
+`Tc(u)` of `Ch(u)`: `|Tc(u)| ≥ 2` is a change contest, judged apart from the holders' (DC-15). A holder and an
+enhancer do not contest, and two enhancers do not (A14); two changers one of which builds on the other do not.
+Holders none of which builds on all the others are a contest; the refusal names the contestants and says to declare
+`depends_on` between them, or to settle the contest from a pack that builds on all of them.
+*Source:* ADR-0048 d9 (amended 2026-12-22); ADR-0053 d5 (amended 2026-12-22); ruling A (R2); A14, decision
+`DM-01M6RA92BS6GGCYTRCFQDYYY5S`; [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/) decision 3; `PackCompositionResolver.contests`. **Built (S2).**
 
-**C16 Artifact identity per level.** `∀ℓ: |{p ∈ C | lv(p) = ℓ ∧ defines(p, u)}| ≤ 1` after C15.
-An artifact id is unique within a level; across levels the same id is a layer override, not a conflict.
-*Source:* ADR-0053 d6 (amended 2026-11-03). **Built** (as the refusal of C14).
+**C15 Settlement.** For a contest on `u` with contestants `T`, a settlement `{artifact: u, member: pid(m), version:
+v} ∈ ovr(d)` **counts** iff `m ∈ T`, `t < d` for every `t ∈ T`, and `¬defines(d, u)`. Let `S` be the counting settlers
+and `S*` its maximal members. The contest is settled for `m` iff `S ≠ ∅` and every `d ∈ S*` names the same `m`
+(answer 5, refined by DC-6: the one that builds on the other decides; unordered settlers that agree pass). Agreement is
+the same contest and the same member; the authored-against `version` need not match (DC-18). Otherwise it is refused
+`pack_sibling_conflict`: with no counting settler, naming the contestants and the entries that did not count and why
+(DC-13); with disagreeing maximal settlers, naming them first. An entry that does not count is ignored, never refused
+on its own. A change contest is settled the same way, over `Tc(u)`; `(artifact, member)` is unique in a descriptor, so
+one pack may settle both contests of one id.
+A settlement puts the member's copy in force (C17) and is gated by integrity (C21): a contestant copy it displaces must
+be `open` along `C ∖ ({m} ∪ S)`, else `override_not_permitted`, whose detail says that no settlement can displace it
+(DC-5).
+*Source:* ruling A (R2); answer 5 (R7); DC-5, DC-6, DC-13, DC-15, DC-18; [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/) decisions 3 and 4;
+`PackCompositionResolver.settle`, the one function the compose and the merge share. **Built (S2).**
+> *Retired 2026-12-22:* the derived distribution pack (`Dist(ℓ, S)`, #358), its level clause, and the refusal of an
+> entry that does not count beside one that does (`NOT_THE_DISTRIBUTION`, `NOT_A_CONTESTANT`). DIV-219 is retired.
 
-**C17 Layer winner.** `win(u) = the place (p, u)` whose `lv(p)` is the level that applies among
-`{lv(q) | holds(q, u), q ∈ C}`, after C15.
-Levels merge built-in, then org, then project; the level that applies wins. The level that applies has one place:
-two definers at one level are refused by C14 and settled by C15, so no tie reaches the winner.
-*Source:* ADR-0053 d6; ADR-0059 D3 (decision 3, across levels the level that applies takes the place whole); spec FR-009.
-**Built (PR B).**
+**C16 Explicit replacement.** For every holder `h ∈ Hd(u)` and every holder `q < h` that `h` replaces **directly**
+(no holder `r` with `q < r < h`), `ovr(h)` holds `{artifact: u, replaces: pid(q), version: v}`, else
+`pack_sibling_conflict` naming `h`, then `q`: a bare redefinition (answer 1). Naming a holder further down the chain
+changes nothing (DC-8). An entry stands only where it can: a replacement by a pack that does not hold `u`, one whose
+`replaces` names a pack the declarer does not build on or one that holds no copy of `u`, and a settlement by a holder
+of `u` are each refused `pack_sibling_conflict`, naming the declarer first (DC-16). `(artifact, replaces)`,
+`(preset, replaces)` and `(artifact, member)` are each unique in a descriptor, and an artifact never carries both forms
+from one pack; a second entry is refused on read.
+An id is unique unless explicitly replaced; a holder that builds on another holder of the id says so.
+*Source:* answer 1 (R6); DC-8, DC-16; ADR-0048 d10 (superseded in part); [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/) decisions 2 and 6;
+`PackCompositionResolver`. **Built (S2).**
 
-**C18 Whole replacement.** `content(u) = content(win(u))`; no field of a losing place is read.
-A layer override takes the place of the whole artifact; nothing is inherited.
-*Source:* ADR-0059 D3; spec FR-009, US3 AS1. **Built (PR B)** (DIV-216).
+**C17 Winner.** `win(u)`: when `T(u) = {w}`, the place `(w, u)`, whose holder builds on every other holder (ruling A,
+R1); when the contest is settled for `m` (C15), the place `(m, u)`. For a step `action:M/s` of a mission type won by
+`w`: `w`'s copy of `s` when `w` holds it, else the maximal holder of `s` among the packs `w` builds on (A7, DIV-243);
+of a mission type settled for `m`: `m`'s copy, else the maximal holder of `s` among the packs `m` builds on, else none.
+No depth, order or label breaks a tie (R3): the answer depends only on the holders, `<`, the entries and the policies.
+*Source:* ruling A (R1, R3); ADR-0053 d6 (superseded in part); ADR-0059 D3 (amended 2026-12-22); spec FR-009 of the
+layer-merge mission; [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/) decision 1. **Built (S2).**
+
+**C18 Whole replacement.** `content(u) = content(win(u))`; no field of a replaced or displaced place is read.
+A replacement takes the place of the whole artifact; nothing is inherited. One `LayerOverride` record is kept per copy
+a replacement entry replaced that is not in force, its winner side the copy in force: a chain `A < B < C` won by `C`
+gives `(C, A)` and `(C, B)`. A copy a settlement displaced has no record; the winner's provenance shows the settlement
+(DIV-218).
+*Source:* ADR-0059 D3; spec FR-009, US3 AS1; [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/). **Built (PR B; the records without level, S2)** (DIV-216).
 
 **C19 Edges from a loser.** `(p, x)` loses `⇒` every edge whose source place is `(p, x)` is dropped.
 An edge the overridden artifact declared leaves with it.
@@ -291,12 +322,14 @@ What depended on the overridden id stays connected to the version in force. An `
 target is its own source never forms: it is refused `self_override` at registration and on a read alike (C36).
 *Source:* ADR-0059 D3; spec FR-010; research R3; A12, decision `DM-01M6RA8S9G57W4BW55SNVHBQ10`. **Built (PR B).**
 
-**C21 Override gate.** A layer override of `u` by the winning pack `w` is allowed iff `μ_{C∖{w}}(u) = open`, else
-`override_not_permitted` naming the artifact, both packs and the level: `500` on a read, `422` at registration and on
-the impact-checked writes (#639, operator rulings D2, Q-A and Q-B), every such override named.
-Only an `open` artifact may be replaced by a later level; `extendable` and `locked` refuse it.
-*Source:* ADR-0012 d1, d8; ADR-0059 D3 ("where the owning pack's level allows it"); spec FR-011; research R3.
-**Built (PR B)**, judged over `C ∖ {w}` (DIV-217).
+**C21 Override gate.** Every replacement `h` replaces `q` of `u` (C16) is allowed iff `μ_{C∖{h}}(u) = open`, else
+`override_not_permitted` naming the replacing pack, then the owner of the copy: `500` on a read, `422` at registration
+and on the impact-checked writes (#639, operator rulings D2, Q-A and Q-B), every such replacement named. In a chain each
+entry of each holder is judged; in a settled contest each contestant's own replacements are judged so, and the
+displaced copies by C15 (DC-5).
+Only an `open` artifact may be replaced by an explicit replacement; `extendable` and `locked` refuse it.
+*Source:* ADR-0012 d1, d8 (amended 2026-12-22); ADR-0059 D3; spec FR-011; research R3; [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/) decision 4.
+**Built (PR B; every replacement, S2)**, judged over `C ∖ {h}` (DIV-217).
 > ⚠ **Unclear:** ADR-0012 d9 names the refusal `governance_policy_violation`; the layer-merge plan surfaced it as
 > `500 pack_unreadable`, and operator ruling Q-B (2026-11-25) gives it `override_not_permitted`, the code of the other
 > path to the same gate (C25). The judging set without the winning pack is a planning decision, not a ruling. An
@@ -305,9 +338,9 @@ Only an `open` artifact may be replaced by a later level; `extendable` and `lock
 
 **C22 Mutability along the closure.** `μ_C(u) = max_{p ∈ C} μ_p(u)`; `setBy(u)` is the first `p` in closure order with
 `μ_p(u) = μ_C(u) > open`.
-The level itself is the maximum, so closure order never changes it; `setBy` only names the pack a refusal cites (ADR-0048 d9 order, C5). A target's level is the strictest any pack of the closure declares, whatever the order. A pack's declaration counts
+The level itself is the maximum, so closure order never changes it; `setBy` only names the pack a refusal cites (C5). A target's level is the strictest any pack of the closure declares, whatever the order. A pack's declaration counts
 only for what it or a pack it builds on holds (notation, A15): a pack may lock the artifacts of the packs it builds on
-(an enterprise pack enforcing a built-in practice), not those of an unrelated pack that shares the closure.
+(an enterprise pack enforcing a foundation practice), not those of an unrelated pack that shares the closure.
 *Source:* ADR-0063 D3; ADR-0012 d3; `PerPackPolicy.levelIn`; A15, decision `DM-01M6RA97220XBR7RR447FE2JXD`.
 **Built (PR A0):** the strictest level, and the scope limit: a `kind_defaults` entry locks only the artifacts of the pack and of the packs it builds on.
 *Amended 2026-11-12 (slice C, OD-2 (A)): the inherited lock.* A step has no level of its own; it takes its mission
@@ -362,7 +395,7 @@ is refused 422 override_not_permitted`, each with its twin.
 **C27 CRG overrides at read.** `ov(E, T) ⇔ overrides(E, T) ∧ μ_C(T) = open`. For `E` in the candidate set (E4):
 `ov(E, T) ⇒ T` is not in force, reason `overridden`; `overrides(E, T) ∧ μ_C(T) ≠ open ⇒ T` stays and `(T, E)` is
 listed in `overrideNotApplied`.
-Both override paths share one gate: only an `open` artifact can be overridden, by a later level (C21) or by an
+Both override paths share one gate: only an `open` artifact can be overridden, by an explicit replacement (C21) or by an
 `overrides` edge. Such an edge onto an `extendable` or `locked` target is refused at registration
 (`409 governance_policy_violation`, C25 with `replace`); one that still meets a non-`open` target at read, because
 another pack tightened it later, is not applied.
@@ -399,39 +432,40 @@ always ends.
 *Source:* spec Edge Cases, FR-016; research R2; A2, decision `DM-01M6RA7M56M1409EV9JX1EW83K`; decision
 `DM-01M6RN6BWE6SVZZE8ERQ8Z9MV6`. **Built:** the registration refusal (PR A) and the read (PR B, DIV-222).
 
-**C29 Winning preset.** For a preset id `i` held by several packs of `C`, the copy held by the last of them in closure
-order (merge order) wins as the preset applied (W17); the other copies' members are ignored, but their must-have
-items still count (C31). Two copies at one level are refused (C34), except a child's copy of its parent's, which wins
-(operator decision `01M6ZCXAJ9MTTF9XJSR89F3NYG`, A1: within a level the replacing copy wins and the replaced copy
-requires nothing).
-*Source:* ADR-0053 d6 (applied to presets); activation mission Assumptions; `ClosureQueries.winningPresets`. **Built.**
-*Noted 2026-12-21:* under Keystone ruling B, as refined, dependency order decides which copy's selection applies, and
-operator decision `01M6ZCXAJ9MTTF9XJSR89F3NYG` is superseded. Replaced in Keystone step S2.
+**C29 Winning preset.** For a preset id `i`, its holders are the packs `p ∈ C` with a copy of `i` in `Pre(p)`. The copy
+whose selection applies (W17) is that of the holder that builds on every other holder. Every holder `h` names each copy
+it directly replaces with `{preset: i, replaces: pid(q), version: v} ∈ ovr(h)`, else `pack_sibling_conflict` naming
+`h`, then `q` (DC-7, as C16 for artifacts; DC-17 for the form). The other copies' selections are ignored, but their
+must-have items still count (C31). Unordered holders are refused (C34). No integrity gate applies: a preset has no
+mutability level, and the floor keeps every obligation.
+*Source:* ruling B's refinement (R5, "Dependency order"); DC-7, DC-17; [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/) decision 5; `ClosureQueries.winningPresets`.
+**Built (S2).** Operator decision `01M6ZCXAJ9MTTF9XJSR89F3NYG` (a child's copy wins within a level and the replaced
+copy requires nothing) is superseded.
 
 **C30 Governing preset.** `gov(π) ⇔ must(π) ≠ ∅`.
 A preset with at least one must-have item governs; nothing else declares it.
 *Source:* ADR-0031 d1–d2; ADR-0042 §2. **Built.**
 
-**C31 Required set.** `Req₀(C) = ⋃ {must(π) | π ∈ Pre(p), p ∈ C, gov(π)}` over the copy in force at each **level** of each preset id (A1);
+**C31 Required set.** `Req₀(C) = ⋃ {must(π) | π ∈ Pre(p), p ∈ C, gov(π)}` over **every** governing copy of every preset
+id held in `C`, a replaced copy's included (ruling B, R4; DC-2);
 `Req(C) = Req₀(C) ∩ H(C)`; `Unheld(C) = Req₀(C) ∖ Req(C)` is never put in force; reported in `requiredNotHeld` (PR B). Never stored.
-*Noted 2026-12-21:* under Keystone ruling B the floor is the union of the copies of the presets the activation
-applied, with no level, and a replaced copy keeps its must-have items. Replaced in Keystone step S2.
-The requirement of a governing preset id is the union, across the levels (built-in, org, project), of the must-have
-items of the copy in force at each level. Within one level the copy of the pack last in closure order replaces the
-others, a child pack's copy its parent's, and a replaced copy requires nothing. A later level can only tighten the
-requirement; a must-have item no pack holds is dropped from the floor and reported.
+The requirement is the union of the must-have items of every governing preset copy in the closure, whether or not the
+activation applied it, with no level. A replaced copy keeps its must-have items: a replacement replaces the selection
+only. A pack can only tighten the requirement; a must-have item no pack holds is dropped from the floor and reported.
+*Amended 2026-12-22 ([ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/), DC-2):* this replaces the union of the copy in force at each level (A1) and the within-level
+rule of decision `01M6ZCXAJ9MTTF9XJSR89F3NYG`; the relayed "applied only" half of R5 is superseded. ADR-0020 ruling 3
+stands.
 *Source:* ADR-0031 d2; DIV-205; decision `DM-01M6R0TK6F4CC0Z00CZTS21V72` (ratifies DIV-205); `ClosureQueries`
 (`RequiredFloor.of(byHolder(closurePackIds, winningPresets(composed)))`), `RequiredFloor.of`; A1, decision
-`DM-01M6RA7FHRC5K8QPX7KN5FZ4S8`; A10, decision `DM-01M6RA8MG55V8C2V9PXWDTRNQS`. **Built (PR B)** for the reads: the floor is the union across the levels (A1), read from the merged closure and
+`DM-01M6RA7FHRC5K8QPX7KN5FZ4S8`; A10, decision `DM-01M6RA8MG55V8C2V9PXWDTRNQS`; DC-2. **Built (PR B; every governing copy, S2)** for the reads: the floor is the union over every governing copy (DC-2), read from the merged closure and
 restricted to held ids (A10; PR A0), and `requiredNotHeld` reports the rest. The writes' floor refusal and the registration
-notices (`floorAdded`, `floorRemoved`) follow the same rule (decision `01M6YKZRM7VF19A57E40D59N81`; ruling `01M6ZCXAJ9MTTF9XJSR89F3NYG`; DIV-205, DIV-225); `/offering` keeps the
+notices (`floorAdded`, `floorRemoved`) follow the same rule (decision `01M6YKZRM7VF19A57E40D59N81`; DC-2; DIV-205, DIV-225); `/offering` keeps the
 winning copies (FR-023). DIV-205 is ratified.
 The floor holds activatable kinds only (D16, plan "PR C scope added by operator rulings (2026-11-09)"): the policy and
 preset schemas cannot name a step (`action:`), so `Req₀(C) ⊆ Kₐ` and `requiredNotInForce` (E14) never names a step
 ([DIV-239](/conformance/divergence-register/)). **Built (PR C)** for that sentence, pinned by `ClosureViewSessionStepRefsTest`
 (`aRequiredStepThatIsNotInForceIsDroppedAndARequiredArtifactIsKept`,
-`thePolicyAndPresetSchemasCannotNameAStepSoTheFloorHoldsNone`). The within-level rule, that a replacing copy wins and a
-replaced copy requires nothing, is operator decision `01M6ZCXAJ9MTTF9XJSR89F3NYG`; the union across levels is A1.
+`thePolicyAndPresetSchemasCannotNameAStepSoTheFloorHoldsNone`). The union over every governing copy is DC-2.
 *Amended 2026-11-21 (rulings R-a, R-k, R-l, R-m; [ADR-0083](/adr/0083-one-answer-on-every-surface-preset-items-stale-manifests-and-pack-doctor/)
 decisions 1 to 4; #629, #632 item 1):* the floor is still restricted to held ids on the reads, and `requiredNotHeld`
 still reports `Unheld(C)`, but a write is refused when a preset item fails the own-closure rule. For each pack `p` a
@@ -458,12 +492,12 @@ The writes treat a locked artifact as required too.
 **C33 Offering stays a catalog.** `/offering` composes `C(P)` and never applies C17–C21 or any activation.
 *Source:* ADR-0020 D1; spec FR-023; activation mission FR-020. **Built**: the offering never merges, and the merge is built (PR B) behind the effective reads and the writes only.
 
-**C34 Same-level preset conflict.** For a preset id `i` and `p ≠ q ∈ C` with `lv(p) = lv(q)`, both holding `i`, and
-neither on the other's `parent_pack` line: refused `pack_sibling_conflict`.
-Two unrelated packs of one level cannot hold one preset id; a child's copy takes the place of its parent's. No
-`overrides` entry settles it, since a preset is not an artifact.
-*Source:* operator ruling of 2026-11-06; `PackCompositionResolver.presetContests`, called from
-`OfferingReadService`. **Built.**
+**C34 Unordered preset holders.** For a preset id `i` and `p ≠ q ∈ C`, both holding `i`, neither building on the
+other: refused `pack_sibling_conflict`, naming both.
+Two unordered packs cannot hold one preset id. No `overrides` entry settles it: there is no preset settlement form
+(C-007, waiting for a journey).
+*Source:* operator ruling of 2026-11-06; ruling A; [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/) decision 5; `PackCompositionResolver.presetContests` (keyed on
+builds-on), called from `OfferingReadService`. **Built (S2).**
 
 **C35 Case-only mention.** A preset item or a policy lock in `p ∈ C` naming `u'` with `u' ∉ H(C)` and
 `∃u ∈ H(C). fold(u) = fold(u')` is refused `pack_reference_artifact_missing`, naming `p` and the holder.
@@ -474,7 +508,7 @@ holds is left alone.
 *Amended 2026-11-23 (rulings R-y, R-z; [ADR-0083](/adr/0083-one-answer-on-every-surface-preset-items-stale-manifests-and-pack-doctor/)
 decision 20):* pack-doctor's `CLOSURE` judges C35 too, with registration's body and scope: `CaseOnlyRules` runs
 `caseOnlyMatches` over the composed closure rooted at each pack of the set, every member's mentions (its preset items,
-then its policy locks in URN order) against every member's holdings, the holder the first in merge order. The same
+then its policy locks in URN order) against every member's holdings, the holder the first in closure order. The same
 code, packs and detail as registration's phase 6. A preset item's other faults (`preset_item_not_held`,
 `preset_item_undeclared`) keep the declaring pack's own closure (C31).
 
@@ -594,11 +628,15 @@ otherwise; where two entries share a label, the oldest is `hist`'s value. Before
 `hist(cid)(ver(s)) = ⊥`, the service sets it to the canonical revision of the stored files, the one a registration of
 them would store. **Built.**
 
-**G4 Fixed identity.** On a replace: `pid(z) = pid(s) ∧ lv(z) = lv(s)`, else `422`. On a create: `pid(z)` and
+**G4 Fixed identity.** On a replace: `pid(z) = pid(s)`, else `422`. On a create: `pid(z)` and
 `name(z)` are unused in `P`, else `409 registration_conflict`.
-A pack's identity and level are fixed for its configured id.
-*Source:* spec Edge Cases, FR-003; decision `DM-01M6R2X0H0VXGZZGSQC9C2SCSF`; research R1. **Built (PR A):** a replace
-keeps the level and the `pack_id` (`PackRegistrationService`), and a create refuses a taken `pack_id` or name.
+A pack's `pack_id` is fixed for its configured id; its `pack_level` label may change, like any authored text.
+When the stored descriptor predates `schema_version: "2.0"`, `pid(s)`, `name(s)` and `ver(s)` are read raw from its
+YAML, and nothing else of it (DC-24); with no `pack_id` that is a ULID, or no `pack_version` that is a PEP 440 version,
+the replace is refused `409 registration_conflict`, naming the remedy "remove the pack, then register it".
+*Source:* spec Edge Cases, FR-003; decision `DM-01M6R2X0H0VXGZZGSQC9C2SCSF`; research R1; ADR-0094 DC4 (its level half
+superseded by [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/)). **Built (PR A; the level clause retired and the raw identity read, S2):** a replace keeps the
+`pack_id` (`PackRegistrationService`), and a create refuses a taken `pack_id` or name.
 
 **G5 Archive validity.** An archive with an unknown file, a path leaving the pack, a link or device, an invalid
 artifact, more than 32 MiB or more than 10,000 entries is refused (`413` or `422`) before any file is written.
@@ -721,7 +759,7 @@ or left `Req` or `Lk`, the `Unheld` items (C31), and the stored activations whos
 A pack upgrade that moves the floor is never silent.
 *Source:* B4, decision `DM-01M6RA9SAKCBSKGX165JM3CAGS`. **Partly built:** the notices carry the floor and lock lists
 (`floorAdded`, `floorRemoved`, `locksAdded`, `locksRemoved`; PR A) and `activationsAffected` (PR B). The floor lists
-follow the A1 rule, the union across the levels, as the reads do (decisions `01M6YKZRM7VF19A57E40D59N81`, `01M6ZCXAJ9MTTF9XJSR89F3NYG`), and
+follow C31's rule, the union over every governing copy, as the reads do (decision `01M6YKZRM7VF19A57E40D59N81`; DC-2), and
 `activationsAffected` also counts a change of the version in force of an artifact. The `Unheld` items
 are not in the notices; the effective skipped report lists them as `requiredNotHeld`.
 *Note 2026-12-21 (ADR-0093):* the per-artifact and relationship writes and both `DELETE`s (G10, G11) report the same
@@ -1172,22 +1210,28 @@ When several artifacts in force satisfy or hide one artifact, `satisfiedBy` and 
 changed by PR C, and an operator ruling is tracked in #439.
 *Amended 2026-11-12 (slice C, #439, operator ruling option (b)):* there is no "smallest URN" any more.
 `satisfiedBy(u)` and `overriddenBy(u)` are lists of every overrider in force that satisfies or hides `u`, directly or
-through a chain (the top of a chain is the one in force), sorted by the level of the pack that holds the version in
-force of each overrider (built-in, then org, then project), then by full URN in code points. `satisfiedBy` is absent when
+through a chain (the top of a chain is the one in force), sorted by full URN in code points: they are listings, and
+no pack orders them (S2; they were sorted by the level of the pack first). The environment marks (`replacedBy`,
+`replacementUndetermined`, E22) and `conditionallyOverriddenBy`, where the first overrider decides what a mark names,
+take DC-14's order instead: dependency order (an overrider of a pack another overrider's pack builds on comes first),
+then URN, amending the ruling on #439. `satisfiedBy` is absent when
 no overrider satisfies `u`. No order picks one; the state and the reason do not depend on how many are named. The lists
 are carried by `EffectiveArtifact` and its copies (`EffectiveArtifactRead`, `EffectiveContextArtifact`,
-`EffectiveGovernanceEntry`, `EffectiveAgentProfileRead`) and by the skipped report (E14). **Built (slice C).**
+`EffectiveGovernanceEntry`, `EffectiveAgentProfileRead`) and by the skipped report (E14). **Built (slice C; DC-14's
+order, S2).**
 *Pinned by:* `InForceResolutionOverridersTest`
-(`aSelectedArtifactHiddenByOverridersAtThreeLevelsNamesEveryOneBuiltInThenOrgThenProject`,
+(`aSelectedArtifactHiddenByOverridersAlongAChainListsEveryOneByUrnNotByTheirPacks`,
 `aRequiredArtifactTheDocumentDoesNotSelectIsSatisfiedByEveryOverriderInTheSameOrder`,
-`theOverridersOfOnePackAreSortedByUrnWithinTheirLevel`, `onlyTheOverridersInForceAreNamedAndOneIsAListOfOne`,
+`aMarkNamesTheOverriderOfThePackBuiltOnFirstWhateverTheUrns`,
+`theOverridersOfUnrelatedPacksAreInUrnOrderWhicheverPackComesFirstInTheClosure`,
+`onlyTheOverridersInForceAreNamedAndOneIsAListOfOne`,
 `anArtifactNoOverriderHidesNamesNoneAndTheTopOfAChainIsTheOneInForce`,
 `theStateTheReasonAndTheBucketDoNotDependOnHowManyOverridersAreNamed`),
-`InForceResolutionTest.aSatisfiedRequirementNamesEveryOverriderInForceOfOneLevelByUrn`,
+`InForceResolutionTest.aSatisfiedRequirementNamesEveryOverriderInForceByUrn`,
 `ActivationsEffectiveProfilesTest.aSatisfiedByIsTheUrnsOfEveryOverrideInTheOrderGiven`, `EffectiveSetTest.everyOverriderTheResolutionNamesIsCarriedInItsOrderAndNeverSortedAgain`,
 `ClosureViewSessionStepRefsTest.everyOverriderThatIsAnArtifactIsCarriedInTheResolutionsOrderAndTheOthersAreDropped`
 and the scenarios of `effective-overriders.feature`:
-`A selected T hidden by three overriders in force names them all, org before project, by URN within a level`,
+`A selected T hidden by three overriders in force names them all, by URN`,
 `A required T the document does not select names every overrider wherever it is carried` and
 `One overrider in force is named in a one-element list`.
 There is no `kind_not_activated` and no `kind_default` reason (A7).
@@ -1198,13 +1242,13 @@ There is no `kind_not_activated` and no `kind_default` reason (A7).
 *Source:* decision `DM-01M6R2WPZM7K1FBJCFFE0R2TVR` (operator, Q1); ADR-0020 D7. **Built (PR B).**
 
 **E11 The listing.** `listEffectiveArtifacts` lists every `u ∈ W` once, with `state`, `reason`, `required`, `policy =
-μ_C(u)`, `packId` and `level` of `win(u)`, and `satisfiedBy`; paged by `(kind, id)` in code points, filtered by
+μ_C(u)`, `packId` of `win(u)`, and `satisfiedBy`; paged by `(kind, id)` in code points, filtered by
 `kind` and `state`; `summary` counts the whole set.
 *Source:* decisions `DM-01M6R2WPZM7K1FBJCFFE0R2TVR`, `DM-01M6R0TNEBR7KGJMW2SQXQGJ0A`; ADR-0059 D5; spec FR-013, FR-022.
 **Built (PR B).** An out-of-force `not_selected` artifact that a `suggests` edge of an active artifact reaches also carries
 `suggestion {when, reason}` (DIV-235).
 > ⚠ **Unclear:** the ruling says "every closure artifact"; the data model lists only winning ids of an activatable
-> kind, so templates, assets and the losing versions of a layer override are not listed.
+> kind, so templates, assets and the replaced versions of an artifact are not listed.
 
 **E12 Enhancement, both ways.** For a node `n ∈ Nd` (E15): `enhancedBy(n) = {E ∈ Eff | enhances(E, n)}`; `E ∉ Eff ⇒ E` is never
 returned for `n`, and no read adds `E` or `n` to `Eff`.
@@ -1252,11 +1296,11 @@ without a target in force is a NodeReference, on the report and on the context`.
 *Amended 2026-11-12 (slice C, #439 option (b)):* `overridden` is `{artifact, overriddenBy}` with `overriddenBy` the
 sorted list of E9, and `overrideNotApplied` names its locked target once, with every overrider in force whose edge was
 not applied (it was one entry per edge), so `summary.skipped` counts such a target once. **Built (slice C).** *Pinned
-by:* `InForceResolutionOverridersTest.anOverrideOfALockedArtifactNotAppliedNamesEveryOverriderInForceOnceForTheTarget`,
+by:* `InForceResolutionOverridersTest.anOverrideOfALockedArtifactNotAppliedListsEveryOverriderInForceOnceByUrn`,
 `InForceResolutionTest.anOverriddenArtifactNamesTheTopOfTheChainAndEveryOneOfSeveral`,
 `ClosureViewSessionStepRefsTest.everyOverriderThatIsAnArtifactIsCarriedInTheResolutionsOrderAndTheOthersAreDropped`
 and, in `effective-overriders.feature`, the scenario
-`A selected T hidden by three overriders in force names them all, org before project, by URN within a level`.
+`A selected T hidden by three overriders in force names them all, by URN`.
 
 **E15 Graph projection.** `Nd(D, M) = Eff ∪ {action:M'/s | held(C, M', s) ∧ mission_type:M' ∈ Eff}`: the nodes are the
 artifacts in force and the held steps of the mission types in force (the node predicate). `nodes = Nd`; `edges = {(x, r, y) ∈ E_M | x, y ∈ Nd}`;
@@ -1266,7 +1310,7 @@ holds a step (a step is no activatable artifact), so a step is a node exactly wh
 may start at one (a step `scope`s its artifacts). A template, an asset, a guard and a lifecycle have no activation state:
 they are never nodes, and their layer overrides are not listed, even when a lock puts one in force inside `packs`
 ([DIV-240](/conformance/divergence-register/)). Nodes, edges and layer overrides are sorted (by URN; by source, relation and target;
-by artifact, then the loser's level and pack), so the answer is byte-stable. The predicate is built in `packs` from the
+by artifact, then the loser's pack), so the answer is byte-stable. The predicate is built in `packs` from the
 in-force states, never handed in.
 *Source:* decision `DM-01M6R0TNEBR7KGJMW2SQXQGJ0A`; spec FR-018, US5 AS1–AS3; research R3; decisions `01M702A71YF7WNDTG2AA89K8ZA`
 (the node predicate) and `01M7037ZNKJ6JTRKGD7G695ZV1` (it amends the first: only the start node and the graph take the held
@@ -1338,7 +1382,7 @@ research open review item 4; A7, decision `DM-01M6RA8BJ0FZV9BHFJ1MV4SVJY`; decis
 `theContextIsTheSameAcrossRepeatedWalksAndEveryOrderOfThePacksAndTheirLinks`, `theOwnershipRuleAddsAtMostLinearWork`),
 `EdgeIndexTest` (`theScopeOwnersOfAnArtifactAreTheActionsAndMissionTypesThatScopeItHeldOrNot`,
 `aScopeEdgeToATargetItsPackDoesNotHoldStillOwnsTheTargetItNames`, `onlyAScopeEdgeFromAnActionOrAMissionTypeOwnsItsTarget`,
-`theScopeEdgesOfAVersionALaterLevelReplacedOwnNothing`, `theScopeOwnerBuildVisitsEachEdgeOnceAndOnlyOnce`,
+`theScopeEdgesOfAReplacedCopyOwnNothing`, `theScopeOwnerBuildVisitsEachEdgeOnceAndOnlyOnce`,
 `theScopeOwnersAreWorkedOutOnceAndTheHeldUrnsListEveryArtifactInUrnOrder`), `EffectiveContextTest`
 (`eachItemCarriesTheAppliesThroughOfThePassThatListedIt`, `aSuggestionTakesTheAppliesThroughOfItsCandidate`,
 `eachAppliesThroughHasTheTokenTheContractSpells`), `ClosureViewSessionStepRefsTest`
@@ -1420,8 +1464,11 @@ effective read, because the context answers more under an unchanged revision and
 from before never matches and every effective read moves once. A read `PROMPT` is added, the effective step prompt
 (F8), with the query `(mt, a)`; the closure fingerprint digests every loaded file, the step prompts and the prompt
 fragments included, so a fragment's bytes move the tag and a pack outside the closure does not. The closure fingerprint
-digests each pack's files on its own, in closure order (level, then pack id, dependencies first), so it no longer
+digests each pack's files on its own, in closure order (dependencies first, then pack id), so it no longer
 depends on the order in which the packs are configured; the tags of a closure of several packs change once with it.
+*Amended 2026-12-22 (S2, DC-25):* the closure digest is `charter-closure/v2`, over the configured id of each pack of
+the closure and those packs' files, with no level; every tag derived from it changes once. A pack's `pack_level`
+label reaches it only as part of `pack.yaml`'s bytes.
 *Amended 2026-11-19 (#602, ADR-0045 decisions 9 and 10):* the domain separator is `"charter-effective-read\0v4\n"`. `v3`
 was released, and the graph now answers each tension in force once with its words and reconcilers, and the action
 context a required `tensions` member, under an unchanged revision and closure fingerprint.
@@ -1517,8 +1564,8 @@ configured packs alone, never of the order they are listed in. (C1, C5, C14, C15
 
 **I2 One version per id.** After the merge, `win` is a function on `H(C)`. (C14–C17)
 
-**I3 Merge order agrees with dependencies.** `q ∈ succ(p) ⇒ lv(q) ⪯ lv(p)`, so no pack builds on a pack whose level
-is merged after its own. (C10)
+**I3 Closure order agrees with dependencies.** `q < p ⇒ q` precedes `p` in the closure order, so no pack is listed
+before a pack it builds on. (C5, C6) *Amended 2026-12-22:* it was stated over levels (C10, retired).
 
 **I4 Monotone mutability.** `μ_C(u)` never decreases as packs join `C`. (C22, C23)
 
@@ -1594,18 +1641,18 @@ activations it affects (G20), and every stored deny entry that the floor overrid
 | C7 Known dependency | ADR-0048 d4 | Built |
 | C8 Range | ADR-0048 d1, d4, d8; ADR-0053 d4 | Built |
 | C9 Parent resolves | ADR-0048 d6 | Built |
-| C10 Level direction | ADR-0048 d7; ADR-0053 d8 | Built |
+| C10 Level direction | ADR-0048 d7; ADR-0053 d8; both superseded by ADR-0095 | Retired 2026-12-22 (S2) |
 | C11 Pack identity | ADR-0053 d6, d7 | Built |
 | C12 Qualified reference | ADR-0053 d7; `PackGraph.dependsOnClosure` | Built |
 | C13 Bare reference | ADR-0053 d7 | Built |
-| C14 Sibling conflict | ADR-0048 d9; ADR-0053 d5, d21; A14 | Built (PR A0) |
-| C15 Sibling settlement | ADR-0053 d5; spec FR-012; A14; #358 | Built (PR B; the distribution pack only, #358) |
-| C16 Artifact identity per level | ADR-0053 d6 | Built |
-| C17 Layer winner | ADR-0053 d6; ADR-0059 D3 | Built (PR B) |
-| C18 Whole replacement | ADR-0059 D3 | Built (PR B) |
+| C14 Contest | ADR-0048 d9; ADR-0053 d5; A14; ruling A; DC-15; ADR-0095 | Built (S2) |
+| C15 Settlement | ruling A; answer 5; DC-5, DC-6, DC-13, DC-18; ADR-0095 | Built (S2) |
+| C16 Explicit replacement | answer 1; DC-8, DC-16; ADR-0095 | Built (S2) |
+| C17 Winner | ruling A; ADR-0059 D3; ADR-0095 | Built (S2) |
+| C18 Whole replacement | ADR-0059 D3; ADR-0095 | Built (PR B; records without level, S2) |
 | C19 Edges from a loser | ADR-0059 D3 | Built (PR B) |
 | C20 Edges to a loser | ADR-0059 D3; A12 | Built (PR B) |
-| C21 Override gate | ADR-0012 d1, d8; ADR-0059 D3; FR-011 | Built (PR B) |
+| C21 Override gate | ADR-0012 d1, d8; ADR-0059 D3; FR-011; ADR-0095 | Built (PR B; every replacement, S2) |
 | C22 Mutability along the closure | ADR-0063 D3; A15; OD-2 (A) | Built (PR A0); the inherited lock of a step enhancement built (slice C) |
 | C23 Tighten, never loosen | ADR-0012 d3 | Built |
 | C24 Unreadable policy | ADR-0063 D4 | Built |
@@ -1613,12 +1660,12 @@ activations it affects (G20), and every stored deny entry that the floor overrid
 | C26 Removal by a derived pack | ADR-0030 d1 to d3 | Ruled, not built |
 | C27 CRG overrides at read | `DM-01M6R0TGX3`, `DM-01M6R2X2SW`; R11; A6; #447 option 1 | Built (registration PR A, read PR B); an activatable source only built (slice C) |
 | C28 Override cycle | spec FR-016; A2 | Built (registration PR A, read PR B) |
-| C29 Winning preset | ADR-0053 d6 | Built |
+| C29 Winning preset | ruling B (R5); DC-7, DC-17; ADR-0095 | Built (S2) |
 | C30 Governing preset | ADR-0031; ADR-0042 §2 | Built |
-| C31 Required set | ADR-0031; DIV-205; `DM-01M6R0TK6F`; A1, A10; D16; `01M6ZCXAJ9`; R-a, R-k to R-m (ADR-0083) | Built (PR B) for the reads, the writes' floor refusal and the registration notices (the A1 union); held-only built (PR A0); activatable kinds only built (PR C, D16); `/offering` keeps the winning copies; the writes' preset-item refusal built (2026-11-21, `PresetItemRules`) |
+| C31 Required set | ADR-0031; DIV-205; `DM-01M6R0TK6F`; A10; D16; DC-2; R-a, R-k to R-m (ADR-0083) | Built (PR B) for the reads, the writes' floor refusal and the registration notices (every governing copy, S2); held-only built (PR A0); activatable kinds only built (PR C, D16); `/offering` keeps the winning copies; the writes' preset-item refusal built (2026-11-21, `PresetItemRules`) |
 | C32 Floor at write | ADR-0012 d7 | Built |
 | C33 Offering stays a catalog | ADR-0020 D1; FR-023 | Built |
-| C34 Same-level preset conflict | operator 2026-11-06; `presetContests` | Built |
+| C34 Unordered preset holders | operator 2026-11-06; ruling A; ADR-0095 | Built (S2) |
 | C35 Case-only mention | operator 2026-11-06; `caseOnlyMatches`; R-y, R-z (ADR-0083) | Built; pack-doctor's `CLOSURE` judges it with registration's body and scope (2026-11-23, `CaseOnlyRules`) |
 | C36 Edge shape | A8, A11, A12 | Built (registration PR A; the merge-time refusal PR B) |
 | C37 Step enhancement target held | ADR-0066 d7, d8; OD-9; slice C FR-002; squad A5 | Built (slice C) |
@@ -1686,7 +1733,7 @@ activations it affects (G20), and every stored deny entry that the floor overrid
 | E6 Enhancer and binding pruning | operator 2026-11-06; `DM-01M6R3YTNT`, `DM-01M6R4W3ZM`; A8; A7 Q1; OD-6 `01M702A8XY`; squad A5 | Built (PR B); the step enhancer's binding and the unheld target built (PR C); the unheld branch narrowed by C37 (slice C) |
 | E7 Withdrawn overrides | research R13; A2, A8, A11 | Built (PR B) |
 | E8 The effective set | research R2, R11, R12, R13 | Built (PR B); asked by W26 (PR C) |
-| E9 State and reason | ADR-0020 D7; data model; A7; research R11; #439 option (b) | Built (PR B); every overrider by level then URN built (slice C) |
+| E9 State and reason | ADR-0020 D7; data model; A7; research R11; #439 option (b); DC-14 | Built (PR B); every overrider built (slice C), by URN; the marks' overriders in dependency order then URN (S2) |
 | E10 In force | `DM-01M6R2WPZM` | Built (PR B) |
 | E11 The listing | `DM-01M6R2WPZM`, `DM-01M6R0TNEB`; ADR-0059 D5 | Built (PR B) |
 | E12 Enhancement, both ways | operator ruling A4; FR-015; `01M70C42KC`; `01M774HQ8N` | Built (PR B) for the list and the report (no pull); built (PR C) for the two-ended read; every pass of the context built (slice C) |
@@ -1755,8 +1802,8 @@ registration's staged load, not on a composing read, which holds no unmodelled f
 
 **F3 Identity.** An enhancement id is unique in its pack across all `<type>` directories. The second file in path
 order (segment by segment, by code point) is refused `prompt_fragment_invalid` and withheld from the pack; the files of
-one id share their edges, so the edge rules (F4) are judged once, at the first file. Packs may repeat an id, each at its
-own level, by C14 and layer override (F7).
+one id share their edges, so the edge rules (F4) are judged once, at the first file. Packs may repeat an id, by C14
+to C17 (F7).
 *Source:* FR-006; D8; operator ruling A2, 2026-11-09. **Built.** Moments: V, L.
 
 **F4 Target and edges.** The enhancement's target is read from the pack's graph documents, never from the file or the
@@ -1771,12 +1818,11 @@ replace its one `enhances` edge (operator ruling R-REL, 2026-11-09).
 
 **F5 Base prompt slots.** A slot is a marker pair `<!-- <namespace>:<name>:start -->` and `<!-- ...:end -->` in a step
 prompt. A prompt is refused `prompt_slot_malformed`, naming the prompt file, when a marker is unpaired, repeated,
-nested, or its id breaks the grammar, whatever the pack descriptor declares. Text between a pair is refused
-`prompt_slot_not_empty` when the pack descriptor declares `schema_version: "1.0"`; with no `schema_version` the load
-goes on and the registration result lists the `prompt_slot_not_empty` warning in its `diagnostics`, never as a violation.
-Only whitespace (space, tab, line feed) counts as empty.
-*Source:* FR-007; ADR-0066 d1, d2, d8 and its version gate. **Built.** Moments: V, L; the warning is shown by a
-registration only. A composing read discards it.
+nested, or its id breaks the grammar. Text between a pair is refused `prompt_slot_not_empty`. Only whitespace (space,
+tab, line feed) counts as empty.
+*Source:* FR-007; ADR-0066 d1, d2, d8. **Built.** Moments: V, L.
+*Amended 2026-12-22 (DC-12, ADR-0095):* every readable descriptor is `schema_version: "2.0"`, so the version gate and
+the unversioned warning are retired; a slot that holds text is always refused.
 
 **F6 Precedence.** Several rules can fail in one pack, and the answer stays deterministic. A schema violation of a file
 is reported alone (F2, F4). A codec refusal precedes the slot grammar (F1). A composing read names the first violation in
@@ -1796,9 +1842,9 @@ enhancement in force names a slot the prompt in force does not declare is 500 be
 `effective-step-prompt.feature`, `ClosureQueriesTest` and the C38 tests of `ClosureViewTest`.
 
 **F7 Same-id enhancements.** A step enhancement defines its own URN `step_enhancement:<id>`, so C14 and C15 apply as to
-any definer: two packs at one level that define the same id are refused `pack_sibling_conflict` unless a descriptor
-`overrides` entry names one winner, and a same-id enhancement at a higher level replaces the lower one by layer
-override (ADR-0048 d10). The enhancement is selectable like any other artifact (`step_enhancement` in a selection, and `activated_step_enhancements` in a preset).
+any definer: two unordered packs that define the same id are refused `pack_sibling_conflict` unless a settlement
+names one winner, and a pack that builds on another holder of the id replaces it with an explicit replacement entry
+(C16, ADR-0095). The enhancement is selectable like any other artifact (`step_enhancement` in a selection, and `activated_step_enhancements` in a preset).
 *Source:* ADR-0048 d9, d10; ADR-0066 d6. **Built** with the holding of step enhancements. Moment: C.
 
 Not built, planned in the phase-2 mission (#438): refusal when a named slot is missing from the prompt in force
@@ -1825,12 +1871,10 @@ and `held(C, mt, a)`, answers:
   prompt at its place, or with no place (E16's known edge), answers an empty prompt, no `promptPackId` and no slots;
 - `slots`: every slot the prompt declares (F5), in declaration order, each with `fragments`: the fragments of the step
   enhancements `u ∈ Eff`, winning copies only (C17), whose sole target is `action:mt/a` and that name the slot, ordered
-  by `lv` of the enhancing pack (`B ≺ O ≺ R`), then `name` of that pack, then the enhancement id, each by code point
-  (ADR-0066 d5), each with its pack (id, name, level) and enhancement. A slot nothing fills is listed with no fragment.
+  by the enhancing pack's position in the closure order (C5), then the enhancement id, by code point (ADR-0066 d5 as
+  DC-11 amends it), each with its pack (id and name) and enhancement. A slot nothing fills is listed with no fragment.
   A held enhancement that is not in force is absent, and nothing is pulled into force because its target is (ADR-0066
   d4, E12);
-- `diagnostics`: `prompt_slot_not_empty` for a slot that still holds legacy text under an unversioned descriptor; the
-  slot is listed with its fragments and no flag (OD-7, OD-8);
 - `_links`: `self`, `effective-context` (the action context of the same action) and `effective-artifact` (the step
   under the activation, read at the same place, A7, so it answers whenever the step has a place).
 
@@ -1840,26 +1884,26 @@ which the closure's packs are configured, and its work is linear in the enhancem
 NFR-002).
 *Source:* ADR-0066 d4, d5, d9 and its annotations of 2026-11-12; OD-5, OD-7, OD-8; slice C spec FR-003 to FR-005,
 FR-007; research R5, R8, R10. **Built (slice C).** *Pinned by:* `EffectivePromptQueryTest`
-(`fragmentsAreOrderedByLevelThenPackNameThenEnhancementId`, `enhancementIdsOfOnePackAreComparedByCodePoint`,
+(`fragmentsFollowTheEnhancingPacksClosureOrderThenTheEnhancementId`, `enhancementIdsOfOnePackAreComparedByCodePoint`,
 `anEnhancementHeldButNotInForceIsAbsent`, `anEnhancementOfAnotherStepOrWithTwoTargetsIsAbsent`,
 `aSlotNoInForceEnhancementFillsIsListedEmpty`, `aStepWithNoSlotsAnswersItsPromptAndNoSlot`,
 `aStepWithNoPromptCompanionAnswersAnEmptyPromptAndNoPack`, `thePromptIsServedAsStored`,
-`aSlotHoldingLegacyTextIsListedWithItsFragmentsAndADiagnostic`, `onlyTheWinningCopyOfAnEnhancementIsServed`,
+`onlyTheWinningCopyOfAnEnhancementIsServed`,
 `thePromptIsReadAtTheWinnersPlaceOfTheStep`, `everyEdgeTheQueryReadsIsCountedOncePerPack`,
 `theCountGrowsLinearlyWithTheEnhancementsOfOneStep`, `theCountGrowsLinearlyWithTheEnhancementsSpreadOverSteps`),
 `ClosureViewGovernanceTest` (`theStepPromptIsReadAgainstTheDigestOfTheClosureTheViewWasVerifiedAt`,
 `theTwinTheStepPromptOfAClosureThatDidNotMoveIsServedAsStored`), `EffectivePromptTest`, `ClosureViewSessionArtifactTest`
-(`theEffectivePromptIsMappedAsTextWithItsPacksSlotsFragmentsAndDiagnostic`, `aDiagnosticThePromptQueryNeverListsIsAFault`),
-`EffectiveReadMapperTest` (`thePromptIsMappedWithItsSlotsInOrderItsDiagnosticsAndItsThreeLinks`,
+(`theEffectivePromptIsMappedAsTextWithItsPacksSlotsAndFragments`),
+`EffectiveReadMapperTest` (`thePromptIsMappedWithItsSlotsInOrderAndItsThreeLinks`,
 `aStepWithNoPromptLeavesThePromptPackOutAndNamesNoStepWhileMissionTypesAreNotServed`), `ClosureViewTest`
-(`theEffectivePromptOfSoftwareDevPlanServesBothExampleFragmentsBuiltInFirst`,
+(`theEffectivePromptOfSoftwareDevPlanServesBothExampleFragmentsBaselineFirst`,
 `theTwinWithOnlyTheMissionTypeInForceTheSlotIsListedWithNoFragment`, and for the place, Q3,
 `theTwinTheWinningVersionsPromptDeclaresTheSlotAndTheReadServesItsFragment`), `EffectivePromptDeterminismTest` and the scenarios
-of `effective-step-prompt.feature` (`SC-001 - on charter's example packs, plan's slot holds plan-risk-notes of built-in,
-then spdd-plan of org-base`; `SC-001, squad R1 - the fragments of a slot are ordered by level, then pack name, then
+of `effective-step-prompt.feature` (`SC-001 - on charter's example packs, plan's slot holds plan-risk-notes of baseline,
+then spdd-plan of org-base`; `SC-001, squad R1 - the fragments of a slot are ordered by the closure order, then
 enhancement id, and in no other order`; `FR-003 - an enhancement held and not in force is absent, a slot nothing fills
-is listed empty, and a prompt with no slot lists none`; `FR-005, C-005 - a slot that still holds legacy text is listed
-with its fragments and a prompt_slot_not_empty diagnostic`; and the refusal scenarios named under E18).
+is listed empty, and a prompt with no slot lists none`; and the refusal scenarios named under E18). *Amended
+2026-12-22 (S2):* the `diagnostics` member and its legacy-slot scenario are retired with the unversioned path.
 
 ## Sources
 

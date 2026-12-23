@@ -2,7 +2,7 @@
 title: Service lifecycle
 description: How the charter service runs — the deployer picks the arrangement; loopback, a bearer credential, fingerprint freshness and failing closed hold in every one.
 doc_status: draft
-updated: 2026-12-12T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 type: Architecture
 kind: Explanation
 related:
@@ -263,7 +263,7 @@ together, so there is no Python fallback at any point.
 | Contract version does not match | Refused by the seam, naming both versions |
 | Inputs changed since the graph was built | Rebuild, or refuse with `stale_input`; never answer from the old graph |
 | Missing or wrong token (401), or a browser request (403) | A transport failure, not a refusal |
-| The service refuses (for example `pack_level_mismatch`) | That is the answer, passed through; it is not a failure |
+| The service refuses (for example `pack_sibling_conflict`) | That is the answer, passed through; it is not a failure |
 
 ## Release
 

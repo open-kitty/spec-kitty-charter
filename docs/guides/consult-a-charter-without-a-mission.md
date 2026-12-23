@@ -2,7 +2,7 @@
 title: Consult a Charter without a mission
 description: Ask an activation what applies to your work when you state a profile and your circumstances and no mission type or step, and read what the answer does and does not claim.
 doc_status: draft
-updated: 2026-12-16T00:00:00Z
+updated: 2026-12-22T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -62,13 +62,13 @@ Charter does not assign roles or check that you hold one.
   "agentProfile": {"artifactId": "architect-alphonso", "state": "active", "reason": "selected"},
   "artifacts": [
     {"kind": "directive", "artifactId": "DECISION_RECORDS", "state": "active", "reason": "selected",
-     "enforcement": "advisory", "appliesThrough": "profile", "packId": "team", "level": "org"},
+     "enforcement": "advisory", "appliesThrough": "profile", "packId": "team"},
     {"kind": "directive", "artifactId": "JAVA_STYLE", "state": "active", "reason": "selected",
-     "enforcement": "required", "appliesThrough": "project", "packId": "team", "level": "org",
+     "enforcement": "required", "appliesThrough": "project", "packId": "team",
      "applicability": {"outcome": "undetermined", "failed": [],
                        "open": [{"facet": "team::language", "reason": "unstated", "values": ["cobol", "java"]}]}},
     {"kind": "styleguide", "artifactId": "adr-style", "state": "active", "reason": "selected",
-     "appliesThrough": "profile", "packId": "team", "level": "org"}
+     "appliesThrough": "profile", "packId": "team"}
   ],
   "unadoptedRequirements": [],
   "notListed": {"inForceElsewhere": 1, "inForce": 1},
