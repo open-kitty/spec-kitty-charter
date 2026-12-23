@@ -64,7 +64,6 @@ import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.kernel.domain.guidance.Allowances;
 import ai.speckitty.charter.kernel.domain.guidance.Consideration;
@@ -117,7 +116,6 @@ class EffectiveReadMapperTest {
         return new EffectiveArtifact(
                 ref,
                 "main",
-                PackLevel.ORG,
                 State.INACTIVE,
                 true,
                 satisfiedBy,
@@ -170,7 +168,6 @@ class EffectiveReadMapperTest {
         assertThat(first.getKind()).isEqualTo(ai.speckitty.charter.api.model.EffectiveArtifact.KindEnum.DIRECTIVE);
         assertThat(first.getArtifactId()).isEqualTo("A");
         assertThat(first.getPackId()).isEqualTo("main");
-        assertThat(first.getLevel()).isEqualTo(ai.speckitty.charter.api.model.EffectiveArtifact.LevelEnum.ORG);
         assertThat(first.getState()).isEqualTo(ai.speckitty.charter.api.model.EffectiveArtifact.StateEnum.INACTIVE);
         assertThat(first.getRequired()).isTrue();
         assertThat(first.getPolicy()).isEqualTo(ai.speckitty.charter.api.model.EffectiveArtifact.PolicyEnum.LOCKED);
@@ -194,7 +191,6 @@ class EffectiveReadMapperTest {
         EffectiveArtifact overridden = new EffectiveArtifact(
                 T,
                 "main",
-                PackLevel.ORG,
                 State.ACTIVE,
                 false,
                 List.of(),
@@ -557,7 +553,6 @@ class EffectiveReadMapperTest {
         EffectiveArtifact enforced = new EffectiveArtifact(
                 plain.ref(),
                 plain.packId(),
-                plain.level(),
                 State.ACTIVE,
                 plain.required(),
                 plain.satisfiedBy(),
@@ -705,8 +700,8 @@ class EffectiveReadMapperTest {
                         new GraphSnapshot.Edge(NodeRef.of(A), RelationType.REQUIRES, NodeRef.of(B))),
                 List.of(new MergedSnapshot.LayerOverride(
                         step,
-                        new MergedSnapshot.LayerOverride.Side("proj", PackLevel.PROJECT),
-                        new MergedSnapshot.LayerOverride.Side("core", PackLevel.BUILT_IN))));
+                        new MergedSnapshot.LayerOverride.Side("proj"),
+                        new MergedSnapshot.LayerOverride.Side("core"))));
 
         EffectiveGraph wire = mapper.toGraph(new GraphRead(stored, "sha256:source", "sha256:closure", graph));
 
@@ -730,9 +725,7 @@ class EffectiveReadMapperTest {
         assertThat(wire.getLayerOverrides()).singleElement().satisfies(replaced -> {
             assertThat(replaced.getArtifact()).isEqualTo("action:software-dev/implement");
             assertThat(replaced.getWinner().getPackId()).isEqualTo("proj");
-            assertThat(replaced.getWinner().getLevel().getValue()).isEqualTo("project");
             assertThat(replaced.getLoser().getPackId()).isEqualTo("core");
-            assertThat(replaced.getLoser().getLevel().getValue()).isEqualTo("built-in");
         });
         assertThat(wire.getLinks()).containsOnlyKeys("self");
         assertThat(wire.getLinks().get("self").getHref()).isEqualTo("/api/v1/activations/a-1/graph");
@@ -883,7 +876,7 @@ class EffectiveReadMapperTest {
     }
 
     @Test
-    void thePromptIsMappedWithItsSlotsInOrderItsDiagnosticsAndItsThreeLinks() {
+    void thePromptIsMappedWithItsSlotsInOrderAndItsThreeLinks() {
         EffectivePrompt prompt = new EffectivePrompt(
                 "# Plan\n",
                 Optional.of("base"),
@@ -891,13 +884,10 @@ class EffectiveReadMapperTest {
                         new EffectivePrompt.Slot(
                                 "spdd:reasons-block",
                                 List.of(
+                                        new EffectivePrompt.Fragment("built-in", "built-in", "zz-note", "Note.\n"),
                                         new EffectivePrompt.Fragment(
-                                                "built-in", "built-in", PackLevel.BUILT_IN, "zz-note", "Note.\n"),
-                                        new EffectivePrompt.Fragment(
-                                                "zz-org", "architecture-notes", PackLevel.ORG, "arch", "ADR.\n"))),
-                        new EffectivePrompt.Slot("team:checklist", List.of())),
-                List.of(new EffectivePrompt.Diagnostic(
-                        EffectivePrompt.Diagnostic.Code.PROMPT_SLOT_NOT_EMPTY, "plan.prompt.md: slot holds text")));
+                                                "zz-org", "architecture-notes", "arch", "ADR.\n"))),
+                        new EffectivePrompt.Slot("team:checklist", List.of())));
 
         EffectiveStepPrompt wire = missions.toPrompt(new PromptRead(
                 stored,
@@ -920,17 +910,12 @@ class EffectiveReadMapperTest {
                 .extracting(
                         EffectivePromptFragment::getPackId,
                         EffectivePromptFragment::getPackName,
-                        fragment -> fragment.getLevel().getValue(),
                         EffectivePromptFragment::getEnhancement,
                         EffectivePromptFragment::getText)
                 .containsExactly(
-                        tuple("built-in", "built-in", "built-in", "zz-note", "Note.\n"),
-                        tuple("zz-org", "architecture-notes", "org", "arch", "ADR.\n"));
+                        tuple("built-in", "built-in", "zz-note", "Note.\n"),
+                        tuple("zz-org", "architecture-notes", "arch", "ADR.\n"));
         assertThat(wire.getSlots().get(1).getFragments()).isEmpty();
-        assertThat(wire.getDiagnostics()).singleElement().satisfies(diagnostic -> {
-            assertThat(diagnostic.getCode().getValue()).isEqualTo("prompt_slot_not_empty");
-            assertThat(diagnostic.getDetail()).isEqualTo("plan.prompt.md: slot holds text");
-        });
         assertThat(wire.getLinks()).containsOnlyKeys("self", "effective-artifact", "effective-context");
         assertThat(wire.getLinks().get("self").getHref())
                 .isEqualTo("/api/v1/activations/a-1/mission-types/software-dev/actions/plan/prompt");
@@ -952,7 +937,6 @@ class EffectiveReadMapperTest {
         assertThat(wire.getPrompt()).isEmpty();
         assertThat(wire.getPromptPackId()).isNull();
         assertThat(wire.getSlots()).isEmpty();
-        assertThat(wire.getDiagnostics()).isEmpty();
         assertThat(wire.getLinks()).containsOnlyKeys("self", "effective-context");
     }
 
@@ -1160,7 +1144,6 @@ class EffectiveReadMapperTest {
                 .containsExactly(tuple("A", "mission_type"), tuple("t", "project"));
         assertThat(wire.getArtifacts().get(0).getKind().getValue()).isEqualTo("directive");
         assertThat(wire.getArtifacts().get(0).getPackId()).isEqualTo("main");
-        assertThat(wire.getArtifacts().get(0).getLevel().getValue()).isEqualTo("org");
         assertThat(wire.getArtifacts().get(0).getState().getValue()).isEqualTo("active");
         assertThat(wire.getArtifacts().get(0).getPolicy().getValue()).isEqualTo("open");
         assertThat(wire.getArtifacts().get(0).getReason().getValue()).isEqualTo("selected");
@@ -1195,7 +1178,6 @@ class EffectiveReadMapperTest {
                                 new EffectiveArtifact(
                                         A,
                                         "main",
-                                        PackLevel.ORG,
                                         State.ACTIVE,
                                         false,
                                         List.of(),

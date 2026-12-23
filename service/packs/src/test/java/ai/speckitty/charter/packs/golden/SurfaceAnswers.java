@@ -98,7 +98,7 @@ public final class SurfaceAnswers {
     }
 
     private static Object composeRead(Subject subject, Path pack, Normaliser normaliser) {
-        PackLocation location = new PackLocation(subject.name(), subject.storedLevel(), pack);
+        PackLocation location = new PackLocation(subject.name(), pack);
         try {
             new DomainRepositoryService(() -> List.of(location), new YamlSerializationStrategy())
                     .compositionFacts(new PackIdentifier(subject.name()));

@@ -31,7 +31,7 @@ class QuotedNumberRegistrationTest {
     @DisplayName("a quoted number is refused with the fix in the detail, the code and the pointer unchanged")
     void aQuotedNumberIsRefusedWithTheFix(@TempDir Path host) throws IOException {
         Rig rig = new Rig(host);
-        ExamplePacks.copyOf(ExamplePacks.BUILT_IN, rig.packs);
+        ExamplePacks.copyOf(ExamplePacks.BASELINE, rig.packs);
         Path pack = ExamplePacks.copyOf(ExamplePacks.ORG, host.resolve("upload"));
         Path catalog = pack.resolve(CATALOG);
         String text = Files.readString(catalog, StandardCharsets.UTF_8);

@@ -26,8 +26,8 @@ collaboration:
   canonical-verbs:
     - triage
   operating-procedures:
-    - built-in::disciplined-defect-diagnosis
-    - built-in::issue-triage-state-machine
+    - baseline::disciplined-defect-diagnosis
+    - baseline::issue-triage-state-machine
 
 specialization-context:
   domain-keywords:
@@ -52,7 +52,7 @@ directive-references:
       ordering QA_005 governs.
 
 tactic-references:
-  - id: built-in::eisenhower-prioritisation
+  - id: baseline::eisenhower-prioritisation
     rationale: >
       A general-purpose importance/urgency prioritization tactic, not QA-authored content —
       reused, not redefined, for defect-triage prioritization.

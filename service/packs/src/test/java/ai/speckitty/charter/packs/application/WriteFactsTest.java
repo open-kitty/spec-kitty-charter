@@ -232,7 +232,7 @@ class WriteFactsTest {
                 new PromptFacts(
                         Map.of(
                                 Urn.action("software-dev", "plan"),
-                                List.of(new PromptFacts.DeclaredSlot(REASONS, false)),
+                                List.of(new PromptFacts.DeclaredSlot(REASONS)),
                                 Urn.action("documentation", "write"),
                                 List.of()),
                         Map.of(enhancement("reasons"), List.of(new PromptFacts.Fill(REASONS, "Reasons.\n")))));

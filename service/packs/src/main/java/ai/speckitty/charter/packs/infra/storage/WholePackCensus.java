@@ -9,7 +9,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.function.Function;
@@ -108,8 +107,7 @@ final class WholePackCensus {
 
     private static TreeCensus census(Path pack, FileSystemPackInspector reader) {
         Path directory = pack.toAbsolutePath().normalize();
-        return reader.readTree(
-                        new PackRoot(String.valueOf(directory.getFileName()), Optional.empty(), directory.toString()))
+        return reader.readTree(new PackRoot(String.valueOf(directory.getFileName()), directory.toString()))
                 .census();
     }
 

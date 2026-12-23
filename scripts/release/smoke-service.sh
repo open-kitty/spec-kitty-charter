@@ -278,7 +278,7 @@ mkdir -p "$work/upload"
 for kind in gz zip; do
   if [[ "$kind" == "gz" ]]; then id="01ARWG13C0000000000000GZPK"; name="smoke-upload-gz"; else id="01ARWG13C0000000000000ZPPK"; name="smoke-upload-zip"; fi
   mkdir -p "$work/upload/$name/directives"
-  printf 'pack_id: %s\npack_version: 1.0.0\nparent_pack: null\nname: %s\npack_level: org\n' "$id" "$name" > "$work/upload/$name/pack.yaml"
+  printf 'schema_version: "2.0"\npack_id: %s\npack_version: 1.0.0\nparent_pack: null\nname: %s\n' "$id" "$name" > "$work/upload/$name/pack.yaml"
   printf 'schema_version: "1.0"\nid: UPLOADED\ntitle: Uploaded\nintent: Uploaded by the smoke check\nenforcement: required\n' \
     > "$work/upload/$name/directives/UPLOADED.directive.yaml"
 done

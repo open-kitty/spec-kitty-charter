@@ -26,7 +26,7 @@ put:
     change. The body is the raw bytes of a gzip-compressed tar archive (application/gzip, also application/x-gzip and
     application/x-tar+gzip) or of a zip archive (application/zip); the Content-Type picks the format and the leading
     bytes must match it. The body is at most 32 MiB (413, answered before the body is read), and a pack is
-    registered whatever level it declares. The registration is asynchronous (A5, FR-024): after the synchronous checks the
+    registered whatever pack_level label it declares. The registration is asynchronous (A5, FR-024): after the synchronous checks the
     service answers 202 with a PackRegistrationStatus (pending; refused with registration_timed_out when the
     deadline ended the job before it started) and a Location, the URI of GET
     /pack-registrations/{registrationId}, which the client polls until the state is succeeded or refused. The
@@ -37,9 +37,11 @@ put:
     judged again once it is spooled, since the slot is taken then: a slow upload holds none. Every other answer of the flow is the problem of
     a refused status, never a synchronous answer: the 409 answers (a version already held with other content, a
     pack_id or name another configured pack uses, a change or removal the mutability level of a pack it builds on
-    forbids, an artifact another pack still refers to) and the 422 answers (an archive path or entry the extractor refuses, an invalid
-    artifact, a changed pack_level or pack_id, a closure that no longer composes, a relation rule
-    broken), the 412 of a revision that moved after the 202, and a timeout or a full disk (the codes are declared on
+    forbids, an artifact another pack still refers to, and registration_conflict for a replace over a stored pack whose
+    pack.yaml fails the descriptor schema and declares no pack_id that is a ULID or no pack_version that is a PEP 440
+    version, whose remedy is to remove the pack, then register it (ADR-0095, DC-24)) and the 422 answers (an archive
+    path or entry the extractor refuses, an invalid artifact, a changed pack_id, a closure that no longer composes, a
+    relation rule broken), the 412 of a revision that moved after the 202, and a timeout or a full disk (the codes are declared on
     getPackRegistration). A replacement moves the version forward (ADR-0081 D2): an identical re-send (the same
     revision) ends succeeded with outcome unchanged; the stored pack_version with the content its registeredRevision
     names restores it (ADR-0093): the registration runs every other check as a replacement and ends succeeded with
@@ -160,7 +162,7 @@ delete:
     - offering:publish
   summary: Remove a registered Charter Pack whole.
   description: >-
-    Removes the org or project pack the packId names, by its configured name or its declared pack_id, as one unit, and
+    Removes the pack the packId names, whatever it builds on, by its configured name or its declared pack_id, as one unit, and
     answers 204 with no body (ADR-0081 D1, D7, D8). It is synchronous: it reads no source and does no compose,
     under the registry write lock and then the pack's lock, and the pack's directory is renamed away in one step, so a
     concurrent read sees the pack or no pack, and a failure leaves the pack whole. While charter.registration.enabled is

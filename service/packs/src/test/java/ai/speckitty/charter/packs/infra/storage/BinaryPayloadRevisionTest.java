@@ -27,12 +27,12 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Acceptance check 11 (post-plan P4): the revision and {@code If-Match} work over a pack whose asset files are binary.
- * A copy of the built-in example pack (ADR-0070; a PNG at {@code assets/logo.png}) sits in a temp storage root behind
+ * A copy of the baseline example pack (ADR-0070; a PNG at {@code assets/logo.png}) sits in a temp storage root behind
  * the production locations, revision store and registration service.
  */
 class BinaryPayloadRevisionTest {
 
-    private static final PackIdentifier PACK = new PackIdentifier(ExamplePacks.BUILT_IN);
+    private static final PackIdentifier PACK = new PackIdentifier(ExamplePacks.BASELINE);
     private static final String LOGO = "logo.png";
 
     @Test
@@ -94,9 +94,9 @@ class BinaryPayloadRevisionTest {
                 .isEqualTo(edited);
     }
 
-    /** Copies the built-in example pack, the pack with a binary payload; it depends on no other pack. */
+    /** Copies the baseline example pack, the pack with a binary payload; it depends on no other pack. */
     private static Path copyOfBuiltInExample(Path host) {
-        return ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
+        return ExamplePacks.copyOf(ExamplePacks.BASELINE, host);
     }
 
     private static boolean isUtf8(byte[] bytes) {

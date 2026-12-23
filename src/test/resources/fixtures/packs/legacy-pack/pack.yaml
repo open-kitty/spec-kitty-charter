@@ -1,4 +1,6 @@
-# PackDescriptor fixture (org tier). Its source descriptor requires_core ">=3.0.0,<4", which
+# PackDescriptor fixture (a git source). Its source descriptor requires_core ">=3.0.0,<4", which
 # excludes the engine at 4.0.0rc7 -> PACK_ENGINE_INCOMPATIBLE at resolve (PR-PACK-DISTRIBUTE-003).
-id: legacy-pack
-level: org
+schema_version: "2.0"
+pack_id: 01M8FXTRPACK00000000000005
+name: legacy-pack
+pack_version: 1.0.0

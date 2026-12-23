@@ -1,4 +1,4 @@
-# Org-base's routing catalog, replacing built-in's by the same id (ADR-0080; research R7 rows 2 and 4 to 10).
+# Org-base's routing catalog, replacing baseline's by the same id (ADR-0080; research R7 rows 2 and 4 to 10).
 # balanced: score = 1 x fit + 0.2 x cost desirability (low 1, medium 0.66, premium 0); risk and latency weigh 0.
 # design: model-b 0.1 + 0.2 x 1 = 0.3; model-a 0.3 + 0.2 x 0 = 0.3, an exact tie (a double would give model-b
 # 0.30000000000000004). model-b is listed before model-a on purpose: the answer must not follow file order.

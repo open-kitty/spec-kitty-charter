@@ -2,7 +2,6 @@ package ai.speckitty.charter.packs.infra.storage;
 
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackOverride;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import java.util.List;
@@ -21,13 +20,13 @@ import java.util.Optional;
  * @param packVersion the {@code pack_version}
  * @param parentPack the {@code parent_pack}, when stated
  * @param name the {@code name}
- * @param packLevel the {@code pack_level} token as written, when stated
+ * @param packLevel the {@code pack_level} label as written, when stated
  * @param requiresCore the {@code requires_core} text as written, when stated
  * @param packDrg the {@code pack_drg} path, when stated
  * @param mutabilityPolicy the {@code mutability_policy} path, when stated (ADR-0063)
  * @param dependencies the {@code depends_on} entries, in file order
  * @param overrides the {@code overrides} entries, in file order
- * @param schemaVersion the {@code schema_version} as written, when stated; empty for an unversioned descriptor
+ * @param schemaVersion the {@code schema_version} as written, always {@value PackDescriptor#SCHEMA_VERSION}
  * @param fallbackProfile the {@code fallback_profile}, when stated (ADR-0068)
  */
 record PackDescriptorDso(
@@ -41,7 +40,7 @@ record PackDescriptorDso(
         Optional<String> mutabilityPolicy,
         List<PackDependency> dependencies,
         List<PackOverride> overrides,
-        Optional<String> schemaVersion,
+        String schemaVersion,
         Optional<String> fallbackProfile) {
 
     /**
@@ -51,12 +50,12 @@ record PackDescriptorDso(
      * @param packVersion the pack version
      * @param parentPack the parent pack
      * @param name the name
-     * @param packLevel the level token
+     * @param packLevel the label
      * @param requiresCore the core requirement
      * @param packDrg the pack DRG path
      * @param mutabilityPolicy the mutability policy path
      * @param dependencies the declared dependencies
-     * @param overrides the declared sibling conflicts this pack settles
+     * @param overrides the declared explicit overrides
      * @param schemaVersion the schema version
      * @param fallbackProfile the fallback profile id
      */
@@ -90,7 +89,7 @@ record PackDescriptorDso(
             Optional<String> mutabilityPolicy,
             List<PackDependency> dependencies,
             List<PackOverride> overrides,
-            Optional<String> schemaVersion) {
+            String schemaVersion) {
         this(
                 packId,
                 packVersion,
@@ -118,7 +117,7 @@ record PackDescriptorDso(
                 descriptor.packVersion(),
                 descriptor.parentPack(),
                 descriptor.name(),
-                descriptor.declaredLevel().map(PackLevel::token),
+                descriptor.label(),
                 descriptor.requiresCore(),
                 descriptor.paths().packDrg(),
                 descriptor.paths().mutabilityPolicy(),
@@ -139,7 +138,7 @@ record PackDescriptorDso(
                 packVersion,
                 parentPack,
                 name,
-                packLevel.flatMap(PackLevel::fromToken),
+                packLevel,
                 requiresCore,
                 new PackPaths(packDrg, mutabilityPolicy),
                 dependencies,

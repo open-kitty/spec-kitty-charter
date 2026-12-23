@@ -13,7 +13,6 @@ import ai.speckitty.charter.packs.application.PackRegistrationServiceTest.Rig;
 import ai.speckitty.charter.packs.domain.PackRoot;
 import ai.speckitty.charter.packs.infra.storage.ReadCounters;
 import java.nio.file.Path;
-import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -45,8 +44,7 @@ class OneReadRegistrationTest {
         assertThat(registered.read()).isEqualTo(new ReadCounters(3, 1, 1));
 
         assertThat(rig.reading.roots)
-                .containsExactly(new PackRoot(
-                        "pack-x", Optional.empty(), upload.directory().toString()));
+                .containsExactly(new PackRoot("pack-x", upload.directory().toString()));
     }
 
     @Test

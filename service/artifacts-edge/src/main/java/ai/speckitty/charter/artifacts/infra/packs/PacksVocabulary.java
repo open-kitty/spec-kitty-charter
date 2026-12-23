@@ -24,7 +24,7 @@ import org.springframework.stereotype.Component;
  * force. Each read is one verified read of the packs slice's {@link ForeignArtifactRead}, checked against the source
  * fingerprint of the activation's read as {@link Fingerprints#require} checks the skill and glossary lists, so the
  * copies are of the inputs the activation judged or the read is {@code stale_input}. Of each pack, only the contexts
- * it wins are kept: a pack also holds the copies another level replaced, and those are not in force.
+ * it wins are kept: a pack also holds the copies another pack replaced, and those are not in force.
  */
 @Component
 public final class PacksVocabulary implements VocabularyReads.WinningContexts {

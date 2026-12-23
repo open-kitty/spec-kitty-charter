@@ -502,7 +502,10 @@ class RelationshipRemovalServiceTest {
     private static final String PACK_ONE = PackRegistrationServiceTest.ulid('Y');
     private static final String PACK_TWO = PackRegistrationServiceTest.ulid('Z');
 
-    /** Two packs that both hold {@code directive:X}, and {@code qa}, which depends on both and has an edge to each. */
+    /**
+     * Two packs that both hold {@code directive:X}, and {@code qa}, which depends on both, settles their contest
+     * (ADR-0095) and has an edge to each.
+     */
     private static Rig rigWithTwoEdgesToTheSameIdInTwoPacks(Path host) {
         Rig rig = new Rig(host);
         rig.install("base", Packs.of(PACK_ONE, "base", "1.0.0", "built-in").directive("X", "Base X"));
@@ -515,7 +518,9 @@ class RelationshipRemovalServiceTest {
                                 "1.0.0",
                                 "project",
                                 "depends_on:\n  - pack_id: " + PACK_ONE + "\n    range: '>=1.0'\n  - pack_id: "
-                                        + PACK_TWO + "\n    range: '>=1.0'\n")
+                                        + PACK_TWO + "\n    range: '>=1.0'\n"
+                                        + "overrides:\n  - artifact: directive:X\n    member: " + PACK_ONE
+                                        + "\n    version: 1.0.0\n")
                         .directive("D1", "D1")
                         .file(
                                 "registered.graph.yaml",

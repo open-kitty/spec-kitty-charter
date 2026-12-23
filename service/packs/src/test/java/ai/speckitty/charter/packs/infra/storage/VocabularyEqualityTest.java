@@ -22,7 +22,6 @@ import ai.speckitty.charter.packs.application.KindTaxonomyReadService.Taxonomy;
 import ai.speckitty.charter.packs.domain.Diagnostic;
 import ai.speckitty.charter.packs.domain.PackCodes;
 import ai.speckitty.charter.packs.infra.storage.rules.StorageCodes;
-import ai.speckitty.charter.packvalidation.placement.PlacementCodes;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -151,7 +150,7 @@ class VocabularyEqualityTest {
      * then} branch per such kind binds its relation to {@code vocabulary}.
      */
     @ParameterizedTest
-    @CsvSource({"graph-shard,DRGEdge", "org-fragment,_OrgDRGEdge"})
+    @CsvSource({"graph-shard,DRGEdge", "drg-fragment,_DrgEdge"})
     void aTargetOnlyKindIsTheTargetOfAVocabularyEdgeAloneInEveryEdgeSchema(String kind, String def) throws IOException {
         JsonNode edge = schema(kind).get("$defs").get(def);
         Set<String> targetOnly = new TreeSet<>(edgeTargetTokens());
@@ -193,9 +192,9 @@ class VocabularyEqualityTest {
 
     @Test
     void theFragmentsKindEnumIsTheFileKindsPluralsAndTheDomainOfFromPlural() throws IOException {
-        Set<String> enumValues = new TreeSet<>(texts(schema("org-fragment")
+        Set<String> enumValues = new TreeSet<>(texts(schema("drg-fragment")
                 .get("$defs")
-                .get("_OrgDRGNode")
+                .get("_DrgNode")
                 .get("properties")
                 .get("kind")
                 .get("enum")));
@@ -321,7 +320,7 @@ class VocabularyEqualityTest {
         Set<String> shard = new TreeSet<>(
                 texts(schema("graph-shard").get("$defs").get("Relation").get("enum")));
         Set<String> fragment = new TreeSet<>(
-                texts(schema("org-fragment").get("$defs").get("Relation").get("enum")));
+                texts(schema("drg-fragment").get("$defs").get("Relation").get("enum")));
 
         assertThat(shard)
                 .as("the shard schema accepts exactly the domain's authored relations")
@@ -390,8 +389,8 @@ class VocabularyEqualityTest {
     /**
      * Every pack code's token that reaches the wire as a code of the contract's enums is one of them (#554, T070): a
      * warning is a diagnostic, by its token, as the registration's mapper answers it ({@code PackRefusals}); a violation
-     * whose token a refusal code spells is that refusal code. The codes are the three owners' ({@link PackCodes},
-     * {@link StorageCodes}, {@link PlacementCodes}), each built once.
+     * whose token a refusal code spells is that refusal code. The codes are the two owners' ({@link PackCodes},
+     * {@link StorageCodes}), each built once.
      *
      * <p>Only the warning half asserts something new (WP13 review N2): a warning no diagnostic code spells fails. The
      * violation half projects only the tokens a {@link RefusalCode} already spells, and {@code WireTokenParityTest}
@@ -416,7 +415,8 @@ class VocabularyEqualityTest {
         }
 
         assertThat(projected)
-                .contains("pack_level_missing", "pack_level_mismatch", "pack_unreadable", "drg_schema_error");
+                .as("a warning and the violations, projected")
+                .contains("file_not_held", "pack_unreadable", "drg_schema_error");
         assertThat(contract).containsAll(projected);
     }
 
@@ -721,11 +721,10 @@ class VocabularyEqualityTest {
         }
     }
 
-    /** Every code a finding is built with: the domain's, the storage edge's, then the validation edge's placement. */
+    /** Every code a finding is built with: the domain's, then the storage edge's. */
     private static List<ReasonCode> findingCodes() {
         List<ReasonCode> codes = new ArrayList<>(PackCodes.ALL);
         codes.addAll(StorageCodes.ORDERED);
-        codes.addAll(PlacementCodes.ALL);
         return codes;
     }
 

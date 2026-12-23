@@ -1,7 +1,6 @@
 package ai.speckitty.charter.packdoctor;
 
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.packdoctor.report.ReportFile;
 import ai.speckitty.charter.packdoctor.report.ReportFormat;
 import ai.speckitty.charter.packs.domain.PackRoot;
@@ -25,7 +24,7 @@ import java.util.stream.Collectors;
  * word first, {@code validate} or {@code remediate}; {@code --help} alone asks for the usage. A command line with no
  * command word, the options alone, is a usage fault: the old flat form is no alias (C-002).
  *
- * <p>{@code validate} takes {@code --config-root <dir>}, or one or more {@code --pack <dir>[:<level>][=<id>]}, then
+ * <p>{@code validate} takes {@code --config-root <dir>}, or one or more {@code --pack <dir>[=<id>]}, then
  * optionally {@code --round-trip}, {@code --full}, and {@code --report <file>} with an optional
  * {@code --format yaml|xml} (FR-008 of mission pack-doctor-coverage-01M7YMQK, ruling R-i: YAML unless {@code --format}
  * names XML); {@code validate --help} asks for the usage too.
@@ -33,10 +32,9 @@ import java.util.stream.Collectors;
  * operator ruling B), and otherwise under its directory's name, as every pack of a config root is.
  *
  * <p>A user error is a value, never an exception: {@link #parse} answers {@link UsageFault} for no input, both inputs,
- * an unknown option, a missing value, an unknown level, a directory that does not exist, a config root with no pack, a
+ * an unknown option, a missing value, a directory that does not exist, a config root with no pack, a
  * text after a {@code --pack} value's last {@code =} that is no pack id when the value names no directory, a
- * {@code --pack} value that could name two directories ({@code x:org} and {@code x}, or {@code x=id} and {@code x}, both
- * exist), two packs with one directory (by real path), one inside another or one id, and an entry of the config
+ * {@code --pack} value that could name two directories ({@code x=id} and {@code x} both exist), two packs with one directory (by real path), one inside another or one id, and an entry of the config
  * root's {@code packs/} that is a link resolving to no directory (to nothing, or to a file), {@code --report} or
  * {@code --format} given twice, {@code --format} without {@code --report}, a format that is neither {@code yaml} nor
  * {@code xml}, a {@code --report} file inside a pack the run checks (by real path), and a {@code remediate} pack that is
@@ -49,18 +47,17 @@ final class Arguments {
 
     /** The usage, as {@code --help} prints it and a usage fault ends with. */
     static final String USAGE = """
-            usage: pack-doctor validate (--config-root <dir> | --pack <dir>[:<level>][=<id>] ...) [--round-trip] [--full]
+            usage: pack-doctor validate (--config-root <dir> | --pack <dir>[=<id>] ...) [--round-trip] [--full]
                                         [--report <file> [--format yaml|xml]]
-                   pack-doctor remediate <dir>[:<level>][=<id>] ...
+                   pack-doctor remediate <dir>[=<id>] ...
               validate                 check a set of packs and write the report to standard output
               remediate                write each quoted number in a number field plain, rewrite each pack in
                                        canonical form and restamp its manifest, print each pack's outcome,
                                        then validate the set with --round-trip
-              --config-root <dir>      check every pack under <dir>/packs/, each at the level its pack.yaml declares
-                                       and under its directory's name
-              --pack <dir>[:<level>][=<id>]
-                                       check the pack in <dir>, at <level> (built-in, org or project) when given,
-                                       under the pack id <id> when given, else under the directory's name;
+              --config-root <dir>      check every pack under <dir>/packs/, each under its directory's name
+              --pack <dir>[=<id>]
+                                       check the pack in <dir>, under the pack id <id> when given, else under
+                                       the directory's name;
                                        repeat it to check a set of packs together
               --round-trip             also round-trip every pack through the charter's model
               --full                   also check, per pack, its substep delegations, its references and its
@@ -234,7 +231,7 @@ final class Arguments {
             return new Help();
         }
         if (args.length == 0) {
-            return new UsageFault("nothing to remediate: give one or more <dir>[:<level>][=<id>]");
+            return new UsageFault("nothing to remediate: give one or more <dir>[=<id>]");
         }
         Collected collected = new Collected();
         for (String arg : args) {
@@ -349,14 +346,13 @@ final class Arguments {
                 return configured(configRoot.get(), this);
             }
             if (packs.isEmpty()) {
-                return new UsageFault(
-                        "nothing to check: give " + CONFIG_ROOT + " <dir> or " + PACK + " <dir>[:<level>][=<id>]");
+                return new UsageFault("nothing to check: give " + CONFIG_ROOT + " <dir> or " + PACK + " <dir>[=<id>]");
             }
             return given(packs, this);
         }
     }
 
-    /** The packs of a config root: every directory under its {@code packs/}, at its declared level. */
+    /** The packs of a config root: every directory under its {@code packs/}, under its name. */
     private static Outcome configured(String root, Collected asked) {
         Path directory = Path.of(root);
         if (!Files.isDirectory(directory)) {
@@ -409,7 +405,7 @@ final class Arguments {
         return Optional.empty();
     }
 
-    /** The packs of repeated {@code --pack}, each at its level when one is given, under its id when one is given. */
+    /** The packs of repeated {@code --pack}, each under its id when one is given. */
     private static Outcome given(List<String> values, Collected asked) {
         List<PackRoot> roots = new ArrayList<>();
         for (String value : values) {
@@ -444,15 +440,13 @@ final class Arguments {
 
         /** This root under the registered id {@code id} (#583, D2b), whatever its directory is called. */
         Given under(String id) {
-            return of(root.map(found -> new PackRoot(id, found.configuredLevel(), found.locator()))
-                    .orElseThrow());
+            return of(root.map(found -> new PackRoot(id, found.locator())).orElseThrow());
         }
     }
 
     /**
-     * One {@code --pack <dir>[:<level>][=<id>]} (PR #608 MEDIUM-3, operator ruling B). The id is the text after the last
-     * {@code =} when it is a pack id ({@link PackIdentifier#isPackId}); the level is then read from what remains, by
-     * {@link #levelled}'s rule. The pack is configured under the id, whatever its directory is called; with no id, under
+     * One {@code --pack <dir>[=<id>]} (PR #608 MEDIUM-3, operator ruling B). The id is the text after the last
+     * {@code =} when it is a pack id ({@link PackIdentifier#isPackId}); what remains is the directory. The pack is configured under the id, whatever its directory is called; with no id, under
      * its directory's name.
      *
      * <p>A directory whose name holds an {@code =} still parses: when the value read with no id names a directory and
@@ -463,30 +457,25 @@ final class Arguments {
     private static Given packRoot(String value, String option) {
         int equals = value.lastIndexOf('=');
         if (equals < 0) {
-            return levelled(value, option);
+            return directoryOf(value, value, option);
         }
         String id = value.substring(equals + 1);
         String rest = value.substring(0, equals);
-        Given plain = levelled(value, option);
+        Given plain = directoryOf(value, value, option);
         if (!PackIdentifier.isPackId(id)) {
             if (plain.named()) {
                 return plain;
             }
             return Given.refused(option + " " + value + ": "
                     + (id.isEmpty() ? "nothing follows the last =" : id + " after the last = is not a pack id")
-                    + ", and " + value + " is not a directory; write " + option + " <dir>[:<level>]=<id>. "
+                    + ", and " + value + " is not a directory; write " + option + " <dir>=<id>. "
                     + PackIdentifier.GRAMMAR_DETAIL);
         }
         if (rest.isEmpty() && !plain.named()) {
             return emptyDirectory(value, option);
         }
-        Given withId = levelled(rest, option);
+        Given withId = directoryOf(rest, rest, option);
         if (withId.named() && plain.named()) {
-            if (withId.root().isEmpty()) {
-                // The id reading is itself ambiguous (x:org and x are both directories): no one spelling names it.
-                return Given.ambiguous(option + " " + value + " is ambiguous: it names the directory " + value
-                        + " under its own name, and " + rest + " is itself ambiguous; rename one of the directories");
-            }
             PackRoot idReading = withId.root().orElseThrow();
             return Given.ambiguous(option + " " + value + " is ambiguous: it names the directory " + value
                     + " under its own name, and the directory " + idReading.locator() + " under the id " + id
@@ -504,66 +493,31 @@ final class Arguments {
 
     /**
      * The {@code --pack} spelling of {@code root} under {@code id} that no directory name can capture: a separator ends
-     * the directory part ({@code x/=y}, {@code x/:org=y}), so the whole value names a path inside {@code x}, never a
+     * the directory part ({@code x/=y}), so the whole value names a path inside {@code x}, never a
      * sibling directory whose name holds the {@code =}.
      */
     private static String unambiguous(PackRoot root, String id) {
-        return root.locator() + "/"
-                + root.configuredLevel().map(level -> ":" + level.token()).orElse("") + "=" + id;
+        return root.locator() + "/=" + id;
     }
 
     /**
-     * One {@code <dir>[:<level>]}, the pack under its directory's name. The level is the text after the last {@code :}
-     * when it is a level token, so a path that holds a {@code :} ({@code C:\packs\x}) parses; a suffix that is a bare
-     * word but no level, on a path that is not a directory, is an unknown level. When the whole value is a directory and
-     * the text before the colon is not, the whole value is the directory, at no configured level; when both are, the
-     * value is ambiguous.
-     */
-    private static Given levelled(String value, String option) {
-        int colon = value.lastIndexOf(':');
-        String suffix = colon < 0 ? "" : value.substring(colon + 1);
-        Optional<PackLevel> level = PackLevel.fromToken(suffix);
-        String path = level.isPresent() ? value.substring(0, colon) : value;
-        if (level.isPresent() && Files.isDirectory(Path.of(value)) && Files.isDirectory(Path.of(path))) {
-            return Given.ambiguous(option + " " + value + " is ambiguous: " + value + " and " + path
-                    + " are both directories; rename one, or write " + value + ":<level>");
-        }
-        if (level.isEmpty() && isBareWord(suffix) && !Files.isDirectory(Path.of(value))) {
-            return Given.refused("unknown level " + suffix + " in " + option + " " + value + "; the levels are "
-                    + Arrays.stream(PackLevel.values()).map(PackLevel::token).collect(Collectors.joining(", ")));
-        }
-        if (level.isPresent() && Files.isDirectory(Path.of(value)) && !Files.isDirectory(Path.of(path))) {
-            // x:org is a directory and x is not: the value names the directory x:org, at no configured level.
-            return directoryOf(value, Optional.empty(), value, option);
-        }
-        // An empty path (:org, or an empty value) names the working directory and passes here; directoryOf refuses it.
-        if (level.isPresent() && !Files.isDirectory(Path.of(path))) {
-            // Neither x:org nor x is a directory: name the value as given, and the directory it was read as.
-            return Given.refused(option + " " + value + " is not a directory, and nor is " + path);
-        }
-        return directoryOf(path, level, value, option);
-    }
-
-    /**
-     * A {@code --pack} value whose directory part is empty ({@code =<id>}, {@code :<level>}): refused, never read as the
+     * A {@code --pack} value whose directory part is empty ({@code =<id>}): refused, never read as the
      * working directory, which the empty path names.
      */
     private static Given emptyDirectory(String value, String option) {
         return Given.refused(option + " " + value + " names no directory: its directory part is empty; write " + option
-                + " <dir>[:<level>][=<id>]");
+                + " <dir>[=<id>]");
     }
 
     /**
-     * The pack in {@code path}, at {@code level} when one is given; refused when {@code path} is empty or no pack
-     * directory.
+     * The pack in {@code path}, under its directory's name; refused when {@code path} is empty or no pack directory.
      *
      * @param path the directory part of the value
-     * @param level the configured level, when one is given
      * @param given the {@code --pack} value {@code path} was read from, which a refusal of an empty path names
      * @param option how a refusal names the value: {@code --pack}, or {@code remediate}
      * @return the pack, or why there is none
      */
-    private static Given directoryOf(String path, Optional<PackLevel> level, String given, String option) {
+    private static Given directoryOf(String path, String given, String option) {
         if (path.isEmpty()) {
             return emptyDirectory(given, option);
         }
@@ -575,11 +529,7 @@ final class Arguments {
         if (name == null) {
             return Given.refused(option + " " + path + " names no pack directory");
         }
-        return Given.of(new PackRoot(name.toString(), level, path));
-    }
-
-    private static boolean isBareWord(String suffix) {
-        return !suffix.isEmpty() && suffix.indexOf('/') < 0 && suffix.indexOf('\\') < 0;
+        return Given.of(new PackRoot(name.toString(), path));
     }
 
     /**

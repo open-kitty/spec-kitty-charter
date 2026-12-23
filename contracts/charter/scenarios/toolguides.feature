@@ -11,8 +11,9 @@ Feature: Toolguides are read and registered functionally
   service), and a read answers the stored guide with its H1 written from the title (FR-011).
 
   Background:
-    Given the org pack "qa" with the file "pack.yaml":
+    Given the pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
       pack_version: 1.0.0
       parent_pack: null
@@ -21,7 +22,7 @@ Feature: Toolguides are read and registered functionally
       requires_core: '>=1.0'
       pack_drg: drg/fragment.yaml
       """
-    And the org pack "qa" with the file "facets.yaml":
+    And the pack "qa" with the file "facets.yaml":
       """
       schema_version: "1.0"
       facets:
@@ -235,7 +236,7 @@ Feature: Toolguides are read and registered functionally
         "id": "git",
         "packId": "qa",
         "toolguide": {"id": "git", "schemaVersion": "1.0", "tool": "git", "title": "How to use git", "guide": "# How to use git\n\n## Overview\n\nUse git.\n", "summary": "Using git.", "commands": [], "lastUpdated": null, "applicability": [], "considerations": {"importance": null, "enablingForces": null, "resistingForces": null, "contraindications": null, "benefits": null, "disadvantages": null, "mitigations": null, "rationale": null, "qualifications": null, "alternatives": null}},
-        "notices": {"floorAdded": [], "floorRemoved": [], "locksAdded": [], "locksRemoved": [], "activationsAffected": []},
+        "notices": {"floorAdded": [], "floorRemoved": [], "locksAdded": [], "locksRemoved": [], "activationsAffected": [], "packsAwaitingUpgrade": []},
         "_links": {
           "self": {"href": "/api/v1/packs/qa/artifacts/toolguide/git"},
           "collection": {"href": "/api/v1/packs/qa/artifacts?kind=toolguide"}

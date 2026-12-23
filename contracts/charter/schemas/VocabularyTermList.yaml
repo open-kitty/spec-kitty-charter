@@ -35,10 +35,10 @@ properties:
     allOf:
       - $ref: Sha256Digest.yaml
     description: >-
-      The charter-closure/v1 digest of the packs of the activation's closure alone, taken in the same consistent read as
+      The charter-closure/v2 digest of the packs of the activation's closure alone, taken in the same consistent read as
       the answer. It is not the Charter-Source-Fingerprint header, which digests the whole source.
     x-derived:
-      rule: sha256 of "charter-closure/v1", the configured id and level of each pack of the activation's closure, and
+      rule: sha256 of "charter-closure/v2", the configured id of each pack of the activation's closure, and
         those packs' files; the packs outside the closure are not read into it.
       inputs:
         - schemas/ActivationConfig.yaml

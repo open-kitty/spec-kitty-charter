@@ -73,6 +73,7 @@ class DoctrineWiringRoundTripTest {
         packs = Files.createDirectories(
                 Files.createTempDirectory("charter-doctrine-wiring").resolve(ConfigRoot.PACKS));
         write("fixture/pack.yaml", """
+                schema_version: "2.0"
                 pack_id: 01M5JHD0D0CTR1NEW1R1NG000A
                 pack_version: 1.0.0
                 parent_pack: null

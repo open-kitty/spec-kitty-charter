@@ -92,17 +92,15 @@ class QuotedNumberTest {
     /** The built-in and org example packs under {@code temp/packs/}. */
     private Path packs() {
         Path packs = temp.resolve("packs");
-        ExamplePacks.copyOf(ExamplePacks.BUILT_IN, packs);
+        ExamplePacks.copyOf(ExamplePacks.BASELINE, packs);
         ExamplePacks.copyOf(ExamplePacks.ORG, packs);
         return packs;
     }
 
     private static String[] values(Path packs) {
         return new String[] {
-            packs.resolve(ExamplePacks.BUILT_IN) + ":"
-                    + ExamplePacks.level(ExamplePacks.BUILT_IN).token(),
-            packs.resolve(ExamplePacks.ORG) + ":"
-                    + ExamplePacks.level(ExamplePacks.ORG).token()
+            packs.resolve(ExamplePacks.BASELINE).toString(),
+            packs.resolve(ExamplePacks.ORG).toString()
         };
     }
 
@@ -308,7 +306,7 @@ class QuotedNumberTest {
     @Test
     void aQuotedNumberInThePolicyFileSaysHowToFixItButNotRemediate() throws IOException {
         Path packs = packs();
-        edit(packs, ExamplePacks.BUILT_IN, "policy.yaml", "schema_version: 1\n", "schema_version: \"1\"\n");
+        edit(packs, ExamplePacks.BASELINE, "policy.yaml", "schema_version: 1\n", "schema_version: \"1\"\n");
 
         Run run = validate(packs);
 

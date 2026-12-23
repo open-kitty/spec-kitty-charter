@@ -1,4 +1,4 @@
-# Must report: a 500 refusal whose example names pack_level_mismatch, a code x-refusal declares not raised,
+# Must report: a 500 refusal whose example names unresolved_edge_endpoint, a code x-refusal declares not raised,
 # and whose description names it too, in backticks.
 openapi: 3.1.0
 info:
@@ -10,7 +10,7 @@ paths:
       operationId: getServiceInfo
       responses:
         '500':
-          description: The packs could not be merged, for example `pack_level_mismatch`.
+          description: The packs could not be merged, for example `unresolved_edge_endpoint`.
           content:
             application/problem+json:
               schema:
@@ -25,19 +25,19 @@ paths:
                         type: string
                         enum:
                           - pack_unreadable
-                          - pack_level_mismatch
+                          - unresolved_edge_endpoint
                         x-refusal:
                           pack_unreadable:
                             status: 500
                             retryable: false
                             raised: true
-                          pack_level_mismatch:
+                          unresolved_edge_endpoint:
                             status: 500
                             retryable: false
                             raised: false
               examples:
-                pack-level-mismatch:
+                unresolved-edge-endpoint:
                   value:
                     title: Pack level mismatch
                     status: 500
-                    code: pack_level_mismatch
+                    code: unresolved_edge_endpoint

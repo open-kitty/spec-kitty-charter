@@ -19,11 +19,11 @@ paths:
                     type: object
                     additionalProperties: false
                     properties:
-                      level:
+                      label:
                         type: string
                     if:
                       properties:
-                        level:
-                          const: org
+                        label:
+                          const: team
                     then:
-                      required: [level]
+                      required: [label]

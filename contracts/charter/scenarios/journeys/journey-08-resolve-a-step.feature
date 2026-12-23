@@ -37,6 +37,6 @@ Feature: Journey 08 — a contract consumer resolves a step
   # Qualified 2026-12-12: (c), as the first @WIP scenario above.
   @WIP
   Scenario: A tie is left open
-    Given an activation context where two tactics at the same level fit the step "plan"
+    Given an activation context where two tactics of packs neither of which builds on the other fit the step "plan"
     When the step "plan" is resolved
     Then the answer lists both tactics as a tie and chooses neither

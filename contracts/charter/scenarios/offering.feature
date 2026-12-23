@@ -2,66 +2,76 @@
 Feature: The offering lists the configured packs in force
   A client reads which Charter Packs the service answers from (ADR-0020 D1, FR-002): GET /offering
   judges each configured pack over its own depends_on and parent_pack closure (ruling B3-3, #704). It
-  answers in packs each pack whose closure composes, with its id, its configured level, the name and the
-  version its pack.yaml gives, and the link to its artifacts, and in refusedClosures each pack whose
-  closure does not, with that closure's refusal. The order is the merge order: by configured level
-  (built-in, then org, then project), then by pack id in code-point order, so a-zeta comes before
-  alpha. The level is the one the pack is configured at, never the one its pack.yaml declares.
+  answers in packs each pack whose closure composes, with its id, the pack_level label, the name and
+  the version its pack.yaml gives, and the link to its artifacts, and in refusedClosures each pack whose
+  closure does not, with that closure's refusal. The order is the merge order, as the contract states it:
+  dependencies and parent_pack parents before the packs that need them, and the packs no dependency relates by
+  configured id in code-point order, so a-zeta comes before alpha. The label is a free display label, answered as
+  the pack.yaml authors it and absent when it declares none; it orders nothing (ADR-0095, design sections 14.3
+  and 14.8, DC-20, DC-23).
   Merging is not applied yet (#10, #11): the offering lists the packs, not a merged result. The
   answer is one read verified against the source fingerprint, and carries it; a configured pack
   that cannot be read refuses the whole answer with pack_unreadable, and inputs that change while
   it is read refuse it with stale_input.
 
-  Scenario: The packs are ordered by configured level, then by pack id in code-point order
-    The packs are configured out of order, project first and the letter-first id before the one with a
-    hyphen at every level; neither the configured order nor an order that ignores the hyphen is the answer.
-    Given the project pack "charlie" with the file "pack.yaml":
+  Scenario: The packs are ordered by configured id in code-point order, whatever their labels
+    Design section 14.8 (the built-in-first order is retired): the packs are configured out of order, and their
+    labels run against the id order, so charlie, the last by id, is labelled built-in and a-zeta, the first, project.
+    Neither the configured order, an order by label, nor an order that ignores the hyphen is the answer. Each label is
+    answered as authored.
+    Given the pack "charlie" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C0000000000CHAR11E
       pack_version: 1.0.0
       parent_pack: null
       name: charlie-pack
-      pack_level: project
+      pack_level: built-in
       """
-    And the project pack "c-kilo" with the file "pack.yaml":
+    And the pack "c-kilo" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000K110
       pack_version: 1.0.0
       parent_pack: null
       name: kilo-pack
-      pack_level: project
+      pack_level: built-in
       """
-    And the org pack "bravo" with the file "pack.yaml":
+    And the pack "bravo" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000BRAV0
       pack_version: 1.0.0
       parent_pack: null
       name: bravo-pack
       pack_level: org
       """
-    And the org pack "b-zulu" with the file "pack.yaml":
+    And the pack "b-zulu" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000MEGA
       pack_version: 1.0.0
       parent_pack: null
       name: zulu-pack
       pack_level: org
       """
-    And the built-in pack "alpha" with the file "pack.yaml":
+    And the pack "alpha" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000A1PHA
       pack_version: 1.0.0
       parent_pack: null
       name: alpha-pack
-      pack_level: built-in
+      pack_level: project
       """
-    And the built-in pack "a-zeta" with the file "pack.yaml":
+    And the pack "a-zeta" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000ZETA
       pack_version: 1.0.0
       parent_pack: null
       name: zeta-pack
-      pack_level: built-in
+      pack_level: project
       """
     When I GET "/offering"
     Then the response status is 200
@@ -71,35 +81,41 @@ Feature: The offering lists the configured packs in force
       """
       {
         "packs": [
-          {"packId": "a-zeta", "descriptorPackId": "01ARWG13C0000000000000ZETA", "level": "built-in", "name": "zeta-pack", "version": "1.0.0", "dependsOn": [], "registrationState": "unrecorded", "_links": {"artifacts": {"href": "/api/v1/packs/a-zeta/artifacts"}}},
-          {"packId": "alpha", "descriptorPackId": "01ARWG13C000000000000A1PHA", "level": "built-in", "name": "alpha-pack", "version": "1.0.0", "dependsOn": [], "registrationState": "unrecorded", "_links": {"artifacts": {"href": "/api/v1/packs/alpha/artifacts"}}},
+          {"packId": "a-zeta", "descriptorPackId": "01ARWG13C0000000000000ZETA", "level": "project", "name": "zeta-pack", "version": "1.0.0", "dependsOn": [], "registrationState": "unrecorded", "_links": {"artifacts": {"href": "/api/v1/packs/a-zeta/artifacts"}}},
+          {"packId": "alpha", "descriptorPackId": "01ARWG13C000000000000A1PHA", "level": "project", "name": "alpha-pack", "version": "1.0.0", "dependsOn": [], "registrationState": "unrecorded", "_links": {"artifacts": {"href": "/api/v1/packs/alpha/artifacts"}}},
           {"packId": "b-zulu", "descriptorPackId": "01ARWG13C0000000000000MEGA", "level": "org", "name": "zulu-pack", "version": "1.0.0", "dependsOn": [], "registrationState": "unrecorded", "_links": {"artifacts": {"href": "/api/v1/packs/b-zulu/artifacts"}}},
           {"packId": "bravo", "descriptorPackId": "01ARWG13C000000000000BRAV0", "level": "org", "name": "bravo-pack", "version": "1.0.0", "dependsOn": [], "registrationState": "unrecorded", "_links": {"artifacts": {"href": "/api/v1/packs/bravo/artifacts"}}},
-          {"packId": "c-kilo", "descriptorPackId": "01ARWG13C0000000000000K110", "level": "project", "name": "kilo-pack", "version": "1.0.0", "dependsOn": [], "registrationState": "unrecorded", "_links": {"artifacts": {"href": "/api/v1/packs/c-kilo/artifacts"}}},
-          {"packId": "charlie", "descriptorPackId": "01ARWG13C0000000000CHAR11E", "level": "project", "name": "charlie-pack", "version": "1.0.0", "dependsOn": [], "registrationState": "unrecorded", "_links": {"artifacts": {"href": "/api/v1/packs/charlie/artifacts"}}}
+          {"packId": "c-kilo", "descriptorPackId": "01ARWG13C0000000000000K110", "level": "built-in", "name": "kilo-pack", "version": "1.0.0", "dependsOn": [], "registrationState": "unrecorded", "_links": {"artifacts": {"href": "/api/v1/packs/c-kilo/artifacts"}}},
+          {"packId": "charlie", "descriptorPackId": "01ARWG13C0000000000CHAR11E", "level": "built-in", "name": "charlie-pack", "version": "1.0.0", "dependsOn": [], "registrationState": "unrecorded", "_links": {"artifacts": {"href": "/api/v1/packs/charlie/artifacts"}}}
         ],
         "refusedClosures": [],
         "_links": {"self": {"href": "/api/v1/offering"}, "kinds": {"href": "/api/v1/offering/kinds"}}
       }
       """
 
-  Scenario: The configured level wins over the level pack.yaml declares
-    Given the project pack "local" with the file "pack.yaml":
+  Scenario: The pack_level label is answered as authored, free text included
+    DC-3 and DC-23: the label is optional free text of at most 64 characters, passed through as the pack.yaml writes
+    it; no configured level replaces it.
+    Given the pack "local" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C00000000000010CA1
       pack_version: 1.0.0
       parent_pack: null
       name: local-pack
-      pack_level: org
+      pack_level: Team handbook
       """
     When I GET "/offering"
     Then the response status is 200
     And the field at "/packs/0/packId" is "local"
-    And the field at "/packs/0/level" is "project"
+    And the field at "/packs/0/level" is "Team handbook"
 
-  Scenario: A pack whose pack.yaml declares no level is listed at its configured level
-    Given the built-in pack "core" with the file "pack.yaml":
+  Scenario: A pack whose pack.yaml declares no label is listed with no level
+    DC-23: OfferingPack.level is optional; a pack without a pack_level label answers none, and is listed all the
+    same.
+    Given the pack "core" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000C0RE
       pack_version: 1.0.0
       parent_pack: null
@@ -108,7 +124,7 @@ Feature: The offering lists the configured packs in force
     When I GET "/offering"
     Then the response status is 200
     And the field at "/packs/0/packId" is "core"
-    And the field at "/packs/0/level" is "built-in"
+    And the field at "/packs/0/level" is absent
     And the field at "/packs/0/name" is "core-pack"
     And the field at "/packs/0/version" is "1.0.0"
 
@@ -122,23 +138,25 @@ Feature: The offering lists the configured packs in force
       """
 
   Scenario: The artifacts link of every pack answers its artifacts
-    Given the built-in pack "core" with the file "pack.yaml":
+    Given the pack "core" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000C0RE
       pack_version: 1.0.0
       parent_pack: null
       name: core-pack
       pack_level: built-in
       """
-    And the org pack "qa" with the file "pack.yaml":
+    And the pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
       pack_version: 1.0.0
       parent_pack: null
       name: qa-pack
       pack_level: org
       """
-    And the org pack "qa" with the file "tactics/rehearse.tactic.yaml":
+    And the pack "qa" with the file "tactics/rehearse.tactic.yaml":
       """
       schema_version: '1.0'
       id: rehearse
@@ -153,16 +171,18 @@ Feature: The offering lists the configured packs in force
   Scenario: A pack whose pack.yaml is invalid refuses the offering with pack_unreadable
     The file is there but is not a pack descriptor: the offering cannot name the pack, so it
     answers nothing rather than a partial list.
-    Given the org pack "qa" with the file "pack.yaml":
+    Given the pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
       pack_version: 1.0.0
       parent_pack: null
       name: qa-pack
       pack_level: org
       """
-    And the org pack "broken" with the file "pack.yaml":
+    And the pack "broken" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C00000000000BR0KEN
       pack_version: [unclosed
       """
@@ -175,15 +195,16 @@ Feature: The offering lists the configured packs in force
   Scenario: A configured pack without pack.yaml refuses the offering with pack_unreadable
     Operator ruling of 2026-10-31: a configured pack without a readable pack.yaml is not a readable
     canonical pack, so the offering cannot name it and answers nothing rather than a partial list.
-    Given the org pack "qa" with the file "pack.yaml":
+    Given the pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
       pack_version: 1.0.0
       parent_pack: null
       name: qa-pack
       pack_level: org
       """
-    And the org pack "bare" with the file "tactics/rehearse.tactic.yaml":
+    And the pack "bare" with the file "tactics/rehearse.tactic.yaml":
       """
       schema_version: '1.0'
       id: rehearse
@@ -197,16 +218,18 @@ Feature: The offering lists the configured packs in force
     And the response has no "Charter-Source-Fingerprint" header
 
   Scenario: A configured pack whose directory is missing refuses the offering with pack_unreadable
-    Given the org pack "qa" with the file "pack.yaml":
+    Given the pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
       pack_version: 1.0.0
       parent_pack: null
       name: qa-pack
       pack_level: org
       """
-    And the org pack "gone" with the file "pack.yaml":
+    And the pack "gone" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000G0NE
       pack_version: 1.0.0
       parent_pack: null
@@ -223,15 +246,16 @@ Feature: The offering lists the configured packs in force
     Operator ruling of 2026-11-04: the offering fails closed when any file of any configured pack
     cannot be read, an asset sidecar whose payload is missing included, because the offering names
     and composes every pack whole. A read scoped to that pack judges only the artifact it names.
-    Given the org pack "docs" with the file "pack.yaml":
+    Given the pack "docs" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000D0C5
       pack_version: 1.0.0
       parent_pack: null
       name: docs-pack
       pack_level: org
       """
-    And the org pack "docs" with the file "tactics/rehearse.tactic.yaml":
+    And the pack "docs" with the file "tactics/rehearse.tactic.yaml":
       """
       schema_version: '1.0'
       id: rehearse
@@ -239,7 +263,7 @@ Feature: The offering lists the configured packs in force
       steps:
         - title: Only step
       """
-    And the org pack "docs" with the file "assets/notes.md.asset.yaml":
+    And the pack "docs" with the file "assets/notes.md.asset.yaml":
       """
       id: notes
       mime: text/markdown
@@ -257,15 +281,16 @@ Feature: The offering lists the configured packs in force
     PR-CHARTER-SHARING-001 (#374): a team pack carrying an unsound profile is not reported healthy. The
     profile's role is not a lowercase role name, so the file fails the agent-profile schema, and the
     offering names the pack and the file instead of answering the pack as sound.
-    Given the org pack "team" with the file "pack.yaml":
+    Given the pack "team" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C00000000000000TEM
       pack_version: 1.0.0
       parent_pack: null
       name: team-pack
       pack_level: org
       """
-    And the org pack "team" with the file "agent_profiles/reviewer.agent.yaml":
+    And the pack "team" with the file "agent_profiles/reviewer.agent.yaml":
       """
       profile-id: reviewer
       name: Reviewer
@@ -289,15 +314,16 @@ Feature: The offering lists the configured packs in force
       """
       charter: outside the pack
       """
-    And the org pack "docs" with the file "pack.yaml":
+    And the pack "docs" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000D0C5
       pack_version: 1.0.0
       parent_pack: null
       name: docs-pack
       pack_level: org
       """
-    And the org pack "docs" with the file "assets/notes.md.asset.yaml":
+    And the pack "docs" with the file "assets/notes.md.asset.yaml":
       """
       id: notes
       mime: text/markdown
@@ -312,8 +338,9 @@ Feature: The offering lists the configured packs in force
   Scenario: A configured pack whose fragment names a body_path outside the pack refuses the offering
     #254: a fragment node's body_path is relative to the pack root. One that leaves it is a fault of the fragment, so
     the graph document cannot be read and the offering refuses the pack, as for any graph document it cannot read.
-    Given the org pack "docs" with the file "pack.yaml":
+    Given the pack "docs" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000D0C5
       pack_version: 1.0.0
       parent_pack: null
@@ -321,7 +348,7 @@ Feature: The offering lists the configured packs in force
       pack_level: org
       pack_drg: drg/fragment.yaml
       """
-    And the org pack "docs" with the file "drg/fragment.yaml":
+    And the pack "docs" with the file "drg/fragment.yaml":
       """
       nodes:
       - id: D1
@@ -345,17 +372,18 @@ Feature: The offering lists the configured packs in force
     #617: spec-kitty-open-packs' foundation pack carried in_tension_with edges, a relation charter does not know since
     #602. The offering refuses the pack 500 pack_unreadable, as designed; the problem names the graph document and the
     reason, and lists the violation a registration of the same pack lists (the pack-relative file as the pointer, the
-    code and the reason), so the author can see what to fix. The example pack built-in composes beside it (ADR-0070).
-    Given the example pack "built-in" of the charter
-    And the org pack "foundation" with the file "pack.yaml":
+    code and the reason), so the author can see what to fix. The example pack baseline composes beside it (ADR-0070).
+    Given the example pack "baseline" of the charter
+    And the pack "foundation" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000F0ND
       pack_version: 1.0.0
       parent_pack: null
       name: foundation-pack
       pack_level: org
       """
-    And the org pack "foundation" with the file "directives/A.directive.yaml":
+    And the pack "foundation" with the file "directives/A.directive.yaml":
       """
       schema_version: '1.0'
       id: A
@@ -363,7 +391,7 @@ Feature: The offering lists the configured packs in force
       intent: A
       enforcement: required
       """
-    And the org pack "foundation" with the file "directive.graph.yaml":
+    And the pack "foundation" with the file "directive.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -384,15 +412,16 @@ Feature: The offering lists the configured packs in force
     And the response has no "Charter-Source-Fingerprint" header
 
   Scenario: An offering whose inputs change while it is answered is refused with stale_input
-    Given the built-in pack "core" with the file "pack.yaml":
+    Given the pack "core" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000C0RE
       pack_version: 1.0.0
       parent_pack: null
       name: core-pack
       pack_level: built-in
       """
-    And the built-in pack "core" with the file "mission_type.graph.yaml":
+    And the pack "core" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -501,15 +530,16 @@ Feature: The offering lists the configured packs in force
     And the field at "/_links/self/href" is "/api/v1/offering/kinds"
 
   Scenario: A kind's artifacts template, expanded with a configured pack, answers that pack's artifacts of the kind
-    Given the org pack "qa" with the file "pack.yaml":
+    Given the pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
       pack_version: 1.0.0
       parent_pack: null
       name: qa
       pack_level: org
       """
-    And the org pack "qa" with the file "tactics/rehearse.tactic.yaml":
+    And the pack "qa" with the file "tactics/rehearse.tactic.yaml":
       """
       schema_version: '1.0'
       id: rehearse

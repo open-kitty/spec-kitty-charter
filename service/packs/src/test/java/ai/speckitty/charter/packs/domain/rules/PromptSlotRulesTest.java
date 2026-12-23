@@ -3,7 +3,6 @@ package ai.speckitty.charter.packs.domain.rules;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.markdown.PromptSlots;
 import ai.speckitty.charter.kernel.validation.Location;
@@ -40,7 +39,7 @@ class PromptSlotRulesTest {
 
     private static final String EMPTY = "# Plan\n\n<!-- spdd:reasons-block:start --><!-- spdd:reasons-block:end -->\n";
 
-    private static FileRead<PackDescriptor> declaring(Optional<String> schemaVersion) {
+    private static FileRead<PackDescriptor> declaring(String schemaVersion) {
         return new FileRead.Read<>(
                 "pack.yaml",
                 new PackDescriptor(
@@ -48,7 +47,7 @@ class PromptSlotRulesTest {
                         "1.0.0",
                         Optional.empty(),
                         "qa",
-                        Optional.of(PackLevel.ORG),
+                        Optional.of("org"),
                         Optional.empty(),
                         PackPaths.none(),
                         List.of(),
@@ -58,7 +57,7 @@ class PromptSlotRulesTest {
 
     private static PackContents prompts(FileRead<PackDescriptor> descriptor, PromptSlotFacts... prompts) {
         return new PackContents(
-                new PackRoot("qa", Optional.of(PackLevel.ORG), "loc"),
+                new PackRoot("qa", "loc"),
                 descriptor,
                 List.of(),
                 new FileRead.Absent<>("drg/fragment.yaml"),
@@ -74,14 +73,16 @@ class PromptSlotRulesTest {
         return new PromptSlotFacts(file, PromptSlots.parse(text));
     }
 
-    private static final FileRead<PackDescriptor> VERSIONED = declaring(Optional.of("1.0"));
+    private static final FileRead<PackDescriptor> READ = declaring(PackDescriptor.SCHEMA_VERSION);
 
-    private static final FileRead<PackDescriptor> UNVERSIONED = declaring(Optional.empty());
+    /** A descriptor the read refused: the rule judges the slots all the same. */
+    private static final FileRead<PackDescriptor> REFUSED =
+            new FileRead.Unreadable<>("pack.yaml", new ParseFailure("pack.yaml", "not YAML"), List.of());
 
     @Test
     @DisplayName("a malformed marker is one prompt_slot_malformed at the prompt, naming its line, whatever the version")
     void aMalformedMarkerIsAViolationWhateverTheVersion() {
-        for (FileRead<PackDescriptor> descriptor : List.of(VERSIONED, UNVERSIONED)) {
+        for (FileRead<PackDescriptor> descriptor : List.of(READ, REFUSED)) {
             assertThat(PromptSlotRules.SLOTS.apply(prompts(descriptor, prompt(PLAN, UNPAIRED))))
                     .singleElement()
                     .satisfies(finding -> {
@@ -92,43 +93,25 @@ class PromptSlotRulesTest {
                         assertThat(finding.detail()).startsWith(PLAN + ": line 3 of the canonical text: ");
                     });
         }
-        assertThat(PromptSlotRules.SLOTS.apply(prompts(VERSIONED, prompt(PLAN, EMPTY))))
+        assertThat(PromptSlotRules.SLOTS.apply(prompts(READ, prompt(PLAN, EMPTY))))
                 .isEmpty();
     }
 
     @Test
     @DisplayName(
-            "a slot with text is the violation under schema_version 1.0, and the warning of the same token without")
-    void aSlotWithTextFollowsTheVersionGate() {
-        Reason violation = PromptSlotRules.SLOTS
-                .apply(prompts(VERSIONED, prompt(PLAN, FILLED)))
-                .getFirst();
-        Reason warning = PromptSlotRules.SLOTS
-                .apply(prompts(UNVERSIONED, prompt(PLAN, FILLED)))
-                .getFirst();
-
-        assertThat(violation.code()).isEqualTo(PackCodes.PROMPT_SLOT_NOT_EMPTY);
-        assertThat(violation.detail())
-                .isEqualTo(PLAN + ": line 3 of the canonical text: slot spdd:reasons-block holds text");
-        assertThat(warning.code()).isEqualTo(PackCodes.PROMPT_SLOT_NOT_EMPTY_WARNING);
-        assertThat(warning.severity()).isEqualTo(Severity.WARNING);
-        assertThat(warning.code().value()).isEqualTo(violation.code().value());
-        assertThat(warning.detail())
-                .isEqualTo(violation.detail() + "; the descriptor declares no schema_version, so this is a warning");
-    }
-
-    @Test
-    @DisplayName("only schema_version 1.0 is versioned; another version, or a descriptor the read refused, warns")
-    void onlyVersionOneZeroIsVersioned() {
-        FileRead<PackDescriptor> refused =
-                new FileRead.Unreadable<>("pack.yaml", new ParseFailure("pack.yaml", "not YAML"), List.of());
-
-        assertThat(PromptSlotRules.SLOTS.apply(prompts(declaring(Optional.of("0.9")), prompt(PLAN, FILLED))))
-                .extracting(Reason::code)
-                .containsExactly(PackCodes.PROMPT_SLOT_NOT_EMPTY_WARNING);
-        assertThat(PromptSlotRules.SLOTS.apply(prompts(refused, prompt(PLAN, FILLED))))
-                .extracting(Reason::code)
-                .containsExactly(PackCodes.PROMPT_SLOT_NOT_EMPTY_WARNING);
+            "a slot with text is one prompt_slot_not_empty violation at the prompt, whether the descriptor was read or"
+                    + " refused")
+    void aSlotWithTextIsAViolationWhateverTheDescriptor() {
+        for (FileRead<PackDescriptor> descriptor : List.of(READ, REFUSED)) {
+            assertThat(PromptSlotRules.SLOTS.apply(prompts(descriptor, prompt(PLAN, FILLED))))
+                    .singleElement()
+                    .satisfies(violation -> {
+                        assertThat(violation.code()).isEqualTo(PackCodes.PROMPT_SLOT_NOT_EMPTY);
+                        assertThat(violation.severity()).isEqualTo(Severity.VIOLATION);
+                        assertThat(violation.detail())
+                                .isEqualTo(PLAN + ": line 3 of the canonical text: slot spdd:reasons-block holds text");
+                    });
+        }
     }
 
     @Test
@@ -136,7 +119,7 @@ class PromptSlotRulesTest {
             "the faults follow the read's order of the prompts, then the parse's, malformed and filled interleaved")
     void theFaultsFollowTheReadsOrder() {
         PackContents contents =
-                prompts(VERSIONED, prompt(REVIEW, FILLED + "\n<!-- spdd:x:start -->\n"), prompt(PLAN, UNPAIRED));
+                prompts(READ, prompt(REVIEW, FILLED + "\n<!-- spdd:x:start -->\n"), prompt(PLAN, UNPAIRED));
 
         assertThat(PromptSlotRules.RULES.apply(contents))
                 .extracting(reason -> reason.location().file(), Reason::code)
@@ -146,11 +129,9 @@ class PromptSlotRulesTest {
                         org.assertj.core.groups.Tuple.tuple(PLAN, PackCodes.PROMPT_SLOT_MALFORMED));
     }
 
-    /** The tokens of the rule's three codes; the slot's violation and its warning share one token. */
-    private static final Set<String> TOKENS = Set.copyOf(List.of(
-            PackCodes.PROMPT_SLOT_MALFORMED.value(),
-            PackCodes.PROMPT_SLOT_NOT_EMPTY.value(),
-            PackCodes.PROMPT_SLOT_NOT_EMPTY_WARNING.value()));
+    /** The tokens of the rule's two codes. */
+    private static final Set<String> TOKENS =
+            Set.of(PackCodes.PROMPT_SLOT_MALFORMED.value(), PackCodes.PROMPT_SLOT_NOT_EMPTY.value());
 
     /**
      * Every plant with an {@code expected.json}. None plants a prompt slot fault today (a new plant would add golden

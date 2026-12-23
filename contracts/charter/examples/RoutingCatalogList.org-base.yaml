@@ -1,6 +1,6 @@
 summary: >-
   The two routing catalogs of the org-base example pack of the charter (ADR-0070, ADR-0080), in id order: cost-led,
-  which no preset selects, and default, which replaces built-in's by the same id.
+  which no preset selects, and default, which replaces baseline's by the same id.
 value:
   items:
   - id: cost-led

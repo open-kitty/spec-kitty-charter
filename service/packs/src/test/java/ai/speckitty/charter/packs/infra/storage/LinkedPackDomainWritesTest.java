@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.packs.application.PackWriteGeneration;
 import ai.speckitty.charter.packs.application.RegistryWriteLock;
@@ -187,7 +186,7 @@ class LinkedPackDomainWritesTest {
         Locations locations = new Locations() {
             @Override
             public List<PackLocation> all() {
-                return List.of(new PackLocation("pack-a", PackLevel.ORG, fixed));
+                return List.of(new PackLocation("pack-a", fixed));
             }
 
             @Override

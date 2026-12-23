@@ -3,7 +3,7 @@
 #
 #   scripts/usability/profile-selection-demo.sh [--jar <path>] [--keep]
 #
-# It starts the service over the charter's example pack built-in, creates one activation that selects the three
+# It starts the service over the charter's example pack baseline, creates one activation that selects the three
 # implementers (implementer-ivan, who writes no conditions; java-jenny, confined to java and to every activity but
 # analysis; python-pedro, confined to python), and asks selectAgentProfile for implementer five times. It shows,
 # against the built jar:
@@ -47,7 +47,7 @@ fi
 
 EXAMPLES="$REPO/service/packs/src/testFixtures/resources/example-packs"
 mkdir -p "$WORK/config/packs"
-cp -R "$EXAMPLES/built-in" "$WORK/config/packs/"
+cp -R "$EXAMPLES/baseline" "$WORK/config/packs/"
 
 TOKEN=$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')
 printf 'header = "Authorization: Bearer %s"\n' "$TOKEN" >"$WORK/curl.cfg"
@@ -80,9 +80,9 @@ check() { # description condition-result
 }
 holds() { [[ $1 == "$2" ]] && echo true || echo false; }
 
-echo "== create the activation (packs: built-in; it selects the three implementers)"
+echo "== create the activation (packs: baseline; it selects the three implementers)"
 status=$(call POST /activations \
-    '{"schemaVersion":2,"packs":[{"packId":"built-in"}],"selected":{"agent_profile":["implementer-ivan","java-jenny","python-pedro"]}}')
+    '{"schemaVersion":2,"packs":[{"packId":"baseline"}],"selected":{"agent_profile":["implementer-ivan","java-jenny","python-pedro"]}}')
 [[ $status == 201 ]] || { echo "error: create answered $status: $(cat "$WORK/body.json")" >&2; exit 4; }
 AID=$(jq -r .activationId "$WORK/body.json")
 REV_BEFORE=$(jq -r .revision "$WORK/body.json")
@@ -108,7 +108,7 @@ P3=$PICK C3=$CONSIDERED
 select_for "read 4, Java analysis" "env=activity:analysis&env=language:java"
 P4=$PICK C4=$CONSIDERED
 
-echo "== read 5: env=language:cobol (a language built-in does not declare)"
+echo "== read 5: env=language:cobol (a language baseline does not declare)"
 S5=$(call GET "/activations/$AID/roles/implementer/profile-selection?env=language:cobol")
 V5=$(jq -r '.violations[0].code // empty' "$WORK/body.json")
 echo "   $S5 $(jq -r .code "$WORK/body.json") $V5"

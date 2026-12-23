@@ -54,7 +54,7 @@ class ReportFileTest {
     }
 
     private Path builtIn() {
-        return ExamplePacks.copyOf(ExamplePacks.BUILT_IN, temp.resolve("packs"));
+        return ExamplePacks.copyOf(ExamplePacks.BASELINE, temp.resolve("packs"));
     }
 
     private static JsonNode yaml(Path file) throws IOException {
@@ -129,8 +129,8 @@ class ReportFileTest {
             }
             Path report = temp.resolve("report.xml");
 
-            Run without = run("--pack", pack + ":built-in");
-            Run run = run("--pack", pack + ":built-in", "--report", report.toString(), "--format", "xml");
+            Run without = run("--pack", pack.toString());
+            Run run = run("--pack", pack.toString(), "--report", report.toString(), "--format", "xml");
 
             assertThat(run.exit()).as(run.err()).isEqualTo(without.exit()).isNotEqualTo(2);
             assertThat(run.out()).isEqualTo(without.out());
@@ -153,8 +153,8 @@ class ReportFileTest {
             Path project = ExamplePacks.copyOf(ExamplePacks.PROJECT, temp.resolve("packs"));
             Path report = temp.resolve("report.xml");
 
-            Run without = run("--pack", project + ":project");
-            Run with = run("--pack", project + ":project", "--report", report.toString(), "--format", "xml");
+            Run without = run("--pack", project.toString());
+            Run with = run("--pack", project.toString(), "--report", report.toString(), "--format", "xml");
 
             assertThat(with.exit()).isEqualTo(1).isEqualTo(without.exit());
             assertThat(with.out()).isEqualTo(without.out());

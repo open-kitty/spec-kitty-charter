@@ -11,7 +11,6 @@ import static org.mockito.Mockito.when;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.packs.domain.ConfiguredPack;
 import ai.speckitty.charter.packs.domain.PackDescriptorRepository;
@@ -32,8 +31,8 @@ class PackSummaryQueryTest {
     private final PackSummaryQuery query = new PackSummaryQuery(
             new ConsistentRead(() -> "sha256:" + "0".repeat(64)),
             () -> List.of(
-                    new ConfiguredPack(new PackIdentifier("built-in-pack"), PackLevel.BUILT_IN),
-                    new ConfiguredPack(new PackIdentifier("acme"), PackLevel.ORG)),
+                    new ConfiguredPack(new PackIdentifier("built-in-pack")),
+                    new ConfiguredPack(new PackIdentifier("acme"))),
             descriptors,
             revisions,
             mock(PackDocumentRepository.class),

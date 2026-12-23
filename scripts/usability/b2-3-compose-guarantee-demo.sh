@@ -5,7 +5,7 @@
 #
 #   scripts/usability/b2-3-compose-guarantee-demo.sh [--jar <path>] [--keep]
 #
-# It starts the service over the charter's example packs built-in and tensions (copied under CHARTER_CONFIGROOT/packs)
+# It starts the service over the charter's example packs baseline and tensions (copied under CHARTER_CONFIGROOT/packs)
 # with CHARTER_TOKEN and three scoped tokens in CHARTER_SCOPED_TOKENS: composer (activation:compose activation:read
 # offering:read), modifier (activation:modify activation:read) and curator (activation:compose activation:modify
 # activation:read). Against the built jar:
@@ -52,7 +52,7 @@ fi
 
 EXAMPLES="$REPO/service/packs/src/testFixtures/resources/example-packs"
 mkdir -p "$WORK/config/packs"
-cp -R "$EXAMPLES/built-in" "$EXAMPLES/tensions" "$WORK/config/packs/"
+cp -R "$EXAMPLES/baseline" "$EXAMPLES/tensions" "$WORK/config/packs/"
 
 # Each token goes to its client in a curl config file only; the service is given the local token in the environment
 # and the others as digests, never as tokens.

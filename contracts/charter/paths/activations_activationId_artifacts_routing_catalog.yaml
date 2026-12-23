@@ -8,7 +8,7 @@ get:
   summary: List the routing catalogs of an activation's closure.
   description: >-
     The routing catalogs of the activation's closure (ADR-0080 decision 6): for each catalog id a pack of the closure
-    holds, the copy the layer merge keeps across the levels (an org copy over a built-in one by the same id), each with
+    holds, the copy the layer merge keeps (the copy of the holder that builds on every other holder), each with
     its id, description, objective and counts as that copy declares them. Every winner is listed whatever its state: an
     item carries no state, and its read under the activation (getEffectiveRoutingCatalog) answers the catalog with its
     state and reason. The effective list answers the same catalogs with their states (listEffectiveArtifacts with kind

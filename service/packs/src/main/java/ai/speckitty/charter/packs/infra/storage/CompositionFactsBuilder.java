@@ -71,7 +71,7 @@ final class CompositionFactsBuilder {
      * takes a pack's facts from the readout of its one read ({@code PackReadout.facts}, {@link #readoutFacts}), never
      * from here: both build through {@link #built}, so the facts are the same.
      *
-     * @param configured how the set configures the pack: its id and level
+     * @param configured how the set configures the pack: its id
      * @param directory the pack's directory
      * @param strategy the serialization format the pack is read in
      * @return the pack under resolution

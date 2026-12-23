@@ -3,11 +3,11 @@
 #
 #   scripts/usability/applicable-environments-demo.sh [--jar <path>] [--keep]
 #
-# It starts the service over the charter's example packs built-in and org-base, creates one activation, and reads it
+# It starts the service over the charter's example packs baseline and org-base, creates one activation, and reads it
 # with no env, with env=activity:implementation&env=language:java and with env=activity:analysis. It shows, against the built jar:
 #   - the conditioned directive ORG_RELEASE_GATE is undetermined, applicable and inapplicable in turn;
 #   - the in-force set (ids and states of the whole effective list) is identical across the three reads (D4);
-#   - L22: org-base's java-conventions-while-implementing (activity any_of implementation) overrides built-in's
+#   - L22: org-base's java-conventions-while-implementing (activity any_of implementation) overrides baseline's
 #     java-conventions; both stay in force, the target as conditionally_overridden, and the target is inapplicable,
 #     replaced by it, during implementation, applicable during analysis, and undetermined with no env;
 #   - a statement the closure cannot resolve is refused 422 validation_failed with its code.
@@ -45,7 +45,7 @@ fi
 
 EXAMPLES="$REPO/service/packs/src/testFixtures/resources/example-packs"
 mkdir -p "$WORK/config/packs"
-cp -R "$EXAMPLES/built-in" "$EXAMPLES/org-base" "$WORK/config/packs/"
+cp -R "$EXAMPLES/baseline" "$EXAMPLES/org-base" "$WORK/config/packs/"
 
 TOKEN=$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')
 printf 'header = "Authorization: Bearer %s"\n' "$TOKEN" >"$WORK/curl.cfg"

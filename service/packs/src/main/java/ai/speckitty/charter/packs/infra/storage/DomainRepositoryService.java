@@ -66,6 +66,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * The edge concretization of the pack persistence ports: one service that realizes {@link TacticRepository},
@@ -324,13 +325,50 @@ public final class DomainRepositoryService
     @Override
     public PackDescriptor get(PackIdentifier pack) {
         return reading(
-                pack, resolved -> resolved.store.readDescriptor(resolved.key).toDescriptor());
+                pack,
+                resolved -> withUpgradeRemedy(
+                        pack,
+                        resolved,
+                        () -> resolved.store.readDescriptor(resolved.key).toDescriptor()));
     }
 
     @Override
     public Optional<PackDescriptor> find(PackIdentifier pack) {
         return reading(
-                pack, resolved -> resolved.store.findDescriptor(resolved.key).map(PackDescriptorDso::toDescriptor));
+                pack,
+                resolved -> withUpgradeRemedy(
+                        pack,
+                        resolved,
+                        () -> resolved.store.findDescriptor(resolved.key).map(PackDescriptorDso::toDescriptor)));
+    }
+
+    /**
+     * A descriptor read whose pre-2.0 refusal, or refusal of a {@code schema_version} written as a number, names the
+     * remedy of the pack's location (design §14.4, item 4): a pack in a read-only location (ADR-0081) cannot be
+     * registered over or edited in place, so its remedy is to re-provision the location.
+     */
+    private <T> T withUpgradeRemedy(PackIdentifier pack, Resolved resolved, Supplier<T> read) {
+        try {
+            return read.get();
+        } catch (CharterRefusal refused) {
+            // A pre-2.0 descriptor and one declaring 2.0 as a number are both refused pack_unreadable; the raw
+            // identity yields a refusal for no other fault, which keeps its own.
+            if (refused.code() == RefusalCode.PACK_UNREADABLE && readOnly(resolved.directory())) {
+                throw RawIdentity.of(resolved.directory())
+                        .flatMap(raw -> raw.preSchemaTwoRefusal(pack.value(), true))
+                        .orElse(refused);
+            }
+            throw refused;
+        }
+    }
+
+    /** Whether the pack's real directory lies where the service does not write ({@link Locations#whyReadOnly}). */
+    private boolean readOnly(Path directory) {
+        try {
+            return locations.whyReadOnly(directory.toRealPath()).isPresent();
+        } catch (IOException unresolved) {
+            return false;
+        }
     }
 
     @Override
@@ -342,13 +380,13 @@ public final class DomainRepositoryService
     // ---- PackCatalogRepository -----------------------------------------------------------------------------------
 
     /**
-     * Every configured location as a configured pack: its configured name as the identifier and its configured level,
-     * in the order the locations give them.
+     * Every configured location as a configured pack, its configured name as the identifier, in the order the
+     * locations give them.
      */
     @Override
     public List<ConfiguredPack> configured() {
         return locations.all().stream()
-                .map(location -> new ConfiguredPack(location.id(), location.level()))
+                .map(location -> new ConfiguredPack(location.id()))
                 .toList();
     }
 
@@ -650,13 +688,8 @@ public final class DomainRepositoryService
         // fails closed: it reads the pack's authored edges too, and that read refuses such a pack (authored()).
         // One walk, shared with the store's read, so the load records each link and special file as StoreRead.of does.
         PackFileSet.Walk walk = PackFileSet.walk(resolved.directory, pack.value());
-        // No read serves the warnings in phase 1: the list is filled and dropped.
         Pack.Builder builder = StoreRead.assembly(
-                pack,
-                resolved.store.read(resolved.key, KindBindings.all(), graphs, walk),
-                new HashMap<>(),
-                graphs,
-                new ArrayList<>());
+                pack, resolved.store.read(resolved.key, KindBindings.all(), graphs, walk), new HashMap<>(), graphs);
         StoreRead.refusedEntries(walk).forEach(builder::violation);
         return builder.build();
     }

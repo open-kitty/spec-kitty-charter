@@ -27,8 +27,10 @@ import org.springframework.stereotype.Service;
  * nothing may depend on it ({@code 409 pack_has_dependents}), which is all that guards it: an activation names its root
  * packs (ruling B3-4, #704), so a closure that holds the pack is rooted at it or at one of its dependents. A dry
  * run judges the same steps on the same session and stops before the removal. A pack whose own {@code pack.yaml} cannot
- * be read is still removed: it is judged by its configured name, and any other pack the judgement needs fails it
- * closed ({@code 500 pack_unreadable}).
+ * be read is still removed: it is judged by its configured name. Another pack whose descriptor predates 2.0 names no
+ * dependent of it (design §14.4): its closure is refused on every read until its 2.0 release is registered, which
+ * judges its {@code depends_on} again, so two pre-2.0 packs never block each other's removal. Any other unreadable pack
+ * the judgement needs fails it closed ({@code 500 pack_unreadable}).
  */
 @Service
 public final class PackUninstallService {

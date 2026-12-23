@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ai.speckitty.charter.kernel.config.StartupRefusal;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.packs.application.ServiceInfoQuery;
 import ai.speckitty.charter.packs.infra.storage.ConfigRoot;
 import ai.speckitty.charter.packs.infra.storage.ConfigRootLock;
@@ -42,11 +41,12 @@ class CharterWiringTest {
         Path dir = Files.createDirectories(root.resolve(ConfigRoot.PACKS).resolve(name));
         Files.writeString(
                 dir.resolve("pack.yaml"),
-                "pack_id: " + name + "\npack_version: 1.0.0\nname: " + name + "\npack_level: " + level + "\n");
+                "schema_version: \"2.0\"\npack_id: " + name + "\npack_version: 1.0.0\nname: " + name + "\npack_level: "
+                        + level + "\n");
     }
 
     @Test
-    void eachPackOfThePackDomainIsALocationAtItsDeclaredLevel(@TempDir Path root) throws IOException {
+    void eachPackOfThePackDomainIsALocationByItsNameWhateverItsLabel(@TempDir Path root) throws IOException {
         pack(root, "qa", "org");
         pack(root, "built-in", "built-in");
         pack(root, "my-project", "project");
@@ -55,9 +55,9 @@ class CharterWiringTest {
                 .run(context -> assertThat(context.getBean(CharterWiring.PackLocations.class)
                                 .get())
                         .containsExactly(
-                                new PackLocation("built-in", PackLevel.BUILT_IN, root.resolve("packs/built-in")),
-                                new PackLocation("my-project", PackLevel.PROJECT, root.resolve("packs/my-project")),
-                                new PackLocation("qa", PackLevel.ORG, root.resolve("packs/qa"))));
+                                new PackLocation("built-in", root.resolve("packs/built-in")),
+                                new PackLocation("my-project", root.resolve("packs/my-project")),
+                                new PackLocation("qa", root.resolve("packs/qa"))));
     }
 
     @Test

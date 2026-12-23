@@ -1,17 +1,17 @@
 summary: >-
-  The executable asset carrier-lint of the built-in example pack of the charter (ADR-0070), as getPackAsset answers
+  The executable asset carrier-lint of the baseline example pack of the charter (ADR-0070), as getPackAsset answers
   it: the descriptor its sidecar declares, with links to its payload and to the pack's asset list.
 value:
   kind: asset
   id: carrier-lint
-  packId: built-in
+  packId: baseline
   _links:
     self:
-      href: /api/v1/packs/built-in/artifacts/asset/carrier-lint
+      href: /api/v1/packs/baseline/artifacts/asset/carrier-lint
     payload:
-      href: /api/v1/packs/built-in/artifacts/asset/carrier-lint/payload
+      href: /api/v1/packs/baseline/artifacts/asset/carrier-lint/payload
     collection:
-      href: /api/v1/packs/built-in/artifacts/asset
+      href: /api/v1/packs/baseline/artifacts/asset
   asset:
     id: carrier-lint
     mime: text/x-python

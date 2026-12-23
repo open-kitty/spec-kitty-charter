@@ -26,8 +26,8 @@ get:
     revision share one strong ETag, the quoted pack revision as getPack answers it, and every 200, 304 and 406 carries
     Vary: Accept. If-None-Match is compared weakly (RFC 9110, section 13.1.2): * or a listed tag that matches the
     ETag answers 304 without a body, and a value that is not an entity-tag list matches nothing. A pack that holds no
-    README.md is 404 pack_document_not_found. The identifier is judged as getPack judges it, whatever level the pack
-    declares: one that matches no configured pack, by name or by declared pack_id, is 404 pack_not_found, and a
+    README.md is 404 pack_document_not_found. The identifier is judged as getPack judges it, whatever pack_level label the
+    pack declares: one that matches no configured pack, by name or by declared pack_id, is 404 pack_not_found, and a
     configured pack whose directory is missing or whose pack.yaml cannot be read is 500 pack_unreadable. A README.md the
     store refuses (not UTF-8, a carriage return, a byte order mark, an ambiguous heading, a schema violation) is 500
     pack_unreadable. The answer is verified against the source fingerprint and carries it on the 200. The pack

@@ -1,7 +1,7 @@
 title: OfferingPack
 description: >-
-  One configured pack as the offering names it: its id, the pack_id its pack.yaml declares, the level it is configured at, the name and
-  the version its pack.yaml gives, the dependencies the compose resolved for it, whether it is the content
+  One configured pack as the offering names it: its id, the pack_id its pack.yaml declares, the name, the
+  version and the optional display label its pack.yaml gives, the dependencies the compose resolved for it, whether it is the content
   the service recorded for its version, and the link to its artifacts. There is no self link: reading one pack (GET
   /packs/{packId}) is not part of this
   version. Every listed pack has a readable pack.yaml: a configured pack without one is not a
@@ -12,7 +12,6 @@ additionalProperties: false
 required:
   - packId
   - descriptorPackId
-  - level
   - name
   - version
   - dependsOn
@@ -39,16 +38,17 @@ properties:
       path: service/packs/src/main/java/ai/speckitty/charter/packs/application/OfferingReadService.java
       symbol: OfferingReadService.OfferingEntry.descriptorPackId
   level:
-    allOf:
-      - $ref: PackLevel.yaml
+    type: string
+    minLength: 1
+    maxLength: 64
+    pattern: '^([^\r\n]*\S[^\r\n]*)?$'
     description: >-
-      The level storage serves the pack at, the first key of the offering's order. The
-      configuration root's pack domain serves a pack at the pack_level its pack.yaml declares, and
-      at org when it declares no valid one (ADR-0038); the offering never recomputes it from
-      pack.yaml, and the pack policy reports a difference between the two.
+      The pack's own pack_level label, not blank, as its pack.yaml writes it; absent when it declares none. A display label only,
+      like the pack's description: it decides nothing, not the offering's order, composition, precedence, placement,
+      registration or access (ADR-0095).
     x-source:
-      path: service/packs/src/main/java/ai/speckitty/charter/packs/domain/ConfiguredPack.java
-      symbol: ConfiguredPack.level
+      path: service/packs/src/main/java/ai/speckitty/charter/packs/application/OfferingReadService.java
+      symbol: OfferingReadService.OfferingEntry.label
   name:
     type: string
     pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
@@ -85,8 +85,7 @@ properties:
       Whether the pack is the content the service recorded for its pack_version, as PackRegistration's
       registrationState says: registered when its revision equals registeredRevision; modified when it differs, as
       after a per-artifact or relationship write or an edit of the files; unrecorded when the service holds no record
-      of this pack_version, as for a pack placed as files and never registered or written through the service, whatever
-      level it declares. It says what the service recorded, not whether the pack is an upstream release (ADR-0093).
+      of this pack_version, as for a pack placed as files and never registered or written through the service. It says what the service recorded, not whether the pack is an upstream release (ADR-0093).
     x-source:
       path: service/packs/src/main/java/ai/speckitty/charter/packs/application/RegistrationState.java
       symbol: RegistrationState.state

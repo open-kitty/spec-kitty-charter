@@ -32,7 +32,6 @@ paths:
                   value:
                     packs:
                       - name: qa
-                        level: org
                     _links:
                       self:
                         href: /api/v1/packs
@@ -80,8 +79,8 @@ paths:
                       additionalProperties: false
                       if:
                         properties:
-                          level:
-                            const: org
+                          name:
+                            const: qa
                       then:
                         required:
                           - name
@@ -92,17 +91,6 @@ paths:
                           x-source:
                             path: service/charter-domain/src/main/java/ai/speckitty/charter/domain/CharterPack.java
                             symbol: CharterPack.name
-                        level:
-                          title: PackLevel
-                          description: The level the pack declares.
-                          type: string
-                          enum:
-                            - built-in
-                            - org
-                            - project
-                          x-source:
-                            path: service/charter-domain/src/main/java/ai/speckitty/charter/domain/PackLevel.java
-                            symbol: PackLevel
                         nodeCount:
                           type: integer
                           description: The number of graph nodes of the pack.
@@ -152,7 +140,7 @@ paths:
                             path: service/charter-domain/src/main/java/ai/speckitty/charter/domain/CharterPack.java
                             symbol: CharterPack.diagnostics
                           x-provisional:
-                            open_decision: pack_level_missing becomes a refusal when its deprecation window closes
+                            open_decision: whether file_not_held becomes a refusal
                           items:
                             title: Diagnostic
                             description: One load finding.
@@ -164,7 +152,7 @@ paths:
                                 description: The kind of finding.
                                 type: string
                                 enum:
-                                  - pack_level_missing
+                                  - file_not_held
                                 x-source:
                                   path: service/charter-domain/src/main/java/ai/speckitty/charter/domain/Diagnostic.java
                                   symbol: Diagnostic.Code

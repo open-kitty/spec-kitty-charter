@@ -1,5 +1,5 @@
 summary: >-
-  The references of directive D under an activation whose project pack overrides it: the pack read of proj, the pack
+  The references of directive D under an activation whose pack proj replaces it: the pack read of proj, the pack
   that holds the winner, with the target the closure holds linked under the activation too.
 value:
   items:

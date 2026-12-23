@@ -14,15 +14,16 @@ Feature: A pack's glossary contexts are listed and read, and each term is read b
   is 404 artifact_not_found naming the term and its context.
 
   Background:
-    Given the org pack "qa" with the file "pack.yaml":
+    Given the pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
       name: qa-pack
       pack_level: org
       """
-    And the org pack "qa" with the file "glossaries/spec-kitty-core.glossary.yaml":
+    And the pack "qa" with the file "glossaries/spec-kitty-core.glossary.yaml":
       """
       schema_version: '1.0'
       id: spec-kitty-core
@@ -51,7 +52,7 @@ Feature: A pack's glossary contexts are listed and read, and each term is read b
           status: deprecated
           see_also: ['term:spec-kitty-core/work-package']
       """
-    And the org pack "qa" with the file "glossaries/qa.glossary.yaml":
+    And the pack "qa" with the file "glossaries/qa.glossary.yaml":
       """
       schema_version: '1.0'
       id: qa

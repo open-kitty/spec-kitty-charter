@@ -56,8 +56,8 @@ properties:
       B3-4, #704): the closure is these roots and the packs they declare in depends_on and parent_pack, resolved
       deterministically, so registering a pack the activation neither names nor reaches never changes its governance.
       A pack id appears once, and names a configured pack (422 activation_invalid otherwise). Roots whose closure does
-      not compose, such as two packs of one level that define one artifact with no overrides edge settling it, are
-      refused on create and replace with 422 pack_sibling_conflict (ruling B3-5).
+      not compose, such as two packs neither of which builds on the other that define one artifact with no settlement
+      entry, are refused on create and replace with 422 pack_sibling_conflict (ruling B3-5, ADR-0095).
     x-source:
       path: contracts/offering/schemas/ActivationConfig.schema.json
       symbol: '#/properties/packs'

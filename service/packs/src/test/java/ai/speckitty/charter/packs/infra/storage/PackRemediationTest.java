@@ -65,7 +65,7 @@ class PackRemediationTest {
     }
 
     private static PackRoot root(Path pack) {
-        return new PackRoot(pack.getFileName().toString(), Optional.empty(), pack.toString());
+        return new PackRoot(pack.getFileName().toString(), pack.toString());
     }
 
     /**
@@ -490,7 +490,7 @@ class PackRemediationTest {
         }
 
         PackRemediation.Outcome outcome =
-                new PackRemediation().remediate(new PackRoot(ExamplePacks.ORG, Optional.empty(), link.toString()));
+                new PackRemediation().remediate(new PackRoot(ExamplePacks.ORG, link.toString()));
 
         assertThat(outcome).isEqualTo(new PackRemediation.Rewritten(Optional.empty(), List.of()));
         assertThat(Files.isSymbolicLink(link)).isTrue();

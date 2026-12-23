@@ -3,7 +3,6 @@ package ai.speckitty.charter.packs.infra.storage;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.packs.examples.ExamplePacks;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -28,6 +27,7 @@ import org.junit.jupiter.api.io.TempDir;
 class CompanionDigestTest {
 
     private static final String PACK_YAML = """
+            schema_version: "2.0"
             pack_id: 01M5YVECC0MPAN10ND1GEST00A
             pack_version: 1.0.0
             name: p
@@ -79,8 +79,7 @@ class CompanionDigestTest {
         Path pack = pack();
         write(pack, "skills/a.skill.yaml", skill("a", "a.skill.md"));
         write(pack, "skills/a.skill.md", "before\n");
-        FileSystemPackSources sources =
-                new FileSystemPackSources(() -> List.of(new PackLocation("p", PackLevel.ORG, pack)));
+        FileSystemPackSources sources = new FileSystemPackSources(() -> List.of(new PackLocation("p", pack)));
         String before = sources.fingerprint();
 
         write(pack, "skills/a.skill.md", "after\n");
@@ -127,7 +126,7 @@ class CompanionDigestTest {
     @DisplayName(
             "binding skills adds nothing to the digest of a pack with no skill; each Markdown file sits where the rule puts it")
     void packsWithoutCompanionsAreUnchanged() throws IOException {
-        // The built-in example (ADR-0070) holds every kind and Markdown beside them; a copy without its one skill is a
+        // The baseline example (ADR-0070) holds every kind and Markdown beside them; a copy without its one skill is a
         // pack with many kinds and no skill. The assertions are about roles, not counts or positions: PackFileSet
         // digests the YAML inputs (each bound file followed by its companions), then the asset files, then the
         // templates, then the pack-level tail (presets, README.md, manifest, policy, facets).
@@ -174,7 +173,7 @@ class CompanionDigestTest {
         List<String> payloads = new ArrayList<>(assetFiles);
         payloads.addAll(PackFileSet.templates(builtIn));
         assertThat(payloads)
-                .as("the built-in example's asset files and templates, which the digest ends with")
+                .as("the baseline example's asset files and templates, which the digest ends with")
                 .isNotEmpty();
         assertThat(assetFiles).noneSatisfy(file -> assertThat(file).endsWith(".md"));
 
@@ -191,7 +190,7 @@ class CompanionDigestTest {
         List<String> presetsOnDisk = PackFiles.filesEndingWith(builtIn.resolve("presets"), ".yaml").stream()
                 .map(file -> "presets/" + file)
                 .toList();
-        assertThat(presetsOnDisk).as("presets in the built-in example").isNotEmpty();
+        assertThat(presetsOnDisk).as("presets in the baseline example").isNotEmpty();
         assertThat(tail).as("every preset on disk is in the tail").containsAll(presetsOnDisk);
         return payloadStart;
     }
@@ -201,7 +200,7 @@ class CompanionDigestTest {
                 .filter(file -> file.endsWith(".prompt-fragment.md"))
                 .toList();
         assertThat(fragments)
-                .as("prompt fragments in the built-in example")
+                .as("prompt fragments in the baseline example")
                 .isNotEmpty()
                 .allSatisfy(fragment -> {
                     String enhancement = fragment.substring(0, fragment.length() - ".prompt-fragment.md".length())
@@ -217,7 +216,7 @@ class CompanionDigestTest {
         List<String> guides =
                 markdown.stream().filter(file -> file.endsWith(".guide.md")).toList();
         assertThat(guides)
-                .as("toolguide guides in the built-in example")
+                .as("toolguide guides in the baseline example")
                 .isNotEmpty()
                 .allSatisfy(guide -> {
                     String toolguide = beforePayloads.get(beforePayloads.indexOf(guide) - 1);
@@ -241,7 +240,7 @@ class CompanionDigestTest {
         List<String> missionTypes = beforePayloads.stream()
                 .filter(file -> file.endsWith(".mission-type.yaml"))
                 .toList();
-        assertThat(missionTypes).as("mission types in the built-in example").isNotEmpty();
+        assertThat(missionTypes).as("mission types in the baseline example").isNotEmpty();
         List<String> declaredStepFiles = new ArrayList<>();
         for (String type : missionTypes) {
             // The step prompts and guidelines follow their mission-type file, in the order the file declares its steps.
@@ -256,7 +255,7 @@ class CompanionDigestTest {
         }
         assertThat(stepFiles)
                 .as(
-                        "mission step prompts and guidelines in the built-in example: exactly the declared ones, none stray")
+                        "mission step prompts and guidelines in the baseline example: exactly the declared ones, none stray")
                 .isNotEmpty()
                 .containsExactlyInAnyOrderElementsOf(declaredStepFiles);
     }
@@ -287,9 +286,9 @@ class CompanionDigestTest {
     }
 
     @Test
-    @DisplayName("failing control: with its skill, the built-in example digests more than without the skill kind")
+    @DisplayName("failing control: with its skill, the baseline example digests more than without the skill kind")
     void aPackWithASkillDigestsItsSkillAndBody() {
-        Path builtIn = ExamplePacks.pack(ExamplePacks.BUILT_IN);
+        Path builtIn = ExamplePacks.pack(ExamplePacks.BASELINE);
 
         List<String> digested = PackFileSet.digested(builtIn);
 
@@ -305,7 +304,7 @@ class CompanionDigestTest {
     }
 
     private Path builtInWithoutSkills() throws IOException {
-        Path copy = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host.resolve("copy"));
+        Path copy = ExamplePacks.copyOf(ExamplePacks.BASELINE, host.resolve("copy"));
         try (Stream<Path> walk = Files.walk(copy.resolve("skills"))) {
             for (Path path : walk.sorted(Comparator.reverseOrder()).toList()) {
                 Files.delete(path);

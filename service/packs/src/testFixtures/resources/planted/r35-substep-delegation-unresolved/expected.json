@@ -2,7 +2,6 @@
   "covers": [
     "FR-005"
   ],
-  "configuredLevel": "org",
   "findings": [
     {
       "code": "substep_delegation_unresolved",
@@ -20,7 +19,6 @@
     }
   ],
   "load": {
-    "level": "org",
     "loads": false
   }
 }

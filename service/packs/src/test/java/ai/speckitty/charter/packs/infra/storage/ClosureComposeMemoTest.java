@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.packs.application.ClosureQueries;
 import ai.speckitty.charter.packs.application.ClosureView;
 import ai.speckitty.charter.packs.application.ConsistentRead;
@@ -65,7 +64,7 @@ class ClosureComposeMemoTest {
                 }
             }
         }
-        locations.set(List.of(new PackLocation("pack-a", PackLevel.ORG, pack)));
+        locations.set(List.of(new PackLocation("pack-a", pack)));
         // The compose reads through a store whose locations count; the catalog and the digest read their own.
         DomainRepositoryService store = new DomainRepositoryService(
                 () -> {
@@ -194,8 +193,7 @@ class ClosureComposeMemoTest {
                 Files.readString(descriptor, StandardCharsets.UTF_8)
                         .replace("01M5DEH8R0VNDTR1PF1XTVRE0A", "01M5DEH8R0VNDTR1PF1XTVRE0B")
                         .replace("name: roundtrip-a", "name: roundtrip-b"));
-        locations.set(List.of(
-                new PackLocation("pack-a", PackLevel.ORG, pack), new PackLocation("pack-b", PackLevel.ORG, other)));
+        locations.set(List.of(new PackLocation("pack-a", pack), new PackLocation("pack-b", other)));
         List<PackIdentifier> rooted = List.of(new PackIdentifier("pack-b"));
         ClosureView fromA = snapshot();
         int composed = composeReads.get();

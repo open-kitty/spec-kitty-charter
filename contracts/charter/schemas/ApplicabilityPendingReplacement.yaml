@@ -2,7 +2,8 @@ title: ApplicabilityPendingReplacement
 description: >-
   The overrider that may replace an item in the environment of the read (L22): an artifact in force that writes
   conditions, overrides the item and is undetermined there, with its own open conditions, so an actor can state the
-  facts that decide it. The first such overrider, by the level of its winning pack and then by URN (#439).
+  facts that decide it. The first such overrider in the ruled order: an overrider whose winning pack another's builds
+  on comes first, then the URN (DC-14, amending #439).
 type: object
 additionalProperties: false
 required: [kind, artifactId, open]

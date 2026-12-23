@@ -2,7 +2,6 @@
   "covers": [
     "FR-006"
   ],
-  "configuredLevel": "org",
   "findings": [
     {
       "code": "drg_schema_error",
@@ -16,7 +15,6 @@
     }
   ],
   "load": {
-    "level": "org",
     "loads": false,
     "graphRefusal": "drg/fragment.yaml: 'relation' has an unsupported value 'refines'"
   }

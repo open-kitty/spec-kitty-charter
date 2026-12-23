@@ -7,7 +7,6 @@ import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.EndpointRule;
 import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.validation.Reason;
 import ai.speckitty.charter.kernel.validation.Severity;
 import ai.speckitty.charter.packs.domain.PackContents.FileRead;
@@ -238,7 +237,7 @@ class RelationshipEndpointRuleTest {
     /** The pack "main" at the org level with the given root shards and an empty fragment. */
     private static PackContents main(List<FileRead<RawGraph>> shards) {
         return new PackContents(
-                new PackRoot("main", Optional.of(PackLevel.ORG), "loc"),
+                new PackRoot("main", "loc"),
                 new FileRead.Read<>(
                         "pack.yaml",
                         new PackDescriptor(
@@ -246,7 +245,7 @@ class RelationshipEndpointRuleTest {
                                 "1.0.0",
                                 Optional.empty(),
                                 "main",
-                                Optional.of(PackLevel.ORG),
+                                Optional.of("org"),
                                 Optional.empty())),
                 shards,
                 new FileRead.Read<>(

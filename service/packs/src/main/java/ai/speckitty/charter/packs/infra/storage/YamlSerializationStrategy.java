@@ -149,10 +149,24 @@ public final class YamlSerializationStrategy implements SerializationStrategy {
         return entry;
     }
 
+    /** One override in its form's key order, the order of the schema's {@code oneOf} branch. */
     private static Map<String, Object> overrideEntry(PackOverride override) {
         Map<String, Object> entry = YamlDumpEmitter.mapping();
-        entry.put("artifact", override.artifact());
-        entry.put("member", override.member());
+        switch (override) {
+            case PackOverride.Replacement r -> {
+                entry.put("artifact", r.artifact());
+                entry.put("replaces", r.replaces());
+            }
+            case PackOverride.PresetReplacement p -> {
+                entry.put("preset", p.preset());
+                entry.put("replaces", p.replaces());
+            }
+            case PackOverride.Settlement s -> {
+                entry.put("artifact", s.artifact());
+                entry.put("member", s.member());
+            }
+        }
+        entry.put("version", override.version());
         return entry;
     }
 

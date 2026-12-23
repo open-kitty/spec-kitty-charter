@@ -26,7 +26,7 @@ import java.util.Set;
  * @param stored the stored activation
  * @param sourceFingerprint the source fingerprint of the read
  * @param governanceFingerprint the digest of the closure's own packs
- * @param winner the artifact as the effective list gives it: the pack and level that hold the version in force, its
+ * @param winner the artifact as the effective list gives it: the pack that holds the version in force, its
  *     state, reason, policy and, if it is one, its effective-set suggestion
  * @param artifact the winning entity, as the winner's pack stores it, a caller narrowing it to its kind; on the profiles
  *     slice's route, the effective profile instead ({@link ProfileResolution}: merged with its in-force enhancers and

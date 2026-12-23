@@ -6,8 +6,9 @@ Feature: Journey 05 — We Hate Snakes LLC removes the Python artifacts
   from the offering is not in the contract yet.
 
   Background:
-    Given the org pack "qa" with the file "pack.yaml":
+    Given the pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
       pack_version: 1.0.0
       parent_pack: null
@@ -39,7 +40,7 @@ Feature: Journey 05 — We Hate Snakes LLC removes the Python artifacts
   # Qualified 2026-12-12: (b) a removal entry has no shape: policy.yaml is closed and ADR-0030 decision 7 leaves it to a later record (docs/plans/engineering-notes/journey-qualification-2026-12-12.md).
   @WIP
   Scenario: Removing a locked Python artifact is refused
-    Given the org pack "qa" locks the styleguide "python-style"
+    Given the pack "qa" locks the styleguide "python-style"
     When the team's derived pack removes the styleguide "python-style" from the offering
     Then the request is refused naming the pack "qa"
     And the styleguide "python-style" stays in the offering

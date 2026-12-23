@@ -153,13 +153,14 @@ class PackRefusalMappingTest {
     @DisplayName("a passing verdict's warnings are the diagnostics, in order, by the token they spell")
     void aPassingVerdictsWarningsAreTheDiagnostics() {
         Rationale verdict = new Rationale(List.of(
-                failing(PackCodes.PROMPT_SLOT_NOT_EMPTY_WARNING, "p.prompt.md", "p.prompt.md: slot x holds text"),
+                failing(NOT_HELD, "zz.txt", "not held (no pack file kind models this file)"),
                 failing(NOT_HELD, "notes.txt", "not held (no pack file kind models this file)"),
                 Reason.passed("checked")));
 
         assertThat(PackRefusalMapping.diagnostics(verdict))
                 .containsExactly(
-                        new Diagnostic(Diagnostic.Code.PROMPT_SLOT_NOT_EMPTY, "p.prompt.md: slot x holds text"),
+                        new Diagnostic(
+                                Diagnostic.Code.FILE_NOT_HELD, "zz.txt: not held (no pack file kind models this file)"),
                         new Diagnostic(
                                 Diagnostic.Code.FILE_NOT_HELD,
                                 "notes.txt: not held (no pack file kind models this file)"));

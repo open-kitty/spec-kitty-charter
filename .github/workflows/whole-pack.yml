@@ -1,7 +1,7 @@
 name: whole-pack
 
 # The whole-pack round-trip gate (#187, epic #186): every file of every charter-owned example pack (ADR-0070, #547:
-# built-in, org-base and project, under service/packs/src/testFixtures) goes through the production flow (PackRoundTrip,
+# baseline, org-base and project, under service/packs/src/testFixtures) goes through the production flow (PackRoundTrip,
 # packs main): read into the domain, written back and read again. pack-validation's WholePackRoundTripRule compares it
 # with its source by meaning, against the checked-in expected-red baseline (service/packs/src/testFixtures/resources/
 # whole-pack; ADR-0075 decision 8, as amended 2026-11-15). It uploads one report per pack as `whole-pack-report`.

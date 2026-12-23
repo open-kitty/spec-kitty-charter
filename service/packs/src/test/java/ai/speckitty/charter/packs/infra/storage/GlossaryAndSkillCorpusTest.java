@@ -55,7 +55,7 @@ class GlossaryAndSkillCorpusTest {
 
         assertThat(problems).as("glossary contexts that do not round-trip").isEmpty();
         assertThat(files).as("glossary contexts in the example packs").isNotEmpty();
-        PackFiles.assertEachPackHolds("glossary context", files, ExamplePacks.BUILT_IN);
+        PackFiles.assertEachPackHolds("glossary context", files, ExamplePacks.BASELINE);
     }
 
     @Test
@@ -86,7 +86,7 @@ class GlossaryAndSkillCorpusTest {
 
         assertThat(problems).as("skills that do not round-trip").isEmpty();
         assertThat(files).as("skills in the example packs").isNotEmpty();
-        PackFiles.assertEachPackHolds("skill", files, ExamplePacks.BUILT_IN, ExamplePacks.ORG, ExamplePacks.PROJECT);
+        PackFiles.assertEachPackHolds("skill", files, ExamplePacks.BASELINE, ExamplePacks.ORG, ExamplePacks.PROJECT);
     }
 
     @Test

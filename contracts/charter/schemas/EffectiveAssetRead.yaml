@@ -1,7 +1,7 @@
 title: EffectiveAssetRead
 description: >-
   One asset under an activation (research R2, operator ruling DM-01M78S3RNPZ5ZFV5AR6H1X6HV1): the copy the layer merge
-  keeps across the levels of the activation's closure, with the pack and the level that hold it, its policy and, in
+  keeps across the activation's closure, with the pack that holds it, its policy and, in
   asset, its descriptor as that pack's sidecar declares it. An asset is in force when a pack of the closure holds it: it
   is never selected, denied or cascaded to, so it carries no state, reason, required, satisfiedBy or suggestion, which
   would be invented. The payload's bytes are not in it: _links.payload leads to them.
@@ -18,7 +18,6 @@ required:
 - kind
 - artifactId
 - packId
-- level
 - policy
 - asset
 - _links
@@ -45,11 +44,11 @@ properties:
     allOf:
     - $ref: Sha256Digest.yaml
     description: >-
-      The charter-closure/v1 digest of the packs of the activation's closure alone, taken in the same consistent read as
+      The charter-closure/v2 digest of the packs of the activation's closure alone, taken in the same consistent read as
       the answer. It is not ServiceInfo.sourceFingerprint and not the Charter-Source-Fingerprint header, which digest the
       whole source; a change to a pack outside the closure leaves it unchanged.
     x-derived:
-      rule: sha256 of "charter-closure/v1", the configured id and level of each pack of the activation's closure, and
+      rule: sha256 of "charter-closure/v2", the configured id of each pack of the activation's closure, and
         those packs' files; the packs outside the closure are not read into it.
       inputs:
       - schemas/ActivationConfig.yaml
@@ -80,14 +79,6 @@ properties:
       provenance of the descriptor and of the payload's bytes.
     x-derived:
       rule: The pack of the winning version of the asset after the layer merge (ADR-0059 D3).
-      inputs:
-      - schemas/ActivationConfig.yaml
-  level:
-    allOf:
-    - $ref: PackLevel.yaml
-    description: The level of the pack that holds the version in force (built-in, org or project).
-    x-derived:
-      rule: The level of the winning pack after the layer merge.
       inputs:
       - schemas/ActivationConfig.yaml
   policy:

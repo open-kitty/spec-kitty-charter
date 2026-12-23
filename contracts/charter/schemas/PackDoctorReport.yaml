@@ -125,21 +125,19 @@ properties:
           description: >-
             The pack's id, the name it is checked and registered under: the =<id> of its --pack value when given, else
             its directory's name. Every problem and skipped reason names the pack by it.
-        level:
-          $ref: PackLevel.yaml
         path:
           type: string
           minLength: 1
           description: The pack's directory as given on the command line.
     x-derived:
-      rule: The packs of --pack or of the config root's packs directory, each at its configured or declared level.
+      rule: The packs of --pack or of the config root's packs directory, each under its configured name.
       inputs:
         - the command line
   skipped:
     type: array
     description: >-
       Only when a check did not run although asked: CLOSURE, when a pack has no composition facts (it cannot be read,
-      or its pack.yaml is malformed) or no level, and with it REFERENCES and RELATIONS when --full asked for them.
+      or its pack.yaml is malformed), and with it REFERENCES and RELATIONS when --full asked for them.
     items:
       type: object
       additionalProperties: false
@@ -152,7 +150,7 @@ properties:
           type: string
           minLength: 1
     x-derived:
-      rule: The packs whose composition facts could not be read, a malformed pack.yaml among them, or whose level is unknown.
+      rule: The packs whose composition facts could not be read, a malformed pack.yaml among them.
       inputs:
         - the packs checked
   problems:

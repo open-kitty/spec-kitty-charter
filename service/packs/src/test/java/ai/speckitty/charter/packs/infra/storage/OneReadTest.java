@@ -11,7 +11,6 @@ import ai.speckitty.charter.packs.domain.PackCompositionFacts;
 import ai.speckitty.charter.packs.domain.facets.FacetsDocument;
 import ai.speckitty.charter.packs.examples.ExamplePacks;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -67,9 +66,9 @@ class OneReadTest {
     @Test
     @DisplayName("a stored pack's load walks and reads it once, its composition facts included")
     void theStoredLoadReadsOnce(@TempDir Path host) {
-        Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
+        Path pack = ExamplePacks.copyOf(ExamplePacks.BASELINE, host);
         ReadCounters load = ReadCounters.during(
-                () -> new WholePackStore(STRATEGY).loadStored(new PackIdentifier(ExamplePacks.BUILT_IN), pack));
+                () -> new WholePackStore(STRATEGY).loadStored(new PackIdentifier(ExamplePacks.BASELINE), pack));
 
         assertThat(load.walks()).isOne();
         assertThat(load.reads()).isOne();
@@ -78,12 +77,11 @@ class OneReadTest {
     @Test
     @DisplayName("the composing read walks and reads the pack once, through the one reader's StoreRead half")
     void theComposingReadReadsOnce(@TempDir Path host) {
-        Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
-        DomainRepositoryService service = new DomainRepositoryService(
-                () -> List.of(new PackLocation(ExamplePacks.BUILT_IN, ExamplePacks.level(ExamplePacks.BUILT_IN), pack)),
-                STRATEGY);
+        Path pack = ExamplePacks.copyOf(ExamplePacks.BASELINE, host);
+        DomainRepositoryService service =
+                new DomainRepositoryService(() -> List.of(new PackLocation(ExamplePacks.BASELINE, pack)), STRATEGY);
         ReadCounters.Measured<PackCompositionFacts> facts =
-                ReadCounters.measured(() -> service.compositionFacts(new PackIdentifier(ExamplePacks.BUILT_IN)));
+                ReadCounters.measured(() -> service.compositionFacts(new PackIdentifier(ExamplePacks.BASELINE)));
 
         assertThat(facts.read().walks()).isOne();
         assertThat(facts.read().reads()).isOne();
@@ -96,9 +94,8 @@ class OneReadTest {
     @Test
     @DisplayName("the pack under resolution walks and reads the pack once, through the one reader's StoreRead half")
     void thePackUnderResolutionReadsOnce(@TempDir Path host) {
-        Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
-        ConfiguredPack configured = new ConfiguredPack(
-                new PackIdentifier(ExamplePacks.BUILT_IN), ExamplePacks.level(ExamplePacks.BUILT_IN));
+        Path pack = ExamplePacks.copyOf(ExamplePacks.BASELINE, host);
+        ConfiguredPack configured = new ConfiguredPack(new PackIdentifier(ExamplePacks.BASELINE));
         ReadCounters read =
                 ReadCounters.during(() -> CompositionFactsBuilder.underResolution(configured, pack, STRATEGY));
 
@@ -108,10 +105,9 @@ class OneReadTest {
     @Test
     @DisplayName("the one reader walks the tree once: the validate facts, the census and the assembly input share it")
     void theOneReaderWalksOnce(@TempDir Path host) {
-        Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
+        Path pack = ExamplePacks.copyOf(ExamplePacks.BASELINE, host);
         ReadCounters read = ReadCounters.during(() -> new FileSystemPackInspector()
-                .readTree(new ai.speckitty.charter.packs.domain.PackRoot(
-                        "built-in", java.util.Optional.empty(), pack.toString())));
+                .readTree(new ai.speckitty.charter.packs.domain.PackRoot("built-in", pack.toString())));
 
         assertThat(read.walks()).isOne();
         assertThat(read.reads()).isOne();
@@ -120,13 +116,12 @@ class OneReadTest {
     @Test
     @DisplayName("the composition facts are built from a read already made, and read nothing")
     void theFactsBuilderReadsNothing(@TempDir Path host) {
-        Path pack = ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
+        Path pack = ExamplePacks.copyOf(ExamplePacks.BASELINE, host);
         FilesystemPackStore store = new FilesystemPackStore(pack.getParent(), STRATEGY);
-        PackIdentifier key = new PackIdentifier(ExamplePacks.BUILT_IN);
+        PackIdentifier key = new PackIdentifier(ExamplePacks.BASELINE);
         FilesystemPackStore.GraphRead graphs = store.readGraphs(PackDirectory.of(pack));
         FilesystemPackStore.PackRead read = store.read(PackDirectory.of(pack), graphs);
-        Pack assembled = StoreRead.assembly(key, read, new HashMap<>(), graphs, new ArrayList<>())
-                .build();
+        Pack assembled = StoreRead.assembly(key, read, new HashMap<>(), graphs).build();
         ReadCounters built = ReadCounters.during(() -> CompositionFactsBuilder.build(
                 assembled, read, graphs.documents(), MutabilityPolicySource.empty(), FacetsDocument.EMPTY));
 

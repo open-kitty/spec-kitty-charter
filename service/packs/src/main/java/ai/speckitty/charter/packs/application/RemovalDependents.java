@@ -27,7 +27,8 @@ import org.jspecify.annotations.Nullable;
  * when its own {@code pack.yaml} cannot be read), an activation depends on it when its {@code packs} list names its
  * configured name ({@link ActivationImpact.ActivationRoots#names}), and an artifact depends on it when
  * {@link InboundReferences} finds that it refers to one of the removed pack's artifacts. Only direct dependents are
- * named: a pack that builds on a dependent is that dependent's concern.
+ * named: a pack that builds on a dependent is that dependent's concern. A pack whose descriptor predates 2.0 names no
+ * dependency (design §14.4): nothing of its old shape is read, and its 2.0 release is judged when it is registered.
  */
 final class RemovalDependents {
 
@@ -98,7 +99,8 @@ final class RemovalDependents {
     /**
      * Every direct dependent of the pack, in a stable order: the packs ({@code depends_on}, then {@code parent_pack},
      * each by configured name), then the activations (by id), then the artifacts of other packs that refer to its
-     * artifacts. It fails closed: a configured pack it cannot read cannot be judged.
+     * artifacts. It fails closed: a configured pack it cannot read cannot be judged, but one whose descriptor predates
+     * 2.0, which names no dependency.
      *
      * @param stored the stored packs, read through the removal's session
      * @param removed the pack the removal would remove
@@ -131,14 +133,16 @@ final class RemovalDependents {
      */
     private static List<Dependent> packsBuildingOn(StagedPackViews.View stored, ImpactCheck.Removal removed) {
         // A pack whose pack.yaml cannot be read declares no pack_id an edge could name; every other pack is still read,
-        // so one that cannot be judged fails the removal closed. The order of the reads and checks is the one the
+        // so one that cannot be judged fails the removal closed, but a pre-2.0 one, which contributes none. The order
+        // of the reads and checks is the one the
         // hand-written scan had: the removed pack's id first, then each other pack, read and named in turn.
         Optional<String> target = packIdOf(removed).map(PackUlid::value);
         List<Other> others = stored.catalog().configured().stream()
                 .filter(configured ->
                         !configured.id().equals(removed.configured().id()))
                 .sorted(Comparator.comparing(configured -> configured.id().value()))
-                .map(configured -> new Other(configured, descriptorOf(stored, configured)))
+                .flatMap(configured ->
+                        descriptorOf(stored, configured).map(descriptor -> new Other(configured, descriptor)).stream())
                 .toList();
         if (target.isEmpty()) {
             return List.of();
@@ -159,11 +163,21 @@ final class RemovalDependents {
         return packs;
     }
 
-    /** A configured pack that cannot be judged fails the removal closed: it might depend on the removed pack. */
-    private static PackDescriptor descriptorOf(StagedPackViews.View stored, ConfiguredPack other) {
+    /**
+     * The descriptor of another configured pack, or none for a pack whose descriptor predates 2.0
+     * ({@link SchemaTwoUpgrade#isPreSchemaTwo}): such a pack contributes no dependents (design §14.4, review C2). Its
+     * own closure is refused on every read until its 2.0 release is registered, and that registration judges its
+     * {@code depends_on} again, so nothing of its old shape is read. Without this, two pre-2.0 packs would block each
+     * other's removal, the remedy their refusal names. Any other pack that cannot be judged fails the removal closed:
+     * it might depend on the removed pack.
+     */
+    private static Optional<PackDescriptor> descriptorOf(StagedPackViews.View stored, ConfiguredPack other) {
         try {
-            return stored.descriptors().find(other.id()).orElseThrow(() -> unjudgeable(other, null));
+            return Optional.of(stored.descriptors().find(other.id()).orElseThrow(() -> unjudgeable(other, null)));
         } catch (CharterRefusal unreadable) {
+            if (SchemaTwoUpgrade.isPreSchemaTwo(unreadable)) {
+                return Optional.empty();
+            }
             if (unreadable.code() == RefusalCode.PACK_UNREADABLE) {
                 throw unjudgeable(other, unreadable);
             }

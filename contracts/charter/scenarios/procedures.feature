@@ -7,15 +7,16 @@ Feature: Procedures are read by pack and under an activation (#484)
   other served kinds, with its own ETag and the fingerprint.
 
   Background:
-    Given the built-in pack "core" with the file "pack.yaml":
+    Given the pack "core" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
       name: core
       pack_level: built-in
       """
-    And the built-in pack "core" with the file "procedures/refactoring.procedure.yaml":
+    And the pack "core" with the file "procedures/refactoring.procedure.yaml":
       """
       schema_version: '1.0'
       id: refactoring
@@ -26,15 +27,16 @@ Feature: Procedures are read by pack and under an activation (#484)
       steps:
         - title: Take one small step
       """
-    And the org pack "qa" with the file "pack.yaml":
+    And the pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
       pack_version: 1.0.0
       parent_pack: null
       name: qa
       pack_level: org
       """
-    And the org pack "qa" with the file "facets.yaml":
+    And the pack "qa" with the file "facets.yaml":
       """
       schema_version: "1.0"
       facets:
@@ -47,7 +49,7 @@ Feature: Procedures are read by pack and under an activation (#484)
             - id: java
               title: Java
       """
-    And the org pack "qa" with the file "directives/guard.directive.yaml":
+    And the pack "qa" with the file "directives/guard.directive.yaml":
       """
       schema_version: '1.0'
       id: GUARD
@@ -55,7 +57,7 @@ Feature: Procedures are read by pack and under an activation (#484)
       intent: Guard it.
       enforcement: required
       """
-    And the org pack "qa" with the file "procedures/test-first-bug-fixing.procedure.yaml":
+    And the pack "qa" with the file "procedures/test-first-bug-fixing.procedure.yaml":
       """
       schema_version: '1.0'
       id: test-first-bug-fixing
@@ -76,7 +78,7 @@ Feature: Procedures are read by pack and under an activation (#484)
         - facet: language
           any_of: [java]
       """
-    And the org pack "qa" with the file "procedures.graph.yaml":
+    And the pack "qa" with the file "procedures.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -120,7 +122,7 @@ Feature: Procedures are read by pack and under an activation (#484)
       }
       """
 
-  Scenario: A built-in procedure is read with an ETag and the fingerprint, and listed under its kind
+  Scenario: A procedure of the pack core is read with an ETag and the fingerprint, and listed under its kind
     When I GET "/packs/core/artifacts/procedure/refactoring"
     Then the response status is 200
     And the response header "Charter-Source-Fingerprint" appears once
@@ -154,8 +156,8 @@ Feature: Procedures are read by pack and under an activation (#484)
       """
     And the response has no "Charter-Source-Fingerprint" header
 
-  Scenario: Under an activation a built-in and an org procedure are read and listed, with an ETag and the fingerprint
-    The activation selects both procedures; refactoring is held by the built-in pack, test-first-bug-fixing by the org
+  Scenario: Under an activation the procedures of two packs are read and listed, with an ETag and the fingerprint
+    The activation selects both procedures; refactoring is held by one pack, test-first-bug-fixing by the other
     pack. Each answers 200 with its own ETag, and its artifact link reads the version in force.
     Given the activation "a-1" holds:
       """

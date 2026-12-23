@@ -1,14 +1,8 @@
 {
   "pack": {
-    "name": "qa",
-    "level": "org"
+    "name": "qa"
   },
-  "diagnostics": [
-    {
-      "code": "pack_level_missing",
-      "detail": "org pack qa has no pack.yaml; the configured level org is used"
-    }
-  ],
+  "diagnostics": [],
   "nodeCount": 0,
   "edgeCount": 1,
   "edges": [

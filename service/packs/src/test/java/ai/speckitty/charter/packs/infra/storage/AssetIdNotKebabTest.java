@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.validation.Reason;
 import ai.speckitty.charter.packs.domain.PackCodes;
@@ -16,7 +15,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -39,7 +37,7 @@ class AssetIdNotKebabTest {
         Path pack = planted(host);
 
         List<Reason> findings = new PackCheck(new FileSystemPackInspector())
-                .validate(new PackRoot("qa", Optional.of(PackLevel.ORG), pack.toString()))
+                .validate(new PackRoot("qa", pack.toString()))
                 .findings();
 
         assertThat(findings).singleElement().satisfies(finding -> {
@@ -90,7 +88,7 @@ class AssetIdNotKebabTest {
         WholePackStore store = new WholePackStore(new YamlSerializationStrategy());
 
         assertThat(new PackCheck(new FileSystemPackInspector())
-                        .validate(new PackRoot("qa", Optional.of(PackLevel.ORG), pack.toString()))
+                        .validate(new PackRoot("qa", pack.toString()))
                         .findings())
                 .isEmpty();
         assertThat(store.load(pack).pack().violations()).isEmpty();

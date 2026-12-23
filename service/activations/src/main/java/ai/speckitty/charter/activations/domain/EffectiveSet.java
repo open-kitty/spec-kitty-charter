@@ -9,7 +9,6 @@ import ai.speckitty.charter.activations.domain.MergedSnapshot.InForceAnswer;
 import ai.speckitty.charter.activations.domain.MergedSnapshot.InForceQuery;
 import ai.speckitty.charter.activations.domain.SkippedReport.SkippedDeactivated;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import java.util.Collection;
 import java.util.Comparator;
@@ -151,15 +150,13 @@ public record EffectiveSet(List<EffectiveArtifact> artifacts, EffectiveSkippedRe
      *
      * @param ref the artifact
      * @param packId the configured id of the pack that holds the version in force
-     * @param level the level of that pack
      * @param state in force, out of force, or denied
      * @param required whether a governing preset requires it or a pack locks it; it does not imply {@code active}
-     * @param satisfiedBy every artifact in force that overrides a required artifact that is out of force, by the level of
-     *     its winning pack and then by URN (operator ruling of 2026-11-12 on #439); empty otherwise, and never an
-     *     enhancer
-     * @param conditionallyOverriddenBy every overrider in force that writes conditions and names it, in the order the
-     *     resolution gives (the level of its winning pack, then its URN); non-empty exactly for the reason
-     *     {@link Reason#CONDITIONALLY_OVERRIDDEN} (L22)
+     * @param satisfiedBy every artifact in force that overrides a required artifact that is out of force, by URN (a
+     *     listing, DC-11); empty otherwise, and never an enhancer
+     * @param conditionallyOverriddenBy every overrider in force that writes conditions and names it, in the ruled order
+     *     the resolution gives (the dependency order of the winning packs, then the URN; DC-14, amending the operator
+     *     ruling of 2026-11-12 on #439); non-empty exactly for the reason {@link Reason#CONDITIONALLY_OVERRIDDEN} (L22)
      * @param policy the mutability level of the version in force
      * @param reason the rule that decided the state
      * @param suggestion present only for an artifact reached only through a {@code suggests} edge of an artifact in
@@ -170,7 +167,6 @@ public record EffectiveSet(List<EffectiveArtifact> artifacts, EffectiveSkippedRe
     public record EffectiveArtifact(
             ArtifactRef ref,
             String packId,
-            PackLevel level,
             State state,
             boolean required,
             List<ArtifactRef> satisfiedBy,
@@ -185,7 +181,6 @@ public record EffectiveSet(List<EffectiveArtifact> artifacts, EffectiveSkippedRe
          *
          * @param ref the artifact
          * @param packId the holding pack
-         * @param level its level
          * @param state the state
          * @param required whether it is required or locked
          * @param satisfiedBy what satisfies its requirement
@@ -198,7 +193,6 @@ public record EffectiveSet(List<EffectiveArtifact> artifacts, EffectiveSkippedRe
         public EffectiveArtifact {
             Objects.requireNonNull(ref, "ref");
             Objects.requireNonNull(packId, "packId");
-            Objects.requireNonNull(level, "level");
             Objects.requireNonNull(state, "state");
             satisfiedBy = List.copyOf(Objects.requireNonNull(satisfiedBy, "satisfiedBy"));
             conditionallyOverriddenBy =
@@ -297,7 +291,6 @@ public record EffectiveSet(List<EffectiveArtifact> artifacts, EffectiveSkippedRe
                 .map(artifact -> new EffectiveArtifact(
                         artifact.ref(),
                         artifact.packId(),
-                        artifact.level(),
                         artifact.state(),
                         artifact.required(),
                         artifact.satisfiedBy(),
@@ -363,7 +356,6 @@ public record EffectiveSet(List<EffectiveArtifact> artifacts, EffectiveSkippedRe
                 .map(winner -> new EffectiveArtifact(
                         state.ref(),
                         winner.packId(),
-                        winner.level(),
                         state.state(),
                         state.required(),
                         state.satisfiedBy(),

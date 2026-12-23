@@ -21,8 +21,8 @@ import org.springframework.stereotype.Service;
  * winning copies, each winning pack once, against that fingerprint ({@link WinningContexts}). That bounds each read to
  * one session and one read per winning pack (NFR-005).
  *
- * <p>A term is in force exactly when the winning copy of its context is in force and holds it: a context overrides
- * across levels whole, so a term only a replaced copy holds is not listed, and nothing is merged per term. Every term
+ * <p>A term is in force exactly when the winning copy of its context is in force and holds it: a context is replaced
+ * whole, so a term only a replaced copy holds is not listed, and nothing is merged per term. Every term
  * of a context in force is listed whatever its status. The projections are pure functions of the terms
  * ({@link ContextiveProjection}, {@link TabooProjection}).
  *

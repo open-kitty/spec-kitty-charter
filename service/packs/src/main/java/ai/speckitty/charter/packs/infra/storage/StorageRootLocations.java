@@ -2,9 +2,6 @@ package ai.speckitty.charter.packs.infra.storage;
 
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
-import ai.speckitty.charter.kernel.domain.RefusalCode;
-import ai.speckitty.charter.packs.application.PackWriteGeneration;
 import ai.speckitty.charter.packs.domain.PackEntryNames;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -23,8 +20,8 @@ import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.ReentrantLock;
-import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -32,9 +29,12 @@ import org.slf4j.LoggerFactory;
 
 /**
  * The packs of the pack domain, {@code <config-root>/packs}: every directory directly under it is a pack, read and
- * written in place and named after its directory. Its level is the one its own {@code pack.yaml} declares
- * ({@code pack_level}), so built-in, org and project packs live side by side; a pack without a readable declaration is
- * an org pack, and the pack policy reports what is wrong with it.
+ * written in place and served by its directory, under the directory's name. Nothing of its {@code pack.yaml} places
+ * it: a {@code pack_level} it writes is a display label that decides nothing (ADR-0095, DC-20). The listing is ordered
+ * by configured name alone, as {@link String#compareTo} orders it, whatever order the file system lists the entries in,
+ * so the fingerprint folded over it and every first match over it are deterministic. A configured name is a pack id, a
+ * kebab slug of ASCII letters, digits and hyphens ({@link ai.speckitty.charter.kernel.domain.PackIdentifier}), so that
+ * order is also its code-point order.
  *
  * <p>The directory is listed on every call, so a pack copied in or removed while the service runs is seen on the next
  * read; a domain directory that does not exist yet holds no packs. A domain that is itself a symbolic link is followed
@@ -80,9 +80,7 @@ public final class StorageRootLocations implements Locations {
 
     private final Path packs;
 
-    private final PackWriteGeneration generation;
-
-    private final Function<Path, PackLevel> levelReader;
+    private final UnaryOperator<List<Path>> entryOrder;
 
     /** Each refused entry's reason, as last warned, so a listing on every read warns once per entry and reason. */
     private final Map<String, String> reported = new ConcurrentHashMap<>();
@@ -96,20 +94,18 @@ public final class StorageRootLocations implements Locations {
      * @param packs the pack domain's directory; it need not exist yet
      */
     public StorageRootLocations(Path packs) {
-        this(packs, PackWriteGeneration.shared(), StorageRootLocations::levelIn);
+        this(packs, UnaryOperator.identity());
     }
 
     /**
-     * A test passes its own write generation and level read, to drive a read a swap keeps moving.
+     * A test passes the order the file system lists the domain's entries in, to show the listing does not depend on it.
      *
      * @param packs the pack domain's directory; it need not exist yet
-     * @param generation the write generation the pack reads check their directory against
-     * @param levelReader reads a pack's level from the directory a reader reads
+     * @param entryOrder reorders the entries as the file system listed them
      */
-    StorageRootLocations(Path packs, PackWriteGeneration generation, Function<Path, PackLevel> levelReader) {
+    StorageRootLocations(Path packs, UnaryOperator<List<Path>> entryOrder) {
         this.packs = packs.toAbsolutePath().normalize();
-        this.generation = generation;
-        this.levelReader = levelReader;
+        this.entryOrder = entryOrder;
     }
 
     /**
@@ -160,19 +156,18 @@ public final class StorageRootLocations implements Locations {
                     .toList();
             if (overlapping.isEmpty()) {
                 reported.remove(nameOf(candidate.entry()));
-                location(candidate.entry()).ifPresent(out::add);
+                out.add(new PackLocation(nameOf(candidate.entry()), candidate.entry()));
             } else {
                 refuse(candidate.entry(), "overlaps " + overlapping + " (the same or a nested directory)");
             }
         }
-        out.sort(Comparator.comparing((PackLocation location) -> location.level() != PackLevel.BUILT_IN)
-                .thenComparing(PackLocation::name));
+        out.sort(Comparator.comparing(PackLocation::name));
         return List.copyOf(out);
     }
 
     private List<Path> entries() throws IOException {
         try (Stream<Path> children = Files.list(packs)) {
-            return children.toList();
+            return List.copyOf(entryOrder.apply(children.toList()));
         }
     }
 
@@ -481,46 +476,5 @@ public final class StorageRootLocations implements Locations {
 
     private static boolean isPack(Path directory) {
         return PackEntryNames.canBeAPack(String.valueOf(directory.getFileName()));
-    }
-
-    /** The pack's location; empty when the entry turned out to be a create's reservation as it was read. */
-    private Optional<PackLocation> location(Path entry) {
-        String name = String.valueOf(entry.getFileName());
-        return declaredLevel(entry, name).map(level -> new PackLocation(name, level, entry));
-    }
-
-    /**
-     * The {@code pack_level} the pack's {@code pack.yaml} declares, read from the directory a reader reads (the aside
-     * copy while a commit is between its renames); org when there is no readable declaration; empty when the entry is a
-     * create's reservation, as {@link #directoryOf} treats it. A read that kept meeting a swap ({@code STALE_INPUT}) is
-     * not an absent declaration: it propagates, so the pack is never listed at a level it was not read at.
-     */
-    private Optional<PackLevel> declaredLevel(Path entry, String name) {
-        try {
-            return Optional.of(PackDirectories.read(entry, name, this, generation, levelReader));
-        } catch (CharterRefusal refusal) {
-            if (refusal.code() == RefusalCode.PACK_NOT_FOUND) {
-                return Optional.empty();
-            }
-            throw refusal;
-        }
-    }
-
-    private static PackLevel levelIn(Path directory) {
-        Path packYaml = directory.resolve(PackFileSet.PACK_YAML);
-        if (!Files.isRegularFile(packYaml, LinkOption.NOFOLLOW_LINKS)) {
-            return PackLevel.ORG;
-        }
-        try {
-            // Never through a link (D6): a pack.yaml that became one after the check is no level. Through the readers'
-            // guards (ParsedYaml), so a declaration no reader can walk is no level, never a crash of the listing.
-            Object document = ParsedYaml.documentOrNull(PackFileSet.noFollowText(packYaml));
-            if (document instanceof Map<?, ?> map && map.get("pack_level") instanceof String token) {
-                return PackLevel.fromToken(token).orElse(PackLevel.ORG);
-            }
-            return PackLevel.ORG;
-        } catch (IOException | RuntimeException unreadable) {
-            return PackLevel.ORG;
-        }
     }
 }

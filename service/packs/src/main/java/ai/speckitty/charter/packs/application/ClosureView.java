@@ -6,7 +6,6 @@ import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.CostTier;
 import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackUlid;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RefusalPack;
@@ -29,7 +28,9 @@ import ai.speckitty.charter.packs.domain.MutabilityLevel;
 import ai.speckitty.charter.packs.domain.NodeAttribution;
 import ai.speckitty.charter.packs.domain.PackCompanionFiles;
 import ai.speckitty.charter.packs.domain.PackCompositionFacts;
+import ai.speckitty.charter.packs.domain.PackCompositionResolver;
 import ai.speckitty.charter.packs.domain.PackCompositionResolver.PackUnderResolution;
+import ai.speckitty.charter.packs.domain.PackGraph;
 import ai.speckitty.charter.packs.domain.Payload;
 import ai.speckitty.charter.packs.domain.PerPackPolicy;
 import ai.speckitty.charter.packs.domain.Preset;
@@ -67,16 +68,16 @@ import org.jspecify.annotations.Nullable;
  *     IC-20)
  * @param holderOf each held URN with the descriptor {@code pack_id} of the first pack, in the closure's order, that holds
  *     it: the pack a bare reference from outside the holders resolves to
- * @param floor the must-have items of the closure's governing presets, with the requiring packs. It is built from
- *     {@link #heldPresets()}, so it follows the copy of a preset that wins (ADR-0053 d6): the must-have items of a
- *     copy that loses require nothing. It holds held ids only: a must-have item no pack of the closure holds is in
- *     its {@link RequiredFloor#unheld()} report instead (A10)
+ * @param floor the must-have items of every governing preset copy the closure holds, with the requiring packs (ruling
+ *     B, DC-2): a copy whose selection another replaces keeps its must-have items, so the floor does not follow the
+ *     copy that applies. It holds held ids only: a must-have item no pack of the closure holds is in its
+ *     {@link RequiredFloor#unheld()} report instead (A10)
  * @param policy the mutability policies of the closure's packs, by descriptor {@code pack_id}, each scoped to what
  *     the pack and the packs it builds on hold (A15), so a lock never reaches an unrelated pack's artifact
  * @param closurePackIds the closure's descriptor {@code pack_id}s, in closure order
- * @param heldPresets the closure's presets, each id once with its holding pack. When two packs of the closure hold one
- *     preset id, the last in merge order wins, the rule ADR-0053 d6 applies to layer overrides; {@link #presets()} is
- *     a view by id over this list
+ * @param heldPresets the closure's presets, each id once with the copy whose selection applies and its holding pack:
+ *     when several packs of the closure hold one preset id, the copy of the holder that builds on every other holder
+ *     (DC-7); {@link #presets()} is a view by id over this list
  * @param parents each closure pack's {@code parent_pack}, by descriptor {@code pack_id}; a pack without one is absent
  * @param fingerprint the verified digest of the inputs every field was read from
  * @param edges the typed edges of the closure's packs, indexed from the facts the same read holds; the reach answers
@@ -84,9 +85,9 @@ import org.jspecify.annotations.Nullable;
  * @param mergeInputs what {@link #merged()} builds the layer merge from: the composed packs and the facts the same read
  *     holds
  * @param closureFingerprint the verified digest of the packs IN the closure alone, from the same read: the closure's
- *     packs, their configured ids and levels in closure order, and the files of those packs. A change to a configured
- *     pack outside the closure leaves it as it is, where {@link #fingerprint()} (the digest of every configured pack)
- *     changes. It is what the effective reads' entity tags cover
+ *     packs, their configured ids in closure order, and the files of those packs ({@code charter-closure/v2}). A
+ *     change to a configured pack outside the closure leaves it as it is, where {@link #fingerprint()} (the digest of
+ *     every configured pack) changes. It is what the effective reads' entity tags cover
  */
 public record ClosureView(
         List<OfferingReadService.OfferingEntry> packs,
@@ -246,7 +247,7 @@ public record ClosureView(
 
         /**
          * The merged closure as the edge-index rules judge it, never refused: built with the merge, or, for a merge
-         * that refused, the layer overrides it placed first ({@link MergedRelations#stopped}).
+         * that refused, the displacements it placed first ({@link MergedRelations#stopped}).
          */
         synchronized MergedRelations relations(PerPackPolicy policy, EdgeIndex edges) {
             return judged(policy, edges).relations();
@@ -277,7 +278,7 @@ public record ClosureView(
             }
             return switch (LayerMerge.attempt(packs, facts, policy)) {
                 case LayerMerge.Refused refused -> {
-                    MergedRelations stopped = MergedRelations.stopped(packs, policy, refused.overrides());
+                    MergedRelations stopped = MergedRelations.stopped(packs, policy, refused.displacements());
                     yield new Judged(
                             Optional.empty(),
                             stopped,
@@ -434,19 +435,16 @@ public record ClosureView(
      * The pack that holds an artifact, as the reads name it.
      *
      * @param packId the configured identifier of the pack
-     * @param level the level the pack is configured at
      */
-    public record Holder(PackIdentifier packId, PackLevel level) {
+    public record Holder(PackIdentifier packId) {
 
         /**
          * Checks the fields.
          *
          * @param packId the holding pack's configured identifier
-         * @param level the holding pack's level
          */
         public Holder {
             Objects.requireNonNull(packId, "packId");
-            Objects.requireNonNull(level, "level");
         }
     }
 
@@ -456,7 +454,7 @@ public record ClosureView(
      *
      * @param artifact the winning entity, as the winner's pack stores it (a kernel {@link CharterArtifact}: a caller
      *     narrows it to its kind)
-     * @param holder the pack that holds the version in force: its configured identifier and level
+     * @param holder the pack that holds the version in force: its configured identifier
      * @param governance the profile's governance under the activation; empty for every kind but {@code agent_profile}
      * @param node the provenance and tags the holding pack's graph documents declare for the winner's node
      */
@@ -645,7 +643,7 @@ public record ClosureView(
 
     /**
      * The forward reach over the merged edges ({@link MergedView#reach}), so the write cascade never follows an edge of
-     * an artifact a later level replaced (FR-038, rule E20). Where no layer override exists the merged and the unmerged
+     * an artifact another copy replaced (FR-038, rule E20). Where no layer override exists the merged and the unmerged
      * walks agree. It builds the layer merge on its first call, from the read this view holds.
      *
      * @param request what to walk
@@ -657,10 +655,10 @@ public record ClosureView(
     }
 
     /**
-     * The must-have items of the copy of every governing preset in force at each level the closure holds, with the requiring packs (A1, rule
-     * C31): the floor the effective reads answer. Unlike {@link #floor()}, which follows the copy of a preset that wins,
-     * it is the union across levels. It judges no layer override, so it is answered for a closure whose {@link #merged()}
-     * refuses.
+     * The must-have items of every governing preset copy the closure holds, with the requiring packs (A1, rule C31,
+     * ruling B, DC-2): the floor the effective reads answer, by the one rule {@link #floor()} is built by
+     * ({@link LayerMerge#floorOf}). It judges no layer override, so it is answered for a closure whose
+     * {@link #merged()} refuses.
      *
      * @return the union floor
      */
@@ -669,8 +667,8 @@ public record ClosureView(
     }
 
     /**
-     * The closure under the layer merge (FR-009 to FR-012): the version of each artifact in force across levels, every
-     * version a later level replaced, and the typed edges re-homed through the winners. It is built from the composed
+     * The closure under the layer merge (FR-009 to FR-012): the version of each artifact in force across the closure, every
+     * version another copy replaced, and the typed edges re-homed through the winners. It is built from the composed
      * packs and the facts this verified read holds, on the first call, and kept: nothing is read again (NFR-007).
      * {@link #holderOf()} stays the first holder in closure order, which the compose's reference checks use; the merged
      * view answers the winner.
@@ -971,11 +969,11 @@ public record ClosureView(
     }
 
     private static Optional<Holder> winnerOf(MergedView view, Urn urn) {
-        return view.closure().winnerOf(urn).map(winner -> new Holder(winner.packId(), winner.level()));
+        return view.closure().winnerOf(urn).map(winner -> new Holder(winner.packId()));
     }
 
     /**
-     * The winning copy of an artifact under an activation: the entity of the version in force across levels, the pack
+     * The winning copy of an artifact under an activation: the entity of the version in force across the closure, the pack
      * that holds it and, for an agent profile, its governance ({@link #governance}). The entity is read from the
      * winner's pack, against the closure digest this view was verified at; the merge, the holder and the governance read
      * nothing.
@@ -1010,8 +1008,8 @@ public record ClosureView(
         Optional<ProfileGovernance.Governance> governance = kind == ArtifactKind.AGENT_PROFILE
                 ? Optional.of(governance(won.urn(), depth, states))
                 : Optional.empty();
-        return Optional.of(new EffectiveArtifactView(
-                entity.artifact(), new Holder(won.packId(), won.level()), governance, entity.node()));
+        return Optional.of(
+                new EffectiveArtifactView(entity.artifact(), new Holder(won.packId()), governance, entity.node()));
     }
 
     /**
@@ -1227,7 +1225,7 @@ public record ClosureView(
     }
 
     /**
-     * The pack that holds the version of an artifact in force across the closure's levels, read from the merge alone:
+     * The pack that holds the version of an artifact in force across the closure, read from the merge alone:
      * what a rule over the closure, such as the fallback-profile rule (ADR-0068), loads the entity from.
      *
      * @param kind the artifact's kind
@@ -1240,7 +1238,7 @@ public record ClosureView(
     }
 
     /**
-     * The winner of one artifact across the closure's levels, read from the merge alone, as {@link #heldWinners} lists
+     * The winner of one artifact across the closure, read from the merge alone, as {@link #heldWinners} lists
      * it: looked up by its URN in the merged closure, not found by filtering the list of its kind.
      *
      * @param kind the artifact's kind
@@ -1256,44 +1254,67 @@ public record ClosureView(
 
     /**
      * The versions of an artifact that some of the closure's packs hold among themselves, read from those packs' own
-     * copies (never from the merge's override records, which keep no record of a same-level contest a distribution
-     * pack settles): of the given packs that hold the artifact, the copies at the most derived level, in closure order.
-     * It is how a pack sees an artifact its own closure holds when another pack of this closure overrides it (#717: the
-     * version a pinning pack pinned). If the packs' closure holds two copies at one level, one human and one agent,
-     * the pinner counts as a human author and the pin read refuses: deliberately erring toward refusal.
+     * copies: of the given packs that hold the artifact, the copies of the holders no other of them builds on, in
+     * closure order, and of those, when there are several, the copy a counting settlement among the given packs names
+     * ({@link PackCompositionResolver#settle}, the one function the compose and the layer merge settle by). It is how a
+     * pack sees an artifact its own closure holds when another pack of this closure overrides it (#717: the version a
+     * pinning pack pinned): given the pack's own closure, a copy of a pack that builds on it, or of a pack unrelated to
+     * it, never enters it, and a contest its own closure settles answers the settled copy. A contest its own closure
+     * does not settle answers every contestant's copy, and when one is human and one an agent the pinner counts as a
+     * human author and the pin read refuses: deliberately erring toward refusal.
      *
      * @param kind the artifact's kind
      * @param id the artifact's id
      * @param packs the packs whose copies count
-     * @return the copies at the most derived level any of the packs holds one at; empty when none of them holds it
+     * @return the copy in force among the packs, or every contestant's copy when the packs leave the contest unsettled;
+     *     empty when none of them holds it
      */
     public List<CharterArtifact> versionsWithin(ArtifactKind kind, String id, Set<PackIdentifier> packs) {
         Objects.requireNonNull(kind, "kind");
         Objects.requireNonNull(id, "id");
         Objects.requireNonNull(packs, "packs");
-        EnumMap<PackLevel, List<CharterArtifact>> byLevel = new EnumMap<>(PackLevel.class);
-        for (OfferingReadService.OfferingEntry entry : packs()) {
-            if (packs.contains(entry.id())) {
-                mergeInputs()
-                        .winners()
-                        .read(entry.id(), kind, id)
-                        .ifPresent(copy -> byLevel.computeIfAbsent(entry.level(), level -> new ArrayList<>())
-                                .add(copy));
-            }
+        List<PackUnderResolution> within = mergeInputs().packs().stream()
+                .filter(pack -> packs.contains(pack.configured().id()))
+                .toList();
+        Map<PackUnderResolution, CharterArtifact> copies = new LinkedHashMap<>();
+        for (PackUnderResolution pack : within) {
+            mergeInputs()
+                    .winners()
+                    .read(pack.configured().id(), kind, id)
+                    .ifPresent(copy -> copies.putIfAbsent(pack, copy));
         }
-        // An EnumMap iterates in level order (built-in, org, project), so the last group is the most derived level.
-        List<CharterArtifact> mostDerived = List.of();
-        for (List<CharterArtifact> copies : byLevel.values()) {
-            mostDerived = copies;
+        List<PackUnderResolution> contestants =
+                PackCompositionResolver.maximal(mergeInputs().packs(), List.copyOf(copies.keySet()));
+        if (contestants.size() > 1
+                && PackCompositionResolver.settle(within, new Urn(NodeKind.of(kind), id).toString(), contestants)
+                        instanceof PackCompositionResolver.Settlement.Settled settled) {
+            return List.of(Objects.requireNonNull(copies.get(settled.winner()), "a contestant's copy"));
         }
-        return List.copyOf(mostDerived);
+        return contestants.stream().map(copies::get).filter(Objects::nonNull).toList();
     }
 
     /**
-     * The winners of one kind across the closure's levels, read from the merge alone: the version of each artifact of
-     * the kind that the layer merge keeps, with the pack and level that hold it and its policy, whatever the kind. It is
+     * Whether one pack of a closure builds on another, over {@code depends_on} and {@code parent_pack} transitively
+     * (ruling A): the order the closure's reads pick a copy by, as the compose does.
+     *
+     * @param dependent the pack that may build on the other
+     * @param dependency the other pack
+     * @param byPackId the closure's packs, by descriptor {@code pack_id}
+     * @return {@code true} when {@code dependent} reaches {@code dependency} over its builds-on edges
+     */
+    static boolean buildsOn(
+            PackUnderResolution dependent, PackUnderResolution dependency, Map<String, PackUnderResolution> byPackId) {
+        Set<String> reached = PackGraph.ancestorsOf(
+                PackGraph.buildsOn(dependent.descriptor()), byPackId, pack -> PackGraph.buildsOn(pack.descriptor()));
+        return !dependent.equals(dependency)
+                && reached.contains(dependency.descriptor().packId());
+    }
+
+    /**
+     * The winners of one kind across the closure, read from the merge alone: the version of each artifact of
+     * the kind that the layer merge keeps, with the pack that holds it and its policy, whatever the kind. It is
      * what the activation reads of a kind the effective set does not resolve (an asset, research R2) list, since the
-     * effective reads never list such a kind (decision {@code 01M702A71YF7WNDTG2AA89K8ZA}); a copy a nearer level
+     * effective reads never list such a kind (decision {@code 01M702A71YF7WNDTG2AA89K8ZA}); a copy another copy
      * replaces is not among them.
      *
      * @param kind the artifacts' kind

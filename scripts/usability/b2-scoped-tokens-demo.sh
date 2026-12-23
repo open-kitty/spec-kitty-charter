@@ -3,7 +3,7 @@
 #
 #   scripts/usability/b2-scoped-tokens-demo.sh [--jar <path>] [--keep]
 #
-# It starts the service over the charter's example packs built-in and org-base, with registration on, CHARTER_TOKEN
+# It starts the service over the charter's example packs baseline and org-base, with registration on, CHARTER_TOKEN
 # (every scope) and CHARTER_SCOPED_TOKENS naming three tokens by their SHA-256 digests: consumer (offering:read
 # activation:read), publisher (offering:read offering:publish) and modifier (activation:read activation:modify).
 # It shows, against the built jar:
@@ -49,7 +49,7 @@ fi
 
 EXAMPLES="$REPO/service/packs/src/testFixtures/resources/example-packs"
 mkdir -p "$WORK/config/packs"
-cp -R "$EXAMPLES/built-in" "$EXAMPLES/org-base" "$WORK/config/packs/"
+cp -R "$EXAMPLES/baseline" "$EXAMPLES/org-base" "$WORK/config/packs/"
 
 # Each token goes to its client in a curl config file only; the service is given the local token in the environment
 # and the others as digests, never as tokens.
@@ -103,15 +103,14 @@ check() { # description condition-result
 }
 is() { [[ "$1" == "$2" ]] && echo true || echo false; }
 
-echo "== a pack to register: acme (org), one directive"
+echo "== a pack to register: acme, one directive"
 mkdir -p "$WORK/acme/directives"
 cat >"$WORK/acme/pack.yaml" <<'YAML'
-schema_version: "1.0"
+schema_version: "2.0"
 pack_id: 01M4P01D5TWB5FKZGNNQG3943A
 pack_version: 1.0.0
 parent_pack: null
 name: acme
-pack_level: org
 YAML
 cat >"$WORK/acme/directives/ACME_001.directive.yaml" <<'YAML'
 schema_version: '1.0'
@@ -148,7 +147,7 @@ S2B=$(call publisher GET /activations/nothing-here)
 C2B=$(jq -r '.code // empty' "$WORK/body.json")
 show "GET /activations/nothing-here (publisher)" "$S2B"
 
-echo "== 3. the local token establishes an activation over org-base (and built-in, which org-base depends on)"
+echo "== 3. the local token establishes an activation over org-base (and baseline, which org-base depends on)"
 S3=$(call local POST /activations application/json \
     '{"schemaVersion":2,"packs":[{"packId":"org-base"}]}')
 [[ $S3 == 201 ]] || { echo "error: create answered $S3: $(cat "$WORK/body.json")" >&2; exit 4; }

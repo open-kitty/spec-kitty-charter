@@ -1,5 +1,7 @@
-# PackDescriptor fixture (built_in tier). The first catfooding consumer (DM-8): registered and
+# PackDescriptor fixture (a service-stored source). The first catfooding consumer (DM-8): registered and
 # resolved through the same path as every other pack; bundled into the installed distribution for
-# cold/offline installs (DM-9).
-id: built-in
-level: built_in
+# cold/offline installs (DM-9). Its name is a name: it decides nothing (ADR-0095).
+schema_version: "2.0"
+pack_id: 01M8FXTRPACK00000000000003
+name: built-in
+pack_version: 4.0.0rc7

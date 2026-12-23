@@ -2,7 +2,7 @@
 
 `quickstart.sh` runs a journey similar to [Run the service](../../docs/guides/run-the-service.md) (placement, and
 registration from a filesystem source) end to end from a fresh temporary directory over charter's example packs
-(journey J11), which exist only in a checkout; the guide itself uses the published jar and Open Packs content: path `a` places `built-in` and `org-base`
+(journey J11), which exist only in a checkout; the guide itself uses the published jar and Open Packs content: path `a` places `baseline` and `org-base`
 in `<config-root>/packs/` before the start, path `b` registers `org-base` through `POST /packs` with a filesystem
 source. Each path creates an activation and reads its effective directives, checks every step, and prints its count of
 consumer steps and the time from the start of the service to the first effective read. It exits 0 only when every
@@ -176,7 +176,7 @@ as a 422 `unknown_artifact` and look like a pack gap. `service-usability-run.sh 
 ## Scoped tokens demo
 
 `b2-scoped-tokens-demo.sh [--jar <path>] [--keep]` shows the scoped tokens of ADR-0087 against the built jar. It
-starts the service over the example packs `built-in` and `org-base` with `CHARTER_TOKEN` and three scoped tokens in
+starts the service over the example packs `baseline` and `org-base` with `CHARTER_TOKEN` and three scoped tokens in
 `CHARTER_SCOPED_TOKENS` (a consumer without `offering:publish`, a publisher and a modify-only token), then checks that
 the consumer is refused a registration with `403 scope_missing` and `WWW-Authenticate: Bearer
 error="insufficient_scope", scope="offering:publish"`, that the publisher registers a pack and polls it, that the
@@ -187,7 +187,7 @@ re-point the activation's packs. The last line is a summary; it exits 0 only whe
 ## Additive presets demo
 
 `j3-presets-demo.sh [--jar <path>] [--keep]` shows journey J3 against the built jar: establishment, modification and
-scoped replacement are told apart. It starts the service over the example pack `built-in` (copied under
+scoped replacement are told apart. It starts the service over the example pack `baseline` (copied under
 `CHARTER_CONFIGROOT/packs`) with `CHARTER_TOKEN` and three scoped tokens in `CHARTER_SCOPED_TOKENS`: a composer
 (`activation:compose activation:read offering:read`), a modifier (`activation:modify activation:read`) and a curator
 holding both write scopes. The composer selects `DIRECTIVE_024`, `DIRECTIVE_030` and a tactic, the modifier
@@ -203,7 +203,7 @@ packs never change. The last line is a summary; it exits
 
 `b2-3-compose-guarantee-demo.sh [--jar <path>] [--keep]` shows B2-3's compose guarantee (ADR-0087 amendment of
 2026-12-13) against the built jar: a token that holds `activation:modify` alone adds to what an activation has
-established and never undoes or undermines it. It starts the service over the example packs `built-in` and `tensions`
+established and never undoes or undermines it. It starts the service over the example packs `baseline` and `tensions`
 with a composer, a modifier and a curator, as the additive presets demo does. The composer establishes an activation
 that selects `TENSION_UNREC_A` and `TENSION_ONE_A`. The modifier's unselect of `TENSION_ONE_A` (a direct route) and its
 select of `TENSION_UNREC_B` (an indirect route: an unreconciled tension with the established `TENSION_UNREC_A`) are

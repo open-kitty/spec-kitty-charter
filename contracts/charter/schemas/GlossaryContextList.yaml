@@ -5,7 +5,7 @@ description: >-
   summary with its term count; the context's own read answers its terms. In a pack (listPackGlossaryContexts; ADR-0049
   decision 7, ADR-0074 decision 9): every context the pack holds, packId names the pack, and _links holds self. Under an
   activation (listEffectiveGlossaryContexts; ADR-0074 decision 12): the context winners of the activation's closure,
-  the copy of each id the layer merge keeps across the levels (project over org over built-in, whole), packId is
+  the copy of each id the layer merge keeps (the copy of the holder that builds on every other holder, whole), packId is
   absent because each winner names its own pack, and _links holds self and up (the activation).
 type: object
 additionalProperties: false

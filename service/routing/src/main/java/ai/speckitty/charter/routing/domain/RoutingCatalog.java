@@ -10,8 +10,8 @@ import java.util.Optional;
 /**
  * A model-task routing catalog, the artifact of the kind {@link ArtifactKind#ROUTING_CATALOG} (ADR-0080 decision 5): the
  * task types, the models with their fit per task type, cost and latency, the routing policy and the sources the content
- * came from. It relates to nothing, so it derives no relationship; an org pack replaces it by its id across levels. The
- * catalog has no schema version: the pack schema versions the shape.
+ * came from. It relates to nothing, so it derives no relationship; a pack that builds on its holder replaces it by its
+ * id, with a replacement entry. The catalog has no schema version: the pack schema versions the shape.
  *
  * @param id the catalog's id, a letter-first kebab slug
  * @param packId the pack that holds it

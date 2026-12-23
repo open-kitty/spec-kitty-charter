@@ -1,12 +1,12 @@
 summary: >-
   The step review of software-dev names the role reviewer, so the step answers what the reviewer selection answers in
-  org-base's closure: the tie of reviewer-renata and reviewer-rita, built-in's first.
+  org-base's closure: the tie of reviewer-renata and reviewer-rita, baseline's first.
 value:
   role: reviewer
   context: {}
   candidates:
   - id: reviewer-renata
-    pack: built-in
+    pack: baseline
     fit: primary
     _links:
       effective-artifact:

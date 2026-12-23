@@ -3,7 +3,6 @@
     "ADR-0064 D13",
     "#515"
   ],
-  "configuredLevel": "org",
   "findings": [
     {
       "code": "relationship_endpoint_not_allowed",
@@ -16,7 +15,6 @@
     }
   ],
   "load": {
-    "level": "org",
     "loads": false
   }
 }

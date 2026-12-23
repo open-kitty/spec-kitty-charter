@@ -143,7 +143,6 @@ public final class ActivationsEffectiveProfiles implements EffectiveProfiles {
         return new EffectiveProfileRead.Facts(
                 urn(artifact.ref()),
                 new PackIdentifier(artifact.packId()),
-                artifact.level(),
                 artifact.state().token(),
                 artifact.required(),
                 artifact.policy().token(),

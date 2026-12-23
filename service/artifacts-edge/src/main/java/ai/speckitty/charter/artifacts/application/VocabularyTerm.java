@@ -1,13 +1,12 @@
 package ai.speckitty.charter.artifacts.application;
 
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import java.util.List;
 import java.util.Objects;
 
 /**
  * One term in force under an activation (ADR-0076 decisions 2, 3 and 5): a term the winning copy of a context in force
- * holds, whatever its status, with the pack and the level of that copy. A term has no state of its own.
+ * holds, whatever its status, with the pack of that copy. A term has no state of its own.
  *
  * @param urn the term's URN, {@code term:<context-id>/<term-id>}
  * @param contextId the id of the context that holds it
@@ -20,7 +19,6 @@ import java.util.Objects;
  * @param avoid the forms to avoid; empty when the term has none
  * @param seeAlso the related terms, each a pack-qualified reference as written; empty when the term has none
  * @param packId the pack that holds the winning copy of the context
- * @param level that pack's level
  */
 public record VocabularyTerm(
         String urn,
@@ -33,8 +31,7 @@ public record VocabularyTerm(
         List<String> aliases,
         List<String> avoid,
         List<String> seeAlso,
-        PackIdentifier packId,
-        PackLevel level) {
+        PackIdentifier packId) {
 
     /**
      * Checks and copies the fields.
@@ -50,7 +47,6 @@ public record VocabularyTerm(
      * @param avoid the forms to avoid
      * @param seeAlso the related terms
      * @param packId the holding pack
-     * @param level its level
      */
     public VocabularyTerm {
         Objects.requireNonNull(urn, "urn");
@@ -64,7 +60,6 @@ public record VocabularyTerm(
         avoid = List.copyOf(Objects.requireNonNull(avoid, "avoid"));
         seeAlso = List.copyOf(Objects.requireNonNull(seeAlso, "seeAlso"));
         Objects.requireNonNull(packId, "packId");
-        Objects.requireNonNull(level, "level");
     }
 
     /**
@@ -86,7 +81,6 @@ public record VocabularyTerm(
                 term.aliases(),
                 term.avoid(),
                 term.seeAlso(),
-                winner.packId(),
-                winner.level());
+                winner.packId());
     }
 }

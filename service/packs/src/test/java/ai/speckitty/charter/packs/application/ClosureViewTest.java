@@ -7,7 +7,6 @@ import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
@@ -38,6 +37,7 @@ import ai.speckitty.charter.packs.domain.Payload;
 import ai.speckitty.charter.packs.domain.PromptFacts;
 import ai.speckitty.charter.packs.examples.ExamplePacks;
 import ai.speckitty.charter.packs.fixtures.CompositionFacts;
+import ai.speckitty.charter.packs.fixtures.ExplicitEntries;
 import ai.speckitty.charter.packs.fixtures.FixtureUlids;
 import ai.speckitty.charter.packs.infra.storage.DomainRepositoryService;
 import ai.speckitty.charter.packs.infra.storage.NodelessPacks;
@@ -66,6 +66,12 @@ class ClosureViewTest {
     private final List<ConfiguredPack> configured = new ArrayList<>();
     private final Map<String, PackDescriptor> descriptors = new HashMap<>();
     private final Map<String, PackCompositionFacts> facts = new HashMap<>();
+
+    /** The descriptors with the explicit replacement entries their authors write (ADR-0095). */
+    private Map<String, PackDescriptor> declared() {
+        return ExplicitEntries.declaredFrom(descriptors, facts);
+    }
+
     private final List<String> factsRead = new ArrayList<>();
     private final Map<String, Pack> stored = new HashMap<>();
     private final Map<String, String> storedPrompts = new HashMap<>();
@@ -97,18 +103,17 @@ class ClosureViewTest {
     }
 
     /** A pack of the closure holding the artifacts and writing the edges, with no facts binding. */
-    private void pack(String name, PackLevel level, List<String> dependsOn, List<String> held, Relationship... edges) {
-        pack(name, level, dependsOn, MutabilityPolicySource.empty(), held, edges);
+    private void pack(String name, List<String> dependsOn, List<String> held, Relationship... edges) {
+        pack(name, dependsOn, MutabilityPolicySource.empty(), held, edges);
     }
 
     private void pack(
             String name,
-            PackLevel level,
             List<String> dependsOn,
             MutabilityPolicySource policy,
             List<String> held,
             Relationship... edges) {
-        configured.add(new ConfiguredPack(new PackIdentifier(name), level));
+        configured.add(new ConfiguredPack(new PackIdentifier(name)));
         descriptors.put(
                 name,
                 new PackDescriptor(
@@ -126,19 +131,19 @@ class ClosureViewTest {
     }
 
     private void pack(String name, List<String> held, Relationship... edges) {
-        pack(name, PackLevel.ORG, List.of(), held, edges);
+        pack(name, List.of(), held, edges);
     }
 
     private ClosureView view() {
         PackDescriptorRepository repository = new PackDescriptorRepository() {
             @Override
             public PackDescriptor get(PackIdentifier pack) {
-                return descriptors.get(pack.value());
+                return declared().get(pack.value());
             }
 
             @Override
             public Optional<PackDescriptor> find(PackIdentifier pack) {
-                return Optional.ofNullable(descriptors.get(pack.value()));
+                return Optional.ofNullable(declared().get(pack.value()));
             }
 
             @Override
@@ -201,16 +206,17 @@ class ClosureViewTest {
                 .contains(Bucket.MISSION_TYPE_NOT_IN_FORCE);
     }
 
+    // A dependent's copy of the step alone is refused as a bare redefinition of M (CompositionEntriesTest); the
+    // dependent here holds and replaces M, as that refusal's remedy says, and the enhancer stays bound.
     @Test
-    void aStepEnhancerOfAStepThatAnotherPackOverridesWithoutTheMissionTypeIsStillBoundToIt() {
-        pack("org", PackLevel.ORG, List.of(), List.of("mission_type:M", "action:M/s"), link("M", "s"));
+    void aStepEnhancerOfAStepThatADependentReplacesWithItsMissionTypeIsStillBoundToIt() {
+        pack("org", List.of(), List.of("mission_type:M", "action:M/s"), link("M", "s"));
         pack(
                 "tools",
-                PackLevel.ORG,
                 List.of("org"),
                 List.of("step_enhancement:x"),
                 edge("step_enhancement:x", RelationType.ENHANCES, "org::action:M/s"));
-        pack("project", PackLevel.PROJECT, List.of("org"), List.of("action:M/s"));
+        pack("project", List.of("org"), List.of("mission_type:M", "action:M/s"), link("M", "s"));
 
         assertThat(select("step_enhancement:x", "mission_type:M").stateOf(u("step_enhancement:x")))
                 .hasValueSatisfying(state -> assertThat(state.state()).isEqualTo(State.ACTIVE));
@@ -248,21 +254,38 @@ class ClosureViewTest {
         expect(select("step_enhancement:x", "mission_type:M"), "step_enhancement:x", State.ACTIVE, Reason.SELECTED);
     }
 
-    // beta is a project pack, so its mission type in the twin is a layer override of alpha's, no sibling contest.
+    // No pack holds M here, so beta's action is no held step and C37 refuses the enhancer. Where a pack beta builds on
+    // holds M, the compose refuses beta's action first, as a bare redefinition of M (below).
     @Test
     void aStepEnhancerOfAnActionDeclaredWithoutItsMissionTypeIsRefusedByTheComposeAsTargetMissing() {
+        pack("alpha", List.of("mission_type:N", "action:N/s"), link("N", "s"));
+        pack(
+                "beta",
+                List.of("alpha"),
+                List.of("action:M/other", "step_enhancement:x"),
+                edge("step_enhancement:x", RelationType.ENHANCES, "action:M/other"));
+
+        assertThatThrownBy(() -> select("step_enhancement:x", "mission_type:N"))
+                .isInstanceOfSatisfying(CharterRefusal.class, refused -> {
+                    assertThat(refused.code()).isEqualTo(RefusalCode.PACK_REFERENCE_ARTIFACT_MISSING);
+                    assertThat(refused.getMessage()).contains("action:M/other");
+                });
+    }
+
+    @Test
+    void anActionDeclaredWithoutItsMissionTypeThatAPackBuiltOnHoldsIsRefusedAsABareRedefinitionOfIt() {
         pack("alpha", List.of("mission_type:M", "action:M/s"), link("M", "s"));
         pack(
                 "beta",
-                PackLevel.PROJECT,
                 List.of("alpha"),
                 List.of("action:M/other", "step_enhancement:x"),
                 edge("step_enhancement:x", RelationType.ENHANCES, "action:M/other"));
 
         assertThatThrownBy(() -> select("step_enhancement:x", "mission_type:M"))
                 .isInstanceOfSatisfying(CharterRefusal.class, refused -> {
-                    assertThat(refused.code()).isEqualTo(RefusalCode.PACK_REFERENCE_ARTIFACT_MISSING);
-                    assertThat(refused.getMessage()).contains("action:M/other");
+                    assertThat(refused.code()).isEqualTo(RefusalCode.PACK_SIBLING_CONFLICT);
+                    assertThat(refused.getMessage())
+                            .contains("holds the step `action:M/other` but not its mission type `mission_type:M`");
                 });
     }
 
@@ -271,7 +294,6 @@ class ClosureViewTest {
         pack("alpha", List.of("mission_type:M", "action:M/s"), link("M", "s"));
         pack(
                 "beta",
-                PackLevel.PROJECT,
                 List.of("alpha"),
                 List.of("mission_type:M", "action:M/other", "step_enhancement:x"),
                 link("M", "other"),
@@ -285,7 +307,6 @@ class ClosureViewTest {
     private void anEnhancerOfPlanUnder(MutabilityLevel missionTypeLevel) {
         pack(
                 "base",
-                PackLevel.BUILT_IN,
                 List.of(),
                 MutabilityPolicySource.builder()
                         .entry(u("mission_type:M"), missionTypeLevel)
@@ -294,7 +315,6 @@ class ClosureViewTest {
                 link("M", "s"));
         pack(
                 "enhancer",
-                PackLevel.ORG,
                 List.of("base"),
                 List.of("step_enhancement:x"),
                 edge("step_enhancement:x", RelationType.ENHANCES, "base::action:M/s"));
@@ -324,7 +344,6 @@ class ClosureViewTest {
         anEnhancerOfPlanUnder(MutabilityLevel.LOCKED);
         pack(
                 "second",
-                PackLevel.ORG,
                 List.of("base"),
                 List.of("step_enhancement:y"),
                 edge("step_enhancement:y", RelationType.ENHANCES, "base::action:M/s"));
@@ -454,7 +473,6 @@ class ClosureViewTest {
     void aKindWithNoActivationStateIsAbsentFromTheGraphAndTheWalkEvenWhenALockPutsItInForceInsidePacks() {
         pack(
                 "alpha",
-                PackLevel.ORG,
                 List.of(),
                 MutabilityPolicySource.builder()
                         .entry(u("template:Tpl"), MutabilityLevel.LOCKED)
@@ -481,21 +499,21 @@ class ClosureViewTest {
 
     @Test
     void theLayerOverridesFollowTheNodesOfTheGraph() {
+        pack("org", List.of(), List.of("mission_type:M", "action:M/a", "tactic:T", "tactic:Out"), link("M", "a"));
         pack(
-                "org",
-                PackLevel.ORG,
-                List.of(),
+                "project",
+                List.of("org"),
                 List.of("mission_type:M", "action:M/a", "tactic:T", "tactic:Out"),
                 link("M", "a"));
-        pack("project", PackLevel.PROJECT, List.of("org"), List.of("action:M/a", "tactic:T", "tactic:Out"));
         ClosureView view = view();
 
         GraphProjection graph =
                 view.mergedGraph(view.inForce(InForceRequest.selecting(urns("mission_type:M", "tactic:T"))));
 
         assertThat(graph.layerOverrides())
+                .as("a step follows its mission type, which the project replaces (ADR-0095)")
                 .extracting(LayerOverride::urn)
-                .containsExactly(u("action:M/a"), u("tactic:T"));
+                .containsExactly(u("action:M/a"), u("mission_type:M"), u("tactic:T"));
     }
 
     @Test
@@ -636,7 +654,7 @@ class ClosureViewTest {
 
     private static List<PromptFacts.DeclaredSlot> declaring(String... slots) {
         return java.util.Arrays.stream(slots)
-                .map(slot -> new PromptFacts.DeclaredSlot(new SlotId(slot), false))
+                .map(slot -> new PromptFacts.DeclaredSlot(new SlotId(slot)))
                 .toList();
     }
 
@@ -647,7 +665,6 @@ class ClosureViewTest {
     private void anOverrideOfTheEnhancedStepDeclaring(String... slots) {
         pack(
                 "base",
-                PackLevel.ORG,
                 List.of(),
                 List.of("mission_type:M", "action:M/s", "step_enhancement:x"),
                 link("M", "s"),
@@ -660,7 +677,7 @@ class ClosureViewTest {
                                 u("step_enhancement:x"),
                                 List.of(new PromptFacts.Fill(new SlotId("spdd:reasons-block"), "Fill it.\n"))),
                         Map.of(u("mission_type:M"), List.of("s"))));
-        pack("proj", PackLevel.PROJECT, List.of(), List.of("mission_type:M", "action:M/s"), link("M", "s"));
+        pack("proj", List.of("base"), List.of("mission_type:M", "action:M/s"), link("M", "s"));
         prompts(
                 "proj",
                 new PromptFacts(
@@ -719,7 +736,7 @@ class ClosureViewTest {
     /** The closure of charter's three example packs (ADR-0070), read through the real store. */
     private static ClosureView examplePacks() {
         List<PackLocation> locations = ExamplePacks.names().stream()
-                .map(name -> new PackLocation(name, ExamplePacks.level(name), ExamplePacks.pack(name)))
+                .map(name -> new PackLocation(name, ExamplePacks.pack(name)))
                 .toList();
         DomainRepositoryService store = new DomainRepositoryService(() -> locations, new YamlSerializationStrategy());
         ConsistentRead read = new ConsistentRead(() -> "sha256:" + "a".repeat(64));
@@ -729,7 +746,7 @@ class ClosureViewTest {
     }
 
     @Test
-    void theEffectivePromptOfSoftwareDevPlanServesBothExampleFragmentsBuiltInFirst() throws IOException {
+    void theEffectivePromptOfSoftwareDevPlanServesBothExampleFragmentsBaselineFirst() throws IOException {
         ClosureView view = examplePacks();
         InForceStates states = view.inForce(InForceRequest.selecting(
                 urns("mission_type:software-dev", "step_enhancement:plan-risk-notes", "step_enhancement:spdd-plan")));
@@ -738,25 +755,21 @@ class ClosureViewTest {
 
         EffectivePromptQuery.EffectivePrompt prompt = view.effectivePrompt("software-dev", "plan", states);
 
-        assertThat(prompt.promptPackId()).contains(new PackIdentifier(ExamplePacks.BUILT_IN));
+        assertThat(prompt.promptPackId()).contains(new PackIdentifier(ExamplePacks.BASELINE));
         assertThat(prompt.prompt().bytes())
                 .as("the stored companion, byte for byte")
-                .isEqualTo(Files.readAllBytes(ExamplePacks.pack(ExamplePacks.BUILT_IN)
+                .isEqualTo(Files.readAllBytes(ExamplePacks.pack(ExamplePacks.BASELINE)
                         .resolve("missions/software-dev/steps/plan.prompt.md")));
-        assertThat(prompt.diagnostics()).isEmpty();
         assertThat(prompt.slots()).singleElement().satisfies(slot -> {
             assertThat(slot.slot()).isEqualTo(new SlotId("spdd:reasons-block"));
             assertThat(slot.fragments())
                     .extracting(
                             fragment -> fragment.packId().value(),
                             EffectivePromptQuery.Fragment::packName,
-                            EffectivePromptQuery.Fragment::level,
                             EffectivePromptQuery.Fragment::enhancement)
                     .containsExactly(
-                            org.assertj.core.groups.Tuple.tuple(
-                                    ExamplePacks.BUILT_IN, "built-in", PackLevel.BUILT_IN, "plan-risk-notes"),
-                            org.assertj.core.groups.Tuple.tuple(
-                                    ExamplePacks.ORG, "org-base", PackLevel.ORG, "spdd-plan"));
+                            org.assertj.core.groups.Tuple.tuple(ExamplePacks.BASELINE, "baseline", "plan-risk-notes"),
+                            org.assertj.core.groups.Tuple.tuple(ExamplePacks.ORG, "org-base", "spdd-plan"));
             assertThat(slot.fragments().get(0).text()).contains("### Risk Notes - Plan");
             assertThat(slot.fragments().get(1).text()).contains("### REASONS Guidance - Plan");
         });
@@ -819,12 +832,12 @@ class ClosureViewTest {
         PackDescriptorRepository repository = new PackDescriptorRepository() {
             @Override
             public PackDescriptor get(PackIdentifier pack) {
-                return descriptors.get(pack.value());
+                return declared().get(pack.value());
             }
 
             @Override
             public Optional<PackDescriptor> find(PackIdentifier pack) {
-                return Optional.ofNullable(descriptors.get(pack.value()));
+                return Optional.ofNullable(declared().get(pack.value()));
             }
 
             @Override
@@ -851,7 +864,7 @@ class ClosureViewTest {
     void aStepTheWinningVersionDeclaresIsPlacedAtTheWinnerWhicheverPacksGraphDeclaresTheAction() {
         // probe 1: proj's winning md declares s; only base declares action:md/s.
         pack("base", List.of("mission_type:md", "action:md/s"), link("md", "s"));
-        pack("proj", PackLevel.PROJECT, List.of(), List.of("mission_type:md"));
+        pack("proj", List.of("base"), List.of("mission_type:md"));
         missionType("base", "s");
         missionType("proj", "s");
 
@@ -862,7 +875,7 @@ class ClosureViewTest {
     void aStepOnlyTheWinnerDeclaresIsPlacedAtTheWinnerAlthoughTheActionsWinnerIsAnotherPack() {
         // probe 2: base declares action:md/s and its md lacks s; proj's winning md declares it.
         pack("base", List.of("mission_type:md", "action:md/s"), link("md", "s"));
-        pack("proj", PackLevel.PROJECT, List.of(), List.of("mission_type:md"));
+        pack("proj", List.of("base"), List.of("mission_type:md"));
         missionType("base", "t");
         missionType("proj", "s");
 
@@ -873,7 +886,7 @@ class ClosureViewTest {
     void aStepOnlyAReplacedVersionKeepsIsPlacedAtTheActionsWinner() {
         // A7: proj's winning md drops s, which base's md declares and base's graph holds.
         pack("base", List.of("mission_type:md", "action:md/s"), link("md", "s"));
-        pack("proj", PackLevel.PROJECT, List.of(), List.of("mission_type:md"));
+        pack("proj", List.of("base"), List.of("mission_type:md"));
         missionType("base", "s");
         missionType("proj", "t");
 
@@ -883,7 +896,7 @@ class ClosureViewTest {
     @Test
     void theTwinAHeldStepNoVersionAtEitherPlaceDeclaresHasNoPlace() {
         pack("base", List.of("mission_type:md", "action:md/s"), link("md", "s"));
-        pack("proj", PackLevel.PROJECT, List.of(), List.of("mission_type:md"));
+        pack("proj", List.of("base"), List.of("mission_type:md"));
         missionType("base", "t");
         missionType("proj", "t");
 
@@ -894,7 +907,7 @@ class ClosureViewTest {
     void theTwinAStepADeclaringVersionKeepsWithoutTheClosureHoldingItHasNoPlace() {
         // base's md declares s, but no graph declares action:md/s, so the closure holds no such step to place.
         pack("base", List.of("mission_type:md"));
-        pack("proj", PackLevel.PROJECT, List.of(), List.of("mission_type:md"));
+        pack("proj", List.of("base"), List.of("mission_type:md"));
         missionType("base", "s");
         missionType("proj", "t");
 
@@ -905,7 +918,7 @@ class ClosureViewTest {
     void aStepsRoleIsTheRoleTheVersionAtItsPlaceGivesIt() {
         // proj's winning md declares s with the role implementer; base's replaced version names reviewer.
         pack("base", List.of("mission_type:md", "action:md/s"), link("md", "s"));
-        pack("proj", PackLevel.PROJECT, List.of(), List.of("mission_type:md"));
+        pack("proj", List.of("base"), List.of("mission_type:md"));
         missionType("base", "s=reviewer");
         missionType("proj", "s=implementer");
 
@@ -916,7 +929,7 @@ class ClosureViewTest {
     void theRoleOfAStepOnlyAReplacedVersionKeepsIsThatVersions() {
         // A7: proj's winning md drops s, so its role is the one base's version, at the step's place, names.
         pack("base", List.of("mission_type:md", "action:md/s"), link("md", "s"));
-        pack("proj", PackLevel.PROJECT, List.of(), List.of("mission_type:md"));
+        pack("proj", List.of("base"), List.of("mission_type:md"));
         missionType("base", "s=reviewer");
         missionType("proj", "t=implementer");
 
@@ -946,7 +959,7 @@ class ClosureViewTest {
     void thePromptOfAStepTheWinningVersionDeclaresIsTheWinnersWhicheverPacksGraphDeclaresTheAction() {
         // probe 1's shape: proj's winning md declares s; only base declares action:md/s.
         pack("base", List.of("mission_type:md", "action:md/s"), link("md", "s"));
-        pack("proj", PackLevel.PROJECT, List.of(), List.of("mission_type:md"));
+        pack("proj", List.of("base"), List.of("mission_type:md"));
         missionType("base", "s");
         missionType("proj", "s");
         storedPrompts.put("base", "# s at base\n");
@@ -962,7 +975,7 @@ class ClosureViewTest {
     void theTwinThePromptOfAStepOnlyAReplacedVersionKeepsIsTheActionsWinners() {
         // A7: proj's winning md drops s, which base's md declares and base's graph holds.
         pack("base", List.of("mission_type:md", "action:md/s"), link("md", "s"));
-        pack("proj", PackLevel.PROJECT, List.of(), List.of("mission_type:md"));
+        pack("proj", List.of("base"), List.of("mission_type:md"));
         missionType("base", "s");
         missionType("proj", "t");
         storedPrompts.put("base", "# s at base\n");
@@ -983,12 +996,11 @@ class ClosureViewTest {
     private ClosureView anEnhancedStepTheWinningVersionDeclaresWith(String... slots) {
         pack(
                 "base",
-                PackLevel.ORG,
                 List.of(),
                 List.of("mission_type:md", "action:md/s", "step_enhancement:x"),
                 link("md", "s"),
                 edge("step_enhancement:x", RelationType.ENHANCES, "action:md/s"));
-        pack("proj", PackLevel.PROJECT, List.of(), List.of("mission_type:md"));
+        pack("proj", List.of("base"), List.of("mission_type:md"));
         missionType("base", "s");
         missionType("proj", "s");
         prompts(

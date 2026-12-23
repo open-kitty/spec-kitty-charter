@@ -3,7 +3,6 @@ package ai.speckitty.charter.packs.application;
 import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.packs.domain.ConfiguredPack;
 import ai.speckitty.charter.packs.domain.Pack;
 import ai.speckitty.charter.packs.domain.PackArtifactRepository;
@@ -54,7 +53,7 @@ public final class SinglePackCompose {
                 List.of(),
                 List.of());
         return new ComposedRelationshipTargetCheck(new OfferingReadService(
-                () -> List.of(new ConfiguredPack(id, PackLevel.ORG)),
+                () -> List.of(new ConfiguredPack(id)),
                 descriptors,
                 facts,
                 new ConsistentRead(() -> "sha256:" + "a".repeat(64))));

@@ -106,11 +106,12 @@ public record InForceStates(
      * @param reason the first rule that decided the state
      * @param required whether a governing preset requires it or a pack locks it; it no longer implies {@code ACTIVE}
      * @param satisfiedBy every artifact in force that overrides it, directly or through a chain, for a required artifact
-     *     that is out of force, by the level of its winning pack (built-in, org, project) and then by URN in code point
-     *     order (operator ruling of 2026-11-12 on #439, option (b)); empty otherwise. Never an enhancer
+     *     that is out of force, by URN in code point order (a listing, DC-11); empty otherwise. Never an enhancer
      * @param overriddenBy for the reason {@link Reason#OVERRIDDEN}, every artifact in force that hides it, directly or
-     *     through a chain; for {@link Reason#CONDITIONALLY_OVERRIDDEN}, every artifact in force with conditions whose own
-     *     {@code overrides} edge names it; in the same order, and non-empty exactly for those two reasons
+     *     through a chain, by URN in code point order; for {@link Reason#CONDITIONALLY_OVERRIDDEN}, every artifact in
+     *     force with conditions whose own {@code overrides} edge names it, in the ruled order (DC-14, amending the
+     *     operator ruling of 2026-11-12 on #439): an overrider whose winning pack another's builds on first, then by
+     *     URN; non-empty exactly for those two reasons
      * @param bucket the skipped-report bucket, present only for an artifact the request selects or denies that is not in
      *     force
      */
@@ -177,8 +178,8 @@ public record InForceStates(
      * The overrides of one target that were not applied.
      *
      * @param target the artifact that stays, because it is not {@code open}
-     * @param overriddenBy every artifact in force whose {@code overrides} edge names it, by the level of its winning pack
-     *     and then by URN (#439); never empty
+     * @param overriddenBy every artifact in force whose {@code overrides} edge names it, by URN in code point order
+     *     (#439, DC-11); never empty
      */
     public record OverrideNotApplied(Urn target, List<Urn> overriddenBy) {
 

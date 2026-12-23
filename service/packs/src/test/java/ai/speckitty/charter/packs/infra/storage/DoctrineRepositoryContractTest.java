@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.packs.domain.Directive;
 import ai.speckitty.charter.packs.domain.DirectiveIdentifier;
 import ai.speckitty.charter.packs.domain.DirectiveRepository;
@@ -47,7 +46,7 @@ class DoctrineRepositoryContractTest {
     @BeforeEach
     void configuredOverTheFixturePack(@TempDir Path host) throws IOException {
         packDirectory = PackFixtures.copyOf("pack-a", host);
-        PackLocation location = new PackLocation("pack-a", PackLevel.ORG, packDirectory);
+        PackLocation location = new PackLocation("pack-a", packDirectory);
         service = new DomainRepositoryService(() -> List.of(location), new YamlSerializationStrategy());
     }
 

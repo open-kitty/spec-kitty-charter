@@ -1,6 +1,5 @@
 package ai.speckitty.charter.packs.infra.storage;
 
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -284,7 +283,7 @@ final class GeneratedPackTree {
             this.directory = directory;
             this.rootForm = rootForm;
             Path configuredRoot = rootForm == RootForm.DOT_SUFFIX ? directory.resolve(".") : directory;
-            this.location = new PackLocation(name, PackLevel.ORG, configuredRoot);
+            this.location = new PackLocation(name, configuredRoot);
         }
 
         /** The name the pack is configured under. */

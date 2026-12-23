@@ -75,13 +75,13 @@ import org.junit.jupiter.params.provider.MethodSource;
  * </ul>
  *
  * <p>Each row first proves its repaired control, the pack unbroken, on every path (DIRECTIVE_041: a row cannot pass
- * because some other rule tripped). The rows run over a copy of charter's built-in example pack (ADR-0070).
+ * because some other rule tripped). The rows run over a copy of charter's baseline example pack (ADR-0070).
  */
 @DisplayName(
         "Every path judges the reference closure alike: validate, load, registration, whole-pack and per-file write")
 class ClosureSymmetryTest {
 
-    private static final String PACK = ExamplePacks.BUILT_IN;
+    private static final String PACK = ExamplePacks.BASELINE;
     private static final PackIdentifier PACK_ID = new PackIdentifier(PACK);
 
     private static final String ASSET = "assets/carrier_lint.py.asset.yaml";
@@ -558,7 +558,7 @@ class ClosureSymmetryTest {
     // ---- the paths -----------------------------------------------------------------------------------------------
 
     private static PackRoot root(Path pack) {
-        return new PackRoot(PACK, Optional.of(ExamplePacks.level(PACK)), pack.toString());
+        return new PackRoot(PACK, pack.toString());
     }
 
     /** Validate mode's closure findings: every {@code artifact_schema_error}, an error. */

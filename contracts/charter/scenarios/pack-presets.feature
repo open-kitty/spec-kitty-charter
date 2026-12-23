@@ -11,15 +11,16 @@ Feature: A pack's presets are listed and read
   unknown pack is 404 pack_not_found, then a preset the pack does not hold is 404 preset_not_found.
 
   Background:
-    Given the org pack "qa" with the file "pack.yaml":
+    Given the pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
       name: qa-pack
       pack_level: org
       """
-    And the org pack "qa" with the file "directives/D.directive.yaml":
+    And the pack "qa" with the file "directives/D.directive.yaml":
       """
       schema_version: '1.0'
       id: D
@@ -27,7 +28,7 @@ Feature: A pack's presets are listed and read
       intent: The directive the team preset requires
       enforcement: required
       """
-    And the org pack "qa" with the file "tactics/t.tactic.yaml":
+    And the pack "qa" with the file "tactics/t.tactic.yaml":
       """
       schema_version: '1.0'
       id: t
@@ -35,7 +36,7 @@ Feature: A pack's presets are listed and read
       steps:
         - title: Only step
       """
-    And the org pack "qa" with the file "presets/team.yaml":
+    And the pack "qa" with the file "presets/team.yaml":
       """
       schema_version: '1.0'
       id: team
@@ -46,7 +47,7 @@ Feature: A pack's presets are listed and read
       activated_tactics:
         - id: t
       """
-    And the org pack "qa" with the file "presets/minimal.yaml":
+    And the pack "qa" with the file "presets/minimal.yaml":
       """
       schema_version: '1.0'
       id: minimal
@@ -120,8 +121,9 @@ Feature: A pack's presets are listed and read
     Then the response header "ETag" is the remembered header
 
   Scenario: A pack with no preset lists none
-    Given the org pack "bare" with the file "pack.yaml":
+    Given the pack "bare" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943S
       pack_version: 1.0.0
       parent_pack: null

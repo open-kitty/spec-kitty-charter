@@ -25,7 +25,7 @@ properties:
     allOf:
       - $ref: CharterRefusalCode.yaml
     description: >-
-      The composition code the closure is refused with, as a read of it answers it: one of the eleven composition
+      The composition code the closure is refused with, as a read of it answers it: one of the ten composition
       codes (pack_sibling_conflict among them), or a code of the compose's later phases.
     x-source:
       path: service/packs/src/main/java/ai/speckitty/charter/packs/application/OfferingReadService.java

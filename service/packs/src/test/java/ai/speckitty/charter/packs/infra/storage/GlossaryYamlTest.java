@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.packs.domain.GlossaryContext;
 import ai.speckitty.charter.packs.domain.Pack;
 import ai.speckitty.charter.packs.domain.PackContents;
@@ -388,6 +387,7 @@ class GlossaryYamlTest {
     private static Path pack(Path host) throws IOException {
         Path pack = Files.createDirectories(host.resolve("glossary-fixture"));
         write(pack.resolve("pack.yaml"), """
+                schema_version: "2.0"
                 pack_id: 01M5YVECG10SSARYPACKF1XT0A
                 pack_version: 1.0.0
                 name: glossary-fixture
@@ -397,7 +397,7 @@ class GlossaryYamlTest {
     }
 
     private static DomainRepositoryService service(Path pack) {
-        PackLocation location = new PackLocation("glossary-fixture", PackLevel.ORG, pack);
+        PackLocation location = new PackLocation("glossary-fixture", pack);
         return new DomainRepositoryService(() -> List.of(location), new YamlSerializationStrategy());
     }
 

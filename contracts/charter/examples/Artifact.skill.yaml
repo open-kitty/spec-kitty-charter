@@ -1,15 +1,15 @@
 summary: >-
-  The prompt skill review-checklist of the built-in example pack of the charter (ADR-0070), as getPackSkill answers it:
+  The prompt skill review-checklist of the baseline example pack of the charter (ADR-0070), as getPackSkill answers it:
   the skill as its file declares it, in camel case, with its body, the text of the file its body_path names, verbatim.
 value:
   kind: skill
   id: review-checklist
-  packId: built-in
+  packId: baseline
   _links:
     self:
-      href: /api/v1/packs/built-in/artifacts/skill/review-checklist
+      href: /api/v1/packs/baseline/artifacts/skill/review-checklist
     collection:
-      href: /api/v1/packs/built-in/artifacts/skill
+      href: /api/v1/packs/baseline/artifacts/skill
   skill:
     schemaVersion: '1.0'
     id: review-checklist

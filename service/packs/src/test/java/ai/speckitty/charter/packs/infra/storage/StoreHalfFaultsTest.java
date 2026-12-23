@@ -10,7 +10,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -18,7 +17,7 @@ import org.junit.jupiter.api.io.TempDir;
 /**
  * The store half's own faults are faults of the one read, each stated once (#554, WP12, A-M1 rows 16 to 19 and 32): the
  * verdict the port returns names every fault only the store's assembly meets, and a fault the reader or a content rule
- * states already is not stated again in the store's words. Each plant is the built-in example pack with one fault.
+ * states already is not stated again in the store's words. Each plant is the baseline example pack with one fault.
  */
 @DisplayName("the store half's faults are read faults, each stated once (#554, WP12)")
 class StoreHalfFaultsTest {
@@ -26,11 +25,11 @@ class StoreHalfFaultsTest {
     private static final FileSystemPackInspector READER = new FileSystemPackInspector();
 
     private static Path builtIn(Path host) {
-        return ExamplePacks.copyOf(ExamplePacks.BUILT_IN, host);
+        return ExamplePacks.copyOf(ExamplePacks.BASELINE, host);
     }
 
     private static List<Reason> violations(Path pack) {
-        return READER.read(new PackRoot("built-in", Optional.empty(), pack.toString()))
+        return READER.read(new PackRoot("baseline", pack.toString()))
                 .rationale()
                 .violations();
     }
@@ -118,7 +117,7 @@ class StoreHalfFaultsTest {
                 .containsExactlyInAnyOrder(
                         tuple("artifact_schema_error", "guards/subtasks-ready.guard.yaml"),
                         tuple("artifact_schema_error", "lifecycles/work-package.lifecycle.yaml"),
-                        // The built-in example's software-dev references this lifecycle (ADR-0089 decision 1), so it
+                        // The baseline example's software-dev references this lifecycle (ADR-0089 decision 1), so it
                         // does not close either: the cascade "a lifecycle that does not close is named by no mission
                         // type", stated at the type with the reason "..., which does not close".
                         tuple("artifact_schema_error", "missions/software-dev/software-dev.mission-type.yaml"));
@@ -200,8 +199,8 @@ class StoreHalfFaultsTest {
                 generated_by: x
                 nodes: []
                 edges:
-                - source: built-in::tactic:acceptance-test-first
-                  target: built-in::tactic:acceptance-test-first
+                - source: baseline::tactic:acceptance-test-first
+                  target: baseline::tactic:acceptance-test-first
                   relation: requires
                 """);
 
@@ -217,7 +216,7 @@ class StoreHalfFaultsTest {
     }
 
     @Test
-    @DisplayName("the built-in example pack is clean: the store half adds nothing to a pack the read holds whole")
+    @DisplayName("the baseline example pack is clean: the store half adds nothing to a pack the read holds whole")
     void aCleanPackGainsNothing(@TempDir Path host) {
         assertThat(violations(builtIn(host))).isEmpty();
     }
@@ -228,7 +227,7 @@ class StoreHalfFaultsTest {
     void aRootReadUnderAnotherNameIsStatedOnce(@TempDir Path host) {
         Path missing = host.resolve("qa");
 
-        assertThat(READER.read(new PackRoot("another-name", Optional.empty(), missing.toString()))
+        assertThat(READER.read(new PackRoot("another-name", missing.toString()))
                         .rationale()
                         .violations())
                 .extracting(

@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.missions.domain.MissionStep;
 import ai.speckitty.charter.missions.domain.MissionType;
 import ai.speckitty.charter.packs.examples.ExamplePacks;
@@ -24,11 +23,11 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
- * Every mission type of the example packs reads into the domain (#194, ADR-0044): the built-in example
+ * Every mission type of the example packs reads into the domain (#194, ADR-0044): the baseline example
  * pack holds its mission type at {@code missions/<id>/<id>.mission-type.yaml}, with every step's prompt
  * and guidelines and every output template the types name, and no file of a retired family is left. Each mission-type
  * file and step companion writes back through the production writer byte for byte (the whole-pack gate covers only
- * the built-in pack, and compares by meaning). The counts are never literals: each is what the mission-type files and
+ * the baseline pack, and compares by meaning). The counts are never literals: each is what the mission-type files and
  * the step files on disk declare.
  *
  * <p>Reads the charter-owned example packs ({@code ExamplePacks}, ADR-0070) and runs under {@code :packs:test}.
@@ -37,16 +36,17 @@ import org.junit.jupiter.params.provider.ValueSource;
 class MissionTypeCorpusTest {
 
     /**
-     * The schema violations of the built-in example pack's presets: none; they carry the canonical shape, so a new
+     * The schema violations of the baseline example pack's presets: none; they carry the canonical shape, so a new
      * one is a regression this count catches.
      */
     private static final int BUILT_IN_PRESET_VIOLATIONS = 0;
 
     /** The descriptor added to a copy of a pack that has none, so the store can read it. */
     private static final String PACK_YAML = """
+            schema_version: "2.0"
             pack_id: 01M60H9B0000000000000000QA
             pack_version: 1.0.0
-            name: built-in
+            name: baseline
             pack_level: org
             """;
 
@@ -54,7 +54,7 @@ class MissionTypeCorpusTest {
     Path host;
 
     @ParameterizedTest(name = "{0}")
-    @ValueSource(strings = {"built-in"})
+    @ValueSource(strings = {"baseline"})
     @DisplayName("each pack's mission types read with no violation, and read what their files declare")
     void everyMissionTypeReads(String pack) throws IOException {
         List<MissionType> read = missionTypes(pack);
@@ -81,7 +81,7 @@ class MissionTypeCorpusTest {
         long promptFiles = 0;
         long guidelineFiles = 0;
         long promptsWithDescription = 0;
-        for (String pack : List.of(ExamplePacks.BUILT_IN)) {
+        for (String pack : List.of(ExamplePacks.BASELINE)) {
             for (MissionType type : missionTypes(pack)) {
                 steps.addAll(type.steps());
                 steps.addAll(type.onDemandSteps());
@@ -97,7 +97,7 @@ class MissionTypeCorpusTest {
 
         assertThat(steps).as("steps read").isNotEmpty();
         List<Path> templates = new ArrayList<>();
-        for (String pack : List.of(ExamplePacks.BUILT_IN)) {
+        for (String pack : List.of(ExamplePacks.BASELINE)) {
             Path packDirectory = ExamplePacks.packsDirectory().resolve(pack);
             for (MissionType type : missionTypes(pack)) {
                 Path typeDirectory = packDirectory.resolve("missions").resolve(type.localId());
@@ -166,7 +166,7 @@ class MissionTypeCorpusTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @ValueSource(strings = {"built-in"})
+    @ValueSource(strings = {"baseline"})
     @DisplayName("each mission-type file and step companion writes back through the production writer byte for byte")
     void everyMissionFileWritesBackByteForByte(String pack) throws IOException {
         Path source = ExamplePacks.packsDirectory().resolve(pack);
@@ -201,7 +201,7 @@ class MissionTypeCorpusTest {
 
     /**
      * The five software-dev prompts that declare the {@code spdd:reasons-block} slot. The slots are
-     * empty: the org example pack fills them through prompt fragments (ADR-0066 amendment), and the built-in
+     * empty: the org example pack fills them through prompt fragments (ADR-0066 amendment), and the baseline
      * descriptor has {@code schema_version} {@code "1.0"}, under which a non-empty slot would be the blocking {@code prompt_slot_not_empty}.
      */
     private static final List<String> SLOT_PROMPTS = List.of(
@@ -212,10 +212,10 @@ class MissionTypeCorpusTest {
             "missions/software-dev/steps/tasks.prompt.md");
 
     @Test
-    @DisplayName("the built-in pack loads with 0 prompt-slot findings: its 5 software-dev slots are present and empty"
+    @DisplayName("the baseline pack loads with 0 prompt-slot findings: its 5 software-dev slots are present and empty"
             + " because the org example pack fills them through prompt fragments")
-    void theBuiltInPackHoldsItsSlotsEmpty() throws IOException {
-        Path builtIn = ExamplePacks.packsDirectory().resolve("built-in");
+    void theBaselinePackHoldsItsSlotsEmpty() throws IOException {
+        Path builtIn = ExamplePacks.packsDirectory().resolve("baseline");
 
         for (String prompt : SLOT_PROMPTS) {
             String text = Files.readString(builtIn.resolve(prompt), StandardCharsets.UTF_8);
@@ -226,23 +226,19 @@ class MissionTypeCorpusTest {
 
         WholePackStore.LoadedPack loaded = new WholePackStore(new YamlSerializationStrategy()).load(builtIn);
 
-        assertThat(loaded.warnings())
-                .as("no prompt_slot_not_empty warning, nor any other: no legacy slot text is left")
-                .isEmpty();
         assertThat(loaded.pack().violations())
-                .as("no prompt_slot_not_empty or prompt_slot_malformed refusal under the 1.0 descriptor")
+                .as("no prompt_slot_not_empty or prompt_slot_malformed refusal: no legacy slot text is left")
                 .isEmpty();
     }
 
     @Test
-    @DisplayName("the built-in pack composes in the examples: no pack_unreadable (NFR-002)")
-    void theBuiltInPackComposesAtThePin() {
-        Path builtIn = ExamplePacks.packsDirectory().resolve("built-in");
+    @DisplayName("the baseline pack composes in the examples: no pack_unreadable (NFR-002)")
+    void theBaselinePackComposesAtThePin() {
+        Path builtIn = ExamplePacks.packsDirectory().resolve("baseline");
         DomainRepositoryService service = new DomainRepositoryService(
-                () -> List.of(new PackLocation("built-in", PackLevel.BUILT_IN, builtIn)),
-                new YamlSerializationStrategy());
+                () -> List.of(new PackLocation("baseline", builtIn)), new YamlSerializationStrategy());
 
-        assertThatCode(() -> service.compositionFacts(new PackIdentifier("built-in")))
+        assertThatCode(() -> service.compositionFacts(new PackIdentifier("baseline")))
                 .doesNotThrowAnyException();
     }
 
@@ -272,21 +268,21 @@ class MissionTypeCorpusTest {
     @Test
     @DisplayName("a pack with no pack.yaml reads its mission types once a minimal descriptor is added to a copy")
     void aPackWithoutDescriptorReadsThroughACopyWithDescriptor() throws IOException {
-        Path packs = copyOf(ExamplePacks.packsDirectory().resolve(ExamplePacks.BUILT_IN));
-        Path copy = packs.resolve(ExamplePacks.BUILT_IN);
+        Path packs = copyOf(ExamplePacks.packsDirectory().resolve(ExamplePacks.BASELINE));
+        Path copy = packs.resolve(ExamplePacks.BASELINE);
         Files.delete(copy.resolve(PackFileSet.PACK_YAML));
         assertThat(copy.resolve(PackFileSet.PACK_YAML)).doesNotExist();
 
-        List<MissionType> read = missionTypes(ExamplePacks.BUILT_IN, packs);
+        List<MissionType> read = missionTypes(ExamplePacks.BASELINE, packs);
 
         assertThat(read.stream().map(MissionType::localId))
                 .as("mission types read from the copy with the added descriptor")
                 .isNotEmpty()
-                .containsExactlyElementsOf(missionTypes(ExamplePacks.BUILT_IN).stream()
+                .containsExactlyElementsOf(missionTypes(ExamplePacks.BASELINE).stream()
                         .map(MissionType::localId)
                         .toList());
         assertThat(read.stream().mapToInt(type -> type.steps().size()).sum())
-                .isEqualTo(declaredMissionTypes(ExamplePacks.BUILT_IN).stream()
+                .isEqualTo(declaredMissionTypes(ExamplePacks.BASELINE).stream()
                         .mapToInt(type -> listOf(type, "steps").size())
                         .sum());
     }
@@ -302,14 +298,14 @@ class MissionTypeCorpusTest {
         FilesystemPackStore.PackRead read = new FilesystemPackStore(packs, new YamlSerializationStrategy())
                 .read(new PackDirectory(pack), List.of(MissionTypeBinding.INSTANCE));
 
-        // The built-in pack's presets load clean (OP-1 landed upstream before the pin); nothing is refused.
+        // The baseline pack's presets load clean (OP-1 landed upstream before the pin); nothing is refused.
         assertThat(read.violations())
                 .as("%s violations outside its presets", pack)
                 .filteredOn(violation -> !violation.file().startsWith("presets/"))
                 .isEmpty();
         assertThat(read.violations())
                 .as("%s preset violations", pack)
-                .hasSize(pack.equals("built-in") ? BUILT_IN_PRESET_VIOLATIONS : 0);
+                .hasSize(pack.equals("baseline") ? BUILT_IN_PRESET_VIOLATIONS : 0);
         return read.dsos(MissionTypeBinding.INSTANCE).stream()
                 .map(dso -> MissionTypeBinding.INSTANCE.toEntity(new PackIdentifier(pack), dso))
                 .toList();

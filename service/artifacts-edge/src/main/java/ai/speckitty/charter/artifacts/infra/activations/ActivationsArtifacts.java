@@ -26,7 +26,7 @@ import org.springframework.stereotype.Component;
 /**
  * The {@link ActivationArtifacts} over the activations slice: the one class of the artifacts edge that asks it, and only
  * its application ring ({@link EffectiveReadService}) and its domain values, as the missions edge asks it for a mission
- * type's winner. The activations slice reads the winner, its pack and level and the source fingerprint from one
+ * type's winner. The activations slice reads the winner, its pack and the source fingerprint from one
  * session; this adapter maps them to the edge's own values, so nothing above it names an activations type. It decides
  * nothing: the refusals, the {@code 304} and the order of the judgements are the service's, unchanged.
  */
@@ -160,7 +160,6 @@ public final class ActivationsArtifacts implements ActivationArtifacts, Activati
         return new Held(
                 winner.ref().id(),
                 new PackIdentifier(winner.packId()),
-                winner.level(),
                 winner.policy().token());
     }
 
@@ -183,7 +182,6 @@ public final class ActivationsArtifacts implements ActivationArtifacts, Activati
                 new Held(
                         artifact.ref().id(),
                         new PackIdentifier(artifact.packId()),
-                        artifact.level(),
                         artifact.policy().token()),
                 artifact.state().token(),
                 artifact.required(),

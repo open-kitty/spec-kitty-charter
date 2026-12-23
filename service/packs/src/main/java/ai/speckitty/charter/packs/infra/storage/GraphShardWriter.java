@@ -81,7 +81,7 @@ public final class GraphShardWriter {
      * @param graph the graph to write
      * @return the fragment's YAML text
      * @throws IllegalArgumentException when a node has provenance or tags, neither of which a fragment's node can hold;
-     *     a fragment's edge holds a {@code when} as a shard's does (the org-fragment schema's {@code _OrgDRGEdge}, #509)
+     *     a fragment's edge holds a {@code when} as a shard's does (the drg-fragment schema's {@code _DrgEdge}, #509)
      */
     public static String writeFragment(DoctrineGraph graph) {
         List<Object> nodes = new ArrayList<>();

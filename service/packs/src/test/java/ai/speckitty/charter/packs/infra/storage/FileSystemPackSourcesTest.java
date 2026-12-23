@@ -8,7 +8,6 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.Fingerprint;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.testfixtures.Fifos;
 import java.io.IOException;
@@ -54,9 +53,8 @@ class FileSystemPackSourcesTest {
         Path outside = Files.createDirectories(dir.resolve("outside"));
         Files.writeString(inside.resolve("pack.yaml"), "name: inside\n");
         Files.writeString(outside.resolve("pack.yaml"), "name: outside\n");
-        FileSystemPackSources sources = new FileSystemPackSources(() -> List.of(
-                new PackLocation("inside", PackLevel.ORG, inside),
-                new PackLocation("outside", PackLevel.ORG, outside)));
+        FileSystemPackSources sources = new FileSystemPackSources(
+                () -> List.of(new PackLocation("inside", inside), new PackLocation("outside", outside)));
         String whole = sources.fingerprint();
         String scoped = sources.fingerprintOf(List.of("inside"));
 
@@ -75,8 +73,7 @@ class FileSystemPackSourcesTest {
     void theFingerprintOfANameNoConfiguredPackBearsIsRefusedNotSkipped(@TempDir Path dir) throws IOException {
         Path inside = Files.createDirectories(dir.resolve("inside"));
         Files.writeString(inside.resolve("pack.yaml"), "name: inside\n");
-        FileSystemPackSources sources =
-                new FileSystemPackSources(() -> List.of(new PackLocation("inside", PackLevel.ORG, inside)));
+        FileSystemPackSources sources = new FileSystemPackSources(() -> List.of(new PackLocation("inside", inside)));
         assertThat(sources.fingerprintOf(List.of("inside")))
                 .as("the control: a configured name")
                 .startsWith("sha256:");
@@ -268,7 +265,7 @@ class FileSystemPackSourcesTest {
         Path nested = Files.createDirectories(root.resolve("deep/er"));
         assumeTrue(nested.toFile().setReadable(false), "the file system cannot revoke read access");
         FileSystemPackSources sources =
-                new FileSystemPackSources(() -> List.of(new PackLocation("configured-name", PackLevel.ORG, root)));
+                new FileSystemPackSources(() -> List.of(new PackLocation("configured-name", root)));
 
         try {
             assertThatThrownBy(sources::fingerprint).isInstanceOfSatisfying(CharterRefusal.class, r -> {
@@ -286,13 +283,15 @@ class FileSystemPackSourcesTest {
      * The fixture packs without asset files or templates, by location name: the digested list and the fingerprint each
      * had before this mission. Captured on {@code main} at 90de8f9 with a throwaway test in a scratch {@code git
      * worktree} of that commit: it printed {@code PackFileSet.digested(dir)} and
-     * {@code new FileSystemPackSources(() -> List.of(new PackLocation(name, PackLevel.ORG, dir))).fingerprint()} for
+     * {@code new FileSystemPackSources(() -> List.of(new PackLocation(name, dir))).fingerprint()} for
      * each fixture below, and the fingerprint of all three locations in this order. The fixtures were byte-identical on
      * 90de8f9 and on this branch until 2026-11-03, when the {@code pack_id} of pack-a and pack-descriptor-only became
      * valid ULIDs (FR-003); their two fingerprints and the combined one were re-captured from the unchanged digest
      * code, so the pin still guards the digest scheme. pack-a's fingerprint (and so the combined one) was re-captured on
      * 2026-11-05 from the unchanged digest code after its alpha tactic lost its {@code references} (ADR-0064), and again
-     * on 2026-11-11 after its {@code pack.yaml} lost {@code active_charter} (#431).
+     * on 2026-11-11 after its {@code pack.yaml} lost {@code active_charter} (#431). The fixtures' fingerprints were
+     * re-captured on 2026-12-22 from the unchanged digest code after their {@code pack.yaml} gained
+     * {@code schema_version: "2.0"} (ADR-0095, by {@code scripts/migrate/s2_descriptor_2_0.py}).
      */
     private static final List<PinnedPack> PINNED = List.of(
             new PinnedPack(
@@ -303,20 +302,20 @@ class FileSystemPackSourcesTest {
                             "alpha-tactic.tactic.yaml",
                             "beta-tactic.tactic.yaml",
                             "broken-tactic.tactic.yaml"),
-                    "sha256:cc7368d14127760b10e8af87c2a897602a3568f4e285ae52afb80cd070fe4d2d"),
+                    "sha256:1f0b3a4908577393b101570b4e08ae467c3c0be9198e6680c36599c3f42968a6"),
             new PinnedPack(
                     "pack-descriptor-only",
                     "/roundtrip-fixtures/pack-descriptor-only",
                     List.of("pack.yaml"),
-                    "sha256:8778fb74bad78996a3e1d8d280a965bea99ae3bf886558a8aa33405b874b32fc"),
+                    "sha256:89fdf6ea84b8eb00feb4e495e27f2145f69393162b86243263a655002fb56a04"),
             new PinnedPack(
                     "shards-and-fragment",
                     "/load-fixtures/shards-and-fragment-merge-their-nodes/files",
                     List.of("pack.yaml", "a.graph.yaml", "b.graph.yaml", "drg/fragment.yaml"),
-                    "sha256:731c25459783e328fb650111f46747f0b9bdc84f80f96388a9e6cfff682ffa44"));
+                    "sha256:07d66098eaae4f13643667dbc33c6ded257689d9a27f6cecabe61b052fa05d07"));
 
     /** The fingerprint of the three {@link #PINNED} locations together, in that order (captured as above). */
-    private static final String PINNED_ALL = "sha256:a8fc6e9a42f24da52cc0bfebbdb0055933e2bde0b2572fdaf7e853246b908640";
+    private static final String PINNED_ALL = "sha256:91b13b167c848323d1384c38a2b10e5c7983d8a1f440d2386105a6360ff2b76d";
 
     private record PinnedPack(String name, String resource, List<String> digested, String fingerprint) {}
 
@@ -332,7 +331,7 @@ class FileSystemPackSourcesTest {
             assertThat(PackFileSet.templates(dir))
                     .as("%s has no templates", pinned.name())
                     .isEmpty();
-            PackLocation location = new PackLocation(pinned.name(), PackLevel.ORG, dir);
+            PackLocation location = new PackLocation(pinned.name(), dir);
             all.add(location);
 
             assertThat(PackFileSet.digested(dir))
@@ -354,8 +353,7 @@ class FileSystemPackSourcesTest {
     void anAssetFileATemplateAndOneByteOfEitherEachChangeThePinnedFingerprint(@TempDir Path host) throws IOException {
         PinnedPack pinned = PINNED.getFirst();
         Path dir = copyOfResource(pinned.resource(), host.resolve(pinned.name()));
-        FileSystemPackSources sources =
-                new FileSystemPackSources(() -> List.of(new PackLocation(pinned.name(), PackLevel.ORG, dir)));
+        FileSystemPackSources sources = new FileSystemPackSources(() -> List.of(new PackLocation(pinned.name(), dir)));
         List<String> seen = new ArrayList<>(List.of(sources.fingerprint()));
         assertThat(seen.getFirst()).as("the unchanged fixture").isEqualTo(pinned.fingerprint());
 
@@ -411,6 +409,6 @@ class FileSystemPackSourcesTest {
     }
 
     private static FileSystemPackSources sources(Path root) {
-        return new FileSystemPackSources(() -> List.of(new PackLocation("qa", PackLevel.ORG, root)));
+        return new FileSystemPackSources(() -> List.of(new PackLocation("qa", root)));
     }
 }

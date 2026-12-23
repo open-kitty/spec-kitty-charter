@@ -11,37 +11,40 @@
 # - When the surface is built, the scenarios change before @WIP comes off:
 #   - the refusal codes take the contract's snake_case names (../../schemas/CharterRefusalCode.yaml), not
 #     SOURCE_CONFLICT, SOURCE_NOT_ALLOWLISTED, INTEGRITY_FAILURE, PACK_ENGINE_INCOMPATIBLE or SOURCE_UNREACHABLE;
-#   - the requester tiers (built_in, org, consumer, private) become pack levels (built-in, org, project;
-#     ADR-0053 decision 1), plus an identity model the service does not have yet;
-#   - a constituent collision is refused only at one level: across levels the same id is a layer override
-#     (ADR-0053 decision 6, as amended).
+#   - the requester tiers (built_in, org, consumer, private) have no counterpart: a pack has no level (ADR-0095), and
+#     the service has no identity model yet;
+#   - a constituent collision is refused unless one holder builds on the other and names its copy in a replacement
+#     entry, or a pack that builds on both settles it (ADR-0095).
 # - Fixtures: the files the steps name (operator configuration, lockfiles, packs) stay in
 #   src/test/resources/fixtures/, outside the contract tree, because a YAML file here is read as part of the
 #   contract (README "Rules"). Their hashes and digests are illustrative.
 # - Noted, not ruled: ADR-0048 (consequences, lines 195-197) has core pin and fetch the built-in pack itself,
 #   against ADR-0005 decisions 2 and 7 (built-in registered and distributed through the service like any
-#   other pack). This affects the wording of PR-PACK-TRUST-003 and PR-PACK-DISTRIBUTE-002 only.
+#   other pack). This affects the wording of PR-PACK-DISTRIBUTE-002 only.
+# - PR-PACK-TRUST-003 is retired (ADR-0095 decision 7; the Operator's ruling "a pack is a pack"). It promised that
+#   "built-in, as a high-trust tier, is not gated behind the operator allowlist": its premise was the tier itself, and
+#   no tier takes the pack level's place. Every pack's git source is judged by the allowlist, as PR-PACK-TRUST-001,
+#   -002 and -005 state; a promise ID is not reused.
 #
 # Maintainer notes (not part of the behavior description):
-# - Consumer-outcome scenarios for the trust promise "only sources I have authorized can enter,
-#   and high-trust built-in content is not gated behind my allowlist". Promise-first.
+# - Consumer-outcome scenarios for the trust promise "only sources I have authorized can enter".
+#   Promise-first.
 # - Public surface this shapes (OpenAPI/HATEOAS, v1 — DM-13):
 #     POST /api/v1/packs with a git `source.kind` is evaluated against the operator allowlist
 #     before any fetch. Refusal -> Problem { refusalCode: "SOURCE_NOT_ALLOWLISTED", detail }.
 #     The allowlist is operator configuration (not a request field). Each entry is host-, org-, or
-#     exact-repo-scoped (mixed per-entry granularity, DM-18; exact-repo = least privilege). The pack's
-#     trust tier (built_in | open | consumer | private) is DERIVED from the authenticated caller
-#     (DM-14), never client-asserted.
-# - Decisions / spec exercised: DM-10 (explicit allowlist in config, v1; fail-closed; built-in/open
-#   high-trust; floor = pin-to-rev + content-hash + offline cache). Signing is a reserved higher
-#   tier (DM-10), NOT specified here.
+#     exact-repo-scoped (mixed per-entry granularity, DM-18; exact-repo = least privilege). No pack is
+#     exempt from it by a tier or a level (ADR-0095).
+# - Decisions / spec exercised: DM-10 (explicit allowlist in config, v1; fail-closed; floor = pin-to-rev
+#   + content-hash + offline cache), with its built-in/open high-trust exemption retired by ADR-0095.
+#   Signing is reserved (DM-10), NOT specified here.
 # - The allowlist governs WHO may be a source; it does not prove authorship (tamper-evidence, not
 #   tamper-proofing — research Q3). Integrity is a separate promise (see pin-and-verify.feature).
 
 @WIP @trust
 Feature: Only sources I have authorized can enter
   As an operator responsible for what doctrine my service will fetch and distribute
-  I want unlisted git sources refused and high-trust built-in content let through
+  I want unlisted git sources refused, whatever pack they carry
   So that third-party doctrine cannot enter my supply chain unless I allowed its source
 
   Background:
@@ -60,13 +63,6 @@ Feature: Only sources I have authorized can enter
     When I register a pack from a git source hosted at "github.com/acme/acme-charter-packs"
     Then the source is accepted for registration
     And it is pinned to an exact revision before any constituent is materialized
-
-  @promise:PR-PACK-TRUST-003
-  Scenario: Built-in, as a high-trust tier, is not gated behind the operator allowlist
-    Given the git allowlist does not name the built-in pack's source host
-    When the built-in pack is registered as the high-trust "built_in" tier
-    Then its registration is not refused for being off the allowlist
-    And it is still pinned to an exact revision and recorded in the lockfile
 
   @promise:PR-PACK-TRUST-004
   Scenario: A git source that cannot be pinned to a revision is refused on the trust floor

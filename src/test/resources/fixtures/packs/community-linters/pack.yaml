@@ -1,3 +1,5 @@
-# PackDescriptor fixture (org tier, published-artifact source — the fourth v1 source kind, DM-7).
-id: community-linters
-level: org
+# PackDescriptor fixture (a published-artifact source, the fourth v1 source kind, DM-7).
+schema_version: "2.0"
+pack_id: 01M8FXTRPACK00000000000004
+name: community-linters
+pack_version: 2.3.1

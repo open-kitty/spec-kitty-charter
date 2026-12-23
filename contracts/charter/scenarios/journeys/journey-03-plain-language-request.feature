@@ -7,15 +7,16 @@ Feature: Journey 03 — a non-engineer makes a plain-language request
   client's (journey 03, step 2).
 
   Background:
-    Given the org pack "qa" with the file "pack.yaml":
+    Given the pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
       pack_version: 1.0.0
       parent_pack: null
       name: qa
       pack_level: org
       """
-    And the org pack "qa" with the file "rehearse.tactic.yaml":
+    And the pack "qa" with the file "rehearse.tactic.yaml":
       """
       id: rehearse
       schema_version: '1.0'
@@ -40,19 +41,20 @@ Feature: Journey 03 — a non-engineer makes a plain-language request
   Scenario: A profile is chosen for the request's role
     The client has matched the request to small-change, whose one step asks for the role implementer. Resolving that
     step under the active charter chooses the profile; the person never names one (ADR-0032, ADR-0078 decision 1).
-    Given the example pack "built-in" of the charter
-    And the org pack "requests" with the file "pack.yaml":
+    Given the example pack "baseline" of the charter
+    And the pack "requests" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M7REQ0000000000000000RG1
       pack_version: 1.0.0
       parent_pack: null
       name: requests
       pack_level: org
       depends_on:
-        - pack_id: 01ARWG13C000000000000000FG
+        - pack_id: 01MAFKF3P1FPM2JN46QW7EB9SE
           range: '>=1.0,<2'
       """
-    And the org pack "requests" with the file "missions/small-change/small-change.mission-type.yaml":
+    And the pack "requests" with the file "missions/small-change/small-change.mission-type.yaml":
       """
       schema_version: "1.0"
       id: small-change
@@ -63,7 +65,7 @@ Feature: Journey 03 — a non-engineer makes a plain-language request
           title: Make the change
           role: implementer
       """
-    And the org pack "requests" with the file "mission_type.graph.yaml":
+    And the pack "requests" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -84,5 +86,5 @@ Feature: Journey 03 — a non-engineer makes a plain-language request
     Then the response status is 200
     And the selection answers exactly:
       """
-      implementer-ivan in built-in as primary
+      implementer-ivan in baseline as primary
       """

@@ -1,12 +1,12 @@
 summary: >-
   Two roots of org-base's closure take reviewer as their primary role at the default routing-priority, so both are
-  answered, built-in's first, and the client chooses.
+  answered, baseline's first, and the client chooses.
 value:
   role: reviewer
   environment: []
   candidates:
   - id: reviewer-renata
-    pack: built-in
+    pack: baseline
     fit: primary
     _links:
       effective-artifact:
@@ -19,7 +19,7 @@ value:
         href: /api/v1/activations/a-1/artifacts/agent_profile/reviewer-rita
   considered:
   - id: reviewer-renata
-    pack: built-in
+    pack: baseline
     outcome: applicable
     selection: picked
   - id: reviewer-rita

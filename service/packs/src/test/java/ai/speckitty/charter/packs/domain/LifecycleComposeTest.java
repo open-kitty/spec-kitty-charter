@@ -7,7 +7,6 @@ import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RelationType;
@@ -77,8 +76,7 @@ class LifecycleComposeTest {
                 dependsOn.stream()
                         .map(other -> new PackDependency(FixtureUlids.of(other), ">=0"))
                         .toList());
-        return new PackUnderResolution(
-                new ConfiguredPack(new PackIdentifier(name), PackLevel.ORG), descriptor, List.of(), List.of());
+        return new PackUnderResolution(new ConfiguredPack(new PackIdentifier(name)), descriptor, List.of(), List.of());
     }
 
     private static final PackUnderResolution FOUNDATION = pack("foundation", List.of());

@@ -18,14 +18,12 @@ import java.util.Set;
  * The codes the pack domain's rules emit, and the codes of the {@code CLOSURE} composition (#554, R2, S3): each a kernel
  * {@link ReasonCode} that owns its severity (ruling 4), with one wording ({@link #detail}). Each token is built exactly
  * once: here when a core rule emits it, in the storage edge's {@code StorageCodes} when only the storage edge does, and
- * in {@code pack-validation}'s {@code PlacementCodes} for the placement tokens. The storage edge names these constants
- * where it reports the same fault, as it does for an asset sidecar whose payload is missing.
+ * The storage edge names these constants where it reports the same fault, as it does for an asset sidecar whose payload
+ * is missing.
  *
  * <p>Where a contract enum already spells a token ({@link RefusalCode}, the kernel's {@link EndpointRule}) or a rule
  * declares its own ({@link MissionStepLinkRule#CODE}), the constant is built from that spelling, so the literal exists
- * once. The one condition with two severities, a step prompt's slot that holds text, is two constants with one token
- * ({@link #PROMPT_SLOT_NOT_EMPTY} and {@link #PROMPT_SLOT_NOT_EMPTY_WARNING}): a mapper tells them apart by the constant,
- * never by its {@link ReasonCode#value()}.
+ * once.
  */
 public final class PackCodes {
 
@@ -85,18 +83,11 @@ public final class PackCodes {
     /** A step prompt's slot declaration is malformed, repeated, nested or unpaired (FR-007). */
     public static final ReasonCode PROMPT_SLOT_MALFORMED = violation(RefusalCode.PROMPT_SLOT_MALFORMED.token());
 
-    /** A step prompt's slot holds text, in a pack whose descriptor declares {@code schema_version} {@code "1.0"}. */
+    /** A step prompt's slot holds text (FR-007): every readable descriptor is {@code schema_version} 2.0 (ADR-0095). */
     public static final ReasonCode PROMPT_SLOT_NOT_EMPTY = violation(RefusalCode.PROMPT_SLOT_NOT_EMPTY.token());
 
     /**
-     * A step prompt's slot holds text, in a pack whose descriptor declares no {@code schema_version}: the same token as
-     * {@link #PROMPT_SLOT_NOT_EMPTY}, a warning (ADR-0066 version gate).
-     */
-    public static final ReasonCode PROMPT_SLOT_NOT_EMPTY_WARNING =
-            new ReasonCode(RefusalCode.PROMPT_SLOT_NOT_EMPTY.token(), Severity.WARNING);
-
-    /**
-     * The codes of the {@code CLOSURE} composition: the resolver's cycle, dependency, parent, level and conflict kinds,
+     * The codes of the {@code CLOSURE} composition: the resolver's cycle, dependency, parent and conflict kinds,
      * and the preset-item rule's two ({@code PresetItemRules}, #629, #632 item 1).
      */
     public static final List<ReasonCode> CLOSURE = List.of(
@@ -104,7 +95,6 @@ public final class PackCodes {
             violation(RefusalCode.PACK_DEPENDENCY_UNKNOWN.token()),
             violation(RefusalCode.PACK_DEPENDENCY_OUT_OF_RANGE.token()),
             violation(RefusalCode.PACK_PARENT_UNRESOLVED.token()),
-            violation(RefusalCode.PACK_LEVEL_VIOLATION.token()),
             violation(RefusalCode.PACK_NAME_CONFLICT.token()),
             violation(RefusalCode.PACK_DUPLICATE_ID.token()),
             violation(RefusalCode.PACK_SIBLING_CONFLICT.token()),
@@ -140,8 +130,7 @@ public final class PackCodes {
             SUBSTEP_DELEGATION_UNSCOPED,
             PROMPT_FRAGMENT_INVALID,
             PROMPT_SLOT_MALFORMED,
-            PROMPT_SLOT_NOT_EMPTY,
-            PROMPT_SLOT_NOT_EMPTY_WARNING);
+            PROMPT_SLOT_NOT_EMPTY);
 
     /**
      * The codes a closure check can find a fault with (#556, ADR-0075 decision 6), each a violation: the {@code CLOSURE}

@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.tuple;
 
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RefusalViolation;
 import ai.speckitty.charter.kernel.domain.RelationType;
@@ -126,7 +125,7 @@ class QualifierLoadTest {
     }
 
     private static DomainRepositoryService over(Path directory) {
-        PackLocation location = new PackLocation(DESCRIPTOR_ONLY, PackLevel.ORG, directory);
+        PackLocation location = new PackLocation(DESCRIPTOR_ONLY, directory);
         return new DomainRepositoryService(() -> List.of(location), new YamlSerializationStrategy());
     }
 }

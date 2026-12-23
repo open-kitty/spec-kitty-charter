@@ -9,8 +9,9 @@ Feature: Directives are read and registered functionally
   directive's references (ADR-0064), and a body that still sends one is refused.
 
   Background:
-    Given the org pack "qa" with the file "pack.yaml":
+    Given the pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000QA
       pack_version: 1.0.0
       parent_pack: null
@@ -73,7 +74,7 @@ Feature: Directives are read and registered functionally
         "id": "GUARD",
         "packId": "qa",
         "directive": {"id": "GUARD", "schemaVersion": "1.0", "title": "Guard", "intent": "guard", "enforcement": "required", "scope": null, "integrityRules": [], "validationCriteria": [], "explicitAllowances": {"state": "unspecified", "allowances": [], "note": null, "ref": null}, "applicability": [], "considerations": {"importance": null, "enablingForces": null, "resistingForces": null, "contraindications": null, "benefits": null, "disadvantages": null, "mitigations": null, "rationale": null, "qualifications": null, "alternatives": null}},
-        "notices": {"floorAdded": [], "floorRemoved": [], "locksAdded": [], "locksRemoved": [], "activationsAffected": []},
+        "notices": {"floorAdded": [], "floorRemoved": [], "locksAdded": [], "locksRemoved": [], "activationsAffected": [], "packsAwaitingUpgrade": []},
         "_links": {
           "self": {"href": "/api/v1/packs/qa/artifacts/directive/GUARD"},
           "collection": {"href": "/api/v1/packs/qa/artifacts?kind=directive"}
@@ -204,7 +205,7 @@ Feature: Directives are read and registered functionally
     only by case, which the compose refuses. The write is refused with the compose's code, nothing is stored and the
     offering still composes; an id the preset does not name is written. A graph node declares guard, as a preset item
     needs (#632 item 1), so the write of another id passes.
-    Given the org pack "qa" with the file "presets/team.yaml":
+    Given the pack "qa" with the file "presets/team.yaml":
       """
       schema_version: '1.0'
       id: team
@@ -212,7 +213,7 @@ Feature: Directives are read and registered functionally
       activated_directives:
         - id: guard
       """
-    And the org pack "qa" with the file "directive.graph.yaml":
+    And the pack "qa" with the file "directive.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC

@@ -26,7 +26,6 @@ import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackDependency;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import ai.speckitty.charter.kernel.domain.PackPaths;
 import ai.speckitty.charter.kernel.domain.PackUlid;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
@@ -136,7 +135,7 @@ class ClosureViewSessionStepRefsTest {
 
     @Test
     void everyOverriderThatIsAnArtifactIsCarriedInTheResolutionsOrderAndTheOthersAreDropped() {
-        // #439: the resolution names every overrider in force, by level then URN; D16 drops what is no artifact of an
+        // #439: the resolution names every overrider in force, in its own order; D16 drops what is no artifact of an
         // activatable kind and keeps the rest in the order given, never sorting it again.
         Urn later = urn("directive:A");
         Urn template = urn("template:tpl");
@@ -360,7 +359,6 @@ class ClosureViewSessionStepRefsTest {
         Closure closure = new Closure()
                 .pack(
                         "alpha",
-                        PackLevel.ORG,
                         List.of(),
                         List.of("mission_type:M", "action:M/s", "step_enhancement:x"),
                         LINK,
@@ -455,7 +453,6 @@ class ClosureViewSessionStepRefsTest {
         return new Closure()
                 .pack(
                         "beta",
-                        PackLevel.BUILT_IN,
                         List.of(),
                         List.of("mission_type:M", "action:M/s", "directive:D", "tactic:t", "step_enhancement:e"),
                         LINK,
@@ -491,9 +488,7 @@ class ClosureViewSessionStepRefsTest {
                 "guard:g",
                 "lifecycle:l",
                 "directive:Unselected");
-        return new Closure()
-                .pack("beta", PackLevel.BUILT_IN, List.of(), held, LINK)
-                .pack("alpha", PackLevel.ORG, List.of("beta"), held, LINK);
+        return new Closure().pack("beta", List.of(), held, LINK).pack("alpha", List.of("beta"), held, LINK);
     }
 
     private static InForceQuery selecting(String... urns) {
@@ -529,9 +524,8 @@ class ClosureViewSessionStepRefsTest {
                         new NodeRef(NodeKind.DIRECTIVE, "D"),
                         new NodeRef(NodeKind.MISSION_TYPE, "M"));
         assertThat(graph.layerOverrides().getFirst().winner())
-                .isEqualTo(new MergedSnapshot.LayerOverride.Side("alpha", PackLevel.ORG));
-        assertThat(graph.layerOverrides().getFirst().loser())
-                .isEqualTo(new MergedSnapshot.LayerOverride.Side("beta", PackLevel.BUILT_IN));
+                .isEqualTo(new MergedSnapshot.LayerOverride.Side("alpha"));
+        assertThat(graph.layerOverrides().getFirst().loser()).isEqualTo(new MergedSnapshot.LayerOverride.Side("beta"));
     }
 
     // ---- one resolution per request (NFR-003): the adapter's own cache, not a fake's count ----
@@ -604,7 +598,7 @@ class ClosureViewSessionStepRefsTest {
         private final Map<String, PackCompositionFacts> facts = new LinkedHashMap<>();
         private final Map<PackUlid, MutabilityPolicySource> policies = new LinkedHashMap<>();
 
-        Closure pack(String name, PackLevel level, List<String> dependsOn, List<String> held, Relationship... edges) {
+        Closure pack(String name, List<String> dependsOn, List<String> held, Relationship... edges) {
             String id = FixtureUlids.of(name);
             PackDescriptor descriptor = new PackDescriptor(
                     id,
@@ -617,8 +611,8 @@ class ClosureViewSessionStepRefsTest {
                     dependsOn.stream()
                             .map(other -> new PackDependency(FixtureUlids.of(other), ">=0"))
                             .toList());
-            packs.add(new PackUnderResolution(
-                    new ConfiguredPack(new PackIdentifier(name), level), descriptor, List.of(), held));
+            packs.add(
+                    new PackUnderResolution(new ConfiguredPack(new PackIdentifier(name)), descriptor, List.of(), held));
             MutabilityPolicySource policy = MutabilityPolicySource.empty();
             facts.put(
                     name,

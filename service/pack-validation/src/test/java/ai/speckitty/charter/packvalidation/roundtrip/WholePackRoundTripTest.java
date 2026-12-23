@@ -49,7 +49,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /**
- * The whole-pack round-trip gate (#187): every file of every charter example pack (ADR-0070: {@code built-in},
+ * The whole-pack round-trip gate (#187): every file of every charter example pack (ADR-0070: {@code baseline},
  * {@code org-base}, {@code project}) goes through the production flow ({@link PackRoundTrip}, in {@code packs} main): it
  * is read into the domain, written to a fresh directory through the storage service, read back, and judged by
  * {@link WholePackRoundTripRule} against the checked-in expectation scoped to its pack, exactly, both ways (see
@@ -65,9 +65,9 @@ import org.junit.jupiter.params.provider.MethodSource;
 @Tag("whole-pack")
 class WholePackRoundTripTest {
 
-    private static final String BUILT_IN = ExamplePacks.BUILT_IN;
-    private static final PackIdentifier BUILT_IN_ID = new PackIdentifier(BUILT_IN);
-    private static final String ORG_FRAGMENT = "org-fragment";
+    private static final String BASELINE = ExamplePacks.BASELINE;
+    private static final PackIdentifier BASELINE_ID = new PackIdentifier(BASELINE);
+    private static final String ORG_FRAGMENT = "drg-fragment";
     private static final String FRAGMENT = "drg/fragment.yaml";
     private static final String README = "README.md";
     private static final String POLICY = "policy.yaml";
@@ -142,9 +142,9 @@ class WholePackRoundTripTest {
 
         assertThat(censusByPack.keySet())
                 .containsExactly(
+                        BASELINE,
                         ExamplePacks.BOOK_FACETS,
                         ExamplePacks.BOOK_PROJECT,
-                        BUILT_IN,
                         ExamplePacks.ORG_ALT,
                         ExamplePacks.ORG,
                         ExamplePacks.ORG_MANDATE,
@@ -161,7 +161,7 @@ class WholePackRoundTripTest {
     }
 
     /**
-     * The planted break of #547: a round trip that no longer models {@code org-fragment} gives the {@code org-base}
+     * The planted break of #547: a round trip that no longer models {@code drg-fragment} gives the {@code org-base}
      * fragment no outcome. The drift judgement fails naming the kind and the path, and the schema check fails naming
      * the schema; the faithful round trip fails neither way.
      */
@@ -178,11 +178,11 @@ class WholePackRoundTripTest {
                 .noneSatisfy(problem -> assertThat(problem).contains("no adapter models kind"));
         assertThat(WholePackDrift.problems(store, org, planted))
                 .contains("org-base: UNEXPECTED_RED " + FRAGMENT
-                        + " (org-fragment): no adapter models kind org-fragment");
+                        + " (drg-fragment): no adapter models kind drg-fragment");
         assertThat(expectation.schemaProblems(PackRoundTrip.fileKindsSchemas(), faithful.modelledKinds()))
                 .isEmpty();
         assertThat(expectation.schemaProblems(PackRoundTrip.fileKindsSchemas(), planted.modelledKinds()))
-                .containsExactly("UNMODELLED_SCHEMA org-fragment: the round trip does not model this file-kinds.yaml"
+                .containsExactly("UNMODELLED_SCHEMA drg-fragment: the round trip does not model this file-kinds.yaml"
                         + " schema, and " + WholePackExpectation.EXPECTED_RED_RESOURCE
                         + " does not list it in kinds with a reason");
         assertThat(new WholePackRoundTripRule(WholePackExpectation.none()).apply(planted))
@@ -190,22 +190,22 @@ class WholePackRoundTripTest {
                 .extracting(Reason::code, Reason::detail)
                 .contains(tuple(
                         WholePackRoundTripRule.RED,
-                        "UNEXPECTED_RED " + FRAGMENT + " (org-fragment): no adapter models kind org-fragment"));
+                        "UNEXPECTED_RED " + FRAGMENT + " (drg-fragment): no adapter models kind drg-fragment"));
     }
 
     /**
-     * #106, #547: the built-in glossary context is a modelled file kind that round-trips green, not a file the gate
+     * #106, #547: the baseline glossary context is a modelled file kind that round-trips green, not a file the gate
      * skips. A round trip that no longer models {@code glossary} gives the file no outcome: the drift judgement fails
      * naming the kind and the path, and the schema check fails naming the schema; the faithful round trip fails neither
      * way.
      */
     @Test
-    void theBuiltInGlossaryIsModelledAndRoundTripsGreen(@TempDir Path temp) {
+    void theBaselineGlossaryIsModelledAndRoundTripsGreen(@TempDir Path temp) {
         String glossary = ArtifactKind.GLOSSARY.token();
         String file = "glossaries/spec-kitty-core.glossary.yaml";
-        Path pack = ExamplePacks.pack(BUILT_IN);
+        Path pack = ExamplePacks.pack(BASELINE);
         WholePackStore store = new WholePackStore(new YamlSerializationStrategy());
-        PackRoundTripResult faithful = PackRoundTrip.run(BUILT_IN_ID, pack, temp.resolve("faithful/" + BUILT_IN));
+        PackRoundTripResult faithful = PackRoundTrip.run(BASELINE_ID, pack, temp.resolve("faithful/" + BASELINE));
         PackRoundTripResult planted = withoutKind(faithful, glossary);
 
         assertThat(faithful.census())
@@ -217,7 +217,7 @@ class WholePackRoundTripTest {
                 .as("the file has an outcome, and it is equal meaning")
                 .containsEntry(file, Optional.empty());
         assertThat(WholePackExpectation.fromClasspath()
-                        .forPack(BUILT_IN)
+                        .forPack(BASELINE)
                         .evaluate(faithful.census(), faithful.notHeld(), faithful.modelledKinds(), observed.observed())
                         .byKind()
                         .get(glossary))
@@ -225,7 +225,7 @@ class WholePackRoundTripTest {
         assertThat(WholePackDrift.problems(store, pack, faithful))
                 .noneSatisfy(problem -> assertThat(problem).contains(file));
         assertThat(WholePackDrift.problems(store, pack, planted))
-                .contains(BUILT_IN + ": UNEXPECTED_RED " + file + " (" + glossary + "): no adapter models kind "
+                .contains(BASELINE + ": UNEXPECTED_RED " + file + " (" + glossary + "): no adapter models kind "
                         + glossary);
         assertThat(WholePackExpectation.fromClasspath()
                         .schemaProblems(PackRoundTrip.fileKindsSchemas(), planted.modelledKinds()))
@@ -237,7 +237,7 @@ class WholePackRoundTripTest {
 
     /**
      * {@code result} as if the round trip did not model {@code kind}: the kind leaves its modelled kinds and its files
-     * get no outcome, as {@code org-fragment}'s had none before #509.
+     * get no outcome, as {@code org-fragment}'s had none before #509 (s2-migration: keep).
      */
     private static PackRoundTripResult withoutKind(PackRoundTripResult result, String kind) {
         Set<String> kinds = new TreeSet<>(result.modelledKinds());
@@ -255,18 +255,18 @@ class WholePackRoundTripTest {
     }
 
     /**
-     * #193, #260, exact: every built-in sidecar, every asset file and every template round-trips, each sidecar anchoring
+     * #193, #260, exact: every baseline sidecar, every asset file and every template round-trips, each sidecar anchoring
      * its {@code path} at {@code assets/}, and the pack document round-trips. A no-op adapter cannot match: each sidecar
      * must name a payload that is in the census as one.
      */
     @Test
-    void theBuiltInPacksAssetsTemplatesAndDocumentRoundTrip(@TempDir Path temp) {
+    void theBaselinePacksAssetsTemplatesAndDocumentRoundTrip(@TempDir Path temp) {
         PackRoundTripResult result =
-                PackRoundTrip.run(BUILT_IN_ID, ExamplePacks.pack(BUILT_IN), temp.resolve(BUILT_IN));
+                PackRoundTrip.run(BASELINE_ID, ExamplePacks.pack(BASELINE), temp.resolve(BASELINE));
         SortedMap<String, String> census = result.census();
         Map<String, Optional<String>> observed = RoundTripObservation.of(result).observed();
         Evaluation evaluation = WholePackExpectation.fromClasspath()
-                .forPack(BUILT_IN)
+                .forPack(BASELINE)
                 .evaluate(census, result.notHeld(), result.modelledKinds(), observed);
         SortedMap<String, SortedMap<Status, Integer>> byKind = evaluation.byKind();
 
@@ -300,13 +300,13 @@ class WholePackRoundTripTest {
      */
     @Test
     void aLossyBodyWriterTurnsPackMdRedBesideAGreenFaithfulRun(@TempDir Path temp) {
-        Path pack = ExamplePacks.pack(BUILT_IN);
+        Path pack = ExamplePacks.pack(BASELINE);
         AtomicReference<PackDocument> loaded = new AtomicReference<>();
 
         RoundTripObservation faithful =
-                RoundTripObservation.of(PackRoundTrip.run(BUILT_IN_ID, pack, temp.resolve("faithful")));
+                RoundTripObservation.of(PackRoundTrip.run(BASELINE_ID, pack, temp.resolve("faithful")));
         RoundTripObservation lossy =
-                RoundTripObservation.of(RoundTripControls.beforeSave(BUILT_IN_ID, pack, temp.resolve("lossy"), read -> {
+                RoundTripObservation.of(RoundTripControls.beforeSave(BASELINE_ID, pack, temp.resolve("lossy"), read -> {
                     PackDocument document = read.document().orElseThrow();
                     loaded.set(document);
                     return read.toBuilder()
@@ -337,10 +337,10 @@ class WholePackRoundTripTest {
      */
     @Test
     void aLossyPolicyTurnsPolicyYamlRedBesideAGreenFaithfulRun(@TempDir Path temp) {
-        Path pack = ExamplePacks.pack(BUILT_IN);
+        Path pack = ExamplePacks.pack(BASELINE);
         Urn locked = new Urn(NodeKind.AGENT_PROFILE, "generic-agent");
 
-        PackRoundTripResult faithfulRun = PackRoundTrip.run(BUILT_IN_ID, pack, temp.resolve("faithful"));
+        PackRoundTripResult faithfulRun = PackRoundTrip.run(BASELINE_ID, pack, temp.resolve("faithful"));
         Map<String, Optional<String>> faithful =
                 RoundTripObservation.of(faithfulRun).observed();
         assertThat(faithfulRun.census()).containsEntry(POLICY, "policy");
@@ -353,7 +353,7 @@ class WholePackRoundTripTest {
         losses.put("template", policy -> withKindDefault(policy, NodeKind.TEMPLATE, MutabilityLevel.OPEN));
         losses.forEach((lost, loss) -> {
             Map<String, Optional<String>> lossy = RoundTripObservation.of(RoundTripControls.beforePolicySave(
-                            BUILT_IN_ID, pack, temp.resolve("lossy-" + lost.replace(':', '-')), loss))
+                            BASELINE_ID, pack, temp.resolve("lossy-" + lost.replace(':', '-')), loss))
                     .observed();
 
             assertThat(lossy.get(POLICY))
@@ -391,12 +391,12 @@ class WholePackRoundTripTest {
         return changed;
     }
 
-    /** The preamble with its first {@code built-in} changed to {@code built-iN}: one character, rendered. */
+    /** The preamble with its first {@code baseline} changed to {@code baselinE}: one character, rendered. */
     private static String lossyPreamble(PackDocument document) {
         String preamble = document.preamble();
-        int at = preamble.indexOf("built-in");
+        int at = preamble.indexOf("baseline");
         assertThat(at).as("where the change goes").isBetween(0, 70);
-        return preamble.substring(0, at) + "built-iN" + preamble.substring(at + "built-in".length());
+        return preamble.substring(0, at) + "baselinE" + preamble.substring(at + "baseline".length());
     }
 
     private static PackDocument withPreamble(PackDocument document, String preamble) {
@@ -416,20 +416,20 @@ class WholePackRoundTripTest {
      */
     @Test
     void aLossyByteWriterTurnsEveryAssetFileAndTemplateRed(@TempDir Path temp) throws IOException {
-        Path pack = ExamplePacks.pack(BUILT_IN);
+        Path pack = ExamplePacks.pack(BASELINE);
         AtomicReference<Pack> loaded = new AtomicReference<>();
 
-        PackRoundTripResult faithfulRun = PackRoundTrip.run(BUILT_IN_ID, pack, temp.resolve("faithful"));
+        PackRoundTripResult faithfulRun = PackRoundTrip.run(BASELINE_ID, pack, temp.resolve("faithful"));
         Map<String, Optional<String>> faithful =
                 RoundTripObservation.of(faithfulRun).observed();
         Map<String, Optional<String>> flipped = RoundTripObservation.of(
-                        RoundTripControls.beforeSave(BUILT_IN_ID, pack, temp.resolve("flipped"), read -> {
+                        RoundTripControls.beforeSave(BASELINE_ID, pack, temp.resolve("flipped"), read -> {
                             loaded.set(read);
                             return withPayloads(read, WholePackRoundTripTest::flipMiddleByte);
                         }))
                 .observed();
         Map<String, Optional<String>> truncated = RoundTripObservation.of(RoundTripControls.beforeSave(
-                        BUILT_IN_ID,
+                        BASELINE_ID,
                         pack,
                         temp.resolve("truncated"),
                         read -> withPayloads(read, bytes -> Arrays.copyOf(bytes, bytes.length - 1))))
@@ -501,8 +501,8 @@ class WholePackRoundTripTest {
         byte[] otf = {'O', 'T', 'T', 'O', 0, 0x0B, 0, (byte) 0x80, '\r', '\n', (byte) 0xC3, 0, '\r', '\n', 'x'};
         byte[] changedOtf = otf.clone();
         changedOtf[10] = (byte) 0xC4;
-        Path source = temp.resolve("src").resolve(BUILT_IN);
-        Path written = temp.resolve("out").resolve(BUILT_IN);
+        Path source = temp.resolve("src").resolve(BASELINE);
+        Path written = temp.resolve("out").resolve(BASELINE);
         writeBytes(source.resolve("assets/logo.png"), png);
         writeBytes(written.resolve("assets/logo.png"), png);
         writeBytes(source.resolve("assets/fonts/body.otf"), otf);
@@ -514,7 +514,7 @@ class WholePackRoundTripTest {
                 "assets/fonts/body.otf", "asset-payload",
                 "templates/cover.png", "template"));
 
-        PackRoundTripResult result = RoundTripControls.inPlace(BUILT_IN_ID, source, written, census, false);
+        PackRoundTripResult result = RoundTripControls.inPlace(BASELINE_ID, source, written, census, false);
         RoundTripObservation observation = RoundTripObservation.of(result);
 
         assertThat(result.outcomes().values())
@@ -537,8 +537,8 @@ class WholePackRoundTripTest {
     @Test
     void theMarkdownBranchComparesModelsAndNeverReadsYaml(@TempDir Path temp) throws IOException {
         String text = "---\nid: n\n---\n# Notes\n\n## Summary\n\nkey: a: b\n\n## Detail\n\nmore: c: d\n";
-        Path source = temp.resolve("src").resolve(BUILT_IN);
-        Path written = temp.resolve("out").resolve(BUILT_IN);
+        Path source = temp.resolve("src").resolve(BASELINE);
+        Path written = temp.resolve("out").resolve(BASELINE);
         for (String name : List.of("same.md", "spaced.md", "changed.md", "refused.md")) {
             writeBytes(source.resolve("notes/" + name), text.getBytes(StandardCharsets.UTF_8));
         }
@@ -557,7 +557,7 @@ class WholePackRoundTripTest {
                 .forEach(name -> census.put("notes/" + name, "notes"));
 
         RoundTripObservation observation =
-                RoundTripObservation.of(RoundTripControls.inPlace(BUILT_IN_ID, source, written, census, true));
+                RoundTripObservation.of(RoundTripControls.inPlace(BASELINE_ID, source, written, census, true));
 
         assertThat(observation.observed())
                 .containsEntry("notes/same.md", Optional.empty())
@@ -615,19 +615,19 @@ class WholePackRoundTripTest {
     }
 
     /**
-     * Positive control over the built-in example pack: a writer that drops every tactic's {@code purpose} must turn each
+     * Positive control over the baseline example pack: a writer that drops every tactic's {@code purpose} must turn each
      * tactic that declares one, and round-trips with the faithful writer, red, with its first difference at
      * {@code purpose}. If this passes, the gate can see a lossy writer end to end.
      */
     @Test
     void aLossyWriterTurnsTheRealCorpusRed(@TempDir Path temp) throws IOException {
-        Path pack = ExamplePacks.pack(BUILT_IN);
+        Path pack = ExamplePacks.pack(BASELINE);
 
-        PackRoundTripResult faithfulRun = PackRoundTrip.run(BUILT_IN_ID, pack, temp.resolve("faithful"));
+        PackRoundTripResult faithfulRun = PackRoundTrip.run(BASELINE_ID, pack, temp.resolve("faithful"));
         Map<String, Optional<String>> faithful =
                 RoundTripObservation.of(faithfulRun).observed();
         Map<String, Optional<String>> observed = RoundTripObservation.of(RoundTripControls.rewritingWrites(
-                        BUILT_IN_ID,
+                        BASELINE_ID,
                         pack,
                         temp.resolve("lossy"),
                         ArtifactKind.TACTIC,

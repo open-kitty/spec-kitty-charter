@@ -1,4 +1,6 @@
-# PackDescriptor fixture (org tier). Mirrors core's pack.yaml: closed schema, no extra fields.
-# requires_core and source/pin live in the lockfile + source descriptor (DM-11), NOT here.
-id: acme-review-pack
-level: org
+# PackDescriptor fixture (a git source). The canonical descriptor (ADR-0095): closed schema, no extra fields.
+# The source and its pin live in the lockfile and the source descriptor (DM-11), NOT here.
+schema_version: "2.0"
+pack_id: 01M8FXTRPACK00000000000002
+name: acme-review-pack
+pack_version: 1.0.0

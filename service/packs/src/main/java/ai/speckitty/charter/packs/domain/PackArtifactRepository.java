@@ -16,8 +16,8 @@ public interface PackArtifactRepository {
      *   <li>the artifacts its graph documents say it changes: the distinct targets of its {@code enhances} and
      *       {@code overrides} relations, in first-seen order;
      *   <li>the artifacts it holds, as bare URNs ({@code <kind>:<id>}), of every kind a reference can name. It is the
-     *       one answer to whether a pack holds an artifact: two packs of one level that hold the same artifact contest
-     *       it, and a reference is held by the pack whose list names it (see
+     *       one answer to whether a pack holds an artifact: two holders of the same artifact neither of which builds on
+     *       the other contest it, and a reference is held by the pack whose list names it (see
      *       {@link ai.speckitty.charter.packs.domain.PackCompositionResolver.PackUnderResolution#holds}). It names the
      *       files the pack holds and the nodes its graph documents declare for a kind that is never a file (an
      *       {@code anti_pattern});

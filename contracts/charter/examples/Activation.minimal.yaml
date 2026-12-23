@@ -7,7 +7,7 @@ value:
   config:
     schemaVersion: 2
     packs:
-      - packId: built-in
+      - packId: baseline
   _links:
     self:
       href: /api/v1/activations/a-1

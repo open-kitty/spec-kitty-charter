@@ -92,7 +92,7 @@ class PerArtifactImpactTest {
         return Urn.parse("directive:" + id).orElseThrow();
     }
 
-    /** The org pack {@code mid}, built on the org pack {@code base}. */
+    /** The pack {@code mid}, which builds on the pack {@code base}. */
     private static Packs mid() {
         return Packs.of(MID_ID, "mid", "1.0.0", "org", dependsOnBase()).directive("MID_ONE", "Own");
     }
@@ -102,7 +102,7 @@ class PerArtifactImpactTest {
     }
 
     @Test
-    void aPutOfAnIdThatAPackBelowHoldsAtTheSameLevelIsRefusedAndAnIdNobodyHoldsIsNot(@TempDir Path host) {
+    void aPutOfAnIdThatAPackBuiltOnHoldsWithoutAReplacementEntryIsRefusedAndAnIdNobodyHoldsIsNot(@TempDir Path host) {
         Rig rig = new Rig(host);
         rig.register("base", rig.stage(ClosureImpactCheckTest.base("1.0.0")), Preconditions.none());
         rig.register("mid", rig.stage(mid()), Preconditions.none());
@@ -114,7 +114,8 @@ class PerArtifactImpactTest {
                 refusal(() -> writes.directives.registerDirective(mid, directive("mid", "OPEN_ONE"), false, null));
 
         assertThat(refused.code())
-                .as("base and mid are both org packs, so two packs of one level would define OPEN_ONE")
+                .as("mid builds on base, which holds OPEN_ONE, and declares no replacement entry for it: a bare"
+                        + " redefinition, refused as a contest is")
                 .isEqualTo(RefusalCode.PACK_SIBLING_CONFLICT);
         assertThat(refused.packs())
                 .as("the packs involved, so the caller knows whom to talk to")
@@ -143,7 +144,7 @@ class PerArtifactImpactTest {
 
         assertThat(refused.code()).isEqualTo(RefusalCode.OVERRIDE_NOT_PERMITTED);
         assertThat(refused.packs())
-                .as("the pack that breaks the rule first, then the pack that holds the level")
+                .as("the pack that breaks the rule first, then the pack whose policy keeps the target from being open")
                 .extracting(pack -> pack.packId().value())
                 .startsWith("derived")
                 .contains("base");

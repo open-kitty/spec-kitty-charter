@@ -57,10 +57,7 @@ public class ModelRecommendationDtos {
         ModelRecommendation wire = new ModelRecommendation(
                 read.query().taskType(),
                 new ModelRecommendationCatalog(
-                        read.catalog().id(),
-                        read.catalog().packId(),
-                        ModelRecommendationCatalog.LevelEnum.fromValue(
-                                read.catalog().level().token())),
+                        read.catalog().id(), read.catalog().packId()),
                 ModelRecommendation.ObjectiveEnum.fromValue(read.objective().token()),
                 read.candidates().stream()
                         .map(ModelRecommendationDtos::candidate)

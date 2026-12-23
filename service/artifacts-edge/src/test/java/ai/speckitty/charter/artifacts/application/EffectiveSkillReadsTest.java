@@ -8,7 +8,6 @@ import ai.speckitty.charter.artifacts.application.ActivationArtifacts.Scope;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.kernel.domain.PackLevel;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -88,7 +87,7 @@ class EffectiveSkillReadsTest {
     /** The activation's facts of the skill: built in, inactive, not selected. */
     private static ActivationArtifacts.Facts landPrFacts() {
         return new ActivationArtifacts.Facts(
-                new Held("land-pr", CORE, PackLevel.BUILT_IN, "open"),
+                new Held("land-pr", CORE, "open"),
                 "inactive",
                 false,
                 "not_selected",

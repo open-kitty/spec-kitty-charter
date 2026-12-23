@@ -53,7 +53,7 @@ class MarkdownCorpusTest {
                 .as("example Markdown files refused or not byte-canonical")
                 .isEmpty();
         assertThat(files).as("covered Markdown files in the example packs").isNotEmpty();
-        PackFiles.assertEachPackHolds("covered Markdown file", files, ExamplePacks.BUILT_IN, ExamplePacks.ORG);
+        PackFiles.assertEachPackHolds("covered Markdown file", files, ExamplePacks.BASELINE, ExamplePacks.ORG);
     }
 
     @Test

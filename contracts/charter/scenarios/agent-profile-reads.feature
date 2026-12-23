@@ -29,15 +29,16 @@ Feature: A pack's agent profile is read with its governance
   other than 0 or 1 is a 400 Problem without a code.
 
   Background:
-    Given the built-in pack "built-in" with the file "pack.yaml":
+    Given the pack "built-in" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01ARWG13C000000000000000FG
       pack_version: 1.0.0
       parent_pack: null
       name: built-in
       pack_level: built-in
       """
-    And the built-in pack "built-in" with the file "facets.yaml":
+    And the pack "built-in" with the file "facets.yaml":
       """
       schema_version: "1.0"
       facets:
@@ -50,7 +51,7 @@ Feature: A pack's agent profile is read with its governance
             - id: java
               title: Java
       """
-    And the built-in pack "built-in" with the file "agent_profiles/lone.agent.yaml":
+    And the pack "built-in" with the file "agent_profiles/lone.agent.yaml":
       """
       profile-id: lone
       name: Lone
@@ -59,7 +60,7 @@ Feature: A pack's agent profile is read with its governance
       specialization:
         primary-focus: Nothing else.
       """
-    And the built-in pack "built-in" with the file "agent_profiles/java-jenny.agent.yaml":
+    And the pack "built-in" with the file "agent_profiles/java-jenny.agent.yaml":
       """
       profile-id: java-jenny
       name: Java Jenny
@@ -112,7 +113,7 @@ Feature: A pack's agent profile is read with its governance
           - name: locality-review
             gate: only files of the task are modified
       """
-    And the built-in pack "built-in" with the file "agent_profiles/implementer-ivan.agent.yaml":
+    And the pack "built-in" with the file "agent_profiles/implementer-ivan.agent.yaml":
       """
       profile-id: implementer-ivan
       name: Implementer Ivan
@@ -121,7 +122,7 @@ Feature: A pack's agent profile is read with its governance
       specialization:
         primary-focus: Implementation
       """
-    And the built-in pack "built-in" with the file "directives/DIRECTIVE_010.directive.yaml":
+    And the pack "built-in" with the file "directives/DIRECTIVE_010.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_010
@@ -129,7 +130,7 @@ Feature: A pack's agent profile is read with its governance
       intent: Follow the specification.
       enforcement: required
       """
-    And the built-in pack "built-in" with the file "directives/DIRECTIVE_024.directive.yaml":
+    And the pack "built-in" with the file "directives/DIRECTIVE_024.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_024
@@ -137,7 +138,7 @@ Feature: A pack's agent profile is read with its governance
       intent: Keep the change local.
       enforcement: required
       """
-    And the built-in pack "built-in" with the file "directives/DIRECTIVE_041.directive.yaml":
+    And the pack "built-in" with the file "directives/DIRECTIVE_041.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_041
@@ -145,7 +146,7 @@ Feature: A pack's agent profile is read with its governance
       intent: Keep tests a scaffold.
       enforcement: advisory
       """
-    And the built-in pack "built-in" with the file "directives/DIRECTIVE_052.directive.yaml":
+    And the pack "built-in" with the file "directives/DIRECTIVE_052.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_052
@@ -153,7 +154,7 @@ Feature: A pack's agent profile is read with its governance
       intent: Keep commits reviewable.
       enforcement: advisory
       """
-    And the built-in pack "built-in" with the file "styleguides/java-conventions.styleguide.yaml":
+    And the pack "built-in" with the file "styleguides/java-conventions.styleguide.yaml":
       """
       schema_version: '1.0'
       id: java-conventions
@@ -163,7 +164,7 @@ Feature: A pack's agent profile is read with its governance
         - name: Name things plainly
           description: Name things plainly, in one sentence.
       """
-    And the built-in pack "built-in" with the file "agent_profile.graph.yaml":
+    And the pack "built-in" with the file "agent_profile.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -312,7 +313,7 @@ Feature: A pack's agent profile is read with its governance
     And following the link "artifact" of every element of "items" answers 200
 
   Scenario: A parent no pack of the closure holds is listed as not held, with no pack and no link
-    Given the built-in pack "built-in" with the file "agent_profiles/orphan.agent.yaml":
+    Given the pack "built-in" with the file "agent_profiles/orphan.agent.yaml":
       """
       profile-id: orphan
       name: Orphan
@@ -321,7 +322,7 @@ Feature: A pack's agent profile is read with its governance
       specialization:
         primary-focus: Waiting
       """
-    And the built-in pack "built-in" with the file "orphan.graph.yaml":
+    And the pack "built-in" with the file "orphan.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -348,8 +349,9 @@ Feature: A pack's agent profile is read with its governance
     And the field at "/governance/0/packId" is null
 
   Scenario: The governance walk reaches a parent that another pack of the closure holds, and names the pack
-    Given the org pack "house" with the file "pack.yaml":
+    Given the pack "house" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null
@@ -359,7 +361,7 @@ Feature: A pack's agent profile is read with its governance
         - pack_id: 01ARWG13C000000000000000FG
           range: ">=1.0,<2"
       """
-    And the org pack "house" with the file "agent_profiles/house-jenny.agent.yaml":
+    And the pack "house" with the file "agent_profiles/house-jenny.agent.yaml":
       """
       profile-id: house-jenny
       name: House Jenny
@@ -368,7 +370,7 @@ Feature: A pack's agent profile is read with its governance
       specialization:
         primary-focus: Java
       """
-    And the org pack "house" with the file "house.graph.yaml":
+    And the pack "house" with the file "house.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -393,9 +395,12 @@ Feature: A pack's agent profile is read with its governance
     And the field at "/governance/1/_links/artifact/href" is "/api/v1/packs/built-in/artifacts/agent_profile/java-jenny"
     And the field at "/governance/2/_links/artifact/href" is "/api/v1/packs/built-in/artifacts/directive/DIRECTIVE_010"
 
-  Scenario: A project pack that overrides a built-in directive the profile requires names its own copy, whose edges are walked
-    Given the project pack "proj" with the file "pack.yaml":
+  Scenario: A pack that replaces a directive the profile requires names its own copy, whose edges are walked
+    Design section 3 step 1: proj depends on built-in and replaces DIRECTIVE_010, naming built-in's copy in a
+    replacement entry, so proj's copy is the one in force and the governance walk reads its edges.
+    Given the pack "proj" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943T
       pack_version: 1.0.0
       parent_pack: null
@@ -404,8 +409,12 @@ Feature: A pack's agent profile is read with its governance
       depends_on:
         - pack_id: 01ARWG13C000000000000000FG
           range: ">=1.0,<2"
+      overrides:
+        - artifact: directive:DIRECTIVE_010
+          replaces: 01ARWG13C000000000000000FG
+          version: 1.0.0
       """
-    And the project pack "proj" with the file "agent_profiles/proj-jenny.agent.yaml":
+    And the pack "proj" with the file "agent_profiles/proj-jenny.agent.yaml":
       """
       profile-id: proj-jenny
       name: Project Jenny
@@ -414,7 +423,7 @@ Feature: A pack's agent profile is read with its governance
       specialization:
         primary-focus: Java
       """
-    And the project pack "proj" with the file "directives/DIRECTIVE_010.directive.yaml":
+    And the pack "proj" with the file "directives/DIRECTIVE_010.directive.yaml":
       """
       schema_version: '1.0'
       id: DIRECTIVE_010
@@ -422,7 +431,7 @@ Feature: A pack's agent profile is read with its governance
       intent: Follow the project's specification.
       enforcement: required
       """
-    And the project pack "proj" with the file "directives/PROJ_001.directive.yaml":
+    And the pack "proj" with the file "directives/PROJ_001.directive.yaml":
       """
       schema_version: '1.0'
       id: PROJ_001
@@ -430,7 +439,7 @@ Feature: A pack's agent profile is read with its governance
       intent: Review the project way.
       enforcement: required
       """
-    And the project pack "proj" with the file "procedures/project-flow.procedure.yaml":
+    And the pack "proj" with the file "procedures/project-flow.procedure.yaml":
       """
       schema_version: '1.0'
       id: project-flow
@@ -441,7 +450,7 @@ Feature: A pack's agent profile is read with its governance
       steps:
         - title: Ship it
       """
-    And the project pack "proj" with the file "proj.graph.yaml":
+    And the pack "proj" with the file "proj.graph.yaml":
       """
       schema_version: '1.0'
       generated_at: STATIC
@@ -470,8 +479,9 @@ Feature: A pack's agent profile is read with its governance
     And following the link "artifact" of every element of "governance" answers 200
 
   Scenario: A profile only a pack of the closure holds is not the pack's own and is artifact_not_found
-    Given the org pack "house" with the file "pack.yaml":
+    Given the pack "house" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.0.0
       parent_pack: null

@@ -7,10 +7,8 @@ import static ai.speckitty.charter.packs.domain.rules.Paths.PACK_YAML;
 import static ai.speckitty.charter.packs.domain.rules.Paths.isFragment;
 
 import ai.speckitty.charter.kernel.validation.Reason;
-import ai.speckitty.charter.kernel.validation.ReasonCode;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Set;
 
 /**
  * The plan's precedence of the findings: file group, then file name, then the place within the file. The file order
@@ -20,17 +18,28 @@ public final class Precedence {
 
     /*
      * The key order of each document kind is the order of the bundled schema's `properties`
-     * (contracts/packs/schemas/<kind>.schema.json): graph-shard, org-fragment and pack-descriptor.
+     * (contracts/packs/schemas/<kind>.schema.json): graph-shard, drg-fragment and pack-descriptor.
      */
-    private static final List<String> DESCRIPTOR_KEYS =
-            List.of("pack_id", "pack_version", "parent_pack", "name", "pack_level", "requires_core", "pack_drg");
+    private static final List<String> DESCRIPTOR_KEYS = List.of(
+            "schema_version",
+            "pack_id",
+            "pack_version",
+            "parent_pack",
+            "name",
+            "pack_level",
+            "depends_on",
+            "overrides",
+            "requires_core",
+            "pack_drg",
+            "mutability_policy",
+            "fallback_profile");
     private static final List<String> SHARD_ROOT_KEYS =
             List.of("schema_version", "generated_at", "generated_by", NODES, EDGES);
     private static final List<String> FRAGMENT_ROOT_KEYS = List.of(NODES, EDGES);
     private static final List<String> SHARD_NODE_KEYS = List.of("urn", "kind", "label", "provenance", "tags");
     private static final List<String> FRAGMENT_NODE_KEYS = List.of("id", "kind", "title", "body_path");
     private static final List<String> SHARD_EDGE_KEYS = List.of("source", "target", "relation", "when", "reason");
-    // #509: a fragment's edge holds a when, as the org-fragment schema's _OrgDRGEdge declares, in a shard edge's order.
+    // #509: a fragment's edge holds a when, as the drg-fragment schema's _DrgEdge declares, in a shard edge's order.
     private static final List<String> FRAGMENT_EDGE_KEYS = SHARD_EDGE_KEYS;
 
     private Precedence() {}
@@ -38,17 +47,12 @@ public final class Precedence {
     /**
      * The plan's precedence over kernel reasons (#554, N2): file group ({@link #group}), then file name
      * ({@link #comparePaths}), then the place within the file ({@link #comparePlaces}), read as the segments of the
-     * reason's pointer (RFC 6901, decoded). The reasons whose code is in {@code firstGroup} look at the pack as a whole;
-     * they form their own group, after the graph documents and before every other file. Its caller names that group,
-     * so this class names no edge's codes.
+     * reason's pointer (RFC 6901, decoded).
      *
-     * @param firstGroup the codes of the rules that look at the pack as a whole
      * @return the order
      */
-    public static Comparator<Reason> comparator(Set<ReasonCode> firstGroup) {
-        Set<ReasonCode> wide = Set.copyOf(firstGroup);
-        return Comparator.<Reason>comparingInt(
-                        reason -> group(reason.code(), reason.location().file(), wide))
+    public static Comparator<Reason> comparator() {
+        return Comparator.<Reason>comparingInt(reason -> group(reason.location().file()))
                 .thenComparing(reason -> reason.location().file(), Precedence::comparePaths)
                 .thenComparing((a, b) -> comparePlaces(
                         a.location().file(),
@@ -57,25 +61,20 @@ public final class Precedence {
     }
 
     /**
-     * The group a finding sorts in: a code of {@code firstGroup} is 4; otherwise {@code pack.yaml} is 1, a root
-     * {@code *.graph.yaml} shard 2, {@code drg/fragment.yaml} 3 and any other file 5.
+     * The group a finding's file sorts in: {@code pack.yaml} is 1, a root {@code *.graph.yaml} shard 2,
+     * {@code drg/fragment.yaml} 3 and any other file 4.
      *
-     * @param code the finding's code
      * @param file the pack-relative file it belongs to
-     * @param firstGroup the codes of the rules that look at the pack as a whole
      * @return the group, lowest first
      */
-    public static int group(ReasonCode code, String file, Set<ReasonCode> firstGroup) {
-        if (firstGroup.contains(code)) {
-            return 4;
-        }
+    public static int group(String file) {
         if (PACK_YAML.equals(file)) {
             return 1;
         }
         if (FRAGMENT.equals(file)) {
             return 3;
         }
-        return file.endsWith(".graph.yaml") && file.indexOf('/') < 0 ? 2 : 5;
+        return file.endsWith(".graph.yaml") && file.indexOf('/') < 0 ? 2 : 4;
     }
 
     /**

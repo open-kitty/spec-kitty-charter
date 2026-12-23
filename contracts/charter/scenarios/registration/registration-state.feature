@@ -13,6 +13,7 @@ Feature: A pack modified since it was registered says so
     Given registration is switched on
     And the archive "v1" holds the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.1.0
       parent_pack: null
@@ -85,17 +86,21 @@ Feature: A pack modified since it was registered says so
     And the field at "/packs/0/registrationState" is "modified"
     And the field at "/packs/0/registeredRevision" is the remembered one
 
-  Scenario: Packs placed as files read unrecorded, with no registered revision, whatever level they declare
-    Given the built-in pack "core" with the file "pack.yaml":
+  Scenario: Packs placed as files read unrecorded, with no registered revision, whatever label they declare
+    The offering lists the packs by configured id (ADR-0095, design section 14.8: no label has a position), so acme
+    comes before core although core is labelled built-in.
+    Given the pack "core" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943C
       pack_version: 4.0.0
       parent_pack: null
       name: core
       pack_level: built-in
       """
-    And the org pack "qa" with the file "pack.yaml":
+    And the pack "qa" with the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943Q
       pack_version: 1.0.0
       parent_pack: null
@@ -106,11 +111,11 @@ Feature: A pack modified since it was registered says so
     And I poll the registration until it ends
     And I GET "/offering"
     Then the response status is 200
-    And the field at "/packs/0/packId" is "core"
-    And the field at "/packs/0/registrationState" is "unrecorded"
-    And the field at "/packs/0/registeredRevision" is absent
-    And the field at "/packs/1/packId" is "acme"
-    And the field at "/packs/1/registrationState" is "registered"
+    And the field at "/packs/0/packId" is "acme"
+    And the field at "/packs/0/registrationState" is "registered"
+    And the field at "/packs/1/packId" is "core"
+    And the field at "/packs/1/registrationState" is "unrecorded"
+    And the field at "/packs/1/registeredRevision" is absent
     And the field at "/packs/2/packId" is "qa"
     And the field at "/packs/2/registrationState" is "unrecorded"
     And the field at "/packs/2/registeredRevision" is absent
@@ -132,6 +137,7 @@ Feature: A pack modified since it was registered says so
     And I poll the registration until it ends
     And the stored pack "acme" has the file "pack.yaml":
       """
+      schema_version: "2.0"
       pack_id: 01M4P01D5TWB5FKZGNNQG3943R
       pack_version: 1.5.0
       parent_pack: null

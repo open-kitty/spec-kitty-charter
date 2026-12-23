@@ -1,7 +1,7 @@
 title: ConsultedAgentProfile
 description: >-
   The agent profile a consultation context was asked for (getEffectiveConsultationContext, agentProfile), and how it
-  stands under the activation: the pack and level that hold the version the layer merge keeps, its state and reason as the effective
+  stands under the activation: the pack that holds the version the layer merge keeps, its state and reason as the effective
   list gives them, and its own mark in the read's environment. Only a profile in force (state active) contributes: the
   context then lists what its governance walk reaches with appliesThrough profile. A profile the closure holds and the
   activation does not put in force is answered here with its state and reason, and no item of the context applies
@@ -17,7 +17,6 @@ additionalProperties: false
 required:
 - artifactId
 - packId
-- level
 - state
 - reason
 - _links
@@ -36,14 +35,6 @@ properties:
     description: The configured identifier of the pack that holds the version of the profile the layer merge keeps.
     x-derived:
       rule: The pack of the winning version of the profile after the layer merge (ADR-0059 D3).
-      inputs:
-      - schemas/ActivationConfig.yaml
-  level:
-    allOf:
-    - $ref: PackLevel.yaml
-    description: The level of that pack.
-    x-derived:
-      rule: The level of the winning pack after the layer merge.
       inputs:
       - schemas/ActivationConfig.yaml
   state:
