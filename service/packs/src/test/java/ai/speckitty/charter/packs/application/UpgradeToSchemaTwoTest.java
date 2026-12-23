@@ -352,6 +352,42 @@ class UpgradeToSchemaTwoTest {
     }
 
     /**
+     * Narrowing a pack's facts for an absent pre-2.0 pack keeps its lifecycle references: {@code hub}'s edge into
+     * {@code docs} is excused, and its mission type's lifecycle that {@code base} does not hold still refuses the write.
+     */
+    @Test
+    void aLifecycleReferenceIsStillJudgedWhenAReferenceIntoAnAbsentPackIsExcused() throws IOException {
+        stored("base", "schema_version: \"1.0\"\npack_id: " + BASE + "\npack_version: 1.0.0\nname: base\n");
+        stored("docs", "pack_id: " + DOCS + "\npack_version: 1.0.0\nname: docs\n");
+        hub(DOCS, "docs::directive:X_ONE");
+        write(packs.resolve("hub/missions/flow/flow.mission-type.yaml"), """
+                schema_version: "1.0"
+                id: flow
+                title: Flow
+                description: A flow on a lifecycle of base
+                work_package_lifecycle:
+                  lifecycle: base::lifecycle:review
+                steps:
+                  - id: work
+                    title: Work
+                """);
+        write(packs.resolve("hub/mission_type.graph.yaml"), """
+                schema_version: '1.0'
+                generated_at: STATIC
+                nodes:
+                - {urn: 'action:flow/work', kind: action, label: work}
+                edges:
+                - {source: 'mission_type:flow', target: 'action:flow/work', relation: requires}
+                """);
+
+        CharterRefusal refused =
+                catchThrowableOfType(CharterRefusal.class, () -> register("base", release("base", BASE, "1.1.0", "")));
+
+        assertThat(refused).as("base 1.1.0 holds no lifecycle review").isNotNull();
+        assertThat(refused.code()).isEqualTo(RefusalCode.PACK_REFERENCE_ARTIFACT_MISSING);
+    }
+
+    /**
      * A readable pack's name is its own: when a hand-placed pre-2.0 pack declares the same name as a readable one
      * (registration keeps names unique, so only a placed file can), a reference qualified with that name is the
      * readable pack's and is judged as usual, not excused as pointing into the absent pack.
