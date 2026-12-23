@@ -68,7 +68,7 @@ names the project's activated set as a whole.
 | **`pack_level`** | An optional free-text label a pack may declare in `pack.yaml`, for display, like its description. Nothing reads it; `built-in`, `org` and `project` carry no meaning. Core still has tiers and checks the label; that is core's to retire. |
 | **Foundation packs** | The packs `spec-kitty-open-packs` publishes and recommends for initial provisioning. They are ordinary packs. Core re-vendors a **pinned, checksummed** open-packs ref into its own `packs/built-in` at release (core ADR [`2026-08-16-2`](https://github.com/open-kitty/spec-kitty/blob/main/docs/adr/3.x/2026-08-16-2-open-packs-is-source-of-truth-for-built-in-doctrine.md) Option B, amended by core #6045). |
 | **An organization's pack** | A pack an organization ships to its projects, which enforces what they must keep with a governing preset and `policy.yaml` ([Enforce presets on an organization's projects](/guides/enforce-org-presets/)). In core it is listed under `charter_packs.org.packs` and also carries `org-charter.yaml`, which the service retired (#431). |
-| **Project pack** (core glossary: *Project layer*) | The project's own charter components, under `.kittify/charter-packs/` in core. |
+| **A project's own pack** (core glossary: *Project layer*) | A pack that holds the governance only one project keeps: an ordinary pack, registered and composed like any other. In core, the project's own charter components are under `.kittify/charter-packs/`. |
 | **`parent_pack`** | A pack's declared parent. A pack with no parent is a *root pack*. A pack builds on its parent as on a dependency. |
 
 Implementations must read the configured inputs explicitly. They never infer anything about a pack, or the internal

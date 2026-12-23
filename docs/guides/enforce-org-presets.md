@@ -1,6 +1,6 @@
 ---
 title: Enforce presets on an organization's projects
-description: "How an org pack puts artifacts in force for every project with a governing preset and locks them with policy.yaml, and how to convert an org-charter.yaml."
+description: "How an organization's pack puts artifacts in force for every project with a governing preset and locks them with policy.yaml, and how to convert an org-charter.yaml."
 doc_status: draft
 updated: 2026-12-22T00:00:00Z
 type: Guide

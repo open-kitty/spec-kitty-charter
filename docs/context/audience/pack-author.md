@@ -1,11 +1,11 @@
 ---
 title: "Reader persona: Pack author and charter curator"
-description: The person who writes and curates Charter Packs, built-in, org or project, and needs to know the descriptor files, fields and resolution rules the charter applies.
+description: The person who writes and curates Charter Packs, a foundation pack or one built on others, and needs to know the descriptor files, fields and resolution rules the charter applies.
 doc_status: active
 updated: 2026-10-14T00:00:00Z
 type: Context
 kind: Persona
-role: Author of built-in, org and project Charter Packs
+role: Author of Charter Packs
 goals:
   - Write packs that load, merge and activate as intended
   - Fix a failing pack from a named refusal
@@ -29,7 +29,7 @@ audience:
 
 - Which descriptor file declares what, where it lives and how it is named.
 - Which fields are required, and which edges belong in the graph and not in the file.
-- How the built-in, org and project layers merge and what activation does with them.
+- How packs compose by what they build on and what activation does with them.
 - The refusal codes, so a failing pack can be fixed without guessing.
 
 ## What frustrates them
@@ -39,7 +39,7 @@ audience:
 
 ## Signal that the documentation served them
 
-An author can place a new descriptor, write its required fields, link it into the graph and predict how the layers merge.
+An author can place a new descriptor, write its required fields, link it into the graph and predict how the packs compose.
 
 ## Where to start
 

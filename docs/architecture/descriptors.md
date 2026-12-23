@@ -123,9 +123,9 @@ Machine-written beside `pack.yaml` and never hand-edited. Lists the pack's `cons
 each with `id`, `kind`, `path`, `content_hash` and `provenance_path`. Core regenerates it with
 `spec-kitty charter pack regenerate-graph`.
 
-### `<kind>.graph.yaml` — built-in graph shard
+### `<kind>.graph.yaml` — graph shard
 
-One shard per node kind that has built-in nodes, at the built-in pack root (`directive.graph.yaml`,
+One shard per node kind the pack has nodes of, at the pack root (`directive.graph.yaml`,
 `action.graph.yaml`, `mission_type.graph.yaml`, …).
 
 | Field | Meaning |
@@ -223,7 +223,7 @@ A named set of activations a pack ships. Schema: `preset`, closed
 A preset with at least one must-have item is a governing preset: its must-have items are the required floor of every
 project whose closure holds the pack. `activated_kinds` is refused (amendment 2026-11-07).
 
-The built-in pack ships `default` (no per-kind lists) and `minimal` (curated directives and
+Open Packs' `built-in` pack ships `default` (no per-kind lists) and `minimal` (curated directives and
 tactics for `software-dev`).
 
 ## Artifact descriptors

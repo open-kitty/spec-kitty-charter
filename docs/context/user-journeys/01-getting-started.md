@@ -1,6 +1,6 @@
 ---
 title: "Journey 01: Get started with sane defaults"
-description: An individual developer sets up a project on the minimal built-in pack, takes the sane-defaults preset and runs a first Mission under that active charter.
+description: An individual developer sets up a project on the minimal `built-in` pack, takes the sane-defaults preset and runs a first Mission under that active charter.
 doc_status: active
 updated: 2026-12-12T00:00:00Z
 type: Context
@@ -28,7 +28,7 @@ first Mission running.
 ## Concepts used
 
 - [Charter offering and active charter](/context/conceptual-model/#the-charter-offering-and-active-charter)
-- [Packs and derivation](/context/conceptual-model/#packs-and-derivation): the minimal built-in pack
+- [Packs and derivation](/context/conceptual-model/#packs-and-derivation): the minimal `built-in` pack
 - [Requirement](/context/conceptual-model/#requirement): the preset in its convenience job
 - [Mission types and roles](/context/conceptual-model/#mission-types-and-roles)
 - [The active charter over time](/context/conceptual-model/#the-active-charter-over-time): the service as the
@@ -39,9 +39,9 @@ first Mission running.
 1. The developer runs the setup command in the repository.
 2. The command line starts a local charter service on the developer's machine
    (local deployment) and connects to it.
-3. The built-in pack is already registered with the service. The command line points the developer
+3. The `built-in` pack, an ordinary pack Open Packs publishes, is already registered with the service. The command line points the developer
    to the open-packs offering for more.
-4. The command line registers the project's active charter with the service, naming the built-in pack by id. The
+4. The command line registers the project's active charter with the service, naming the `built-in` pack by id. The
    service's stored document is the active charter
    ([ADR-0084](/adr/0084-the-charter-service-holds-the-authoritative-active-charter/)).
 5. The command line applies built-in's sane-defaults preset to that active charter on the service. This is a one-time
@@ -77,7 +77,7 @@ sequenceDiagram
 | Operation | Status | Source |
 | --- | --- | --- |
 | Read what the service says about itself | exists | `contracts/charter/paths/info.yaml` |
-| Read the built-in pack's artifacts (directives, tactics and the other charter kinds) | exists | `contracts/charter/paths/packs_packId_*.yaml` |
+| Read the `built-in` pack's artifacts (directives, tactics and the other charter kinds) | exists | `contracts/charter/paths/packs_packId_*.yaml` |
 | Start the service locally from the command line | envisioned | ADR-0034 |
 | List and read a pack's presets | exists | `GET /packs/{packId}/presets` |
 | Register the project's active charter | exists | `POST /activations`, `PUT /activations/{activationId}`; ADR-0020, ADR-0084 |

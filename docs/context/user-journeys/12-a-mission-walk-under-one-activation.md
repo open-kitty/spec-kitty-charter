@@ -59,7 +59,7 @@ content (#572; ADR-0070).
 sequenceDiagram
     participant C as Client
     participant S as Charter service
-    C->>S: register the org pack
+    C->>S: register the organization's pack
     C->>S: GET root, follow activations (POST the charter)
     S-->>C: activation, every selection in force
     C->>S: follow artifacts, then effective-artifact (implementer profile)

@@ -188,12 +188,12 @@ Scenario: A client follows a pack from the listing
   And the response has a "self" link to the same URL
 
 Scenario: A client lists one kind of artifact in a pack
-  Given I followed the "artifacts" link of the built-in pack with kind "directive"
+  Given I followed the "artifacts" link of the pack "built-in" with kind "directive"
   Then the response status is 200
   And every item has kind "directive"
   And every item has a "self" link
 
 Scenario: A link is absent when its action is unavailable
-  When I GET the built-in pack
+  When I GET the pack "built-in"
   Then the response has no "distribute" link
 ```

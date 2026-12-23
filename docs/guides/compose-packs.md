@@ -127,7 +127,7 @@ edges:
   wrote.
 - A bare reference to the artifact's own id, or one qualified with the pack that writes it, is a self-loop, and the
   pack is refused as unreadable (`pack_unreadable`). A reference to the same id qualified with another pack, such as a
-  project pack's `SHARE` writing `base-pack::SHARE`, is legal: it names a different artifact.
+  dependent pack's `SHARE` writing `base-pack::SHARE`, is legal: it names a different artifact.
 - When you register a relationship, its `to` may be qualified and its `from` may not: `from` is an artifact of the
   pack you register into. The registration resolves the whole compose, so it is refused with the composition code
   (500) when another configured pack is broken.

@@ -32,7 +32,7 @@ reused.
 Entries are grouped by block, one block per mission, so that two missions never share an id:
 
 - **Context read (DIV-101..110, ADR-0018)** is below.
-- **Pack schemas (DIV-001..028, ADR-0017)** is below, after the context-read block. DIV-001 and
+- **Pack schemas (DIV-001..029, ADR-0017)** is below, after the context-read block. DIV-001 and
   DIV-002 are withdrawn: they described the same differences as DIV-101 and DIV-102 and are
   recorded there.
 - **Activation (DIV-201..245, ADR-0020)** is below. DIV-201 and DIV-202 were proposed until the effective reads were
@@ -123,7 +123,7 @@ need no entry here. For an activated case the harness asserts both sides (ADR-00
 The seam does not switch its context read to the service until R9's effective-context operation
 exists (cutover stage 3).
 
-## Pack schemas (DIV-001..028, ADR-0017)
+## Pack schemas (DIV-001..029, ADR-0017)
 
 The pack-schema mission (#114) decided these in [ADR-0017](/adr/0017-pack-schemas-imported-as-canonical-json-schema/)
 and its amendment of 2026-10-19. Core's behavior is cited at the pinned core commit `9554e7b2`.
@@ -369,7 +369,7 @@ ruling, its status and the evidence.
 - **Status:** open, since 2026-10-20
 - **Evidence:**
   - Core: `offering/drg/org_pack_loader.py:371`
-  - Charter: `service/packs/src/testFixtures/resources/planted/c5-fragment-node-id-unsafe` (core verdict in planted/core-verdicts.json: ok, no findings)
+  - Charter: `service/packs/src/testFixtures/resources/planted/c5-fragment-node-id-unsafe` (core verdict in planted/core-verdicts.json, core 4.0.0rc9: `schema_invalid` at `pack.yaml`, which refuses the plant's 2.0 descriptor before its node id is read (DIV-029); against `9554e7b2` core accepted the plant with no findings)
   - Charter: `contracts/packs/schemas/drg-fragment.schema.json: the node id has minLength 1 and the pattern ^[A-Za-z0-9_/.-]+$ (import change C5; see kitty-specs/pack-schemas-and-level-policy-01M5AFMA/research.md, Import changes C1-C16)`
 
 ### DIV-021: charter.yaml inside a pack
@@ -411,8 +411,8 @@ ruling, its status and the evidence.
   - Core: `offering/packs/pack_validator.py:507` (drg_dir = pack_dir / "drg")
   - Core: `offering/packs/pack_validator.py:845` (_DRG_GRAPH_GLOB)
   - Charter: `service/packs/src/testFixtures/resources/planted/c3-root-shard-urn-malformed` (core verdict in planted/core-verdicts.json: ok, no findings)
-  - Charter: planted plants `c4-shard-urn-prefix-differs-from-kind` and `c16-shard-edge-provenance`, whose shard moved to the pack root in #554 WP11 (their core verdicts await a run of `scripts/packs/core_verdicts.py` against the pinned core)
-  - Charter: planted plants `c3-root-shard-edge-bare-endpoint`, `c7-root-shard-relation-extends` and `r15-glossary-urn-in-a-root-shard`, the root twins of three open-case-6 plants added at the #554 landing (their core verdicts await a run of `scripts/packs/core_verdicts.py` against the pinned core)
+  - Charter: planted plants `c4-shard-urn-prefix-differs-from-kind` and `c16-shard-edge-provenance`, whose shard moved to the pack root in #554 WP11 (their core verdicts in planted/core-verdicts.json, core 4.0.0rc9: ok, no findings)
+  - Charter: planted plants `c3-root-shard-edge-bare-endpoint`, `c7-root-shard-relation-extends` and `r15-glossary-urn-in-a-root-shard`, the root twins of three open-case-6 plants added at the #554 landing (their core verdicts in planted/core-verdicts.json, core 4.0.0rc9: ok, no findings)
 
 ### DIV-024: pack_level_missing, an advisory for a pack.yaml with no pack_level
 
@@ -423,7 +423,7 @@ ruling, its status and the evidence.
 - **Status:** open, since 2026-10-20
 - **Evidence:**
   - Core: `offering/packs/pack_validator.py:746-766`
-  - Charter: `service/packs/src/testFixtures/resources/planted/control-no-generated-by-and-no-pack-level` (core verdict in planted/core-verdicts.json: a PACK_LEVEL_MISSING advisory, which the service does not raise)
+  - Charter: `service/packs/src/testFixtures/resources/planted/control-no-generated-by-and-no-pack-level` (core verdict in planted/core-verdicts.json, core 4.0.0rc9: `schema_invalid` at `pack.yaml`, `pack_level` a required field and `schema_version` an extra input, so the plant is refused (DIV-029); against `9554e7b2` core accepted it with a `PACK_LEVEL_MISSING` advisory; the service raises nothing)
 
 ### DIV-025: UTF-16 with a byte order mark
 
@@ -462,15 +462,27 @@ ruling, its status and the evidence.
 
 ### DIV-028: A pack with no pack.yaml, in validate mode
 
-- **Core:** Validates a pack with no `pack.yaml` as if the descriptor were optional: it skips the descriptor's checks and reports nothing for its absence (`offering/packs/pack_validator.py:787-788`, `_validate_pack_descriptor` returns no issue when `pack.yaml` is not a file). None of the 33 core verdicts recorded for the 34 planted packs without a descriptor names `pack.yaml`, and 11 of them are accepted.
+- **Core:** Validates a pack with no `pack.yaml` as if the descriptor were optional: it skips the descriptor's checks and reports nothing for its absence (`offering/packs/pack_validator.py:787-788`, `_validate_pack_descriptor` returns no issue when `pack.yaml` is not a file). None of the 37 core verdicts recorded (core 4.0.0rc9) for the planted packs without a descriptor names `pack.yaml`, and 17 of them are accepted.
 - **Service:** Refuses it: validate mode answers `pack_unreadable` at `pack.yaml`, `pack <name> has no pack.yaml`, beside the pack's other findings, as the registration answers it (R2 row 24). Validate mode judges the one read's storage verdict, and the store refuses a pack it cannot describe.
 - **Rationale:** One fault answers one code on every surface (operator ruling R2): a pack the registration refuses for its missing descriptor is not valid in validate mode. A pack's descriptor names it and its version, so a pack without one has no identity to store or compose.
 - **Ruling:** #554 operator rulings R2 (b) and S6 (2026-11-16); R2 row 24, landed by WP09
 - **Status:** open, since 2026-11-17
 - **Evidence:**
   - Core: `offering/packs/pack_validator.py:787-788` (`_validate_pack_descriptor`, defined at `:770`: `if not path.is_file(): return []`)
-  - Charter: `planted/core-verdicts.json`: no recorded verdict of a plant without `pack.yaml` names `pack.yaml`; 11 are ok (for example `artifact-utf16-with-a-byte-order-mark`, `charter-valid`, `c10-agent-scalar-role`)
+  - Charter: `planted/core-verdicts.json`: no recorded verdict of a plant without `pack.yaml` names `pack.yaml`; 17 are ok (for example `artifact-utf16-with-a-byte-order-mark`, `charter-valid`, `c10-agent-scalar-role`)
   - Charter: `service/pack-validation/src/test/resources/golden/validate.json` (the 34 plants without `pack.yaml` answer `pack_unreadable` at `pack.yaml`) and `PackCheckTest.aPackWithNoDescriptorIsRefusedAtPackYamlAsTheRegistrationRefusesIt`
+
+### DIV-029: The 2.0 pack descriptor, in validate mode of the released core
+
+- **Core:** Core 4.0.0rc9, the released CLI, refuses every `pack.yaml` that declares `schema_version: "2.0"`: its descriptor model (`charter/offering/packs/pack_descriptor.py`, extra keys forbidden) declares no `schema_version` and requires `pack_level`, so `charter pack validate` answers `schema_invalid` at `pack.yaml` (an extra input, and a missing `pack_level` when the pack declares none) before any rule of the pack is judged. All 40 planted packs that have a `pack.yaml` are refused, 37 of them for this alone.
+- **Service:** Requires `schema_version: "2.0"` and reads `pack_level` as an optional free-text label ([ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/), DC-12, DC-3); a `"1.0"` or unversioned descriptor is refused, with no reader of the earlier shape.
+- **Rationale:** The charter's model is canonical and the descriptor breaks once (NFR-005, C-004); core adopts the 2.0 descriptor through the packs contract, and until it does, its verdict on a plant with a descriptor is this refusal and says nothing of the plant's own rule. Core's change is core's (C-008).
+- **Ruling:** ADR-0095 (DC-12, DC-3); the charter's canonical-model rule (charter.md, 2026-11-10); the Mission's constraint C-008
+- **Status:** open, since 2026-12-23
+- **Evidence:**
+  - Core: `charter/offering/packs/pack_descriptor.py:88` (`extra="forbid"`, no `schema_version` field) at 4.0.0rc9
+  - Charter: `planted/core-verdicts.json` (core 4.0.0rc9): the 40 plants with a `pack.yaml` answer `schema_invalid` at `pack.yaml`, 37 with "schema_version Extra inputs are not permitted" (for example `c9-pack-version-missing` and `control-no-generated-by-and-no-pack-level`), and `control-retired-pack-key-is-a-warning`, `pack-yaml-tilde-is-null` and `requires-core-invalid` for an earlier fault of their descriptor
+  - Charter: `contracts/packs/schemas/pack-descriptor.schema.json` (`schema_version` const `2.0`, required)
 
 ## Adding an entry
 

@@ -36,10 +36,10 @@ chain is: concept, then journey, then scenario, then contract.
 
 | Journey | Persona | Goal |
 | --- | --- | --- |
-| [01 Getting started](/context/user-journeys/01-getting-started/) | [Individual developer](/context/audience/individual-developer/) | Start with a minimal built-in pack and a sane-defaults preset, then run a first Mission |
+| [01 Getting started](/context/user-journeys/01-getting-started/) | [Individual developer](/context/audience/individual-developer/) | Start with a minimal foundation pack and a sane-defaults preset, then run a first Mission |
 | [02 Adopt a pack](/context/user-journeys/02-adopt-a-pack/) | [Individual developer](/context/audience/individual-developer/) | Adopt a pack from open-packs and deactivate one directive |
 | [03 Plain-language request](/context/user-journeys/03-plain-language-request/) | [Non-engineer developer](/context/audience/non-engineer-developer/) | Ask for something in plain words and have a recipe and profile chosen |
-| [04 Org house rules](/context/user-journeys/04-org-house-rules/) | [Governance lead](/context/audience/governance-lead/) | Ship an org pack with a required preset and a locked directive |
+| [04 Org house rules](/context/user-journeys/04-org-house-rules/) | [Governance lead](/context/audience/governance-lead/) | Ship an organization's pack with a required preset and a locked directive |
 | [05 Remove Python](/context/user-journeys/05-remove-python/) | [Governance lead](/context/audience/governance-lead/) | Remove the Python artifacts from an org's offering, one at a time |
 | [06 Publish a pack](/context/user-journeys/06-publish-a-pack/) | [Pack author](/context/audience/pack-author/) | Publish a pack with a paradigm, rules, a procedure and a supporting asset |
 | [07 Add a mission type](/context/user-journeys/07-add-a-mission-type/) | [Pack author](/context/audience/pack-author/) | Add a mission type whose steps name roles, with specialist profiles and a fallback |

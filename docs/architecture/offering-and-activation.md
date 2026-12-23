@@ -635,8 +635,8 @@ Feature: One project can hold a separate active charter per branch
   knows nothing of projects or branches: core picks one activation per branch.
 
   Background:
-    Given the offering holds the built-in pack and the org pack "event-driven"
-    And the org pack "event-driven" offers the preset "event-driven"
+    Given the offering holds the pack "built-in" and the pack "event-driven", which builds on it
+    And the pack "event-driven" offers the preset "event-driven"
     And the activation "proj-main" is registered with the built-in directives selected
 
   Scenario: A governance mission trials a preset without changing main's charter
@@ -682,7 +682,7 @@ Feature: The activation document round-trips, and the pack policy holds
     And the revision of "a-1" is unchanged
 
   Scenario: A required artifact that no active override satisfies cannot be deactivated
-    Given the org pack "internal" requires the directive "NO_FULL_HEAVY_SUITES_IN_MISSION"
+    Given the pack "internal" requires the directive "NO_FULL_HEAVY_SUITES_IN_MISSION"
     And the activation "a-1" is registered
     When I deactivate the directive "NO_FULL_HEAVY_SUITES_IN_MISSION" in the activation "a-1"
     Then the change is refused because the pack "internal" requires the artifact

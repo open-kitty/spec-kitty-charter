@@ -13,7 +13,7 @@ responsibilities:
   - Choose the activations and project-level overrides for their own repositories
 audience:
   - profile: individual-developer
-    guidance_text: This page describes a reader who adopts the charter alone, without an org pack.
+    guidance_text: This page describes a reader who adopts the charter alone, without an organization's pack.
 ---
 
 # Reader persona: Individual developer
@@ -26,7 +26,7 @@ audience:
 
 ## What this reader needs
 
-- How the built-in pack and a project's own choices combine, without an org pack in between.
+- How the foundation packs and a project's own choices combine, without an organization's pack in between.
 - The few commands and files that change which guidance an agent receives.
 - Plain answers to "what is active for this step, and why".
 

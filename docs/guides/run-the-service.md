@@ -26,7 +26,7 @@ audience:
 This page installs the charter service from its published release and takes you to the effective guidance of an
 activation. You download the service jar and check it, give the service the foundation packs of
 [Open Packs](https://github.com/open-kitty/open-packs) by placing them in its configuration root, create an activation
-from a preset, and register an org pack while the service runs.
+from a preset, and register a pack while the service runs.
 
 The service jar holds no packs. A service started on an empty configuration root serves an empty offering until you
 give it packs.
@@ -35,7 +35,7 @@ give it packs.
 
 | Platform | State |
 |---|---|
-| Linux x64 | **Qualified by a recorded walk-through** on 2026-12-21, of `service-v0.1.0-rc.7` with Open Packs `v0.2.1`, on Ubuntu 24.04 with Eclipse Temurin 25.0.5+8: every command on this page from [Get the service](#get-the-service) to [Register an org pack while the service runs](#register-an-org-pack-while-the-service-runs), except [Other sources of a registration](#other-sources-of-a-registration); also the registration of the example in [Add your project's own pack](#add-your-projects-own-pack). The record is `.kittify/evidence/01MAC8TF4X84EYJ34HH095NB60/install-walkthrough.md` in this repository; the earlier one, of `service-v0.1.0-rc.6`, is `.kittify/evidence/01MA9CZG7MYJA9C2TCZAXVC5CR/install-walkthrough.md`. |
+| Linux x64 | **Qualified by a recorded walk-through** on 2026-12-21, of `service-v0.1.0-rc.7` with Open Packs `v0.2.1`, on Ubuntu 24.04 with Eclipse Temurin 25.0.5+8: every command on this page from [Get the service](#get-the-service) to [Register a pack while the service runs](#register-a-pack-while-the-service-runs), except [Other sources of a registration](#other-sources-of-a-registration); also the registration of the example in [Add your project's own pack](#add-your-projects-own-pack). The record is `.kittify/evidence/01MAC8TF4X84EYJ34HH095NB60/install-walkthrough.md` in this repository; the earlier one, of `service-v0.1.0-rc.6`, is `.kittify/evidence/01MA9CZG7MYJA9C2TCZAXVC5CR/install-walkthrough.md`. |
 | Linux arm64, Windows x64 | The jar's launch is qualified by the release's jar journey; **the user steps of this page are not yet qualified.** |
 | macOS arm64 | The release runs the jar journey and reports it, but it does not gate a release; **the user steps of this page are not yet qualified.** |
 | Any other platform (macOS x64, Windows arm64, ...) | **Not yet qualified**, neither the launch nor the user steps. |
@@ -195,7 +195,7 @@ them to the service in either of two ways:
 - **Place them** in the configuration root before you start it, as the steps below do. Placing files stays supported
   ([ADR-0086](/adr/0086-the-deployer-decides-how-the-charter-service-runs/)), and it is the path this page is qualified on.
 - **Register them** while the service runs, as you register any pack (see
-  [Register an org pack while the service runs](#register-an-org-pack-while-the-service-runs)): each pack after the
+  [Register a pack while the service runs](#register-a-pack-while-the-service-runs)): each pack after the
   packs it depends on, so `built-in` last, since a registration is refused `pack_dependency_unknown` while a pack it
   depends on is not held. Registering the foundation packs works from the release after `service-v0.1.0-rc.7`;
   `service-v0.1.0-rc.7` still refuses it `409 registration_conflict`, because there the level a pack declares decided
@@ -312,7 +312,7 @@ curl -sS -H "$auth" "$api/activations/my-project/mission-types/software-dev/acti
 `GET /packs/{packId}/presets` lists the presets a pack holds. Which preset is a good start is the packs' authors'
 call, not the service's: the service applies what you choose.
 
-## Register an org pack while the service runs
+## Register a pack while the service runs
 
 **Registration is off by default** (`charter.registration.enabled=false`). While it is off, every registration answers
 `503 pack_source_unavailable`, whose detail names the property to set. Once it is on, every pack can be registered,
@@ -330,7 +330,7 @@ the foundation packs included from the release after `service-v0.1.0-rc.7` (see
    As an environment variable, a property is written in capitals with the dots replaced by underscores and the
    hyphens dropped: `CHARTER_REGISTRATION_ENABLED=true`.
 
-2. Download the Open Packs `python` org pack and check it. It depends on `foundation` and `testing`, which the service
+2. Download the Open Packs `python` pack and check it. It depends on `foundation` and `testing`, which the service
    now holds. In a new terminal, set `op=https://github.com/open-kitty/open-packs/releases/download/v0.2.1` first:
 
    ```bash
@@ -360,7 +360,7 @@ the foundation packs included from the release after `service-v0.1.0-rc.7` (see
    curl -sS -H "$auth" "$api/packs/python/artifacts" | jq -c '[.items[] | {kind, id}]'
    ```
 
-   The offering now lists `python` as an org pack beside the seven foundation packs. The service stored it under
+   The offering now lists `python` beside the seven foundation packs, an ordinary pack like them. The service stored it under
    `charter/packs/python/`, so it is served after a restart too.
 
 5. To bring it into force, add it to the activation's packs. `GET` answers the activation with its `config`; a `PUT`
@@ -389,7 +389,7 @@ start the service. The full list, with defaults, is in [Building the service](/g
 | A git repository | `charter.pack-sources.git.enabled=true`, `charter.pack-sources.git.allowed-hosts=<host>,...` and **git 2.43.0 or later** on the `PATH` or at `charter.pack-sources.git.executable` |
 
 `POST /api/v1/packs` names the source and the pack id to register it under, and answers `202` with `Location` as
-above. For example, with the filesystem source on and the org pack's directory under `<dir>`:
+above. For example, with the filesystem source on and the pack's directory under `<dir>`:
 
 ```bash
 curl -sS -D headers -H "$auth" -H 'Content-Type: application/json' "$api/packs" \
@@ -410,7 +410,7 @@ registration.
 
 ## Add your project's own pack
 
-The recorded walk-through registered this example pack and read it back as a project pack; adding it to an
+The recorded walk-through registered this example pack and read it back through the pack reads; adding it to an
 activation and consulting it was not part of it.
 
 Governance only your project holds goes in a pack of its own, registered like any pack. It has the same shape as
@@ -450,7 +450,7 @@ Poll the registration until it `succeeded` (the loop above), add `{"packId": "my
 to check the pack on your machine before you register it, and [Compose packs](/guides/compose-packs/) how its
 references to other packs are written.
 
-The project pack that Spec Kitty core synthesizes into `.kittify/charter-packs` (4.0.0 release candidates) has an
+The pack that Spec Kitty core synthesizes for a project into `.kittify/charter-packs` (4.0.0 release candidates) has an
 older shape: no `pack_version`, singular kind directories, a single `graph.yaml` instead of the graph files the packs contract reads (`drg/fragment.yaml`, or `<kind>.graph.yaml`
 files at the pack root, as Open Packs ships them), keys the
 schemas do not declare (`procedures` on a directive) and unqualified references. The service refuses it with

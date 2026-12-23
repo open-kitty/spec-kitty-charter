@@ -7,8 +7,8 @@ glossary_context: "Charter"
 doc_status: active
 generated:
   by: "doc-kitty-glossary/0.8.2"
-  at: "2026-12-19T07:12:25Z"
-  content_hash: "sha256:3d2977cec5e3"
+  at: "2026-12-23T02:48:22Z"
+  content_hash: "sha256:c68c56f52ae8"
 ---
 
 # Charter
@@ -41,7 +41,7 @@ What the actor states of its work when it asks what applies: for example project
 
 ## Activation preset
 
-A named selection that a Charter Pack ships (`presets/<id>.yaml`, its `id` equal to the file stem) and a project applies to its active charter. A preset has two jobs: as a governor it states what must be on the plate (its must-have items are the requirement), and as a convenience it offers an author's sane defaults to a project that does not want to customize. For the convenience job, applying a preset is a one-time write to the active charter; a governing preset keeps holding. Its activation lists hold preset items, and a preset with at least one must-have item is a governing preset (ADR-0031, ADR-0042). The built-in pack ships `default` and `minimal`.
+A named selection that a Charter Pack ships (`presets/<id>.yaml`, its `id` equal to the file stem) and a project applies to its active charter. A preset has two jobs: as a governor it states what must be on the plate (its must-have items are the requirement), and as a convenience it offers an author's sane defaults to a project that does not want to customize. For the convenience job, applying a preset is a one-time write to the active charter; a governing preset keeps holding. Its activation lists hold preset items, and a preset with at least one must-have item is a governing preset (ADR-0031, ADR-0042). Open Packs' `built-in` pack ships `default` and `minimal`.
 
 **Meta:**
 
@@ -83,7 +83,7 @@ A dead-module or dead-symbol violation that has been explicitly classified as ca
 
 ## Catalog Miss
 
-A charter artifact ID referenced by a charter selection (e.g. `selected_directives: [foo]`) that does not resolve to any known artifact in the shipped pack, any configured org pack, or the project-layer charter tree. Catalog misses are reported as errors by `spec-kitty doctor charter-packs` and by the `test_no_dead_symbols.py` gate when the referencing code reaches into the charter catalog.
+A charter artifact ID referenced by a charter selection (e.g. `selected_directives: [foo]`) that does not resolve to any known artifact in a pack core reads for the project or in its charter tree. Catalog misses are reported as errors by `spec-kitty doctor charter-packs` and by the `test_no_dead_symbols.py` gate when the referencing code reaches into the charter catalog.
 
 {#charter}
 
@@ -175,7 +175,7 @@ A read that resolves the compose before it answers: `GET /offering` and `GET /pa
 
 ## Dependency Edge
 
-One `depends_on` entry a pack declares: the depended-on pack's `pack_id` and a PEP 440 version range the held version must satisfy. The item is closed, and a pack that declares one must also declare `pack_level` (ADR-0048 decision 1, ADR-0053 decision 4).
+One `depends_on` entry a pack declares: the depended-on pack's `pack_id` and a PEP 440 version range the held version must satisfy. The item is closed (ADR-0048 decision 1). Packs compose by these entries: precedence follows what a pack builds on, and nothing else is required beside them, `pack_level` included (ADR-0095).
 
 **Meta:**
 
@@ -343,13 +343,13 @@ A ubiquitous-language bounded context authored as a pack artifact of kind `gloss
 
 ## Glossary Vocabulary — `vocabulary` (CRG Relation)
 
-A directional Three-layer CRG relation from a node to the vocabulary it relies on: a glossary context (`glossary_context:<id>`) or one of its terms (`term:<context-id>/<term-id>`), per ADR-0049 decision 4. A graph document authors it like any other edge; a glossary context also derives one to each term its terms' `see_also` entries name, bare for a term of the same pack or `<pack>::` qualified for a term another pack holds. A `term:` URN is a valid target but is never declared as a node. An effective profile's governance entry follows one hop of it from the profile and from everything the earlier steps list. Glossary scopes are retired (ADR-0049 decision 11), and `glossary_pack` is no target. In core, the relation is described by `RELATION_DESCRIPTIONS[Relation.VOCABULARY]` in `src/charter/offering/drg/models.py`.
+A directional CRG relation from a node to the vocabulary it relies on: a glossary context (`glossary_context:<id>`) or one of its terms (`term:<context-id>/<term-id>`), per ADR-0049 decision 4. A graph document authors it like any other edge; a glossary context also derives one to each term its terms' `see_also` entries name, bare for a term of the same pack or `<pack>::` qualified for a term another pack holds. A `term:` URN is a valid target but is never declared as a node. An effective profile's governance entry follows one hop of it from the profile and from everything the earlier steps list. Glossary scopes are retired (ADR-0049 decision 11), and `glossary_pack` is no target. In core, the relation is described by `RELATION_DESCRIPTIONS[Relation.VOCABULARY]` in `src/charter/offering/drg/models.py`.
 
 {#governance-scope-scope-crg-relation}
 
 ## Governance Scope — `scope` (CRG Relation)
 
-A directional Three-layer CRG relation from a mission-step action node to the directives and tactics that govern performing that action. It is the entry point of governance-context resolution: the resolver first walks `scope` edges from the action node, then expands through Hard Dependency and Soft Recommendation edges from what it found. It is one of the most heavily emitted relations tied to action nodes in the built-in graph. Distinct from Workflow Application — see that entry for the contrast. Canonical source: `RELATION_DESCRIPTIONS[Relation.SCOPE]` in `src/charter/offering/drg/models.py`.
+A directional CRG relation from a mission-step action node to the directives and tactics that govern performing that action. It is the entry point of governance-context resolution: the resolver first walks `scope` edges from the action node, then expands through Hard Dependency and Soft Recommendation edges from what it found. It is one of the most heavily emitted relations tied to action nodes in the built-in graph. Distinct from Workflow Application — see that entry for the contrast. Canonical source: `RELATION_DESCRIPTIONS[Relation.SCOPE]` in `src/charter/offering/drg/models.py`.
 
 {#guard}
 
@@ -371,7 +371,7 @@ A high-level charter rule expressing non-negotiable or strongly preferred govern
 
 ## Hard Dependency — `requires` (CRG Relation)
 
-A directional Three-layer CRG relation marking a mandatory prerequisite: the source artifact cannot be meaningfully resolved without the target also being present and considered. Governance-context resolution for a mission-step action walks `requires` edges transitively (no hop limit) once it has collected the action's scoped artifacts, and the charter activation cascade follows the same edge to pull in artifacts that must also be active. It is the most heavily used relation in the built-in graph. Canonical source: `RELATION_DESCRIPTIONS[Relation.REQUIRES]` in `src/charter/offering/drg/models.py`.
+A directional CRG relation marking a mandatory prerequisite: the source artifact cannot be meaningfully resolved without the target also being present and considered. Governance-context resolution for a mission-step action walks `requires` edges transitively (no hop limit) once it has collected the action's scoped artifacts, and the charter activation cascade follows the same edge to pull in artifacts that must also be active. It is the most heavily used relation in the built-in graph. Canonical source: `RELATION_DESCRIPTIONS[Relation.REQUIRES]` in `src/charter/offering/drg/models.py`.
 
 {#holding-pack}
 
@@ -413,7 +413,7 @@ A reusable state machine authored as its own pack artifact, such as the work-pac
 
 ## Lineage — `specializes_from` (CRG Relation)
 
-A directional, static Three-layer CRG relation: a profile or artifact derives from a parent, narrowing or extending it. In the built-in graph this appears only between `agent_profile` nodes (e.g. a language-specialist implementer profile specializing from the generic implementer profile), and is resolved through `AgentProfileRepository.resolve_profile` graph traversal at composition time. Deliberately distinct from Delegation so inheritance never leaks into runtime handoff traversal. Canonical source: `RELATION_DESCRIPTIONS[Relation.SPECIALIZES_FROM]` in `src/charter/offering/drg/models.py`.
+A directional, static CRG relation: a profile or artifact derives from a parent, narrowing or extending it. In the built-in graph this appears only between `agent_profile` nodes (e.g. a language-specialist implementer profile specializing from the generic implementer profile), and is resolved through `AgentProfileRepository.resolve_profile` graph traversal at composition time. Deliberately distinct from Delegation so inheritance never leaks into runtime handoff traversal. Canonical source: `RELATION_DESCRIPTIONS[Relation.SPECIALIZES_FROM]` in `src/charter/offering/drg/models.py`.
 
 {#living-documentation-sync-directive}
 
@@ -465,19 +465,23 @@ A mission step invoked by an explicit command, outside its mission type's run or
 
 ## Organization Tier
 
-The middle layer of the three-layer CRG model, contributed by one or more org Charter Packs configured under `charter_packs.org.packs` in `.kittify/config.yaml`. Each pack ships an optional `drg/fragment.yaml` (CRG extension nodes and edges), and may require artifacts of its projects through a governing preset's must-have items and lock them through `policy.yaml`. In core, an org pack also ships an `org-charter.yaml` (governance policies and required artifact selections), propagated to consumer projects via `apply_org_charter_to_interview`; the service retired that file (#431).
+Retired by ADR-0095; see Charter Pack and Derived pack. No pack occupies a tier: an organization's pack is an ordinary pack that builds on the packs it depends on, and precedence follows those dependencies. Core keeps its tiers until it retires them. Former definition, kept for history: The middle layer of the three-layer CRG model, contributed by one or more org Charter Packs configured under `charter_packs.org.packs` in `.kittify/config.yaml`. Each pack ships an optional `drg/fragment.yaml` (CRG extension nodes and edges), and may require artifacts of its projects through a governing preset's must-have items and lock them through `policy.yaml`. In core, an org pack also ships an `org-charter.yaml` (governance policies and required artifact selections), propagated to consumer projects via `apply_org_charter_to_interview`; the service retired that file (#431).
+
+**Meta:**
+
+- **status:** `deprecated`
 
 {#overlay-enhancement-enhances-crg-relation}
 
 ## Overlay Enhancement — `enhances` (CRG Relation)
 
-A directional org-pack overlay relation: a pack artifact field-merges additional content into a built-in artifact, preserving the built-in's existing action sequence and step I/O rather than discarding them. No built-in artifact emits this edge — by design, `enhances` only ever originates from an org- or project-tier pack fragment layered on top of a shipped artifact, never between two built-in nodes. Distinct from Overlay Override, which replaces rather than merges. Canonical source: `RELATION_DESCRIPTIONS[Relation.ENHANCES]` in `src/charter/offering/drg/models.py`.
+A directional overlay relation: a pack artifact field-merges additional content into an artifact of a pack it builds on, preserving the target's existing action sequence and step I/O rather than discarding them. Distinct from Overlay Override, which replaces rather than merges. Canonical source in core: `RELATION_DESCRIPTIONS[Relation.ENHANCES]` in `src/charter/offering/drg/models.py`.
 
 {#overlay-override-overrides-crg-relation}
 
 ## Overlay Override — `overrides` (CRG Relation)
 
-A directional org-pack overlay relation: a pack artifact declares a full replacement of a built-in artifact's content rather than a field-merge. Like Overlay Enhancement, no built-in artifact emits this edge by design — it only ever originates from an org- or project-tier overlay. Silently dropping steps or stripping step input/output when applying an `overrides` edge is rejected rather than tolerated. Canonical source: `RELATION_DESCRIPTIONS[Relation.OVERRIDES]` in `src/charter/offering/drg/models.py`.
+A directional overlay relation: a pack artifact declares a full replacement of an artifact of a pack it builds on, rather than a field-merge; only an `open` target may be replaced (C21). Two packs that do not build on each other and both override one target contest it (ADR-0095). Silently dropping steps or stripping step input/output when applying an `overrides` edge is rejected rather than tolerated. Not a descriptor's `overrides` entry (Overrides edge). Canonical source in core: `RELATION_DESCRIPTIONS[Relation.OVERRIDES]` in `src/charter/offering/drg/models.py`.
 
 {#pack-scoped-read}
 
@@ -693,7 +697,11 @@ The grammar of `depends_on[].range`: a PEP 440 version-specifier set such as `>=
 
 ## Project layer
 
-The project's own charter components, under the one flat root `.kittify/charter-packs/` (`charter_pack_id` `project`). It is part of the Charter offering, ships no presets, and is listed by `spec-kitty charter pack list` as the `project` row. `spec-kitty charter synthesize` writes here.
+Core's term, retired here by ADR-0095; see Charter Pack. The service has no layers: a project's own pack is an ordinary pack, registered like any other, and precedence follows dependency. Former definition, kept for history: The project's own charter components, under the one flat root `.kittify/charter-packs/` (`charter_pack_id` `project`). It is part of the Charter offering, ships no presets, and is listed by `spec-kitty charter pack list` as the `project` row. `spec-kitty charter synthesize` writes here.
+
+**Meta:**
+
+- **status:** `deprecated`
 
 {#qualified-reference}
 
@@ -711,7 +719,7 @@ A cross-pack reference a pack writes, written `<pack-name>::<urn>`; the URN part
 
 ## Ratchet Baseline
 
-A snapshot of a quality metric (failure count, symbol count, dead-module count) recorded in `tests/architectural/ratchet-baseline-*.md` and enforced by the corresponding architectural gate. A ratchet baseline only moves in the decreasing direction during normal development; any increase fails CI. Org packs may declare additional ratchet metrics via governance policies, but cannot lower an existing shipped baseline.
+A snapshot of a quality metric (failure count, symbol count, dead-module count) recorded in `tests/architectural/ratchet-baseline-*.md` and enforced by the corresponding architectural gate. A ratchet baseline only moves in the decreasing direction during normal development; any increase fails CI. Packs may declare additional ratchet metrics via governance policies, but cannot lower an existing shipped baseline.
 
 {#reconciler}
 
@@ -737,19 +745,19 @@ The guidance a mission type names: the targets of its `scope` edges in the pack'
 
 ## Reconciliation — `reconciles_tension` (CRG Relation)
 
-A directional Three-layer CRG relation linking an active reconciliation artifact to one side of a declared Tension pair. A tension pair is treated as resolved only when an active artifact carries this edge to both sides of the pair — an edge to just one side leaves the pair half-reconciled and still flagged. It is authored explicitly and is never inferred from a `tension` edge. An artifact in force that reaches both sides is the pair's reconciler (Reconciler). Canonical source: `RELATION_DESCRIPTIONS[Relation.RECONCILES_TENSION]` in `src/charter/offering/drg/models.py`; human-readable mirror in `docs/architecture/charter-relationships.md` ("Tension vocabulary").
+A directional CRG relation linking an active reconciliation artifact to one side of a declared Tension pair. A tension pair is treated as resolved only when an active artifact carries this edge to both sides of the pair — an edge to just one side leaves the pair half-reconciled and still flagged. It is authored explicitly and is never inferred from a `tension` edge. An artifact in force that reaches both sides is the pair's reconciler (Reconciler). Canonical source: `RELATION_DESCRIPTIONS[Relation.RECONCILES_TENSION]` in `src/charter/offering/drg/models.py`; human-readable mirror in `docs/architecture/charter-relationships.md` ("Tension vocabulary").
 
 {#refinement-refines-crg-relation}
 
 ## Refinement — `refines` (CRG Relation)
 
-A directional Three-layer CRG relation: an artifact narrows or sharpens the applicability or meaning of a parent or built-in target without replacing it. It is a first-class, traversable relation in its own right — never a stand-in for Workflow Application or Lineage. No built-in artifact currently emits a `refines` edge, so treat it as intended-but-dormant; an earlier version of the org-to-CRG bridge silently downgraded authored `refines` edges to `applies`, but that lossy downgrade has since been removed. Canonical source: `RELATION_DESCRIPTIONS[Relation.REFINES]` in `src/charter/offering/drg/models.py`.
+A directional CRG relation: an artifact narrows or sharpens the applicability or meaning of a parent or built-in target without replacing it. It is a first-class, traversable relation in its own right — never a stand-in for Workflow Application or Lineage. No built-in artifact currently emits a `refines` edge, so treat it as intended-but-dormant; an earlier version of the org-to-CRG bridge silently downgraded authored `refines` edges to `applies`, but that lossy downgrade has since been removed. Canonical source: `RELATION_DESCRIPTIONS[Relation.REFINES]` in `src/charter/offering/drg/models.py`.
 
 {#rejection-rejects-crg-relation}
 
 ## Rejection — `rejects` (CRG Relation)
 
-A directional Three-layer CRG relation from a good artifact to a marked anti-pattern or smell node (`NodeKind.ANTI_PATTERN`), expressing rejection of a named bad practice. It is distinct from Tension — the target is not a competing equal, it is a bad practice — and from `replaces`/supersession, since the target was never a valid rule to begin with. Canonical source: `RELATION_DESCRIPTIONS[Relation.REJECTS]` in `src/charter/offering/drg/models.py`; human-readable mirror in `docs/architecture/charter-relationships.md` ("Tension vocabulary"). Built (ADR-0052, ADR-0064 decision 12, ADR-0083): guidance rejects an anti-pattern by a `rejects` edge in its pack's graph documents to the anti-pattern's node, which its file, `anti_patterns/<id>.anti-pattern.yaml`, holds; across packs the target is pack-qualified and its pack is in the rejecting pack's `depends_on` closure.
+A directional CRG relation from a good artifact to a marked anti-pattern or smell node (`NodeKind.ANTI_PATTERN`), expressing rejection of a named bad practice. It is distinct from Tension — the target is not a competing equal, it is a bad practice — and from `replaces`/supersession, since the target was never a valid rule to begin with. Canonical source: `RELATION_DESCRIPTIONS[Relation.REJECTS]` in `src/charter/offering/drg/models.py`; human-readable mirror in `docs/architecture/charter-relationships.md` ("Tension vocabulary"). Built (ADR-0052, ADR-0064 decision 12, ADR-0083): guidance rejects an anti-pattern by a `rejects` edge in its pack's graph documents to the anti-pattern's node, which its file, `anti_patterns/<id>.anti-pattern.yaml`, holds; across packs the target is pack-qualified and its pack is in the rejecting pack's `depends_on` closure.
 
 {#removal}
 
@@ -811,7 +819,7 @@ Superseded. In the new model a mission type's guidance is named by id as its rec
 
 ## Soft Recommendation — `suggests` (CRG Relation)
 
-A directional Three-layer CRG relation pointing at content that is relevant but optional. Unlike Hard Dependency, which is walked transitively with no depth limit, governance-context resolution only follows `suggests` edges a bounded number of hops, and the charter activation cascade treats a `suggests` target as something an operator may accept or decline. It is emitted more often than any other relation in the built-in graph, but that volume is incidental — the depth-bounded walk, not the count, is what separates it from `requires`. Canonical source: `RELATION_DESCRIPTIONS[Relation.SUGGESTS]` in `src/charter/offering/drg/models.py`.
+A directional CRG relation pointing at content that is relevant but optional. Unlike Hard Dependency, which is walked transitively with no depth limit, governance-context resolution only follows `suggests` edges a bounded number of hops, and the charter activation cascade treats a `suggests` target as something an operator may accept or decline. It is emitted more often than any other relation in the built-in graph, but that volume is incidental — the depth-bounded walk, not the count, is what separates it from `requires`. Canonical source: `RELATION_DESCRIPTIONS[Relation.SUGGESTS]` in `src/charter/offering/drg/models.py`.
 
 {#specialist-pack}
 
@@ -961,7 +969,7 @@ A reusable behavioral execution pattern that defines how work is performed. Tact
 
 ## Template Instantiation — `instantiates` (CRG Relation)
 
-A directional Three-layer CRG relation from a mission-step action node to the template it produces as its concrete output. It appears only between `action` and `template` nodes in the built-in graph, in modest numbers, and is distinct from Governance Scope: `scope` links an action to content it must follow, `instantiates` links it to content it produces. Canonical source: `RELATION_DESCRIPTIONS[Relation.INSTANTIATES]` in `src/charter/offering/drg/models.py`.
+A directional CRG relation from a mission-step action node to the template it produces as its concrete output. It appears only between `action` and `template` nodes in the built-in graph, in modest numbers, and is distinct from Governance Scope: `scope` links an action to content it must follow, `instantiates` links it to content it produces. Canonical source: `RELATION_DESCRIPTIONS[Relation.INSTANTIATES]` in `src/charter/offering/drg/models.py`.
 
 {#template-set}
 
@@ -1019,7 +1027,11 @@ One entry of a glossary context, held as an item inside it and not as an artifac
 
 ## Three-layer CRG
 
-The three-tier Charter Reference Graph composed of: (1) the shipped built-in layer (the per-kind `*.graph.yaml` fragments under `packs/built-in/`), (2) zero or more org-tier extension fragments (`drg/fragment.yaml` inside each configured org pack), and (3) optional project-tier annotations declared in the project charter. Each tier is additive; org and project tiers may only extend or annotate shipped nodes — they cannot remove or reclassify them. Resolved at runtime by `charter.drg.merge_three_layers`.
+Retired by ADR-0095; see Charter Pack. The Charter Reference Graph a closure answers is the merge of its packs' graphs by dependency: no pack is a layer or a tier, and the foundation packs are ordinary packs. Core keeps its three layers until it retires them. Former definition, kept for history: The three-tier Charter Reference Graph composed of: (1) the shipped built-in layer (the per-kind `*.graph.yaml` fragments under `packs/built-in/`), (2) zero or more org-tier extension fragments (`drg/fragment.yaml` inside each configured org pack), and (3) optional project-tier annotations declared in the project charter. Each tier is additive; org and project tiers may only extend or annotate shipped nodes — they cannot remove or reclassify them. Resolved at runtime by `charter.drg.merge_three_layers`.
+
+**Meta:**
+
+- **status:** `deprecated`
 
 {#toolguide}
 
@@ -1083,19 +1095,19 @@ An artifact's `impacts` list: one entry per value, `{value, strength, rationale}
 
 ## Workflow Application — `applies` (CRG Relation)
 
-A directional Three-layer CRG relation from an agent profile to the concrete procedure or tactic it executes as its operating workflow. The built-in graph contains zero `applies` edges and authoring one into the shipped tree is refused by `tests/architectural/test_no_authored_applies_edge.py`: nothing traverses `applies` — not governance-context resolution, not the charter cascade, not the reference walk — so an authored edge names a relationship no reader follows. Use `requires` when the profile must actually reach the artifact. The relation itself is not retired: project-tier charter synthesis still emits it. Distinct from Governance Scope: `applies` names what a profile *does*, `scope` names what an action is *governed by*; the two edge-roles are never interchangeable even though both link an actor-adjacent node to guidance content. Canonical source: `RELATION_DESCRIPTIONS[Relation.APPLIES]` in `src/charter/offering/drg/models.py`.
+A directional CRG relation from an agent profile to the concrete procedure or tactic it executes as its operating workflow. The built-in graph contains zero `applies` edges and authoring one into the shipped tree is refused by `tests/architectural/test_no_authored_applies_edge.py`: nothing traverses `applies` — not governance-context resolution, not the charter cascade, not the reference walk — so an authored edge names a relationship no reader follows. Use `requires` when the profile must actually reach the artifact. The relation itself is not retired: core's charter synthesis for a project still emits it. Distinct from Governance Scope: `applies` names what a profile *does*, `scope` names what an action is *governed by*; the two edge-roles are never interchangeable even though both link an actor-adjacent node to guidance content. Canonical source: `RELATION_DESCRIPTIONS[Relation.APPLIES]` in `src/charter/offering/drg/models.py`.
 
 {#workflow-id}
 
 ## Workflow ID
 
-The stable, kebab-case identifier of a Workflow Sequence (e.g. `software-dev-default`). Used as the lookup key in the workflow schema registry and in the `meta.json` `workflow_id` field to record which sequence drove a given mission run. Org packs must not reuse shipped workflow IDs without explicit override semantics.
+The stable, kebab-case identifier of a Workflow Sequence (e.g. `software-dev-default`). Used as the lookup key in the workflow schema registry and in the `meta.json` `workflow_id` field to record which sequence drove a given mission run. Packs must not reuse shipped workflow IDs without explicit override semantics.
 
 {#workflow-sequence}
 
 ## Workflow Sequence
 
-A named, ordered list of mission-action steps with declared entry conditions, exit conditions, and optional per-step runtime hooks. Stored as a `WorkflowSequence` Pydantic model in `spec-kitty next`'s internal runtime schema registry. Org packs may contribute custom workflow sequences that extend or override the shipped set when activated via the Activation Registry.
+A named, ordered list of mission-action steps with declared entry conditions, exit conditions, and optional per-step runtime hooks. Stored as a `WorkflowSequence` Pydantic model in `spec-kitty next`'s internal runtime schema registry. Packs may contribute custom workflow sequences that extend or override the shipped set when activated via the Activation Registry.
 
 {#asset}
 
