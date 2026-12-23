@@ -180,6 +180,18 @@
       "verdict": "not-applicable",
       "wp": "WP06"
     },
+    "#355": {
+      "evidence_ref": "lane-f ea2faf6be: existing reference moved or re-cited in WP06's records; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Validate mode and per-file writes skip the guard, lifecycle and mission-template closure t",
+      "verdict": "not-applicable",
+      "wp": "WP06"
+    },
     "#357": {
       "evidence_ref": "Closed; cited for the stale 'Until #357' texts FR-017 retires",
       "fr": null,
