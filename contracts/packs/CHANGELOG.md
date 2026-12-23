@@ -14,10 +14,28 @@ while the major is 0 a minor may break and a patch may not, and a minor bump ove
 `contracts/packs/README.md` ("Releasing the packs contract") has the procedure, and
 `docs/guides/pin-the-packs-contract.md` how a consumer pins and checks a release.
 
-## 0.1.0-SNAPSHOT
+## 0.1.0-rc.5
 
-The work toward the next candidate (`0.1.0-rc.5`) or the final `0.1.0`, after the release candidate
-`0.1.0-rc.4`.
+What changes for a pack author or a reader of packs:
+
+- **Packs compose by dependency, not by level** (ADR-0095). A descriptor is `schema_version: "2.0"`, and every earlier
+  descriptor is refused: move each `pack.yaml` to 2.0 and re-register it. `pack_level` is an optional label that
+  decides nothing. A pack that replaces or redefines another pack's artifact depends on that pack and names it in an
+  `overrides` replacement entry; a settlement names the `version` of its member and displaces only an `open` copy.
+- **The file kind `org-fragment` is now `drg-fragment`** (`schemas/drg-fragment.schema.json`).
+- **The required floor keeps every upstream must-have item:** a dependent's copy of a preset can add items, not drop
+  one.
+- **`end` is refused as a step id:** rename a step or on-demand step that uses it.
+- **A mission type may reference its work-package lifecycle,** and its steps declare transitions, Work Package moves
+  and completion. They are validated per pack and at composition, and the charter contract `0.2.0-rc.9`'s
+  mission-type reads serve the definition they make, resolved (ADR-0089 decision 11): a lifecycle and its guards are
+  served inside the definition of a mission type that references the lifecycle.
+
+The fifth release candidate, cut together with the charter contract release candidate `0.2.0-rc.9` and the
+service release candidate `0.1.0-rc.9`, which bundles it. It collects the changes made since `0.1.0-rc.4`. The
+`### Breaking` below lists what breaks against `0.1.0-rc.4`; a consumer that moves its pin from that candidate
+(Open Packs' pin and doc-kitty's vendored snapshot among them) applies them in the same change. No release of Open
+Packs up to `v0.3.0` reads under it: their descriptors are `schema_version` `1.0`.
 
 ### Breaking
 
