@@ -42,13 +42,24 @@ final class Yaml {
      * schema has them.
      */
     private static final class NullFormsSchema implements Schema {
+        private static final Pattern NULL_FORMS = Pattern.compile("^(?:~|Null|NULL)$");
+        private static final ScalarResolver RESOLVER = resolver();
         private final Schema json = new JsonSchema();
 
+        /** A new resolver of this schema's forms, for {@link Yaml11SafeDumpSchema} to extend before it is shared. */
+        static JsonScalarResolver resolver() {
+            JsonScalarResolver resolver = new JsonScalarResolver();
+            resolver.addImplicitResolver(Tag.NULL, NULL_FORMS, "~NN");
+            return resolver;
+        }
+
+        /**
+         * The one resolver of this schema, built once and shared by every load on every thread (#866): once built, a
+         * snakeyaml-engine resolver only reads its table of patterns, and nothing adds to it after it is built here.
+         */
         @Override
         public ScalarResolver getScalarResolver() {
-            JsonScalarResolver resolver = new JsonScalarResolver();
-            resolver.addImplicitResolver(Tag.NULL, Pattern.compile("^(?:~|Null|NULL)$"), "~NN");
-            return resolver;
+            return RESOLVER;
         }
 
         @Override
@@ -84,36 +95,41 @@ final class Yaml {
         private static final Tag TIMESTAMP = new Tag(Tag.PREFIX + "timestamp");
         private static final Tag MERGE = new Tag(Tag.PREFIX + "merge");
         private static final Tag VALUE = new Tag(Tag.PREFIX + "value");
+        private static final Pattern BOOL = Pattern.compile(
+                "^(?:y|Y|yes|Yes|YES|n|N|no|No|NO|true|True|TRUE|false|False|FALSE|on|On|ON|off|Off|OFF)$");
+        private static final Pattern INT =
+                Pattern.compile("^(?:[-+]?0b[0-1_]+|[-+]?0[0-7_]+|[-+]?(?:0|[1-9][0-9_]*)|[-+]?0x[0-9a-fA-F_]+"
+                        + "|[-+]?[1-9][0-9_]*+(?::[0-5]?[0-9])++)$");
+        private static final Pattern FLOAT = Pattern.compile("^(?:[-+]?(?:[0-9][0-9_]*)?\\.[0-9_]*(?:[eE][-+][0-9]+)?"
+                + "|[-+]?[0-9][0-9_]*+(?::[0-5]?[0-9])++\\.[0-9_]*|[-+]?\\.(?:inf|Inf|INF)|\\.(?:nan|NaN|NAN))$");
+        private static final Pattern TIMESTAMP_FORMS =
+                Pattern.compile("^(?:[0-9]{4}-[0-9]{2}-[0-9]{2}|[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}(?:[Tt]|[ \\t]+)"
+                        + "[0-9]{1,2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]*)?(?:[ \\t]*(?:Z|[-+][0-9]{1,2}(?::[0-9]{2})?))?)$");
+        private static final Pattern MERGE_FORM = Pattern.compile("^(?:<<)$");
+        private static final Pattern VALUE_FORM = Pattern.compile("^(?:=)$");
+        private static final ScalarResolver RESOLVER = resolver();
         private final Schema loading = new NullFormsSchema();
 
+        private static ScalarResolver resolver() {
+            JsonScalarResolver resolver = NullFormsSchema.resolver();
+            resolver.addImplicitResolver(Tag.BOOL, BOOL, "yYnNtTfFoO");
+            resolver.addImplicitResolver(Tag.INT, INT, "-+0123456789");
+            resolver.addImplicitResolver(Tag.FLOAT, FLOAT, "-+0123456789.");
+            resolver.addImplicitResolver(TIMESTAMP, TIMESTAMP_FORMS, "0123456789");
+            resolver.addImplicitResolver(MERGE, MERGE_FORM, "<");
+            resolver.addImplicitResolver(VALUE, VALUE_FORM, "=");
+            return resolver;
+        }
+
+        /**
+         * The one resolver of this schema, built once and shared by every dump on every thread. snakeyaml-engine asks
+         * for it twice per scalar it writes, so building it per call compiled its patterns fourteen times a scalar
+         * (#866). Once built, a snakeyaml-engine resolver only reads its table of patterns, and nothing adds to it after
+         * it is built here.
+         */
         @Override
         public ScalarResolver getScalarResolver() {
-            JsonScalarResolver resolver = (JsonScalarResolver) loading.getScalarResolver();
-            resolver.addImplicitResolver(
-                    Tag.BOOL,
-                    Pattern.compile("^(?:y|Y|yes|Yes|YES|n|N|no|No|NO|true|True|TRUE|false|False|FALSE"
-                            + "|on|On|ON|off|Off|OFF)$"),
-                    "yYnNtTfFoO");
-            resolver.addImplicitResolver(
-                    Tag.INT,
-                    Pattern.compile("^(?:[-+]?0b[0-1_]+|[-+]?0[0-7_]+|[-+]?(?:0|[1-9][0-9_]*)|[-+]?0x[0-9a-fA-F_]+"
-                            + "|[-+]?[1-9][0-9_]*+(?::[0-5]?[0-9])++)$"),
-                    "-+0123456789");
-            resolver.addImplicitResolver(
-                    Tag.FLOAT,
-                    Pattern.compile(
-                            "^(?:[-+]?(?:[0-9][0-9_]*)?\\.[0-9_]*(?:[eE][-+][0-9]+)?"
-                                    + "|[-+]?[0-9][0-9_]*+(?::[0-5]?[0-9])++\\.[0-9_]*|[-+]?\\.(?:inf|Inf|INF)|\\.(?:nan|NaN|NAN))$"),
-                    "-+0123456789.");
-            resolver.addImplicitResolver(
-                    TIMESTAMP,
-                    Pattern.compile(
-                            "^(?:[0-9]{4}-[0-9]{2}-[0-9]{2}|[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}(?:[Tt]|[ \\t]+)"
-                                    + "[0-9]{1,2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]*)?(?:[ \\t]*(?:Z|[-+][0-9]{1,2}(?::[0-9]{2})?))?)$"),
-                    "0123456789");
-            resolver.addImplicitResolver(MERGE, Pattern.compile("^(?:<<)$"), "<");
-            resolver.addImplicitResolver(VALUE, Pattern.compile("^(?:=)$"), "=");
-            return resolver;
+            return RESOLVER;
         }
 
         @Override
