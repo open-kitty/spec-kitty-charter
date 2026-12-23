@@ -2,7 +2,7 @@
 title: Composition and activation rules
 description: Every composition, registration, activation-write and effective-read rule as sets, relations, closures and invariants, each with its source and build status.
 doc_status: draft
-updated: 2026-12-22T00:00:00Z
+updated: 2026-12-23T00:00:00Z
 type: Architecture
 kind: Reference
 related:
@@ -609,6 +609,8 @@ can make another. Moments and statuses (Architect ruling, 23 December 2026: refu
   that state is read as before; its mission-type reads refuse the definition with `500 pack_unreadable` (ADR-0089
   decision 11).
 
+Judged after C38 on the same resolution: when both apply, `prompt_slot_missing` answers.
+
 It reads the composition facts only, as C38 does. A type not in force, a type with no facts entry and a lifecycle the
 facts do not hold are not judged. *Source:* ADR-0089 decision 6 and its Amendment 2026-12-23. *Pinned by:* the
 scenarios of `lifecycle-edge-missing.feature` (an activation create and a selection, a registration, each with its
@@ -692,7 +694,7 @@ compose.
 
 - C37 and the inherited lock (C22, C25) are closure-level: they are judged over every closure the pack joins, and refuse
   `422` with `pack_reference_pack_missing`, `pack_reference_artifact_missing` or `override_not_permitted`.
-- C38 needs an activation to say what is in force. It is judged through the gate `ActivationImpact.requireComposable`,
+- C38 and C39 (`lifecycle_edge_missing`) need an activation to say what is in force. Both are judged through the gate `ActivationImpact.requireComposable`,
   separate from the notices and called on every check path: the full registration, the per-artifact registrations,
   the relationship write and both `DELETE`s. "Active" is judged per stored activation whose closure the change joins:
   an enhancement is active when it is in force under that stored document, on its closure as the write leaves it
@@ -1691,6 +1693,7 @@ activations it affects (G20), and every stored deny entry that the floor overrid
 | C36 Edge shape | A8, A11, A12 | Built (registration PR A; the merge-time refusal PR B) |
 | C37 Step enhancement target held | ADR-0066 d7, d8; OD-9; slice C FR-002; squad A5 | Built (slice C) |
 | C38 Slot declared, in force only | ADR-0066 d2, d7, d8; OD-1 (B), OD-4 (i); slice C FR-001, FR-006; R7 | Built (slice C) |
+| C39 Lifecycle edge of the winning version, at write only | ADR-0089 d6; Amendment 2026-12-23; Architect 2026-12-23 | Built |
 | G1 Writable levels | `DM-01M6R1GQYF`; superseded by ADR-0094 | Superseded 2026-12-21; retired in code (S1) |
 | G2 Full replacement | operator 2026-11-06; `DM-01M6R0TA37` | Built (PR A) |
 | G3 Version rule | `DM-01M6R0TCAG`; B1 | Built (PR A) |

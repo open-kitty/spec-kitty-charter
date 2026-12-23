@@ -2,7 +2,7 @@
 title: "Pack schema: Step enhancement"
 description: "The Step enhancement pack schema: its properties, required fields and a rendered diagram, for authors of pack files."
 doc_status: draft
-updated: 2026-12-22T00:00:00Z
+updated: 2026-12-23T00:00:00Z
 type: Architecture
 kind: Schematic
 schematic_path: schemas/step-enhancement.schema.json

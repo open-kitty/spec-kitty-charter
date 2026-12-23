@@ -3,7 +3,7 @@ okf_version: "0.2"
 title: HTTP status codes
 description: Which HTTP status the charter API answers with, what each one means here, the body it carries and whether a client may retry.
 doc_status: draft
-updated: 2026-12-22T00:00:00Z
+updated: 2026-12-23T00:00:00Z
 type: Guide
 kind: Reference
 related:
