@@ -130,7 +130,8 @@ public record LifecycleFacts(
     /**
      * The facts without the lifecycle and guard references into the named packs, which the composition then does not
      * judge. A mission type whose lifecycle is one of theirs is left out, since neither its fit nor an enhancement of it
-     * can be judged without that lifecycle; its other guard entries are kept and judged.
+     * can be judged without that lifecycle; its other guard entries are kept and judged as owned entries, after the kept
+     * types, every fault kept.
      *
      * @param packNames the names of the packs
      * @return the facts
