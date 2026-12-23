@@ -14,8 +14,13 @@ import java.util.Optional;
  * @param id the enhancement's {@code id}
  * @param schemaVersion the {@code schema_version}
  * @param promptFragments the {@code prompt_fragments}, in authored order; possibly none
+ * @param addLifecycleGuards the {@code add_lifecycle_guards}, in authored order; possibly none (ADR-0089 decision 6)
  */
-record StepEnhancementDso(String id, String schemaVersion, List<Entry> promptFragments) {
+record StepEnhancementDso(
+        String id,
+        String schemaVersion,
+        List<Entry> promptFragments,
+        List<MissionTypeDso.AddedGuards> addLifecycleGuards) {
 
     /**
      * Checks that every component is present.
@@ -23,11 +28,24 @@ record StepEnhancementDso(String id, String schemaVersion, List<Entry> promptFra
      * @param id the id
      * @param schemaVersion the schema version
      * @param promptFragments the entries
+     * @param addLifecycleGuards the added lifecycle guards
      */
     StepEnhancementDso {
         Objects.requireNonNull(id, "id");
         Objects.requireNonNull(schemaVersion, "schemaVersion");
         promptFragments = List.copyOf(Objects.requireNonNull(promptFragments, "promptFragments"));
+        addLifecycleGuards = List.copyOf(Objects.requireNonNull(addLifecycleGuards, "addLifecycleGuards"));
+    }
+
+    /**
+     * A shape that adds prompt fragments only.
+     *
+     * @param id the id
+     * @param schemaVersion the schema version
+     * @param promptFragments the entries
+     */
+    StepEnhancementDso(String id, String schemaVersion, List<Entry> promptFragments) {
+        this(id, schemaVersion, promptFragments, List.of());
     }
 
     /**

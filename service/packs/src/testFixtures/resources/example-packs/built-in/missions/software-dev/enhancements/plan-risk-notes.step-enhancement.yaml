@@ -3,3 +3,12 @@ id: plan-risk-notes
 prompt_fragments:
   - slot: spdd:reasons-block
     path: plan-risk-notes.prompt-fragment.md
+add_lifecycle_guards:
+  - transition:
+      from: in_progress
+      to: blocked
+    guard:
+      - ref: traceability-ready
+        config:
+          carrier: risk-notes.yaml
+        blocking: false

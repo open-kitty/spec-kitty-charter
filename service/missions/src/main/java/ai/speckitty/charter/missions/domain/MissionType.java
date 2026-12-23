@@ -27,7 +27,12 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>It also declares the kinds of requirement ID its Missions use ({@link #requirementKinds()}, ADR-0092), each prefix
  * once. Each kind's term is a reference the compose judges ({@link #writtenReferences()}); the type derives no
- * relationship to it. Build one with {@link #builder()}.
+ * relationship to it.
+ *
+ * <p>It may reference one work-package lifecycle and add guards to its edges ({@link #workPackageLifecycle()},
+ * ADR-0089), and its steps may declare Mission-level transitions, the Work Package moves they perform and their
+ * completion ({@link MissionStep#progression()}). Charter declares and checks these; operational coordination
+ * interprets them (ADR-0050 decision 2). Build one with {@link #builder()}.
  */
 public final class MissionType implements CharterArtifact, StepRoles {
 
@@ -47,7 +52,24 @@ public final class MissionType implements CharterArtifact, StepRoles {
                     type -> type.content.map(text -> !text.isBlank()).orElse(true)))
             .must(Constraints.of(
                     "A step id stands once across a mission type's steps and on-demand steps.",
-                    MissionType::stepIdsAreUnique));
+                    MissionType::stepIdsAreUnique))
+            .must(Constraints.of(
+                    "No step is named " + StepTransition.END + ", the reserved terminal (ADR-0050 decision 11).",
+                    type -> type.allSteps().noneMatch(step -> StepTransition.END.equals(step.id()))))
+            .must(Constraints.of(
+                    "An on-demand step declares no transitions (ADR-0050 decision 11).",
+                    type -> type.onDemandSteps.stream()
+                            .allMatch(step -> step.progression().transitions().isEmpty())))
+            .must(Constraints.of(
+                    "A step's transition goes to a step of the type or to " + StepTransition.END
+                            + " (ADR-0050 decision 8).",
+                    MissionType::transitionTargetsResolve))
+            .must(Constraints.of(
+                    "A step declares work_package_moves or completes_when only in a mission type with a"
+                            + " work_package_lifecycle (ADR-0089 decision 7).",
+                    type -> type.workPackageLifecycle.isPresent()
+                            || type.allSteps()
+                                    .noneMatch(step -> step.progression().needsLifecycle())));
     private static final ModularRuleset<List<String>> KEY_RULES = ModularRuleset.<List<String>>emptyRules()
             .must(Constraints.of(
                     "An artifact key stands once in a mission type's expected outputs.", MissionStep::unique));
@@ -68,6 +90,7 @@ public final class MissionType implements CharterArtifact, StepRoles {
     private final List<ExpectedArtifact> expectedOutputArtifacts;
     private final List<MissionStep> steps;
     private final List<MissionStep> onDemandSteps;
+    private final Optional<WorkPackageLifecycle> workPackageLifecycle;
 
     private MissionType(Builder builder) {
         this.id = Objects.requireNonNull(builder.id, "id");
@@ -82,6 +105,7 @@ public final class MissionType implements CharterArtifact, StepRoles {
         this.expectedOutputArtifacts = List.copyOf(builder.expectedOutputArtifacts);
         this.steps = List.copyOf(builder.steps);
         this.onDemandSteps = List.copyOf(builder.onDemandSteps);
+        this.workPackageLifecycle = Optional.ofNullable(builder.workPackageLifecycle);
         KEY_RULES.guard(expectedOutputArtifacts.stream()
                 .map(ExpectedArtifact::artifactKey)
                 .toList());
@@ -234,6 +258,16 @@ public final class MissionType implements CharterArtifact, StepRoles {
     }
 
     /**
+     * The work-package lifecycle the type references, with the guards it adds (ADR-0089 decisions 1 and 6).
+     *
+     * @return the reference; empty when the type has no work-package lifecycle, which means none, never a default
+     *     (ADR-0089 decision 2)
+     */
+    public Optional<WorkPackageLifecycle> workPackageLifecycle() {
+        return workPackageLifecycle;
+    }
+
+    /**
      * A step by id, from the sequence or the on-demand steps.
      *
      * @param stepId the step's id
@@ -314,6 +348,18 @@ public final class MissionType implements CharterArtifact, StepRoles {
         return values.stream().filter(value -> !seen.add(value)).findFirst().orElse("");
     }
 
+    private Stream<MissionStep> allSteps() {
+        return Stream.concat(steps.stream(), onDemandSteps.stream());
+    }
+
+    private static boolean transitionTargetsResolve(MissionType type) {
+        Set<String> ids = new HashSet<>();
+        type.allSteps().forEach(step -> ids.add(step.id()));
+        return type.steps.stream()
+                .flatMap(step -> step.progression().transitions().stream())
+                .allMatch(transition -> transition.toEnd() || ids.contains(transition.to()));
+    }
+
     private static boolean stepIdsAreUnique(MissionType type) {
         Set<String> ids = new HashSet<>();
         return Stream.concat(type.steps.stream(), type.onDemandSteps.stream()).allMatch(step -> ids.add(step.id()));
@@ -333,8 +379,20 @@ public final class MissionType implements CharterArtifact, StepRoles {
         private final List<ExpectedArtifact> expectedOutputArtifacts = new ArrayList<>();
         private final List<MissionStep> steps = new ArrayList<>();
         private final List<MissionStep> onDemandSteps = new ArrayList<>();
+        private @Nullable WorkPackageLifecycle workPackageLifecycle;
 
         private Builder() {}
+
+        /**
+         * Sets the work-package lifecycle reference; {@code null} for none (ADR-0089 decision 2).
+         *
+         * @param value the reference
+         * @return this builder
+         */
+        public Builder workPackageLifecycle(@Nullable WorkPackageLifecycle value) {
+            this.workPackageLifecycle = value;
+            return this;
+        }
 
         /**
          * Sets the identity.

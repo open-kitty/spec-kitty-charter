@@ -33,6 +33,22 @@ path_conventions:
   deliverables: contracts/
   documentation: docs/
   data: data/
+work_package_lifecycle:
+  lifecycle: work-package
+  add_guards:
+  - transition:
+      from: for_review
+      to: done
+    guard:
+    - ref: spec-kitty-pre-review
+  - transition:
+      from: in_progress
+      to: blocked
+    guard:
+    - ref: traceability-ready
+      config:
+        carrier: block-reasons.yaml
+      blocking: false
 expected_output_artifacts:
 - artifact_key: evidence.research
   artifact_class: evidence
@@ -220,6 +236,10 @@ steps:
   - artifact_key: output.tasks.list
     path_pattern: tasks.md
     blocking: true
+  transitions:
+  - to: implement
+  - to: plan
+    event: replan
 - id: implement
   title: Implementation
   description: Execute implementation
@@ -292,6 +312,13 @@ steps:
   - id: status-transition
     description: Move WP to for_review
     command: spec-kitty agent tasks move-task {wp_id} --to for_review --mission {mission_slug}
+  work_package_moves:
+  - transition:
+      from: planned
+      to: in_progress
+  - transition:
+      from: in_progress
+      to: for_review
 - id: review
   title: Code Review
   description: Review and validate
@@ -349,6 +376,17 @@ steps:
     description: Move WP to approved or request changes
     command: spec-kitty agent tasks move-task {wp_id} --to approved --mission {mission_slug}
     guidance: If changes are needed, move to in_progress with a reason. If review passes, move to approved with evidence. Consolidate later records done.
+  work_package_moves:
+  - transition:
+      from: for_review
+      to: done
+  - transition:
+      from: for_review
+      to: in_progress
+  completes_when:
+    work_packages_in:
+    - done
+    - canceled
 - id: accept
   title: Acceptance
   description: Validate mission completeness
@@ -357,6 +395,15 @@ steps:
   - artifact_key: output.tasks.list
     path_pattern: tasks.md
     blocking: true
+  transitions:
+  - to: end
+    event: accepted
+    guard:
+    - ref: subtasks-ready
+    - ref: traceability-ready
+      config:
+        carrier: acceptance-carrier.yaml
+      blocking: false
 on_demand_steps:
 - id: charter
   title: Charter
@@ -432,3 +479,11 @@ on_demand_steps:
   description: Capture what helped, what did not and the governance gaps of a finished mission as a retrospective record.
   role: facilitator
   prompt_path: steps/retrospect.prompt.md
+  work_package_moves:
+  - transition:
+      from: planned
+      to: canceled
+  completes_when:
+    work_packages_in:
+    - done
+    - canceled

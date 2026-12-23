@@ -73,7 +73,7 @@ enum LifecycleBinding implements KindBinding<LifecycleDso, Lifecycle> {
                 dso.description(),
                 dso.initial(),
                 dso.states().stream()
-                        .map(s -> new LifecycleState(s.id(), s.title(), s.description(), s.terminal()))
+                        .map(s -> new LifecycleState(s.id(), s.title(), s.description(), s.terminal(), s.outcome()))
                         .toList(),
                 dso.transitions().stream().map(LifecycleBinding::transition).toList());
     }
@@ -87,7 +87,7 @@ enum LifecycleBinding implements KindBinding<LifecycleDso, Lifecycle> {
                 lifecycle.description(),
                 lifecycle.initial(),
                 lifecycle.states().stream()
-                        .map(s -> new LifecycleDso.State(s.id(), s.title(), s.description(), s.terminal()))
+                        .map(s -> new LifecycleDso.State(s.id(), s.title(), s.description(), s.terminal(), s.outcome()))
                         .toList(),
                 lifecycle.transitions().stream()
                         .map(LifecycleBinding::transitionDso)

@@ -76,6 +76,13 @@ class RegexRecursionGuardTest {
             "IdentifierGrammar.SLUG is the kernel's shared kebab grammar (#444), possessive, and judged by this guard"
                 + " where IdentifierGrammar compiles it; here it sits in capture groups, one optional, none repeated",
         ),
+        "missions/src/main/java/ai/speckitty/charter/missions/domain/LifecycleReference.java:SPELLING" to Allowed(
+            "cannot judge `\"(?:(\" + IdentifierGrammar.SLUG + \")\" + SEPARATOR + \")?(\" + IdentifierGrammar.SLUG" +
+                " + \")\"`",
+            "IdentifierGrammar.SLUG is the kernel's shared kebab grammar (#444), possessive, and judged by this guard"
+                + " where IdentifierGrammar compiles it; here it sits in capture groups, one optional, none repeated"
+                + " (the twin of GuardReference.SPELLING, ADR-0089 decision 10)",
+        ),
         "missions/src/main/java/ai/speckitty/charter/missions/domain/SubstepCandidate.java:WRITTEN" to Allowed(
             "cannot judge `\"(?:\" + IdentifierGrammar.SLUG + \"::)?+\" + ID_GRAMMAR`",
             "IdentifierGrammar.SLUG is the kernel's shared kebab grammar (#444), possessive, and judged by this guard"

@@ -52,6 +52,8 @@ import java.util.Set;
  *     an artifact that writes none has no entry
  * @param enforcement the enforcement token each directive it holds declares, by bare URN, as authored (I-1, D1): an
  *     inapplicable obligation is served as one, so the effective reads carry it; every other kind has no entry
+ * @param lifecycles the lifecycles and guards it holds that close, and the lifecycle and guard references its mission
+ *     types, lifecycles and step enhancements write, which the composition judges across packs (ADR-0089)
  */
 public record PackCompositionFacts(
         List<String> changed,
@@ -66,7 +68,8 @@ public record PackCompositionFacts(
         List<SubstepDelegationRule.QualifiedCandidate> delegations,
         FacetsDocument facets,
         Map<String, List<ApplicabilityCondition>> conditions,
-        Map<String, String> enforcement) {
+        Map<String, String> enforcement,
+        LifecycleFacts lifecycles) {
 
     /** A pack that changes, holds and writes nothing, declares no policy and holds no preset, prompt or enhancement. */
     public static final PackCompositionFacts NONE = new PackCompositionFacts(
@@ -82,7 +85,8 @@ public record PackCompositionFacts(
             List.of(),
             FacetsDocument.EMPTY,
             Map.of(),
-            Map.of());
+            Map.of(),
+            LifecycleFacts.NONE);
 
     /**
      * Checks the fields and copies the lists.
@@ -100,8 +104,10 @@ public record PackCompositionFacts(
      * @param facets the facets it declares and extends
      * @param conditions the applicability conditions each held artifact writes, by bare URN text (I-1)
      * @param enforcement the enforcement token each held directive declares, by bare URN text (I-1, D1)
+     * @param lifecycles the lifecycles and guards it holds and the lifecycle references it writes (ADR-0089)
      */
     public PackCompositionFacts {
+        Objects.requireNonNull(lifecycles, "lifecycles");
         Objects.requireNonNull(facets, "facets");
         Objects.requireNonNull(conditions, "conditions");
         Objects.requireNonNull(enforcement, "enforcement");
@@ -129,6 +135,54 @@ public record PackCompositionFacts(
         conditions.forEach((urn, list) -> written.put(urn, List.copyOf(list)));
         conditions = Collections.unmodifiableMap(written);
         enforcement = Collections.unmodifiableMap(new LinkedHashMap<>(enforcement));
+    }
+
+    /**
+     * Facts that hold and write nothing about work-package lifecycles.
+     *
+     * @param changed the artifacts it changes
+     * @param held the artifacts it holds as artifact files
+     * @param declared the graph-node URNs it declares
+     * @param references the references it writes
+     * @param policy the mutability policy it declares
+     * @param presets the presets it holds
+     * @param edges the typed edges it writes
+     * @param prompts the slots its step prompts declare and its step enhancements fill
+     * @param terms the terms its glossary contexts hold
+     * @param delegations the qualified substep delegation candidates it writes
+     * @param facets the facets it declares and extends
+     * @param conditions the applicability conditions each held artifact writes
+     * @param enforcement the enforcement token each held directive declares
+     */
+    public PackCompositionFacts(
+            List<String> changed,
+            List<String> held,
+            List<String> declared,
+            List<String> references,
+            MutabilityPolicySource policy,
+            List<Preset> presets,
+            List<Relationship> edges,
+            PromptFacts prompts,
+            List<String> terms,
+            List<SubstepDelegationRule.QualifiedCandidate> delegations,
+            FacetsDocument facets,
+            Map<String, List<ApplicabilityCondition>> conditions,
+            Map<String, String> enforcement) {
+        this(
+                changed,
+                held,
+                declared,
+                references,
+                policy,
+                presets,
+                edges,
+                prompts,
+                terms,
+                delegations,
+                facets,
+                conditions,
+                enforcement,
+                LifecycleFacts.NONE);
     }
 
     /**

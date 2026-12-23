@@ -7,6 +7,7 @@ import static ai.speckitty.charter.packs.infra.storage.YamlFields.strings;
 
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.ConfigValue;
+import ai.speckitty.charter.packs.domain.PackContents;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -36,19 +37,15 @@ enum LifecycleYaml implements YamlFormat<LifecycleDso> {
         List<LifecycleDso.State> states = new ArrayList<>();
         for (Map<?, ?> s : mappings(root, "states")) {
             states.add(new LifecycleDso.State(
-                    required(s, "id"), required(s, "title"), optional(s, "description"), flag(s, "terminal")));
+                    required(s, "id"),
+                    required(s, "title"),
+                    optional(s, "description"),
+                    flag(s, "terminal"),
+                    optional(s, "outcome")));
         }
         List<LifecycleDso.Transition> transitions = new ArrayList<>();
         for (Map<?, ?> t : mappings(root, "transitions")) {
-            List<LifecycleDso.GuardEntry> guard = new ArrayList<>();
-            for (Map<?, ?> g : mappings(t, "guard")) {
-                guard.add(new LifecycleDso.GuardEntry(
-                        required(g, "ref"),
-                        g.get("config") instanceof Map<?, ?> config
-                                ? Optional.of(ConfigValue.of(config))
-                                : Optional.empty(),
-                        flag(g, "blocking")));
-            }
+            List<LifecycleDso.GuardEntry> guard = guardEntries(t);
             boolean listed = t.get("from") instanceof List<?>;
             transitions.add(new LifecycleDso.Transition(
                     listed ? Optional.empty() : Optional.of(required(t, "from")),
@@ -67,6 +64,33 @@ enum LifecycleYaml implements YamlFormat<LifecycleDso> {
                 transitions);
     }
 
+    /**
+     * The rule the schema does not state: only a terminal state declares an {@code outcome} (ADR-0089 decision 12, as
+     * answered by the Architect's ruling of 22 December 2026), reported at the state's {@code outcome}.
+     */
+    @Override
+    public List<PackContents.SchemaViolation> rules(Map<?, ?> root, String file) {
+        List<PackContents.SchemaViolation> violations = new ArrayList<>();
+        List<Map<?, ?>> states = mappings(root, "states");
+        for (int i = 0; i < states.size(); i++) {
+            Map<?, ?> state = states.get(i);
+            if (state.get("outcome") != null && !Boolean.TRUE.equals(state.get("terminal"))) {
+                violations.add(new PackContents.SchemaViolation(
+                        file,
+                        List.of("states", String.valueOf(i), "outcome"),
+                        "const",
+                        Optional.empty(),
+                        Optional.empty(),
+                        Map.of(
+                                Wording.REASON,
+                                "state '" + optional(state, "id").orElse(String.valueOf(i))
+                                        + "' declares an outcome, but only a terminal state does (ADR-0089 decision"
+                                        + " 12)")));
+            }
+        }
+        return violations;
+    }
+
     @Override
     public String write(LifecycleDso lifecycle) {
         List<Map<String, Object>> states = new ArrayList<>();
@@ -76,6 +100,7 @@ enum LifecycleYaml implements YamlFormat<LifecycleDso> {
             out.put("title", state.title());
             YamlDumpEmitter.scalarInto(out, "description", state.description());
             state.terminal().ifPresent(terminal -> out.put("terminal", terminal));
+            YamlDumpEmitter.scalarInto(out, "outcome", state.outcome());
             states.add(out);
         }
         List<Map<String, Object>> transitions = new ArrayList<>();
@@ -85,15 +110,7 @@ enum LifecycleYaml implements YamlFormat<LifecycleDso> {
             YamlDumpEmitter.stringsInto(out, "from", transition.fromList());
             out.put("to", transition.to());
             YamlDumpEmitter.scalarInto(out, "event", transition.event());
-            List<Map<String, Object>> guard = new ArrayList<>();
-            for (LifecycleDso.GuardEntry entry : transition.guard()) {
-                Map<String, Object> g = YamlDumpEmitter.mapping();
-                g.put("ref", entry.ref());
-                entry.config().ifPresent(config -> g.put("config", config.toParsed()));
-                entry.blocking().ifPresent(blocking -> g.put("blocking", blocking));
-                guard.add(g);
-            }
-            YamlDumpEmitter.mappingsInto(out, "guard", guard);
+            YamlDumpEmitter.mappingsInto(out, "guard", writeGuardEntries(transition.guard()));
             transitions.add(out);
         }
         return new YamlDumpEmitter()
@@ -105,6 +122,44 @@ enum LifecycleYaml implements YamlFormat<LifecycleDso> {
                 .mappings("states", states)
                 .mappings("transitions", transitions)
                 .dump();
+    }
+
+    /**
+     * The {@code guard} entries an owner writes: a lifecycle transition, a step transition or an added-guards entry,
+     * all in the one entry shape (ADR-0054 decision 2).
+     *
+     * @param owner the mapping that holds the {@code guard} list
+     * @return the entries, in written order; empty when absent
+     */
+    static List<LifecycleDso.GuardEntry> guardEntries(Map<?, ?> owner) {
+        List<LifecycleDso.GuardEntry> guard = new ArrayList<>();
+        for (Map<?, ?> g : mappings(owner, "guard")) {
+            guard.add(new LifecycleDso.GuardEntry(
+                    required(g, "ref"),
+                    g.get("config") instanceof Map<?, ?> config
+                            ? Optional.of(ConfigValue.of(config))
+                            : Optional.empty(),
+                    flag(g, "blocking")));
+        }
+        return guard;
+    }
+
+    /**
+     * The written form of guard entries, in schema key order: {@code ref, config, blocking}.
+     *
+     * @param entries the entries
+     * @return the mappings, in order
+     */
+    static List<Map<String, Object>> writeGuardEntries(List<LifecycleDso.GuardEntry> entries) {
+        List<Map<String, Object>> guard = new ArrayList<>();
+        for (LifecycleDso.GuardEntry entry : entries) {
+            Map<String, Object> g = YamlDumpEmitter.mapping();
+            g.put("ref", entry.ref());
+            entry.config().ifPresent(config -> g.put("config", config.toParsed()));
+            entry.blocking().ifPresent(blocking -> g.put("blocking", blocking));
+            guard.add(g);
+        }
+        return guard;
     }
 
     private static Optional<Boolean> flag(Map<?, ?> owner, String key) {

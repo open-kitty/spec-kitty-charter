@@ -109,7 +109,8 @@ enum StepEnhancementBinding implements KindBinding<StepEnhancementDso, StepEnhan
                                 entry.path(),
                                 Optional.ofNullable(contents.get(entry.path()))
                                         .map(StepEnhancementBinding::markdownOf)))
-                        .toList());
+                        .toList(),
+                dso.addLifecycleGuards());
     }
 
     private static MarkdownDocument markdownOf(CompanionContent content) {
@@ -139,6 +140,14 @@ enum StepEnhancementBinding implements KindBinding<StepEnhancementDso, StepEnhan
                                         entry.body()
                                                 .orElseThrow(() -> new IllegalArgumentException("step enhancement '"
                                                         + dso.id() + "' holds no body for " + entry.path())))))
+                        .toList(),
+                dso.addLifecycleGuards().stream()
+                        .map(added -> new StepEnhancement.LifecycleGuards(
+                                added.from(),
+                                added.to(),
+                                added.guard().stream()
+                                        .map(g -> new StepEnhancement.GuardEntry(g.ref(), g.config(), g.blocking()))
+                                        .toList()))
                         .toList());
     }
 
@@ -152,6 +161,14 @@ enum StepEnhancementBinding implements KindBinding<StepEnhancementDso, StepEnhan
                                 entry.slot(),
                                 entry.path(),
                                 Optional.of(entry.fragment().body())))
+                        .toList(),
+                enhancement.addLifecycleGuards().stream()
+                        .map(added -> new MissionTypeDso.AddedGuards(
+                                added.from(),
+                                added.to(),
+                                added.guards().stream()
+                                        .map(g -> new LifecycleDso.GuardEntry(g.ref(), g.config(), g.blocking()))
+                                        .toList()))
                         .toList());
     }
 }
