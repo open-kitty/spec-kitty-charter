@@ -36,7 +36,8 @@ to 7 and 10, and [ADR-0050](/adr/0050-mission-types-and-lifecycles-as-declared-s
   - no edge between the two states of a move or added guard;
   - a guard that does not resolve, or whose `config` does not fit its `config_schema`;
   - moves or `completes_when` without a lifecycle;
-  - `end` as a step id.
+  - `end` as a step id. This one is **breaking**: a pack that already names a step `end` is now refused (listed under
+    Breaking in the packs CHANGELOG).
 
   The refusal comes per pack when the lifecycle is the type's own, and at composition when the lifecycle is another
   pack's.
