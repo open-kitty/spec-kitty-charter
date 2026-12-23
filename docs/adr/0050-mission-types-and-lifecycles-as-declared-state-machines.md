@@ -3,7 +3,7 @@ title: "ADR-0050: Mission types and lifecycles as declared state machines"
 description: "A mission type declares a state machine (explicit transitions, guards, emit actions); a lifecycle kind holds the per-work-package lanes; packs enhance or override steps."
 doc_status: active
 updated: 2026-12-18T00:00:00Z
-decision_status: 'Accepted, with Amendment 2026-11-02 (ADR-0053; decision 14 superseded by ADR-0054), Amendment 2026-11-05 (ADR-0064), Amendment 2026-11-07 (decision 6 built) and Amendment 2026-11-08 (ADR-0066: prompt fragments; ADR-0053 decision 21: sibling enhancers compose), Amendment 2026-11-13 (ADR-0077: the step contract retires), Amendment 2026-12-17 (ADR-0089, accepted 2026-12-18; decisions 18 and 21 superseded, decision 10 amended)'
+decision_status: 'Accepted, with Amendment 2026-11-02 (ADR-0053; decision 14 superseded by ADR-0054), Amendment 2026-11-05 (ADR-0064), Amendment 2026-11-07 (decision 6 built) and Amendment 2026-11-08 (ADR-0066: prompt fragments; ADR-0053 decision 21: sibling enhancers compose), Amendment 2026-11-13 (ADR-0077: the step contract retires), Amendment 2026-12-17 (ADR-0089, accepted 2026-12-18; decisions 18 and 21 superseded, decision 10 amended), Amendment 2026-12-22 (decisions 8 to 11 built, guards and no actions)'
 decision_date: '2026-11-02'
 type: ADR
 kind: ADR
@@ -162,6 +162,25 @@ is annotated:
   (ADR-0089 decisions 2 and 9), and the aggregate read is ADR-0089 decision 11;
 - decision 21: superseded; the charter ties lifecycle states to no events provider's vocabulary (ADR-0089 decision 9);
 - open question 5: its ruling (`submachine`) is replaced with decision 18's.
+
+### Amendment 2026-12-22: decisions 8 to 11 built
+
+Decisions 8 to 11 are **built** by the lifecycle-provision Mission (`lifecycle-provision-01MAE74A`,
+[#845](https://github.com/open-kitty/spec-kitty-charter/pull/845)). The Operator ruled on 22 December 2026, relayed
+by the Custodian Lab dispatcher: "Build them, guards but no actions". The decision text stands.
+
+- **What is built.**
+  - A step of `steps` may carry `transitions: [{to, event?, guard?}]`. `to` is a step id of the type or `end`, and
+    `guard` takes [ADR-0054](/adr/0054-guards-are-enforced-checks-implemented-by-executable-assets/)'s entry shape.
+  - A step without transitions goes to the next step, and the last step goes to `end`.
+  - `end` is refused as a step id.
+  - An on-demand step declares no transitions.
+- **Refused:** a `to` that names no step of the type and is not `end`, and a guard named twice on one transition.
+- **Not refused, because no decision asks for it:**
+  - two transitions of one step on one event (a guard-selected branch, decision 10);
+  - a transition into an on-demand step;
+  - a step that no transition reaches.
+- **Not built:** the action points of decisions 15 and 16 (`on_enter`, `on_exit`, `on_transition`).
 
 ## Context
 
