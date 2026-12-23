@@ -215,7 +215,8 @@
         "Round 2 re-review APPROVE (23 Dec)",
         "Reopened to declare two other-Mission supersession notes (7ef2cbddb) in owned_files; consolidate refused OTHER_MISSION_CHANGE_UNAUTHORIZED",
         "owned_files declare the two supersession notes (78b0f1cf1)",
-        "Supersession notes in DM-01M6ZCXAJ9 and storage-profile-guarantees G4: append-only, accurate after lanes e/h merge; APPROVE"
+        "Supersession notes in DM-01M6ZCXAJ9 and storage-profile-guarantees G4: append-only, accurate after lanes e/h merge; APPROVE",
+        "Reopened: carry the two supersession notes on WP06's lane so the landing attributes them"
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
