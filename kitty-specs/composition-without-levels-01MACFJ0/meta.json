@@ -29,6 +29,7 @@
   "purpose_context": "Keystone step S2 (A + B + a1 + a5, ruled by the Architect on 20-21 December 2026 and relayed by the Custodian Lab dispatcher): the layer merge ranks packs by built-in, org and project level, so a dependent cannot override at one level and an unrelated project pack silently replaces an org artifact. Charter replaces level ordering with dependency precedence, settles contests only by an overrides entry from a common dependent, refuses bare same-id redefinitions, and makes the preset floor the union of the applied presets' copies, as one breaking change to the packs and charter contracts.",
   "purpose_tldr": "Let dependency, not pack level, decide which copy of an artifact or preset wins, make every whole replacement an explicit override, and keep the required floor as the union of applied presets.",
   "slug": "composition-without-levels-01MACFJ0",
+  "status_phase": "1",
   "target_branch": "feat/keystone-s2-levels-out",
   "topology": "lanes_with_coord",
   "topology_decision": {
