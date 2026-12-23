@@ -252,6 +252,18 @@
       "verdict": "not-applicable",
       "wp": "WP05"
     },
+    "#431": {
+      "evidence_ref": "lane-f ea2faf6be: existing reference moved or re-cited in WP06's records; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "org-charter.yaml: the earlier org-level preset-enforcement mechanism is validated but held",
+      "verdict": "not-applicable",
+      "wp": "WP06"
+    },
     "#439": {
       "evidence_ref": "Closed; cited in CHANGELOG history only",
       "fr": null,
