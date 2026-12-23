@@ -44,7 +44,8 @@ Packs up to `v0.3.0` reads under it: their descriptors are `schema_version` `1.0
   `{artifact, member}` entry is refused (ADR-0095). `schema_version` is required and is `2.0`: every earlier
   descriptor, `"1.0"` or unversioned, is refused, with no reader of the earlier shape. The file kind `org-fragment` is
   now `drg-fragment` (`schemas/drg-fragment.schema.json`). `pack_level` is an optional free-text display label (at
-  most 64 characters, one line) that decides nothing, no longer an enum and no longer required with `depends_on`.
+  most 64 characters, one line, not blank) that decides nothing, no longer an enum and no longer required with
+  `depends_on`.
   An override's `version` must be a PEP 440 version, or the descriptor is refused. Within one descriptor, an entry
   is unique per artifact and member (a settlement), per artifact and replaced pack (a replacement) and per preset
   and replaced pack (a preset replacement), and one artifact never carries both a replacement and a settlement; the
@@ -72,7 +73,7 @@ Packs up to `v0.3.0` reads under it: their descriptors are `schema_version` `1.0
 ### Added
 
 The fields below are validated per pack and at composition, and the charter's mission-type reads serve the
-definition they make, resolved (ADR-0089 decision 11; see the charter contract's change fragments).
+definition they make, resolved (ADR-0089 decision 11; see the charter contract's `## 0.2.0-rc.9`).
 
 - **A mission type may reference its work-package lifecycle** (`work_package_lifecycle: {lifecycle, add_guards?}`).
   The reference is the lifecycle's bare id, or `<pack>::lifecycle:<id>` in a pack of the `depends_on` closure.
@@ -80,7 +81,7 @@ definition they make, resolved (ADR-0089 decision 11; see the charter contract's
   defines no default lifecycle (ADR-0089 decisions 1, 2, 6 and 10).
 - **A step may declare the Work Package moves it performs** (`work_package_moves`) and when it is complete
   (`completes_when: {work_packages_in}`). Both need the mission type's `work_package_lifecycle` (ADR-0089 decisions 4,
-  5 and 7). An on-demand step may declare moves.
+  5 and 7). An on-demand step may declare both.
 - **A step may declare its Mission-level transitions** (`transitions: [{to, event?, guard?}]`): to a step of the type
   or to `end`, with branches and back-edges and no action. A step without them goes to the next step in the list, the
   last to `end`. An on-demand step declares none, and `end` is refused as a step id (ADR-0050 decisions 8 to 11).
