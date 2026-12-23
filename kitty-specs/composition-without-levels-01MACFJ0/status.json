@@ -196,7 +196,7 @@
     },
     "WP06": {
       "actor": "claude",
-      "agent": "claude::reviewer-renata",
+      "agent": "claude::java-jenny",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
@@ -208,7 +208,8 @@
       "notes": [
         "WP06 records and docs: ADR-0095 (Proposed, awaits the Architect's acceptance), supersession notes by clause, rules/models/glossary/diagrams without levels, guides (override route, upgrade remedy, check-packs without :<level>), divergences (DIV-218/225 reworded, DIV-219/022/003 retired, DIV-024 re-pointed), changelog, example pack baseline in docs/scripts (each script run against a bootJar and passed), design DC-22/§8/§14.7 amendments, S4 drafts for Open Packs and Core, Wayfinder note. check_docs all, plantuml, cspell, markdownlint green.",
         "Independent review (reviewer-renata), three rounds. Round 1: HIGH divergence register described level behaviour as current; LOWs (dead org-fragment evidence, ADR-0095 code count, missing DMs, service-build name, compose-packs status contradiction) and NITs. Folded in lane-f 2774f7bcb + mission c8d20e9ac. Round 2: MEDIUM pack_sibling_conflict on activation writes is always 422 (B3-5); folded in ea2faf6be. Final verdict approve. check_docs all ok, cspell/markdownlint 0, DivergenceRegisterTest green. ADR-0095 stays Proposed until Architect accepts (C-009).",
-        "Reopened: acceptance verification 23 Dec found FR-018/FR-025/FR-027 failing (accept refuses on fail)"
+        "Reopened: acceptance verification 23 Dec found FR-018/FR-025/FR-027 failing (accept refuses on fail)",
+        "FR fixes round 2 committed"
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
@@ -216,7 +217,7 @@
         "reviewer": "claude::reviewer-renata",
         "verdict": "approved"
       },
-      "role": "reviewer",
+      "role": "implementer",
       "shell_pid": 29219,
       "shell_pid_created_at": "1797981945.48",
       "subtasks": {
