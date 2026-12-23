@@ -164,3 +164,44 @@ Feature: A mission type's read serves its resolved definition, with the lifecycl
     Then the response status is 200
     And the field at "/transitions/0/to" is "end"
     And the field at "/workPackageMoves/0/from" is "planned"
+
+  Scenario: A type that drops its lifecycle under an enhancement in force refuses its reads, never a 304
+    The activation was stored while the packs composed; then the winning type stops referencing its lifecycle, so the
+    enhancement in force adds lifecycle guards to a type that names none. The read refuses, serves no partial
+    definition, and the refusal comes before the tag.
+    When I GET "/activations/a-1/artifacts/mission_type/flow"
+    Then the response status is 200
+    Given the pack "flow-base" with the file "missions/flow/flow.mission-type.yaml":
+      """
+      schema_version: "1.0"
+      id: flow
+      title: Flow
+      description: A flow that no longer references its lifecycle
+      steps:
+        - id: work
+          title: Work
+      """
+    When I GET "/activations/a-1/artifacts/mission_type/flow"
+    Then the response status is 500
+    And the problem code is "pack_unreadable"
+    When I GET "/activations/a-1/artifacts/mission_type/flow" with the header "If-None-Match": "*"
+    Then the response status is 500
+    And the problem code is "pack_unreadable"
+
+  Scenario: A lifecycle guard whose pack falls outside the closure refuses the reads, never a 304
+    flow-gate's enhancement names flow-base's guard. Once flow-gate stops depending on flow-base, that pack is outside
+    the enhancement's closure: the read refuses with the compose's code, and never answers 304.
+    When I GET "/activations/a-1/artifacts/mission_type/flow"
+    Then the response status is 200
+    Given the pack "flow-gate" with the file "pack.yaml":
+      """
+      schema_version: "2.0"
+      pack_id: 01M6ZRYK00000000000000F1GA
+      pack_version: 1.0.0
+      parent_pack: null
+      name: flow-gate
+      """
+    When I GET "/activations/a-1/artifacts/mission_type/flow"
+    Then the response status is 500
+    When I GET "/activations/a-1/artifacts/mission_type/flow" with the header "If-None-Match": "*"
+    Then the response status is 500
