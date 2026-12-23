@@ -291,8 +291,8 @@ Feature: The effective action context lists what applies to the action under the
       | QA_003_NO_FAKE_GREEN            | none                                                 | listed / project |
       | RECONCILE_CHANGE_SCOPE_TENSIONS | none                                                 | listed / project |
       | USE_C4_MODEL_TECHNIQUES         | none                                                 | listed / project |
-      | PROJECT_001                     | none (the project's own pack holds it)              | listed / project |
-      | PROJECT_002                     | none (the project's own pack holds it)              | listed / project |
+      | PROJECT_001                     | none (the project's own pack holds it)               | listed / project |
+      | PROJECT_002                     | none (the project's own pack holds it)               | listed / project |
 
   Scenario Outline: A type-scoped directive is listed through the mission type, and another type's stays out while research is <research>
     FR-008, research R1 and R2, plan squad R2: mission_type:software-dev scopes TW, so the context of software-dev/implement
