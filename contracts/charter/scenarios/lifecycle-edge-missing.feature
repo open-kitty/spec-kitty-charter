@@ -45,6 +45,22 @@ Feature: A write that would put in force lifecycle guards for an edge the winnin
         to: done
         event: skip
       """
+    And the pack "edge-base" with the file "lifecycles/short.lifecycle.yaml":
+      """
+      schema_version: '1.0'
+      id: short
+      title: Short work package
+      initial: planned
+      states:
+      - id: planned
+        title: Planned
+      - id: done
+        title: Done
+        terminal: true
+      transitions:
+      - from: planned
+        to: done
+      """
     And the pack "edge-base" with the file "guards/review-ready.guard.yaml":
       """
       schema_version: '1.0'
@@ -226,8 +242,9 @@ Feature: A write that would put in force lifecycle guards for an edge the winnin
     Then the response status is 201
 
   Scenario: The twins: a winning version that names its lifecycle in another pack, and a type not in force, are stored
-    edge-proj's version references edge-base's lifecycle, which has the edge. Without flow in force, claim's guards
-    apply to nothing either way, so the write is not refused.
+    edge-proj's version references edge-base's lifecycle wp, which has the edge, so the write is stored; the same
+    reference to edge-base's short, which lacks it, is refused. Once flow is not in force, claim is not in force either
+    (an enhancer stands only on a target in force), so the write is not refused.
     Given the pack "edge-proj" with the file "missions/flow/flow.mission-type.yaml":
       """
       schema_version: "1.0"
@@ -245,6 +262,28 @@ Feature: A write that would put in force lifecycle guards for an edge the winnin
       {"schemaVersion": 2, "packs": [{"packId": "edge-base"}, {"packId": "edge-gate"}, {"packId": "edge-proj"}], "selected": {"mission_type": ["flow"], "step_enhancement": ["claim"]}}
       """
     Then the response status is 201
+    Given the pack "edge-proj" with the file "missions/flow/flow.mission-type.yaml":
+      """
+      schema_version: "1.0"
+      id: flow
+      title: Flow
+      description: A flow on edge-base's lifecycle without the edge
+      work_package_lifecycle:
+        lifecycle: edge-base::lifecycle:short
+      steps:
+        - id: work
+          title: Work
+      """
+    When I PUT "/activations/a-3" with the body:
+      """
+      {"schemaVersion": 2, "packs": [{"packId": "edge-base"}, {"packId": "edge-gate"}, {"packId": "edge-proj"}], "selected": {"mission_type": ["flow"], "step_enhancement": ["claim"]}}
+      """
+    Then the response status is 422
+    And the problem code is "lifecycle_edge_missing"
+    And the field at "/detail" contains "edge-base::lifecycle:short"
+    And the field at "/detail" contains "planned -> doing"
+    And the field at "/packs/0/packId" is "edge-gate"
+    And the field at "/packs/1/packId" is "edge-proj"
     Given the pack "edge-proj" with the file "missions/flow/flow.mission-type.yaml":
       """
       schema_version: "1.0"
