@@ -138,54 +138,6 @@ public record PackCompositionFacts(
     }
 
     /**
-     * Facts that hold and write nothing about work-package lifecycles.
-     *
-     * @param changed the artifacts it changes
-     * @param held the artifacts it holds as artifact files
-     * @param declared the graph-node URNs it declares
-     * @param references the references it writes
-     * @param policy the mutability policy it declares
-     * @param presets the presets it holds
-     * @param edges the typed edges it writes
-     * @param prompts the slots its step prompts declare and its step enhancements fill
-     * @param terms the terms its glossary contexts hold
-     * @param delegations the qualified substep delegation candidates it writes
-     * @param facets the facets it declares and extends
-     * @param conditions the applicability conditions each held artifact writes
-     * @param enforcement the enforcement token each held directive declares
-     */
-    public PackCompositionFacts(
-            List<String> changed,
-            List<String> held,
-            List<String> declared,
-            List<String> references,
-            MutabilityPolicySource policy,
-            List<Preset> presets,
-            List<Relationship> edges,
-            PromptFacts prompts,
-            List<String> terms,
-            List<SubstepDelegationRule.QualifiedCandidate> delegations,
-            FacetsDocument facets,
-            Map<String, List<ApplicabilityCondition>> conditions,
-            Map<String, String> enforcement) {
-        this(
-                changed,
-                held,
-                declared,
-                references,
-                policy,
-                presets,
-                edges,
-                prompts,
-                terms,
-                delegations,
-                facets,
-                conditions,
-                enforcement,
-                LifecycleFacts.NONE);
-    }
-
-    /**
      * The enforcement a directive declares, as its authored token (I-1, D1).
      *
      * @param artifact the artifact

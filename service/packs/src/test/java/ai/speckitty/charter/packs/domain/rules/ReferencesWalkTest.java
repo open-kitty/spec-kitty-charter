@@ -14,6 +14,7 @@ import ai.speckitty.charter.kernel.domain.Relationship;
 import ai.speckitty.charter.packs.domain.ClosureFault;
 import ai.speckitty.charter.packs.domain.ConfiguredPack;
 import ai.speckitty.charter.packs.domain.GraphCheck;
+import ai.speckitty.charter.packs.domain.LifecycleFacts;
 import ai.speckitty.charter.packs.domain.MutabilityPolicySource;
 import ai.speckitty.charter.packs.domain.PackCompositionFacts;
 import ai.speckitty.charter.packs.domain.PackCompositionResolver.PackUnderResolution;
@@ -220,7 +221,8 @@ class ReferencesWalkTest {
                 delegations,
                 FacetsDocument.EMPTY,
                 Map.of(),
-                Map.of());
+                Map.of(),
+                LifecycleFacts.NONE);
     }
 
     private static SubstepDelegationRule.QualifiedCandidate delegating(String reference) {

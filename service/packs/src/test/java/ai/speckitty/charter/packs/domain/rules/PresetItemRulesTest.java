@@ -14,6 +14,7 @@ import ai.speckitty.charter.kernel.domain.RefusalViolation;
 import ai.speckitty.charter.kernel.validation.Origin;
 import ai.speckitty.charter.packs.domain.ClosureFault;
 import ai.speckitty.charter.packs.domain.ConfiguredPack;
+import ai.speckitty.charter.packs.domain.LifecycleFacts;
 import ai.speckitty.charter.packs.domain.MutabilityPolicySource;
 import ai.speckitty.charter.packs.domain.PackCompositionFacts;
 import ai.speckitty.charter.packs.domain.PackCompositionResolver.PackUnderResolution;
@@ -352,7 +353,8 @@ class PresetItemRulesTest {
                     facts.delegations(),
                     FacetsDocument.EMPTY,
                     Map.of(),
-                    Map.of());
+                    Map.of(),
+                    LifecycleFacts.NONE);
         }
 
         private static Preset planting(Preset preset, ArtifactKind kind, PresetItem item) {

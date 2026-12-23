@@ -73,7 +73,8 @@ class PackGraphWalkTest {
                 List.of(),
                 FacetsDocument.EMPTY,
                 Map.of(),
-                Map.of());
+                Map.of(),
+                LifecycleFacts.NONE);
     }
 
     private static Urn u(String urn) {
