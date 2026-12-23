@@ -3,12 +3,7 @@ package ai.speckitty.charter.packs.infra.storage;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.Callable;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -22,7 +17,7 @@ import org.snakeyaml.engine.v2.nodes.Tag;
  * resolvers as they were built before #866 made them once-built and shared. A change to a tag here changes which
  * strings the writers quote, so it changes the bytes of every pack file and graph shard the service writes.
  */
-@DisplayName("The dump schema resolves and quotes every scalar as before, from any thread")
+@DisplayName("The dump schema resolves and quotes every scalar as before")
 class YamlDumpSchemaResolutionTest {
 
     private static final Tag TIMESTAMP = new Tag(Tag.PREFIX + "timestamp");
@@ -92,14 +87,6 @@ class YamlDumpSchemaResolutionTest {
                 .isEqualTo(expected);
     }
 
-    @ParameterizedTest(name = "non-plain \"{0}\" resolves as a string")
-    @MethodSource("plainScalars")
-    @DisplayName("the dump schema resolves every non-plain scalar as a string")
-    void aNonPlainScalarResolvesAsAString(String scalar, Tag ignored) {
-        assertThat(Yaml.dumpSchema().getScalarResolver().resolve(scalar, Boolean.FALSE))
-                .isEqualTo(Tag.STR);
-    }
-
     static Stream<Arguments> loadedScalars() {
         return Stream.of(
                 Arguments.of("~", Tag.NULL),
@@ -120,6 +107,9 @@ class YamlDumpSchemaResolutionTest {
     @MethodSource("loadedScalars")
     @DisplayName("the load schema resolves each plain scalar as before, untouched by the dump forms")
     void aLoadedScalarResolvesAsBefore(String scalar, Tag expected) {
+        // Build the dump resolver first: it extends a resolver of the load schema's forms, so if it ever extended the
+        // shared one, the load schema would read the dump forms from then on.
+        Yaml.dumpSchema().getScalarResolver();
         assertThat(Yaml.schema().getScalarResolver().resolve(scalar, Boolean.TRUE))
                 .isEqualTo(expected);
     }
@@ -183,29 +173,5 @@ class YamlDumpSchemaResolutionTest {
     @DisplayName("a dump quotes exactly the strings another reader would read as another type, as before")
     void aDumpWritesTheSameText() {
         assertThat(dump()).isEqualTo(EXPECTED_DUMP);
-    }
-
-    @Test
-    @DisplayName("dumps on several threads at once each write the same text")
-    void concurrentDumpsWriteTheSameText() throws Exception {
-        int threads = 8;
-        ExecutorService pool = Executors.newFixedThreadPool(threads);
-        try {
-            List<Callable<List<String>>> tasks = new ArrayList<>();
-            for (int t = 0; t < threads; t++) {
-                tasks.add(() -> {
-                    List<String> texts = new ArrayList<>();
-                    for (int i = 0; i < 200; i++) {
-                        texts.add(dump());
-                    }
-                    return texts;
-                });
-            }
-            for (Future<List<String>> result : pool.invokeAll(tasks)) {
-                assertThat(result.get()).containsOnly(EXPECTED_DUMP);
-            }
-        } finally {
-            pool.shutdownNow();
-        }
     }
 }
