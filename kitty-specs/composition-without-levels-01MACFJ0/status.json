@@ -198,7 +198,7 @@
     },
     "WP06": {
       "actor": "claude",
-      "agent": "claude::reviewer-renata",
+      "agent": "claude::java-jenny",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 2,
@@ -213,7 +213,8 @@
         "Reopened: acceptance verification 23 Dec found FR-018/FR-025/FR-027 failing (accept refuses on fail)",
         "FR fixes round 2 committed",
         "Round 2 re-review APPROVE (23 Dec)",
-        "Reopened to declare two other-Mission supersession notes (7ef2cbddb) in owned_files; consolidate refused OTHER_MISSION_CHANGE_UNAUTHORIZED"
+        "Reopened to declare two other-Mission supersession notes (7ef2cbddb) in owned_files; consolidate refused OTHER_MISSION_CHANGE_UNAUTHORIZED",
+        "owned_files declare the two supersession notes (78b0f1cf1)"
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
@@ -221,7 +222,7 @@
         "reviewer": "Claude",
         "verdict": "approved"
       },
-      "role": "reviewer",
+      "role": "implementer",
       "shell_pid": 29219,
       "shell_pid_created_at": "1797981945.48",
       "subtasks": {
