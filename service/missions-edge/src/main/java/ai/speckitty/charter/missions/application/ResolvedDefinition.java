@@ -19,16 +19,18 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * The complete definition a governed executor interprets, as a mission-type read will serve it (ADR-0089 decision 11, WP04; no read serves it yet):
+ * The complete definition a governed executor interprets, as a mission-type read serves it (ADR-0089 decision 11):
  * the resolved work-package lifecycle with every guard that applies to each of its edges, each step's effective
  * Mission-level transitions, and the definitions of the guards named. Charter supplies it and evaluates nothing
  * (ADR-0050 decision 2).
  *
+ * @param pack the name of the pack that holds the mission type
  * @param lifecycle the work-package lifecycle, resolved; empty when the type has none
  * @param stepTransitions each step of {@code steps}'s effective transitions, by step id, in step order
  * @param guards every guard the definition names, in the order of first mention
  */
 public record ResolvedDefinition(
+        String pack,
         Optional<ResolvedLifecycle> lifecycle,
         Map<String, List<ResolvedStepTransition>> stepTransitions,
         List<ResolvedGuard> guards) {
@@ -36,11 +38,13 @@ public record ResolvedDefinition(
     /**
      * Checks the parts and copies the collections, keeping their order.
      *
+     * @param pack the type's pack
      * @param lifecycle the lifecycle
      * @param stepTransitions the step transitions
      * @param guards the guards
      */
     public ResolvedDefinition {
+        Objects.requireNonNull(pack, "pack");
         Objects.requireNonNull(lifecycle, "lifecycle");
         Map<String, List<ResolvedStepTransition>> copy = new LinkedHashMap<>();
         stepTransitions.forEach((step, list) -> copy.put(step, List.copyOf(list)));
@@ -53,9 +57,9 @@ public record ResolvedDefinition(
         /** The lifecycle's own transition guard. */
         LIFECYCLE("lifecycle"),
         /** The mission type's {@code add_guards}, or a step transition's guard. */
-        MISSION_TYPE("missionType"),
+        MISSION_TYPE("mission_type"),
         /** A step enhancement's {@code add_lifecycle_guards}, in force under an activation. */
-        STEP_ENHANCEMENT("stepEnhancement");
+        STEP_ENHANCEMENT("step_enhancement");
 
         private final String token;
 
@@ -299,7 +303,7 @@ public record ResolvedDefinition(
         Optional<ResolvedLifecycle> resolved = type.workPackageLifecycle()
                 .map(reference -> lifecycleOf(type, typePack, reference, lifecycle, guards, enhancements, named));
         return new ResolvedDefinition(
-                resolved, stepTransitions(type, typePack, guards, named), List.copyOf(named.values()));
+                typePack, resolved, stepTransitions(type, typePack, guards, named), List.copyOf(named.values()));
     }
 
     /**

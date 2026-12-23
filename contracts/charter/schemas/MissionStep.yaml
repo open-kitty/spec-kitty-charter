@@ -109,6 +109,28 @@ properties:
     x-source:
       path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/MissionStep.java
       symbol: MissionStep.substeps
+  transitions:
+    type: array
+    description: >-
+      The step's effective Mission-level transitions (ADR-0050 decisions 8 to 11): the authored ones, or the one
+      implicit transition a step of steps has when it authors none. Absent on an on-demand step, which declares none.
+    items:
+      $ref: MissionStepTransition.yaml
+    x-source:
+      path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+      symbol: ResolvedDefinition.stepTransitions
+  workPackageMoves:
+    type: array
+    description: >-
+      The Work Package moves the step performs, as authored (ADR-0089 decision 4): which activity performs a move. It
+      does not make the move legal and does not restrict when it is made. Absent when the step declares none.
+    items:
+      $ref: MissionWorkPackageMove.yaml
+    x-source:
+      path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/StepProgression.java
+      symbol: StepProgression.workPackageMoves
+  completesWhen:
+    $ref: MissionCompletesWhen.yaml
   _links:
     $ref: Links.yaml
 x-source:

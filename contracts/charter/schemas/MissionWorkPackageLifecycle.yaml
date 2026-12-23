@@ -1,0 +1,64 @@
+title: MissionWorkPackageLifecycle
+description: >-
+  The work-package lifecycle the mission type references, resolved (ADR-0089 decisions 1, 3, 10 and 11): one instance
+  per Work Package, from its creation to a terminal state, whatever steps run meanwhile. Its states and transitions are
+  the definition's own; the executor interprets them, and Charter evaluates nothing.
+type: object
+additionalProperties: false
+required: [ref, pack, id, title, initial, states, transitions]
+properties:
+  ref:
+    type: string
+    description: The reference as the mission type writes it, <id> or <pack>::lifecycle:<id>.
+    x-source:
+      path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+      symbol: ResolvedDefinition.ResolvedLifecycle.ref
+  pack:
+    type: string
+    description: The name of the pack that holds the lifecycle, resolved through the mission type's depends_on closure.
+    x-source:
+      path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+      symbol: ResolvedDefinition.ResolvedLifecycle.pack
+  id:
+    type: string
+    description: The lifecycle's id.
+    x-source:
+      path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/Lifecycle.java
+      symbol: Lifecycle.id
+  title:
+    type: string
+    description: The lifecycle's title.
+    x-source:
+      path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/Lifecycle.java
+      symbol: Lifecycle.title
+  description:
+    type: string
+    description: The lifecycle's description; absent when it declares none.
+    x-source:
+      path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/Lifecycle.java
+      symbol: Lifecycle.description
+  initial:
+    type: string
+    description: The state a Work Package starts in.
+    x-source:
+      path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/Lifecycle.java
+      symbol: Lifecycle.initial
+  states:
+    type: array
+    description: The states, in authored order.
+    items:
+      $ref: MissionLifecycleState.yaml
+    x-source:
+      path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/Lifecycle.java
+      symbol: Lifecycle.states
+  transitions:
+    type: array
+    description: The edges, expanded, in authored order, each with every guard entry that applies.
+    items:
+      $ref: MissionLifecycleTransition.yaml
+    x-source:
+      path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+      symbol: ResolvedDefinition.ResolvedLifecycle.transitions
+x-source:
+  path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+  symbol: ResolvedDefinition.ResolvedLifecycle

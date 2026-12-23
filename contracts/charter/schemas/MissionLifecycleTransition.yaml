@@ -1,0 +1,38 @@
+title: MissionLifecycleTransition
+description: >-
+  One edge of the work-package lifecycle, expanded: a single from state ("*" and from lists expanded, "*" meaning every
+  non-terminal state other than the target), with every guard entry that applies to it (ADR-0050 decision 17,
+  ADR-0089 decisions 6 and 11).
+type: object
+additionalProperties: false
+required: [from, to, event, guards]
+properties:
+  from:
+    type: string
+    description: The state the edge leaves.
+    x-source:
+      path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+      symbol: ResolvedDefinition.ResolvedTransition.from
+  to:
+    type: string
+    description: The state the edge enters.
+    x-source:
+      path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+      symbol: ResolvedDefinition.ResolvedTransition.to
+  event:
+    type: string
+    description: The triggering event, a free token the executor interprets; next when the lifecycle states none.
+    x-source:
+      path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+      symbol: ResolvedDefinition.ResolvedTransition.event
+  guards:
+    type: array
+    description: Every guard entry that applies; empty when none does.
+    items:
+      $ref: MissionGuardEntry.yaml
+    x-source:
+      path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+      symbol: ResolvedDefinition.ResolvedTransition.guards
+x-source:
+  path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+  symbol: ResolvedDefinition.ResolvedTransition

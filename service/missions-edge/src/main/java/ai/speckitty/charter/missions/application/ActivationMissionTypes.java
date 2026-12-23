@@ -19,7 +19,21 @@ public interface ActivationMissionTypes {
      *     {@code mission_type_not_found} when no pack of the closure holds the type, {@code pack_unreadable} or the code
      *     of a closure that cannot compose or merge, or {@code stale_input} when the inputs changed while they were read
      */
-    EffectiveMissionType missionType(String activationId, String missionTypeId);
+    default EffectiveMissionType missionType(String activationId, String missionTypeId) {
+        return missionType(activationId, missionTypeId, MissionRead.TYPE);
+    }
+
+    /**
+     * The winner of one mission type under an activation, with the tag of the representation one read answers (#821).
+     *
+     * @param activationId the activation's id, exactly as the request names it
+     * @param missionTypeId the mission type's id
+     * @param read the read, and its step or skeleton
+     * @return the winning type, its pack, the source fingerprint, the enhancements in force that add lifecycle guards
+     *     and the tag
+     * @throws ai.speckitty.charter.kernel.domain.CharterRefusal as {@link #missionType(String, String)} refuses
+     */
+    EffectiveMissionType missionType(String activationId, String missionTypeId, MissionRead read);
 
     /**
      * The place of one step under an activation (research R8, A7, DIV-243): the pack that holds the merged winner of

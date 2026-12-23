@@ -41,13 +41,13 @@ class EffectiveMissionTypeReadServiceTest {
 
     private final ActivationMissionTypes activations = new ActivationMissionTypes() {
         @Override
-        public EffectiveMissionType missionType(String activation, String type) {
+        public EffectiveMissionType missionType(String activation, String type, MissionRead read) {
             String fingerprint = asked.contains(activation + " " + type) ? laterFingerprint : FINGERPRINT;
             asked.add(activation + " " + type);
             if (!type.equals("software-dev")) {
                 throw new CharterRefusal(RefusalCode.MISSION_TYPE_NOT_FOUND, "no " + type);
             }
-            return new EffectiveMissionType(PROJ, type(), fingerprint, Set.of());
+            return new EffectiveMissionType(PROJ, type(), fingerprint, Set.of(), List.of(), "sha256:tag", List.of());
         }
 
         // main keeps review, which proj's winning type drops (A7); no version declares any other step it lacks.
@@ -67,7 +67,8 @@ class EffectiveMissionTypeReadServiceTest {
     };
     private final PackMissionTypes packs = new PackMissionTypes() {
         @Override
-        public MissionTypeHolding holding(PackIdentifier pack, String type) {
+        public MissionTypeHolding holding(
+                PackIdentifier pack, String type, List<EnhancementInForce> enhancements, List<PackIdentifier> closure) {
             asked.add(pack.value() + ":" + type);
             packRefusal
                     .or(() -> pack.equals(MAIN) ? placeRefusal : Optional.empty())
@@ -177,7 +178,8 @@ class EffectiveMissionTypeReadServiceTest {
 
     @Test
     void aSkeletonIsTheHoldingPacks() {
-        Fingerprinted<SkeletonView> skeleton = reads.skeleton("a-1", "software-dev", "spec.md");
+        Fingerprinted<SkeletonView> skeleton =
+                reads.skeleton("a-1", "software-dev", "spec.md").read();
 
         assertThat(skeleton.value().content()).isEqualTo("# Spec\n");
         assertThat(skeleton.value().path()).isEqualTo("templates/spec.md");

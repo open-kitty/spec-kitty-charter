@@ -1,0 +1,42 @@
+title: MissionGuardEntry
+description: >-
+  One guard entry that applies to a transition, resolved (ADR-0054 decision 2; ADR-0089 decisions 6 and 11). Every entry
+  of a transition applies, and any failing blocking entry blocks it; the order of the entries carries no meaning.
+  Charter evaluates no guard: the executor runs each by its definition in MissionType.guards.
+type: object
+additionalProperties: false
+required: [guard, pack, blocking, source]
+properties:
+  guard:
+    type: string
+    description: The guard's id; with pack, it names one entry of MissionType.guards.
+    x-source:
+      path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+      symbol: ResolvedDefinition.ResolvedGuardEntry.guard
+  pack:
+    type: string
+    description: The name of the pack that holds the guard.
+    x-source:
+      path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+      symbol: ResolvedDefinition.ResolvedGuardEntry.pack
+  config:
+    type: string
+    description: >-
+      The entry's configuration as authored, as compact JSON text, its keys in authored order, checked against the guard's configSchema when
+      the pack was registered; absent when the entry states none. An arbitrary configuration tree has no closed
+      response shape (the closed-response-objects convention admits no open object), so it is carried as JSON text,
+      as a styleguide's structural-lint config is, and the tree is reconstructed by parsing it.
+    x-source:
+      path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+      symbol: ResolvedDefinition.ResolvedGuardEntry.config
+  blocking:
+    type: boolean
+    description: Whether a failing guard blocks the transition (true unless the entry states false) or only reports.
+    x-source:
+      path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+      symbol: ResolvedDefinition.ResolvedGuardEntry.blocking
+  source:
+    $ref: MissionGuardSource.yaml
+x-source:
+  path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+  symbol: ResolvedDefinition.ResolvedGuardEntry

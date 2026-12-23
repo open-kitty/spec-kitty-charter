@@ -60,52 +60,93 @@ value:
       - prefix: SC
         term: term:spec-kitty-core/success-criterion
         coverage: reported
+    guards: []
     steps:
       - id: discovery
         title: 'Discovery & Research'
         onDemand: false
+        transitions:
+          - to: specify
+            event: next
+            guards: []
+            implicit: true
         _links:
           self:
             href: /api/v1/packs/core/artifacts/mission_type/software-dev/steps/discovery
       - id: specify
         title: Specification
         onDemand: false
+        transitions:
+          - to: plan
+            event: next
+            guards: []
+            implicit: true
         _links:
           self:
             href: /api/v1/packs/core/artifacts/mission_type/software-dev/steps/specify
       - id: plan
         title: Implementation Planning
         onDemand: false
+        transitions:
+          - to: tasks
+            event: next
+            guards: []
+            implicit: true
         _links:
           self:
             href: /api/v1/packs/core/artifacts/mission_type/software-dev/steps/plan
       - id: tasks
         title: Task Breakdown
         onDemand: false
+        transitions:
+          - to: analyze
+            event: next
+            guards: []
+            implicit: true
         _links:
           self:
             href: /api/v1/packs/core/artifacts/mission_type/software-dev/steps/tasks
       - id: analyze
         title: Analysis
         onDemand: false
+        transitions:
+          - to: implement
+            event: next
+            guards: []
+            implicit: true
         _links:
           self:
             href: /api/v1/packs/core/artifacts/mission_type/software-dev/steps/analyze
       - id: implement
         title: Implementation
         onDemand: false
+        transitions:
+          - to: review
+            event: next
+            guards: []
+            implicit: true
         _links:
           self:
             href: /api/v1/packs/core/artifacts/mission_type/software-dev/steps/implement
       - id: review
         title: Code Review
         onDemand: false
+        transitions:
+          - to: accept
+            event: next
+            guards: []
+            implicit: true
         _links:
           self:
             href: /api/v1/packs/core/artifacts/mission_type/software-dev/steps/review
       - id: accept
         title: Acceptance
         onDemand: false
+        transitions:
+          - to: end
+            event: next
+            guards: []
+            implicit: true
         _links:
           self:
             href: /api/v1/packs/core/artifacts/mission_type/software-dev/steps/accept

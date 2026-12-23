@@ -239,6 +239,32 @@ public interface PacksSession {
     EffectivePrompt prompt(String missionType, String action, InForceQuery query);
 
     /**
+     * The step enhancements in force that add lifecycle guards to a step of one mission type (ADR-0089 decision 11),
+     * each the winning copy with the pack that holds it, in the order of the prompt's fragments: the enhancing pack's
+     * closure order, then the enhancement id. It judges no name: the caller has found the mission type. It answers from
+     * this session's read and its in-force resolution.
+     *
+     * @param missionType the mission type
+     * @param query what the document selects, denies and filters
+     * @return the enhancements; empty for a session that holds no closure
+     * @throws ai.speckitty.charter.kernel.domain.CharterRefusal as {@link #inForce} does, and with {@code stale_input}
+     *     when the packs changed since the session was verified
+     */
+    default List<EffectiveLifecycleEnhancement> lifecycleEnhancements(String missionType, InForceQuery query) {
+        return List.of();
+    }
+
+    /**
+     * The configured identifiers of the packs of this session's composed closure, in closure order: the packs among
+     * which a mission type's definition resolves its references to other packs under the activation.
+     *
+     * @return the packs; empty for a session that holds no closure
+     */
+    default List<String> closurePackIds() {
+        return List.of();
+    }
+
+    /**
      * The winners of one kind under the layer merge, whatever the kind (research R2): the version of each artifact of
      * the kind the merge keeps, with the pack that holds it and its policy, and no state. It is how an
      * activation lists a kind the effective set does not resolve (an asset), which {@link #merged} leaves out, and the

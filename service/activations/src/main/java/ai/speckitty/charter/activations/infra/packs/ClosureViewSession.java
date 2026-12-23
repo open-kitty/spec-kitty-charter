@@ -1,6 +1,7 @@
 package ai.speckitty.charter.activations.infra.packs;
 
 import ai.speckitty.charter.activations.application.EffectiveHeldWinner;
+import ai.speckitty.charter.activations.application.EffectiveLifecycleEnhancement;
 import ai.speckitty.charter.activations.application.PacksSession;
 import ai.speckitty.charter.activations.application.ProfileCandidates;
 import ai.speckitty.charter.activations.domain.ActionContext;
@@ -282,6 +283,30 @@ final class ClosureViewSession implements PacksSession {
     @Override
     public EffectivePrompt prompt(String missionType, String action, InForceQuery query) {
         return promptOf(view.effectivePrompt(missionType, action, statesOf(query)));
+    }
+
+    @Override
+    public List<String> closurePackIds() {
+        return view.closureConfiguredIds().stream().map(pack -> pack.value()).toList();
+    }
+
+    @Override
+    public List<EffectiveLifecycleEnhancement> lifecycleEnhancements(String missionType, InForceQuery query) {
+        return view.lifecycleEnhancements(missionType, statesOf(query)).stream()
+                .map(found -> new EffectiveLifecycleEnhancement(
+                        found.packId().value(),
+                        found.packName(),
+                        found.enhancement().localId(),
+                        found.enhancement().addLifecycleGuards().stream()
+                                .map(edge -> new EffectiveLifecycleEnhancement.Edge(
+                                        edge.from(),
+                                        edge.to(),
+                                        edge.guards().stream()
+                                                .map(entry -> new EffectiveLifecycleEnhancement.Entry(
+                                                        entry.ref(), entry.config(), entry.blocking()))
+                                                .toList()))
+                                .toList()))
+                .toList();
     }
 
     /**

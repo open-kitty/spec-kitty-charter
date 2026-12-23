@@ -11,6 +11,7 @@ import ai.speckitty.charter.packs.domain.MergedClosure;
 import ai.speckitty.charter.packs.domain.PackCompositionFacts;
 import ai.speckitty.charter.packs.domain.Payload;
 import ai.speckitty.charter.packs.domain.PromptFacts;
+import ai.speckitty.charter.packs.domain.StepHolding;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -278,6 +279,76 @@ public final class EffectivePromptQuery {
         Set<Urn> enhancers = new HashSet<>();
         EnhancementCompose.stepEnhancementsOf(enhances).stream()
                 .filter(enhancement -> enhancement.target().equals(step))
+                .forEach(enhancement -> enhancers.add(enhancement.enhancement()));
+        return enhancers;
+    }
+
+    /**
+     * A step enhancement in force that adds lifecycle guards to a step of a mission type (ADR-0089 decision 11).
+     *
+     * @param packId the configured pack that holds the winning copy
+     * @param enhancement the enhancement's id
+     */
+    public record LifecycleEnhancer(PackIdentifier packId, String enhancement) {
+
+        /**
+         * Checks the parts.
+         *
+         * @param packId the pack
+         * @param enhancement the id
+         */
+        public LifecycleEnhancer {
+            Objects.requireNonNull(packId, "packId");
+            Objects.requireNonNull(enhancement, "enhancement");
+        }
+    }
+
+    /**
+     * The step enhancements in force whose sole target is a step of the mission type, in the order of the prompt's
+     * fragments (ADR-0066 decision 5 as DC-11 amends it): the enhancing pack's closure order, then the enhancement id
+     * by code point. Which of them add lifecycle guards is the caller's to read from each winner.
+     *
+     * @param missionType the mission type's id
+     * @param merged the merged closure
+     * @param facts the facts each pack was read with, by configured identifier
+     * @param inForce whether an artifact is in force
+     * @return the enhancers in force of the type's steps
+     */
+    public static List<LifecycleEnhancer> enhancersOfType(
+            String missionType, MergedClosure merged, Map<String, PackCompositionFacts> facts, Predicate<Urn> inForce) {
+        Objects.requireNonNull(missionType, "missionType");
+        Objects.requireNonNull(merged, "merged");
+        Objects.requireNonNull(facts, "facts");
+        Objects.requireNonNull(inForce, "inForce");
+        Map<PackIdentifier, Set<Urn>> byPack = new HashMap<>();
+        List<LifecycleEnhancer> found = new ArrayList<>();
+        merged.winners().forEach((urn, winner) -> {
+            if (urn.kind() != NodeKind.STEP_ENHANCEMENT || !inForce.test(urn)) {
+                return;
+            }
+            if (byPack.computeIfAbsent(winner.packId(), pack -> typeEnhancersOf(factsOf(facts, pack), missionType))
+                    .contains(urn)) {
+                found.add(new LifecycleEnhancer(winner.packId(), urn.id()));
+            }
+        });
+        Map<PackIdentifier, Integer> position = new HashMap<>();
+        merged.dependencies().keySet().forEach(pack -> position.putIfAbsent(pack, position.size()));
+        found.sort(Comparator.comparingInt(
+                        (LifecycleEnhancer enhancer) -> position.getOrDefault(enhancer.packId(), Integer.MAX_VALUE))
+                .thenComparing(LifecycleEnhancer::enhancement, EffectivePromptQuery::byCodePoint));
+        return List.copyOf(found);
+    }
+
+    /** The step enhancements a pack writes whose sole target is a step of the mission type. */
+    private static Set<Urn> typeEnhancersOf(PackCompositionFacts held, String missionType) {
+        List<Relationship> enhances = held.edges().stream()
+                .filter(edge -> edge.type() == RelationType.ENHANCES)
+                .toList();
+        Set<Urn> enhancers = new HashSet<>();
+        EnhancementCompose.stepEnhancementsOf(enhances).stream()
+                .filter(enhancement -> StepHolding.missionTypeOf(enhancement.target())
+                        .filter(type -> type.id().equals(missionType))
+                        .isPresent())
                 .forEach(enhancement -> enhancers.add(enhancement.enhancement()));
         return enhancers;
     }

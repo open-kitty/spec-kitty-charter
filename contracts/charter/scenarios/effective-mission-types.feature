@@ -226,7 +226,7 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
     When I GET "/activations/a-1/artifacts/mission_type/software-dev"
     Then the response status is 200
     And the response header "Charter-Source-Fingerprint" appears once
-    And the response has no "ETag" header
+    And the response header "ETag" appears once
     And the response body is:
       """
       {
@@ -241,9 +241,10 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
           "requiresSubstantiveSpec": false,
           "expectedOutputArtifacts": [],
           "requirementKinds": [],
+          "guards": [],
           "steps": [
-            {"id": "specify", "title": "Specification at project", "onDemand": false, "_links": {"self": {"href": "/api/v1/activations/a-1/artifacts/mission_type/software-dev/steps/specify"}}},
-            {"id": "implement", "title": "Implementation", "onDemand": false, "_links": {"self": {"href": "/api/v1/activations/a-1/artifacts/mission_type/software-dev/steps/implement"}}}
+            {"id": "specify", "title": "Specification at project", "onDemand": false, "transitions": [{"to": "implement", "event": "next", "guards": [], "implicit": true}], "_links": {"self": {"href": "/api/v1/activations/a-1/artifacts/mission_type/software-dev/steps/specify"}}},
+            {"id": "implement", "title": "Implementation", "onDemand": false, "transitions": [{"to": "end", "event": "next", "guards": [], "implicit": true}], "_links": {"self": {"href": "/api/v1/activations/a-1/artifacts/mission_type/software-dev/steps/implement"}}}
           ],
           "skeletons": [
             {"name": "spec-template.md", "path": "templates/spec-template.md", "_links": {"self": {"href": "/api/v1/activations/a-1/artifacts/mission_type/software-dev/skeletons/spec-template.md"}}}
@@ -409,7 +410,7 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
     When I GET "/activations/a-1/artifacts/mission_type/software-dev/steps/specify"
     Then the response status is 200
     And the response header "Charter-Source-Fingerprint" appears once
-    And the response has no "ETag" header
+    And the response header "ETag" appears once
     And the field at "/id" is "specify"
     And the field at "/title" is "Specification at project"
     And the field at "/prompt" is the lines:
@@ -429,7 +430,7 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
     When I GET "/activations/a-1/artifacts/mission_type/software-dev/skeletons/spec-template.md"
     Then the response status is 200
     And the response header "Charter-Source-Fingerprint" appears once
-    And the response has no "ETag" header
+    And the response header "ETag" appears once
     And the field at "/name" is "spec-template.md"
     And the field at "/path" is "templates/spec-template.md"
     And the field at "/missionTypeId" is "software-dev"
@@ -1004,3 +1005,40 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
     When I GET "/activations/mt-tier/artifacts/mission_type/software-dev/steps/plan"
     Then the response status is 200
     And the field at "/modelTier" is absent
+
+  # #821: the effective mission reads answer their own tag; a matching If-None-Match is a 304, judged after the refusals.
+  Scenario: The effective mission reads answer their own ETag, and a matching If-None-Match is a 304 (#821)
+    #821. Each read under an activation answers the effective tag of its own representation: the type's, a step's and a
+    skeleton's differ. Sending a tag back is a 304 with the tag and no body; a refusal comes before the tag is compared,
+    so an unknown step under If-None-Match * is still a 404.
+    When I GET "/activations/a-1/artifacts/mission_type/software-dev"
+    Then the response status is 200
+    And I remember the header "ETag"
+    When I GET "/activations/a-1/artifacts/mission_type/software-dev" with If-None-Match the remembered header "ETag"
+    Then the response status is 304
+    And the response header "ETag" is the remembered header
+    When I GET "/activations/a-1/artifacts/mission_type/software-dev/steps/specify"
+    Then the response status is 200
+    And the response header "ETag" differs from the remembered header
+    And I remember the header "ETag"
+    When I GET "/activations/a-1/artifacts/mission_type/software-dev/steps/specify" with If-None-Match the remembered header "ETag"
+    Then the response status is 304
+    When I GET "/activations/a-1/artifacts/mission_type/software-dev/skeletons/spec-template.md" with the header "If-None-Match": "*"
+    Then the response status is 304
+    When I GET "/activations/a-1/artifacts/mission_type/software-dev/steps/no-such-step" with the header "If-None-Match": "*"
+    Then the response status is 404
+    When I GET "/activations/a-1/artifacts/mission_type/software-dev/skeletons/no-such.md" with the header "If-None-Match": "*"
+    Then the response status is 404
+
+  Scenario: The pack-scoped mission reads take no If-None-Match, so their own ETag still answers 200 (#487)
+    The pack read's ETag is the pack revision, a concurrency token: its body carries content of the packs the pack
+    depends on, which the revision does not cover, so a matching If-None-Match never answers 304.
+    When I GET "/packs/main/artifacts/mission_type/software-dev"
+    Then the response status is 200
+    And I remember the header "ETag"
+    When I GET "/packs/main/artifacts/mission_type/software-dev" with If-None-Match the remembered header "ETag"
+    Then the response status is 200
+    And the response header "ETag" is the remembered header
+    When I GET "/packs/main/artifacts/mission_type/software-dev/steps/specify" with the header "If-None-Match": "*"
+    Then the response status is 200
+

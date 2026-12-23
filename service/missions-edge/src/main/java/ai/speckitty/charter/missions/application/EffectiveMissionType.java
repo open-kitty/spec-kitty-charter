@@ -2,6 +2,7 @@ package ai.speckitty.charter.missions.application;
 
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
 import ai.speckitty.charter.missions.domain.MissionType;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
@@ -13,9 +14,19 @@ import java.util.Set;
  * @param type the winning mission type
  * @param fingerprint the source fingerprint of the read
  * @param held the artifacts of a listed kind the merged closure holds
+ * @param enhancements the step enhancements in force that add lifecycle guards, in the order of the prompt's fragments
+ * @param etag the tag of the representation the read asked for (#821), unquoted
+ * @param closure the configured packs of the activation's composed closure, among which the type's definition resolves
+ *     its references to other packs
  */
 public record EffectiveMissionType(
-        PackIdentifier holder, MissionType type, String fingerprint, Set<HeldArtifact> held) {
+        PackIdentifier holder,
+        MissionType type,
+        String fingerprint,
+        Set<HeldArtifact> held,
+        List<EnhancementInForce> enhancements,
+        String etag,
+        List<PackIdentifier> closure) {
 
     /**
      * Checks and copies the fields.
@@ -24,11 +35,17 @@ public record EffectiveMissionType(
      * @param type the winning type
      * @param fingerprint the source fingerprint
      * @param held the held artifacts
+     * @param enhancements the enhancements in force that add lifecycle guards
+     * @param etag the representation's tag
+     * @param closure the closure's packs
      */
     public EffectiveMissionType {
         Objects.requireNonNull(holder, "holder");
         Objects.requireNonNull(type, "type");
         Objects.requireNonNull(fingerprint, "fingerprint");
         held = Set.copyOf(held);
+        enhancements = List.copyOf(enhancements);
+        Objects.requireNonNull(etag, "etag");
+        closure = List.copyOf(closure);
     }
 }

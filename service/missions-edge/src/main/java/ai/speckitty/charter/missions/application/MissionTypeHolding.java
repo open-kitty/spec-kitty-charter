@@ -21,13 +21,16 @@ import java.util.stream.Stream;
  * @param held the delegation candidates of the type's substeps the scope holds, of a listed kind (a kind the service
  *     serves), each by its kind and the candidate as written ({@code [<pack>::]<id>}): a substep's candidate links its
  *     read only when it is one
+ * @param definition the type's definition, resolved (ADR-0089 decision 11): its work-package lifecycle with every guard
+ *     that applies to each edge, each step's effective transitions and the guards named
  */
 public record MissionTypeHolding(
         MissionType type,
         List<StoredSkeleton> skeletons,
         Map<String, StepFiles> stepFiles,
         String fingerprint,
-        Set<HeldArtifact> held) {
+        Set<HeldArtifact> held,
+        ResolvedDefinition definition) {
 
     /**
      * A holding, its lists and map copied.
@@ -37,6 +40,7 @@ public record MissionTypeHolding(
      * @param stepFiles its step files
      * @param fingerprint the verified fingerprint
      * @param held the held delegation candidates
+     * @param definition the resolved definition
      */
     public MissionTypeHolding {
         Objects.requireNonNull(type, "type");
@@ -44,6 +48,33 @@ public record MissionTypeHolding(
         stepFiles = Map.copyOf(stepFiles);
         Objects.requireNonNull(fingerprint, "fingerprint");
         held = Set.copyOf(held);
+        Objects.requireNonNull(definition, "definition");
+    }
+
+    /**
+     * A holding of a type that names no lifecycle and no guard, its definition resolved from the type alone: each step's
+     * transitions as authored, or the implicit one.
+     *
+     * @param type the mission type
+     * @param skeletons its skeletons
+     * @param stepFiles its step files
+     * @param fingerprint the verified fingerprint
+     * @param held the held delegation candidates
+     * @throws ResolvedDefinition.Unresolved when the type names a lifecycle or a guard
+     */
+    public MissionTypeHolding(
+            MissionType type,
+            List<StoredSkeleton> skeletons,
+            Map<String, StepFiles> stepFiles,
+            String fingerprint,
+            Set<HeldArtifact> held) {
+        this(
+                type,
+                skeletons,
+                stepFiles,
+                fingerprint,
+                held,
+                ResolvedDefinition.of(type, "", Optional.empty(), (writer, reference) -> Optional.empty(), List.of()));
     }
 
     /**

@@ -10,13 +10,17 @@ get:
     activation. An unknown activation is a 404 activation_not_found, then an unknown mission type a 404
     mission_type_not_found, then a name that does not decode to a skeleton of that pack's type a 404
     skeleton_not_found. A holding pack that is configured no longer or no longer holds the type between the two reads is
-    stale_input, as for getEffectiveMissionType. No ETag.
+    stale_input, as for getEffectiveMissionType. Its ETag follows getEffectiveMissionType's rule (#821): it changes with the
+    activation's revision and with any file of a pack of the activation's closure, and not with a pack outside it; a
+    matching If-None-Match is a 304 without a body. Every refusal comes before the ETag is compared, so none is a
+    304.
   tags:
     - EffectiveMissionTypes
   parameters:
     - $ref: ../parameters/ActivationId.yaml
     - $ref: ../parameters/MissionTypeId.yaml
     - $ref: ../parameters/SkeletonName.yaml
+    - $ref: ../parameters/IfNoneMatch.yaml
   responses:
     '200':
       description: The skeleton of the mission type that wins the layer merge.
@@ -27,6 +31,8 @@ get:
           $ref: ../headers/CharterWorktree.yaml
         Charter-Source-Fingerprint:
           $ref: ../headers/CharterSourceFingerprint.yaml
+        ETag:
+          $ref: ../headers/EffectiveETag.yaml
       content:
         application/json:
           schema:
@@ -34,6 +40,8 @@ get:
           examples:
             spec-template:
               $ref: ../examples/MissionSkeleton.activation-spec-template.yaml
+    '304':
+      $ref: ../responses/NotModified.yaml
     '400':
       $ref: ../../_shared/responses/Problem.yaml
     '401':
