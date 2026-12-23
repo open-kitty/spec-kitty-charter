@@ -13,6 +13,10 @@
   - **a registration, and each impact-checked pack write, can now be refused for leaving a stored activation
     mismatched**: the gate judges every stored activation whose closure the write joins, and names it in the detail.
 
+  A stored activation already in that state refuses every registration and impact-checked pack write whose closure it
+  shares, unrelated ones included, until it is fixed: unselect or deactivate the enhancement, or change the packs; the
+  detail names it.
+
   A mission type not in force is not judged. The reads are unchanged and never raise the code: a stored activation in
   that state is read as before, and its mission-type reads (`getEffectiveMissionType`, `getEffectiveMissionStep`,
   `getEffectiveMissionSkeleton`) refuse its definition with 500 `pack_unreadable`, as they did. A consumer that
