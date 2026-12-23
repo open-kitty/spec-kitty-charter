@@ -203,5 +203,7 @@ Feature: A mission type's read serves its resolved definition, with the lifecycl
       """
     When I GET "/activations/a-1/artifacts/mission_type/flow"
     Then the response status is 500
+    And the problem code is "pack_reference_pack_missing"
     When I GET "/activations/a-1/artifacts/mission_type/flow" with the header "If-None-Match": "*"
     Then the response status is 500
+    And the problem code is "pack_reference_pack_missing"
