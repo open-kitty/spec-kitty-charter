@@ -1,0 +1,291 @@
+{
+  "mission_slug": "composition-without-levels-01MACFJ0",
+  "mission_number": "",
+  "mission_type": "software-dev",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "Verify FR-001 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "CompositionWithoutLevelsTest.reversingTheClosureGivesTheSameMerge; ClosureViewHeldWinnersTest; composition.feature:1402. Combined verifyAll+wholePackRoundTrip on 1c443b027 green (deployable 2838/0, packs 7928/0); WP02 fix 1cef8617b packs 7936/0, contract 1895/0",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T02:20:37.649712+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "Verify FR-002 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "CompositionWithoutLevelsTest unorderedHolders*/aCycleBesideAContest*/unorderedChangersContestSeparately*; composition.feature:880,696; composition-entries.feature:17",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T02:20:43.657067+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "Verify FR-003 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "CompositionWithoutLevelsTest aSettlementDeclaredByAHolderIsRefused*, aSettlementThatDoesNotCountBeside*; CompositionRulesTest:872; composition.feature:936,1014",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T02:20:49.842168+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "Verify FR-004 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "CompositionWithoutLevelsTest maximalSettlersThatDisagree*, ofTwoSettlersTheOneThatBuildsOn*, oneSettlerWhoseTwoEntries* (DC-27); composition.feature:1068,1158,1248",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T02:20:55.643871+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "Verify FR-005 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "CompositionWithoutLevelsTest.aReplacementThatCannotStand*; composition-entries.feature:83,179,230,992; pack-descriptor.schema.json Replacement",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T02:21:01.783259+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "Verify FR-006 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "CompositionWithoutLevelsTest.aBareRedefinitionIsRefused*; composition-entries.feature:378",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T02:21:07.669198+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "Verify FR-007 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "CompositionWithoutLevelsTest aReplacedCopyThatIsNotOpen*, aSettlementThatDisplacesAnExtendableCopy*; composition-entries.feature:776,850",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T02:21:13.570249+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-008",
+      "description": "Verify FR-008 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "CompositionWithoutLevelsTest reversing* order runs; InForceResolutionOverridersTest:236,253; DependencyOrderTest; EffectivePromptDeterminismTest; PackLevel 0 hits in service/*/src/main",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T02:21:19.488615+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-009",
+      "description": "Verify FR-009 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "CompositionWithoutLevelsTest.aPackMayDependOnAnyPackWhateverItsLabel; PackDescriptorReaderTest.aDescriptorThatDependsOnAPackNeedsNoLabel; composition.feature:503,539,568",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T02:21:25.661739+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-010",
+      "description": "Verify FR-010 is satisfied",
+      "proof_type": "inspection",
+      "evidence": "LayerOverrideSide.yaml packId only (additionalProperties false); LayerOverride.yaml no level",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T02:21:32.103603+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-011",
+      "description": "Verify FR-011 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "PresetWithoutLevelsTest dependent/chain/without-entry/two-holders cases; composition.feature:1460,1531,1596,1663",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T02:21:38.475414+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-012",
+      "description": "Verify FR-012 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "PresetWithoutLevelsTest.aParentsMustHaveStaysRequired*, aGoverningPresetTheActivationNeverAppliesStillBinds; RequiredFloorTest",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T02:21:44.610512+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-013",
+      "description": "Verify FR-013 is satisfied",
+      "proof_type": "inspection",
+      "evidence": "spec.md FR-013 row: Withdrawn",
+      "pass_fail": "deferred",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T02:25:05.242412+00:00",
+      "notes": "TODO: replace with a real acceptance criterion",
+      "deferral_reason": "Withdrawn 2026-12-21: nothing about applied presets is stored",
+      "deferral_follow_up": "DC-2"
+    },
+    {
+      "criterion_id": "FR-014",
+      "description": "Verify FR-014 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "example-packs carry replacement, preset replacement and settlement; whole-pack/exclusions.yaml no match entries; wholePackRoundTrip green on 1c443b027",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T02:21:52.591438+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-015",
+      "description": "Verify FR-015 is satisfied",
+      "proof_type": "inspection",
+      "evidence": "Diff removes only pack_level_violation/pack_level_mismatch from CharterRefusalCode.yaml and RefusalCode.java; no code added",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T02:21:58.484694+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-016",
+      "description": "Verify FR-016 is satisfied",
+      "proof_type": "inspection",
+      "evidence": "ADR-0095 present (R1-R10 apart from DCs); supersession notes ADR-0048 d5/d7/d10/2026-11-18 amendment, ADR-0053 d6, ADR-0059 D3; rules C5,C10,C14-C18,C21,C29,C31,C34",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T02:22:04.407687+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-017",
+      "description": "Verify FR-017 is satisfied",
+      "proof_type": "inspection",
+      "evidence": "Until #357/#358 only in history and retired DIV-219; glossary Overrides edge rewritten",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T02:22:10.234135+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-018",
+      "description": "Verify FR-018 is satisfied",
+      "proof_type": "inspection",
+      "evidence": "Charter fragment Breaking DC-2/DC-5 (lane-d e3769701e, e37511bac); packs CHANGELOG Breaking unrelated replacement, DC-5, DC-2 and schema settlement clause (lane-a 5251530ea); reviewed APPROVE",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T03:52:19.679051+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-019",
+      "description": "Verify FR-019 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "ClosureImpactCheckTest aLaterCopyOfAGoverningPresetAddsToTheFloor*, droppingTheLaterCopy*; ClosureViewMergedTest.theFloorTheNoticesCompare*",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T02:22:18.842260+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-020",
+      "description": "Verify FR-020 is satisfied",
+      "proof_type": "inspection",
+      "evidence": "contracts/charter: no PackLevel or level codes; OfferingPack.yaml:40 level optional string maxLength 64; client-java 0 hits",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T02:22:24.805699+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-021",
+      "description": "Verify FR-021 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "PackDescriptorReaderTest unversioned/other-version/label 64/over 64; schema const 2.0 required; PackFileKindTest:34 drg-fragment",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T02:22:30.989246+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-022",
+      "description": "Verify FR-022 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "StorageRootLocationsTest.everyDirectoryIsAPackServedByItsName*; OfferingReadServiceTest.theOrderIsByConfiguredId*; PackRegistrationServiceTest aReplaceMayChangeTheLabel/aReplaceMustKeep*PackId",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T02:22:37.295228+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-023",
+      "description": "Verify FR-023 is satisfied",
+      "proof_type": "inspection",
+      "evidence": "No PACK_LEVEL_*, ORG_FRAGMENT_MISSING or NO_LEVEL in service/*/src/main; ArgumentsTest.aSuffixAfterAColonIsPartOfThePathNotALevel",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T02:22:43.769528+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-024",
+      "description": "Verify FR-024 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "UpgradeToSchemaTwoTest (refusal with remedy, registers over pre-2.0, raw pack_id, uniqueness, bystander, read-only); composition-entries.feature:1063",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T02:22:49.910561+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-025",
+      "description": "Verify FR-025 is satisfied",
+      "proof_type": "inspection",
+      "evidence": "Glossary regenerated with deprecations, guides, docs/context, service-contract.md, http-status-codes.md (lane-f c907692c4 89c296410 6a707972d 620e65071); override_not_permitted description (lane-d); scenario wording (lane-e 081c85752 8a23ffc03); reviewed APPROVE",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T03:52:24.507735+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-026",
+      "description": "Verify FR-026 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "ClosureQueries CLOSURE_DOMAIN charter-closure/v2; PresetWithoutLevelsTest.theClosureTagIsV2AndDigestsNoLevel",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T02:22:58.287606+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-027",
+      "description": "Verify FR-027 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "lane-h c460830b8 3c8802546 1c1c43dcc: load fixtures canonical, core-verdicts regenerated from rc9 (reproduced by reviewer), level-reasoning names/messages rewritten, lint fixtures on live code; targeted tests green; contract suite 1895/0 on trial merge",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T03:52:29.213831+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    },
+    {
+      "criterion_id": "FR-028",
+      "description": "Verify FR-028 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "ListingDeterminismPropertyTest everyEntryOrderGivesOneListing*, aLabelHasNoPosition*, theFingerprintMovesWith*, theClosureDigestIsDeterministic*",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T02:23:06.887417+00:00",
+      "notes": "TODO: replace with a real acceptance criterion"
+    }
+  ],
+  "negative_invariants": []
+}
