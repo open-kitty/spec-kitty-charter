@@ -6,6 +6,17 @@
   entry. A closure in which a pack replaced another's artifact without depending on it, or redefined an id without an
   entry, is now refused, and a dependency cycle is reported before any contest. Unordered settlers that agree on the
   member pass. `pack_level_violation` is no longer raised and is gone from `CharterRefusalCode`.
+- A settlement may displace only an `open` copy (DC-5). A contest whose displaced copy is `extendable` or `locked` along
+  the closure is refused `override_not_permitted` even when a counting settlement names the winner, and the refusal
+  says that no settlement can displace that copy. `extendable` is the default, so a contest that a settlement passed
+  before can now be refused. To pass, keep only one holder of the id in the activation's closure, or have the author of
+  the displaced copy's pack mark it `open` in its `policy.yaml`.
+- The required floor is the union of the must-have items of every governing preset copy in the closure (DC-2), not the
+  items of the copy in force. A dependent's copy of a preset can add must-have items but can no longer drop one an
+  upstream copy requires: the upstream items stay required, and a deactivation of one is refused
+  `artifact_required` (409), naming that copy's pack. Nothing new is stored and `ActivationConfig` does not change.
+  To stop requiring an upstream item, change the upstream pack's preset, or leave the pack that holds it out of the
+  closure.
 - The pack level is retired from the reads. The `PackLevel` schema is removed, and so is the `level` member of
   `LayerOverrideSide`, `PackDoctorReport`'s packs, `ModelRecommendationCatalog`, `VocabularyTerm`,
   `ConsultedAgentProfile`, `EffectivePromptFragment` and every effective artifact read (`EffectiveArtifact`,
