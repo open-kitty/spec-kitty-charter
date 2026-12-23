@@ -208,10 +208,10 @@
       "criterion_id": "FR-021",
       "description": "Verify FR-021 is satisfied",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
+      "evidence": "PackDescriptorReaderTest unversioned/other-version/label 64/over 64; schema const 2.0 required; PackFileKindTest:34 drg-fragment",
+      "pass_fail": "pass",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T02:22:30.989246+00:00",
       "notes": "TODO: replace with a real acceptance criterion"
     },
     {
