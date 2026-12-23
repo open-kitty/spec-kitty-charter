@@ -198,7 +198,7 @@
     },
     "WP06": {
       "actor": "claude",
-      "agent": "claude::java-jenny",
+      "agent": "claude::reviewer-renata",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 3,
@@ -217,7 +217,8 @@
         "owned_files declare the two supersession notes (78b0f1cf1)",
         "Supersession notes in DM-01M6ZCXAJ9 and storage-profile-guarantees G4: append-only, accurate after lanes e/h merge; APPROVE",
         "Reopened: carry the two supersession notes on WP06's lane so the landing attributes them",
-        "Other-Mission notes moved off the mission branch (9bc713b30); carried on the PR branch"
+        "Other-Mission notes moved off the mission branch (9bc713b30); carried on the PR branch",
+        "Lane-f unchanged since round-2 approval; notes reviewed APPROVE, carried on PR branch"
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
