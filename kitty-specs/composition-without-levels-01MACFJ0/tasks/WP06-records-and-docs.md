@@ -32,8 +32,6 @@ create_intent:
 execution_mode: code_change
 model: ''
 owned_files:
-- kitty-specs/layer-merge-and-effective-reads-01M6R0J6/decisions/DM-01M6ZCXAJ9MTTF9XJSR89F3NYG.md
-- kitty-specs/storage-profile-guarantees-01MA9NHX/spec.md
 - docs/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override.md
 - docs/adr/0048-pack-composition-and-the-named-packs-split.md
 - docs/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions.md

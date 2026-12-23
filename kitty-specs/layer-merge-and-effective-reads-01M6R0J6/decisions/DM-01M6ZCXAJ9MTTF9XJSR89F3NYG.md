@@ -29,12 +29,6 @@ union across levels only; within a level the replacing copy wins and the replace
 
 Operator, 2026-11-09. A1's union (DM-01M6RA7FHRC5K8QPX7KN5FZ4S8) is over the copy in force at each level (built-in, org, project), not over every copy: within one level a child pack's preset replaces its parent's (the 2026-11-06 behaviour on main stands, its scenario unchanged). The reads, the write-side floor refusal and the registration floor notices all follow this one rule (01M6YKZRM7VF19A57E40D59N81 still applies, with this scope).
 
-## Superseded
-
-*Noted 2026-12-22:* superseded by ADR-0095 (Mission `composition-without-levels-01MACFJ0`, ruling B as R4 and DC-2).
-There is no level: the floor is the union of the must-have items of every governing preset copy in the closure, and a
-replaced copy keeps its must-have items. The answer above is kept as the record.
-
 ## Change log
 
 - `2026-11-09T05:36:17.481736+00:00` - opened
