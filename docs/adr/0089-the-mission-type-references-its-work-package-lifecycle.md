@@ -93,6 +93,9 @@ left to the schema and contract work.
 - **Decision 11: what the reads serve.** The pack and the activation reads of a mission type and of a step serve the
   definition resolved; the contract change fragment
   (`contracts/charter/changes/2026-12-22-the-mission-type-reads-carry-the-resolved-definition.md`) has the shapes.
+  - No action is served. Decision 11 names each action's code asset where one is used, but no pack can author an
+    action yet: the Operator ruled on 22 December 2026 for transitions with guards and no actions (ADR-0050 decisions 8
+    to 11 as built). Actions come with their own decision, and the reads add them then.
   - The lifecycle is resolved in the pack that holds it. Its transitions are expanded to one per source state, each
     with every guard entry that applies to it and the entry's source: the lifecycle, the mission type, or a step
     enhancement in force (on the activation read only, in the order of the prompt's fragments).
