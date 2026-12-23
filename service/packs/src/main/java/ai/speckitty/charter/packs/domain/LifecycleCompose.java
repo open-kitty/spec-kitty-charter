@@ -57,8 +57,9 @@ public final class LifecycleCompose {
      * @param closure the composed closure, the member among it
      * @param member the pack whose artifacts write the references
      * @param factsOf each member's composition facts
-     * @return the faults, mission types first, then lifecycles, then step enhancements; empty when every reference
-     *     resolves and fits
+     * @return the faults, mission types first, then the owned guard entries (each lifecycle's, then those of a mission
+     *     type left out by {@link LifecycleFacts#withoutReferencesInto}), then step enhancements; empty when every
+     *     reference resolves and fits
      */
     public static List<ClosureFault> faultsOf(
             List<PackUnderResolution> closure,
