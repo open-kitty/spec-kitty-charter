@@ -342,8 +342,13 @@ public final class LifecycleCompose {
         }
     }
 
-    /** The pack name of a pack-qualified spelling, {@code <pack>::<kind>:<id>}. */
-    private static String packOf(String spelling) {
+    /**
+     * The pack name of a pack-qualified spelling.
+     *
+     * @param spelling the spelling, {@code <pack>::<kind>:<id>}
+     * @return the pack name
+     */
+    public static String packOf(String spelling) {
         return spelling.substring(0, spelling.indexOf("::"));
     }
 

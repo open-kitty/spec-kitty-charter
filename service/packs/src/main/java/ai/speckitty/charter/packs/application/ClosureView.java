@@ -22,6 +22,7 @@ import ai.speckitty.charter.packs.domain.InForceRequest;
 import ai.speckitty.charter.packs.domain.InForceResolution;
 import ai.speckitty.charter.packs.domain.InForceStates;
 import ai.speckitty.charter.packs.domain.LayerMerge;
+import ai.speckitty.charter.packs.domain.LifecycleCompose;
 import ai.speckitty.charter.packs.domain.LifecycleFacts;
 import ai.speckitty.charter.packs.domain.MergedClosure;
 import ai.speckitty.charter.packs.domain.MergedRelations;
@@ -862,14 +863,15 @@ public record ClosureView(
                         throw edgeMissing(
                                 enhancer,
                                 entry.edge(),
-                                version + ", which references no work_package_lifecycle",
+                                ", but " + version + ", references no work_package_lifecycle",
                                 winner.packId());
                     }
                     if (!lifecycle.get().edges().contains(entry.edge())) {
                         throw edgeMissing(
                                 enhancer,
                                 entry.edge(),
-                                "the lifecycle " + binding.get().spelling() + " of " + version + " does not have",
+                                ", an edge the lifecycle " + binding.get().spelling() + " of " + version
+                                        + " does not have",
                                 winner.packId());
                     }
                 }
@@ -887,7 +889,7 @@ public record ClosureView(
         return new CharterRefusal(
                 RefusalCode.LIFECYCLE_EDGE_MISSING,
                 "the step enhancement step_enhancement:" + enhancer.enhancement() + " of " + enhancing
-                        + " adds lifecycle guards to " + edge.from() + " -> " + edge.to() + ", an edge " + against,
+                        + " adds lifecycle guards to " + edge.from() + " -> " + edge.to() + against,
                 named.stream().map(this::refusalPack).toList());
     }
 
@@ -910,10 +912,7 @@ public record ClosureView(
     private Optional<LifecycleView> lifecycleOf(BindingView binding, PackUnderResolution referring) {
         Optional<PackUnderResolution> holder = binding.crossPack()
                 ? mergeInputs.packs().stream()
-                        .filter(held -> held.descriptor()
-                                .name()
-                                .equals(binding.spelling()
-                                        .substring(0, binding.spelling().indexOf("::"))))
+                        .filter(held -> held.descriptor().name().equals(LifecycleCompose.packOf(binding.spelling())))
                         .findFirst()
                 : Optional.of(referring);
         return holder.flatMap(held -> lifecycleFactsOf(held.configured().id()))
