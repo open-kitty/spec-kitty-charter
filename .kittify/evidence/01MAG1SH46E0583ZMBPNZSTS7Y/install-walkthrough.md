@@ -1,15 +1,27 @@
 # Install walk-through of Run the service on rc.8, 2026-12-22 (Op 01MAG1SH46E0583ZMBPNZSTS7Y)
 
-The dispatcher relayed the request to re-qualify the guide on the published rc.8 with Open Packs `v0.3.0`. I followed
-`docs/guides/run-the-service.md` as a user would, with its versions moved to `0.1.0-rc.8` and `v0.3.0`. I worked in an
-empty directory and used published assets only; I built nothing from a checkout. The method is the one of the rc.7
-qualification (`.kittify/evidence/01MAC8TF4X84EYJ34HH095NB60/install-walkthrough.md`), with one addition: the
-foundation packs were also registered on a fresh root, the path the guide said the next candidate would re-qualify.
-The transcript is `walkthrough-transcript.txt` beside this file. In it, the working directory reads `<workdir>`.
+The dispatcher relayed the request to re-qualify the guide on the published rc.8 with Open Packs `v0.3.0`, and then a
+second request: the walk-through should register the foundation packs, as any pack is registered, rather than place
+them. Registering worked on rc.8, so the guide now walks registration and keeps placement as an alternative.
+
+I followed `docs/guides/run-the-service.md` as a user would, in the form it has after that change, with its versions
+moved to `0.1.0-rc.8` and `v0.3.0`. I worked in an empty directory and used published assets only; I built nothing
+from a checkout. The method is the one of the rc.7 qualification
+(`.kittify/evidence/01MAC8TF4X84EYJ34HH095NB60/install-walkthrough.md`).
+
+Two runs are recorded:
+
+- **The registration journey** (`walkthrough-transcript.txt`): the page as it now reads, which this record
+  qualifies.
+- **An earlier run of the placement journey** (`walkthrough-transcript-placement.txt`), on the page as it read
+  before the change. It showed the same results, and in it the foundation packs were also registered on a fresh root.
+
+In both transcripts the working directory reads `<workdir>`.
 
 ## Setting
 
-- **When:** 2026-12-22, 23:39 to 23:40 UTC.
+- **When:** the registration journey ran on 2026-12-23, 00:21 to 00:22 UTC; the placement journey ran on
+  2026-12-22, 23:39 to 23:40 UTC.
 - **OS:** Ubuntu 24.04.5 LTS, Linux x86_64, in a cloud session container. Tools: `curl` 8.5.0, `jq` 1.7, `gh` 2.89.0.
 - **Java:** Eclipse Temurin 25.0.5+8 (`openjdk version "25.0.5" 2026-10-20 LTS`). It is the JVM on the session's
   `PATH`.
@@ -41,44 +53,47 @@ The transcript is `walkthrough-transcript.txt` beside this file. In it, the work
 - **What the pairing is.** Open Packs `v0.3.0`'s `charter.lock.yaml` pins `service-v0.1.0-rc.7` (commit `40c66b7e`).
   That release reads packs contract `0.1.0-rc.4`, the same one `service-v0.1.0-rc.8` reads. So, unlike `v0.2.1`, which
   the rc.7 page used, this release is proven against a charter that reads the packs contract rc.8 reads.
-- **What this run found.** The rc.8 service served the seven placed foundation packs with no refusal, and its logs
-  hold no `WARN` line. It registered all eight packs it was sent: the seven foundation packs, and `python`. The rc.8
-  pack-doctor (`validate --config-root ... --round-trip --full`, over the seven, `python` and the example project pack)
-  answered exit 0: 9 packs, **0 violations**, 17 warnings, 0 notices. Each warning is a `README.md` or `.gitkeep` that
-  is not pack content (`file_not_held`), as on rc.7.
+- **What these runs found.**
+  - The rc.8 service registered the eight packs it was sent, each `created`: the seven foundation packs, and
+    `python`. It also served the seven placed. No service log holds a `WARN` line.
+  - The rc.8 pack-doctor (`validate --config-root ... --round-trip --full`) answered exit 0 and **0 violations** both
+    times:
+    - over the registered root (the seven, `python` and the example project pack): 9 packs and 0 warnings;
+    - over the placed root (the placement run): 9 packs and 17 warnings, each a `README.md` or `.gitkeep` that is not
+      pack content (`file_not_held`), as on rc.7.
+  - So registration stored none of those 17 files: the stored packs hold only what the packs contract models.
 
-## Step by step
+## Step by step: the registration journey
 
-Each step ran as the guide writes it, with the versions moved. Results are as the transcript records them.
+Each step ran as the guide writes it, with the versions moved. The results are as the transcript records them.
 
 | Guide section | Step | Result |
 |---|---|---|
-| Get the service | 1. Download the jar and `SHA256SUMS`; check | `spec-kitty-charter-service-0.1.0-rc.8.jar: OK` |
+| Get the service | 1. Download the jar and `SHA256SUMS`, and check them | `spec-kitty-charter-service-0.1.0-rc.8.jar: OK` |
 | | 2. `gh attestation verify ... --source-ref refs/tags/service-v0.1.0-rc.8` | exit 0, `verified` |
-| | 3. Token | 65 bytes, mode `600` |
-| Start it and check it | 1. Start on a new root | The log names `<root>/packs/<pack>/`; Tomcat started on port 18080 |
-| | 3. `GET /info` | `serviceVersion` `0.1.0-rc.8`, `contractVersion` `0.2.0-rc.8`, `packsContractVersion` `0.1.0-rc.4` |
-| | 4. API root | `["activations","artifacts","info","kinds","offering","self","service-desc"]`; `/api/v1` answers `308` to `/api/v1/` |
-| | 5. Offering | `[]` |
+| | 3. Token | made, mode `600` |
+| Start it and check it | `GET /info` | `serviceVersion` `0.1.0-rc.8`, `contractVersion` `0.2.0-rc.8`, `packsContractVersion` `0.1.0-rc.4` |
+| | API root | `["activations","artifacts","info","kinds","offering","self","service-desc"]` |
+| | Offering | `[]` |
 | Give it the Open Packs foundation packs | 1. Seven archives and their `.sha256` | 7 × `OK` |
-| | 2. Place | `architecture`, `built-in`, `foundation`, `planning-analysis`, `refactoring`, `testing`, `writing` |
-| | 3. Offering | the seven packs, each `built-in`; no `WARN` in the log |
-| Start a charter from a preset | 1. Create `my-project` over `built-in` | `201` |
-| | 2. Apply `minimal` | five directives (`DIRECTIVE_001`, `_010`, `_024`, `_028`, `_030`), `mission_type software-dev`, `tactic acceptance-test-first` |
-| | 3. Context of `implement` | `["DIRECTIVE_001","DIRECTIVE_010","DIRECTIVE_024","DIRECTIVE_028","DIRECTIVE_030","acceptance-test-first"]`, as the guide prints |
-| | 4. Artifacts link, directives in force | five items, each `active`, `selected` |
+| | 2. Start with `--charter.registration.enabled=true` | started |
+| | 3. `register` the six members, then `built-in` | each `{"state":"succeeded","outcome":"created","problem":null}`; the service stored them under `charter/packs/` |
+| | 4. Offering | the seven packs, each `built-in` and `registered` |
+| Start a charter from a preset | Create `my-project` over `built-in` | `201` |
+| | Apply `minimal` | five directives (`DIRECTIVE_001`, `_010`, `_024`, `_028`, `_030`), `mission_type software-dev`, `tactic acceptance-test-first` |
+| | Context of `implement` | `["DIRECTIVE_001","DIRECTIVE_010","DIRECTIVE_024","DIRECTIVE_028","DIRECTIVE_030","acceptance-test-first"]`, as the guide prints |
+| | Artifacts link, directives in force | five items, each `active`, `selected` |
 | | Profile selection | `implementer-ivan` `added`; selection answers `implementer-ivan`, fit `primary` |
-| | Presets of `built-in` | `default`, `minimal` |
-| Register an org pack while the service runs | 1. Start with `--charter.registration.enabled=true` | started |
-| | 2. `python-v0.3.0.tar.gz` and its `.sha256` | `OK` |
-| | 3. Register under `python` | `"pending"`, then `{"state":"succeeded","outcome":"created","problem":null}` |
-| | 4. Read it | `python` `3.0.0`, five artifacts; the offering lists it as `org` beside the seven; stored under `charter/packs/python/` |
-| | 5. Add it to the activation | `200`; the activation's packs are `built-in` and `python` |
-| Add your project's own pack | Register the example | `succeeded`, `created`; the offering lists `my-project` `0.1.0` as `project`. **Changed:** `foundation` of `v0.3.0` is `3.14.0`, so the example's `range` is `==3.14.0` (the page said `==3.13.0`) |
-| Give it the Open Packs foundation packs, the registration path (new) | Fresh root, registration on: register `foundation`, `writing`, `testing`, `refactoring`, `architecture`, `planning-analysis`, then `built-in` | each `succeeded`, `created`; the offering lists the seven as `built-in`; `GET /packs/built-in` reads `registrationState` `registered`; an activation over `built-in` is `201` |
+| Register an org pack while the service runs | 1. `python-v0.3.0.tar.gz` and its `.sha256` | `OK` |
+| | 2. `register python ...` | `succeeded`, `created` |
+| | 3. Read it | `python` `3.0.0`, five artifacts; the offering lists it as `org` beside the seven |
+| | 4. Add it to the activation | `200` |
+| Add your project's own pack | `register my-project my-project.tgz` | `succeeded`, `created`; the offering lists `my-project` `0.1.0` as `project`. **Changed:** `foundation` of `v0.3.0` is `3.14.0`, so the example's `range` is `==3.14.0` (the page said `==3.13.0`) |
+| (beyond the page) | Restart on the same root | the nine registered packs are served |
+| Place them instead | Unpack the archives into another root and start on it | the seven foundation packs are served (with `python`, whose archive was in `downloads/` too) |
 
-Not run, as on rc.7: [Other sources of a registration](/guides/run-the-service/#other-sources-of-a-registration), and
-adding the example project pack to an activation and consulting it.
+Not run: [Other sources of a registration](/guides/run-the-service/#other-sources-of-a-registration), and adding the
+example project pack to an activation and consulting it. Neither ran on rc.7 either.
 
 ## The release's jar journeys
 
@@ -91,16 +106,21 @@ Read from the workflow runs, not run here:
 ## What this run verified, and what it did not
 
 - **Verified here, on Linux x64 only:**
-  - every qualified command of the page, against the published rc.8 assets and Open Packs `v0.3.0`;
-  - the registration of the seven foundation packs;
-  - pack-doctor rc.8 over the nine packs.
+  - every qualified command of the page, the registration of the foundation packs included, against the published
+    rc.8 assets and Open Packs `v0.3.0`;
+  - the placement alternative;
+  - pack-doctor rc.8 over the registered and over the placed packs.
 - **Not verified here:** the user steps on Linux arm64, Windows x64 and macOS arm64. Those platforms rest on the
   release's jar journey, which covers the launch and a smoke journey, not this page's steps.
 
 ## Changes to the page
 
+- The foundation packs are now **registered** in the walk-through ("Give it the Open Packs foundation packs"), as any
+  pack is registered. Placing them is the documented alternative ("Place them instead").
+- A `register` shell function sends one archive and waits for its status. The org pack and the project pack use it
+  too.
+- The org-pack section no longer restarts the service: registration is on from the foundation packs on.
 - The versions: `0.1.0-rc.8`, `0.2.0-rc.8` and Open Packs `v0.3.0`.
 - The Open Packs pairing paragraph.
-- The project example's `range`, now `==3.14.0`.
-- The registration path of the foundation packs, now qualified.
+- The example's `range`, now `==3.14.0`.
 - The qualification table and the jar-journey paragraph.
