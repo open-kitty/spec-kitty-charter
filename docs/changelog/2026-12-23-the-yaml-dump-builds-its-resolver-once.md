@@ -1,7 +1,7 @@
 ---
 okf_version: "0.2"
 title: The YAML dump builds its scalar resolver once
-description: The packs storage layer's dump schema compiled its implicit-resolver patterns again for every scalar it wrote; the resolver is now built once and shared. The written bytes are unchanged.
+description: The packs storage layer's dump schema compiled its resolver patterns again for every scalar it wrote; it now builds the resolver once and shares it. The bytes are unchanged.
 doc_status: active
 updated: 2026-12-23T00:00:00Z
 type: Changelog
