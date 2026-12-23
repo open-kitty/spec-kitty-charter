@@ -395,6 +395,18 @@
       "title": "Refusal order on a linked-out pack",
       "verdict": "not-applicable",
       "wp": null
+    },
+    "#87": {
+      "evidence_ref": "lane-f ea2faf6be: existing reference moved or re-cited in WP06's records; no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Core: org pack precedence is inconsistent (first wins for non-built-in URNs, last wins for",
+      "verdict": "not-applicable",
+      "wp": "WP06"
     }
   },
   "schema_version": 1
