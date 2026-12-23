@@ -1171,8 +1171,8 @@ Waiting ────────────── the proof of the upstream rel
     cardinality, symmetry or acyclicity rule only where a relationship's meaning justifies it. Delete before adding
     validation (D5). It joins S2's minor release if ready.
   - *Built 2026-12-22, Mission `composition-without-levels-01MACFJ0`
-    ([ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/), Proposed;
-    marked delivered when it lands).* The winner is the holder that builds on every other holder, by an explicit
+    ([ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/), Accepted
+    2026-12-23; marked delivered when it lands).* The winner is the holder that builds on every other holder, by an explicit
     replacement entry; a settlement counts from a pack that builds on every contestant (a5, with DC-6's agreeing
     settlers); the floor is every governing copy in the closure (DC-2, which supersedes item 5's "applied presets").
     Widened by the Operator's ruling (R9): the pack level is retired as a concept, `pack_level` is an optional display

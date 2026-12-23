@@ -1,9 +1,9 @@
 ---
 title: "ADR-0095: Packs compose by dependency, and a whole replacement is an explicit override"
-description: "Proposed. The holder that builds on every other holder of an id wins; replacements and settlements are explicit overrides entries; pack_level is a display label."
+description: "Accepted. The holder that builds on every other holder of an id wins; replacements and settlements are explicit overrides entries; pack_level is a display label."
 doc_status: active
-updated: 2026-12-22T00:00:00Z
-decision_status: Proposed
+updated: 2026-12-23T00:00:00Z
+decision_status: Accepted
 decision_date: '2026-12-22'
 type: ADR
 kind: ADR
@@ -38,8 +38,8 @@ audience:
 
 ## Status
 
-**Proposed**, 2026-12-22. It becomes **Accepted** when the Architect accepts it, before the pull request merges
-(constraint C-009 of the Mission). Mission `composition-without-levels-01MACFJ0`, Keystone step S2. The design is
+**Accepted**, 2026-12-23, by the Architect, first-hand in the Custodian Lab lander's session, recorded on
+[#858](https://github.com/open-kitty/spec-kitty-charter/pull/858#issuecomment-7989284429); he also confirmed that the dispositions below are his (constraint C-009 of the Mission). Proposed 2026-12-22. Mission `composition-without-levels-01MACFJ0`, Keystone step S2. The design is
 `kitty-specs/composition-without-levels-01MACFJ0/design.md`; its §3 states the algorithm, §6 the presets and §14 the
 retirement of the pack level.
 
