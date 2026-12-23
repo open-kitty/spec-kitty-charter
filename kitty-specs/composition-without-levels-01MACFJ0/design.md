@@ -589,7 +589,7 @@ T035)", names each.
 ## 9. Records
 
 **ADR-0095** (provisional number), "Packs compose by dependency, and a whole replacement is an explicit override".
-Status: Proposed, and Accepted by the Architect before implementation (C-009). Like ADR-0093, it separates the ruled
+Status: Proposed, and Accepted by the Architect before the pull request merges (C-009). Like ADR-0093, it separates the ruled
 points from the design calls. Each ruled point is labelled with its provenance, as the Keystone page §15 does:
 
 - **Decided (Wayfinder):** recorded in Wayfinder at `d01c443`, in the rulings record or the Architect's answers.
@@ -703,6 +703,10 @@ announce that S2 replaces them.
   `descriptors.md:83`, `:86`.
 - The glossary source `site/.contextive/definitions.yaml`: "Overrides edge" (`:257`), "Layer override" and the
   governance entry that names `pack_level_violation`. `docs/glossary/` is regenerated from it, never edited.
+  *Amended 2026-12-22 (WP06):* "Pack Level" and "Distribution pack" are kept with status `deprecated`, each naming
+  its replacement, rather than dropped: the docs rule (`docs/_meta/doc-rules.yaml`, the glossary rule) keeps a
+  superseded term as deprecated. The generated pages were mirrored by hand, since the glossary generator was not
+  reachable; the next site build regenerates them.
 - `docs/development/http-status-codes.md` and `docs/api/service-contract.md` (§5).
 - The divergence register and `divergences.yaml`:
   - DIV-219 is retired (DC-5);
@@ -839,7 +843,12 @@ Moment in `decisions/`.
     synthetic id `01ARWG13C000000000000000FG` it shared with Open Packs' pack. WP05 renamed it `baseline`, with a fresh
     ULID `pack_id`, `01MAFKF3P1FPM2JN46QW7EB9SE` (the runner's choice of name; `baseline` is unused in Open Packs).
     Open Packs keeps its own `pack_id`. Inline scenario packs named `built-in` with the synthetic id stand in for Open
-    Packs' pack and stay. ADR-0095 records it.
+    Packs' pack and stay. ADR-0095 records it (Decision Moment `01MAG3W4CWZK3FY7PE05H5XW1R`).
+
+- **The override route. Operator, 22 December: "Accept as designed"** (question dialog in the dispatcher session,
+  relayed; Decision Moment `01MAG3VH57Y7MPX631T480XX7F`). Adding an override is a descriptor decision made by a
+  whole-pack write: the `overrides` entry lives in `pack.yaml`, which only a whole-pack registration changes. Later
+  edits of the replacing copy stay granular, through the per-artifact writes. No new endpoint. ADR-0095 decision 10.
 
 ### Calls still open (Charter's, for the dispatcher; none for the Operator)
 

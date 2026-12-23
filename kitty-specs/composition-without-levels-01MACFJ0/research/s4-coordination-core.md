@@ -59,7 +59,9 @@ Regenerate the client from the release `<charter-tag>`. A client generated from 
 Adding an override is a descriptor decision made by a **whole-pack write**: the `overrides` entry lives in
 `pack.yaml`, which only a whole-pack registration (`PUT /packs/{packId}` or `POST /packs`) changes. Later edits of the
 replacing copy stay granular, through the per-artifact writes. **No new endpoint.** A per-artifact write that would
-add a same-id copy without the entry is refused as the compose refuses it (`422 pack_sibling_conflict`).
+add a same-id copy without the entry is refused as the compose refuses it, `422 pack_sibling_conflict`, when the copy
+it would replace is `open`; when an ancestor holds the id `extendable` or `locked`, the mutability gate refuses it
+first, `409 governance_policy_violation`. The Operator's acceptance is Decision Moment `01MAG3VH57Y7MPX631T480XX7F`.
 
 ## Upgrading stored packs
 

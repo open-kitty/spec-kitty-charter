@@ -36,7 +36,7 @@ What it changes for Open Packs:
    names two contents, IC-16; a deployment registers the 2.0 release over the stored pack).
 2. Adopt `drg-fragment` in `validate_pack_schemas.py` and wherever the kind is named.
 3. Rename the aggregator pack named `built-in` to `general-purpose` (DC-22, the Operator's ruling; Decision Moment
-   `01MACX4H4SB403CPXH94TC7Z26`, refined on 22 December). Keep its `pack_id`. Charter's own example pack no longer shares
+   `01MACX4H4SB403CPXH94TC7Z26`, refined on 22 December, `01MAG3W4CWZK3FY7PE05H5XW1R`). Keep its `pack_id`. Charter's own example pack no longer shares
    the name or the synthetic id: it is `baseline`, `01MAFKF3P1FPM2JN46QW7EB9SE`.
 4. Retire the cross-pack house rule "an id re-declared by a pack of another level". The service's bare-redefinition
    refusal (a1) replaces it.
