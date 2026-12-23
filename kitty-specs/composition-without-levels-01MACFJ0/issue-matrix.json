@@ -132,6 +132,18 @@
       "verdict": "not-applicable",
       "wp": null
     },
+    "#361": {
+      "evidence_ref": "lane-f: cited as the routing rule for the S4 coordination drafts (pack content to Open Packs, core to Core); no work owed",
+      "fr": null,
+      "nfr": null,
+      "repo": null,
+      "sc": null,
+      "scope": null,
+      "source_file": null,
+      "title": "Epic: Core adopts the pack-ecosystem design (core follow-ups C2 to C11)",
+      "verdict": "not-applicable",
+      "wp": "WP06"
+    },
     "#380": {
       "evidence_ref": "lane-e 09b158615: existing reference moved or reflowed by WP05; no work owed",
       "fr": null,
