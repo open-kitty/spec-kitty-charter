@@ -11,6 +11,7 @@ import ai.speckitty.charter.packs.domain.PackCatalogRepository;
 import ai.speckitty.charter.packs.domain.PackDescriptorRepository;
 import ai.speckitty.charter.packs.domain.PackGraph;
 import ai.speckitty.charter.packs.domain.PackRepository;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -126,7 +127,8 @@ public record DefinitionScope(Map<String, Member> members) {
      * per name), else the registered packs, each target to the first configured pack that declares its
      * {@code pack_id}, as a registration's compose resolves it ({@code ClosureRoots}). A candidate whose descriptor
      * cannot be read is no candidate: it cannot answer a reference, and a reference into it does not resolve. It never
-     * refuses a read that does not need it.
+     * refuses a read that does not need it, except a pre-2.0 pack in the closure the read serves, which refuses it
+     * (ADR-0095).
      *
      * @param starts the configured packs the scope starts at
      * @param closure the configured packs of the closure the read is made under; empty for the registered packs
@@ -158,9 +160,10 @@ public record DefinitionScope(Map<String, Member> members) {
         List<PackIdentifier> candidates = closure.isEmpty()
                 ? catalog.configured().stream().map(ConfiguredPack::id).toList()
                 : closure;
+        List<CharterRefusal> preSchemaTwo = new ArrayList<>();
         for (PackIdentifier candidate : candidates) {
             if (!descriptorOf.containsKey(candidate)) {
-                readable(descriptors, candidate).ifPresent(descriptor -> {
+                readable(descriptors, candidate, preSchemaTwo).ifPresent(descriptor -> {
                     byUlid.putIfAbsent(descriptor.packId(), candidate);
                     descriptorOf.put(candidate, descriptor);
                 });
@@ -173,6 +176,7 @@ public record DefinitionScope(Map<String, Member> members) {
             Optional.ofNullable(descriptorOf.get(start))
                     .ifPresent(descriptor -> reached.addAll(PackGraph.dependsOnClosure(descriptor.packId(), lookup)));
         }
+        refuseHeldPreSchemaTwo(preSchemaTwo, reached, !closure.isEmpty());
         Map<String, Member> members = new LinkedHashMap<>();
         for (String ulid : reached) {
             PackIdentifier configured = byUlid.get(ulid);
@@ -196,12 +200,39 @@ public record DefinitionScope(Map<String, Member> members) {
         return new DefinitionScope(members);
     }
 
-    /** A candidate's descriptor; empty when it has none or it cannot be read, so it answers no reference. */
-    private static Optional<PackDescriptor> readable(PackDescriptorRepository descriptors, PackIdentifier pack) {
+    /**
+     * A candidate's descriptor; empty when it has none or it cannot be read, so it answers no reference. A pre-2.0
+     * descriptor is recorded, not skipped: whether it refuses the read depends on the closure ({@link #read}).
+     */
+    private static Optional<PackDescriptor> readable(
+            PackDescriptorRepository descriptors, PackIdentifier pack, List<CharterRefusal> preSchemaTwo) {
         try {
             return descriptors.find(pack);
         } catch (CharterRefusal unreadable) {
+            if (SchemaTwoUpgrade.isPreSchemaTwo(unreadable)) {
+                preSchemaTwo.add(unreadable);
+            }
             return Optional.empty();
+        }
+    }
+
+    /**
+     * Refuses the read when the closure it serves holds a pre-2.0 pack (ADR-0095: no read serves such a closure), with
+     * the pack's own refusal, which names the remedy. Under an activation every candidate is a pack of its closure. On a
+     * pack-scoped read a pre-2.0 pack refuses when the starting packs' {@code depends_on} reaches its raw
+     * {@code pack_id}, and when that id is not known, since it cannot then be shown to lie outside the closure.
+     */
+    private static void refuseHeldPreSchemaTwo(
+            List<CharterRefusal> preSchemaTwo, Set<String> reached, boolean underActivation) {
+        for (CharterRefusal refused : preSchemaTwo) {
+            boolean held = underActivation
+                    || refused.packs().isEmpty()
+                    || refused.packs().stream()
+                            .anyMatch(pack ->
+                                    reached.contains(pack.descriptorPackId().value()));
+            if (held) {
+                throw refused;
+            }
         }
     }
 }

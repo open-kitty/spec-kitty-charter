@@ -32,8 +32,8 @@ import org.junit.jupiter.api.Test;
 class DefinitionScopeTest {
 
     private static final String TYPE_ULID = "01M6ZRYK00000000000000T1PE";
-    private static final String LIB_ULID = "01M6ZRYK00000000000000L1B0";
-    private static final String OTHER_ULID = "01M6ZRYK00000000000000OTHR";
+    private static final String LIB_ULID = "01M6ZRYK00000000000000A1B0";
+    private static final String OTHER_ULID = "01M6ZRYK00000000000000T0HR";
 
     private static final PackIdentifier TYPE = new PackIdentifier("type");
     private static final PackIdentifier LIB_ONE = new PackIdentifier("lib-one");
@@ -42,6 +42,9 @@ class DefinitionScopeTest {
     private static final PackIdentifier BROKEN = new PackIdentifier("broken");
 
     private final Map<PackIdentifier, Pack> stored = new LinkedHashMap<>();
+
+    /** The configured packs whose pack.yaml predates descriptor 2.0, each with the raw pack_id it declares. */
+    private final Map<PackIdentifier, String> preSchemaTwo = new LinkedHashMap<>();
 
     /** An artifact of a kind and id, all the scope reads of it. */
     private record Stub(ArtifactKind kind, PackIdentifier packId, String localId) implements CharterArtifact {
@@ -84,7 +87,9 @@ class DefinitionScopeTest {
     }
 
     private PackCatalogRepository catalog() {
-        return () -> stored.keySet().stream().map(id -> new ConfiguredPack(id)).toList();
+        return () -> java.util.stream.Stream.concat(stored.keySet().stream(), preSchemaTwo.keySet().stream())
+                .map(id -> new ConfiguredPack(id))
+                .toList();
     }
 
     private PackDescriptorRepository descriptors() {
@@ -97,7 +102,15 @@ class DefinitionScopeTest {
             @Override
             public Optional<PackDescriptor> find(PackIdentifier pack) {
                 if (pack.equals(BROKEN)) {
-                    throw new CharterRefusal(RefusalCode.PACK_UNREADABLE, "pack broken: its pack.yaml is not 2.0");
+                    throw new CharterRefusal(RefusalCode.PACK_UNREADABLE, "pack broken: its pack.yaml cannot be read");
+                }
+                if (preSchemaTwo.containsKey(pack)) {
+                    throw SchemaTwoUpgrade.refusal(
+                            pack.value(),
+                            Optional.of("1.0"),
+                            Optional.of(preSchemaTwo.get(pack)),
+                            Optional.of(pack.value()),
+                            false);
                 }
                 return Optional.ofNullable(stored.get(pack)).map(Pack::descriptor);
             }
@@ -194,6 +207,29 @@ class DefinitionScopeTest {
                 DefinitionScope.read(List.of(TYPE), List.of(), Map.of(TYPE, loaded), catalog(), descriptors(), packs());
 
         assertThat(scope.find("type", Optional.empty(), ArtifactKind.GUARD, "own"))
+                .isPresent();
+    }
+
+    @Test
+    @DisplayName("a pre-2.0 pack in the closure refuses the read with its remedy (ADR-0095); one outside it does not")
+    void aPreSchemaTwoPackInTheClosureRefusesTheRead() {
+        pack(TYPE, descriptor(TYPE_ULID, "type", LIB_ULID));
+        preSchemaTwo.put(LIB_ONE, LIB_ULID);
+
+        CharterRefusal refused =
+                org.assertj.core.api.Assertions.catchThrowableOfType(CharterRefusal.class, () -> read(List.of()));
+
+        assertThat(refused)
+                .as("the dependency is pre-2.0: no read serves the closure that holds it")
+                .isNotNull();
+        assertThat(refused.code()).isEqualTo(RefusalCode.PACK_UNREADABLE);
+        assertThat(SchemaTwoUpgrade.isPreSchemaTwo(refused)).isTrue();
+
+        preSchemaTwo.clear();
+        pack(LIB_ONE, descriptor(LIB_ULID, "lib"), "review-ready");
+        preSchemaTwo.put(OTHER, OTHER_ULID);
+        assertThat(read(List.of()).find("type", Optional.of("lib"), ArtifactKind.GUARD, "review-ready"))
+                .as("a pre-2.0 pack the type's closure does not reach refuses nothing")
                 .isPresent();
     }
 }
