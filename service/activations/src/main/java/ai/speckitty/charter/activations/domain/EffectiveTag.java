@@ -186,7 +186,22 @@ public record EffectiveTag(String token) {
          * decision 11). Its inputs are the skipped report's, the revision and the closure fingerprint, and its own read
          * name, so its tag never matches the skipped report's.
          */
-        TENSIONS
+        TENSIONS,
+        /**
+         * {@code getEffectiveMissionType} (#821): the winner of one mission type with its resolved definition (ADR-0089
+         * decision 11). The revision names what is in force, so which step enhancements add lifecycle guards, and the
+         * closure fingerprint digests every file of the closure's packs: the type, its skeletons and step files, the
+         * lifecycle and guards it names and the enhancements' bodies. These reads served no tag before, so no tag of
+         * {@code v5} ever named another body of them.
+         */
+        MISSION_TYPE,
+        /** {@code getEffectiveMissionStep} (#821): one step of the mission type in force; its query names the step. */
+        MISSION_STEP,
+        /**
+         * {@code getEffectiveMissionSkeleton} (#821): one skeleton of the mission type in force; its query names the
+         * skeleton.
+         */
+        MISSION_SKELETON
     }
 
     /**
@@ -351,6 +366,51 @@ public record EffectiveTag(String token) {
 
         private String normalized() {
             return "missionType=" + missionType + "\naction=" + action;
+        }
+    }
+
+    /**
+     * The query of a mission-type read under an activation (#821), as it selects a representation: the read, the mission
+     * type and, for a step or a skeleton, its name.
+     *
+     * @param read {@link Read#MISSION_TYPE}, {@link Read#MISSION_STEP} or {@link Read#MISSION_SKELETON}
+     * @param missionType the mission type of the path
+     * @param member the step or the skeleton of the path; empty for the type's own read
+     */
+    public record MissionQuery(Read read, String missionType, Optional<String> member) {
+
+        /**
+         * Checks the fields: a mission read, and a member exactly for a step or a skeleton.
+         *
+         * @param read the read
+         * @param missionType the mission type
+         * @param member the step or skeleton
+         */
+        public MissionQuery {
+            Objects.requireNonNull(read, "read");
+            Objects.requireNonNull(missionType, "missionType");
+            Objects.requireNonNull(member, "member");
+            if (read != Read.MISSION_TYPE && read != Read.MISSION_STEP && read != Read.MISSION_SKELETON) {
+                throw new IllegalArgumentException("not a mission read: " + read);
+            }
+            if (member.isPresent() == (read == Read.MISSION_TYPE)) {
+                throw new IllegalArgumentException(read + " takes a member exactly when it reads a step or skeleton");
+            }
+        }
+
+        /**
+         * The query of the type's own read.
+         *
+         * @param missionType the mission type
+         * @return the query
+         */
+        public static MissionQuery type(String missionType) {
+            return new MissionQuery(Read.MISSION_TYPE, missionType, Optional.empty());
+        }
+
+        private String normalized() {
+            return "missionType=" + missionType
+                    + member.map(name -> "\nmember=" + name).orElse("");
         }
     }
 
@@ -792,6 +852,19 @@ public record EffectiveTag(String token) {
             throw new IllegalArgumentException("The read " + read + " is no vocabulary read of an activation.");
         }
         return of(read, revision, closure, NO_QUERY);
+    }
+
+    /**
+     * The tag of a mission-type read under an activation (#821): the read, the mission type and its member, over the
+     * revision and the closure's fingerprint.
+     *
+     * @param revision the activation's revision
+     * @param closure the closure the answer was computed from
+     * @param query the read and its names
+     * @return the tag
+     */
+    public static EffectiveTag mission(Revision revision, ClosureSnapshot closure, MissionQuery query) {
+        return of(query.read(), revision, closure, query.normalized());
     }
 
     private static EffectiveTag of(Read read, Revision revision, ClosureSnapshot closure, String query) {

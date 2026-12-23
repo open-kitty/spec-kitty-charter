@@ -13,6 +13,7 @@ import ai.speckitty.charter.kernel.domain.PackIdentifier;
 import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.transport.HeaderNames;
+import ai.speckitty.charter.missions.application.EnhancementInForce;
 import ai.speckitty.charter.missions.application.HeldArtifact;
 import ai.speckitty.charter.missions.application.MissionTypeHolding;
 import ai.speckitty.charter.missions.application.MissionTypeReadService;
@@ -29,6 +30,7 @@ import ai.speckitty.charter.missions.domain.Substep;
 import ai.speckitty.charter.missions.domain.SubstepCandidate;
 import ai.speckitty.charter.missions.domain.SubstepDelegation;
 import ai.speckitty.charter.missions.domain.SubstepInput;
+import ai.speckitty.charter.web.DeferredETag;
 import ai.speckitty.charter.web.RefusalHandler;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -59,7 +61,11 @@ class MissionTypeControllerTest {
                     new MissionTypeController(
                             new MissionTypeReadService(new PackMissionTypes() {
                                 @Override
-                                public MissionTypeHolding holding(PackIdentifier pack, String type) {
+                                public MissionTypeHolding holding(
+                                        PackIdentifier pack,
+                                        String type,
+                                        List<EnhancementInForce> enhancements,
+                                        List<PackIdentifier> closure) {
                                     throw new AssertionError("a pack-scoped read asks for the revised holding");
                                 }
 
@@ -80,7 +86,7 @@ class MissionTypeControllerTest {
                             }),
                             new MissionLinks("/api/v1")),
                     new GenericItemRead())
-            .setControllerAdvice(new RefusalHandler())
+            .setControllerAdvice(new RefusalHandler(), new DeferredETag())
             .build();
 
     @Test

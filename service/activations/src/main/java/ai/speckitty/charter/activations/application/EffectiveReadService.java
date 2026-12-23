@@ -1539,7 +1539,23 @@ public class EffectiveReadService {
      *     changed since the session was verified
      */
     public EffectiveMissionTypeWinner missionTypeWinner(ActivationId id, String missionTypeId) {
-        Objects.requireNonNull(missionTypeId, "missionTypeId");
+        return missionTypeWinner(id, EffectiveTag.MissionQuery.type(missionTypeId));
+    }
+
+    /**
+     * The winner of one mission type under an activation, as {@link #missionTypeWinner(ActivationId, String)} answers
+     * it, with the tag of the representation the query names (#821): a mission-type read compares
+     * {@code If-None-Match} with it once its own refusals are judged, so a {@code 304} names a resource that exists.
+     *
+     * @param id the activation's id
+     * @param asked the read, the mission type and the read's step or skeleton
+     * @return the winning type, its pack, the source fingerprint, the enhancements in force that add lifecycle guards
+     *     and the tag
+     * @throws CharterRefusal as {@link #missionTypeWinner(ActivationId, String)} does
+     */
+    public EffectiveMissionTypeWinner missionTypeWinner(ActivationId id, EffectiveTag.MissionQuery asked) {
+        Objects.requireNonNull(asked, "asked");
+        String missionTypeId = asked.missionType();
         StoredActivation stored = found(id);
         PacksSession session = open(stored);
         MergedSnapshot merged = session.merged();
@@ -1557,7 +1573,14 @@ public class EffectiveReadService {
                 .filter(ref -> listed.contains(ref.kind()))
                 .collect(Collectors.toUnmodifiableSet());
         return new EffectiveMissionTypeWinner(
-                winner.packId(), winner.artifact(), session.snapshot().fingerprint(), held);
+                winner.packId(),
+                winner.artifact(),
+                session.snapshot().fingerprint(),
+                held,
+                session.lifecycleEnhancements(missionTypeId, query),
+                EffectiveTag.mission(stored.revision(), session.snapshot(), asked)
+                        .token(),
+                session.closurePackIds());
     }
 
     /**

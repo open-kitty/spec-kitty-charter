@@ -17,6 +17,14 @@ get:
     fingerprint covers that cannot be read, is a 500 pack_unreadable. Then a mission type the pack does not hold is a
     404 mission_type_not_found. The answer is one verified read and carries the source fingerprint it verified; inputs
     that change while it is read are stale_input. The answer carries the pack revision as its ETag, a concurrency token naming the pack (see the 200 ETag header).
+
+    The type carries its resolved definition (ADR-0089 decision 11): the work-package lifecycle it references, each
+    transition with every guard entry that applies to it (the lifecycle's own and the type's add_guards), each step's
+    effective transitions, moves and completion, and the definition of every guard named. A reference to another pack
+    resolves through the referring pack's depends_on closure among the registered packs, so the definition can name a
+    lifecycle or a guard of another pack, whose change does not move this pack's revision. A reference that no longer
+    resolves when the type is read is a 500 pack_unreadable, and no partial definition is served. The step enhancements
+    of other packs add their lifecycle guards only under an activation (getEffectiveMissionType).
   tags:
     - MissionTypes
   parameters:

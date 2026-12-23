@@ -15,7 +15,10 @@ get:
     activation_not_found, then an unknown mission type a 404 mission_type_not_found, then a step no version of the
     closure holds a 404 action_not_found, judged as getEffectiveActionContext judges it. A holding pack, or the pack of
     the step's place, that is configured no longer or no longer holds the type between the reads is stale_input, as for
-    getEffectiveMissionType. No ETag.
+    getEffectiveMissionType. Its ETag follows getEffectiveMissionType's rule (#821): it changes with the
+    activation's revision and with any file of a pack of the activation's closure, and not with a pack outside it; a
+    matching If-None-Match is a 304 without a body. Every refusal comes before the ETag is compared, so none is a
+    304.
 
     Where this read differs from getPackMissionStep: here the step is the version at the step's place (the winning type's,
     or a replaced version's that keeps it) and its prompt and guidelines files are those of that place's pack, and a
@@ -27,6 +30,7 @@ get:
     - $ref: ../parameters/ActivationId.yaml
     - $ref: ../parameters/MissionTypeId.yaml
     - $ref: ../parameters/StepId.yaml
+    - $ref: ../parameters/IfNoneMatch.yaml
   responses:
     '200':
       description: The step at its place, of the mission type that wins the layer merge or of a version it replaced that keeps the step.
@@ -37,6 +41,8 @@ get:
           $ref: ../headers/CharterWorktree.yaml
         Charter-Source-Fingerprint:
           $ref: ../headers/CharterSourceFingerprint.yaml
+        ETag:
+          $ref: ../headers/EffectiveETag.yaml
       content:
         application/json:
           schema:
@@ -44,6 +50,8 @@ get:
           examples:
             implement:
               $ref: ../examples/MissionStep.activation-implement.yaml
+    '304':
+      $ref: ../responses/NotModified.yaml
     '400':
       $ref: ../../_shared/responses/Problem.yaml
     '401':

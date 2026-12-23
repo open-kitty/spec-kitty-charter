@@ -1,0 +1,20 @@
+title: MissionGuardLimits
+type: object
+additionalProperties: false
+description: The run limits as authored; absent when the guard declares none.
+properties:
+  timeoutSeconds:
+    type: integer
+    description: The longest the guard may run, in seconds; absent when not stated.
+    x-source:
+      path: service/packs/src/main/java/ai/speckitty/charter/packs/domain/GuardLimits.java
+      symbol: GuardLimits.timeoutSeconds
+  network:
+    type: boolean
+    description: Whether the guard may reach the network; absent means false.
+    x-source:
+      path: service/packs/src/main/java/ai/speckitty/charter/packs/domain/GuardLimits.java
+      symbol: GuardLimits.network
+x-source:
+  path: service/packs/src/main/java/ai/speckitty/charter/packs/domain/GuardLimits.java
+  symbol: GuardLimits

@@ -38,6 +38,7 @@ import ai.speckitty.charter.packs.domain.ProfileEnhancementGateway;
 import ai.speckitty.charter.packs.domain.RequiredFloor;
 import ai.speckitty.charter.packs.domain.RolePins;
 import ai.speckitty.charter.packs.domain.SlotCompose;
+import ai.speckitty.charter.packs.domain.StepEnhancement;
 import ai.speckitty.charter.packs.domain.StepHolding;
 import ai.speckitty.charter.packs.domain.facets.FacetCatalog;
 import ai.speckitty.charter.packs.domain.rules.FacetRules;
@@ -831,6 +832,84 @@ public record ClosureView(
                         .orElseThrow(() -> new IllegalStateException(
                                 "pack " + pack.value() + " wins in the merge but is not a pack of the closure")),
                 pack -> mergeInputs.winners().stepPrompt(pack, step));
+    }
+
+    /**
+     * The step enhancements in force under the activation that add lifecycle guards to a step of one mission type
+     * (ADR-0089 decision 11), each the winning copy with the pack that holds it, in the order of the prompt's fragments
+     * ({@link EffectivePromptQuery#enhancersOfType}).
+     *
+     * @param missionType the mission type's id
+     * @param states what {@link #inForce} answered for the request
+     * @return the enhancements, each with its pack's configured id and name
+     * @throws CharterRefusal as {@link #merged()} does, and with {@code STALE_INPUT} when the packs changed since this
+     *     view was verified
+     */
+    public List<LifecycleEnhancement> lifecycleEnhancements(String missionType, InForceStates states) {
+        Objects.requireNonNull(missionType, "missionType");
+        Objects.requireNonNull(states, "states");
+        Map<PackIdentifier, String> names = new LinkedHashMap<>();
+        mergeInputs
+                .packs()
+                .forEach(pack -> names.putIfAbsent(
+                        pack.configured().id(), pack.descriptor().name()));
+        List<LifecycleEnhancement> found = new ArrayList<>();
+        for (EffectivePromptQuery.LifecycleEnhancer enhancer : EffectivePromptQuery.enhancersOfType(
+                missionType,
+                merged().closure(),
+                mergeInputs.facts(),
+                urn -> states.stateOf(urn)
+                        .filter(InForceStates.ArtifactState::active)
+                        .isPresent())) {
+            mergeInputs
+                    .winners()
+                    .read(enhancer.packId(), ArtifactKind.STEP_ENHANCEMENT, enhancer.enhancement())
+                    .filter(StepEnhancement.class::isInstance)
+                    .map(StepEnhancement.class::cast)
+                    .filter(enhancement -> !enhancement.addLifecycleGuards().isEmpty())
+                    .ifPresent(enhancement -> found.add(new LifecycleEnhancement(
+                            enhancer.packId(),
+                            Optional.ofNullable(names.get(enhancer.packId()))
+                                    .orElseThrow(() -> new IllegalStateException(
+                                            "pack " + enhancer.packId().value()
+                                                    + " wins in the merge but is not a pack of the closure")),
+                            enhancement)));
+        }
+        return List.copyOf(found);
+    }
+
+    /**
+     * The configured packs of this view's composed closure, in closure order: the packs among which a reference of a
+     * mission type's definition to another pack resolves under the activation (ADR-0089 decisions 10 and 11).
+     * Composition admits one pack per descriptor {@code pack_id} and per name in it.
+     *
+     * @return the configured identifiers; empty for a view that holds no closure
+     */
+    public List<PackIdentifier> closureConfiguredIds() {
+        return mergeInputs.packs().stream().map(pack -> pack.configured().id()).toList();
+    }
+
+    /**
+     * A step enhancement in force that adds lifecycle guards, with the pack that holds the winning copy.
+     *
+     * @param packId the configured pack
+     * @param packName the name its descriptor declares
+     * @param enhancement the enhancement
+     */
+    public record LifecycleEnhancement(PackIdentifier packId, String packName, StepEnhancement enhancement) {
+
+        /**
+         * Checks the parts.
+         *
+         * @param packId the pack
+         * @param packName its name
+         * @param enhancement the enhancement
+         */
+        public LifecycleEnhancement {
+            Objects.requireNonNull(packId, "packId");
+            Objects.requireNonNull(packName, "packName");
+            Objects.requireNonNull(enhancement, "enhancement");
+        }
     }
 
     /**

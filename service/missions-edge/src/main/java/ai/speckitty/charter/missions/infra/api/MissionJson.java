@@ -1,10 +1,16 @@
 package ai.speckitty.charter.missions.infra.api;
 
 import ai.speckitty.charter.api.model.MissionExpectedArtifact;
+import ai.speckitty.charter.api.model.MissionGuard;
+import ai.speckitty.charter.api.model.MissionGuardEntry;
+import ai.speckitty.charter.api.model.MissionGuardLimits;
+import ai.speckitty.charter.api.model.MissionLifecycleState;
 import ai.speckitty.charter.api.model.MissionPathConventions;
 import ai.speckitty.charter.api.model.MissionStep;
+import ai.speckitty.charter.api.model.MissionStepSummary;
 import ai.speckitty.charter.api.model.MissionSubstep;
 import ai.speckitty.charter.api.model.MissionType;
+import ai.speckitty.charter.api.model.MissionWorkPackageLifecycle;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -36,7 +42,13 @@ public class MissionJson {
                 .setMixInAnnotation(MissionPathConventions.class, OmitAbsentMembers.class)
                 .setMixInAnnotation(MissionStep.class, OmitAbsentMembers.class)
                 .setMixInAnnotation(MissionExpectedArtifact.class, OmitAbsentMembers.class)
-                .setMixInAnnotation(MissionSubstep.class, OmitAbsentMembers.class);
+                .setMixInAnnotation(MissionSubstep.class, OmitAbsentMembers.class)
+                .setMixInAnnotation(MissionStepSummary.class, OmitAbsentMembers.class)
+                .setMixInAnnotation(MissionWorkPackageLifecycle.class, OmitAbsentMembers.class)
+                .setMixInAnnotation(MissionLifecycleState.class, OmitAbsentMembers.class)
+                .setMixInAnnotation(MissionGuardEntry.class, OmitAbsentMembers.class)
+                .setMixInAnnotation(MissionGuard.class, OmitAbsentMembers.class)
+                .setMixInAnnotation(MissionGuardLimits.class, OmitAbsentMembers.class);
     }
 
     /** The mix-in: every {@code null} member of the target is left out of the JSON. */

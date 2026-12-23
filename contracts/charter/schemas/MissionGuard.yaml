@@ -1,0 +1,66 @@
+title: MissionGuard
+description: >-
+  A guard the resolved definition names (ADR-0054): what the executor runs, to the guard/1 interface, when it decides a
+  transition. Charter checked it closes when its pack was registered and evaluates nothing. Whether the executor can
+  run it is the executor's check, made when it obtains the definition (ADR-0089 decision 11).
+type: object
+additionalProperties: false
+required: [id, pack, title, interface, implementedBy, _links]
+properties:
+  id:
+    type: string
+    description: The guard's id.
+    x-source:
+      path: service/packs/src/main/java/ai/speckitty/charter/packs/domain/Guard.java
+      symbol: Guard.id
+  pack:
+    type: string
+    description: The name of the pack that holds the guard.
+    x-source:
+      path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+      symbol: ResolvedDefinition.ResolvedGuard.pack
+  title:
+    type: string
+    description: The guard's title.
+    x-source:
+      path: service/packs/src/main/java/ai/speckitty/charter/packs/domain/Guard.java
+      symbol: Guard.title
+  description:
+    type: string
+    description: The guard's description; absent when it declares none.
+    x-source:
+      path: service/packs/src/main/java/ai/speckitty/charter/packs/domain/Guard.java
+      symbol: Guard.description
+  interface:
+    type: string
+    description: The interface the guard is run to, guard/1.
+    x-source:
+      path: service/packs/src/main/java/ai/speckitty/charter/packs/domain/Guard.java
+      symbol: Guard.interfaceName
+  implementedBy:
+    type: string
+    description: The implementation as authored, builtin:<id> or asset:<id>; an asset is in the guard's own pack, and _links names its read.
+    x-source:
+      path: service/packs/src/main/java/ai/speckitty/charter/packs/domain/Guard.java
+      symbol: Guard.implementation
+  configSchema:
+    type: string
+    description: >-
+      The JSON Schema an entry's config is checked against, as compact JSON text, its keys in authored order; absent when the guard declares
+      none. It is carried as JSON text, as an entry's config is, because a closed response object admits no open object.
+    x-source:
+      path: service/packs/src/main/java/ai/speckitty/charter/packs/domain/Guard.java
+      symbol: Guard.configSchema
+  limits:
+    $ref: MissionGuardLimits.yaml
+  onIndeterminate:
+    type: string
+    description: What a could-not-evaluate answer counts as, as authored; absent when the guard declares none.
+    x-source:
+      path: service/packs/src/main/java/ai/speckitty/charter/packs/domain/Guard.java
+      symbol: Guard.onIndeterminate
+  _links:
+    $ref: Links.yaml
+x-source:
+  path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+  symbol: ResolvedDefinition.ResolvedGuard

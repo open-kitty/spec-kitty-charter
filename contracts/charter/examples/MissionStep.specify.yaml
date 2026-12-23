@@ -6,6 +6,11 @@ value:
   title: Specification
   description: Define user scenarios and acceptance criteria
   onDemand: false
+  transitions:
+    - to: plan
+      event: next
+      guards: []
+      implicit: true
   prompt: |
     ---
     description: Create a mission specification
