@@ -28,7 +28,7 @@ Feature: The effective prompt of a step is the prompt in force with the fragment
   type the closure holds and the activation does not put in force (OD-5); then prompt_slot_missing; and only then the
   ETag and a 304. The action context of a mission type in force links the read as prompt.
 
-  # The fixture of most scenarios: the org pack base holds software-dev, whose step plan declares two slots, implement
+  # The fixture of most scenarios: the pack base holds software-dev, whose step plan declares two slots, implement
   # declares none and review has no prompt, and research, whose step gather has a prompt. Two step enhancements of base
   # fill plan's spdd:reasons-block: spdd-plan and risk-notes. The pack other is configured and outside every activation's
   # closure. a-1 selects software-dev and spdd-plan; a-2 selects software-dev, research and both enhancements.

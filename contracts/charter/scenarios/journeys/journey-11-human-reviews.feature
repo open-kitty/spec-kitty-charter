@@ -7,7 +7,7 @@ Feature: Journey 11 — Suspicious Services Inc. has every review done by a huma
   the contract (#707).
 
   Scenario: Every review step resolves to the human reviewer profile
-    The org pack pins reviewer to its locked, human-performed human-reviewer, whose role is operator and who lists
+    The organization's pack pins reviewer to its locked, human-performed human-reviewer, whose role is operator and who lists
     reviewer among its alt-roles, so the pin fits (ADR-0078 decisions 3 and 4). The software-dev review step asks for
     reviewer and answers human-reviewer, although baseline's reviewer-renata takes reviewer as her primary role; the
     effective profile says a human performs it with the operator role.
@@ -61,7 +61,7 @@ Feature: Journey 11 — Suspicious Services Inc. has every review done by a huma
     And the field at "/agentProfile/role" is "operator"
 
   Scenario: A project cannot unpin the human reviewer
-    Pins are tighten-only along the closure (ADR-0078 decision 3): a project pack that builds on the org pack and pins
+    Pins are tighten-only along the closure (ADR-0078 decision 3): a project's own pack that builds on the organization's pack and pins
     reviewer to another profile is refused at registration with role_pin_conflict, and the service does not hold it.
     Given registration is switched on
     And the archive "org" holds the file "pack.yaml":

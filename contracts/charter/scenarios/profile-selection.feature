@@ -936,9 +936,9 @@ Feature: The profile that fills a role is selected under an activation
       human-reviewer in suspicious as alt
       """
 
-  Scenario: An agent specialization of a profile pinned to a human is no candidate, also from a project pack
+  Scenario: An agent specialization of a profile pinned to a human is no candidate, also from a pack built on its holder
     #713, ADR-0078 decision 3: an org that pins reviewer to a human means it, and a project cannot re-pin the role. A
-    project pack built on the org pack adds project-bot, an agent that specializes the pinned human-reviewer and takes
+    pack built on the organization's pack adds project-bot, an agent that specializes the pinned human-reviewer and takes
     reviewer as its primary role; it is no candidate, so the pinned human answers.
     Given the example pack "baseline" of the charter
     And the pack "suspicious" with the file "pack.yaml":

@@ -25,7 +25,7 @@ Feature: One kind model on the activation document
   the next write, never by a read. A client that sends [] for a selected kind it read as absent registers the same
   document (FR-042).
 
-  The fixture is one org pack, main. Its mission types: software-dev, whose step implement scopes directive SD;
+  The fixture is one pack, main. Its mission types: software-dev, whose step implement scopes directive SD;
   research; required-type, which main's governing preset requires; locked-type, which main's policy locks. It also
   holds directive OTHER, which nothing reaches, and the skill land-pr, which the preset with-skill names.
 

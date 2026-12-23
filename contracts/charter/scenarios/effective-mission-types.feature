@@ -214,7 +214,7 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
       """
 
   # requirement-kinds-01MAAC7F (FR-002): proj's winning software-dev declares no requirement kind, so requirementKinds is [].
-  Scenario: The mission type the project overrides is answered from the project pack, with its links under the activation
+  Scenario: The mission type the project overrides is answered from the project's own pack, with its links under the activation
     FR-007, US4 AS1, SC-001. proj depends on main and replaces main's software-dev with a replacement entry
     (design section 3 step 1), so the answer is proj's: its title,
     its steps and its one skeleton; main's old-template.md, a skeleton of the copy that lost, is not listed. Every step

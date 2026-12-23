@@ -153,7 +153,7 @@ Feature: The vocabulary in force under an activation is read as terms, a Context
     When I GET "/activations/a-1/vocabulary/terms"
     Then following the link "effective-glossary" of every element of "terms" answers 200
 
-  Scenario: Without the project pack, core's copy is in force and its deprecated term lane is listed (the positive control)
+  Scenario: Without the pack proj, core's copy is in force and its deprecated term lane is listed (the positive control)
     When I GET "/activations/a-2/vocabulary/terms"
     Then the response status is 200
     And the field at "/terms" holds exactly 3 items

@@ -8,7 +8,7 @@
 
 @contract @registration
 Feature: A granular write says what it changed in force
-  One activation, a-1, is rooted at the org pack qa and selects D2 and D3. qa's governing preset team requires D1, so D1
+  One activation, a-1, is rooted at the pack qa and selects D2 and D3. qa's governing preset team requires D1, so D1
   is on the floor and in force for a-1. Each write family answers its notices: the per-artifact write in
   Artifact.notices, the relationship write in RelationshipRegistered.notices, and the two DELETEs in
   PackContentRemoved.notices.

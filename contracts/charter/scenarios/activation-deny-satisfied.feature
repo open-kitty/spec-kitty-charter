@@ -13,7 +13,7 @@
 # required artifact, so a closure whose layer merge is refused (ADR-0063 D3) answers 500 override_not_permitted where #399
 # answered 409 artifact_required. A deny entry on an artifact nothing requires never consults the merge.
 #
-# The fixture is one org pack, main. Its governing preset requires directives T and T2 and its policy locks LK. F
+# The fixture is one pack, main. Its governing preset requires directives T and T2 and its policy locks LK. F
 # overrides T, L overrides LK, and the directive E enhances T; nothing overrides T2.
 
 @contract @activations

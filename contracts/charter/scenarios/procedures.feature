@@ -156,8 +156,8 @@ Feature: Procedures are read by pack and under an activation (#484)
       """
     And the response has no "Charter-Source-Fingerprint" header
 
-  Scenario: Under an activation a built-in and an org procedure are read and listed, with an ETag and the fingerprint
-    The activation selects both procedures; refactoring is held by the built-in pack, test-first-bug-fixing by the org
+  Scenario: Under an activation the procedures of two packs are read and listed, with an ETag and the fingerprint
+    The activation selects both procedures; refactoring is held by one pack, test-first-bug-fixing by the other
     pack. Each answers 200 with its own ETag, and its artifact link reads the version in force.
     Given the activation "a-1" holds:
       """

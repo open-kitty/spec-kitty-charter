@@ -208,7 +208,7 @@ Feature: The per-artifact pack writes answer each refusal they declare
 
   # A pack is a pack: the level a pack declares refuses no write into it (Mission
   # built-in-pack-registers-ordinarily-01MACS5A, superseding ADR-0065 D3's first sentence). A write into core, which
-  # declares pack_level built-in, is done as the same write into the org pack qa; GET /info's sourceFingerprint, which
+  # declares pack_level built-in, is done as the same write into the pack qa; GET /info's sourceFingerprint, which
   # digests every pack file, shows that it was written.
   Scenario Outline: <operation> into a pack that declares pack_level built-in is written, as into qa
     Given the pack "core" with the file "pack.yaml":
@@ -257,7 +257,7 @@ Feature: The per-artifact pack writes answer each refusal they declare
       | registerPackToolguide  | POST   | toolguide    | toolguide/n  | 201  | {"id": "n", "schemaVersion": "1.0", "tool": "n", "title": "N", "guide": "## Overview\\n\\nNew.", "summary": "New."}  |
       | putPackToolguide       | PUT    | toolguide/n  | toolguide/n  | 201  | {"schemaVersion": "1.0", "tool": "n", "title": "N", "guide": "## Overview\\n\\nNew.", "summary": "New."}             |
 
-  # The relationship write and both DELETEs into a pack that declares pack_level built-in are done as on the org pack
+  # The relationship write and both DELETEs into a pack that declares pack_level built-in are done as on the pack
   # qa: the edge replaces the one registered in its slot (the same unordered pair), it is removed, and the artifact is
   # removed.
   Scenario: putPackRelationship, deletePackRelationship and deletePackArtifact on a pack that declares pack_level built-in are done, as on qa
@@ -386,7 +386,7 @@ Feature: The per-artifact pack writes answer each refusal they declare
     Then the response status is 200
 
   Scenario: deletePackArtifact from a pack in the broken closure of a stored activation is 422, and is accepted once the closure is whole
-    The activation names qa and the org pack rival. Once it is stored, rival comes to hold D as qa does: the closure
+    The activation names qa and the pack rival. Once it is stored, rival comes to hold D as qa does: the closure
     does not compose (two packs of one level hold one id), and no removal from qa repairs it (pack-removal.feature,
     decision DM-01M6TQ67C9ZTNGZB9CY28JS54F). Once the activation is deleted the removal is accepted.
     Given the pack "rival" with the file "pack.yaml":

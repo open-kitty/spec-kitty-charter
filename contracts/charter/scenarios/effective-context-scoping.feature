@@ -8,8 +8,8 @@
 #
 # The example table of the first scenario is the one home of the evidence of 2026-11-12 (squad R8): the 16 directives of
 # software-dev/implement, as spec.md's section "Evidence (2026-11-12)" lists them; the docs link to it. The fixture mirrors
-# the evidence's shape: the org pack holds fourteen of them and requires NO_FULL_HEAVY_SUITES_IN_MISSION through its
-# governing preset, the project pack holds PROJECT_001 and PROJECT_002, and DIRECTIVE_003 is scoped by three other actions.
+# the evidence's shape: the organization's pack holds fourteen of them and requires NO_FULL_HEAVY_SUITES_IN_MISSION through its
+# governing preset, the project's own pack holds PROJECT_001 and PROJECT_002, and DIRECTIVE_003 is scoped by three other actions.
 #
 # Steps this file adds to the vocabulary of README.md (bound in EffectiveGraphSteps):
 # - `Then the context lists "<kind>:<id>" as "<expected>"`: `listed / <appliesThrough>` when exactly one item of the
@@ -26,7 +26,7 @@ Feature: The effective action context lists what applies to the action under the
     SC-004, FR-008, FR-010: the 2026-11-12 evidence. Seven directives are scoped by action:software-dev/implement and are
     listed through the action. DIRECTIVE_003 is scoped by plan, review and specify, never by implement: it is in force and
     absent, scoped only by other actions. The eight others are scoped by no action and no mission type, so they are listed
-    project-wide, the org-required one and the two of the project pack among them. The context lists 15 of the 16.
+    project-wide, the org-required one and the two of the project's own pack among them. The context lists 15 of the 16.
     Given the pack "main" with the file "pack.yaml":
       """
       schema_version: "2.0"

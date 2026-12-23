@@ -1097,7 +1097,7 @@ Feature: The activation register and the packs an activation builds on
 
   # User Story 6: a pack declares locks.
 
-  Scenario: A directive an org pack's policy file locks cannot be deactivated
+  Scenario: A directive a pack's policy file locks cannot be deactivated
     US6 AS1 (FR-022, ADR-0063).
     Given the pack "house" with the file "pack.yaml":
       """

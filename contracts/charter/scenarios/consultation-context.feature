@@ -3,7 +3,7 @@
 # of the action context (effective-context-scoping.feature), asked on its own, with the governance walk of a stated
 # agent profile before it. Written before the service answered the route.
 #
-# One fixture serves every scenario. The org pack "team" holds the mission type software-dev with one step, six
+# One fixture serves every scenario. The pack "team" holds the mission type software-dev with one step, six
 # directives, a styleguide and two agent profiles:
 #   ARCH_INTEGRITY    in force, scoped by nothing: project-wide.
 #   DECISION_RECORDS  in force, scoped by nothing, and required by architect-alphonso.

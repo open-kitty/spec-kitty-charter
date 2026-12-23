@@ -1,9 +1,9 @@
 @contract @journey-04
 # Journey: docs/context/user-journeys/04-org-house-rules.md
 Feature: Journey 04 — a governance lead sets the organisation's house rules
-  A governance lead publishes an org pack whose governing activation preset carries must-have items and
+  A governance lead publishes an organization's pack whose governing activation preset carries must-have items and
   whose policy.yaml locks a directive, so every project of the organisation keeps them. Registering a
-  required directive in an org pack, a governing preset's must-have item and a policy.yaml lock on a
+  required directive in an organization's pack, a governing preset's must-have item and a policy.yaml lock on a
   project's activations are in the contract.
 
   Background:
@@ -19,7 +19,7 @@ Feature: Journey 04 — a governance lead sets the organisation's house rules
       pack_drg: drg/fragment.yaml
       """
 
-  Scenario: A required directive registered in the org pack is read back as required
+  Scenario: A required directive registered in the organization's pack is read back as required
     When I PUT "/packs/qa/artifacts/directive/GUARD" with the body:
       """
       {"schemaVersion": "1.0", "title": "Guard the gate", "intent": "Guard it", "enforcement": "required"}

@@ -12,7 +12,7 @@ Feature: Cascade depth: how many suggests hops a cascading select or deactivate 
   so the round trip is not exact when another active artifact reaches a candidate over suggests: that candidate is
   kept and reported in skippedShared.
 
-  The fixture is one org pack, main. In the graph: the profile lead requires CORE and suggests HA; HA requires HAB and
+  The fixture is one pack, main. In the graph: the profile lead requires CORE and suggests HA; HA requires HAB and
   suggests HB; HB requires HBB (a chain of two suggests hops, each with its own requires). O suggests H and T requires
   H (the round-trip gap). DM requires DMB and suggests DMA, and DMB requires DMA (a diamond: DMA is reached over
   requires, so it is selected at any depth).

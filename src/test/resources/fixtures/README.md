@@ -36,7 +36,7 @@ What already holds for configured packs is covered by contract scenarios:
 - REGISTER-004, at one level, by `composition.feature` "Two siblings defining one artifact, unsettled,
   refuse the compose". Across levels the same id is a layer override (ADR-0053 decision 6).
 - DISTRIBUTE-002's read side, built-in with no shortcut, by the ordering scenarios of `offering.feature`
-  and `composition.feature` "The single built-in tree still loads".
+  and `composition.feature` "A single pack with one graph shard still loads".
 
 DISTRIBUTE-006 is deferred (decision `01M5781ER9V60RN0KVBJH0EQRM`).
 

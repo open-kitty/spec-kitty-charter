@@ -116,7 +116,7 @@ Feature: The effective reads answer what an activation puts in force, and why th
     And the field at "/report/denyNotApplied/0/reason" is "required"
 
   Scenario: WP08 - each item of the list links its effective read and the pack-scoped read of the pack that holds it
-    #450 for the served kinds: a client follows an item without building a path. D is held by the org pack and
+    #450 for the served kinds: a client follows an item without building a path. D is held by the pack main and
     selected, rehearse is a tactic, selected too, and software-dev is a mission type, listed and linked like
     them (#99 WP06). The two links of an item
     answer 200 and name the same artifact (the effective read names the pack that holds the version in force, the

@@ -80,9 +80,9 @@ Feature: The compose resolves the configured packs' dependency graph
       }
       """
 
-  Scenario: The single built-in tree still loads
-    A built-in pack with one graph shard resolves as before (FR-018's scenario level; the
-    byte-level ratchet is WP04's).
+  Scenario: A single pack with one graph shard still loads
+    A pack that depends on nothing and holds one graph shard resolves as before (FR-018's
+    scenario level; the byte-level ratchet is WP04's). Its pack_level label is answered as written.
     Given the pack "core" with the file "pack.yaml":
       """
       schema_version: "2.0"
@@ -111,9 +111,9 @@ Feature: The compose resolves the configured packs' dependency graph
       """
 
   Scenario: A dependency cycle refuses the compose naming a pack on it
-    Alpha depends on beta and beta depends on alpha. Two org packs may depend on each other's
-    artifacts (a same-level edge is allowed), so the refusal is the cycle, not a level violation;
-    the pack named is the first in the stable order that still has outstanding dependencies.
+    Alpha depends on beta and beta depends on alpha. A dependency cycle is refused before any
+    contest is judged, since no pack can build on the other; the pack named is the first in the
+    stable order that still has outstanding dependencies.
     Given the pack "alpha" with the file "pack.yaml":
       """
       schema_version: "2.0"
@@ -1249,7 +1249,7 @@ Feature: The compose resolves the configured packs' dependency graph
     ADR-0070, the canonical settlement (design section 3 step 5, section 8): org-base and org-alt both hold
     styleguide:reasons-canvas-writing and neither builds on the other, so they contest it. project depends on both and
     holds no copy, so its settlement, which names org-base, counts. The compose is served, the members before the
-    settler. The control is the next scenario, the same org packs with no settling pack.
+    settler. The control is the next scenario, the same packs with no settling pack.
     Given the example pack "baseline" of the charter
     And the example pack "org-base" of the charter
     And the example pack "org-alt" of the charter
@@ -1262,7 +1262,7 @@ Feature: The compose resolves the configured packs' dependency graph
     And the field at "/packs/3/packId" is "project"
 
   Scenario: On charter's example packs, the org contest without its settling pack refuses the compose
-    The control of the scenario above (design section 3 step 5, no counting settler). Without the project pack,
+    The control of the scenario above (design section 3 step 5, no counting settler). Without the settling pack,
     nothing settles the contest of org-base and
     org-alt over styleguide:reasons-canvas-writing, and the compose is refused, naming both.
     Given the example pack "baseline" of the charter
@@ -2378,7 +2378,7 @@ Feature: The compose resolves the configured packs' dependency graph
     And the field at "/packs/1/packId" is "alpha"
 
   Scenario: Two packs that define one artifact but share no closure are both served, and only a closure holding both is refused
-    #704, rulings B3-1, B3-2, B3-3 and B3-5: u, v1 and v3 are org packs, none depends on another, and v1 and v3 both
+    #704, rulings B3-1, B3-2, B3-3 and B3-5: u, v1 and v3 are packs, none depends on another, and v1 and v3 both
     define directive:C1. Each closure composes, so the offering serves all three and the references of u's artifact
     answer. An activation naming v1 and v3 proposes a closure that does not compose, so the write is refused 422
     pack_sibling_conflict and nothing is stored. Once w depends on both, w's own closure is the one the offering
@@ -2490,7 +2490,7 @@ Feature: The compose resolves the configured packs' dependency graph
       """
 
   Scenario: A relationship write is judged over its own pack's closure, never an unrelated sibling's collision
-    #704, ruling B3-1: v1 and v3 are org packs that both define directive:C1 and share no closure with u, so the
+    #704, ruling B3-1: v1 and v3 are unrelated packs that both define directive:C1 and share no closure with u, so the
     relationship u writes between its own directives is registered. w depends on both, so w's own closure holds the
     collision, and the relationship w writes between its own directives is refused 422 pack_sibling_conflict (the
     contract's x-refusal operations map) naming v3 and v1. Nothing is written: the same remembered ETag is still

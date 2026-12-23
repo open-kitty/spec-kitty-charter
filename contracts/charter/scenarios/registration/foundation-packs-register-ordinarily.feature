@@ -12,7 +12,7 @@
 Feature: The foundation packs are registered, written, restored, read and removed as any pack
   An operator registers the foundation pack set into an empty service, then a pack built on it. A granular write into
   the foundation pack is done and the pack reads modified wherever packs are listed; sending its release again restores
-  it. Its own locks do not bind it, while a pack built on it still cannot override what it locks, and a lock an org pack
+  it. Its own locks do not bind it, while a pack built on it still cannot override what it locks, and a lock a pack
   declares over one of its directives does not stop a write into it. It is removed once no pack depends on it. A
   foundation pack placed as files reads unrecorded until the service first writes into it or registers its files.
 
@@ -93,12 +93,12 @@ Feature: The foundation packs are registered, written, restored, read and remove
     Then the response status is 409
     And the problem code is "governance_policy_violation"
 
-  # The downstream lock (ADR-0094, DC12, accepted by the Architect): a lock an org pack declares over an artifact of the
-  # foundation pack judges the packs built on the org pack, never the foundation pack: a pack built on the org pack
+  # The downstream lock (ADR-0094, DC12, accepted by the Architect): a lock a pack declares over an artifact of the
+  # foundation pack judges the packs built on that pack, never the foundation pack: a pack built on that pack
   # cannot override the directive, while a write into the foundation pack is done under the lock, the foundation pack
   # reads modified, and the notices name the activation whose in-force set the write changes. The locked directive is
   # one the foundation pack gains first, so that no reference refuses its removal.
-  Scenario: An org pack's lock over a foundation directive does not stop a write into the foundation pack, whose notices name the activation
+  Scenario: A dependent pack's lock over a foundation directive does not stop a write into the foundation pack, whose notices name the activation
     Given the example pack "baseline" is registered from the filesystem source
     When I POST "/packs/baseline/artifacts/directive" as JSON with the body:
       """

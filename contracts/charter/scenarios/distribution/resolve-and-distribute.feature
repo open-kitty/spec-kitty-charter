@@ -68,7 +68,7 @@ Feature: Every tier pulls a registered pack through one canonical path
       | private  | acme-private-styleguide |
 
   # Covered today, read side: built-in packs load through the same configured-pack compose as org and project
-  # packs (offering.feature ordering; composition.feature "The single built-in tree still loads"). Not covered:
+  # packs (offering.feature ordering; composition.feature "A single pack with one graph shard still loads"). Not covered:
   # registration from a pinned source and distribution, which wait on this surface.
   @promise:PR-PACK-DISTRIBUTE-002
   Scenario: Built-in resolves through the same registration and distribution path as any other pack

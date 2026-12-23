@@ -15,7 +15,7 @@ Feature: Selecting, unselecting, deactivating and re-activating one artifact of 
   unselects what only the target kept, keeps what another active artifact reaches (skippedShared), and denies the
   target alone (ADR-0013 D2-D5).
 
-  The fixture is one org pack, main, over a second, shared. In the graph: D requires t, x, t2, t3 and shared::xt;
+  The fixture is one pack, main, over a second, shared. In the graph: D requires t, x, t2, t3 and shared::xt;
   e enhances t (the enhancer of User Story 3); D2 requires t2; e2 enhances t3 (the enhancer of User Story 4);
   profile p specializes from q, q requires R and suggests S; A requires B and B requires A. main's policy locks
   directive LK, and its governing preset requires directive RQ.

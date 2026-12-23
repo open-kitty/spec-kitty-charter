@@ -11,7 +11,7 @@
 
 @contract @registration
 Feature: A registered pack is removed whole, or not at all
-  A client removes an org or project pack it registered. The pack goes whole, so a later read and a repeated removal
+  A client removes a pack it registered. The pack goes whole, so a later read and a repeated removal
   find nothing; or, while something depends on it, the removal is refused naming every dependent, and nothing changes.
   A dry run says which of the two would happen.
 
@@ -351,7 +351,7 @@ Feature: A registered pack is removed whole, or not at all
     Then the response status is 404
 
   # The location check judges the pack's location, never its level (ADR-0081 D8): a pack in a fixed location that
-  # declares pack_level built-in is refused as the org pack in one is.
+  # declares pack_level built-in is refused as any other pack in one is.
   Scenario: A pack in a fixed location is not removed, whatever level it declares
     Given the pack "fixed" with the file "pack.yaml":
       """

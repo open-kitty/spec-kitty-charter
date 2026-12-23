@@ -17,7 +17,7 @@ Feature: An overrides edge comes from an activatable artifact
   takes a template as its source, so a requires edge from it is refused relationship_endpoint_not_allowed. Each
   refusal sits beside its passing twin, which differs only in the source of the edge.
 
-  Every fixture is two org packs: a base pack holds a directive, and a second pack depends on it and holds another
+  Every fixture is two packs: a base pack holds a directive, and a second pack depends on it and holds another
   directive and the template t.md. The registrations use the archives obase (directive D) and ovr (directive E); the
   relationship writes and the reads plant pbase (directive P) and povr (directive F) below the service, with their own
   ids, so that they never conflict with the packs the background registers.

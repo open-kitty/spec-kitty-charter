@@ -1,6 +1,6 @@
 @contract @activations
 Feature: An activation write that proposes packs which do not compose is the request's fault
-  #722: two org packs that both define the directive SAME do not compose (pack_sibling_conflict). A create or replace
+  #722: two unrelated packs that both define the directive SAME do not compose (pack_sibling_conflict). A create or replace
   that changes the packs an activation builds on, to a set that does not compose, asked for what is refused: it is
   422, with the composition code and its packs, as a registration of the same packs is. A write that does not change
   the packs meets packs that stopped composing on their own: that stays 500, the packs' fault, for every code but

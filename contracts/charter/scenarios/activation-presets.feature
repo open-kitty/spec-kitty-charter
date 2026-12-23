@@ -16,7 +16,7 @@ Feature: Applying a preset to an activation
   (pack_sibling_conflict). The write requires If-Match and answers an ActivationChange with the new revision as its ETag; a
   write that changes nothing answers 200 with the same revision and stores nothing.
 
-  The fixture is one org pack, main, over a second, shared, and a third pack, other, the activation does not
+  The fixture is one pack, main, over a second, shared, and a third pack, other, the activation does not
   name. main holds directives A, B, C and M, tactic t and the mission types old-type and software-dev. Its
   presets: team (directives B and C), also held by shared with tactic u, where main's selection applies because main
   extends shared by parent_pack and names shared's copy in a preset replacement entry; force-me (directives B and M); no-kinds (directive A); mission-types

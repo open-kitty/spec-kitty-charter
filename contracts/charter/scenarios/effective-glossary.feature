@@ -180,7 +180,7 @@ Feature: The glossary contexts of an activation are read as the copies the layer
     And the problem code is "artifact_not_found"
     And the field at "/detail" is "term `lane` is not held in glossary context `spec-kitty-core`"
 
-  Scenario: Without the project pack, core's copy is in force and its term lane answers (the positive control)
+  Scenario: Without the pack proj, core's copy is in force and its term lane answers (the positive control)
     When I GET "/activations/a-2/artifacts/glossary/spec-kitty-core"
     Then the response status is 200
     And the field at "/packId" is "core"

@@ -20,9 +20,9 @@ Feature: The A0 rulings on activation writes and on the packs
   enhance one artifact compose (A14). A pack's policy locks only its own artifacts and those of the packs it builds on
   (A15), and never binds the pack itself (B8).
 
-  The fixture: the org pack main holds directives D1, LK, R and X, the tactic t and the profiles p and q (p
-  specializes from q, q requires R); main's policy locks directive:LK. The project pack proj extends main, holds
-  directive PD and locks every directive (kind_defaults). The org pack other, unrelated to both, holds directive OD.
+  The fixture: the pack main holds directives D1, LK, R and X, the tactic t and the profiles p and q (p
+  specializes from q, q requires R); main's policy locks directive:LK. The pack proj extends main, holds
+  directive PD and locks every directive (kind_defaults). The pack other, unrelated to both, holds directive OD.
 
   Background:
     Given the pack "main" with the file "pack.yaml":
@@ -341,7 +341,7 @@ Feature: The A0 rulings on activation writes and on the packs
 
   # A14: enhances is not a sibling conflict.
 
-  Scenario: A14 - two org packs that enhance one artifact compose
+  Scenario: A14 - two packs that enhance one artifact compose
     Before A14 two sibling packs that both enhance an artifact contested it, so the compose was refused
     pack_sibling_conflict. An enhances edge is additive: the closure of both is served (the overrides contest stays
     refused, composition.feature).
@@ -436,7 +436,7 @@ Feature: The A0 rulings on activation writes and on the packs
 
   # A15: a pack's policy locks only its own artifacts and those of the packs it builds on.
 
-  Scenario: A15 - a project pack's kind default locks its own and its ancestors' directives, not an unrelated pack's
+  Scenario: A15 - a dependent pack's kind default locks its own and its ancestors' directives, not an unrelated pack's
     Before A15 proj's kind_defaults locked every directive of the closure, OD of the unrelated other included. Now a
     deny entry on OD is accepted, while PD (proj's own) and D1 (main's, which proj extends) stay locked (the controls).
     When I POST "/activations" as JSON with the body:
