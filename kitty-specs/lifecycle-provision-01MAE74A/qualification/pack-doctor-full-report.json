@@ -1,31 +1,46 @@
 {
-  "tool" : {
-    "name" : "pack-doctor",
-    "version" : "0.1.0-SNAPSHOT"
-  },
-  "inputs" : {
-    "packs" : [ "/tmp/claude-0/s/866864066737/scratchpad/qual/packs/xbase:org", "/tmp/claude-0/s/866864066737/scratchpad/qual/packs/xdefs:project" ],
-    "options" : {
-      "full" : true,
-      "round_trip" : true
+    "tool": {
+        "name": "pack-doctor",
+        "version": "0.1.0-rc.9"
+    },
+    "inputs": {
+        "packs": [
+            "<work>/packs/xbase",
+            "<work>/packs/xdefs",
+            "<work>/packs/xgate"
+        ],
+        "options": {
+            "full": true,
+            "round_trip": true
+        }
+    },
+    "checks": [
+        "PACK",
+        "CLOSURE",
+        "REFERENCES",
+        "RELATIONS",
+        "ROUND_TRIP"
+    ],
+    "packs": [
+        {
+            "name": "xbase",
+            "path": "<work>/packs/xbase"
+        },
+        {
+            "name": "xdefs",
+            "path": "<work>/packs/xdefs"
+        },
+        {
+            "name": "xgate",
+            "path": "<work>/packs/xgate"
+        }
+    ],
+    "problems": [],
+    "summary": {
+        "packs": 3,
+        "violations": 0,
+        "warnings": 0,
+        "notices": 0,
+        "exit_code": 0
     }
-  },
-  "checks" : [ "PACK", "CLOSURE", "REFERENCES", "RELATIONS", "ROUND_TRIP" ],
-  "packs" : [ {
-    "name" : "xbase",
-    "level" : "org",
-    "path" : "/tmp/claude-0/s/866864066737/scratchpad/qual/packs/xbase"
-  }, {
-    "name" : "xdefs",
-    "level" : "project",
-    "path" : "/tmp/claude-0/s/866864066737/scratchpad/qual/packs/xdefs"
-  } ],
-  "problems" : [ ],
-  "summary" : {
-    "packs" : 2,
-    "violations" : 0,
-    "warnings" : 0,
-    "notices" : 0,
-    "exit_code" : 0
-  }
 }
