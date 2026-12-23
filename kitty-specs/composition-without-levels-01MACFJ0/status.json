@@ -289,7 +289,8 @@
         "Review passed (reviewer-renata, adversarial). No HIGH/MEDIUM. Verified: script --check no-op and reproduces 293/293 files from b3f3fadd6 (whitespace/import-normalised; 4 others are the hand deletions); retired Hex rules and OFF_WIRE allowance guarded only deleted constants (rule now stricter); 3 regression fixes behaviour-preserving, rules kept; :deployable 2823 tests, 170 red, all Cucumber (incl. switch-gate executionError), the 2 extras are the level-deciding whole-pack-registration scenarios for WP05; packs 7903, pack-doctor 422, activations 1207, pack-validation 503, web-transport 206 green; spotlessCheck/checkstyle green. LOWs to fold: stale level Javadoc in EdgeIndexTest:53,62, CompositionWithoutLevelsTest:47,52, PacksAvailabilityTest:485, ClosureViewPinnedVersionTest:38; WP06 must reword DIV-024 evidence and close DIV-022; contracts/src/test closure fixtures still carry pack_level_missing copy. Shared-file note: 5 WP05 feature files edited (notices member only).",
         "Reopened: acceptance verification 23 Dec found FR-018/FR-025/FR-027 failing (accept refuses on fail)",
         "FR-027 fixed: c460830b8 3c8802546 1c1c43dcc",
-        "Re-review APPROVE: core-verdicts reproduced exactly with rc9; renames assertion-neutral; lint fixtures live code. NIT: load-fixture expectations unread (pre-existing, issue to file)."
+        "Re-review APPROVE: core-verdicts reproduced exactly with rc9; renames assertion-neutral; lint fixtures live code. NIT: load-fixture expectations unread (pre-existing, issue to file).",
+        "Sent back to incorporate lanes b/c/d/g: consolidate stopped on the known CompositionWithoutLevelsTest/ClosureViewTest conflict with WP02's fix"
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
