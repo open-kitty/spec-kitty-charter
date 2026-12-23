@@ -19,6 +19,7 @@ import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.kernel.domain.Relationship;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.packs.domain.ConfiguredPack;
+import ai.speckitty.charter.packs.domain.LifecycleFacts;
 import ai.speckitty.charter.packs.domain.MutabilityPolicySource;
 import ai.speckitty.charter.packs.domain.PackArtifactRepository;
 import ai.speckitty.charter.packs.domain.PackCompositionFacts;
@@ -1068,7 +1069,8 @@ class OfferingReadServiceTest {
                     delegations.getOrDefault(pack.value(), List.of()),
                     FacetsDocument.EMPTY,
                     Map.of(),
-                    Map.of());
+                    Map.of(),
+                    LifecycleFacts.NONE);
         }
     }
 }

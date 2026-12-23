@@ -1,6 +1,7 @@
 package ai.speckitty.charter.packs.fixtures;
 
 import ai.speckitty.charter.kernel.domain.Relationship;
+import ai.speckitty.charter.packs.domain.LifecycleFacts;
 import ai.speckitty.charter.packs.domain.MutabilityPolicySource;
 import ai.speckitty.charter.packs.domain.PackCompositionFacts;
 import ai.speckitty.charter.packs.domain.Preset;
@@ -42,7 +43,8 @@ public final class CompositionFacts {
                 List.of(),
                 FacetsDocument.EMPTY,
                 Map.of(),
-                Map.of());
+                Map.of(),
+                LifecycleFacts.NONE);
     }
 
     /**
@@ -76,7 +78,8 @@ public final class CompositionFacts {
                 List.of(),
                 FacetsDocument.EMPTY,
                 Map.of(),
-                Map.of());
+                Map.of(),
+                LifecycleFacts.NONE);
     }
 
     /**
@@ -112,7 +115,8 @@ public final class CompositionFacts {
                 List.of(),
                 FacetsDocument.EMPTY,
                 Map.of(),
-                Map.of());
+                Map.of(),
+                LifecycleFacts.NONE);
     }
 
     /**
@@ -150,7 +154,8 @@ public final class CompositionFacts {
                 List.of(),
                 FacetsDocument.EMPTY,
                 Map.of(),
-                Map.of());
+                Map.of(),
+                LifecycleFacts.NONE);
     }
 
     /**
@@ -190,6 +195,7 @@ public final class CompositionFacts {
                 List.of(),
                 FacetsDocument.EMPTY,
                 Map.of(),
-                Map.of());
+                Map.of(),
+                LifecycleFacts.NONE);
     }
 }

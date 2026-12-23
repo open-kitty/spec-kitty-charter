@@ -756,7 +756,8 @@ class PackCompositionResolverTest {
                 delegations,
                 FacetsDocument.EMPTY,
                 Map.of(),
-                Map.of());
+                Map.of(),
+                LifecycleFacts.NONE);
     }
 
     private static SubstepDelegationRule.QualifiedCandidate delegating(String reference) {

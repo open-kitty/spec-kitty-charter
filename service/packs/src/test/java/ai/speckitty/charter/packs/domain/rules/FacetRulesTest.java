@@ -13,6 +13,7 @@ import ai.speckitty.charter.kernel.domain.guidance.ApplicabilityCondition;
 import ai.speckitty.charter.kernel.domain.guidance.FacetReference;
 import ai.speckitty.charter.packs.domain.ClosureFault;
 import ai.speckitty.charter.packs.domain.ConfiguredPack;
+import ai.speckitty.charter.packs.domain.LifecycleFacts;
 import ai.speckitty.charter.packs.domain.MutabilityPolicySource;
 import ai.speckitty.charter.packs.domain.PackCompositionFacts;
 import ai.speckitty.charter.packs.domain.PackCompositionResolver.PackUnderResolution;
@@ -309,7 +310,8 @@ class FacetRulesTest {
                 List.of(),
                 facets,
                 conditions,
-                Map.of());
+                Map.of(),
+                LifecycleFacts.NONE);
     }
 
     private static FacetsDocument declares(String facet, String... values) {

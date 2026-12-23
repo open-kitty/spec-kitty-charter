@@ -13,6 +13,7 @@ import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.kernel.domain.Relationship;
 import ai.speckitty.charter.packs.domain.ClosureFault;
 import ai.speckitty.charter.packs.domain.ConfiguredPack;
+import ai.speckitty.charter.packs.domain.LifecycleFacts;
 import ai.speckitty.charter.packs.domain.MutabilityPolicySource;
 import ai.speckitty.charter.packs.domain.PackCompositionFacts;
 import ai.speckitty.charter.packs.domain.PackCompositionResolver.PackUnderResolution;
@@ -74,7 +75,8 @@ class RelationsPhaseTest {
                         List.of(),
                         FacetsDocument.EMPTY,
                         Map.of(),
-                        Map.of()));
+                        Map.of(),
+                        LifecycleFacts.NONE));
     }
 
     private PackCompositionFacts factsOf(PackUnderResolution pack) {
