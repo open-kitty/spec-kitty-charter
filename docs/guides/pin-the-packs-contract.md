@@ -2,7 +2,7 @@
 title: Pin the packs contract
 description: Fetch a packs contract release, check the archive and every file against their SHA-256, record the pin, and run the classifier conformance cases against your own reader.
 doc_status: draft
-updated: 2026-12-21T00:00:00Z
+updated: 2026-12-23T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -34,9 +34,10 @@ It is versioned on its own changes, apart from the charter's OpenAPI contract. I
 each break is listed under `### Breaking`.
 
 **Only release candidates are tagged so far** (operator ruling R1): `contract-packs-v0.1.0-rc.1`,
-`contract-packs-v0.1.0-rc.2`, `contract-packs-v0.1.0-rc.3` and `contract-packs-v0.1.0-rc.4`, published as GitHub
-pre-releases. Pin the newest candidate, or a commit of `main` as below for a change not yet released, and switch to the
-final release once there is one. The commands are the same; only the source differs.
+`contract-packs-v0.1.0-rc.2`, `contract-packs-v0.1.0-rc.3`, `contract-packs-v0.1.0-rc.4` and
+`contract-packs-v0.1.0-rc.5`, published as GitHub pre-releases. Pin the newest candidate, or a commit of `main` as below
+for a change not yet released, and switch to the final release once there is one. The commands are the same; only the
+source differs.
 
 ## Before you start
 
