@@ -9,11 +9,188 @@ here too.
 A contract change does not edit this file: it adds a fragment under `changes/`, which the release
 pull request assembles into the top version section (`changes/README.md`, ADR-0047).
 
-## 0.2.0-SNAPSHOT
+## 0.2.0-rc.9
 
-The work toward the next candidate (`0.2.0-rc.9`) or the final `0.2.0`, after the release candidate
-`0.2.0-rc.8`. What changes is recorded in the fragments under `changes/`, assembled here at
-release; the `### Breaking` of each candidate lists what it breaks against the one before.
+What changes for a consumer of the charter contract:
+
+- **Packs compose by dependency, not by level** (ADR-0095). The holder of an id that builds on every other holder
+  wins. A pack that replaces or redefines an artifact of a pack it builds on names it in a replacement entry, and
+  holders none of which builds on all the others are refused `pack_sibling_conflict` unless a settlement passes the
+  contest. A settlement displaces only an `open` copy, and the required floor is the union of the closure's must-have
+  items, so a dependent's preset can no longer drop an upstream item.
+- **The pack level is gone from the reads.** `PackLevel` is removed, and so is `level` from every other read that
+  carried it (the effective reads, `VocabularyTerm`, `ModelRecommendationCatalog` and `PackDoctorReport` among them);
+  `OfferingPack.level` is the pack's optional `pack_level` label, which decides nothing. The level codes
+  `pack_level_violation`, `pack_level_mismatch` and `pack_level_missing` are gone, and so is the prompt-slot warning
+  `prompt_slot_not_empty`. Packs no dependency relates are ordered by id or URN.
+- **A stored pack whose `pack.yaml` predates `schema_version` `"2.0"` is unreadable** (`500 pack_unreadable`, naming
+  the remedy). A registration lists such packs in the new notice `packsAwaitingUpgrade` and treats them as absent, so
+  packs are registered again dependencies first. The packs of Open Packs `v0.3.0` are `1.0`.
+- **Fingerprints change once.** The closure digest is `charter-closure/v2`, so every `governanceFingerprint` changes,
+  and the configured packs are listed by configured id alone, so the configured-packs fingerprint and its entity
+  tags change.
+- **A re-send of an unchanged pack whose version history cannot be read ends `refused`** (`500 pack_unreadable`),
+  where `0.2.0-rc.8` answered `unchanged`.
+- **The mission-type reads serve the resolved definition** (ADR-0089 decision 11). `getPackMissionType` and
+  `getEffectiveMissionType` answer the type's work-package lifecycle, resolved, its transitions each with every guard
+  entry that applies, and the required `MissionType.guards`, the definition of every guard the answer names; each
+  step answers its effective `transitions`, and its `workPackageMoves` and `completesWhen`, on the step reads too. A
+  reference that no longer resolves answers `500 pack_unreadable`, never a partial definition. Charter evaluates no
+  guard and executes nothing.
+- **The effective mission reads answer their own `ETag`** (#821): `getEffectiveMissionType`, `getEffectiveMissionStep`
+  and `getEffectiveMissionSkeleton` honour `If-None-Match` with a 304, as the other effective reads do. The
+  pack-scoped mission reads take no `If-None-Match`: they answer `200` with the current body, where a matching tag
+  answered `304`.
+
+To move from `0.2.0-rc.8`: regenerate your client from this contract, or take the one published with it, because a
+client generated from `0.2.0-rc.8` refuses an answer without the `level` it required, fails to read a `MissionType` that
+carries the new required `guards`, and does not read `packsAwaitingUpgrade`; pair it with a service of `0.1.0-rc.9` or
+later. Order or group packs by dependency, not by level, and register every stored pack's `schema_version` `"2.0"`
+release (packs contract `0.1.0-rc.5`). pack-doctor's `--pack` and `remediate` no longer take a `:<level>`. Cache the
+effective mission reads by their `ETag`, and expect no `304` from the pack-scoped mission reads.
+
+The ninth release candidate, cut together with the packs contract release candidate `0.1.0-rc.5` and the service
+release candidate `0.1.0-rc.9`, which bundles both. It collects the 6 changes made since `0.2.0-rc.8`. The
+`### Breaking` below lists what breaks a consumer of `0.2.0-rc.8`. A client generated from `0.2.0-rc.9` needs a
+service of `0.1.0-rc.9` or later. Like `0.2.0-rc.8`, its release publishes the Java client
+`charter-client-0.2.0-rc.9.jar` with its sources and the Python client
+`openkitty_charter_client-0.2.0rc9-py3-none-any.whl`, each with a `.sha256`.
+
+### Breaking
+
+- The mission-type reads carry the definition a governed executor interprets (ADR-0089 decision 11).
+  `getPackMissionType` and `getEffectiveMissionType` answer `MissionType.workPackageLifecycle` when the type references
+  a work-package lifecycle: the lifecycle, resolved in the pack that holds it, with its states (each with its optional
+  `outcome`, ADR-0089 decision 12) and its transitions expanded to one per source state, each with every guard entry
+  that applies to it. They answer `MissionType.guards`, which is required: the definition of every guard the answer
+  names, `[]` when it names none. Each item of `steps` answers its effective `transitions` (the authored ones, or the
+  one implicit transition to the next step or `end`; absent on an on-demand step), and its `workPackageMoves` and
+  `completesWhen` when it states them. `getPackMissionStep` and `getEffectiveMissionStep` answer the same three step
+  members. New schemas: `MissionWorkPackageLifecycle`, `MissionLifecycleState`, `MissionLifecycleTransition`,
+  `MissionGuardEntry`, `MissionGuardSource`, `MissionGuard`, `MissionGuardLimits`, `MissionStepTransition`,
+  `MissionWorkPackageMove` and
+  `MissionCompletesWhen`. Charter evaluates no guard and executes nothing: the reads supply the definition.
+- A guard entry names its `source`: the lifecycle's own transition guard (`lifecycle`), the mission type's
+  `add_guards` or a step transition's guard (`mission_type`), or, on `getEffectiveMissionType` only, the
+  `add_lifecycle_guards` of a step enhancement in force (`step_enhancement`). Every entry of a transition applies, and
+  any failing blocking entry blocks it; their order carries no meaning.
+- A reference to another pack resolves through the referring pack's `depends_on` closure: under an activation among the
+  packs of its composed closure, on a pack-scoped read among the registered packs. The mission-type, step and skeleton
+  reads answer a 500 `pack_unreadable`, and serve no partial definition, when a reference no longer resolves, when an
+  added guard addresses no edge of the lifecycle, or when a step enhancement in force adds lifecycle guards to a type
+  that names no lifecycle. Under a layer merge, an enhancement written for one version of a type meets the winning
+  version, so the read refuses while the winner's lifecycle lacks the edge. Entries are listed lifecycle first, then
+  the mission type's, then each enhancement's in the order of the prompt's fragments: a stable order, which carries no
+  meaning.
+- A guard's `config` and `configSchema` are compact JSON text, keys in authored order, as a styleguide's
+  structural-lint config is: a closed response object admits no open object.
+- `getEffectiveMissionType`, `getEffectiveMissionStep` and `getEffectiveMissionSkeleton` answer an `ETag` and honour
+  `If-None-Match` with a 304 (#821), as the other effective reads do: the tag changes with the activation's revision
+  and with any file of a pack of the activation's closure. Every refusal comes before the tag is compared.
+- Packs already registered with lifecycle or guard files: nothing an earlier release accepted is refused now, and no
+  re-registration is needed. Those files are now served, but only inside the definition of a mission type that
+  references the lifecycle (`work_package_lifecycle`): there is still no kind read of a lifecycle or a guard, so
+  `/packs/{packId}/artifacts/lifecycle/{id}` and the guard reads keep their 404 and 422, and a lifecycle that no
+  mission type references is served nowhere. One rule is relaxed: a lifecycle's guard written with another pack's name,
+  which earlier releases refused at registration, now loads and is judged against the pack's `depends_on` closure when
+  the packs compose.
+- Consumers: regenerate your client. The closed `MissionType` schema gains the required `guards`, so a client
+  generated from the previous contract fails to read it. Serving the lifecycle content also needs packs whose
+  descriptors state `schema_version` "2.0" (Keystone S2; the Open Packs release that adopts it), so a consumer adopts
+  both the new client and those packs.
+
+- Packs compose by dependency, not by level (ADR-0095). The holder that builds on every other holder of an id wins;
+  holders none of which builds on all the others are refused `pack_sibling_conflict` unless a pack that builds on all
+  of them settles the contest, and a redefinition of an id held by a pack it builds on needs an explicit replacement
+  entry. A closure in which a pack replaced another's artifact without depending on it, or redefined an id without an
+  entry, is now refused, and a dependency cycle is reported before any contest. Unordered settlers that agree on the
+  member pass. `pack_level_violation` is no longer raised and is gone from `CharterRefusalCode`.
+- A settlement may displace only an `open` copy (DC-5). A contest whose displaced copy is `extendable` or `locked` along
+  the closure is refused `override_not_permitted` even when a counting settlement names the winner, and the refusal
+  says that no settlement can displace that copy. A copy with no policy entry is `open`, but the foundation pack's
+  `policy.yaml` declares `extendable` kind defaults, and a pack's policy reaches only the copies it and the packs it
+  builds on hold (C22). So a contest over such a copy, held by the foundation pack or a pack it builds on, of a kind
+  those defaults cover, which a settlement passed before, is now refused unless the copy is marked `open`. To pass,
+  keep only one holder of the id in the activation's closure, or have the author of the displaced copy's pack mark it
+  `open` in its `policy.yaml`.
+- The required floor is the union of the must-have items of every governing preset copy in the closure (DC-2), not the
+  items of the copy in force. A dependent's copy of a preset can add must-have items but can no longer drop one an
+  upstream copy requires: the upstream items stay required, and a deactivation of one is refused
+  `artifact_required` (409), naming that copy's pack. Nothing new is stored and `ActivationConfig` does not change.
+  To stop requiring an upstream item, change the upstream pack's preset, or leave the pack that holds it out of the
+  closure. The registration notices `floorAdded` and `floorRemoved` follow the same rule: they are now differences of
+  the closure's union floor before and after the write, so an item another copy in the closure still requires is
+  neither added nor removed, where they were differences of the floor of the copies in force.
+- The pack level is retired from the reads. The `PackLevel` schema is removed, and so is the `level` member of
+  `LayerOverrideSide`, `PackDoctorReport`'s packs, `ModelRecommendationCatalog`, `VocabularyTerm`,
+  `ConsultedAgentProfile`, `EffectivePromptFragment` and every effective artifact read (`EffectiveArtifact`,
+  `EffectiveArtifactRead`, `EffectiveAssetRead`, `EffectiveSkillRead`, `EffectiveRoutingCatalogRead`,
+  `EffectiveGlossaryContextRead`, `EffectiveGlossaryTermRead`, `EffectiveAgentProfileRead`, `EffectiveContextArtifact`,
+  `EffectiveGovernanceEntry`). A version is identified by its `packId`, which leads to the pack. `OfferingPack.level`
+  is no longer required and is no longer an enum: it is the pack's own `pack_level` label as its `pack.yaml` writes
+  it, an optional display string that decides nothing, absent when the pack declares none. Like `pack_level`, it is
+  one line and not blank. A replaced version
+  (`LayerOverrideSide`) names its pack only.
+- Orders follow dependencies, not levels. Environment marks (`replacedBy`, `replacementUndetermined`) and
+  `conditionallyOverriddenBy` name overriders in dependency order, then by URN (DC-14): an overrider of a pack built
+  on comes first, and the overriders of unrelated packs follow the URN. `satisfiedBy`, `overriddenBy`, the overriders
+  of an override not applied and the effective graph's `layerOverrides` are listings, ordered by URN or by the replaced
+  pack's id. The fragments of a prompt slot follow the enhancing pack's closure order, then the enhancement id
+  (ADR-0066 decision 5 as DC-11 amends it). The offering and the activation's pack list order packs no dependency
+  relates by pack id.
+- Consumers: regenerate your client. `PackLevel` is gone; read a pack by `packId`, and treat `OfferingPack.level` as an
+  optional display label with no meaning. A client that ordered or grouped by level orders by dependency instead.
+  Three examples are renamed: `Offering.three-levels` is `Offering.three-packs`, `EffectiveStepPrompt.three-levels`
+  is `EffectiveStepPrompt.closure-order`, and `AssetList.built-in` is `AssetList.baseline`, after Charter's example
+  pack, now named `baseline`.
+- The last level codes are gone: `pack_level_mismatch` from `CharterRefusalCode` and `pack_level_missing` from
+  `DiagnosticCode`. A `pack_level` is a label, so it can be neither missing nor mismatched.
+- The prompt-slot warning is retired. Every readable pack descriptor is `schema_version` `"2.0"`, so a step prompt's
+  slot that holds text is always refused at load (`prompt_slot_not_empty`, a violation of `422 validation_failed` at
+  registration). `prompt_slot_not_empty` is gone from `DiagnosticCode`, and `EffectiveStepPrompt` has no
+  `diagnostics` member; the `EffectiveStepPrompt.legacy-slot` example is removed.
+- The closure digest is `charter-closure/v2`: the configured id of each pack of the activation's closure and those
+  packs' files, with no level. Every `governanceFingerprint` derived from it changes once (DC-25).
+- A closure that holds a stored pack whose `pack.yaml` predates `schema_version` `"2.0"` (it declares none, or a
+  version string below `"2.0"`) answers `pack_unreadable` (`500` on a read), its violation at `/schema_version`, its
+  detail naming the remedy: register the pack's 2.0
+  release at a newer `pack_version`, or remove the pack; for a pack in a read-only location, re-provision the
+  location. A registration goes over such a pack by its raw `pack_id`, `name` and `pack_version` (DC-24). When the
+  stored `pack.yaml` declares no `pack_id` that is a ULID, or no `pack_version` that is a PEP 440 version, the replace
+  is refused `409 registration_conflict`, naming the remedy: remove the pack, then register it.
+  A later `schema_version` is unreadable like any schema fault, and an unquoted `schema_version: 2.0`, a YAML number,
+  answers `pack_unreadable` with the remedy to quote it.
+- pack-doctor's `--pack <dir>[:<level>][=<id>]` is `--pack <dir>[=<id>]`, and `remediate <dir>[:<level>][=<id>]` is
+  `remediate <dir>[=<id>]`: no pack takes a level. A colon is part of the path, so `--pack a:org` names the directory
+  `a:org`.
+
+### Fixed
+
+- The pack-scoped mission reads (`getPackMissionType`, `getPackMissionStep`, `getPackMissionSkeleton`) take no
+  `If-None-Match`, as their contract has said since #487. Before, a matching `If-None-Match` answered `304`: their
+  `ETag` is the pack revision, which does not cover what their body now resolves from the packs a pack depends on. They
+  answer `200` with the current body whatever `If-None-Match` says.
+
+### Added
+
+- `PackRegistrationNotices.packsAwaitingUpgrade`: every stored pack, other than the written one, whose `pack.yaml`
+  predates descriptor `schema_version` `"2.0"` (it declares none, or a version string below `"2.0"`). The write's
+  impact on such a pack's closures cannot be judged, so it is treated as absent: only what that absence causes for a
+  pack that builds on it is excused (the dependency on it, and the overrides entries and references naming it), and
+  every other fault refuses the write as usual, a pack's naming a pre-2.0 pack it does not build on included.
+  Packs are registered again dependencies first without a deadlock (ADR-0095). Example:
+  `PackRegistrationStatus.awaiting-upgrade`.
+
+### Changed
+
+- A whole-pack registration whose content equals the stored pack's now ends `refused`, with the problem
+  `500 pack_unreadable`, when the pack's version history cannot be read, a dry run included. In `0.2.0-rc.8` (service
+  `0.1.0-rc.8`) it ended as an `unchanged` success whose status read then answered `500 pack_unreadable`. Matching
+  content does not establish that the pack is registered when its history cannot be read (ADR-0093, amendment of
+  2026-12-22). Nothing is written, and the history is not read as absent. No shapes change.
+
+- The configured packs are listed by configured id alone, whatever their `pack_level` label; the configured-packs
+  fingerprint and every entity tag derived from it change once in value.
 
 ## 0.2.0-rc.8
 
