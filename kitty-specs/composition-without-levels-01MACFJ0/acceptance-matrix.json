@@ -127,12 +127,14 @@
     {
       "criterion_id": "FR-013",
       "description": "Verify FR-013 is satisfied",
-      "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "proof_type": "inspection",
+      "evidence": "spec.md FR-013 row: Withdrawn",
+      "pass_fail": "deferred",
+      "verified_by": "claude::reviewer-renata",
+      "verified_at": "2026-12-23T02:25:05.242412+00:00",
+      "notes": "TODO: replace with a real acceptance criterion",
+      "deferral_reason": "Withdrawn 2026-12-21: nothing about applied presets is stored",
+      "deferral_follow_up": "DC-2"
     },
     {
       "criterion_id": "FR-014",
