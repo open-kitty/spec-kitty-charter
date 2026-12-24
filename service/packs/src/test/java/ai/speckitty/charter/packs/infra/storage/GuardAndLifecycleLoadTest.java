@@ -300,24 +300,18 @@ class GuardAndLifecycleLoadTest {
     }
 
     @Test
-    @DisplayName("a cross-pack implemented_by is refused until the pack dependency closure can resolve it")
-    void aCrossPackImplementationIsRefused() throws IOException {
+    @DisplayName(
+            "a guard implemented_by an asset of another pack loads: the composition judges it (ADR-0054 decision 11)")
+    void aCrossPackImplementationIsLeftToTheComposition() throws IOException {
         Path pack = pack();
         edit(pack, ASSET_GUARD, text -> text.replace("asset:carrier-lint", "qa::asset:qa-traceability-lint"));
+        edit(pack, LIFECYCLE, text -> text.replace("    asset: asset:carrier-lint", "    asset: qa::asset:notify"));
 
         Pack loaded = load(pack);
 
-        assertThat(ids(loaded, ArtifactKind.GUARD)).containsExactly("subtasks-ready");
-        assertThat(ids(loaded, ArtifactKind.LIFECYCLE)).isEmpty();
-        assertThat(loaded.violations())
-                .containsExactly(
-                        PackElementViolation.wholeFile(
-                                ASSET_GUARD,
-                                PackCodes.ARTIFACT_SCHEMA_ERROR,
-                                "guard 'traceability-ready' is implemented_by qa::asset:qa-traceability-lint, a"
-                                        + " pack-qualified reference; it is refused until the pack dependency closure"
-                                        + " resolves it"),
-                        lifecycleLoses("traceability-ready"));
+        assertThat(loaded.violations()).isEmpty();
+        assertThat(ids(loaded, ArtifactKind.GUARD)).containsExactly("subtasks-ready", "traceability-ready");
+        assertThat(ids(loaded, ArtifactKind.LIFECYCLE)).containsExactly("work-package");
     }
 
     @Test

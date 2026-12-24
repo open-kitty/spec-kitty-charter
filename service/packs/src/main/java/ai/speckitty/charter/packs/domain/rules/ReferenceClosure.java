@@ -48,8 +48,9 @@ import java.util.stream.Collectors;
  *       guard entries name guards of the pack that close, each {@code config} fitting its guard's {@code
  *       config_schema}. A reference to another pack's lifecycle or guard is judged at composition, through the
  *       referring pack's {@code depends_on} closure (ADR-0089 decision 10), not here.
- *   <li>A guard's {@code implemented_by} asset of another pack ({@code <pack>::asset:<id>}) is refused: the asset is
- *       pinned by the guard's pack (ADR-0054 decision 11). A lifecycle's guard entry of another pack
+ *   <li>A guard's {@code implemented_by} asset of another pack ({@code <pack>::asset:<id>}), like a lifecycle
+ *       {@code run} of one, is judged at composition, through the writer's pack's {@code depends_on} closure: the
+ *       asset is pinned by that pack (ADR-0054 decision 11). A lifecycle's guard entry of another pack
  *       ({@code <pack>::guard:<id>}) is judged at composition, through the lifecycle's own pack's {@code depends_on}
  *       closure (ADR-0089 decision 10).
  * </ul>
@@ -58,9 +59,6 @@ import java.util.stream.Collectors;
  * close is named by no lifecycle, and a lifecycle that does not close is named by no mission type. Among candidates of one id, the first one that closes is the one named.
  */
 public final class ReferenceClosure {
-
-    private static final String CROSS_PACK =
-            ", a pack-qualified reference; it is refused until the pack dependency closure resolves it";
 
     private final Set<String> payloads;
     private final Set<String> namableTemplates;
@@ -253,7 +251,8 @@ public final class ReferenceClosure {
         }
         String implemented = named + " is implemented_by " + asset.spelling();
         if (asset.pack().isPresent()) {
-            return Optional.of(implemented + CROSS_PACK);
+            return Optional
+                    .empty(); // judged at composition, through the guard's pack's depends_on (ADR-0054 decision 11)
         }
         Asset held = assets.get(asset.assetId());
         if (held == null) {

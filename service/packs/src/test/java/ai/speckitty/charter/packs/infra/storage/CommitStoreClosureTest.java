@@ -186,6 +186,27 @@ class CommitStoreClosureTest {
     }
 
     @Test
+    @DisplayName("a delete of the asset a lifecycle's run names is refused, and nothing is removed (ADR-0096 d2)")
+    void aDeleteOfAnAssetARunNamesIsRefused() throws IOException {
+        PackFixtures.copyOf(PACK, host);
+        Path guard = host.resolve(PACK).resolve("guards/traceability-ready.guard.yaml");
+        Files.writeString(guard, Files.readString(guard).replace("asset:carrier-lint", "builtin:implementation-ready"));
+        Map<String, String> before = tree();
+        CommitStorePackWriteStore store = store();
+
+        assertThatThrownBy(() -> store.remove(
+                        PACK_ID,
+                        PackRemovalStore.Removal.ofArtifacts(
+                                List.of(new Urn(NodeKind.ASSET, "carrier-lint")), List.of(), List.of(), List.of())))
+                .isInstanceOfSatisfying(
+                        CharterRefusal.class,
+                        refusal -> assertThat(refusal.code()).isEqualTo(RefusalCode.REGISTRATION_CONFLICT))
+                .hasMessage("lifecycle 'work-package' transition for_review -> done runs asset:carrier-lint, which"
+                        + " the pack does not hold");
+        assertThat(tree()).as("a refused delete removes no file").isEqualTo(before);
+    }
+
+    @Test
     @DisplayName("a delete of an asset no guard names is not refused by the closure")
     void aDeleteOfAnAssetNoGuardNamesPasses() throws IOException {
         PackFixtures.copyOf(PACK, host);

@@ -29,6 +29,8 @@ import java.util.Set;
  * @param schemas the port that checks a guard entry's {@code config} against its guard's {@code config_schema}
  * @param heldGuards the ids of every guard the pack holds, those that do not close included, so a reference to one that
  *     does not close is worded as the per-pack closure words it
+ * @param assets the assets the pack holds, and the references to another pack's asset that its lifecycles' {@code run}
+ *     actions and its guards' {@code implemented_by} write (ADR-0054 decision 11, ADR-0096 decision 2)
  */
 public record LifecycleFacts(
         Map<String, LifecycleView> lifecycles,
@@ -37,7 +39,8 @@ public record LifecycleFacts(
         List<OwnedEntries> lifecycleGuards,
         Map<String, EnhancementFacts> enhancements,
         ConfigSchemas schemas,
-        Set<String> heldGuards) {
+        Set<String> heldGuards,
+        AssetFacts assets) {
 
     /** A pack that holds and writes nothing of the kind. */
     public static final LifecycleFacts NONE =
@@ -53,15 +56,39 @@ public record LifecycleFacts(
      * @param enhancements the enhancements' added lifecycle guards
      * @param schemas the config-schema port
      * @param heldGuards the held guards' ids
+     * @param assets the assets held and the cross-pack asset references
      */
     public LifecycleFacts {
         heldGuards = Set.copyOf(heldGuards);
+        Objects.requireNonNull(assets, "assets");
         lifecycles = Collections.unmodifiableMap(new LinkedHashMap<>(lifecycles));
         guards = Collections.unmodifiableMap(new LinkedHashMap<>(guards));
         types = List.copyOf(types);
         lifecycleGuards = List.copyOf(lifecycleGuards);
         enhancements = Collections.unmodifiableMap(new LinkedHashMap<>(enhancements));
         Objects.requireNonNull(schemas, "schemas");
+    }
+
+    /**
+     * Facts with no asset held and no cross-pack asset reference.
+     *
+     * @param lifecycles the lifecycles
+     * @param guards the guards
+     * @param types the mission types
+     * @param lifecycleGuards the lifecycles' guard entries
+     * @param enhancements the enhancements' added lifecycle guards
+     * @param schemas the config-schema port
+     * @param heldGuards the held guards' ids
+     */
+    public LifecycleFacts(
+            Map<String, LifecycleView> lifecycles,
+            Map<String, Optional<ConfigValue>> guards,
+            List<TypeFacts> types,
+            List<OwnedEntries> lifecycleGuards,
+            Map<String, EnhancementFacts> enhancements,
+            ConfigSchemas schemas,
+            Set<String> heldGuards) {
+        this(lifecycles, guards, types, lifecycleGuards, enhancements, schemas, heldGuards, AssetFacts.NONE);
     }
 
     /**
@@ -103,7 +130,8 @@ public record LifecycleFacts(
                         lifecycleGuards,
                         enhancements,
                         schemas,
-                        heldGuards);
+                        heldGuards,
+                        assets);
             case LIFECYCLE -> {
                 Map<String, LifecycleView> kept = new LinkedHashMap<>(lifecycles);
                 kept.remove(id);
@@ -116,13 +144,34 @@ public record LifecycleFacts(
                                 .toList(),
                         enhancements,
                         schemas,
-                        heldGuards);
+                        heldGuards,
+                        assets.withoutUsesOf("lifecycles/" + id + ".lifecycle.yaml"));
             }
             case STEP_ENHANCEMENT -> {
                 Map<String, EnhancementFacts> kept = new LinkedHashMap<>(enhancements);
                 kept.remove(id);
-                yield new LifecycleFacts(lifecycles, guards, types, lifecycleGuards, kept, schemas, heldGuards);
+                yield new LifecycleFacts(lifecycles, guards, types, lifecycleGuards, kept, schemas, heldGuards, assets);
             }
+            case GUARD ->
+                new LifecycleFacts(
+                        lifecycles,
+                        guards,
+                        types,
+                        lifecycleGuards,
+                        enhancements,
+                        schemas,
+                        heldGuards,
+                        assets.withoutUsesOf("guards/" + id + ".guard.yaml"));
+            case ASSET ->
+                new LifecycleFacts(
+                        lifecycles,
+                        guards,
+                        types,
+                        lifecycleGuards,
+                        enhancements,
+                        schemas,
+                        heldGuards,
+                        assets.withoutAsset(id));
             default -> this;
         };
     }
@@ -167,7 +216,15 @@ public record LifecycleFacts(
         Map<String, EnhancementFacts> keptEnhancements = new LinkedHashMap<>();
         enhancements.forEach((id, own) ->
                 keptEnhancements.put(id, new EnhancementFacts(own.file(), addedGuards(own.added(), packNames))));
-        return new LifecycleFacts(lifecycles, guards, keptTypes, keptEntries, keptEnhancements, schemas, heldGuards);
+        return new LifecycleFacts(
+                lifecycles,
+                guards,
+                keptTypes,
+                keptEntries,
+                keptEnhancements,
+                schemas,
+                heldGuards,
+                assets.withoutUsesInto(packNames));
     }
 
     private static List<StepGuard> stepGuards(List<StepGuard> entries, Set<String> packNames) {
@@ -251,6 +308,103 @@ public record LifecycleFacts(
         public EnhancementFacts {
             Objects.requireNonNull(file, "file");
             added = List.copyOf(added);
+        }
+    }
+
+    /**
+     * One reference to another pack's asset, as the composition judges it: {@code <pack>::asset:<id>}.
+     *
+     * @param where what writes it, worded: the lifecycle transition that runs it, or the guard it implements
+     * @param spelling the reference as written
+     * @param assetId the asset's id
+     */
+    public record AssetUse(String where, String spelling, String assetId) {
+        /**
+         * Checks the fields.
+         *
+         * @param where the writer, worded
+         * @param spelling the spelling
+         * @param assetId the asset id
+         */
+        public AssetUse {
+            Objects.requireNonNull(where, "where");
+            Objects.requireNonNull(spelling, "spelling");
+            Objects.requireNonNull(assetId, "assetId");
+        }
+    }
+
+    /**
+     * The cross-pack asset references one file writes.
+     *
+     * @param file the writing file, pack-relative
+     * @param uses the references, in authored order
+     */
+    public record OwnedAssetUses(String file, List<AssetUse> uses) {
+        /**
+         * Checks the fields and copies the list.
+         *
+         * @param file the file
+         * @param uses the references
+         */
+        public OwnedAssetUses {
+            Objects.requireNonNull(file, "file");
+            uses = List.copyOf(uses);
+        }
+    }
+
+    /**
+     * The assets a pack holds, for another pack's reference to resolve against, and the references to another pack's
+     * asset its own files write (ADR-0054 decision 11).
+     *
+     * @param held the ids of every asset the pack holds
+     * @param executable the ids of the held assets that declare an {@code executable} block
+     * @param uses the cross-pack references, per writing file
+     */
+    public record AssetFacts(Set<String> held, Set<String> executable, List<OwnedAssetUses> uses) {
+
+        /** A pack that holds no asset and references none of another pack. */
+        public static final AssetFacts NONE = new AssetFacts(Set.of(), Set.of(), List.of());
+
+        /**
+         * Checks the fields and copies the collections.
+         *
+         * @param held the held assets
+         * @param executable the executable assets
+         * @param uses the cross-pack references
+         */
+        public AssetFacts {
+            held = Set.copyOf(held);
+            executable = Set.copyOf(executable);
+            uses = List.copyOf(uses);
+        }
+
+        AssetFacts withoutUsesOf(String file) {
+            return new AssetFacts(
+                    held,
+                    executable,
+                    uses.stream().filter(owned -> !owned.file().equals(file)).toList());
+        }
+
+        AssetFacts withoutAsset(String id) {
+            Set<String> keptHeld = new java.util.LinkedHashSet<>(held);
+            keptHeld.remove(id);
+            Set<String> keptExecutable = new java.util.LinkedHashSet<>(executable);
+            keptExecutable.remove(id);
+            return new AssetFacts(keptHeld, keptExecutable, uses);
+        }
+
+        AssetFacts withoutUsesInto(Set<String> packNames) {
+            return new AssetFacts(
+                    held,
+                    executable,
+                    uses.stream()
+                            .map(owned -> new OwnedAssetUses(
+                                    owned.file(),
+                                    owned.uses().stream()
+                                            .filter(use -> !into(packNames, use.spelling()))
+                                            .toList()))
+                            .filter(owned -> !owned.uses().isEmpty())
+                            .toList());
         }
     }
 }

@@ -166,11 +166,12 @@ class ClosureSymmetryTest {
     static Stream<Row> rows() {
         return Stream.of(
                 // row01 to row11 and row18: the reference closure; row12 to row17: the Executable and Lifecycle
-                // invariants
+                // invariants. row04 (a guard implemented_by another pack's asset) is retired: the per-pack closure no
+                // longer refuses it, the composition judges it through depends_on (ADR-0054 decision 11), as
+                // LifecycleComposeTest pins.
                 row01(),
                 row02(),
                 row03(),
-                row04(),
                 row05(),
                 row06(),
                 row08(),
@@ -231,23 +232,6 @@ class ClosureSymmetryTest {
                         Expected.exactly(LIFECYCLE, LIFECYCLE_LOSES_GUARD)),
                 new Commit(pack -> implementedBy(guard(pack), "asset:logo")),
                 "guard 'traceability-ready' is implemented_by asset:logo, which declares no executable block");
-    }
-
-    /** The row: a guard implemented_by another pack's asset. */
-    private static Row row04() {
-        return new Row(
-                "a guard implemented_by another pack's asset",
-                edit(GUARD, text -> text.replace("asset:carrier-lint", "qa::asset:qa-lint")),
-                List.of(
-                        Expected.exactly(
-                                GUARD,
-                                "guard 'traceability-ready' is implemented_by qa::asset:qa-lint, a"
-                                        + " pack-qualified reference; it is refused until the pack dependency"
-                                        + " closure resolves it"),
-                        Expected.exactly(LIFECYCLE, LIFECYCLE_LOSES_GUARD)),
-                new Commit(pack -> implementedBy(guard(pack), "qa::asset:qa-lint")),
-                "guard 'traceability-ready' is implemented_by qa::asset:qa-lint, a pack-qualified reference; it is"
-                        + " refused until the pack dependency closure resolves it");
     }
 
     /** The row: a guard whose config_schema is not a valid JSON Schema. */
