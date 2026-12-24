@@ -31,7 +31,8 @@
       "model": "__resolved_model_absent__",
       "notes": [
         "WP01–03 implemented together in lane-a (one runner); merged at a36a95d71",
-        "WP01–03 implemented together in lane-a (one runner); merged at a36a95d71"
+        "WP01–03 implemented together in lane-a (one runner); merged at a36a95d71",
+        "Done override: Delivered, reviewed (pre-PR squad) and merged to main in PR #845 (d66245fdc). The Mission landed through its own PRs, not its lane branch, so the lane status was not moved during implementation."
       ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
