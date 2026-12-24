@@ -3,7 +3,7 @@ okf_version: "0.2"
 title: For contract consumers
 description: Where the charter and packs contracts are published, which release to pin, how to generate a client, and why core writes declared ids through it.
 doc_status: draft
-updated: 2026-12-23T00:00:00Z
+updated: 2026-12-24T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -55,7 +55,9 @@ contract releases, for example:
 The releases before this rule differ: `service-v0.1.0-rc.1` bundles the charter contract `0.2.0-rc.2`, and
 `service-v0.1.0-rc.3` bundles `0.2.0-SNAPSHOT`, whose content is that of `0.2.0-rc.3` but whose bytes match no release.
 The tag `service-v0.1.0-rc.2` was never published: its release run did not finish, so it has no GitHub release and no
-assets. Pin `service-v0.1.0-rc.3` or later.
+assets. The tag `service-v0.1.0-rc.9` was never published either: its release run was refused because the macOS
+arm64 jar journey never got a runner, so it has no GitHub release and no assets. Pin `service-v0.1.0-rc.3` or later,
+and not `service-v0.1.0-rc.9`.
 
 ## Where the charter contract is published
 
@@ -110,7 +112,7 @@ running service answers.
        }
    }
    dependencies {
-       implementation("org.open-kitty:charter-client:0.2.0-rc.9")
+       implementation("org.open-kitty:charter-client:0.2.0-rc.10")
    }
    ```
 
@@ -134,7 +136,7 @@ source.
 Pin one `contract-charter-v<version>` release, the newest one your client is built for. The releases are listed at
 `https://github.com/open-kitty/spec-kitty-charter/releases?q=contract-charter-v`.
 
-- **Only release candidates exist so far** (operator ruling R1, 2026-11-16): `0.2.0-rc.1` to `0.2.0-rc.9`, published
+- **Only release candidates exist so far** (operator ruling R1, 2026-11-16): `0.2.0-rc.1` to `0.2.0-rc.10`, published
   as GitHub pre-releases, never marked latest. Pin the newest candidate, and move to the final `0.2.0` once it is
   released.
 - **The 0.x rules** ([ADR-0022](/adr/0022-contract-versions-start-at-0-x/),
