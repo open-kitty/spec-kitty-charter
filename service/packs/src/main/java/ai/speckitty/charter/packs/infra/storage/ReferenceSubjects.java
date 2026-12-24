@@ -3,6 +3,7 @@ package ai.speckitty.charter.packs.infra.storage;
 import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.missions.domain.GuardEntry;
 import ai.speckitty.charter.missions.domain.Lifecycle;
+import ai.speckitty.charter.missions.domain.LifecycleAction;
 import ai.speckitty.charter.missions.domain.LifecycleState;
 import ai.speckitty.charter.missions.domain.LifecycleTransition;
 import ai.speckitty.charter.missions.domain.MissionStep;
@@ -114,7 +115,15 @@ final class ReferenceSubjects {
     private static ReferenceFacts.TransitionView transition(LifecycleTransition transition) {
         return new ReferenceFacts.TransitionView(
                 transition.describe(),
-                transition.guards().stream().map(ReferenceSubjects::entry).toList());
+                transition.guards().stream().map(ReferenceSubjects::entry).toList(),
+                transition.actions().stream()
+                        .filter(LifecycleAction.Run.class::isInstance)
+                        .map(LifecycleAction.Run.class::cast)
+                        .map(run -> new ReferenceFacts.RunView(
+                                run.asset().crossPack(),
+                                run.asset().id(),
+                                run.asset().spelling()))
+                        .toList());
     }
 
     private static ReferenceFacts.GuardEntryView entry(GuardEntry entry) {

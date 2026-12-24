@@ -1,5 +1,5 @@
 schema_version: '1.0'
-manifest_hash: 20e2435f63d8be595fdb0466a9579e5252fef990ac3afd174797936c18a24002
+manifest_hash: b969a98d054dc8cacbb06eb1bba7d93a1370e2d7516f3b116379d08a4600688e
 constituents:
 - kind: agent_profile
   id: generic-agent
@@ -160,7 +160,7 @@ constituents:
 - kind: lifecycle
   id: work-package
   path: lifecycles/work-package.lifecycle.yaml
-  content_hash: ea83f9eb6ffc64013f4daeac52ad9f144279a209561177e5da71999791f9887d
+  content_hash: 3557d7b2c75d07b32218df888aadc435ed30779a5643b2e72998cbdfbbb20a9f
 - kind: step_enhancement
   id: plan-risk-notes
   path: missions/software-dev/enhancements/plan-risk-notes.step-enhancement.yaml

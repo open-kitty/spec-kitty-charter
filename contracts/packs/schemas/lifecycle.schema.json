@@ -2,6 +2,61 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:org.open-kitty:schema:charter/packs/lifecycle.schema.json",
   "$defs": {
+    "Action": {
+      "additionalProperties": false,
+      "description": "One action of a transition's on_transition list (ADR-0096 decisions 1 to 4): exactly one of executor_action or run. Charter validates it; the executor performs it.",
+      "properties": {
+        "executor_action": {
+          "description": "An action the executor performs with its own code, named by an id from this closed list, versioned with the contract (ADR-0096 decisions 3 and 4). An id outside the list is refused with the violation executor_action_undeclared.",
+          "enum": [
+            "land"
+          ],
+          "title": "Executor Action",
+          "type": "string"
+        },
+        "config": {
+          "description": "The executor action's configuration, passed to the executor as written; its content is open.",
+          "title": "Config",
+          "type": "object"
+        },
+        "run": {
+          "$ref": "#/$defs/RunAction"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "executor_action"
+          ],
+          "not": {
+            "required": [
+              "run"
+            ]
+          }
+        },
+        {
+          "required": [
+            "run"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "executor_action"
+                ]
+              },
+              {
+                "required": [
+                  "config"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "title": "Action",
+      "type": "object"
+    },
     "GuardEntry": {
       "additionalProperties": false,
       "description": "A guard a transition names (ADR-0054 decision 2).",
@@ -31,6 +86,28 @@
         "ref"
       ],
       "title": "GuardEntry",
+      "type": "object"
+    },
+    "RunAction": {
+      "additionalProperties": false,
+      "description": "A pack code asset the client runs to the action/1 interface, behind the trust policy (ADR-0096 decision 2, ADR-0053 decision 17).",
+      "properties": {
+        "asset": {
+          "description": "The asset: asset:<id> of this pack, or <pack>::asset:<id> of a pack in the depends_on closure. It must declare an executable block (ADR-0054 decision 5).",
+          "pattern": "^([a-z0-9]+(-[a-z0-9]+)*::)?asset:[A-Za-z0-9_/.-]+$",
+          "title": "Asset",
+          "type": "string"
+        },
+        "config": {
+          "description": "The configuration passed to the asset; its content is open.",
+          "title": "Config",
+          "type": "object"
+        }
+      },
+      "required": [
+        "asset"
+      ],
+      "title": "RunAction",
       "type": "object"
     },
     "State": {
@@ -126,6 +203,15 @@
           },
           "minItems": 1,
           "title": "Guard",
+          "type": "array"
+        },
+        "on_transition": {
+          "description": "What taking the transition entails: an ordered list of actions (ADR-0050 decision 15, ADR-0096 decision 1). The order is the order written; Charter gives it no other meaning.",
+          "items": {
+            "$ref": "#/$defs/Action"
+          },
+          "minItems": 1,
+          "title": "On Transition",
           "type": "array"
         }
       },

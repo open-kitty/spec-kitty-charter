@@ -90,9 +90,15 @@ record LifecycleDso(
      * @param to the {@code to}
      * @param event the {@code event}, when stated
      * @param guard the {@code guard} entries, in authored order
+     * @param onTransition the {@code on_transition} actions, in authored order
      */
     record Transition(
-            Optional<String> from, List<String> fromList, String to, Optional<String> event, List<GuardEntry> guard) {
+            Optional<String> from,
+            List<String> fromList,
+            String to,
+            Optional<String> event,
+            List<GuardEntry> guard,
+            List<Action> onTransition) {
         /**
          * Checks that exactly one form of {@code from} is held and copies the lists.
          *
@@ -101,6 +107,7 @@ record LifecycleDso(
          * @param to the to
          * @param event the event
          * @param guard the guard entries
+         * @param onTransition the actions
          */
         Transition {
             Objects.requireNonNull(from, "from");
@@ -108,8 +115,42 @@ record LifecycleDso(
             Objects.requireNonNull(to, "to");
             Objects.requireNonNull(event, "event");
             guard = List.copyOf(guard);
+            onTransition = List.copyOf(onTransition);
             if (from.isPresent() == !fromList.isEmpty()) {
                 throw new IllegalArgumentException("a transition's from is one text or a non-empty list");
+            }
+        }
+    }
+
+    /**
+     * One {@code on_transition} action as written (ADR-0096 decision 1): exactly one of {@code executor_action} and
+     * {@code run}, as the schema has already checked.
+     *
+     * @param executorAction the {@code executor_action}, when this is one
+     * @param config the executor action's {@code config}, when stated
+     * @param run the {@code run}'s {@code asset}, when this is one
+     * @param runConfig the {@code run}'s {@code config}, when stated
+     */
+    record Action(
+            Optional<String> executorAction,
+            Optional<ConfigValue> config,
+            Optional<String> run,
+            Optional<ConfigValue> runConfig) {
+        /**
+         * Checks that the action is exactly one kind.
+         *
+         * @param executorAction the executor action id
+         * @param config its config
+         * @param run the run asset
+         * @param runConfig the run's config
+         */
+        Action {
+            Objects.requireNonNull(executorAction, "executorAction");
+            Objects.requireNonNull(config, "config");
+            Objects.requireNonNull(run, "run");
+            Objects.requireNonNull(runConfig, "runConfig");
+            if (executorAction.isPresent() == run.isPresent()) {
+                throw new IllegalArgumentException("an action is exactly one of executor_action and run");
             }
         }
     }

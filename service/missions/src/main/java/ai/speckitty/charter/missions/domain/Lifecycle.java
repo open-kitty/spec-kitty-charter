@@ -24,8 +24,8 @@ import org.jspecify.annotations.Nullable;
  * enforces it. Two lifecycles are equal when they have the same identity.
  *
  * <p>A transition's {@code from} is one state, a list of states, or {@code "*"} for every non-terminal state. A
- * terminal state has no transition out, and {@code "*"} leaves out the transition's own target. Action points ({@code on_enter}, {@code on_exit}, {@code on_transition}) come
- * with the event registry (work breakdown item 7).
+ * terminal state has no transition out, and {@code "*"} leaves out the transition's own target. A transition may carry {@code on_transition} actions
+ * (ADR-0096); the state action points {@code on_enter} and {@code on_exit} are not built.
  */
 public final class Lifecycle implements CharterArtifact {
 

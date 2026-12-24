@@ -3,6 +3,7 @@ package ai.speckitty.charter.packs.infra.storage;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ai.speckitty.charter.kernel.validation.ConstraintBreachException;
+import ai.speckitty.charter.missions.domain.ExecutorAction;
 import ai.speckitty.charter.packs.domain.BuiltinGuard;
 import ai.speckitty.charter.packs.domain.Executable;
 import ai.speckitty.charter.packs.domain.ExecutableRuntime;
@@ -362,7 +363,84 @@ class GuardLifecycleSchemaTest {
                         "guard", openObjects(bundled("guard"), "", new java.util.ArrayList<>()),
                         "lifecycle", openObjects(bundled("lifecycle"), "", new java.util.ArrayList<>())))
                 .containsEntry("guard", List.of("/properties/config_schema"))
-                .containsEntry("lifecycle", List.of("/$defs/GuardEntry/properties/config"));
+                .containsEntry(
+                        "lifecycle",
+                        List.of(
+                                "/$defs/Action/properties/config",
+                                "/$defs/GuardEntry/properties/config",
+                                "/$defs/RunAction/properties/config"));
+    }
+
+    private static final String ACTIONS = """
+            schema_version: '1.0'
+            id: work-package
+            title: Work package
+            initial: planned
+            states:
+            - {id: planned, title: Planned}
+            - {id: done, title: Done, terminal: true}
+            transitions:
+            - from: planned
+              to: done
+              on_transition:
+              - {executor_action: land, config: {strategy: squash}}
+              - run: {asset: asset:carrier-lint, config: {carrier: a.yaml}}
+              - run: {asset: 'other::asset:notify'}
+            """;
+
+    static Stream<Arguments> actionTwins() {
+        return Stream.of(
+                row(
+                        "  - {executor_action: land, config: {strategy: squash}}",
+                        "  - {executor_action: deploy, config: {strategy: squash}}",
+                        "enum /transitions/0/on_transition/0/executor_action -"),
+                row(
+                        "  - {executor_action: land, config: {strategy: squash}}",
+                        "  - {executor_action: land, run: {asset: 'asset:x'}}",
+                        "oneOf /transitions/0/on_transition/0 -"),
+                row(
+                        "  - {executor_action: land, config: {strategy: squash}}",
+                        "  - {config: {strategy: squash}}",
+                        "oneOf /transitions/0/on_transition/0 -"),
+                row(
+                        "  - run: {asset: 'other::asset:notify'}",
+                        "  - {run: {asset: 'other::asset:notify'}, config: {a: 1}}",
+                        "oneOf /transitions/0/on_transition/2 -"),
+                row(
+                        "  - run: {asset: 'other::asset:notify'}",
+                        "  - run: {asset: 'notify'}",
+                        "pattern /transitions/0/on_transition/2/run/asset -"),
+                row(
+                        "  - run: {asset: 'other::asset:notify'}",
+                        "  - {emit: org.example.done}",
+                        "additionalProperties /transitions/0/on_transition/2 emit"));
+    }
+
+    @Test
+    @DisplayName("on_transition accepts an executor action and run actions, in the same pack and in another")
+    void onTransitionAcceptsTheActionKinds() {
+        assertThat(facts("lifecycle", ACTIONS)).isEmpty();
+    }
+
+    @ParameterizedTest(name = "an action with {1} is refused with: {2}")
+    @MethodSource("actionTwins")
+    void eachActionTwinIsRefusedForItsOneProperty(String line, String replacement, String expected) {
+        assertThat(facts("lifecycle", twin(ACTIONS, line, replacement))).contains(expected);
+    }
+
+    @Test
+    @DisplayName("the schema's executor_action list is exactly the domain's closed list (ADR-0096 decision 4)")
+    void theExecutorActionListIsTheDomains() {
+        assertThat(bundled("lifecycle")
+                        .get("$defs")
+                        .get("Action")
+                        .get("properties")
+                        .get("executor_action")
+                        .get("enum"))
+                .extracting(JsonNode::asString)
+                .containsExactlyElementsOf(Arrays.stream(ExecutorAction.values())
+                        .map(ExecutorAction::id)
+                        .toList());
     }
 
     private static JsonNode bundled(String kind) {

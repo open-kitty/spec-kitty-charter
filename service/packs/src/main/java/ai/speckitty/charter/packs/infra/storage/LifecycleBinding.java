@@ -2,9 +2,12 @@ package ai.speckitty.charter.packs.infra.storage;
 
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
+import ai.speckitty.charter.missions.domain.AssetReference;
+import ai.speckitty.charter.missions.domain.ExecutorAction;
 import ai.speckitty.charter.missions.domain.GuardEntry;
 import ai.speckitty.charter.missions.domain.GuardReference;
 import ai.speckitty.charter.missions.domain.Lifecycle;
+import ai.speckitty.charter.missions.domain.LifecycleAction;
 import ai.speckitty.charter.missions.domain.LifecycleIdentifier;
 import ai.speckitty.charter.missions.domain.LifecycleState;
 import ai.speckitty.charter.missions.domain.LifecycleTransition;
@@ -109,7 +112,37 @@ enum LifecycleBinding implements KindBinding<LifecycleDso, Lifecycle> {
                 t.event(),
                 t.guard().stream()
                         .map(g -> new GuardEntry(GuardReference.parse(g.ref()), g.config(), g.blocking()))
-                        .toList());
+                        .toList(),
+                t.onTransition().stream().map(LifecycleBinding::action).toList());
+    }
+
+    /**
+     * The domain action of one written action. The schema has refused an executor action id outside the closed list
+     * ({@code executor_action_undeclared}), so the lookup holds.
+     */
+    private static LifecycleAction action(LifecycleDso.Action a) {
+        if (a.executorAction().isPresent()) {
+            String id = a.executorAction().get();
+            return new LifecycleAction.Executor(
+                    ExecutorAction.fromId(id)
+                            .orElseThrow(() -> new IllegalArgumentException(
+                                    "executor_action '" + id + "' is not in the contract's list")),
+                    a.config());
+        }
+        return new LifecycleAction.Run(AssetReference.parse(a.run().orElseThrow()), a.runConfig());
+    }
+
+    private static LifecycleDso.Action actionDso(LifecycleAction action) {
+        return switch (action) {
+            case LifecycleAction.Executor e ->
+                new LifecycleDso.Action(Optional.of(e.action().id()), e.config(), Optional.empty(), Optional.empty());
+            case LifecycleAction.Run r ->
+                new LifecycleDso.Action(
+                        Optional.empty(),
+                        Optional.empty(),
+                        Optional.of(r.asset().spelling()),
+                        r.config());
+        };
     }
 
     private static LifecycleDso.Transition transitionDso(LifecycleTransition t) {
@@ -126,6 +159,7 @@ enum LifecycleBinding implements KindBinding<LifecycleDso, Lifecycle> {
                 t.event(),
                 t.guards().stream()
                         .map(g -> new LifecycleDso.GuardEntry(g.ref().spelling(), g.config(), g.blocking()))
-                        .toList());
+                        .toList(),
+                t.actions().stream().map(LifecycleBinding::actionDso).toList());
     }
 }

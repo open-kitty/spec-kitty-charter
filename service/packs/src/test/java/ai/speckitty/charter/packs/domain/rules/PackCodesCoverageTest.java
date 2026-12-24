@@ -103,6 +103,7 @@ class PackCodesCoverageTest {
         all.addAll(graphPacks());
         all.addAll(storagePacks());
         all.add(linkPack());
+        all.add(executorActionPack());
         return all;
     }
 
@@ -273,6 +274,27 @@ class PackCodesCoverageTest {
                     Files.createDirectories(pack.resolve("directives"));
                     Files.createSymbolicLink(pack.resolve("directives/B.directive.yaml"), outside);
                 });
+    }
+
+    /** A lifecycle transition naming an executor action outside the contract's closed list (ADR-0096 decision 4). */
+    private static Written executorActionPack() {
+        return bare(
+                "executor_action_undeclared",
+                PackCodes.EXECUTOR_ACTION_UNDECLARED,
+                pack -> write(pack, "lifecycles/work-package.lifecycle.yaml", """
+                        schema_version: '1.0'
+                        id: work-package
+                        title: Work package
+                        initial: planned
+                        states:
+                        - {id: planned, title: Planned}
+                        - {id: done, title: Done, terminal: true}
+                        transitions:
+                        - from: planned
+                          to: done
+                          on_transition:
+                          - executor_action: deploy
+                        """));
     }
 
     private static Written bare(String name, ReasonCode code, Change change) {

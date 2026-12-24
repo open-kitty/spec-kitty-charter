@@ -65,10 +65,16 @@ class ResolvedDefinitionTest {
                             new TransitionSource.One("planned"),
                             "doing",
                             Optional.of("claim"),
-                            List.of(entry("ready"))),
-                    new LifecycleTransition(new TransitionSource.One("doing"), "done", Optional.empty(), List.of()),
+                            List.of(entry("ready")),
+                            List.of()),
                     new LifecycleTransition(
-                            new TransitionSource.EveryNonTerminal(), "canceled", Optional.of("cancel"), List.of())));
+                            new TransitionSource.One("doing"), "done", Optional.empty(), List.of(), List.of()),
+                    new LifecycleTransition(
+                            new TransitionSource.EveryNonTerminal(),
+                            "canceled",
+                            Optional.of("cancel"),
+                            List.of(),
+                            List.of())));
 
     private static GuardDefinition guard(String id) {
         return new GuardDefinition(

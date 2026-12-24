@@ -41,6 +41,12 @@ transitions:
   guard:
   - ref: subtasks-ready
     blocking: true
+  on_transition:
+  - executor_action: land
+  - run:
+      asset: asset:carrier-lint
+      config:
+        carrier: qa-carrier.yaml
 - from: '*'
   to: canceled
   event: cancel

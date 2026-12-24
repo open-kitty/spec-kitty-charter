@@ -52,7 +52,8 @@ enum LifecycleYaml implements YamlFormat<LifecycleDso> {
                     listed ? strings(t, "from") : List.of(),
                     required(t, "to"),
                     optional(t, "event"),
-                    guard));
+                    guard,
+                    actions(t)));
         }
         return new LifecycleDso(
                 required(root, "id"),
@@ -111,6 +112,7 @@ enum LifecycleYaml implements YamlFormat<LifecycleDso> {
             out.put("to", transition.to());
             YamlDumpEmitter.scalarInto(out, "event", transition.event());
             YamlDumpEmitter.mappingsInto(out, "guard", writeGuardEntries(transition.guard()));
+            YamlDumpEmitter.mappingsInto(out, "on_transition", writeActions(transition.onTransition()));
             transitions.add(out);
         }
         return new YamlDumpEmitter()
@@ -160,6 +162,43 @@ enum LifecycleYaml implements YamlFormat<LifecycleDso> {
             guard.add(g);
         }
         return guard;
+    }
+
+    /** The {@code on_transition} actions of a transition, in written order; empty when absent (ADR-0096 decision 1). */
+    private static List<LifecycleDso.Action> actions(Map<?, ?> transition) {
+        List<LifecycleDso.Action> actions = new ArrayList<>();
+        for (Map<?, ?> a : mappings(transition, "on_transition")) {
+            Optional<ConfigValue> runConfig = Optional.empty();
+            Optional<String> run = Optional.empty();
+            if (a.get("run") instanceof Map<?, ?> body) {
+                run = Optional.of(required(body, "asset"));
+                runConfig = config(body);
+            }
+            actions.add(new LifecycleDso.Action(optional(a, "executor_action"), config(a), run, runConfig));
+        }
+        return actions;
+    }
+
+    /** The written form of the actions, in schema key order: {@code executor_action, config} or {@code run}. */
+    private static List<Map<String, Object>> writeActions(List<LifecycleDso.Action> actions) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (LifecycleDso.Action action : actions) {
+            Map<String, Object> a = YamlDumpEmitter.mapping();
+            action.executorAction().ifPresent(id -> a.put("executor_action", id));
+            action.config().ifPresent(config -> a.put("config", config.toParsed()));
+            action.run().ifPresent(asset -> {
+                Map<String, Object> run = YamlDumpEmitter.mapping();
+                run.put("asset", asset);
+                action.runConfig().ifPresent(config -> run.put("config", config.toParsed()));
+                a.put("run", run);
+            });
+            out.add(a);
+        }
+        return out;
+    }
+
+    private static Optional<ConfigValue> config(Map<?, ?> owner) {
+        return owner.get("config") instanceof Map<?, ?> config ? Optional.of(ConfigValue.of(config)) : Optional.empty();
     }
 
     private static Optional<Boolean> flag(Map<?, ?> owner, String key) {

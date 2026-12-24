@@ -19,6 +19,15 @@ while the major is 0 a minor may break and a patch may not, and a minor bump ove
 The work toward the next candidate (`0.1.0-rc.6`) or the final `0.1.0`, after the release candidate
 `0.1.0-rc.5`.
 
+### Added
+
+- **A lifecycle transition may carry `on_transition`** (ADR-0096, ADR-0050 decision 15): an ordered list of actions,
+  each exactly one of `executor_action: <id>` (with an optional `config`) or `run: {asset, config?}`.
+  - `executor_action` names an action the executor performs with its own code. Its ids are a closed list in
+    `lifecycle.schema.json`, first `land`; an id outside it is refused with the violation `executor_action_undeclared`.
+  - `run` names a code asset with an `executable` block, `asset:<id>` in the lifecycle's pack, run by the client to
+    `action/1` behind the trust policy (ADR-0053 decision 17).
+
 ## 0.1.0-rc.5
 
 What changes for a pack author or a reader of packs:

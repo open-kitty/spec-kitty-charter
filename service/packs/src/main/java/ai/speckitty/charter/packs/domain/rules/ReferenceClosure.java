@@ -15,6 +15,7 @@ import ai.speckitty.charter.packs.domain.ReferenceFacts.GuardSubject;
 import ai.speckitty.charter.packs.domain.ReferenceFacts.LifecycleView;
 import ai.speckitty.charter.packs.domain.ReferenceFacts.MissionTypeView;
 import ai.speckitty.charter.packs.domain.ReferenceFacts.OutputTemplate;
+import ai.speckitty.charter.packs.domain.ReferenceFacts.RunView;
 import ai.speckitty.charter.packs.domain.ReferenceFacts.StepGuard;
 import ai.speckitty.charter.packs.domain.ReferenceFacts.Subject;
 import ai.speckitty.charter.packs.domain.ReferenceFacts.TransitionView;
@@ -276,6 +277,31 @@ public final class ReferenceClosure {
                     return problem;
                 }
             }
+            for (RunView run : transition.runs()) {
+                if (run.crossPack()) {
+                    continue; // judged at composition, through the lifecycle's pack's depends_on (ADR-0054 decision 11)
+                }
+                Optional<String> problem = runProblem(where, run);
+                if (problem.isPresent()) {
+                    return problem;
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Why a same-pack {@code run} action does not close: the pack holds no such asset, or it declares no
+     * {@code executable} block (ADR-0096 decision 2, ADR-0054 decision 5).
+     */
+    private Optional<String> runProblem(String where, RunView run) {
+        String runs = where + " runs " + run.spelling();
+        Asset held = assets.get(run.assetId());
+        if (held == null) {
+            return Optional.of(runs + ", which the pack does not hold");
+        }
+        if (held.executable().isEmpty()) {
+            return Optional.of(runs + ", which declares no executable block");
         }
         return Optional.empty();
     }
