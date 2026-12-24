@@ -1,9 +1,10 @@
 ---
 title: "ADR-0096: Lifecycle transitions carry actions, and an executor may provide one by id"
-description: "Proposed. A lifecycle transition carries an ordered on_transition list of actions: emit an event, run a pack code asset, or name an action the executor provides (such as land), checked against the closed list the contract declares."
-doc_status: draft
+description: "Accepted 2026-12-24. A lifecycle transition carries an ordered on_transition list of actions: emit an event, run a pack code asset, or name an action the executor provides (such as land), checked against the closed list the contract declares."
+doc_status: active
 updated: 2026-12-24T00:00:00Z
-decision_status: Proposed
+decision_status: Accepted
+decision_date: '2026-12-24'
 type: ADR
 kind: ADR
 related:
@@ -25,8 +26,10 @@ audience:
 
 ## Status
 
-**Proposed**, 2026-12-24. Decider: the Operator (as Architect). Not accepted, and nothing in decision 3 or 4 is built
-before acceptance.
+**Accepted**, 2026-12-24. Decider: the Operator (as Architect), in this Mission's session question dialog of
+24 December 2026: "Accept" (the record as drafted, the `run` kind and `action/1` included), open question 1 ruled at
+its recommended default **(a)**, a closed list in the contract. The Operator ruled in the same dialog that this
+Mission also builds ADR-0051's event registry kind, so that `emit` resolves as decision 2 says.
 
 It **builds** [ADR-0050](/adr/0050-mission-types-and-lifecycles-as-declared-state-machines/) decision 15 for the
 `on_transition` point of a lifecycle transition, and [ADR-0050](/adr/0050-mission-types-and-lifecycles-as-declared-state-machines/)
@@ -101,7 +104,10 @@ point shape `{emit: [<event>]}` with an ordered list of actions (decision 1), wh
   release, as a new built-in guard is coupled today.
 - Emitting requires the event registry kind of ADR-0051, which is accepted and not built.
 
-## Open questions
+## Open questions (ruled 2026-12-24)
+
+Question 1 is ruled (a); question 2 is ruled by acceptance: `run` uses `action/1`.
+
 
 1. **Where the list of executor actions is declared** (decision 4). Recommended: **(a)** a closed list in the contract,
    as for built-in guards: checked offline by `pack-doctor`, the same answer on every deployment, and the ETag a
