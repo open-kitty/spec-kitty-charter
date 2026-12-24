@@ -127,5 +127,6 @@ The record is `part2-record.txt`.
 ### Not covered here
 
 - The refusal of a write whose enhancement in force addresses an edge the winning lifecycle lacks
-  (`lifecycle_edge_missing`) is #868, not yet on main; its own scenarios pin it.
+  (`lifecycle_edge_missing`, #868). The build this walk ran on includes it, but the walk drives no such write; the
+  contract scenarios of #868 pin it.
 - The gaps listed above stay left out of the definitions.
