@@ -6,8 +6,10 @@
 **Planning answers.** The Operator ruled in this session's question dialog on 24 December 2026: ADR-0096 "Accept"
 (`run` and `action/1` included); the executor action list is a closed contract list; this Mission builds ADR-0051's
 event registry. Every decision built here is Accepted: ADR-0050 d15–16 (lifecycle `on_transition` only), ADR-0051,
-ADR-0053 d17, d25–28, ADR-0096. The choices this plan makes inside them are listed under "Charter's own choices" for the
-plan-point review.
+ADR-0053 d17, d25–28, ADR-0054 d11, ADR-0096. After the plan-point review the Operator ruled three more points in the
+same dialog: the event registry gets its read route only ("Read route only"); `emit` is stored as `{namespace, type}`,
+the joined form documented and the tuple form encouraged in the API docs; guards also resolve cross-pack assets
+("Include guards"). The choices this plan makes inside the decisions are listed under "Charter's own choices".
 
 ## Summary
 
@@ -40,30 +42,43 @@ running jar and the generated client. Per module: `./gradlew :service:<module>:t
 | Round trip | New fields modelled in `MeaningComparator`; `baseline` extended; no exclusion added |
 | Charter does not execute | No action is run, sent or evaluated (C-001) |
 
-## Charter's own choices (for the plan-point review)
+## Charter's own choices (revised after the plan-point review, see plan-review.md)
 
-1. **Where the closed list is enforced.** The packs schema types `executor_action` as an id (the `StateId` pattern,
-   `YamlWord` refused) and names the list in its description; the list itself is the enum of the served
-   `MissionLifecycleAction.executorAction` in the charter contract and a Java `ExecutorAction` enum in `:missions`,
-   pinned equal by a parity test (as `BuiltinGuard` is). A domain rule refuses an id outside it with the violation
-   `executor_action_undeclared`. Reason: a schema `enum` would refuse first with the generic `artifact_schema_error`,
-   and ADR-0096 d4 names the code. Cost: a plain JSON Schema validator accepts `deploy`; `pack-doctor` refuses it.
-2. **`executor_action_undeclared` is a violation code** (`PackCodes`), carried by `pack_unreadable` /
-   `validation_failed`, not a new top-level `RefusalCode`: ADR-0096 d4 says "violation".
-3. **Action entry shape.** `{executor_action: <id>, config?}`, `{run: {asset, config?}}`, `{emit: <event>}`. `config`
-   of `executor_action` sits beside the key (ADR-0096 d3); `run`'s inside it (d2). `emit` takes no config (ADR-0051
-   d12: no payloads).
-4. **Cross-pack `run`.** `<pack>::asset:<id>` resolves through the lifecycle's pack's `depends_on` closure (ADR-0096
-   d2), judged at composition in `LifecycleCompose`. A guard's asset stays same-pack (ADR-0054 d11, unchanged).
-5. **Served shape.** `MissionLifecycleTransition.actions: [MissionLifecycleAction]`, required. An action is
-   `{kind: executor_action|run|emit, executorAction?, asset?: {pack, id}, event?: {namespace, type}, config?, source:
-   {pack, lifecycle}}`. The asset is named, not embedded; its executable block is on the pack's asset read.
-6. **Event registry routes.** Registered only within the whole pack (ADR-0065), like guard and lifecycle; no per-kind
-   `PUT` and no artifact read in this cut. ADR-0051 d4's per-kind route predates ADR-0065. A node kind with no edge
-   target (ADR-0051 d4, as `asset`).
-7. **`emit` normalization (ADR-0053 d25).** The joined form is split by matching the closure's registries (a joined
-   identifier is unique per compose, ADR-0051 d3, d7); the writer stores `{namespace, type}`. If the store path cannot
-   see the closure, WP04 escalates rather than storing the joined form.
+1. **The closed list is in the packs contract.** `lifecycle.schema.json` types `executor_action` with an `enum`
+   (`[land]`), as the `builtin:` list sits in `guard.schema.json` (ADR-0096 d4, open question 1(a) as ruled). The load
+   translates that one schema failure (an `enum` failure at `on_transition/<n>/executor_action`) to the violation
+   `executor_action_undeclared`. One parity test pins the schema enum, a Java `ExecutorAction` enum in `:missions` and the
+   served `MissionLifecycleAction.executorAction` enum of the charter contract equal.
+2. **Violation codes, not top-level refusal codes**: `executor_action_undeclared`, `event_unresolved` (an `emit` no
+   registry of the closure lists, ADR-0051 d9) and `event_namespace_overlap` (two registries of one compose claim
+   overlapping namespaces, ADR-0051 d6–7), each carried by `pack_unreadable` / `validation_failed`, listed in
+   `CharterRefusalCode.yaml`'s violation list and in `PackCodesCoverageTest`. A `run` asset that is missing or not
+   executable answers the guard refusals: `artifact_schema_error` same-pack, `pack_reference_pack_missing` /
+   `pack_reference_artifact_missing` across packs.
+3. **Action entry shape.** `{executor_action: <id>, config?}`, `{run: {asset, config?}}`, `{emit: <event>}`. `emit`
+   takes no config (ADR-0051 d12).
+4. **Cross-pack assets, for `run` and for guards** (Operator, 24 December: "Include guards"). `<pack>::asset:<id>`
+   resolves through the referring artifact's pack's `depends_on` closure, pinned by the pack (ADR-0054 d11), judged at
+   composition in `LifecycleCompose`. One mechanism serves both; today's same-pack-only refusal of a guard's cross-pack
+   asset (an unbuilt gap) goes.
+5. **Served shape.** `MissionLifecycleTransition.actions: [MissionLifecycleAction]`, required, defined complete in
+   WP03 (`event` included). An action is a flat object `{kind: executor_action|run|emit, executorAction?, asset?:
+   {pack, id}, event?: {namespace, type}, config?, source}`: `config` is compact JSON text, as `MissionGuardEntry.config`;
+   `source` reuses `MissionGuardSource` with kind `lifecycle`; a `run` action carries `_links.asset` to the asset read
+   (ADR-0089 d11: "embeds or links").
+6. **Event registry routes** (Operator, 24 December: "Read route only"). `GET /packs/{packId}/artifacts/event-registry/{id}`
+   (the kebab operator token, ADR-0053 d23) with its `Artifact` member and not-found answer; registration only within the
+   whole pack; the per-kind `PUT` recorded as not built in ADR-0051. A node kind with no edge target, kept out of the
+   contract's `NodeKind.yaml` (not a CRG node, ADR-0053 d28).
+7. **`emit` storage** (Operator, 24 December): stored as `{namespace, type}` (ADR-0053 d25 stands). The joined form stays
+   accepted when authored; the writer splits it by the matching registry entry of the closure. The pack schema, the
+   pack-schema page and the API docs say the tuple form is preferred and why (a joined id splits only against the
+   registries in force). The stored pair is what the author meant; if a dependency later re-claims a nested namespace,
+   the pair no longer resolves and the pack is refused (`event_unresolved`) rather than silently re-split.
+8. **Where overlap is judged.** At the registration closure (the pack and its `depends_on`) and at the activation
+   compose, both tested.
+9. **No relation is derived from `run`** (ADR-0053 d17 left it open): the asset is a reference judged through
+   `REFERENCE_KINDS` and `mayBreakReferences`, as a guard's asset is, and no CRG edge is minted.
 
 ## Work packages
 
@@ -71,12 +86,13 @@ Sequential on the mission branch (one implementer, this session).
 
 | WP | What | Depends on |
 |---|---|---|
-| WP01 | **Executor and run actions, same pack**: lifecycle schema `on_transition` (`executor_action`, `run`); `ExecutorAction` enum and parity test; domain `LifecycleAction`; DSO/YAML/binding read and write; `executor_action_undeclared`; `run` asset resolution and `executable` check in `ReferenceClosure`; `baseline` lifecycle `approved -> done` lands and one edge runs `carrier_lint`; round trip (`OPEN_MAPS`); packs CHANGELOG | — |
-| WP02 | **Across packs**: `<pack>::asset:` for `run` through `depends_on` in `LifecycleCompose`; refusals `pack_reference_pack_missing` / `pack_reference_artifact_missing` / not executable; write path (`REFERENCE_KINDS`) | WP01 |
-| WP03 | **The read**: `MissionLifecycleAction` contract schema(s), `actions` on `MissionLifecycleTransition`, `ResolvedDefinition`, `DefinitionScope` asset lookup, `MissionBodies`; scenarios (land served, `*` expansion, refusal); ETag test; charter `changes/` fragment; client regenerated | WP02 |
-| WP04 | **Event registry and emit**: the kind end to end (kernel, storage, contracts, every enumerating test), namespace claim and overlap at compose, `emit` resolution and normalization, served `event`, `baseline` registry and emit, scenarios | WP03 |
-| WP05 | **Qualification** through the running jar and the generated client (as #871): land served, ETag changes with an action, `executor_action_undeclared` twin, an emit and a run | WP04 |
-| WP06 | **Docs and closeout**: ADR-0050/0051/0053/0096 "built" amendments, pack-schema pages (+ `event-registry.md`), docs changelog, Open Packs draft issue (foundation lifecycle lands), pre-PR review, draft PR | WP05 |
+| WP01 | **Executor and run actions, same pack**: lifecycle schema `on_transition` (`executor_action` enum, `run`); `ExecutorAction` enum and parity test; domain `LifecycleAction`; DSO/YAML/binding read and write; `executor_action_undeclared` translation; `run` asset resolution and `executable` check; `baseline` lands on `approved -> done`, runs `carrier_lint` on one edge; round trip (`OPEN_MAPS`); packs CHANGELOG | — |
+| WP02 | **Cross-pack assets** for `run` and guards through `depends_on` (choice 4); write path (`REFERENCE_KINDS`, `mayBreakReferences`: deleting a named asset is judged); tests incl. a lifecycle in pack B referenced from A with a bare `run` resolving in B | WP01 |
+| WP03 | **Event registry kind plumbing** (no emit yet): schema, kernel, storage, contracts, every kind-enumerating test, the read route, `baseline` registry file; namespace overlap at registration closure and activation compose (`event_namespace_overlap`) | WP01 |
+| WP04 | **Emit**: schema `emit` (both forms), resolution through the closure (`event_unresolved`), writer normalization, docs note on the preferred form, `baseline` emit; deleting a named registry is judged | WP03 |
+| WP05 | **The read**: complete `MissionLifecycleAction` (choice 5), `actions` on every expanded edge, `ResolvedDefinition`, `DefinitionScope`, `MissionBodies`; scenarios on a dedicated fixture (land served, others `[]`, `*` expansion, each refusal by code); ETag changes with an action and 304 when unchanged; charter `changes/` fragment `### Breaking`; client regenerated | WP02, WP04 |
+| WP06 | **Qualification** through the running jar and the generated client (as #871) | WP05 |
+| WP07 | **Docs and closeout**: ADR-0050/0051/0053/0054/0096 amendments, pack-schema pages (+ `event-registry.md`), docs changelog, Open Packs draft issue, pre-PR review, draft PR | WP06 |
 
 ## Not built
 
