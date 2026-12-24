@@ -1,7 +1,7 @@
 {
-  "event_count": 11,
-  "last_event_id": "01MAKE5GF35JXDHTSVPD5RSXR3",
-  "materialized_at": "2026-12-24T07:10:08.355250+00:00",
+  "event_count": 12,
+  "last_event_id": "01MAKE5Y058XZBECRV8JZMM9SC",
+  "materialized_at": "2026-12-24T07:10:22.213361+00:00",
   "mission_number": "",
   "mission_slug": "lifecycle-provision-01MAE74A",
   "mission_type": "software-dev",
@@ -11,11 +11,11 @@
     "blocked": 0,
     "canceled": 0,
     "claimed": 0,
-    "done": 1,
+    "done": 2,
     "for_review": 0,
     "in_progress": 0,
     "in_review": 0,
-    "planned": 5
+    "planned": 4
   },
   "work_packages": {
     "WP01": {
@@ -48,11 +48,16 @@
       }
     },
     "WP02": {
-      "actor": "finalize-tasks",
-      "force_count": 0,
-      "lane": "planned",
-      "last_event_id": "01MAE7SZ06YPW67X4QKE6Z8N2N",
-      "last_transition_at": "2026-12-22T06:42:46.406529+00:00",
+      "actor": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "lane": "done",
+      "last_event_id": "01MAKE5Y058XZBECRV8JZMM9SC",
+      "last_transition_at": "2026-12-24T07:10:22.213361+00:00",
+      "model": "__resolved_model_absent__",
+      "provider": "__resolved_provider_absent__",
+      "role": "reviewer",
       "subtasks": {
         "T007": "done",
         "T008": "done"
