@@ -34,6 +34,11 @@ transitions:
     config:
       carrier: qa-carrier.yaml
     blocking: false
+  on_transition:
+  - run:
+      asset: asset:carrier-lint
+      config:
+        carrier: qa-carrier.yaml
 - from:
   - for_review
   - blocked
@@ -44,6 +49,10 @@ transitions:
   guard:
   - ref: subtasks-ready
     blocking: true
+  on_transition:
+  - executor_action: land
+    config:
+      strategy: squash
 - from: '*'
   to: canceled
   event: cancel

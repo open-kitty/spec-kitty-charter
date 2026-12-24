@@ -401,7 +401,11 @@ class ClosureSymmetryTest {
                         lifecycle,
                         0,
                         new LifecycleTransition(
-                                new TransitionSource.One("planned"), "doing", Optional.of("claim"), List.of())));
+                                new TransitionSource.One("planned"),
+                                "doing",
+                                Optional.of("claim"),
+                                List.of(),
+                                List.of())));
     }
 
     /** The row: a lifecycle with no terminal state. */
@@ -443,7 +447,11 @@ class ClosureSymmetryTest {
                 lifecycle -> appendTransition(
                         lifecycle,
                         new LifecycleTransition(
-                                new TransitionSource.One("done"), "in_progress", Optional.of("reopen"), List.of())));
+                                new TransitionSource.One("done"),
+                                "in_progress",
+                                Optional.of("reopen"),
+                                List.of(),
+                                List.of())));
     }
 
     /** The row: a lifecycle with two targets for one state and event. */
@@ -455,7 +463,11 @@ class ClosureSymmetryTest {
                 lifecycle -> appendTransition(
                         lifecycle,
                         new LifecycleTransition(
-                                new TransitionSource.One("planned"), "blocked", Optional.of("claim"), List.of())));
+                                new TransitionSource.One("planned"),
+                                "blocked",
+                                Optional.of("claim"),
+                                List.of(),
+                                List.of())));
     }
 
     @ParameterizedTest(name = "{0}")
@@ -767,7 +779,9 @@ class ClosureSymmetryTest {
                         : entry)
                 .toList();
         return replaceTransition(
-                lifecycle, transition, new LifecycleTransition(old.from(), old.to(), old.event(), guards));
+                lifecycle,
+                transition,
+                new LifecycleTransition(old.from(), old.to(), old.event(), guards, old.actions()));
     }
 
     private static Lifecycle replaceTransition(Lifecycle lifecycle, int index, LifecycleTransition transition) {

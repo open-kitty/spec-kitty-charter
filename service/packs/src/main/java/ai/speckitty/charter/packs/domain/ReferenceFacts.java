@@ -313,17 +313,51 @@ public record ReferenceFacts(
      *
      * @param described the transition as the load words it, {@code <from> -> <to>}
      * @param guards its guard entries, in authored order
+     * @param runs the assets its {@code run} actions name, in authored order (ADR-0096 decision 2)
      */
-    public record TransitionView(String described, List<GuardEntryView> guards) {
+    public record TransitionView(String described, List<GuardEntryView> guards, List<RunView> runs) {
         /**
-         * Checks the fields and copies the list.
+         * Checks the fields and copies the lists.
          *
          * @param described the transition, worded
          * @param guards the guard entries
+         * @param runs the run assets
          */
         public TransitionView {
             Objects.requireNonNull(described, "described");
             guards = List.copyOf(guards);
+            runs = List.copyOf(runs);
+        }
+
+        /**
+         * A transition with guards and no {@code run} action.
+         *
+         * @param described the transition, worded
+         * @param guards the guard entries
+         */
+        public TransitionView(String described, List<GuardEntryView> guards) {
+            this(described, guards, List.of());
+        }
+    }
+
+    /**
+     * The asset a {@code run} action of a lifecycle transition names (ADR-0096 decision 2).
+     *
+     * @param crossPack whether it names an asset of another pack, {@code <pack>::asset:<id>}
+     * @param assetId the asset's id
+     * @param spelling the reference as written
+     */
+    public record RunView(boolean crossPack, String assetId, String spelling) {
+        /**
+         * Checks the fields.
+         *
+         * @param crossPack whether it is pack-qualified
+         * @param assetId the asset id
+         * @param spelling the spelling
+         */
+        public RunView {
+            Objects.requireNonNull(assetId, "assetId");
+            Objects.requireNonNull(spelling, "spelling");
         }
     }
 

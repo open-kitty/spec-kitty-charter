@@ -26,7 +26,7 @@ class LifecycleTest {
     }
 
     private static LifecycleTransition edge(TransitionSource from, String to, GuardEntry... guards) {
-        return new LifecycleTransition(from, to, Optional.empty(), List.of(guards));
+        return new LifecycleTransition(from, to, Optional.empty(), List.of(guards), List.of());
     }
 
     private static LifecycleTransition edge(String from, String to) {
@@ -57,9 +57,13 @@ class LifecycleTest {
                 edge("planned", "doing"),
                 edge("doing", "done"),
                 new LifecycleTransition(
-                        new TransitionSource.EveryNonTerminal(), "blocked", Optional.of("block"), List.of()),
+                        new TransitionSource.EveryNonTerminal(), "blocked", Optional.of("block"), List.of(), List.of()),
                 new LifecycleTransition(
-                        new TransitionSource.EveryNonTerminal(), "canceled", Optional.of("cancel"), List.of()));
+                        new TransitionSource.EveryNonTerminal(),
+                        "canceled",
+                        Optional.of("cancel"),
+                        List.of(),
+                        List.of()));
 
         assertThat(wp.kind()).isEqualTo(ArtifactKind.LIFECYCLE);
         assertThat(wp.sources(wp.transitions().get(2))).containsExactly("planned", "doing");
@@ -179,7 +183,8 @@ class LifecycleTest {
                 List.of(state("planned"), state("doing"), terminal("done")),
                 edge("planned", "doing"),
                 edge("doing", "done"),
-                new LifecycleTransition(new TransitionSource.One("planned"), "doing", Optional.of("force"), List.of()));
+                new LifecycleTransition(
+                        new TransitionSource.One("planned"), "doing", Optional.of("force"), List.of(), List.of()));
 
         assertThat(wp.edgesFrom("planned")).hasSize(2);
         assertRefused(
@@ -190,7 +195,11 @@ class LifecycleTest {
                         edge("planned", "doing"),
                         edge("doing", "done"),
                         new LifecycleTransition(
-                                new TransitionSource.One("planned"), "doing", Optional.of("next"), List.of())));
+                                new TransitionSource.One("planned"),
+                                "doing",
+                                Optional.of("next"),
+                                List.of(),
+                                List.of())));
     }
 
     @Test

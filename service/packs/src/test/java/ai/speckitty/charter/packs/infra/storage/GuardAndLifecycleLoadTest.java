@@ -5,13 +5,17 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
+import ai.speckitty.charter.kernel.domain.ConfigValue;
 import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.kernel.domain.Relationship;
 import ai.speckitty.charter.kernel.domain.Urn;
+import ai.speckitty.charter.missions.domain.AssetReference;
+import ai.speckitty.charter.missions.domain.ExecutorAction;
 import ai.speckitty.charter.missions.domain.GuardEntry;
 import ai.speckitty.charter.missions.domain.Lifecycle;
+import ai.speckitty.charter.missions.domain.LifecycleAction;
 import ai.speckitty.charter.missions.domain.LifecycleTransition;
 import ai.speckitty.charter.packs.domain.Asset;
 import ai.speckitty.charter.packs.domain.BuiltinGuard;
@@ -27,6 +31,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeMap;
 import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
@@ -181,6 +186,71 @@ class GuardAndLifecycleLoadTest {
                         .isEmpty();
             }
         });
+    }
+
+    @Test
+    @DisplayName("a transition keeps its on_transition actions in the order written (ADR-0096 decision 1)")
+    void aTransitionKeepsItsActions() throws IOException {
+        Lifecycle lifecycle =
+                load(pack()).artifacts(ArtifactKind.LIFECYCLE, Lifecycle.class).getFirst();
+
+        LifecycleTransition lands = lifecycle.transitions().get(3);
+        assertThat(lands.describe()).isEqualTo("for_review -> done");
+        assertThat(lands.actions())
+                .containsExactly(
+                        new LifecycleAction.Executor(ExecutorAction.LAND, Optional.empty()),
+                        new LifecycleAction.Run(
+                                AssetReference.parse("asset:carrier-lint"),
+                                Optional.of(ConfigValue.of(Map.of("carrier", "qa-carrier.yaml")))));
+        assertThat(lifecycle.transitions().get(0).actions()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("an executor action outside the contract's list is refused as executor_action_undeclared")
+    void anUndeclaredExecutorActionIsRefused() throws IOException {
+        Path pack = pack();
+        edit(pack, LIFECYCLE, text -> text.replace("executor_action: land", "executor_action: deploy"));
+
+        Pack loaded = load(pack);
+
+        assertThat(ids(loaded, ArtifactKind.LIFECYCLE)).isEmpty();
+        assertThat(loaded.violations())
+                .extracting(PackElementViolation::kind)
+                .containsExactly(PackCodes.EXECUTOR_ACTION_UNDECLARED);
+    }
+
+    @Test
+    @DisplayName("a run naming an asset the pack does not hold is refused, and so is the lifecycle")
+    void aRunOfAMissingAssetIsRefused() throws IOException {
+        Path pack = pack();
+        edit(pack, LIFECYCLE, text -> text.replace("    asset: asset:carrier-lint", "    asset: asset:missing-lint"));
+
+        Pack loaded = load(pack);
+
+        assertThat(ids(loaded, ArtifactKind.LIFECYCLE)).isEmpty();
+        assertThat(loaded.violations())
+                .containsExactly(PackElementViolation.wholeFile(
+                        LIFECYCLE,
+                        PackCodes.ARTIFACT_SCHEMA_ERROR,
+                        "lifecycle 'work-package' transition for_review -> done runs asset:missing-lint, which the"
+                                + " pack does not hold"));
+    }
+
+    @Test
+    @DisplayName("a run naming an asset with no executable block is refused")
+    void aRunOfANonExecutableAssetIsRefused() throws IOException {
+        Path pack = pack();
+        edit(pack, LIFECYCLE, text -> text.replace("    asset: asset:carrier-lint", "    asset: asset:notes"));
+
+        Pack loaded = load(pack);
+
+        assertThat(ids(loaded, ArtifactKind.LIFECYCLE)).isEmpty();
+        assertThat(loaded.violations())
+                .containsExactly(PackElementViolation.wholeFile(
+                        LIFECYCLE,
+                        PackCodes.ARTIFACT_SCHEMA_ERROR,
+                        "lifecycle 'work-package' transition for_review -> done runs asset:notes, which declares no"
+                                + " executable block"));
     }
 
     // ---- references that do not close are refused -----------------------------------------------------------------

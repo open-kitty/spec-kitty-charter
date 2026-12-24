@@ -142,7 +142,7 @@ public final class Wording {
         Set<Reason> findings = new LinkedHashSet<>();
         for (SchemaViolation violation : ordered) {
             findings.add(Findings.at(
-                    codeFor(violation.file()), violation.file(), violation.pointer(), detail(packName, violation)));
+                    codeFor(violation), violation.file(), violation.pointer(), detail(packName, violation)));
         }
         return List.copyOf(findings);
     }
@@ -189,6 +189,24 @@ public final class Wording {
             case "required" -> 2;
             default -> 3;
         };
+    }
+
+    /**
+     * The code of one schema violation: its file kind's, except that an {@code enum} failure of a lifecycle action's
+     * {@code executor_action} is {@code executor_action_undeclared} (ADR-0096 decision 4): the closed list is the
+     * schema's, and the refusal names it.
+     */
+    private static ReasonCode codeFor(SchemaViolation violation) {
+        List<String> at = violation.pointer();
+        if (violation.file().endsWith(".lifecycle.yaml")
+                && "enum".equals(violation.keyword())
+                && at.size() == 5
+                && "transitions".equals(at.get(0))
+                && "on_transition".equals(at.get(2))
+                && "executor_action".equals(at.get(4))) {
+            return PackCodes.EXECUTOR_ACTION_UNDECLARED;
+        }
+        return codeFor(violation.file());
     }
 
     private static ReasonCode codeFor(String file) {

@@ -77,6 +77,12 @@ public final class PackCodes {
     /** A substep's delegation candidate the step's action has no {@code scope} edge to ({@link SubstepDelegationRule}). */
     public static final ReasonCode SUBSTEP_DELEGATION_UNSCOPED = violation(SubstepDelegationRule.UNSCOPED);
 
+    /**
+     * A lifecycle transition's action names an executor action the contract does not list (ADR-0096 decision 4): the
+     * schema's {@code enum} failure at {@code on_transition/<n>/executor_action}, under its own code.
+     */
+    public static final ReasonCode EXECUTOR_ACTION_UNDECLARED = violation("executor_action_undeclared");
+
     /** A step enhancement or a prompt fragment breaks a rule of ADR-0066. */
     public static final ReasonCode PROMPT_FRAGMENT_INVALID = violation(RefusalCode.PROMPT_FRAGMENT_INVALID.token());
 
@@ -128,6 +134,7 @@ public final class PackCodes {
             MISSION_STEP_UNLINKED,
             SUBSTEP_DELEGATION_UNRESOLVED,
             SUBSTEP_DELEGATION_UNSCOPED,
+            EXECUTOR_ACTION_UNDECLARED,
             PROMPT_FRAGMENT_INVALID,
             PROMPT_SLOT_MALFORMED,
             PROMPT_SLOT_NOT_EMPTY);
