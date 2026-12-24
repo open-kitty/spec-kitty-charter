@@ -2,7 +2,7 @@
 title: Charter descriptor files
 description: Every charter descriptor file — pack, manifest, graph fragment, pack document, preset and each artifact kind — with its purpose, key fields, file naming, location and CRG links.
 doc_status: draft
-updated: 2026-12-22T00:00:00Z
+updated: 2026-12-24T00:00:00Z
 type: Architecture
 kind: Reference
 related:
@@ -408,12 +408,13 @@ type is an artifact kind (`mission_type`, DIV-501); a mission step is not.
 - **Key fields:** `content` (standing context for every step's agent),
   `requires_substantive_spec` (only `true`; absent means not required), `path_conventions`
   (workspace directories: `workspace`, `tests`, `deliverables`, `documentation`, `data`),
-  `expected_output_artifacts` (the mission's postconditions), `on_demand_steps`.
+  `expected_output_artifacts` (the mission's postconditions), `on_demand_steps`, `work_package_lifecycle`.
   An optional list holds at least one entry when present.
 - **Steps:** `steps` is the one run order; `on_demand_steps` are invoked by a command, outside
   the sequence, and keep their authored order. Step ids are unique across both lists. A step is
   `{id, title, description?, role?, prompt_path?, guidelines_path?, expected_input_artifacts?,
-  expected_output_artifacts?, substeps?}`. `description` is a one-line summary of at most 160
+  expected_output_artifacts?, substeps?, model_tier?, transitions?, work_package_moves?, completes_when?}`.
+  `description` is a one-line summary of at most 160
   characters; `role` is a role token, never a profile
   ([ADR-0032](/adr/0032-steps-name-roles-and-profile-selection-order/)). An authored `action_sequence` or
   `template_set` is refused as an unknown field by its name ([ADR-0077](/adr/0077-kind-taxonomy-and-step-authority/) decision 7).
@@ -424,6 +425,21 @@ type is an artifact kind (`mission_type`, DIV-501); a mission step is not.
   profiles: ADR-0032 decision 1), and each candidate is written
   `[<pack>::]<id>`, once. Each candidate resolves to an artifact of `kind` (`substep_delegation_unresolved`) and the
   step's action has a `scope` edge to it (`substep_delegation_unscoped`).
+- **Transitions:** a step may declare `transitions: [{to, event?, guard?}]`, all of its outgoing transitions
+  ([ADR-0050](/adr/0050-mission-types-and-lifecycles-as-declared-state-machines/) decisions 8 to 11). `to` is a step id
+  of the type or the reserved `end`, which is refused as a step id; `guard` takes ADR-0054's entry shape
+  `{ref, config?, blocking?}`, each guard once. A step without transitions goes to the next step, and the last to
+  `end`. An on-demand step declares none. No action is declared.
+- **Work-package lifecycle:** `work_package_lifecycle: {lifecycle, add_guards?}` references the lifecycle a Work
+  Package of the Mission moves through, by its bare id or as `<pack>::lifecycle:<id>`
+  ([ADR-0089](/adr/0089-the-mission-type-references-its-work-package-lifecycle/) decisions 1, 6 and 10). Absent means no
+  lifecycle; there is no default. `add_guards` entries `{transition: {from, to}, guard}` add guards to edges of that
+  lifecycle. A step, on-demand ones included, may declare the moves it performs, `work_package_moves:
+  [{transition: {from, to}}]`, and when it is done, `completes_when: {work_packages_in: [states]}`. Each must fit the
+  lifecycle: its states declared, and an edge between the two states of a move or an added guard. A step enhancement
+  may add guards to an edge with `add_lifecycle_guards`. The fit is judged in the pack, or at composition when the
+  lifecycle is another pack's, and an enhancement is judged against the version of the type in force at write
+  (`lifecycle_edge_missing`).
 - **Expected artifacts:** a step's inputs are its preconditions and its outputs its
   postconditions. An input is `{artifact_key, path_pattern, blocking?}`; an output adds
   `artifact_class` (`input`, `output`, `evidence`, `workflow` or `runtime`) and `template_path`
@@ -450,9 +466,11 @@ type is an artifact kind (`mission_type`, DIV-501); a mission step is not.
   on-demand step has an authored `mission_type:<id> requires action:<id>/<step>` edge, and no such edge names an action
   that is no step of the type (`mission_step_unlinked`, [ADR-0077](/adr/0077-kind-taxonomy-and-step-authority/) decision 4).
 
-> **Decided, not built yet:** [ADR-0050](/adr/0050-mission-types-and-lifecycles-as-declared-state-machines/) makes
+> **Decided, partly built:** [ADR-0050](/adr/0050-mission-types-and-lifecycles-as-declared-state-machines/) makes
 > the mission type a declared state machine (explicit transitions, guards, `emit` actions) and adds the `lifecycle`
-> kind, and a `guard` kind implemented by executable assets ([ADR-0054](/adr/0054-guards-are-enforced-checks-implemented-by-executable-assets/); the proposed `gate` kind was not taken). With
+> kind, and a `guard` kind implemented by executable assets ([ADR-0054](/adr/0054-guards-are-enforced-checks-implemented-by-executable-assets/); the proposed `gate` kind was not taken).
+> The transitions with guards, both kinds and ADR-0089's lifecycle reference are built. The actions are not, nor a step
+> enhancement's guards on Mission-level transitions and its emits (#434). With
 > [ADR-0048](/adr/0048-pack-composition-and-the-named-packs-split/) it renames `missions/` to `mission_types/` and
 > moves the step contracts into the type's bundle (since retired: a step's substeps are in the step, [ADR-0077](/adr/0077-kind-taxonomy-and-step-authority/)). This section describes the shape the service reads today; the [mission type lifecycle diagram](/architecture/descriptor-schemas/#mission-type) draws the decided shape.
 
