@@ -72,7 +72,10 @@ public final class LifecycleCompose {
         LifecycleFacts own = ownFacts.lifecycles();
         boolean writesNone = own.types().stream()
                 .allMatch(type -> type.binding().isEmpty() && type.stepGuards().isEmpty());
-        if (writesNone && own.lifecycleGuards().isEmpty() && own.enhancements().isEmpty()) {
+        if (writesNone
+                && own.lifecycleGuards().isEmpty()
+                && own.enhancements().isEmpty()
+                && own.assets().uses().isEmpty()) {
             return List.of();
         }
         Judge judge = new Judge(closure, factsOf);
@@ -84,6 +87,11 @@ public final class LifecycleCompose {
             for (StepGuard guard : lifecycle.entries()) {
                 judge.crossPackGuard(member, lifecycle.file(), guard.where(), guard.entry())
                         .ifPresent(faults::add);
+            }
+        }
+        for (LifecycleFacts.OwnedAssetUses owned : own.assets().uses()) {
+            for (LifecycleFacts.AssetUse use : owned.uses()) {
+                judge.crossPackAsset(member, owned.file(), use).ifPresent(faults::add);
             }
         }
         for (EnhancementCompose.StepEnhancement enhancement : EnhancementCompose.stepEnhancementsOf(ownFacts.edges())) {
@@ -317,6 +325,38 @@ public final class LifecycleCompose {
                             "pack `" + writer.descriptor().name() + "`",
                             named + ": the config of guard '" + entry.guardId() + "' does not fit its config_schema: "
                                     + String.join("; ", problems)));
+        }
+
+        /**
+         * A reference to another pack's asset, resolved in the writer's {@code depends_on} closure (ADR-0054 decision
+         * 11): the pack must be in it, hold the asset, and the asset must declare an {@code executable} block.
+         */
+        Optional<ClosureFault> crossPackAsset(PackUnderResolution writer, String file, LifecycleFacts.AssetUse use) {
+            String writes = "pack `" + writer.descriptor().name() + "` writes the asset `" + use.spelling() + "` on "
+                    + use.where();
+            Lookup holder = pack(writer, packOf(use.spelling()), writes);
+            if (holder.fault().isPresent()) {
+                return holder.fault();
+            }
+            PackUnderResolution target = holder.pack().orElseThrow();
+            LifecycleFacts.AssetFacts held = factsOf.apply(target).lifecycles().assets();
+            if (!held.held().contains(use.assetId())) {
+                return Optional.of(ClosureFault.of(
+                        PackOrigins.of(writer.configured().id()),
+                        RefusalCode.PACK_REFERENCE_ARTIFACT_MISSING,
+                        writes + ", but pack `" + target.descriptor().name() + "` does not hold `asset:" + use.assetId()
+                                + "`",
+                        List.of(refusalPack(writer), refusalPack(target))));
+            }
+            if (!held.executable().contains(use.assetId())) {
+                return Optional.of(unfit(
+                        writer,
+                        target,
+                        file,
+                        "pack `" + writer.descriptor().name() + "`",
+                        use.where() + " " + use.spelling() + ", which declares no executable block"));
+            }
+            return Optional.empty();
         }
 
         private static ClosureFault missing(PackUnderResolution writer, String detail) {

@@ -15,10 +15,14 @@ import ai.speckitty.charter.kernel.domain.guidance.ApplicabilityCondition;
 import ai.speckitty.charter.kernel.markdown.PromptSlots;
 import ai.speckitty.charter.missions.domain.GuardReference;
 import ai.speckitty.charter.missions.domain.Lifecycle;
+import ai.speckitty.charter.missions.domain.LifecycleAction;
+import ai.speckitty.charter.missions.domain.LifecycleTransition;
 import ai.speckitty.charter.missions.domain.MissionType;
+import ai.speckitty.charter.packs.domain.Asset;
 import ai.speckitty.charter.packs.domain.ConfiguredPack;
 import ai.speckitty.charter.packs.domain.GlossaryContext;
 import ai.speckitty.charter.packs.domain.Guard;
+import ai.speckitty.charter.packs.domain.GuardImplementation;
 import ai.speckitty.charter.packs.domain.LifecycleFacts;
 import ai.speckitty.charter.packs.domain.MissionTypeFacts;
 import ai.speckitty.charter.packs.domain.MutabilityPolicySource;
@@ -273,10 +277,12 @@ final class CompositionFactsBuilder {
         List<LifecycleFacts.TypeFacts> types = new ArrayList<>();
         List<LifecycleFacts.OwnedEntries> lifecycleGuards = new ArrayList<>();
         Set<String> heldGuards = new LinkedHashSet<>();
+        List<LifecycleFacts.OwnedAssetUses> assetUses = new ArrayList<>();
         for (CharterArtifact artifact : assembled.artifacts()) {
             if (artifact instanceof Guard held) {
                 heldGuards.add(held.localId());
             }
+            crossPackAssetUses(artifact).ifPresent(assetUses::add);
             Optional<ReferenceFacts.Subject> subject = ReferenceSubjects.of(artifact);
             if (subject.isEmpty() || closure.firstUnresolved(subject.get()).isPresent()) {
                 continue;
@@ -312,8 +318,62 @@ final class CompositionFactsBuilder {
             }
         }
         Map<String, LifecycleFacts.EnhancementFacts> enhancements = enhancementFacts(read);
+        Set<String> heldAssets = new LinkedHashSet<>();
+        Set<String> executable = new LinkedHashSet<>();
+        for (Asset asset : assembled.assets()) {
+            heldAssets.add(asset.id().value());
+            if (asset.executable().isPresent()) {
+                executable.add(asset.id().value());
+            }
+        }
         return new LifecycleFacts(
-                lifecycles, guards, types, lifecycleGuards, enhancements, EmbeddedSchemas.PORT, heldGuards);
+                lifecycles,
+                guards,
+                types,
+                lifecycleGuards,
+                enhancements,
+                EmbeddedSchemas.PORT,
+                heldGuards,
+                new LifecycleFacts.AssetFacts(heldAssets, executable, assetUses));
+    }
+
+    /**
+     * The references to another pack's asset one artifact writes, for the composition to judge through the pack's
+     * {@code depends_on} closure (ADR-0054 decision 11): a guard's {@code implemented_by}, a lifecycle's {@code run}
+     * actions. Same-pack references are the per-pack closure's.
+     */
+    private static Optional<LifecycleFacts.OwnedAssetUses> crossPackAssetUses(CharterArtifact artifact) {
+        List<LifecycleFacts.AssetUse> uses = new ArrayList<>();
+        String file;
+        switch (artifact) {
+            case Guard guard -> {
+                file = "guards/" + guard.localId() + ".guard.yaml";
+                if (guard.implementation() instanceof GuardImplementation.AssetBacked asset
+                        && asset.pack().isPresent()) {
+                    uses.add(new LifecycleFacts.AssetUse(
+                            "guard '" + guard.localId() + "' implemented_by", asset.spelling(), asset.assetId()));
+                }
+            }
+            case Lifecycle lifecycle -> {
+                file = "lifecycles/" + lifecycle.localId() + ".lifecycle.yaml";
+                for (LifecycleTransition transition : lifecycle.transitions()) {
+                    for (LifecycleAction action : transition.actions()) {
+                        if (action instanceof LifecycleAction.Run run
+                                && run.asset().crossPack()) {
+                            uses.add(new LifecycleFacts.AssetUse(
+                                    "lifecycle '" + lifecycle.localId() + "' transition " + transition.describe()
+                                            + " run",
+                                    run.asset().spelling(),
+                                    run.asset().id()));
+                        }
+                    }
+                }
+            }
+            default -> {
+                return Optional.empty();
+            }
+        }
+        return uses.isEmpty() ? Optional.empty() : Optional.of(new LifecycleFacts.OwnedAssetUses(file, uses));
     }
 
     /** Each step enhancement's {@code add_lifecycle_guards}, by its id, with its file. */

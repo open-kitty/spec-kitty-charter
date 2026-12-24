@@ -129,7 +129,7 @@ class ReferenceClosureTest {
 
     @Test
     @DisplayName(
-            "a guard's asset must be held and runnable; another pack's asset is refused until the closure resolves it")
+            "a guard's asset must be held and runnable; another pack's asset is left to the composition (ADR-0054 d11)")
     void aGuardsAssetMustBeHeldAndRunnable() {
         assertThat(reasons(List.of(
                         asset("notes", "notes.txt", Optional.empty()),
@@ -138,9 +138,7 @@ class ReferenceClosureTest {
                         guard("foreign", "qa::asset:lint", Optional.empty()))))
                 .containsExactly(
                         "guard 'missing' is implemented_by asset:nope, which the pack does not hold",
-                        "guard 'inert' is implemented_by asset:notes, which declares no executable block",
-                        "guard 'foreign' is implemented_by qa::asset:lint, a pack-qualified reference; it is refused"
-                                + " until the pack dependency closure resolves it");
+                        "guard 'inert' is implemented_by asset:notes, which declares no executable block");
     }
 
     @Test

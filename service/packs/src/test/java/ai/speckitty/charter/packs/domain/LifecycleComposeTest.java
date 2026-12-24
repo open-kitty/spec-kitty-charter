@@ -111,7 +111,9 @@ class LifecycleComposeTest {
                         List.of(),
                         List.of(),
                         Map.of(),
-                        new EmbeddedSchemasStub()),
+                        new EmbeddedSchemasStub(),
+                        Set.of("review-approved", "traceability-ready"),
+                        new LifecycleFacts.AssetFacts(Set.of("notify", "notes"), Set.of("notify"), List.of())),
                 List.of());
     }
 
@@ -399,6 +401,71 @@ class LifecycleComposeTest {
                 List.of());
 
         assertThat(judge(TOPIC, own)).isEmpty();
+    }
+
+    /** A pack whose one file writes {@code spelling}, an asset of another pack, as {@code where}. */
+    private static PackCompositionFacts usingAsset(String file, String where, String spelling) {
+        String id = spelling.substring(spelling.lastIndexOf(':') + 1);
+        return facts(
+                new LifecycleFacts(
+                        Map.of(),
+                        Map.of(),
+                        List.of(),
+                        List.of(),
+                        Map.of(),
+                        new EmbeddedSchemasStub(),
+                        Set.of(),
+                        new LifecycleFacts.AssetFacts(
+                                Set.of(),
+                                Set.of(),
+                                List.of(new LifecycleFacts.OwnedAssetUses(
+                                        file, List.of(new LifecycleFacts.AssetUse(where, spelling, id)))))),
+                List.of());
+    }
+
+    private static final String RUN = "lifecycle 'publishing' transition draft -> published run";
+    private static final String RUN_FILE = "lifecycles/publishing.lifecycle.yaml";
+
+    @Test
+    @DisplayName("a run of another pack's executable asset resolves through depends_on (ADR-0054 decision 11)")
+    void aCrossPackRunResolves() {
+        assertThat(judge(TOPIC, usingAsset(RUN_FILE, RUN, "foundation::asset:notify")))
+                .isEmpty();
+        assertThat(judge(
+                        TOPIC,
+                        usingAsset(
+                                "guards/lint.guard.yaml", "guard 'lint' implemented_by", "foundation::asset:notify")))
+                .as("a guard's implemented_by of another pack, by the same mechanism")
+                .isEmpty();
+    }
+
+    @Test
+    @DisplayName("a cross-pack asset outside depends_on, missing, or not executable is refused with its code")
+    void aCrossPackAssetThatDoesNotResolveIsRefused() {
+        assertThat(judge(STRANGER, usingAsset(RUN_FILE, RUN, "foundation::asset:notify")))
+                .singleElement()
+                .satisfies(fault -> {
+                    assertThat(fault.reason().code().value())
+                            .isEqualTo(RefusalCode.PACK_REFERENCE_PACK_MISSING.token());
+                    assertThat(fault.reason().detail()).contains("outside its depends_on closure");
+                });
+        assertThat(judge(TOPIC, usingAsset(RUN_FILE, RUN, "foundation::asset:missing")))
+                .singleElement()
+                .satisfies(fault -> {
+                    assertThat(fault.reason().code().value())
+                            .isEqualTo(RefusalCode.PACK_REFERENCE_ARTIFACT_MISSING.token());
+                    assertThat(fault.reason().detail()).contains("does not hold `asset:missing`");
+                });
+        assertThat(judge(TOPIC, usingAsset(RUN_FILE, RUN, "foundation::asset:notes")))
+                .singleElement()
+                .satisfies(fault -> {
+                    assertThat(fault.reason().code().value()).isEqualTo(RefusalCode.PACK_UNREADABLE.token());
+                    assertThat(fault.violations()).singleElement().satisfies(violation -> {
+                        assertThat(violation.code()).isEqualTo(PackCodes.ARTIFACT_SCHEMA_ERROR.value());
+                        assertThat(violation.pointer()).isEqualTo(RUN_FILE);
+                        assertThat(violation.detail()).endsWith("declares no executable block");
+                    });
+                });
     }
 
     /** A config-schema port that knows one rule: a {@code carrier} string is required where the schema requires it. */
