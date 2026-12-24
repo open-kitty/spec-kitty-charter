@@ -1,6 +1,6 @@
 
 === Start the service, registration on
-{"serviceVersion":"0.1.0-rc.9","contractVersion":"0.2.0-rc.9","packsContractVersion":"0.1.0-rc.5"}
+{"serviceVersion":"0.1.0-SNAPSHOT","contractVersion":"0.2.0-SNAPSHOT","packsContractVersion":"0.1.0-SNAPSHOT"}
 
 === Register xbase, xdefs and xgate (in dependency order)
 xbase {"state":"succeeded","outcome":"created","problem":null}
