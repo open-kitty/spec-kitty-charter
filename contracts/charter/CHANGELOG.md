@@ -9,11 +9,59 @@ here too.
 A contract change does not edit this file: it adds a fragment under `changes/`, which the release
 pull request assembles into the top version section (`changes/README.md`, ADR-0047).
 
-## 0.2.0-SNAPSHOT
+## 0.2.0-rc.10
 
-The work toward the next candidate (`0.2.0-rc.10`) or the final `0.2.0`, after the release candidate
-`0.2.0-rc.9`. What changes is recorded in the fragments under `changes/`, assembled here at
-release; the `### Breaking` of each candidate lists what it breaks against the one before.
+What changes for a consumer of the charter contract:
+
+- **A write refuses lifecycle guards for an edge the winning lifecycle lacks** (ADR-0089 decision 6). When a step
+  enhancement's `add_lifecycle_guards` address an edge that the version of the mission type in force does not have,
+  because another pack replaced the type, the write that sets this up is refused `422 lifecycle_edge_missing`, where
+  `0.2.0-rc.9` accepted it and only the activation's mission-type reads refused the definition with
+  `500 pack_unreadable`. The activation writes are refused before the document is stored; a registration or an
+  impact-checked pack write is refused when it leaves a stored activation mismatched, and a stored activation already
+  in that state refuses every such write whose closure it shares until it is fixed. The reads are unchanged and never
+  raise the code.
+
+To move from `0.2.0-rc.9`: regenerate your client from this contract, or take the one published with it, so that it
+knows the new refusal code `lifecycle_edge_missing`; pair it with a service of `0.1.0-rc.10` or later. A consumer that
+registers packs or writes activations handles the new `422`: unselect or deactivate the enhancement named in the
+detail, drop its guards, or address an edge the version in force has. Nothing else changes: the packs contract is still
+`0.1.0-rc.5`, and no pack needs to be registered again.
+
+The tenth release candidate, cut together with the service release candidate `0.1.0-rc.10`, which bundles it and the
+unchanged packs contract `0.1.0-rc.5`. It collects the 1 change made since `0.2.0-rc.9`. The `### Breaking` below lists
+what breaks a consumer of `0.2.0-rc.9`. `0.2.0-rc.9` was released as a contract, but no service release ever bundled
+it: `service-v0.1.0-rc.9` is a tag with no release, because its release run was refused twice when the macOS arm64 jar
+journey never got a runner, and #872 removed that journey. So a consumer of `0.2.0-rc.9` moves to this candidate
+together with service `0.1.0-rc.10`, the first service release since `0.1.0-rc.8`. A client generated from
+`0.2.0-rc.10` needs a service of `0.1.0-rc.10` or later. Like `0.2.0-rc.9`, its release publishes the Java client
+`charter-client-0.2.0-rc.10.jar` with its sources and the Python client
+`openkitty_charter_client-0.2.0rc10-py3-none-any.whl`, each with a `.sha256`.
+
+### Breaking
+
+- **A write refuses lifecycle guards for an edge the winning lifecycle lacks: 422 `lifecycle_edge_missing`**
+  (ADR-0089 decision 6; the Architect's ruling of 23 December 2026, refused at write). Composition already judged a
+  step enhancement's `add_lifecycle_guards` against the version of the mission type its target pack holds. When
+  another pack replaces that type, the version in force can reference a lifecycle that lacks the edge, or no lifecycle
+  at all. The write that set that up used to be accepted, and only the activation's mission-type reads refused the
+  definition, with 500 `pack_unreadable`. The write is now refused first, with the new code, whose detail names the
+  enhancement, its pack, the edge and the version in force by its pack and `pack_version`:
+  - **an activation write** (`createActivation`, `replaceActivation`, `selectActivationArtifact`,
+    `unselectActivationArtifact`, `deactivateActivationArtifact`, `reactivateActivationArtifact`,
+    `applyActivationPreset`), before the document is stored;
+  - **a registration, and each impact-checked pack write, can now be refused for leaving a stored activation
+    mismatched**: the gate judges every stored activation whose closure the write joins, and names it in the detail.
+
+  A stored activation already in that state refuses every registration and impact-checked pack write whose closure it
+  shares, unrelated ones included, until it is fixed: unselect or deactivate the enhancement, or change the packs; the
+  detail names it.
+
+  A mission type not in force is not judged. The reads are unchanged and never raise the code: a stored activation in
+  that state is read as before, and its mission-type reads (`getEffectiveMissionType`, `getEffectiveMissionStep`,
+  `getEffectiveMissionSkeleton`) refuse its definition with 500 `pack_unreadable`, as they did. A consumer that
+  registers packs or writes activations handles the new 422 code; a pack set that relied on the write being accepted
+  drops those guards, or addresses an edge the version in force has.
 
 ## 0.2.0-rc.9
 
