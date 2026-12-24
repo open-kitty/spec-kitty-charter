@@ -2,7 +2,7 @@
 # WP05 part 2: register, activate and read the three qualification definitions through the running service jar and
 # the generated client.
 #
-# Needs curl, jq, openssl, tar and Java 21 or later.
+# Needs curl, jq, openssl, tar and Java 25 or later (the service jar needs it; ClientReads.java alone runs on 21).
 #
 # Usage: walk.sh <service jar> <client classpath file> <packs dir> <work dir>
 #   <client classpath file> holds one line: the charter-client jar and its runtime classpath, ':'-separated.
