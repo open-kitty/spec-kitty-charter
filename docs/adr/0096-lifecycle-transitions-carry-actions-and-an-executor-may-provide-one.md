@@ -1,0 +1,129 @@
+---
+title: "ADR-0096: Lifecycle transitions carry actions, and an executor may provide one by id"
+description: "Proposed. A lifecycle transition carries an ordered on_transition list of actions: emit an event, run a pack code asset, or name an action the executor provides (such as land), checked against the closed list the contract declares."
+doc_status: draft
+updated: 2026-12-24T00:00:00Z
+decision_status: Proposed
+type: ADR
+kind: ADR
+related:
+  - adr/0050-mission-types-and-lifecycles-as-declared-state-machines
+  - adr/0051-event-registry-a-thin-provider-neutral-consistency-check
+  - adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions
+  - adr/0054-guards-are-enforced-checks-implemented-by-executable-assets
+  - adr/0089-the-mission-type-references-its-work-package-lifecycle
+audience:
+  - profile: pack-author
+    guidance_text: Read this for how a lifecycle transition declares what happens when it is taken, and which executor-provided actions a pack may name.
+  - profile: charter-service-contributor
+    guidance_text: Read this before building action points on lifecycle transitions, their refusals and their place in the resolved mission-type read.
+  - profile: core-maintainer
+    guidance_text: Read this for the actions the resolved definition serves on each work-package transition, and which of them Core performs itself.
+---
+
+# ADR-0096: Lifecycle transitions carry actions, and an executor may provide one by id
+
+## Status
+
+**Proposed**, 2026-12-24. Decider: the Operator (as Architect). Not accepted, and nothing in decision 3 or 4 is built
+before acceptance.
+
+It **builds** [ADR-0050](/adr/0050-mission-types-and-lifecycles-as-declared-state-machines/) decision 15 for the
+`on_transition` point of a lifecycle transition, and [ADR-0050](/adr/0050-mission-types-and-lifecycles-as-declared-state-machines/)
+decision 16 as amended by [ADR-0053](/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions/) decision 17
+(both accepted). It **settles** the field ADR-0053 decision 17 left to the schema work. It **adds** a third action
+kind, the executor-provided action (decisions 3 and 4), which no accepted record holds, and **replaces** decision 16's
+point shape `{emit: [<event>]}` with an ordered list of actions (decision 1), which is not built.
+
+## Context
+
+- The Operator ruled on 24 December 2026, relayed by the Custodian Lab dispatcher, that "land" is the action of the
+  work-package lifecycle transition `approved -> done`, and that Core performs it.
+- Charter rc.10 cannot say so. `lifecycle.schema.json`'s `Transition` is closed (`from`, `to`, `event`, `guard`), and
+  the served `MissionLifecycleTransition` is closed (`from`, `to`, `event`, `guards`). ADR-0050 decisions 15 and 16
+  are accepted and not built: the lifecycle-provision Mission built "guards but no actions" (Operator, 22 December;
+  ADR-0050, Amendment 2026-12-22).
+- Until a transition can carry its action, a software-development work package stays `approved` after it lands,
+  because nothing in the definition says that landing is what `approved -> done` does. Core's rebuild of work-package
+  execution (Cloud Kitty) needs it.
+- The accepted action kinds do not cover landing. An `emit` asks someone to subscribe; a code asset runs pack code in
+  a sandbox (ADR-0054 decision 4's hardening: a read-only repository, no network by default). Landing writes to the
+  repository and is the executor's own capability.
+- Wayfinder's Keystone research asks (Q13) whether actions name capabilities, and never code, until pack-supplied code
+  is decided. ADR-0053 decision 17 already decided that pack code may be named behind trust; an executor-provided
+  action is the capability half of Q13.
+- Charter is the definition and validation authority; the executor runs the machine (ADR-0050 decision 2). Nothing
+  here gives Charter execution semantics.
+
+## Decision
+
+1. **A lifecycle transition may carry `on_transition`: an ordered, non-empty list of actions.** Each action has
+   exactly one kind key: `emit`, `run` or `executor_action`. The list is declaration order; Charter assigns it no
+   execution meaning beyond the order the author wrote. This replaces ADR-0050 decision 16's point shape
+   `{emit: [<event>]}`, so that the three kinds sit in one ordered list. `on_enter` and `on_exit` (decision 15), and
+   action points on Mission-level step transitions, are not in this record.
+2. **The accepted kinds.**
+   - `emit: <event>`, an event type as the joined string, resolved against an event registry in the pack's
+     `depends_on` closure ([ADR-0051](/adr/0051-event-registry-a-thin-provider-neutral-consistency-check/) decision 9).
+   - `run: {asset, config?}`, where `asset` is `asset:<id>` or `<pack>::asset:<id>`, resolved through the pack's
+     `depends_on` closure, and the asset declares an `executable` block (ADR-0054 decision 5). `config` is an open
+     object passed to the asset. The asset is run behind the trust policy of
+     [#157](https://github.com/open-kitty/spec-kitty-charter/issues/157), and until then only from packs the project
+     trusts (ADR-0053 decision 17). The interface the client runs it to is `action/1`: the same input object as
+     `guard/1` and exit 0 for done, any other exit for failed; no verdict is read.
+3. **A third kind: the executor-provided action.** `executor_action: <id>`, with an optional `config` object, names an
+   action that the executor performs with its own code, such as `land`. Charter neither runs it nor describes what it
+   does: the id is a name the executor answers to.
+4. **Executor action ids are a closed list, versioned with the contract,** as `builtin:` guard ids are (ADR-0054
+   decision 6). The first list is `land`. A pack that names an id outside the list is refused at load, and before a
+   whole-pack write, with the violation `executor_action_undeclared`; `pack-doctor` refuses it the same way. A client
+   refuses an id it does not implement. An id joins the list by a contract minor, when an executor declares that it
+   provides it.
+5. **The resolved read serves the actions.** Each `MissionLifecycleTransition` of the resolved mission-type read
+   ([#859](https://github.com/open-kitty/spec-kitty-charter/pull/859)'s shape) gains `actions`, always present and
+   empty when the edge has none. A `"*"` or list `from` carries its actions onto every expanded edge. Each served
+   action names its kind and its operand (`event`, `asset` with its pack, or `executorAction`), its `config` and its
+   source (the lifecycle and its pack). The read's revision identity (its ETag) covers the actions, so a change to an
+   action changes the tag.
+6. **Refusals at load.** Besides decision 4's code: an `emit` that resolves in no registry of the closure is refused
+   (ADR-0051 decision 9), and a `run` whose asset does not resolve, or declares no `executable` block, is refused with
+   the reference refusals guards use today.
+7. **No enhancement adds actions here.** A step enhancement's or mission type's additions to lifecycle transitions stay
+   guards only (ADR-0089 decision 6); adding actions through them is left to
+   [#434](https://github.com/open-kitty/spec-kitty-charter/issues/434).
+
+## Consequences
+
+- The foundation pack's software-development lifecycle can declare `approved -> done` with
+  `on_transition: [{executor_action: land}]` (Open Packs content, filed there).
+- Core reads which transition lands from the definition, not from its own code.
+- Adding an executor action needs a Charter contract minor. That couples a new executor capability to a Charter
+  release, as a new built-in guard is coupled today.
+- Emitting requires the event registry kind of ADR-0051, which is accepted and not built.
+
+## Open questions
+
+1. **Where the list of executor actions is declared** (decision 4). Recommended: **(a)** a closed list in the contract,
+   as for built-in guards: checked offline by `pack-doctor`, the same answer on every deployment, and the ETag a
+   function of the packs alone. **(b)** Deployment configuration lists the actions its executor provides, and
+   registration refuses others: a new action needs no Charter release, but a pack's validity then depends on the
+   deployment, and `pack-doctor` needs the list passed in. **(c)** The client names the actions it provides on each
+   read, and the read refuses a definition that names others: the most decoupled, but the same definition reads
+   differently per client.
+2. **Whether `action/1` is right for `run`** (decision 2), or the interface waits for #157.
+
+## Alternatives considered
+
+- **Land as an emitted event that Core subscribes to.** Keeps one kind, but an event is a notification that anyone
+  may ignore, not a step the transition entails, and the registry would carry an executor's capability as an event.
+- **Land as a code asset.** Pack code would need repository write access and credentials, which ADR-0054's sandbox
+  denies and #157 has not decided.
+- **A free executor id, not checked.** Lets a typo stand until an executor refuses it at run time; the brief asks for a
+  refusal with a named code.
+
+## References
+
+- ADR-0050 decisions 2, 15 and 16; ADR-0051; ADR-0053 decision 17; ADR-0054 decisions 4 to 6; ADR-0089 decisions 6
+  and 11.
+- Wayfinder: Keystone research Q13; Operation Crossroads `supplying-side.md`, gap G10.
+- Charter #434, #157; pull requests #845, #859, #871.
