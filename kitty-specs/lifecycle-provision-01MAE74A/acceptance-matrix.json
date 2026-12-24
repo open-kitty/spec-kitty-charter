@@ -38,7 +38,7 @@
       "criterion_id": "FR-004",
       "description": "A step enhancement accepts add_lifecycle_guards, and must add fragments, guards or both",
       "proof_type": "automated_test",
-      "evidence": "#845: LifecycleComposeTest; step-enhancement-compose.feature",
+      "evidence": "#845: WorkPackageLifecycleStorageTest (add_lifecycle_guards round-trips, with or without prompt fragments) and FragmentRulesTest (an enhancement that adds nothing is refused, NO_FRAGMENTS)",
       "pass_fail": "pass",
       "verified_by": "claude",
       "verified_at": "2026-12-24T00:00:00Z",
@@ -48,7 +48,7 @@
       "criterion_id": "FR-005",
       "description": "Each ADR-0089 decision 7 inconsistency and each Mission-level transition fault is refused with its code",
       "proof_type": "automated_test",
-      "evidence": "#845: WorkPackageLifecycleClosureTest, ReferenceClosureTest, LifecycleComposeTest; #868 (bd8307a30): lifecycle-edge-missing.feature",
+      "evidence": "#845: WorkPackageLifecycleClosureTest, ReferenceClosureTest, LifecycleComposeTest (decision 7), WorkPackageLifecycleStorageTest and StepProgressionTest (the transition faults); #868 (bd8307a30): lifecycle-edge-missing.feature",
       "pass_fail": "pass",
       "verified_by": "claude",
       "verified_at": "2026-12-24T00:00:00Z",
@@ -97,7 +97,7 @@
     {
       "criterion_id": "FR-010",
       "description": "No wording still describes the submachine",
-      "proof_type": "automated_test",
+      "proof_type": "manual_review",
       "evidence": "#845 and WP06: no 'submachine' in service, contracts or docs/architecture; WP06 refreshes descriptors.md, the logical model and the diagram",
       "pass_fail": "pass",
       "verified_by": "claude",
@@ -107,12 +107,12 @@
     {
       "criterion_id": "FR-011",
       "description": "Three materially different definitions are qualified through the running service and the generated client",
-      "proof_type": "automated_test",
-      "evidence": "#871 (c3a3f802c): control, research and retirement register, activate, read 200 and 304. Ran on a build of main at bd8307a3; a re-run on the published rc.10 artifacts is a follow-up the Operator ruled optional",
+      "proof_type": "manual",
+      "evidence": "#871 (c3a3f802c): control, research and retirement register, activate, read 200 and 304 through the running service and the generated client (walk.sh, part2-record.txt)",
       "pass_fail": "pass",
       "verified_by": "claude",
       "verified_at": "2026-12-24T00:00:00Z",
-      "notes": null
+      "notes": "Ran on a service jar and client built from main at bd8307a3, not on published artifacts; 'the published contract' is not met yet. The Operator ruled on 24 Dec 2026, relayed by the Custodian Lab dispatcher, that a re-run on the published rc.10 artifacts is an optional follow-up, not a condition."
     },
     {
       "criterion_id": "NFR-001",
@@ -137,7 +137,7 @@
     {
       "criterion_id": "NFR-003",
       "description": "Tests and examples carry only the canonical shape",
-      "proof_type": "automated_test",
+      "proof_type": "manual_review",
       "evidence": "Old or invalid shapes appear only as refusal fixtures (reviewed per WP)",
       "pass_fail": "pass",
       "verified_by": "claude",
@@ -157,7 +157,7 @@
     {
       "criterion_id": "SC-001",
       "description": "The three Crossroads definitions register, activate and read back",
-      "proof_type": "automated_test",
+      "proof_type": "manual",
       "evidence": "#871 record",
       "pass_fail": "pass",
       "verified_by": "claude",
@@ -182,7 +182,7 @@
       "pass_fail": "pass",
       "verified_by": "claude",
       "verified_at": "2026-12-24T00:00:00Z",
-      "notes": null
+      "notes": "The client was generated from the contract at bd8307a3, not a published one. The Operator ruled on 24 Dec 2026, relayed by the Custodian Lab dispatcher, that a re-run on the published rc.10 artifacts is an optional follow-up, not a condition."
     },
     {
       "criterion_id": "SC-004",

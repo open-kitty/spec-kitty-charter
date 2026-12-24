@@ -1,7 +1,7 @@
 {
   "rows": {
     "#434": {
-      "evidence_ref": "The scope of the 22 Dec re-scope is built: #845 (d66245fdc; authoring side), #859 (a9bff5126; the reads), #868 (bd8307a30; lifecycle_edge_missing), qualified by #871 (c3a3f802c). The issue stays open for what the re-scope leaves there: the step-enhancement emits and the action points.",
+      "evidence_ref": "The Mission's scope of #434 (the re-scope of 22 Dec 2026) is fixed: #845 (d66245fdc; authoring side), #859 (a9bff5126; the reads), #868 (bd8307a30; lifecycle_edge_missing), qualified by #871 (c3a3f802c). The issue stays open for what the re-scope and spec.md's Out of Scope leave there: the step-enhancement emits, the action points, and a step enhancement's add_guards on its target step's Mission-level transitions.",
       "fr": "FR-001..FR-010",
       "nfr": "NFR-001..NFR-004",
       "repo": "open-kitty/spec-kitty-charter",
@@ -25,13 +25,13 @@
       "wp": null
     },
     "#821": {
-      "evidence_ref": "#859 (a9bff5126): getEffectiveMissionType, -Step and -Skeleton answer their own ETag over the activation's revision and the closure fingerprint, with 304 on If-None-Match; qualified by #871 (304 through the generated client).",
+      "evidence_ref": "Pulled in by the Operator's ruling of 22 Dec 2026 (plan.md, \"(b) Add the ETag in this RC\"), though spec.md's Out of Scope lists it. #859 (a9bff5126): getEffectiveMissionType, -Step and -Skeleton answer their own ETag over the activation's revision and the closure fingerprint, with 304 on If-None-Match; qualified by #871 (304 through the generated client).",
       "fr": "FR-007",
       "nfr": "NFR-001",
       "repo": "open-kitty/spec-kitty-charter",
       "sc": "SC-003",
       "scope": "pulled-in",
-      "source_file": "spec.md",
+      "source_file": "plan.md",
       "title": "Contract: the effective mission-type, step and skeleton reads carry no revision identity and no conditional read",
       "verdict": "fixed",
       "wp": "WP04"
