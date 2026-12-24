@@ -62,6 +62,10 @@ together with service `0.1.0-rc.10`, the first service release since `0.1.0-rc.8
   `getEffectiveMissionSkeleton`) refuse its definition with 500 `pack_unreadable`, as they did. A consumer that
   registers packs or writes activations handles the new 422 code; a pack set that relied on the write being accepted
   drops those guards, or addresses an edge the version in force has.
+- **The contract scenarios follow.** The new `lifecycle-edge-missing.feature` pins the refusal on an activation create
+  and a selection (nothing stored, the document unchanged), a winning version with no lifecycle, a cross-pack lifecycle
+  that lacks the edge, a registration refused naming the stored activation, each beside its accepted twin, and the
+  reads unchanged. `errors.feature` pins `lifecycle_edge_missing` as a 422, not retryable, raised only by the writes.
 
 ## 0.2.0-rc.9
 
