@@ -1,0 +1,631 @@
++ step Setting
++ echo
+
++ echo '=== Setting'
+=== Setting
++ date -u +%FT%TZ
+2026-12-24T14:53:26Z
++ . /etc/os-release
+++ PRETTY_NAME='Ubuntu 24.04.5 LTS'
+++ NAME=Ubuntu
+++ VERSION_ID=24.04
+++ VERSION='24.04.5 LTS (Noble Numbat)'
+++ VERSION_CODENAME=noble
+++ ID=ubuntu
+++ ID_LIKE=debian
+++ HOME_URL=https://www.ubuntu.com/
+++ SUPPORT_URL=https://help.ubuntu.com/
+++ BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/
+++ PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+++ UBUNTU_CODENAME=noble
+++ LOGO=ubuntu-logo
+++ uname -m
++ echo 'Ubuntu 24.04.5 LTS x86_64'
+Ubuntu 24.04.5 LTS x86_64
++ env -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS java -version
+openjdk version "25.0.5" 2026-10-20 LTS
+OpenJDK Runtime Environment Temurin-25.0.5+8 (build 25.0.5+8-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.5+8 (build 25.0.5+8-LTS, mixed mode, sharing)
++ curl --version
++ head -1
+curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.5.10 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.10
++ jq --version
+jq-1.7
++ gh --version
++ head -1
+gh version 2.89.0 (2026-03-26)
++ step 'Get the service'
++ echo
+
++ echo '=== Get the service'
+=== Get the service
++ v=0.1.0-rc.10
++ base=https://github.com/open-kitty/spec-kitty-charter/releases/download/service-v0.1.0-rc.10
++ curl -fsSLO https://github.com/open-kitty/spec-kitty-charter/releases/download/service-v0.1.0-rc.10/spec-kitty-charter-service-0.1.0-rc.10.jar
++ curl -fsSLO https://github.com/open-kitty/spec-kitty-charter/releases/download/service-v0.1.0-rc.10/SHA256SUMS
++ sha256sum --check --ignore-missing SHA256SUMS
+spec-kitty-charter-service-0.1.0-rc.10.jar: OK
++ sha256sum spec-kitty-charter-service-0.1.0-rc.10.jar
+753b854686d93911c23245e9d126e7cc3013ca0c1612aca1e6075c0ed097c429  spec-kitty-charter-service-0.1.0-rc.10.jar
++ gh attestation verify spec-kitty-charter-service-0.1.0-rc.10.jar --repo open-kitty/spec-kitty-charter --signer-workflow open-kitty/spec-kitty-charter/.github/workflows/service-release.yml --source-ref refs/tags/service-v0.1.0-rc.10
++ echo verified
+verified
++ umask 077
++ openssl rand -hex 32
++ stat -c %a token
+600
++ step 'Start it and check it'
++ echo
+
++ echo '=== Start it and check it'
+=== Start it and check it
+++ cat token
++ auth='Authorization: Bearer <token>'
++ api=http://127.0.0.1:18080/api/v1
++ start svc-empty.log
++ local log=svc-empty.log
++ shift
++ curl -s -o /dev/null http://127.0.0.1:18080/api/v1/info
++ PID=26039
+++ seq 1 120
+++ cat token
++ CHARTER_TOKEN=<token>
++ exec env -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS java -jar spec-kitty-charter-service-0.1.0-rc.10.jar --configRootLocation=<workdir>/charter --server.port=18080
++ for i in $(seq 1 120)
++ curl -sf -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/info
++ sleep 1
++ for i in $(seq 1 120)
++ curl -sf -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/info
++ sleep 1
++ for i in $(seq 1 120)
++ curl -sf -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/info
++ sleep 1
++ for i in $(seq 1 120)
++ curl -sf -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/info
++ sleep 1
++ for i in $(seq 1 120)
++ curl -sf -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/info
++ sleep 1
++ for i in $(seq 1 120)
++ curl -sf -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/info
++ return 0
++ grep -m1 'Packs are read from' svc-empty.log
+2026-12-24T14:53:35.355Z  INFO 26039 --- [deployable] [           main] a.s.c.p.i.s.config.StorageConfiguration  : Packs are read from <workdir>/charter/packs/<pack>/ (charter.config-root <workdir>/charter, set with --configRootLocation=<dir> or CHARTER_CONFIGROOT). It does not exist yet, so no pack is served: copy each pack directory into it, or register packs with registration on (charter.registration.enabled=true).
++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/info
++ jq -c '{serviceVersion, contractVersion, packsContractVersion}'
+{"serviceVersion":"0.1.0-rc.10","contractVersion":"0.2.0-rc.10","packsContractVersion":"0.1.0-rc.5"}
++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/
++ jq -c '._links | keys'
+["activations","artifacts","info","kinds","offering","self","service-desc"]
++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/offering
++ jq -c .packs
+[]
++ stop
++ kill 26039
++ wait 26039
+++ seq 1 30
++ for i in $(seq 1 30)
++ curl -s -o /dev/null http://127.0.0.1:18080/api/v1/info
++ return 0
++ step 'Give it the Open Packs foundation packs'
++ echo
+
++ echo '=== Give it the Open Packs foundation packs'
+=== Give it the Open Packs foundation packs
++ op=https://github.com/open-kitty/open-packs/releases/download/v0.4.0
++ mkdir -p downloads
++ for p in general-purpose foundation writing testing refactoring architecture planning-analysis
++ cd downloads
++ curl -fsSLO https://github.com/open-kitty/open-packs/releases/download/v0.4.0/general-purpose-v0.4.0.tar.gz
++ curl -fsSLO https://github.com/open-kitty/open-packs/releases/download/v0.4.0/general-purpose-v0.4.0.tar.gz.sha256
++ for p in general-purpose foundation writing testing refactoring architecture planning-analysis
++ cd downloads
++ curl -fsSLO https://github.com/open-kitty/open-packs/releases/download/v0.4.0/foundation-v0.4.0.tar.gz
++ curl -fsSLO https://github.com/open-kitty/open-packs/releases/download/v0.4.0/foundation-v0.4.0.tar.gz.sha256
++ for p in general-purpose foundation writing testing refactoring architecture planning-analysis
++ cd downloads
++ curl -fsSLO https://github.com/open-kitty/open-packs/releases/download/v0.4.0/writing-v0.4.0.tar.gz
++ curl -fsSLO https://github.com/open-kitty/open-packs/releases/download/v0.4.0/writing-v0.4.0.tar.gz.sha256
++ for p in general-purpose foundation writing testing refactoring architecture planning-analysis
++ cd downloads
++ curl -fsSLO https://github.com/open-kitty/open-packs/releases/download/v0.4.0/testing-v0.4.0.tar.gz
++ curl -fsSLO https://github.com/open-kitty/open-packs/releases/download/v0.4.0/testing-v0.4.0.tar.gz.sha256
++ for p in general-purpose foundation writing testing refactoring architecture planning-analysis
++ cd downloads
++ curl -fsSLO https://github.com/open-kitty/open-packs/releases/download/v0.4.0/refactoring-v0.4.0.tar.gz
++ curl -fsSLO https://github.com/open-kitty/open-packs/releases/download/v0.4.0/refactoring-v0.4.0.tar.gz.sha256
++ for p in general-purpose foundation writing testing refactoring architecture planning-analysis
++ cd downloads
++ curl -fsSLO https://github.com/open-kitty/open-packs/releases/download/v0.4.0/architecture-v0.4.0.tar.gz
++ curl -fsSLO https://github.com/open-kitty/open-packs/releases/download/v0.4.0/architecture-v0.4.0.tar.gz.sha256
++ for p in general-purpose foundation writing testing refactoring architecture planning-analysis
++ cd downloads
++ curl -fsSLO https://github.com/open-kitty/open-packs/releases/download/v0.4.0/planning-analysis-v0.4.0.tar.gz
++ curl -fsSLO https://github.com/open-kitty/open-packs/releases/download/v0.4.0/planning-analysis-v0.4.0.tar.gz.sha256
++ cd downloads
++ sha256sum --check architecture-v0.4.0.tar.gz.sha256 foundation-v0.4.0.tar.gz.sha256 general-purpose-v0.4.0.tar.gz.sha256 planning-analysis-v0.4.0.tar.gz.sha256 refactoring-v0.4.0.tar.gz.sha256 testing-v0.4.0.tar.gz.sha256 writing-v0.4.0.tar.gz.sha256
+architecture-v0.4.0.tar.gz: OK
+foundation-v0.4.0.tar.gz: OK
+general-purpose-v0.4.0.tar.gz: OK
+planning-analysis-v0.4.0.tar.gz: OK
+refactoring-v0.4.0.tar.gz: OK
+testing-v0.4.0.tar.gz: OK
+writing-v0.4.0.tar.gz: OK
++ sha256sum architecture-v0.4.0.tar.gz foundation-v0.4.0.tar.gz general-purpose-v0.4.0.tar.gz planning-analysis-v0.4.0.tar.gz refactoring-v0.4.0.tar.gz testing-v0.4.0.tar.gz writing-v0.4.0.tar.gz
+1470d95f1b9a016218901c2fe9e8726a6ee6e670c23dd55d42220e55845242cd  architecture-v0.4.0.tar.gz
+bf33b982689ebc06e5881de06309de52415573b9fb8a5ec5478c3e98f31b66a8  foundation-v0.4.0.tar.gz
+c0eb6c2c19c2eb680f23b556f24ba255b6b04d07d57ed1b49e2714c45a6f3d4e  general-purpose-v0.4.0.tar.gz
+cd08dc16652dfdb6dca7dda595c660c9db0a5f88aa9619b9e88126aa172880a5  planning-analysis-v0.4.0.tar.gz
+90a6b957b7f68bc574d08492fb7428ea496fa35f969e486e796f9847d90041c7  refactoring-v0.4.0.tar.gz
+b579e5575a1be241c77593e02e2f91ca563f540bcf2e9a980359ab2a0d4d3351  testing-v0.4.0.tar.gz
+dcc5b9a2d4932feec042ae88558aae08b538ec9fa2ab81f04cbf8840fab7217f  writing-v0.4.0.tar.gz
++ curl -fsSL https://github.com/open-kitty/open-packs/releases/download/v0.4.0/registration-index-v0.4.0.json
++ jq -c '[.packs[] | {name, version, level}]'
+[{"name":"foundation","version":"4.0.0","level":"built-in"},{"name":"cave-kitty","version":"2.6.0","level":"org"},{"name":"testing","version":"4.0.0","level":"built-in"},{"name":"writing","version":"4.0.0","level":"built-in"},{"name":"drupal","version":"3.1.0","level":"org"},{"name":"go","version":"2.1.0","level":"org"},{"name":"java","version":"3.1.0","level":"org"},{"name":"javascript","version":"3.1.0","level":"org"},{"name":"pack-authoring","version":"1.6.0","level":"org"},{"name":"python","version":"3.1.0","level":"org"},{"name":"refactoring","version":"4.0.0","level":"built-in"},{"name":"rust","version":"2.1.0","level":"org"},{"name":"architecture","version":"4.0.0","level":"built-in"},{"name":"event-driven","version":"4.2.0","level":"org"},{"name":"planning-analysis","version":"4.0.0","level":"built-in"},{"name":"spdd","version":"3.3.0","level":"org"},{"name":"general-purpose","version":"6.0.0","level":"built-in"},{"name":"quality-assurance","version":"5.4.0","level":"org"},{"name":"spec-kitty-internal","version":"5.1.0","level":"org"}]
++ start svc.log --charter.registration.enabled=true
++ local log=svc.log
++ shift
++ curl -s -o /dev/null http://127.0.0.1:18080/api/v1/info
++ PID=26124
+++ seq 1 120
+++ cat token
++ for i in $(seq 1 120)
++ curl -sf -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/info
++ CHARTER_TOKEN=<token>
++ exec env -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS java -jar spec-kitty-charter-service-0.1.0-rc.10.jar --configRootLocation=<workdir>/charter --server.port=18080 --charter.registration.enabled=true
++ sleep 1
++ for i in $(seq 1 120)
++ curl -sf -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/info
++ sleep 1
++ for i in $(seq 1 120)
++ curl -sf -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/info
++ sleep 1
++ for i in $(seq 1 120)
++ curl -sf -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/info
++ sleep 1
++ for i in $(seq 1 120)
++ curl -sf -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/info
++ sleep 1
++ for i in $(seq 1 120)
++ curl -sf -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/info
++ return 0
++ for p in foundation writing testing refactoring architecture planning-analysis general-purpose
++ register foundation downloads/foundation-v0.4.0.tar.gz
++ curl -sS -D headers -H 'Authorization: Bearer <token>' -H 'Content-Type: application/gzip' -X PUT --data-binary @downloads/foundation-v0.4.0.tar.gz http://127.0.0.1:18080/api/v1/packs/foundation -o /dev/null
+++ tr -d '\r'
+++ awk '-F: ' 'tolower($1)=="location" {print $2}'
++ status=/api/v1/pack-registrations/01MAM8PFHDH7MDARYV43T4532B
+++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/pack-registrations/01MAM8PFHDH7MDARYV43T4532B
+++ jq -c '{state, outcome: .result.outcome, problem}'
++ s='{"state":"running","outcome":null,"problem":null}'
++ echo '{"state":"running","outcome":null,"problem":null}'
++ grep -qE '"state":"(succeeded|refused)"'
++ sleep 1
+++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/pack-registrations/01MAM8PFHDH7MDARYV43T4532B
+++ jq -c '{state, outcome: .result.outcome, problem}'
++ s='{"state":"running","outcome":null,"problem":null}'
++ echo '{"state":"running","outcome":null,"problem":null}'
++ grep -qE '"state":"(succeeded|refused)"'
++ sleep 1
+++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/pack-registrations/01MAM8PFHDH7MDARYV43T4532B
+++ jq -c '{state, outcome: .result.outcome, problem}'
++ s='{"state":"succeeded","outcome":"created","problem":null}'
++ echo '{"state":"succeeded","outcome":"created","problem":null}'
++ grep -qE '"state":"(succeeded|refused)"'
++ echo 'foundation {"state":"succeeded","outcome":"created","problem":null}'
+foundation {"state":"succeeded","outcome":"created","problem":null}
++ for p in foundation writing testing refactoring architecture planning-analysis general-purpose
++ register writing downloads/writing-v0.4.0.tar.gz
++ curl -sS -D headers -H 'Authorization: Bearer <token>' -H 'Content-Type: application/gzip' -X PUT --data-binary @downloads/writing-v0.4.0.tar.gz http://127.0.0.1:18080/api/v1/packs/writing -o /dev/null
+++ tr -d '\r'
+++ awk '-F: ' 'tolower($1)=="location" {print $2}'
++ status=/api/v1/pack-registrations/01MAM8PHPF46SDZA9EPFQGAV50
+++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/pack-registrations/01MAM8PHPF46SDZA9EPFQGAV50
+++ jq -c '{state, outcome: .result.outcome, problem}'
++ s='{"state":"running","outcome":null,"problem":null}'
++ echo '{"state":"running","outcome":null,"problem":null}'
++ grep -qE '"state":"(succeeded|refused)"'
++ sleep 1
+++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/pack-registrations/01MAM8PHPF46SDZA9EPFQGAV50
+++ jq -c '{state, outcome: .result.outcome, problem}'
++ s='{"state":"succeeded","outcome":"created","problem":null}'
++ echo '{"state":"succeeded","outcome":"created","problem":null}'
++ grep -qE '"state":"(succeeded|refused)"'
++ echo 'writing {"state":"succeeded","outcome":"created","problem":null}'
+writing {"state":"succeeded","outcome":"created","problem":null}
++ for p in foundation writing testing refactoring architecture planning-analysis general-purpose
++ register testing downloads/testing-v0.4.0.tar.gz
++ curl -sS -D headers -H 'Authorization: Bearer <token>' -H 'Content-Type: application/gzip' -X PUT --data-binary @downloads/testing-v0.4.0.tar.gz http://127.0.0.1:18080/api/v1/packs/testing -o /dev/null
+++ tr -d '\r'
+++ awk '-F: ' 'tolower($1)=="location" {print $2}'
++ status=/api/v1/pack-registrations/01MAM8PJQM9752KZJC8WDN8A0T
+++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/pack-registrations/01MAM8PJQM9752KZJC8WDN8A0T
+++ jq -c '{state, outcome: .result.outcome, problem}'
++ s='{"state":"running","outcome":null,"problem":null}'
++ echo '{"state":"running","outcome":null,"problem":null}'
++ grep -qE '"state":"(succeeded|refused)"'
++ sleep 1
+++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/pack-registrations/01MAM8PJQM9752KZJC8WDN8A0T
+++ jq -c '{state, outcome: .result.outcome, problem}'
++ s='{"state":"succeeded","outcome":"created","problem":null}'
++ echo '{"state":"succeeded","outcome":"created","problem":null}'
++ grep -qE '"state":"(succeeded|refused)"'
++ echo 'testing {"state":"succeeded","outcome":"created","problem":null}'
+testing {"state":"succeeded","outcome":"created","problem":null}
++ for p in foundation writing testing refactoring architecture planning-analysis general-purpose
++ register refactoring downloads/refactoring-v0.4.0.tar.gz
++ curl -sS -D headers -H 'Authorization: Bearer <token>' -H 'Content-Type: application/gzip' -X PUT --data-binary @downloads/refactoring-v0.4.0.tar.gz http://127.0.0.1:18080/api/v1/packs/refactoring -o /dev/null
+++ tr -d '\r'
+++ awk '-F: ' 'tolower($1)=="location" {print $2}'
++ status=/api/v1/pack-registrations/01MAM8PKRFX00P19JH4F3HK9GD
+++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/pack-registrations/01MAM8PKRFX00P19JH4F3HK9GD
+++ jq -c '{state, outcome: .result.outcome, problem}'
++ s='{"state":"running","outcome":null,"problem":null}'
++ echo '{"state":"running","outcome":null,"problem":null}'
++ grep -qE '"state":"(succeeded|refused)"'
++ sleep 1
+++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/pack-registrations/01MAM8PKRFX00P19JH4F3HK9GD
+++ jq -c '{state, outcome: .result.outcome, problem}'
++ s='{"state":"succeeded","outcome":"created","problem":null}'
++ echo '{"state":"succeeded","outcome":"created","problem":null}'
++ grep -qE '"state":"(succeeded|refused)"'
++ echo 'refactoring {"state":"succeeded","outcome":"created","problem":null}'
+refactoring {"state":"succeeded","outcome":"created","problem":null}
++ for p in foundation writing testing refactoring architecture planning-analysis general-purpose
++ register architecture downloads/architecture-v0.4.0.tar.gz
++ curl -sS -D headers -H 'Authorization: Bearer <token>' -H 'Content-Type: application/gzip' -X PUT --data-binary @downloads/architecture-v0.4.0.tar.gz http://127.0.0.1:18080/api/v1/packs/architecture -o /dev/null
+++ tr -d '\r'
+++ awk '-F: ' 'tolower($1)=="location" {print $2}'
++ status=/api/v1/pack-registrations/01MAM8PMSETS8APQZHJR715Z3R
+++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/pack-registrations/01MAM8PMSETS8APQZHJR715Z3R
+++ jq -c '{state, outcome: .result.outcome, problem}'
++ s='{"state":"running","outcome":null,"problem":null}'
++ echo '{"state":"running","outcome":null,"problem":null}'
++ grep -qE '"state":"(succeeded|refused)"'
++ sleep 1
+++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/pack-registrations/01MAM8PMSETS8APQZHJR715Z3R
+++ jq -c '{state, outcome: .result.outcome, problem}'
++ s='{"state":"succeeded","outcome":"created","problem":null}'
++ echo '{"state":"succeeded","outcome":"created","problem":null}'
++ grep -qE '"state":"(succeeded|refused)"'
++ echo 'architecture {"state":"succeeded","outcome":"created","problem":null}'
+architecture {"state":"succeeded","outcome":"created","problem":null}
++ for p in foundation writing testing refactoring architecture planning-analysis general-purpose
++ register planning-analysis downloads/planning-analysis-v0.4.0.tar.gz
++ curl -sS -D headers -H 'Authorization: Bearer <token>' -H 'Content-Type: application/gzip' -X PUT --data-binary @downloads/planning-analysis-v0.4.0.tar.gz http://127.0.0.1:18080/api/v1/packs/planning-analysis -o /dev/null
+++ tr -d '\r'
+++ awk '-F: ' 'tolower($1)=="location" {print $2}'
++ status=/api/v1/pack-registrations/01MAM8PNT9CV2XRFKGV5TRXH0K
+++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/pack-registrations/01MAM8PNT9CV2XRFKGV5TRXH0K
+++ jq -c '{state, outcome: .result.outcome, problem}'
++ s='{"state":"running","outcome":null,"problem":null}'
++ echo '{"state":"running","outcome":null,"problem":null}'
++ grep -qE '"state":"(succeeded|refused)"'
++ sleep 1
+++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/pack-registrations/01MAM8PNT9CV2XRFKGV5TRXH0K
+++ jq -c '{state, outcome: .result.outcome, problem}'
++ s='{"state":"succeeded","outcome":"created","problem":null}'
++ echo '{"state":"succeeded","outcome":"created","problem":null}'
++ grep -qE '"state":"(succeeded|refused)"'
++ echo 'planning-analysis {"state":"succeeded","outcome":"created","problem":null}'
+planning-analysis {"state":"succeeded","outcome":"created","problem":null}
++ for p in foundation writing testing refactoring architecture planning-analysis general-purpose
++ register general-purpose downloads/general-purpose-v0.4.0.tar.gz
++ curl -sS -D headers -H 'Authorization: Bearer <token>' -H 'Content-Type: application/gzip' -X PUT --data-binary @downloads/general-purpose-v0.4.0.tar.gz http://127.0.0.1:18080/api/v1/packs/general-purpose -o /dev/null
+++ tr -d '\r'
+++ awk '-F: ' 'tolower($1)=="location" {print $2}'
++ status=/api/v1/pack-registrations/01MAM8PPV4S1Z6RD75QX975BQD
+++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/pack-registrations/01MAM8PPV4S1Z6RD75QX975BQD
+++ jq -c '{state, outcome: .result.outcome, problem}'
++ s='{"state":"running","outcome":null,"problem":null}'
++ echo '{"state":"running","outcome":null,"problem":null}'
++ grep -qE '"state":"(succeeded|refused)"'
++ sleep 1
+++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/pack-registrations/01MAM8PPV4S1Z6RD75QX975BQD
+++ jq -c '{state, outcome: .result.outcome, problem}'
++ s='{"state":"succeeded","outcome":"created","problem":null}'
++ echo '{"state":"succeeded","outcome":"created","problem":null}'
++ grep -qE '"state":"(succeeded|refused)"'
++ echo 'general-purpose {"state":"succeeded","outcome":"created","problem":null}'
+general-purpose {"state":"succeeded","outcome":"created","problem":null}
++ ls charter/packs
+architecture
+foundation
+general-purpose
+planning-analysis
+refactoring
+testing
+writing
++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/offering
++ jq -c '[.packs[] | {packId, level, registrationState}]'
+[{"packId":"foundation","level":"built-in","registrationState":"registered"},{"packId":"testing","level":"built-in","registrationState":"registered"},{"packId":"refactoring","level":"built-in","registrationState":"registered"},{"packId":"writing","level":"built-in","registrationState":"registered"},{"packId":"architecture","level":"built-in","registrationState":"registered"},{"packId":"planning-analysis","level":"built-in","registrationState":"registered"},{"packId":"general-purpose","level":"built-in","registrationState":"registered"}]
++ step 'Start a charter from a preset'
++ echo
+
++ echo '=== Start a charter from a preset'
+=== Start a charter from a preset
++ curl -sS -H 'Authorization: Bearer <token>' -H 'If-None-Match: *' -H 'Content-Type: application/json' -X PUT http://127.0.0.1:18080/api/v1/activations/my-project -d '{"schemaVersion": 2, "packs": [{"packId": "general-purpose"}]}' -D created.txt -o /dev/null
++ head -1 created.txt
+HTTP/1.1 201 
+++ tr -d '\r'
+++ awk '-F: ' 'tolower($1)=="etag" {print $2}'
++ rev='"sha256:1f6494a82949e98591ffeef82410b3539bf8e990cadb655c78ddc0db96e14ff7"'
++ curl -sS -H 'Authorization: Bearer <token>' -H 'If-Match: "sha256:1f6494a82949e98591ffeef82410b3539bf8e990cadb655c78ddc0db96e14ff7"' -H 'Content-Type: application/json' -X PUT http://127.0.0.1:18080/api/v1/activations/my-project/presets/minimal -d '{}'
++ jq -c '[.applied[] | "\(.kind) \(.artifactId)"]'
+["directive DIRECTIVE_001","directive DIRECTIVE_010","directive DIRECTIVE_024","directive DIRECTIVE_028","directive DIRECTIVE_030","mission_type software-dev","tactic acceptance-test-first"]
++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/activations/my-project/mission-types/software-dev/actions/implement/context
++ jq -c '[.artifacts[] | .artifactId]'
+["DIRECTIVE_001","DIRECTIVE_010","DIRECTIVE_024","DIRECTIVE_028","DIRECTIVE_030","acceptance-test-first"]
+++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/activations/my-project
+++ jq -r ._links.artifacts.href
++ href='/api/v1/activations/my-project/artifacts{?kind,state}'
++ curl -sS -H 'Authorization: Bearer <token>' 'http://127.0.0.1:18080/api/v1/activations/my-project/artifacts?kind=directive&state=active'
++ jq -c '.items[] | {artifactId, state, reason}'
+{"artifactId":"DIRECTIVE_001","state":"active","reason":"selected"}
+{"artifactId":"DIRECTIVE_010","state":"active","reason":"selected"}
+{"artifactId":"DIRECTIVE_024","state":"active","reason":"selected"}
+{"artifactId":"DIRECTIVE_028","state":"active","reason":"selected"}
+{"artifactId":"DIRECTIVE_030","state":"active","reason":"selected"}
++ curl -sS -D sel.txt -o /dev/null -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/activations/my-project
+++ tr -d '\r'
+++ awk '-F: ' 'tolower($1)=="etag" {print $2}'
++ rev='"sha256:15d8c40a89791141a8de7866798b950a983a3368d52309b9355b99abb78624e6"'
++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/activations/my-project/mission-types/software-dev/actions/implement/profile-selection
++ jq -c '[.candidates[] | {id, fit}]'
+[{"id":"generic-agent","fit":"fallback"}]
++ curl -sS -H 'Authorization: Bearer <token>' -H 'If-Match: "sha256:15d8c40a89791141a8de7866798b950a983a3368d52309b9355b99abb78624e6"' -H 'Content-Type: application/json' -X PUT http://127.0.0.1:18080/api/v1/activations/my-project/selections/agent_profile/implementer-ivan -d '{}'
++ jq -c .applied
+[{"kind":"agent_profile","artifactId":"implementer-ivan","change":"added"}]
++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/activations/my-project/mission-types/software-dev/actions/implement/profile-selection
++ jq -c '[.candidates[] | {id, fit}]'
+[{"id":"implementer-ivan","fit":"primary"}]
++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/packs/general-purpose/presets
++ jq -c '[.items[] | .presetId // .id]'
+["default","minimal"]
++ step 'Register a pack while the service runs'
++ echo
+
++ echo '=== Register a pack while the service runs'
+=== Register a pack while the service runs
++ cd downloads
++ curl -fsSLO https://github.com/open-kitty/open-packs/releases/download/v0.4.0/python-v0.4.0.tar.gz
++ curl -fsSLO https://github.com/open-kitty/open-packs/releases/download/v0.4.0/python-v0.4.0.tar.gz.sha256
++ sha256sum --check python-v0.4.0.tar.gz.sha256
+python-v0.4.0.tar.gz: OK
++ sha256sum python-v0.4.0.tar.gz
+cc4032d4c42f586d115875b8b70fc9075fd0bb7784be17153a298487b1289089  python-v0.4.0.tar.gz
++ register python downloads/python-v0.4.0.tar.gz
++ curl -sS -D headers -H 'Authorization: Bearer <token>' -H 'Content-Type: application/gzip' -X PUT --data-binary @downloads/python-v0.4.0.tar.gz http://127.0.0.1:18080/api/v1/packs/python -o /dev/null
+++ tr -d '\r'
+++ awk '-F: ' 'tolower($1)=="location" {print $2}'
++ status=/api/v1/pack-registrations/01MAM8PVJPYFZ2VDXNQ0MBDQPG
+++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/pack-registrations/01MAM8PVJPYFZ2VDXNQ0MBDQPG
+++ jq -c '{state, outcome: .result.outcome, problem}'
++ s='{"state":"running","outcome":null,"problem":null}'
++ echo '{"state":"running","outcome":null,"problem":null}'
++ grep -qE '"state":"(succeeded|refused)"'
++ sleep 1
+++ jq -c '{state, outcome: .result.outcome, problem}'
+++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/pack-registrations/01MAM8PVJPYFZ2VDXNQ0MBDQPG
++ s='{"state":"succeeded","outcome":"created","problem":null}'
++ echo '{"state":"succeeded","outcome":"created","problem":null}'
++ grep -qE '"state":"(succeeded|refused)"'
++ echo 'python {"state":"succeeded","outcome":"created","problem":null}'
+python {"state":"succeeded","outcome":"created","problem":null}
++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/packs/python
++ jq -c '{packId, version}'
+{"packId":"python","version":"3.1.0"}
++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/packs/python/artifacts
++ jq -c '[.items[] | {kind, id}]'
+[{"kind":"styleguide","id":"python-conventions"},{"kind":"toolguide","id":"python-mutation-tools"},{"kind":"toolguide","id":"python-review-checks"},{"kind":"toolguide","id":"python-supply-chain"},{"kind":"agent_profile","id":"python-pedro"}]
++ curl -sS -D act.txt -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/activations/my-project
++ jq '.config | .packs += [{"packId": "python"}]'
+++ tr -d '\r'
+++ awk '-F: ' 'tolower($1)=="etag" {print $2}'
++ rev='"sha256:a70cda394ed00bccf39ee2e10fdc854ca09d9d5e6f362f01c2ff2b58f63b72d0"'
++ curl -sS -H 'Authorization: Bearer <token>' -H 'If-Match: "sha256:a70cda394ed00bccf39ee2e10fdc854ca09d9d5e6f362f01c2ff2b58f63b72d0"' -H 'Content-Type: application/json' -X PUT http://127.0.0.1:18080/api/v1/activations/my-project -d @config.json -o /dev/null -w '%{http_code}\n'
+200
++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/activations/my-project
++ jq -c '[.config.packs[].packId]'
+["general-purpose","python"]
++ step 'Add your project'\''s own pack'
++ echo
+
++ echo '=== Add your project'\''s own pack'
+=== Add your project's own pack
++ mkdir -p my-project/directives
++ cat
++ cat
++ tar -czf my-project.tgz -C my-project .
++ register my-project my-project.tgz
++ curl -sS -D headers -H 'Authorization: Bearer <token>' -H 'Content-Type: application/gzip' -X PUT --data-binary @my-project.tgz http://127.0.0.1:18080/api/v1/packs/my-project -o /dev/null
+++ tr -d '\r'
+++ awk '-F: ' 'tolower($1)=="location" {print $2}'
++ status=/api/v1/pack-registrations/01MAM8PXBQ5NKQFRAZAYH9Z1PP
+++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/pack-registrations/01MAM8PXBQ5NKQFRAZAYH9Z1PP
+++ jq -c '{state, outcome: .result.outcome, problem}'
++ s='{"state":"running","outcome":null,"problem":null}'
++ echo '{"state":"running","outcome":null,"problem":null}'
++ grep -qE '"state":"(succeeded|refused)"'
++ sleep 1
+++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/pack-registrations/01MAM8PXBQ5NKQFRAZAYH9Z1PP
+++ jq -c '{state, outcome: .result.outcome, problem}'
++ s='{"state":"succeeded","outcome":"created","problem":null}'
++ echo '{"state":"succeeded","outcome":"created","problem":null}'
++ grep -qE '"state":"(succeeded|refused)"'
++ echo 'my-project {"state":"succeeded","outcome":"created","problem":null}'
+my-project {"state":"succeeded","outcome":"created","problem":null}
++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/offering
++ jq -c '[.packs[] | {packId, version, level}]'
+[{"packId":"foundation","version":"4.0.0","level":"built-in"},{"packId":"my-project","version":"0.1.0","level":null},{"packId":"testing","version":"4.0.0","level":"built-in"},{"packId":"python","version":"3.1.0","level":"org"},{"packId":"refactoring","version":"4.0.0","level":"built-in"},{"packId":"writing","version":"4.0.0","level":"built-in"},{"packId":"architecture","version":"4.0.0","level":"built-in"},{"packId":"planning-analysis","version":"4.0.0","level":"built-in"},{"packId":"general-purpose","version":"6.0.0","level":"built-in"}]
++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/packs/my-project/artifacts
++ jq -c '[.items[] | {kind, id}]'
+[{"kind":"directive","id":"PROJECT_001"}]
++ stop
++ kill 26124
++ wait 26124
+++ seq 1 30
++ for i in $(seq 1 30)
++ curl -s -o /dev/null http://127.0.0.1:18080/api/v1/info
++ return 0
++ step '(beyond the page) Restart on the same root'
++ echo
+
++ echo '=== (beyond the page) Restart on the same root'
+=== (beyond the page) Restart on the same root
++ start svc-restart.log
++ local log=svc-restart.log
++ shift
++ curl -s -o /dev/null http://127.0.0.1:18080/api/v1/info
++ PID=26392
+++ seq 1 120
+++ cat token
++ for i in $(seq 1 120)
++ curl -sf -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/info
++ CHARTER_TOKEN=<token>
++ exec env -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS java -jar spec-kitty-charter-service-0.1.0-rc.10.jar --configRootLocation=<workdir>/charter --server.port=18080
++ sleep 1
++ for i in $(seq 1 120)
++ curl -sf -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/info
++ sleep 1
++ for i in $(seq 1 120)
++ curl -sf -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/info
++ sleep 1
++ for i in $(seq 1 120)
++ curl -sf -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/info
++ sleep 1
++ for i in $(seq 1 120)
++ curl -sf -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/info
++ sleep 1
++ for i in $(seq 1 120)
++ curl -sf -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/info
++ return 0
++ jq -c '[.packs[] | .packId] | sort'
++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/offering
+["architecture","foundation","general-purpose","my-project","planning-analysis","python","refactoring","testing","writing"]
++ stop
++ kill 26392
++ wait 26392
+++ seq 1 30
++ for i in $(seq 1 30)
++ curl -s -o /dev/null http://127.0.0.1:18080/api/v1/info
++ return 0
++ step '(beyond the page) pack-doctor over the registered root'
++ echo
+
++ echo '=== (beyond the page) pack-doctor over the registered root'
+=== (beyond the page) pack-doctor over the registered root
++ curl -fsSLO https://github.com/open-kitty/spec-kitty-charter/releases/download/service-v0.1.0-rc.10/pack-doctor-0.1.0-rc.10.jar
++ sha256sum --check --ignore-missing SHA256SUMS
+pack-doctor-0.1.0-rc.10.jar: OK
+spec-kitty-charter-service-0.1.0-rc.10.jar: OK
++ sha256sum pack-doctor-0.1.0-rc.10.jar
+316225b8ed64a01a8927d0c660e55212f5193062db5ba3ab921e06af9a925207  pack-doctor-0.1.0-rc.10.jar
++ J -jar pack-doctor-0.1.0-rc.10.jar validate --config-root charter --round-trip --full
++ echo 'exit 0'
+exit 0
++ sed -n '/^{/,$p' pack-doctor-registered.txt
++ jq -c .summary
+{"packs":9,"violations":0,"warnings":0,"notices":0,"exit_code":0}
++ grep -c file_not_held pack-doctor-registered.txt
+0
++ step 'Place them instead'
++ echo
+
++ echo '=== Place them instead'
+=== Place them instead
++ mv charter charter-registered
++ mkdir -p charter/packs
++ for a in downloads/*-v0.4.0.tar.gz
++ tar -xzf downloads/architecture-v0.4.0.tar.gz -C charter/packs
++ for a in downloads/*-v0.4.0.tar.gz
++ tar -xzf downloads/foundation-v0.4.0.tar.gz -C charter/packs
++ for a in downloads/*-v0.4.0.tar.gz
++ tar -xzf downloads/general-purpose-v0.4.0.tar.gz -C charter/packs
++ for a in downloads/*-v0.4.0.tar.gz
++ tar -xzf downloads/planning-analysis-v0.4.0.tar.gz -C charter/packs
++ for a in downloads/*-v0.4.0.tar.gz
++ tar -xzf downloads/python-v0.4.0.tar.gz -C charter/packs
++ for a in downloads/*-v0.4.0.tar.gz
++ tar -xzf downloads/refactoring-v0.4.0.tar.gz -C charter/packs
++ for a in downloads/*-v0.4.0.tar.gz
++ tar -xzf downloads/testing-v0.4.0.tar.gz -C charter/packs
++ for a in downloads/*-v0.4.0.tar.gz
++ tar -xzf downloads/writing-v0.4.0.tar.gz -C charter/packs
++ ls charter/packs
+architecture
+foundation
+general-purpose
+planning-analysis
+python
+refactoring
+testing
+writing
++ start svc-placed.log
++ local log=svc-placed.log
++ shift
++ curl -s -o /dev/null http://127.0.0.1:18080/api/v1/info
++ PID=26508
+++ cat token
+++ seq 1 120
++ for i in $(seq 1 120)
++ curl -sf -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/info
++ CHARTER_TOKEN=<token>
++ exec env -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS java -jar spec-kitty-charter-service-0.1.0-rc.10.jar --configRootLocation=<workdir>/charter --server.port=18080
++ sleep 1
++ for i in $(seq 1 120)
++ curl -sf -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/info
++ sleep 1
++ for i in $(seq 1 120)
++ curl -sf -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/info
++ sleep 1
++ for i in $(seq 1 120)
++ curl -sf -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/info
++ sleep 1
++ for i in $(seq 1 120)
++ curl -sf -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/info
++ sleep 1
++ for i in $(seq 1 120)
++ curl -sf -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/info
++ return 0
++ jq -c '[.packs[] | {packId, level, registrationState}]'
++ curl -sS -H 'Authorization: Bearer <token>' http://127.0.0.1:18080/api/v1/offering
+[{"packId":"foundation","level":"built-in","registrationState":"unrecorded"},{"packId":"testing","level":"built-in","registrationState":"unrecorded"},{"packId":"python","level":"org","registrationState":"unrecorded"},{"packId":"refactoring","level":"built-in","registrationState":"unrecorded"},{"packId":"writing","level":"built-in","registrationState":"unrecorded"},{"packId":"architecture","level":"built-in","registrationState":"unrecorded"},{"packId":"planning-analysis","level":"built-in","registrationState":"unrecorded"},{"packId":"general-purpose","level":"built-in","registrationState":"unrecorded"}]
++ stop
++ kill 26508
++ wait 26508
+++ seq 1 30
++ for i in $(seq 1 30)
++ curl -s -o /dev/null http://127.0.0.1:18080/api/v1/info
++ return 0
++ J -jar pack-doctor-0.1.0-rc.10.jar validate --config-root charter --round-trip --full
++ echo 'exit 0'
+exit 0
++ sed -n '/^{/,$p' pack-doctor-placed.txt
++ jq -c .summary
+{"packs":8,"violations":0,"warnings":17,"notices":0,"exit_code":0}
++ grep -o 'file_not_held [^:]*' pack-doctor-placed.txt
++ sed 's|.*/||'
++ sort
++ uniq -c
+      1 .gitkeep
+     16 README.md
++ step '(beyond the page) Logs'
++ echo
+
++ echo '=== (beyond the page) Logs'
+=== (beyond the page) Logs
++ grep -c ' WARN ' svc-empty.log svc.log svc-restart.log svc-placed.log
+svc-empty.log:0
+svc.log:0
+svc-restart.log:0
+svc-placed.log:0
++ grep -c 'Picked up' svc-empty.log svc.log svc-restart.log svc-placed.log pack-doctor-registered.txt pack-doctor-placed.txt
+svc-empty.log:0
+svc.log:0
+svc-restart.log:0
+svc-placed.log:0
+pack-doctor-registered.txt:0
+pack-doctor-placed.txt:0
++ date -u +%FT%TZ
+2026-12-24T14:54:32Z
