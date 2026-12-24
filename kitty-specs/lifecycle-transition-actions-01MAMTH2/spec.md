@@ -65,7 +65,8 @@ the pack read and the activation read serve `actions: [{kind: executor_action, e
 
 1. **Given** a lifecycle whose `approved -> done` carries `on_transition: [{executor_action: land}]`, **When** its pack
    is registered, **Then** it is accepted and the whole-pack round trip preserves the action.
-2. **Given** that pack is read through the resolved mission-type read, **When** the edge `approved -> done` is read,
+2. **Given** a dedicated fixture pack whose only action is that one, read through the resolved mission-type read,
+   **When** the edge `approved -> done` is read,
    **Then** it carries one action of kind `executor_action` with id `land` and its source lifecycle and pack; every
    other edge carries `actions: []`.
 3. **Given** a lifecycle edge with `from: "*"` and an action, **When** it is read, **Then** every expanded edge carries
@@ -92,9 +93,10 @@ refused.
 
 1. **Given** an emit whose event is listed by a registry in the pack's `depends_on` closure, **When** registered,
    **Then** accepted, and the served action carries the event.
-2. **Given** an emit no registry of the closure lists, **When** registered, **Then** refused (ADR-0051 decision 9).
-3. **Given** two registries of one compose claiming overlapping namespaces, **When** composed, **Then** refused
-   (ADR-0051 decisions 6 and 7).
+2. **Given** an emit no registry of the closure lists, **When** registered, **Then** refused with the violation `event_unresolved` (ADR-0051
+   decision 9).
+3. **Given** two registries of one compose claiming overlapping namespaces, **When** registered or activated
+   together, **Then** refused with the violation `event_namespace_overlap` (ADR-0051 decisions 6 and 7).
 
 ### User Story 4: a transition runs a pack code asset (Priority: P2)
 
@@ -103,7 +105,7 @@ refused.
 1. **Given** `run: {asset: asset:notify}` where the asset declares an `executable` block, **When** registered,
    **Then** accepted, and the served action names the asset and its pack.
 2. **Given** `run` naming an asset that is missing, or declares no `executable` block, **When** registered, **Then**
-   refused with the reference refusals guards use.
+   refused: `artifact_schema_error` in the same pack, `pack_reference_artifact_missing` across packs.
 
 ### User Story 5: the executor sees a changed action (Priority: P1)
 
@@ -126,13 +128,14 @@ refused.
 | ID | Requirement | Status |
 |---|---|---|
 | FR-001 | `lifecycle.schema.json` `Transition` gains optional `on_transition`: a non-empty ordered list of actions, each with exactly one of `emit`, `run`, `executor_action` (ADR-0096 d1–d3) | Proposed |
-| FR-002 | `executor_action` ids are a closed list in the contract, first `land`; an id outside it is refused at load, before a whole-pack write and by `pack-doctor`, with violation `executor_action_undeclared` (ADR-0096 d4) | Proposed |
+| FR-002 | `executor_action` ids are a closed list in the packs contract (`lifecycle.schema.json`), served as the charter contract's enum, first `land`; an id outside it is refused at load, before a whole-pack write and by `pack-doctor`, with violation `executor_action_undeclared` (ADR-0096 d4) | Proposed |
 | FR-003 | `run.asset` resolves in the pack's `depends_on` closure to an asset with an `executable` block; otherwise refused with the guard reference refusals (ADR-0096 d2, d6) | Proposed |
-| FR-004 | An `event_registry` kind is registered, stored, round-tripped and read as ADR-0051 decides; a namespace is claimed by one registry per compose, overlap refused (ADR-0051 d1–d8, d10, d13) | Proposed |
-| FR-005 | An `emit` must resolve against a registry in the pack's `depends_on` closure; otherwise refused (ADR-0051 d9) | Proposed |
+| FR-004 | An `event_registry` kind is registered within the whole pack, stored, round-tripped and read at `/packs/{packId}/artifacts/event-registry/{id}` (ADR-0051 d4; the per-kind PUT not built, Operator 24 Dec); a namespace is claimed by one registry per compose, overlap refused (ADR-0051 d1–d8, d10, d13) | Proposed |
+| FR-005 | An `emit` must resolve against a registry in the pack's `depends_on` closure, otherwise `event_unresolved` (ADR-0051 d9); stored as `{namespace, type}` (ADR-0053 d25), the joined form documented and discouraged (Operator 24 Dec) | Proposed |
 | FR-006 | `MissionLifecycleTransition` gains required `actions` (empty when none), each served with kind, operand, `config` and source, on every expanded edge, in authored order (ADR-0096 d5) | Proposed |
 | FR-007 | The resolved mission-type read's ETag covers the actions (ADR-0096 d5) | Proposed |
 | FR-008 | The contract CHANGELOG records the change under `### Breaking` (a closed served shape gains a required field) | Proposed |
+| FR-010 | A guard's or a `run`'s `<pack>::asset:<id>` resolves through the referring pack's `depends_on` closure (ADR-0054 d11; Operator 24 Dec, "Include guards") | Proposed |
 | FR-009 | Qualification through the running service jar and the generated client, as #871 did, covering US1, US2 and US5 | Proposed |
 
 ### Non-Functional Requirements
