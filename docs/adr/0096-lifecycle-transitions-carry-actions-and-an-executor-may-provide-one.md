@@ -66,8 +66,12 @@ point shape `{emit: [<event>]}` with an ordered list of actions (decision 1), wh
    `{emit: [<event>]}`, so that the three kinds sit in one ordered list. `on_enter` and `on_exit` (decision 15), and
    action points on Mission-level step transitions, are not in this record.
 2. **The accepted kinds.**
-   - `emit: <event>`, an event type as the joined string, resolved against an event registry in the pack's
-     `depends_on` closure ([ADR-0051](/adr/0051-event-registry-a-thin-provider-neutral-consistency-check/) decision 9).
+   - `emit: <event>`, an event type authored as the joined string or as `{namespace, type}` and stored as
+     `{namespace, type}` ([ADR-0053](/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions/) decision 25),
+     resolved against an event registry in the pack's `depends_on` closure
+     ([ADR-0051](/adr/0051-event-registry-a-thin-provider-neutral-consistency-check/) decision 9).
+     *Corrected 2026-12-24, before any build: the accepted draft said "as the joined string" only, which contradicted
+     ADR-0053 decision 25; the record follows that accepted ruling.*
    - `run: {asset, config?}`, where `asset` is `asset:<id>` or `<pack>::asset:<id>`, resolved through the pack's
      `depends_on` closure, and the asset declares an `executable` block (ADR-0054 decision 5). `config` is an open
      object passed to the asset. The asset is run behind the trust policy of
