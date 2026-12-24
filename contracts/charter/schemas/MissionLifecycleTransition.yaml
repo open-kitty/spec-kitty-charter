@@ -1,11 +1,11 @@
 title: MissionLifecycleTransition
 description: >-
   One edge of the work-package lifecycle, expanded: a single from state ("*" and from lists expanded, "*" meaning every
-  non-terminal state other than the target), with every guard entry that applies to it (ADR-0050 decision 17,
-  ADR-0089 decisions 6 and 11).
+  non-terminal state other than the target), with every guard entry that applies to it and its actions (ADR-0050 decision 17,
+  ADR-0089 decisions 6 and 11, ADR-0096 decision 5).
 type: object
 additionalProperties: false
-required: [from, to, event, guards]
+required: [from, to, event, guards, actions]
 properties:
   from:
     type: string
@@ -33,6 +33,16 @@ properties:
     x-source:
       path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
       symbol: ResolvedDefinition.ResolvedTransition.guards
+  actions:
+    type: array
+    description: >-
+      The edge's on_transition actions, in the order the lifecycle declares them (ADR-0096 decisions 1 and 5); empty
+      when it declares none. A "*" or list from carries its actions onto every edge it expands to.
+    items:
+      $ref: MissionLifecycleAction.yaml
+    x-source:
+      path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+      symbol: ResolvedDefinition.ResolvedTransition.actions
 x-source:
   path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
   symbol: ResolvedDefinition.ResolvedTransition

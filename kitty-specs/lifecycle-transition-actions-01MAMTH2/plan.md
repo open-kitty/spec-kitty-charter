@@ -66,8 +66,9 @@ running jar and the generated client. Per module: `./gradlew :service:<module>:t
    {pack, id}, event?: {namespace, type}, config?, source}`: `config` is compact JSON text, as `MissionGuardEntry.config`;
    `source` reuses `MissionGuardSource` with kind `lifecycle`; a `run` action carries `_links.asset` to the asset read
    (ADR-0089 d11: "embeds or links").
-6. **Event registry routes** (Operator, 24 December: "Read route only"). `GET /packs/{packId}/artifacts/event-registry/{id}`
-   (the kebab operator token, ADR-0053 d23) with its `Artifact` member and not-found answer; registration only within the
+6. **Event registry routes** (Operator, 24 December: "Read route only"). `GET /packs/{packId}/artifacts/event_registry/{id}`
+   (the snake token every literal read of the contract uses; ADR-0053 d23's kebab token was accepted and never built,
+   raised with the Operator, not changed here) with its `Artifact` member and not-found answer; registration only within the
    whole pack; the per-kind `PUT` recorded as not built in ADR-0051. A node kind with no edge target, kept out of the
    contract's `NodeKind.yaml` (not a CRG node, ADR-0053 d28).
 7. **`emit` storage** (Operator, 24 December): stored as `{namespace, type}` (ADR-0053 d25 stands). The joined form stays

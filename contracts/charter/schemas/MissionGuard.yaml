@@ -39,7 +39,7 @@ properties:
       symbol: Guard.interfaceName
   implementedBy:
     type: string
-    description: The implementation as authored, builtin:<id> or asset:<id>; an asset is in the guard's own pack, and _links names its read.
+    description: The implementation as authored, builtin:<id>, asset:<id> or <pack>::asset:<id> (an asset of a pack in the guard's pack's depends_on closure, ADR-0054 decision 11); _links names the asset's read when the asset is in the guard's own pack.
     x-source:
       path: service/packs/src/main/java/ai/speckitty/charter/packs/domain/Guard.java
       symbol: Guard.implementation

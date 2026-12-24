@@ -1,8 +1,9 @@
 title: MissionGuardSource
 description: >-
-  Where a guard entry of the resolved definition comes from: the lifecycle's own transition guard (lifecycle), the
-  mission type's add_guards or a step transition's guard (mission_type), or a step enhancement's add_lifecycle_guards in
-  force under the activation (step_enhancement; ADR-0089 decision 11).
+  Where a guard entry or an action of the resolved definition comes from: the lifecycle's own transition guard or
+  on_transition action (lifecycle), the mission type's add_guards or a step transition's guard (mission_type), or a
+  step enhancement's add_lifecycle_guards in force under the activation (step_enhancement; ADR-0089 decision 11,
+  ADR-0096 decision 5). An action comes from its lifecycle only.
 type: object
 additionalProperties: false
 required: [kind, pack, id]

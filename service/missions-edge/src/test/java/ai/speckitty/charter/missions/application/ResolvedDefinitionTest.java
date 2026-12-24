@@ -5,16 +5,21 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.groups.Tuple.tuple;
 
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
+import ai.speckitty.charter.missions.application.ResolvedDefinition.ActionKind;
 import ai.speckitty.charter.missions.application.ResolvedDefinition.EnhancementGuards;
+import ai.speckitty.charter.missions.application.ResolvedDefinition.ResolvedAction;
 import ai.speckitty.charter.missions.application.ResolvedDefinition.ResolvedGuard;
 import ai.speckitty.charter.missions.application.ResolvedDefinition.ResolvedGuardEntry;
 import ai.speckitty.charter.missions.application.ResolvedDefinition.ResolvedStepTransition;
 import ai.speckitty.charter.missions.application.ResolvedDefinition.ResolvedTransition;
 import ai.speckitty.charter.missions.application.ResolvedDefinition.SourceKind;
 import ai.speckitty.charter.missions.domain.AddedGuards;
+import ai.speckitty.charter.missions.domain.AssetReference;
+import ai.speckitty.charter.missions.domain.ExecutorAction;
 import ai.speckitty.charter.missions.domain.GuardEntry;
 import ai.speckitty.charter.missions.domain.GuardReference;
 import ai.speckitty.charter.missions.domain.Lifecycle;
+import ai.speckitty.charter.missions.domain.LifecycleAction;
 import ai.speckitty.charter.missions.domain.LifecycleIdentifier;
 import ai.speckitty.charter.missions.domain.LifecycleReference;
 import ai.speckitty.charter.missions.domain.LifecycleState;
@@ -68,13 +73,20 @@ class ResolvedDefinitionTest {
                             List.of(entry("ready")),
                             List.of()),
                     new LifecycleTransition(
-                            new TransitionSource.One("doing"), "done", Optional.empty(), List.of(), List.of()),
+                            new TransitionSource.One("doing"),
+                            "done",
+                            Optional.empty(),
+                            List.of(),
+                            List.of(new LifecycleAction.Executor(ExecutorAction.LAND, Optional.empty()))),
                     new LifecycleTransition(
                             new TransitionSource.EveryNonTerminal(),
                             "canceled",
                             Optional.of("cancel"),
                             List.of(),
-                            List.of())));
+                            List.of(
+                                    new LifecycleAction.Run(AssetReference.parse("asset:notify"), Optional.empty()),
+                                    new LifecycleAction.Run(
+                                            AssetReference.parse("tools::asset:archive"), Optional.empty())))));
 
     private static GuardDefinition guard(String id) {
         return new GuardDefinition(
@@ -160,6 +172,30 @@ class ResolvedDefinitionTest {
                             tuple("ready", SourceKind.LIFECYCLE, true), tuple("ready", SourceKind.MISSION_TYPE, true));
         });
         assertThat(definition.guards()).extracting(guard -> guard.guard().id()).containsExactly("ready", "review");
+    }
+
+    @Test
+    @DisplayName(
+            "each edge carries its transition's actions in order, * included, a bare run asset the lifecycle's pack's")
+    void eachEdgeCarriesItsActions() {
+        ResolvedDefinition definition = ResolvedDefinition.of(
+                type(), "topic", Optional.of(Map.entry("foundation", WORK_PACKAGE)), GUARDS, List.of());
+
+        List<ResolvedTransition> edges = definition.lifecycle().orElseThrow().transitions();
+        assertThat(edges.get(0).actions()).isEmpty();
+        assertThat(edges.get(1).actions())
+                .extracting(
+                        ResolvedAction::kind,
+                        ResolvedAction::executorAction,
+                        action -> action.source().kind())
+                .containsExactly(tuple(ActionKind.EXECUTOR_ACTION, Optional.of("land"), SourceKind.LIFECYCLE));
+        for (ResolvedTransition canceled : List.of(edges.get(2), edges.get(3))) {
+            assertThat(canceled.actions())
+                    .extracting(ResolvedAction::kind, ResolvedAction::assetPack, ResolvedAction::assetId)
+                    .containsExactly(
+                            tuple(ActionKind.RUN, Optional.of("foundation"), Optional.of("notify")),
+                            tuple(ActionKind.RUN, Optional.of("tools"), Optional.of("archive")));
+        }
     }
 
     @Test

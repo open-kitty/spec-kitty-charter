@@ -5,6 +5,7 @@ import ai.speckitty.charter.missions.domain.AddedGuards;
 import ai.speckitty.charter.missions.domain.GuardEntry;
 import ai.speckitty.charter.missions.domain.GuardReference;
 import ai.speckitty.charter.missions.domain.Lifecycle;
+import ai.speckitty.charter.missions.domain.LifecycleAction;
 import ai.speckitty.charter.missions.domain.LifecycleTransition;
 import ai.speckitty.charter.missions.domain.MissionStep;
 import ai.speckitty.charter.missions.domain.MissionType;
@@ -135,21 +136,130 @@ public record ResolvedDefinition(
      * @param to the state it enters
      * @param event the event, {@value StepTransition#NEXT} when the lifecycle states none
      * @param guards every guard entry that applies
+     * @param actions the edge's {@code on_transition} actions, in authored order (ADR-0096 decisions 1 and 5)
      */
-    public record ResolvedTransition(String from, String to, String event, List<ResolvedGuardEntry> guards) {
+    public record ResolvedTransition(
+            String from, String to, String event, List<ResolvedGuardEntry> guards, List<ResolvedAction> actions) {
         /**
-         * Checks the parts and copies the guards.
+         * Checks the fields and copies the lists.
          *
-         * @param from the source state
-         * @param to the target state
+         * @param from the state it leaves
+         * @param to the state it enters
          * @param event the event
          * @param guards the guard entries
+         * @param actions the actions
          */
         public ResolvedTransition {
             Objects.requireNonNull(from, "from");
             Objects.requireNonNull(to, "to");
             Objects.requireNonNull(event, "event");
             guards = List.copyOf(guards);
+            actions = List.copyOf(actions);
+        }
+    }
+
+    /** The kind of an action (ADR-0096 decision 1), by its wire token. */
+    public enum ActionKind {
+        /** An action the executor performs with its own code, named by an id of the contract's closed list. */
+        EXECUTOR_ACTION("executor_action"),
+        /** A pack code asset the client runs to {@code action/1}. */
+        RUN("run"),
+        /** An event the client sends (ADR-0051). */
+        EMIT("emit");
+
+        private final String token;
+
+        ActionKind(String token) {
+            this.token = token;
+        }
+
+        /**
+         * The wire token.
+         *
+         * @return the token
+         */
+        public String token() {
+            return token;
+        }
+    }
+
+    /**
+     * One action of an edge, resolved: what Charter serves for the executor to perform (ADR-0096 decision 5). Exactly
+     * the operand of its kind is present.
+     *
+     * @param kind the kind
+     * @param executorAction the executor action's id, for {@link ActionKind#EXECUTOR_ACTION}
+     * @param assetPack the name of the pack that holds the asset, for {@link ActionKind#RUN}
+     * @param assetId the asset's id, for {@link ActionKind#RUN}
+     * @param eventNamespace the event's namespace, for {@link ActionKind#EMIT}
+     * @param eventType the event's type, for {@link ActionKind#EMIT}
+     * @param config the configuration as authored, when stated
+     * @param source the lifecycle the action comes from
+     */
+    public record ResolvedAction(
+            ActionKind kind,
+            Optional<String> executorAction,
+            Optional<String> assetPack,
+            Optional<String> assetId,
+            Optional<String> eventNamespace,
+            Optional<String> eventType,
+            Optional<ConfigValue> config,
+            Source source) {
+        /**
+         * Checks the fields.
+         *
+         * @param kind the kind
+         * @param executorAction the executor action id
+         * @param assetPack the asset's pack
+         * @param assetId the asset id
+         * @param eventNamespace the event namespace
+         * @param eventType the event type
+         * @param config the configuration
+         * @param source the source
+         */
+        public ResolvedAction {
+            Objects.requireNonNull(kind, "kind");
+            Objects.requireNonNull(executorAction, "executorAction");
+            Objects.requireNonNull(assetPack, "assetPack");
+            Objects.requireNonNull(assetId, "assetId");
+            Objects.requireNonNull(eventNamespace, "eventNamespace");
+            Objects.requireNonNull(eventType, "eventType");
+            Objects.requireNonNull(config, "config");
+            Objects.requireNonNull(source, "source");
+        }
+
+        /**
+         * The action a lifecycle declares, resolved in the lifecycle's pack: a {@code run} asset written bare is that
+         * pack's.
+         *
+         * @param action the declared action
+         * @param lifecyclePack the name of the lifecycle's pack
+         * @param source the lifecycle
+         * @return the resolved action
+         */
+        static ResolvedAction of(LifecycleAction action, String lifecyclePack, Source source) {
+            return switch (action) {
+                case LifecycleAction.Executor executor ->
+                    new ResolvedAction(
+                            ActionKind.EXECUTOR_ACTION,
+                            Optional.of(executor.action().id()),
+                            Optional.empty(),
+                            Optional.empty(),
+                            Optional.empty(),
+                            Optional.empty(),
+                            executor.config(),
+                            source);
+                case LifecycleAction.Run run ->
+                    new ResolvedAction(
+                            ActionKind.RUN,
+                            Optional.empty(),
+                            Optional.of(run.asset().pack().orElse(lifecyclePack)),
+                            Optional.of(run.asset().id()),
+                            Optional.empty(),
+                            Optional.empty(),
+                            run.config(),
+                            source);
+            };
         }
     }
 
@@ -375,7 +485,13 @@ public record ResolvedDefinition(
                     }
                 }
                 transitions.add(new ResolvedTransition(
-                        from, transition.to(), transition.event().orElse(StepTransition.NEXT), entries));
+                        from,
+                        transition.to(),
+                        transition.event().orElse(StepTransition.NEXT),
+                        entries,
+                        transition.actions().stream()
+                                .map(action -> ResolvedAction.of(action, lifecyclePack, own))
+                                .toList()));
             }
         }
         return transitions;
