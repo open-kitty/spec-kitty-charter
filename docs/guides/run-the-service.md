@@ -2,7 +2,7 @@
 title: Run the service
 description: Install the charter service from its release, give it the Open Packs foundation packs, and read the effective guidance of an activation; packs placed or registered.
 doc_status: active
-updated: 2026-12-23T00:00:00Z
+updated: 2026-12-24T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -35,7 +35,7 @@ give it packs.
 
 | Platform | State |
 |---|---|
-| Linux x64 | **Qualified by a recorded walk-through** on 2026-12-22, of `service-v0.1.0-rc.8` with Open Packs `v0.3.0`, on Ubuntu 24.04 with Eclipse Temurin 25.0.5+8: every command on this page from [Get the service](#get-the-service) to [Register a pack while the service runs](#register-a-pack-while-the-service-runs), the foundation packs registered, except [Other sources of a registration](#other-sources-of-a-registration); the alternative [Place them instead](#place-them-instead); and the registration of the example in [Add your project's own pack](#add-your-projects-own-pack). The record is `.kittify/evidence/01MAG1SH46E0583ZMBPNZSTS7Y/install-walkthrough.md` in this repository; the earlier ones, of `service-v0.1.0-rc.7` and `service-v0.1.0-rc.6`, are `.kittify/evidence/01MAC8TF4X84EYJ34HH095NB60/install-walkthrough.md` and `.kittify/evidence/01MA9CZG7MYJA9C2TCZAXVC5CR/install-walkthrough.md`. |
+| Linux x64 | **Qualified by a recorded walk-through** on 2026-12-24, of `service-v0.1.0-rc.10` with Open Packs `v0.4.0`, on Ubuntu 24.04 with Eclipse Temurin 25.0.5+8: every command on this page from [Get the service](#get-the-service) to [Register a pack while the service runs](#register-a-pack-while-the-service-runs), the foundation packs registered, except [Other sources of a registration](#other-sources-of-a-registration); the alternative [Place them instead](#place-them-instead); and the registration of the example in [Add your project's own pack](#add-your-projects-own-pack). The record is `.kittify/evidence/01MAM7KAGCEWRWKTBJ24M6THH0/install-walkthrough.md` in this repository; the earlier ones, of `service-v0.1.0-rc.8`, `service-v0.1.0-rc.7` and `service-v0.1.0-rc.6`, are `.kittify/evidence/01MAG1SH46E0583ZMBPNZSTS7Y/install-walkthrough.md`, `.kittify/evidence/01MAC8TF4X84EYJ34HH095NB60/install-walkthrough.md` and `.kittify/evidence/01MA9CZG7MYJA9C2TCZAXVC5CR/install-walkthrough.md`. |
 | Linux arm64, Windows x64 | The jar's launch is qualified by the release's jar journey; **the user steps of this page are not yet qualified.** |
 | macOS arm64 | **Not qualified by the pipeline**, neither the launch nor the user steps: the release no longer runs a jar journey there (since 2026-12-23, [ADR-0090](/adr/0090-the-service-is-distributed-as-a-jar-native-image-retired/)). The jar is expected to run on Java 25 there. |
 | Any other platform (macOS x64, Windows arm64, ...) | **Not yet qualified**, neither the launch nor the user steps. |
@@ -45,9 +45,9 @@ the jar the build produced, the very file that is then released (each journey re
 checks it), with stock Temurin 25, and run `scripts/release/smoke-service.sh` under bash (Git Bash on Windows). It
 checks the launch, readiness on `GET /api/v1/info`, a governed read over a small smoke pack, registration of an
 uploaded pack, and termination and cleanup. A release requires it to pass on linux-x64, linux-arm64 and windows-x64, the only platforms it runs on since
-2026-12-23; on `service-v0.1.0-rc.8` it passed on those and on macOS arm64, which it then still ran (runs
-[51186501510](https://github.com/open-kitty/spec-kitty-charter/actions/runs/51186501510) and
-[51188070396](https://github.com/open-kitty/spec-kitty-charter/actions/runs/51188070396), the release). It does not download the release, check its
+2026-12-23; on `service-v0.1.0-rc.10` it passed on those three (runs
+[51550125763](https://github.com/open-kitty/spec-kitty-charter/actions/runs/51550125763) and
+[51551305350](https://github.com/open-kitty/spec-kitty-charter/actions/runs/51551305350), the release). It does not download the release, check its
 digests or attestations, use Open Packs content, or follow the steps of this page: on those platforms the user steps
 are not yet qualified, and commands may differ (the checksum tool on macOS, the shell on Windows). This page gives the
 Linux commands only.
@@ -76,14 +76,14 @@ second one, in the same directory.
    ([Release a service version](/guides/service-build/#release-a-service-version)):
 
    ```bash
-   v=0.1.0-rc.8
+   v=0.1.0-rc.10
    base=https://github.com/open-kitty/spec-kitty-charter/releases/download/service-v$v
    curl -fsSLO "$base/spec-kitty-charter-service-$v.jar"
    curl -fsSLO "$base/SHA256SUMS"
    sha256sum --check --ignore-missing SHA256SUMS
    ```
 
-   The last command prints `spec-kitty-charter-service-0.1.0-rc.8.jar: OK`.
+   The last command prints `spec-kitty-charter-service-0.1.0-rc.10.jar: OK`.
 
 2. Optionally, check that the release workflow built the jar from the release's tag. `gh` must be signed in
    (`gh auth login`):
@@ -109,7 +109,7 @@ second one, in the same directory.
    `127.0.0.1` only. Without `--server.port` it takes a free port and logs it (`Tomcat started on port ...`):
 
    ```bash
-   CHARTER_TOKEN="$(cat token)" java -jar spec-kitty-charter-service-0.1.0-rc.8.jar \
+   CHARTER_TOKEN="$(cat token)" java -jar spec-kitty-charter-service-0.1.0-rc.10.jar \
      --configRootLocation="$PWD/charter" --server.port=18080
    ```
 
@@ -127,8 +127,8 @@ second one, in the same directory.
    contract, released as `contract-packs-v<version>`), and `packSchemaVersions` the `schema_version` each kind of pack
    file must declare. A pack must be written for that packs contract; one written for another version may be refused:
    `422 validation_failed` when you register it, `500 pack_unreadable` when a placed pack is read.
-   `service-v0.1.0-rc.8` answers `serviceVersion` `0.1.0-rc.8`, `contractVersion` `0.2.0-rc.8` and
-   `packsContractVersion` `0.1.0-rc.4`:
+   `service-v0.1.0-rc.10` answers `serviceVersion` `0.1.0-rc.10`, `contractVersion` `0.2.0-rc.10` and
+   `packsContractVersion` `0.1.0-rc.5`:
 
    ```bash
    curl -sS -H "$auth" "$api/info" | jq '{serviceVersion, contractVersion, packsContractVersion}'
@@ -179,13 +179,11 @@ The service keeps its files under one directory, the **configuration root**, `ch
 ## Give it the Open Packs foundation packs
 
 Open Packs publishes each pack of a release `v<X.Y.Z>` as its own archive, `<pack>-v<X.Y.Z>.tar.gz`, with a
-`.sha256`, and a `registration-index-v<X.Y.Z>.json` that lists every pack's name, level, digest and dependencies.
-The foundation of Open Packs is the `built-in` pack: it holds no artifacts of its own and depends on six member packs,
-`foundation`, `writing`, `testing`, `refactoring`, `architecture` and `planning-analysis`, at the same release. Their
-`pack_level` labels decide nothing. Open Packs `v0.3.0` packs predate `schema_version: "2.0"`, so the release after
-`service-v0.1.0-rc.8` refuses them until Open Packs publishes the release that moves its packs to 2.0 (and renames its
-aggregator); that release's notes name it. This page stays qualified on `rc.8` with `v0.3.0` until both are
-re-qualified.
+`.sha256`, and a `registration-index-v<X.Y.Z>.json` that lists every pack's name, digest and dependencies, and its
+`pack_level` label where the pack declares one.
+The foundation of Open Packs is the `general-purpose` pack (named `built-in` before Open Packs `v0.4.0`): it holds no
+artifacts of its own and depends on six member packs, `foundation`, `writing`, `testing`, `refactoring`,
+`architecture` and `planning-analysis`, at the same release. Their `pack_level` labels decide nothing.
 
 **The foundation packs are ordinary packs.** Open Packs publishes them and recommends them for initial provisioning;
 the service gives them no special place and no special rules
@@ -194,7 +192,7 @@ pack, makes them available and adopts them nowhere: an activation puts them in f
 them to the service in either of two ways:
 
 - **Register them** while the service runs, as you register any pack, and as the steps below do: each pack after the
-  packs it depends on, so `built-in` last, since a registration is refused `pack_dependency_unknown` while a pack it
+  packs it depends on, so `general-purpose` last, since a registration is refused `pack_dependency_unknown` while a pack it
   depends on is not held. This works from `service-v0.1.0-rc.8` on. `service-v0.1.0-rc.7` and earlier refuse it
   `409 registration_conflict`, because there the level a pack declares decided its registration.
 - **Place them** in the configuration root before you start it (see [Place them instead](#place-them-instead)).
@@ -205,18 +203,19 @@ Either way, a foundation pack can then be changed through the service like any p
 release archive again restores it ([ADR-0093](/adr/0093-a-stored-pack-says-whether-it-is-the-content-recorded-for-its-version/)).
 Foundation-pack provisioning automation is not a release prerequisite.
 
-**Which Open Packs release.** Open Packs `v0.3.0`, the latest release, is proven against `service-v0.1.0-rc.7` (its
-`charter.lock.yaml`), which reads packs contract `0.1.0-rc.4`, the same one `service-v0.1.0-rc.8` reads. It is the
-release this page is qualified with: `service-v0.1.0-rc.8` serves and registers its packs with no refusal and no
-warning, and [`pack-doctor`](/guides/check-packs/) of `service-v0.1.0-rc.8` finds no violation in them.
+**Which Open Packs release.** Open Packs `v0.4.0`, the latest release, is proven against `service-v0.1.0-rc.10` (its
+`charter.lock.yaml`), which reads packs contract `0.1.0-rc.5`. Its packs declare `schema_version: "2.0"`. It is the
+release this page is qualified with: `service-v0.1.0-rc.10` serves and registers its packs with no refusal and no
+warning, and [`pack-doctor`](/guides/check-packs/) of `service-v0.1.0-rc.10` finds no violation in them. Releases
+before `v0.4.0` predate `schema_version: "2.0"`, so this service refuses them.
 
-1. Download the seven archives of Open Packs `v0.3.0` and check them:
+1. Download the seven archives of Open Packs `v0.4.0` and check them:
 
    ```bash
-   op=https://github.com/open-kitty/open-packs/releases/download/v0.3.0
+   op=https://github.com/open-kitty/open-packs/releases/download/v0.4.0
    mkdir -p downloads
-   for p in built-in foundation writing testing refactoring architecture planning-analysis; do
-     (cd downloads && curl -fsSLO "$op/$p-v0.3.0.tar.gz" && curl -fsSLO "$op/$p-v0.3.0.tar.gz.sha256")
+   for p in general-purpose foundation writing testing refactoring architecture planning-analysis; do
+     (cd downloads && curl -fsSLO "$op/$p-v0.4.0.tar.gz" && curl -fsSLO "$op/$p-v0.4.0.tar.gz.sha256")
    done
    (cd downloads && sha256sum --check *.sha256)
    ```
@@ -229,7 +228,7 @@ warning, and [`pack-doctor`](/guides/check-packs/) of `service-v0.1.0-rc.8` find
    whose detail names the property to set.
 
    ```bash
-   CHARTER_TOKEN="$(cat token)" java -jar spec-kitty-charter-service-0.1.0-rc.8.jar \
+   CHARTER_TOKEN="$(cat token)" java -jar spec-kitty-charter-service-0.1.0-rc.10.jar \
      --configRootLocation="$PWD/charter" --server.port=18080 \
      --charter.registration.enabled=true
    ```
@@ -251,8 +250,8 @@ warning, and [`pack-doctor`](/guides/check-packs/) of `service-v0.1.0-rc.8` find
      until s=$(curl -sS -H "$auth" "http://127.0.0.1:18080$status" | jq -c '{state, outcome: .result.outcome, problem}') \
        && echo "$s" | grep -qE '"state":"(succeeded|refused)"'; do sleep 1; done; echo "$1 $s"
    }
-   for p in foundation writing testing refactoring architecture planning-analysis built-in; do
-     register "$p" "downloads/$p-v0.3.0.tar.gz"
+   for p in foundation writing testing refactoring architecture planning-analysis general-purpose; do
+     register "$p" "downloads/$p-v0.4.0.tar.gz"
    done
    ```
 
@@ -272,11 +271,11 @@ named after its pack, which becomes the pack's directory:
 
 ```bash
 mkdir -p charter/packs
-for a in downloads/*-v0.3.0.tar.gz; do tar -xzf "$a" -C charter/packs; done
+for a in downloads/*-v0.4.0.tar.gz; do tar -xzf "$a" -C charter/packs; done
 ls charter/packs
 ```
 
-It lists `architecture`, `built-in`, `foundation`, `planning-analysis`, `refactoring`, `testing` and `writing`. Start
+It lists `architecture`, `foundation`, `general-purpose`, `planning-analysis`, `refactoring`, `testing` and `writing`. Start
 the service as in [Start it and check it](#start-it-and-check-it), and the offering lists the seven packs.
 
 A later Open Packs release works the same way when it is written for the packs contract the service reads
@@ -291,11 +290,11 @@ prepared baseline instead of choosing artifact by artifact, apply a **preset** a
 `PUT /activations/{activationId}/presets/{presetId}`, with `If-Match` on the activation's revision. A preset adds its
 members to the selections, and keeps what is already selected.
 
-1. Create an activation, `my-project`, over the `built-in` pack. Naming `built-in` brings its six members with it:
+1. Create an activation, `my-project`, over the `general-purpose` pack. Naming `general-purpose` brings its six members with it:
 
    ```bash
    curl -sS -H "$auth" -H 'If-None-Match: *' -H 'Content-Type: application/json' -X PUT "$api/activations/my-project" \
-     -d '{"schemaVersion": 2, "packs": [{"packId": "built-in"}]}' -D created.txt -o /dev/null
+     -d '{"schemaVersion": 2, "packs": [{"packId": "general-purpose"}]}' -D created.txt -o /dev/null
    head -1 created.txt
    ```
 
@@ -353,17 +352,17 @@ and the `register` function of that section is still defined in the second termi
 packs instead, start the service with `--charter.registration.enabled=true` and define the function first.
 
 1. Download the Open Packs `python` pack and check it. It depends on `foundation` and `testing`, which the service
-   now holds. In a new terminal, set `op=https://github.com/open-kitty/open-packs/releases/download/v0.3.0` first:
+   now holds. In a new terminal, set `op=https://github.com/open-kitty/open-packs/releases/download/v0.4.0` first:
 
    ```bash
-   (cd downloads && curl -fsSLO "$op/python-v0.3.0.tar.gz" && curl -fsSLO "$op/python-v0.3.0.tar.gz.sha256" \
-     && sha256sum --check python-v0.3.0.tar.gz.sha256)
+   (cd downloads && curl -fsSLO "$op/python-v0.4.0.tar.gz" && curl -fsSLO "$op/python-v0.4.0.tar.gz.sha256" \
+     && sha256sum --check python-v0.4.0.tar.gz.sha256)
    ```
 
 2. Register it under its id:
 
    ```bash
-   register python downloads/python-v0.3.0.tar.gz
+   register python downloads/python-v0.4.0.tar.gz
    ```
 
    It prints `python {"state":"succeeded","outcome":"created","problem":null}`.
@@ -388,7 +387,7 @@ packs instead, start the service with `--charter.registration.enabled=true` and 
      "$api/activations/my-project" -d @config.json -o /dev/null -w '%{http_code}\n'
    ```
 
-   The answer is `200`, and the activation's packs are `built-in` and `python`. Then select the artifacts you want in
+   The answer is `200`, and the activation's packs are `general-purpose` and `python`. Then select the artifacts you want in
    force, as above.
 
 ### Other sources of a registration
@@ -442,7 +441,7 @@ pack_version: 0.1.0
 name: my-project
 depends_on:
 - pack_id: 01M75HSYR9S9KPA372PHGT0EX3   # foundation's pack_id, from its pack.yaml
-  range: ==3.14.0
+  range: ==4.0.0
 YAML
 cat > my-project/directives/project-001-mission-scope.directive.yaml <<'YAML'
 id: PROJECT_001
@@ -458,10 +457,9 @@ tar -czf my-project.tgz -C my-project .
 register my-project my-project.tgz
 ```
 
-It prints `my-project {"state":"succeeded","outcome":"created","problem":null}`, and the offering lists `my-project` as
-a `project` pack. Then add `{"packId": "my-project"}` to the activation's packs
-(as for `python`), and select
-`PROJECT_001`; a consultation then lists it as applying through `project`. [Check packs](/guides/check-packs/) shows how
+It prints `my-project {"state":"succeeded","outcome":"created","problem":null}`, and the offering lists `my-project`
+beside the other packs. It declares no `pack_level`, so the offering's `level` for it is `null`. Then add
+`{"packId": "my-project"}` to the activation's packs (as for `python`), and select `PROJECT_001`; a consultation then lists it as applying through `project`. [Check packs](/guides/check-packs/) shows how
 to check the pack on your machine before you register it, and [Compose packs](/guides/compose-packs/) how its
 references to other packs are written.
 
