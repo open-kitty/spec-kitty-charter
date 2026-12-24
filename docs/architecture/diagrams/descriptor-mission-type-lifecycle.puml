@@ -1,5 +1,5 @@
 @startuml descriptor-mission-type-lifecycle
-' A mission type as a declared state machine, with the lifecycle, gate, step-enhancement and event-registry kinds around it.
+' A mission type as a declared state machine, with the lifecycle, guard, step-enhancement and event-registry kinds around it.
 ' Decided design: ADR-0050 (mission types and lifecycles as declared state machines) and ADR-0051 (event registry, for emit),
 ' accepted 2026-11-02, with ADR-0089 (accepted 2026-12-18): the mission type references its work-package lifecycle.
 ' Built: step transitions with guards, the lifecycle and guard kinds, the lifecycle reference, moves, completes_when,
@@ -46,18 +46,19 @@ class Substep <<a step's substeps, one level (ADR-0077 d2)>> {
   - guidance : string
 }
 class Transition {
-  + to : step-id | end <color:#8A6D00>[pending ADR-0050 OQ1]</color>
-  - on : string = next  (a free token the client interprets; d8)
-  - guard : GuardEntry[]  (d12)
-  - on_transition : ActionPoint  (Mealy-style; d15)
+  + to : step-id | end  (built)
+  - event : string = next  (a free token the client interprets; d8; key renamed from on; built)
+  - guard : GuardEntry[]  (d12; built)
+  - on_transition : ActionPoint  (Mealy-style; d15; not built)
 }
-class "end" as End <<pending>> {
-  reserved terminal state; refused as a step id (d11)
-  <color:#8A6D00>[pending ADR-0050 OQ1: terminal state name]</color>
+class "end" as End {
+  reserved terminal state; refused as a step id (d11; built)
 }
 class GuardEntry {
-  + gate : gate-id
-  - config : open map  (checked against the gate's config_schema at load) <color:#8A6D00>[pending ADR-0050 OQ2]</color>
+  + ref : guard-id | <pack>::guard:<id>
+  - config : open map  (checked against the guard's config_schema)
+  - blocking : bool = true
+  ADR-0054; built
 }
 class ActionPoint {
   - emit : EventRef[]  (an action only emits; d16) <color:#8A6D00>[pending ADR-0050 OQ11, ADR-0051 OQ4: one spelling]</color>
@@ -76,22 +77,23 @@ class EventRegistry {
   namespace overlap is refused <color:#8A6D00>[pending ADR-0051 OQ2]</color>
   event_registries/<id>.event-registry.yaml; not a CRG node <color:#8A6D00>[pending ADR-0051 OQ3]</color>
 }
-class Gate <<pending>> {
-  + id, title, description : string
-  + severity : smell | severe | breaking  (ADR-0052 d10)
-  - config_schema : JSON Schema
-  gates/<id>.gate.yaml (d14) <color:#8A6D00>[pending ADR-0050 OQ2: the gate kind and its shape]</color>
+class Guard {
+  + id, title : string; - description : string
+  + interface, + implemented_by : asset:<id> | builtin:<id>
+  - config_schema : JSON Schema; - limits; - on_indeterminate
+  guards/<id>.guard.yaml (ADR-0054, superseding d14's gate kind; built)
 }
 class Lifecycle {
   + id, title, description : string
   + initial : state-id
-  + states : LifecycleState[]  (id, title, description?, terminal?, on_enter?, on_exit?)
+  + states : LifecycleState[]  (id, title, description?, terminal?, outcome?, on_enter?, on_exit?)
+  outcome: a terminal state's author-defined identifier (ADR-0089 d12; built)
   + transitions : LifecycleTransition[]  ({from | list | "*", to, event?, guard?})
   lifecycles/<id>.lifecycle.yaml (d17)
   the shipped work-package lifecycle is core's lane machine, authored as an artifact (d19)
   forcing a transition stays in core, not declared <color:#8A6D00>[pending ADR-0050 OQ6]</color>
 }
-class StepEnhancement <<pending>> {
+class StepEnhancement {
   + target : action:<type>/<step>  (d23)
   adds only: prompt fragments (ADR-0066), add_lifecycle_guards (ADR-0089 d6; built),
   guards on outgoing transitions and emit entries (d22; not built)
@@ -110,12 +112,12 @@ Transition ..> End : to (terminal)
 Step *-- "0..2" ActionPoint : on_enter, on_exit
 Transition *-- "0..1" ActionPoint : on_transition
 Transition *-- "*" GuardEntry : guard
-GuardEntry ..> Gate : gate <color:#8A6D00>[pending ADR-0050 OQ2]</color>
+GuardEntry ..> Guard : ref
 ActionPoint *-- "*" EventRef : emit
 EventRef ..> EventRegistry : must resolve in the declaring pack or its\ndepends_on closure (ADR-0051 d9)
 MissionType ..> Lifecycle : work_package_lifecycle,\none instance per Work Package (ADR-0089 d1, d3)
 Step ..> Lifecycle : work_package_moves,\ncompletes_when (ADR-0089 d4, d5)
-Lifecycle ..> Gate : guard {gate, config}
+Lifecycle ..> Guard : guard {ref, config?, blocking?}
 Lifecycle ..> EventRegistry : emit resolves
 MissionType ..> Term : terms\n<color:#8A6D00>[pending ADR-0050 OQ10]</color>
 Step ..> Term : terms\n<color:#8A6D00>[pending ADR-0050 OQ10]</color>
@@ -133,7 +135,7 @@ note bottom of Transition
   Example (illustration only): specify -> plan -> implement -> review.
   implement has no transitions, so it goes to the next step.
   review declares all its outgoing transitions:
-    {to: end, on: next} <color:#8A6D00>[pending ADR-0050 OQ1]</color>, {to: implement, on: changes_requested}
+    {to: end, event: accepted}, {to: implement, event: changes_requested}
   A step that declares transitions gets no implicit next (d10).
 end note
 legend right

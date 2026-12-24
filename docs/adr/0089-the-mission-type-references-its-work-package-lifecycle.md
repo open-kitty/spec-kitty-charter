@@ -2,8 +2,8 @@
 title: "ADR-0089: The mission type references its work-package lifecycle"
 description: "Accepted 2026-12-18. A mission type references its executable work-package lifecycle; steps declare the moves they perform and their completion over its states; submachine goes."
 doc_status: active
-updated: 2026-12-23T00:00:00Z
-decision_status: 'Accepted, with Amendments 2026-12-22 and 2026-12-23 (decisions 1 to 7 and 10 to 12 built)'
+updated: 2026-12-24T00:00:00Z
+decision_status: 'Accepted, with Amendments 2026-12-22, 2026-12-23 and 2026-12-24 (decisions 1 to 7 and 10 to 12 built; 1 to 6, 10 and 11 qualified)'
 decision_date: '2026-12-18'
 type: ADR
 kind: ADR
@@ -141,6 +141,23 @@ question the layer-merge note left open, in Amendment 2026-12-22's Decision 11 b
 - The reads stay as they are and never raise the code. A stored activation in that state is read as before; its
   mission-type reads (`getEffectiveMissionType`, `getEffectiveMissionStep`, `getEffectiveMissionSkeleton`) refuse its
   definition with 500 `pack_unreadable`, as decision 11 built them.
+
+### Amendment 2026-12-24: qualified
+
+Decisions 1 to 6, 10 and 11 are qualified through the running service and the generated client
+([#871](https://github.com/open-kitty/spec-kitty-charter/pull/871); the record is in
+`kitty-specs/lifecycle-provision-01MAE74A/qualification/`).
+
+- The three Crossroads packs register, and an activation puts their control, research and retirement mission types in
+  force.
+- Each type reads back its lifecycle, transitions, guards and completion.
+- One lifecycle is held in another pack.
+- One step enhancement in force adds a guard that the activation read serves and the pack read does not.
+- Decision 7's refusals were exercised through `pack-doctor` only. Decision 12 and Amendment 2026-12-23's write
+  refusal are not in the record; the contract scenarios pin them.
+- The run used a service jar and client built from main at `bd8307a3`, ahead of rc.10. The Operator ruled on
+  24 December 2026, relayed by the Custodian Lab dispatcher, that a re-run on the published rc.10 artifacts is an
+  optional follow-up.
 
 ## Context
 

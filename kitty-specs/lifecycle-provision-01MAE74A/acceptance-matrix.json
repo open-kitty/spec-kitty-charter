@@ -2,117 +2,197 @@
   "mission_slug": "lifecycle-provision-01MAE74A",
   "mission_number": "",
   "mission_type": "software-dev",
-  "overall_verdict": "pending",
+  "overall_verdict": "pass",
   "criteria": [
     {
       "criterion_id": "FR-001",
-      "description": "Verify FR-001 is satisfied",
+      "description": "A mission type accepts work_package_lifecycle {lifecycle, add_guards?} and round trips it",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "#845 (d66245fdc): MissionTypeBindingTest, WorkPackageLifecycleStorageTest; the example software-dev type carries it",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-24T00:00:00Z",
+      "notes": null
     },
     {
       "criterion_id": "FR-002",
-      "description": "Verify FR-002 is satisfied",
+      "description": "A step, on-demand steps included, accepts work_package_moves and completes_when",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "#845: WorkPackageLifecycleStorageTest, StepProgressionTest",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-24T00:00:00Z",
+      "notes": null
     },
     {
       "criterion_id": "FR-003",
-      "description": "Verify FR-003 is satisfied",
+      "description": "A step of steps accepts transitions {to, event?, guard?}, with end reserved and refused as a step id",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "#845: StepProgressionTest, ResolvedDefinitionTest",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-24T00:00:00Z",
+      "notes": null
     },
     {
       "criterion_id": "FR-004",
-      "description": "Verify FR-004 is satisfied",
+      "description": "A step enhancement accepts add_lifecycle_guards, and must add fragments, guards or both",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "#845: WorkPackageLifecycleStorageTest (add_lifecycle_guards round-trips, with or without prompt fragments) and FragmentRulesTest (an enhancement that adds nothing is refused, NO_FRAGMENTS)",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-24T00:00:00Z",
+      "notes": null
     },
     {
       "criterion_id": "FR-005",
-      "description": "Verify FR-005 is satisfied",
+      "description": "Each ADR-0089 decision 7 inconsistency and each Mission-level transition fault is refused with its code",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "#845: WorkPackageLifecycleClosureTest, ReferenceClosureTest, LifecycleComposeTest (decision 7), WorkPackageLifecycleStorageTest and StepProgressionTest (the transition faults); #868 (bd8307a30): lifecycle-edge-missing.feature",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-24T00:00:00Z",
+      "notes": null
     },
     {
       "criterion_id": "FR-006",
-      "description": "Verify FR-006 is satisfied",
+      "description": "Qualified lifecycle and guard references resolve through the depends_on closure, with ADR-0053 d7's refusals",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "#845: ReferenceClosureTest, ClosureSymmetryTest, QualifierParityTest; #871 (c3a3f802c): control's lifecycle is held by xbase across packs",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-24T00:00:00Z",
+      "notes": null
     },
     {
       "criterion_id": "FR-007",
-      "description": "Verify FR-007 is satisfied",
+      "description": "The pack and activation mission-type reads serve the resolved definition",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "#859 (a9bff5126): effective-mission-type-definition.feature, PacksMissionTypesDefinitionTest, EffectiveMissionTypeReadServiceTest; #871: the three reads through the running service",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-24T00:00:00Z",
+      "notes": null
     },
     {
       "criterion_id": "FR-008",
-      "description": "Verify FR-008 is satisfied",
+      "description": "The activation read includes the add_lifecycle_guards in force and the pack read does not",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "#859: effective-mission-type-definition.feature; #871: research differs only by the step_enhancement xgate/evidence-first entry",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-24T00:00:00Z",
+      "notes": null
     },
     {
       "criterion_id": "FR-009",
-      "description": "Verify FR-009 is satisfied",
+      "description": "The new fields round trip and the example packs carry them",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "#845: whole-pack round trip green; example-packs built-in lifecycle and software-dev type",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-24T00:00:00Z",
+      "notes": null
     },
     {
       "criterion_id": "FR-010",
-      "description": "Verify FR-010 is satisfied",
-      "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "description": "No wording still describes the submachine",
+      "proof_type": "manual_review",
+      "evidence": "#845 and WP06: no 'submachine' in service, contracts or docs/architecture; WP06 refreshes descriptors.md, the logical model and the diagram",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-24T00:00:00Z",
+      "notes": null
     },
     {
       "criterion_id": "FR-011",
-      "description": "Verify FR-011 is satisfied",
+      "description": "Three materially different definitions are qualified through the running service and the generated client",
+      "proof_type": "manual",
+      "evidence": "#871 (c3a3f802c): control, research and retirement register, activate, read 200 and 304 through the running service and the generated client (walk.sh, part2-record.txt)",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-24T00:00:00Z",
+      "notes": "Ran on a service jar and client built from main at bd8307a3, not on published artifacts; 'the published contract' is not met yet. The Operator ruled on 24 Dec 2026, relayed by the Custodian Lab dispatcher, that a re-run on the published rc.10 artifacts is an optional follow-up, not a condition."
+    },
+    {
+      "criterion_id": "NFR-001",
+      "description": "Contract changes follow ADR-0022 with Breaking entries",
       "proof_type": "automated_test",
-      "evidence": null,
-      "pass_fail": "pending",
-      "verified_by": null,
-      "verified_at": null,
-      "notes": "TODO: replace with a real acceptance criterion"
+      "evidence": "#845, #859 and #868 each carry their contracts/charter/changes fragment",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-24T00:00:00Z",
+      "notes": null
+    },
+    {
+      "criterion_id": "NFR-002",
+      "description": "verifyAll stays green on Java 25",
+      "proof_type": "automated_test",
+      "evidence": "CI on main at bd8307a30: service / verify, whole-pack and jar-journey green",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-24T00:00:00Z",
+      "notes": null
+    },
+    {
+      "criterion_id": "NFR-003",
+      "description": "Tests and examples carry only the canonical shape",
+      "proof_type": "manual_review",
+      "evidence": "Old or invalid shapes appear only as refusal fixtures (reviewed per WP)",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-24T00:00:00Z",
+      "notes": null
+    },
+    {
+      "criterion_id": "NFR-004",
+      "description": "New fixture packs use schema_version 2.0",
+      "proof_type": "automated_test",
+      "evidence": "#871: build_packs.py writes 2.0 descriptors",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-24T00:00:00Z",
+      "notes": null
+    },
+    {
+      "criterion_id": "SC-001",
+      "description": "The three Crossroads definitions register, activate and read back",
+      "proof_type": "manual",
+      "evidence": "#871 record",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-24T00:00:00Z",
+      "notes": null
+    },
+    {
+      "criterion_id": "SC-002",
+      "description": "Every refusal of FR-005 and FR-006 has a planted fixture",
+      "proof_type": "automated_test",
+      "evidence": "#845 closure tests; #868 lifecycle-edge-missing.feature",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-24T00:00:00Z",
+      "notes": null
+    },
+    {
+      "criterion_id": "SC-003",
+      "description": "A generated consumer obtains the definition from one read",
+      "proof_type": "automated_test",
+      "evidence": "#871 ClientReads through charter-client",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-24T00:00:00Z",
+      "notes": "The client was generated from the contract at bd8307a3, not a published one. The Operator ruled on 24 Dec 2026, relayed by the Custodian Lab dispatcher, that a re-run on the published rc.10 artifacts is an optional follow-up, not a condition."
+    },
+    {
+      "criterion_id": "SC-004",
+      "description": "verifyAll passes",
+      "proof_type": "automated_test",
+      "evidence": "CI on main at bd8307a30",
+      "pass_fail": "pass",
+      "verified_by": "claude",
+      "verified_at": "2026-12-24T00:00:00Z",
+      "notes": null
     }
   ],
   "negative_invariants": []

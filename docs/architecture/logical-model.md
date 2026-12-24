@@ -2,7 +2,7 @@
 title: Logical model
 description: How each concept of the conceptual model is represented — packs and their dependencies, artifact kinds, the CRG, activation, mission types, profiles and deployment.
 doc_status: draft
-updated: 2026-12-22T00:00:00Z
+updated: 2026-12-24T00:00:00Z
 type: Architecture
 kind: Explanation
 related:
@@ -355,9 +355,9 @@ The rulings of 2026-11-02 are accepted ([ADR-0048](/adr/0048-pack-composition-an
 | Change | Record | Operator token |
 |---|---|---|
 | `glossary_pack` is renamed `glossary`; its artifact is a glossary context (`glossary_context:<id>`) holding terms (`term:<context-id>/<term-id>`). **Built** in the service (#106): `glossaries/<id>.glossary.yaml`, served by the activation's vocabulary reads ([ADR-0076](/adr/0076-the-activation-vocabulary-reads-and-projections/)) | [ADR-0049](/adr/0049-glossary-contexts-and-terms/), ADR-0053 | `glossary` |
-| `mission_type` becomes an ordinary activatable kind; `CHARTER_KIND_TOKENS`' special path goes | [ADR-0050](/adr/0050-mission-types-and-lifecycles-as-declared-state-machines/) | `mission-type` |
+| `mission_type` becomes an ordinary activatable kind; `CHARTER_KIND_TOKENS`' special path goes. **Built** (ADR-0050 Amendment 2026-11-07) | [ADR-0050](/adr/0050-mission-types-and-lifecycles-as-declared-state-machines/) | `mission-type` |
 | `lifecycle`: a reusable state machine, today's work-package lanes. **Stored and checked** (#156): `lifecycles/<id>.lifecycle.yaml`, in force with its pack (not activatable); action points come with the event registry | ADR-0050 | `lifecycle` |
-| `guard`: an enforced check on a transition, `implemented_by` an executable asset or a closed `builtin:` id, run to the guard/1 interface, failing closed (replaces the proposed `gate` kind). **Stored and checked** (#156): `guards/<id>.guard.yaml`, in force with its pack (not activatable); not served until its contract set lands | [ADR-0054](/adr/0054-guards-are-enforced-checks-implemented-by-executable-assets/) | `guard` |
+| `guard`: an enforced check on a transition, `implemented_by` an executable asset or a closed `builtin:` id, run to the guard/1 interface, failing closed (replaces the proposed `gate` kind). **Stored and checked** (#156): `guards/<id>.guard.yaml`, in force with its pack (not activatable); served inside the mission-type reads, with the lifecycle edges that name it (ADR-0089 decision 11), and with no guard read of its own | [ADR-0054](/adr/0054-guards-are-enforced-checks-implemented-by-executable-assets/) | `guard` |
 | `event_registry`: namespace, type and name per event, for the `emit` check; not activatable | [ADR-0051](/adr/0051-event-registry-a-thin-provider-neutral-consistency-check/) | `event-registry` |
 | `anti_pattern` becomes an authored file with a `smell` / `severe` / `breaking` severity and a required bad example, referenced by `rejects` | [ADR-0052](/adr/0052-procedures-tightened-and-anti-patterns-as-authored-artifacts/) | `anti-pattern` |
 | `procedure` stays, with a tightened definition (one step, no deliverables, not a rule) | ADR-0052 | `procedure` |
@@ -652,14 +652,18 @@ store binds the kind and depends on the module.
   models for mission types and profiles, a shared artifact interface lives in `kernel.domain`, the
   only home that can span those slices; otherwise mission types and profiles do not implement it.
 
-### Mission types as state machines (accepted, not built yet)
+### Mission types as state machines (accepted, partly built)
 
 [ADR-0050](/adr/0050-mission-types-and-lifecycles-as-declared-state-machines/) (Accepted) reads a mission type as
 the **description of a finite-state machine**: which states exist, which transitions connect them, what guards a
 transition, and what happens when one is taken. The charter declares the machine; the client (today core's CLI)
 runs it, evaluates its guards and sends its events. The charter service runs no machine.
 
-| FSM concept | Today (ADR-0044) | Accepted (ADR-0050; names pending where it marks them proposed) |
+Built: the transitions with guards, the reserved `end`, the `lifecycle` and `guard` kinds, and the work-package
+lifecycle reference with its moves and completion (ADR-0089). Not built: the actions, and a step enhancement's guards
+on Mission-level transitions and its emits (#434).
+
+| FSM concept | Before (ADR-0044) | Accepted (ADR-0050; names pending where it marks them proposed) |
 |---|---|---|
 | State | a `steps[]` item, plus the implicit start and terminal | the same, with a reserved terminal `end` |
 | Composite state | a step with `substeps` (a separate `mission_step_contract` until [ADR-0077](/adr/0077-kind-taxonomy-and-step-authority/)) | unchanged |
@@ -741,15 +745,16 @@ these are resources, used rather than followed.
   `args`; no field holds a command string. Only such an asset can
   implement a guard.
 - A **guard** (`guards/<id>.guard.yaml`, ADR-0054) is an enforced check a transition names. It is
-  `implemented_by` an executable asset of its pack (`asset:<id>`; another pack's, `<pack>::asset:<id>`, is refused
-  until the pack dependency closure resolves it) or a closed built-in (`builtin:<id>`, six ids). Its optional
+  `implemented_by` an executable asset of its pack (`asset:<id>`; another pack's, `<pack>::asset:<id>`, is refused:
+  the asset stays in the guard's own pack, ADR-0054 decision 11) or a closed built-in (`builtin:<id>`, six ids). Its optional
   `config_schema` is checked at load; it carries no severity. A **lifecycle**
   (`lifecycles/<id>.lifecycle.yaml`, ADR-0050 decision 17) declares `initial`, `states` and `transitions`; a
   transition's `from` is one state, a list, or `*` (every non-terminal state other than the target), and its
   `guard` entries `{ref, config?, blocking?}` must name guards that resolve, each `config` fitting its guard's
   `config_schema`. A lifecycle needs a terminal state, every state reachable from `initial`, and no two targets for
-  one state and event (an absent event is `next`). Both are in force with their pack and are not activatable. What does not close is left out of
-  the pack with a `reference` violation, failing closed.
+  one state and event (an absent event is `next`). A terminal state may declare an `outcome`, an author-defined
+  identifier saying what ending there means, with no shared vocabulary; it establishes no fulfillment (ADR-0089 decision
+  12). Both are in force with their pack and are not activatable. What does not close is left out of the pack with a `reference` violation, failing closed.
 - A **template** under a pack's top-level `templates/` is an artifact whose id is its path under
   that directory (`templates/writing/meeting-minutes.md` is
   `template:writing/meeting-minutes.md`), held as its exact bytes, frontmatter included. A
