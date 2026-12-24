@@ -62,7 +62,7 @@ class QualifierParityTest {
             Map.entry("packs/schemas/glossary.schema.json", 1),
             Map.entry("packs/schemas/graph-shard.schema.json", 3),
             Map.entry("packs/schemas/guard.schema.json", 1),
-            Map.entry("packs/schemas/lifecycle.schema.json", 1),
+            Map.entry("packs/schemas/lifecycle.schema.json", 2),
             Map.entry("packs/schemas/mission-type.schema.json", 4),
             Map.entry("packs/schemas/drg-fragment.schema.json", 3),
             Map.entry("packs/schemas/procedure.schema.json", 1),

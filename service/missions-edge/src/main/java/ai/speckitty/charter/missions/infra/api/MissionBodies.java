@@ -2,6 +2,8 @@ package ai.speckitty.charter.missions.infra.api;
 
 import ai.speckitty.charter.api.model.Artifact;
 import ai.speckitty.charter.api.model.Link;
+import ai.speckitty.charter.api.model.MissionActionAsset;
+import ai.speckitty.charter.api.model.MissionActionEvent;
 import ai.speckitty.charter.api.model.MissionCompletesWhen;
 import ai.speckitty.charter.api.model.MissionExpectedArtifact;
 import ai.speckitty.charter.api.model.MissionExpectedInput;
@@ -9,6 +11,7 @@ import ai.speckitty.charter.api.model.MissionGuard;
 import ai.speckitty.charter.api.model.MissionGuardEntry;
 import ai.speckitty.charter.api.model.MissionGuardLimits;
 import ai.speckitty.charter.api.model.MissionGuardSource;
+import ai.speckitty.charter.api.model.MissionLifecycleAction;
 import ai.speckitty.charter.api.model.MissionLifecycleState;
 import ai.speckitty.charter.api.model.MissionLifecycleTransition;
 import ai.speckitty.charter.api.model.MissionPathConventions;
@@ -119,7 +122,7 @@ final class MissionBodies {
                         type.pathConventions().map(MissionBodies::conventions).orElse(null))
                 .workPackageLifecycle(view.definition()
                         .lifecycle()
-                        .map(MissionBodies::lifecycle)
+                        .map(lifecycle -> lifecycle(lifecycle, view.definition().pack(), scope))
                         .orElse(null));
         return new Artifact(ArtifactKind.MISSION_TYPE.token(), missionTypeId, packId, MissionLinks.wire(own))
                 .missionType(wire);
@@ -222,7 +225,8 @@ final class MissionBodies {
         return states.isEmpty() ? null : new MissionCompletesWhen().workPackagesIn(states);
     }
 
-    private static MissionWorkPackageLifecycle lifecycle(ResolvedDefinition.ResolvedLifecycle resolved) {
+    private static MissionWorkPackageLifecycle lifecycle(
+            ResolvedDefinition.ResolvedLifecycle resolved, String typePack, MissionLinks.Scope scope) {
         return new MissionWorkPackageLifecycle()
                 .ref(resolved.ref())
                 .pack(resolved.pack())
@@ -243,8 +247,50 @@ final class MissionBodies {
                                 .from(transition.from())
                                 .to(transition.to())
                                 .event(transition.event())
-                                .guards(entries(transition.guards())))
+                                .guards(entries(transition.guards()))
+                                .actions(transition.actions().stream()
+                                        .map(action -> action(action, typePack, scope))
+                                        .toList()))
                         .toList());
+    }
+
+    /**
+     * An action of a lifecycle edge (ADR-0096 decision 5). A {@code run} links its asset's read in the read's scope, as
+     * a guard's asset is linked: under an activation the effective read of the asset, and in a pack the pack's own read,
+     * which only names the asset when it is the pack's own.
+     */
+    private static MissionLifecycleAction action(
+            ResolvedDefinition.ResolvedAction action, String typePack, MissionLinks.Scope scope) {
+        EnumMap<MissionRelation, Link> own = new EnumMap<>(MissionRelation.class);
+        boolean underActivation = scope.artifactRelation() == MissionRelation.EFFECTIVE_ARTIFACT;
+        if (action.assetId().isPresent()
+                && (underActivation || action.assetPack().orElseThrow().equals(typePack))) {
+            own.put(
+                    scope.artifactRelation(),
+                    scope.artifact(ArtifactKind.ASSET.token(), action.assetId().get()));
+        }
+        return new MissionLifecycleAction()
+                .kind(MissionLifecycleAction.KindEnum.fromValue(action.kind().token()))
+                .executorAction(action.executorAction()
+                        .map(MissionLifecycleAction.ExecutorActionEnum::fromValue)
+                        .orElse(null))
+                .asset(action.assetId()
+                        .map(id -> new MissionActionAsset()
+                                .pack(action.assetPack().orElseThrow())
+                                .id(id))
+                        .orElse(null))
+                .event(action.eventType()
+                        .map(type -> new MissionActionEvent()
+                                .namespace(action.eventNamespace().orElseThrow())
+                                .type(type))
+                        .orElse(null))
+                .config(action.config().map(MissionBodies::json).orElse(null))
+                .source(new MissionGuardSource()
+                        .kind(MissionGuardSource.KindEnum.fromValue(
+                                action.source().kind().token()))
+                        .pack(action.source().pack())
+                        .id(action.source().id()))
+                .links(MissionLinks.wire(own));
     }
 
     private static List<MissionGuardEntry> entries(List<ResolvedDefinition.ResolvedGuardEntry> entries) {

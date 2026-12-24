@@ -1,0 +1,24 @@
+title: MissionActionAsset
+description: >-
+  The code asset a run action names (ADR-0096 decision 2): an asset with an executable block, in the lifecycle's pack
+  or in a pack of its depends_on closure (ADR-0054 decision 11). Its executable block is on the asset's read, which the
+  action's _links names in the read's scope.
+type: object
+additionalProperties: false
+required: [pack, id]
+properties:
+  pack:
+    type: string
+    description: The name of the pack that holds the asset.
+    x-source:
+      path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+      symbol: ResolvedDefinition.ResolvedAction.assetPack
+  id:
+    type: string
+    description: The asset's id.
+    x-source:
+      path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+      symbol: ResolvedDefinition.ResolvedAction.assetId
+x-source:
+  path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+  symbol: ResolvedDefinition.ResolvedAction

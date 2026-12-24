@@ -1,0 +1,222 @@
+@contract
+Feature: A lifecycle transition's actions are served on every edge of the resolved definition
+  ADR-0096 decisions 1 to 5 (ADR-0050 decision 15, ADR-0053 decision 17). A lifecycle transition may carry
+  on_transition, an ordered list of actions: an executor_action from the contract's closed list (first land), or a run
+  of a pack code asset with an executable block. The resolved mission-type read serves them, in order, on every edge the
+  transition expands to, each with its source; every other edge serves an empty list. A run links its asset's read. The
+  read's ETag covers the actions. Charter performs nothing: the executor does.
+
+  Background:
+    Given the pack "act-base" with the file "pack.yaml":
+      """
+      schema_version: "2.0"
+      pack_id: 01M6ZRYK00000000000000AC10
+      pack_version: 1.0.0
+      parent_pack: null
+      name: act-base
+      """
+    And the pack "act-base" with the file "assets/notify.py.asset.yaml":
+      """
+      id: notify
+      mime: text/x-python
+      path: notify.py
+      title: Notify the reviewers
+      executable:
+        runtime: python
+        entry: notify.py
+      """
+    And the pack "act-base" with the file "assets/notify.py":
+      """
+      print("notified")
+      """
+    And the pack "act-base" with the file "lifecycles/wp.lifecycle.yaml":
+      """
+      schema_version: '1.0'
+      id: wp
+      title: Work package
+      initial: planned
+      states:
+      - id: planned
+        title: Planned
+      - id: approved
+        title: Approved
+      - id: done
+        title: Done
+        terminal: true
+      - id: canceled
+        title: Canceled
+        terminal: true
+      transitions:
+      - from: planned
+        to: approved
+        event: approve
+      - from: approved
+        to: done
+        event: land
+        on_transition:
+        - executor_action: land
+          config:
+            strategy: squash
+        - run:
+            asset: asset:notify
+      - from: '*'
+        to: canceled
+        event: cancel
+        on_transition:
+        - run:
+            asset: asset:notify
+            config:
+              reason: canceled
+      """
+    And the pack "act-base" with the file "missions/act/act.mission-type.yaml":
+      """
+      schema_version: "1.0"
+      id: act
+      title: Act
+      description: A flow whose landing is the executor's action
+      work_package_lifecycle:
+        lifecycle: wp
+      steps:
+        - id: work
+          title: Work
+      """
+    And the pack "act-base" with the file "mission_type.graph.yaml":
+      """
+      schema_version: '1.0'
+      generated_at: STATIC
+      nodes:
+      - urn: action:act/work
+        kind: action
+        label: work
+      edges:
+      - source: mission_type:act
+        target: action:act/work
+        relation: requires
+      """
+    And the activation "a-1" holds:
+      """
+      {"schemaVersion": 2, "packs": [{"packId": "act-base"}], "selected": {"mission_type": ["act"]}}
+      """
+
+  Scenario: The pack read serves approved -> done's land and run, in order, and no action on another edge
+    When I GET "/packs/act-base/artifacts/mission_type/act"
+    Then the response status is 200
+    And the field at "/missionType/workPackageLifecycle/transitions/0/from" is "planned"
+    And the field at "/missionType/workPackageLifecycle/transitions/0/actions" holds exactly 0 items
+    And the field at "/missionType/workPackageLifecycle/transitions/1/from" is "approved"
+    And the field at "/missionType/workPackageLifecycle/transitions/1/to" is "done"
+    And the field at "/missionType/workPackageLifecycle/transitions/1/actions" holds exactly 2 items
+    And the field at "/missionType/workPackageLifecycle/transitions/1/actions/0/kind" is "executor_action"
+    And the field at "/missionType/workPackageLifecycle/transitions/1/actions/0/executorAction" is "land"
+    And the field at "/missionType/workPackageLifecycle/transitions/1/actions/0/config" contains "squash"
+    And the field at "/missionType/workPackageLifecycle/transitions/1/actions/0/source/kind" is "lifecycle"
+    And the field at "/missionType/workPackageLifecycle/transitions/1/actions/0/source/pack" is "act-base"
+    And the field at "/missionType/workPackageLifecycle/transitions/1/actions/0/source/id" is "wp"
+    And the field at "/missionType/workPackageLifecycle/transitions/1/actions/1/kind" is "run"
+    And the field at "/missionType/workPackageLifecycle/transitions/1/actions/1/asset/pack" is "act-base"
+    And the field at "/missionType/workPackageLifecycle/transitions/1/actions/1/asset/id" is "notify"
+    And the field at "/missionType/workPackageLifecycle/transitions/1/actions/1/_links/artifact/href" contains "/packs/act-base/artifacts/asset/notify"
+
+  Scenario: A "*" transition carries its action onto every edge it expands to
+    When I GET "/activations/a-1/artifacts/mission_type/act"
+    Then the response status is 200
+    And the field at "/missionType/workPackageLifecycle/transitions/2/from" is "planned"
+    And the field at "/missionType/workPackageLifecycle/transitions/2/to" is "canceled"
+    And the field at "/missionType/workPackageLifecycle/transitions/2/actions/0/kind" is "run"
+    And the field at "/missionType/workPackageLifecycle/transitions/2/actions/0/config" contains "canceled"
+    And the field at "/missionType/workPackageLifecycle/transitions/3/from" is "approved"
+    And the field at "/missionType/workPackageLifecycle/transitions/3/to" is "canceled"
+    And the field at "/missionType/workPackageLifecycle/transitions/3/actions/0/kind" is "run"
+
+  Scenario: The read's ETag covers the actions: unchanged it answers 304, a changed action answers a new tag
+    When I GET "/activations/a-1/artifacts/mission_type/act"
+    Then the response status is 200
+    And I remember the header "ETag"
+    When I GET "/activations/a-1/artifacts/mission_type/act" with If-None-Match the remembered header "ETag"
+    Then the response status is 304
+    Given the pack "act-base" with the file "lifecycles/wp.lifecycle.yaml":
+      """
+      schema_version: '1.0'
+      id: wp
+      title: Work package
+      initial: planned
+      states:
+      - id: planned
+        title: Planned
+      - id: approved
+        title: Approved
+      - id: done
+        title: Done
+        terminal: true
+      - id: canceled
+        title: Canceled
+        terminal: true
+      transitions:
+      - from: planned
+        to: approved
+        event: approve
+      - from: approved
+        to: done
+        event: land
+        on_transition:
+        - executor_action: land
+          config:
+            strategy: rebase
+        - run:
+            asset: asset:notify
+      - from: '*'
+        to: canceled
+        event: cancel
+        on_transition:
+        - run:
+            asset: asset:notify
+            config:
+              reason: canceled
+      """
+    When I GET "/activations/a-1/artifacts/mission_type/act" with If-None-Match the remembered header "ETag"
+    Then the response status is 200
+    And the response header "ETag" differs from the remembered header
+    And the field at "/missionType/workPackageLifecycle/transitions/1/actions/0/config" contains "rebase"
+
+  @registration
+  Scenario Outline: A registration refuses <case>, and stores nothing
+    Given registration is switched on
+    And the archive "bad" holds the file "pack.yaml":
+      """
+      schema_version: "2.0"
+      pack_id: 01M6ZRYK00000000000000AC2B
+      pack_version: 1.0.0
+      parent_pack: null
+      name: act-bad
+      """
+    And the archive "bad" holds the file "lifecycles/wp.lifecycle.yaml":
+      """
+      schema_version: '1.0'
+      id: wp
+      title: Work package
+      initial: planned
+      states:
+      - id: planned
+        title: Planned
+      - id: done
+        title: Done
+        terminal: true
+      transitions:
+      - from: planned
+        to: done
+        on_transition:
+        - <action>
+      """
+    When I PUT "/packs/act-bad" with the archive "bad"
+    And I poll the registration until it ends
+    Then the field at "/state" is "refused"
+    And the field at "/problem/status" is 422
+    And the field at "/problem/violations/0/code" is "<code>"
+    And the field at "/problem/violations/0/detail" contains "<detail>"
+    When I GET "/packs/act-bad"
+    Then the response status is 404
+
+    Examples:
+      | case                                          | action                          | code                       | detail                   |
+      | an executor action the contract does not list | executor_action: deploy         | executor_action_undeclared | executor_action          |
+      | a run of an asset the pack does not hold      | {run: {asset: 'asset:missing'}} | artifact_schema_error      | runs asset:missing       |

@@ -1,0 +1,50 @@
+title: MissionLifecycleAction
+description: >-
+  One action of a lifecycle edge's on_transition list, resolved (ADR-0096 decisions 1 to 5): what taking the edge
+  entails. Charter declares and checks it and performs nothing; the executor performs each action in the order served.
+  Exactly the member of its kind is present: executorAction for executor_action, asset for run, event for emit.
+type: object
+additionalProperties: false
+required: [kind, source, _links]
+properties:
+  kind:
+    type: string
+    enum: [executor_action, run, emit]
+    description: >-
+      The action's kind: an action the executor provides with its own code (executor_action), a pack code asset the
+      client runs to action/1 behind the trust policy (run), or an event the client sends (emit). The value set may
+      widen while the contract is 0.x.
+    x-source:
+      path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+      symbol: ResolvedDefinition.ActionKind.token
+  executorAction:
+    type: string
+    enum: [land]
+    description: >-
+      The executor action's id, from the contract's closed list (ADR-0096 decision 4; the packs contract's
+      lifecycle.schema.json holds the same list); present for executor_action only. A pack naming another id is
+      refused at registration with the violation executor_action_undeclared, so a served definition names only these.
+      The list grows by a contract minor.
+    x-source:
+      path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+      symbol: ResolvedDefinition.ResolvedAction.executorAction
+  asset:
+    $ref: MissionActionAsset.yaml
+  event:
+    $ref: MissionActionEvent.yaml
+  config:
+    type: string
+    description: >-
+      The action's configuration as authored, as compact JSON text, its keys in authored order; absent when it states
+      none. Charter checks no schema for it. It is carried as JSON text, as a guard entry's config is, because a closed
+      response object admits no open object.
+    x-source:
+      path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+      symbol: ResolvedDefinition.ResolvedAction.config
+  source:
+    $ref: MissionGuardSource.yaml
+  _links:
+    $ref: Links.yaml
+x-source:
+  path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+  symbol: ResolvedDefinition.ResolvedAction

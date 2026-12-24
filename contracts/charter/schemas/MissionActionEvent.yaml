@@ -1,0 +1,24 @@
+title: MissionActionEvent
+description: >-
+  The event type an emit action names, as {namespace, type} (ADR-0051 decisions 2 and 3; ADR-0053 decision 25): its full
+  identifier is namespace + "." + type, derived, never served. It resolved against an event registry of the
+  lifecycle's pack's depends_on closure when the pack was registered (ADR-0051 decision 9). Charter fills no payload.
+type: object
+additionalProperties: false
+required: [namespace, type]
+properties:
+  namespace:
+    type: string
+    description: The reverse-DNS namespace a registry claims, for example com.acme.
+    x-source:
+      path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+      symbol: ResolvedDefinition.ResolvedAction.eventNamespace
+  type:
+    type: string
+    description: The event's local name with its version, for example review.requested.v1.
+    x-source:
+      path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+      symbol: ResolvedDefinition.ResolvedAction.eventType
+x-source:
+  path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
+  symbol: ResolvedDefinition.ResolvedAction
