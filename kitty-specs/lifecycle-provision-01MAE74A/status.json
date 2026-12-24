@@ -49,6 +49,7 @@
     },
     "WP02": {
       "actor": "claude",
+      "agent": "claude",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
@@ -56,6 +57,9 @@
       "last_event_id": "01MAKE5Y058XZBECRV8JZMM9SC",
       "last_transition_at": "2026-12-24T07:10:22.213361+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Done override: Delivered, reviewed (pre-PR squad) and merged to main in PR #845 (d66245fdc). The Mission landed through its own PRs, not its lane branch, so the lane status was not moved during implementation."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "reviewer",
       "subtasks": {
