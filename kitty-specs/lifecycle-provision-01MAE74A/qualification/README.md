@@ -4,7 +4,7 @@
 
 - Part 1 covers pack validation and composition through `pack-doctor`.
 - Part 2 covers registration, activation and the reads through the running service jar and the generated client.
-- Both re-run against the published rc.9 artifacts once they are released (see "Part 2" below).
+- Part 2 ran on a build of main at `bd8307a3`, ahead of rc.10. A re-run on the published rc.10 artifacts is a follow-up, not a condition (see "Part 2" below).
 
 ## Inputs
 
@@ -90,9 +90,11 @@ The record is `part2-record.txt`.
 
 ### What it ran against
 
-- **Service jar and client:** built from main at `f67edea6b`, which reports `serviceVersion` 0.1.0-rc.9,
-  `contractVersion` 0.2.0-rc.9 and `packsContractVersion` 0.1.0-rc.5. These are not the published, attested rc.9
-  artifacts, which were not released yet. The run is repeated with those once they are.
+- **Service jar and client:** `deployable-0.1.0-SNAPSHOT.jar` and `charter-client-0.2.0-SNAPSHOT.jar`, built from
+  main at `bd8307a3` (which includes #868). They report `serviceVersion` 0.1.0-SNAPSHOT, `contractVersion`
+  0.2.0-SNAPSHOT and `packsContractVersion` 0.1.0-SNAPSHOT. They are not published or attested artifacts. An earlier
+  run on a build of `f67edea6b` (the rc.9 tag) gave the same record apart from those versions. This commit goes into
+  rc.10; a re-run on the published rc.10 jar and client is a follow-up.
 - **Inputs:** the pack is part 1's copy of `crossroads-xdefs`. The extensions are from Wayfinder at `2e57a94b`
   (`docs/research/operation-crossroads-2026-12/probes/definitions/extensions/`). Wayfinder now stores the pack's step
   prompts as `.prompt.txt`; the pack contract needs `.prompt.md`, as part 1's copy has them.
