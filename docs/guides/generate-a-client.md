@@ -2,7 +2,7 @@
 title: Generate your own client
 description: Fetch the published charter contract, verify its SHA-256, and generate a Java or Python client with the pinned generator and the options that tolerate additive 0.x changes.
 doc_status: draft
-updated: 2026-12-23T00:00:00Z
+updated: 2026-12-24T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -26,7 +26,7 @@ generator name; the [caveats](#caveats-for-any-language) hold for every language
 
 **The published contract is the newest `contract-charter-v*` release.** Every service release bundles one
 ([For contract consumers](/development/contract-consumers/)). Only release candidates exist so far (operator ruling R1):
-`0.2.0-rc.1` to `0.2.0-rc.9`, published as GitHub pre-releases. Pin the newest one, and move to the final `0.2.0` once
+`0.2.0-rc.1` to `0.2.0-rc.10`, published as GitHub pre-releases. Pin the newest one, and move to the final `0.2.0` once
 it is released. While the major is 0 a minor may break, so read a release's `### Breaking` notes before you raise your
 pin ([compatibility](/api/compatibility/)). The snapshot of `main` on the docsite is the next version, still changing
 (`info.version` ends in `-SNAPSHOT`): look at it, but do not pin it.
@@ -43,13 +43,13 @@ from GitHub Packages as `org.open-kitty:charter-client:<version>`, whose POM bri
 repository and the token it needs). Python consumers can take the published Python client, from `0.2.0-rc.5` on: each `contract-charter-v*` release
 carries `openkitty_charter_client-<version>-py3-none-any.whl` with its `.sha256` (distribution
 `openkitty-charter-client`, import package `openkitty_charter_client`, Python 3.10 or later). Its version is the
-contract's in PEP 440 form, so `0.2.0-rc.9` is `0.2.0rc9`. It is not on PyPI: pin the release's tag and the wheel's
+contract's in PEP 440 form, so `0.2.0-rc.10` is `0.2.0rc10`. It is not on PyPI: pin the release's tag and the wheel's
 SHA-256, check the download with `sha256sum -c`, and install the file, for example
-`pip install ./openkitty_charter_client-0.2.0rc9-py3-none-any.whl`. pip then resolves its four runtime requirements
+`pip install ./openkitty_charter_client-0.2.0rc10-py3-none-any.whl`. pip then resolves its four runtime requirements
 (`urllib3`, `python-dateutil`, `pydantic`, `typing-extensions`) from an index, unpinned. To pin them too, install
 the set CI checks the wheel with first, `scripts/ci/generated-client/requirements.txt` at the release's tag (hashed,
 compiled for CPython 3.12): `pip install --require-hashes -r requirements.txt`, then
-`pip install --no-index ./openkitty_charter_client-0.2.0rc9-py3-none-any.whl`. It is generated with the
+`pip install --no-index ./openkitty_charter_client-0.2.0rc10-py3-none-any.whl`. It is generated with the
 generator, options, normalizer rule and enum template of Step 4, so Step 4 also shows how to use it, with
 `openkitty_charter_client` in place of `charter_client`.
 
@@ -71,7 +71,7 @@ contract as `charter-openapi.yaml` with `charter-openapi.yaml.sha256`. Name the 
 at `https://github.com/open-kitty/spec-kitty-charter/releases?q=contract-charter-v`:
 
 ```bash
-version=0.2.0-rc.9
+version=0.2.0-rc.10
 base="https://github.com/open-kitty/spec-kitty-charter/releases/download/contract-charter-v$version"
 curl -fsSLO "$base/charter-openapi.yaml"
 curl -fsSLO "$base/charter-openapi.yaml.sha256"
