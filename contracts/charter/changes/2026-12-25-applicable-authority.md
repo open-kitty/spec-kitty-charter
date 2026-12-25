@@ -3,8 +3,8 @@
 - **A lifecycle edge serves the authority it requires, and an activation names where its holders are found**
   (ADR-0097 decisions 2 and 3; #864). A generated client must regenerate: two closed response schemas gain a member.
   - `MissionLifecycleTransition` gains `authority`, the role token naming the kind of authority taking the edge
-    requires. It is absent when the lifecycle declares none, and a `"*"` or list `from` carries it onto every edge it
-    expands to. The resolved mission-type read's `ETag` covers it. It names a kind, never a holder.
+    requires (never the reserved `generic`, the pattern of `MissionStep.role`). It is absent when the lifecycle declares
+    none, and a `"*"` or list `from` carries it onto every edge it expands to. The resolved mission-type read's `ETag` covers it. It names a kind, never a holder.
   - `ActivationConfig` gains `authoritySource` (`ActivationAuthoritySource`): `{uri}`, an identifier of where the
     holders of authority kinds and their delegations are found. Its `uri` matches a scheme, a colon and no whitespace
     (as ECMA-262 counts whitespace, which the pattern spells out), and has at most 2048 characters. A write with a `uri` that does not match, no `uri`, or another member is refused

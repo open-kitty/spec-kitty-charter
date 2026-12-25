@@ -46,16 +46,16 @@ properties:
       symbol: ResolvedDefinition.ResolvedTransition.actions
   authority:
     type: string
-    pattern: '^[a-z][a-z0-9]*(-[a-z0-9]+)*$'
+    pattern: '^(?:(?:[a-fh-z][a-z0-9]*|g(?:[a-df-z0-9][a-z0-9]*|e(?:[a-mo-z0-9][a-z0-9]*|n(?:[a-df-z0-9][a-z0-9]*|e(?:[a-qs-z0-9][a-z0-9]*|r(?:[a-hj-z0-9][a-z0-9]*|i(?:[abd-z0-9][a-z0-9]*|c[a-z0-9]+)?)?)?)?)?)?)(?:-[a-z0-9]+)*|generic(?:-[a-z0-9]+)+)$'
     maxLength: 64
     description: >-
-      The kind of authority taking the edge requires, as a role token, when the lifecycle declares one (ADR-0097
-      decision 2); absent when it declares none. A "*" or list from carries it onto every edge it expands to. It names
-      a kind, never a holder: the executor resolves who holds it only against the activation's authoritySource, never
-      through profile selection, a step's name, a state, a guard that passed or a capability, and records who took the
-      edge under which authority. With no authoritySource named, the executor proceeds and records the decision as
-      asserted, not verified (ADR-0097 decision 5). Actions on the edge are taken under its authority. Charter
-      evaluates nothing.
+      The kind of authority taking the edge requires, as a role token and so never the reserved generic, when the
+      lifecycle declares one (ADR-0097 decision 2); absent when it declares none. A "*" or list from carries it onto
+      every edge it expands to. It names a kind, never a holder: the executor resolves who holds it only against the
+      activation's authoritySource, never through profile selection, a step's name, a state, a guard that passed or a
+      capability, and records who took the edge under which authority. With no authoritySource named, the executor
+      proceeds and records the decision as asserted, not verified (ADR-0097 decision 5). Actions on the edge are taken
+      under its authority. Charter evaluates nothing.
     x-source:
       path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
       symbol: ResolvedDefinition.ResolvedTransition.authority
