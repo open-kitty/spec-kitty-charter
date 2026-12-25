@@ -47,10 +47,9 @@ Decisions 1 to 7, 9, 10 and 13 are **built** by the lifecycle-transition-actions
 Operator's ruling of 24 December 2026 that the Mission builds the registry.
 
 - **The read** of decision 4 is built at `/packs/{packId}/artifacts/event_registry/{artifactId}`
-  (`getPackEventRegistry`). The read follows the contract's current snake-case paths, pending
-  [ADR-0053](/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions/) decision 23 (kebab `{kind}` tokens),
-  which is accepted and not built. The Operator ruled on 25 December 2026 that he accepts the snake-case route as a
-  deviation from decision 23 until decision 23 is built for every multi-word route. The per-kind
+  (`getPackEventRegistry`). The route takes the snake_case
+  kind token, as [ADR-0053](/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions/) decision 23, amended on
+  25 December 2026 (its Amendment 2026-12-25), decides: it is the decision, not a deviation from it. The per-kind
   registration route is **not built** (Operator, 24 December 2026: "Read route only"): a registry is registered within
   its whole pack. The kind has a node kind that no edge targets and that the contract's `NodeKind` leaves out.
 - **Overlap** (decisions 6 and 7) is judged on every closure the composition judges, a registration's and an
