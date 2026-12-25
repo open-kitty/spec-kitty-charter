@@ -19,6 +19,12 @@ while the major is 0 a minor may break and a patch may not, and a minor bump ove
 The work toward the next candidate (`0.1.0-rc.6`) or the final `0.1.0`, after the release candidate
 `0.1.0-rc.5`.
 
+### Breaking
+
+- The `event_registry` kind (ADR-0051) joins the closed lists of kinds: `file-kinds.yaml` `node_kinds` and
+  `artifact_kinds`, the `pack-manifest` constituent kind enum and `policy.schema.json` (`kind_defaults` and the
+  per-artifact key pattern). A reader with a closed list of kinds must add it.
+
 ### Added
 
 - **A lifecycle transition may carry `on_transition`** (ADR-0096, ADR-0050 decision 15): an ordered list of actions,
@@ -30,13 +36,14 @@ The work toward the next candidate (`0.1.0-rc.6`) or the final `0.1.0`, after th
     in its `depends_on` closure, run by the client to `action/1` behind the trust policy (ADR-0053 decision 17). A
     guard's `implemented_by` may name another pack's asset the same way (ADR-0054 decision 11).
   - `emit` names an event type as `{namespace, type}`, the preferred form, or as the joined identifier, which only the
-    registries in force can split. Either form is kept as written; it must resolve to exactly one entry of a registry in
+    registries in force can split (its type part, as the tuple's `type`, starts with a letter). Either form is kept as written; it must resolve to exactly one entry of a registry in
     the lifecycle's pack's `depends_on` closure, or the pack is refused with the violation `event_unresolved`
     (Operator, 25 December 2026).
 - **An event registry** (ADR-0051): `event_registries/<id>.event-registry.yaml`, schema `event-registry.schema.json`, a
-  list of `{namespace, type, name}` entries. Not activatable. Two registries of a compose that claim namespaces equal or
-  nested on a dot boundary are refused with the violation `event_namespace_overlap`. `policy.yaml` takes
-  `event_registry` as a kind.
+  list of `{namespace, type, name}` entries, with the `files` rule `**/*.event-registry.yaml` that maps a registry to it
+  and its classifier case. Not activatable. Two entries of one registry may not join to one identifier. Two registries of
+  a compose that claim namespaces equal or nested on a dot boundary are refused with the violation
+  `event_namespace_overlap`.
 
 ## 0.1.0-rc.5
 

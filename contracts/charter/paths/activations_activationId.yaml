@@ -98,7 +98,8 @@ put:
     on a required artifact, which asks the merge (DIV-230); a deny entry on an artifact nothing requires never does.
     A replace that names packs other than the stored document's, to a closure that does not compose (a pack
     composition code, profile_enhancement_drops_field or a layer-merge code), is 422 with that code and its packs,
-    since the request proposed it (#722); a replace that keeps the stored packs keeps the code's own 500, except
+    since the request proposed it (#722), and event faults of that closure (event_namespace_overlap, event_unresolved)
+    are 422 validation_failed there; a replace that keeps the stored packs keeps the code's own 500, except
     pack_sibling_conflict, which is 422 in every case (ruling B3-5). A
     stored document an offering change made stale is served as stored on read (ADR-0059 D4). Without If-Match the write
     is judged against the document it replaces, read just before the write and compared on write; when another writer
