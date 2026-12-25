@@ -5,7 +5,6 @@ import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.missions.domain.EventReference;
 import ai.speckitty.charter.packs.domain.ConfiguredPack;
 import ai.speckitty.charter.packs.domain.EventRegistry;
 import ai.speckitty.charter.packs.domain.EventType;
@@ -164,7 +163,7 @@ public record DefinitionScope(Map<String, Member> members) {
                 .filter(EventRegistry.class::isInstance)
                 .map(EventRegistry.class::cast)
                 .flatMap(registry -> registry.entries().stream())
-                .filter(entry -> new EventReference(namespace, type).matches(entry.namespace(), entry.type()))
+                .filter(entry -> entry.namedBy(namespace, type))
                 .toList();
         return matches.size() == 1 ? Optional.of(matches.getFirst()) : Optional.empty();
     }
