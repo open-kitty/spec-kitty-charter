@@ -19,7 +19,7 @@
       "$ref": "#/$defs/Definition"
     },
     "config": {
-      "description": "The guard entry's authored config, as written; absent when the entry states none. Its content is the guard's config_schema's.",
+      "description": "The guard entry's authored config, as written; absent when the entry states none. Its content is the guard's config_schema's. Charter serves the entry's config as compact JSON text (MissionGuardEntry.config); the client parses it into this object.",
       "type": "object"
     },
     "parameters": {

@@ -52,7 +52,7 @@
       "type": "object"
     },
     "config": {
-      "description": "The run action's authored config, as written; absent when it states none.",
+      "description": "The run action's authored config, as written; absent when it states none. Charter serves the entry's config as compact JSON text (MissionLifecycleAction.config); the client parses it into this object.",
       "type": "object"
     },
     "parameters": {
