@@ -1,0 +1,47 @@
+schema_version: '1.0'
+id: work-package
+title: Work package
+initial: planned
+states:
+- id: planned
+  title: Planned
+- id: in_progress
+  title: In progress
+- id: for_review
+  title: For review
+- id: approved
+  title: Approved
+- id: done
+  title: Done
+  terminal: true
+  outcome: complete
+- id: canceled
+  title: Canceled
+  terminal: true
+  outcome: abandoned
+transitions:
+- from: planned
+  to: in_progress
+  event: claim
+- from: in_progress
+  to: for_review
+- from: for_review
+  to: approved
+  event: approve
+- from: approved
+  to: done
+  event: land
+  on_transition:
+  - executor_action: land
+    config:
+      strategy: squash
+  - run:
+      asset: asset:notify
+  - emit: org.example.delivery.landed.v1
+- from: '*'
+  to: canceled
+  event: cancel
+  on_transition:
+  - emit:
+      namespace: org.example.delivery
+      type: canceled.v1

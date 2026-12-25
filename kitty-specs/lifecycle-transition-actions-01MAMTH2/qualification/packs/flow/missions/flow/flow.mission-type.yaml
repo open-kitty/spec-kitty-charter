@@ -1,0 +1,19 @@
+schema_version: "1.0"
+id: flow
+title: Flow
+description: A software-delivery flow whose landing is the executor's action
+work_package_lifecycle:
+  lifecycle: work-package
+steps:
+  - id: implement
+    title: Implement
+    work_package_moves:
+    - transition: {from: planned, to: in_progress}
+    - transition: {from: in_progress, to: for_review}
+  - id: review
+    title: Review
+    work_package_moves:
+    - transition: {from: for_review, to: approved}
+    - transition: {from: approved, to: done}
+    completes_when:
+      work_packages_in: [done, canceled]

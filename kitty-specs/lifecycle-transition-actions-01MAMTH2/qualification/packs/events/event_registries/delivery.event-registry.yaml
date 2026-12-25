@@ -1,0 +1,10 @@
+schema_version: '1.0'
+id: delivery
+title: Delivery events
+entries:
+- namespace: org.example.delivery
+  type: landed.v1
+  name: Work landed
+- namespace: org.example.delivery
+  type: canceled.v1
+  name: Work canceled

@@ -1,0 +1,59 @@
+
+=== Start the service, registration on
+{"serviceVersion":"0.1.0-SNAPSHOT","contractVersion":"0.2.0-SNAPSHOT","packsContractVersion":"0.1.0-SNAPSHOT"}
+
+=== Register q-events, then q-flow (which depends on it)
+{"state":"succeeded","outcome":"created","code":null,"violations":[]}
+{"state":"succeeded","outcome":"created","code":null,"violations":[]}
+
+=== The event registry read
+{"kind":"event_registry","id":"delivery","packId":"q-events","entries":["org.example.delivery.landed.v1","org.example.delivery.canceled.v1"]}
+
+=== Activate q-flow's mission type
+201
+
+=== Read over HTTP: every edge with its actions
+--- packs/q-flow
+ETag "sha256:57acdd921397210d1e43fc0d9f1ecd9463d39cd293e188e5afcbf90d554a8da4"
+"planned -[claim]-> in_progress: []"
+"in_progress -[next]-> for_review: []"
+"for_review -[approve]-> approved: []"
+"approved -[land]-> done: [\"executor_action land {\\\"strategy\\\":\\\"squash\\\"}\",\"run q-flow::notify\",\"emit {org.example.delivery, landed.v1}\"]"
+"planned -[cancel]-> canceled: [\"emit {org.example.delivery, canceled.v1}\"]"
+"in_progress -[cancel]-> canceled: [\"emit {org.example.delivery, canceled.v1}\"]"
+"for_review -[cancel]-> canceled: [\"emit {org.example.delivery, canceled.v1}\"]"
+"approved -[cancel]-> canceled: [\"emit {org.example.delivery, canceled.v1}\"]"
+--- activations/q-1
+ETag "sha256:3458bc3f6b17de1d828fc5f18f17140d45c10dd63404568f2f0835ef74304084"
+"planned -[claim]-> in_progress: []"
+"in_progress -[next]-> for_review: []"
+"for_review -[approve]-> approved: []"
+"approved -[land]-> done: [\"executor_action land {\\\"strategy\\\":\\\"squash\\\"}\",\"run q-flow::notify\",\"emit {org.example.delivery, landed.v1}\"]"
+"planned -[cancel]-> canceled: [\"emit {org.example.delivery, canceled.v1}\"]"
+"in_progress -[cancel]-> canceled: [\"emit {org.example.delivery, canceled.v1}\"]"
+"for_review -[cancel]-> canceled: [\"emit {org.example.delivery, canceled.v1}\"]"
+"approved -[cancel]-> canceled: [\"emit {org.example.delivery, canceled.v1}\"]"
+
+=== The ETag covers the actions: unchanged 304, a changed land config answers a new tag
+If-None-Match "sha256:3458bc3f6b17de1d828fc5f18f17140d45c10dd63404568f2f0835ef74304084": 304
+{"state":"succeeded","outcome":"replaced","code":null,"violations":[]}
+after the change, If-None-Match "sha256:3458bc3f6b17de1d828fc5f18f17140d45c10dd63404568f2f0835ef74304084": HTTP/1.1 200 ; new ETag "sha256:07a82c8d327b5f86cb509b531b2b05b3875bd9e6a40b3fa628252f627ebcb059"
+["{\"strategy\":\"rebase\"}"]
+
+=== Refused: an executor action the contract does not list, and an emit no registry lists
+{"state":"refused","outcome":null,"code":"validation_failed","violations":[{"code":"executor_action_undeclared","pointer":"lifecycles/work-package.lifecycle.yaml#/transitions/3/on_transition/0/executor_action"},{"code":"artifact_schema_error","pointer":"missions/flow/flow.mission-type.yaml"}]}
+{"state":"refused","outcome":null,"code":"pack_unreadable","violations":[{"code":"event_unresolved","pointer":"lifecycles/work-package.lifecycle.yaml"}]}
+q-bad1 read: 404
+
+=== Read through the generated client (charter-client, okhttp-gson)
+== flow (activation q-1, HTTP 200)
+   planned -[claim]-> in_progress: 
+   in_progress -[next]-> for_review: 
+   for_review -[approve]-> approved: 
+   approved -[land]-> done: executor_action land config {"strategy":"rebase"}; run q-flow::notify (link [effective-artifact]); emit {org.example.delivery, landed.v1}
+   planned -[cancel]-> canceled: emit {org.example.delivery, canceled.v1}
+   in_progress -[cancel]-> canceled: emit {org.example.delivery, canceled.v1}
+   for_review -[cancel]-> canceled: emit {org.example.delivery, canceled.v1}
+   approved -[cancel]-> canceled: emit {org.example.delivery, canceled.v1}
+   If-None-Match "sha256:07a82c8d327b5f86cb509b531b2b05b3875bd9e6a40b3fa628252f627ebcb059": HTTP 304
+== registry delivery: org.example.delivery.landed.v1, org.example.delivery.canceled.v1
