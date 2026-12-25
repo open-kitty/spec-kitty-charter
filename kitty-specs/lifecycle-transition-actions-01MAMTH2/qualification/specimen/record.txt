@@ -1,0 +1,40 @@
+
+=== Start the service, registration on
+{"serviceVersion":"0.1.0-SNAPSHOT","contractVersion":"0.2.0-SNAPSHOT","packsContractVersion":"0.1.0-SNAPSHOT"}
+
+=== Register xbase, xdefs and xgate
+xbase {"state":"succeeded","outcome":"created","problem":null}
+xdefs {"state":"succeeded","outcome":"created","problem":null}
+xgate {"state":"succeeded","outcome":"created","problem":null}
+
+=== Activate the three specimen types, xgate's enhancement in force
+201
+
+=== architectural-research (research-inquiry): what the resolved definition serves
+{"ref":"research-inquiry","pack":"xdefs","initial":"proposed","states":["proposed","investigating","challenged","accepted (terminal, outcome complete)","rejected (terminal, outcome complete-negative)"]}
+  proposed -[start]-> investigating  guards ["xdefs::evidence-cited<step_enhancement>"] actions 0
+  proposed -[out_of_scope]-> rejected  guards [] actions 0
+  investigating -[submit]-> challenged  guards ["xdefs::evidence-cited<lifecycle>"] actions 0
+  challenged -[more_evidence]-> investigating  guards [] actions 0
+  challenged -[sufficient]-> accepted  guards ["xdefs::opposed-review-recorded<lifecycle> {\"min_opposed\":1}"] actions 0
+  challenged -[refuted]-> rejected  guards ["xdefs::opposed-review-recorded<lifecycle> {\"min_opposed\":1}"] actions 0
+steps:
+  frame-question: transitions ["-[next]-> investigate (implicit)"] moves [] completes_when []
+  investigate: transitions ["-[next]-> challenge-findings (implicit)"] moves ["proposed->investigating","proposed->rejected","investigating->challenged"] completes_when ["challenged","accepted","rejected"]
+  challenge-findings: transitions ["-[more_evidence]-> investigate","-[sufficient]-> publish-findings"] moves ["challenged->investigating","challenged->accepted","challenged->rejected"] completes_when ["investigating","accepted","rejected"]
+  publish-findings: transitions ["-[published]-> end"] moves [] completes_when []
+guards named:
+  xdefs::evidence-cited = asset:evidence-cited-guard
+  xdefs::opposed-review-recorded = asset:opposed-review-guard
+
+=== software-delivery: the work-package lifecycle's approved -> done lands
+  in_review -[complete]-> done  actions []
+  approved -[complete]-> done  actions ["executor_action land"]
+
+=== retirement (liability): states and the back-edge
+  inventory: ["-[next]-> characterise-guarantees"]
+  characterise-guarantees: ["-[next]-> remove"]
+  remove: ["-[next]-> qualify-absence"]
+  qualify-absence: ["-[residue_found]-> characterise-guarantees","-[absence_qualified]-> end"]
+
+This record shows provisioning: the definitions are registered, validated and served. It shows no execution.
