@@ -166,12 +166,12 @@ class ClosureSymmetryTest {
     static Stream<Row> rows() {
         return Stream.of(
                 // row01 to row11 and row18: the reference closure; row12 to row17: the Executable and Lifecycle
-                // invariants. row04 (a guard implemented_by another pack's asset) is retired: the per-pack closure no
-                // longer refuses it, the composition judges it through depends_on (ADR-0054 decision 11), as
-                // LifecycleComposeTest pins.
+                // invariants. row04 expects no finding: the per-pack closure leaves another pack's asset to the
+                // composition, which judges it through depends_on (ADR-0054 decision 11).
                 row01(),
                 row02(),
                 row03(),
+                row04(),
                 row05(),
                 row06(),
                 row08(),
@@ -232,6 +232,16 @@ class ClosureSymmetryTest {
                         Expected.exactly(LIFECYCLE, LIFECYCLE_LOSES_GUARD)),
                 new Commit(pack -> implementedBy(guard(pack), "asset:logo")),
                 "guard 'traceability-ready' is implemented_by asset:logo, which declares no executable block");
+    }
+
+    /** The row: a guard implemented_by another pack's asset, which every per-pack path accepts. */
+    private static Row row04() {
+        return new Row(
+                "a guard implemented_by another pack's asset",
+                edit(GUARD, text -> text.replace("asset:carrier-lint", "qa::asset:qa-lint")),
+                List.of(),
+                new Commit(pack -> implementedBy(guard(pack), "qa::asset:qa-lint")),
+                "");
     }
 
     /** The row: a guard whose config_schema is not a valid JSON Schema. */
@@ -465,6 +475,11 @@ class ClosureSymmetryTest {
 
         Path broken = ExamplePacks.copyOf(PACK, host.resolve("broken"));
         row.edit().apply(broken);
+        if (row.expected().isEmpty()) {
+            assertTheControlPasses(broken, load(broken), whole, whole.load(broken), host.resolve("accepted"));
+            assertTheCommitPasses((Commit) row.write(), held, host);
+            return;
+        }
         assertTheReadPathsAgree(row, broken);
 
         switch (row.write()) {
@@ -500,6 +515,16 @@ class ClosureSymmetryTest {
         assertThatCode(() ->
                         whole.write(controlTree, host.resolve("control-out").resolve(PACK)))
                 .as("the whole-pack write of the control")
+                .doesNotThrowAnyException();
+    }
+
+    private static void assertTheCommitPasses(Commit commit, Pack held, Path host) throws IOException {
+        CharterArtifact artifact = commit.artifact().apply(held);
+        CommitStorePackWriteStore store = commitStore(host.resolve("control"));
+        String revision = store.currentRevision(PACK_ID).token();
+        assertThatCode(() ->
+                        store.commit(PACK_ID, revision, PackWriteStore.Change.artifact(held.with(artifact), artifact)))
+                .as("the per-file write of the artifact")
                 .doesNotThrowAnyException();
     }
 
