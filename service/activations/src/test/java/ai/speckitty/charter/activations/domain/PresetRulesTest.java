@@ -41,6 +41,7 @@ class PresetRulesTest {
         ActivationDocument before = document()
                 .selected(ArtifactKind.DIRECTIVE, List.of("A"))
                 .selected(ArtifactKind.TACTIC, List.of("t"))
+                .authoritySource("https://directory.example/governance")
                 .build()
                 .document();
         PresetView team = preset(Map.of(ArtifactKind.DIRECTIVE, Set.of("C", "B")));
@@ -51,6 +52,9 @@ class PresetRulesTest {
         assertThat(after.selected(ArtifactKind.DIRECTIVE).orElseThrow()).containsExactly("B", "C");
         assertThat(after.selected(ArtifactKind.TACTIC).orElseThrow()).containsExactly("t");
         assertThat(after.packs()).isEqualTo(before.packs());
+        assertThat(after.authoritySource())
+                .as("a preset keeps the authority source")
+                .isEqualTo(before.authoritySource());
         assertThat(change.applied())
                 .as("A was removed, B and C added (A1, J3)")
                 .containsExactly(

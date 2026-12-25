@@ -41,6 +41,7 @@ transitions:
   guard:
   - ref: subtasks-ready
     blocking: true
+  authority: release-manager
   on_transition:
   - executor_action: land
   - run:

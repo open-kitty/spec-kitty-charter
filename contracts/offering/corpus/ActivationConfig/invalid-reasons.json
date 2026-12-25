@@ -68,5 +68,14 @@
   ],
   "23-languages-left-out.json": [
     { "keyword": "additionalProperties", "at": "", "member": "languages" }
+  ],
+  "24-authority-source-uri-not-a-uri.json": [
+    { "keyword": "pattern", "at": "/authoritySource/uri" }
+  ],
+  "25-authority-source-no-uri.json": [
+    { "keyword": "required", "at": "/authoritySource", "member": "uri" }
+  ],
+  "26-authority-source-unknown-member.json": [
+    { "keyword": "additionalProperties", "at": "/authoritySource", "member": "token" }
   ]
 }

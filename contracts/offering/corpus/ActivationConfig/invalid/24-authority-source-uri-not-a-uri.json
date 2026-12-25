@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 2,
+  "packs": [
+    {
+      "packId": "built-in"
+    }
+  ],
+  "authoritySource": {
+    "uri": "not a uri"
+  }
+}

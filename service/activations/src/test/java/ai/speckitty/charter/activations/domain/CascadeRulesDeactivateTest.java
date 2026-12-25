@@ -74,10 +74,11 @@ class CascadeRulesDeactivateTest {
     }
 
     @Test
-    void aCascadingDeactivateKeepsTheEnvironmentFacts() {
+    void aCascadingDeactivateKeepsTheEnvironmentFactsAndTheAuthoritySource() {
         ActivationDocument stated = ActivationDocument.builder()
                 .packs(List.of(PackRef.of(new PackIdentifier("main"))))
                 .fact("language", List.of("java"))
+                .authoritySource("https://directory.example/governance")
                 .build()
                 .document();
         for (ArtifactRef ref : refs("directive:D", "directive:D2", "tactic:T", "tactic:T2")) {
@@ -89,6 +90,9 @@ class CascadeRulesDeactivateTest {
 
         assertThat(after.selected(TACTIC).orElseThrow()).as("T is unselected").doesNotContain("T");
         assertThat(after.facts()).as("the write keeps environment.facts").isEqualTo(stated.facts());
+        assertThat(after.authoritySource())
+                .as("the write keeps authoritySource")
+                .contains("https://directory.example/governance");
     }
 
     @Test

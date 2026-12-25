@@ -41,5 +41,8 @@
         ]
       }
     ]
+  },
+  "authoritySource": {
+    "uri": "https://directory.example/governance"
   }
 }

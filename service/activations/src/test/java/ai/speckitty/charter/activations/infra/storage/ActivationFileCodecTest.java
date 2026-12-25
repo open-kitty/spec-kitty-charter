@@ -110,6 +110,17 @@ class ActivationFileCodecTest {
                                 + "\"packs\":[{\"packId\":\"p\"}],\"schemaVersion\":2}");
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"not a uri", "", "no-scheme"})
+    void refusesAStoredFileWhoseAuthoritySourceBreaksTheContractsForm(String uri) {
+        byte[] stored = utf8("{\"authoritySource\":{\"uri\":\"" + uri + "\"},\"packs\":[{\"packId\":\"p\"}],"
+                + "\"schemaVersion\":2}");
+
+        assertThatThrownBy(() -> ActivationFileCodec.decode(ID, stored))
+                .isInstanceOf(ActivationStorageException.class)
+                .hasMessageContaining("/authoritySource/uri");
+    }
+
     @Test
     void anEditKeepsTheAuthoritySource() {
         ActivationDocument edited =

@@ -54,6 +54,7 @@ public final class PresetRules {
         ActivationDocument.Builder after = ActivationDocument.builder();
         after.packs(base.packs());
         base.facts().forEach(after::fact);
+        base.authoritySource().ifPresent(after::authoritySource);
         base.deactivated().forEach(after::deactivated);
         ACTIVATABLE.forEach(kind -> selected(base, preset, kind, replace).ifPresent(ids -> after.selected(kind, ids)));
         return ActivationChange.of(before, after.build().document(), SkippedReport.empty());

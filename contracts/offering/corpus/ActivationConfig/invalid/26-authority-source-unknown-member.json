@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 2,
+  "packs": [
+    {
+      "packId": "built-in"
+    }
+  ],
+  "authoritySource": {
+    "uri": "https://x.example",
+    "token": "abc"
+  }
+}
