@@ -1,7 +1,6 @@
 package ai.speckitty.charter.packs.domain;
 
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
-import ai.speckitty.charter.kernel.domain.EventViolations;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RefusalPack;
 import ai.speckitty.charter.kernel.domain.RefusalViolation;
@@ -199,7 +198,8 @@ public record ClosureFault(
 
     /**
      * The fault as a registration refuses it: an unresolved substep delegation ({@link #isUnresolvedDelegation()}), or
-     * an event fault of the compose ({@link EventViolations}), is the author's fault, refused {@code validation_failed}
+     * a fault the composition judges in what a pack wrote ({@link #isAuthoredByThePack()}), is refused
+     * {@code validation_failed}
      * with its violations, as the load refuses an in-pack one (FR-005); any other fault is refused as it is. The one
      * mapping registration's impact check and pack-doctor's {@code --full} read, so both answer the same code (#632
      * item 3, SC-001).
@@ -208,8 +208,7 @@ public record ClosureFault(
      *     registration answers
      */
     public ClosureFault asRegistrationRefuses() {
-        boolean event = code() == RefusalCode.PACK_UNREADABLE && EventViolations.only(violations);
-        if (!event && !isUnresolvedDelegation()) {
+        if (!isAuthoredByThePack() && !isUnresolvedDelegation()) {
             return this;
         }
         return new ClosureFault(
@@ -217,6 +216,18 @@ public record ClosureFault(
                 packs,
                 violations,
                 requiredBy);
+    }
+
+    /**
+     * Whether this is a {@code pack_unreadable} the composition judges in what a pack wrote, no pack being unreadable:
+     * an event fault of {@link EventRegistryCompose}, or another pack's asset that is not executable.
+     *
+     * @return true for such a fault
+     */
+    public boolean isAuthoredByThePack() {
+        return code() == RefusalCode.PACK_UNREADABLE
+                && (EventRegistryCompose.RULE.equals(reason.rule())
+                        || LifecycleCompose.ASSET_RULE.equals(reason.rule()));
     }
 
     private static boolean unresolvedDelegation(List<RefusalViolation> violations) {

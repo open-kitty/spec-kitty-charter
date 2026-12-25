@@ -371,6 +371,115 @@ Feature: A lifecycle transition's actions are served on every edge of the resolv
     Then the response status is 404
 
   @registration
+  Scenario: A registration refuses a run of a dependency's asset that declares no executable block
+    Given registration is switched on
+    And the pack "act-base" with the file "assets/plain.py.asset.yaml":
+      """
+      id: plain
+      mime: text/x-python
+      path: plain.py
+      """
+    And the pack "act-base" with the file "assets/plain.py":
+      """
+      print("plain")
+      """
+    And the archive "bad" holds the file "pack.yaml":
+      """
+      schema_version: "2.0"
+      pack_id: 01M6ZRYK00000000000000AC6B
+      pack_version: 1.0.0
+      parent_pack: null
+      name: act-plain
+      depends_on:
+        - pack_id: 01M6ZRYK00000000000000AC10
+          range: '>=1.0'
+      """
+    And the archive "bad" holds the file "lifecycles/uses.lifecycle.yaml":
+      """
+      schema_version: '1.0'
+      id: uses
+      title: Uses another pack's asset
+      initial: planned
+      states:
+      - id: planned
+        title: Planned
+      - id: done
+        title: Done
+        terminal: true
+      transitions:
+      - from: planned
+        to: done
+        on_transition:
+        - run:
+            asset: act-base::asset:plain
+      """
+    When I PUT "/packs/act-plain" with the archive "bad"
+    And I poll the registration until it ends
+    Then the field at "/state" is "refused"
+    And the field at "/problem/status" is 422
+    And the field at "/problem/code" is "validation_failed"
+    And the field at "/problem/violations/0/code" is "artifact_schema_error"
+    And the field at "/problem/violations/0/pointer" is "lifecycles/uses.lifecycle.yaml"
+    When I GET "/packs/act-plain"
+    Then the response status is 404
+
+  Scenario: An activation that proposes such a run is refused 422, and one that already stores it reads 500
+    Given the pack "act-base" with the file "assets/plain.py.asset.yaml":
+      """
+      id: plain
+      mime: text/x-python
+      path: plain.py
+      """
+    And the pack "act-base" with the file "assets/plain.py":
+      """
+      print("plain")
+      """
+    And the pack "act-plain" with the file "pack.yaml":
+      """
+      schema_version: "2.0"
+      pack_id: 01M6ZRYK00000000000000AC7B
+      pack_version: 1.0.0
+      parent_pack: null
+      name: act-plain
+      depends_on:
+        - pack_id: 01M6ZRYK00000000000000AC10
+          range: '>=1.0'
+      """
+    And the pack "act-plain" with the file "lifecycles/uses.lifecycle.yaml":
+      """
+      schema_version: '1.0'
+      id: uses
+      title: Uses another pack's asset
+      initial: planned
+      states:
+      - id: planned
+        title: Planned
+      - id: done
+        title: Done
+        terminal: true
+      transitions:
+      - from: planned
+        to: done
+        on_transition:
+        - run:
+            asset: act-base::asset:plain
+      """
+    When I PUT "/activations/a-3" with the body:
+      """
+      {"schemaVersion": 2, "packs": [{"packId": "act-base"}, {"packId": "act-plain"}], "selected": {"mission_type": ["act"]}}
+      """
+    Then the response status is 422
+    And the problem code is "validation_failed"
+    And the field at "/violations/0/code" is "artifact_schema_error"
+    Given the stored file of the activation "a-3" holds:
+      """
+      {"packs":[{"packId":"act-base"},{"packId":"act-plain"}],"schemaVersion":2,"selected":{"mission_type":["act"]}}
+      """
+    When I GET "/activations/a-3/artifacts/mission_type/act"
+    Then the response status is 500
+    And the problem code is "pack_unreadable"
+
+  @registration
   Scenario: A registration refuses an emit no registry of its closure lists, as a fault of the composed closure
     The emit is resolved by the compose, through the pack's depends_on closure (ADR-0051 decision 9). The registration
     proposed it, so it answers 422 validation_failed, with the violation event_unresolved at the lifecycle's file.

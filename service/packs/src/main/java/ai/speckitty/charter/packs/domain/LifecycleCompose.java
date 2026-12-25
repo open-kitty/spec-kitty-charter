@@ -49,6 +49,13 @@ public final class LifecycleCompose {
     /** The phase's rule name. */
     public static final String RULE = "lifecycle_bindings";
 
+    /**
+     * The rule of a {@code run} or guard that names another pack's asset which declares no executable block: a fault of
+     * what a pack wrote, which a write that proposes the packs refuses {@code validation_failed}
+     * ({@link ClosureFault#isAuthoredByThePack()}).
+     */
+    static final String ASSET_RULE = "lifecycle_assets";
+
     private LifecycleCompose() {}
 
     /**
@@ -349,12 +356,14 @@ public final class LifecycleCompose {
                         List.of(refusalPack(writer), refusalPack(target))));
             }
             if (!held.executable().contains(use.assetId())) {
-                return Optional.of(unfit(
+                ClosureFault unfit = unfit(
                         writer,
                         target,
                         file,
                         "pack `" + writer.descriptor().name() + "`",
-                        use.where() + " " + use.spelling() + ", which declares no executable block"));
+                        use.where() + " " + use.spelling() + ", which declares no executable block");
+                return Optional.of(ClosureFault.of(
+                        unfit.origin(), ASSET_RULE, unfit.code(), unfit.detail(), unfit.packs(), unfit.violations()));
             }
             return Optional.empty();
         }
