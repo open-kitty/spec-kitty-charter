@@ -31,8 +31,9 @@ What changes for a pack author or a reader of packs:
 The sixth release candidate, cut together with the charter contract release candidate `0.2.0-rc.11` and the service
 release candidate `0.1.0-rc.11`, which bundles it. It collects the changes made since `0.1.0-rc.5`. The `### Breaking`
 below lists what breaks against `0.1.0-rc.5`; a consumer that moves its pin from that candidate (Open Packs' pin and
-doc-kitty's vendored snapshot among them) applies them in the same change. Nothing a `0.1.0-rc.5` pack declared is
-refused now: a pack that names no event registry, action or other pack's asset registers unchanged.
+doc-kitty's vendored snapshot among them) applies them in the same change. No schema narrows what `0.1.0-rc.5`
+accepted: a pack registers unchanged unless it holds a file named `*.event-registry.yaml`, which is now read as an
+event registry and validated as one.
 
 ### Breaking
 
@@ -49,7 +50,7 @@ refused now: a pack that names no event registry, action or other pack's asset r
 ### Added
 
 - **A lifecycle transition may carry `on_transition`** (ADR-0096, ADR-0050 decision 15): an ordered list of actions,
-  each exactly one of `executor_action: <id>` (with an optional `config`) or `run: {asset, config?}`.
+  each exactly one of `executor_action: <id>` (with an optional `config`), `run: {asset, config?}` or `emit`.
   - `executor_action` names an action the executor performs with its own code. Its ids are a closed list in
     `lifecycle.schema.json`, first `land`; an id outside it is refused with the violation `executor_action_undeclared`.
     It is an authored invocation of an execution capability, not a special meaning attached to 'approved' or 'done'; Core remains responsible for safe incorporation and truthful recording of the operation's outcome; a failed operation must not falsely record successful completion.

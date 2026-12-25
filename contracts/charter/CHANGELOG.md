@@ -19,9 +19,10 @@ What changes for a consumer of the charter contract:
 - **The event registry is a kind, with a read** (`getPackEventRegistry`), and `TaxonomyKind` and `Artifact` gain
   `event_registry`. Event faults of a closure are refused with the violations `event_namespace_overlap` and
   `event_unresolved`.
-- **A write that proposes packs refuses more faults as `422 validation_failed`**, where `0.2.0-rc.10` answered `500`:
-  the event faults, a move, completion or added guard that does not fit its lifecycle, another pack's asset that is
-  not executable, and an unresolved substep delegation.
+- **A write that proposes packs answers `422 validation_failed`** for the new faults: the event faults and another
+  pack's asset that is not executable. Two faults that `0.2.0-rc.10` answered `500` there are now `422` too: a move,
+  completion or added guard that does not fit its lifecycle, and an unresolved substep delegation on an activation
+  write.
 
 The eleventh release candidate, cut together with the packs contract release candidate `0.1.0-rc.6` and the service
 release candidate `0.1.0-rc.11`, which bundles both. It collects the one change made since `0.2.0-rc.10`, the
