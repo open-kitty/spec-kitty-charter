@@ -27,6 +27,11 @@ public final class CharterRefusal extends RuntimeException {
     private final boolean proposedByTheRequest;
 
     /**
+     * Whether every fault behind the refusal is one the composition judges in what a pack wrote ({@link #ofTheAuthor}).
+     */
+    private final boolean ofTheAuthor;
+
+    /**
      * A refusal without an underlying cause.
      *
      * @param code what is refused
@@ -59,10 +64,11 @@ public final class CharterRefusal extends RuntimeException {
         this.violations = List.copyOf(Objects.requireNonNull(violations, "violations"));
         this.requiredBy = List.copyOf(Objects.requireNonNull(requiredBy, "requiredBy"));
         this.proposedByTheRequest = false;
+        this.ofTheAuthor = false;
     }
 
-    /** A copy of a refusal, marked as proposed by the request, keeping its cause and its stack trace. */
-    private CharterRefusal(CharterRefusal refused) {
+    /** A copy of a refusal with its marks set, keeping its cause and its stack trace. */
+    private CharterRefusal(CharterRefusal refused, boolean proposed, boolean authored) {
         super(refused.getMessage());
         if (refused.getCause() != null) {
             initCause(refused.getCause());
@@ -71,7 +77,8 @@ public final class CharterRefusal extends RuntimeException {
         this.packs = refused.packs;
         this.violations = refused.violations;
         this.requiredBy = refused.requiredBy;
-        this.proposedByTheRequest = true;
+        this.proposedByTheRequest = proposed;
+        this.ofTheAuthor = authored;
         setStackTrace(refused.getStackTrace());
         for (Throwable suppressed : refused.getSuppressed()) {
             addSuppressed(suppressed);
@@ -92,6 +99,7 @@ public final class CharterRefusal extends RuntimeException {
         this.violations = List.of();
         this.requiredBy = List.of();
         this.proposedByTheRequest = false;
+        this.ofTheAuthor = false;
     }
 
     /**
@@ -162,7 +170,7 @@ public final class CharterRefusal extends RuntimeException {
      * @return the same refusal, marked; this one when it is marked already
      */
     public CharterRefusal proposedByTheRequest() {
-        return proposedByTheRequest ? this : new CharterRefusal(this);
+        return proposedByTheRequest ? this : new CharterRefusal(this, true, ofTheAuthor);
     }
 
     /**
@@ -172,6 +180,40 @@ public final class CharterRefusal extends RuntimeException {
      */
     public boolean isProposedByTheRequest() {
         return proposedByTheRequest;
+    }
+
+    /**
+     * This {@code pack_unreadable}, marked as made only of faults the composition judges in what a pack wrote: an event
+     * fault or a {@code run} of another pack's asset that is not executable. No pack is unreadable, so a write that
+     * proposed the packs answers it {@link #asProposed() validation_failed}; a composing read answers it as it is.
+     *
+     * @return the same refusal, marked
+     */
+    public CharterRefusal ofTheAuthor() {
+        return new CharterRefusal(this, proposedByTheRequest, true);
+    }
+
+    /**
+     * The refusal as a write that proposed the packs answers it: a marked {@code pack_unreadable}
+     * ({@link #ofTheAuthor()}) is {@code validation_failed} with the same detail, packs and violations, the header of
+     * each fault renamed with it; any other refusal is itself.
+     *
+     * @return the refusal the write answers
+     */
+    public CharterRefusal asProposed() {
+        if (!ofTheAuthor || code != RefusalCode.PACK_UNREADABLE) {
+            return this;
+        }
+        return withPacksAndViolations(
+                RefusalCode.VALIDATION_FAILED,
+                String.valueOf(getMessage()),
+                packs,
+                violations.stream()
+                        .map(violation -> violation.pointer().isEmpty()
+                                        && violation.code().equals(RefusalCode.PACK_UNREADABLE.token())
+                                ? new RefusalViolation("", RefusalCode.VALIDATION_FAILED.token(), violation.detail())
+                                : violation)
+                        .toList());
     }
 
     /**

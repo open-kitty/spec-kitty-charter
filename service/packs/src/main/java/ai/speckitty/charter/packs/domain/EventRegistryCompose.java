@@ -1,6 +1,5 @@
 package ai.speckitty.charter.packs.domain;
 
-import ai.speckitty.charter.kernel.domain.EventViolations;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RefusalPack;
 import ai.speckitty.charter.kernel.domain.RefusalViolation;
@@ -28,14 +27,14 @@ public final class EventRegistryCompose {
      * carried by the composition's {@code pack_unreadable} at the later registry's file, as the facet catalogue's codes
      * are.
      */
-    public static final String NAMESPACE_OVERLAP = EventViolations.NAMESPACE_OVERLAP;
+    public static final String NAMESPACE_OVERLAP = "event_namespace_overlap";
 
     /**
      * The violation of an {@code emit} that names no entry of a registry in the writer's {@code depends_on} closure, or a
      * joined identifier that names more than one (ADR-0051 decision 9; Operator, 25 December 2026), carried by the
      * composition's {@code pack_unreadable} at the lifecycle's file.
      */
-    public static final String UNRESOLVED = EventViolations.UNRESOLVED;
+    public static final String UNRESOLVED = "event_unresolved";
 
     private EventRegistryCompose() {}
 

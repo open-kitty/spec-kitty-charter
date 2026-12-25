@@ -79,6 +79,11 @@ public final class PackRefusals {
      * @throws IllegalArgumentException when the verdict passes
      */
     public static CharterRefusal of(ClosureVerdict verdict) {
+        CharterRefusal refusal = refusalOf(verdict);
+        return verdict.faults().stream().allMatch(ClosureFault::isAuthoredByThePack) ? refusal.ofTheAuthor() : refusal;
+    }
+
+    private static CharterRefusal refusalOf(ClosureVerdict verdict) {
         List<ClosureFault> faults = verdict.faults();
         if (faults.isEmpty()) {
             throw new IllegalArgumentException("a verdict with no fault refuses nothing");
