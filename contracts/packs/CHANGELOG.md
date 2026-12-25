@@ -19,6 +19,14 @@ while the major is 0 a minor may break and a patch may not, and a minor bump ove
 The work toward the next candidate (`0.1.0-rc.7`) or the final `0.1.0`, after the release candidate
 `0.1.0-rc.6`.
 
+### Added
+
+- **A lifecycle transition may declare the authority taking it requires** (`authority`, ADR-0097 decision 2): a role
+  token with the constraints of a mission type step's `role` (`lifecycle.schema.json` `RoleToken`, so `generic` is
+  refused). It names the kind of authority, never a holder, and a `"*"` or list `from` carries it onto every edge it
+  expands to. A step's `role` is the authority kind its decisions require (decision 1); its shape is unchanged. Nothing
+  a `0.1.0-rc.6` pack declared is refused.
+
 ## 0.1.0-rc.6
 
 What changes for a pack author or a reader of packs:
