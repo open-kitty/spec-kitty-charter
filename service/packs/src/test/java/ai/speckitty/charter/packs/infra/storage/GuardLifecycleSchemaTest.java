@@ -386,6 +386,8 @@ class GuardLifecycleSchemaTest {
               - {executor_action: land, config: {strategy: squash}}
               - run: {asset: asset:carrier-lint, config: {carrier: a.yaml}}
               - run: {asset: 'other::asset:notify'}
+              - {emit: org.example.review.done.v1}
+              - emit: {namespace: org.example.review, type: done.v1}
             """;
 
     static Stream<Arguments> actionTwins() {
@@ -412,12 +414,21 @@ class GuardLifecycleSchemaTest {
                         "pattern /transitions/0/on_transition/2/run/asset -"),
                 row(
                         "  - run: {asset: 'other::asset:notify'}",
-                        "  - {emit: org.example.done}",
-                        "additionalProperties /transitions/0/on_transition/2 emit"));
+                        "  - {emit: {namespace: org.example}}",
+                        "oneOf /transitions/0/on_transition/2/emit -"),
+                row(
+                        "  - run: {asset: 'other::asset:notify'}",
+                        "  - {emit: org.done}",
+                        "oneOf /transitions/0/on_transition/2/emit -"),
+                row(
+                        "  - run: {asset: 'other::asset:notify'}",
+                        "  - {emit: org.example.done, config: {a: 1}}",
+                        "oneOf /transitions/0/on_transition/2 -"));
     }
 
     @Test
-    @DisplayName("on_transition accepts an executor action and run actions, in the same pack and in another")
+    @DisplayName(
+            "on_transition accepts an executor action, run actions in the same pack and in another, and emits in both forms")
     void onTransitionAcceptsTheActionKinds() {
         assertThat(facts("lifecycle", ACTIONS)).isEmpty();
     }

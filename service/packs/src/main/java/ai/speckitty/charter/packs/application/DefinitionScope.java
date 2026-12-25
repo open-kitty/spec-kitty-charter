@@ -6,6 +6,8 @@ import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
 import ai.speckitty.charter.packs.domain.ConfiguredPack;
+import ai.speckitty.charter.packs.domain.EventRegistry;
+import ai.speckitty.charter.packs.domain.EventType;
 import ai.speckitty.charter.packs.domain.Pack;
 import ai.speckitty.charter.packs.domain.PackCatalogRepository;
 import ai.speckitty.charter.packs.domain.PackDescriptorRepository;
@@ -52,9 +54,14 @@ public record DefinitionScope(Map<String, Member> members) {
      * @param reaches the names of the registered packs of its dependency closure, its own included
      * @param lifecycles the lifecycles it holds
      * @param guards the guards it holds
+     * @param registries the event registries it holds (ADR-0051)
      */
     public record Member(
-            String name, Set<String> reaches, List<CharterArtifact> lifecycles, List<CharterArtifact> guards) {
+            String name,
+            Set<String> reaches,
+            List<CharterArtifact> lifecycles,
+            List<CharterArtifact> guards,
+            List<CharterArtifact> registries) {
 
         /**
          * A member, its collections copied.
@@ -63,12 +70,27 @@ public record DefinitionScope(Map<String, Member> members) {
          * @param reaches the reached names
          * @param lifecycles the lifecycles
          * @param guards the guards
+         * @param registries the registries
          */
         public Member {
             Objects.requireNonNull(name, "name");
             reaches = Set.copyOf(reaches);
             lifecycles = List.copyOf(lifecycles);
             guards = List.copyOf(guards);
+            registries = List.copyOf(registries);
+        }
+
+        /**
+         * A member that holds no event registry.
+         *
+         * @param name the name
+         * @param reaches the reached names
+         * @param lifecycles the lifecycles
+         * @param guards the guards
+         */
+        public Member(
+                String name, Set<String> reaches, List<CharterArtifact> lifecycles, List<CharterArtifact> guards) {
+            this(name, reaches, lifecycles, guards, List.of());
         }
     }
 
@@ -117,6 +139,35 @@ public record DefinitionScope(Map<String, Member> members) {
                 .filter(artifact -> artifact.localId().equals(id))
                 .findFirst()
                 .map(artifact -> new Found(holder.name(), artifact));
+    }
+
+    /**
+     * The registry entry an {@code emit} written in one pack names (ADR-0051 decision 9; Operator, 25 December 2026):
+     * among the registries of the writer's dependency closure, its own included, the one entry whose namespace and type
+     * are the reference's, or, for a joined identifier, whose joined identifier it is.
+     *
+     * @param writer the name of the pack whose lifecycle writes the emit
+     * @param namespace the namespace, for the tuple form
+     * @param type the type, or the joined identifier
+     * @return the entry; empty when none or more than one matches, or the writer is not in the scope
+     */
+    public Optional<EventType> event(String writer, Optional<String> namespace, String type) {
+        Member writing = members.get(writer);
+        if (writing == null) {
+            return Optional.empty();
+        }
+        List<EventType> matches = writing.reaches().stream()
+                .map(members::get)
+                .filter(Objects::nonNull)
+                .flatMap(member -> member.registries().stream())
+                .filter(EventRegistry.class::isInstance)
+                .map(EventRegistry.class::cast)
+                .flatMap(registry -> registry.entries().stream())
+                .filter(entry -> namespace
+                        .map(ns -> ns.equals(entry.namespace()) && type.equals(entry.type()))
+                        .orElseGet(() -> type.equals(entry.identifier())))
+                .toList();
+        return matches.size() == 1 ? Optional.of(matches.getFirst()) : Optional.empty();
     }
 
     /**
@@ -195,7 +246,8 @@ public record DefinitionScope(Map<String, Member> members) {
                             descriptor.name(),
                             reaches,
                             pack.artifacts(ArtifactKind.LIFECYCLE),
-                            pack.artifacts(ArtifactKind.GUARD)));
+                            pack.artifacts(ArtifactKind.GUARD),
+                            pack.artifacts(ArtifactKind.EVENT_REGISTRY)));
         }
         return new DefinitionScope(members);
     }

@@ -4,7 +4,7 @@
   "$defs": {
     "Action": {
       "additionalProperties": false,
-      "description": "One action of a transition's on_transition list (ADR-0096 decisions 1 to 4): exactly one of executor_action or run. Charter validates it; the executor performs it.",
+      "description": "One action of a transition's on_transition list (ADR-0096 decisions 1 to 4): exactly one of executor_action, run or emit. Charter validates it; the executor performs it.",
       "properties": {
         "executor_action": {
           "description": "An action the executor performs with its own code, named by an id from this closed list, versioned with the contract (ADR-0096 decisions 3 and 4). An id outside the list is refused with the violation executor_action_undeclared.",
@@ -21,6 +21,9 @@
         },
         "run": {
           "$ref": "#/$defs/RunAction"
+        },
+        "emit": {
+          "$ref": "#/$defs/EventReference"
         }
       },
       "oneOf": [
@@ -29,8 +32,17 @@
             "executor_action"
           ],
           "not": {
-            "required": [
-              "run"
+            "anyOf": [
+              {
+                "required": [
+                  "run"
+                ]
+              },
+              {
+                "required": [
+                  "emit"
+                ]
+              }
             ]
           }
         },
@@ -47,6 +59,35 @@
               },
               {
                 "required": [
+                  "emit"
+                ]
+              },
+              {
+                "required": [
+                  "config"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "emit"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "executor_action"
+                ]
+              },
+              {
+                "required": [
+                  "run"
+                ]
+              },
+              {
+                "required": [
                   "config"
                 ]
               }
@@ -56,6 +97,42 @@
       ],
       "title": "Action",
       "type": "object"
+    },
+    "EventReference": {
+      "description": "The event type an emit names (ADR-0051 decision 9, ADR-0096 decision 2): preferably {namespace, type}; also accepted as the joined identifier namespace + \".\" + type, which can be read only against the registries in force, so the tuple form is the one to write. Either form is kept as written. It must resolve to exactly one entry of a registry in the lifecycle's pack's depends_on closure, the pack itself included, or the pack is refused with the violation event_unresolved; the resolved definition serves it as {namespace, type} from that entry (Operator, 25 December 2026).",
+      "oneOf": [
+        {
+          "description": "The joined identifier, for example com.acme.review.requested.v1.",
+          "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+\\.[a-z0-9][a-z0-9_-]*(\\.[a-z0-9][a-z0-9_-]*)*$",
+          "maxLength": 257,
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "namespace": {
+              "description": "The registry namespace, for example com.acme.",
+              "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+              "maxLength": 128,
+              "title": "Namespace",
+              "type": "string"
+            },
+            "type": {
+              "description": "The event's local name with its version, for example review.requested.v1.",
+              "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z0-9][a-z0-9_-]*)*$",
+              "maxLength": 128,
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "namespace",
+            "type"
+          ],
+          "type": "object"
+        }
+      ],
+      "title": "EventReference"
     },
     "GuardEntry": {
       "additionalProperties": false,

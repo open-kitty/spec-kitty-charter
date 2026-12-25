@@ -2,6 +2,7 @@ package ai.speckitty.charter.missions.application;
 
 import ai.speckitty.charter.kernel.domain.ConfigValue;
 import ai.speckitty.charter.missions.domain.AddedGuards;
+import ai.speckitty.charter.missions.domain.EventReference;
 import ai.speckitty.charter.missions.domain.GuardEntry;
 import ai.speckitty.charter.missions.domain.GuardReference;
 import ai.speckitty.charter.missions.domain.Lifecycle;
@@ -235,9 +236,11 @@ public record ResolvedDefinition(
          * @param action the declared action
          * @param lifecyclePack the name of the lifecycle's pack
          * @param source the lifecycle
+         * @param events the lookup an emit resolves through, in the lifecycle's pack
          * @return the resolved action
+         * @throws Unresolved when an emit resolves to no registry entry, or to more than one
          */
-        static ResolvedAction of(LifecycleAction action, String lifecyclePack, Source source) {
+        static ResolvedAction of(LifecycleAction action, String lifecyclePack, Source source, EventLookup events) {
             return switch (action) {
                 case LifecycleAction.Executor executor ->
                     new ResolvedAction(
@@ -259,6 +262,21 @@ public record ResolvedDefinition(
                             Optional.empty(),
                             run.config(),
                             source);
+                case LifecycleAction.Emit emit -> {
+                    Map.Entry<String, String> entry = events.find(lifecyclePack, emit.event())
+                            .orElseThrow(() ->
+                                    new Unresolved("the emit " + emit.event().identifier() + " of lifecycle "
+                                            + source.id() + " resolves to no single registry entry"));
+                    yield new ResolvedAction(
+                            ActionKind.EMIT,
+                            Optional.empty(),
+                            Optional.empty(),
+                            Optional.empty(),
+                            Optional.of(entry.getKey()),
+                            Optional.of(entry.getValue()),
+                            Optional.empty(),
+                            source);
+                }
             };
         }
     }
@@ -333,6 +351,25 @@ public record ResolvedDefinition(
         }
     }
 
+    /**
+     * Resolves an {@code emit} written in one pack to the registry entry it names, as {@code {namespace, type}}
+     * (ADR-0051 decision 9; Operator, 25 December 2026).
+     */
+    @FunctionalInterface
+    public interface EventLookup {
+        /** A lookup that resolves nothing: a definition read with it serves no emit. */
+        EventLookup NONE = (writer, event) -> Optional.empty();
+
+        /**
+         * The entry an emit names, read in the pack that writes it.
+         *
+         * @param writer the name of the pack whose lifecycle writes the emit
+         * @param event the reference as written
+         * @return the entry's namespace and type; empty when it resolves to none or to more than one
+         */
+        Optional<Map.Entry<String, String>> find(String writer, EventReference event);
+    }
+
     /** Resolves a guard reference written in one pack: the pack that holds it and the guard. */
     @FunctionalInterface
     public interface GuardLookup {
@@ -403,6 +440,30 @@ public record ResolvedDefinition(
             Optional<Map.Entry<String, Lifecycle>> lifecycle,
             GuardLookup guards,
             List<EnhancementGuards> enhancements) {
+        return of(type, typePack, lifecycle, guards, EventLookup.NONE, enhancements);
+    }
+
+    /**
+     * Resolves a mission type's definition, its lifecycle's emits through a lookup of the registries in force.
+     *
+     * @param type the mission type
+     * @param typePack the name of the pack that holds it
+     * @param lifecycle the lifecycle its {@code work_package_lifecycle} names, with its pack's name; empty when it
+     *     names none
+     * @param guards resolves guard references
+     * @param events resolves emits to registry entries
+     * @param enhancements the step enhancements in force that add lifecycle guards, in enhancer order; empty on the
+     *     pack read
+     * @return the definition
+     * @throws Unresolved as the other overload does, and when an emit resolves to no single registry entry
+     */
+    public static ResolvedDefinition of(
+            MissionType type,
+            String typePack,
+            Optional<Map.Entry<String, Lifecycle>> lifecycle,
+            GuardLookup guards,
+            EventLookup events,
+            List<EnhancementGuards> enhancements) {
         Objects.requireNonNull(type, "type");
         Objects.requireNonNull(typePack, "typePack");
         Map<String, ResolvedGuard> named = new LinkedHashMap<>();
@@ -411,7 +472,8 @@ public record ResolvedDefinition(
                     + ", which names no work_package_lifecycle");
         }
         Optional<ResolvedLifecycle> resolved = type.workPackageLifecycle()
-                .map(reference -> lifecycleOf(type, typePack, reference, lifecycle, guards, enhancements, named));
+                .map(reference ->
+                        lifecycleOf(type, typePack, reference, lifecycle, guards, events, enhancements, named));
         return new ResolvedDefinition(
                 typePack, resolved, stepTransitions(type, typePack, guards, named), List.copyOf(named.values()));
     }
@@ -426,6 +488,7 @@ public record ResolvedDefinition(
             WorkPackageLifecycle reference,
             Optional<Map.Entry<String, Lifecycle>> lifecycle,
             GuardLookup guards,
+            EventLookup events,
             List<EnhancementGuards> enhancements,
             Map<String, ResolvedGuard> named) {
         String spelling = reference.lifecycle().spelling();
@@ -445,7 +508,7 @@ public record ResolvedDefinition(
                         new Source(SourceKind.STEP_ENHANCEMENT, enhancement.pack(), enhancement.id())))));
         Set<Added> placed = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         List<ResolvedTransition> transitions =
-                transitions(held.getKey(), held.getValue(), additions, placed, guards, named);
+                transitions(held.getKey(), held.getValue(), additions, placed, guards, events, named);
         for (Added addition : additions) {
             if (!placed.contains(addition)) {
                 throw new Unresolved("the guards " + addition.source().kind().token() + " "
@@ -467,6 +530,7 @@ public record ResolvedDefinition(
             List<Added> additions,
             Set<Added> placed,
             GuardLookup guards,
+            EventLookup events,
             Map<String, ResolvedGuard> named) {
         Source own = new Source(SourceKind.LIFECYCLE, lifecyclePack, machine.localId());
         List<ResolvedTransition> transitions = new ArrayList<>();
@@ -490,7 +554,7 @@ public record ResolvedDefinition(
                         transition.event().orElse(StepTransition.NEXT),
                         entries,
                         transition.actions().stream()
-                                .map(action -> ResolvedAction.of(action, lifecyclePack, own))
+                                .map(action -> ResolvedAction.of(action, lifecyclePack, own, events))
                                 .toList()));
             }
         }

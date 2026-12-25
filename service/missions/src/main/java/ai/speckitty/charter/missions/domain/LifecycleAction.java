@@ -8,7 +8,7 @@ import java.util.Optional;
  * One action of a lifecycle transition's {@code on_transition} list (ADR-0050 decision 15, ADR-0096 decisions 1 to 3).
  * Charter declares and checks it; the executor performs it (ADR-0050 decision 2).
  */
-public sealed interface LifecycleAction permits LifecycleAction.Executor, LifecycleAction.Run {
+public sealed interface LifecycleAction permits LifecycleAction.Executor, LifecycleAction.Run, LifecycleAction.Emit {
 
     /**
      * An action the executor provides, named by an id of the closed list (ADR-0096 decisions 3 and 4).
@@ -45,6 +45,22 @@ public sealed interface LifecycleAction permits LifecycleAction.Executor, Lifecy
         public Run {
             Objects.requireNonNull(asset, "asset");
             config = mapping(config, "a run action's config is a mapping");
+        }
+    }
+
+    /**
+     * An event the client sends (ADR-0051 decision 9), kept as its author wrote it.
+     *
+     * @param event the event type it names
+     */
+    record Emit(EventReference event) implements LifecycleAction {
+        /**
+         * Checks the part.
+         *
+         * @param event the event
+         */
+        public Emit {
+            Objects.requireNonNull(event, "event");
         }
     }
 

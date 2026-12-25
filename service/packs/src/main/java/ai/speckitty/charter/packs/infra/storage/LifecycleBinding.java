@@ -3,6 +3,7 @@ package ai.speckitty.charter.packs.infra.storage;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
 import ai.speckitty.charter.missions.domain.AssetReference;
+import ai.speckitty.charter.missions.domain.EventReference;
 import ai.speckitty.charter.missions.domain.ExecutorAction;
 import ai.speckitty.charter.missions.domain.GuardEntry;
 import ai.speckitty.charter.missions.domain.GuardReference;
@@ -129,7 +130,13 @@ enum LifecycleBinding implements KindBinding<LifecycleDso, Lifecycle> {
                                     "executor_action '" + id + "' is not in the contract's list")),
                     a.config());
         }
-        return new LifecycleAction.Run(AssetReference.parse(a.run().orElseThrow()), a.runConfig());
+        if (a.run().isPresent()) {
+            return new LifecycleAction.Run(AssetReference.parse(a.run().get()), a.runConfig());
+        }
+        String type = a.emitType().orElseThrow();
+        return new LifecycleAction.Emit(a.emitNamespace()
+                .map(namespace -> EventReference.of(namespace, type))
+                .orElseGet(() -> EventReference.joined(type)));
     }
 
     private static LifecycleDso.Action actionDso(LifecycleAction action) {
@@ -142,6 +149,14 @@ enum LifecycleBinding implements KindBinding<LifecycleDso, Lifecycle> {
                         Optional.empty(),
                         Optional.of(r.asset().spelling()),
                         r.config());
+            case LifecycleAction.Emit e ->
+                new LifecycleDso.Action(
+                        Optional.empty(),
+                        Optional.empty(),
+                        Optional.empty(),
+                        Optional.empty(),
+                        e.event().namespace(),
+                        Optional.of(e.event().type()));
         };
     }
 

@@ -22,7 +22,6 @@ import ai.speckitty.charter.packs.domain.Asset;
 import ai.speckitty.charter.packs.domain.ConfiguredPack;
 import ai.speckitty.charter.packs.domain.EventFacts;
 import ai.speckitty.charter.packs.domain.EventRegistry;
-import ai.speckitty.charter.packs.domain.EventType;
 import ai.speckitty.charter.packs.domain.GlossaryContext;
 import ai.speckitty.charter.packs.domain.Guard;
 import ai.speckitty.charter.packs.domain.GuardImplementation;
@@ -341,9 +340,13 @@ final class CompositionFactsBuilder {
                 eventFacts(assembled));
     }
 
-    /** The event registries the pack holds, each with its file, namespaces and joined identifiers (ADR-0051). */
+    /**
+     * The event registries the pack holds, each with its file, namespaces and entries, and the emits its lifecycles write,
+     * each as written (ADR-0051; Operator, 25 December 2026).
+     */
     private static EventFacts eventFacts(Pack assembled) {
         Map<String, EventFacts.Registry> registries = new LinkedHashMap<>();
+        List<EventFacts.OwnedEmits> emits = new ArrayList<>();
         for (CharterArtifact artifact : assembled.artifacts()) {
             if (artifact instanceof EventRegistry registry) {
                 registries.putIfAbsent(
@@ -352,11 +355,28 @@ final class CompositionFactsBuilder {
                                 EventRegistryBinding.INSTANCE.fileName(registry.localId()),
                                 List.copyOf(registry.namespaces()),
                                 registry.entries().stream()
-                                        .map(EventType::identifier)
-                                        .collect(java.util.stream.Collectors.toSet())));
+                                        .map(entry -> new EventFacts.Entry(entry.namespace(), entry.type()))
+                                        .toList()));
+            }
+            if (artifact instanceof Lifecycle lifecycle) {
+                List<EventFacts.Emit> written = new ArrayList<>();
+                for (LifecycleTransition transition : lifecycle.transitions()) {
+                    for (LifecycleAction action : transition.actions()) {
+                        if (action instanceof LifecycleAction.Emit emit) {
+                            written.add(new EventFacts.Emit(
+                                    "lifecycle '" + lifecycle.localId() + "' transition " + transition.describe(),
+                                    emit.event().namespace(),
+                                    emit.event().type()));
+                        }
+                    }
+                }
+                if (!written.isEmpty()) {
+                    emits.add(new EventFacts.OwnedEmits(
+                            "lifecycles/" + lifecycle.localId() + ".lifecycle.yaml", written));
+                }
             }
         }
-        return new EventFacts(registries);
+        return new EventFacts(registries, emits);
     }
 
     /**
