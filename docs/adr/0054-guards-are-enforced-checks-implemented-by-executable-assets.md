@@ -79,12 +79,13 @@ object has three parts, which never mix:
 2. **`config`**: the guard entry's authored configuration, as the pack wrote it and Charter checked it against the
    guard's `config_schema`. It is absent when the entry states none.
 3. **`parameters`**: the execution-time input the executor supplies. These are generic key-value pairs (a scalar or a
-   list of scalars per key), with no key fixed by the interface. Each key a guard reads is named by its pack's guidance.
+   list of scalars per key), with no key fixed by the interface. A key is lower snake_case, at most 64 characters
+   (the schema's `propertyNames`). Each key a guard reads is named by its pack's guidance.
    The executor supplies the keys the guidance names, and a guard that lacks one it needs answers 2 (could not
    evaluate).
    - Decision 4's execution-time items, the work-package id, the repository root and the changed files, are no
      longer fixed keys. A guard that needs one names it in its guidance; the research-inquiry guards, for example,
-     need a workspace location and the work package being moved.
+     name `repository_root`, `inquiry_workspace` and `work_package_id`.
 
 The **output** decision 4 already decided (`{verdict, findings: [{message, path?, severity?}]}`, verdict `pass`,
 `fail` or `indeterminate`) is published beside it as `guard-1.output.schema.json`; nothing about it changes.

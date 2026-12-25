@@ -49,7 +49,7 @@
     },
     "Definition": {
       "additionalProperties": false,
-      "description": "What the resolved definition declares about the guarded transition, copied by the client.",
+      "description": "What the resolved definition declares about the guarded transition, copied by the client: exactly one of lifecycle (a work-package lifecycle edge) and step (a Mission-level step transition).",
       "properties": {
         "guard": {
           "$ref": "#/$defs/Reference",
@@ -91,10 +91,32 @@
         "to",
         "event"
       ],
-      "type": "object"
+      "type": "object",
+      "oneOf": [
+        {
+          "required": [
+            "lifecycle"
+          ],
+          "not": {
+            "required": [
+              "step"
+            ]
+          }
+        },
+        {
+          "required": [
+            "step"
+          ],
+          "not": {
+            "required": [
+              "lifecycle"
+            ]
+          }
+        }
+      ]
     },
     "Parameters": {
-      "description": "The execution-time input the executor supplies: key-value pairs, empty when the guard needs none. Each key a guard reads is named by its pack's guidance; the executor supplies the keys the guard's guidance names, such as a workspace location or the work package being moved. A key the executor cannot supply is absent, and the guard answers 2 (could not evaluate) when it needs it.",
+      "description": "The execution-time input the executor supplies: key-value pairs, empty when the guard needs none. Each key a guard reads is named by its pack's guidance; the executor supplies the keys the guard's guidance names, such as a workspace location or the work package being moved. A key the executor cannot supply is absent, and the guard answers 2 (could not evaluate) when it needs it. A key is lower snake_case, at most 64 characters.",
       "additionalProperties": {
         "$ref": "#/$defs/Value"
       },

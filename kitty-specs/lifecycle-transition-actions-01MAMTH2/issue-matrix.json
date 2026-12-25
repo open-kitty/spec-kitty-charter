@@ -1,0 +1,100 @@
+{
+  "rows": {
+    "#434": {
+      "title": "Step transitions and action points in the mission-type schema, then step-enhancement guards and emits",
+      "scope": "in-scope",
+      "verdict": "deferred-with-followup",
+      "evidence_ref": "#885 (merged a7b415e9a) builds the action point on_transition on lifecycle transitions (ADR-0050 d15-16, ADR-0096). The issue stays open for what this Mission left out: on_enter/on_exit, actions on Mission-level step transitions, and step-enhancement emits and actions.",
+      "fr": "FR-001..FR-008",
+      "wp": "WP01-WP05",
+      "repo": "open-kitty/spec-kitty-charter",
+      "source_file": "spec.md",
+      "nfr": null,
+      "sc": null
+    },
+    "#157": {
+      "title": "Trust policy for executable pack assets, and SBOMs",
+      "scope": "out-of-scope",
+      "verdict": "deferred-with-followup",
+      "evidence_ref": "run actions and cross-pack assets stay behind the trust policy (ADR-0053 d17); nothing of #157 is built.",
+      "fr": null,
+      "wp": null,
+      "repo": "open-kitty/spec-kitty-charter",
+      "source_file": "spec.md",
+      "nfr": null,
+      "sc": null
+    },
+    "#879": {
+      "title": "guard/1: the stdin input keys a client passes to an asset-backed guard are not published",
+      "scope": "follow-up",
+      "verdict": "deferred-with-followup",
+      "evidence_ref": "Ruled into rc.11 on 25 Dec; delivered by the follow-up PR #886 (Closes #879): ADR-0054 d4 amended and accepted, contracts/packs/interfaces/ published.",
+      "fr": null,
+      "wp": null,
+      "repo": "open-kitty/spec-kitty-charter",
+      "source_file": "spec.md",
+      "nfr": null,
+      "sc": null
+    },
+    "#880": {
+      "title": "Mission Type: no field says which step creates work packages",
+      "scope": "out-of-scope",
+      "verdict": "deferred-with-followup",
+      "evidence_ref": "Not blocking the research-inquiry specimen if Core creates WPs generically (kitty-ops/research/research-inquiry-execution-analysis-2026-12-25.md).",
+      "fr": null,
+      "wp": null,
+      "repo": "open-kitty/spec-kitty-charter",
+      "source_file": "spec.md",
+      "nfr": null,
+      "sc": null
+    },
+    "#881": {
+      "title": "Mission Type: a step transition cannot depend on the standing of the Mission's work packages",
+      "scope": "out-of-scope",
+      "verdict": "deferred-with-followup",
+      "evidence_ref": "Not blocking; see the execution analysis.",
+      "fr": null,
+      "wp": null,
+      "repo": "open-kitty/spec-kitty-charter",
+      "source_file": "spec.md",
+      "nfr": null,
+      "sc": null
+    },
+    "#882": {
+      "title": "Performer constraints and action.per have no contract field",
+      "scope": "out-of-scope",
+      "verdict": "deferred-with-followup",
+      "evidence_ref": "Not blocking: step actions do not prevent Core from performing the declared activities; see the execution analysis.",
+      "fr": null,
+      "wp": null,
+      "repo": "open-kitty/spec-kitty-charter",
+      "source_file": "spec.md",
+      "nfr": null,
+      "sc": null
+    },
+    "#883": {
+      "title": "Undertaking-level outcomes and completion.all_of",
+      "scope": "out-of-scope",
+      "verdict": "deferred-with-followup",
+      "evidence_ref": "Not blocking the main path; outcomes deferred by the Operator on 22 Dec.",
+      "fr": null,
+      "wp": null,
+      "repo": "open-kitty/spec-kitty-charter",
+      "source_file": "spec.md",
+      "nfr": null,
+      "sc": null
+    },
+    "#884": {
+      "title": "Where are the guards evidence-cited and opposed-review-recorded specified",
+      "scope": "out-of-scope",
+      "verdict": "deferred-with-followup",
+      "evidence_ref": "Answered in fact by open-packs#507: they ship as asset-backed guards of the analysis-research pack, not builtins; the issue's triage can close it on that evidence.",
+      "fr": null,
+      "wp": null,
+      "repo": "open-kitty/spec-kitty-charter",
+      "source_file": "spec.md",
+      "nfr": null,
+      "sc": null
+    }
+  }
+}

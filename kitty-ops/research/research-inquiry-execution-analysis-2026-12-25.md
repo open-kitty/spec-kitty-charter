@@ -34,8 +34,11 @@ transitions, or creating a Work Package on a performer's request.
    - guard/1 publishes no input key for it, and the plan's recommended guard fails closed (exit 2) without one.
    - So `investigating -> challenged` and `challenged -> accepted | rejected` never pass, no line reaches a terminal
      state, and the inquiry cannot complete.
-   - The ruled generic key-value parameters, supplied by the executor and named by the pack's guidance, remove this
-     block.
+   - The ruled generic key-value parameters, supplied by the executor and named by the pack's guidance, give the
+     guards a channel for that input. They lift the block only once Open Packs moves the published guards onto it:
+     today the guards read top-level `repository_root`, `work_package_id` and `details.inquiry_workspace`, which the
+     guard/1 input schema refuses. They must read `parameters.repository_root`, `parameters.work_package_id` and
+     `parameters.inquiry_workspace`, and their guidance must name those keys. That is Open Packs work.
 2. **`completes_when` over no Work Packages is not a gap.** ADR-0089 decision 5 already says the condition "holds
    while the Mission has no Work Package" (its open question 6, ruled), so the specimen's no-lines path is defined.
 3. **Trust for asset guards: a precondition, not a Charter omission.**

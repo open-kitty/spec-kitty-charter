@@ -106,6 +106,9 @@ settles the following points the decisions left open.
      [#157](https://github.com/open-kitty/spec-kitty-charter/issues/157), and until then only from packs the project
      trusts (ADR-0053 decision 17). The interface the client runs it to is `action/1`: the same input object as
      `guard/1` and exit 0 for done, any other exit for failed; no verdict is read.
+     *Published 2026-12-25 as `contracts/packs/interfaces/action-1.input.schema.json`: the definition names the run's
+     `asset` in place of `guard`, requires `lifecycle`, and has no `step`, since actions exist only on lifecycle
+     transitions.*
 3. **A third kind: the executor-provided action.** `executor_action: <id>`, with an optional `config` object, names an
    action that the executor performs with its own code, such as `land`. Charter neither runs it nor describes what it
    does: the id is a name the executor answers to.

@@ -88,7 +88,8 @@ point of this record changes; the original text stands and it is annotated:
   `exclusions/{kind}` values use the snake_case token (`mission_type`, `event_registry`, `anti_pattern`), as the
   contract has always served them; the kebab operator token decision 23 named was never built. The file and schema
   tokens (`mission-type`, `event-registry`, `anti-pattern`) are unchanged. This restores ADR-0050 open question 9's
-  recommendation.
+  recommendation. The URN kind tokens stay snake_case too (`mission_type:<id>`, `agent_profile:<id>`), as the
+  service writes them: open question 3's kebab ruling was never built and is withdrawn with decision 23.
 - **Decision 17**, the field that names a code asset, is settled by
   [ADR-0096](/adr/0096-lifecycle-transitions-carry-actions-and-an-executor-may-provide-one/) decision 2:
   `run: {asset, config?}`, run to `action/1`, with no relation derived from it. Built for lifecycle transitions.
@@ -219,7 +220,8 @@ The operator also replaced ADR-0050's `gate` kind with asset-backed guards (ADR-
     *Amended 2026-11-14 ([ADR-0078](/adr/0078-agent-profile-selection-performer-and-effective-profile/) decision 5): the add-only merge is for steps only. An agent profile enhancement is
     a complete profile whose declared fields, identity fields aside, replace the base's; a replacement that loses a
     list item, a sub-field or a value is refused (`profile_enhancement_drops_field`).*
-23. **The `{kind}` path segment uses the kebab operator token** (question 9): `/packs/{packId}/artifacts/mission-type/{id}`,
+23. *(Amended 2026-12-25 to the snake_case token; see "Amendment 2026-12-25" above. The text below is the
+    superseded decision.)* **The `{kind}` path segment uses the kebab operator token** (question 9): `/packs/{packId}/artifacts/mission-type/{id}`,
     `event-registry`, `anti-pattern`, and the same in `selections/{kind}` and `exclusions/{kind}`.
     - This is a breaking change on the 0.x line, with a `### Breaking` entry (ADR-0022): every multi-word `{kind}`
       path, `Artifact.kind` and the member it names, and the `SelectableKind` and `ActivatableKind` path values
