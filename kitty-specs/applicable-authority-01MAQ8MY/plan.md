@@ -27,9 +27,10 @@ Two additive members, each declared, validated, stored and served, and nothing e
 
 ## Choices made inside ADR-0097
 
-- **The role pattern is shared.** The lifecycle schema refers to one `RoleToken` definition, so `generic` is refused
-  in one place. The pattern is not copied.
-- **The `uri` is an absolute URI** (`format: uri`, at most 2048 characters). Nothing checks that it is reachable.
+- **The role pattern is kept equal, not shared.** Packs schemas are self-contained (no cross-file `$ref`), so the
+  lifecycle schema has its own `RoleToken` definition, and a test pins it equal to `mission-type.schema.json`'s step
+  `role`.
+- **The `uri` is an absolute URI** (a pattern for a scheme, a colon and no whitespace, at most 2048 characters; not `format: uri`, which the generator would bind to `java.net.URI`). Nothing checks that it is reachable.
 - **No new refusal code** (ADR-0097, considered options).
 - **No change to steps.** A step's `role` is already served (`MissionStep.role`).
 

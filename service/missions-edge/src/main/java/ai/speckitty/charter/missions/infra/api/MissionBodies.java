@@ -250,7 +250,8 @@ final class MissionBodies {
                                 .guards(entries(transition.guards()))
                                 .actions(transition.actions().stream()
                                         .map(action -> action(action, typePack, scope))
-                                        .toList()))
+                                        .toList())
+                                .authority(transition.authority().orElse(null)))
                         .toList());
     }
 

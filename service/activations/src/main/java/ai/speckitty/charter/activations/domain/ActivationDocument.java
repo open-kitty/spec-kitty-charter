@@ -27,7 +27,8 @@ import org.jspecify.annotations.Nullable;
  * active charter, held in its canonical form (FR-005). Immutable; equal by content.
  *
  * <ul>
- *   <li>The document is {@code ⟨packs, selected, deactivated, environment⟩} at {@code schemaVersion} 2 (one kind model,
+ *   <li>The document is {@code ⟨packs, selected, deactivated, environment, authoritySource⟩} at {@code schemaVersion} 2
+ *       (one kind model,
  *       IC-20): its kinds are the {@linkplain ArtifactKind#activatable() activatable} ones, {@code mission_type}
  *       included, which is selected and denied like any other kind. There is no kind gate and no separate mission type
  *       set.
@@ -57,6 +58,7 @@ public final class ActivationDocument {
     private final Map<ArtifactKind, SortedSet<String>> selected;
     private final Map<ArtifactKind, SortedSet<String>> deactivated;
     private final SortedMap<String, SortedSet<String>> facts;
+    private final Optional<String> authoritySource;
 
     private ActivationDocument(Builder builder) {
         this.schemaVersion = builder.schemaVersion;
@@ -64,6 +66,7 @@ public final class ActivationDocument {
         this.selected = frozenLists(withoutEmpty(builder.selected));
         this.deactivated = frozenLists(builder.deactivated);
         this.facts = frozenFacts(builder.facts);
+        this.authoritySource = Optional.ofNullable(builder.authoritySource);
     }
 
     /**
@@ -111,6 +114,18 @@ public final class ActivationDocument {
      */
     public SortedMap<String, SortedSet<String>> facts() {
         return facts;
+    }
+
+    /**
+     * Where the holders of the authority kinds the closure's definitions declare, and their delegations, are found for
+     * this activation's context (ADR-0097 decision 3): the {@code uri} of {@code authoritySource}, an identifier of the
+     * source. Charter stores and serves it, and never fetches, resolves or checks what it names; how to reach it, and
+     * with which credentials, is the consumer's configuration.
+     *
+     * @return the source's uri, empty when the activation names none
+     */
+    public Optional<String> authoritySource() {
+        return authoritySource;
     }
 
     /**
@@ -251,7 +266,8 @@ public final class ActivationDocument {
     /**
      * The canonical form as a value tree for {@link Jcs}: members in the schema's order, absent members left out, an
      * empty allow list and an empty {@code selected} or {@code deactivated} object left out, and an
-     * empty {@code environment} left out.
+     * empty {@code environment} left out. An absent {@code authoritySource} is left out, so a document that names none
+     * keeps the revision it had before the member existed.
      *
      * @return the tree, unmodifiable
      */
@@ -271,6 +287,7 @@ public final class ActivationDocument {
             });
             tree.put("environment", Map.of("facts", statements));
         }
+        authoritySource.ifPresent(uri -> tree.put("authoritySource", Map.of("uri", uri)));
         return Collections.unmodifiableMap(tree);
     }
 
@@ -302,6 +319,7 @@ public final class ActivationDocument {
     private Builder toBuilder() {
         Builder builder = new Builder();
         builder.packs = packs;
+        builder.authoritySource = authoritySource.orElse(null);
         facts.forEach((facet, values) -> builder.facts.put(facet, List.copyOf(values)));
         selected.forEach((kind, ids) -> builder.selected.put(kind, new TreeSet<>(ids)));
         deactivated.forEach((kind, ids) -> builder.deactivated.put(kind, new TreeSet<>(ids)));
@@ -462,6 +480,7 @@ public final class ActivationDocument {
         private int schemaVersion = SCHEMA_VERSION;
         private @Nullable List<PackRef> packs;
         private final Map<String, List<String>> facts = new LinkedHashMap<>();
+        private @Nullable String authoritySource;
         private final Map<ArtifactKind, SortedSet<String>> selected = new EnumMap<>(ArtifactKind.class);
         private final Map<ArtifactKind, SortedSet<String>> deactivated = new EnumMap<>(ArtifactKind.class);
         private final List<RefusalViolation> violations = new ArrayList<>();
@@ -530,6 +549,18 @@ public final class ActivationDocument {
          */
         public Builder fact(String facet, Collection<String> values) {
             facts.computeIfAbsent(facet, f -> new ArrayList<>()).addAll(values);
+            return this;
+        }
+
+        /**
+         * The activation's authority source (ADR-0097 decision 3): the {@code uri} that identifies it, as written. Its
+         * form is the contract's to check, before the document is built; the document neither fetches nor checks it.
+         *
+         * @param uri the source's uri
+         * @return this builder
+         */
+        public Builder authoritySource(String uri) {
+            this.authoritySource = Objects.requireNonNull(uri, "uri");
             return this;
         }
 

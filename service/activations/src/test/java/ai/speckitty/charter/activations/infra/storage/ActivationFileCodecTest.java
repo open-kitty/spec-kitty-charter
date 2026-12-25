@@ -22,7 +22,10 @@ class ActivationFileCodecTest {
 
     private static final ActivationId ID = new ActivationId("codec-id");
 
-    /** A document with every member: pinned and unpinned packs, both list objects, mission types and an established fact. */
+    /**
+     * A document with every member: pinned and unpinned packs, both list objects, mission types, an established fact and
+     * an authority source.
+     */
     private static ActivationDocument everyMember() {
         return ActivationDocument.builder()
                 .packs(List.of(
@@ -32,6 +35,7 @@ class ActivationFileCodecTest {
                 .deactivated(ArtifactKind.DIRECTIVE, List.of("DIRECTIVE_001"))
                 .deactivated(ArtifactKind.MISSION_TYPE, List.of("documentation"))
                 .fact("foundation::medium", List.of("source-code", "human-facing-text"))
+                .authoritySource("https://directory.example/governance")
                 .build()
                 .document();
     }
@@ -51,7 +55,8 @@ class ActivationFileCodecTest {
                         .document())))
                 .isEqualTo("{\"packs\":[{\"packId\":\"p\"}],\"schemaVersion\":2}");
         assertThat(text(ActivationFileCodec.encode(everyMember())))
-                .isEqualTo("{\"deactivated\":{\"directive\":[\"DIRECTIVE_001\"],\"mission_type\":[\"documentation\"]},"
+                .isEqualTo("{\"authoritySource\":{\"uri\":\"https://directory.example/governance\"},"
+                        + "\"deactivated\":{\"directive\":[\"DIRECTIVE_001\"],\"mission_type\":[\"documentation\"]},"
                         + "\"environment\":{\"facts\":[{\"facet\":\"foundation::medium\",\"values\":[\"human-facing-text\",\"source-code\"]}]},"
                         + "\"packs\":[{\"packId\":\"zeta\",\"version\":\"2.0.0\"},{\"packId\":\"alpha\"}],"
                         + "\"schemaVersion\":2,\"selected\":{\"mission_type\":[\"research\",\"software-dev\"],"
@@ -86,6 +91,32 @@ class ActivationFileCodecTest {
         assertThat(read).isEqualTo(document);
         assertThat(read.revision()).isEqualTo(document.revision());
         assertThat(ActivationFileCodec.encode(read)).isEqualTo(ActivationFileCodec.encode(document));
+    }
+
+    @Test
+    void aDocumentThatNamesNoAuthoritySourceKeepsTheBytesItHadBeforeTheMemberExisted() {
+        // ADR-0097 decision 3: an absent authoritySource is left out of the canonical form, so the revision of every
+        // activation stored before the member existed is unchanged.
+        ActivationDocument none = ActivationDocument.builder()
+                .packs(List.of(PackRef.of(new PackIdentifier("p"))))
+                .fact("foundation::medium", List.of("source-code"))
+                .build()
+                .document();
+
+        assertThat(none.authoritySource()).isEmpty();
+        assertThat(text(ActivationFileCodec.encode(none)))
+                .isEqualTo(
+                        "{\"environment\":{\"facts\":[{\"facet\":\"foundation::medium\",\"values\":[\"source-code\"]}]},"
+                                + "\"packs\":[{\"packId\":\"p\"}],\"schemaVersion\":2}");
+    }
+
+    @Test
+    void anEditKeepsTheAuthoritySource() {
+        ActivationDocument edited =
+                everyMember().withFacts(java.util.Map.of("foundation::medium", List.of("source-code")));
+
+        assertThat(edited.authoritySource()).contains("https://directory.example/governance");
+        assertThat(edited.revision()).isNotEqualTo(everyMember().revision());
     }
 
     @Test

@@ -26,7 +26,7 @@ class LifecycleTest {
     }
 
     private static LifecycleTransition edge(TransitionSource from, String to, GuardEntry... guards) {
-        return new LifecycleTransition(from, to, Optional.empty(), List.of(guards), List.of());
+        return new LifecycleTransition(from, to, Optional.empty(), List.of(guards), List.of(), Optional.empty());
     }
 
     private static LifecycleTransition edge(String from, String to) {
@@ -57,13 +57,19 @@ class LifecycleTest {
                 edge("planned", "doing"),
                 edge("doing", "done"),
                 new LifecycleTransition(
-                        new TransitionSource.EveryNonTerminal(), "blocked", Optional.of("block"), List.of(), List.of()),
+                        new TransitionSource.EveryNonTerminal(),
+                        "blocked",
+                        Optional.of("block"),
+                        List.of(),
+                        List.of(),
+                        Optional.empty()),
                 new LifecycleTransition(
                         new TransitionSource.EveryNonTerminal(),
                         "canceled",
                         Optional.of("cancel"),
                         List.of(),
-                        List.of()));
+                        List.of(),
+                        Optional.empty()));
 
         assertThat(wp.kind()).isEqualTo(ArtifactKind.LIFECYCLE);
         assertThat(wp.sources(wp.transitions().get(2))).containsExactly("planned", "doing");
@@ -184,7 +190,12 @@ class LifecycleTest {
                 edge("planned", "doing"),
                 edge("doing", "done"),
                 new LifecycleTransition(
-                        new TransitionSource.One("planned"), "doing", Optional.of("force"), List.of(), List.of()));
+                        new TransitionSource.One("planned"),
+                        "doing",
+                        Optional.of("force"),
+                        List.of(),
+                        List.of(),
+                        Optional.empty()));
 
         assertThat(wp.edgesFrom("planned")).hasSize(2);
         assertRefused(
@@ -199,7 +210,8 @@ class LifecycleTest {
                                 "doing",
                                 Optional.of("next"),
                                 List.of(),
-                                List.of())));
+                                List.of(),
+                                Optional.empty())));
     }
 
     @Test

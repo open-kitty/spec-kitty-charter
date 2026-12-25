@@ -91,6 +91,7 @@ record LifecycleDso(
      * @param event the {@code event}, when stated
      * @param guard the {@code guard} entries, in authored order
      * @param onTransition the {@code on_transition} actions, in authored order
+     * @param authority the {@code authority}, when stated (ADR-0097 decision 2)
      */
     record Transition(
             Optional<String> from,
@@ -98,7 +99,8 @@ record LifecycleDso(
             String to,
             Optional<String> event,
             List<GuardEntry> guard,
-            List<Action> onTransition) {
+            List<Action> onTransition,
+            Optional<String> authority) {
         /**
          * Checks that exactly one form of {@code from} is held and copies the lists.
          *
@@ -108,6 +110,7 @@ record LifecycleDso(
          * @param event the event
          * @param guard the guard entries
          * @param onTransition the actions
+         * @param authority the authority
          */
         Transition {
             Objects.requireNonNull(from, "from");
@@ -116,6 +119,7 @@ record LifecycleDso(
             Objects.requireNonNull(event, "event");
             guard = List.copyOf(guard);
             onTransition = List.copyOf(onTransition);
+            Objects.requireNonNull(authority, "authority");
             if (from.isPresent() == !fromList.isEmpty()) {
                 throw new IllegalArgumentException("a transition's from is one text or a non-empty list");
             }

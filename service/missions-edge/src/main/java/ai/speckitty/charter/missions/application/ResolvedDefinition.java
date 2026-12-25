@@ -78,7 +78,8 @@ public record ResolvedDefinition(
                                         edge.guards(),
                                         edge.actions().stream()
                                                 .map(action -> action.in(assetWinners))
-                                                .toList()))
+                                                .toList(),
+                                        edge.authority()))
                                 .toList())),
                 stepTransitions,
                 guards.stream().map(guard -> guard.in(assetWinners)).toList());
@@ -168,9 +169,16 @@ public record ResolvedDefinition(
      * @param event the event, {@value StepTransition#NEXT} when the lifecycle states none
      * @param guards every guard entry that applies
      * @param actions the edge's {@code on_transition} actions, in authored order (ADR-0096 decisions 1 and 5)
+     * @param authority the role token naming the kind of authority taking the edge requires, when declared (ADR-0097
+     *     decision 2); a {@code "*"} or list {@code from} carries it onto every edge it expands to
      */
     public record ResolvedTransition(
-            String from, String to, String event, List<ResolvedGuardEntry> guards, List<ResolvedAction> actions) {
+            String from,
+            String to,
+            String event,
+            List<ResolvedGuardEntry> guards,
+            List<ResolvedAction> actions,
+            Optional<String> authority) {
         /**
          * Checks the fields and copies the lists.
          *
@@ -179,6 +187,7 @@ public record ResolvedDefinition(
          * @param event the event
          * @param guards the guard entries
          * @param actions the actions
+         * @param authority the authority kind, possibly empty
          */
         public ResolvedTransition {
             Objects.requireNonNull(from, "from");
@@ -186,6 +195,7 @@ public record ResolvedDefinition(
             Objects.requireNonNull(event, "event");
             guards = List.copyOf(guards);
             actions = List.copyOf(actions);
+            Objects.requireNonNull(authority, "authority");
         }
     }
 
@@ -585,7 +595,8 @@ public record ResolvedDefinition(
                         entries,
                         transition.actions().stream()
                                 .map(action -> ResolvedAction.of(action, lifecyclePack, own, events))
-                                .toList()));
+                                .toList(),
+                        transition.authority()));
             }
         }
         return transitions;

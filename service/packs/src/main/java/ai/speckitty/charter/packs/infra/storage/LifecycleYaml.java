@@ -53,7 +53,8 @@ enum LifecycleYaml implements YamlFormat<LifecycleDso> {
                     required(t, "to"),
                     optional(t, "event"),
                     guard,
-                    actions(t)));
+                    actions(t),
+                    optional(t, "authority")));
         }
         return new LifecycleDso(
                 required(root, "id"),
@@ -112,6 +113,7 @@ enum LifecycleYaml implements YamlFormat<LifecycleDso> {
             out.put("to", transition.to());
             YamlDumpEmitter.scalarInto(out, "event", transition.event());
             YamlDumpEmitter.mappingsInto(out, "guard", writeGuardEntries(transition.guard()));
+            YamlDumpEmitter.scalarInto(out, "authority", transition.authority());
             YamlDumpEmitter.mappingsInto(out, "on_transition", writeActions(transition.onTransition()));
             transitions.add(out);
         }

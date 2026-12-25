@@ -71,13 +71,15 @@ class ResolvedDefinitionTest {
                             "doing",
                             Optional.of("claim"),
                             List.of(entry("ready")),
-                            List.of()),
+                            List.of(),
+                            Optional.empty()),
                     new LifecycleTransition(
                             new TransitionSource.One("doing"),
                             "done",
                             Optional.empty(),
                             List.of(),
-                            List.of(new LifecycleAction.Executor(ExecutorAction.LAND, Optional.empty()))),
+                            List.of(new LifecycleAction.Executor(ExecutorAction.LAND, Optional.empty())),
+                            Optional.empty()),
                     new LifecycleTransition(
                             new TransitionSource.EveryNonTerminal(),
                             "canceled",
@@ -86,7 +88,8 @@ class ResolvedDefinitionTest {
                             List.of(
                                     new LifecycleAction.Run(AssetReference.parse("asset:notify"), Optional.empty()),
                                     new LifecycleAction.Run(
-                                            AssetReference.parse("tools::asset:archive"), Optional.empty())))));
+                                            AssetReference.parse("tools::asset:archive"), Optional.empty())),
+                            Optional.empty())));
 
     private static GuardDefinition guard(String id) {
         return new GuardDefinition(
