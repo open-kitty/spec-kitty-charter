@@ -25,7 +25,9 @@ See `issue-matrix.json`. #864 is fixed. #882 is unchanged and deferred: independ
 - **The build:** one adversarial reviewer (in-session subagent). It found 1 HIGH, 2 MEDIUM, 3 LOW and 3 NIT.
   - The HIGH: three activation write paths dropped `authoritySource`. Fixed and tested.
   - All others were fixed, except the NITs. The two "remember" steps in the revision scenario serve different steps.
-    The bean and JSON Schema patterns differ on exotic Unicode whitespace.
+   
+    The landing review fixed the other, the patterns' difference on Unicode whitespace: the contract's pattern now
+    spells ECMA-262's whitespace, so every validator reads it alike.
 - **verifyAll:** 17,463 tests, 0 failures, 11 skipped.
 
 ## Not done

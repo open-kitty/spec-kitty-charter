@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 2,
+  "packs": [
+    {
+      "packId": "built-in"
+    }
+  ],
+  "authoritySource": {
+    "uri": "https://directory.example/gov\u00a0ernance"
+  }
+}

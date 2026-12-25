@@ -77,5 +77,8 @@
   ],
   "26-authority-source-unknown-member.json": [
     { "keyword": "additionalProperties", "at": "/authoritySource", "member": "token" }
+  ],
+  "27-authority-source-uri-unicode-space.json": [
+    { "keyword": "pattern", "at": "/authoritySource/uri" }
   ]
 }
