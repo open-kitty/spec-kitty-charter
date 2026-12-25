@@ -39,8 +39,7 @@ The work toward the next candidate (`0.1.0-rc.6`) or the final `0.1.0`, after th
     registries in force can split (its type part, as the tuple's `type`, starts with a letter). Either form is kept as written; it must resolve to exactly one entry of a registry in
     the lifecycle's pack's `depends_on` closure, or the pack is refused with the violation `event_unresolved`
     (Operator, 25 December 2026).
-- **The guard/1 and action/1 interfaces are published** (`interfaces/`; ADR-0054 decision 4 as amended 2026-12-25,
-  proposed): the input object has three parts. `definition` is what the resolved definition declares (the guard or the
+- **The guard/1 and action/1 interfaces are published** (`interfaces/`; ADR-0054 decision 4 as amended 2026-12-25): the input object has three parts. `definition` is what the resolved definition declares (the guard or the
   asset, the mission type, the lifecycle or step, `from`, `to`, `event`). `config` is the entry's authored
   configuration. `parameters` is the executor-supplied execution-time input, generic key-value pairs whose key names
   the pack's guidance publishes. The guard/1 output schema states the verdict and findings ADR-0054 already decided.

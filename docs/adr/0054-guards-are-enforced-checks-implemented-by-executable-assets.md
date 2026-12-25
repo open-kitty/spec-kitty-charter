@@ -3,7 +3,7 @@ title: "ADR-0054: Guards are enforced checks implemented by executable assets"
 description: "Transitions name guard artifacts, each implemented_by an executable asset or a closed built-in, run to a fixed interface and failing closed; replaces the gate kind."
 doc_status: active
 updated: 2026-12-25T00:00:00Z
-decision_status: Accepted, with Amendments 2026-11-13 (ADR-0077) and 2026-12-17 (ADR-0089, accepted 2026-12-18), and Amendment 2026-12-25 (decision 11 built); a proposed Amendment 2026-12-25 (the guard/1 input), not yet accepted
+decision_status: Accepted, with Amendments 2026-11-13 (ADR-0077) and 2026-12-17 (ADR-0089, accepted 2026-12-18), and Amendment 2026-12-25 (decision 11 built); Amendment 2026-12-25 (the guard/1 input, accepted 2026-12-25)
 decision_date: '2026-11-02'
 type: ADR
 kind: ADR
@@ -57,10 +57,11 @@ the added guards move from the step onto the mission type's lifecycle reference,
 meaning (for this mission type only, add-only), following the operator's direction that guards attach to
 transitions.
 
-### Amendment 2026-12-25 (proposed, for the Operator's acceptance): the guard/1 input
+### Amendment 2026-12-25: the guard/1 input
 
-**Status: Proposed.** It is drafted on the Operator's rulings of 25 December 2026, relayed by the Custodian Lab
-dispatcher, and is not in force until he accepts it.
+**Status: Accepted** on 25 December 2026 by the Operator, in the #879 follow-up's question dialog ("Accept"), with
+its open question ruled "None" (below). It is drafted on his rulings of the same day, relayed by the Custodian Lab
+dispatcher:
 
 - "Include the guard input contract in rc.11. Distinguish authored guard configuration from execution-time input
   supplied by the executor. Charter declares the interface; Core supplies the actual execution context."
@@ -95,9 +96,8 @@ takes the same three parts, with the run's asset in `definition` and the run's `
 Charter declares the interface and distributes the definition and the guidance. It does not supply, check or
 interpret `parameters`: the executor does.
 
-**Open question for acceptance.** Should any execution-time item stay a fixed key, such as the repository root?
-*Recommended:* none. The ruling asks for no Mission-specific key, and a fixed key would be a second channel beside
-`parameters`.
+**Ruled with the acceptance: no execution-time item stays a fixed key**, the repository root included. The ruling
+asks for no Mission-specific key, and a fixed key would be a second channel beside `parameters`.
 
 ### Amendment 2026-12-25: decision 11 built
 

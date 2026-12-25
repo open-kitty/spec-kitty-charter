@@ -20,7 +20,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * The published guard/1 and action/1 interfaces (ADR-0054 decision 4, as amended on 2026-12-25 and proposed; ADR-0096
+ * The published guard/1 and action/1 interfaces (ADR-0054 decision 4, as amended and accepted on 2026-12-25; ADR-0096
  * decision 2): each schema compiles, takes the input a client builds from a definition, keeps the three parts apart, and
  * fixes no execution-time key.
  */
