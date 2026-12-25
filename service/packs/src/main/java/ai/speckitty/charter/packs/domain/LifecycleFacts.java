@@ -31,6 +31,7 @@ import java.util.Set;
  *     does not close is worded as the per-pack closure words it
  * @param assets the assets the pack holds, and the references to another pack's asset that its lifecycles' {@code run}
  *     actions and its guards' {@code implemented_by} write (ADR-0054 decision 11, ADR-0096 decision 2)
+ * @param events the event registries the pack holds (ADR-0051)
  */
 public record LifecycleFacts(
         Map<String, LifecycleView> lifecycles,
@@ -40,7 +41,8 @@ public record LifecycleFacts(
         Map<String, EnhancementFacts> enhancements,
         ConfigSchemas schemas,
         Set<String> heldGuards,
-        AssetFacts assets) {
+        AssetFacts assets,
+        EventFacts events) {
 
     /** A pack that holds and writes nothing of the kind. */
     public static final LifecycleFacts NONE =
@@ -57,16 +59,42 @@ public record LifecycleFacts(
      * @param schemas the config-schema port
      * @param heldGuards the held guards' ids
      * @param assets the assets held and the cross-pack asset references
+     * @param events the registries held
      */
     public LifecycleFacts {
         heldGuards = Set.copyOf(heldGuards);
         Objects.requireNonNull(assets, "assets");
+        Objects.requireNonNull(events, "events");
         lifecycles = Collections.unmodifiableMap(new LinkedHashMap<>(lifecycles));
         guards = Collections.unmodifiableMap(new LinkedHashMap<>(guards));
         types = List.copyOf(types);
         lifecycleGuards = List.copyOf(lifecycleGuards);
         enhancements = Collections.unmodifiableMap(new LinkedHashMap<>(enhancements));
         Objects.requireNonNull(schemas, "schemas");
+    }
+
+    /**
+     * Facts with no event registry held.
+     *
+     * @param lifecycles the lifecycles
+     * @param guards the guards
+     * @param types the mission types
+     * @param lifecycleGuards the lifecycles' guard entries
+     * @param enhancements the enhancements' added lifecycle guards
+     * @param schemas the config-schema port
+     * @param heldGuards the held guards' ids
+     * @param assets the assets held and the cross-pack asset references
+     */
+    public LifecycleFacts(
+            Map<String, LifecycleView> lifecycles,
+            Map<String, Optional<ConfigValue>> guards,
+            List<TypeFacts> types,
+            List<OwnedEntries> lifecycleGuards,
+            Map<String, EnhancementFacts> enhancements,
+            ConfigSchemas schemas,
+            Set<String> heldGuards,
+            AssetFacts assets) {
+        this(lifecycles, guards, types, lifecycleGuards, enhancements, schemas, heldGuards, assets, EventFacts.NONE);
     }
 
     /**
@@ -88,7 +116,16 @@ public record LifecycleFacts(
             Map<String, EnhancementFacts> enhancements,
             ConfigSchemas schemas,
             Set<String> heldGuards) {
-        this(lifecycles, guards, types, lifecycleGuards, enhancements, schemas, heldGuards, AssetFacts.NONE);
+        this(
+                lifecycles,
+                guards,
+                types,
+                lifecycleGuards,
+                enhancements,
+                schemas,
+                heldGuards,
+                AssetFacts.NONE,
+                EventFacts.NONE);
     }
 
     /**
@@ -131,7 +168,8 @@ public record LifecycleFacts(
                         enhancements,
                         schemas,
                         heldGuards,
-                        assets);
+                        assets,
+                        events);
             case LIFECYCLE -> {
                 Map<String, LifecycleView> kept = new LinkedHashMap<>(lifecycles);
                 kept.remove(id);
@@ -145,12 +183,14 @@ public record LifecycleFacts(
                         enhancements,
                         schemas,
                         heldGuards,
-                        assets.withoutUsesOf("lifecycles/" + id + ".lifecycle.yaml"));
+                        assets.withoutUsesOf("lifecycles/" + id + ".lifecycle.yaml"),
+                        events);
             }
             case STEP_ENHANCEMENT -> {
                 Map<String, EnhancementFacts> kept = new LinkedHashMap<>(enhancements);
                 kept.remove(id);
-                yield new LifecycleFacts(lifecycles, guards, types, lifecycleGuards, kept, schemas, heldGuards, assets);
+                yield new LifecycleFacts(
+                        lifecycles, guards, types, lifecycleGuards, kept, schemas, heldGuards, assets, events);
             }
             case GUARD ->
                 new LifecycleFacts(
@@ -161,7 +201,8 @@ public record LifecycleFacts(
                         enhancements,
                         schemas,
                         heldGuards,
-                        assets.withoutUsesOf("guards/" + id + ".guard.yaml"));
+                        assets.withoutUsesOf("guards/" + id + ".guard.yaml"),
+                        events);
             case ASSET ->
                 new LifecycleFacts(
                         lifecycles,
@@ -171,7 +212,22 @@ public record LifecycleFacts(
                         enhancements,
                         schemas,
                         heldGuards,
-                        assets.withoutAsset(id));
+                        assets.withoutAsset(id),
+                        events);
+            case EVENT_REGISTRY -> {
+                Map<String, EventFacts.Registry> kept = new LinkedHashMap<>(events.registries());
+                kept.remove(id);
+                yield new LifecycleFacts(
+                        lifecycles,
+                        guards,
+                        types,
+                        lifecycleGuards,
+                        enhancements,
+                        schemas,
+                        heldGuards,
+                        assets,
+                        new EventFacts(kept));
+            }
             default -> this;
         };
     }
@@ -224,7 +280,8 @@ public record LifecycleFacts(
                 keptEnhancements,
                 schemas,
                 heldGuards,
-                assets.withoutUsesInto(packNames));
+                assets.withoutUsesInto(packNames),
+                events);
     }
 
     private static List<StepGuard> stepGuards(List<StepGuard> entries, Set<String> packNames) {

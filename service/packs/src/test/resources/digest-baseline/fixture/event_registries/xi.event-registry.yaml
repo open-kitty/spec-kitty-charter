@@ -1,0 +1,7 @@
+schema_version: '1.0'
+id: xi
+title: Xi events
+entries:
+- namespace: org.example.xi
+  type: happened.v1
+  name: Xi happened

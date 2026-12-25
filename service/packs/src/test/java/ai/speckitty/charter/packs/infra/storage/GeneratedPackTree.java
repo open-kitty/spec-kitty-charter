@@ -124,6 +124,7 @@ final class GeneratedPackTree {
         STEP_ENHANCEMENT("step-enhancement", "se-"),
         ROUTING_CATALOG("routing-catalog", "rc-"),
         ANTI_PATTERN("anti-pattern", "an-"),
+        EVENT_REGISTRY("event-registry", "er-"),
         // The asset stays last: randomKind(false) leaves it out by dropping the last kind.
         ASSET("asset", "a-");
 
@@ -538,6 +539,7 @@ final class GeneratedPackTree {
             case STEP_ENHANCEMENT -> "missions/t" + n + "/enhancements/" + stem + ".step-enhancement.yaml";
             case ROUTING_CATALOG -> "routing_catalogs/" + stem + ".routing-catalog.yaml";
             case ANTI_PATTERN -> "anti_patterns/" + stem + ".anti-pattern.yaml";
+            case EVENT_REGISTRY -> "event_registries/" + stem + ".event-registry.yaml";
             default -> loadedPath(shape, stem, kind);
         };
         boolean valid =
@@ -567,14 +569,16 @@ final class GeneratedPackTree {
         // A step enhancement sits at missions/<type>/enhancements/<id>.step-enhancement.yaml (ADR-0066), its fragment
         // beside it, a glossary context at glossaries/<id>.glossary.yaml (ADR-0049), a routing catalog at
         // routing_catalogs/<id>.routing-catalog.yaml (ADR-0080) and an anti-pattern at
-        // anti_patterns/<id>.anti-pattern.yaml (ADR-0052 decision 8).
+        // anti_patterns/<id>.anti-pattern.yaml (ADR-0052 decision 8), and an event registry at
+        // event_registries/<id>.event-registry.yaml (ADR-0051 decision 4).
         boolean placed = wanted == Kind.MISSION_TYPE
                 || wanted == Kind.GUARD
                 || wanted == Kind.LIFECYCLE
                 || wanted == Kind.STEP_ENHANCEMENT
                 || wanted == Kind.GLOSSARY
                 || wanted == Kind.ROUTING_CATALOG
-                || wanted == Kind.ANTI_PATTERN;
+                || wanted == Kind.ANTI_PATTERN
+                || wanted == Kind.EVENT_REGISTRY;
         return (wanted == Kind.PROCEDURE && dottedStem) || (placed && shape != Shape.LOADED_PLAIN)
                 ? Kind.TACTIC
                 : wanted;
@@ -588,7 +592,8 @@ final class GeneratedPackTree {
                 || kind == Kind.STEP_ENHANCEMENT
                 || kind == Kind.GLOSSARY
                 || kind == Kind.ROUTING_CATALOG
-                || kind == Kind.ANTI_PATTERN;
+                || kind == Kind.ANTI_PATTERN
+                || kind == Kind.EVENT_REGISTRY;
     }
 
     /** A valid file's content; an asset's sidecar names the payload planted with it. */
@@ -890,6 +895,9 @@ final class GeneratedPackTree {
                         + "    snapshot_at: S\n";
             case ANTI_PATTERN ->
                 "schema_version: '1.0'\nid: " + id + "\ntitle: T\ndescription: D\nseverity: smell\nbad_example: B\n";
+            case EVENT_REGISTRY ->
+                "schema_version: '1.0'\nid: " + id + "\ntitle: T\nentries:\n- namespace: org." + id
+                        + "\n  type: e.v1\n  name: E\n";
             case ASSET -> throw new IllegalArgumentException("an asset sidecar is planted with its payload");
         };
     }

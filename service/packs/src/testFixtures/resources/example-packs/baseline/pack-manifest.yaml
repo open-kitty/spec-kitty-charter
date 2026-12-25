@@ -1,5 +1,5 @@
 schema_version: '1.0'
-manifest_hash: b969a98d054dc8cacbb06eb1bba7d93a1370e2d7516f3b116379d08a4600688e
+manifest_hash: f7f086b3e9107338871a249a7ee34be1b19712c79af41a4fefe84cff366d3e71
 constituents:
 - kind: agent_profile
   id: generic-agent
@@ -141,6 +141,10 @@ constituents:
   id: DIRECTIVE_051
   path: directives/051-supply-chain-install-safety.directive.yaml
   content_hash: b8a4b610fc813fb266119603a5991eb1896804810d663f6134173bac22e7109e
+- kind: event_registry
+  id: review
+  path: event_registries/review.event-registry.yaml
+  content_hash: 28d5e7a4a7cb5782311072a95b838659bb0179ccab099af6de06161595fe4cc2
 - kind: glossary
   id: spec-kitty-core
   path: glossaries/spec-kitty-core.glossary.yaml

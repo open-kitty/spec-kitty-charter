@@ -20,6 +20,9 @@ import ai.speckitty.charter.missions.domain.LifecycleTransition;
 import ai.speckitty.charter.missions.domain.MissionType;
 import ai.speckitty.charter.packs.domain.Asset;
 import ai.speckitty.charter.packs.domain.ConfiguredPack;
+import ai.speckitty.charter.packs.domain.EventFacts;
+import ai.speckitty.charter.packs.domain.EventRegistry;
+import ai.speckitty.charter.packs.domain.EventType;
 import ai.speckitty.charter.packs.domain.GlossaryContext;
 import ai.speckitty.charter.packs.domain.Guard;
 import ai.speckitty.charter.packs.domain.GuardImplementation;
@@ -334,7 +337,26 @@ final class CompositionFactsBuilder {
                 enhancements,
                 EmbeddedSchemas.PORT,
                 heldGuards,
-                new LifecycleFacts.AssetFacts(heldAssets, executable, assetUses));
+                new LifecycleFacts.AssetFacts(heldAssets, executable, assetUses),
+                eventFacts(assembled));
+    }
+
+    /** The event registries the pack holds, each with its file, namespaces and joined identifiers (ADR-0051). */
+    private static EventFacts eventFacts(Pack assembled) {
+        Map<String, EventFacts.Registry> registries = new LinkedHashMap<>();
+        for (CharterArtifact artifact : assembled.artifacts()) {
+            if (artifact instanceof EventRegistry registry) {
+                registries.putIfAbsent(
+                        registry.localId(),
+                        new EventFacts.Registry(
+                                EventRegistryBinding.INSTANCE.fileName(registry.localId()),
+                                List.copyOf(registry.namespaces()),
+                                registry.entries().stream()
+                                        .map(EventType::identifier)
+                                        .collect(java.util.stream.Collectors.toSet())));
+            }
+        }
+        return new EventFacts(registries);
     }
 
     /**

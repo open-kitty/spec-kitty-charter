@@ -32,7 +32,8 @@ final class KindBindings {
             LifecycleBinding.INSTANCE,
             StepEnhancementBinding.INSTANCE,
             RoutingCatalogBinding.INSTANCE,
-            AntiPatternBinding.INSTANCE);
+            AntiPatternBinding.INSTANCE,
+            EventRegistryBinding.INSTANCE);
 
     /**
      * The structure schemas a bound kind's Markdown companion is validated with (ADR-0039 as amended, #194), derived

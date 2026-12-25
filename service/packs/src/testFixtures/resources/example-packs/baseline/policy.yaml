@@ -18,6 +18,7 @@ kind_defaults:
   lifecycle: open
   step_enhancement: open
   routing_catalog: open
+  event_registry: open
 artifacts:
   agent_profile:generic-agent: locked
   directive:DIRECTIVE_001: locked

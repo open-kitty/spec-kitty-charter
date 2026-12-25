@@ -178,7 +178,7 @@ class EndpointRuleTest {
     @ParameterizedTest
     @EnumSource(
             value = ArtifactKind.class,
-            names = {"TEMPLATE", "ASSET", "GUARD", "LIFECYCLE"})
+            names = {"TEMPLATE", "ASSET", "GUARD", "LIFECYCLE", "EVENT_REGISTRY"})
     @DisplayName("an overrides edge from each kind that is not activatable is refused, naming the edge as written")
     void anOverridesEdgeFromEachKindThatIsNotActivatableIsRefused(ArtifactKind kind) {
         Urn from = sourceOf(kind);
@@ -209,7 +209,7 @@ class EndpointRuleTest {
     @EnumSource(
             value = ArtifactKind.class,
             mode = EnumSource.Mode.EXCLUDE,
-            names = {"TEMPLATE", "ASSET", "GUARD", "LIFECYCLE"})
+            names = {"TEMPLATE", "ASSET", "GUARD", "LIFECYCLE", "EVENT_REGISTRY"})
     @DisplayName("an overrides edge from each activatable kind passes the source rule")
     void anOverridesEdgeFromEachActivatableKindPasses(ArtifactKind kind) {
         assertThat(kind.activatable()).isTrue();
@@ -220,12 +220,16 @@ class EndpointRuleTest {
     }
 
     @Test
-    @DisplayName("the four kinds the source rule refuses are exactly the kinds that are not activatable")
-    void theFourKindsTheRuleRefusesAreExactlyTheKindsThatAreNotActivatable() {
+    @DisplayName("the five kinds the source rule refuses are exactly the kinds that are not activatable")
+    void theFiveKindsTheRuleRefusesAreExactlyTheKindsThatAreNotActivatable() {
         assertThat(ArtifactKind.values())
                 .filteredOn(kind -> !kind.activatable())
                 .containsExactlyInAnyOrder(
-                        ArtifactKind.TEMPLATE, ArtifactKind.ASSET, ArtifactKind.GUARD, ArtifactKind.LIFECYCLE);
+                        ArtifactKind.TEMPLATE,
+                        ArtifactKind.ASSET,
+                        ArtifactKind.GUARD,
+                        ArtifactKind.LIFECYCLE,
+                        ArtifactKind.EVENT_REGISTRY);
     }
 
     @Test

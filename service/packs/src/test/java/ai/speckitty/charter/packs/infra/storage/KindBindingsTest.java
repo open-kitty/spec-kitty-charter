@@ -73,7 +73,8 @@ class KindBindingsTest {
         List<ArtifactKind> kinds = KindBindings.kinds();
         // Append-only: the ten kinds bound before it keep their positions, so a pack without mission types keeps
         // its digest.
-        assertThat(kinds).hasSize(16);
+        assertThat(kinds).hasSize(17);
+        assertThat(kinds.get(16)).isEqualTo(ArtifactKind.EVENT_REGISTRY);
         assertThat(kinds.get(15)).isEqualTo(ArtifactKind.ANTI_PATTERN);
         assertThat(kinds.get(14)).isEqualTo(ArtifactKind.ROUTING_CATALOG);
         assertThat(kinds.get(13)).isEqualTo(ArtifactKind.STEP_ENHANCEMENT);
@@ -278,8 +279,8 @@ class KindBindingsTest {
             + " routing_catalogs/<id>.routing-catalog.yaml (ADR-0080)")
     void theRoutingCatalogIsAppendedBeforeTheAntiPattern() {
         List<ArtifactKind> kinds = KindBindings.kinds();
-        assertThat(kinds.get(kinds.size() - 2)).isEqualTo(ArtifactKind.ROUTING_CATALOG);
-        assertThat(YamlFormats.all().get(YamlFormats.all().size() - 2)).isSameAs(RoutingCatalogYaml.INSTANCE);
+        assertThat(kinds.get(kinds.size() - 3)).isEqualTo(ArtifactKind.ROUTING_CATALOG);
+        assertThat(YamlFormats.all().get(YamlFormats.all().size() - 3)).isSameAs(RoutingCatalogYaml.INSTANCE);
         assertThat(KindBindings.of(ArtifactKind.ROUTING_CATALOG)).containsSame(RoutingCatalogBinding.INSTANCE);
         assertThat(KindBindings.bySchema("routing-catalog")).containsSame(RoutingCatalogBinding.INSTANCE);
         assertThat(RoutingCatalogBinding.INSTANCE.fileToken()).isEqualTo("routing-catalog");
@@ -287,11 +288,12 @@ class KindBindingsTest {
     }
 
     @Test
-    @DisplayName("the anti-pattern is appended last, spelled anti-pattern, placed at"
+    @DisplayName("the anti-pattern is appended before the event registry, spelled anti-pattern, placed at"
             + " anti_patterns/<id>.anti-pattern.yaml (ADR-0052 decision 8, #154)")
-    void theAntiPatternIsAppendedLast() {
-        assertThat(KindBindings.kinds().getLast()).isEqualTo(ArtifactKind.ANTI_PATTERN);
-        assertThat(YamlFormats.all().getLast()).isSameAs(AntiPatternYaml.INSTANCE);
+    void theAntiPatternIsAppendedBeforeTheEventRegistry() {
+        List<ArtifactKind> kinds = KindBindings.kinds();
+        assertThat(kinds.get(kinds.size() - 2)).isEqualTo(ArtifactKind.ANTI_PATTERN);
+        assertThat(YamlFormats.all().get(YamlFormats.all().size() - 2)).isSameAs(AntiPatternYaml.INSTANCE);
         assertThat(KindBindings.of(ArtifactKind.ANTI_PATTERN)).containsSame(AntiPatternBinding.INSTANCE);
         assertThat(KindBindings.bySchema("anti-pattern")).containsSame(AntiPatternBinding.INSTANCE);
         assertThat(YamlFormats.of(AntiPatternBinding.INSTANCE)).isSameAs(AntiPatternYaml.INSTANCE);
@@ -299,6 +301,21 @@ class KindBindingsTest {
         assertThat(AntiPatternBinding.INSTANCE.fileName("x")).isEqualTo("anti_patterns/x.anti-pattern.yaml");
         assertThat(AntiPatternBinding.INSTANCE.placedAtItsFileName()).isTrue();
         assertThat(AntiPatternBinding.INSTANCE.hasCompanions()).isFalse();
+    }
+
+    @Test
+    @DisplayName("the event registry is appended last, spelled event-registry, placed at"
+            + " event_registries/<id>.event-registry.yaml (ADR-0051 decision 4, ADR-0053 decision 28)")
+    void theEventRegistryIsAppendedLast() {
+        assertThat(KindBindings.kinds().getLast()).isEqualTo(ArtifactKind.EVENT_REGISTRY);
+        assertThat(YamlFormats.all().getLast()).isSameAs(EventRegistryYaml.INSTANCE);
+        assertThat(KindBindings.of(ArtifactKind.EVENT_REGISTRY)).containsSame(EventRegistryBinding.INSTANCE);
+        assertThat(KindBindings.bySchema("event-registry")).containsSame(EventRegistryBinding.INSTANCE);
+        assertThat(EventRegistryBinding.INSTANCE.fileToken()).isEqualTo("event-registry");
+        assertThat(EventRegistryBinding.INSTANCE.fileName("review"))
+                .isEqualTo("event_registries/review.event-registry.yaml");
+        assertThat(EventRegistryBinding.INSTANCE.placedAtItsFileName()).isTrue();
+        assertThat(EventRegistryBinding.INSTANCE.hasCompanions()).isFalse();
     }
 
     @Test

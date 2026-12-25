@@ -65,6 +65,7 @@ operations:
   getPackPreset: {switch: ready}
   getPackSkill: {switch: ready}
   getPackRoutingCatalog: {switch: ready}
+  getPackEventRegistry: {switch: ready}
   getPackRegistration:
     switch: held
     statuses: [500]

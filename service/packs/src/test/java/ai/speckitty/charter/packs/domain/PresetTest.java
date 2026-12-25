@@ -189,7 +189,11 @@ class PresetTest {
     void everyActivatableKindIsAccepted() {
         assertThat(Preset.ACTIVATION_KINDS)
                 .isEqualTo(EnumSet.complementOf(EnumSet.of(
-                        ArtifactKind.ASSET, ArtifactKind.TEMPLATE, ArtifactKind.GUARD, ArtifactKind.LIFECYCLE)))
+                        ArtifactKind.ASSET,
+                        ArtifactKind.TEMPLATE,
+                        ArtifactKind.GUARD,
+                        ArtifactKind.LIFECYCLE,
+                        ArtifactKind.EVENT_REGISTRY)))
                 .contains(ArtifactKind.SKILL, ArtifactKind.GLOSSARY, ArtifactKind.MISSION_TYPE)
                 .allMatch(ArtifactKind::activatable);
         for (ArtifactKind kind : Preset.ACTIVATION_KINDS) {

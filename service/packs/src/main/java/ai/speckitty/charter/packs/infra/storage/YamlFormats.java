@@ -24,7 +24,8 @@ final class YamlFormats {
             LifecycleYaml.INSTANCE,
             StepEnhancementYaml.INSTANCE,
             RoutingCatalogYaml.INSTANCE,
-            AntiPatternYaml.INSTANCE);
+            AntiPatternYaml.INSTANCE,
+            EventRegistryYaml.INSTANCE);
 
     private YamlFormats() {}
 

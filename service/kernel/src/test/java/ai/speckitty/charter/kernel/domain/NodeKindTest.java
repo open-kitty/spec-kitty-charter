@@ -40,7 +40,8 @@ class NodeKindTest {
                 row(NodeKind.GUARD, "guard", "guard", "guards", false, false),
                 row(NodeKind.LIFECYCLE, "lifecycle", "lifecycle", "lifecycles", false, false),
                 row(NodeKind.STEP_ENHANCEMENT, "step_enhancement", "step_enhancement", "step_enhancements", true, true),
-                row(NodeKind.ROUTING_CATALOG, "routing_catalog", "routing_catalog", "routing_catalogs", false, false));
+                row(NodeKind.ROUTING_CATALOG, "routing_catalog", "routing_catalog", "routing_catalogs", false, false),
+                row(NodeKind.EVENT_REGISTRY, "event_registry", "event_registry", "event_registries", false, false));
     }
 
     private static Arguments row(
@@ -80,9 +81,11 @@ class NodeKindTest {
 
     @Test
     void aKindIsNamedByTheContractWhenAGraphDeclaresItAnEdgeNamesItOrItIsActivatable() {
-        // ADR-0080: the routing catalog is no graph kind, yet a read names it; a guard and a lifecycle are not (#156).
+        // ADR-0080: the routing catalog is no graph kind, yet a read names it; a guard, a lifecycle and an event
+        // registry
+        // are not (#156, ADR-0053 decision 28).
         assertThat(java.util.Arrays.stream(NodeKind.values()).filter(kind -> !kind.named()))
-                .containsExactlyInAnyOrder(NodeKind.GUARD, NodeKind.LIFECYCLE);
+                .containsExactlyInAnyOrder(NodeKind.GUARD, NodeKind.LIFECYCLE, NodeKind.EVENT_REGISTRY);
         assertThat(NodeKind.ROUTING_CATALOG.named()).isTrue();
         assertThat(NodeKind.ROUTING_CATALOG.declarableInGraphs()).isFalse();
         assertThat(NodeKind.ROUTING_CATALOG.edgeTarget()).isFalse();

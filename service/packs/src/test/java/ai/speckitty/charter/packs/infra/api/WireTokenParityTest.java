@@ -410,14 +410,14 @@ class WireTokenParityTest {
     }
 
     @Test
-    void onlyGuardAndLifecycleAreLeftOutOfTheNodeKindRow() {
+    void onlyGuardLifecycleAndEventRegistryAreLeftOutOfTheNodeKindRow() {
         // The NodeKind row compares only the kinds declared in graphs or named by edges. A new kind the filter
         // leaves out must be a deliberate choice made here, not a gap the row cannot see.
         assertThat(Arrays.stream(NodeKind.values())
                         .map(NodeKind::token)
                         .filter(token -> !WIRE_NODE_KINDS.contains(token))
                         .toList())
-                .containsExactlyInAnyOrder("guard", "lifecycle");
+                .containsExactlyInAnyOrder("guard", "lifecycle", "event_registry");
     }
 
     @TestFactory

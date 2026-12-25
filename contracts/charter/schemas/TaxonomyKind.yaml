@@ -1,8 +1,8 @@
 title: TaxonomyKind
 description: >-
-  A node kind of the charter's model, in NodeKind order: every kind of NodeKind and, beside them, guard and lifecycle,
-  which are in force with their pack and are not authored in a graph (#156). NodeKind leaves those two out because no
-  graph read names them; the kind taxonomy names every kind, so it carries its own enum. A parity test keeps it equal
+  A node kind of the charter's model, in NodeKind order: every kind of NodeKind and, beside them, guard, lifecycle and
+  event_registry, which are in force with their pack and are not authored in a graph (#156, ADR-0053 decision 28).
+  NodeKind leaves those three out because no graph read names them; the kind taxonomy names every kind, so it carries its own enum. A parity test keeps it equal
   to the domain's kinds.
 type: string
 enum:
@@ -25,6 +25,7 @@ enum:
   - lifecycle
   - step_enhancement
   - routing_catalog
+  - event_registry
 x-source:
   path: service/kernel/src/main/java/ai/speckitty/charter/kernel/domain/NodeKind.java
   symbol: NodeKind.token

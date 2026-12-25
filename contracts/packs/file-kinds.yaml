@@ -122,6 +122,7 @@ node_kinds:
   - lifecycle
   - step_enhancement
   - routing_catalog
+  - event_registry
 
 artifact_kinds:
   - directive
@@ -141,6 +142,7 @@ artifact_kinds:
   - lifecycle
   - step_enhancement
   - routing_catalog
+  - event_registry
 
 fragment_kinds:
   directives: directive
@@ -250,6 +252,11 @@ files:
   # Lifecycles (ADR-0050 decision 17): one file per lifecycle, lifecycles/<id>.lifecycle.yaml, placed as a guard is.
   - match: "**/*.lifecycle.yaml"
     schema: lifecycle
+  # Event registries (ADR-0051 decision 4, ADR-0053 decision 28): one file per registry,
+  # event_registries/<id>.event-registry.yaml, placed as a guard is. The kind token is event_registry; the file and
+  # schema token is event-registry.
+  - match: "**/*.event-registry.yaml"
+    schema: event-registry
   # Anti-patterns (ADR-0052 decision 8, as amended by ADR-0053 decision 30): one file per anti-pattern,
   # anti_patterns/<id>.anti-pattern.yaml; a file anywhere else is refused by placement, not skipped, so the rule matches
   # the token anywhere, as for guards. The kind token stays anti_pattern; the file and schema token is anti-pattern.

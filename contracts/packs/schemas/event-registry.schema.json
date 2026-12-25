@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:org.open-kitty:schema:charter/packs/event-registry.schema.json",
+  "$defs": {
+    "Entry": {
+      "additionalProperties": false,
+      "description": "One event type the registry lists (ADR-0051 decision 2, option b). Its full identifier, namespace + \".\" + type, is derived, never stored (decision 3).",
+      "properties": {
+        "namespace": {
+          "description": "The reverse-DNS namespace the registry claims, for example com.acme: at least two dot-separated labels, each lower case. A namespace is claimed by one registry in a compose; two that are equal or nested on a dot boundary overlap (decisions 6 and 7).",
+          "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+          "maxLength": 128,
+          "title": "Namespace",
+          "type": "string"
+        },
+        "type": {
+          "description": "The event's local name with its version, for example review.requested.v1.",
+          "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z0-9][a-z0-9_-]*)*$",
+          "maxLength": 128,
+          "title": "Type",
+          "type": "string"
+        },
+        "name": {
+          "description": "The human label, for example Review requested.",
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "namespace",
+        "type",
+        "name"
+      ],
+      "title": "Entry",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A thin, provider-neutral list of event types a pack's emit actions resolve against (ADR-0051): no data schema, no envelope, no payload rules, no transport. Not activatable: it is in force with its pack (decision 5).",
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "id": {
+      "description": "The registry's id, kebab-case; it is the file stem.",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 64,
+      "title": "Id",
+      "type": "string"
+    },
+    "title": {
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "description": {
+      "minLength": 1,
+      "title": "Description",
+      "type": "string"
+    },
+    "entries": {
+      "items": {
+        "$ref": "#/$defs/Entry"
+      },
+      "minItems": 1,
+      "title": "Entries",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "title",
+    "entries"
+  ],
+  "title": "EventRegistry",
+  "type": "object"
+}

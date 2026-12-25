@@ -73,7 +73,13 @@ public enum NodeKind {
      * Neither declared in a graph nor an edge endpoint (ADR-0080 decision 5): nothing relates to a catalog, and an org
      * pack replaces one by the same id, with no edge.
      */
-    ROUTING_CATALOG("routing_catalog", ArtifactKind.ROUTING_CATALOG, "routing_catalogs", false, false);
+    ROUTING_CATALOG("routing_catalog", ArtifactKind.ROUTING_CATALOG, "routing_catalogs", false, false),
+    /**
+     * A node of the artifact kind {@link ArtifactKind#EVENT_REGISTRY}, for example {@code event_registry:review}.
+     * Neither declared in a graph nor an edge endpoint (ADR-0051 decision 4, ADR-0053 decision 28): not a CRG node; the
+     * load checks an {@code emit} against the registries directly.
+     */
+    EVENT_REGISTRY("event_registry", ArtifactKind.EVENT_REGISTRY, "event_registries", false, false);
 
     /**
      * The node kind of each artifact kind, built once and checked then: it is total and one to one, so

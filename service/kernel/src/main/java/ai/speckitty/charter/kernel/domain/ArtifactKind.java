@@ -76,7 +76,13 @@ public enum ArtifactKind {
      * recommendation reads, and an org pack replaces a catalog by its id. Nothing relates to a catalog, so no relation
      * admits it at either end ({@link NodeKind#ROUTING_CATALOG}).
      */
-    ROUTING_CATALOG("routing_catalog", "routing_catalogs", true);
+    ROUTING_CATALOG("routing_catalog", "routing_catalogs", true),
+    /**
+     * An event registry: a thin, provider-neutral list of event types under the namespaces it claims, which a
+     * lifecycle's {@code emit} actions resolve against (ADR-0051). It is in force with its pack, as a guard is (ADR-0053
+     * decision 26): never activated, required or selected. Nothing relates to it ({@link NodeKind#EVENT_REGISTRY}).
+     */
+    EVENT_REGISTRY("event_registry", "event_registries", false);
 
     private final String token;
     private final String plural;

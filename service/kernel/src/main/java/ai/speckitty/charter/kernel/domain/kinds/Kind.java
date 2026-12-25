@@ -27,6 +27,7 @@ public sealed interface Kind
                 Term,
                 StepEnhancement,
                 RoutingCatalog,
+                EventRegistry,
                 Guidance,
                 Advisor,
                 RequiresTarget,

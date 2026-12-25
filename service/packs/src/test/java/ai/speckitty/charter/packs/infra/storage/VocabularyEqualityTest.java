@@ -274,7 +274,8 @@ class VocabularyEqualityTest {
         assertThat(FileSystemPackInspector.artifactKinds()).containsExactlyInAnyOrderElementsOf(expected);
         assertThat(FileSystemPackInspector.artifactKinds())
                 .as("the ten kinds that were listed by hand, the mission type (#194), the guard, the lifecycle, the"
-                        + " routing catalog (ADR-0080) and the anti-pattern (ADR-0052 decision 8)")
+                        + " routing catalog (ADR-0080), the anti-pattern (ADR-0052 decision 8) and the event registry"
+                        + " (ADR-0051)")
                 .containsExactlyInAnyOrder(
                         "mission-type",
                         "step-enhancement",
@@ -290,7 +291,8 @@ class VocabularyEqualityTest {
                         "glossary",
                         "skill",
                         "routing-catalog",
-                        "anti-pattern");
+                        "anti-pattern",
+                        "event-registry");
     }
 
     @Test

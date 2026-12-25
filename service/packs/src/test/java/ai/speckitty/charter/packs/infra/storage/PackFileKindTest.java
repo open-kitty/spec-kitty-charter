@@ -40,6 +40,7 @@ class PackFileKindTest {
             Map.entry("core/missions/plan/plan.mission-type.yaml", "mission-type"),
             Map.entry("core/guards/subtasks-complete.guard.yaml", "guard"),
             Map.entry("core/lifecycles/work-package.lifecycle.yaml", "lifecycle"),
+            Map.entry("core/event_registries/review.event-registry.yaml", "event-registry"),
             Map.entry("core/missions/plan/steps/specify.prompt.md", "mission-step-prompt"),
             Map.entry("core/missions/plan/steps/specify.guidelines.md", "mission-step-guidelines"),
             Map.entry("core/missions/plan/enhancements/spdd.step-enhancement.yaml", "step-enhancement"),
@@ -354,9 +355,10 @@ class PackFileKindTest {
     @Test
     void theVocabularyListsAreExposed() {
         assertThat(KINDS.nodeKinds())
-                .hasSize(19)
+                .hasSize(20)
                 .contains(
                         "routing_catalog",
+                        "event_registry",
                         "directive",
                         "mission_type",
                         "action",
@@ -371,7 +373,7 @@ class PackFileKindTest {
                 .doesNotContainKeys("guards", "lifecycles")
                 .containsEntry("directives", "directive")
                 .containsEntry("mission_types", "mission_type");
-        assertThat(KINDS.fileRules()).hasSize(28);
+        assertThat(KINDS.fileRules()).hasSize(29);
         assertThat(KINDS.fileRules())
                 .as("every files rule keeps the default form but the Markdown ones: the companions' (#194) and"
                         + " README.md's (#260, #451)")
