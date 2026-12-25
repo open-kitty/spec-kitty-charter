@@ -71,11 +71,9 @@ running jar and the generated client. Per module: `./gradlew :service:<module>:t
    raised with the Operator, not changed here) with its `Artifact` member and not-found answer; registration only within the
    whole pack; the per-kind `PUT` recorded as not built in ADR-0051. A node kind with no edge target, kept out of the
    contract's `NodeKind.yaml` (not a CRG node, ADR-0053 d28).
-7. **`emit` storage** (Operator, 24 December): stored as `{namespace, type}` (ADR-0053 d25 stands). The joined form stays
-   accepted when authored; the writer splits it by the matching registry entry of the closure. The pack schema, the
-   pack-schema page and the API docs say the tuple form is preferred and why (a joined id splits only against the
-   registries in force). The stored pair is what the author meant; if a dependency later re-claims a nested namespace,
-   the pair no longer resolves and the pack is refused (`event_unresolved`) rather than silently re-split.
+7. **`emit` storage** (Operator, 25 December, superseding the 24 December wording): both authoring forms are preserved
+   as supplied; the canonical `{namespace, type}` is served for a resolved reference, from the matching registry entry;
+   an unresolved or ambiguous reference is refused (`event_unresolved`) at load or composition. No writer normalises.
 8. **Where overlap is judged.** At the registration closure (the pack and its `depends_on`) and at the activation
    compose, both tested.
 9. **No relation is derived from `run`** (ADR-0053 d17 left it open): the asset is a reference judged through
