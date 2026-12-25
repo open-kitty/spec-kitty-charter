@@ -19,4 +19,5 @@
     - when a named source is unavailable, it reports this and refuses the decisions that require an authority.
 
     Cancelling an undertaking always requires the `operator` authority.
+  - `MissionStep.role`'s description says it is also the authority kind the step's decisions require (decision 1).
   - `applicable-authority.feature` pins the reads, the ETags, the revision and the refusals.

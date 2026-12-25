@@ -36,7 +36,7 @@
           "not": {
             "const": "generic"
           },
-          "description": "An open role token of at most 64 characters, for example operator; absent when any role may act. Never the reserved 'generic', which marks a fallback profile and fits no role a step asks for (ADR-0068 decision 4)."
+          "description": "An open role token of at most 64 characters, for example operator; absent when any role may act. Never the reserved 'generic', which marks a fallback profile and fits no role a step asks for (ADR-0068 decision 4). It is also the kind of authority the step's decisions require (ADR-0097 decision 1), resolved only against the activation's authoritySource and never through profile selection; Charter evaluates nothing."
         },
         "model_tier": {
           "title": "Model tier",
@@ -151,7 +151,7 @@
           "not": {
             "const": "generic"
           },
-          "description": "An open role token of at most 64 characters, for example operator; absent when any role may act. Never the reserved 'generic', which marks a fallback profile and fits no role a step asks for (ADR-0068 decision 4)."
+          "description": "An open role token of at most 64 characters, for example operator; absent when any role may act. Never the reserved 'generic', which marks a fallback profile and fits no role a step asks for (ADR-0068 decision 4). It is also the kind of authority the step's decisions require (ADR-0097 decision 1), resolved only against the activation's authoritySource and never through profile selection; Charter evaluates nothing."
         },
         "model_tier": {
           "title": "Model tier",
