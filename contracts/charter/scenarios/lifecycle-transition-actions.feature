@@ -290,6 +290,58 @@ Feature: A lifecycle transition's actions are served on every edge of the resolv
       | a run of an asset the pack does not hold      | {run: {asset: 'asset:missing'}} | artifact_schema_error      | runs asset:missing       |
 
   @registration
+  Scenario: A registration refuses a guard and a run that name an asset a dependency does not hold, and stores nothing
+    Given registration is switched on
+    And the archive "bad" holds the file "pack.yaml":
+      """
+      schema_version: "2.0"
+      pack_id: 01M6ZRYK00000000000000AC5B
+      pack_version: 1.0.0
+      parent_pack: null
+      name: act-miss
+      depends_on:
+        - pack_id: 01M6ZRYK00000000000000AC10
+          range: '>=1.0'
+      """
+    And the archive "bad" holds the file "guards/checked.guard.yaml":
+      """
+      schema_version: '1.0'
+      id: checked
+      title: Checked
+      interface: guard/1
+      implemented_by: act-base::asset:missing
+      """
+    And the archive "bad" holds the file "lifecycles/wp.lifecycle.yaml":
+      """
+      schema_version: '1.0'
+      id: wp
+      title: Work package
+      initial: planned
+      states:
+      - id: planned
+        title: Planned
+      - id: done
+        title: Done
+        terminal: true
+      transitions:
+      - from: planned
+        to: done
+        on_transition:
+        - run:
+            asset: act-base::asset:missing
+      """
+    When I PUT "/packs/act-miss" with the archive "bad"
+    And I poll the registration until it ends
+    Then the field at "/state" is "refused"
+    And the field at "/problem/status" is 422
+    And the field at "/problem/code" is "pack_reference_artifact_missing"
+    And the field at "/problem/violations" holds exactly 2 item(s)
+    And the field at "/problem/violations/0/detail" contains "guard 'checked' implemented_by"
+    And the field at "/problem/violations/1/detail" contains "transition planned -> done run"
+    When I GET "/packs/act-miss"
+    Then the response status is 404
+
+  @registration
   Scenario: A registration refuses an emit no registry of its closure lists, as a fault of the composed closure
     The emit is resolved by the compose, through the pack's depends_on closure (ADR-0051 decision 9). The registration
     proposed it, so it answers 422 validation_failed, with the violation event_unresolved at the lifecycle's file.
