@@ -2,8 +2,8 @@
 
 All notable changes to the packs contract are recorded here, newest first. The packs contract is
 everything under `contracts/packs/` that a reader of packs depends on: `file-kinds.yaml`, the JSON
-Schemas under `schemas/` (the pack-document structure schema among them) and the classifier
-conformance cases under `conformance/`. It is versioned on its own changes, apart from the charter
+Schemas under `schemas/` (the pack-document structure schema among them), the classifier
+conformance cases under `conformance/` and the executable-asset interface schemas under `interfaces/`. It is versioned on its own changes, apart from the charter
 contract (`../charter/CHANGELOG.md`), and the top heading below is its version: there is no other
 version carrier. A change to any of those files adds a line to the top section in the same pull
 request.

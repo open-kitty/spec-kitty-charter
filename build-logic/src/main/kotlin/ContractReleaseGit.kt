@@ -10,6 +10,7 @@ import org.gradle.api.provider.ProviderFactory
 /** The packs contract's files, as its CHANGELOG defines them. The README and the CHANGELOG are not the contract. */
 val PACKS_CONTRACT_FILES = listOf(
     "contracts/packs/file-kinds.yaml", "contracts/packs/schemas", "contracts/packs/conformance",
+    "contracts/packs/interfaces",
 )
 
 /** Whether `refs/tags/<tag>` is an ancestor of HEAD; a tag that does not exist is not. */

@@ -615,7 +615,7 @@ Core's service pin fetches and verifies these assets by name.
    - **The packs contract**, the top heading of `contracts/packs/CHANGELOG.md`, released as `contract-packs-v<version>`
      with `packs-contract.tar.gz` and its checksums
      ([Releasing the packs contract](https://github.com/open-kitty/spec-kitty-charter/blob/main/contracts/packs/README.md#releasing-the-packs-contract)).
-     While the heading is a `-SNAPSHOT` and no packs contract file (`file-kinds.yaml`, `schemas/`, `conformance/`)
+     While the heading is a `-SNAPSHOT` and no packs contract file (`file-kinds.yaml`, `schemas/`, `conformance/`, `interfaces/`)
      changed since the highest merged `contract-packs-v*` release, the bundled packs contract is that release, and
      none is needed. An edit to its README or CHANGELOG alone needs none.
 

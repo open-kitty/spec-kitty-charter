@@ -26,7 +26,8 @@ The packs contract is the part of `contracts/packs/` a reader of packs depends o
 - `file-kinds.yaml`, which decides what each file of a pack is;
 - the JSON Schemas under `schemas/`, the Markdown structure schemas (`pack-document`, for a pack's `README.md`) among
   them;
-- the classifier conformance cases, `conformance/classifier-cases.yaml`.
+- the classifier conformance cases, `conformance/classifier-cases.yaml`;
+- the schemas of the interfaces a client runs a pack's executable asset to, under `interfaces/`.
 
 It is versioned on its own changes, apart from the charter's OpenAPI contract. Its version is the top heading of
 `contracts/packs/CHANGELOG.md`, and it follows the 0.x rules of
