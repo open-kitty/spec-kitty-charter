@@ -41,9 +41,12 @@ properties:
     pattern: '^(?:(?:[a-fh-z][a-z0-9]*|g(?:[a-df-z0-9][a-z0-9]*|e(?:[a-mo-z0-9][a-z0-9]*|n(?:[a-df-z0-9][a-z0-9]*|e(?:[a-qs-z0-9][a-z0-9]*|r(?:[a-hj-z0-9][a-z0-9]*|i(?:[abd-z0-9][a-z0-9]*|c[a-z0-9]+)?)?)?)?)?)?)(?:-[a-z0-9]+)*|generic(?:-[a-z0-9]+)+)$'
     maxLength: 64
     description: >-
-      The role that runs the step, a role token (a letter-first kebab slug) of at most 64 characters such as implementer; absent when
-      none is declared. Never the reserved generic, which marks a fallback profile and fits no role a step asks for
-      (ADR-0068 decision 4); the pattern spells that exclusion without a lookahead, as selectAgentProfile's role does.
+      The role that runs the step, a role token (a letter-first kebab slug) of at most 64 characters such as
+      implementer; absent when none is declared. Never the reserved generic, which marks a fallback profile and fits no
+      role a step asks for (ADR-0068 decision 4); the pattern spells that exclusion without a lookahead, as
+      selectAgentProfile's role does. It is also the kind of authority the step's decisions require (ADR-0097 decision
+      1), resolved only against the activation's authoritySource and never through profile selection; Charter evaluates
+      nothing.
     x-source:
       path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/MissionStep.java
       symbol: MissionStep.role
