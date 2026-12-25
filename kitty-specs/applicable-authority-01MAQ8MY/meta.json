@@ -1,0 +1,20 @@
+{
+  "create_return_branch": "feat/applicable-authority",
+  "created_at": "2026-12-25T18:50:41.707194+00:00",
+  "flattened": false,
+  "friendly_name": "Applicable authority (#864, ADR-0097)",
+  "mid8": "01MAQ8MY",
+  "mission_base_sha": "f730409a0bad2b9f6abc00855693165ba9ea416d",
+  "mission_branch": "kitty/mission-applicable-authority-01MAQ8MY",
+  "mission_id": "01MAQ8MYYQ1RN9JN4BRRYDEDR3",
+  "mission_number": null,
+  "mission_slug": "applicable-authority-01MAQ8MY",
+  "mission_type": "software-dev",
+  "purpose_context": "This mission advances Applicable authority (#864, ADR-0097) on feat/applicable-authority so stakeholders can track the work from mission creation onward.",
+  "purpose_tldr": "A lifecycle edge declares the authority it requires, and an activation names where holders are found; Charter serves both, holds no holder.",
+  "slug": "applicable-authority-01MAQ8MY",
+  "target_branch": "feat/applicable-authority",
+  "topology": "single_branch",
+  "topology_settled": false,
+  "topology_source": "default"
+}
