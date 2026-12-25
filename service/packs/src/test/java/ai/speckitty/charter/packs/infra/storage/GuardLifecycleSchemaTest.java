@@ -467,6 +467,64 @@ class GuardLifecycleSchemaTest {
                         .toList());
     }
 
+    private static final String AUTHORITY = """
+            schema_version: '1.0'
+            id: work-package
+            title: Work package
+            initial: planned
+            states:
+            - {id: planned, title: Planned}
+            - {id: done, title: Done, terminal: true}
+            - {id: canceled, title: Canceled, terminal: true}
+            transitions:
+            - {from: planned, to: done, authority: release-manager}
+            - {from: '*', to: canceled, event: cancel, authority: operator}
+            """;
+
+    static Stream<Arguments> authorityTwins() {
+        return Stream.of(
+                row(
+                        "- {from: '*', to: canceled, event: cancel, authority: operator}",
+                        "- {from: '*', to: canceled, event: cancel, authority: generic}",
+                        "not /transitions/1/authority -"),
+                row(
+                        "- {from: '*', to: canceled, event: cancel, authority: operator}",
+                        "- {from: '*', to: canceled, event: cancel, authority: Operator}",
+                        "pattern /transitions/1/authority -"),
+                row(
+                        "- {from: '*', to: canceled, event: cancel, authority: operator}",
+                        "- {from: '*', to: canceled, event: cancel, authority: " + "a".repeat(65) + "}",
+                        "maxLength /transitions/1/authority -"),
+                row(
+                        "- {from: '*', to: canceled, event: cancel, authority: operator}",
+                        "- {from: '*', to: canceled, event: cancel, authority: [operator]}",
+                        "type /transitions/1/authority -"));
+    }
+
+    @Test
+    @DisplayName("a transition may declare the authority taking it requires, as a role token (ADR-0097 decision 2)")
+    void aTransitionMayDeclareItsAuthority() {
+        assertThat(facts("lifecycle", AUTHORITY)).isEmpty();
+    }
+
+    @ParameterizedTest(name = "an authority of {1} is refused with: {2}")
+    @MethodSource("authorityTwins")
+    void eachAuthorityTwinIsRefusedForItsOneProperty(String line, String replacement, String expected) {
+        assertThat(facts("lifecycle", twin(AUTHORITY, line, replacement))).contains(expected);
+    }
+
+    @Test
+    @DisplayName("a transition's authority token has exactly the constraints of a mission type step's role (ADR-0097)")
+    void theAuthorityTokenIsTheStepsRole() {
+        JsonNode token = bundled("lifecycle").get("$defs").get("RoleToken");
+        JsonNode properties = bundled("mission-type").get("$defs").get("Step").get("properties");
+        for (String constraint : List.of("type", "pattern", "maxLength", "not")) {
+            assertThat(token.get(constraint))
+                    .as(constraint)
+                    .isEqualTo(properties.get("role").get(constraint));
+        }
+    }
+
     private static JsonNode bundled(String kind) {
         try (var in = GuardLifecycleSchemaTest.class.getResourceAsStream("/packs/schemas/" + kind + ".schema.json")) {
             assertThat(in).isNotNull();

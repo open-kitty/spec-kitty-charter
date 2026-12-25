@@ -399,7 +399,8 @@ class ClosureSymmetryTest {
                                 "doing",
                                 Optional.of("claim"),
                                 List.of(),
-                                List.of())));
+                                List.of(),
+                                Optional.empty())));
     }
 
     /** The row: a lifecycle with no terminal state. */
@@ -445,7 +446,8 @@ class ClosureSymmetryTest {
                                 "in_progress",
                                 Optional.of("reopen"),
                                 List.of(),
-                                List.of())));
+                                List.of(),
+                                Optional.empty())));
     }
 
     /** The row: a lifecycle with two targets for one state and event. */
@@ -461,7 +463,8 @@ class ClosureSymmetryTest {
                                 "blocked",
                                 Optional.of("claim"),
                                 List.of(),
-                                List.of())));
+                                List.of(),
+                                Optional.empty())));
     }
 
     @ParameterizedTest(name = "{0}")
@@ -790,7 +793,7 @@ class ClosureSymmetryTest {
         return replaceTransition(
                 lifecycle,
                 transition,
-                new LifecycleTransition(old.from(), old.to(), old.event(), guards, old.actions()));
+                new LifecycleTransition(old.from(), old.to(), old.event(), guards, old.actions(), old.authority()));
     }
 
     private static Lifecycle replaceTransition(Lifecycle lifecycle, int index, LifecycleTransition transition) {

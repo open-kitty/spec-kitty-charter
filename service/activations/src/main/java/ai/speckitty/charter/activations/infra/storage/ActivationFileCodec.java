@@ -54,7 +54,7 @@ final class ActivationFileCodec {
 
     private static final JsonMapper MAPPER = JsonMapper.builder().build();
     private static final Set<String> MEMBERS =
-            Set.of("schemaVersion", "packs", "selected", "deactivated", "environment");
+            Set.of("schemaVersion", "packs", "selected", "deactivated", "environment", "authoritySource");
     private static final Set<String> VERSION_ONE_MEMBERS =
             Set.of("schemaVersion", "packs", "activatedKinds", "missionTypes", "selected", "deactivated");
     private static final Set<String> PACK_MEMBERS = Set.of("packId", "version");
@@ -138,6 +138,10 @@ final class ActivationFileCodec {
                     Map<String, @Nullable Object> statement = object(raw, Set.of("facet", "values"));
                     builder.fact(string(statement.get("facet")), strings(statement.get("values")));
                 }));
+        member(
+                tree,
+                "authoritySource",
+                a -> builder.authoritySource(string(object(a, Set.of("uri")).get("uri"))));
         return builder.build();
     }
 

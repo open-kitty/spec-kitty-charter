@@ -83,8 +83,9 @@ undertaking.
 
 ### Functional Requirements
 
-- **FR-001:** `lifecycle.schema.json` `Transition` takes an optional `authority`, with the role token pattern of
-  `mission-type.schema.json` `Step.role` (shared, not copied).
+- **FR-001:** `lifecycle.schema.json` `Transition` takes an optional `authority`, with the constraints of
+  `mission-type.schema.json` `Step.role`: a local `RoleToken` definition, since packs schemas are self-contained, and a
+  test that keeps the two equal.
 - **FR-002:** The lifecycle load carries `authority` onto every edge a `"*"` or list `from` expands to.
 - **FR-003:** The resolved mission-type reads serve `MissionLifecycleTransition.authority`, absent when none is
   declared. The read's ETag covers it.

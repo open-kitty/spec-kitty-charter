@@ -165,6 +165,16 @@
       "title": "GuardEntry",
       "type": "object"
     },
+    "RoleToken": {
+      "description": "An open role token of at most 64 characters, for example operator, with the constraints of a mission type step's role. Never the reserved 'generic' (ADR-0068 decision 4).",
+      "maxLength": 64,
+      "not": {
+        "const": "generic"
+      },
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "title": "Role token",
+      "type": "string"
+    },
     "RunAction": {
       "additionalProperties": false,
       "description": "A pack code asset the client runs to the action/1 interface, behind the trust policy (ADR-0096 decision 2, ADR-0053 decision 17).",
@@ -281,6 +291,10 @@
           "minItems": 1,
           "title": "Guard",
           "type": "array"
+        },
+        "authority": {
+          "$ref": "#/$defs/RoleToken",
+          "description": "The kind of authority taking the transition requires (ADR-0097 decision 2): a role token, resolved only against the activation's authority source, never through profile selection. It names a kind, never a holder. A \"*\" or list from carries it onto every edge it expands to; absent when the transition declares none."
         },
         "on_transition": {
           "description": "What taking the transition entails: an ordered list of actions (ADR-0050 decision 15, ADR-0096 decision 1). The order is the order written; Charter gives it no other meaning.",

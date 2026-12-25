@@ -114,7 +114,8 @@ enum LifecycleBinding implements KindBinding<LifecycleDso, Lifecycle> {
                 t.guard().stream()
                         .map(g -> new GuardEntry(GuardReference.parse(g.ref()), g.config(), g.blocking()))
                         .toList(),
-                t.onTransition().stream().map(LifecycleBinding::action).toList());
+                t.onTransition().stream().map(LifecycleBinding::action).toList(),
+                t.authority());
     }
 
     /**
@@ -175,6 +176,7 @@ enum LifecycleBinding implements KindBinding<LifecycleDso, Lifecycle> {
                 t.guards().stream()
                         .map(g -> new LifecycleDso.GuardEntry(g.ref().spelling(), g.config(), g.blocking()))
                         .toList(),
-                t.actions().stream().map(LifecycleBinding::actionDso).toList());
+                t.actions().stream().map(LifecycleBinding::actionDso).toList(),
+                t.authority());
     }
 }

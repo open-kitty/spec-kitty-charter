@@ -1,0 +1,31 @@
+title: ActivationAuthoritySource
+description: >-
+  Where the holders of the authority kinds the closure's definitions declare, and their delegations, are found for
+  this activation's context (ADR-0097 decision 3): an organizational directory, a governance register, a file the
+  project keeps. Charter stores and serves it, and the activation's revision and ETag cover it; it never fetches,
+  resolves or checks what it names, and holds no holder, identity or delegation. How to reach the source, and with
+  which credentials, is the consumer's configuration (Keystone D7). The executor resolves an edge's authority (and a
+  step's role, as the authority its decisions require) only against this source. When the source answers, an actor
+  who does not hold the authority is refused the decision; when it is named and unavailable, the executor reports it
+  and refuses the decisions that require an authority. Cancelling an undertaking always requires the operator
+  authority (ADR-0097, open question 1 as ruled). Absent when the activation names none: the executor then proceeds
+  and records such decisions as asserted, not verified (ADR-0097 decision 5).
+type: object
+additionalProperties: false
+required: [uri]
+properties:
+  uri:
+    type: string
+    minLength: 3
+    maxLength: 2048
+    pattern: '^[A-Za-z][A-Za-z0-9+.-]*:\S+$'
+    description: >-
+      An identifier of the source, an absolute URI of at most 2048 characters (a scheme, a colon and no whitespace).
+      It names the source and need not be how the consumer connects to it; it carries no secret. A write whose uri
+      does not match is refused 422 validation_failed, at /authoritySource/uri.
+    x-source:
+      path: contracts/offering/schemas/ActivationConfig.schema.json
+      symbol: '#/properties/authoritySource/properties/uri'
+x-source:
+  path: contracts/offering/schemas/ActivationConfig.schema.json
+  symbol: '#/properties/authoritySource'
