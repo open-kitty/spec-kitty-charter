@@ -15,7 +15,9 @@
   violation `artifact_schema_error`: `422 validation_failed` on a registration and on an activation write that proposes
   the packs, `500 pack_unreadable` on a composing read. The same holds, where those writes answered `500` before, for
   a step's `work_package_moves` or `completes_when` and an `add_guards` or `add_lifecycle_guards` entry that does not
-  fit the lifecycle (ADR-0089, Amendment 2026-12-25).
+  fit the lifecycle (ADR-0089, Amendment 2026-12-25). So does an unresolved substep delegation
+  (`substep_delegation_unresolved`) on an activation write that proposes the packs, `500` before and still `500` on a
+  composing read and on a write that keeps the packs.
   `lifecycle-transition-actions.feature` pins the reads, the tag and the refusals.
   `executor_action`: it is an authored invocation of an execution capability, not a special meaning attached to 'approved' or 'done'; Core remains responsible for safe incorporation and truthful recording of the operation's outcome; a failed operation must not falsely record successful completion.
 - **The event registry kind** (ADR-0051, built). `TaxonomyKind` gains `event_registry`, and `Artifact` gains the

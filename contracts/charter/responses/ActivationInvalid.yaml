@@ -35,7 +35,9 @@ description: >-
   validation_failed with the violation event_namespace_overlap or event_unresolved (ADR-0051). So does one whose
   closure holds, with the violation artifact_schema_error, a run or a guard naming another pack's asset that declares
   no executable block, or a work_package_moves, completes_when, add_guards or add_lifecycle_guards entry that does not
-  fit the lifecycle it names (ADR-0089).
+  fit the lifecycle it names (ADR-0089). So does one whose
+  closure holds a substep delegation candidate that the pack it names does not hold, with the violation
+  substep_delegation_unresolved.
 headers:
   Charter-Contract-Version:
     $ref: ../headers/CharterContractVersion.yaml

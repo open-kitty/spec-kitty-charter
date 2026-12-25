@@ -140,7 +140,9 @@ description: >-
   file, and a composing read answers 500 pack_unreadable. A candidate written with another pack's name is resolved in
   the closure when the packs compose: one that the named pack, inside the writer's depends_on closure, does not hold
   makes a composing read answer 500 pack_unreadable and a registration 422 validation_failed, with the violation
-  substep_delegation_unresolved at the mission type file, before the scope edge's reference is judged.
+  substep_delegation_unresolved at the mission type file, before the scope edge's reference is judged. An activation
+  create or replace that names packs other than those the activation builds on answers the unresolved delegation as a
+  registration does, 422 validation_failed; a write that keeps the packs answers it 500, as a composing read does.
   deletePackRelationship of the last scope edge a candidate needs answers 422 validation_failed with
   substep_delegation_unscoped at /to.
 
