@@ -9,6 +9,7 @@ additionalProperties: false
 required: [kind, source, _links]
 allOf:
   - if:
+      required: [kind]
       properties:
         kind:
           const: executor_action
@@ -19,6 +20,7 @@ allOf:
           - required: [asset]
           - required: [event]
   - if:
+      required: [kind]
       properties:
         kind:
           const: run
@@ -29,6 +31,7 @@ allOf:
           - required: [executorAction]
           - required: [event]
   - if:
+      required: [kind]
       properties:
         kind:
           const: emit
