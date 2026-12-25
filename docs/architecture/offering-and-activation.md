@@ -159,10 +159,12 @@ bind as it reads it: a create or a replace whose body has an unknown member, a `
 1 MiB is `422 activation_invalid` even when its precondition would fail. The document is judged against its closure
 only after the precondition holds.
 
-**Absent means none** ([ADR-0053](/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions/) d10). Each list
-has three states: absent, `[]` and a list of ids. An absent `selected.<kind>`, `activatedKinds` or `missionTypes`
-puts nothing in force, the same as `[]`, `skill` included; the two stay distinct on the wire. `packs` is required: a
-create or replace without it is `422 activation_invalid` at `/packs` (ruling B3-4, #704). Core's per-kind default differs ([DIV-203](/conformance/divergence-register/)).
+**Absent means none** ([ADR-0053](/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions/) d10). For each
+`selected.<kind>`, `mission_type` and `skill` included, absent and `[]` both mean none is in force, and a list means
+exactly those; the canonical form leaves an empty list out, so the two register the same document. A
+`deactivated.<kind>` list is absent or non-empty: an empty one is refused. `packs` is required: a create or replace
+without it is `422 activation_invalid` at `/packs` (ruling B3-4, #704). Core's per-kind default differs
+([DIV-203](/conformance/divergence-register/)).
 
 **Storage.** The file adapter keeps each document at `<config-root>/activations/<encoded id>/activation.json`,
 holding exactly the canonical bytes. The encoded id is the id in lower case, a `-`, then a hexadecimal bitmap of
