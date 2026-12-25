@@ -54,6 +54,35 @@ public record ResolvedDefinition(
         guards = List.copyOf(guards);
     }
 
+    /**
+     * This definition as an activation serves it: a {@code run} action whose asset id is won by another pack than the
+     * one the action names is not {@linkplain ResolvedAction#linked() linked}, since the effective read of the id would
+     * answer a copy nobody judged executable.
+     *
+     * @param assetWinners each asset id of the activation's closure with the name of the pack whose copy is in force
+     * @return the definition with those actions unlinked
+     */
+    public ResolvedDefinition linkingOnly(Map<String, String> assetWinners) {
+        return new ResolvedDefinition(
+                pack,
+                lifecycle.map(held -> new ResolvedLifecycle(
+                        held.ref(),
+                        held.pack(),
+                        held.lifecycle(),
+                        held.transitions().stream()
+                                .map(edge -> new ResolvedTransition(
+                                        edge.from(),
+                                        edge.to(),
+                                        edge.event(),
+                                        edge.guards(),
+                                        edge.actions().stream()
+                                                .map(action -> action.in(assetWinners))
+                                                .toList()))
+                                .toList())),
+                stepTransitions,
+                guards);
+    }
+
     /** Where a guard entry comes from (plan item 5; the read's {@code source}). */
     public enum SourceKind {
         /** The lifecycle's own transition guard. */
@@ -196,6 +225,8 @@ public record ResolvedDefinition(
      * @param eventType the event's type, for {@link ActionKind#EMIT}
      * @param config the configuration as authored, when stated
      * @param source the lifecycle the action comes from
+     * @param linked whether the read's scope serves the {@code run} asset of this action under its id, so that the read
+     *     of that id may be linked; false under an activation when another pack's copy of the id is the one in force
      */
     public record ResolvedAction(
             ActionKind kind,
@@ -205,7 +236,8 @@ public record ResolvedDefinition(
             Optional<String> eventNamespace,
             Optional<String> eventType,
             Optional<ConfigValue> config,
-            Source source) {
+            Source source,
+            boolean linked) {
         /**
          * Checks the fields.
          *
@@ -217,6 +249,7 @@ public record ResolvedDefinition(
          * @param eventType the event type
          * @param config the configuration
          * @param source the source
+         * @param linked whether the asset may be linked
          */
         public ResolvedAction {
             Objects.requireNonNull(kind, "kind");
@@ -227,6 +260,15 @@ public record ResolvedDefinition(
             Objects.requireNonNull(eventType, "eventType");
             Objects.requireNonNull(config, "config");
             Objects.requireNonNull(source, "source");
+        }
+
+        private ResolvedAction in(Map<String, String> assetWinners) {
+            boolean served = assetId.map(id -> assetPack.orElseThrow().equals(assetWinners.get(id)))
+                    .orElse(true);
+            return served
+                    ? this
+                    : new ResolvedAction(
+                            kind, executorAction, assetPack, assetId, eventNamespace, eventType, config, source, false);
         }
 
         /**
@@ -251,7 +293,8 @@ public record ResolvedDefinition(
                             Optional.empty(),
                             Optional.empty(),
                             executor.config(),
-                            source);
+                            source,
+                            true);
                 case LifecycleAction.Run run ->
                     new ResolvedAction(
                             ActionKind.RUN,
@@ -261,7 +304,8 @@ public record ResolvedDefinition(
                             Optional.empty(),
                             Optional.empty(),
                             run.config(),
-                            source);
+                            source,
+                            true);
                 case LifecycleAction.Emit emit -> {
                     Map.Entry<String, String> entry = events.find(lifecyclePack, emit.event())
                             .orElseThrow(() ->
@@ -275,7 +319,8 @@ public record ResolvedDefinition(
                             Optional.of(entry.getKey()),
                             Optional.of(entry.getValue()),
                             Optional.empty(),
-                            source);
+                            source,
+                            true);
                 }
             };
         }

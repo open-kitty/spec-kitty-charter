@@ -133,7 +133,7 @@ public final class EffectiveMissionTypeReadService {
                 stored.stepFiles(),
                 winner.fingerprint(),
                 MissionTypeHolding.heldCandidates(winner.type(), winner.held()),
-                stored.definition());
+                stored.definition().linkingOnly(winner.assetWinners()));
     }
 
     /**

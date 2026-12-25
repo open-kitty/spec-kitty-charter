@@ -21,6 +21,7 @@ import ai.speckitty.charter.missions.domain.MissionStep;
 import ai.speckitty.charter.missions.domain.MissionType;
 import ai.speckitty.charter.missions.domain.MissionTypeIdentifier;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -51,7 +52,8 @@ class ActivationsMissionTypesTest {
                         Set.of(new ArtifactRef(ArtifactKind.TACTIC, "tdd")),
                         List.of(),
                         "sha256:t",
-                        List.of()));
+                        List.of(),
+                        Map.of()));
 
         EffectiveMissionType winner = adapter.missionType("a-1", "software-dev");
 
@@ -72,7 +74,8 @@ class ActivationsMissionTypesTest {
                         Set.of(),
                         List.of(),
                         "sha256:t",
-                        List.of()));
+                        List.of(),
+                        Map.of()));
         assertThatThrownBy(() -> adapter.missionType("a-1", "software-dev"))
                 .isInstanceOf(IllegalStateException.class)
                 .as("the fault names the read that lacks its mission type")

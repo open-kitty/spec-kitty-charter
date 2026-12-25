@@ -73,7 +73,8 @@ class EffectiveMissionTypesControllerTest {
                                                     List.of(),
                                                     "sha256:" + read.kind()
                                                             + read.member().orElse(""),
-                                                    List.of());
+                                                    List.of(),
+                                                    Map.of());
                                         }
 
                                         @Override

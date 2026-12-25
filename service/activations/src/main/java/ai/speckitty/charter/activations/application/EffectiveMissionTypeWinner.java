@@ -3,6 +3,7 @@ package ai.speckitty.charter.activations.application;
 import ai.speckitty.charter.activations.domain.ArtifactRef;
 import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -22,6 +23,7 @@ import java.util.Set;
  * @param etag the tag of the representation the read asked for (#821), unquoted
  * @param closure the configured identifiers of the packs of the activation's composed closure, in closure order, among
  *     which the type's definition resolves its references to other packs
+ * @param assetWinners each asset id of the closure with the name of the pack whose copy is in force
  */
 public record EffectiveMissionTypeWinner(
         String packId,
@@ -30,7 +32,8 @@ public record EffectiveMissionTypeWinner(
         Set<ArtifactRef> held,
         List<EffectiveLifecycleEnhancement> enhancements,
         String etag,
-        List<String> closure) {
+        List<String> closure,
+        Map<String, String> assetWinners) {
 
     /**
      * Checks and copies the fields.
@@ -42,6 +45,7 @@ public record EffectiveMissionTypeWinner(
      * @param enhancements the enhancements in force that add lifecycle guards
      * @param etag the representation's tag
      * @param closure the closure's packs
+     * @param assetWinners the asset winners
      */
     public EffectiveMissionTypeWinner {
         Objects.requireNonNull(packId, "packId");
@@ -51,5 +55,6 @@ public record EffectiveMissionTypeWinner(
         enhancements = List.copyOf(enhancements);
         Objects.requireNonNull(etag, "etag");
         closure = List.copyOf(closure);
+        assetWinners = Map.copyOf(assetWinners);
     }
 }

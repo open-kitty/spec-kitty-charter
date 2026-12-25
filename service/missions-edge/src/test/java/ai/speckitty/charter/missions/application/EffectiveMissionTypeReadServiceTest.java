@@ -47,7 +47,8 @@ class EffectiveMissionTypeReadServiceTest {
             if (!type.equals("software-dev")) {
                 throw new CharterRefusal(RefusalCode.MISSION_TYPE_NOT_FOUND, "no " + type);
             }
-            return new EffectiveMissionType(PROJ, type(), fingerprint, Set.of(), List.of(), "sha256:tag", List.of());
+            return new EffectiveMissionType(
+                    PROJ, type(), fingerprint, Set.of(), List.of(), "sha256:tag", List.of(), Map.of());
         }
 
         // main keeps review, which proj's winning type drops (A7); no version declares any other step it lacks.
