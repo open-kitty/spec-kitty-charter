@@ -224,6 +224,8 @@ fun Task.readsTheUnitTestInputs() {
         "packSchemaFiles" to "contracts/packs/schemas",
         // ClassifierConformanceTest runs the packs contract's classifier conformance cases (#559).
         "packsConformance" to "contracts/packs/conformance",
+        // ExecutableInterfaceSchemaTest compiles the guard/1 and action/1 interface schemas (ADR-0054 decision 4).
+        "packsInterfaces" to "contracts/packs/interfaces",
         // PlantedFilesTest and DivergenceRegisterTest read the register in both forms.
         "conformanceDocs" to "docs/conformance",
         "contractSchemas" to "contracts/charter/schemas",

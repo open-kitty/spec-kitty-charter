@@ -3,7 +3,7 @@ title: "ADR-0053: Operator rulings on the pack-ecosystem open questions"
 description: "The operator's rulings of 2026-11-02 on every open question of ADR-0048 to ADR-0052, and the decisions of those records that the rulings amend."
 doc_status: active
 updated: 2026-12-25T00:00:00Z
-decision_status: Accepted; layer-override grain of d6 settled by ADR-0059 (2026-11-04); Amendment 2026-11-05 (ADR-0064); Amendment 2026-11-08 (ADR-0066, prompt fragments and sibling enhancers); Amendment 2026-11-14 (ADR-0078, profile enhancements keep field-merge); Amendment 2026-12-17 (ADR-0089, accepted 2026-12-18; decision 19 replaced); superseded in part 2026-12-22 by ADR-0095 (decisions 6 and 8; decision 5 amended); Amendment 2026-12-25 (decision 17's field settled by ADR-0096; decision 25 clarified)
+decision_status: Accepted; layer-override grain of d6 settled by ADR-0059 (2026-11-04); Amendment 2026-11-05 (ADR-0064); Amendment 2026-11-08 (ADR-0066, prompt fragments and sibling enhancers); Amendment 2026-11-14 (ADR-0078, profile enhancements keep field-merge); Amendment 2026-12-17 (ADR-0089, accepted 2026-12-18; decision 19 replaced); superseded in part 2026-12-22 by ADR-0095 (decisions 6 and 8; decision 5 amended); Amendment 2026-12-25 (decision 17's field settled by ADR-0096; decision 25 clarified); decision 23 amended to snake_case 2026-12-25
 decision_date: '2026-11-02'
 type: ADR
 kind: ADR
@@ -83,6 +83,12 @@ point of this record changes; the original text stands and it is annotated:
 
 ### Amendment 2026-12-25
 
+- **Decision 23** is amended to the snake_case kind token (Operator, 25 December 2026, relayed by the dispatcher:
+  "Amend ADR-0053 d.23 to snake_case"). The `{kind}` path segment, `Artifact.kind` and the `selections/{kind}` and
+  `exclusions/{kind}` values use the snake_case token (`mission_type`, `event_registry`, `anti_pattern`), as the
+  contract has always served them; the kebab operator token decision 23 named was never built. The file and schema
+  tokens (`mission-type`, `event-registry`, `anti-pattern`) are unchanged. This restores ADR-0050 open question 9's
+  recommendation.
 - **Decision 17**, the field that names a code asset, is settled by
   [ADR-0096](/adr/0096-lifecycle-transitions-carry-actions-and-an-executor-may-provide-one/) decision 2:
   `run: {asset, config?}`, run to `action/1`, with no relation derived from it. Built for lifecycle transitions.
