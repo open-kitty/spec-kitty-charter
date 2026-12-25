@@ -1,11 +1,43 @@
 title: MissionLifecycleAction
 description: >-
   One action of a lifecycle edge's on_transition list, resolved (ADR-0096 decisions 1 to 5): what taking the edge
-  entails. Charter declares and checks it and performs nothing; the executor performs each action in the order served.
-  Exactly the member of its kind is present: executorAction for executor_action, asset for run, event for emit.
+  entails. Charter declares and checks it and performs nothing: the actions are listed in the order their author wrote
+  them, and the executor performs them. Exactly the member of its kind is present: executorAction for executor_action,
+  asset for run, event for emit: each branch of allOf requires the kind's member and forbids the other two.
 type: object
 additionalProperties: false
 required: [kind, source, _links]
+allOf:
+  - if:
+      properties:
+        kind:
+          const: executor_action
+    then:
+      required: [executorAction]
+      not:
+        anyOf:
+          - required: [asset]
+          - required: [event]
+  - if:
+      properties:
+        kind:
+          const: run
+    then:
+      required: [asset]
+      not:
+        anyOf:
+          - required: [executorAction]
+          - required: [event]
+  - if:
+      properties:
+        kind:
+          const: emit
+    then:
+      required: [event]
+      not:
+        anyOf:
+          - required: [executorAction]
+          - required: [asset]
 properties:
   kind:
     type: string
