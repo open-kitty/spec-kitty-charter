@@ -70,18 +70,6 @@ public record EventFacts(Map<String, Registry> registries, List<OwnedEmits> emit
                     .map(ns -> "{namespace: " + ns + ", type: " + type + "}")
                     .orElse(type);
         }
-
-        /**
-         * Whether an entry is the one named: the same namespace and type, or for the joined form the same identifier.
-         *
-         * @param entry the entry
-         * @return {@code true} when it matches
-         */
-        public boolean matches(Entry entry) {
-            return namespace
-                    .map(ns -> ns.equals(entry.namespace()) && type.equals(entry.type()))
-                    .orElseGet(() -> type.equals(entry.namespace() + "." + entry.type()));
-        }
     }
 
     /**
@@ -104,32 +92,13 @@ public record EventFacts(Map<String, Registry> registries, List<OwnedEmits> emit
     }
 
     /**
-     * One entry of a registry.
-     *
-     * @param namespace the namespace
-     * @param type the type
-     */
-    public record Entry(String namespace, String type) {
-        /**
-         * Checks the fields.
-         *
-         * @param namespace the namespace
-         * @param type the type
-         */
-        public Entry {
-            Objects.requireNonNull(namespace, "namespace");
-            Objects.requireNonNull(type, "type");
-        }
-    }
-
-    /**
      * One registry as the composition reads it.
      *
      * @param file the registry's file, pack-relative
      * @param namespaces the namespaces it claims, in authored order
      * @param entries the event types it lists, in authored order
      */
-    public record Registry(String file, List<String> namespaces, List<Entry> entries) {
+    public record Registry(String file, List<String> namespaces, List<EventType> entries) {
         /**
          * Checks the fields and copies the collections.
          *

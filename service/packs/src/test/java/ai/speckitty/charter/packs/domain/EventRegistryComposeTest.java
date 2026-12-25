@@ -44,7 +44,7 @@ class EventRegistryComposeTest {
                 "event_registries/" + id + ".event-registry.yaml",
                 List.of(namespace),
                 java.util.Arrays.stream(types)
-                        .map(type -> new EventFacts.Entry(namespace, type))
+                        .map(type -> new EventType(namespace, type, type))
                         .toList());
     }
 

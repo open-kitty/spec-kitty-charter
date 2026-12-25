@@ -346,9 +346,7 @@ final class CompositionFactsBuilder {
                         new EventFacts.Registry(
                                 EventRegistryBinding.INSTANCE.fileName(registry.localId()),
                                 List.copyOf(registry.namespaces()),
-                                registry.entries().stream()
-                                        .map(entry -> new EventFacts.Entry(entry.namespace(), entry.type()))
-                                        .toList()));
+                                registry.entries()));
             }
             if (artifact instanceof Lifecycle lifecycle) {
                 List<EventFacts.Emit> written = new ArrayList<>();
