@@ -415,8 +415,8 @@ public class ActivationService {
      * on (#722): a create that names packs, or a replace that names packs other than the stored document's. Whatever
      * those packs then refuse, the request proposed it. A replace that keeps the stored packs leaves the refusal the
      * configured packs' fault. Only the set of pack ids counts: a change of version pin alone is deliberately not a
-     * proposal of other packs. A proposed refusal of faults in what the packs wrote is {@code validation_failed}, as a
-     * registration of the same packs answers it ({@link CharterRefusal#asProposed()}).
+     * proposal of other packs. A proposed refusal is what a registration of the same packs
+     * answers ({@link CharterRefusal#asProposed()}).
      */
     static CharterRefusal attributed(
             CharterRefusal refusal, ActivationDocument requested, Optional<ActivationDocument> replaced) {

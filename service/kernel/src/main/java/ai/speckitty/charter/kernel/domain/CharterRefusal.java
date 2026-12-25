@@ -2,6 +2,7 @@ package ai.speckitty.charter.kernel.domain;
 
 import java.util.List;
 import java.util.Objects;
+import org.jspecify.annotations.Nullable;
 
 /** A named refusal. The charter fails loud: never an empty success in place of one of these. */
 public final class CharterRefusal extends RuntimeException {
@@ -27,9 +28,9 @@ public final class CharterRefusal extends RuntimeException {
     private final boolean proposedByTheRequest;
 
     /**
-     * Whether every fault behind the refusal is one the composition judges in what a pack wrote ({@link #ofTheAuthor}).
+     * What a write that proposed the packs is refused with, when it differs ({@link #withProposed}); null otherwise.
      */
-    private final boolean ofTheAuthor;
+    private final transient @Nullable CharterRefusal proposed;
 
     /**
      * A refusal without an underlying cause.
@@ -64,23 +65,27 @@ public final class CharterRefusal extends RuntimeException {
         this.violations = List.copyOf(Objects.requireNonNull(violations, "violations"));
         this.requiredBy = List.copyOf(Objects.requireNonNull(requiredBy, "requiredBy"));
         this.proposedByTheRequest = false;
-        this.ofTheAuthor = false;
+        this.proposed = null;
     }
 
-    /** A copy of a refusal with its marks set, keeping its cause and its stack trace. */
-    private CharterRefusal(CharterRefusal refused, boolean proposed, boolean authored) {
-        super(refused.getMessage());
-        if (refused.getCause() != null) {
-            initCause(refused.getCause());
+    /**
+     * A copy of {@code content} with its marks set, keeping the cause, stack trace and suppressed exceptions of
+     * {@code trail}.
+     */
+    private CharterRefusal(
+            CharterRefusal content, CharterRefusal trail, boolean proposedMark, @Nullable CharterRefusal proposed) {
+        super(content.getMessage());
+        if (trail.getCause() != null) {
+            initCause(trail.getCause());
         }
-        this.code = refused.code;
-        this.packs = refused.packs;
-        this.violations = refused.violations;
-        this.requiredBy = refused.requiredBy;
-        this.proposedByTheRequest = proposed;
-        this.ofTheAuthor = authored;
-        setStackTrace(refused.getStackTrace());
-        for (Throwable suppressed : refused.getSuppressed()) {
+        this.code = content.code;
+        this.packs = content.packs;
+        this.violations = content.violations;
+        this.requiredBy = content.requiredBy;
+        this.proposedByTheRequest = proposedMark;
+        this.proposed = proposed;
+        setStackTrace(trail.getStackTrace());
+        for (Throwable suppressed : trail.getSuppressed()) {
             addSuppressed(suppressed);
         }
     }
@@ -99,7 +104,7 @@ public final class CharterRefusal extends RuntimeException {
         this.violations = List.of();
         this.requiredBy = List.of();
         this.proposedByTheRequest = false;
-        this.ofTheAuthor = false;
+        this.proposed = null;
     }
 
     /**
@@ -170,7 +175,7 @@ public final class CharterRefusal extends RuntimeException {
      * @return the same refusal, marked; this one when it is marked already
      */
     public CharterRefusal proposedByTheRequest() {
-        return proposedByTheRequest ? this : new CharterRefusal(this, true, ofTheAuthor);
+        return proposedByTheRequest ? this : new CharterRefusal(this, this, true, proposed);
     }
 
     /**
@@ -183,37 +188,25 @@ public final class CharterRefusal extends RuntimeException {
     }
 
     /**
-     * This {@code pack_unreadable}, marked as made only of faults the composition judges in what a pack wrote: an event
-     * fault or a {@code run} of another pack's asset that is not executable. No pack is unreadable, so a write that
-     * proposed the packs answers it {@link #asProposed() validation_failed}; a composing read answers it as it is.
+     * This refusal, carrying what a write that proposed the packs is refused with: a registration's mapping of the same
+     * faults, where a fault the composition judges in what a pack wrote is {@code validation_failed}, no pack being
+     * unreadable. A composing read answers this refusal as it is.
      *
-     * @return the same refusal, marked
+     * @param asProposed the refusal of the mapped faults
+     * @return the same refusal, carrying it
      */
-    public CharterRefusal ofTheAuthor() {
-        return new CharterRefusal(this, proposedByTheRequest, true);
+    public CharterRefusal withProposed(CharterRefusal asProposed) {
+        return new CharterRefusal(this, this, proposedByTheRequest, Objects.requireNonNull(asProposed, "asProposed"));
     }
 
     /**
-     * The refusal as a write that proposed the packs answers it: a marked {@code pack_unreadable}
-     * ({@link #ofTheAuthor()}) is {@code validation_failed} with the same detail, packs and violations, the header of
-     * each fault renamed with it; any other refusal is itself.
+     * The refusal as a write that proposed the packs answers it ({@link #withProposed}), with this refusal's cause,
+     * stack trace and suppressed exceptions; this one when it carries none.
      *
      * @return the refusal the write answers
      */
     public CharterRefusal asProposed() {
-        if (!ofTheAuthor || code != RefusalCode.PACK_UNREADABLE) {
-            return this;
-        }
-        return withPacksAndViolations(
-                RefusalCode.VALIDATION_FAILED,
-                String.valueOf(getMessage()),
-                packs,
-                violations.stream()
-                        .map(violation -> violation.pointer().isEmpty()
-                                        && violation.code().equals(RefusalCode.PACK_UNREADABLE.token())
-                                ? new RefusalViolation("", RefusalCode.VALIDATION_FAILED.token(), violation.detail())
-                                : violation)
-                        .toList());
+        return proposed == null ? this : new CharterRefusal(proposed, this, proposedByTheRequest, null);
     }
 
     /**
