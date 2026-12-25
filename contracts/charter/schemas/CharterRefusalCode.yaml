@@ -455,6 +455,10 @@ x-refusal:
       duplicate_artifact_id (a second file declaring an id, a template read twice), duplicate_step_id,
       executor_action_undeclared (a lifecycle transition's on_transition action naming an executor_action outside the
       contract's closed list, ADR-0096 decision 4, at its executor_action),
+      event_unresolved (a lifecycle's emit that names no single entry of an event registry in its pack's depends_on
+      closure, ADR-0051 decision 9, at the lifecycle's file) and event_namespace_overlap (two event registries of the
+      composed closure that claim namespaces equal or nested on a dot boundary, ADR-0051 decisions 6 and 7, at the
+      later registry's file), both judged by the compose and carried by pack_unreadable,
       reserved_shard (a registered.graph.yaml no registration wrote), pack_entry_linked (a symbolic link inside the
       pack, to a file, a directory or nothing: never read through, refused at registration and at load, where the
       composing read answers pack_unreadable naming it; the pack root itself may be a link), manifest_membership (a

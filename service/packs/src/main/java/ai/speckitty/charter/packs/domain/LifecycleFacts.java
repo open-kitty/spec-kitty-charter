@@ -170,70 +170,59 @@ public record LifecycleFacts(
                         heldGuards,
                         assets,
                         events);
-            case LIFECYCLE -> {
-                Map<String, LifecycleView> kept = new LinkedHashMap<>(lifecycles);
-                kept.remove(id);
-                yield new LifecycleFacts(
-                        kept,
-                        guards,
-                        types,
-                        lifecycleGuards.stream()
-                                .filter(owned -> !owned.file().equals("lifecycles/" + id + ".lifecycle.yaml"))
-                                .toList(),
-                        enhancements,
-                        schemas,
-                        heldGuards,
-                        assets.withoutUsesOf("lifecycles/" + id + ".lifecycle.yaml"),
-                        new EventFacts(
-                                events.registries(),
-                                events.emits().stream()
-                                        .filter(owned -> !owned.file().equals("lifecycles/" + id + ".lifecycle.yaml"))
-                                        .toList()));
-            }
+            case LIFECYCLE -> withoutLifecycle(id);
             case STEP_ENHANCEMENT -> {
                 Map<String, EnhancementFacts> kept = new LinkedHashMap<>(enhancements);
                 kept.remove(id);
                 yield new LifecycleFacts(
                         lifecycles, guards, types, lifecycleGuards, kept, schemas, heldGuards, assets, events);
             }
-            case GUARD ->
-                new LifecycleFacts(
-                        lifecycles,
-                        guards,
-                        types,
-                        lifecycleGuards,
-                        enhancements,
-                        schemas,
-                        heldGuards,
-                        assets.withoutUsesOf("guards/" + id + ".guard.yaml"),
-                        events);
-            case ASSET ->
-                new LifecycleFacts(
-                        lifecycles,
-                        guards,
-                        types,
-                        lifecycleGuards,
-                        enhancements,
-                        schemas,
-                        heldGuards,
-                        assets.withoutAsset(id),
-                        events);
+            case GUARD -> with(assets.withoutUsesOf("guards/" + id + ".guard.yaml"), events);
+            case ASSET -> with(assets.withoutAsset(id), events);
             case EVENT_REGISTRY -> {
                 Map<String, EventFacts.Registry> kept = new LinkedHashMap<>(events.registries());
                 kept.remove(id);
-                yield new LifecycleFacts(
-                        lifecycles,
-                        guards,
-                        types,
-                        lifecycleGuards,
-                        enhancements,
-                        schemas,
-                        heldGuards,
-                        assets,
-                        new EventFacts(kept, events.emits()));
+                yield with(assets, new EventFacts(kept, events.emits()));
             }
             default -> this;
         };
+    }
+
+    /** The facts with other asset and event facts, the rest kept. */
+    private LifecycleFacts with(AssetFacts otherAssets, EventFacts otherEvents) {
+        return new LifecycleFacts(
+                lifecycles,
+                guards,
+                types,
+                lifecycleGuards,
+                enhancements,
+                schemas,
+                heldGuards,
+                otherAssets,
+                otherEvents);
+    }
+
+    /** The facts without one lifecycle and every reference its file writes. */
+    private LifecycleFacts withoutLifecycle(String id) {
+        String file = "lifecycles/" + id + ".lifecycle.yaml";
+        Map<String, LifecycleView> kept = new LinkedHashMap<>(lifecycles);
+        kept.remove(id);
+        return new LifecycleFacts(
+                kept,
+                guards,
+                types,
+                lifecycleGuards.stream()
+                        .filter(owned -> !owned.file().equals(file))
+                        .toList(),
+                enhancements,
+                schemas,
+                heldGuards,
+                assets.withoutUsesOf(file),
+                new EventFacts(
+                        events.registries(),
+                        events.emits().stream()
+                                .filter(owned -> !owned.file().equals(file))
+                                .toList()));
     }
 
     /**

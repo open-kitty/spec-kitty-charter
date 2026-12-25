@@ -1,0 +1,7 @@
+id: archive
+mime: text/x-python
+path: archive.py
+title: Archive a canceled work package
+executable:
+  runtime: python
+  entry: archive.py

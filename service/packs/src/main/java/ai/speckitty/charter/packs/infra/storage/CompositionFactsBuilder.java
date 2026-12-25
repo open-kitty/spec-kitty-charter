@@ -320,14 +320,6 @@ final class CompositionFactsBuilder {
             }
         }
         Map<String, LifecycleFacts.EnhancementFacts> enhancements = enhancementFacts(read);
-        Set<String> heldAssets = new LinkedHashSet<>();
-        Set<String> executable = new LinkedHashSet<>();
-        for (Asset asset : assembled.assets()) {
-            heldAssets.add(asset.id().value());
-            if (asset.executable().isPresent()) {
-                executable.add(asset.id().value());
-            }
-        }
         return new LifecycleFacts(
                 lifecycles,
                 guards,
@@ -336,7 +328,7 @@ final class CompositionFactsBuilder {
                 enhancements,
                 EmbeddedSchemas.PORT,
                 heldGuards,
-                new LifecycleFacts.AssetFacts(heldAssets, executable, assetUses),
+                assetFacts(assembled, assetUses),
                 eventFacts(assembled));
     }
 
@@ -377,6 +369,19 @@ final class CompositionFactsBuilder {
             }
         }
         return new EventFacts(registries, emits);
+    }
+
+    /** The assets the pack holds, the executable ones among them, and its cross-pack asset references. */
+    private static LifecycleFacts.AssetFacts assetFacts(Pack assembled, List<LifecycleFacts.OwnedAssetUses> uses) {
+        Set<String> held = new LinkedHashSet<>();
+        Set<String> executable = new LinkedHashSet<>();
+        for (Asset asset : assembled.assets()) {
+            held.add(asset.id().value());
+            if (asset.executable().isPresent()) {
+                executable.add(asset.id().value());
+            }
+        }
+        return new LifecycleFacts.AssetFacts(held, executable, uses);
     }
 
     /**

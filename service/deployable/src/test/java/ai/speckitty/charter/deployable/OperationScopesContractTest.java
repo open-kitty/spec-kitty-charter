@@ -60,7 +60,7 @@ class OperationScopesContractTest {
                 .as("the scope matrix of ADR-0087")
                 .containsExactlyInAnyOrderEntriesOf(Map.of(
                         "(any valid token)", 3,
-                        "offering:read", 23,
+                        "offering:read", 24,
                         "offering:publish", 15,
                         "activation:read", 32,
                         "activation:compose", 6,
