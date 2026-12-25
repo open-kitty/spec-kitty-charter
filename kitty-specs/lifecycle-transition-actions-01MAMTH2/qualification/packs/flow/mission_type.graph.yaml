@@ -1,0 +1,16 @@
+schema_version: '1.0'
+generated_at: STATIC
+nodes:
+- urn: action:flow/implement
+  kind: action
+  label: implement
+- urn: action:flow/review
+  kind: action
+  label: review
+edges:
+- source: mission_type:flow
+  target: action:flow/implement
+  relation: requires
+- source: mission_type:flow
+  target: action:flow/review
+  relation: requires

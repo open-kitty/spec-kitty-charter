@@ -1,0 +1,7 @@
+id: notify
+mime: text/x-python
+path: notify.py
+title: Notify the reviewers
+executable:
+  runtime: python
+  entry: notify.py
