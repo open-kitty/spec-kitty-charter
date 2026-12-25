@@ -231,6 +231,15 @@ class ActivationDocumentTest {
     }
 
     @Test
+    void anEditKeepsTheAuthoritySource() {
+        ActivationDocument named = build(b -> b.authoritySource("urn:example:governance-register"));
+
+        assertThat(named.withFacts(Map.of("foundation::medium", List.of("source-code")))
+                        .authoritySource())
+                .contains("urn:example:governance-register");
+    }
+
+    @Test
     void theAccessorsAreUnmodifiable() {
         ActivationDocument document = build(b -> b.selected(DIRECTIVE, List.of("D1")));
 
