@@ -14,12 +14,33 @@ while the major is 0 a minor may break and a patch may not, and a minor bump ove
 `contracts/packs/README.md` ("Releasing the packs contract") has the procedure, and
 `docs/guides/pin-the-packs-contract.md` how a consumer pins and checks a release.
 
-## 0.1.0-SNAPSHOT
+## 0.1.0-rc.6
 
-The work toward the next candidate (`0.1.0-rc.6`) or the final `0.1.0`, after the release candidate
-`0.1.0-rc.5`.
+What changes for a pack author or a reader of packs:
+
+- **A lifecycle transition may carry actions** (`on_transition`): an executor action from a closed list (first
+  `land`), a code asset run to `action/1`, or an event to emit, which must resolve against an event registry of the
+  `depends_on` closure.
+- **The event registry is a kind** (`event_registries/<id>.event-registry.yaml`). A reader with a closed list of
+  kinds adds `event_registry`.
+- **A guard or a run may name another pack's asset** (`<pack>::asset:<id>`) in the `depends_on` closure.
+- **The guard/1 and action/1 interfaces are published** under `interfaces/`, and are frozen with the rest of the
+  packs contract. A guard reads its execution-time input from `parameters`, under the key names its pack's guidance
+  publishes.
+
+The sixth release candidate, cut together with the charter contract release candidate `0.2.0-rc.11` and the service
+release candidate `0.1.0-rc.11`, which bundles it. It collects the changes made since `0.1.0-rc.5`. The `### Breaking`
+below lists what breaks against `0.1.0-rc.5`; a consumer that moves its pin from that candidate (Open Packs' pin and
+doc-kitty's vendored snapshot among them) applies them in the same change. Nothing a `0.1.0-rc.5` pack declared is
+refused now: a pack that names no event registry, action or other pack's asset registers unchanged.
 
 ### Breaking
+
+- **The guard/1 input is the published `interfaces/guard-1.input.schema.json`** (ADR-0054 decision 4, amended and
+  accepted 2026-12-25): `interface`, `definition`, `config` and `parameters`, and nothing beside them. The work-package
+  id, the repository root and the changed files that decision 4 listed are no longer fixed keys: a guard that needs
+  one reads it from `parameters`, and its pack's guidance names the key. A guard asset that reads them as top-level
+  keys must move to `parameters`.
 
 - The `event_registry` kind (ADR-0051) joins the closed lists of kinds: `file-kinds.yaml` `node_kinds` and
   `artifact_kinds`, the `pack-manifest` constituent kind enum and `policy.schema.json` (`kind_defaults` and the
