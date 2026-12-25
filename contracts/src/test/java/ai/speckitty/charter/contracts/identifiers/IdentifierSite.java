@@ -31,8 +31,9 @@ record IdentifierSite(
         @Nullable Integer minLength,
         @Nullable String forbidden) {
 
-    /** The schema files: the charter and shared OpenAPI parts, the offering schemas and the pack schemas. */
-    static final List<String> SCHEMA_ROOTS = List.of("charter", "_shared", "offering/schemas", "packs/schemas");
+    /** The schema files: the charter and shared OpenAPI parts, the offering schemas the pack schemas and the pack interface schemas. */
+    static final List<String> SCHEMA_ROOTS =
+            List.of("charter", "_shared", "offering/schemas", "packs/schemas", "packs/interfaces");
 
     /** Directories under those roots that hold instances, not schemas. */
     private static final Set<String> NOT_SCHEMAS = Set.of("examples", "scenarios", "changes");

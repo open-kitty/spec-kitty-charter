@@ -71,6 +71,7 @@ class IdentifierPatternParityTest {
                         "packs/schemas/styleguide.schema.json",
                         "packs/schemas/tactic.schema.json",
                         "packs/schemas/agent-profile.schema.json",
+                        "packs/interfaces/guard-1.input.schema.json",
                         "charter/parameters/PackId.yaml");
     }
 
