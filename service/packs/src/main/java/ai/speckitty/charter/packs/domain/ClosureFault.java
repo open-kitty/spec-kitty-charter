@@ -220,14 +220,13 @@ public record ClosureFault(
 
     /**
      * Whether this is a {@code pack_unreadable} the composition judges in what a pack wrote, no pack being unreadable:
-     * an event fault of {@link EventRegistryCompose}, or another pack's asset that is not executable.
+     * an event fault of {@link EventRegistryCompose}, or a fault of fit of {@link LifecycleCompose}.
      *
      * @return true for such a fault
      */
     public boolean isAuthoredByThePack() {
         return code() == RefusalCode.PACK_UNREADABLE
-                && (EventRegistryCompose.RULE.equals(reason.rule())
-                        || LifecycleCompose.ASSET_RULE.equals(reason.rule()));
+                && (EventRegistryCompose.RULE.equals(reason.rule()) || LifecycleCompose.FIT_RULE.equals(reason.rule()));
     }
 
     private static boolean unresolvedDelegation(List<RefusalViolation> violations) {
