@@ -2,8 +2,8 @@
 title: "ADR-0051: The event registry: a thin, provider-neutral artifact for a consistency check"
 description: "A pack may hold an event_registry (namespace, type, name per event) so an emit can be checked; the charter holds no schemas, envelopes, payloads or built-in events."
 doc_status: active
-updated: 2026-11-02T00:00:00Z
-decision_status: 'Accepted, with Amendment 2026-11-02 (ADR-0053)'
+updated: 2026-12-25T00:00:00Z
+decision_status: 'Accepted, with Amendment 2026-11-02 (ADR-0053), Amendment 2026-12-25 (built; the per-kind write not built; emit forms clarified)'
 decision_date: '2026-11-02'
 type: ADR
 kind: ADR
@@ -40,6 +40,29 @@ The rulings are not re-opened here. This record adds the shape details and the c
 
 The operator ruled every open question on 2026-11-02 ([ADR-0053](/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions/) decisions 26 to 28, and decision 25, shared with ADR-0050), taking each default. No decision of
 this record changes.
+
+### Amendment 2026-12-25: built
+
+Decisions 1 to 7, 9, 10 and 13 are **built** by the lifecycle-transition-actions Mission (`lifecycle-transition-actions-01MAMTH2`), on the
+Operator's ruling of 24 December 2026 that the Mission builds the registry.
+
+- **The read** of decision 4 is built at `/packs/{packId}/artifacts/event_registry/{artifactId}`
+  (`getPackEventRegistry`), with the snake-case kind token every literal read of the contract uses. The per-kind
+  registration route is **not built** (Operator, 24 December 2026: "Read route only"): a registry is registered within
+  its whole pack. The kind has a node kind that no edge targets and that the contract's `NodeKind` leaves out.
+- **Overlap** (decisions 6 and 7) is judged on every closure the composition judges, a registration's and an
+  activation's: two registries that claim namespaces equal or nested on a dot boundary are refused, `pack_unreadable`
+  with the violation `event_namespace_overlap` at the later registry's file.
+- **Resolution** (decision 9): an `emit` resolves against the registries of the writing lifecycle's pack and its
+  `depends_on` closure. One that matches no entry, or a joined identifier that matches more than one, is refused,
+  `pack_unreadable` with the violation `event_unresolved`.
+- **The emit's two forms, clarified** (Operator, 25 December 2026): both authoring forms are preserved. Persistence
+  without the resolution context keeps what the author supplied; the canonical `{namespace, type}` applies to a
+  resolved reference, which the resolved definition serves from the matching registry entry. No writer rewrites an
+  author's file, guesses a namespace boundary or resolves the closure to normalize a reference. This clarifies
+  [ADR-0053](/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions/) decision 25.
+- **Not built:** reserved namespaces as deployment configuration (decision 8), and emits on `on_enter`, `on_exit` and
+  step enhancements.
 
 ## Context
 

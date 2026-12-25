@@ -2,8 +2,8 @@
 title: "ADR-0054: Guards are enforced checks implemented by executable assets"
 description: "Transitions name guard artifacts, each implemented_by an executable asset or a closed built-in, run to a fixed interface and failing closed; replaces the gate kind."
 doc_status: active
-updated: 2026-12-18T00:00:00Z
-decision_status: Accepted, with Amendments 2026-11-13 (ADR-0077) and 2026-12-17 (ADR-0089, accepted 2026-12-18)
+updated: 2026-12-25T00:00:00Z
+decision_status: Accepted, with Amendments 2026-11-13 (ADR-0077) and 2026-12-17 (ADR-0089, accepted 2026-12-18), and Amendment 2026-12-25 (decision 11 built)
 decision_date: '2026-11-02'
 type: ADR
 kind: ADR
@@ -56,6 +56,16 @@ from the mission's drafts. The original text stands, and decision 12 is annotate
 the added guards move from the step onto the mission type's lifecycle reference, with the same entry shape and
 meaning (for this mission type only, add-only), following the operator's direction that guards attach to
 transitions.
+
+### Amendment 2026-12-25: decision 11 built
+
+Decision 11 is **built** by the lifecycle-transition-actions Mission (`lifecycle-transition-actions-01MAMTH2`; Operator, 24 December 2026:
+"Include guards"). A guard's `implemented_by: <pack>::asset:<id>` is no longer refused by the per-pack closure: the
+composition resolves it through the guard's pack's `depends_on` closure, by the mechanism a lifecycle's `run` action uses
+([ADR-0096](/adr/0096-lifecycle-transitions-carry-actions-and-an-executor-may-provide-one/) decision 2), and refuses it
+with `pack_reference_pack_missing`, `pack_reference_artifact_missing`, or `pack_unreadable` when the asset declares no
+`executable` block. No `implemented_by` relation is derived for another pack's asset, and the resolved definition names
+it in `implementedBy` without a link.
 
 ## Context
 

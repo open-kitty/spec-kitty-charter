@@ -2,8 +2,8 @@
 title: "ADR-0053: Operator rulings on the pack-ecosystem open questions"
 description: "The operator's rulings of 2026-11-02 on every open question of ADR-0048 to ADR-0052, and the decisions of those records that the rulings amend."
 doc_status: active
-updated: 2026-12-22T00:00:00Z
-decision_status: Accepted; layer-override grain of d6 settled by ADR-0059 (2026-11-04); Amendment 2026-11-05 (ADR-0064); Amendment 2026-11-08 (ADR-0066, prompt fragments and sibling enhancers); Amendment 2026-11-14 (ADR-0078, profile enhancements keep field-merge); Amendment 2026-12-17 (ADR-0089, accepted 2026-12-18; decision 19 replaced); superseded in part 2026-12-22 by ADR-0095 (decisions 6 and 8; decision 5 amended)
+updated: 2026-12-25T00:00:00Z
+decision_status: Accepted; layer-override grain of d6 settled by ADR-0059 (2026-11-04); Amendment 2026-11-05 (ADR-0064); Amendment 2026-11-08 (ADR-0066, prompt fragments and sibling enhancers); Amendment 2026-11-14 (ADR-0078, profile enhancements keep field-merge); Amendment 2026-12-17 (ADR-0089, accepted 2026-12-18; decision 19 replaced); superseded in part 2026-12-22 by ADR-0095 (decisions 6 and 8; decision 5 amended); Amendment 2026-12-25 (decision 17's field settled by ADR-0096; decision 25 clarified)
 decision_date: '2026-11-02'
 type: ADR
 kind: ADR
@@ -80,6 +80,15 @@ point of this record changes; the original text stands and it is annotated:
 - decision 19: `submachine` is replaced outright, with no alias. The mission type references its work-package
   lifecycle and holds its `add_guards` on the lifecycle's transitions; a step declares the Work Package moves it
   performs and its completion over Work Package states (ADR-0089 decisions 1 to 7).
+
+### Amendment 2026-12-25
+
+- **Decision 17**, the field that names a code asset, is settled by
+  [ADR-0096](/adr/0096-lifecycle-transitions-carry-actions-and-an-executor-may-provide-one/) decision 2:
+  `run: {asset, config?}`, run to `action/1`, with no relation derived from it. Built for lifecycle transitions.
+- **Decision 25** is clarified by the Operator's ruling of 25 December 2026 ([ADR-0051](/adr/0051-event-registry-a-thin-provider-neutral-consistency-check/),
+  Amendment 2026-12-25): "stored as `{namespace, type}`" applies to a resolved reference, as the resolved definition
+  serves it. A file keeps the form its author wrote, and no writer normalizes a reference it has not resolved.
 
 ## Context
 

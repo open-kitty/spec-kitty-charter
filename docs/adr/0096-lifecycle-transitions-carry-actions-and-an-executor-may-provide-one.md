@@ -1,9 +1,9 @@
 ---
 title: "ADR-0096: Lifecycle transitions carry actions, and an executor may provide one by id"
-description: "Accepted 2026-12-24. A lifecycle transition carries an ordered on_transition list of actions: emit an event, run a pack code asset, or name an action the executor provides (such as land), checked against the closed list the contract declares."
+description: "Accepted 2026-12-24. A lifecycle transition carries an ordered on_transition list: emit an event, run a pack asset, or an executor action such as land."
 doc_status: active
-updated: 2026-12-24T00:00:00Z
-decision_status: Accepted
+updated: 2026-12-25T00:00:00Z
+decision_status: Accepted, built 2026-12-25
 decision_date: '2026-12-24'
 type: ADR
 kind: ADR
@@ -37,6 +37,24 @@ decision 16 as amended by [ADR-0053](/adr/0053-operator-rulings-on-the-pack-ecos
 (both accepted). It **settles** the field ADR-0053 decision 17 left to the schema work. It **adds** a third action
 kind, the executor-provided action (decisions 3 and 4), which no accepted record holds, and **replaces** decision 16's
 point shape `{emit: [<event>]}` with an ordered list of actions (decision 1), which is not built.
+
+### Amendment 2026-12-25: built
+
+Decisions 1 to 7 are **built** by the lifecycle-transition-actions Mission (`lifecycle-transition-actions-01MAMTH2`), and qualified through the
+running service and the generated client (`kitty-specs/lifecycle-transition-actions-01MAMTH2/qualification/`). The build
+settles the following points the decisions left open.
+
+- **The closed list** is the `enum` of `lifecycle.schema.json`'s `executor_action`; the load reports that one schema
+  failure under the violation `executor_action_undeclared`, and a parity test pins the schema, the domain's
+  `ExecutorAction` and the served `MissionLifecycleAction.executorAction` equal.
+- **The served action** is a flat `MissionLifecycleAction`: `kind`, exactly the operand of its kind
+  (`executorAction`, `asset {pack, id}`, `event {namespace, type}`), `config` as compact JSON text, `source` (a
+  `MissionGuardSource` of kind `lifecycle`) and `_links`, which name a `run`'s asset read in the read's scope.
+- **A cross-pack `run`** resolves through the lifecycle's pack's `depends_on` closure, by the mechanism guards now use
+  ([ADR-0054](/adr/0054-guards-are-enforced-checks-implemented-by-executable-assets/), Amendment 2026-12-25).
+- **The refusals** of decision 6 are the compose's when they need the closure: `event_unresolved` and a cross-pack
+  asset answer `pack_unreadable` or the reference codes at registration, a same-pack `run` the per-pack closure's
+  `artifact_schema_error`.
 
 ## Context
 
@@ -74,7 +92,7 @@ point shape `{emit: [<event>]}` with an ordered list of actions (decision 1), wh
      ADR-0053 decision 25; the record follows that accepted ruling.*
      *Ruled 2026-12-25 (Operator, this Mission's question dialog), clarifying ADR-0053 decision 25 and ADR-0051 decision
      9: both authoring forms are preserved. A file stores what its author supplied; no writer rewrites an author's
-     file, guesses a namespace boundary or resolves the closure to normalise an event reference. The canonical
+     file, guesses a namespace boundary or resolves the closure to normalize an event reference. The canonical
      `{namespace, type}` applies to a resolved reference: when Charter resolves an `emit` against a registry of the
      closure, the resolved definition serves `{namespace, type}` from the matching registry entry. An `emit` that
      resolves to no entry, or a joined form that matches more than one, is refused at the validation boundary
@@ -118,7 +136,6 @@ point shape `{emit: [<event>]}` with an ordered list of actions (decision 1), wh
 ## Open questions (ruled 2026-12-24)
 
 Question 1 is ruled (a); question 2 is ruled by acceptance: `run` uses `action/1`.
-
 
 1. **Where the list of executor actions is declared** (decision 4). Recommended: **(a)** a closed list in the contract,
    as for built-in guards: checked offline by `pack-doctor`, the same answer on every deployment, and the ETag a

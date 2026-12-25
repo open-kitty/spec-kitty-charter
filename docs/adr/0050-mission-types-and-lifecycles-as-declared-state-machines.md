@@ -2,8 +2,8 @@
 title: "ADR-0050: Mission types and lifecycles as declared state machines"
 description: "A mission type declares a state machine (explicit transitions, guards, emit actions); a lifecycle kind holds the per-work-package lanes; packs enhance or override steps."
 doc_status: active
-updated: 2026-12-22T00:00:00Z
-decision_status: 'Accepted, with Amendment 2026-11-02 (ADR-0053; decision 14 superseded by ADR-0054), Amendment 2026-11-05 (ADR-0064), Amendment 2026-11-07 (decision 6 built) and Amendment 2026-11-08 (ADR-0066: prompt fragments; ADR-0053 decision 21: sibling enhancers compose), Amendment 2026-11-13 (ADR-0077: the step contract retires), Amendment 2026-12-17 (ADR-0089, accepted 2026-12-18; decisions 18 and 21 superseded, decision 10 amended), Amendment 2026-12-22 (decisions 8 to 11 built, guards and no actions)'
+updated: 2026-12-25T00:00:00Z
+decision_status: 'Accepted, with Amendment 2026-11-02 (ADR-0053; decision 14 superseded by ADR-0054), Amendment 2026-11-05 (ADR-0064), Amendment 2026-11-07 (decision 6 built) and Amendment 2026-11-08 (ADR-0066: prompt fragments; ADR-0053 decision 21: sibling enhancers compose), Amendment 2026-11-13 (ADR-0077: the step contract retires), Amendment 2026-12-17 (ADR-0089, accepted 2026-12-18; decisions 18 and 21 superseded, decision 10 amended), Amendment 2026-12-22 (decisions 8 to 11 built, guards and no actions), Amendment 2026-12-25 (decisions 15 and 16 built for on_transition on lifecycle transitions, ADR-0096)'
 decision_date: '2026-11-02'
 type: ADR
 kind: ADR
@@ -183,6 +183,19 @@ by the Custodian Lab dispatcher: "Build them, guards but no actions". The decisi
 - **Not built:** the action points of decisions 15 and 16 (`on_enter`, `on_exit`, `on_transition`).
 
 *Noted 2026-12-22:* the pack level this record speaks of (built-in, org and project as tiers, a pack's level) is retired by [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/). It decides nothing, and `pack_level` is an optional display label. The text is kept as the record.
+
+### Amendment 2026-12-25: actions built for lifecycle transitions
+
+The lifecycle-transition-actions Mission (`lifecycle-transition-actions-01MAMTH2`) builds decision 15's `on_transition` point on a **lifecycle
+transition**, and decision 16 as [ADR-0053](/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions/) decision
+17 and [ADR-0096](/adr/0096-lifecycle-transitions-carry-actions-and-an-executor-may-provide-one/) amend it. The point is
+an ordered list of actions (`executor_action`, `run`, `emit`), ADR-0096 decision 1's shape, which replaces decision 16's
+`{emit: [<event>]}`; that shape was never built. Decision 17's annotation, "the action points are added with the event
+registry", is met for `on_transition`: the event registry is built with it
+([ADR-0051](/adr/0051-event-registry-a-thin-provider-neutral-consistency-check/), Amendment 2026-12-25).
+
+- **Not built:** `on_enter` and `on_exit` (states and steps), actions on Mission-level step transitions, and actions
+  added by a step enhancement or a mission type (#434).
 
 ## Context
 
