@@ -19,14 +19,14 @@
       "additionalProperties": false,
       "properties": {
         "asset": {
-          "$ref": "guard-1.input.schema.json#/$defs/Reference",
+          "$ref": "urn:org.open-kitty:schema:charter/packs/interfaces/guard-1.input.schema.json#/$defs/Reference",
           "description": "The asset being run."
         },
         "mission_type": {
-          "$ref": "guard-1.input.schema.json#/$defs/Reference"
+          "$ref": "urn:org.open-kitty:schema:charter/packs/interfaces/guard-1.input.schema.json#/$defs/Reference"
         },
         "lifecycle": {
-          "$ref": "guard-1.input.schema.json#/$defs/Reference"
+          "$ref": "urn:org.open-kitty:schema:charter/packs/interfaces/guard-1.input.schema.json#/$defs/Reference"
         },
         "from": {
           "minLength": 1,
@@ -56,7 +56,7 @@
       "type": "object"
     },
     "parameters": {
-      "$ref": "guard-1.input.schema.json#/$defs/Parameters"
+      "$ref": "urn:org.open-kitty:schema:charter/packs/interfaces/guard-1.input.schema.json#/$defs/Parameters"
     }
   }
 }
