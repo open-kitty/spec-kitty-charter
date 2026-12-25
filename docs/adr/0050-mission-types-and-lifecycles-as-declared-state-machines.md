@@ -533,6 +533,7 @@ decisions above use the default until then.
    would split the token between those and the artifact paths. The artifact `{kind}` parameter is a slug
    (`^[a-z0-9][a-z0-9_-]*$`), so it admits a hyphen.
    **Ruled 2026-11-02:** the kebab operator token ([ADR-0053](/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions/) decision 23).
+   *Amended 2026-12-25 (ADR-0053, Amendment 2026-12-25): snake_case after all; decision 23 is amended and the kebab token was never built.*
 10. **Lower-impact items** (decisions 26 to 28): as stated there.
     **Ruled 2026-11-02:** all three defaults ([ADR-0053](/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions/) decision 24).
 11. **One `emit` spelling** (decision 16): the notes rule two spellings (the joined string or `{namespace, type}`),

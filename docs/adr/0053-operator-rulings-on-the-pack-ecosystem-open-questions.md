@@ -89,7 +89,9 @@ point of this record changes; the original text stands and it is annotated:
   contract has always served them; the kebab operator token decision 23 named was never built. The file and schema
   tokens (`mission-type`, `event-registry`, `anti-pattern`) are unchanged. This restores ADR-0050 open question 9's
   recommendation. The URN kind tokens stay snake_case too (`mission_type:<id>`, `agent_profile:<id>`), as the
-  service writes them: open question 3's kebab ruling was never built and is withdrawn with decision 23.
+  service writes them: open question 3's kebab ruling was never built and is withdrawn with decision 23. Both, the
+  amendment of decision 23 to snake_case and the withdrawal of open question 3's ruling, were confirmed by the
+  Operator in the Charter lander's session, 25 December 2026.
 - **Decision 17**, the field that names a code asset, is settled by
   [ADR-0096](/adr/0096-lifecycle-transitions-carry-actions-and-an-executor-may-provide-one/) decision 2:
   `run: {asset, config?}`, run to `action/1`, with no relation derived from it. Built for lifecycle transitions.
@@ -108,7 +110,7 @@ The operator took most defaults and changed several:
 - the range grammar is PEP 440;
 - the glossary context URN token is `glossary_context`;
 - a declared action may run pack code behind trust;
-- the `{kind}` path segment uses the kebab operator token;
+- the `{kind}` path segment uses the kebab operator token; *Amended 2026-12-25 (ADR-0053, Amendment 2026-12-25): snake_case.*
 - the anti-pattern shape requires a bad example and has no default severity.
 
 The operator also replaced ADR-0050's `gate` kind with asset-backed guards (ADR-0054).
@@ -277,7 +279,8 @@ The operator also replaced ADR-0050's `gate` kind with asset-backed guards (ADR-
   `built-in` today is one pack, so no reference crosses a pack boundary yet. The split (work breakdown P1) writes
   the prefixes.
 - The kebab `{kind}` token and the empty-charter ruling are breaking changes, for the contract and for projects
-  that rely on today's "empty means defaults".
+  that rely on today's "empty means defaults". *Amended 2026-12-25 (ADR-0053, Amendment 2026-12-25): snake_case `{kind}` tokens stay, so only the
+  empty-charter ruling breaks.*
 - The anti-pattern migration cannot finish until curation has written a bad example and a severity for about 150
   entries.
 
@@ -292,7 +295,8 @@ The operator also replaced ADR-0050's `gate` kind with asset-backed guards (ADR-
 - The pack-descriptor schema: a PEP 440 `range`, a required `pack_level`, and `name` unique within a compose.
 - The URN grammar and the closure check gain the `<pack>::` qualifier.
 - Close #161 and #153 (as not planned), with a link to this record.
-- The contract change set for the kebab `{kind}` token (ADR-0009, ADR-0022).
+- The contract change set for the kebab `{kind}` token (ADR-0009, ADR-0022). *Amended 2026-12-25 (ADR-0053, Amendment 2026-12-25): snake_case, as
+  served; no change set is needed.*
 
 ## Open questions
 
@@ -319,6 +323,8 @@ The operator also replaced ADR-0050's `gate` kind with asset-backed guards (ADR-
    consumers yet, so there is nothing to keep loading the snake-case spelling for. The glossary context token stays
    `glossary_context` (decision 13), because it is not a multi-word kind token but the deliberate split of a URN
    prefix from its `glossary` kind.
+   *Amended 2026-12-25 (ADR-0053, Amendment 2026-12-25): this ruling is withdrawn. URN kind tokens stay snake_case, as the
+   service writes them.*
 
 ## Alternatives considered
 
