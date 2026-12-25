@@ -3,7 +3,7 @@ title: "ADR-0097: A definition declares the authority a decision requires, and a
 description: "Accepted 2026-12-25. A decision's authority is a kind, resolved only against an external source an activation may name; Charter holds no holder."
 doc_status: active
 updated: 2026-12-25T00:00:00Z
-decision_status: Accepted
+decision_status: Accepted, built 2026-12-25
 decision_date: '2026-12-25'
 type: ADR
 kind: ADR
@@ -43,6 +43,28 @@ to both, for now". Built by the #864 Mission, for the next Charter release candi
 - **Reviewed** before it was put to the Operator, by an opposed reviewer and a fidelity reviewer (in-session subagents).
   The opposed reviewer argued that roles already carry the kind on steps, and that the draft's first refusal rule
   breaks Keystone D7. Both points are taken (decisions 1 and 5).
+
+### Amendment 2026-12-25: built
+
+Decisions 1 to 3 are **built** by the applicable-authority Mission (`applicable-authority-01MAQ8MY`), and qualified
+through the running service and the generated client (`kitty-specs/applicable-authority-01MAQ8MY/qualification/`).
+Decision 5 is Core's. The build settles the following points the decisions left open.
+
+- **The token's definition:** `lifecycle.schema.json`'s `RoleToken`. Packs schemas are self-contained, so it repeats
+  the constraints of a mission type step's `role`; a test pins the two equal.
+- **The served member:** `MissionLifecycleTransition.authority`, absent when the edge declares none, on every edge a
+  `"*"` or list `from` expands to. The resolved read's `ETag` covers it.
+- **The step:** a step's `role` is served by the step read (`MissionStep.role`), not by the mission type's step
+  summaries. Nothing is added for steps.
+- **The activation member:** `ActivationConfig.authoritySource` (`ActivationAuthoritySource`), `{uri}`.
+  - The `uri` matches a scheme, a colon and no whitespace, and has at most 2048 characters. The pattern is used
+    rather than `format: uri`, which the generator would bind to `java.net.URI`.
+  - A malformed source is refused `422 activation_invalid` (`invalid_value` at `/authoritySource/uri`, or
+    `unknown_member`). This is the refusal every invalid activation document gets; no new code.
+  - A stored file whose `uri` breaks the form is refused on read.
+  - Every write path keeps the member: a replace, a preset, a cascading deactivate and a dropped stale pin.
+  - An activation that names none keeps its canonical bytes and revision.
+- **No new refusal code** on either side: an invalid `authority` is the schema's `artifact_schema_error`.
 
 ## Context
 

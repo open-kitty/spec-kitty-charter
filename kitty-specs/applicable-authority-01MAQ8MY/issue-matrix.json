@@ -1,0 +1,28 @@
+{
+  "rows": {
+    "#864": {
+      "title": "Governance arrangement: establish who may exercise a role an undertaking declares, including delegation",
+      "scope": "in-scope",
+      "verdict": "fixed",
+      "evidence_ref": "ADR-0097 (Accepted 25 Dec): a lifecycle edge declares authority, a step's role is the authority its decisions require, and an activation names its authoritySource; Charter declares and serves, Core verifies (decision 5). Built and qualified by this Mission; closed by its PR.",
+      "fr": "FR-001..FR-009",
+      "wp": "WP01-WP03",
+      "repo": "open-kitty/spec-kitty-charter",
+      "source_file": "spec.md",
+      "nfr": null,
+      "sc": "SC-001..SC-003"
+    },
+    "#882": {
+      "title": "Mission Type: performer constraints (performer_must_differ_from_step) and what an action is performed for (action.per) have no contract field",
+      "scope": "out-of-scope",
+      "verdict": "deferred-with-followup",
+      "evidence_ref": "ADR-0097 decision 4: independence stays with guards (the Operator's ruling on #882); no performer field. The guards still need the performers in guard/1 parameters.",
+      "fr": null,
+      "wp": null,
+      "repo": "open-kitty/spec-kitty-charter",
+      "source_file": "spec.md",
+      "nfr": null,
+      "sc": null
+    }
+  }
+}
