@@ -72,6 +72,13 @@ point shape `{emit: [<event>]}` with an ordered list of actions (decision 1), wh
      ([ADR-0051](/adr/0051-event-registry-a-thin-provider-neutral-consistency-check/) decision 9).
      *Corrected 2026-12-24, before any build: the accepted draft said "as the joined string" only, which contradicted
      ADR-0053 decision 25; the record follows that accepted ruling.*
+     *Ruled 2026-12-25 (Operator, this Mission's question dialog), clarifying ADR-0053 decision 25 and ADR-0051 decision
+     9: both authoring forms are preserved. A file stores what its author supplied; no writer rewrites an author's
+     file, guesses a namespace boundary or resolves the closure to normalise an event reference. The canonical
+     `{namespace, type}` applies to a resolved reference: when Charter resolves an `emit` against a registry of the
+     closure, the resolved definition serves `{namespace, type}` from the matching registry entry. An `emit` that
+     resolves to no entry, or a joined form that matches more than one, is refused at the validation boundary
+     (`event_unresolved`). No lookup mechanism, auxiliary registry, parsing heuristic or compatibility layer is added.*
    - `run: {asset, config?}`, where `asset` is `asset:<id>` or `<pack>::asset:<id>`, resolved through the pack's
      `depends_on` closure, and the asset declares an `executable` block (ADR-0054 decision 5). `config` is an open
      object passed to the asset. The asset is run behind the trust policy of
