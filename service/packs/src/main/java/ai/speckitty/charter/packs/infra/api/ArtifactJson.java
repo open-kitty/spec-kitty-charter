@@ -4,6 +4,7 @@ import ai.speckitty.charter.api.model.Artifact;
 import ai.speckitty.charter.api.model.ArtifactNode;
 import ai.speckitty.charter.api.model.Asset;
 import ai.speckitty.charter.api.model.AssetExecutable;
+import ai.speckitty.charter.api.model.EventRegistry;
 import ai.speckitty.charter.api.model.KindRow;
 import ai.speckitty.charter.api.model.ReferencedArtifact;
 import ai.speckitty.charter.api.model.RoutingCatalog;
@@ -57,6 +58,7 @@ public class ArtifactJson {
                 .setMixInAnnotation(SkillInvocation.class, OmitAbsentMembers.class)
                 .setMixInAnnotation(SkillExpansion.class, OmitAbsentMembers.class)
                 .setMixInAnnotation(RoutingCatalog.class, OmitAbsentMembers.class)
+                .setMixInAnnotation(EventRegistry.class, OmitAbsentMembers.class)
                 .setMixInAnnotation(RoutingCatalogTaskType.class, OmitAbsentMembers.class)
                 .setMixInAnnotation(RoutingCatalogModel.class, OmitAbsentMembers.class)
                 .setMixInAnnotation(RoutingCatalogTaskFit.class, OmitAbsentMembers.class)

@@ -8,8 +8,8 @@ description: >-
   member missionType by its own read, getPackMissionType, whose literal path the service prefers over the generic
   one. It carries the pack revision as its ETag, like every pack read of one artifact; the kind has no
   write, so it is a concurrency token for a DELETE, not a cache validator. An asset is answered in member asset, a
-  skill in member skill, a glossary context in member glossary and a routing catalog in member routingCatalog, each by
-  its own literal read; the templated item read never answers any of them.
+  skill in member skill, a glossary context in member glossary, a routing catalog in member routingCatalog and an event
+  registry in member eventRegistry, each by its own literal read; the templated item read never answers any of them.
   The node member, the provenance and tags its pack's graph shard declares for its node, is served by getPackArtifact
   and by the inline body an effective read serves with include=body, which is what getPackArtifact answers; the
   literal reads of a kind and the write answers do not carry it. The diagnostics member is served by getPackArtifact
@@ -53,6 +53,8 @@ oneOf:
       - missionType
   - required:
       - routingCatalog
+  - required:
+      - eventRegistry
 properties:
   kind:
     type: string
@@ -106,6 +108,8 @@ properties:
     $ref: MissionType.yaml
   routingCatalog:
     $ref: RoutingCatalog.yaml
+  eventRegistry:
+    $ref: EventRegistry.yaml
   governance:
     type: array
     description: >-

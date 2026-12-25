@@ -25,7 +25,8 @@
             "guard",
             "lifecycle",
             "step_enhancement",
-            "routing_catalog"
+            "routing_catalog",
+            "event_registry"
           ],
           "title": "Kind",
           "type": "string"

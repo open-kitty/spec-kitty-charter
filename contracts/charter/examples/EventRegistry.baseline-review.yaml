@@ -1,0 +1,20 @@
+summary: >-
+  The review event registry of the baseline example pack of the charter (ADR-0070, ADR-0051), as getPackEventRegistry
+  answers it: the registry as its file declares it, its entries in authored order.
+value:
+  kind: event_registry
+  id: review
+  packId: baseline
+  _links:
+    self:
+      href: /api/v1/packs/baseline/artifacts/event_registry/review
+  eventRegistry:
+    title: Review events
+    description: The events a review cluster subscribes to.
+    entries:
+    - namespace: org.example.review
+      type: requested.v1
+      name: Review requested
+    - namespace: org.example.review
+      type: landed.v1
+      name: Work landed

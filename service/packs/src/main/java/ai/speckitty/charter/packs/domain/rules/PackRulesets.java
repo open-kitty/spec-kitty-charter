@@ -7,6 +7,7 @@ import ai.speckitty.charter.packs.domain.ClosureFacts;
 import ai.speckitty.charter.packs.domain.ClosureFault;
 import ai.speckitty.charter.packs.domain.ComposedRelations;
 import ai.speckitty.charter.packs.domain.EnhancementCompose;
+import ai.speckitty.charter.packs.domain.EventRegistryCompose;
 import ai.speckitty.charter.packs.domain.GraphCheck;
 import ai.speckitty.charter.packs.domain.LifecycleCompose;
 import ai.speckitty.charter.packs.domain.MergedRelations;
@@ -237,6 +238,14 @@ public final class PackRulesets {
                         PackNode.class,
                         node -> true,
                         node -> LifecycleCompose.faultsOf(closure, memberOf.apply(node), factsOf)))));
+        // The event registries of the closure (ADR-0051 decisions 6 and 7): no two claim overlapping namespaces.
+        phases.add(new ValidationWalker.Phase<PackGraphNode>(
+                EventRegistryCompose.RULE,
+                List.of(new ValidationWalker.OnNode<PackGraphNode, PackNode>(
+                        EventRegistryCompose.RULE,
+                        PackNode.class,
+                        node -> true,
+                        node -> EventRegistryCompose.faultsOf(closure, memberOf.apply(node), factsOf)))));
         // The facets of the closure (I-1, D5): one catalogue per check, judged per member, after the references.
         Supplier<FacetCatalog> facets = once(() -> FacetRules.catalogOf(closure, factsOf));
         phases.add(new ValidationWalker.Phase<PackGraphNode>(

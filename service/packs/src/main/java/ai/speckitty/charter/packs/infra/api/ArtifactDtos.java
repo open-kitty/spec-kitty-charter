@@ -98,7 +98,8 @@ final class ArtifactDtos {
                     GUARD,
                     LIFECYCLE,
                     STEP_ENHANCEMENT,
-                    ROUTING_CATALOG -> Optional.empty();
+                    ROUTING_CATALOG,
+                    EVENT_REGISTRY -> Optional.empty();
         };
     }
 

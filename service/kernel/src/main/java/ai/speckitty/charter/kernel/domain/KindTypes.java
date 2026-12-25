@@ -5,6 +5,7 @@ import ai.speckitty.charter.kernel.domain.kinds.AgentProfile;
 import ai.speckitty.charter.kernel.domain.kinds.AntiPattern;
 import ai.speckitty.charter.kernel.domain.kinds.Asset;
 import ai.speckitty.charter.kernel.domain.kinds.Directive;
+import ai.speckitty.charter.kernel.domain.kinds.EventRegistry;
 import ai.speckitty.charter.kernel.domain.kinds.GlossaryContext;
 import ai.speckitty.charter.kernel.domain.kinds.Guard;
 import ai.speckitty.charter.kernel.domain.kinds.Kind;
@@ -45,7 +46,8 @@ final class KindTypes {
             Map.entry(Guard.class, NodeKind.GUARD),
             Map.entry(Lifecycle.class, NodeKind.LIFECYCLE),
             Map.entry(StepEnhancement.class, NodeKind.STEP_ENHANCEMENT),
-            Map.entry(RoutingCatalog.class, NodeKind.ROUTING_CATALOG));
+            Map.entry(RoutingCatalog.class, NodeKind.ROUTING_CATALOG),
+            Map.entry(EventRegistry.class, NodeKind.EVENT_REGISTRY));
 
     private KindTypes() {}
 

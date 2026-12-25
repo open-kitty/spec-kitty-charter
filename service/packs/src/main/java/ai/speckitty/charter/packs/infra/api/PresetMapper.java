@@ -104,7 +104,7 @@ final class PresetMapper {
             case MISSION_TYPE -> ai.speckitty.charter.api.model.Preset::setActivatedMissionTypes;
             case STEP_ENHANCEMENT -> ai.speckitty.charter.api.model.Preset::setActivatedStepEnhancements;
             case ROUTING_CATALOG -> ai.speckitty.charter.api.model.Preset::setActivatedRoutingCatalogs;
-            case ASSET, TEMPLATE, GUARD, LIFECYCLE ->
+            case ASSET, TEMPLATE, GUARD, LIFECYCLE, EVENT_REGISTRY ->
                 throw new IllegalStateException("a preset carries no list of " + kind.plural());
         };
     }

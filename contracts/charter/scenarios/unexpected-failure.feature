@@ -75,6 +75,7 @@ Feature: An unexpected failure is refused with internal_error on every operation
       | getPackSkill             | /packs/qa/artifacts/skill/s                          |
       | listPackRoutingCatalogs  | /packs/qa/artifacts/routing_catalog                  |
       | getPackRoutingCatalog    | /packs/qa/artifacts/routing_catalog/c                |
+      | getPackEventRegistry     | /packs/qa/artifacts/event_registry/r                 |
       | listPackGlossaryContexts | /packs/qa/artifacts/glossary                         |
       | getPackGlossaryContext   | /packs/qa/artifacts/glossary/g                       |
       | getPackGlossaryTerm      | /packs/qa/artifacts/glossary/g/terms/t               |

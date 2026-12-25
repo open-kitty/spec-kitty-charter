@@ -5,6 +5,7 @@ import ai.speckitty.charter.kernel.domain.kinds.AgentProfile;
 import ai.speckitty.charter.kernel.domain.kinds.AntiPattern;
 import ai.speckitty.charter.kernel.domain.kinds.Asset;
 import ai.speckitty.charter.kernel.domain.kinds.Directive;
+import ai.speckitty.charter.kernel.domain.kinds.EventRegistry;
 import ai.speckitty.charter.kernel.domain.kinds.GlossaryContext;
 import ai.speckitty.charter.kernel.domain.kinds.Guard;
 import ai.speckitty.charter.kernel.domain.kinds.Kind;
@@ -262,6 +263,17 @@ public final class KindRef<K extends Kind> {
      */
     public static KindRef<RoutingCatalog> routingCatalog(String id) {
         return new KindRef<>(new Urn(NodeKind.ROUTING_CATALOG, id), Optional.empty());
+    }
+
+    /**
+     * A reference to an {@code event_registry} node (ADR-0051). No relation admits it, so the reference names a registry
+     * for a read or a refusal, never for an edge.
+     *
+     * @param id the node's id
+     * @return the typed reference, in this pack
+     */
+    public static KindRef<EventRegistry> eventRegistry(String id) {
+        return new KindRef<>(new Urn(NodeKind.EVENT_REGISTRY, id), Optional.empty());
     }
 
     @Override

@@ -58,6 +58,10 @@ import org.junit.jupiter.api.Test;
  * held I and L, which Crockford base32 excludes; the fixture's {@code pack.yaml} was edited on purpose to
  * {@code 01M7DGSTBASE0000000000000F}. The digested list is unchanged, and the fingerprint moved because the file's
  * bytes are part of what the digest hashes.
+ *
+ * <p>Recaptures: the event registry kind bound (ADR-0051, 2026-12-24). The fixture gained
+ * {@code event_registries/xi.event-registry.yaml}, digested after the anti-pattern's file as the binding is appended
+ * last; the others keep their order, and the fingerprint moved.
  */
 @DisplayName("A fixed pack keeps its fingerprint and its digested file order (NFR-001)")
 class PackDigestFixtureTest {
@@ -88,6 +92,7 @@ class PackDigestFixtureTest {
             "missions/m/enhancements/first-lambda.prompt-fragment.md",
             "routing_catalogs/mu.routing-catalog.yaml",
             "anti_patterns/nu.anti-pattern.yaml",
+            "event_registries/xi.event-registry.yaml",
             "tactic.graph.yaml",
             "assets/data.txt",
             "missions/m/templates/note-template.md",
@@ -97,7 +102,7 @@ class PackDigestFixtureTest {
             "pack-manifest.yaml",
             "policy.yaml");
 
-    private static final String FINGERPRINT = "sha256:46552d690c0808d326a765e47e08af6f3fabd5127c415213793217d408a34787";
+    private static final String FINGERPRINT = "sha256:9078b32874e0708d31285110c9092a0dd97f66bd4459583b5d8cdcc7b49239d3";
 
     @Test
     void theFixedPackKeepsItsDigestedFilesAndItsFingerprint() throws URISyntaxException {

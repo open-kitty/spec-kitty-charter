@@ -1,0 +1,85 @@
+get:
+  operationId: getPackEventRegistry
+  security:
+  - charterToken:
+    - offering:read
+  summary: Get one event registry of a Charter Pack.
+  description: >-
+    One event registry of one pack in the Artifact envelope (ADR-0051 decisions 2 to 4): kind event_registry, id,
+    packId, _links and, in member eventRegistry, the registry as its file declares it: its title, its description and
+    its entries, each a namespace, a type and a name. The full identifier of an entry, namespace + "." + type, is derived,
+    never served (decision 3). A registry is reference data, in force with its pack and never activated (decision 5);
+    a lifecycle's emit actions resolve against the registries of its pack's depends_on closure (decision 9). A registry
+    is registered only within its whole pack: there is no per-kind write (Operator, 24 December 2026). The generic
+    artifact item read (getPackArtifact) never renders a registry: this literal path is the read of the kind.
+
+    The pack is judged first: an identifier that matches no configured pack, by name or by declared pack_id, is a 404
+    pack_not_found. A registry the pack does not hold is a 404 artifact_not_found. A configured pack without a readable
+    pack.yaml, or a pack holding a file the fingerprint covers that cannot be read, is a 500 pack_unreadable. The answer
+    is verified against the source fingerprint and carries it; inputs that change while it is read are stale_input.
+
+    The ETag is the pack revision the registry was read at, quoted, as a routing catalog's read answers it. The read
+    takes no If-None-Match and never answers 304.
+  tags:
+    - EventRegistries
+  parameters:
+    - $ref: ../parameters/PackId.yaml
+    - $ref: ../parameters/EventRegistryId.yaml
+  responses:
+    '200':
+      description: The event registry.
+      headers:
+        Charter-Contract-Version:
+          $ref: ../headers/CharterContractVersion.yaml
+        Charter-Worktree:
+          $ref: ../headers/CharterWorktree.yaml
+        Charter-Source-Fingerprint:
+          $ref: ../headers/CharterSourceFingerprint.yaml
+        ETag:
+          $ref: ../headers/PackRevisionETag.yaml
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/Artifact.yaml
+          examples:
+            baseline-review:
+              $ref: ../examples/EventRegistry.baseline-review.yaml
+    '400':
+      $ref: ../../_shared/responses/Problem.yaml
+    '401':
+      $ref: ../responses/Unauthorized.yaml
+    '403':
+      $ref: ../responses/Forbidden.yaml
+    '404':
+      description: >-
+        The pack or the event registry the path names is not there, refused with 404. The pack is judged first: an
+        identifier that matches no configured pack (by name or by declared pack_id) is pack_not_found. Then a registry
+        the pack does not hold is artifact_not_found. A client error: the request named something that is not there.
+      headers:
+        Charter-Contract-Version:
+          $ref: ../headers/CharterContractVersion.yaml
+        Charter-Worktree:
+          $ref: ../headers/CharterWorktree.yaml
+      content:
+        application/problem+json:
+          schema:
+            $ref: ../schemas/CharterRefusal.yaml
+          examples:
+            pack-not-found:
+              summary: No configured pack matches the identifier.
+              value:
+                title: Pack not found
+                status: 404
+                code: pack_not_found
+                detail: Pack nope was not found.
+            artifact-not-found:
+              summary: The pack holds no event registry with the asked identity.
+              value:
+                title: Artifact not found
+                status: 404
+                code: artifact_not_found
+                detail: Pack built-in has no event_registry nothing.
+    '500':
+      $ref: ../responses/OfferingUnreadable.yaml
+    default:
+      $ref: ../../_shared/responses/Problem.yaml

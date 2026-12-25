@@ -111,7 +111,7 @@ class ReferencesWalkTest {
                 .as("an unselected member's facts are never read; a selected one's once per phase that runs (the"
                         + " substep delegations, the references, the enhancement targets, the lifecycle bindings and"
                         + " the facets)")
-                .containsExactly(BASE, BASE, BASE, BASE, BASE);
+                .containsExactly(BASE, BASE, BASE, BASE, BASE, BASE);
     }
 
     @Test

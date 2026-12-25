@@ -1,0 +1,31 @@
+title: EventRegistry
+description: >-
+  An event registry as its file declares it (ADR-0051 decision 2): a thin, provider-neutral list of event types. It holds
+  no data schema, envelope format, payload rule or transport. The registry's id and pack are the envelope's.
+type: object
+additionalProperties: false
+required: [title, entries]
+properties:
+  title:
+    type: string
+    description: The registry's title.
+    x-source:
+      path: service/packs/src/main/java/ai/speckitty/charter/packs/domain/EventRegistry.java
+      symbol: EventRegistry.title
+  description:
+    type: string
+    description: The registry's description; absent when it declares none.
+    x-source:
+      path: service/packs/src/main/java/ai/speckitty/charter/packs/domain/EventRegistry.java
+      symbol: EventRegistry.description
+  entries:
+    type: array
+    description: The event types it lists, in authored order.
+    items:
+      $ref: EventRegistryEntry.yaml
+    x-source:
+      path: service/packs/src/main/java/ai/speckitty/charter/packs/domain/EventRegistry.java
+      symbol: EventRegistry.entries
+x-source:
+  path: service/packs/src/main/java/ai/speckitty/charter/packs/domain/EventRegistry.java
+  symbol: EventRegistry

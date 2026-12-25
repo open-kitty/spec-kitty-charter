@@ -1,0 +1,11 @@
+schema_version: '1.0'
+id: review
+title: Review events
+description: The events a review cluster subscribes to.
+entries:
+- namespace: org.example.review
+  type: requested.v1
+  name: Review requested
+- namespace: org.example.review
+  type: landed.v1
+  name: Work landed

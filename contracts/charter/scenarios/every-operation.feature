@@ -41,6 +41,7 @@ Feature: The guard answers in front of every operation
       | getPackSkill                      | GET    | /packs/qa/artifacts/skill/land-pr                                                             |
       | listPackRoutingCatalogs           | GET    | /packs/qa/artifacts/routing_catalog                                                           |
       | getPackRoutingCatalog             | GET    | /packs/qa/artifacts/routing_catalog/default                                                   |
+      | getPackEventRegistry              | GET    | /packs/qa/artifacts/event_registry/review                                                     |
       | listPackGlossaryContexts          | GET    | /packs/qa/artifacts/glossary                                                                  |
       | getPackGlossaryContext            | GET    | /packs/qa/artifacts/glossary/spec-kitty-core                                                  |
       | getPackGlossaryTerm               | GET    | /packs/qa/artifacts/glossary/spec-kitty-core/terms/mission                                    |
@@ -131,6 +132,7 @@ Feature: The guard answers in front of every operation
       | getPackSkill                      | GET    | /packs/qa/artifacts/skill/land-pr                                                             |
       | listPackRoutingCatalogs           | GET    | /packs/qa/artifacts/routing_catalog                                                           |
       | getPackRoutingCatalog             | GET    | /packs/qa/artifacts/routing_catalog/default                                                   |
+      | getPackEventRegistry              | GET    | /packs/qa/artifacts/event_registry/review                                                     |
       | listPackGlossaryContexts          | GET    | /packs/qa/artifacts/glossary                                                                  |
       | getPackGlossaryContext            | GET    | /packs/qa/artifacts/glossary/spec-kitty-core                                                  |
       | getPackGlossaryTerm               | GET    | /packs/qa/artifacts/glossary/spec-kitty-core/terms/mission                                    |
@@ -221,6 +223,7 @@ Feature: The guard answers in front of every operation
       | getPackSkill                      | GET    | /packs/qa/artifacts/skill/land-pr                                                                      | modifier  | offering:read      |
       | listPackRoutingCatalogs           | GET    | /packs/qa/artifacts/routing_catalog                                                                    | modifier  | offering:read      |
       | getPackRoutingCatalog             | GET    | /packs/qa/artifacts/routing_catalog/default                                                            | modifier  | offering:read      |
+      | getPackEventRegistry              | GET    | /packs/qa/artifacts/event_registry/review                                                              | modifier  | offering:read      |
       | listPackGlossaryContexts          | GET    | /packs/qa/artifacts/glossary                                                                           | modifier  | offering:read      |
       | getPackGlossaryContext            | GET    | /packs/qa/artifacts/glossary/spec-kitty-core                                                           | modifier  | offering:read      |
       | getPackGlossaryTerm               | GET    | /packs/qa/artifacts/glossary/spec-kitty-core/terms/mission                                             | modifier  | offering:read      |

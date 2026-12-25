@@ -365,6 +365,7 @@ class PackFileSetExactnessTest {
         typed.put(Kind.STEP_ENHANCEMENT, ids(read.dsos(StepEnhancementBinding.INSTANCE), StepEnhancementDso::id));
         typed.put(Kind.ROUTING_CATALOG, ids(read.dsos(RoutingCatalogBinding.INSTANCE), RoutingCatalogDso::id));
         typed.put(Kind.ANTI_PATTERN, ids(read.dsos(AntiPatternBinding.INSTANCE), AntiPatternDso::id));
+        typed.put(Kind.EVENT_REGISTRY, ids(read.dsos(EventRegistryBinding.INSTANCE), EventRegistryDso::id));
         typed.put(Kind.ASSET, ids(read.dsos(AssetBinding.INSTANCE), AssetDso::id));
         return typed;
     }

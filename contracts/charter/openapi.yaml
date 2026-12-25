@@ -64,6 +64,10 @@ tags:
       The routing catalogs of a Charter Pack (ADR-0080 decision 6): the list of a pack's catalogs and the read of one
       catalog as the pack declares it. Its own tag, so that the :artifacts-edge module implements it in a controller of
       its own beside the other pack-scoped reads.
+  - name: EventRegistries
+    description: >-
+      The event registries of a Charter Pack (ADR-0051): the read of one registry as the pack declares it. Its own tag,
+      so that the :artifacts-edge module implements it in a controller of its own beside the other pack-scoped reads.
   - name: Glossaries
     description: >-
       The glossary contexts of a Charter Pack (ADR-0049, ADR-0074): the list of a pack's contexts with their term
@@ -187,6 +191,8 @@ paths:
     $ref: paths/packs_packId_artifacts_routing_catalog.yaml
   /packs/{packId}/artifacts/routing_catalog/{artifactId}:
     $ref: paths/packs_packId_artifacts_routing_catalog_artifactId.yaml
+  /packs/{packId}/artifacts/event_registry/{artifactId}:
+    $ref: paths/packs_packId_artifacts_event_registry_artifactId.yaml
   /packs/{packId}/artifacts/glossary:
     $ref: paths/packs_packId_artifacts_glossary.yaml
   /packs/{packId}/artifacts/glossary/{contextId}:

@@ -186,6 +186,14 @@ value:
         artifacts:
           href: /api/v1/packs/{packId}/artifacts?kind=routing_catalog
           templated: true
+    - kind: event_registry
+      plural: event_registries
+      artifactKind: event_registry
+      artifact: true
+      activatable: false
+      declarableInGraphs: false
+      edgeTarget: false
+      _links: {}
   relations:
     - relation: requires
       heldAs: relationship

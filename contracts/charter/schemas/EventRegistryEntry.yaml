@@ -1,0 +1,29 @@
+title: EventRegistryEntry
+description: >-
+  One event type a registry lists (ADR-0051 decision 2). Its full identifier, namespace + "." + type, is derived, never
+  served (decision 3).
+type: object
+additionalProperties: false
+required: [namespace, type, name]
+properties:
+  namespace:
+    type: string
+    description: The reverse-DNS namespace the registry claims, for example com.acme.
+    x-source:
+      path: service/packs/src/main/java/ai/speckitty/charter/packs/domain/EventType.java
+      symbol: EventType.namespace
+  type:
+    type: string
+    description: The event's local name with its version, for example review.requested.v1.
+    x-source:
+      path: service/packs/src/main/java/ai/speckitty/charter/packs/domain/EventType.java
+      symbol: EventType.type
+  name:
+    type: string
+    description: The human label.
+    x-source:
+      path: service/packs/src/main/java/ai/speckitty/charter/packs/domain/EventType.java
+      symbol: EventType.name
+x-source:
+  path: service/packs/src/main/java/ai/speckitty/charter/packs/domain/EventType.java
+  symbol: EventType

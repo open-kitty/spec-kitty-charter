@@ -446,7 +446,7 @@ Feature: The offering lists the configured packs in force
 
   # R18 (#112): the kind taxonomy is the model's, so it is the same whatever packs are configured.
   Scenario: The kind taxonomy lists every kind and every relation, each relation with the kinds it may connect
-    The kinds are the model's node kinds in their order, guard and lifecycle among them and no retired kind, with
+    The kinds are the model's node kinds in their order, guard, lifecycle and event_registry among them and no retired kind, with
     glossary_context, whose artifact kind is glossary, and term, only ever the target of a vocabulary edge, which has
     no plural and stands for no artifact kind (#106); the
     relations are the relation types in their order, tension among them, and none of the retired impacts, replaces
@@ -479,6 +479,7 @@ Feature: The offering lists the configured packs in force
       lifecycle
       step_enhancement
       routing_catalog
+      event_registry
       """
     And the field "relation" of the elements of "relations" is, in order:
       """

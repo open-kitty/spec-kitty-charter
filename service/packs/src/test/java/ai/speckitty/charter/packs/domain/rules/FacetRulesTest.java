@@ -148,6 +148,8 @@ class FacetRulesTest {
                         FOUNDATION,
                         "book",
                         FOUNDATION,
+                        "book",
+                        FOUNDATION,
                         "book");
     }
 
