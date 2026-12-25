@@ -106,6 +106,14 @@ settles the following points the decisions left open.
 3. **A third kind: the executor-provided action.** `executor_action: <id>`, with an optional `config` object, names an
    action that the executor performs with its own code, such as `land`. Charter neither runs it nor describes what it
    does: the id is a name the executor answers to.
+   *Clarified 2026-12-25 (Operator, relayed by the dispatcher): "Ensure that 'land' is treated as an authored
+   invocation of an execution capability, not a special meaning attached to 'approved' or 'done'. Core remains
+   responsible for safe incorporation and truthful recording of the operation's outcome. A failed operation must not
+   falsely record successful completion." An executor action means what the author declares where it is written: the
+   states it sits between carry no meaning of their own, and a lifecycle may declare `land` on any transition or on
+   none. Charter declares the invocation only. The executor performs it, incorporates its result safely and records its
+   outcome truthfully: when the action fails, the executor does not record the transition as taken or the target state
+   as reached.*
 4. **Executor action ids are a closed list, versioned with the contract,** as `builtin:` guard ids are (ADR-0054
    decision 6). The first list is `land`. A pack that names an id outside the list is refused at load, and before a
    whole-pack write, with the violation `executor_action_undeclared`; `pack-doctor` refuses it the same way. A client
@@ -127,7 +135,10 @@ settles the following points the decisions left open.
 ## Consequences
 
 - The foundation pack's software-development lifecycle can declare `approved -> done` with
-  `on_transition: [{executor_action: land}]` (Open Packs content, filed there).
+  `on_transition: [{executor_action: land}]` (Open Packs content, filed there). The landing is that declaration's, not
+  the states': another lifecycle may author `land` elsewhere, or not at all.
+- A failed action is the executor's to record truthfully: it does not record the transition as taken (decision 3, as
+  clarified).
 - Core reads which transition lands from the definition, not from its own code.
 - Adding an executor action needs a Charter contract minor. That couples a new executor capability to a Charter
   release, as a new built-in guard is coupled today.
