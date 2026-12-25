@@ -150,7 +150,83 @@ Feature: A lifecycle transition's actions are served on every edge of the resolv
 
   Scenario: A run and a guard are linked only while the pack they name holds the copy of the asset in force
     act-over replaces act-base's notify with a copy no lifecycle was judged against, so the effective read of the id
-    answers that copy: the action and the guard still name act-base's asset, and link nothing.
+    answers that copy: the action and the guard still name act-base's asset, and link nothing. act-base also runs two
+    assets of act-lib, a dependency whose configured id differs from its name; act-over replaces one of them.
+    Given the pack "lib-dir" with the file "pack.yaml":
+      """
+      schema_version: "2.0"
+      pack_id: 01M6ZRYK00000000000000AC50
+      pack_version: 1.0.0
+      parent_pack: null
+      name: act-lib
+      """
+    And the pack "lib-dir" with the file "assets/kept.py.asset.yaml":
+      """
+      id: kept
+      mime: text/x-python
+      path: kept.py
+      executable:
+        runtime: python
+        entry: kept.py
+      """
+    And the pack "lib-dir" with the file "assets/kept.py":
+      """
+      print("kept")
+      """
+    And the pack "lib-dir" with the file "assets/swept.py.asset.yaml":
+      """
+      id: swept
+      mime: text/x-python
+      path: swept.py
+      executable:
+        runtime: python
+        entry: swept.py
+      """
+    And the pack "lib-dir" with the file "assets/swept.py":
+      """
+      print("swept")
+      """
+    And the pack "act-base" with the file "pack.yaml":
+      """
+      schema_version: "2.0"
+      pack_id: 01M6ZRYK00000000000000AC10
+      pack_version: 1.0.0
+      parent_pack: null
+      name: act-base
+      depends_on:
+        - pack_id: 01M6ZRYK00000000000000AC50
+          range: '>=1.0'
+      """
+    And the pack "act-base" with the file "lifecycles/wp.lifecycle.yaml":
+      """
+      schema_version: '1.0'
+      id: wp
+      title: Work package
+      initial: planned
+      states:
+      - id: planned
+        title: Planned
+      - id: approved
+        title: Approved
+      - id: done
+        title: Done
+        terminal: true
+      transitions:
+      - from: planned
+        to: approved
+        event: approve
+      - from: approved
+        to: done
+        event: land
+        on_transition:
+        - executor_action: land
+        - run:
+            asset: asset:notify
+        - run:
+            asset: act-lib::asset:kept
+        - run:
+            asset: act-lib::asset:swept
+      """
     Given the pack "act-base" with the file "guards/notified.guard.yaml":
       """
       schema_version: '1.0'
@@ -185,10 +261,25 @@ Feature: A lifecycle transition's actions are served on every edge of the resolv
       depends_on:
         - pack_id: 01M6ZRYK00000000000000AC10
           range: '>=1.0'
+        - pack_id: 01M6ZRYK00000000000000AC50
+          range: '>=1.0'
       overrides:
         - artifact: asset:notify
           replaces: 01M6ZRYK00000000000000AC10
           version: 1.0.0
+        - artifact: asset:swept
+          replaces: 01M6ZRYK00000000000000AC50
+          version: 1.0.0
+      """
+    And the pack "act-over" with the file "assets/swept.py.asset.yaml":
+      """
+      id: swept
+      mime: text/x-python
+      path: swept.py
+      """
+    And the pack "act-over" with the file "assets/swept.py":
+      """
+      print("replaced")
       """
     And the pack "act-over" with the file "assets/notify.py.asset.yaml":
       """
@@ -207,12 +298,17 @@ Feature: A lifecycle transition's actions are served on every edge of the resolv
     When I GET "/activations/a-1/artifacts/mission_type/act"
     Then the field at "/missionType/workPackageLifecycle/transitions/1/actions/1/_links/effective-artifact/href" ends with "/activations/a-1/artifacts/asset/notify"
     And the field at "/missionType/guards/0/_links/effective-artifact/href" ends with "/activations/a-1/artifacts/asset/notify"
+    And the field at "/missionType/workPackageLifecycle/transitions/1/actions/2/_links/effective-artifact/href" ends with "/activations/a-1/artifacts/asset/kept"
+    And the field at "/missionType/workPackageLifecycle/transitions/1/actions/3/_links/effective-artifact/href" ends with "/activations/a-1/artifacts/asset/swept"
     When I GET "/activations/a-2/artifacts/mission_type/act"
     Then the response status is 200
     And the field at "/missionType/workPackageLifecycle/transitions/1/actions/1/asset/pack" is "act-base"
     And the field at "/missionType/workPackageLifecycle/transitions/1/actions/1/_links/effective-artifact" is absent
     And the field at "/missionType/guards/0/id" is "notified"
     And the field at "/missionType/guards/0/_links/effective-artifact" is absent
+    And the field at "/missionType/workPackageLifecycle/transitions/1/actions/2/_links/effective-artifact/href" ends with "/activations/a-2/artifacts/asset/kept"
+    And the field at "/missionType/workPackageLifecycle/transitions/1/actions/3/asset/pack" is "act-lib"
+    And the field at "/missionType/workPackageLifecycle/transitions/1/actions/3/_links/effective-artifact" is absent
 
   Scenario: A "*" transition carries its action onto every edge it expands to
     When I GET "/activations/a-1/artifacts/mission_type/act"
@@ -476,6 +572,12 @@ Feature: A lifecycle transition's actions are served on every edge of the resolv
       {"packs":[{"packId":"act-base"},{"packId":"act-plain"}],"schemaVersion":2,"selected":{"mission_type":["act"]}}
       """
     When I GET "/activations/a-3/artifacts/mission_type/act"
+    Then the response status is 500
+    And the problem code is "pack_unreadable"
+    When I PUT "/activations/a-3" with the body:
+      """
+      {"schemaVersion": 2, "packs": [{"packId": "act-base"}, {"packId": "act-plain"}], "selected": {"mission_type": ["act"]}}
+      """
     Then the response status is 500
     And the problem code is "pack_unreadable"
 
