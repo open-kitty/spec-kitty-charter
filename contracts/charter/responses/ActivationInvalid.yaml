@@ -32,7 +32,9 @@ description: >-
   them), profile_enhancement_drops_field, self_override or override_not_permitted, with the packs it names (#722). The
   same codes are 500 when the write names no packs or keeps the stored ones. Such a write whose closure
   claims one event namespace twice, or holds an emit that resolves to no single registry entry, answers 422
-  validation_failed with the violation event_namespace_overlap or event_unresolved (ADR-0051).
+  validation_failed with the violation event_namespace_overlap or event_unresolved (ADR-0051). So does one whose
+  closure holds a run or a guard naming another pack's asset that declares no executable block, with the violation
+  artifact_schema_error.
 headers:
   Charter-Contract-Version:
     $ref: ../headers/CharterContractVersion.yaml

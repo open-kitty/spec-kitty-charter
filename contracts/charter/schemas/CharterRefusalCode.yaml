@@ -448,7 +448,9 @@ x-refusal:
       neither a regular file nor a directory nor a link, such as a FIFO, never opened (ruling R-ad), a policy file
       mutability_policy names that cannot be read), artifact_schema_error (an
       artifact or manifest that breaks its schema or a rule of its kind: a file stem, a value-object invariant, a
-      reference the pack does not hold), retired (a file the file-kinds table retires), case_variant (a root file that
+      reference the pack does not hold; also a lifecycle's run or a guard that names another pack's asset which declares
+      no executable block, which the compose judges: a write that proposes the packs lists it inside this 422, and a
+      composing read carries it in its 500 pack_unreadable), retired (a file the file-kinds table retires), case_variant (a root file that
       differs only in letter case from a root rule's file, such as Pack.yaml beside pack.yaml, refused by name under
       that rule), companion (a companion file
       that cannot be read), asset (a sidecar whose path escapes assets/ or names no payload),
