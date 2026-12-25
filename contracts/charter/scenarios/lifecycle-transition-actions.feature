@@ -142,6 +142,8 @@ Feature: A lifecycle transition's actions are served on every edge of the resolv
     (Operator, 25 December 2026); the file keeps the form its author wrote.
     When I GET "/activations/a-1/artifacts/mission_type/act"
     Then the response status is 200
+    And the field at "/missionType/workPackageLifecycle/transitions/1/actions/2/event/namespace" is "com.acme.flow"
+    And the field at "/missionType/workPackageLifecycle/transitions/1/actions/2/event/type" is "landed.v1"
     And the field at "/missionType/workPackageLifecycle/transitions/2/actions/1/kind" is "emit"
     And the field at "/missionType/workPackageLifecycle/transitions/2/actions/1/event/namespace" is "com.acme.flow"
     And the field at "/missionType/workPackageLifecycle/transitions/2/actions/1/event/type" is "canceled.v1"
