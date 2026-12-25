@@ -25,8 +25,17 @@ The work toward the next candidate (`0.1.0-rc.6`) or the final `0.1.0`, after th
   each exactly one of `executor_action: <id>` (with an optional `config`) or `run: {asset, config?}`.
   - `executor_action` names an action the executor performs with its own code. Its ids are a closed list in
     `lifecycle.schema.json`, first `land`; an id outside it is refused with the violation `executor_action_undeclared`.
-  - `run` names a code asset with an `executable` block, `asset:<id>` in the lifecycle's pack, run by the client to
-    `action/1` behind the trust policy (ADR-0053 decision 17).
+  - `run` names a code asset with an `executable` block, `asset:<id>` in the lifecycle's pack or `<pack>::asset:<id>`
+    in its `depends_on` closure, run by the client to `action/1` behind the trust policy (ADR-0053 decision 17). A
+    guard's `implemented_by` may name another pack's asset the same way (ADR-0054 decision 11).
+  - `emit` names an event type as `{namespace, type}`, the preferred form, or as the joined identifier, which only the
+    registries in force can split. Either form is kept as written; it must resolve to exactly one entry of a registry in
+    the lifecycle's pack's `depends_on` closure, or the pack is refused with the violation `event_unresolved`
+    (Operator, 25 December 2026).
+- **An event registry** (ADR-0051): `event_registries/<id>.event-registry.yaml`, schema `event-registry.schema.json`, a
+  list of `{namespace, type, name}` entries. Not activatable. Two registries of a compose that claim namespaces equal or
+  nested on a dot boundary are refused with the violation `event_namespace_overlap`. `policy.yaml` takes
+  `event_registry` as a kind.
 
 ## 0.1.0-rc.5
 

@@ -174,12 +174,21 @@ enum LifecycleYaml implements YamlFormat<LifecycleDso> {
                 run = Optional.of(required(body, "asset"));
                 runConfig = config(body);
             }
-            actions.add(new LifecycleDso.Action(optional(a, "executor_action"), config(a), run, runConfig));
+            Optional<String> emitNamespace = Optional.empty();
+            Optional<String> emitType = Optional.empty();
+            if (a.get("emit") instanceof Map<?, ?> tuple) {
+                emitNamespace = Optional.of(required(tuple, "namespace"));
+                emitType = Optional.of(required(tuple, "type"));
+            } else if (a.get("emit") instanceof String joined) {
+                emitType = Optional.of(joined);
+            }
+            actions.add(new LifecycleDso.Action(
+                    optional(a, "executor_action"), config(a), run, runConfig, emitNamespace, emitType));
         }
         return actions;
     }
 
-    /** The written form of the actions, in schema key order: {@code executor_action, config} or {@code run}. */
+    /** The written form of the actions, in schema key order: {@code executor_action, config}, {@code run} or {@code emit}. */
     private static List<Map<String, Object>> writeActions(List<LifecycleDso.Action> actions) {
         List<Map<String, Object>> out = new ArrayList<>();
         for (LifecycleDso.Action action : actions) {
@@ -191,6 +200,17 @@ enum LifecycleYaml implements YamlFormat<LifecycleDso> {
                 run.put("asset", asset);
                 action.runConfig().ifPresent(config -> run.put("config", config.toParsed()));
                 a.put("run", run);
+            });
+            // An emit is written back in the form its author wrote (Operator, 25 December 2026).
+            action.emitType().ifPresent(type -> {
+                if (action.emitNamespace().isPresent()) {
+                    Map<String, Object> tuple = YamlDumpEmitter.mapping();
+                    tuple.put("namespace", action.emitNamespace().get());
+                    tuple.put("type", type);
+                    a.put("emit", tuple);
+                } else {
+                    a.put("emit", type);
+                }
             });
             out.add(a);
         }

@@ -119,11 +119,15 @@ public final class PacksMissionTypes implements PackMissionTypes {
                 (writer, reference) -> scope.find(writer, reference.pack(), ArtifactKind.GUARD, reference.id())
                         .map(found -> new ResolvedDefinition.ResolvedGuard(found.pack(), guardOf(found, read)));
         try {
+            ResolvedDefinition.EventLookup events =
+                    (writer, event) -> scope.event(writer, event.namespace(), event.type())
+                            .map(entry -> Map.entry(entry.namespace(), entry.type()));
             return ResolvedDefinition.of(
                     type,
                     typePack,
                     lifecycle,
                     guards,
+                    events,
                     enhancements.stream().map(EnhancementInForce::guards).toList());
         } catch (ResolvedDefinition.Unresolved unresolved) {
             throw new CharterRefusal(

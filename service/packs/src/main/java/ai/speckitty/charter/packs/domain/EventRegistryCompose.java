@@ -29,6 +29,13 @@ public final class EventRegistryCompose {
      */
     public static final String NAMESPACE_OVERLAP = "event_namespace_overlap";
 
+    /**
+     * The violation of an {@code emit} that names no entry of a registry in the writer's {@code depends_on} closure, or a
+     * joined identifier that names more than one (ADR-0051 decision 9; Operator, 25 December 2026), carried by the
+     * composition's {@code pack_unreadable} at the lifecycle's file.
+     */
+    public static final String UNRESOLVED = "event_unresolved";
+
     private EventRegistryCompose() {}
 
     /**
@@ -47,12 +54,12 @@ public final class EventRegistryCompose {
         Objects.requireNonNull(closure, "closure");
         Objects.requireNonNull(member, "member");
         Objects.requireNonNull(factsOf, "factsOf");
-        Map<String, EventFacts.Registry> own =
-                factsOf.apply(member).lifecycles().events().registries();
+        EventFacts ownFacts = factsOf.apply(member).lifecycles().events();
+        Map<String, EventFacts.Registry> own = ownFacts.registries();
+        List<ClosureFault> faults = new ArrayList<>(emitFaults(closure, member, ownFacts, factsOf));
         if (own.isEmpty()) {
-            return List.of();
+            return List.copyOf(faults);
         }
-        List<ClosureFault> faults = new ArrayList<>();
         int at = closure.indexOf(member);
         List<Map.Entry<String, EventFacts.Registry>> ownEntries = List.copyOf(own.entrySet());
         for (int i = 0; i < ownEntries.size(); i++) {
@@ -90,6 +97,58 @@ public final class EventRegistryCompose {
             }
         }
         return List.copyOf(faults);
+    }
+
+    /**
+     * The member's emits, each resolved against the registries of the member's {@code depends_on} closure, its own
+     * included: exactly one entry must match.
+     */
+    private static List<ClosureFault> emitFaults(
+            List<PackUnderResolution> closure,
+            PackUnderResolution member,
+            EventFacts ownFacts,
+            Function<PackUnderResolution, PackCompositionFacts> factsOf) {
+        if (ownFacts.emits().isEmpty()) {
+            return List.of();
+        }
+        Map<String, PackUnderResolution> byId = new java.util.HashMap<>();
+        closure.forEach(pack -> byId.putIfAbsent(pack.descriptor().packId(), pack));
+        java.util.Set<String> reached = PackGraph.dependsOnClosure(
+                member.descriptor().packId(), PackCompositionResolver.descriptorLookup(byId));
+        List<EventFacts.Entry> entries = new ArrayList<>();
+        for (PackUnderResolution pack : closure) {
+            if (pack.equals(member) || reached.contains(pack.descriptor().packId())) {
+                factsOf.apply(pack)
+                        .lifecycles()
+                        .events()
+                        .registries()
+                        .values()
+                        .forEach(registry -> entries.addAll(registry.entries()));
+            }
+        }
+        List<ClosureFault> faults = new ArrayList<>();
+        for (EventFacts.OwnedEmits owned : ownFacts.emits()) {
+            for (EventFacts.Emit emit : owned.emits()) {
+                long matches = entries.stream().filter(emit::matches).count();
+                if (matches == 1) {
+                    continue;
+                }
+                String detail = emit.where() + " emits " + emit.spelling()
+                        + (matches == 0
+                                ? ", which no event registry of pack `"
+                                        + member.descriptor().name() + "` or its depends_on closure lists"
+                                : ", which names " + matches + " entries of the registries in force")
+                        + " (ADR-0051 decision 9)";
+                faults.add(ClosureFault.of(
+                        PackOrigins.of(member.configured().id()),
+                        RULE,
+                        RefusalCode.PACK_UNREADABLE,
+                        "pack `" + member.descriptor().name() + "`: " + detail,
+                        List.of(refusalPack(member)),
+                        List.of(new RefusalViolation(owned.file(), UNRESOLVED, detail))));
+            }
+        }
+        return faults;
     }
 
     /** The first pair of overlapping namespaces of two registries, this one's first. */

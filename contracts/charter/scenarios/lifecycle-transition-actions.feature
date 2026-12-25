@@ -29,6 +29,19 @@ Feature: A lifecycle transition's actions are served on every edge of the resolv
       """
       print("notified")
       """
+    And the pack "act-base" with the file "event_registries/flow.event-registry.yaml":
+      """
+      schema_version: '1.0'
+      id: flow
+      title: Flow events
+      entries:
+      - namespace: com.acme.flow
+        type: landed.v1
+        name: Landed
+      - namespace: com.acme.flow
+        type: canceled.v1
+        name: Canceled
+      """
     And the pack "act-base" with the file "lifecycles/wp.lifecycle.yaml":
       """
       schema_version: '1.0'
@@ -59,6 +72,7 @@ Feature: A lifecycle transition's actions are served on every edge of the resolv
             strategy: squash
         - run:
             asset: asset:notify
+        - emit: com.acme.flow.landed.v1
       - from: '*'
         to: canceled
         event: cancel
@@ -67,6 +81,9 @@ Feature: A lifecycle transition's actions are served on every edge of the resolv
             asset: asset:notify
             config:
               reason: canceled
+        - emit:
+            namespace: com.acme.flow
+            type: canceled.v1
       """
     And the pack "act-base" with the file "missions/act/act.mission-type.yaml":
       """
@@ -105,7 +122,7 @@ Feature: A lifecycle transition's actions are served on every edge of the resolv
     And the field at "/missionType/workPackageLifecycle/transitions/0/actions" holds exactly 0 items
     And the field at "/missionType/workPackageLifecycle/transitions/1/from" is "approved"
     And the field at "/missionType/workPackageLifecycle/transitions/1/to" is "done"
-    And the field at "/missionType/workPackageLifecycle/transitions/1/actions" holds exactly 2 items
+    And the field at "/missionType/workPackageLifecycle/transitions/1/actions" holds exactly 3 items
     And the field at "/missionType/workPackageLifecycle/transitions/1/actions/0/kind" is "executor_action"
     And the field at "/missionType/workPackageLifecycle/transitions/1/actions/0/executorAction" is "land"
     And the field at "/missionType/workPackageLifecycle/transitions/1/actions/0/config" contains "squash"
@@ -116,6 +133,18 @@ Feature: A lifecycle transition's actions are served on every edge of the resolv
     And the field at "/missionType/workPackageLifecycle/transitions/1/actions/1/asset/pack" is "act-base"
     And the field at "/missionType/workPackageLifecycle/transitions/1/actions/1/asset/id" is "notify"
     And the field at "/missionType/workPackageLifecycle/transitions/1/actions/1/_links/artifact/href" contains "/packs/act-base/artifacts/asset/notify"
+    And the field at "/missionType/workPackageLifecycle/transitions/1/actions/2/kind" is "emit"
+    And the field at "/missionType/workPackageLifecycle/transitions/1/actions/2/event/namespace" is "com.acme.flow"
+    And the field at "/missionType/workPackageLifecycle/transitions/1/actions/2/event/type" is "landed.v1"
+
+  Scenario: An emit written as the tuple is served as written, and one written joined is served as its registry entry
+    The joined identifier com.acme.flow.landed.v1 is split by the entry it resolves to, never by its spelling
+    (Operator, 25 December 2026); the file keeps the form its author wrote.
+    When I GET "/activations/a-1/artifacts/mission_type/act"
+    Then the response status is 200
+    And the field at "/missionType/workPackageLifecycle/transitions/2/actions/1/kind" is "emit"
+    And the field at "/missionType/workPackageLifecycle/transitions/2/actions/1/event/namespace" is "com.acme.flow"
+    And the field at "/missionType/workPackageLifecycle/transitions/2/actions/1/event/type" is "canceled.v1"
 
   Scenario: A "*" transition carries its action onto every edge it expands to
     When I GET "/activations/a-1/artifacts/mission_type/act"
@@ -220,3 +249,43 @@ Feature: A lifecycle transition's actions are served on every edge of the resolv
       | case                                          | action                          | code                       | detail                   |
       | an executor action the contract does not list | executor_action: deploy         | executor_action_undeclared | executor_action          |
       | a run of an asset the pack does not hold      | {run: {asset: 'asset:missing'}} | artifact_schema_error      | runs asset:missing       |
+
+  @registration
+  Scenario: A registration refuses an emit no registry of its closure lists, as a fault of the composed closure
+    The emit is resolved by the compose, through the pack's depends_on closure (ADR-0051 decision 9), so the refusal is
+    the compose's: pack_unreadable, with the violation event_unresolved at the lifecycle's file. Nothing is stored.
+    Given registration is switched on
+    And the archive "bad" holds the file "pack.yaml":
+      """
+      schema_version: "2.0"
+      pack_id: 01M6ZRYK00000000000000AC3B
+      pack_version: 1.0.0
+      parent_pack: null
+      name: act-emit
+      """
+    And the archive "bad" holds the file "lifecycles/wp.lifecycle.yaml":
+      """
+      schema_version: '1.0'
+      id: wp
+      title: Work package
+      initial: planned
+      states:
+      - id: planned
+        title: Planned
+      - id: done
+        title: Done
+        terminal: true
+      transitions:
+      - from: planned
+        to: done
+        on_transition:
+        - emit: com.acme.none.v1
+      """
+    When I PUT "/packs/act-emit" with the archive "bad"
+    And I poll the registration until it ends
+    Then the field at "/state" is "refused"
+    And the field at "/problem/code" is "pack_unreadable"
+    And the field at "/problem/violations/0/code" is "event_unresolved"
+    And the field at "/problem/violations/0/pointer" is "lifecycles/wp.lifecycle.yaml"
+    When I GET "/packs/act-emit"
+    Then the response status is 404

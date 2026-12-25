@@ -123,19 +123,40 @@ record LifecycleDso(
     }
 
     /**
-     * One {@code on_transition} action as written (ADR-0096 decision 1): exactly one of {@code executor_action} and
-     * {@code run}, as the schema has already checked.
+     * One {@code on_transition} action as written (ADR-0096 decision 1): exactly one of {@code executor_action},
+     * {@code run} and {@code emit}, as the schema has already checked. An {@code emit} is kept in its written form: a
+     * namespace and type, or the joined identifier alone in {@code emitType}.
      *
      * @param executorAction the {@code executor_action}, when this is one
      * @param config the executor action's {@code config}, when stated
      * @param run the {@code run}'s {@code asset}, when this is one
      * @param runConfig the {@code run}'s {@code config}, when stated
+     * @param emitNamespace the {@code emit}'s {@code namespace}, when written as the tuple
+     * @param emitType the {@code emit}'s {@code type}, or the joined identifier, when this is an emit
      */
     record Action(
             Optional<String> executorAction,
             Optional<ConfigValue> config,
             Optional<String> run,
-            Optional<ConfigValue> runConfig) {
+            Optional<ConfigValue> runConfig,
+            Optional<String> emitNamespace,
+            Optional<String> emitType) {
+        /**
+         * An executor action or a run, as written.
+         *
+         * @param executorAction the executor action id
+         * @param config its config
+         * @param run the run asset
+         * @param runConfig the run's config
+         */
+        Action(
+                Optional<String> executorAction,
+                Optional<ConfigValue> config,
+                Optional<String> run,
+                Optional<ConfigValue> runConfig) {
+            this(executorAction, config, run, runConfig, Optional.empty(), Optional.empty());
+        }
+
         /**
          * Checks that the action is exactly one kind.
          *
@@ -143,14 +164,20 @@ record LifecycleDso(
          * @param config its config
          * @param run the run asset
          * @param runConfig the run's config
+         * @param emitNamespace the emit's namespace
+         * @param emitType the emit's type or joined identifier
          */
         Action {
             Objects.requireNonNull(executorAction, "executorAction");
             Objects.requireNonNull(config, "config");
             Objects.requireNonNull(run, "run");
             Objects.requireNonNull(runConfig, "runConfig");
-            if (executorAction.isPresent() == run.isPresent()) {
-                throw new IllegalArgumentException("an action is exactly one of executor_action and run");
+            Objects.requireNonNull(emitNamespace, "emitNamespace");
+            Objects.requireNonNull(emitType, "emitType");
+            int kinds =
+                    (executorAction.isPresent() ? 1 : 0) + (run.isPresent() ? 1 : 0) + (emitType.isPresent() ? 1 : 0);
+            if (kinds != 1) {
+                throw new IllegalArgumentException("an action is exactly one of executor_action, run and emit");
             }
         }
     }

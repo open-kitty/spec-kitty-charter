@@ -184,7 +184,11 @@ public record LifecycleFacts(
                         schemas,
                         heldGuards,
                         assets.withoutUsesOf("lifecycles/" + id + ".lifecycle.yaml"),
-                        events);
+                        new EventFacts(
+                                events.registries(),
+                                events.emits().stream()
+                                        .filter(owned -> !owned.file().equals("lifecycles/" + id + ".lifecycle.yaml"))
+                                        .toList()));
             }
             case STEP_ENHANCEMENT -> {
                 Map<String, EnhancementFacts> kept = new LinkedHashMap<>(enhancements);
@@ -226,7 +230,7 @@ public record LifecycleFacts(
                         schemas,
                         heldGuards,
                         assets,
-                        new EventFacts(kept));
+                        new EventFacts(kept, events.emits()));
             }
             default -> this;
         };
