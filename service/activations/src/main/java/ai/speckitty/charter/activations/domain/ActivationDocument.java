@@ -480,8 +480,9 @@ public final class ActivationDocument {
         /** The most characters an authority source's {@code uri} has (the contract's {@code maxLength}). */
         public static final int AUTHORITY_SOURCE_MAX = 2048;
 
-        private static final java.util.regex.Pattern AUTHORITY_SOURCE_URI =
-                java.util.regex.Pattern.compile("[A-Za-z][A-Za-z0-9+.-]*:\\S+");
+        // The contract's pattern: white space is what ECMA-262 counts as such, which Java's \s alone does not.
+        private static final java.util.regex.Pattern AUTHORITY_SOURCE_URI = java.util.regex.Pattern.compile(
+                "[A-Za-z][A-Za-z0-9+.-]*:[^\\s\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]+");
 
         private int schemaVersion = SCHEMA_VERSION;
         private @Nullable List<PackRef> packs;
@@ -570,7 +571,7 @@ public final class ActivationDocument {
          */
         public Builder authoritySource(String uri) {
             Objects.requireNonNull(uri, "uri");
-            if (uri.length() > AUTHORITY_SOURCE_MAX
+            if (uri.codePointCount(0, uri.length()) > AUTHORITY_SOURCE_MAX
                     || !AUTHORITY_SOURCE_URI.matcher(uri).matches()) {
                 violations.add(new RefusalViolation(
                         "/authoritySource/uri",

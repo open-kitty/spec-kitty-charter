@@ -14,8 +14,10 @@ import ai.speckitty.charter.kernel.domain.PackIdentifier;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class ActivationFileCodecTest {
@@ -94,7 +96,7 @@ class ActivationFileCodecTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"not a uri", "", "no-scheme"})
+    @MethodSource("urisThatBreakTheContractsForm")
     void refusesAStoredFileWhoseAuthoritySourceBreaksTheContractsForm(String uri) {
         byte[] stored = utf8("{\"authoritySource\":{\"uri\":\"" + uri + "\"},\"packs\":[{\"packId\":\"p\"}],"
                 + "\"schemaVersion\":2}");
@@ -102,6 +104,11 @@ class ActivationFileCodecTest {
         assertThatThrownBy(() -> ActivationFileCodec.decode(ID, stored))
                 .isInstanceOf(ActivationStorageException.class)
                 .hasMessageContaining("/authoritySource/uri");
+    }
+
+    private static Stream<String> urisThatBreakTheContractsForm() {
+        // U+00A0 is white space to the contract's ECMA-262 \S, not to Java's; the last one is 2049 code points.
+        return Stream.of("not a uri", "", "no-scheme", "urn:a" + (char) 0x00A0 + "b", "urn:" + "a".repeat(2045));
     }
 
     @Test

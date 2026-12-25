@@ -240,6 +240,14 @@ class ActivationDocumentTest {
     }
 
     @Test
+    void anAuthoritySourceUriOfTheMostCodePointsIsKept() {
+        // The contract's maxLength counts code points, so a character outside the BMP counts once.
+        String uri = "urn:" + "😀".repeat(ActivationDocument.Builder.AUTHORITY_SOURCE_MAX - 4);
+
+        assertThat(build(b -> b.authoritySource(uri)).authoritySource()).contains(uri);
+    }
+
+    @Test
     void theAccessorsAreUnmodifiable() {
         ActivationDocument document = build(b -> b.selected(DIRECTIVE, List.of("D1")));
 
