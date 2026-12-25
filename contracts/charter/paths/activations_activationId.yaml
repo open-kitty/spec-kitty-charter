@@ -100,7 +100,8 @@ put:
     composition code, profile_enhancement_drops_field or a layer-merge code), is 422 with that code and its packs,
     since the request proposed it (#722), and event faults of that closure (event_namespace_overlap, event_unresolved)
     and faults of fit (artifact_schema_error: a move, completion or added guard that does not fit its lifecycle,
-    or another pack's asset that is not executable) are 422 validation_failed there; a replace that keeps the stored packs keeps the code's own 500, except
+    or another pack's asset that is not executable), and an unresolved substep delegation
+    (substep_delegation_unresolved), are 422 validation_failed there; a replace that keeps the stored packs keeps the code's own 500, except
     pack_sibling_conflict, which is 422 in every case (ruling B3-5). A
     stored document an offering change made stale is served as stored on read (ADR-0059 D4). Without If-Match the write
     is judged against the document it replaces, read just before the write and compared on write; when another writer
