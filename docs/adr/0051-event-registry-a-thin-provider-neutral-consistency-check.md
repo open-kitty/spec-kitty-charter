@@ -61,6 +61,8 @@ Operator's ruling of 24 December 2026 that the Mission builds the registry.
   resolved reference, which the resolved definition serves from the matching registry entry. No writer rewrites an
   author's file, guesses a namespace boundary or resolves the closure to normalize a reference. This clarifies
   [ADR-0053](/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions/) decision 25.
+- **The canonical form** (Operator, 25 December 2026): the tuple form is canonical; the joined form is accepted and
+  served as its entry's tuple.
 - **Not built:** reserved namespaces as deployment configuration (decision 8), and emits on `on_enter`, `on_exit` and
   step enhancements.
 

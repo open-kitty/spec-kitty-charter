@@ -56,7 +56,9 @@ transitions:
   - executor_action: land
     config:
       strategy: squash
-  - emit: org.example.review.landed.v1
+  - emit:
+      namespace: org.example.review
+      type: landed.v1
 - from: '*'
   to: canceled
   event: cancel
