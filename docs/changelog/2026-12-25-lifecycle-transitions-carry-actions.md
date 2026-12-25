@@ -20,8 +20,8 @@ audience:
 # Lifecycle transitions carry actions, and Charter has event registries
 
 **A lifecycle could say which transitions exist and what guards them, but not what taking one entails.** So a
-software-development work package stayed `approved` after it landed: nothing in the definition said that landing is
-what `approved -> done` does ([ADR-0096](/adr/0096-lifecycle-transitions-carry-actions-and-an-executor-may-provide-one/),
+software-development lifecycle could not author landing as the action of its `approved -> done` transition, and
+nothing told Core to perform it ([ADR-0096](/adr/0096-lifecycle-transitions-carry-actions-and-an-executor-may-provide-one/),
 accepted by the Operator on 24 December 2026).
 
 - **Before:** a transition carried `from`, `to`, `event` and `guard` only, and `MissionLifecycleTransition` served the
