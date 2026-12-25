@@ -82,8 +82,7 @@ class NodeKindTest {
     @Test
     void aKindIsNamedByTheContractWhenAGraphDeclaresItAnEdgeNamesItOrItIsActivatable() {
         // ADR-0080: the routing catalog is no graph kind, yet a read names it; a guard, a lifecycle and an event
-        // registry
-        // are not (#156, ADR-0053 decision 28).
+        // registry are not (#156, ADR-0053 decision 28).
         assertThat(java.util.Arrays.stream(NodeKind.values()).filter(kind -> !kind.named()))
                 .containsExactlyInAnyOrder(NodeKind.GUARD, NodeKind.LIFECYCLE, NodeKind.EVENT_REGISTRY);
         assertThat(NodeKind.ROUTING_CATALOG.named()).isTrue();

@@ -10,7 +10,9 @@ get:
     its entries, each a namespace, a type and a name. The full identifier of an entry, namespace + "." + type, is derived,
     never served (decision 3). A registry is reference data, in force with its pack and never activated (decision 5);
     a lifecycle's emit actions resolve against the registries of its pack's depends_on closure (decision 9). A registry
-    is registered only within its whole pack: there is no per-kind write (Operator, 24 December 2026). The generic
+    is registered only within its whole pack: there is no per-kind write (Operator, 24 December 2026). There is no list
+    read of registries: a client finds a pack's registry ids in its manifest (getPackManifest, the constituents of kind
+    event_registry). The generic
     artifact item read (getPackArtifact) never renders a registry: this literal path is the read of the kind.
 
     The pack is judged first: an identifier that matches no configured pack, by name or by declared pack_id, is a 404

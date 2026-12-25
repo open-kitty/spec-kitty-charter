@@ -6,7 +6,7 @@ description: >-
   part of this contract. It lists the authored kinds only: a guard, a lifecycle and an event registry (ADR-0053
   decision 28) are nodes of the graph that no read of this contract names, so no schema typed by NodeKind (EffectiveGraphNode,
   NodeReference) can carry one. A routing catalog (ADR-0080) is listed though no graph declares it and no edge names
-  it: it is an activatable artifact, which an activation layers, overrides and reports. Adding guard or lifecycle later is a Breaking change for EffectiveGraphNode,
+  it: it is an activatable artifact, which an activation layers, overrides and reports. Adding guard, lifecycle or event_registry later is a Breaking change for EffectiveGraphNode,
   NodeReference and every SkippedReport carrier.
 type: string
 enum:

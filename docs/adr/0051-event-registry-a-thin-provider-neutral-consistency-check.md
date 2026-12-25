@@ -47,15 +47,20 @@ Decisions 1 to 7, 9, 10 and 13 are **built** by the lifecycle-transition-actions
 Operator's ruling of 24 December 2026 that the Mission builds the registry.
 
 - **The read** of decision 4 is built at `/packs/{packId}/artifacts/event_registry/{artifactId}`
-  (`getPackEventRegistry`), with the snake-case kind token every literal read of the contract uses. The per-kind
+  (`getPackEventRegistry`). The read follows the contract's current snake-case paths, pending
+  [ADR-0053](/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions/) decision 23 (kebab `{kind}` tokens),
+  which is accepted and not built. The Operator ruled on 25 December 2026 that he accepts the snake-case route as a
+  deviation from decision 23 until decision 23 is built for every multi-word route. The per-kind
   registration route is **not built** (Operator, 24 December 2026: "Read route only"): a registry is registered within
   its whole pack. The kind has a node kind that no edge targets and that the contract's `NodeKind` leaves out.
 - **Overlap** (decisions 6 and 7) is judged on every closure the composition judges, a registration's and an
-  activation's: two registries that claim namespaces equal or nested on a dot boundary are refused, `pack_unreadable`
-  with the violation `event_namespace_overlap` at the later registry's file.
+  activation's: two registries that claim namespaces equal or nested on a dot boundary are refused with the violation
+  `event_namespace_overlap` at the later registry's file. A write that proposes the packs (a registration, or an
+  activation create or replace naming other packs) answers `422 validation_failed`; a composing read, and a write that
+  keeps the packs, answer `500 pack_unreadable`.
 - **Resolution** (decision 9): an `emit` resolves against the registries of the writing lifecycle's pack and its
-  `depends_on` closure. One that matches no entry, or a joined identifier that matches more than one, is refused,
-  `pack_unreadable` with the violation `event_unresolved`.
+  `depends_on` closure. One that matches no entry, or a joined identifier that matches more than one, is refused with
+  the violation `event_unresolved`, with the statuses above.
 - **The emit's two forms, clarified** (Operator, 25 December 2026): both authoring forms are preserved. Persistence
   without the resolution context keeps what the author supplied; the canonical `{namespace, type}` applies to a
   resolved reference, which the resolved definition serves from the matching registry entry. No writer rewrites an

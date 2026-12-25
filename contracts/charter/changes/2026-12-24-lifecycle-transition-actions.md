@@ -18,8 +18,13 @@
   `EventRegistries`), answers one registry at `GET /packs/{packId}/artifacts/event_registry/{artifactId}` in the
   `Artifact` envelope, member `eventRegistry` (`EventRegistry`, `EventRegistryEntry`, parameter `EventRegistryId`),
   with the pack revision as its `ETag`, `404 pack_not_found` and then `404 artifact_not_found`. A registry is
-  registered within its whole pack; there is no per-kind write. A composed closure is refused `500 pack_unreadable`
-  with the violation `event_namespace_overlap` when two registries claim namespaces equal or nested on a dot boundary,
-  and with the violation `event_unresolved` when an `emit` names no single entry of a registry in its pack's
-  `depends_on` closure. An `emit` written joined is served as the `{namespace, type}` of the entry it resolved to.
-  `event-registries.feature` pins the read and the overlap.
+  registered within its whole pack; there is no per-kind write. Two entries of one registry may not join to one
+  identifier. A composed closure is refused with the violation `event_namespace_overlap` when two registries claim
+  namespaces equal or nested on a dot boundary, and with the violation `event_unresolved` when an `emit` names no single
+  entry of a registry in its pack's `depends_on` closure: a registration, and a `createActivation` or
+  `replaceActivation` that names packs other than those the activation builds on, answer `422 validation_failed`; a
+  composing read, and a write that keeps the packs, answer `500 pack_unreadable`. An `emit` written joined is served as
+  the `{namespace, type}` of the entry it resolved to. `MissionGuardSource` now also sources actions. The scenarios
+  change: `offering.feature` (the taxonomy), `every-operation.feature`, `unexpected-failure.feature` and
+  `read-refusals.feature` (rows for the new read), `switch-gate.yaml` (`getPackEventRegistry`), and the new
+  `lifecycle-transition-actions.feature` and `event-registries.feature`.

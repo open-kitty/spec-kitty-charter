@@ -24,6 +24,7 @@ pages cannot drift from it. For entity diagrams of the descriptor kinds and thei
 - [Asset manifest](/architecture/pack-schemas/asset/) — the sidecar manifest that describes one asset blob in a pack.
 - [Charter](/architecture/pack-schemas/charter/) — the structured shape of the git-tracked charter.yaml.
 - [Directive](/architecture/pack-schemas/directive/) — a constraint-oriented governance rule and its enforcement level.
+- [Event registry](/architecture/pack-schemas/event-registry/) — the event types a lifecycle's emit actions resolve against.
 - [Facets](/architecture/pack-schemas/facets/) — the dimensions of the environment a pack declares or extends, with their values.
 - [Glossary context](/architecture/pack-schemas/glossary/) — one bounded context of terms, each addressed as `term:<context-id>/<term-id>`.
 - [Graph shard](/architecture/pack-schemas/graph-shard/) — a document of the Charter Reference Graph.
@@ -41,7 +42,6 @@ pages cannot drift from it. For entity diagrams of the descriptor kinds and thei
 - [Preset](/architecture/pack-schemas/preset/) — an activation preset that selects artifacts and mission types.
 - [Procedure](/architecture/pack-schemas/procedure/) — a reusable workflow with entry and exit conditions.
 - [Prompt fragment](/architecture/pack-schemas/prompt-fragment/) — the parsed Markdown structure of a step enhancement's prompt fragment companion.
-- [Event registry](/architecture/pack-schemas/event-registry/) — the event types a lifecycle's emit actions resolve against.
 - [Routing catalog](/architecture/pack-schemas/routing-catalog/) — the task types, models, routing policy and sources a model recommendation ranks.
 - [Pack skill](/architecture/pack-schemas/skill/) — an invocable entry point distributed in a pack, which may carry its material, refer to it, or both.
 - [Step enhancement](/architecture/pack-schemas/step-enhancement/) — the prompt fragments a pack contributes to a mission step.
