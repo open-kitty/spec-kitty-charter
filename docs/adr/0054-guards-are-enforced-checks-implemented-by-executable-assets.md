@@ -172,6 +172,7 @@ it in `implementedBy` without a link.
 4. **The guard/1 interface makes a guard deterministic and checkable.**
    - **Input:** the client passes one JSON object on stdin: the mission type, the step or lifecycle, `from`, `to`,
      `on`, the work-package id when there is one, the repository root, the changed files, and the entry's `config`.
+     *Amended 2026-12-25 (Amendment "the guard/1 input"): replaced by interfaces/guard-1.input.schema.json.*
    - **Exit code:** 0 pass, 1 fail, 2 could not evaluate. Any other code, or overrunning `timeout_seconds`, counts
      as 2.
    - **Output:** stdout carries `{verdict, findings: [{message, path?, severity?}]}`. A missing, non-JSON or
