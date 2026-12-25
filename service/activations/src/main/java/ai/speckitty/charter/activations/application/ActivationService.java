@@ -15,6 +15,7 @@ import ai.speckitty.charter.activations.domain.Revision;
 import ai.speckitty.charter.activations.domain.StaleIds;
 import ai.speckitty.charter.activations.domain.StoredActivation;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
+import ai.speckitty.charter.kernel.domain.EventViolations;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.transport.EntityTags;
@@ -415,14 +416,15 @@ public class ActivationService {
      * on (#722): a create that names packs, or a replace that names packs other than the stored document's. Whatever
      * those packs then refuse, the request proposed it. A replace that keeps the stored packs leaves the refusal the
      * configured packs' fault. Only the set of pack ids counts: a change of version pin alone is deliberately not a
-     * proposal of other packs.
+     * proposal of other packs. A proposed refusal of event faults alone is {@code validation_failed}, as a registration
+     * of the same packs answers it ({@link EventViolations#asProposed}).
      */
     static CharterRefusal attributed(
             CharterRefusal refusal, ActivationDocument requested, Optional<ActivationDocument> replaced) {
         Set<PackIdentifier> asked = Set.copyOf(requested.packIds());
         boolean proposes = replaced.isEmpty()
                 || !asked.equals(Set.copyOf(replaced.orElseThrow().packIds()));
-        return proposes ? refusal.proposedByTheRequest() : refusal;
+        return proposes ? EventViolations.asProposed(refusal).proposedByTheRequest() : refusal;
     }
 
     private static List<PackIdentifier> packIdsOf(ActivationDocument document) {

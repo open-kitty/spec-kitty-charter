@@ -58,7 +58,7 @@ Feature: A pack's event registry is read as its file declares it, and no two reg
       | /packs/baseline/artifacts/event_registry/re--view |
 
   @registration
-  Scenario Outline: A registration whose two registries claim <case> is refused with event_namespace_overlap
+  Scenario Outline: A registration whose two registries claim <case> is refused with event_namespace_overlap, and stores nothing
     Given registration is switched on
     And the archive "bad" holds the file "pack.yaml":
       """
@@ -90,18 +90,93 @@ Feature: A pack's event registry is read as its file declares it, and no two reg
       """
     When I PUT "/packs/ev-bad" with the archive "bad"
     And I poll the registration until it ends
-    Then the field at "/state" is "<state>"
-    And the field at "<pointer>" <assertion>
+    Then the field at "/state" is "refused"
+    And the field at "/problem/status" is 422
+    And the field at "/problem/code" is "validation_failed"
+    And the field at "/problem/violations/0/code" is "event_namespace_overlap"
+    And the field at "/problem/violations/0/pointer" is "event_registries/two.event-registry.yaml"
+    When I GET "/packs/ev-bad"
+    Then the response status is 404
 
     Examples:
-      | case                                    | namespace       | state     | pointer                       | assertion                           |
-      | a namespace nested on a dot boundary    | com.acme.review | refused   | /problem/violations/0/code    | is "event_namespace_overlap"        |
-      | the same namespace                      | com.acme        | refused   | /problem/violations/0/code    | is "event_namespace_overlap"        |
-      | a namespace that shares only its prefix | com.acmecorp    | succeeded | /result/outcome               | is "created"                        |
+      | case                                 | namespace       |
+      | a namespace nested on a dot boundary | com.acme.review |
+      | the same namespace                   | com.acme        |
+
+  @registration
+  Scenario: A registration whose two registries claim namespaces that share only a prefix is accepted
+    Given registration is switched on
+    And the archive "bad" holds the file "pack.yaml":
+      """
+      schema_version: "2.0"
+      pack_id: 01M6ZRYK00000000000000EV1B
+      pack_version: 1.0.0
+      parent_pack: null
+      name: ev-bad
+      """
+    And the archive "bad" holds the file "event_registries/one.event-registry.yaml":
+      """
+      schema_version: '1.0'
+      id: one
+      title: One
+      entries:
+      - namespace: com.acme
+        type: review.requested.v1
+        name: Review requested
+      """
+    And the archive "bad" holds the file "event_registries/two.event-registry.yaml":
+      """
+      schema_version: '1.0'
+      id: two
+      title: Two
+      entries:
+      - namespace: com.acmecorp
+        type: requested.v1
+        name: Requested
+      """
+    When I PUT "/packs/ev-bad" with the archive "bad"
+    And I poll the registration until it ends
+    Then the field at "/state" is "succeeded"
+    And the field at "/result/outcome" is "created"
+
+  @registration
+  Scenario: A registration of a registry whose entries join to one identifier is refused, and stores nothing
+    Given registration is switched on
+    And the archive "bad" holds the file "pack.yaml":
+      """
+      schema_version: "2.0"
+      pack_id: 01M6ZRYK00000000000000EV1B
+      pack_version: 1.0.0
+      parent_pack: null
+      name: ev-bad
+      """
+    And the archive "bad" holds the file "event_registries/one.event-registry.yaml":
+      """
+      schema_version: '1.0'
+      id: one
+      title: One
+      entries:
+      - namespace: com.acme
+        type: review.requested.v1
+        name: Review requested
+      - namespace: com.acme.review
+        type: requested.v1
+        name: Requested
+      """
+    When I PUT "/packs/ev-bad" with the archive "bad"
+    And I poll the registration until it ends
+    Then the field at "/state" is "refused"
+    And the field at "/problem/status" is 422
+    And the field at "/problem/code" is "validation_failed"
+    And the field at "/problem/violations/0/code" is "artifact_schema_error"
+    And the field at "/problem/violations/0/pointer" is "event_registries/one.event-registry.yaml"
+    When I GET "/packs/ev-bad"
+    Then the response status is 404
 
   Scenario: An activation over two packs that do not depend on each other, whose registries overlap, is refused
-    Neither pack's own registration sees the other, so the compose of the activation is where the claim is judged. It
-    is refused as every fault of a composed closure is, 500 pack_unreadable, naming both registries.
+    Neither pack's own registration sees the other, so the compose of the activation is where the claim is judged. The
+    write proposed those packs (#722), so it answers 422 validation_failed, naming both registries, as a registration
+    of one that claims the other's namespace would.
     Given the pack "ev-one" with the file "pack.yaml":
       """
       schema_version: "2.0"
@@ -142,7 +217,8 @@ Feature: A pack's event registry is read as its file declares it, and no two reg
       """
       {"schemaVersion": 2, "packs": [{"packId": "ev-one"}, {"packId": "ev-two"}], "selected": {}}
       """
-    Then the response status is 500
-    And the problem code is "pack_unreadable"
+    Then the response status is 422
+    And the problem code is "validation_failed"
+    And the field at "/violations/0/code" is "event_namespace_overlap"
     And the field at "/detail" contains "com.acme.review"
     And the field at "/detail" contains "ev-one"

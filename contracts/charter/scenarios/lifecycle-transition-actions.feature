@@ -252,8 +252,9 @@ Feature: A lifecycle transition's actions are served on every edge of the resolv
 
   @registration
   Scenario: A registration refuses an emit no registry of its closure lists, as a fault of the composed closure
-    The emit is resolved by the compose, through the pack's depends_on closure (ADR-0051 decision 9), so the refusal is
-    the compose's: pack_unreadable, with the violation event_unresolved at the lifecycle's file. Nothing is stored.
+    The emit is resolved by the compose, through the pack's depends_on closure (ADR-0051 decision 9). The registration
+    proposed it, so it answers 422 validation_failed, with the violation event_unresolved at the lifecycle's file.
+    Nothing is stored.
     Given registration is switched on
     And the archive "bad" holds the file "pack.yaml":
       """
@@ -284,8 +285,8 @@ Feature: A lifecycle transition's actions are served on every edge of the resolv
     When I PUT "/packs/act-emit" with the archive "bad"
     And I poll the registration until it ends
     Then the field at "/state" is "refused"
-    And the field at "/problem/status" is 500
-    And the field at "/problem/code" is "pack_unreadable"
+    And the field at "/problem/status" is 422
+    And the field at "/problem/code" is "validation_failed"
     And the field at "/problem/violations/0/code" is "event_unresolved"
     And the field at "/problem/violations/0/pointer" is "lifecycles/wp.lifecycle.yaml"
     When I GET "/packs/act-emit"

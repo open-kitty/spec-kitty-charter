@@ -1020,7 +1020,8 @@ public final class ClosureImpactCheck implements ImpactCheck {
      * A compose fault, placed in its closure as a lone refusal of it always was: the closure named in its detail and
      * its roots among its packs. A fault that carries violations or requiring packs answers alone as its check raised
      * it, and is named in its closure only beside other faults (#556, SC-002, US1.3). A qualified substep candidate
-     * the closure does not hold is the author's fault, refused as the load refuses an in-pack one (FR-005).
+     * the closure does not hold is the author's fault, refused as the load refuses an in-pack one (FR-005), and so is an
+     * unresolved emit or a namespace two registries claim.
      */
     private static void place(
             ClosureRoots.Roots roots, ClosureFault fault, StagedPackViews.View staged, Faults faults) {
@@ -1028,7 +1029,9 @@ public final class ClosureImpactCheck implements ImpactCheck {
         if (fault.isUnresolvedDelegation()) {
             faults.add(fault.asRegistrationRefuses().with(detail, fault.packs()));
         } else if (!fault.violations().isEmpty() || !fault.requiredBy().isEmpty()) {
-            faults.add(fault, alone -> alone.with(detail, withRoots(alone.packs(), roots, staged)));
+            faults.add(
+                    fault.asRegistrationRefuses(),
+                    alone -> alone.with(detail, withRoots(alone.packs(), roots, staged)));
         } else {
             faults.add(fault.with(
                     detail, fault.packs().isEmpty() ? fault.packs() : withRoots(fault.packs(), roots, staged)));

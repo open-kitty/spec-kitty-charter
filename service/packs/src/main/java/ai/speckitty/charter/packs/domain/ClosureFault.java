@@ -1,6 +1,7 @@
 package ai.speckitty.charter.packs.domain;
 
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
+import ai.speckitty.charter.kernel.domain.EventViolations;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RefusalPack;
 import ai.speckitty.charter.kernel.domain.RefusalViolation;
@@ -197,16 +198,18 @@ public record ClosureFault(
     }
 
     /**
-     * The fault as a registration refuses it: an unresolved substep delegation ({@link #isUnresolvedDelegation()}) is
-     * the author's fault, refused {@code validation_failed} with its violations, as the load refuses an in-pack one
-     * (FR-005); any other fault is refused as it is. The one mapping registration's impact check and pack-doctor's
-     * {@code --full} read, so both answer the same code (#632 item 3, SC-001).
+     * The fault as a registration refuses it: an unresolved substep delegation ({@link #isUnresolvedDelegation()}), or
+     * an event fault of the compose ({@link EventViolations}), is the author's fault, refused {@code validation_failed}
+     * with its violations, as the load refuses an in-pack one (FR-005); any other fault is refused as it is. The one
+     * mapping registration's impact check and pack-doctor's {@code --full} read, so both answer the same code (#632
+     * item 3, SC-001).
      *
      * @return the fault with its rule, origin, detail, packs, violations and requiring packs kept, and the code
      *     registration answers
      */
     public ClosureFault asRegistrationRefuses() {
-        if (!isUnresolvedDelegation()) {
+        boolean event = code() == RefusalCode.PACK_UNREADABLE && EventViolations.only(violations);
+        if (!event && !isUnresolvedDelegation()) {
             return this;
         }
         return new ClosureFault(
