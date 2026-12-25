@@ -1,0 +1,16 @@
+schema_version: '1.0'
+generated_at: STATIC
+nodes:
+- urn: action:auth/implement
+  kind: action
+  label: implement
+- urn: action:auth/authorize-publication
+  kind: action
+  label: authorize-publication
+edges:
+- source: mission_type:auth
+  target: action:auth/implement
+  relation: requires
+- source: mission_type:auth
+  target: action:auth/authorize-publication
+  relation: requires

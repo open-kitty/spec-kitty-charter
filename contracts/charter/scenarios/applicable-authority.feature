@@ -10,7 +10,7 @@ Feature: A lifecycle edge declares the authority it requires, and an activation 
     Given the pack "auth-base" with the file "pack.yaml":
       """
       schema_version: "2.0"
-      pack_id: 01M6ZRYK00000000000000AU10
+      pack_id: 01M6ZRYK00000000000000AA10
       pack_version: 1.0.0
       parent_pack: null
       name: auth-base
@@ -146,7 +146,7 @@ Feature: A lifecycle edge declares the authority it requires, and an activation 
     And the archive "bad" holds the file "pack.yaml":
       """
       schema_version: "2.0"
-      pack_id: 01M6ZRYK00000000000000AU2B
+      pack_id: 01M6ZRYK00000000000000AA2B
       pack_version: 1.0.0
       parent_pack: null
       name: auth-bad

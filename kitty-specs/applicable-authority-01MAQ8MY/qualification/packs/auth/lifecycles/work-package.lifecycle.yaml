@@ -1,0 +1,35 @@
+schema_version: '1.0'
+id: work-package
+title: Work package
+initial: planned
+states:
+- id: planned
+  title: Planned
+- id: in_review
+  title: In review
+- id: approved
+  title: Approved
+- id: done
+  title: Done
+  terminal: true
+- id: canceled
+  title: Canceled
+  terminal: true
+transitions:
+- from: planned
+  to: in_review
+  event: submit
+- from: in_review
+  to: approved
+  event: approve
+  authority: reviewer
+- from: approved
+  to: done
+  event: land
+  authority: release-manager
+  on_transition:
+  - executor_action: land
+- from: '*'
+  to: canceled
+  event: cancel
+  authority: operator

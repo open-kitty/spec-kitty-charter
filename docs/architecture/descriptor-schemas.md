@@ -2,7 +2,7 @@
 title: Descriptor schemas
 description: PlantUML views of the charter descriptor kinds, their fields, enums and CRG edges, with the pack JSON Schemas as the structural authority.
 doc_status: draft
-updated: 2026-12-22T00:00:00Z
+updated: 2026-12-25T00:00:00Z
 type: Architecture
 kind: Reference
 related:
@@ -149,8 +149,12 @@ fields.
 > - [ADR-0089](/adr/0089-the-mission-type-references-its-work-package-lifecycle/) has the mission type reference its
 >   work-package lifecycle and has steps declare their moves and completion.
 > - Built: the step transitions with guards, the lifecycle reference, the moves, the completion condition and the added
->   guards.
-> - Not built: the action points (`on_enter`, `on_exit`, `on_transition`). The
+>   guards; a lifecycle transition's `on_transition` actions
+>   ([ADR-0096](/adr/0096-lifecycle-transitions-carry-actions-and-an-executor-may-provide-one/)) and its `authority`, the
+>   kind of authority taking it requires
+>   ([ADR-0097](/adr/0097-a-definition-declares-the-authority-a-decision-requires-and-an-activation-may-name-its-source/)).
+>   A step's `role` is also the authority kind its decisions require (ADR-0097 decision 1).
+> - Not built: the action points `on_enter` and `on_exit`, and actions on a step transition. The
 >   [ADR-0048](/adr/0048-pack-composition-and-the-named-packs-split/) rename of `missions/` to `mission_types/` is not
 >   built either.
 > - The field list below the diagram is the schema the service reads today.
