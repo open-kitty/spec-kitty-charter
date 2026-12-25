@@ -387,7 +387,7 @@ class UpgradeToSchemaTwoTest {
      * an asset of {@code docs}.
      */
     @Test
-    void lifecycleAndGuardReferencesIntoAnAbsentPreSchemaTwoPackAreExcused() throws IOException {
+    void lifecycleGuardAndAssetReferencesIntoAnAbsentPreSchemaTwoPackAreExcused() throws IOException {
         stored("base", "schema_version: \"1.0\"\npack_id: " + BASE + "\npack_version: 1.0.0\nname: base\n");
         stored("docs", "pack_id: " + DOCS + "\npack_version: 1.0.0\nname: docs\n");
         hub(DOCS, "docs::directive:X_ONE");
