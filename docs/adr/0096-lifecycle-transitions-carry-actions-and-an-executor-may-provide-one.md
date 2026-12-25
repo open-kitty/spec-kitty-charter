@@ -53,8 +53,8 @@ settles the following points the decisions left open.
 - **A cross-pack `run`** resolves through the lifecycle's pack's `depends_on` closure, by the mechanism guards now use
   ([ADR-0054](/adr/0054-guards-are-enforced-checks-implemented-by-executable-assets/), Amendment 2026-12-25).
 - **The refusals** of decision 6 are the compose's when they need the closure: at registration `event_unresolved`
-  answers `422 validation_failed`, a cross-pack asset the reference codes or, one that is not executable,
-  `pack_unreadable`, and a same-pack `run` the per-pack closure's `artifact_schema_error`.
+  and a cross-pack asset that is not executable answer `422 validation_failed`, a missing cross-pack asset the
+  reference codes, and a same-pack `run` the per-pack closure's `artifact_schema_error`.
 - **A `run` under an activation** links its asset only when the pack in force for the id is the pack the action names.
 
 ## Context

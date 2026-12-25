@@ -10,7 +10,10 @@
   client must regenerate: the closed response schema gains a required member. The `violation` code
   `executor_action_undeclared` refuses a registration whose lifecycle names an executor action outside the list.
   `MissionGuard.implementedBy` may now be `<pack>::asset:<id>`, an asset of a pack in the guard's pack's `depends_on`
-  closure (ADR-0054 decision 11), linked only when the asset is in the guard's own pack.
+  closure (ADR-0054 decision 11), linked only when the asset is in the guard's own pack and, under an activation, that
+  pack's copy is the one in force (as a `run`'s is). Another pack's asset that is not executable is refused with the
+  violation `artifact_schema_error`: `422 validation_failed` on a registration and on an activation write that proposes
+  the packs, `500 pack_unreadable` on a composing read.
   `lifecycle-transition-actions.feature` pins the reads, the tag and the refusals.
   `executor_action`: it is an authored invocation of an execution capability, not a special meaning attached to 'approved' or 'done'; Core remains responsible for safe incorporation and truthful recording of the operation's outcome; a failed operation must not falsely record successful completion.
 - **The event registry kind** (ADR-0051, built). `TaxonomyKind` gains `event_registry`, and `Artifact` gains the
