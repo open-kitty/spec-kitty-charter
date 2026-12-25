@@ -117,7 +117,7 @@ settles the following points the decisions left open.
    action names its kind and its operand (`event`, `asset` with its pack, or `executorAction`), its `config` and its
    source (the lifecycle and its pack). The read's revision identity (its ETag) covers the actions, so a change to an
    action changes the tag.
-6. **Refusals at load.** Besides decision 4's code: an `emit` that resolves in no registry of the closure is refused
+6. **Refusals.** Besides decision 4's code: an `emit` that resolves in no registry of the closure is refused
    (ADR-0051 decision 9), and a `run` whose asset does not resolve, or declares no `executable` block, is refused with
    the reference refusals guards use today.
 7. **No enhancement adds actions here.** A step enhancement's or mission type's additions to lifecycle transitions stay

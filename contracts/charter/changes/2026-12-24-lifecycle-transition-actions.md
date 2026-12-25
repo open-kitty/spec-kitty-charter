@@ -12,3 +12,13 @@
   `MissionGuard.implementedBy` may now be `<pack>::asset:<id>`, an asset of a pack in the guard's pack's `depends_on`
   closure (ADR-0054 decision 11), linked only when the asset is in the guard's own pack.
   `lifecycle-transition-actions.feature` pins the reads, the tag and the refusals.
+- **The event registry kind** (ADR-0051, built). `TaxonomyKind` gains `event_registry`, and `Artifact` gains the
+  `oneOf` member `eventRegistry`: a client with a closed enum must regenerate. A new read, `getPackEventRegistry` (tag
+  `EventRegistries`), answers one registry at `GET /packs/{packId}/artifacts/event_registry/{artifactId}` in the
+  `Artifact` envelope, member `eventRegistry` (`EventRegistry`, `EventRegistryEntry`, parameter `EventRegistryId`),
+  with the pack revision as its `ETag`, `404 pack_not_found` and then `404 artifact_not_found`. A registry is
+  registered within its whole pack; there is no per-kind write. A composed closure is refused `500 pack_unreadable`
+  with the violation `event_namespace_overlap` when two registries claim namespaces equal or nested on a dot boundary,
+  and with the violation `event_unresolved` when an `emit` names no single entry of a registry in its pack's
+  `depends_on` closure. An `emit` written joined is served as the `{namespace, type}` of the entry it resolved to.
+  `event-registries.feature` pins the read and the overlap.

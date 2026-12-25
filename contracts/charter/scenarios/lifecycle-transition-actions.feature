@@ -284,6 +284,7 @@ Feature: A lifecycle transition's actions are served on every edge of the resolv
     When I PUT "/packs/act-emit" with the archive "bad"
     And I poll the registration until it ends
     Then the field at "/state" is "refused"
+    And the field at "/problem/status" is 500
     And the field at "/problem/code" is "pack_unreadable"
     And the field at "/problem/violations/0/code" is "event_unresolved"
     And the field at "/problem/violations/0/pointer" is "lifecycles/wp.lifecycle.yaml"

@@ -8,6 +8,8 @@ import ai.speckitty.charter.packs.domain.BuiltinGuard;
 import ai.speckitty.charter.packs.domain.Executable;
 import ai.speckitty.charter.packs.domain.ExecutableRuntime;
 import ai.speckitty.charter.packs.domain.PackContents.SchemaViolation;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -440,8 +442,9 @@ class GuardLifecycleSchemaTest {
     }
 
     @Test
-    @DisplayName("the schema's executor_action list is exactly the domain's closed list (ADR-0096 decision 4)")
-    void theExecutorActionListIsTheDomains() {
+    @DisplayName(
+            "the packs schema's and the charter contract's executor_action lists are the domain's closed list (ADR-0096 d4)")
+    void theExecutorActionListIsTheDomains() throws java.io.IOException {
         assertThat(bundled("lifecycle")
                         .get("$defs")
                         .get("Action")
@@ -449,6 +452,16 @@ class GuardLifecycleSchemaTest {
                         .get("executor_action")
                         .get("enum"))
                 .extracting(JsonNode::asString)
+                .containsExactlyElementsOf(Arrays.stream(ExecutorAction.values())
+                        .map(ExecutorAction::id)
+                        .toList());
+        // The charter contract serves the same closed list as MissionLifecycleAction.executorAction's enum.
+        Path served = Path.of(System.getProperty("charter.contractSchemas"), "MissionLifecycleAction.yaml");
+        Map<?, ?> action = (Map<?, ?>) Yaml.load(Files.readString(served));
+        Map<?, ?> properties = (Map<?, ?>) action.get("properties");
+        assertThat(((List<?>) ((Map<?, ?>) properties.get("executorAction")).get("enum"))
+                        .stream().map(String::valueOf).toList())
+                .as("the served enum of %s", served)
                 .containsExactlyElementsOf(Arrays.stream(ExecutorAction.values())
                         .map(ExecutorAction::id)
                         .toList());

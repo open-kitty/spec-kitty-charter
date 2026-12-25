@@ -531,17 +531,7 @@ final class GeneratedPackTree {
         int n = ++counter;
         Kind kind = plantedKind(shape, wanted);
         String stem = stemIsId(kind) ? idOf(kind, n) : "e" + n;
-        String path = switch (kind) {
-            case MISSION_TYPE -> "missions/" + stem + "/" + stem + ".mission-type.yaml";
-            case GUARD -> "guards/" + stem + ".guard.yaml";
-            case LIFECYCLE -> "lifecycles/" + stem + ".lifecycle.yaml";
-            case GLOSSARY -> "glossaries/" + stem + ".glossary.yaml";
-            case STEP_ENHANCEMENT -> "missions/t" + n + "/enhancements/" + stem + ".step-enhancement.yaml";
-            case ROUTING_CATALOG -> "routing_catalogs/" + stem + ".routing-catalog.yaml";
-            case ANTI_PATTERN -> "anti_patterns/" + stem + ".anti-pattern.yaml";
-            case EVENT_REGISTRY -> "event_registries/" + stem + ".event-registry.yaml";
-            default -> loadedPath(shape, stem, kind);
-        };
+        String path = placedPath(shape, kind, stem, n);
         boolean valid =
                 pack.paths(kind).stream().map(pack.planted::get).noneMatch(Planted::valid) || random.nextInt(5) != 0;
         String id = idOf(kind, n);
@@ -556,6 +546,21 @@ final class GeneratedPackTree {
         Planted planted = new Planted(path, Verdict.LOADED, kind, valid ? id : null, file, null);
         remember(pack, shape, planted);
         return planted;
+    }
+
+    /** Where a loaded kind is planted: its own place for a kind placed at its file name, else the shape's. */
+    private String placedPath(Shape shape, Kind kind, String stem, int n) {
+        return switch (kind) {
+            case MISSION_TYPE -> "missions/" + stem + "/" + stem + ".mission-type.yaml";
+            case GUARD -> "guards/" + stem + ".guard.yaml";
+            case LIFECYCLE -> "lifecycles/" + stem + ".lifecycle.yaml";
+            case GLOSSARY -> "glossaries/" + stem + ".glossary.yaml";
+            case STEP_ENHANCEMENT -> "missions/t" + n + "/enhancements/" + stem + ".step-enhancement.yaml";
+            case ROUTING_CATALOG -> "routing_catalogs/" + stem + ".routing-catalog.yaml";
+            case ANTI_PATTERN -> "anti_patterns/" + stem + ".anti-pattern.yaml";
+            case EVENT_REGISTRY -> "event_registries/" + stem + ".event-registry.yaml";
+            default -> loadedPath(shape, stem, kind);
+        };
     }
 
     /** The kind planted for a wanted one: a tactic stands in where the wanted kind cannot sit in the shape. */

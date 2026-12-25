@@ -45,3 +45,5 @@ transitions:
   - emit:
       namespace: org.example.delivery
       type: canceled.v1
+  - run:
+      asset: q-events::asset:archive
