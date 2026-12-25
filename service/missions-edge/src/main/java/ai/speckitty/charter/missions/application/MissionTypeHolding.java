@@ -74,7 +74,13 @@ public record MissionTypeHolding(
                 stepFiles,
                 fingerprint,
                 held,
-                ResolvedDefinition.of(type, "", Optional.empty(), (writer, reference) -> Optional.empty(), List.of()));
+                ResolvedDefinition.of(
+                        type,
+                        "",
+                        Optional.empty(),
+                        (writer, reference) -> Optional.empty(),
+                        ResolvedDefinition.EventLookup.NONE,
+                        List.of()));
     }
 
     /**

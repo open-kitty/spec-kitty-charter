@@ -402,7 +402,7 @@ public record ResolvedDefinition(
      */
     @FunctionalInterface
     public interface EventLookup {
-        /** A lookup that resolves nothing: a definition read with it serves no emit. */
+        /** A lookup that resolves nothing: a definition with any emit is {@link Unresolved} under it. */
         EventLookup NONE = (writer, event) -> Optional.empty();
 
         /**
@@ -465,30 +465,6 @@ public record ResolvedDefinition(
     }
 
     /**
-     * Resolves a mission type's definition.
-     *
-     * @param type the mission type
-     * @param typePack the name of the pack that holds it
-     * @param lifecycle the lifecycle its {@code work_package_lifecycle} names, with its pack's name; empty when it
-     *     names none
-     * @param guards resolves guard references
-     * @param enhancements the step enhancements in force that add lifecycle guards, in enhancer order; empty on the
-     *     pack read
-     * @return the definition
-     * @throws Unresolved when a guard reference does not resolve, the type names a lifecycle and none is given or another
-     *     one is, an added-guards entry addresses no edge of the lifecycle, or an enhancement adds lifecycle guards to a
-     *     type that names no lifecycle
-     */
-    public static ResolvedDefinition of(
-            MissionType type,
-            String typePack,
-            Optional<Map.Entry<String, Lifecycle>> lifecycle,
-            GuardLookup guards,
-            List<EnhancementGuards> enhancements) {
-        return of(type, typePack, lifecycle, guards, EventLookup.NONE, enhancements);
-    }
-
-    /**
      * Resolves a mission type's definition, its lifecycle's emits through a lookup of the registries in force.
      *
      * @param type the mission type
@@ -496,11 +472,13 @@ public record ResolvedDefinition(
      * @param lifecycle the lifecycle its {@code work_package_lifecycle} names, with its pack's name; empty when it
      *     names none
      * @param guards resolves guard references
-     * @param events resolves emits to registry entries
+     * @param events resolves emits to registry entries; with {@link EventLookup#NONE} any emit is {@link Unresolved}
      * @param enhancements the step enhancements in force that add lifecycle guards, in enhancer order; empty on the
      *     pack read
      * @return the definition
-     * @throws Unresolved as the other overload does, and when an emit resolves to no single registry entry
+     * @throws Unresolved when a guard reference does not resolve, the type names a lifecycle and none is given or
+     *     another one is, an added-guards entry addresses no edge of the lifecycle, an enhancement adds lifecycle guards
+     *     to a type that names no lifecycle, or an emit resolves to no single registry entry
      */
     public static ResolvedDefinition of(
             MissionType type,
