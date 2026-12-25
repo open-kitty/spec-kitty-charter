@@ -362,4 +362,31 @@ class PackRefusalsTest {
     void aPassingClosureVerdictRefusesNothing() {
         assertThatThrownBy(() -> PackRefusals.of(ClosureVerdict.PASSING)).isInstanceOf(IllegalArgumentException.class);
     }
+
+    @ParameterizedTest
+    @MethodSource("authoredAndReferenceFaults")
+    @DisplayName("a proposing write of mixed faults answers what a registration answers, whichever comes first")
+    void aProposingWriteAnswersMixedFaultsAsRegistrationDoes(List<ClosureFault> faults) {
+        CharterRefusal registration = PackRefusals.of(new ClosureVerdict(
+                faults.stream().map(ClosureFault::asRegistrationRefuses).toList()));
+
+        CharterRefusal proposed = PackRefusals.of(new ClosureVerdict(faults)).asProposed();
+
+        assertThat(proposed.code()).isEqualTo(registration.code()).isNotEqualTo(RefusalCode.PACK_UNREADABLE);
+        assertThat(proposed.violations()).isEqualTo(registration.violations());
+    }
+
+    static Stream<List<ClosureFault>> authoredAndReferenceFaults() {
+        ClosureFault asset = ClosureFault.of(
+                Origin.NONE,
+                "lifecycle_assets",
+                RefusalCode.PACK_UNREADABLE,
+                "no executable block",
+                List.of(),
+                List.of(new RefusalViolation(
+                        "lifecycles/a.lifecycle.yaml", "artifact_schema_error", "not executable")));
+        ClosureFault reference =
+                ClosureFault.of(Origin.NONE, RefusalCode.PACK_REFERENCE_ARTIFACT_MISSING, "no such asset", List.of());
+        return Stream.of(List.of(asset, reference), List.of(reference, asset));
+    }
 }

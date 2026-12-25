@@ -74,17 +74,22 @@ public final class PackRefusals {
      *   <li>the detail is the first fault's, followed by {@code (N fault(s); every one is in violations)}.
      * </ul>
      *
+     * <p>It carries what a write that proposed the packs is refused with ({@link CharterRefusal#asProposed()}): the
+     * same rules over the faults as a registration maps them ({@link ClosureFault#asRegistrationRefuses()}).
+     *
      * @param verdict the closure checks' verdict
      * @return the refusal
      * @throws IllegalArgumentException when the verdict passes
      */
     public static CharterRefusal of(ClosureVerdict verdict) {
-        CharterRefusal refusal = refusalOf(verdict);
-        return verdict.faults().stream().allMatch(ClosureFault::isAuthoredByThePack) ? refusal.ofTheAuthor() : refusal;
+        List<ClosureFault> faults = verdict.faults();
+        CharterRefusal refusal = refusalOf(faults);
+        List<ClosureFault> proposed =
+                faults.stream().map(ClosureFault::asRegistrationRefuses).toList();
+        return proposed.equals(faults) ? refusal : refusal.withProposed(refusalOf(proposed));
     }
 
-    private static CharterRefusal refusalOf(ClosureVerdict verdict) {
-        List<ClosureFault> faults = verdict.faults();
+    private static CharterRefusal refusalOf(List<ClosureFault> faults) {
         if (faults.isEmpty()) {
             throw new IllegalArgumentException("a verdict with no fault refuses nothing");
         }
