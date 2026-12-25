@@ -61,7 +61,8 @@ public final class ActivationsMissionTypes implements ActivationMissionTypes {
                         .map(ActivationsMissionTypes::enhancementOf)
                         .toList(),
                 winner.etag(),
-                winner.closure().stream().map(PackIdentifier::new).toList());
+                winner.closure().stream().map(PackIdentifier::new).toList(),
+                winner.assetWinners());
     }
 
     private static EffectiveTag.MissionQuery queryOf(String missionTypeId, MissionRead read) {

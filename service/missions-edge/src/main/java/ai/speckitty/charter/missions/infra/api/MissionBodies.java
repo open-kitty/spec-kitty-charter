@@ -256,14 +256,16 @@ final class MissionBodies {
 
     /**
      * An action of a lifecycle edge (ADR-0096 decision 5). A {@code run} links its asset's read in the read's scope, as
-     * a guard's asset is linked: under an activation the effective read of the asset, and in a pack the pack's own read,
-     * which only names the asset when it is the pack's own.
+     * a guard's asset is linked: under an activation the effective read of the asset, when the pack in force for that id
+     * is the pack the action names, and in a pack the pack's own read, which only names the asset when it is the pack's
+     * own.
      */
     private static MissionLifecycleAction action(
             ResolvedDefinition.ResolvedAction action, String typePack, MissionLinks.Scope scope) {
         EnumMap<MissionRelation, Link> own = new EnumMap<>(MissionRelation.class);
         boolean underActivation = scope.artifactRelation() == MissionRelation.EFFECTIVE_ARTIFACT;
         if (action.assetId().isPresent()
+                && action.linked()
                 && (underActivation || action.assetPack().orElseThrow().equals(typePack))) {
             own.put(
                     scope.artifactRelation(),

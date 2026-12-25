@@ -1580,7 +1580,17 @@ public class EffectiveReadService {
                 session.lifecycleEnhancements(missionTypeId, query),
                 EffectiveTag.mission(stored.revision(), session.snapshot(), asked)
                         .token(),
-                session.closurePackIds());
+                session.closurePackIds(),
+                assetWinnersOf(session));
+    }
+
+    /** Each asset id of the closure with the name of the pack whose copy the layer merge keeps in force. */
+    private static Map<String, String> assetWinnersOf(PacksSession session) {
+        ClosureSnapshot snapshot = session.snapshot();
+        return session.heldWinners(ArtifactKind.ASSET).stream()
+                .collect(Collectors.toUnmodifiableMap(
+                        winner -> winner.ref().id(),
+                        winner -> snapshot.pack(winner.packId()).orElseThrow().name()));
     }
 
     /**

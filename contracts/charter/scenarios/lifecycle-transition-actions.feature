@@ -146,6 +146,45 @@ Feature: A lifecycle transition's actions are served on every edge of the resolv
     And the field at "/missionType/workPackageLifecycle/transitions/2/actions/1/event/namespace" is "com.acme.flow"
     And the field at "/missionType/workPackageLifecycle/transitions/2/actions/1/event/type" is "canceled.v1"
 
+  Scenario: A run is linked only while the pack it names holds the copy of the asset in force
+    act-over replaces act-base's notify with a copy no lifecycle was judged against, so the effective read of the id
+    answers that copy: the action still names act-base's asset, and links nothing.
+    Given the pack "act-over" with the file "pack.yaml":
+      """
+      schema_version: "2.0"
+      pack_id: 01M6ZRYK00000000000000AC40
+      pack_version: 1.0.0
+      parent_pack: null
+      name: act-over
+      depends_on:
+        - pack_id: 01M6ZRYK00000000000000AC10
+          range: '>=1.0'
+      overrides:
+        - artifact: asset:notify
+          replaces: 01M6ZRYK00000000000000AC10
+          version: 1.0.0
+      """
+    And the pack "act-over" with the file "assets/notify.py.asset.yaml":
+      """
+      id: notify
+      mime: text/x-python
+      path: notify.py
+      """
+    And the pack "act-over" with the file "assets/notify.py":
+      """
+      print("replaced")
+      """
+    And the activation "a-2" holds:
+      """
+      {"schemaVersion": 2, "packs": [{"packId": "act-base"}, {"packId": "act-over"}], "selected": {"mission_type": ["act"]}}
+      """
+    When I GET "/activations/a-1/artifacts/mission_type/act"
+    Then the field at "/missionType/workPackageLifecycle/transitions/1/actions/1/_links/effective-artifact/href" ends with "/activations/a-1/artifacts/asset/notify"
+    When I GET "/activations/a-2/artifacts/mission_type/act"
+    Then the response status is 200
+    And the field at "/missionType/workPackageLifecycle/transitions/1/actions/1/asset/pack" is "act-base"
+    And the field at "/missionType/workPackageLifecycle/transitions/1/actions/1/_links/effective-artifact" is absent
+
   Scenario: A "*" transition carries its action onto every edge it expands to
     When I GET "/activations/a-1/artifacts/mission_type/act"
     Then the response status is 200
