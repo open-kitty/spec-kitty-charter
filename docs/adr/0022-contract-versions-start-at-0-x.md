@@ -167,7 +167,8 @@ change in behavior.
 
 ### Note, 2026-11-14 (operator ruling on #559): the packs contract is a second 0.x line
 
-The packs contract (`contracts/packs/`: `file-kinds.yaml`, the pack schemas and the classifier conformance cases) is
+The packs contract (`contracts/packs/`: `file-kinds.yaml`, the pack schemas and the classifier conformance cases; *amended 2026-12-25, ADR-0054: and the interface schemas under
+`interfaces/`*) is
 released on its own line, tagged `contract-packs-v<version>` beside `contract-charter-v<version>`. It follows D1 and
 D2 by analogy: its first release is 0.1.0, and while its major is 0 a minor may break, with a `### Breaking`
 subsection, and a patch may not. Its version is the top heading of `contracts/packs/CHANGELOG.md`, its only carrier.

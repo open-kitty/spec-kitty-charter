@@ -3,7 +3,8 @@
 # commit:
 #
 #   packs-contract.tar.gz          the tracked files of contracts/packs/ under packs-contract/: file-kinds.yaml, the
-#                                  schemas, the classifier conformance cases, the CHANGELOG and the README; and
+#                                  schemas, the classifier conformance cases, the interfaces/ schemas, the CHANGELOG
+#                                  and the README; and
 #                                  packs-contract/RELEASE.json, which names the version, the tag and the commit
 #   packs-contract.sha256          one sha256sum line per file of the archive, by its path in the archive
 #   packs-contract.tar.gz.sha256   the archive's checksum, in sha256sum format
@@ -12,7 +13,7 @@
 #
 # It refuses unless the tag and the top heading of contracts/packs/CHANGELOG.md name one released version
 # (:contracts:checkPacksReleaseTag) and the packs contract checks pass: the classifier runs the conformance cases, and
-# the table, the schemas and the service's vocabulary agree (:packs:test, the four test classes below). The assets are built in a scratch
+# the table, the schemas and the service's vocabulary agree and the interface schemas hold (:packs:test, the test classes below). The assets are built in a scratch
 # directory and moved into <out-dir> only once all of them exist and check, so a refusal or a failure leaves <out-dir>
 # without assets. .github/workflows/packs-contract-release.yml runs it, and rehearse-packs-contract-release.sh runs it
 # on a synthetic release in CI.
@@ -44,7 +45,7 @@ fi
 ./gradlew --no-build-cache :contracts:checkPacksReleaseTag -PreleaseTag="$tag"
 ./gradlew --no-build-cache :packs:test \
   --tests '*.ClassifierConformanceTest' --tests '*.PackFileKindTest' --tests '*.PackSchemasTest' \
-  --tests '*.VocabularyEqualityTest'
+  --tests '*.VocabularyEqualityTest' --tests '*.ExecutableInterfaceSchemaTest'
 
 stage="$(mktemp -d)"
 trap 'rm -rf "$stage"' EXIT

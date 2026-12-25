@@ -4,7 +4,7 @@ name: packs-contract-release
 # contract-packs-v<version> at the release's merge commit on main rebuilds the release assets at that tag with
 # scripts/release/packs-contract-release-assets.sh and attaches them to a GitHub Release of the tag:
 # packs-contract.tar.gz (the tracked files of contracts/packs/: file-kinds.yaml, the schemas, the classifier
-# conformance cases, the CHANGELOG and the README, plus RELEASE.json naming the version, tag and commit),
+# conformance cases, the interfaces/ schemas, the CHANGELOG and the README, plus RELEASE.json naming the version, tag and commit),
 # packs-contract.sha256 (one checksum per file of the archive) and
 # packs-contract.tar.gz.sha256. A tag with a pre-release suffix (contract-packs-v0.1.0-rc.1) makes a GitHub
 # pre-release. Nothing is published unless the tag and the top heading of

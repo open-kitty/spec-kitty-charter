@@ -212,7 +212,7 @@ Edit the schema in `schemas/` and, when the change touches a node kind, a fragme
 rule, `file-kinds.yaml` in the same commit. `VocabularyEqualityTest`, `PackSchemasTest` and the
 open-packs round-trip fail when the schemas, `file-kinds.yaml` and the service disagree.
 
-Every change to a schema, `file-kinds.yaml` or the conformance cases adds a line to the top section of `CHANGELOG.md`
+Every change to a schema (an interface schema too), `file-kinds.yaml` or the conformance cases adds a line to the top section of `CHANGELOG.md`
 in the same pull request. A change to a rule of `file-kinds.yaml` also adds or changes its conformance case:
 `ClassifierConformanceTest` runs every case against `PackFileKind.classify` and fails when a rule has no case, or a
 case names a rule the table does not hold. `:contracts:checkPacksChangelog`, part of `check`, refuses a malformed or
@@ -221,7 +221,7 @@ released and tagged top heading ("Releasing the packs contract", below).
 
 ## The packs contract and its releases (#559)
 
-The schemas, `file-kinds.yaml` and the conformance cases are the **packs contract**: what a reader of packs outside
+The schemas, `file-kinds.yaml`, the conformance cases and the interface schemas are the **packs contract**: what a reader of packs outside
 the service (doc-kitty's pack pages, open-packs' checks) vendors and holds itself to. It is versioned on its own
 changes, apart from the charter contract: its version is the top heading of `CHANGELOG.md`, with the 0.x rules of
 ADR-0022 (a minor may break while the major is 0, and lists each break under `### Breaking`; the ADR's note of
@@ -248,7 +248,7 @@ The first releases are release candidates (operator ruling R1, 2026-11-16): `0.1
    candidate or not, lists what breaks.
 
 Once `contract-packs-v<version>` of the top heading is merged into HEAD, the packs contract's files (`file-kinds.yaml`,
-`schemas/`, `conformance/`) are frozen: `check` (`:contracts:checkPacksChangelog`) refuses HEAD while they differ from
+`schemas/`, `conformance/`, `interfaces/`) are frozen: `check` (`:contracts:checkPacksChangelog`) refuses HEAD while they differ from
 the tag's, until step 3 opens the next `-SNAPSHOT` (#663). Other files may change, unlike after a charter contract
 release, which refuses any later commit until its reopen. The check also refuses a released heading below the top
 whose tag is not merged into HEAD, so a clone without the tags fails instead of passing unchecked.
@@ -267,7 +267,7 @@ on the release pull request's branch, or the workflow by hand (workflow_dispatch
 **Every service release bundles a released packs contract** (#650). A `service-v*` release, a pre-release too, is
 published only when the packs contract it bundles is released: `contract-packs-v<version>` of the top heading is
 merged into its commit, or, while that heading is a `-SNAPSHOT` and no file of the packs contract (`file-kinds.yaml`,
-`schemas/`, `conformance/`; not this README or the CHANGELOG) changed since the highest merged `contract-packs-v*`
+`schemas/`, `conformance/`, `interfaces/`; not this README or the CHANGELOG) changed since the highest merged `contract-packs-v*`
 release, the bundled contract is that release. Its
 GitHub release must carry `packs-contract.tar.gz`, `packs-contract.tar.gz.sha256` and `packs-contract.sha256`, and a
 final service release needs a final packs release, never a candidate. `ServiceReleaseGate` (build-logic) and

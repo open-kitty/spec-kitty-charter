@@ -172,7 +172,7 @@ jobs:
           tar -xzf "$packs/packs-contract.tar.gz" -C "$packs/archive"
           (cd "$packs/archive" && sha256sum --check --strict --quiet ../packs-contract.sha256)
           # The contract, as its CHANGELOG defines it: build-logic ContractReleaseGit.kt PACKS_CONTRACT_FILES.
-          for file in file-kinds.yaml schemas conformance; do
+          for file in file-kinds.yaml schemas conformance interfaces; do
             diff -r "$packs/archive/packs-contract/$file" "contracts/packs/$file" \
               || fail "This commit's packs contract $file is not what $tag published"
           done

@@ -93,6 +93,7 @@ serves is always one a consumer can download and pin. Decisions 3 and 7 now read
   heading is a `-SNAPSHOT` and no packs contract file (`file-kinds.yaml`, `schemas/`, `conformance/`) changed since the
   highest merged `contract-packs-v*` release, the bundled packs contract is that release. A pre-release no longer
   bundles a `-SNAPSHOT` contract.
+  *Amended 2026-12-25 (ADR-0054, Amendment "the guard/1 input"): `interfaces/` is a packs contract file too.*
 - **A released version is the bytes of its release.** A contract whose version is released must hold the files of its
   tag: a contract file changed without reopening the version as a `-SNAPSHOT` is refused. The workflow also compares
   the published assets with the commit's contracts: the bundle's checksum, the scenarios, the activation document and
