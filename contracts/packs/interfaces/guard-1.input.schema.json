@@ -36,8 +36,9 @@
           "type": "string"
         },
         "id": {
-          "description": "Its id.",
+          "description": "Its id: a kebab slug of at most 64 characters, as a guard's and a lifecycle's. A mission type's and an asset's are letter-first, which their own schemas hold.",
           "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "maxLength": 64,
           "type": "string"
         }
       },
@@ -65,7 +66,8 @@
         },
         "step": {
           "description": "The step, for a guard on a Mission-level step transition; absent for a lifecycle edge.",
-          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "maxLength": 64,
           "type": "string"
         },
         "from": {
