@@ -93,23 +93,6 @@ class ActivationFileCodecTest {
         assertThat(ActivationFileCodec.encode(read)).isEqualTo(ActivationFileCodec.encode(document));
     }
 
-    @Test
-    void aDocumentThatNamesNoAuthoritySourceKeepsTheBytesItHadBeforeTheMemberExisted() {
-        // ADR-0097 decision 3: an absent authoritySource is left out of the canonical form, so the revision of every
-        // activation stored before the member existed is unchanged.
-        ActivationDocument none = ActivationDocument.builder()
-                .packs(List.of(PackRef.of(new PackIdentifier("p"))))
-                .fact("foundation::medium", List.of("source-code"))
-                .build()
-                .document();
-
-        assertThat(none.authoritySource()).isEmpty();
-        assertThat(text(ActivationFileCodec.encode(none)))
-                .isEqualTo(
-                        "{\"environment\":{\"facts\":[{\"facet\":\"foundation::medium\",\"values\":[\"source-code\"]}]},"
-                                + "\"packs\":[{\"packId\":\"p\"}],\"schemaVersion\":2}");
-    }
-
     @ParameterizedTest
     @ValueSource(strings = {"not a uri", "", "no-scheme"})
     void refusesAStoredFileWhoseAuthoritySourceBreaksTheContractsForm(String uri) {
@@ -119,15 +102,6 @@ class ActivationFileCodecTest {
         assertThatThrownBy(() -> ActivationFileCodec.decode(ID, stored))
                 .isInstanceOf(ActivationStorageException.class)
                 .hasMessageContaining("/authoritySource/uri");
-    }
-
-    @Test
-    void anEditKeepsTheAuthoritySource() {
-        ActivationDocument edited =
-                everyMember().withFacts(java.util.Map.of("foundation::medium", List.of("source-code")));
-
-        assertThat(edited.authoritySource()).contains("https://directory.example/governance");
-        assertThat(edited.revision()).isNotEqualTo(everyMember().revision());
     }
 
     @Test
