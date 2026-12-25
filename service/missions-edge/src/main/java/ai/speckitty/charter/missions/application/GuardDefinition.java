@@ -14,7 +14,8 @@ import java.util.Optional;
  * @param description its description, when it declares one
  * @param interfaceName the interface it is run to, {@code guard/1}
  * @param implementedBy its implementation as authored, {@code builtin:<id>} or {@code asset:<id>}
- * @param assetId the asset that implements it, in its own pack, when it is asset-backed
+ * @param assetId the asset that implements it, when its read can be linked: one of the guard's own pack, and under an
+ *     activation only while that pack's copy is in force
  * @param configSchema the JSON Schema an entry's config is checked against, when it declares one
  * @param timeoutSeconds the longest it may run, when stated
  * @param network whether it may reach the network, when stated
@@ -57,5 +58,19 @@ public record GuardDefinition(
         Objects.requireNonNull(timeoutSeconds, "timeoutSeconds");
         Objects.requireNonNull(network, "network");
         Objects.requireNonNull(onIndeterminate, "onIndeterminate");
+    }
+
+    GuardDefinition withoutAsset() {
+        return new GuardDefinition(
+                id,
+                title,
+                description,
+                interfaceName,
+                implementedBy,
+                Optional.empty(),
+                configSchema,
+                timeoutSeconds,
+                network,
+                onIndeterminate);
     }
 }

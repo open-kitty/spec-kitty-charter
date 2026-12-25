@@ -148,10 +148,34 @@ Feature: A lifecycle transition's actions are served on every edge of the resolv
     And the field at "/missionType/workPackageLifecycle/transitions/2/actions/1/event/namespace" is "com.acme.flow"
     And the field at "/missionType/workPackageLifecycle/transitions/2/actions/1/event/type" is "canceled.v1"
 
-  Scenario: A run is linked only while the pack it names holds the copy of the asset in force
+  Scenario: A run and a guard are linked only while the pack they name holds the copy of the asset in force
     act-over replaces act-base's notify with a copy no lifecycle was judged against, so the effective read of the id
-    answers that copy: the action still names act-base's asset, and links nothing.
-    Given the pack "act-over" with the file "pack.yaml":
+    answers that copy: the action and the guard still name act-base's asset, and link nothing.
+    Given the pack "act-base" with the file "guards/notified.guard.yaml":
+      """
+      schema_version: '1.0'
+      id: notified
+      title: The reviewers are notified
+      interface: guard/1
+      implemented_by: asset:notify
+      """
+    And the pack "act-base" with the file "missions/act/act.mission-type.yaml":
+      """
+      schema_version: "1.0"
+      id: act
+      title: Act
+      description: A flow whose landing is the executor's action
+      work_package_lifecycle:
+        lifecycle: wp
+        add_guards:
+          - transition: {from: approved, to: done}
+            guard:
+              - ref: notified
+      steps:
+        - id: work
+          title: Work
+      """
+    And the pack "act-over" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01M6ZRYK00000000000000AC40
@@ -182,10 +206,13 @@ Feature: A lifecycle transition's actions are served on every edge of the resolv
       """
     When I GET "/activations/a-1/artifacts/mission_type/act"
     Then the field at "/missionType/workPackageLifecycle/transitions/1/actions/1/_links/effective-artifact/href" ends with "/activations/a-1/artifacts/asset/notify"
+    And the field at "/missionType/guards/0/_links/effective-artifact/href" ends with "/activations/a-1/artifacts/asset/notify"
     When I GET "/activations/a-2/artifacts/mission_type/act"
     Then the response status is 200
     And the field at "/missionType/workPackageLifecycle/transitions/1/actions/1/asset/pack" is "act-base"
     And the field at "/missionType/workPackageLifecycle/transitions/1/actions/1/_links/effective-artifact" is absent
+    And the field at "/missionType/guards/0/id" is "notified"
+    And the field at "/missionType/guards/0/_links/effective-artifact" is absent
 
   Scenario: A "*" transition carries its action onto every edge it expands to
     When I GET "/activations/a-1/artifacts/mission_type/act"

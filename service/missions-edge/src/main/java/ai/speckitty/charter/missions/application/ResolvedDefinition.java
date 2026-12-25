@@ -55,12 +55,13 @@ public record ResolvedDefinition(
     }
 
     /**
-     * This definition as an activation serves it: a {@code run} action whose asset id is won by another pack than the
-     * one the action names is not {@linkplain ResolvedAction#linked() linked}, since the effective read of the id would
-     * answer a copy nobody judged executable.
+     * This definition as an activation serves it: a {@code run} action or a guard whose asset id is won by another pack
+     * than the one it names is not linked to the effective read of the id, which would answer a copy nobody judged
+     * executable. The action is not {@linkplain ResolvedAction#linked() linked}; the guard loses its
+     * {@code assetId}, as one of another pack's asset has none.
      *
      * @param assetWinners each asset id of the activation's closure with the name of the pack whose copy is in force
-     * @return the definition with those actions unlinked
+     * @return the definition with those actions and guards unlinked
      */
     public ResolvedDefinition linkingOnly(Map<String, String> assetWinners) {
         return new ResolvedDefinition(
@@ -80,7 +81,7 @@ public record ResolvedDefinition(
                                                 .toList()))
                                 .toList())),
                 stepTransitions,
-                guards);
+                guards.stream().map(guard -> guard.in(assetWinners)).toList());
     }
 
     /** Where a guard entry comes from (plan item 5; the read's {@code source}). */
@@ -393,6 +394,12 @@ public record ResolvedDefinition(
         public ResolvedGuard {
             Objects.requireNonNull(pack, "pack");
             Objects.requireNonNull(guard, "guard");
+        }
+
+        private ResolvedGuard in(Map<String, String> assetWinners) {
+            boolean served =
+                    guard.assetId().map(id -> pack.equals(assetWinners.get(id))).orElse(true);
+            return served ? this : new ResolvedGuard(pack, guard.withoutAsset());
         }
     }
 
