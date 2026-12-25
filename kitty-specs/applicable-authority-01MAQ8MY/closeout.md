@@ -25,7 +25,6 @@ See `issue-matrix.json`. #864 is fixed. #882 is unchanged and deferred: independ
 - **The build:** one adversarial reviewer (in-session subagent). It found 1 HIGH, 2 MEDIUM, 3 LOW and 3 NIT.
   - The HIGH: three activation write paths dropped `authoritySource`. Fixed and tested.
   - All others were fixed, except the NITs. The two "remember" steps in the revision scenario serve different steps.
-   
     The landing review fixed the other, the patterns' difference on Unicode whitespace: the contract's pattern now
     spells ECMA-262's whitespace, so every validator reads it alike.
 - **verifyAll:** 17,463 tests, 0 failures, 11 skipped.
@@ -35,6 +34,7 @@ See `issue-matrix.json`. #864 is fixed. #882 is unchanged and deferred: independ
 - **Open Packs:** the foundation work-package lifecycle's `cancel` edge should declare `authority: operator`. It goes
   through the dispatcher after the release, for S4.
 - **Core:** resolving and verifying holders against the source, and the fixed `operator` authority for cancelling an
-  undertaking. Both are Core's work.
+  undertaking. Both are Core's work (related, as #864 names them: open-kitty/spec-kitty#8500 and
+  open-kitty/spec-kitty#8454).
 - **Work packages:** tracked in `tasks.md` and the pull request, not as spec-kitty WP files, as in
   `lifecycle-transition-actions-01MAMTH2`.

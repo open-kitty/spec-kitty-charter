@@ -163,7 +163,8 @@ The consumers this record is tested against:
    (`ActivationConfig`).
    - It identifies the source of authority holders and their delegations that governs the activation's context: an
      organizational directory, a governance register, a file the project keeps. This is how this record reads the
-     Operator's "consumed source", and the Operator is asked to confirm it.
+     Operator's "consumed source", and the Operator confirmed it (open question 3, ruled; reworded at the landing of
+     #891).
    - It is part of the activation's identity, which D7 gives Charter. How to reach the source, and with which
      credentials, stays consumer configuration (D7): the `uri` names the source and need not be how Core connects to
      it. It carries no secret.

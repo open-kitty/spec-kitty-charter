@@ -104,17 +104,18 @@ The two never share a URL or a schema, so a client cannot mistake one for the ot
   "activationId": "4b1f6c1e-6d2a-4bb5-9a1f-1c0f0c8d2e11",
   "revision": "sha256:9c1e…",
   "config": {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "packs": [{ "packId": "spec-kitty-internal", "version": "1.2.0" }, { "packId": "event-driven" }],
-    "missionTypes": ["software-dev"],
     "selected": {
+      "mission_type": ["software-dev"],
       "directive": ["EVD_001", "EVD_002", "EVD_003"],
       "tactic": ["domain-event-capture"]
     },
     "deactivated": { "directive": ["EVD_004"] },
     "environment": {
       "facts": [{ "facet": "built-in::language", "values": ["java"] }]
-    }
+    },
+    "authoritySource": { "uri": "https://directory.example/governance" }
   },
   "_links": {
     "self": { "href": "/api/v1/activations/4b1f6c1e-6d2a-4bb5-9a1f-1c0f0c8d2e11" }
@@ -133,6 +134,10 @@ revision and the closure's digest, as an effective read's does ([The effective r
 `01M6Y11E55YP5TG1EJ1MDKCFRP`). `revision` is still in the body and is still what a write's answer sends as its `ETag`.
 `GET` honors `If-None-Match` and answers `304` without a body when it matches.
 
+`config` is the `ActivationConfig`: the whole document a client authors. Core keeps its own file
+layout and maps it to and from `config` in one seam module. Everything else is the service's: `revision` (also the
+`ETag`) and the links. `_links` holds `self`; the answer carries no write links (`edit`, `select`, `exclude`, …).
+
 **The authority source.** A document may name `authoritySource: {uri}`, an identifier of where the holders of the
 authority kinds its closure's definitions declare, and their delegations, are found: an organizational directory, a
 governance register, a file the project keeps
@@ -141,10 +146,6 @@ decision 3). The revision covers it; a document that names none keeps the revisi
 Charter never fetches, resolves or checks the source, and holds no holder or delegation. How to reach it, and with
 which credentials, is the consumer's configuration. The executor resolves a lifecycle edge's `authority`, and a step's
 `role`, only against it (decision 5).
-
-`config` is the `ActivationConfig`: the whole document a client authors. Core keeps its own file
-layout and maps it to and from `config` in one seam module. Everything else is the service's: `revision` (also the
-`ETag`) and the links. `_links` holds `self`; the answer carries no write links (`edit`, `select`, `exclude`, …).
 
 **Canonical form.** The service stores ids as the offering's artifact ids, sorted and without
 duplicates. An empty deny list is refused, never stored. `revision` is the `sha256:` digest of the RFC 8785
