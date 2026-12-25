@@ -56,7 +56,9 @@ properties:
       The executor action's id, from the contract's closed list (ADR-0096 decision 4; the packs contract's
       lifecycle.schema.json holds the same list); present for executor_action only. A pack naming another id is
       refused at registration with the violation executor_action_undeclared, so a served definition names only these.
-      The list grows by a contract minor.
+      The list grows by a contract minor. An executor action is an authored invocation of an executor capability, not a meaning of the
+      states it sits between; the executor performs it and records its outcome truthfully, and a failed action is not
+      recorded as the transition taken (ADR-0096 decision 3, as clarified 2026-12-25).
     x-source:
       path: service/missions-edge/src/main/java/ai/speckitty/charter/missions/application/ResolvedDefinition.java
       symbol: ResolvedDefinition.ResolvedAction.executorAction

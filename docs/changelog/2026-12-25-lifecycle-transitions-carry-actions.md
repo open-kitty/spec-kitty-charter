@@ -29,6 +29,7 @@ accepted by the Operator on 24 December 2026).
 - **After:** a transition may carry `on_transition`, an ordered list of actions:
   - `executor_action: land`, an action the executor performs with its own code. The ids are a closed list in the
     packs contract; any other id is refused with `executor_action_undeclared`.
+    `land` is an authored invocation, not a meaning of `approved` or `done`; a failed landing is not recorded as taken.
   - `run: {asset}`, a pack code asset with an `executable` block, in the pack or in a pack of its `depends_on`
     closure. A guard's `implemented_by` may now name another pack's asset the same way
     ([ADR-0054](/adr/0054-guards-are-enforced-checks-implemented-by-executable-assets/) decision 11).
