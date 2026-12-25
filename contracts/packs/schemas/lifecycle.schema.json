@@ -103,7 +103,7 @@
       "oneOf": [
         {
           "description": "The joined identifier, for example com.acme.review.requested.v1.",
-          "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+\\.[a-z0-9][a-z0-9_-]*(\\.[a-z0-9][a-z0-9_-]*)*$",
+          "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+\\.[a-z][a-z0-9_-]*(\\.[a-z0-9][a-z0-9_-]*)*$",
           "maxLength": 257,
           "type": "string"
         },
