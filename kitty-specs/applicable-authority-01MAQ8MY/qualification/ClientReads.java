@@ -12,6 +12,7 @@ import org.openkitty.charter.client.model.Activation;
 import org.openkitty.charter.client.model.Artifact;
 import org.openkitty.charter.client.model.MissionLifecycleTransition;
 import org.openkitty.charter.client.model.MissionStep;
+import org.openkitty.charter.client.model.MissionStepSummary;
 
 public class ClientReads {
 
@@ -24,7 +25,9 @@ public class ClientReads {
             System.out.println("   " + edge.getFrom() + " -[" + edge.getEvent() + "]-> " + edge.getTo() + ": authority "
                     + (edge.getAuthority() == null ? "(none)" : edge.getAuthority()));
         }
-        for (MissionStep step : read.getMissionType().getSteps()) {
+        EffectiveMissionTypesApi effective = new EffectiveMissionTypesApi(client);
+        for (MissionStepSummary summary : read.getMissionType().getSteps()) {
+            MissionStep step = effective.getEffectiveMissionStep(args[2], "auth", summary.getId(), null);
             System.out.println("   step " + step.getId() + ": role " + step.getRole());
         }
         Activation activation = new ActivationApi(client).getActivation(args[2], null);

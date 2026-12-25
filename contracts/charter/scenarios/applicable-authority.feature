@@ -87,7 +87,12 @@ Feature: A lifecycle edge declares the authority it requires, and an activation 
     And the field at "/missionType/workPackageLifecycle/transitions/1/to" is "done"
     And the field at "/missionType/workPackageLifecycle/transitions/1/authority" is "release-manager"
     And the field at "/missionType/workPackageLifecycle/transitions/1/actions/0/executorAction" is "land"
-    And the field at "/missionType/steps/0/role" is "implementer"
+
+  Scenario: A step's role, the authority kind its decisions require, is served by the step read
+    ADR-0097 decision 1: the role keeps its shape and gains a meaning; nothing is added for steps.
+    When I GET "/packs/auth-base/artifacts/mission_type/auth/steps/work"
+    Then the response status is 200
+    And the field at "/role" is "implementer"
 
   Scenario: A "*" transition carries its authority onto every edge it expands to
     When I GET "/activations/a-1/artifacts/mission_type/auth"
@@ -215,7 +220,7 @@ Feature: A lifecycle edge declares the authority it requires, and an activation 
       {"schemaVersion": 2, "packs": [{"packId": "auth-base"}], "authoritySource": <source>}
       """
     Then the response status is 422
-    And the problem code is "validation_failed"
+    And the problem code is "activation_invalid"
     And the field at "/violations/0/pointer" starts with "/authoritySource"
     When I GET "/activations/a-3"
     Then the response status is 404
