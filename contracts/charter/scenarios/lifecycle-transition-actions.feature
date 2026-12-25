@@ -467,7 +467,7 @@ Feature: A lifecycle transition's actions are served on every edge of the resolv
     Then the response status is 404
 
   @registration
-  Scenario: A registration refuses a run of a dependency's asset that declares no executable block
+  Scenario: A registration refuses a run or a move that does not fit a dependency's asset or lifecycle
     Given registration is switched on
     And the pack "act-base" with the file "assets/plain.py.asset.yaml":
       """
@@ -518,6 +518,51 @@ Feature: A lifecycle transition's actions are served on every edge of the resolv
     And the field at "/problem/violations/0/pointer" is "lifecycles/uses.lifecycle.yaml"
     When I GET "/packs/act-plain"
     Then the response status is 404
+    Given the archive "drift" holds the file "pack.yaml":
+      """
+      schema_version: "2.0"
+      pack_id: 01M6ZRYK00000000000000AC8B
+      pack_version: 1.0.0
+      parent_pack: null
+      name: act-drift
+      depends_on:
+        - pack_id: 01M6ZRYK00000000000000AC10
+          range: '>=1.0'
+      """
+    And the archive "drift" holds the file "missions/drift/drift.mission-type.yaml":
+      """
+      schema_version: "1.0"
+      id: drift
+      title: Drift
+      description: A step moving over an edge the dependency's lifecycle lacks
+      work_package_lifecycle:
+        lifecycle: act-base::lifecycle:wp
+      steps:
+        - id: go
+          title: Go
+          work_package_moves:
+          - transition: {from: planned, to: done}
+      """
+    And the archive "drift" holds the file "mission_type.graph.yaml":
+      """
+      schema_version: '1.0'
+      generated_at: STATIC
+      nodes:
+      - urn: action:drift/go
+        kind: action
+        label: go
+      edges:
+      - source: mission_type:drift
+        target: action:drift/go
+        relation: requires
+      """
+    When I PUT "/packs/act-drift" with the archive "drift"
+    And I poll the registration until it ends
+    Then the field at "/state" is "refused"
+    And the field at "/problem/status" is 422
+    And the field at "/problem/code" is "validation_failed"
+    And the field at "/problem/violations/0/code" is "artifact_schema_error"
+    And the field at "/problem/violations/0/detail" contains "planned -> done"
 
   Scenario: An activation that proposes such a run is refused 422, and one that already stores it reads 500
     Given the pack "act-base" with the file "assets/plain.py.asset.yaml":

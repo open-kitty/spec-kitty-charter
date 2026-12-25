@@ -379,7 +379,7 @@ class PackRefusalsTest {
     static Stream<List<ClosureFault>> authoredAndReferenceFaults() {
         ClosureFault asset = ClosureFault.of(
                 Origin.NONE,
-                "lifecycle_assets",
+                "lifecycle_fit",
                 RefusalCode.PACK_UNREADABLE,
                 "no executable block",
                 List.of(),

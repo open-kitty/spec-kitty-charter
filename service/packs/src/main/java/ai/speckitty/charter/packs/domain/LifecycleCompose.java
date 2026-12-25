@@ -50,11 +50,11 @@ public final class LifecycleCompose {
     public static final String RULE = "lifecycle_bindings";
 
     /**
-     * The rule of a {@code run} or guard that names another pack's asset which declares no executable block: a fault of
-     * what a pack wrote, which a write that proposes the packs refuses {@code validation_failed}
+     * The rule of a fault of fit: what a pack wrote does not fit what it names, a lifecycle, a guard's config schema or
+     * an asset without an executable block. A write that proposes the packs refuses it {@code validation_failed}
      * ({@link ClosureFault#isAuthoredByThePack()}).
      */
-    static final String ASSET_RULE = "lifecycle_assets";
+    static final String FIT_RULE = "lifecycle_fit";
 
     private LifecycleCompose() {}
 
@@ -356,14 +356,12 @@ public final class LifecycleCompose {
                         List.of(refusalPack(writer), refusalPack(target))));
             }
             if (!held.executable().contains(use.assetId())) {
-                ClosureFault unfit = unfit(
+                return Optional.of(unfit(
                         writer,
                         target,
                         file,
                         "pack `" + writer.descriptor().name() + "`",
-                        use.where() + " " + use.spelling() + ", which declares no executable block");
-                return Optional.of(ClosureFault.of(
-                        unfit.origin(), ASSET_RULE, unfit.code(), unfit.detail(), unfit.packs(), unfit.violations()));
+                        use.where() + " " + use.spelling() + ", which declares no executable block"));
             }
             return Optional.empty();
         }
@@ -384,11 +382,11 @@ public final class LifecycleCompose {
                     : List.of(refusalPack(writer), refusalPack(holder));
             return ClosureFault.of(
                     PackOrigins.of(writer.configured().id()),
+                    FIT_RULE,
                     RefusalCode.PACK_UNREADABLE,
                     label + ": " + reason,
                     named,
-                    List.of(new RefusalViolation(file, PackCodes.ARTIFACT_SCHEMA_ERROR.value(), reason)),
-                    List.of());
+                    List.of(new RefusalViolation(file, PackCodes.ARTIFACT_SCHEMA_ERROR.value(), reason)));
         }
     }
 
