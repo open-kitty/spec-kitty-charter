@@ -15,7 +15,7 @@ The work packages are tracked here and in the pull request (as for `lifecycle-tr
 - [x] T006 `ActivationConfig.schema.json` and `ActivationConfig.yaml`: `authoritySource: {uri}`
 - [x] T007 Domain and storage: `ActivationDocument`, `DocumentRules`, `ActivationFileCodec`, `ActivationMapper`
 - [x] T008 Tests: round trip, revision unchanged when absent, invalid values refused
-- [x] T009 Scenario: the activation reads serve it
+- [x] T009 Scenario: `getActivation` serves it
 
 ## WP03: Qualification, docs, closeout
 

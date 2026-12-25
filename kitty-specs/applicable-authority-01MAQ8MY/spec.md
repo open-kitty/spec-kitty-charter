@@ -32,7 +32,7 @@ Related issues: [#864](https://github.com/open-kitty/spec-kitty-charter/issues/8
 - **Outcome:**
   - A lifecycle transition may declare `authority: <role-token>`, the kind of authority taking it requires. The resolved
     mission-type reads serve it on each expanded edge.
-  - An activation may name `authoritySource: {uri}`. The activation reads serve it, and its revision and ETag cover it.
+  - An activation may name `authoritySource: {uri}`. `getActivation` serves it, and its revision and ETag cover it.
 - **Rules that always hold:**
   - Charter holds no holder, identity or delegation. It never fetches, resolves or checks the authority source.
   - An authority token is a role token, with the role pattern, so `generic` is refused. It names a kind.
@@ -93,7 +93,7 @@ undertaking.
   `authoritySource: {uri}`. The `uri` is an absolute URI, at most 2048 characters, with no other member.
 - **FR-005:** The activation's canonical document, its revision and its ETag carry `authoritySource`. An activation
   without it keeps its revision unchanged.
-- **FR-006:** `getActivation` and `listActivations` serve `authoritySource`, absent when none is named.
+- **FR-006:** `getActivation` serves `authoritySource`, absent when none is named; `listActivations` does not.
 - **FR-007:** Charter never dereferences `authoritySource.uri`.
 - **FR-008:** The contract and packs changelogs record the change: a packs minor (additive), and a charter minor with
   `### Breaking` entries for the new response members.

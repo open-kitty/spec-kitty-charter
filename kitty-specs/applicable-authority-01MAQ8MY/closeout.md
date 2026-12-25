@@ -8,7 +8,7 @@
 - **A step's `role` is the authority kind its decisions require.** Its shape is unchanged, and it is served by the
   step read.
 - **An activation names its authority source.** This is `ActivationConfig.authoritySource: {uri}`. It is served by
-  the activation reads and covered by the revision. Every write path keeps it. An activation that names none keeps
+  `getActivation` and covered by the revision. Every write path keeps it. An activation that names none keeps
   its revision.
 - **Charter holds no holder, identity or delegation, and never contacts the source.** What Core does with the
   declarations is stated in the contract's descriptions (ADR-0097 decision 5, Keystone D7).
