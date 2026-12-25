@@ -116,7 +116,7 @@ public final class EventRegistryCompose {
         closure.forEach(pack -> byId.putIfAbsent(pack.descriptor().packId(), pack));
         java.util.Set<String> reached = PackGraph.dependsOnClosure(
                 member.descriptor().packId(), PackCompositionResolver.descriptorLookup(byId));
-        List<EventFacts.Entry> entries = new ArrayList<>();
+        List<EventType> entries = new ArrayList<>();
         for (PackUnderResolution pack : closure) {
             if (pack.equals(member) || reached.contains(pack.descriptor().packId())) {
                 factsOf.apply(pack)
@@ -130,10 +130,13 @@ public final class EventRegistryCompose {
         List<ClosureFault> faults = new ArrayList<>();
         for (EventFacts.OwnedEmits owned : ownFacts.emits()) {
             for (EventFacts.Emit emit : owned.emits()) {
-                long matches = entries.stream().filter(emit::matches).count();
+                long matches = entries.stream()
+                        .filter(entry -> entry.namedBy(emit.namespace(), emit.type()))
+                        .count();
                 if (matches == 1) {
                     continue;
                 }
+                // More than one match is defensive: overlap and in-registry uniqueness make it unreachable.
                 String detail = emit.where() + " emits " + emit.spelling()
                         + (matches == 0
                                 ? ", which no event registry of pack `"

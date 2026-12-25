@@ -165,6 +165,7 @@ public record DefinitionScope(Map<String, Member> members) {
                 .flatMap(registry -> registry.entries().stream())
                 .filter(entry -> entry.namedBy(namespace, type))
                 .toList();
+        // More than one match is defensive: the compose refuses overlapping registries and a registry its duplicates.
         return matches.size() == 1 ? Optional.of(matches.getFirst()) : Optional.empty();
     }
 

@@ -54,18 +54,4 @@ public record EventReference(Optional<String> namespace, String type) {
     public String identifier() {
         return namespace.map(ns -> ns + "." + type).orElse(type);
     }
-
-    /**
-     * Whether an entry of a registry is the one this reference names: for the tuple, the same namespace and type; for
-     * the joined form, the same joined identifier.
-     *
-     * @param entryNamespace the entry's namespace
-     * @param entryType the entry's type
-     * @return {@code true} when it matches
-     */
-    public boolean matches(String entryNamespace, String entryType) {
-        return namespace
-                .map(ns -> ns.equals(entryNamespace) && type.equals(entryType))
-                .orElseGet(() -> type.equals(entryNamespace + "." + entryType));
-    }
 }

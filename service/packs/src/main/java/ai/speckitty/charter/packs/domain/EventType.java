@@ -36,8 +36,8 @@ public record EventType(String namespace, String type, String name) {
 
     /**
      * Whether an {@code emit} names this entry (ADR-0051 decision 9; Operator, 25 December 2026): for the tuple form the
-     * same namespace and type, for the joined form the same joined identifier. The one matching rule the compose and the
-     * resolved read apply.
+     * same namespace and type, for the joined form the same joined identifier. The one matching rule, applied by the
+     * compose ({@link EventRegistryCompose}) and by the resolved read ({@code DefinitionScope#event}).
      *
      * @param emitNamespace the emit's namespace, for the tuple form; empty for the joined form
      * @param emitType the emit's type, or its joined identifier
