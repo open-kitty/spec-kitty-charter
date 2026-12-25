@@ -3,7 +3,7 @@ title: "ADR-0054: Guards are enforced checks implemented by executable assets"
 description: "Transitions name guard artifacts, each implemented_by an executable asset or a closed built-in, run to a fixed interface and failing closed; replaces the gate kind."
 doc_status: active
 updated: 2026-12-25T00:00:00Z
-decision_status: Accepted, with Amendments 2026-11-13 (ADR-0077) and 2026-12-17 (ADR-0089, accepted 2026-12-18), and Amendment 2026-12-25 (decision 11 built)
+decision_status: Accepted, with Amendments 2026-11-13 (ADR-0077) and 2026-12-17 (ADR-0089, accepted 2026-12-18), and Amendment 2026-12-25 (decision 11 built); a proposed Amendment 2026-12-25 (the guard/1 input), not yet accepted
 decision_date: '2026-11-02'
 type: ADR
 kind: ADR
@@ -56,6 +56,48 @@ from the mission's drafts. The original text stands, and decision 12 is annotate
 the added guards move from the step onto the mission type's lifecycle reference, with the same entry shape and
 meaning (for this mission type only, add-only), following the operator's direction that guards attach to
 transitions.
+
+### Amendment 2026-12-25 (proposed, for the Operator's acceptance): the guard/1 input
+
+**Status: Proposed.** It is drafted on the Operator's rulings of 25 December 2026, relayed by the Custodian Lab
+dispatcher, and is not in force until he accepts it.
+
+- "Include the guard input contract in rc.11. Distinguish authored guard configuration from execution-time input
+  supplied by the executor. Charter declares the interface; Core supplies the actual execution context."
+- Guards take their context through a generic key-value parameters field: "At this time, there is no need for a
+  mission specific key." The key names a guard needs are published by the pack's own guidance or prompt text, which
+  Charter distributes with the definition.
+
+Decision 4's **input** is replaced by a published schema, `contracts/packs/interfaces/guard-1.input.schema.json`. The
+object has three parts, which never mix:
+
+1. **`definition`**: what the resolved definition declares about the guarded transition. It is the guard
+   (`{pack, id}`), the mission type, the lifecycle for a work-package edge or the step for a Mission-level transition,
+   and `from`, `to` and `event` (the key decision 4 spelled `on`, renamed `event` by the Operator on 2026-11-02). The
+   client copies it from the definition Charter served.
+2. **`config`**: the guard entry's authored configuration, as the pack wrote it and Charter checked it against the
+   guard's `config_schema`. It is absent when the entry states none.
+3. **`parameters`**: the execution-time input the executor supplies. These are generic key-value pairs (a scalar or a
+   list of scalars per key), with no key fixed by the interface. Each key a guard reads is named by its pack's guidance.
+   The executor supplies the keys the guidance names, and a guard that lacks one it needs answers 2 (could not
+   evaluate).
+   - Decision 4's execution-time items, the work-package id, the repository root and the changed files, are no
+     longer fixed keys. A guard that needs one names it in its guidance; the research-inquiry guards, for example,
+     need a workspace location and the work package being moved.
+
+The **output** decision 4 already decided (`{verdict, findings: [{message, path?, severity?}]}`, verdict `pass`,
+`fail` or `indeterminate`) is published beside it as `guard-1.output.schema.json`; nothing about it changes.
+
+**action/1** ([ADR-0096](/adr/0096-lifecycle-transitions-carry-actions-and-an-executor-may-provide-one/) decision 2)
+takes the same three parts, with the run's asset in `definition` and the run's `config`
+(`interfaces/action-1.input.schema.json`).
+
+Charter declares the interface and distributes the definition and the guidance. It does not supply, check or
+interpret `parameters`: the executor does.
+
+**Open question for acceptance.** Should any execution-time item stay a fixed key, such as the repository root?
+*Recommended:* none. The ruling asks for no Mission-specific key, and a fixed key would be a second channel beside
+`parameters`.
 
 ### Amendment 2026-12-25: decision 11 built
 

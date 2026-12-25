@@ -78,7 +78,7 @@ ordinary `activated_<plural>` key and stays. Each superseded record carries its 
 The operator ruled every open question on 2026-11-02 ([ADR-0053](/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions/) decisions 15 to 25). Several rulings change decisions of
 this record; the original text stands and each changed point is annotated where it stands:
 
-- decision 3: the `{kind}` path segment uses the kebab operator token (`mission-type`) ([ADR-0053](/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions/) decision 23);
+- decision 3: the `{kind}` path segment uses the kebab operator token (`mission-type`) ([ADR-0053](/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions/) decision 23); amended back to the snake_case token on 2026-12-25 (ADR-0053, Amendment 2026-12-25);
 - decisions 12 and 14: there is no `gate` kind; a transition names guard artifacts implemented by executable assets,
   [ADR-0054](/adr/0054-guards-are-enforced-checks-implemented-by-executable-assets/), which supersedes decision 14 and amends decision 12;
 - decision 16: a declared action may also name a pack-delivered code asset, behind trust ([ADR-0053](/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions/) decision 17);
@@ -282,7 +282,7 @@ up the formal meaning of a term used here.
    segment takes the snake_case kind token today (`ArtifactKind.fromToken`), so the spelling is open question 9.
    The `artifacts` path segment stays
    ([ADR-0019](/adr/0019-packs-resource-model-and-hypermedia/) decision 2, re-affirmed by the operator).
-   *Amended 2026-11-02 ([ADR-0053](/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions/) decision 23): the `{kind}` segment uses the kebab operator token, `/packs/{packId}/artifacts/mission-type/{id}`, in `selections/{kind}` and `exclusions/{kind}` too; a breaking change on the 0.x line.*
+   *Amended 2026-11-02 ([ADR-0053](/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions/) decision 23): the `{kind}` segment uses the kebab operator token, `/packs/{packId}/artifacts/mission-type/{id}`, in `selections/{kind}` and `exclusions/{kind}` too; a breaking change on the 0.x line.* *Amended 2026-12-25 (ADR-0053, Amendment 2026-12-25): the snake_case token after all, as the contract serves it.*
 4. **A mission type is a bundle** (M1). `missions/` is renamed `mission_types/` in the named-packs split
    ([ADR-0048](/adr/0048-pack-composition-and-the-named-packs-split/)):
 

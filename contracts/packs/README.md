@@ -24,8 +24,9 @@ and ADR-0066), and `anti-pattern` (ADR-0052 decision 8, as amended by ADR-0053 d
 
 | Path | Holds |
 |---|---|
-| `schemas/<kind>.schema.json` | One schema per kind, 28 in all (the pack-level `preset` and `pack-manifest` included, ADR-0042), five of them Markdown structure schemas (`toolguide-guide`, `pack-document`, `mission-step-prompt`, `mission-step-guidelines`, `prompt-fragment`; ADR-0043, ADR-0042 decision 8, ADR-0044, ADR-0066) |
+| `schemas/<kind>.schema.json` | One schema per kind, 29 in all (the pack-level `preset` and `pack-manifest` included, ADR-0042), five of them Markdown structure schemas (`toolguide-guide`, `pack-document`, `mission-step-prompt`, `mission-step-guidelines`, `prompt-fragment`; ADR-0043, ADR-0042 decision 8, ADR-0044, ADR-0066) |
 | `file-kinds.yaml` | Node kinds, fragment plurals, which file gets which schema, the reviewed exclusions, the retired files, the schema-less payloads and the `ignored` fallback |
+| `interfaces/guard-1.input.schema.json`, `interfaces/guard-1.output.schema.json`, `interfaces/action-1.input.schema.json` | The interfaces a client runs a pack's executable asset to: what it writes on the asset's standard input and what a guard writes back (ADR-0054 decision 4, ADR-0096 decision 2). Not pack files: no `file-kinds.yaml` rule maps them |
 | `conformance/classifier-cases.yaml` | The classifier conformance cases (#559): a pack file path and the outcome an implementation of `file-kinds.yaml` must give it, one case for every rule at least |
 | `CHANGELOG.md` | What changed in the packs contract, newest first; its top heading is the packs contract's version |
 
