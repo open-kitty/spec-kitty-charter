@@ -1,0 +1,13 @@
+schema_version: "1.0"
+id: auth
+title: Authorised work
+description: A flow whose review, landing and cancellation each need an authority
+work_package_lifecycle:
+  lifecycle: work-package
+steps:
+  - id: implement
+    title: Implement
+    role: implementer
+  - id: authorize-publication
+    title: Authorize publication
+    role: operator

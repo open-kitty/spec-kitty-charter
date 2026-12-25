@@ -5,6 +5,7 @@ import ai.speckitty.charter.api.model.MissionGuard;
 import ai.speckitty.charter.api.model.MissionGuardEntry;
 import ai.speckitty.charter.api.model.MissionGuardLimits;
 import ai.speckitty.charter.api.model.MissionLifecycleAction;
+import ai.speckitty.charter.api.model.MissionLifecycleTransition;
 import ai.speckitty.charter.api.model.MissionLifecycleState;
 import ai.speckitty.charter.api.model.MissionPathConventions;
 import ai.speckitty.charter.api.model.MissionStep;
@@ -50,7 +51,8 @@ public class MissionJson {
                 .setMixInAnnotation(MissionGuardEntry.class, OmitAbsentMembers.class)
                 .setMixInAnnotation(MissionGuard.class, OmitAbsentMembers.class)
                 .setMixInAnnotation(MissionGuardLimits.class, OmitAbsentMembers.class)
-                .setMixInAnnotation(MissionLifecycleAction.class, OmitAbsentMembers.class);
+                .setMixInAnnotation(MissionLifecycleAction.class, OmitAbsentMembers.class)
+                .setMixInAnnotation(MissionLifecycleTransition.class, OmitAbsentMembers.class);
     }
 
     /** The mix-in: every {@code null} member of the target is left out of the JSON. */

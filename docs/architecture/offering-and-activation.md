@@ -2,7 +2,7 @@
 title: Offering and activation
 description: "The /offering tree, the activation document, its closure read, the per-artifact writes and their cascade, the two ways core builds one, and how each maps onto the service."
 doc_status: draft
-updated: 2026-12-22T00:00:00Z
+updated: 2026-12-25T00:00:00Z
 type: Architecture
 kind: Explanation
 related:
@@ -132,6 +132,16 @@ judged against the packs of the closure), so its strong `ETag` is no longer the 
 revision and the closure's digest, as an effective read's does ([The effective reads](#the-effective-reads); decision
 `01M6Y11E55YP5TG1EJ1MDKCFRP`). `revision` is still in the body and is still what a write's answer sends as its `ETag`.
 `GET` honors `If-None-Match` and answers `304` without a body when it matches.
+
+**The authority source.** A document may name `authoritySource: {uri}`, an identifier of where the holders of the
+authority kinds its closure's definitions declare, and their delegations, are found: an organizational directory, a
+governance register, a file the project keeps
+([ADR-0097](/adr/0097-a-definition-declares-the-authority-a-decision-requires-and-an-activation-may-name-its-source/)
+decision 3). The revision covers it; a document that names none keeps the revision it had before the member existed.
+Charter never fetches, resolves or checks the source, and holds no holder or delegation. How to reach it, and with
+which credentials, is the consumer's configuration. The executor resolves a lifecycle edge's `authority`, and a step's
+`role`, only against it (decision 5).
+
 `config` is the `ActivationConfig`: the whole document a client authors. Core keeps its own file
 layout and maps it to and from `config` in one seam module. Everything else is the service's: `revision` (also the
 `ETag`) and the links. `_links` holds `self`; the answer carries no write links (`edit`, `select`, `exclude`, …).
