@@ -69,8 +69,7 @@ settles the following points the decisions left open.
   because nothing in the definition says that landing is what `approved -> done` does. Core's rebuild of work-package
   execution (Cloud Kitty) needs it.
   *(Annotated 2026-12-25: read "a software-development lifecycle cannot author the landing as the action of its
-  `approved -> done` transition, so nothing tells Core to perform it". The states carry no meaning of their own;
-  see decision 3, as clarified.)*
+  `approved -> done` transition, so nothing tells Core to perform it"; see decision 3, as clarified.)*
 - The accepted action kinds do not cover landing. An `emit` asks someone to subscribe; a code asset runs pack code in
   a sandbox (ADR-0054 decision 4's hardening: a read-only repository, no network by default). Landing writes to the
   repository and is the executor's own capability.
@@ -113,11 +112,7 @@ settles the following points the decisions left open.
    *Clarified 2026-12-25 (Operator, relayed by the dispatcher): "Ensure that 'land' is treated as an authored
    invocation of an execution capability, not a special meaning attached to 'approved' or 'done'. Core remains
    responsible for safe incorporation and truthful recording of the operation's outcome. A failed operation must not
-   falsely record successful completion." An executor action means what the author declares where it is written: the
-   states it sits between carry no meaning of their own, and a lifecycle may declare `land` on any transition or on
-   none. Charter declares the invocation only. The executor performs it, incorporates its result safely and records its
-   outcome truthfully: when the action fails, the executor does not record the transition as taken or the target state
-   as reached.*
+   falsely record successful completion."*
 4. **Executor action ids are a closed list, versioned with the contract,** as `builtin:` guard ids are (ADR-0054
    decision 6). The first list is `land`. A pack that names an id outside the list is refused at load, and before a
    whole-pack write, with the violation `executor_action_undeclared`; `pack-doctor` refuses it the same way. A client
@@ -139,10 +134,9 @@ settles the following points the decisions left open.
 ## Consequences
 
 - The foundation pack's software-development lifecycle can declare `approved -> done` with
-  `on_transition: [{executor_action: land}]` (Open Packs content, filed there). The landing is that declaration's, not
-  the states': another lifecycle may author `land` elsewhere, or not at all.
-- A failed action is the executor's to record truthfully: it does not record the transition as taken (decision 3, as
-  clarified).
+  `on_transition: [{executor_action: land}]` (Open Packs content, filed there).
+- Core remains responsible for safe incorporation and truthful recording of the operation's outcome; a failed operation
+  must not falsely record successful completion (decision 3, as clarified).
 - Core reads which transition lands from the definition, not from its own code.
 - Adding an executor action needs a Charter contract minor. That couples a new executor capability to a Charter
   release, as a new built-in guard is coupled today.

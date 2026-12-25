@@ -11,10 +11,10 @@ import java.util.Optional;
  */
 public enum ExecutorAction {
     /**
-     * Land the work package's work. It means what its author declares where it is written, on whichever transition a
-     * lifecycle puts it; the states it sits between carry no meaning of their own (Operator, 25 December 2026). The
-     * executor performs it and records its outcome truthfully: a failed landing is not recorded as a completed
-     * transition.
+     * Land the work package's work: an authored invocation of an execution capability, not a special meaning attached
+     * to 'approved' or 'done'. Core remains responsible for safe incorporation and truthful recording of the
+     * operation's outcome; a failed operation must not falsely record successful completion (Operator, 25 December
+     * 2026).
      */
     LAND("land");
 
