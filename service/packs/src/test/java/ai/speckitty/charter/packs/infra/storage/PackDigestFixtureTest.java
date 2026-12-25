@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -59,9 +60,8 @@ import org.junit.jupiter.api.Test;
  * {@code 01M7DGSTBASE0000000000000F}. The digested list is unchanged, and the fingerprint moved because the file's
  * bytes are part of what the digest hashes.
  *
- * <p>Recaptures: the event registry kind bound (ADR-0051, 2026-12-24). The fixture gained
- * {@code event_registries/xi.event-registry.yaml}, digested after the anti-pattern's file as the binding is appended
- * last; the others keep their order, and the fingerprint moved.
+ * <p>The event registry kind (ADR-0051) is frozen by a second fixture, {@code digest-baseline/event-registry}: a pack
+ * without registries keeps its fingerprint.
  */
 @DisplayName("A fixed pack keeps its fingerprint and its digested file order (NFR-001)")
 class PackDigestFixtureTest {
@@ -92,7 +92,6 @@ class PackDigestFixtureTest {
             "missions/m/enhancements/first-lambda.prompt-fragment.md",
             "routing_catalogs/mu.routing-catalog.yaml",
             "anti_patterns/nu.anti-pattern.yaml",
-            "event_registries/xi.event-registry.yaml",
             "tactic.graph.yaml",
             "assets/data.txt",
             "missions/m/templates/note-template.md",
@@ -102,23 +101,39 @@ class PackDigestFixtureTest {
             "pack-manifest.yaml",
             "policy.yaml");
 
-    private static final String FINGERPRINT = "sha256:9078b32874e0708d31285110c9092a0dd97f66bd4459583b5d8cdcc7b49239d3";
+    private static final String FINGERPRINT = "sha256:46552d690c0808d326a765e47e08af6f3fabd5127c415213793217d408a34787";
+
+    private static final List<String> REGISTRY_DIGESTED =
+            List.of("pack.yaml", "event_registries/xi.event-registry.yaml");
+
+    private static final String REGISTRY_FINGERPRINT =
+            "sha256:884e7d11292d090896ff9badd072518b4510fcf00f2f4120ebd8af76bfafc4cb";
 
     @Test
     void theFixedPackKeepsItsDigestedFilesAndItsFingerprint() throws URISyntaxException {
-        Path fixture = Path.of(PackDigestFixtureTest.class
-                        .getResource("/digest-baseline/fixture/pack.yaml")
-                        .toURI())
-                .getParent();
+        Path fixture = fixture("fixture");
+        Path registries = fixture("event-registry");
 
         assertThat(PackFileSet.digested(fixture, PACK_NAME)).containsExactlyElementsOf(DIGESTED);
         assertThat(FileSystemPackSources.digestOfPack(fixture, PACK_NAME)).isEqualTo(FINGERPRINT);
-        // Every bound kind contributes at least one file the digest lists, so a kind bound later cannot go unfrozen.
-        Set<String> kindless = new HashSet<>(PackFileSet.digested(fixture, Set.<ArtifactKind>of()));
+        assertThat(PackFileSet.digested(registries, PACK_NAME)).containsExactlyElementsOf(REGISTRY_DIGESTED);
+        assertThat(FileSystemPackSources.digestOfPack(registries, PACK_NAME)).isEqualTo(REGISTRY_FINGERPRINT);
+        // Every bound kind contributes at least one file a digest lists, so a kind bound later cannot go unfrozen.
         for (ArtifactKind kind : KindBindings.kinds()) {
-            assertThat(PackFileSet.digested(fixture, Set.of(kind)))
-                    .as("%s: the fixture holds a file of every bound kind", kind)
-                    .anyMatch(file -> !kindless.contains(file));
+            assertThat(Stream.of(fixture, registries).flatMap(pack -> {
+                        Set<String> kindless = new HashSet<>(PackFileSet.digested(pack, Set.<ArtifactKind>of()));
+                        return PackFileSet.digested(pack, Set.of(kind)).stream()
+                                .filter(file -> !kindless.contains(file));
+                    }))
+                    .as("%s: a fixture holds a file of every bound kind", kind)
+                    .isNotEmpty();
         }
+    }
+
+    private static Path fixture(String name) throws URISyntaxException {
+        return Path.of(PackDigestFixtureTest.class
+                        .getResource("/digest-baseline/" + name + "/pack.yaml")
+                        .toURI())
+                .getParent();
     }
 }
