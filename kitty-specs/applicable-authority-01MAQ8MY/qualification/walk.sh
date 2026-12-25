@@ -67,7 +67,9 @@ for scope in "packs/q-auth" "activations/q-1"; do
   jq -r '.missionType.workPackageLifecycle.transitions[]
     | "\(.from) -[\(.event)]-> \(.to): authority \(.authority // "(none)")\(if (.actions | length) > 0
       then ", actions \([.actions[] | .executorAction // .kind])" else "" end)"' read.json
-  jq -c '[.missionType.steps[] | {id, role}]' read.json
+  for step in implement authorize-publication; do
+    echo "step $step: role $(curl -sS -H "$auth" "$api/$scope/artifacts/mission_type/auth/steps/$step" | jq -r .role)"
+  done
 done
 
 step "The read's ETag covers the authority: a changed authority answers a new tag"

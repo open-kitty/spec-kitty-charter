@@ -62,6 +62,7 @@ transitions:
 - from: '*'
   to: canceled
   event: cancel
+  authority: operator
 - from:
   - planned
   - in_progress

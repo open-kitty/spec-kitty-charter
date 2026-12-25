@@ -8,7 +8,7 @@
   - `ActivationConfig` gains `authoritySource` (`ActivationAuthoritySource`): `{uri}`, an identifier of where the
     holders of authority kinds and their delegations are found. Its `uri` matches a scheme, a colon and no whitespace,
     and has at most 2048 characters. A write with a `uri` that does not match, no `uri`, or another member is refused
-    `422 validation_failed` at `/authoritySource`. It is served by the activation reads, and the revision and `ETag`
+    `422 activation_invalid` at `/authoritySource`. It is served by the activation reads, and the revision and `ETag`
     cover it. An activation that names none keeps its revision. Charter never fetches, resolves or checks the source,
     and holds no holder, identity or delegation.
   - What the executor does with them (ADR-0097 decision 5, Keystone D7) is stated in the two schemas' descriptions:

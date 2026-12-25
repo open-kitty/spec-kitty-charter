@@ -22,7 +22,7 @@ properties:
     description: >-
       An identifier of the source, an absolute URI of at most 2048 characters (a scheme, a colon and no whitespace).
       It names the source and need not be how the consumer connects to it; it carries no secret. A write whose uri
-      does not match is refused 422 validation_failed, at /authoritySource/uri.
+      does not match is refused 422 activation_invalid, at /authoritySource/uri.
     x-source:
       path: contracts/offering/schemas/ActivationConfig.schema.json
       symbol: '#/properties/authoritySource/properties/uri'
