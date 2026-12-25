@@ -2,8 +2,8 @@
 title: "ADR-0089: The mission type references its work-package lifecycle"
 description: "Accepted 2026-12-18. A mission type references its executable work-package lifecycle; steps declare the moves they perform and their completion over its states; submachine goes."
 doc_status: active
-updated: 2026-12-24T00:00:00Z
-decision_status: 'Accepted, with Amendments 2026-12-22, 2026-12-23 and 2026-12-24 (decisions 1 to 7 and 10 to 12 built; 1 to 6, 10 and 11 qualified)'
+updated: 2026-12-25T00:00:00Z
+decision_status: 'Accepted, with Amendments 2026-12-22 to 2026-12-25 (decisions 1 to 7 and 10 to 12 built; 1 to 6, 10 and 11 qualified)'
 decision_date: '2026-12-18'
 type: ADR
 kind: ADR
@@ -74,6 +74,7 @@ left to the schema and contract work.
   - When a reference is pack-qualified (decision 10), at composition through the writer's `depends_on` closure. An
     unresolved reference is `pack_reference_pack_missing` or `pack_reference_artifact_missing`. A fault of fit is
     `pack_unreadable`, with the same `artifact_schema_error` violation and wording.
+    *(A write that proposes the packs answers it otherwise: Amendment 2026-12-25.)*
   - A bare lifecycle or guard id names the referring artifact's own pack.
   - A guard's `implemented_by` asset stays in the guard's own pack (ADR-0054 decision 11).
 - **A guard stands once per source and edge**: once in the lifecycle's own entries on a transition, once in the
@@ -158,6 +159,14 @@ Decisions 1 to 6, 10 and 11 are qualified through the running service and the ge
 - The run used a service jar and client built from main at `bd8307a3`, ahead of rc.10. The Operator ruled on
   24 December 2026, relayed by the Custodian Lab dispatcher, that a re-run on the published rc.10 artifacts is an
   optional follow-up.
+
+### Amendment 2026-12-25: a fault of fit on a write that proposes the packs
+
+The Operator ruled on 25 December 2026: "422 in #885". A fault of fit (a step's `work_package_moves` or
+`completes_when`, or an `add_guards` or `add_lifecycle_guards` entry, that does not fit the lifecycle) answers
+`422 validation_failed` with its `artifact_schema_error` violation on a registration, and on an activation create or
+replace that names packs other than those the activation builds on. A composing read, and a write that keeps the packs,
+still answer `500 pack_unreadable`, as recorded above: there the packs are what does not fit, not the request.
 
 ## Context
 
