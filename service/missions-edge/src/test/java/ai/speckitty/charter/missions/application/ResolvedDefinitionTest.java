@@ -52,7 +52,10 @@ class ResolvedDefinitionTest {
         return new GuardEntry(GuardReference.parse(ref), Optional.empty(), Optional.empty());
     }
 
-    /** planned -> doing (guarded by ready), doing -> done, and * -> canceled. */
+    /**
+     * planned -> doing (guarded by ready), doing -> done (landed, requiring release-manager), and * -> canceled
+     * (requiring operator).
+     */
     private static final Lifecycle WORK_PACKAGE = new Lifecycle(
             new LifecycleIdentifier("wp"),
             FOUNDATION,
@@ -79,7 +82,7 @@ class ResolvedDefinitionTest {
                             Optional.empty(),
                             List.of(),
                             List.of(new LifecycleAction.Executor(ExecutorAction.LAND, Optional.empty())),
-                            Optional.empty()),
+                            Optional.of("release-manager")),
                     new LifecycleTransition(
                             new TransitionSource.EveryNonTerminal(),
                             "canceled",
@@ -89,7 +92,7 @@ class ResolvedDefinitionTest {
                                     new LifecycleAction.Run(AssetReference.parse("asset:notify"), Optional.empty()),
                                     new LifecycleAction.Run(
                                             AssetReference.parse("tools::asset:archive"), Optional.empty())),
-                            Optional.empty())));
+                            Optional.of("operator"))));
 
     private static GuardDefinition guard(String id) {
         return new GuardDefinition(
@@ -180,6 +183,34 @@ class ResolvedDefinitionTest {
                             tuple("ready", SourceKind.LIFECYCLE, true), tuple("ready", SourceKind.MISSION_TYPE, true));
         });
         assertThat(definition.guards()).extracting(guard -> guard.guard().id()).containsExactly("ready", "review");
+    }
+
+    @Test
+    @DisplayName("each edge carries its transition's authority, * included, and linkingOnly keeps it (ADR-0097 d2)")
+    void eachEdgeCarriesItsAuthority() {
+        ResolvedDefinition definition = ResolvedDefinition.of(
+                type(),
+                "topic",
+                Optional.of(Map.entry("foundation", WORK_PACKAGE)),
+                GUARDS,
+                ResolvedDefinition.EventLookup.NONE,
+                List.of());
+
+        List<ResolvedTransition> edges = definition.lifecycle().orElseThrow().transitions();
+        List<ResolvedTransition> linked = definition
+                .linkingOnly(Map.of("notify", "other"))
+                .lifecycle()
+                .orElseThrow()
+                .transitions();
+        for (List<ResolvedTransition> read : List.of(edges, linked)) {
+            assertThat(read)
+                    .extracting(ResolvedTransition::from, ResolvedTransition::to, ResolvedTransition::authority)
+                    .containsExactly(
+                            tuple("planned", "doing", Optional.empty()),
+                            tuple("doing", "done", Optional.of("release-manager")),
+                            tuple("planned", "canceled", Optional.of("operator")),
+                            tuple("doing", "canceled", Optional.of("operator")));
+        }
     }
 
     @Test

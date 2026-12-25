@@ -98,6 +98,7 @@ class StaleIdsTest {
                         PackRef.pinned(new PackIdentifier("org"), "2.0.0"),
                         PackRef.of(new PackIdentifier("team"))))
                 .selected(DIRECTIVE, List.of("D"))
+                .authoritySource("https://directory.example/governance")
                 .build()
                 .document();
 
@@ -112,6 +113,9 @@ class StaleIdsTest {
                         PackRef.pinned(new PackIdentifier("org"), "2.0.0"),
                         PackRef.of(new PackIdentifier("team"))));
         assertThat(dropped.document().selected()).isEqualTo(stored.selected());
+        assertThat(dropped.document().authoritySource())
+                .as("dropping a pin keeps the authority source (ADR-0097 decision 3)")
+                .contains("https://directory.example/governance");
     }
 
     @Test

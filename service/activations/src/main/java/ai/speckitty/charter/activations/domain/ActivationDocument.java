@@ -477,6 +477,12 @@ public final class ActivationDocument {
      */
     public static final class Builder {
 
+        /** The most characters an authority source's {@code uri} has (the contract's {@code maxLength}). */
+        public static final int AUTHORITY_SOURCE_MAX = 2048;
+
+        private static final java.util.regex.Pattern AUTHORITY_SOURCE_URI =
+                java.util.regex.Pattern.compile("[A-Za-z][A-Za-z0-9+.-]*:\\S+");
+
         private int schemaVersion = SCHEMA_VERSION;
         private @Nullable List<PackRef> packs;
         private final Map<String, List<String>> facts = new LinkedHashMap<>();
@@ -553,14 +559,27 @@ public final class ActivationDocument {
         }
 
         /**
-         * The activation's authority source (ADR-0097 decision 3): the {@code uri} that identifies it, as written. Its
-         * form is the contract's to check, before the document is built; the document neither fetches nor checks it.
+         * The activation's authority source (ADR-0097 decision 3): the {@code uri} that identifies it, as written. A
+         * {@code uri} that is not the contract's form (a scheme, a colon and no whitespace, at most
+         * {@value #AUTHORITY_SOURCE_MAX} characters) is an {@code invalid_value} violation at
+         * {@code /authoritySource/uri} and is left out, so a stored file that breaks it is refused as any other shape
+         * break is. The document never fetches or resolves it.
          *
          * @param uri the source's uri
          * @return this builder
          */
         public Builder authoritySource(String uri) {
-            this.authoritySource = Objects.requireNonNull(uri, "uri");
+            Objects.requireNonNull(uri, "uri");
+            if (uri.length() > AUTHORITY_SOURCE_MAX
+                    || !AUTHORITY_SOURCE_URI.matcher(uri).matches()) {
+                violations.add(new RefusalViolation(
+                        "/authoritySource/uri",
+                        "invalid_value",
+                        "The authority source's uri is an absolute URI: a scheme, a colon and no whitespace, at most "
+                                + AUTHORITY_SOURCE_MAX + " characters."));
+                return this;
+            }
+            this.authoritySource = uri;
             return this;
         }
 

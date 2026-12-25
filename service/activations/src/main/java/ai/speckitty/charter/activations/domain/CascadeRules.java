@@ -454,6 +454,7 @@ public final class CascadeRules {
         ActivationDocument.Builder builder = ActivationDocument.builder();
         builder.packs(document.packs());
         document.facts().forEach(builder::fact);
+        document.authoritySource().ifPresent(builder::authoritySource);
         selected.forEach(builder::selected);
         document.deactivated().forEach(builder::deactivated);
         return builder.build().document();

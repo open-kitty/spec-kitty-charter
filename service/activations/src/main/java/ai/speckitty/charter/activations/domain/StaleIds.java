@@ -95,6 +95,7 @@ public final class StaleIds {
                 .toList();
         ActivationDocument.Builder builder = ActivationDocument.builder().packs(packs);
         document.facts().forEach(builder::fact);
+        document.authoritySource().ifPresent(builder::authoritySource);
         document.selected().forEach(builder::selected);
         document.deactivated().forEach(builder::deactivated);
         return builder.build().document();
