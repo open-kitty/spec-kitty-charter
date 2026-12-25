@@ -33,8 +33,8 @@ accepted by the Operator on 25 December 2026; [#864](https://github.com/open-kit
     and the resolved mission-type read serves it as `MissionLifecycleTransition.authority`, covered by the read's
     `ETag`.
   - A step's `role` is the authority kind the step's decisions require. Its shape does not change.
-  - An activation may name `authoritySource: {uri}`, an identifier of where the holders and their delegations are
-    found. The activation reads serve it, and the revision covers it. An activation that names none keeps its
+  - An activation may name `authoritySource: {uri}`, an identifier of where the holders and their delegations are found.
+    The activation read, `getActivation`, serves it, and the revision covers it. An activation that names none keeps its
     revision.
 - **What Charter does not do:** it holds no holder, identity or delegation, and never fetches or checks the source. A
   guard still evaluates a condition, not an actor's entitlement.

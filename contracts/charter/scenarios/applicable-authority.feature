@@ -3,7 +3,7 @@ Feature: A lifecycle edge declares the authority it requires, and an activation 
   ADR-0097 decisions 2 and 3. A lifecycle transition may declare authority, a role token naming the kind of authority
   taking it requires; the resolved mission-type read serves it on every edge the transition expands to, and its ETag
   covers it. An activation may name its authoritySource, an identifier of where the holders and their delegations are
-  found; the activation reads serve it and its revision covers it. Charter holds no holder and never contacts the
+  found; getActivation serves it and its revision covers it. Charter holds no holder and never contacts the
   source: the executor resolves, verifies and records (ADR-0097 decision 5).
 
   Background:

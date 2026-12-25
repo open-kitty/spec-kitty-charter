@@ -9,7 +9,7 @@ Two additive members, each declared, validated, stored and served, and nothing e
 
 - `authority` on a lifecycle `Transition`, served on `MissionLifecycleTransition`. It follows ADR-0096's `on_transition`
   path through the lifecycle load, the per-pack facts and the resolved read.
-- `authoritySource` on the activation document, served by the activation reads. It follows the activation
+- `authoritySource` on the activation document, served by `getActivation`. It follows the activation
   `environment` member's path: canonical schema, contract schema, domain document, file codec and mapper.
 
 ## Technical context

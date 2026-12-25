@@ -169,7 +169,8 @@ The consumers this record is tested against:
      credentials, stays consumer configuration (D7): the `uri` names the source and need not be how Core connects to
      it. It carries no secret.
    - Charter stores it, serves it in the activation reads (`getActivation`, `listActivations`), and includes it in the
-     activation's revision and `ETag`. It does not fetch, resolve, check or mediate what it names.
+     activation's revision and `ETag`. It does not fetch, resolve, check or mediate what it names. *Built 2026-12-25:
+     served by `getActivation`; `listActivations`, whose entries carry no document member, does not serve it.*
    - Absent means the activation names no source. Delegation is the source's business: Charter declares no delegation
      shape.
 4. **Guards are unchanged.** A guard evaluates the declared condition, not the actor's entitlement. Independence stays
@@ -209,7 +210,7 @@ The consumers this record is tested against:
 - **The charter contract:**
   - `MissionLifecycleTransition` gains `authority`, absent when the edge declares none. The resolved read's `ETag`
     covers it.
-  - `ActivationConfig` and the activation reads gain `authoritySource`.
+  - `ActivationConfig`, and so `getActivation`, gains `authoritySource`.
   - Response objects are closed, so this is a minor with `### Breaking` entries: a generated client regenerates.
   - The step's served `role` is unchanged; this record gives it a meaning, not a shape.
 - **Core** can check against a declared kind and a named source. Without a source it behaves as today, and records an
