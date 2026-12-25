@@ -153,7 +153,12 @@ class ResolvedDefinitionTest {
     @DisplayName("the lifecycle's edges are expanded, * included, each with the lifecycle's and the type's guards")
     void theLifecycleIsExpandedWithItsGuards() {
         ResolvedDefinition definition = ResolvedDefinition.of(
-                type(), "topic", Optional.of(Map.entry("foundation", WORK_PACKAGE)), GUARDS, List.of());
+                type(),
+                "topic",
+                Optional.of(Map.entry("foundation", WORK_PACKAGE)),
+                GUARDS,
+                ResolvedDefinition.EventLookup.NONE,
+                List.of());
 
         assertThat(definition.lifecycle()).hasValueSatisfying(lifecycle -> {
             assertThat(lifecycle.ref()).isEqualTo("foundation::lifecycle:wp");
@@ -179,7 +184,12 @@ class ResolvedDefinitionTest {
             "each edge carries its transition's actions in order, * included, a bare run asset the lifecycle's pack's")
     void eachEdgeCarriesItsActions() {
         ResolvedDefinition definition = ResolvedDefinition.of(
-                type(), "topic", Optional.of(Map.entry("foundation", WORK_PACKAGE)), GUARDS, List.of());
+                type(),
+                "topic",
+                Optional.of(Map.entry("foundation", WORK_PACKAGE)),
+                GUARDS,
+                ResolvedDefinition.EventLookup.NONE,
+                List.of());
 
         List<ResolvedTransition> edges = definition.lifecycle().orElseThrow().transitions();
         assertThat(edges.get(0).actions()).isEmpty();
@@ -202,7 +212,12 @@ class ResolvedDefinitionTest {
     @DisplayName("every step of steps carries its effective transitions; one authoring none has its implicit next")
     void everyStepCarriesItsEffectiveTransitions() {
         ResolvedDefinition definition = ResolvedDefinition.of(
-                type(), "topic", Optional.of(Map.entry("foundation", WORK_PACKAGE)), GUARDS, List.of());
+                type(),
+                "topic",
+                Optional.of(Map.entry("foundation", WORK_PACKAGE)),
+                GUARDS,
+                ResolvedDefinition.EventLookup.NONE,
+                List.of());
 
         assertThat(definition.stepTransitions().get("implement"))
                 .extracting(ResolvedStepTransition::to, ResolvedStepTransition::event, ResolvedStepTransition::implicit)
@@ -221,7 +236,12 @@ class ResolvedDefinitionTest {
                 List.of(new AddedGuards(new StateEdge("doing", "canceled"), List.of(entry("static-analysis")))));
 
         ResolvedDefinition definition = ResolvedDefinition.of(
-                type(), "topic", Optional.of(Map.entry("foundation", WORK_PACKAGE)), GUARDS, List.of(gate));
+                type(),
+                "topic",
+                Optional.of(Map.entry("foundation", WORK_PACKAGE)),
+                GUARDS,
+                ResolvedDefinition.EventLookup.NONE,
+                List.of(gate));
 
         ResolvedTransition doingToCanceled =
                 definition.lifecycle().orElseThrow().transitions().get(3);
@@ -238,13 +258,15 @@ class ResolvedDefinitionTest {
     @Test
     @DisplayName("a reference that no longer resolves is refused, never served in part")
     void anUnresolvedReferenceIsRefused() {
-        assertThatThrownBy(() -> ResolvedDefinition.of(type(), "topic", Optional.empty(), GUARDS, List.of()))
+        assertThatThrownBy(() -> ResolvedDefinition.of(
+                        type(), "topic", Optional.empty(), GUARDS, ResolvedDefinition.EventLookup.NONE, List.of()))
                 .isInstanceOf(ResolvedDefinition.Unresolved.class);
         assertThatThrownBy(() -> ResolvedDefinition.of(
                         type(),
                         "topic",
                         Optional.of(Map.entry("foundation", WORK_PACKAGE)),
                         (writer, reference) -> Optional.empty(),
+                        ResolvedDefinition.EventLookup.NONE,
                         List.of()))
                 .isInstanceOf(ResolvedDefinition.Unresolved.class);
     }
@@ -258,7 +280,12 @@ class ResolvedDefinitionTest {
                 "org",
                 List.of(new AddedGuards(new StateEdge("done", "planned"), List.of(entry("static-analysis")))));
         assertThatThrownBy(() -> ResolvedDefinition.of(
-                        type(), "topic", Optional.of(Map.entry("foundation", WORK_PACKAGE)), GUARDS, List.of(offEdge)))
+                        type(),
+                        "topic",
+                        Optional.of(Map.entry("foundation", WORK_PACKAGE)),
+                        GUARDS,
+                        ResolvedDefinition.EventLookup.NONE,
+                        List.of(offEdge)))
                 .isInstanceOf(ResolvedDefinition.Unresolved.class)
                 .hasMessageContaining("done -> planned");
 
@@ -272,7 +299,12 @@ class ResolvedDefinitionTest {
                 WORK_PACKAGE.states(),
                 WORK_PACKAGE.transitions());
         assertThatThrownBy(() -> ResolvedDefinition.of(
-                        type(), "topic", Optional.of(Map.entry("foundation", other)), GUARDS, List.of()))
+                        type(),
+                        "topic",
+                        Optional.of(Map.entry("foundation", other)),
+                        GUARDS,
+                        ResolvedDefinition.EventLookup.NONE,
+                        List.of()))
                 .isInstanceOf(ResolvedDefinition.Unresolved.class)
                 .hasMessageContaining("foundation::lifecycle:wp");
 
@@ -288,7 +320,8 @@ class ResolvedDefinitionTest {
                 "gate",
                 "org",
                 List.of(new AddedGuards(new StateEdge("doing", "done"), List.of(entry("static-analysis")))));
-        assertThatThrownBy(() -> ResolvedDefinition.of(bare, "topic", Optional.empty(), GUARDS, List.of(onEdge)))
+        assertThatThrownBy(() -> ResolvedDefinition.of(
+                        bare, "topic", Optional.empty(), GUARDS, ResolvedDefinition.EventLookup.NONE, List.of(onEdge)))
                 .isInstanceOf(ResolvedDefinition.Unresolved.class)
                 .hasMessageContaining("names no work_package_lifecycle");
     }
