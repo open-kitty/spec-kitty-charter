@@ -1,9 +1,9 @@
 ---
 title: "ADR-0097: A definition declares the authority a decision requires, and an activation may name where its holders are found"
-description: "Proposed 2026-12-25. A decision's authority is a kind, resolved only against an external source an activation may name; Charter holds no holder."
-doc_status: draft
+description: "Accepted 2026-12-25. A decision's authority is a kind, resolved only against an external source an activation may name; Charter holds no holder."
+doc_status: active
 updated: 2026-12-25T00:00:00Z
-decision_status: Proposed
+decision_status: Accepted
 decision_date: '2026-12-25'
 type: ADR
 kind: ADR
@@ -30,8 +30,10 @@ audience:
 
 ## Status
 
-**Proposed**, 2026-12-25, for the Operator's acceptance. Nothing here is built, and nothing is built before it is
-accepted.
+**Accepted**, 2026-12-25. Decider: the Operator, in the Custodian Lab dispatcher session's question dialog on
+25 December 2026, relayed by the dispatcher: "Accept as drafted." The same dialog ruled the open questions (below):
+open question 1, "Fixed: always the operator role"; open question 3, "On the activation"; open questions 2 and 4, "No
+to both, for now". Built by the #864 Mission, for the next Charter release candidate.
 
 - **Issue:** [#864](https://github.com/open-kitty/spec-kitty-charter/issues/864), commissioned by the Operator on 25 December 2026 ("#864 start now"),
   relayed by the Custodian Lab dispatcher.
@@ -165,7 +167,7 @@ The consumers this record is tested against:
    - With no source, cancellation stays available (decision 5).
    - That the foundation pack's lifecycle declares the authority on its `cancel` edge is Open Packs content, once the
      packs contract carries the field. It replaces the guidance of open-packs#505.
-   - Cancelling the undertaking itself is open question 1.
+   - Cancelling the undertaking itself always requires the `operator` authority (open question 1, ruled).
 7. **What does not change.**
    - Charter holds no holder, identity, delegation or approval route. ADR-0088 decision 5 stands.
    - Role pins and role locks (ADR-0030, ADR-0078) select profiles, not authority holders.
@@ -208,18 +210,17 @@ The consumers this record is tested against:
 - **Dedicated violation codes** for a reserved authority token or a credential in the `uri`. Dropped: the role pattern
   already refuses `generic`, and no consumer needs the other.
 
-## Open questions
+## Open questions, ruled
 
-1. **Cancelling the undertaking.** "Cancellation is available to an appropriately authorised operator throughout an
-   active undertaking." Should a mission type declare the authority its cancellation requires, for example
-   `cancellation: {authority: operator}`? The alternative is that undertaking cancellation stays outside any authored
-   graph, with an authority kind fixed by Core. The recommendation is the field, absent meaning *not declared*, so Core
-   fixes no role. A related question: while a named source is unavailable, is cancellation a recovery operation that
-   remains usable (D7's last row), or a decision Core refuses?
-2. **A step decision needing another authority.** Should a step transition be able to declare an authority other than
-   its step's role? The recommendation is no field until a consumer needs one.
-3. **The pointer's place.** Confirm decision 3's reading of "consumed source": an identifier on the activation, with
-   connection in Core's configuration. The alternative is `charter.yaml`. The recommendation is the activation, which
-   already carries the context's established facts (`environment.facts`).
-4. **A mission type adding authority to a shared lifecycle's edges**, as `add_guards` adds guards. No consumer needs
-   it. The recommendation is not to provide it.
+The Operator ruled all four on 25 December 2026, in the dialog that accepted this record.
+
+1. ~~**Cancelling the undertaking.**~~ **Ruled: "Fixed: always the operator role."** A mission type declares no
+   cancellation authority, and no field is added. Cancelling an undertaking requires the `operator` authority, resolved
+   against the activation's authority source as decision 1 resolves a kind. With no source named, decision 5's
+   ordinary operation applies. This is a rule for Core, and Charter serves nothing for it.
+2. ~~**A step decision needing another authority.**~~ **Ruled: "No ... for now."** A step decision needs only its
+   role's authority (decision 1). Revisit on a real consumer need.
+3. ~~**The pointer's place.**~~ **Ruled: "On the activation."** Decision 3 stands: an identifier on the activation,
+   with connection and credentials in Core's configuration.
+4. ~~**A mission type adding authority to a shared lifecycle's edges.**~~ **Ruled: "No ... for now."** No mission type
+   or step enhancement adds an authority requirement. Revisit on a real consumer need.
