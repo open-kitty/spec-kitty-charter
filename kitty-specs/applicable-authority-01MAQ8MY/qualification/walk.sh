@@ -40,7 +40,8 @@ etag() { tr -d '\r' < "$1" | awk -F': ' 'tolower($1)=="etag" {print $2}'; }
 
 step "Start the service, registration on"
 if curl -s -o /dev/null http://127.0.0.1:$port/; then echo "port $port is in use"; exit 1; fi
-CHARTER_TOKEN="$(cat token)" plain java -jar "$JAR" \
+# env, not the plain function: a function sent to the background is a subshell, and $! would not be java.
+CHARTER_TOKEN="$(cat token)" env -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS java -jar "$JAR" \
   --configRootLocation="$W/charter" --server.port=$port --charter.registration.enabled=true > service.log 2>&1 &
 pid=$!
 trap 'kill $pid 2>/dev/null; wait $pid 2>/dev/null' EXIT

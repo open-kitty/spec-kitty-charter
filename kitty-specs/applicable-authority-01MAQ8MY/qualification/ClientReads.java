@@ -31,7 +31,7 @@ public class ClientReads {
             System.out.println("   step " + step.getId() + ": role " + step.getRole());
         }
         Activation activation = new ActivationApi(client).getActivation(args[2], null);
-        System.out.println("== activation " + activation.getId() + ": authoritySource "
+        System.out.println("== activation " + activation.getActivationId() + ": authoritySource "
                 + activation.getConfig().getAuthoritySource().getUri() + ", revision " + activation.getRevision());
     }
 }

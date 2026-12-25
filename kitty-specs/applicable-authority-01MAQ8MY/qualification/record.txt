@@ -1,0 +1,62 @@
+
+=== Start the service, registration on
+{"serviceVersion":"0.1.0-SNAPSHOT","contractVersion":"0.2.0-SNAPSHOT","packsContractVersion":"0.1.0-SNAPSHOT"}
+
+=== Register q-auth
+{"state":"succeeded","outcome":"created","code":null,"violations":[]}
+
+=== Activate q-auth's mission type, naming an authority source
+201
+{"revision":"sha256:acd69b54978f23a46667764df4b638343a3b41bfe816b394e22c29f6c83fb574","authoritySource":{"uri":"https://directory.example/governance"}}
+
+=== Read over HTTP: every edge with its authority, and the steps' roles
+--- packs/q-auth
+ETag "sha256:0fdb2eb063db0d9e2e3765d091b294e6683f024fc5b88fdb56fe7b4e249b7c13"
+planned -[submit]-> in_review: authority (none)
+in_review -[approve]-> approved: authority reviewer
+approved -[land]-> done: authority release-manager, actions ["land"]
+planned -[cancel]-> canceled: authority operator
+in_review -[cancel]-> canceled: authority operator
+approved -[cancel]-> canceled: authority operator
+step implement: role implementer
+step authorize-publication: role operator
+--- activations/q-1
+ETag "sha256:ff3b1d0510b13b2ee71b9c13503cf6dd1012ed3bb05f2acba78998d55bbe23fe"
+planned -[submit]-> in_review: authority (none)
+in_review -[approve]-> approved: authority reviewer
+approved -[land]-> done: authority release-manager, actions ["land"]
+planned -[cancel]-> canceled: authority operator
+in_review -[cancel]-> canceled: authority operator
+approved -[cancel]-> canceled: authority operator
+step implement: role implementer
+step authorize-publication: role operator
+
+=== The read's ETag covers the authority: a changed authority answers a new tag
+If-None-Match "sha256:ff3b1d0510b13b2ee71b9c13503cf6dd1012ed3bb05f2acba78998d55bbe23fe": 304
+{"state":"succeeded","outcome":"replaced","code":null,"violations":[]}
+after the change, If-None-Match "sha256:ff3b1d0510b13b2ee71b9c13503cf6dd1012ed3bb05f2acba78998d55bbe23fe": HTTP/1.1 200 ; new ETag "sha256:17080118e47c6f8f5b3de9891307ffbfababccec52c478199cdc18d7c71009f7"
+["maintainer"]
+
+=== The activation's revision covers the authority source; one that names none serves no member
+replace: 200, revision changed: yes, authoritySource {"uri":"urn:example:governance-register"}
+q-2 (no source): 201, has authoritySource: false
+
+=== Refused: an authority that is not a role token, and malformed authority sources
+{"state":"refused","outcome":null,"code":"validation_failed","violations":[{"code":"artifact_schema_error","pointer":"lifecycles/work-package.lifecycle.yaml#/transitions/3/authority"},{"code":"artifact_schema_error","pointer":"missions/auth/auth.mission-type.yaml"}]}
+q-bad1 read: 404
+authoritySource {"uri": "not a uri"}: 422 {"code":"activation_invalid","violations":["/authoritySource/uri"]}
+authoritySource {}: 422 {"code":"activation_invalid","violations":["/authoritySource/uri"]}
+authoritySource {"uri": "https://x.example", "token": "abc"}: 422 {"code":"activation_invalid","violations":["/authoritySource/token"]}
+q-bad read: 404
+
+=== Read through the generated client (charter-client, okhttp-gson)
+== auth (activation q-1)
+   planned -[submit]-> in_review: authority (none)
+   in_review -[approve]-> approved: authority reviewer
+   approved -[land]-> done: authority maintainer
+   planned -[cancel]-> canceled: authority operator
+   in_review -[cancel]-> canceled: authority operator
+   approved -[cancel]-> canceled: authority operator
+   step implement: role implementer
+   step authorize-publication: role operator
+== activation q-1: authoritySource urn:example:governance-register, revision sha256:32438991640d826a7b16ded64aa20d56e47988aadf3f5706415e1ef3813c7467
