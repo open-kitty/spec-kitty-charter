@@ -381,9 +381,10 @@ class UpgradeToSchemaTwoTest {
     }
 
     /**
-     * A lifecycle or guard reference into an absent pre-2.0 pack is excused as any other reference into it is: {@code
-     * hub}'s mission type takes {@code docs}'s lifecycle and a step guard of it, and its step enhancement adds a
-     * lifecycle guard to that type, which cannot be judged without the lifecycle.
+     * A lifecycle, guard or asset reference into an absent pre-2.0 pack is excused as any other reference into it is:
+     * {@code hub}'s mission type takes {@code docs}'s lifecycle and a step guard of it, its step enhancement adds a
+     * lifecycle guard to that type, which cannot be judged without the lifecycle, and its own lifecycle and guard name
+     * an asset of {@code docs}.
      */
     @Test
     void lifecycleAndGuardReferencesIntoAnAbsentPreSchemaTwoPackAreExcused() throws IOException {
@@ -420,6 +421,23 @@ class UpgradeToSchemaTwoTest {
                   guard:
                   - ref: docs::guard:ready
                 """);
+        lifecycleAndGuardNamingDocs();
+        write(packs.resolve("hub/step_enhancement.graph.yaml"), """
+                schema_version: '1.0'
+                generated_at: STATIC
+                nodes: []
+                edges:
+                - {source: 'step_enhancement:gate', target: 'action:flow/work', relation: enhances}
+                """);
+
+        RegistrationOutcome base = register("base", release("base", BASE, "1.1.0", ""));
+
+        assertThat(base.outcome()).isEqualTo(Outcome.REPLACED);
+        assertThat(base.notices().packsAwaitingUpgrade()).containsExactly("docs");
+    }
+
+    /** The hub's own lifecycle and guard, naming a guard and an asset of {@code docs}. */
+    private void lifecycleAndGuardNamingDocs() throws IOException {
         write(packs.resolve("hub/lifecycles/own.lifecycle.yaml"), """
                 schema_version: '1.0'
                 id: own
@@ -433,19 +451,16 @@ class UpgradeToSchemaTwoTest {
                   to: done
                   guard:
                   - ref: docs::guard:ready
+                  on_transition:
+                  - run: {asset: 'docs::asset:x'}
                 """);
-        write(packs.resolve("hub/step_enhancement.graph.yaml"), """
+        write(packs.resolve("hub/guards/checked.guard.yaml"), """
                 schema_version: '1.0'
-                generated_at: STATIC
-                nodes: []
-                edges:
-                - {source: 'step_enhancement:gate', target: 'action:flow/work', relation: enhances}
+                id: checked
+                title: Checked
+                interface: guard/1
+                implemented_by: docs::asset:x
                 """);
-
-        RegistrationOutcome base = register("base", release("base", BASE, "1.1.0", ""));
-
-        assertThat(base.outcome()).isEqualTo(Outcome.REPLACED);
-        assertThat(base.notices().packsAwaitingUpgrade()).containsExactly("docs");
     }
 
     /**
