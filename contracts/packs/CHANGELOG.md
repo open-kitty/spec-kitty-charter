@@ -25,6 +25,7 @@ The work toward the next candidate (`0.1.0-rc.6`) or the final `0.1.0`, after th
   each exactly one of `executor_action: <id>` (with an optional `config`) or `run: {asset, config?}`.
   - `executor_action` names an action the executor performs with its own code. Its ids are a closed list in
     `lifecycle.schema.json`, first `land`; an id outside it is refused with the violation `executor_action_undeclared`.
+    It is an authored invocation of an execution capability, not a special meaning attached to 'approved' or 'done'; Core remains responsible for safe incorporation and truthful recording of the operation's outcome; a failed operation must not falsely record successful completion.
   - `run` names a code asset with an `executable` block, `asset:<id>` in the lifecycle's pack or `<pack>::asset:<id>`
     in its `depends_on` closure, run by the client to `action/1` behind the trust policy (ADR-0053 decision 17). A
     guard's `implemented_by` may name another pack's asset the same way (ADR-0054 decision 11).

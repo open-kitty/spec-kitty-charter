@@ -7,7 +7,7 @@
       "description": "One action of a transition's on_transition list (ADR-0096 decisions 1 to 4): exactly one of executor_action, run or emit. Charter validates it; the executor performs it.",
       "properties": {
         "executor_action": {
-          "description": "An action the executor performs with its own code, named by an id from this closed list, versioned with the contract (ADR-0096 decisions 3 and 4). An id outside the list is refused with the violation executor_action_undeclared.",
+          "description": "An action the executor performs with its own code, named by an id from this closed list, versioned with the contract (ADR-0096 decisions 3 and 4). An id outside the list is refused with the violation executor_action_undeclared. It is an authored invocation of an execution capability, not a special meaning attached to 'approved' or 'done'; Core remains responsible for safe incorporation and truthful recording of the operation's outcome; a failed operation must not falsely record successful completion.",
           "enum": [
             "land"
           ],

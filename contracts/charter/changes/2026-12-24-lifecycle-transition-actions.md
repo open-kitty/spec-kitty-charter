@@ -12,6 +12,7 @@
   `MissionGuard.implementedBy` may now be `<pack>::asset:<id>`, an asset of a pack in the guard's pack's `depends_on`
   closure (ADR-0054 decision 11), linked only when the asset is in the guard's own pack.
   `lifecycle-transition-actions.feature` pins the reads, the tag and the refusals.
+  `executor_action`: it is an authored invocation of an execution capability, not a special meaning attached to 'approved' or 'done'; Core remains responsible for safe incorporation and truthful recording of the operation's outcome; a failed operation must not falsely record successful completion.
 - **The event registry kind** (ADR-0051, built). `TaxonomyKind` gains `event_registry`, and `Artifact` gains the
   `oneOf` member `eventRegistry`: a client with a closed enum must regenerate. A new read, `getPackEventRegistry` (tag
   `EventRegistries`), answers one registry at `GET /packs/{packId}/artifacts/event_registry/{artifactId}` in the
