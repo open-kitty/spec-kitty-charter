@@ -35,12 +35,11 @@ accepted by the Operator on 24 December 2026).
     ([ADR-0054](/adr/0054-guards-are-enforced-checks-implemented-by-executable-assets/) decision 11).
   - `emit`, an event type of an event registry (below), written as `{namespace, type}` (canonical) or joined, and kept
     as written.
-    The read serves the entry it resolved to; one that resolves to none is refused with `event_unresolved`.
+    One that resolves to no entry is refused with `event_unresolved`.
 - **The read:** every edge of the resolved mission-type read serves `actions`, empty when there are none, and its
   `ETag` covers them. Charter performs none of them: the executor does.
 - **Event registries** ([ADR-0051](/adr/0051-event-registry-a-thin-provider-neutral-consistency-check/)): a pack may
   hold `event_registries/<id>.event-registry.yaml`, read at `/packs/{packId}/artifacts/event_registry/{id}`. Two
-  registries of a compose that claim overlapping namespaces are refused with `event_namespace_overlap`. A write that
-  proposes the packs answers these `422`.
-- **For consumers:** `MissionLifecycleTransition` gains a required member, so a generated client must regenerate
+  registries of a compose that claim overlapping namespaces are refused with `event_namespace_overlap`.
+- **For consumers:** `MissionLifecycleTransition` gains a required member, so regenerate clients
   (`### Breaking`).

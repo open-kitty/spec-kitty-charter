@@ -63,8 +63,9 @@ Decision 11 is **built** by the lifecycle-transition-actions Mission (`lifecycle
 "Include guards"). A guard's `implemented_by: <pack>::asset:<id>` is no longer refused by the per-pack closure: the
 composition resolves it through the guard's pack's `depends_on` closure, by the mechanism a lifecycle's `run` action uses
 ([ADR-0096](/adr/0096-lifecycle-transitions-carry-actions-and-an-executor-may-provide-one/) decision 2), and refuses it
-with `pack_reference_pack_missing`, `pack_reference_artifact_missing`, or `pack_unreadable` when the asset declares no
-`executable` block. No `implemented_by` relation is derived for another pack's asset, and the resolved definition names
+with `pack_reference_pack_missing`, `pack_reference_artifact_missing`, or, when the asset declares no `executable`
+block, the violation `artifact_schema_error` (`422 validation_failed` on a write that proposes the packs,
+`pack_unreadable` on a composing read). No `implemented_by` relation is derived for another pack's asset, and the resolved definition names
 it in `implementedBy` without a link.
 
 ## Context
