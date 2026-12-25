@@ -68,6 +68,9 @@ settles the following points the decisions left open.
 - Until a transition can carry its action, a software-development work package stays `approved` after it lands,
   because nothing in the definition says that landing is what `approved -> done` does. Core's rebuild of work-package
   execution (Cloud Kitty) needs it.
+  *(Annotated 2026-12-25: read "a software-development lifecycle cannot author the landing as the action of its
+  `approved -> done` transition, so nothing tells Core to perform it". The states carry no meaning of their own;
+  see decision 3, as clarified.)*
 - The accepted action kinds do not cover landing. An `emit` asks someone to subscribe; a code asset runs pack code in
   a sandbox (ADR-0054 decision 4's hardening: a read-only repository, no network by default). Landing writes to the
   repository and is the executor's own capability.
