@@ -167,17 +167,6 @@ public record ReferenceFacts(
             edges = Set.copyOf(edges);
             events = Set.copyOf(events);
         }
-
-        /**
-         * A lifecycle viewed for its guard entries only, with no states or edges a mission type could name.
-         *
-         * @param urn the URN
-         * @param id the id
-         * @param transitions the transitions
-         */
-        public LifecycleView(Urn urn, String id, List<TransitionView> transitions) {
-            this(urn, id, transitions, List.of(), Set.of(), Set.of());
-        }
     }
 
     /**

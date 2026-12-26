@@ -240,8 +240,10 @@ class LifecycleComposeTest {
     }
 
     @Test
-    @DisplayName("a cross-pack entry of the review-independence guard is refused in the load's words: the contract's"
-            + " schema, and an event the other pack's lifecycle never takes (#897)")
+    @DisplayName(
+            "a review-independence entry on another pack's lifecycle is refused in the load's words: the contract's"
+                    + " schema, and an event that lifecycle never takes, whether the entry, a bare add_guards entry or a step"
+                    + " enhancement's add_lifecycle_guards writes it (#897)")
     void aCrossPackIndependenceEntryIsJudgedAsTheLoadJudgesIt() {
         Map<String, Object> rule = Map.of(
                 "carrier", "fits the stub's schema",
@@ -269,6 +271,39 @@ class LifecycleComposeTest {
                 List.of(guard("foundation::guard:review-independent", Optional.of(ConfigValue.of(misspelled)))));
         assertThat(judge(
                         TOPIC, topicWith(type(binding("foundation::lifecycle:work-package", MOVES, List.of(unknown))))))
+                .singleElement()
+                .satisfies(fault -> assertThat(fault.violations().getFirst().detail())
+                        .contains("names the event 'start' in implementer_events, which lifecycle 'work-package' never"
+                                + " takes"));
+
+        // A bare entry of the topic's own guard on foundation's lifecycle: the per-pack closure fit its config but
+        // could not see the other pack's events.
+        AddedGuardsView bare = new AddedGuardsView(
+                new Edge("for_review", "done"),
+                List.of(guard("review-independent", Optional.of(ConfigValue.of(misspelled)))));
+        PackCompositionFacts topicHoldingTheGuard = facts(
+                new LifecycleFacts(
+                        Map.of(),
+                        Map.of(
+                                "review-independent",
+                                new GuardFacts(
+                                        Optional.of(CARRIER_SCHEMA), Optional.of(BuiltinGuard.REVIEW_INDEPENDENT))),
+                        List.of(type(binding("foundation::lifecycle:work-package", MOVES, List.of(bare)))),
+                        List.of(),
+                        Map.of(),
+                        new EmbeddedSchemasStub()),
+                List.of());
+        assertThat(judge(TOPIC, topicHoldingTheGuard))
+                .singleElement()
+                .satisfies(fault -> assertThat(fault.violations().getFirst().detail())
+                        .contains("names the event 'start' in implementer_events, which lifecycle 'work-package' never"
+                                + " takes"));
+
+        // A step enhancement's add_lifecycle_guards, judged once the lifecycle it lands on is known.
+        AddedGuardsView enhancing = new AddedGuardsView(
+                new Edge("for_review", "done"),
+                List.of(guard("foundation::guard:review-independent", Optional.of(ConfigValue.of(misspelled)))));
+        assertThat(judge(TOPIC, topicEnhancing(enhancing, Map.of())))
                 .singleElement()
                 .satisfies(fault -> assertThat(fault.violations().getFirst().detail())
                         .contains("names the event 'start' in implementer_events, which lifecycle 'work-package' never"

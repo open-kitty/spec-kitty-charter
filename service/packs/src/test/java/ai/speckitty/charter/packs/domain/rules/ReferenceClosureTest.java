@@ -24,9 +24,12 @@ import ai.speckitty.charter.packs.domain.ReferenceFacts.GuardSubject;
 import ai.speckitty.charter.packs.domain.ReferenceFacts.LifecycleView;
 import ai.speckitty.charter.packs.domain.ReferenceFacts.MissionTypeView;
 import ai.speckitty.charter.packs.domain.ReferenceFacts.OutputTemplate;
+import ai.speckitty.charter.packs.domain.ReferenceFacts.StepGuard;
 import ai.speckitty.charter.packs.domain.ReferenceFacts.Subject;
+import ai.speckitty.charter.packs.domain.ReferenceFacts.SubjectEvents;
 import ai.speckitty.charter.packs.domain.ReferenceFacts.TransitionView;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
@@ -61,7 +64,7 @@ class ReferenceClosureTest {
 
         @Override
         public Optional<ConfigValue> builtinConfigSchema(BuiltinGuard builtin) {
-            return Optional.empty();
+            return builtin.configSchemaFile().map(file -> OK);
         }
     };
 
@@ -92,7 +95,12 @@ class ReferenceClosureTest {
 
     private static LifecycleView lifecycle(GuardEntryView... entries) {
         return new LifecycleView(
-                new Urn(NodeKind.LIFECYCLE, "wp"), "wp", List.of(new TransitionView("a -> b", List.of(entries))));
+                new Urn(NodeKind.LIFECYCLE, "wp"),
+                "wp",
+                List.of(new TransitionView("a -> b", List.of(entries))),
+                List.of(),
+                Set.of(),
+                Set.of("next"));
     }
 
     private static GuardEntryView entry(String guard, Optional<ConfigValue> config) {
@@ -173,13 +181,40 @@ class ReferenceClosureTest {
     }
 
     @Test
+    @DisplayName("a step transition's review-independence entry naming an event no step transition takes is refused"
+            + " (#897)")
+    void aStepTransitionEventTheMissionTypeNeverTakesIsRefused() {
+        GuardEntryView misspelled = entry(
+                "ri",
+                Optional.of(ConfigValue.of(
+                        Map.of("reviewer_events", List.of("accept"), "implementer_events", List.of("next", "start")))));
+        MissionTypeView type = new MissionTypeView(
+                new Urn(NodeKind.MISSION_TYPE, "t"),
+                "t",
+                List.of(),
+                Optional.empty(),
+                List.of(new StepGuard(
+                        "step 'review' transition to 'end' on 'accept'",
+                        misspelled,
+                        Optional.of(new SubjectEvents("mission type 't'", Set.of("next", "accept"))))));
+
+        assertThat(reasons(List.of(guard("ri", "builtin:review-independent", Optional.empty()), type)))
+                .containsExactly("guard 'ri' on step 'review' transition to 'end' on 'accept': the config of guard"
+                        + " 'ri': its config names the event 'start' in implementer_events, which mission type 't'"
+                        + " never takes (a transition that names no event is taken on next)");
+    }
+
+    @Test
     @DisplayName("a guard entry naming another pack's guard is left to the composition (ADR-0089 decision 10)")
     void aCrossPackEntryIsLeftToTheComposition() {
         LifecycleView foreign = new LifecycleView(
                 new Urn(NodeKind.LIFECYCLE, "wp"),
                 "wp",
                 List.of(new TransitionView(
-                        "a -> b", List.of(new GuardEntryView(true, "other", "qa::guard:other", Optional.empty())))));
+                        "a -> b", List.of(new GuardEntryView(true, "other", "qa::guard:other", Optional.empty())))),
+                List.of(),
+                Set.of(),
+                Set.of("next"));
 
         assertThat(reasons(List.of(foreign))).isEmpty();
     }
