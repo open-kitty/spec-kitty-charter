@@ -23,14 +23,20 @@
    the effective schema: the guard's own `config_schema`, or its built-in's contract schema. `configProblem` uses
    it, so load and composition share one path (FR-003).
 3. **Refusal.** A guard implemented by a built-in that has a contract config schema and declares its own
-   `config_schema` is refused at load (FR-004), in the schema (`if`/`then`) and in the closure rule.
+   `config_schema` is refused at load (FR-004) by the schema (`if`/`then`); `ConfigSchemas.effectiveConfigSchema` also
+   prefers the built-in's contract schema, so no path can substitute an authored one.
 4. **Bundling.** `service/packs/build.gradle.kts` bundles `interfaces/builtin-*.config.schema.json` beside the
    pack schemas, so the service applies the published file itself.
 5. **Served definition.** `MissionGuard.configSchema` stays as authored (absent for this guard); its description
    and `MissionGuardEntry.config`'s say that a built-in's config is checked against the packs contract's
    published schema. Charter contract `changes/` fragment.
-6. **Docs.** ADR-0054 amendment (Proposed); packs CHANGELOG, README files table, pin guide wording on
+6. **Docs.** ADR-0054 amendment (accepted by the Operator, 26 Dec 2026); packs CHANGELOG, README files table, pin guide wording on
    `interfaces/`.
+7. **Event names (Operator, 26 Dec, on the Lander's review).** Every event the config names must be one the guarded
+   subject's transitions are taken on (`next` always allowed), checked beside the config fit: at load for a subject in
+   the pack (`ReferenceClosure`), at composition for another pack's lifecycle (`LifecycleCompose`). The lifecycle and
+   step-guard views carry their events; the composition's guard facts (`GuardFacts`) carry the contract built-in, so
+   both paths word a refusal alike.
 
 ## Plan-point adversarial review (in-session subagents)
 
@@ -67,4 +73,8 @@ reviewer. Their findings and handling:
 
 ## Work packages
 
-One work package (WP01): contract, service, tests, example pack, docs. The change is cohesive and small.
+One unit of work (called WP01 above), done on the Mission branch as a single change set, with no `tasks/` work-package
+files. The Mission record closes at the plan, deliberately: Spec Kitty rc9's runtime holds this Mission at
+`not_started` with `discovery` next (`spec-kitty next`), because it did not record the spec and plan committed here.
+Advancing it would replay steps already done, and its preflight asks for `spec-kitty charter synthesize`, a charter
+regeneration, which is on hold. The work's record is this plan, the spec, the commits and pull request #898.
