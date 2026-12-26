@@ -86,7 +86,7 @@ client would:
 | FR-003 | Charter checks an entry's config for this built-in against the published schema, at load and at composition, from the same bundled file (no Java copy of the rule). |
 | FR-004 | A guard implemented by this built-in that declares `config_schema` is refused at load. |
 | FR-005 | The charter contract's `MissionGuard.configSchema` and `MissionGuardEntry.config` descriptions say where a built-in's config schema comes from; a `changes/` fragment records it. |
-| FR-006 | ADR-0054 gains an amendment (Proposed) that adds the id, the contract-owned config schema, the evaluation, and the `on_indeterminate` risk. |
+| FR-006 | ADR-0054 gains an amendment (accepted by the Operator, 26 Dec 2026) that adds the id, the contract-owned config schema, the evaluation, and the `on_indeterminate` risk. |
 | FR-007 | Charter's example pack carries the guard and an entry with config (canonical shape), so the whole-pack round trip covers it. |
 | FR-008 | The packs CHANGELOG records the change under `0.1.0-SNAPSHOT`, with a `### Breaking` line for readers with a closed list of built-in ids (precedent: `event_registry`, rc.6). |
 
