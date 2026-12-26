@@ -20,7 +20,7 @@ audience:
 **Review independence was a rule hard-coded in Core (`REVIEW_NOT_INDEPENDENT`), and no definition could declare it.**
 On 26 December 2026 the Operator ruled that it belongs in the definition, as a guard, and Core keeps its interim check
 until a definition declares one ([#897](https://github.com/open-kitty/spec-kitty-charter/issues/897); ADR-0054,
-Amendment 2026-12-26, proposed).
+Amendment 2026-12-26).
 
 - **Before:** the closed built-in list held six ids, and none expressed independence.
 - **After:**

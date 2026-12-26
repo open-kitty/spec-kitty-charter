@@ -3,7 +3,7 @@ title: "ADR-0054: Guards are enforced checks implemented by executable assets"
 description: "Transitions name guard artifacts, each implemented_by an executable asset or a closed built-in, run to a fixed interface and failing closed; replaces the gate kind."
 doc_status: active
 updated: 2026-12-26T00:00:00Z
-decision_status: Accepted, with Amendments 2026-11-13 (ADR-0077) and 2026-12-17 (ADR-0089, accepted 2026-12-18), and Amendment 2026-12-25 (decision 11 built); Amendment 2026-12-25 (the guard/1 input, accepted 2026-12-25); Amendment 2026-12-26 (the built-in review-independence guard, proposed)
+decision_status: Accepted, with Amendments 2026-11-13 (ADR-0077) and 2026-12-17 (ADR-0089, accepted 2026-12-18), and Amendment 2026-12-25 (decision 11 built); Amendment 2026-12-25 (the guard/1 input, accepted 2026-12-25); Amendment 2026-12-26 (the built-in review-independence guard, accepted 2026-12-26)
 decision_date: '2026-11-02'
 type: ADR
 kind: ADR
@@ -113,7 +113,8 @@ it in `implementedBy` without a link.
 
 ### Amendment 2026-12-26: the built-in review-independence guard
 
-**Status: Proposed**, for the Operator's acceptance. It is drafted on the Operator's rulings of 26 December 2026 in
+**Status: Accepted** on 26 December 2026 by the Operator, in the #897 implementer session's question dialog
+("Accept"). It is drafted on the Operator's rulings of 26 December 2026 in
 the #897 implementer session's question dialog, after the Operator's guarantee review of the same day ruled that
 review independence belongs in definitions, as a declared guard, not in a hard-coded Core rule (Core keeps its interim
 `REVIEW_NOT_INDEPENDENT` check until a definition declares the guard). The rulings: the guard knows no lifecycle
@@ -368,7 +369,7 @@ Nothing below is applied in this record.
    approval, the review result and its consistency), `review-ref`, and `spec-kitty-pre-review`. Core's
    `no_review_conflict` always allows and has no id. `guard.schema.json` and the service's `BuiltinGuard` hold the
    list; the contract enumerates it with the guard read (work breakdown item 13).*
-   *Amended 2026-12-26 (Amendment "the built-in review-independence guard", proposed): a seventh id,
+   *Amended 2026-12-26 (Amendment "the built-in review-independence guard", accepted 2026-12-26): a seventh id,
    `review-independent`.*
 2. **The changed-files input.** *Recommended:* relative to the repository root, against the transition's base
    (the work package's base commit).
