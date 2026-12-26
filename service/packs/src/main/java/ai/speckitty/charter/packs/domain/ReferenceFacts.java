@@ -35,6 +35,11 @@ public record ReferenceFacts(
         public List<String> valueProblems(ConfigValue schema, Optional<ConfigValue> value) {
             return List.of();
         }
+
+        @Override
+        public Optional<ConfigValue> builtinConfigSchema(BuiltinGuard builtin) {
+            return Optional.empty();
+        }
     });
 
     /**

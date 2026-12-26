@@ -1,5 +1,6 @@
 package ai.speckitty.charter.packs.domain.rules;
 
+import ai.speckitty.charter.kernel.domain.ConfigValue;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.packs.domain.Asset;
 import ai.speckitty.charter.packs.domain.ConfigSchemas;
@@ -41,7 +42,8 @@ import java.util.stream.Collectors;
  *   <li>A guard's {@code config_schema} compiles offline; its {@code implemented_by} asset is an asset of the pack that
  *       closes and declares an {@code executable} block. A built-in needs nothing more than the schema's closed list.
  *   <li>A lifecycle's guard entries name guards of the pack that close, and each entry's {@code config} fits its guard's
- *       {@code config_schema}; a {@code config} for a guard that declares none is refused, since nothing can check it.
+ *       {@code config_schema}, or, for a built-in whose config schema the packs contract owns, that one; a {@code config}
+ *       for a guard that has none is refused, since nothing can check it.
  *   <li>A mission type's output templates are its own templates, filed under {@code missions/<type>/templates/}.
  *   <li>A mission type's {@code work_package_lifecycle} names a lifecycle of the pack that closes, and fits it
  *       ({@link LifecycleBindingRule}, ADR-0089 decision 7); its {@code add_guards} entries and its steps' transition
@@ -378,16 +380,21 @@ public final class ReferenceClosure {
 
     private Optional<String> configProblem(Guard guard, GuardEntryView entry) {
         String named = "guard '" + guard.localId() + "'";
-        if (guard.configSchema().isEmpty()) {
+        Optional<ConfigValue> schema = schemas.effectiveConfigSchema(guard);
+        if (schema.isEmpty()) {
             return entry.config().isPresent()
                     ? Optional.of(named + " declares no config_schema, so its config cannot be checked")
                     : Optional.empty();
         }
-        List<String> problems = schemas.valueProblems(guard.configSchema().get(), entry.config());
+        List<String> problems = schemas.valueProblems(schema.get(), entry.config());
+        String against = guard.implementation() instanceof GuardImplementation.Builtin builtin
+                        && builtin.guard().configSchemaFile().isPresent()
+                ? "the packs contract's config schema for " + builtin.spelling()
+                : "its config_schema";
         return problems.isEmpty()
                 ? Optional.empty()
                 : Optional.of(
-                        "the config of " + named + " does not fit its config_schema: " + String.join("; ", problems));
+                        "the config of " + named + " does not fit " + against + ": " + String.join("; ", problems));
     }
 
     /**

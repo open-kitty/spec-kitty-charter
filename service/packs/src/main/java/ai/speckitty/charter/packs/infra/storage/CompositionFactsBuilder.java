@@ -290,7 +290,9 @@ final class CompositionFactsBuilder {
                 continue;
             }
             switch (artifact) {
-                case Guard guard -> guards.putIfAbsent(guard.localId(), guard.configSchema());
+                case Guard guard ->
+                    // The schema an entry's config is checked against: its own, or its built-in's contract one.
+                    guards.putIfAbsent(guard.localId(), EmbeddedSchemas.PORT.effectiveConfigSchema(guard));
                 case Lifecycle lifecycle -> {
                     ReferenceFacts.LifecycleView view = (ReferenceFacts.LifecycleView) subject.get();
                     lifecycles.putIfAbsent(lifecycle.localId(), view);

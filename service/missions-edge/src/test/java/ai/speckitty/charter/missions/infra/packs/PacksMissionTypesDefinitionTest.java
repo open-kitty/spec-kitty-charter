@@ -74,7 +74,16 @@ class PacksMissionTypesDefinitionTest {
         assertThat(edge(lifecycle, "for_review", "done").guards())
                 .as("the lifecycle's own entry, then the type's add_guards")
                 .extracting(entry -> entry.guard() + "/" + entry.source().kind() + "/" + entry.blocking())
-                .containsExactly("subtasks-ready/LIFECYCLE/true", "spec-kitty-pre-review/MISSION_TYPE/true");
+                .containsExactly(
+                        "subtasks-ready/LIFECYCLE/true",
+                        "review-independent/LIFECYCLE/true",
+                        "spec-kitty-pre-review/MISSION_TYPE/true");
+        assertThat(edge(lifecycle, "for_review", "done").guards().get(1).config())
+                .as("the review-independence entry's separation rule is served as authored (#897)")
+                .contains(ConfigValue.of(Map.of(
+                        "separation", List.of(List.of("role"), List.of("profile", "tool")),
+                        "reviewer_events", List.of("approve"),
+                        "implementer_events", List.of("claim", "next"))));
         ResolvedGuardEntry blockReasons =
                 edge(lifecycle, "in_progress", "blocked").guards().getFirst();
         assertThat(blockReasons.guard()).isEqualTo("traceability-ready");
@@ -94,7 +103,10 @@ class PacksMissionTypesDefinitionTest {
                 .as("every guard named, in the order of first mention, with its pack")
                 .extracting(guard -> guard.pack() + "::" + guard.guard().id())
                 .containsExactly(
-                        "baseline::spec-kitty-pre-review", "baseline::subtasks-ready", "baseline::traceability-ready");
+                        "baseline::spec-kitty-pre-review",
+                        "baseline::subtasks-ready",
+                        "baseline::traceability-ready",
+                        "baseline::review-independent");
     }
 
     @Test
@@ -135,6 +147,7 @@ class PacksMissionTypesDefinitionTest {
                         + entry.source().id())
                 .containsExactly(
                         "subtasks-ready/LIFECYCLE/work-package",
+                        "review-independent/LIFECYCLE/work-package",
                         "spec-kitty-pre-review/MISSION_TYPE/software-dev",
                         "subtasks-ready/STEP_ENHANCEMENT/review-gate");
         assertThat(adapter.revised(BUILT_IN, TYPE).value().definition())

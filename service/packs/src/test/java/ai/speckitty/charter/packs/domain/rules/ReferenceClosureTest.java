@@ -9,6 +9,7 @@ import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.kernel.validation.Reason;
 import ai.speckitty.charter.packs.domain.Asset;
 import ai.speckitty.charter.packs.domain.AssetIdentifier;
+import ai.speckitty.charter.packs.domain.BuiltinGuard;
 import ai.speckitty.charter.packs.domain.ConfigSchemas;
 import ai.speckitty.charter.packs.domain.Executable;
 import ai.speckitty.charter.packs.domain.ExecutableRuntime;
@@ -56,6 +57,11 @@ class ReferenceClosureTest {
         @Override
         public List<String> valueProblems(ConfigValue schema, Optional<ConfigValue> value) {
             return value.filter(BAD::equals).isPresent() ? List.of("type at /carrier") : List.of();
+        }
+
+        @Override
+        public Optional<ConfigValue> builtinConfigSchema(BuiltinGuard builtin) {
+            return Optional.empty();
         }
     };
 
