@@ -1,10 +1,10 @@
 package ai.speckitty.charter.packs.domain.rules;
 
-import ai.speckitty.charter.kernel.domain.ConfigValue;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.packs.domain.Asset;
 import ai.speckitty.charter.packs.domain.ConfigSchemas;
 import ai.speckitty.charter.packs.domain.Guard;
+import ai.speckitty.charter.packs.domain.GuardFacts;
 import ai.speckitty.charter.packs.domain.GuardImplementation;
 import ai.speckitty.charter.packs.domain.LifecycleBindingRule;
 import ai.speckitty.charter.packs.domain.ReferenceFacts;
@@ -273,7 +273,7 @@ public final class ReferenceClosure {
                 if (entry.crossPack()) {
                     continue; // judged at composition, in the lifecycle's own pack's closure (ADR-0089 decision 10)
                 }
-                Optional<String> problem = entryProblem(where, entry);
+                Optional<String> problem = entryProblem(where, entry, ReferenceFacts.SubjectEvents.of(lifecycle));
                 if (problem.isPresent()) {
                     return problem;
                 }
@@ -311,12 +311,12 @@ public final class ReferenceClosure {
      * Why a same-pack guard entry of a lifecycle transition does not close: its guard is not one of the pack that closes,
      * or its {@code config} does not fit.
      */
-    private Optional<String> entryProblem(String where, GuardEntryView entry) {
+    private Optional<String> entryProblem(String where, GuardEntryView entry, ReferenceFacts.SubjectEvents subject) {
         Guard guard = guards.get(entry.guardId());
         if (guard == null) {
             return Optional.of(where + " names guard '" + entry.guardId() + "', which the pack does not hold");
         }
-        return configProblem(guard, entry).map(config -> where + ": " + config);
+        return configProblem(guard, entry, Optional.of(subject)).map(config -> where + ": " + config);
     }
 
     /**
@@ -324,7 +324,8 @@ public final class ReferenceClosure {
      * {@code guard '<id>' on <place>, which the pack does not hold}, or {@code guard '<id>' on <place>: <problem>}. A
      * pack-qualified entry is judged at composition, not here.
      */
-    private Optional<String> typeEntryProblem(String place, GuardEntryView entry) {
+    private Optional<String> typeEntryProblem(
+            String place, GuardEntryView entry, Optional<ReferenceFacts.SubjectEvents> subject) {
         if (entry.crossPack()) {
             return Optional.empty();
         }
@@ -334,7 +335,7 @@ public final class ReferenceClosure {
             return Optional.of(
                     named + (heldGuards.contains(entry.guardId()) ? DOES_NOT_CLOSE : ", which the pack does not hold"));
         }
-        return configProblem(guard, entry).map(config -> named + ": " + config);
+        return configProblem(guard, entry, subject).map(config -> named + ": " + config);
     }
 
     /**
@@ -344,7 +345,7 @@ public final class ReferenceClosure {
      */
     private Optional<String> unresolvedProgression(MissionTypeView type) {
         for (StepGuard guard : type.stepGuards()) {
-            Optional<String> problem = typeEntryProblem(guard.where(), guard.entry());
+            Optional<String> problem = typeEntryProblem(guard.where(), guard.entry(), guard.subject());
             if (problem.isPresent()) {
                 return problem;
             }
@@ -366,10 +367,14 @@ public final class ReferenceClosure {
                 return fault;
             }
         }
+        // A lifecycle of another pack is judged at composition, its events with it.
+        Optional<ReferenceFacts.SubjectEvents> bound = binding.crossPack()
+                ? Optional.empty()
+                : Optional.ofNullable(lifecycles.get(binding.lifecycleId())).map(ReferenceFacts.SubjectEvents::of);
         for (AddedGuardsView added : binding.addGuards()) {
             String place = "add_guards " + added.edge().described();
             for (GuardEntryView entry : added.guards()) {
-                Optional<String> problem = typeEntryProblem(place, entry);
+                Optional<String> problem = typeEntryProblem(place, entry, bound);
                 if (problem.isPresent()) {
                     return problem;
                 }
@@ -378,23 +383,27 @@ public final class ReferenceClosure {
         return Optional.empty();
     }
 
-    private Optional<String> configProblem(Guard guard, GuardEntryView entry) {
+    /**
+     * Why an entry's {@code config} does not fit its guard: it does not fit the schema the guard's {@link GuardFacts}
+     * name, or it names an event the guarded subject never takes (ADR-0054, Amendment 2026-12-26). The events are
+     * judged only where the subject is known here; a lifecycle of another pack is judged at composition.
+     */
+    private Optional<String> configProblem(
+            Guard guard, GuardEntryView entry, Optional<ReferenceFacts.SubjectEvents> subject) {
         String named = "guard '" + guard.localId() + "'";
-        Optional<ConfigValue> schema = schemas.effectiveConfigSchema(guard);
-        if (schema.isEmpty()) {
+        GuardFacts facts = GuardFacts.of(guard, schemas);
+        if (facts.configSchema().isEmpty()) {
             return entry.config().isPresent()
                     ? Optional.of(named + " declares no config_schema, so its config cannot be checked")
                     : Optional.empty();
         }
-        List<String> problems = schemas.valueProblems(schema.get(), entry.config());
-        String against = guard.implementation() instanceof GuardImplementation.Builtin builtin
-                        && builtin.guard().configSchemaFile().isPresent()
-                ? "the packs contract's config schema for " + builtin.spelling()
-                : "its config_schema";
-        return problems.isEmpty()
-                ? Optional.empty()
-                : Optional.of(
-                        "the config of " + named + " does not fit " + against + ": " + String.join("; ", problems));
+        List<String> problems = schemas.valueProblems(facts.configSchema().get(), entry.config());
+        if (!problems.isEmpty()) {
+            return Optional.of("the config of " + named + " does not fit " + facts.schemaWording() + ": "
+                    + String.join("; ", problems));
+        }
+        return subject.flatMap(events -> facts.unknownEvent(entry.config(), events.events(), events.subject()))
+                .map(problem -> "the config of " + named + ": " + problem);
     }
 
     /**

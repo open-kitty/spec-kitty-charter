@@ -1,6 +1,7 @@
 package ai.speckitty.charter.packs.domain;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
@@ -50,6 +51,18 @@ public enum BuiltinGuard {
      */
     public Optional<String> configSchemaFile() {
         return Optional.ofNullable(configSchemaFile);
+    }
+
+    /**
+     * The keys of the built-in's contract config that name transition events, which Charter checks against the events
+     * the guarded subject takes (ADR-0054, Amendment 2026-12-26).
+     *
+     * @return the keys, in the contract's order; empty when the built-in's config names no event
+     */
+    public List<String> configEventKeys() {
+        return this == REVIEW_INDEPENDENT
+                ? List.of("reviewer_events", "implementer_events", "since_events")
+                : List.of();
     }
 
     /**

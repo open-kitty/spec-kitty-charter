@@ -109,7 +109,10 @@ final class ReferenceSubjects {
                         .map(ReferenceSubjects::transition)
                         .toList(),
                 lifecycle.states().stream().map(LifecycleState::id).toList(),
-                edges);
+                edges,
+                lifecycle.transitions().stream()
+                        .map(transition -> transition.event().orElse(StepTransition.NEXT))
+                        .collect(Collectors.toSet()));
     }
 
     private static ReferenceFacts.TransitionView transition(LifecycleTransition transition) {
@@ -183,12 +186,19 @@ final class ReferenceSubjects {
      * @return the entries, in authored order
      */
     static List<ReferenceFacts.StepGuard> stepGuards(MissionType type) {
+        // A step transition's guard guards the Mission, whose history is every step transition of the type.
+        Optional<ReferenceFacts.SubjectEvents> mission = Optional.of(new ReferenceFacts.SubjectEvents(
+                "mission type '" + type.localId() + "'",
+                type.steps().stream()
+                        .flatMap(step -> step.progression().transitions().stream())
+                        .map(StepTransition::effectiveEvent)
+                        .collect(Collectors.toSet())));
         List<ReferenceFacts.StepGuard> guards = new ArrayList<>();
         for (MissionStep step : type.steps()) {
             for (StepTransition transition : step.progression().transitions()) {
                 String where = "step '" + step.id() + "' transition to '" + transition.to() + "'"
                         + transition.event().map(event -> " on '" + event + "'").orElse("");
-                transition.guards().forEach(g -> guards.add(new ReferenceFacts.StepGuard(where, entry(g))));
+                transition.guards().forEach(g -> guards.add(new ReferenceFacts.StepGuard(where, entry(g), mission)));
             }
         }
         return guards;
