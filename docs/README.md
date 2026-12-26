@@ -3,7 +3,7 @@ okf_version: "0.2"
 title: spec-kitty-charter documentation
 description: Documentation home for the Java charter service and its OpenAPI contract, the Brain Kitty governance producer of Spec Kitty.
 doc_status: active
-updated: 2026-12-12T00:00:00Z
+updated: 2026-12-26T00:00:00Z
 kind: Hub
 audience:
   - profile: charter-service-contributor
@@ -78,3 +78,13 @@ The governing decisions are core ADR [`2026-10-12-2`](https://github.com/open-ki
 core ADR [`2026-10-03-1`](https://github.com/open-kitty/spec-kitty/blob/main/docs/adr/4.x/2026-10-03-1-charter-read-write-service-strangler.md) (a staged Java service strangler) and this repository's
 [ADR-0001](/adr/0001-java-service-with-openapi-contract/) (Java, contract-first). Where the
 Python charter lives while the strangler runs is decided in [open question 2](/plans/open-questions/).
+
+## Credits
+
+The docsite's look comes from the `@open-kitty/design` package:
+
+- Open Kitty shield, by the Open Kitty contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- [DINish](https://github.com/playbeing/dinish) typeface, copyright 2021-2024 The DINish Project Authors,
+  [SIL Open Font License 1.1](https://openfontlicense.org).
+- [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) typeface, copyright 2020 The JetBrains Mono
+  Project Authors, [SIL Open Font License 1.1](https://openfontlicense.org).
