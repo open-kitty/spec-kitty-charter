@@ -2,7 +2,7 @@
 title: Contract and DTOs
 description: The charter OpenAPI 3.1 contract is the single source of every DTO, generated into the Java service and ingested by the core for its CLI and runtime.
 doc_status: draft
-updated: 2026-12-25T00:00:00Z
+updated: 2026-12-26T00:00:00Z
 type: Architecture
 kind: Explanation
 related:
@@ -22,7 +22,7 @@ audience:
 
 How one OpenAPI document becomes the DTOs on both sides: the service generates its server interfaces from it, and core ingests a pinned release to generate its own. The page also lists what the contract carries and how it is versioned.
 
-> **Status:** partly built. `contracts/charter/` exists here at `0.2.0-SNAPSHOT` with three read operations and its contract scenarios, the charter's own contract checks run in the build, and the service generates its interfaces from it. The release candidates `0.2.0-rc.1` to `0.2.0-rc.11` are published; the service `0.1.0-rc.1` bundles `0.2.0-rc.2`, the service `0.1.0-rc.2` was never published, the service `0.1.0-rc.3` bundles `0.2.0-SNAPSHOT`, the same contract as `0.2.0-rc.3`, the service `0.1.0-rc.4` bundles `0.2.0-rc.4` with the packs contract `0.1.0-rc.3`, the service `0.1.0-rc.5` bundles `0.2.0-rc.5` with the same packs contract, the service `0.1.0-rc.6` bundles `0.2.0-rc.6` with the same packs contract, the service `0.1.0-rc.7` bundles `0.2.0-rc.7` with the packs contract `0.1.0-rc.4`, the service `0.1.0-rc.8` bundles `0.2.0-rc.8` with the same packs contract, the service `0.1.0-rc.9` was never published (a tag with no release: its release run was refused because the macOS arm64 jar journey never got a runner), the service `0.1.0-rc.10` bundles `0.2.0-rc.10` with the packs contract `0.1.0-rc.5`, and the service `0.1.0-rc.11` bundles `0.2.0-rc.11` with the packs contract `0.1.0-rc.6`; core ingests nothing yet. [What the labels mean](/#status).
+> **Status:** partly built. `contracts/charter/` exists here at `0.2.0-SNAPSHOT` with three read operations and its contract scenarios, the charter's own contract checks run in the build, and the service generates its interfaces from it. The release candidates `0.2.0-rc.1` to `0.2.0-rc.12` are published; the service `0.1.0-rc.1` bundles `0.2.0-rc.2`, the service `0.1.0-rc.2` was never published, the service `0.1.0-rc.3` bundles `0.2.0-SNAPSHOT`, the same contract as `0.2.0-rc.3`, the service `0.1.0-rc.4` bundles `0.2.0-rc.4` with the packs contract `0.1.0-rc.3`, the service `0.1.0-rc.5` bundles `0.2.0-rc.5` with the same packs contract, the service `0.1.0-rc.6` bundles `0.2.0-rc.6` with the same packs contract, the service `0.1.0-rc.7` bundles `0.2.0-rc.7` with the packs contract `0.1.0-rc.4`, the service `0.1.0-rc.8` bundles `0.2.0-rc.8` with the same packs contract, the service `0.1.0-rc.9` was never published (a tag with no release: its release run was refused because the macOS arm64 jar journey never got a runner), the service `0.1.0-rc.10` bundles `0.2.0-rc.10` with the packs contract `0.1.0-rc.5`, the service `0.1.0-rc.11` bundles `0.2.0-rc.11` with the packs contract `0.1.0-rc.6`, and the service `0.1.0-rc.12` bundles `0.2.0-rc.12` with the packs contract `0.1.0-rc.7`; core ingests nothing yet. [What the labels mean](/#status).
 
 ## One document, two generators
 
