@@ -46,7 +46,7 @@ class SkillYamlTest {
               side_effects: [git-push, gh-write]
             tools: [Bash, Read]
             version: 1.0.0
-            maintainers: ["@example/maintainers"]
+            maintainers: ["@example-maintainer"]
             overrides: land-pr-legacy
             """;
 

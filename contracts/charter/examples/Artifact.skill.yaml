@@ -31,7 +31,7 @@ value:
     tools: []
     version: 1.0.0
     maintainers:
-      - '@example/maintainers'
+      - '@example-maintainer'
     body: |
       Goal: review the work package named by `work_package` against its acceptance checklist.
 

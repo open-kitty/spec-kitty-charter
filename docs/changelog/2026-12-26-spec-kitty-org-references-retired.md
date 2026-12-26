@@ -20,8 +20,9 @@ left as they were written.
 - **Known failures:** a `whole-pack/known-failures.yaml` entry names its issue as `open-kitty/open-packs#<number>`.
   The former `spec-kitty/spec-kitty-open-packs#<number>` form is refused; no entry used it.
 - **Docs and examples:** the ADR index, the issue-tracker rules, the service build guide and the example packs and
-  contract examples name `open-kitty/spec-kitty` and `open-kitty/open-packs`. Example maintainers are
-  `@example/maintainers`, a sample handle, in place of a team of the former organization.
+  contract examples name `open-kitty/spec-kitty` and `open-kitty/open-packs`. The examples use the neutral
+  sample handle `@example-maintainer` in place of a team of the former organization; only `.github/CODEOWNERS`
+  names a maintainer (Operator ruling, 26 December 2026).
 - **LICENSE:** the original `Copyright (c) 2026 Spec Kitty, Inc.` line is restored for historical attribution, with
   `Copyright (c) 2026 Open Kitty Community`, the current holder, below it.
 - **Docs and agent notes:** live docs no longer name private repositories of the former organization, and
