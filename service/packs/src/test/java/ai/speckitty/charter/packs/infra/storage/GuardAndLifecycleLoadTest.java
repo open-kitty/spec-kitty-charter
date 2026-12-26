@@ -38,6 +38,9 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 /**
  * Acceptance: a pack that declares guards and a lifecycle loads, derives each guard's {@code implemented_by} edge and
@@ -411,13 +414,7 @@ class GuardAndLifecycleLoadTest {
 
     private static final String INDEPENDENCE_GUARD = "guards/review-independent.guard.yaml";
 
-    /** The approving edge's entry, naming the built-in review-independence guard with the given config lines. */
-    private static UnaryOperator<String> approvingEdgeNamesIndependence(String config) {
-        return text -> text.replace(
-                "  - ref: subtasks-ready\n    blocking: true\n",
-                "  - ref: subtasks-ready\n    blocking: true\n  - ref: review-independent\n" + config);
-    }
-
+    /** The canonical rule: reviewers on approve, implementers on claim and the event-less move to review (next). */
     private static final String FOUNDATION_RULE = """
                 config:
                   separation:
@@ -425,16 +422,16 @@ class GuardAndLifecycleLoadTest {
                   - - profile
                     - tool
                   reviewer_events:
-                  - start_review
                   - approve
                   implementer_events:
                   - claim
-                  - start
-                  since_events:
-                  - reset
+                  - next
             """;
 
-    /** The fixture with a review-independence guard; the approving edge names it with {@code config}. */
+    /**
+     * The fixture with a review-independence guard; its approving edge is taken on {@code approve} and names the guard
+     * with {@code config}.
+     */
     private Path packWithIndependence(String config) throws IOException {
         Path pack = pack();
         Files.writeString(pack.resolve(INDEPENDENCE_GUARD), """
@@ -444,13 +441,21 @@ class GuardAndLifecycleLoadTest {
                 interface: guard/1
                 implemented_by: builtin:review-independent
                 """);
-        edit(pack, LIFECYCLE, approvingEdgeNamesIndependence(config));
+        edit(
+                pack,
+                LIFECYCLE,
+                text -> text.replace(
+                        "  to: done\n  guard:\n  - ref: subtasks-ready\n    blocking: true\n",
+                        "  to: done\n  event: approve\n  guard:\n  - ref: subtasks-ready\n    blocking: true\n"
+                                + "  - ref: review-independent\n" + config));
         return pack;
     }
 
+    private static final String APPROVING_EDGE = "lifecycle 'work-package' transition for_review -> done";
+
     private static String independenceRefusal(String problem) {
-        return "lifecycle 'work-package' transition for_review -> done: the config of guard 'review-independent' does"
-                + " not fit the packs contract's config schema for builtin:review-independent: " + problem;
+        return APPROVING_EDGE + ": the config of guard 'review-independent' does not fit the packs contract's config"
+                + " schema for builtin:review-independent: " + problem;
     }
 
     @Test
@@ -477,30 +482,44 @@ class GuardAndLifecycleLoadTest {
         });
     }
 
-    @Test
-    @DisplayName("a separation clause naming a dimension outside role, profile and tool is refused")
-    void anUnknownDimensionIsRefused() throws IOException {
-        Pack loaded = load(packWithIndependence(FOUNDATION_RULE.replace("- tool\n", "- model\n")));
+    static Stream<Arguments> configsOutsideTheContractSchema() {
+        return Stream.of(
+                Arguments.of(
+                        "a dimension outside role, profile and tool",
+                        FOUNDATION_RULE.replace("- tool\n", "- model\n"),
+                        "enum at /separation/1/1"),
+                Arguments.of(
+                        "an empty clause",
+                        FOUNDATION_RULE.replace("      - - role\n", "      - []\n      - - role\n"),
+                        "minItems at /separation/0"));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("configsOutsideTheContractSchema")
+    @DisplayName("a config outside the contract's schema is refused")
+    void aConfigOutsideTheContractSchemaIsRefused(String why, String config, String problem) throws IOException {
+        Pack loaded = load(packWithIndependence(config));
 
         assertThat(ids(loaded, ArtifactKind.LIFECYCLE)).isEmpty();
         assertThat(loaded.violations())
                 .singleElement()
-                .satisfies(violation -> assertThat(violation.reason())
-                        .startsWith(independenceRefusal(""))
-                        .contains("/separation/1/1"));
+                .satisfies(violation -> assertThat(violation.reason()).isEqualTo(independenceRefusal(problem)));
     }
 
     @Test
-    @DisplayName("an empty separation clause is refused: it could never hold")
-    void anEmptyClauseIsRefused() throws IOException {
-        Pack loaded =
-                load(packWithIndependence(FOUNDATION_RULE.replace("      - - role\n", "      - []\n      - - role\n")));
+    @DisplayName("a config naming an event the lifecycle never takes is refused: a misspelled implementer event would"
+            + " let a hand-off pass")
+    void anEventTheLifecycleNeverTakesIsRefused() throws IOException {
+        Pack loaded = load(packWithIndependence(FOUNDATION_RULE.replace("  - claim\n", "  - start\n")));
 
         assertThat(ids(loaded, ArtifactKind.LIFECYCLE)).isEmpty();
         assertThat(loaded.violations())
-                .singleElement()
-                .satisfies(violation ->
-                        assertThat(violation.reason()).startsWith(independenceRefusal("minItems at /separation/0")));
+                .containsExactly(PackElementViolation.wholeFile(
+                        LIFECYCLE,
+                        PackCodes.ARTIFACT_SCHEMA_ERROR,
+                        APPROVING_EDGE + ": the config of guard 'review-independent': its config names the event"
+                                + " 'start' in implementer_events, which lifecycle 'work-package' never takes (a"
+                                + " transition that names no event is taken on next)"));
     }
 
     @Test
@@ -516,23 +535,6 @@ class GuardAndLifecycleLoadTest {
         assertThat(ids(loaded, ArtifactKind.GUARD)).doesNotContain("review-independent");
         assertThat(ids(loaded, ArtifactKind.LIFECYCLE)).isEmpty();
         assertThat(loaded.violations()).extracting(PackElementViolation::file).contains(INDEPENDENCE_GUARD, LIFECYCLE);
-    }
-
-    @Test
-    @DisplayName(
-            "the composition's facts carry the built-in's contract schema, so a cross-pack entry is checked as the load checks it")
-    void theCompositionCarriesTheBuiltInsContractSchema() throws IOException {
-        Path pack = packWithIndependence(FOUNDATION_RULE);
-
-        Optional<ConfigValue> schema = new DomainRepositoryService(
-                        () -> List.of(new PackLocation(PACK, pack)), strategy)
-                .compositionFacts(PACK_ID)
-                .lifecycles()
-                .guards()
-                .get("review-independent");
-
-        assertThat(schema).isEqualTo(EmbeddedSchemas.builtinConfigSchema(BuiltinGuard.REVIEW_INDEPENDENT));
-        assertThat(schema).isPresent();
     }
 
     // ---- shapes the domain refuses ---------------------------------------------------------------------------------

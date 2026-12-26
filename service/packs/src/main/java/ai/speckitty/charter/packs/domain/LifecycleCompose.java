@@ -14,6 +14,7 @@ import ai.speckitty.charter.packs.domain.ReferenceFacts.BindingView;
 import ai.speckitty.charter.packs.domain.ReferenceFacts.GuardEntryView;
 import ai.speckitty.charter.packs.domain.ReferenceFacts.LifecycleView;
 import ai.speckitty.charter.packs.domain.ReferenceFacts.StepGuard;
+import ai.speckitty.charter.packs.domain.ReferenceFacts.SubjectEvents;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -92,7 +93,7 @@ public final class LifecycleCompose {
         }
         for (OwnedEntries lifecycle : own.lifecycleGuards()) {
             for (StepGuard guard : lifecycle.entries()) {
-                judge.crossPackGuard(member, lifecycle.file(), guard.where(), guard.entry())
+                judge.crossPackGuard(member, lifecycle.file(), guard.where(), guard.entry(), guard.subject())
                         .ifPresent(faults::add);
             }
         }
@@ -147,7 +148,8 @@ public final class LifecycleCompose {
             String typeLabel = "mission_type '" + type.id() + "' in pack `"
                     + member.descriptor().name() + "`";
             for (StepGuard guard : type.stepGuards()) {
-                Optional<ClosureFault> fault = crossPackGuard(member, type.file(), guard.where(), guard.entry());
+                Optional<ClosureFault> fault =
+                        crossPackGuard(member, type.file(), guard.where(), guard.entry(), guard.subject());
                 if (fault.isPresent()) {
                     return fault;
                 }
@@ -163,10 +165,15 @@ public final class LifecycleCompose {
                     return fault;
                 }
             }
+            Optional<SubjectEvents> bound = lifecycleOf(member, binding).map(SubjectEvents::of);
             for (AddedGuardsView added : binding.addGuards()) {
+                String where = "add_guards " + added.edge().described();
                 for (GuardEntryView entry : added.guards()) {
-                    Optional<ClosureFault> fault = crossPackGuard(
-                            member, type.file(), "add_guards " + added.edge().described(), entry);
+                    Optional<ClosureFault> fault = crossPackGuard(member, type.file(), where, entry, bound);
+                    if (fault.isEmpty() && !entry.crossPack() && binding.crossPack() && bound.isPresent()) {
+                        // A bare entry's config fit the per-pack closure, which could not see another pack's events.
+                        fault = eventsOf(member, type.file(), where, entry, bound.get());
+                    }
                     if (fault.isPresent()) {
                         return fault;
                     }
@@ -207,7 +214,8 @@ public final class LifecycleCompose {
                             member,
                             added.file(),
                             "add_lifecycle_guards " + entry.edge().described(),
-                            guard);
+                            guard,
+                            Optional.empty());
                     if (fault.isPresent()) {
                         return fault;
                     }
@@ -244,16 +252,45 @@ public final class LifecycleCompose {
             if (lifecycle.isEmpty()) {
                 return Optional.empty(); // the mission type's own check answers an unresolved lifecycle
             }
+            return addedOn(member, holder.get(), added, label, binding.get(), lifecycle.get());
+        }
+
+        /**
+         * The added guards of a step enhancement, judged on the lifecycle they land on: each edge is one the lifecycle
+         * declares, then each entry's config names only events the lifecycle takes.
+         */
+        private Optional<ClosureFault> addedOn(
+                PackUnderResolution member,
+                PackUnderResolution holder,
+                EnhancementFacts added,
+                String label,
+                BindingView binding,
+                LifecycleView lifecycle) {
             for (AddedGuardsView entry : added.added()) {
-                Optional<String> fault = LifecycleBindingRule.edgeFault(entry.edge(), lifecycle.get());
+                Optional<String> fault = LifecycleBindingRule.edgeFault(entry.edge(), lifecycle);
                 if (fault.isPresent()) {
                     return Optional.of(unfit(
                             member,
-                            holder.get(),
+                            holder,
                             added.file(),
                             label,
-                            "lifecycle '" + binding.get().spelling() + "': add_lifecycle_guards addresses "
+                            "lifecycle '" + binding.spelling() + "': add_lifecycle_guards addresses "
                                     + entry.edge().described() + ", " + fault.get()));
+                }
+            }
+            // The events, once the lifecycle the added guards land on is known.
+            SubjectEvents events = SubjectEvents.of(lifecycle);
+            for (AddedGuardsView entry : added.added()) {
+                for (GuardEntryView guard : entry.guards()) {
+                    Optional<ClosureFault> fault = eventsOf(
+                            member,
+                            added.file(),
+                            "add_lifecycle_guards " + entry.edge().described(),
+                            guard,
+                            events);
+                    if (fault.isPresent()) {
+                        return fault;
+                    }
                 }
             }
             return Optional.empty();
@@ -268,12 +305,21 @@ public final class LifecycleCompose {
 
         /** A pack-qualified guard entry; a bare one was judged by the per-pack closure. */
         Optional<ClosureFault> crossPackGuard(
-                PackUnderResolution writer, String file, String where, GuardEntryView entry) {
-            return entry.crossPack() ? entry(writer, file, where, entry) : Optional.empty();
+                PackUnderResolution writer,
+                String file,
+                String where,
+                GuardEntryView entry,
+                Optional<SubjectEvents> subject) {
+            return entry.crossPack() ? entry(writer, file, where, entry, subject) : Optional.empty();
         }
 
         /** A guard entry of any spelling, resolved in the writer's closure, its config checked. */
-        Optional<ClosureFault> entry(PackUnderResolution writer, String file, String where, GuardEntryView entry) {
+        Optional<ClosureFault> entry(
+                PackUnderResolution writer,
+                String file,
+                String where,
+                GuardEntryView entry,
+                Optional<SubjectEvents> subject) {
             String writes =
                     "pack `" + writer.descriptor().name() + "` writes the guard `" + entry.spelling() + "` on " + where;
             PackUnderResolution target = writer;
@@ -285,7 +331,7 @@ public final class LifecycleCompose {
                 target = holder.pack().orElseThrow();
             }
             LifecycleFacts held = factsOf.apply(target).lifecycles();
-            Map<String, Optional<ConfigValue>> guards = held.guards();
+            Map<String, GuardFacts> guards = held.guards();
             if (!entry.crossPack() && !guards.containsKey(entry.guardId())) {
                 // A bare guard names the writer's own pack: the per-pack closure's words and code.
                 return Optional.of(unfit(
@@ -308,7 +354,19 @@ public final class LifecycleCompose {
                                 ? List.of(refusalPack(writer))
                                 : List.of(refusalPack(writer), refusalPack(target))));
             }
-            Optional<ConfigValue> schema = guards.get(entry.guardId());
+            return configFault(writer, target, file, where, entry, guards.get(entry.guardId()), subject);
+        }
+
+        /** An entry's config that does not fit its guard's schema, or names an event the subject never takes. */
+        private Optional<ClosureFault> configFault(
+                PackUnderResolution writer,
+                PackUnderResolution target,
+                String file,
+                String where,
+                GuardEntryView entry,
+                GuardFacts guard,
+                Optional<SubjectEvents> subject) {
+            Optional<ConfigValue> schema = guard.configSchema();
             String named = "guard '" + entry.spelling() + "' on " + where;
             if (schema.isEmpty()) {
                 return entry.config().isPresent()
@@ -323,15 +381,60 @@ public final class LifecycleCompose {
             }
             List<String> problems =
                     factsOf.apply(writer).lifecycles().schemas().valueProblems(schema.get(), entry.config());
-            return problems.isEmpty()
-                    ? Optional.empty()
-                    : Optional.of(unfit(
+            if (!problems.isEmpty()) {
+                return Optional.of(unfit(
+                        writer,
+                        target,
+                        file,
+                        "pack `" + writer.descriptor().name() + "`",
+                        named + ": the config of guard '" + entry.guardId() + "' does not fit " + guard.schemaWording()
+                                + ": " + String.join("; ", problems)));
+            }
+            return subject.flatMap(events -> eventFault(writer, target, file, named, entry, guard, events));
+        }
+
+        /**
+         * An entry's config that names an event the guarded subject never takes (ADR-0054, Amendment 2026-12-26), for a
+         * subject the composition resolves: another pack's lifecycle that a mission type's {@code add_guards} or a step
+         * enhancement's {@code add_lifecycle_guards} guards.
+         *
+         * @param writer the pack that writes the entry
+         * @param file the file that writes it
+         * @param where the transition it guards, worded
+         * @param entry the entry
+         * @param subject the subject's events
+         * @return the fault; empty when the guard does not resolve here (its own check answers that) or every named event
+         *     is taken
+         */
+        Optional<ClosureFault> eventsOf(
+                PackUnderResolution writer, String file, String where, GuardEntryView entry, SubjectEvents subject) {
+            PackUnderResolution target = entry.crossPack() ? byName.get(packOf(entry.spelling())) : writer;
+            if (target == null) {
+                return Optional.empty();
+            }
+            GuardFacts guard = factsOf.apply(target).lifecycles().guards().get(entry.guardId());
+            if (guard == null) {
+                return Optional.empty();
+            }
+            return eventFault(
+                    writer, target, file, "guard '" + entry.spelling() + "' on " + where, entry, guard, subject);
+        }
+
+        private Optional<ClosureFault> eventFault(
+                PackUnderResolution writer,
+                PackUnderResolution target,
+                String file,
+                String named,
+                GuardEntryView entry,
+                GuardFacts guard,
+                SubjectEvents subject) {
+            return guard.unknownEvent(entry.config(), subject.events(), subject.subject())
+                    .map(problem -> unfit(
                             writer,
                             target,
                             file,
                             "pack `" + writer.descriptor().name() + "`",
-                            named + ": the config of guard '" + entry.guardId() + "' does not fit its config_schema: "
-                                    + String.join("; ", problems)));
+                            named + ": the config of guard '" + entry.guardId() + "': " + problem));
         }
 
         /**

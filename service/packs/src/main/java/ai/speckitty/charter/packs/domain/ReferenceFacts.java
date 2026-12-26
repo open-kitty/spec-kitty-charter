@@ -138,9 +138,16 @@ public record ReferenceFacts(
      * @param transitions the transitions, in authored order
      * @param states the state ids, in authored order
      * @param edges every edge from one state to another, {@code "*"} and {@code from} lists expanded, whatever its event
+     * @param events the events its transitions are taken on, with the default applied ({@code next} for one that names
+     *     none), which a built-in guard's config may name (ADR-0054, Amendment 2026-12-26)
      */
     public record LifecycleView(
-            Urn urn, String id, List<TransitionView> transitions, List<String> states, Set<Edge> edges)
+            Urn urn,
+            String id,
+            List<TransitionView> transitions,
+            List<String> states,
+            Set<Edge> edges,
+            Set<String> events)
             implements Subject {
         /**
          * Checks the fields and copies the collections.
@@ -150,6 +157,7 @@ public record ReferenceFacts(
          * @param transitions the transitions
          * @param states the states
          * @param edges the expanded edges
+         * @param events the events
          */
         public LifecycleView {
             Objects.requireNonNull(urn, "urn");
@@ -157,6 +165,7 @@ public record ReferenceFacts(
             transitions = List.copyOf(transitions);
             states = List.copyOf(states);
             edges = Set.copyOf(edges);
+            events = Set.copyOf(events);
         }
 
         /**
@@ -167,7 +176,7 @@ public record ReferenceFacts(
          * @param transitions the transitions
          */
         public LifecycleView(Urn urn, String id, List<TransitionView> transitions) {
-            this(urn, id, transitions, List.of(), Set.of());
+            this(urn, id, transitions, List.of(), Set.of(), Set.of());
         }
     }
 
@@ -299,17 +308,51 @@ public record ReferenceFacts(
      * @param where the transition as the load words it, {@code step '<id>' transition to '<to>'} (with its event when
      *     stated)
      * @param entry the entry
+     * @param subject the subject whose transitions the entry guards and the events they are taken on, the default
+     *     applied, when they are known where the entry is read (ADR-0054, Amendment 2026-12-26)
      */
-    public record StepGuard(String where, GuardEntryView entry) {
+    public record StepGuard(String where, GuardEntryView entry, Optional<SubjectEvents> subject) {
         /**
          * Checks the fields.
          *
          * @param where the transition, worded
          * @param entry the entry
+         * @param subject the subject's events, possibly empty
          */
         public StepGuard {
             Objects.requireNonNull(where, "where");
             Objects.requireNonNull(entry, "entry");
+            Objects.requireNonNull(subject, "subject");
+        }
+    }
+
+    /**
+     * The events a guarded subject's transitions are taken on, with the default applied, and the subject worded for a
+     * refusal.
+     *
+     * @param subject the subject, for example {@code lifecycle 'work-package'}
+     * @param events the events
+     */
+    public record SubjectEvents(String subject, Set<String> events) {
+        /**
+         * Checks the fields and copies the set.
+         *
+         * @param subject the subject, worded
+         * @param events the events
+         */
+        public SubjectEvents {
+            Objects.requireNonNull(subject, "subject");
+            events = Set.copyOf(events);
+        }
+
+        /**
+         * A lifecycle's events.
+         *
+         * @param lifecycle the lifecycle
+         * @return its events, worded as {@code lifecycle '<id>'}
+         */
+        public static SubjectEvents of(LifecycleView lifecycle) {
+            return new SubjectEvents("lifecycle '" + lifecycle.id() + "'", lifecycle.events());
         }
     }
 

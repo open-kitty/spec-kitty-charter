@@ -2,7 +2,6 @@ package ai.speckitty.charter.packs.infra.storage;
 
 import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
-import ai.speckitty.charter.kernel.domain.ConfigValue;
 import ai.speckitty.charter.kernel.domain.EndpointRule;
 import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
@@ -24,6 +23,7 @@ import ai.speckitty.charter.packs.domain.EventFacts;
 import ai.speckitty.charter.packs.domain.EventRegistry;
 import ai.speckitty.charter.packs.domain.GlossaryContext;
 import ai.speckitty.charter.packs.domain.Guard;
+import ai.speckitty.charter.packs.domain.GuardFacts;
 import ai.speckitty.charter.packs.domain.GuardImplementation;
 import ai.speckitty.charter.packs.domain.LifecycleFacts;
 import ai.speckitty.charter.packs.domain.MissionTypeFacts;
@@ -275,7 +275,7 @@ final class CompositionFactsBuilder {
     private static LifecycleFacts lifecycleFacts(Pack assembled, FilesystemPackStore.PackRead read) {
         ReferenceClosure closure = ReferenceSubjects.closure(assembled);
         Map<String, ReferenceFacts.LifecycleView> lifecycles = new LinkedHashMap<>();
-        Map<String, Optional<ConfigValue>> guards = new LinkedHashMap<>();
+        Map<String, GuardFacts> guards = new LinkedHashMap<>();
         List<LifecycleFacts.TypeFacts> types = new ArrayList<>();
         List<LifecycleFacts.OwnedEntries> lifecycleGuards = new ArrayList<>();
         Set<String> heldGuards = new LinkedHashSet<>();
@@ -290,9 +290,7 @@ final class CompositionFactsBuilder {
                 continue;
             }
             switch (artifact) {
-                case Guard guard ->
-                    // The schema an entry's config is checked against: its own, or its built-in's contract one.
-                    guards.putIfAbsent(guard.localId(), EmbeddedSchemas.PORT.effectiveConfigSchema(guard));
+                case Guard guard -> guards.putIfAbsent(guard.localId(), GuardFacts.of(guard, EmbeddedSchemas.PORT));
                 case Lifecycle lifecycle -> {
                     ReferenceFacts.LifecycleView view = (ReferenceFacts.LifecycleView) subject.get();
                     lifecycles.putIfAbsent(lifecycle.localId(), view);
@@ -303,7 +301,8 @@ final class CompositionFactsBuilder {
                                     .forEach(entry -> entries.add(new ReferenceFacts.StepGuard(
                                             "lifecycle '" + lifecycle.localId() + "' transition "
                                                     + transition.described(),
-                                            entry))));
+                                            entry,
+                                            Optional.of(ReferenceFacts.SubjectEvents.of(view))))));
                     if (!entries.isEmpty()) {
                         lifecycleGuards.add(new LifecycleFacts.OwnedEntries(
                                 "lifecycles/" + lifecycle.localId() + ".lifecycle.yaml", entries));

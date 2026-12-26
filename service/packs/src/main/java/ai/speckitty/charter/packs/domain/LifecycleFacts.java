@@ -1,6 +1,5 @@
 package ai.speckitty.charter.packs.domain;
 
-import ai.speckitty.charter.kernel.domain.ConfigValue;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.packs.domain.ReferenceFacts.AddedGuardsView;
 import ai.speckitty.charter.packs.domain.ReferenceFacts.BindingView;
@@ -22,8 +21,9 @@ import java.util.Set;
  * composition can judge, through the writer's {@code depends_on} closure.
  *
  * @param lifecycles the lifecycles the pack holds that close, by id
- * @param guards the guards the pack holds that close, by id, each with the schema its entries' {@code config} is checked
- *     against: its {@code config_schema}, or its built-in's contract config schema (ADR-0054, Amendment 2026-12-26)
+ * @param guards the guards the pack holds that close, by id, each with what its entries' checks need: the schema their
+ *     {@code config} is checked against, its {@code config_schema} or its built-in's contract one, and that built-in
+ *     (ADR-0054, Amendment 2026-12-26)
  * @param types the mission types that bind a work-package lifecycle or guard a step transition
  * @param lifecycleGuards each lifecycle's guard entries, with the file that writes them
  * @param enhancements each step enhancement's {@code add_lifecycle_guards}, by its id, with its file
@@ -36,7 +36,7 @@ import java.util.Set;
  */
 public record LifecycleFacts(
         Map<String, LifecycleView> lifecycles,
-        Map<String, Optional<ConfigValue>> guards,
+        Map<String, GuardFacts> guards,
         List<TypeFacts> types,
         List<OwnedEntries> lifecycleGuards,
         Map<String, EnhancementFacts> enhancements,
@@ -88,7 +88,7 @@ public record LifecycleFacts(
      */
     public LifecycleFacts(
             Map<String, LifecycleView> lifecycles,
-            Map<String, Optional<ConfigValue>> guards,
+            Map<String, GuardFacts> guards,
             List<TypeFacts> types,
             List<OwnedEntries> lifecycleGuards,
             Map<String, EnhancementFacts> enhancements,
@@ -111,7 +111,7 @@ public record LifecycleFacts(
      */
     public LifecycleFacts(
             Map<String, LifecycleView> lifecycles,
-            Map<String, Optional<ConfigValue>> guards,
+            Map<String, GuardFacts> guards,
             List<TypeFacts> types,
             List<OwnedEntries> lifecycleGuards,
             Map<String, EnhancementFacts> enhancements,
@@ -141,7 +141,7 @@ public record LifecycleFacts(
      */
     public LifecycleFacts(
             Map<String, LifecycleView> lifecycles,
-            Map<String, Optional<ConfigValue>> guards,
+            Map<String, GuardFacts> guards,
             List<TypeFacts> types,
             List<OwnedEntries> lifecycleGuards,
             Map<String, EnhancementFacts> enhancements,
@@ -260,7 +260,7 @@ public record LifecycleFacts(
                     .addGuards()
                     .forEach(added -> added.guards()
                             .forEach(entry -> orphaned.add(
-                                    new StepGuard("add_guards " + added.edge().described(), entry))));
+                                    new StepGuard("add_guards " + added.edge().described(), entry, Optional.empty()))));
             keptEntries.add(new OwnedEntries(type.file(), orphaned));
         }
         Map<String, EnhancementFacts> keptEnhancements = new LinkedHashMap<>();

@@ -54,7 +54,8 @@ class LifecycleComposeTest {
                     new Edge("for_review", "done"),
                     new Edge("planned", "canceled"),
                     new Edge("in_progress", "canceled"),
-                    new Edge("for_review", "canceled")));
+                    new Edge("for_review", "canceled")),
+            Set.of("claim", "next", "approve", "cancel"));
 
     private static final ConfigValue CARRIER_SCHEMA = ConfigValue.of(Map.of(
             "type",
@@ -107,12 +108,19 @@ class LifecycleComposeTest {
         return facts(
                 new LifecycleFacts(
                         Map.of("work-package", WORK_PACKAGE),
-                        Map.of("review-approved", Optional.empty(), "traceability-ready", Optional.of(CARRIER_SCHEMA)),
+                        Map.of(
+                                "review-approved",
+                                new GuardFacts(Optional.empty(), Optional.empty()),
+                                "traceability-ready",
+                                new GuardFacts(Optional.of(CARRIER_SCHEMA), Optional.empty()),
+                                "review-independent",
+                                new GuardFacts(
+                                        Optional.of(CARRIER_SCHEMA), Optional.of(BuiltinGuard.REVIEW_INDEPENDENT))),
                         List.of(),
                         List.of(),
                         Map.of(),
                         new EmbeddedSchemasStub(),
-                        Set.of("review-approved", "traceability-ready"),
+                        Set.of("review-approved", "traceability-ready", "review-independent"),
                         new LifecycleFacts.AssetFacts(Set.of("notify", "notes"), Set.of("notify"), List.of())),
                 List.of());
     }
@@ -232,6 +240,42 @@ class LifecycleComposeTest {
     }
 
     @Test
+    @DisplayName("a cross-pack entry of the review-independence guard is refused in the load's words: the contract's"
+            + " schema, and an event the other pack's lifecycle never takes (#897)")
+    void aCrossPackIndependenceEntryIsJudgedAsTheLoadJudgesIt() {
+        Map<String, Object> rule = Map.of(
+                "carrier", "fits the stub's schema",
+                "reviewer_events", List.of("approve"),
+                "implementer_events", List.of("claim", "next"));
+        AddedGuardsView fits = new AddedGuardsView(
+                new Edge("for_review", "done"),
+                List.of(guard("foundation::guard:review-independent", Optional.of(ConfigValue.of(rule)))));
+        assertThat(judge(TOPIC, topicWith(type(binding("foundation::lifecycle:work-package", MOVES, List.of(fits))))))
+                .isEmpty();
+
+        AddedGuardsView unfit = new AddedGuardsView(
+                new Edge("for_review", "done"),
+                List.of(guard("foundation::guard:review-independent", Optional.of(ConfigValue.of(Map.of())))));
+        assertThat(judge(TOPIC, topicWith(type(binding("foundation::lifecycle:work-package", MOVES, List.of(unfit))))))
+                .singleElement()
+                .satisfies(fault -> assertThat(fault.violations().getFirst().detail())
+                        .contains("the config of guard 'review-independent' does not fit the packs contract's config"
+                                + " schema for builtin:review-independent"));
+
+        Map<String, Object> misspelled = new java.util.HashMap<>(rule);
+        misspelled.put("implementer_events", List.of("claim", "start"));
+        AddedGuardsView unknown = new AddedGuardsView(
+                new Edge("for_review", "done"),
+                List.of(guard("foundation::guard:review-independent", Optional.of(ConfigValue.of(misspelled)))));
+        assertThat(judge(
+                        TOPIC, topicWith(type(binding("foundation::lifecycle:work-package", MOVES, List.of(unknown))))))
+                .singleElement()
+                .satisfies(fault -> assertThat(fault.violations().getFirst().detail())
+                        .contains("names the event 'start' in implementer_events, which lifecycle 'work-package' never"
+                                + " takes"));
+    }
+
+    @Test
     @DisplayName("a step transition's guard of another pack resolves through depends_on")
     void aStepTransitionCrossPackGuardResolves() {
         TypeFacts guarded = new TypeFacts(
@@ -240,7 +284,8 @@ class LifecycleComposeTest {
                 Optional.empty(),
                 List.of(new StepGuard(
                         "step 'review' transition to 'end'",
-                        guard("foundation::guard:review-approved", Optional.empty()))));
+                        guard("foundation::guard:review-approved", Optional.empty()),
+                        Optional.empty())));
         assertThat(judge(TOPIC, topicWith(guarded))).isEmpty();
         TypeFacts outside = new TypeFacts(
                 "rx",
@@ -248,7 +293,8 @@ class LifecycleComposeTest {
                 Optional.empty(),
                 List.of(new StepGuard(
                         "step 'review' transition to 'end'",
-                        guard("stranger::guard:review-approved", Optional.empty()))));
+                        guard("stranger::guard:review-approved", Optional.empty()),
+                        Optional.empty())));
         assertThat(judge(TOPIC, topicWith(outside))).hasSize(1);
     }
 
@@ -259,7 +305,8 @@ class LifecycleComposeTest {
                 "lifecycles/publishing.lifecycle.yaml",
                 List.of(new StepGuard(
                         "lifecycle 'publishing' transition draft -> published",
-                        guard("foundation::guard:review-approved", Optional.empty()))));
+                        guard("foundation::guard:review-approved", Optional.empty()),
+                        Optional.empty())));
         PackCompositionFacts topic = facts(
                 new LifecycleFacts(
                         Map.of(), Map.of(), List.of(), List.of(entries), Map.of(), new EmbeddedSchemasStub()),
@@ -329,8 +376,7 @@ class LifecycleComposeTest {
                 Optional.empty());
     }
 
-    private static PackCompositionFacts topicEnhancing(
-            AddedGuardsView added, Map<String, Optional<ConfigValue>> guards) {
+    private static PackCompositionFacts topicEnhancing(AddedGuardsView added, Map<String, GuardFacts> guards) {
         return facts(
                 new LifecycleFacts(
                         Map.of(),
@@ -364,7 +410,10 @@ class LifecycleComposeTest {
         AddedGuardsView bare = new AddedGuardsView(
                 new Edge("in_progress", "for_review"), List.of(guard("static-analysis", Optional.empty())));
 
-        assertThat(judge(TOPIC, topicEnhancing(bare, Map.of("static-analysis", Optional.empty()))))
+        assertThat(judge(
+                        TOPIC,
+                        topicEnhancing(
+                                bare, Map.of("static-analysis", new GuardFacts(Optional.empty(), Optional.empty())))))
                 .isEmpty();
         assertThat(judge(TOPIC, topicEnhancing(bare, Map.of()))).singleElement().satisfies(fault -> {
             assertThat(fault.reason().code().value()).isEqualTo(RefusalCode.PACK_UNREADABLE.token());
