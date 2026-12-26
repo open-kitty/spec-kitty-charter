@@ -1,0 +1,20 @@
+{
+  "create_return_branch": "feat/897-review-independence-guard",
+  "created_at": "2026-12-26T18:41:53.465523+00:00",
+  "flattened": false,
+  "friendly_name": "review independence guard",
+  "mid8": "01MASTHH",
+  "mission_base_sha": "e073f90e648be03cfac2a3574cf9ed1f200d9dee",
+  "mission_branch": "kitty/mission-review-independence-guard-01MASTHH",
+  "mission_id": "01MASTHHZN7HJ4GXS1ZN4DP2W1",
+  "mission_number": null,
+  "mission_slug": "review-independence-guard-01MASTHH",
+  "mission_type": "software-dev",
+  "purpose_context": "This mission advances review independence guard on feat/897-review-independence-guard so stakeholders can track the work from mission creation onward.",
+  "purpose_tldr": "review independence guard",
+  "slug": "review-independence-guard-01MASTHH",
+  "target_branch": "feat/897-review-independence-guard",
+  "topology": "single_branch",
+  "topology_settled": false,
+  "topology_source": "default"
+}
