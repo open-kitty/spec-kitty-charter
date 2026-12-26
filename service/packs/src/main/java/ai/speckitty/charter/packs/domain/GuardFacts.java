@@ -2,6 +2,7 @@ package ai.speckitty.charter.packs.domain;
 
 import ai.speckitty.charter.kernel.domain.ConfigValue;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -16,7 +17,11 @@ import java.util.Set;
  */
 public record GuardFacts(Optional<ConfigValue> configSchema, Optional<BuiltinGuard> contractBuiltin) {
 
-    /** The event a transition that names none is taken on (ADR-0050 decision 8). */
+    /**
+     * The event a transition that names none is taken on (ADR-0050 decision 8). The missions slice's
+     * {@code StepTransition.NEXT} is the same word; this slice's domain may not depend on that one
+     * (HexagonalArchitectureTest), so it is spelled here as well.
+     */
     public static final String NEXT = "next";
 
     /**
@@ -67,9 +72,7 @@ public record GuardFacts(Optional<ConfigValue> configSchema, Optional<BuiltinGua
      * @return the problem; empty when every named event is one the subject takes, or the guard's config names none
      */
     public Optional<String> unknownEvent(Optional<ConfigValue> config, Set<String> subjectEvents, String subject) {
-        if (contractBuiltin.isEmpty()
-                || config.isEmpty()
-                || !(config.get().toParsed() instanceof java.util.Map<?, ?> fields)) {
+        if (contractBuiltin.isEmpty() || config.isEmpty() || !(config.get().toParsed() instanceof Map<?, ?> fields)) {
             return Optional.empty();
         }
         for (String key : contractBuiltin.get().configEventKeys()) {
