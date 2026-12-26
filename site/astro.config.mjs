@@ -2,7 +2,7 @@
 import { defineConfig } from 'astro/config';
 import starlightOpenAPI from 'starlight-openapi';
 import { defineDocKittyIntegrations } from '@open-kitty/doc-toolkit/config';
-import { specKittyTheme } from '@open-kitty/doc-toolkit/themes/spec-kitty/index.ts';
+import { openKittyTheme } from '@open-kitty/design/doc-kitty';
 
 // The docs tree lives at the repository root (../docs); this site/ project only
 // renders it. GitHub Pages serves a project site under /<repo>, so BASE is that
@@ -34,8 +34,8 @@ export default defineConfig({
     // Add a source link to each authored page. siteDir is the repo-relative Astro
     // project folder; the loader's page paths lead from it to ../docs.
     repository: { provider: 'github', repo: 'open-kitty/spec-kitty-charter', branch: 'main', siteDir: 'site' },
-    // Brain Kitty brand mark (olive bow tie) over the Spec Kitty theme.
-    theme: { extends: specKittyTheme, assets: { logo: './src/assets/brain-kitty.png' } },
+    // The Open Kitty look (@open-kitty/design): the shield as logo and favicon, and its typefaces.
+    theme: openKittyTheme,
     markua: true,
     // Diagrams render at build time (since DocKitty 0.7.0, DK_DIAGRAM_BUILD_RENDER=build in CI): Mermaid
     // through Playwright's Chromium, PlantUML through the render service (DK_PLANTUML_SERVER_URL).

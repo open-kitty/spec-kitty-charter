@@ -3,12 +3,12 @@
  * javadoc's --add-stylesheet (service/charter-reports/build.gradle.kts).
  *
  * The JDK sheet is driven by CSS custom properties; this sheet only re-declares them. The
- * values are the Spec Kitty theme tokens of doc-toolkit 0.2.0, published under the former
- * spec-kitty npm scope (themes/spec-kitty/tokens.css for the colors of both modes,
- * themes/spec-kitty/index.ts for the type families); site/package.json now pins
- * @open-kitty/doc-toolkit 0.9.0. They are copied, because these
- * static pages do not load the docsite's CSS; when the toolkit changes a token, change it
- * here too. No font files ship, as on the docsite: the stacks fall back to system faces.
+ * values are the Open Kitty tokens of @open-kitty/design 0.1.1 (tokens/tokens.css, the --ok-*
+ * colors of both modes and the type stacks), under the Doc Kitty names that the package's
+ * doc-kitty/tokens.css maps them onto, which is the look the docsite wears. They are copied,
+ * because these static pages do not load the docsite's CSS; when the pinned design package
+ * changes a token, change it here too. No font files ship with the Javadoc: DINish and
+ * JetBrains Mono apply where installed, and the stacks fall back to system faces.
  *
  * Light is the default. Dark follows the reader's system setting (prefers-color-scheme),
  * because the docsite's theme switch (data-theme on its own pages) does not reach these
@@ -18,31 +18,31 @@
 :root {
     color-scheme: light dark;
 
-    /* Doc-toolkit tokens: type (both modes). */
-    --dk-font-sans: "Swansea", ui-sans-serif, system-ui, -apple-system, sans-serif;
-    --dk-font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+    /* Open Kitty tokens: type (both modes). */
+    --dk-font-sans: "DINish", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --dk-font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
-    /* Doc-toolkit tokens: colors, light. */
-    --dk-color-bg: #FBFAF7;
-    --dk-color-bg-nav: #F4F2ED;
-    --dk-color-bg-sidebar: #F4F2ED;
-    --dk-color-surface-1: #FFFFFF;
-    --dk-color-surface-2: #F1EEE7;
-    --dk-color-surface-inset: #ECE8DF;
-    --dk-color-border: #E2DDD1;
-    --dk-color-border-strong: #CFC8B8;
-    --dk-color-text: #1A1B1F;
-    --dk-color-text-strong: #0D0E11;
-    --dk-color-text-muted: #5B5B63;
-    --dk-color-text-accent: #806508;
-    --dk-color-accent-low: #FDF3CF;
-    --dk-color-accent: #F5C518;
-    --dk-color-accent-text: #1A1408;
-    --dk-color-danger: #B3352F;
-    --dk-color-danger-bg: #FBE7E6;
-    /* A hovered link: the strong text color in light, since the toolkit's hover gold
-       (#C99A0E) is 2.5:1 on paper and too faint for text. */
-    --charter-link-hover: var(--dk-color-text-strong);
+    /* Open Kitty tokens: colors, light. */
+    --dk-color-bg: #FBF8F1;
+    --dk-color-bg-nav: #F4EFE3;
+    --dk-color-bg-sidebar: #F4EFE3;
+    --dk-color-surface-1: #FFFDF8;
+    --dk-color-surface-2: #F3EDE0;
+    --dk-color-surface-inset: #EBE3D2;
+    --dk-color-border: #E2D8C5;
+    --dk-color-border-strong: #C9BBA3;
+    --dk-color-text: #2B2028;
+    --dk-color-text-strong: #170E10;
+    --dk-color-text-muted: #65565F;
+    --dk-color-text-accent: #74127F;
+    --dk-color-accent-low: #F1E4F2;
+    --dk-color-accent: #74127F;
+    --dk-color-accent-high: #4B0C61;
+    --dk-color-accent-text: #FFFDF8;
+    --dk-color-danger: #9E2428;
+    --dk-color-danger-bg: #F8E2DF;
+    /* A hovered link takes the high accent of the mode. */
+    --charter-link-hover: var(--dk-color-accent-high);
 
     /* The JDK stylesheet's properties, mapped onto the tokens. */
     --body-font-family: var(--dk-font-sans);
@@ -91,26 +91,25 @@
 
 @media (prefers-color-scheme: dark) {
     :root {
-        /* Doc-toolkit tokens: colors, dark. */
-        --dk-color-bg: #0D0E11;
-        --dk-color-bg-nav: #121317;
-        --dk-color-bg-sidebar: #121317;
-        --dk-color-surface-1: #181A1F;
-        --dk-color-surface-2: #1C1F25;
-        --dk-color-surface-inset: #212830;
-        --dk-color-border: #2B313B;
-        --dk-color-border-strong: #353C48;
-        --dk-color-text: #D6D6DA;
-        --dk-color-text-strong: #FFFFFF;
-        --dk-color-text-muted: #A9A9B0;
-        --dk-color-text-accent: #F5C518;
-        --dk-color-accent-low: #2A2410;
-        --dk-color-accent: #F5C518;
-        --dk-color-accent-text: #1A1408;
-        --dk-color-danger: #E97373;
-        --dk-color-danger-bg: #2E1616;
-        /* The toolkit's dark hover color. */
-        --charter-link-hover: #FFD84D;
+        /* Open Kitty tokens: colors, dark. */
+        --dk-color-bg: #1B1218;
+        --dk-color-bg-nav: #21161E;
+        --dk-color-bg-sidebar: #21161E;
+        --dk-color-surface-1: #271B24;
+        --dk-color-surface-2: #2E212B;
+        --dk-color-surface-inset: #352733;
+        --dk-color-border: #3F2F3B;
+        --dk-color-border-strong: #5A4655;
+        --dk-color-text: #E8E0D8;
+        --dk-color-text-strong: #FCF8ED;
+        --dk-color-text-muted: #B4A6AE;
+        --dk-color-text-accent: #F6C12B;
+        --dk-color-accent-low: #3B2142;
+        --dk-color-accent: #F6C12B;
+        --dk-color-accent-high: #FFE25A;
+        --dk-color-accent-text: #170E10;
+        --dk-color-danger: #F1A29D;
+        --dk-color-danger-bg: #3B1A1D;
     }
 
     /* The JDK draws its icons dark, for a light page: lighten them on dark surfaces. */

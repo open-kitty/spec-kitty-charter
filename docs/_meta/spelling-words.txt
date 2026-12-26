@@ -41,6 +41,7 @@ dejongh
 delegates
 delegation
 dependency
+dinish
 directive
 docsite
 doctrine
