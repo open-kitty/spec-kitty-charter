@@ -796,7 +796,7 @@ over to the service. Core paths are at spec-kitty `c678037c`.
 - **Evidence:**
   - Core: `offering/artifact_kinds.py:53-61` (`MissionTypeNotAnArtifactKind`) and `:325-329` (`from_operator_token`)
   - Charter: `ArtifactKind.MISSION_TYPE`; `ArtifactKindTest`, `NodeKindTest`, `VocabularyEqualityTest`; `contracts/packs/schemas/mission-type.schema.json`; `MissionTypeSchemaTest`, `MissionTypeBindingTest`
-  - Corpus case: the six mission types of the open packs (built-in 4, cave-kitty 1, qa 1), migrated by the service's own writer (spec-kitty/spec-kitty-open-packs#95) and re-pinned at `openPacksRef` `86d92846`
+  - Corpus case: the six mission types of the open packs (built-in 4, cave-kitty 1, qa 1), migrated by the service's own writer (open-kitty/open-packs#95) and re-pinned at `openPacksRef` `86d92846`
 
 ### DIV-502: The retired mission files
 
@@ -808,7 +808,7 @@ over to the service. Core paths are at spec-kitty `c678037c`.
 - **Evidence:**
   - Core: `offering/missions/action_index.py:61`; `offering/missions/mission_step_repository.py:158` and `:270`; `offering/missions/repository.py:394`; `offering/missions/mission_type_repository.py:449`; `activation/mission_type_profile_repository.py:50`
   - Charter: `contracts/packs/file-kinds.yaml` (`retired`); `RetiredFilesTest`, every family refused by the load and in validate mode, never a companion, bucketed by the census
-  - Corpus case: the 153 retired files of the pinned built-in (121), cave-kitty (13) and qa (19) packs, removed by the migration (spec-kitty/spec-kitty-open-packs#95, at `openPacksRef` `86d92846`)
+  - Corpus case: the 153 retired files of the pinned built-in (121), cave-kitty (13) and qa (19) packs, removed by the migration (open-kitty/open-packs#95, at `openPacksRef` `86d92846`)
 
 ### DIV-503: A relationship from a mission type
 

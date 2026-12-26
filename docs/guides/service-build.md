@@ -323,7 +323,7 @@ service defect (expected red) nor a file the gate does not compare (an exclusion
 - `at`: where it differs, exactly as the report's detail shows it before the colon; for a refused file, the whole
   `refused: …` detail;
 - `reason`: one line;
-- `issue`: the open-packs issue that owns the fix, as `spec-kitty/spec-kitty-open-packs#<number>`.
+- `issue`: the open-packs issue that owns the fix, as `open-kitty/open-packs#<number>`.
 
 To list a file:
 

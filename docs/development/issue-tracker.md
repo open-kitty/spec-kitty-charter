@@ -69,7 +69,7 @@ the label and gets a milestone.
 ## Rule 4: pack content goes to spec-kitty-open-packs
 
 A fix that lands in pack YAML, doctrine wording, a pack manifest or open-packs CI is filed in
-`spec-kitty/spec-kitty-open-packs`, not here. A session without write access there writes the
+`open-kitty/open-packs`, not here. A session without write access there writes the
 draft into its Mission research directory with an `open-packs#TBD-<slug>` placeholder, as
 `charter.md` describes, and the orchestrator files it. When the service or the contract must
 change too, file that part here.

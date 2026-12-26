@@ -1,5 +1,5 @@
 schema_version: '1.0'
-manifest_hash: 58003dfd9f911bddcbd157c3b49a0d51d3c2a0f0f2a0cc8166eeb2826bc28675
+manifest_hash: 46a2e31170d828cac72d6a4934c5aa1e11a992c3f60f8bd537a41975818ab851
 constituents:
 - kind: agent_profile
   id: cobol-colette
@@ -36,7 +36,7 @@ constituents:
 - kind: tactic
   id: avoid-gold-plating
   path: tactics/avoid-gold-plating.tactic.yaml
-  content_hash: fd023b54746748839c0a91b5aaeb3699065a252cd6bf53386e5a418fffcbd1e9
+  content_hash: 6e2a43a5a4dd60e9d13a175db6c5b9a69129f0d9d82f9dea45081cd45b97b3ed
 - kind: tactic
   id: cobol-characterisation
   path: tactics/cobol-characterisation.tactic.yaml
@@ -44,8 +44,8 @@ constituents:
 - kind: tactic
   id: easy-to-change
   path: tactics/easy-to-change.tactic.yaml
-  content_hash: 57d01b184b16cf671dd4459d09141cad6cff5b736494830aa822337a44c04529
+  content_hash: 4c7cabe42f8d78e613c2ccb4bb9e710dd17347a2016ab63836e397dc3d4b4654
 - kind: tactic
   id: safe-to-fail-experiment
   path: tactics/safe-to-fail-experiment.tactic.yaml
-  content_hash: c644e7ef9117a142c52a1544f7c1f57e0a231e5284f049e6bae040de17755096
+  content_hash: d753cf7279f053d042bad8530a995687d8c07099b5bc9325904e05c53e8d03f3

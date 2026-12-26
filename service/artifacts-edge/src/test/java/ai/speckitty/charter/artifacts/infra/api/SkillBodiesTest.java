@@ -38,7 +38,7 @@ class SkillBodiesTest {
             Optional.empty(),
             List.of("Bash"),
             Optional.of("1.2.0"),
-            List.of("@spec-kitty/core"),
+            List.of("@example/maintainers"),
             Optional.of(BODY));
 
     private static final SkillView WRAPPER = new SkillView(
@@ -90,7 +90,7 @@ class SkillBodiesTest {
         assertThat(wire.getExpandsTo()).isNull();
         assertThat(wire.getTools()).containsExactly("Bash");
         assertThat(wire.getVersion()).isEqualTo("1.2.0");
-        assertThat(wire.getMaintainers()).containsExactly("@spec-kitty/core");
+        assertThat(wire.getMaintainers()).containsExactly("@example/maintainers");
     }
 
     @Test

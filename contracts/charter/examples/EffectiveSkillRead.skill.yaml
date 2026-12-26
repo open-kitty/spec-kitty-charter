@@ -35,7 +35,7 @@ value:
     tools: []
     version: 1.0.0
     maintainers:
-      - '@spec-kitty/core'
+      - '@example/maintainers'
     body: |
       Goal: review the work package named by `work_package` against its acceptance checklist.
 

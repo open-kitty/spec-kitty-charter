@@ -3,8 +3,8 @@
  * javadoc's --add-stylesheet (service/charter-reports/build.gradle.kts).
  *
  * The JDK sheet is driven by CSS custom properties; this sheet only re-declares them. The
- * values are the Spec Kitty theme tokens of @spec-kitty/doc-toolkit 0.2.0, the version
- * site/package.json pins (themes/spec-kitty/tokens.css for the colors of both modes,
+ * values are the Spec Kitty theme tokens of doc-toolkit 0.2.0 (published under the former
+ * spec-kitty npm scope; site/package.json now pins @open-kitty/doc-toolkit (themes/spec-kitty/tokens.css for the colors of both modes,
  * themes/spec-kitty/index.ts for the type families). They are copied, because these
  * static pages do not load the docsite's CSS; when the toolkit changes a token, change it
  * here too. No font files ship, as on the docsite: the stacks fall back to system faces.

@@ -72,8 +72,8 @@ another option in its place, exits 2 with the usage text.
    `retired`, and excludes Markdown no rule models. A `pack.yaml` that still declares `active_charter` is refused as
    unreadable (`pack_unreadable` at `pack`); the detail names the undeclared key, and the pack's other faults show
    only once the key is removed. The registration hops pass from the pin `1692a3b`,
-   which carries spec-kitty/spec-kitty-open-packs#241 (the README as the pack document) and
-   spec-kitty/spec-kitty-open-packs#242 (the org charter as a governing preset).
+   which carries open-kitty/open-packs#241 (the README as the pack document) and
+   open-kitty/open-packs#242 (the org charter as a governing preset).
 3. **The activation document.** `charter-to-activation.py` turns `.kittify/charter/charter.yaml` into an activation
    document and adds the profile. It maps the directive slugs to the ids the service holds
    (`001-project-intent-directive` is `PROJECT_001`). An activation names its root packs (ruling B3-4, #704), so the

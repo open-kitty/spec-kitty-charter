@@ -13,4 +13,4 @@ invocation:
   user_invocable: true
   side_effects: []
 version: 1.0.0
-maintainers: ["@spec-kitty/core"]
+maintainers: ["@example/maintainers"]

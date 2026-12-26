@@ -85,7 +85,7 @@ class WholePackExpectationTest {
     }
 
     private static final String NO_KNOWN_FAILURES = "known_failures: []\n";
-    private static final String OPEN_PACKS_ISSUE = "spec-kitty/spec-kitty-open-packs#123";
+    private static final String OPEN_PACKS_ISSUE = "open-kitty/open-packs#123";
 
     /** A known-failure list with one entry for {@code path}, pinned {@code at}, owned by {@code issue}. */
     private static String known(String path, String at, String issue) {
@@ -314,14 +314,15 @@ class WholePackExpectationTest {
                 strings = {
                     "#12",
                     "TODO",
-                    "spec-kitty/spec-kitty-charter#12",
-                    "spec-kitty/spec-kitty-open-packs#0",
-                    "spec-kitty/spec-kitty-open-packs#12 and more",
-                    "spec-kitty/spec-kitty-open-packs#TBD-other-shape",
-                    "spec-kitty/spec-kitty-open-packs#TBD-",
-                    "spec-kitty/spec-kitty-open-packs#TBD-preset-shape",
-                    "spec-kitty/spec-kitty-open-packs#TBD-manifest-shape",
-                    "spec-kitty/spec-kitty-charter#TBD-preset-shape"
+                    "open-kitty/spec-kitty-charter#12",
+                    "spec-kitty/spec-kitty-open-packs#12",
+                    "open-kitty/open-packs#0",
+                    "open-kitty/open-packs#12 and more",
+                    "open-kitty/open-packs#TBD-other-shape",
+                    "open-kitty/open-packs#TBD-",
+                    "open-kitty/open-packs#TBD-preset-shape",
+                    "open-kitty/open-packs#TBD-manifest-shape",
+                    "open-kitty/spec-kitty-charter#TBD-preset-shape"
                 })
         void anEntryWithoutAnOpenPacksIssueFailsToLoad(String issue) {
             String yaml = known(A, "steps[2].title", issue);
@@ -329,7 +330,7 @@ class WholePackExpectationTest {
             assertThatThrownBy(() -> WholePackExpectation.load(MATCHING_RED, MATCHING_EXCLUSIONS, yaml))
                     .isInstanceOf(IllegalArgumentException.class)
                     .hasMessageContaining("has issue '" + issue + "'")
-                    .hasMessageContaining("expected spec-kitty/spec-kitty-open-packs#<number>");
+                    .hasMessageContaining("expected open-kitty/open-packs#<number>");
         }
 
         @Test
