@@ -2,8 +2,8 @@
 title: "ADR-0054: Guards are enforced checks implemented by executable assets"
 description: "Transitions name guard artifacts, each implemented_by an executable asset or a closed built-in, run to a fixed interface and failing closed; replaces the gate kind."
 doc_status: active
-updated: 2026-12-25T00:00:00Z
-decision_status: Accepted, with Amendments 2026-11-13 (ADR-0077) and 2026-12-17 (ADR-0089, accepted 2026-12-18), and Amendment 2026-12-25 (decision 11 built); Amendment 2026-12-25 (the guard/1 input, accepted 2026-12-25)
+updated: 2026-12-26T00:00:00Z
+decision_status: Accepted, with Amendments 2026-11-13 (ADR-0077) and 2026-12-17 (ADR-0089, accepted 2026-12-18), and Amendment 2026-12-25 (decision 11 built); Amendment 2026-12-25 (the guard/1 input, accepted 2026-12-25); Amendment 2026-12-26 (the built-in review-independence guard, proposed)
 decision_date: '2026-11-02'
 type: ADR
 kind: ADR
@@ -110,6 +110,43 @@ with `pack_reference_pack_missing`, `pack_reference_artifact_missing`, or, when 
 block, the violation `artifact_schema_error` (`422 validation_failed` on a write that proposes the packs,
 `pack_unreadable` on a composing read). No `implemented_by` relation is derived for another pack's asset, and the resolved definition names
 it in `implementedBy` without a link.
+
+### Amendment 2026-12-26: the built-in review-independence guard
+
+**Status: Proposed**, for the Operator's acceptance. It is drafted on the Operator's rulings of 26 December 2026 in
+the #897 implementer session's question dialog, after the Operator's guarantee review of the same day ruled that
+review independence belongs in definitions, as a declared guard, not in a hard-coded Core rule (Core keeps its interim
+`REVIEW_NOT_INDEPENDENT` check until a definition declares the guard). The rulings: the guard knows no lifecycle
+words, and its config names the events; the actor dimensions are `role`, `profile` and `tool` only; and
+`on_indeterminate` stays the guard author's.
+
+1. **Open question 1's closed list gains `review-independent`.** `guard.schema.json` and `BuiltinGuard` hold it.
+2. **The packs contract owns this built-in's config schema**, `contracts/packs/interfaces/builtin-review-independent.config.schema.json`.
+   A guard implemented by it declares no `config_schema` (the schema and the load refuse one), and Charter checks
+   every entry's `config` against the published file, at load and at composition. An entry must state a config: the
+   separation rule is the definition's, and the guard hard-codes none.
+3. **The config.** `separation` is a conjunction of clauses, each a set of dimensions of which at least one must
+   differ. `reviewer_events` and `implementer_events` name the transition events whose actors are reviewers and
+   implementers. `since_events`, optional, names the events that restart the history the guard reads. The foundation
+   rule, the roles differ and the profile or the tool differs (a role difference alone never separates), reads
+   `separation: [[role], [profile, tool]]`; another pack may choose more or less.
+4. **The evaluation**, stated in the published schema's descriptions so that every client implements it alike. The
+   window is the subject's recorded transitions in recorded order (the work package's on a lifecycle edge, the
+   Mission's on a step transition), counting the guarded transition as recorded last, after the last one whose event
+   is in `since_events`, or the whole history. Events carry the default (`next` for a transition that names none).
+   Every reviewer must be separated from every implementer; each dimension is the value recorded on the actor, never
+   inferred from the event, and a dimension not recorded on one or both actors never counts as differing. So one actor who both implements and reviews fails it, and a
+   hand-off between implementers does not hide one of them. No reviewer or no implementer in the window is
+   could-not-evaluate. The built-in runs in the client's process (decision 6); no `parameters` key is fixed.
+5. **Limits, stated rather than built.** Identities are compared as the executor recorded them, and the guard verifies
+   none (Wayfinder, "What an assurance claim establishes"). An act the executor did not record as a transition is not
+   seen, so a definition names every event an implementer takes, the event-less move to review (`next`) included,
+   or a hand-off through it passes. The foundation rule lets the same tool with a different self-stated profile
+   pass, although the Architect's disposition of Wayfinder's open question Q3 is that distinct self-asserted profile
+   names alone do not establish independence; and, with no session dimension, two separate sessions with the same
+   profile and tool fail. Declaring the guard is what lets Core retire its interim check, so a weaker config lowers
+   the guarantee in force. Decision 8 still lets the guard's author declare `on_indeterminate: pass`, which would turn "nothing
+   recorded" into a pass: a definition that means the guarantee leaves it at `block`.
 
 ## Context
 
@@ -331,6 +368,8 @@ Nothing below is applied in this record.
    approval, the review result and its consistency), `review-ref`, and `spec-kitty-pre-review`. Core's
    `no_review_conflict` always allows and has no id. `guard.schema.json` and the service's `BuiltinGuard` hold the
    list; the contract enumerates it with the guard read (work breakdown item 13).*
+   *Amended 2026-12-26 (Amendment "the built-in review-independence guard", proposed): a seventh id,
+   `review-independent`.*
 2. **The changed-files input.** *Recommended:* relative to the repository root, against the transition's base
    (the work package's base commit).
    *Left open by the operator on 2026-11-02 (#156): no schema or check of the charter depends on it; it is decided
