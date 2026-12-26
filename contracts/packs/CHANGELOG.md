@@ -14,10 +14,21 @@ while the major is 0 a minor may break and a patch may not, and a minor bump ove
 `contracts/packs/README.md` ("Releasing the packs contract") has the procedure, and
 `docs/guides/pin-the-packs-contract.md` how a consumer pins and checks a release.
 
-## 0.1.0-SNAPSHOT
+## 0.1.0-rc.8
 
-The work toward the next candidate (`0.1.0-rc.8`) or the final `0.1.0`, after the release candidate
-`0.1.0-rc.7`.
+What changes for a pack author or a reader of packs:
+
+- **A built-in guard declares review independence** (`builtin:review-independent`, #897). The entry's `config` states
+  the separation rule (clauses over `role`, `profile` and `tool`) and names the reviewer, implementer and restarting
+  events; its config schema is the packs contract's, `interfaces/builtin-review-independent.config.schema.json`.
+- **A reader with a closed list of built-in ids adds `review-independent`.**
+- **A lifecycle transition that names no event is taken on `next`**, as the schema now says.
+
+The eighth release candidate, cut together with the charter contract release candidate `0.2.0-rc.13` and the service
+release candidate `0.1.0-rc.13`, which bundles it. It collects the changes made since `0.1.0-rc.7`. The `### Breaking`
+below lists what breaks against `0.1.0-rc.7`, for readers only: nothing a `0.1.0-rc.7` pack declared is refused. A
+consumer that moves its pin from that candidate (Open Packs' pin and doc-kitty's vendored snapshot among them) adds
+the built-in id in the same change.
 
 ### Breaking
 
