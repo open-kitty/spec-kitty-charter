@@ -23,7 +23,8 @@ properties:
     type: string
     description: >-
       The entry's configuration as authored, as compact JSON text, its keys in authored order, checked against the guard's configSchema when
-      the pack was registered; absent when the entry states none. An arbitrary configuration tree has no closed
+      the pack was registered, or, for a guard implemented by a built-in whose config schema the packs contract owns
+      (builtin:review-independent), against that published schema; absent when the entry states none. An arbitrary configuration tree has no closed
       response shape (the closed-response-objects convention admits no open object), so it is carried as JSON text,
       as a styleguide's structural-lint config is, and the tree is reconstructed by parsing it.
     x-source:
