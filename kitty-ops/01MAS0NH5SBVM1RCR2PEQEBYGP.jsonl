@@ -1,0 +1,2 @@
+{"event": "started", "invocation_id": "01MAS0NH5SBVM1RCR2PEQEBYGP", "profile_id": "java-jenny", "action": "generate", "request_text": "Remove live references to the spec-kitty GitHub org (Operator commission, 26 Dec)", "actor": "claude", "mode_of_work": "task_execution", "governance_context_hash": "40d360fd95c7ca00", "governance_context_available": true, "started_at": "2026-12-26T11:09:41.842794+00:00"}
+{"event": "completed", "invocation_id": "01MAS0NH5SBVM1RCR2PEQEBYGP", "completed_at": "2026-12-26T11:54:37.202468+00:00", "outcome": "done", "closed_by": "agent"}
