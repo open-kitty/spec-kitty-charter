@@ -34,7 +34,10 @@ The work toward the next candidate (`0.1.0-rc.8`) or the final `0.1.0`, after th
   the events, and `since_events` the events that restart the history it reads. Its config schema is the packs
   contract's, `interfaces/builtin-review-independent.config.schema.json`, whose descriptions state the evaluation: a
   guard implemented by it declares no `config_schema` (refused at load), and every entry naming it must state a
-  config that fits the published schema.
+  config that fits the published schema and names only events the guarded subject's transitions are taken on (`next`
+  always allowed), so a misspelled implementer event cannot let a hand-off pass.
+- **A lifecycle transition that names no event is taken on `next`** (ADR-0050 decision 8): the `lifecycle.schema.json`
+  `event` description now says so, as the mission type's step transition already did. Nothing changes in what loads.
 
 ## 0.1.0-rc.7
 

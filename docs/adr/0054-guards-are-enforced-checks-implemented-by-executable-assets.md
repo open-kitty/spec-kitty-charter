@@ -125,7 +125,9 @@ words, and its config names the events; the actor dimensions are `role`, `profil
 2. **The packs contract owns this built-in's config schema**, `contracts/packs/interfaces/builtin-review-independent.config.schema.json`.
    A guard implemented by it declares no `config_schema` (the schema and the load refuse one), and Charter checks
    every entry's `config` against the published file, at load and at composition. An entry must state a config: the
-   separation rule is the definition's, and the guard hard-codes none.
+   separation rule is the definition's, and the guard hard-codes none. Every event the config names must be one the
+   guarded subject's transitions are taken on (`next` always allowed; Operator, 26 December 2026), since a misspelled
+   implementer event would drop implementers silently and let a hand-off pass.
 3. **The config.** `separation` is a conjunction of clauses, each a set of dimensions of which at least one must
    differ. `reviewer_events` and `implementer_events` name the transition events whose actors are reviewers and
    implementers. `since_events`, optional, names the events that restart the history the guard reads. The foundation
@@ -136,7 +138,9 @@ words, and its config names the events; the actor dimensions are `role`, `profil
    Mission's on a step transition), counting the guarded transition as recorded last, after the last one whose event
    is in `since_events`, or the whole history. Events carry the default (`next` for a transition that names none).
    Every reviewer must be separated from every implementer; each dimension is the value recorded on the actor, never
-   inferred from the event, and a dimension not recorded on one or both actors never counts as differing. So one actor who both implements and reviews fails it, and a
+   inferred from the event, and a dimension not recorded on one or both actors never counts as differing. No contract
+   defines an actor's identity beyond these recorded dimensions, so "the same actor" means identical recorded
+   dimensions, and a role difference alone is weak when the executor records the role from the act. So one actor who both implements and reviews fails it, and a
    hand-off between implementers does not hide one of them. No reviewer or no implementer in the window is
    could-not-evaluate. The built-in runs in the client's process (decision 6); no `parameters` key is fixed.
 5. **Limits, stated rather than built.** Identities are compared as the executor recorded them, and the guard verifies
