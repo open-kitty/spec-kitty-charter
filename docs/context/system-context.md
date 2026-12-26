@@ -30,7 +30,7 @@ flowchart LR
   agents["agent harnesses<br/><i>MCP, planned</i>"]
   ledger[("event ledger<br/>append-only JSONL")]
   events(["spec-kitty-events<br/>contracts, each event versioned"])
-  router["integration package<br/>event-router<br/><i>subscribers</i>"]
+  router["integration package<br/><i>subscribers</i>"]
   mstatus["Mission Status Read API<br/><i>Java, planned</i>"]
   ui["mission-ui, pack composer"]
 
@@ -82,6 +82,6 @@ canonical event writer, not by the charter service. See [Events and the ledger](
   ([ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/)).
 - **spec-kitty-events.** The event contract package. Producers and consumers depend on it,
   not on each other.
-- **event-router (integration package).** The subscriber side of publish, ledger, subscribe, named in
+- **Integration package.** The subscriber side of publish, ledger, subscribe, named in
   the operator's direction of 2026-10-13. Outside the scope of this repository.
 - **doc-kitty.** The docs toolkit whose convention this `docs/` tree follows.

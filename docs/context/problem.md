@@ -40,7 +40,7 @@ As long as that holds:
 
 Core ADR [`2026-10-12-2`](https://github.com/open-kitty/spec-kitty/blob/main/docs/adr/4.x/2026-10-12-2-charter-extraction-to-its-own-repository.md) decided that the charter becomes an external contract
 package (core's term for a package consumed only through its public surface) in its own
-repository, like `spec-kitty-events` and `spec-kitty-tracker`. Core marked it superseded on
+repository, like `spec-kitty-events`. Core marked it superseded on
 2026-10-19 by [ADR-0008](/adr/0008-rewrite-and-replace-against-bdd-and-openapi-contracts/) and
 [ADR-0010](/adr/0010-cutover-scope-and-seam-boundary/): the Java service replaces the Python
 charter in place, and nothing Python moves here. Its precondition, moving those imports onto

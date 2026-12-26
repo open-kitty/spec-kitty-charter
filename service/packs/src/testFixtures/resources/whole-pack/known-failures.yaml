@@ -1,6 +1,6 @@
 # The whole-pack gate's known-failure list (#247, ADR-0036 decision 5 and open question 1): files of a modelled kind
 # that fail the round trip because the pack's own data is inconsistent, while the fix is pending in
-# spec-kitty-open-packs. Not for service defects (those are expected red, in expected-red.yaml) and not for files the
+# open-kitty/open-packs. Not for service defects (those are expected red, in expected-red.yaml) and not for files the
 # gate does not compare (exclusions.yaml).
 #
 # Each entry: path (the example pack's name first, baseline/tactics/x.tactic.yaml), at (where the file differs,
