@@ -1,7 +1,7 @@
 ---
 audience: org
 maintainers:
-- '@example/maintainers'
+- '@example-maintainer'
 ---
 # Alternative REASONS writing pack
 

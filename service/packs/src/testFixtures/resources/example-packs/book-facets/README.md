@@ -1,7 +1,7 @@
 ---
 audience: project
 maintainers:
-- '@example/maintainers'
+- '@example-maintainer'
 ---
 # Book-facets example pack
 

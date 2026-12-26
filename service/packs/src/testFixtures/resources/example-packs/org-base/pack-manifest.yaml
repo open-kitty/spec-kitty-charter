@@ -1,6 +1,6 @@
 # The org-base pack's generated manifest (ADR-0042, #110): its constituents and presets, each with its content hash.
 schema_version: '1.0'
-manifest_hash: b19e54a79227b24ce6c93b6cde388cec97d336d5862c958e59eac08df5cea554
+manifest_hash: 02378d4e0e1c54784e9dc24af11dce870c66a6ca81544065793d9b9dcee0652a
 constituents:
 - kind: agent_profile
   id: human-operator
@@ -61,11 +61,11 @@ constituents:
 - kind: skill
   id: issue-triage
   path: skills/issue-triage.skill.yaml
-  content_hash: c1d765aa57a7fb68ec3ddcf389ed3f8be8b0c2373b684a25235ef982ad7bfaf5
+  content_hash: 03540da71bc4f85c10131528087528c0f20acf192dd2fe0573d6d8e2dad48ac4
 - kind: skill
   id: triage-status
   path: skills/triage-status.skill.yaml
-  content_hash: b366f262f48b8d0df976067bde39f28b9e1f6f4d12cd9b97a1261945068f27f5
+  content_hash: 6c7ee8871ee504eaf606fb924381588ff216abd4381ec059eda772bc25f9d388
 - kind: styleguide
   id: java-conventions-while-implementing
   path: styleguides/java-conventions-while-implementing.styleguide.yaml

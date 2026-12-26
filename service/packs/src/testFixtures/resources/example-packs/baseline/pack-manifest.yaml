@@ -1,5 +1,5 @@
 schema_version: '1.0'
-manifest_hash: aba4df6a05d3a344edc89fbfe084d6c2aa753f3b47aa88fc1ae1c2e6add6940e
+manifest_hash: 70c9ad7f72092f1bf4630e4818e9f65f660f8d4dc4da8ff7cfeed354535c3c5b
 constituents:
 - kind: agent_profile
   id: generic-agent
@@ -232,7 +232,7 @@ constituents:
 - kind: skill
   id: review-checklist
   path: skills/review-checklist.skill.yaml
-  content_hash: 36e7ede33ffe92993d5b6c522468b8633a7fb08823a4e6a76f4dad10e160e3b0
+  content_hash: d29422a9a10d29f1c781fe82b6a5d3bd064a1febe0f14ad7e10bf19ea2f618ff
 - kind: styleguide
   id: aggregate-design-rules
   path: styleguides/aggregate-design-rules.styleguide.yaml

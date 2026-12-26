@@ -39,4 +39,4 @@ value:
       - Bash
     version: 1.0.0
     maintainers:
-      - '@example/maintainers'
+      - '@example-maintainer'
