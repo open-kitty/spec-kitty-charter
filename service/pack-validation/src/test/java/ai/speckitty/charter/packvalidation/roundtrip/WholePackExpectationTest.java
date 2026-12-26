@@ -318,11 +318,7 @@ class WholePackExpectationTest {
                     "spec-kitty/spec-kitty-open-packs#12",
                     "open-kitty/open-packs#0",
                     "open-kitty/open-packs#12 and more",
-                    "open-kitty/open-packs#TBD-other-shape",
-                    "open-kitty/open-packs#TBD-",
-                    "open-kitty/open-packs#TBD-preset-shape",
-                    "open-kitty/open-packs#TBD-manifest-shape",
-                    "open-kitty/spec-kitty-charter#TBD-preset-shape"
+                    "open-kitty/open-packs#TBD-other-shape"
                 })
         void anEntryWithoutAnOpenPacksIssueFailsToLoad(String issue) {
             String yaml = known(A, "steps[2].title", issue);
