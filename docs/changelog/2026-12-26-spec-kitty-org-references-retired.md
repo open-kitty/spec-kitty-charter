@@ -1,7 +1,7 @@
 ---
 okf_version: "0.2"
 title: Live references to the spec-kitty GitHub organization now name open-kitty
-description: "Live docs, tests, example packs and the known-failure issue form now point at open-kitty repositories; the LICENSE keeps the Spec Kitty notice and names Open Kitty Community."
+description: "Live docs, tests, example packs and the known-failure issue form now point at open-kitty repositories; the LICENSE restores the Spec Kitty notice and names Open Kitty Community."
 doc_status: active
 updated: 2026-12-26T00:00:00Z
 type: Changelog
@@ -22,5 +22,7 @@ left as they were written.
 - **Docs and examples:** the ADR index, the issue-tracker rules, the service build guide and the example packs and
   contract examples name `open-kitty/spec-kitty` and `open-kitty/open-packs`. Example maintainers are
   `@example/maintainers`, a sample handle, in place of a team of the former organization.
-- **LICENSE:** the original `Copyright (c) 2026 Spec Kitty, Inc.` line is kept for historical attribution, with
+- **LICENSE:** the original `Copyright (c) 2026 Spec Kitty, Inc.` line is restored for historical attribution, with
   `Copyright (c) 2026 Open Kitty Community`, the current holder, below it.
+- **Docs and agent notes:** live docs no longer name private repositories of the former organization, and
+  the agent notes drop the obsolete Docker policy for the hosted SaaS, which is no longer maintained.
