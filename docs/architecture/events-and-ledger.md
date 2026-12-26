@@ -47,7 +47,7 @@ from several commands, as local rows.
   about publication and stays pure domain code; git and filesystem work is done by internal
   consumers of the events.
 - **Pub, ledger, sub.** The writer appends to the event ledger; subscribers read from it.
-  Subscribers live in the integration package (event-router).
+  Subscribers live in the integration package.
 - **Producers and consumers do not know each other.** They agree only on the contracts in
   `spec-kitty-events`.
 - **Publication is on by default.** The ledger is the publication seam, read by cursor,

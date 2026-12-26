@@ -66,7 +66,7 @@ An issue filed by a Mission, an Op, a landing or a squad carries the `follow-up`
 pass closes it as `not_planned` with a one-line comment. A follow-up the operator schedules loses
 the label and gets a milestone.
 
-## Rule 4: pack content goes to spec-kitty-open-packs
+## Rule 4: pack content goes to open-kitty/open-packs
 
 A fix that lands in pack YAML, doctrine wording, a pack manifest or open-packs CI is filed in
 `open-kitty/open-packs`, not here. A session without write access there writes the
