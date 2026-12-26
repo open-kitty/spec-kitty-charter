@@ -14,10 +14,18 @@ while the major is 0 a minor may break and a patch may not, and a minor bump ove
 `contracts/packs/README.md` ("Releasing the packs contract") has the procedure, and
 `docs/guides/pin-the-packs-contract.md` how a consumer pins and checks a release.
 
-## 0.1.0-SNAPSHOT
+## 0.1.0-rc.7
 
-The work toward the next candidate (`0.1.0-rc.7`) or the final `0.1.0`, after the release candidate
-`0.1.0-rc.6`.
+What changes for a pack author or a reader of packs:
+
+- **A lifecycle transition may declare the authority taking it requires** (`authority`, a role token), for example
+  `authority: operator` on a `cancel` edge. It names a kind, never a holder.
+- **A step's `role` is the authority kind its decisions require.** Its shape is unchanged.
+
+The seventh release candidate, cut together with the charter contract release candidate `0.2.0-rc.12` and the service
+release candidate `0.1.0-rc.12`, which bundles it. It collects the changes made since `0.1.0-rc.6`, which are additive:
+nothing a `0.1.0-rc.6` pack declared is refused, so no `### Breaking` is listed. A consumer that moves its pin from
+that candidate (Open Packs' pin and doc-kitty's vendored snapshot among them) gains the field.
 
 ### Added
 
