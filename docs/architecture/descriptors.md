@@ -43,7 +43,7 @@ nest are drawn in the pack write model below.
 
 ## Where descriptors live
 
-The `built-in` root and the other `packs/` paths are paths in core, `spec-kitty/spec-kitty`. The charter service
+The `built-in` root and the other `packs/` paths are paths in core, `open-kitty/spec-kitty`. The charter service
 keeps every pack it serves in its own configuration root, `<charter.config-root>/packs/<pack>/`, one directory per pack,
 whatever label its `pack.yaml` declares ([ADR-0038](/adr/0038-one-configuration-root-a-directory-per-domain/),
 [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/)); inside a pack the layout below holds. The table is where core finds its packs, by core's tiers, which the

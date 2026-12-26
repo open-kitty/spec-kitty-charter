@@ -6,7 +6,7 @@ value:
     - id: issue-triage
       title: Triage GitHub issues
       description: >-
-        Use to triage a batch of open GitHub issues on spec-kitty/spec-kitty (default, those opened in the last 7
+        Use to triage a batch of open GitHub issues on open-kitty/spec-kitty (default, those opened in the last 7
         days). Sets type, priority, domain, parent and milestone, and reports stale, duplicate or clustered issues for
         an operator decision.
       form: prompt

@@ -83,7 +83,7 @@ class GlossaryAndSkillSchemaTest {
               side_effects: [git-push]
             tools: ["*"]
             version: 1.0.0
-            maintainers: ["@spec-kitty/core"]
+            maintainers: ["@example/maintainers"]
             overrides: other-skill
             """;
 

@@ -1,7 +1,7 @@
 # Charter-offering acceptance promises: pointers
 
 This folder held nine promise-first acceptance scenarios, copied from core's charter-offering suite
-(`spec-kitty/spec-kitty`, `tests/scenarios/charter/`). Their Acts drove core's Python CLI, which is no
+(`open-kitty/spec-kitty`, `tests/scenarios/charter/`). Their Acts drove core's Python CLI, which is no
 longer the oracle (ADR-0055 D3), and no runner in this repository ever executed them. #374 gave each
 promise a verdict (re-scope of #31: "reduce to a pointer once every promise is mapped"), so the
 `.feature` files are gone and only the pointers are left.

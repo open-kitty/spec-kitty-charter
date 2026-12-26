@@ -1,7 +1,7 @@
 ---
 audience: org
 maintainers:
-- '@spec-kitty/core'
+- '@example/maintainers'
 ---
 # SPDD / REASONS Charter Pack
 

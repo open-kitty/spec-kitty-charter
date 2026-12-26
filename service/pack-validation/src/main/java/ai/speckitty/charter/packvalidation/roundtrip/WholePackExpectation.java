@@ -31,7 +31,7 @@ import org.snakeyaml.engine.v2.api.LoadSettings;
  * {@code file-kinds.yaml} schema the round trip does not model ({@code kinds}), with the reason, which excuses no file. {@code whole-pack/exclusions.yaml} is the gate's own append-only list
  * of files it does not compare, each with a reason. {@code whole-pack/known-failures.yaml} names files of a modelled
  * kind that fail because the pack's own data is inconsistent, each pinned to where it differs and to the
- * spec-kitty-open-packs issue that owns the fix (ADR-0036 decision 5).
+ * open-kitty/open-packs issue that owns the fix (ADR-0036 decision 5).
  *
  * <p>The gate runs over every charter example pack (ADR-0070, #547), so a file entry, a known failure and an exclusion
  * name their pack as their first path segment ({@code org-base/drg/fragment.yaml}); {@link #forPack} scopes the lists
@@ -60,8 +60,8 @@ public final class WholePackExpectation {
     /** The classpath resource of the known-failure list. */
     public static final String KNOWN_FAILURES_RESOURCE = "whole-pack/known-failures.yaml";
 
-    /** The only form of issue a known failure may name: an issue of spec-kitty-open-packs. */
-    private static final Pattern OPEN_PACKS_ISSUE = Pattern.compile("spec-kitty/spec-kitty-open-packs#[1-9]\\d*");
+    /** The only form of issue a known failure may name: an issue of open-kitty/open-packs. */
+    private static final Pattern OPEN_PACKS_ISSUE = Pattern.compile("open-kitty/open-packs#[1-9]\\d*");
 
     /** The status of one file in a gate run. */
     public enum Status {
@@ -103,13 +103,13 @@ public final class WholePackExpectation {
 
     /**
      * A file of a modelled kind that fails because the pack's own data is inconsistent, while the fix is pending in
-     * spec-kitty-open-packs (ADR-0036 decision 5). It expires itself: once the file round-trips, the gate fails.
+     * open-kitty/open-packs (ADR-0036 decision 5). It expires itself: once the file round-trips, the gate fails.
      *
      * @param path the path from the example packs' directory, the pack's name first; pack-relative once
      *     {@link #forPack} has scoped the list
      * @param at where the file differs (as {@link #atOf}), or the whole red detail for a refused file
      * @param reason why it fails
-     * @param issue the open-packs issue, {@code spec-kitty/spec-kitty-open-packs#<number>}
+     * @param issue the open-packs issue, {@code open-kitty/open-packs#<number>}
      * @param roundTripOnly whether only the gate's round trip reports the failure while the store load accepts the
      *     file, so load-refusal ratchets skip the entry and the gate still pins it exactly
      */
@@ -334,7 +334,7 @@ public final class WholePackExpectation {
      * @param knownFailuresYaml the text of {@code known-failures.yaml}
      * @return the expectation
      * @throws IllegalArgumentException when an entry lacks a field, carries an unknown key, or repeats, or when a known
-     *     failure does not name a {@code spec-kitty/spec-kitty-open-packs#<number>} issue
+     *     failure does not name a {@code open-kitty/open-packs#<number>} issue
      */
     public static WholePackExpectation load(String expectedRedYaml, String exclusionsYaml, String knownFailuresYaml) {
         Map<String, Object> red = document(expectedRedYaml, EXPECTED_RED_RESOURCE, Set.of("kinds", "files"));
@@ -367,7 +367,7 @@ public final class WholePackExpectation {
             String issue = required(entry, "issue");
             if (!OPEN_PACKS_ISSUE.matcher(issue).matches()) {
                 throw new IllegalArgumentException("known_failures entry " + path + " has issue '" + issue
-                        + "'; expected spec-kitty/spec-kitty-open-packs#<number> (ADR-0036 decision 5)");
+                        + "'; expected open-kitty/open-packs#<number> (ADR-0036 decision 5)");
             }
             String flag = entry.get("round_trip_only");
             if (flag != null && !"true".equals(flag) && !"false".equals(flag)) {

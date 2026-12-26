@@ -1,4 +1,4 @@
-Goal: triage a set of open issues on `spec-kitty/spec-kitty` so each is typed, prioritised, labelled by domain, parented, linked to its blockers and (when obvious) given a milestone, and so stale, duplicate or clustered issues are reported rather than mis-triaged. You are the orchestrator: you dispatch triage subagents and aggregate their reports; you do not triage inline. The operator is the maintainer who invoked this skill; the canonical remote is the git remote that points at `spec-kitty/spec-kitty`.
+Goal: triage a set of open issues on `open-kitty/spec-kitty` so each is typed, prioritised, labelled by domain, parented, linked to its blockers and (when obvious) given a milestone, and so stale, duplicate or clustered issues are reported rather than mis-triaged. You are the orchestrator: you dispatch triage subagents and aggregate their reports; you do not triage inline. The operator is the maintainer who invoked this skill; the canonical remote is the git remote that points at `open-kitty/spec-kitty`.
 
 Input: the issues the user selects (parameter `scope`). With no scope, use every open issue created in the last 7 days.
 

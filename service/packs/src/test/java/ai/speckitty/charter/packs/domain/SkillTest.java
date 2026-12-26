@@ -51,7 +51,7 @@ class SkillTest {
                         List.of(new SkillParameter("pr", Optional.of(true), Optional.of("The PR"), Optional.empty())))
                 .invocation(Optional.of(invocation))
                 .version(Optional.of("1.0.0"))
-                .maintainers(List.of("@spec-kitty/core"))
+                .maintainers(List.of("@example/maintainers"))
                 .build();
 
         assertThat(skill.kind()).isEqualTo(ArtifactKind.SKILL);

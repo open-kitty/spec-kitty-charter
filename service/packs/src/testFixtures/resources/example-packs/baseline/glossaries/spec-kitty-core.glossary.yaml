@@ -461,9 +461,9 @@ terms:
   status: active
 - id: repo-slug
   name: repo_slug
-  definition: Optional owner/repo Git provider reference (e.g. spec-kitty/spec-kitty). Unchanged from pre-081 meaning.
+  definition: Optional owner/repo Git provider reference (e.g. open-kitty/spec-kitty). Unchanged from pre-081 meaning.
   examples:
-  - spec-kitty/spec-kitty
+  - open-kitty/spec-kitty
   status: active
 - id: repository
   name: repository

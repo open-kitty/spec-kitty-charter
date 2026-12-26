@@ -1,5 +1,5 @@
 schema_version: '1.0'
-manifest_hash: dd1c8c2993c3174e38ce9c915f0e35be1d9aeafdf11c36e0e0d08b8bd12a44ef
+manifest_hash: aba4df6a05d3a344edc89fbfe084d6c2aa753f3b47aa88fc1ae1c2e6add6940e
 constituents:
 - kind: agent_profile
   id: generic-agent
@@ -148,7 +148,7 @@ constituents:
 - kind: glossary
   id: spec-kitty-core
   path: glossaries/spec-kitty-core.glossary.yaml
-  content_hash: 10b8425145d822ced786f8e2bc27a72ff26a81f7409b4ad539fabb4e4babdab4
+  content_hash: eac765b299004dc328a569a412e499cc5d698de1a9525706025065cc1edff0d7
 - kind: guard
   id: spec-kitty-pre-review
   path: guards/spec-kitty-pre-review.guard.yaml
@@ -232,7 +232,7 @@ constituents:
 - kind: skill
   id: review-checklist
   path: skills/review-checklist.skill.yaml
-  content_hash: 576700d5bc00cad32b0c7d71db5d90f52ddfe0b3e080f09eaa23ed8d0fd46441
+  content_hash: 36e7ede33ffe92993d5b6c522468b8633a7fb08823a4e6a76f4dad10e160e3b0
 - kind: styleguide
   id: aggregate-design-rules
   path: styleguides/aggregate-design-rules.styleguide.yaml

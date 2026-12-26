@@ -2066,7 +2066,7 @@
   evidence:
     - "core: offering/artifact_kinds.py:53-61 (MissionTypeNotAnArtifactKind) and 325-329 (from_operator_token)"
     - "charter: ArtifactKind.MISSION_TYPE; ArtifactKindTest; NodeKindTest; VocabularyEqualityTest; contracts/packs/schemas/mission-type.schema.json; MissionTypeSchemaTest; MissionTypeBindingTest"
-    - "corpus case: the six mission types of the open packs (built-in 4, cave-kitty 1, qa 1), migrated by the service's own writer (spec-kitty/spec-kitty-open-packs#95) and re-pinned at openPacksRef 86d92846"
+    - "corpus case: the six mission types of the open packs (built-in 4, cave-kitty 1, qa 1), migrated by the service's own writer (open-kitty/open-packs#95) and re-pinned at openPacksRef 86d92846"
 - id: DIV-502
   surface: The retired mission files
   core: >-
@@ -2086,7 +2086,7 @@
   evidence:
     - "core: offering/missions/action_index.py:61; offering/missions/mission_step_repository.py:158 and 270; offering/missions/repository.py:394; offering/missions/mission_type_repository.py:449; activation/mission_type_profile_repository.py:50"
     - "charter: contracts/packs/file-kinds.yaml (retired); RetiredFilesTest"
-    - "corpus case: the 153 retired files of the pinned built-in (121), cave-kitty (13) and qa (19) packs, removed by the migration (spec-kitty/spec-kitty-open-packs#95, at openPacksRef 86d92846)"
+    - "corpus case: the 153 retired files of the pinned built-in (121), cave-kitty (13) and qa (19) packs, removed by the migration (open-kitty/open-packs#95, at openPacksRef 86d92846)"
 - id: DIV-503
   surface: A relationship from a mission type
   core: >-

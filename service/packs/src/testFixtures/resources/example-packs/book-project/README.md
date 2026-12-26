@@ -1,7 +1,7 @@
 ---
 audience: project
 maintainers:
-- '@spec-kitty/core'
+- '@example/maintainers'
 ---
 # Book-project example pack
 

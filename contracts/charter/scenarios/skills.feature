@@ -42,7 +42,7 @@ Feature: A pack's skills are listed and read, a prompt skill with its body exact
         side_effects: [gh-write]
       tools: [Bash]
       version: 1.2.0
-      maintainers: ["@spec-kitty/core"]
+      maintainers: ["@example/maintainers"]
       """
     And the pack "qa" with the file "skills/land-pr.skill.md" in base64:
       """
@@ -135,7 +135,7 @@ Feature: A pack's skills are listed and read, a prompt skill with its body exact
           "invocation": {"userInvocable": true, "modelInvocable": false, "sideEffects": ["gh-write"]},
           "tools": ["Bash"],
           "version": "1.2.0",
-          "maintainers": ["@spec-kitty/core"],
+          "maintainers": ["@example/maintainers"],
           "body": "Land the pull request — über alles.\n\n  Keep   the spaces.\n"
         }
       }
