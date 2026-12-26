@@ -47,7 +47,8 @@ properties:
     type: string
     description: >-
       The JSON Schema an entry's config is checked against, as compact JSON text, its keys in authored order; absent when the guard declares
-      none. It is carried as JSON text, as an entry's config is, because a closed response object admits no open object.
+      none. A guard implemented by a built-in whose config schema the packs contract owns (builtin:review-independent) declares none: its
+      entries' config is checked against the packs contract's published schema for that built-in. It is carried as JSON text, as an entry's config is, because a closed response object admits no open object.
     x-source:
       path: service/packs/src/main/java/ai/speckitty/charter/packs/domain/Guard.java
       symbol: Guard.configSchema

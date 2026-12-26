@@ -3,7 +3,7 @@
 All notable changes to the packs contract are recorded here, newest first. The packs contract is
 everything under `contracts/packs/` that a reader of packs depends on: `file-kinds.yaml`, the JSON
 Schemas under `schemas/` (the pack-document structure schema among them), the classifier
-conformance cases under `conformance/` and the executable-asset interface schemas under `interfaces/`. It is versioned on its own changes, apart from the charter
+conformance cases under `conformance/` and the interface schemas under `interfaces/` (the executable-asset interfaces and the built-in guards' config schemas). It is versioned on its own changes, apart from the charter
 contract (`../charter/CHANGELOG.md`), and the top heading below is its version: there is no other
 version carrier. A change to any of those files adds a line to the top section in the same pull
 request.
@@ -18,6 +18,23 @@ while the major is 0 a minor may break and a patch may not, and a minor bump ove
 
 The work toward the next candidate (`0.1.0-rc.8`) or the final `0.1.0`, after the release candidate
 `0.1.0-rc.7`.
+
+### Breaking
+
+- **`builtin:review-independent` joins the closed list of built-in guards** (`guard.schema.json` `implemented_by`;
+  ADR-0054, Amendment 2026-12-26). A reader with a closed list of built-in ids must add it: it refuses a pack that
+  declares the guard until it does. Nothing a `0.1.0-rc.7` pack declared is refused.
+
+### Added
+
+- **A built-in review-independence guard** (#897): `builtin:review-independent` passes when every actor of the
+  subject's recorded transitions whose event the config names as a reviewer event is separated from every actor of
+  an implementer event, under a separation rule the config states: clauses over the actor dimensions `role`,
+  `profile` and `tool`, each needing at least one to differ. The guard knows no lifecycle words: the config names
+  the events, and `since_events` the events that restart the history it reads. Its config schema is the packs
+  contract's, `interfaces/builtin-review-independent.config.schema.json`, whose descriptions state the evaluation: a
+  guard implemented by it declares no `config_schema` (refused at load), and every entry naming it must state a
+  config that fits the published schema.
 
 ## 0.1.0-rc.7
 
