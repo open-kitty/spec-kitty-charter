@@ -112,7 +112,7 @@ running service answers.
        }
    }
    dependencies {
-       implementation("org.open-kitty:charter-client:0.2.0-rc.12")
+       implementation("org.open-kitty:charter-client:0.2.0-rc.13")
    }
    ```
 
@@ -136,7 +136,7 @@ source.
 Pin one `contract-charter-v<version>` release, the newest one your client is built for. The releases are listed at
 `https://github.com/open-kitty/spec-kitty-charter/releases?q=contract-charter-v`.
 
-- **Only release candidates exist so far** (operator ruling R1, 2026-11-16): `0.2.0-rc.1` to `0.2.0-rc.12`, published
+- **Only release candidates exist so far** (operator ruling R1, 2026-11-16): `0.2.0-rc.1` to `0.2.0-rc.13`, published
   as GitHub pre-releases, never marked latest. Pin the newest candidate, and move to the final `0.2.0` once it is
   released.
 - **The 0.x rules** ([ADR-0022](/adr/0022-contract-versions-start-at-0-x/),
@@ -188,7 +188,7 @@ Pack authors and spec-kitty-open-packs validate against the **packs contract**, 
 - **Pin a `contract-packs-v<version>` release**: `packs-contract.tar.gz`, with `packs-contract.tar.gz.sha256` for the
   archive and `packs-contract.sha256` for each file in it. [Pin the packs contract](/guides/pin-the-packs-contract/)
   has the commands, and how to run the classifier conformance cases against your own reader. Only candidates exist so
-  far (`0.1.0-rc.1` to `0.1.0-rc.7`).
+  far (`0.1.0-rc.1` to `0.1.0-rc.8`).
 - **Check packs with `pack-doctor`**, the pack checker attached to each service release, from the next one on, as
   `pack-doctor-<version>.jar` (Java 25, no service needed); `service-v0.1.0-rc.3` carries the checker under its
   former name, before the rename to pack-doctor. It runs the checks a registration runs, in the same codes and words, against the packs
