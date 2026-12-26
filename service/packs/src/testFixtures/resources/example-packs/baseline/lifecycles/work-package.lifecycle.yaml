@@ -49,9 +49,21 @@ transitions:
   event: changes_requested
 - from: for_review
   to: done
+  event: approve
   guard:
   - ref: subtasks-ready
     blocking: true
+  - ref: review-independent
+    config:
+      separation:
+      - - role
+      - - profile
+        - tool
+      reviewer_events:
+      - approve
+      implementer_events:
+      - claim
+      - next
   on_transition:
   - executor_action: land
     config:

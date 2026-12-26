@@ -1,6 +1,7 @@
 package ai.speckitty.charter.packs.infra.storage;
 
 import ai.speckitty.charter.kernel.domain.ConfigValue;
+import ai.speckitty.charter.packs.domain.BuiltinGuard;
 import ai.speckitty.charter.packs.domain.ConfigSchemas;
 import com.networknt.schema.Error;
 import com.networknt.schema.Schema;
@@ -10,10 +11,16 @@ import com.networknt.schema.SchemaRegistryConfig;
 import com.networknt.schema.dialect.Dialect;
 import com.networknt.schema.dialect.Dialects;
 import com.networknt.schema.keyword.DisallowUnknownKeywordFactory;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * The JSON Schemas a pack file embeds, which the bundled set cannot know in advance: a guard's {@code config_schema},
@@ -38,7 +45,19 @@ final class EmbeddedSchemas {
         public List<String> valueProblems(ConfigValue schema, Optional<ConfigValue> value) {
             return EmbeddedSchemas.valueProblems(schema, value);
         }
+
+        @Override
+        public Optional<ConfigValue> builtinConfigSchema(BuiltinGuard builtin) {
+            return EmbeddedSchemas.builtinConfigSchema(builtin);
+        }
     };
+
+    /** Where the service bundles the packs contract's built-in config schemas ({@code service/packs/build.gradle.kts}). */
+    static final String BUILTIN_SCHEMA_DIR = "packs/interfaces/";
+
+    private static final Map<BuiltinGuard, Optional<ConfigValue>> BUILTIN_SCHEMAS = new ConcurrentHashMap<>();
+
+    private static final JsonMapper MAPPER = JsonMapper.builder().build();
 
     private static final String DRAFT_2020_12 = "https://json-schema.org/draft/2020-12/schema";
     private static final String METASCHEMA_BASE = "https://json-schema.org/draft/2020-12/";
@@ -127,6 +146,30 @@ final class EmbeddedSchemas {
                 referenceKeywords(node.get(i), at + "/" + i, found);
             }
         }
+    }
+
+    /**
+     * The config schema the packs contract publishes for a built-in, read once from the bundled copy of the published
+     * file.
+     *
+     * @param builtin the built-in
+     * @return the schema; empty when the built-in has none
+     * @throws IllegalStateException when the built-in names a file the service does not bundle
+     */
+    static Optional<ConfigValue> builtinConfigSchema(BuiltinGuard builtin) {
+        return BUILTIN_SCHEMAS.computeIfAbsent(
+                builtin,
+                b -> b.configSchemaFile().map(file -> {
+                    String resource = BUILTIN_SCHEMA_DIR + file;
+                    try (InputStream in = EmbeddedSchemas.class.getClassLoader().getResourceAsStream(resource)) {
+                        if (in == null) {
+                            throw new IllegalStateException(file + " is missing from the classpath at " + resource);
+                        }
+                        return ConfigValue.of(MAPPER.readValue(in, Object.class));
+                    } catch (IOException | JacksonException unreadable) {
+                        throw new IllegalStateException(file + " cannot be read from the classpath", unreadable);
+                    }
+                }));
     }
 
     /**

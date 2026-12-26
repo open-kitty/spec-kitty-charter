@@ -482,5 +482,10 @@ class LifecycleComposeTest {
                     .orElse(false);
             return required && !present ? List.of("/carrier: required") : List.of();
         }
+
+        @Override
+        public Optional<ConfigValue> builtinConfigSchema(BuiltinGuard builtin) {
+            return Optional.empty();
+        }
     }
 }

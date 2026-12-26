@@ -16,7 +16,9 @@ import java.util.Optional;
  * @param implementedBy its implementation as authored, {@code builtin:<id>} or {@code asset:<id>}
  * @param assetId the asset that implements it, when its read can be linked: one of the guard's own pack, and under an
  *     activation only while that pack's copy is in force
- * @param configSchema the JSON Schema an entry's config is checked against, when it declares one
+ * @param configSchema the JSON Schema an entry's config is checked against, when the guard declares one; a guard
+ *     implemented by a built-in whose config schema the packs contract owns ({@code builtin:review-independent})
+ *     declares none, and its entries' config is checked against that published schema
  * @param timeoutSeconds the longest it may run, when stated
  * @param network whether it may reach the network, when stated
  * @param onIndeterminate what a could-not-evaluate answer counts as, when stated

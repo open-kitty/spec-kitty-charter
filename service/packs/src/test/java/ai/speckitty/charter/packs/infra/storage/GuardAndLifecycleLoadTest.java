@@ -407,6 +407,134 @@ class GuardAndLifecycleLoadTest {
         assertThat(loaded.violations().get(1)).isEqualTo(lifecycleLoses("traceability-ready"));
     }
 
+    // ---- the built-in review-independence guard (ADR-0054, Amendment 2026-12-26) ------------------------------------
+
+    private static final String INDEPENDENCE_GUARD = "guards/review-independent.guard.yaml";
+
+    /** The approving edge's entry, naming the built-in review-independence guard with the given config lines. */
+    private static UnaryOperator<String> approvingEdgeNamesIndependence(String config) {
+        return text -> text.replace(
+                "  - ref: subtasks-ready\n    blocking: true\n",
+                "  - ref: subtasks-ready\n    blocking: true\n  - ref: review-independent\n" + config);
+    }
+
+    private static final String FOUNDATION_RULE = """
+                config:
+                  separation:
+                  - - role
+                  - - profile
+                    - tool
+                  reviewer_events:
+                  - start_review
+                  - approve
+                  implementer_events:
+                  - claim
+                  - start
+                  since_events:
+                  - reset
+            """;
+
+    /** The fixture with a review-independence guard; the approving edge names it with {@code config}. */
+    private Path packWithIndependence(String config) throws IOException {
+        Path pack = pack();
+        Files.writeString(pack.resolve(INDEPENDENCE_GUARD), """
+                schema_version: '1.0'
+                id: review-independent
+                title: The reviewers are separated from the implementers
+                interface: guard/1
+                implemented_by: builtin:review-independent
+                """);
+        edit(pack, LIFECYCLE, approvingEdgeNamesIndependence(config));
+        return pack;
+    }
+
+    private static String independenceRefusal(String problem) {
+        return "lifecycle 'work-package' transition for_review -> done: the config of guard 'review-independent' does"
+                + " not fit the packs contract's config schema for builtin:review-independent: " + problem;
+    }
+
+    @Test
+    @DisplayName("a review-independence guard whose entry states the foundation's separation rule loads")
+    void theFoundationSeparationRuleLoads() throws IOException {
+        Pack loaded = load(packWithIndependence(FOUNDATION_RULE));
+
+        assertThat(loaded.violations()).isEmpty();
+        assertThat(ids(loaded, ArtifactKind.GUARD)).contains("review-independent");
+        assertThat(ids(loaded, ArtifactKind.LIFECYCLE)).containsExactly("work-package");
+    }
+
+    @Test
+    @DisplayName(
+            "an entry naming the review-independence guard with no config is refused: the rule is the definition's")
+    void anIndependenceEntryWithNoConfigIsRefused() throws IOException {
+        Pack loaded = load(packWithIndependence(""));
+
+        assertThat(ids(loaded, ArtifactKind.LIFECYCLE)).isEmpty();
+        assertThat(loaded.violations()).singleElement().satisfies(violation -> {
+            assertThat(violation.file()).isEqualTo(LIFECYCLE);
+            assertThat(violation.kind().value()).isEqualTo("artifact_schema_error");
+            assertThat(violation.reason()).startsWith(independenceRefusal("required at /"));
+        });
+    }
+
+    @Test
+    @DisplayName("a separation clause naming a dimension outside role, profile and tool is refused")
+    void anUnknownDimensionIsRefused() throws IOException {
+        Pack loaded = load(packWithIndependence(FOUNDATION_RULE.replace("- tool\n", "- model\n")));
+
+        assertThat(ids(loaded, ArtifactKind.LIFECYCLE)).isEmpty();
+        assertThat(loaded.violations())
+                .singleElement()
+                .satisfies(violation -> assertThat(violation.reason())
+                        .startsWith(independenceRefusal(""))
+                        .contains("/separation/1/1"));
+    }
+
+    @Test
+    @DisplayName("an empty separation clause is refused: it could never hold")
+    void anEmptyClauseIsRefused() throws IOException {
+        Pack loaded =
+                load(packWithIndependence(FOUNDATION_RULE.replace("      - - role\n", "      - []\n      - - role\n")));
+
+        assertThat(ids(loaded, ArtifactKind.LIFECYCLE)).isEmpty();
+        assertThat(loaded.violations())
+                .singleElement()
+                .satisfies(violation ->
+                        assertThat(violation.reason()).startsWith(independenceRefusal("minItems at /separation/0")));
+    }
+
+    @Test
+    @DisplayName("a review-independence guard that declares its own config_schema is refused, and so is the lifecycle")
+    void anIndependenceGuardWithItsOwnConfigSchemaIsRefused() throws IOException {
+        Path pack = packWithIndependence(FOUNDATION_RULE);
+        Files.writeString(
+                pack.resolve(INDEPENDENCE_GUARD),
+                Files.readString(pack.resolve(INDEPENDENCE_GUARD)) + "config_schema:\n  type: object\n");
+
+        Pack loaded = load(pack);
+
+        assertThat(ids(loaded, ArtifactKind.GUARD)).doesNotContain("review-independent");
+        assertThat(ids(loaded, ArtifactKind.LIFECYCLE)).isEmpty();
+        assertThat(loaded.violations()).extracting(PackElementViolation::file).contains(INDEPENDENCE_GUARD, LIFECYCLE);
+    }
+
+    @Test
+    @DisplayName(
+            "the composition's facts carry the built-in's contract schema, so a cross-pack entry is checked as the load checks it")
+    void theCompositionCarriesTheBuiltInsContractSchema() throws IOException {
+        Path pack = packWithIndependence(FOUNDATION_RULE);
+
+        Optional<ConfigValue> schema = new DomainRepositoryService(
+                        () -> List.of(new PackLocation(PACK, pack)), strategy)
+                .compositionFacts(PACK_ID)
+                .lifecycles()
+                .guards()
+                .get("review-independent");
+
+        assertThat(schema).isEqualTo(EmbeddedSchemas.builtinConfigSchema(BuiltinGuard.REVIEW_INDEPENDENT));
+        assertThat(schema).isPresent();
+    }
+
     // ---- shapes the domain refuses ---------------------------------------------------------------------------------
 
     @Test

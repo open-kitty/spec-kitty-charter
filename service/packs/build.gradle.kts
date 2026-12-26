@@ -130,13 +130,15 @@ tasks.named<Test>("test") {
     systemProperty("charter.packsContract", packsContract.get())
 }
 
-// The pack schemas and the file-kind table are bundled as main resources under packs/, so that
-// classpath:packs/schemas/<kind>.schema.json and classpath:packs/file-kinds.yaml resolve offline. The copy
-// is a declared input of processResources, so a schema change re-runs the tests.
+// The pack schemas, the file-kind table and the built-in guards' contract config schemas are bundled as main
+// resources under packs/, so that classpath:packs/schemas/<kind>.schema.json, classpath:packs/file-kinds.yaml and
+// classpath:packs/interfaces/builtin-<id>.config.schema.json resolve offline. The service checks a built-in's entry
+// config against the published file itself (ADR-0054, Amendment 2026-12-26). The copy is a declared input of
+// processResources, so a schema change re-runs the tests.
 val packContracts = rootProject.layout.projectDirectory.dir("contracts/packs")
 tasks.processResources {
     from(packContracts) {
-        include("schemas/*.schema.json", "file-kinds.yaml")
+        include("schemas/*.schema.json", "file-kinds.yaml", "interfaces/builtin-*.config.schema.json")
         into("packs")
     }
 }

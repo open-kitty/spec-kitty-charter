@@ -1,5 +1,5 @@
 schema_version: '1.0'
-manifest_hash: 70c9ad7f72092f1bf4630e4818e9f65f660f8d4dc4da8ff7cfeed354535c3c5b
+manifest_hash: 199e5ecbce3fc650aceffe8f72c0268a4f51247770b78a5739492413f679ba93
 constituents:
 - kind: agent_profile
   id: generic-agent
@@ -150,6 +150,10 @@ constituents:
   path: glossaries/spec-kitty-core.glossary.yaml
   content_hash: eac765b299004dc328a569a412e499cc5d698de1a9525706025065cc1edff0d7
 - kind: guard
+  id: review-independent
+  path: guards/review-independent.guard.yaml
+  content_hash: 5ab51141dc572e4b05c44a1d32737f8e68b7963bf13a2d46ec710c5b815d7ae2
+- kind: guard
   id: spec-kitty-pre-review
   path: guards/spec-kitty-pre-review.guard.yaml
   content_hash: 111594aaa9a0dd8d01d0c4bd05b6105a3ff8614702b7f6033510bdc971dbcd23
@@ -164,7 +168,7 @@ constituents:
 - kind: lifecycle
   id: work-package
   path: lifecycles/work-package.lifecycle.yaml
-  content_hash: d751f76c3eb40acfdf44b308f7455855746e82bb0767da986f9830d128c35ed0
+  content_hash: 25a553dd38fb8ce7f9381a2b9858c8ed2f73188b3f592ad589e3b99d7fed7514
 - kind: step_enhancement
   id: plan-risk-notes
   path: missions/software-dev/enhancements/plan-risk-notes.step-enhancement.yaml
