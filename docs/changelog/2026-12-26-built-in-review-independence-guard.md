@@ -32,7 +32,8 @@ Amendment 2026-12-26).
     `separation: [[role], [profile, tool]]`.
   - The config schema is the packs contract's, `interfaces/builtin-review-independent.config.schema.json`, whose
     descriptions state the evaluation. A guard implemented by it declares no `config_schema`, and Charter checks every
-    entry's config against the published file, at load and at composition.
+    entry's config against the published file, at load and at composition. Every event the config names must be one
+    the guarded subject's transitions are taken on (`next` always allowed).
 - **What the guard does not do:** it verifies no identity and sees only acts recorded as transitions. A definition
   names every event an implementer takes, the event-less move to review (`next`) included.
 - **For consumers:** a reader with a closed list of built-in ids adds the new one (`### Breaking` in the packs
