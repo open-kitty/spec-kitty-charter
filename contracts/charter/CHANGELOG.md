@@ -9,11 +9,31 @@ here too.
 A contract change does not edit this file: it adds a fragment under `changes/`, which the release
 pull request assembles into the top version section (`changes/README.md`, ADR-0047).
 
-## 0.2.0-SNAPSHOT
+## 0.2.0-rc.13
 
-The work toward the next candidate (`0.2.0-rc.13`) or the final `0.2.0`, after the release candidate
-`0.2.0-rc.12`. What changes is recorded in the fragments under `changes/`, assembled here at
-release; the `### Breaking` of each candidate lists what it breaks against the one before.
+What changes for a consumer of the charter contract:
+
+- **A built-in guard's config schema can be the packs contract's** (#897). A guard implemented by
+  `builtin:review-independent` serves no `configSchema`, and its entries' `config` is checked against the packs
+  contract's published schema; `MissionGuard.configSchema` and `MissionGuardEntry.config` say so.
+- **Examples and scenarios name the neutral `@example-maintainer`.**
+
+The thirteenth release candidate, cut together with the packs contract release candidate `0.1.0-rc.8` and the
+service release candidate `0.1.0-rc.13`, which bundles both. It collects the two changes made since `0.2.0-rc.12`,
+both in descriptions and examples: no schema, operation or wire shape changes, so a generated client need not
+regenerate and no `### Breaking` is listed. The scenarios change: `skills.feature` uses the neutral handle.
+
+### Changed
+
+- The skill examples (`Artifact.skill`, `Artifact.skill-wrapper`, `EffectiveSkillRead.skill`) and the `skills.feature`
+  scenarios use the neutral sample handle `@example-maintainer` in place of a team of the former `spec-kitty`
+  GitHub organization; only `.github/CODEOWNERS` names a maintainer (Operator ruling, 26 December 2026). The
+  `SkillList` examples name `open-kitty/spec-kitty`. Example values only; no schema, operation or wire shape
+  changes.
+- `MissionGuard.configSchema` and `MissionGuardEntry.config` say where a built-in guard's config schema comes from: a
+  guard implemented by `builtin:review-independent` declares no `configSchema`, and its entries' `config` is checked
+  against the packs contract's published `interfaces/builtin-review-independent.config.schema.json` (#897; ADR-0054,
+  Amendment 2026-12-26). No shape changes.
 
 ## 0.2.0-rc.12
 
