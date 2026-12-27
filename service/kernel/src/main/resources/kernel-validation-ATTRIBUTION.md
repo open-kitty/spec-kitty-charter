@@ -10,10 +10,12 @@ The design is vendored, not the artifact: there is no runtime dependency on the 
 
 **Grant.** This grant, not the reimplementation, is the basis on which this package is distributed under Charter's
 licence. Stijn Dejongh, sole copyright holder of modular-validators, irrevocably licenses his rights in this package,
-whether or not any part of it is a derivative work, under Charter's licence (MIT, and EUPL-1.2 once the repository
-moves to it), to Charter and its recipients. He gave it first-hand in the Charter lander's session on 2026-12-27,
-confirming his ruling of the same day relayed by the dispatcher session of Operation Common Charter. The upstream
-library itself stays under EUPL-1.2.
+whether or not any part of it is a derivative work, under Charter's licence (MIT and, once the repository moves to the
+EUPL, EUPL-1.2 or any later version of the EUPL), to Charter and its recipients. He gave the grant first-hand in the
+Charter lander's session on 2026-12-27, confirming his ruling of the same day relayed by the dispatcher session of
+Operation Common Charter. He extended it to "or any later version of the EUPL" first-hand on 2026-12-27, in the Common
+Charter worker's session and in the Charter lander's session ("Say 'or later'"), to match the repository's move to
+EUPL-1.2 or later. The upstream library itself stays under EUPL-1.2.
 
 ## Took / changed / omitted
 
