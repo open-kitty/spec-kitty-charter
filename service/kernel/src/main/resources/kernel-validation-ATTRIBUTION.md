@@ -1,8 +1,11 @@
 # Attribution: `ai.speckitty.charter.kernel.validation`
 
 This package is a lean reimplementation of the design of **modular-validators**
-(<https://github.com/sddevelopment-be/modular-validators>, `core` module), licensed under the
-**Apache License, Version 2.0** (<https://www.apache.org/licenses/LICENSE-2.0>).
+(<https://github.com/sddevelopment-be/modular-validators>, `core` module). Upstream's `LICENSE` is the
+**European Union Public Licence, version 1.2** (EUPL-1.2,
+<https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12>), copyright 2020 its author, as read on its `main`
+branch on 2026-12-27. An earlier version of this file said Apache License 2.0; no source in this repository records
+that.
 The design is vendored, not the artifact: there is no runtime dependency on the upstream library.
 
 ## Took / changed / omitted
