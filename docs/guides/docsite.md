@@ -2,7 +2,7 @@
 title: Building the docsite
 description: How the docs/ tree becomes a doc-kitty site — building and checking it locally, what the CI workflow runs, and the one-time GitHub settings it needs.
 doc_status: active
-updated: 2026-12-26T00:00:00Z
+updated: 2026-12-27T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -17,10 +17,15 @@ audience:
 # Building the docsite
 
 The `docs/` tree is rendered by [doc-kitty](https://github.com/open-kitty/doc-kitty)'s
-published toolkit, `@open-kitty/doc-toolkit` (pinned to `0.9.1`, which builds on Astro 7.4.13 or
+published toolkit, `@open-kitty/doc-toolkit` (pinned to `0.10.0`, which builds on Astro 7.4.13 or
 later and Starlight 0.42). The theme comes from `@open-kitty/design` (pinned to `0.1.1`), installed
 from GitHub Packages with the same `read:packages` token. The Astro project that does it lives in
 `site/`; it owns no content and reads `../docs` directly.
+
+Each published page ends in a reader comments block (toolkit 0.10.0, `feedback.comments` in
+`site/astro.config.mjs`). The threads live in the Discussions of the org hub,
+`open-kitty/open-kitty.github.io`, under terms prefixed `spec-kitty-charter:`; giscus loads only when
+the reader asks. Drafts and generated pages get no comments.
 
 ## Build locally
 

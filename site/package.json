@@ -13,9 +13,9 @@
     "prebuild": "node scripts/stage-docs-inputs.mjs",
     "build": "astro build",
     "preview": "astro preview",
-    "validate": "dockitty-validate-frontmatter ../docs && dockitty-check-links ../docs",
+    "validate": "dockitty-validate-frontmatter ../docs --root .. && dockitty-check-links ../docs --root ..",
     "check:built-links": "dockitty-assert-no-broken-links dist --base /spec-kitty-charter --site https://open-kitty.github.io",
-    "check:okf": "dockitty-export-okf --dist dist --docs ../docs --out okf-export --index-basename README --base /spec-kitty-charter --site-url https://open-kitty.github.io",
+    "check:okf": "dockitty-export-okf --dist dist --docs ../docs --out okf-export --index-basename README --base /spec-kitty-charter --site-url https://open-kitty.github.io --root ..",
     "check:docs": "python3 ../scripts/docs/check_docs.py all"
   },
   "dependencies": {
@@ -24,7 +24,7 @@
     "@astrojs/sitemap": "^3.2.0",
     "@astrojs/starlight": "^0.42.6",
     "@open-kitty/design": "0.1.1",
-    "@open-kitty/doc-toolkit": "0.9.1",
+    "@open-kitty/doc-toolkit": "0.10.0",
     "astro": "^7.4.13",
     "sharp": "^0.34.5",
     "starlight-openapi": "0.27.0"
