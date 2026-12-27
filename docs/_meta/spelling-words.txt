@@ -319,3 +319,4 @@ deprioritizes
 deprioritization
 gitk
 unadopted
+giscus
