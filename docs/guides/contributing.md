@@ -2,7 +2,7 @@
 title: Contributing to spec-kitty-charter
 description: How work lands in spec-kitty-charter during the bootstrap — branches and pull requests, documentation rules, the contract-first order, and where decisions go.
 doc_status: draft
-updated: 2026-12-18T00:00:00Z
+updated: 2026-12-27T00:00:00Z
 type: Guide
 kind: How-To
 audience:
@@ -91,3 +91,18 @@ The conformance corpus joins these checks with roadmap step 3.
   - Removing the label runs CI again.
 - A change to any other label neither runs the build nor cancels it. Its run waits for any running
   gate on the commit, then repeats the verdict of the last one.
+
+## License of contributions
+
+The repository is licensed under the
+[EUPL-1.2 or later](https://github.com/open-kitty/spec-kitty-charter/blob/main/LICENSE).
+Inbound equals outbound: you license your contribution under the EUPL-1.2 or later, and you confirm that you have the
+right to do so. A contribution to a component that
+[NOTICE](https://github.com/open-kitty/spec-kitty-charter/blob/main/NOTICE) lists under its own license, such as the
+MIT Java and Python clients, is made under that component's license. Keep existing copyright and author lines as they are.
+
+### Sign-off (DCO)
+
+Every commit carries a `Signed-off-by:` line with your real name and email, made with `git commit -s`. By signing off
+you certify the [Developer Certificate of Origin 1.1](https://github.com/open-kitty/spec-kitty-charter/blob/main/DCO)
+for that commit. The pull request template asks you to confirm it.

@@ -426,7 +426,8 @@ class PackDoctorJarTest {
     void everyLibraryCarriesItsLicence() throws IOException {
         Map<String, Integer> files = new TreeMap<>();
         try (JarFile jar = new JarFile(jar().toFile())) {
-            assertThat(text(jar, "META-INF/LICENSE")).startsWith("MIT License");
+            assertThat(text(jar, "META-INF/LICENSE")).startsWith("EUROPEAN UNION PUBLIC LICENCE v. 1.2");
+            assertThat(text(jar, "META-INF/NOTICE")).contains("EUPL-1.2 or, at your option, any later version");
             jar.stream().map(ZipEntry::getName).forEach(name -> {
                 if (name.startsWith("META-INF/licenses/")) {
                     String[] parts = name.split("/", -1);

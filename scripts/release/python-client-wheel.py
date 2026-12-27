@@ -12,7 +12,7 @@ Usage: python3 -I scripts/release/python-client-wheel.py <generated-dir> <packag
 
 The version, the supported Python versions and the runtime requirements are the generated pyproject.toml's
 ([project] version, requires-python and dependencies); the version must equal the package's __version__. The wheel
-holds the package's files and a .dist-info with METADATA, WHEEL, RECORD and the repository's LICENSE. No build backend
+holds the package's files and a .dist-info with METADATA, WHEEL, RECORD and the repository's LICENSE-MIT. No build backend
 is installed or run, so nothing unpinned enters a release (charter.md, "What must never go wrong"). The same inputs
 give the same bytes on any platform: entries are sorted, every entry has the zip epoch as its time and fixed modes,
 compiled files (__pycache__, *.pyc) are left out, and entries are stored, not deflated, so no zlib build changes them. Prints the wheel's path. Exit 0 on success, 2 when the input is not usable.
@@ -60,9 +60,9 @@ def main(argv: list[str]) -> None:
     declared = re.search(r'^__version__ = "([^"]+)"$', (source / "__init__.py").read_text(encoding="utf-8"), re.M)
     if not declared or declared.group(1) != version:
         fail(f"{package}.__version__ is {declared.group(1) if declared else 'missing'}, not {version}")
-    licence = pathlib.Path(__file__).resolve().parents[2] / "LICENSE"
+    licence = pathlib.Path(__file__).resolve().parents[2] / "LICENSE-MIT"
     if not licence.is_file():
-        fail(f"no LICENSE at {licence}")
+        fail(f"no LICENSE-MIT at {licence}")
 
     stem = f"{distribution.replace('-', '_')}-{version}"
     dist_info = f"{stem}.dist-info"

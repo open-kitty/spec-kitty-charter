@@ -12,7 +12,7 @@ class PackDoctorLicencesTest {
 
     @TempDir lateinit var dir: File
 
-    private val projectLicence: File by lazy { dir.resolve("LICENSE").apply { writeText("MIT License\n") } }
+    private val projectLicence: File by lazy { dir.resolve("LICENSE").apply { writeText("EUROPEAN UNION PUBLIC LICENCE v. 1.2\n") } }
     private val checkedIn: File by lazy { dir.resolve("licenses").apply { mkdirs() } }
     private val out: File by lazy { dir.resolve("out") }
 
@@ -42,7 +42,7 @@ class PackDoctorLicencesTest {
 
         relocate(listOf(shipped, bare), checkedIn, projectLicence, out)
 
-        assertThat(out.resolve("META-INF/LICENSE")).hasContent("MIT License")
+        assertThat(out.resolve("META-INF/LICENSE")).hasContent("EUROPEAN UNION PUBLIC LICENCE v. 1.2")
         assertThat(out.resolve("META-INF/licenses/org.example-shipped").list()).containsExactlyInAnyOrder("LICENSE.txt", "NOTICE")
         assertThat(out.resolve("META-INF/licenses/org.example-bare/LICENSE")).hasContent("Apache License")
         assertThat(out.resolve(PackDoctorLicences.LIBRARIES))
