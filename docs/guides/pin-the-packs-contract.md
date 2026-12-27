@@ -37,11 +37,10 @@ each break is listed under `### Breaking`.
 
 **Only release candidates are tagged so far** (operator ruling R1): `contract-packs-v0.1.0-rc.1`,
 `contract-packs-v0.1.0-rc.2`, `contract-packs-v0.1.0-rc.3`, `contract-packs-v0.1.0-rc.4`,
-`contract-packs-v0.1.0-rc.5`, `contract-packs-v0.1.0-rc.6`, `contract-packs-v0.1.0-rc.7` and `contract-packs-v0.1.0-rc.8`,
-published as GitHub
-pre-releases. Pin the newest
-candidate, or a commit of `main` as below for a change not yet released, and switch to the final release once there is
-one. The commands are the same; only the source differs.
+`contract-packs-v0.1.0-rc.5`, `contract-packs-v0.1.0-rc.6`, `contract-packs-v0.1.0-rc.7` and
+`contract-packs-v0.1.0-rc.8`, published as GitHub pre-releases. Pin the newest candidate, or a commit of `main` as
+below for a change not yet released, and switch to the final release once there is one. The commands are the same;
+only the source differs.
 
 ## Before you start
 
