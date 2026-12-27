@@ -3,10 +3,17 @@
 This package is a lean reimplementation of the design of **modular-validators**
 (<https://github.com/sddevelopment-be/modular-validators>, `core` module). Upstream's `LICENSE` is the
 **European Union Public Licence, version 1.2** (EUPL-1.2,
-<https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12>), copyright 2020 its author, as read on its `main`
-branch on 2026-12-27. An earlier version of this file said Apache License 2.0; no source in this repository records
-that.
+<https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12>), with the notice "Copyright (c) 2020 Stijn Dejongh",
+as read on its `main` branch on 2026-12-27. An earlier version of this file said Apache License 2.0; no source in
+this repository supports that statement.
 The design is vendored, not the artifact: there is no runtime dependency on the upstream library.
+
+**Grant.** This grant, not the reimplementation, is the basis on which this package is distributed under Charter's
+licence. Stijn Dejongh, sole copyright holder of modular-validators, irrevocably licenses his rights in this package,
+whether or not any part of it is a derivative work, under Charter's licence (MIT, and EUPL-1.2 once the repository
+moves to it), to Charter and its recipients. He gave it first-hand in the Charter lander's session on 2026-12-27,
+confirming his ruling of the same day relayed by the dispatcher session of Operation Common Charter. The upstream
+library itself stays under EUPL-1.2.
 
 ## Took / changed / omitted
 

@@ -2,7 +2,7 @@
 title: "ADR-0075: One pack-validation module on the kernel's rule vocabulary, packaged as pack-check"
 description: Every pack check runs as a kernel ruleset in one Spring-free module that the service and a standalone pack-check CLI share; the expensive closure walks stay behind ports.
 doc_status: active
-updated: 2026-12-22T00:00:00Z
+updated: 2026-12-27T00:00:00Z
 decision_status: Accepted, with an amendment of decision 2 (ADR-0077, 2026-11-13), of decision 8 (2026-11-15, #555) and of decisions 3, 4 and 7 (2026-11-16, #554), and a status note on decision 2 (2026-11-19, #583); decision 9 landed (2026-11-19, #478); and an amendment of decision 6 (2026-11-20, #556; its ports transitional under ADR-0082); a status note on decision 8 (2026-11-21, #631); and an amendment of decisions 6, 7 and 9 (2026-11-22, ADR-0083: pack-doctor, its preset phase and --full); and an amendment of decision 9 (2026-11-25, #651: remediate repairs a quoted number); and an amendment of AA5 (2026-11-26, #659, accepted 2026-11-26: the read counters are a meter bound per call)
 decision_date: '2026-11-13'
 type: ADR
@@ -412,6 +412,9 @@ has not ruled a new title, so both stand as history; this amendment names the to
 - **The kernel's validator is a port of `modular-validators`.** `ai.speckitty.charter.kernel.validation` is a lean
   port of the operator's library ([`sddevelopment-be/modular-validators`](https://github.com/sddevelopment-be/modular-validators),
   Apache-2.0). It is vendored, and its attribution is in `kernel-validation-ATTRIBUTION.md`.
+  - *Correction (2026-12-27):* upstream's LICENSE, read on 2026-12-27, is EUPL-1.2; the Apache-2.0 above had no cited
+    source. Its author and copyright holder granted the port's use under Charter's license. See the corrected
+    `kernel-validation-ATTRIBUTION.md` (#902).
   - 73 main files outside the package import it, but only as a check in constructors: 72 `guard()` calls, all fail-fast.
   - No main code uses `check()` or `Rationale`, so the full ruleset result goes unused.
   - Several adapters catch `ConstraintBreachException` to collect faults instead: `FilesystemPackStore`,
