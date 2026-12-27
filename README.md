@@ -105,4 +105,9 @@ The [`docs/`](docs/README.md) tree follows the
 
 ## License
 
-[MIT](LICENSE) © 2026 Open Kitty Community
+[EUPL-1.2](LICENSE) or later © 2026 Open Kitty Community and contributors
+
+Releases made before the switch to the EUPL-1.2 remain available under the [MIT License](LICENSE-MIT), with its Spec
+Kitty, Inc. and Open Kitty Community notices. Files the tools generate or copy into your project may be used on any
+terms, and some components keep their own licences, including the MIT Java and Python clients. [NOTICE](NOTICE) says which.
+Contributions are signed off under the [DCO](DCO).

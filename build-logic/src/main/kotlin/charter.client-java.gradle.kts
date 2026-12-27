@@ -124,10 +124,14 @@ dependencies {
 }
 
 // One jar and one sources jar for the client: the generated classes beside the hand-written one. Each carries the
-// licence (its copyright and permission notice) and names itself in its manifest.
-val licence = rootProject.layout.projectDirectory.file("LICENSE")
+// licence (its copyright and permission notice) and names itself in its manifest. The client stays MIT while the
+// repository is EUPL-1.2 (NOTICE), so the jar carries LICENSE-MIT as its META-INF/LICENSE.
+val licence = rootProject.layout.projectDirectory.file("LICENSE-MIT")
 tasks.withType<Jar>().configureEach {
-    from(licence) { into("META-INF") }
+    from(licence) {
+        into("META-INF")
+        rename { "LICENSE" }
+    }
     manifest {
         attributes(
             "Implementation-Title" to "charter-client",
@@ -316,7 +320,7 @@ publishing {
                 licenses {
                     license {
                         name = "MIT License"
-                        url = "https://github.com/open-kitty/spec-kitty-charter/blob/main/LICENSE"
+                        url = "https://github.com/open-kitty/spec-kitty-charter/blob/main/LICENSE-MIT"
                         distribution = "repo"
                     }
                 }

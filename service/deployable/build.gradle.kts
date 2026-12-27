@@ -165,3 +165,10 @@ tasks.test {
     inputs.property("packsContract", packsContract)
     systemProperty("charter.packsContract", packsContract.get())
 }
+
+// The service jar carries the repository's licence and NOTICE (the EUPL "or later" grant, the output exception, the MIT
+// history and the components), as the pack-doctor jar does.
+tasks.named<Jar>("bootJar") {
+    from(rootProject.layout.projectDirectory.file("LICENSE")) { into("META-INF") }
+    from(rootProject.layout.projectDirectory.file("NOTICE")) { into("META-INF") }
+}
