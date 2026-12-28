@@ -108,6 +108,6 @@ Certificate of Origin 1.1](https://github.com/open-kitty/spec-kitty-charter/blob
 request template asks you to confirm it. Sign off with the name you are known by in the project (no anonymous
 contributions); a [GitHub no-reply
 address](https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-personal-account-on-github/managing-email-preferences/setting-your-commit-email-address)
-is fine if you'd rather not publish your email. The organisation's [contributing
+is fine if you'd rather not publish your email. Open Kitty's [contributing
 guide](https://github.com/open-kitty/.github/blob/main/CONTRIBUTING.md#developer-certificate-of-origin) explains
 what the certification means, how to add a missing sign-off, and how sign-offs are kept when work lands.
