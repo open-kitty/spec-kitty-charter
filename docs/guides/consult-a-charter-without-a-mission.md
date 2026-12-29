@@ -2,7 +2,7 @@
 title: Consult a Charter without a mission
 description: Ask an activation what applies to your work when you state a profile and your circumstances and no mission type or step, and read what the answer does and does not claim.
 doc_status: draft
-updated: 2026-12-22T00:00:00Z
+updated: 2026-12-29T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -62,18 +62,22 @@ Charter does not assign roles or check that you hold one.
   "agentProfile": {"artifactId": "architect-alphonso", "state": "active", "reason": "selected"},
   "artifacts": [
     {"kind": "directive", "artifactId": "DECISION_RECORDS", "state": "active", "reason": "selected",
-     "enforcement": "advisory", "appliesThrough": "profile", "packId": "team"},
+     "enforcement": "advisory", "appliesThrough": "profile", "packId": "team",
+     "reachedBy": [{"source": "agent_profile:architect-alphonso", "relation": "requires"}]},
     {"kind": "directive", "artifactId": "JAVA_STYLE", "state": "active", "reason": "selected",
      "enforcement": "required", "appliesThrough": "project", "packId": "team",
      "applicability": {"outcome": "undetermined", "failed": [],
                        "open": [{"facet": "team::language", "reason": "unstated", "values": ["cobol", "java"]}]}},
     {"kind": "styleguide", "artifactId": "adr-style", "state": "active", "reason": "selected",
-     "appliesThrough": "profile", "packId": "team"}
+     "appliesThrough": "profile", "packId": "team",
+     "reachedBy": [{"source": "agent_profile:architect-alphonso", "relation": "requires",
+                    "when": "when writing a decision record",
+                    "reason": "One form keeps the records comparable."}]}
   ],
   "unadoptedRequirements": [],
   "notListed": {"inForceElsewhere": 1, "inForce": 1},
   "consulted": [
-    {"kind": "directive", "artifactId": "TEST_FIRST", "standing": "in_force_elsewhere",
+    {"kind": "directive", "artifactId": "TEST_FIRST", "title": "Test first", "standing": "in_force_elsewhere",
      "scopedBy": ["action:software-dev/implement"]}
   ],
   "environment": [
@@ -86,7 +90,7 @@ Charter does not assign roles or check that you hold one.
 
 This is the contract's example with members left out of each object (`required`, `policy`, the links, the rest of
 `agentProfile`) and without `skipped`, `tensions`, `enhancements` and `inapplicable`; no list is shortened. Each
-item carries four separate facts. Do not merge them:
+item carries five separate facts. Do not merge them:
 
 | Member | Says | Does not say |
 | --- | --- | --- |
@@ -94,9 +98,17 @@ item carries four separate facts. Do not merge them:
 | `enforcement` | How strictly a directive binds where it applies, as its author wrote it | That it applies here |
 | `applicability` | Whether it pertains to the circumstances you stated: `applicable`, `inapplicable` or `undetermined` | That you may or may not act: it is no permission and no exemption |
 | `appliesThrough` | Which part reached it first: `action`, `mission_type`, `profile` or `project` | How important it is, or that a `profile` item is not project-wide too |
+| `reachedBy` | Which listed artifacts, or your profile, require or suggest it, with the `when` and `reason` their author wrote | Whether a `when` holds: Charter does not judge it |
 
 An item in force with no `applicability` writes no condition and pertains everywhere. `undetermined` means a fact is missing:
 `open` names the facet and its values, so state one and ask again.
+
+Read `when` in `reachedBy` before you act on an item: "when writing a decision record" tells you that the profile wants
+the style guide for that case. The item is listed and in force either way, and you decide whether your case is that
+one. Where several relationships reach an item, each is given with its own words, and one without a `when` states no
+condition. An item without `reachedBy` was not reached through a followed `requires` or `suggests` relationship: it is
+usually project-wide, or scoped by the step or the mission type you stated. Suggestions are followed only as far as
+`depth` goes, so at `depth=0` no `suggests` relationship is given, even between two items in the list.
 
 With `depth=1` the list also holds **suggestions**: artifacts a listed item suggests that the activation does not
 select. A suggestion has `state: inactive` and a `suggestion` member. It is available material, not governance, and
@@ -110,11 +122,14 @@ its `appliesThrough` says how it was reached, not that it applies.
   `include=not_listed`) for each with its standing and, when in force elsewhere, the steps or mission types that own it. If your work is one of them, state it
   and ask again: the service does not decide that for you.
 - **It does not lose what is required and not adopted.** `unadoptedRequirements` names what a listed item requires
-  that the activation does not put in force, such as a procedure your profile requires. It does not apply.
+  that the activation does not put in force, such as a procedure your profile requires. It does not apply. Its
+  `reachedBy` gives the condition, if any, under which it is required, so you can tell a gap that matters to your work
+  from one that does not.
 - **Asking about material does not make it apply.** `consulted` gives each artifact you named one standing:
   `applicable`, `inapplicable` or `undetermined` (listed, by its mark in your environment), `available_suggested`,
   `in_force_elsewhere` (with the steps or mission types that own it), `in_force` (nothing you stated reaches it),
-  `available` (on offer, not adopted) or `not_available` (not on offer here).
+  `available` (on offer, not adopted) or `not_available` (not on offer here). Each artifact on offer comes with its
+  `title`, here and in the `not_listed` inventory, so you can tell which is worth reading.
 - **Text is not a relation.** A profile's body may cite directives by name; only its graph relations put governance in
   this answer. With `include=body`, read a citation as text.
 - **It does not turn available material into governance.** An artifact the activation does not put in force is
