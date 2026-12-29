@@ -2,7 +2,7 @@
 title: "ADR-0041: The containerized service is configured through a container profile, validated properties and mounted secrets"
 description: A container profile that is never the default; validated properties fail the start; secrets only from env or /run/secrets; Spring Cloud Config rejected.
 doc_status: active
-updated: 2026-12-12T00:00:00Z
+updated: 2026-12-29T00:00:00Z
 decision_status: Accepted; the token's names amended by ADR-0087 (2026-12-12)
 decision_date: '2026-10-28'
 type: ADR
@@ -35,6 +35,10 @@ Dejongh (operator). Written from the epic's accepted architect assessment and th
 rulings of 2026-10-27 on #226.
 
 Amended 2026-12-12 by [ADR-0087](/adr/0087-scoped-bearer-tokens-and-the-four-authorities/): the token is `charter.token` (env `CHARTER_TOKEN`, secrets file `charter.token`) where this record says `charter.worktree-token` (`CHARTER_WORKTREE_TOKEN`), and a config tree may also set `charter.scoped-tokens`. The decisions are otherwise unchanged; the old names below are kept as written.
+
+**Note of 2026-12-29** (proposed with the pull request for [#127](https://github.com/open-kitty/spec-kitty-charter/issues/127), in effect when it merges): `charter.project-config-dir`
+is removed, so decisions 2 and 6 no longer refuse it, and a value that is still set is ignored. `charter.worktree-id` names
+the service in the audit log only; no header carries it and none is renamed.
 
 Resolves in part [ADR-0034](/adr/0034-local-and-hosted-deployment-options/) decision 5: the
 configuration keys of the containerized service. The login flow and the token format stay open.

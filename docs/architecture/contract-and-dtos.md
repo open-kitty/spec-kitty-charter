@@ -2,7 +2,7 @@
 title: Contract and DTOs
 description: The charter OpenAPI 3.1 contract is the single source of every DTO, generated into the Java service and ingested by the core for its CLI and runtime.
 doc_status: draft
-updated: 2026-12-26T00:00:00Z
+updated: 2026-12-29T00:00:00Z
 type: Architecture
 kind: Explanation
 related:
@@ -142,7 +142,7 @@ The layout:
     `governance_policy_violation` by the registration writes, #293);
   - an integer `depth` request parameter on the context read that counts `suggests` hops (0 to
     2), echoed in the response with no maximum;
-  - an info endpoint with `serviceVersion`, and `Charter-Contract-Version`, `Charter-Worktree`
+  - an info endpoint with `serviceVersion`, and `Charter-Contract-Version`
     and `Charter-Source-Fingerprint` response headers (the last on 200 answers only);
   - a governance fingerprint on context responses.
 

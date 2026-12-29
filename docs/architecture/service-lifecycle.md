@@ -2,7 +2,7 @@
 title: Service lifecycle
 description: How the charter service runs — the deployer picks the arrangement; loopback, a bearer credential, fingerprint freshness and failing closed hold in every one.
 doc_status: draft
-updated: 2026-12-22T00:00:00Z
+updated: 2026-12-29T00:00:00Z
 type: Architecture
 kind: Explanation
 related:
@@ -201,12 +201,11 @@ scope the local profile's default, not a condition of every deployment.
   `container` profile a mounted file in the secrets directory is the other one.
 - The token proves the client to the service, not the service to the client. The launcher's
   process identity is what identifies the server. Residual risks, for the launcher's security
-  review (#70): a process that squats the port receives the token, and a derived worktree id is
-  guessable.
+  review (#70): a process that squats the port receives the token.
 - No secrets in responses.
 - **Version handshake.** An info endpoint reports the contract version, the service's build
-  version (`serviceVersion`, from `gradle.properties`), the worktree and the current input fingerprint.
-  Every answer carries `Charter-Contract-Version` and `Charter-Worktree`; a 200 also carries
+  version (`serviceVersion`, from `gradle.properties`) and the current input fingerprint.
+  Every answer carries `Charter-Contract-Version`; a 200 of a verified read also carries
   `Charter-Source-Fingerprint`, once, and no refusal does. The seam refuses a service whose
   `major.minor` does not match the contract it was built against.
 - The MCP adapter does not ship until a decision defines who may call it and how; the
@@ -222,11 +221,7 @@ scope the local profile's default, not a condition of every deployment.
   `*.graph.yaml` shards, then `drg/fragment.yaml`), each as its path under the pack's configured
   name and its bytes, then each link and special file of the pack by name alone, never read
   (#734: the composing read refuses a pack that holds one, so one appearing must move the
-  fingerprint); and, when configured, `config.yaml` and `charter.yaml` under the project
-  configuration directory, with presence.
-  The project configuration directory is `charter.project-config-dir`; the launcher sets it to
-  the worktree's `.kittify`. An absent file and an empty one fingerprint differently. A configured directory that does not exist fails
-  startup. The graph inputs are digested although no served read loads them yet (#73).
+  fingerprint). It covers no file of a project. The graph inputs are digested although no served read loads them yet (#73).
 - At start, and after any write made outside it, the service fingerprints its source files
   and builds the active graph atomically. It never serves a graph built before a write it
   knows of.
@@ -259,7 +254,6 @@ together, so there is no Python fallback at any point.
 | Situation | Behavior |
 |---|---|
 | Service not running, unreachable or too slow | The command fails with a named error and a remedy, and exits non-zero |
-| Service answers for another worktree than the client expects | Refused: identity is checked on every call |
 | Contract version does not match | Refused by the seam, naming both versions |
 | Inputs changed since the graph was built | Rebuild, or refuse with `stale_input`; never answer from the old graph |
 | Missing or wrong token (401), or a browser request (403) | A transport failure, not a refusal |

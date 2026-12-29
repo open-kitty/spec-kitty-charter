@@ -3,7 +3,7 @@ okf_version: "0.2"
 title: REST resource conventions
 description: How the charter API names resources and paths, uses methods and parameters, negotiates media types and versions the contract.
 doc_status: draft
-updated: 2026-12-22T00:00:00Z
+updated: 2026-12-29T00:00:00Z
 type: Guide
 kind: Reference
 related:
@@ -119,10 +119,10 @@ A path names a resource, never an action. Every resource is one of four archetyp
 
 ## Headers every response carries
 
-- **`Charter-Contract-Version` and `Charter-Worktree`** are declared on every response, errors included
+- **`Charter-Contract-Version`** is declared on every response, errors included
   ([ADR-0011](/adr/0011-seam-runtime-fail-closed-daemon-and-freshness/),
   [ADR-0018](/adr/0018-action-context-read-and-seam-access-surface/)). The lint rule
-  `charter-headers-on-every-response` fails a response that does not declare them.
+  `charter-headers-on-every-response` fails a response that does not declare it.
   - `Charter-Source-Fingerprint` is declared, `required: true`, on the `200` of every verified read, and on no
     other response (#175): never on a refusal, a failure, a write, the root, `/openapi.yaml` or the kind taxonomy
     (`/offering/kinds`), which is the model's and reads no pack file. A reserved read of the activation set declares
@@ -140,8 +140,8 @@ A path names a resource, never an action. Every resource is one of four archetyp
   guard and contract (the mapping gives `activation:modify` only to a `PUT` on `selections` or `presets`, and
   `activation:compose` to every other activation write, so a future write under them that undoes an established
   choice falls under `activation:compose`; ADR-0087's amendment of 2026-12-13).
-- **Still proposed for the hosted-first reshape** (ADR-0020 D12, before 1.0.0): `Charter-Worktree` becomes
-  `Charter-Instance`; the fingerprint covers pack files only.
+- **Still proposed for the hosted-first reshape** (ADR-0020 D12, before 1.0.0): the refusal of
+  browsers and foreign hosts moves to a local profile.
 
 ## Conditional requests
 
