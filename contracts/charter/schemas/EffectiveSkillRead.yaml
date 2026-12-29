@@ -7,7 +7,8 @@ description: >-
   a 404 artifact_not_found means only that no pack of the closure holds it.
 
   _links holds self (this request), artifact (the pack-scoped read of the skill in the pack that holds the version in
-  force, whose member skill is the same skill), collection (the activation's skills) and up (the activation). The
+  force, whose member skill is the same skill), collection (the activation's skills), meta (its standing
+  alone) and up (the activation). The
   schema is closed; it carries the members of EffectiveArtifactRead and adds skill.
 type: object
 additionalProperties: false

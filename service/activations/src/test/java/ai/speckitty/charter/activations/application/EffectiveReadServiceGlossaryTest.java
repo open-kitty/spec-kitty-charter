@@ -170,8 +170,8 @@ class EffectiveReadServiceGlossaryTest {
                                 closure(),
                                 new EffectiveTag.ArtifactQuery(ArtifactKind.GLOSSARY, "spec-kitty-core", 0))
                         .token());
-        assertThat(etag(service.artifact(ID, "glossary", "spec-kitty-core", 0, EnvironmentLens.NONE, null)))
-                .as("the generic route answers another body for the same context, so it has another tag")
+        assertThat(etag(service.standing(ID, "glossary", "spec-kitty-core", EnvironmentLens.NONE, null)))
+                .as("the standing answers another body for the same context, so it has another tag")
                 .isNotEqualTo(context);
         assertThat(service.artifact(ID, ArtifactKind.GLOSSARY, "spec-kitty-core", 0, quoted(context)))
                 .isEqualTo(new Read.NotModified<EffectiveArtifactAnswer>(context));

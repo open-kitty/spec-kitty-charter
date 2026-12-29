@@ -16,7 +16,8 @@ get:
     and the list is unpaged, deliberately: a closure holds few contexts. A closure that holds no context answers 200
     with an empty list.
 
-    Each item links effective-artifact, its read under this activation (getEffectiveGlossaryContext), and artifact, the
+    Each item links effective-artifact, its read under this
+    activation (getEffectiveGlossaryContext), meta, its standing (getEffectiveArtifactMeta), and artifact, the
     pack-scoped read of the winning copy (getPackGlossaryContext). _links holds self and up (the activation). The list
     names no packId: each winner names its own pack through its artifact link.
 

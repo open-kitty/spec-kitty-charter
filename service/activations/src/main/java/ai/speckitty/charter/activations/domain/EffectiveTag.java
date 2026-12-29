@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
  * {@code getActivation}, the read of one artifact and the effective prompt; the graph, the context and the prompt each
  * name their own read, the context its mission type, action and depth, and the prompt its mission type and action.
  * The read of one artifact names its kind, id and depth, and an agent profile's names a read of its own
- * ({@link Read#PROFILE}), because what it answers is not what the generic read answers. It is {@code sha256:} over a
+ * ({@link Read#PROFILE}), because what it answers is not what the standing answers. It is {@code sha256:} over a
  * domain tag, the representation read, the activation's revision,
  * the verified digest of the packs IN the closure ({@link ClosureSnapshot#closureFingerprint()}, never the source
  * fingerprint of every configured pack) and the normalized query, so it changes when the document or a pack of the
@@ -79,7 +79,7 @@ public record EffectiveTag(String token) {
      *       {@code environment} and every candidate it {@code considered}; its {@code language} and {@code framework}
      *       parameters give way to {@code env}, so its tags digest the read's lens as the list's do;
      *   <li>the node member (a node's provenance and tags, ADR-0045 decision 3), unreleased too:
-     *       {@code getEffectiveArtifact} and the effective agent profile, skill, glossary context and glossary term
+     *       the read of one artifact and the effective agent profile, skill, glossary context and glossary term
      *       reads answer it for the same inputs, and an inline {@code body} carries the node its holding pack declares;
      *   <li>ADR-0088, unreleased too: {@code getActivation} links {@code consultation}, the consultation context, which has
      *       a tag of its own ({@link Read#CONSULTATION}).
@@ -87,6 +87,9 @@ public record EffectiveTag(String token) {
      * {@code v6} (#782, #783): {@code v5} was released (contract 0.2.0-rc.4 and later), and the action context and the
      * consultation answer another body for the same inputs: an item carries {@code listedInOwnRight} and
      * {@code reachedBy}, a requirement not adopted the relationships that require it, and a standing its {@code title}.
+     * #796 (ADR-0100), riding the same unreleased {@code v6}: an item links {@code meta}, and {@code
+     * effective-artifact} only for a kind with an effective read of its own, and the standing at {@code /meta} links
+     * {@code references}.
      */
     private static final String DOMAIN = "charter-effective-read\0v6\n";
 
@@ -112,8 +115,8 @@ public record EffectiveTag(String token) {
          */
         CONSULTATION,
         /**
-         * {@code getEffectiveArtifact}: the winner of one artifact, of any kind, an agent profile included, so the generic
-         * route never shares a tag with {@code getEffectiveAgentProfile}.
+         * {@code getEffectiveArtifactMeta}: how one artifact stands, of any kind, an agent profile included, so the
+         * standing never shares a tag with {@code getEffectiveAgentProfile}.
          */
         ARTIFACT,
         /**
@@ -126,14 +129,14 @@ public record EffectiveTag(String token) {
         SKILLS,
         /**
          * {@code getEffectiveSkill}: the winner of one skill, with the skill as its pack stores it, so it never shares a
-         * tag with the generic read of the same skill.
+         * tag with the standing of the same skill.
          */
         SKILL,
         /** {@code listEffectiveRoutingCatalogs}: the routing catalog winners of the closure, each with its summary. */
         ROUTING_CATALOGS,
         /**
          * {@code getEffectiveRoutingCatalog}: the winner of one routing catalog, with the catalog as its pack stores it,
-         * so it never shares a tag with the generic read of the same catalog (ADR-0080 decision 6).
+         * so it never shares a tag with the standing of the same catalog (ADR-0080 decision 6).
          */
         ROUTING_CATALOG,
         /** {@code listEffectiveAssets}: the asset winners of the closure, each with its summary. */
@@ -146,7 +149,7 @@ public record EffectiveTag(String token) {
         GLOSSARIES,
         /**
          * {@code getEffectiveGlossaryContext}: the winner of one glossary context, with the context as its pack stores
-         * it, so it never shares a tag with the generic read of the same context.
+         * it, so it never shares a tag with the standing of the same context.
          */
         GLOSSARY,
         /**
@@ -734,7 +737,7 @@ public record EffectiveTag(String token) {
     }
 
     /**
-     * The tag of the generic read of one artifact: its kind, id and depth.
+     * The tag of the standing of one artifact: its kind and id.
      *
      * @param revision the activation's revision
      * @param closure the closure the answer was computed from
@@ -746,7 +749,7 @@ public record EffectiveTag(String token) {
     }
 
     /**
-     * The tag of the generic read of one artifact under a lens (I-1).
+     * The tag of the standing of one artifact under a lens (I-1).
      *
      * @param revision the activation's revision
      * @param closure the closure the answer was computed from

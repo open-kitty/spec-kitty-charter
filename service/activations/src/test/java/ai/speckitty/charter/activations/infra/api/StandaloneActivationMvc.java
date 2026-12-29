@@ -103,7 +103,7 @@ public final class StandaloneActivationMvc {
                 new ActivationChangeMapper(mapper),
                 effective,
                 new EffectiveReadMapper(mapper, effective, NO_BODIES),
-                new EffectiveArtifactMapper("/api/v1", NO_BODIES),
+                new EffectiveArtifactMapper(mapper),
                 new TensionReadService(effective),
                 new TensionReadMapper(mapper));
     }

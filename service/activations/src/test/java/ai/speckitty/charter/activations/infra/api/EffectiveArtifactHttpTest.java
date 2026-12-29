@@ -36,14 +36,12 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * {@code getEffectiveArtifact} as the controller serves it over HTTP (WP06): the winner with its pack and state,
- * its three links, the verified fingerprint and the strong tag; the {@code 304}; the refusals in their order; a
- * {@code depth} out of range as a {@code 400} without a code.
+ * {@code getEffectiveArtifactMeta} as the controller serves it over HTTP (WP06): the winner with its pack and state,
+ * its links, the verified fingerprint and the strong tag; the {@code 304}; the refusals in their order; a kind that is
+ * no slug as a {@code 400} without a code.
  *
- * <p>It also pins what the generic handler does for an {@code agent_profile} while the profile route is not built (WP07):
- * it answers the winner like any other kind, with no body and no governance, because the schema is closed and the read
- * embeds none. The governance the session holds for a profile is never rendered here. Once WP07 maps the literal path,
- * Spring answers a GET on a profile from that controller and not from this handler.
+ * <p>An {@code agent_profile} is answered like any other kind: the governance the session holds for a profile is served
+ * by the profile's own effective read and never rendered here.
  */
 class EffectiveArtifactHttpTest {
 
@@ -137,7 +135,7 @@ class EffectiveArtifactHttpTest {
 
     @Test
     void theWinnerIsAnsweredWithItsFactsItsLinksTheFingerprintAndAStrongTag() throws Exception {
-        MockHttpServletResponse response = send(get(BASE + "/artifacts/directive/D"));
+        MockHttpServletResponse response = send(get(BASE + "/artifacts/directive/D/meta"));
 
         assertThat(response.getStatus()).isEqualTo(200);
         assertThat(response.getHeaders("Charter-Source-Fingerprint")).containsExactly("sha256:source");
@@ -155,7 +153,8 @@ class EffectiveArtifactHttpTest {
         assertThat(body.get("policy").asString()).isEqualTo("open");
         assertThat(body.get("reason").asString()).isEqualTo("selected");
         assertThat(body.get("required").asBoolean()).isFalse();
-        assertThat(body.get("_links").get("self").get("href").asString()).isEqualTo(BASE + "/artifacts/directive/D");
+        assertThat(body.get("_links").get("self").get("href").asString())
+                .isEqualTo(BASE + "/artifacts/directive/D/meta");
         assertThat(body.get("_links").get("artifact").get("href").asString())
                 .isEqualTo("/api/v1/packs/fixture/artifacts/directive/D");
         assertThat(body.get("_links").get("up").get("href").asString()).isEqualTo(BASE);
@@ -164,53 +163,34 @@ class EffectiveArtifactHttpTest {
 
     @Test
     void aMatchingIfNoneMatchIs304AndAnotherTagIs200() throws Exception {
-        String etag = send(get(BASE + "/artifacts/directive/D")).getHeader("ETag");
+        String etag = send(get(BASE + "/artifacts/directive/D/meta")).getHeader("ETag");
 
         MockHttpServletResponse notModified =
-                send(get(BASE + "/artifacts/directive/D").header("If-None-Match", etag));
+                send(get(BASE + "/artifacts/directive/D/meta").header("If-None-Match", etag));
         assertThat(notModified.getStatus()).isEqualTo(304);
         assertThat(notModified.getHeader("ETag")).isEqualTo(etag);
         assertThat(notModified.getContentAsString()).isEmpty();
         assertThat(notModified.getHeader("Charter-Source-Fingerprint")).isNull();
 
-        assertThat(send(get(BASE + "/artifacts/directive/D?depth=1").header("If-None-Match", etag))
+        assertThat(send(get(BASE + "/artifacts/agent_profile/P/meta").header("If-None-Match", etag))
                         .getStatus())
                 .isEqualTo(200);
     }
 
     @Test
-    void theSelfLinkRepeatsTheDepthOnlyWhenTheRequestSentOne() throws Exception {
-        assertThat(body(send(get(BASE + "/artifacts/directive/D?depth=1")))
-                        .get("_links")
-                        .get("self")
-                        .get("href")
-                        .asString())
-                .isEqualTo(BASE + "/artifacts/directive/D?depth=1");
-        assertThat(body(send(get(BASE + "/artifacts/directive/D?depth=0")))
-                        .get("_links")
-                        .get("self")
-                        .get("href")
-                        .asString())
-                .isEqualTo(BASE + "/artifacts/directive/D?depth=0");
-    }
+    void aKindThatIsNoSlugIsA400WithoutACode() throws Exception {
+        MockHttpServletResponse response = send(get(BASE + "/artifacts/Directive/D/meta"));
 
-    @Test
-    void aDepthOutOfRangeAndAKindThatIsNoSlugAre400WithoutACode() throws Exception {
-        for (String path : List.of(
-                "/artifacts/directive/D?depth=2", "/artifacts/directive/D?depth=-1", "/artifacts/Directive/D")) {
-            MockHttpServletResponse response = send(get(BASE + path));
-
-            assertThat(response.getStatus()).as(path).isEqualTo(400);
-            assertThat(body(response).propertyNames()).as(path).doesNotContain("code");
-        }
+        assertThat(response.getStatus()).isEqualTo(400);
+        assertThat(body(response).propertyNames()).doesNotContain("code");
     }
 
     @Test
     void theRefusalsAreJudgedInOrderAndAnswered404WithTheirCode() throws Exception {
-        assertRefused(get("/api/v1/activations/nope/artifacts/procedure/D"), "activation_not_found");
-        assertRefused(get(BASE + "/artifacts/template/D"), "kind_not_found");
-        assertRefused(get(BASE + "/artifacts/directive/GHOST"), "artifact_not_found");
-        assertRefused(get(BASE + "/artifacts/directive/GHOST").header("If-None-Match", "*"), "artifact_not_found");
+        assertRefused(get("/api/v1/activations/nope/artifacts/procedure/D/meta"), "activation_not_found");
+        assertRefused(get(BASE + "/artifacts/template/D/meta"), "kind_not_found");
+        assertRefused(get(BASE + "/artifacts/directive/GHOST/meta"), "artifact_not_found");
+        assertRefused(get(BASE + "/artifacts/directive/GHOST/meta").header("If-None-Match", "*"), "artifact_not_found");
     }
 
     private void assertRefused(MockHttpServletRequestBuilder request, String code) throws Exception {
@@ -226,7 +206,7 @@ class EffectiveArtifactHttpTest {
             throw new CharterRefusal(RefusalCode.STALE_INPUT, "The packs changed.");
         });
 
-        MockHttpServletResponse response = send(get(BASE + "/artifacts/directive/D"));
+        MockHttpServletResponse response = send(get(BASE + "/artifacts/directive/D/meta"));
 
         assertThat(response.getStatus()).isEqualTo(500);
         assertThat(body(response).get("code").asString()).isEqualTo("stale_input");
@@ -235,7 +215,7 @@ class EffectiveArtifactHttpTest {
 
     @Test
     void anAgentProfileIsAnsweredAsAWinnerOnlyAndTheGovernanceTheSessionHoldsIsNeverRendered() throws Exception {
-        MockHttpServletResponse response = send(get(BASE + "/artifacts/agent_profile/P?depth=1"));
+        MockHttpServletResponse response = send(get(BASE + "/artifacts/agent_profile/P/meta"));
 
         assertThat(response.getStatus()).isEqualTo(200);
         JsonNode body = body(response);
@@ -243,9 +223,8 @@ class EffectiveArtifactHttpTest {
         assertThat(body.get("_links").get("artifact").get("href").asString())
                 .isEqualTo("/api/v1/packs/fixture/artifacts/agent_profile/P");
         assertThat(body.propertyNames())
-                .as("the generic read carries neither the profile nor its governance")
+                .as("the standing carries neither the profile nor its governance")
                 .doesNotContain("agentProfile", "governance", "directive");
         assertThat(packs.effectiveAsks()).hasSize(1);
-        assertThat(packs.effectiveAsks().getFirst().depth()).isEqualTo(1);
     }
 }

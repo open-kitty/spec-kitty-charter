@@ -55,7 +55,7 @@ Feature: Journey 04 — a governance lead sets the organisation's house rules
       """
       {"schemaVersion": 2, "packs": [{"packId": "qa"}]}
       """
-    When I GET "/activations/project/artifacts/directive/GUARD"
+    When I GET "/activations/project/artifacts/directive/GUARD/meta"
     Then the response status is 200
     And the field at "/required" is true
     When I PUT "/activations/project/presets/house-rules" with the stored ETag and the body:
@@ -67,7 +67,7 @@ Feature: Journey 04 — a governance lead sets the organisation's house rules
       """
       added directive:GUARD
       """
-    When I GET "/activations/project/artifacts/directive/GUARD"
+    When I GET "/activations/project/artifacts/directive/GUARD/meta"
     Then the response status is 200
     And the field at "/required" is true
     And the field at "/state" is "active"
@@ -114,7 +114,7 @@ Feature: Journey 04 — a governance lead sets the organisation's house rules
     And the field at "/requiredBy/0/packId" is "qa"
     When I GET "/activations/project"
     Then the response body has no field at "/config/deactivated"
-    When I GET "/activations/project/artifacts/directive/GUARD"
+    When I GET "/activations/project/artifacts/directive/GUARD/meta"
     Then the response status is 200
     And the field at "/state" is "active"
     And the field at "/reason" is "locked"

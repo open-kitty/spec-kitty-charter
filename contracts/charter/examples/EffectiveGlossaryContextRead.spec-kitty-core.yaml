@@ -35,6 +35,8 @@ value:
   _links:
     self:
       href: /api/v1/activations/a-1/artifacts/glossary/spec-kitty-core
+    meta:
+      href: /api/v1/activations/a-1/artifacts/glossary/spec-kitty-core/meta
     artifact:
       href: /api/v1/packs/project/artifacts/glossary/spec-kitty-core
     collection:

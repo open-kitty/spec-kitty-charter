@@ -1,5 +1,5 @@
 # The references twin (#532; FR-012, research R1 and R10): listEffectiveArtifactReferences answers the pack read of the
-# references (listArtifactReferences) of the pack that holds the winner, item for item, with an effective-artifact link
+# references (listArtifactReferences) of the pack that holds the winner, item for item, with a meta link
 # on each target the activation's closure holds. The 400, 401, 403 and 500 answers are asserted in read-refusals.feature,
 # every-operation.feature and unexpected-failure.feature.
 #
@@ -104,7 +104,7 @@ Feature: The references of an artifact under an activation are the pack read of 
             "holdingPack": {"packId": "core", "descriptorPackId": "01M4P01D5TWB5FKZGNNQG3943R", "name": "core-pack"},
             "urn": "tactic:rehearse",
             "_links": {
-              "effective-artifact": {"href": "/api/v1/activations/a-1/artifacts/tactic/rehearse"},
+              "meta": {"href": "/api/v1/activations/a-1/artifacts/tactic/rehearse/meta"},
               "artifact": {"href": "/api/v1/packs/core/artifacts/tactic/rehearse"}
             }
           }
@@ -115,7 +115,7 @@ Feature: The references of an artifact under an activation are the pack read of 
         }
       }
       """
-    And following the link "effective-artifact" of every element of "items" answers 200
+    And following the link "meta" of every element of "items" answers 200
     When I GET "/activations/a-1/artifacts/directive/D/references"
     Then the response status is 200
     And following the link "artifact" of every element of "items" answers 200
@@ -123,7 +123,7 @@ Feature: The references of an artifact under an activation are the pack read of 
   Scenario: An artifact the activation does not select is answered all the same
     The tactic drill is neither selected nor required by what is, so it is inactive under the activation; its references
     are answered whatever its state, as its effective read is. drill writes none.
-    When I GET "/activations/a-1/artifacts/tactic/drill"
+    When I GET "/activations/a-1/artifacts/tactic/drill/meta"
     Then the response status is 200
     And the field at "/state" is "inactive"
     When I GET "/activations/a-1/artifacts/tactic/drill/references"
@@ -153,7 +153,7 @@ Feature: The references of an artifact under an activation are the pack read of 
       tension
       """
     And the field at "/items/1/reference" is "tactic:drill"
-    And the field at "/items/1/_links/effective-artifact/href" is "/api/v1/activations/a-1/artifacts/tactic/drill"
+    And the field at "/items/1/_links/meta/href" is "/api/v1/activations/a-1/artifacts/tactic/drill/meta"
     When I GET "/activations/a-1/artifacts/tactic/drill/references"
     Then the response status is 200
     And the field at "/items" holds exactly 0 items
@@ -211,7 +211,7 @@ Feature: The references of an artifact under an activation are the pack read of 
       """
       {"schemaVersion": 2, "packs": [{"packId": "core"}, {"packId": "proj"}], "selected": {"directive": ["D"]}}
       """
-    When I GET "/activations/a-2/artifacts/directive/D"
+    When I GET "/activations/a-2/artifacts/directive/D/meta"
     Then the response status is 200
     And the field at "/packId" is "proj"
     When I GET "/activations/a-2/artifacts/directive/D/references"
@@ -226,7 +226,7 @@ Feature: The references of an artifact under an activation are the pack read of 
             "holdingPack": {"packId": "proj", "descriptorPackId": "01M4P01D5TWB5FKZGNNQG3943S", "name": "proj-pack"},
             "urn": "tactic:drill",
             "_links": {
-              "effective-artifact": {"href": "/api/v1/activations/a-2/artifacts/tactic/drill"},
+              "meta": {"href": "/api/v1/activations/a-2/artifacts/tactic/drill/meta"},
               "artifact": {"href": "/api/v1/packs/proj/artifacts/tactic/drill"}
             }
           }
@@ -255,7 +255,7 @@ Feature: The references of an artifact under an activation are the pack read of 
     Then the response status is 200
     And the items of the response body, without their links, are the remembered ones
     And the field at "/items" holds exactly <count> items
-    And following the link "effective-artifact" of every element of "items" answers 200
+    And following the link "meta" of every element of "items" answers 200
 
     Examples:
       | kind          | id    | count |

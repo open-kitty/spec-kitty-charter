@@ -8,6 +8,8 @@ value:
     pack: baseline
     fit: fallback
     _links:
+      meta:
+        href: /api/v1/activations/a-1/artifacts/agent_profile/generic-agent/meta
       effective-artifact:
         href: /api/v1/activations/a-1/artifacts/agent_profile/generic-agent
   considered: []

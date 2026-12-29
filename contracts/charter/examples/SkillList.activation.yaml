@@ -11,6 +11,8 @@ value:
         an operator decision.
       form: prompt
       _links:
+        meta:
+          href: /api/v1/activations/a-1/artifacts/skill/issue-triage/meta
         effective-artifact:
           href: /api/v1/activations/a-1/artifacts/skill/issue-triage
         artifact:
@@ -22,6 +24,8 @@ value:
         each item.
       form: prompt
       _links:
+        meta:
+          href: /api/v1/activations/a-1/artifacts/skill/review-checklist/meta
         effective-artifact:
           href: /api/v1/activations/a-1/artifacts/skill/review-checklist
         artifact:

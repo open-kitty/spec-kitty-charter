@@ -80,7 +80,8 @@ get:
     404 no_profile_matched. Every refusal comes before the ETag is compared, so none is a 304. stale_input and
     internal_error may be retried; the answer is never partial.
 
-    Each candidate links effective-artifact, its read under this activation (getEffectiveAgentProfile). The ETag
+    Each candidate links effective-artifact, its read under this activation (getEffectiveAgentProfile), and meta, its
+    standing (getEffectiveArtifactMeta). The ETag
     follows the rule of the effective reads: it names the role and the resolved env, and changes with the
     activation's revision (what it puts in force) and with any file of a pack of its closure (the profiles' bodies,
     the policies with their pins and the descriptors with their fallbacks), and not with a pack outside it; a matching

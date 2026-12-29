@@ -190,9 +190,9 @@ Feature: The effective reads answer what an activation puts in force, and why th
       """
       directive:D
       """
-    And the field at "/items/0/_links/effective-artifact/href" is "/api/v1/activations/a-1/artifacts/directive/D"
+    And the field at "/items/0/_links/meta/href" is "/api/v1/activations/a-1/artifacts/directive/D/meta"
     And the field at "/items/0/_links/artifact/href" is "/api/v1/packs/main/artifacts/directive/D"
-    And following the link "effective-artifact" of every element of "items" answers 200
+    And following the link "meta" of every element of "items" answers 200
     When I GET "/activations/a-1"
     And I follow the templated link "artifacts" with:
       | kind | directive |
@@ -205,10 +205,10 @@ Feature: The effective reads answer what an activation puts in force, and why th
       mission_type:software-dev
       tactic:rehearse
       """
-    And the field at "/items/0/_links/effective-artifact/href" is "/api/v1/activations/a-1/artifacts/directive/D"
+    And the field at "/items/0/_links/meta/href" is "/api/v1/activations/a-1/artifacts/directive/D/meta"
     And the field at "/items/1/_links/effective-artifact/href" is "/api/v1/activations/a-1/artifacts/mission_type/software-dev"
     And the field at "/items/1/_links/artifact/href" is "/api/v1/packs/main/artifacts/mission_type/software-dev"
-    And the field at "/items/2/_links/effective-artifact/href" is "/api/v1/activations/a-1/artifacts/tactic/rehearse"
+    And the field at "/items/2/_links/meta/href" is "/api/v1/activations/a-1/artifacts/tactic/rehearse/meta"
     And the field at "/items/2/_links/artifact/href" is "/api/v1/packs/main/artifacts/tactic/rehearse"
 
   Scenario: US3 AS3 - a selected id no pack holds is absent and reported as stale

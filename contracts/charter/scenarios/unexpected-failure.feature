@@ -100,7 +100,7 @@ Feature: An unexpected failure is refused with internal_error on every operation
       | getActivation                     | /activations/a-1                                            |
       | listActivationPacks               | /activations/a-1/packs                                      |
       | listEffectiveArtifacts            | /activations/a-1/artifacts                                  |
-      | getEffectiveArtifact              | /activations/a-1/artifacts/directive/D                      |
+      | getEffectiveArtifactMeta          | /activations/a-1/artifacts/directive/D/meta                 |
       | listEffectiveArtifactReferences   | /activations/a-1/artifacts/directive/D/references           |
       | getEffectiveAgentProfile          | /activations/a-1/artifacts/agent_profile/p                  |
       | listEffectiveAssets               | /activations/a-1/artifacts/asset                            |

@@ -41,7 +41,7 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * The references read under an activation, over fake ports and the real application ring: the pack read of the
  * winner's pack, asked for the winner's pack, kind and id at the activation's source fingerprint, each reference mapped
- * as the pack read maps it, with {@code effective-artifact} only on a target the closure holds of a listed kind, the
+ * as the pack read maps it, with {@code meta} only on a target the closure holds of a listed kind, the
  * answer's {@code self} and {@code up}, the source fingerprint and no {@code ETag}; the activation's refusals
  * unchanged; and a second read that no longer finds the winner {@code stale_input}. The parity with the pack read and
  * the routing are the contract scenarios ({@code effective-references.feature}).
@@ -181,7 +181,7 @@ class EffectiveReferencesControllerTest {
                              "urn": "tactic:T",
                              "node": {"provenance": "tactics/T.tactic.yaml", "tags": ["review", "simplicity"]},
                              "_links": {
-                               "effective-artifact": {"href": "/api/v1/activations/a-1/artifacts/tactic/T"},
+                               "meta": {"href": "/api/v1/activations/a-1/artifacts/tactic/T/meta"},
                                "artifact": {"href": "/api/v1/packs/core/artifacts/tactic/T"}}},
                             {"reference": "core-pack::tactic:Z", "relation": "suggests",
                              "holdingPack": {"packId": "core", "descriptorPackId": "01M4P01D5TWB5FKZGNNQG3943R",

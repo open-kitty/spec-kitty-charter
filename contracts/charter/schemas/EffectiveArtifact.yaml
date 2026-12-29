@@ -11,10 +11,11 @@ description: >-
   item's artifact link answers, the same JSON, for a tactic, directive, styleguide, paradigm, toolguide or procedure
   item, absent for every other kind and on every read that does not ask for it.
 
-  _links holds effective-artifact, the read of this artifact under the activation (getEffectiveArtifact, or
-  getEffectiveMissionType for a mission_type), and artifact, the pack-scoped read of the artifact in the pack that holds
-  the version in force (the packId of the item), both only for a kind the pack-scoped artifact routes serve, the
-  mission kinds among them. It is absent for any other kind, so a client follows the link when it is
+  _links holds meta, the standing of this artifact under the activation (getEffectiveArtifactMeta), and artifact, the
+  pack-scoped read of the artifact in the pack that holds the version in force (the packId of the item), both only for a
+  kind the pack-scoped artifact routes serve, and effective-artifact, the artifact's own effective read, only for a kind
+  that has one (agent_profile, mission_type, skill, glossary, routing_catalog). It is absent for any other kind, so a
+  client follows the link when it is
   there and never builds the path. An item has no self: the list, the graph or the context that holds it is the answered
   resource. The members of this schema are copied by EffectiveArtifactRead, EffectiveGovernanceEntry and
   EffectiveAgentProfileRead, which carry a _links of their own, and by EffectiveContextArtifact, which adds appliesThrough.

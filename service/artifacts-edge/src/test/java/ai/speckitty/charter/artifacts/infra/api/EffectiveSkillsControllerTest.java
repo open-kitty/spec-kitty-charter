@@ -183,6 +183,7 @@ class EffectiveSkillsControllerTest {
                           "items": [
                             {"id": "land-pr", "title": "Land a PR", "description": "Lands a pull request.",
                              "form": "prompt", "_links": {
+                               "meta": {"href": "/api/v1/activations/a-1/artifacts/skill/land-pr/meta"},
                                "effective-artifact": {"href": "/api/v1/activations/a-1/artifacts/skill/land-pr"},
                                "artifact": {"href": "/api/v1/packs/core/artifacts/skill/land-pr"}}}
                           ],
@@ -227,6 +228,7 @@ class EffectiveSkillsControllerTest {
                           },
                           "_links": {
                             "self": {"href": "/api/v1/activations/a-1/artifacts/skill/land-pr"},
+                            "meta": {"href": "/api/v1/activations/a-1/artifacts/skill/land-pr/meta"},
                             "artifact": {"href": "/api/v1/packs/core/artifacts/skill/land-pr"},
                             "collection": {"href": "/api/v1/activations/a-1/artifacts/skill"},
                             "up": {"href": "/api/v1/activations/a-1"}

@@ -18,11 +18,13 @@ value:
     - urn: directive:DIRECTIVE_010
       kind: directive
       _links:
-        effective-artifact:
-          href: /api/v1/activations/a-1/artifacts/directive/DIRECTIVE_010
+        meta:
+          href: /api/v1/activations/a-1/artifacts/directive/DIRECTIVE_010/meta
     - urn: mission_type:software-dev
       kind: mission_type
       _links:
+        meta:
+          href: /api/v1/activations/a-1/artifacts/mission_type/software-dev/meta
         effective-artifact:
           href: /api/v1/activations/a-1/artifacts/mission_type/software-dev
   edges:

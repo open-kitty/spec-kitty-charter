@@ -58,7 +58,7 @@ class ActivationControllerTest {
             "getEffectiveGraph",
             "getEffectiveActionContext",
             "getEffectiveConsultationContext",
-            "getEffectiveArtifact",
+            "getEffectiveArtifactMeta",
             "getEffectiveStepPrompt");
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

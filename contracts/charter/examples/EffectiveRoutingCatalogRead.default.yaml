@@ -92,6 +92,8 @@ value:
   _links:
     self:
       href: /api/v1/activations/a-1/artifacts/routing_catalog/default
+    meta:
+      href: /api/v1/activations/a-1/artifacts/routing_catalog/default/meta
     artifact:
       href: /api/v1/packs/org-base/artifacts/routing_catalog/default
     collection:

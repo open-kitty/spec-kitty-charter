@@ -23,8 +23,8 @@ value:
       appliesThrough: action
       listedInOwnRight: true
       _links:
-        effective-artifact:
-          href: /api/v1/activations/a-1/artifacts/directive/DIRECTIVE_010
+        meta:
+          href: /api/v1/activations/a-1/artifacts/directive/DIRECTIVE_010/meta
         artifact:
           href: /api/v1/packs/main/artifacts/directive/DIRECTIVE_010
     - kind: directive
@@ -38,8 +38,8 @@ value:
       appliesThrough: project
       listedInOwnRight: true
       _links:
-        effective-artifact:
-          href: /api/v1/activations/a-1/artifacts/directive/DIRECTIVE_032
+        meta:
+          href: /api/v1/activations/a-1/artifacts/directive/DIRECTIVE_032/meta
         artifact:
           href: /api/v1/packs/main/artifacts/directive/DIRECTIVE_032
     - kind: tactic
@@ -60,8 +60,8 @@ value:
           when: the change has no test yet
           reason: a failing test shows the change is needed
       _links:
-        effective-artifact:
-          href: /api/v1/activations/a-1/artifacts/tactic/acceptance-test-first
+        meta:
+          href: /api/v1/activations/a-1/artifacts/tactic/acceptance-test-first/meta
         artifact:
           href: /api/v1/packs/main/artifacts/tactic/acceptance-test-first
   enhancements:

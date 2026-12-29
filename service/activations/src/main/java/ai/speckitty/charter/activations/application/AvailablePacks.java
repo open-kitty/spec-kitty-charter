@@ -27,7 +27,7 @@ public interface AvailablePacks {
     PacksSession session(List<PackIdentifier> packIds);
 
     /**
-     * The artifact kinds a client can list and follow, in the list order: the gate of the generic read of one artifact
+     * The artifact kinds a client can list and follow, in the list order: the gate of the standing of one artifact
      * (a kind outside it is {@code kind_not_found}). It is the packs slice's own list, so that the activation route and
      * the pack route agree on the kinds they serve, and it reads no pack.
      *

@@ -48,7 +48,7 @@ Feature: Journey 02 — an individual developer adopts a pack and deactivates on
       """
       {"schemaVersion": 2, "packs": [{"packId": "qa"}], "selected": {"directive": ["STYLE"]}}
       """
-    When I GET "/activations/dev/artifacts/directive/STYLE"
+    When I GET "/activations/dev/artifacts/directive/STYLE/meta"
     Then the response status is 200
     And the field at "/state" is "active"
     When I PUT "/activations/dev/exclusions/directive/STYLE" with the stored ETag and the body:
@@ -56,7 +56,7 @@ Feature: Journey 02 — an individual developer adopts a pack and deactivates on
       {}
       """
     Then the response status is 200
-    When I GET "/activations/dev/artifacts/directive/STYLE"
+    When I GET "/activations/dev/artifacts/directive/STYLE/meta"
     Then the response status is 200
     And the field at "/state" is "excluded"
     And the field at "/reason" is "deactivated"
@@ -99,7 +99,7 @@ Feature: Journey 02 — an individual developer adopts a pack and deactivates on
     And the field at "/requiredBy/0/packId" is "qa"
     When I GET "/activations/dev"
     Then the response body has no field at "/config/deactivated"
-    When I GET "/activations/dev/artifacts/directive/GUARD"
+    When I GET "/activations/dev/artifacts/directive/GUARD/meta"
     Then the response status is 200
     And the field at "/state" is "active"
     And the field at "/reason" is "required"

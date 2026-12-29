@@ -60,6 +60,7 @@ import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.web.ArtifactBodies;
+import ai.speckitty.charter.web.EffectiveItemLinks;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -80,9 +81,9 @@ import org.springframework.web.util.UriComponentsBuilder;
  * item and the tag of its set ({@link EffectiveCursor}).
  *
  * <p>An item of a kind the pack-scoped artifact routes serve ({@link EffectiveReadService#listedKinds()}, asked at each
- * read) links {@code effective-artifact}, its own read under the activation, and, where the item names the pack that holds
- * the version in force, {@code artifact}, the pack-scoped read of that pack. A graph node names no pack, so it links
- * {@code effective-artifact} only, and a node of a kind that is not served links nothing.
+ * read) links its reads under the activation ({@link EffectiveItemLinks}) and, where the item names the pack that holds
+ * the version in force, {@code artifact}, the pack-scoped read of that pack. A graph node names no pack, so it has no
+ * {@code artifact}, and a node of a kind that is not served links nothing.
  *
  * <p>While mission types are served, a step links the read of the step under the activation
  * ({@code getEffectiveMissionStep}) as its {@code effective-artifact}: an action node of the graph
@@ -381,7 +382,7 @@ public class EffectiveReadMapper {
         return notListed;
     }
 
-    /** An artifact and its standing; it links its effective read unless the closure does not hold it. */
+    /** An artifact and its standing; it links its reads under the activation unless the closure does not hold it. */
     private ArtifactStanding standing(
             String id, Consultation.Judged judged, Map<ArtifactRef, String> titles, List<ArtifactKind> served) {
         ArtifactStanding wire = new ArtifactStanding(
@@ -394,10 +395,7 @@ public class EffectiveReadMapper {
         }
         if (judged.standing() != Consultation.Standing.NOT_AVAILABLE
                 && served.contains(judged.ref().kind())) {
-            wire.setLinks(Map.of(
-                    "effective-artifact",
-                    new Link(activations.effectiveArtifact(
-                            id, judged.ref().kind().token(), judged.ref().id()))));
+            wire.setLinks(itemReads(id, judged.ref().kind(), judged.ref().id()));
         }
         return wire;
     }
@@ -409,10 +407,7 @@ public class EffectiveReadMapper {
                 profile.packId(),
                 ConsultedAgentProfile.StateEnum.fromValue(profile.state().token()),
                 ConsultedAgentProfile.ReasonEnum.fromValue(profile.reason().token()),
-                Map.of(
-                        "effective-artifact",
-                        new Link(activations.effectiveArtifact(
-                                id, ArtifactKind.AGENT_PROFILE.token(), profile.artifactId()))));
+                itemReads(id, ArtifactKind.AGENT_PROFILE, profile.artifactId()));
         marking.markOf(profile.ref()).map(EnvironmentDtos::applicability).ifPresent(wire::setApplicability);
         return wire;
     }
@@ -562,8 +557,7 @@ public class EffectiveReadMapper {
         node.kind()
                 .artifactKind()
                 .filter(served::contains)
-                .ifPresent(kind -> wire.setLinks(Map.of(
-                        "effective-artifact", new Link(activations.effectiveArtifact(id, kind.token(), node.id())))));
+                .ifPresent(kind -> wire.setLinks(itemReads(id, kind, node.id())));
         int slash = node.id().indexOf('/');
         if (node.kind() == NodeKind.ACTION && slash > 0 && served.contains(ArtifactKind.MISSION_TYPE)) {
             wire.setLinks(Map.of(
@@ -684,16 +678,23 @@ public class EffectiveReadMapper {
         });
     }
 
-    /** The links of an item: its effective read and its pack-scoped read, for a kind the pack-scoped routes serve. */
+    /**
+     * The links of an item: its reads under the activation and its pack-scoped read, for a kind the pack-scoped routes
+     * serve.
+     */
     private Optional<Map<String, Link>> itemLinks(String id, EffectiveArtifact artifact, List<ArtifactKind> served) {
         if (!served.contains(artifact.kind())) {
             return Optional.empty();
         }
         String kind = artifact.kind().token();
-        Map<String, Link> links = new LinkedHashMap<>();
-        links.put("effective-artifact", new Link(activations.effectiveArtifact(id, kind, artifact.artifactId())));
+        Map<String, Link> links = itemReads(id, artifact.kind(), artifact.artifactId());
         links.put("artifact", new Link(activations.packArtifact(artifact.packId(), kind, artifact.artifactId())));
         return Optional.of(links);
+    }
+
+    /** The links to an item's reads under the activation: its standing, and its own effective read when it has one. */
+    private Map<String, Link> itemReads(String id, ArtifactKind kind, String artifactId) {
+        return EffectiveItemLinks.of(kind, activations.effectiveArtifact(id, kind.token(), artifactId));
     }
 
     private Map<String, Link> pageLinks(String id, PageQuery query, boolean pageSizeGiven, Optional<String> next) {

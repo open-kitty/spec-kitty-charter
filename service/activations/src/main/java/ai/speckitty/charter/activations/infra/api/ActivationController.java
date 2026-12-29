@@ -322,20 +322,17 @@ public class ActivationController implements ActivationApi {
     }
 
     @Override
-    public ResponseEntity<EffectiveArtifactRead> getEffectiveArtifact(
+    public ResponseEntity<EffectiveArtifactRead> getEffectiveArtifactMeta(
             String activationId,
             String kind,
             String artifactId,
             @Nullable String ifNoneMatch,
-            @Nullable List<String> env,
-            @Nullable Set<String> include,
-            Integer depth) {
-        OptionalInt given = queryParamGiven("depth") ? OptionalInt.of(depth) : OptionalInt.empty();
+            @Nullable List<String> env) {
         EnvironmentLens lens = lens(env);
         return verified(
-                effective.artifact(new ActivationId(activationId), kind, artifactId, depth, lens, ifNoneMatch),
+                effective.standing(new ActivationId(activationId), kind, artifactId, lens, ifNoneMatch),
                 EffectiveArtifactAnswer::sourceFingerprint,
-                answer -> artifacts.toRead(answer, given, lens));
+                answer -> artifacts.toRead(answer, lens));
     }
 
     @Override

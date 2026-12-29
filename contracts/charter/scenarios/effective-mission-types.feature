@@ -4,10 +4,9 @@
 # /activations/a-1/artifacts/mission_type/software-dev was answered by the generic read of an artifact (no body) and the
 # step and skeleton paths by the router's 404; the operations were then built in :missions-edge.
 #
-# The reads answer the winner of the layer merge over the activation's closure (ADR-0095), as the generic read
-# getEffectiveArtifact picks it: the mission type as the pack that holds the winner stores it, and that pack's skeletons
-# and step files. Every link stays under the
-# activation, but the artifact link, which is the pack-scoped read of the winner, as on getEffectiveArtifact and
+# The reads answer the winner of the layer merge over the activation's closure (ADR-0095), as
+# getEffectiveArtifactMeta picks it: the mission type as the pack that holds the winner stores it, and that pack's
+# skeletons and step files. Every link stays under the activation, but the artifact link, which is the pack-scoped read of the winner, as on getEffectiveArtifactMeta and
 # getEffectiveAgentProfile. The vocabulary is the existing one (README.md); nothing is added.
 #
 # Fixture: main holds software-dev, its step files, its skeletons spec-template.md and old-template.md, and
@@ -20,7 +19,7 @@
 # own, served by the step read.
 #
 # WP06 (FR-008, US5) adds the links of the effective reads to these reads: an effective list item of kind mission_type
-# links effective-artifact and artifact, an action node of the graph links effective-artifact
+# links effective-artifact, meta and artifact, an action node of the graph links effective-artifact
 # to its step's read, and the action context links its step's read under the activation and in the pack that holds the
 # winning mission type. Written red first: run before the mapper changed, the five scenarios that pin these links (the
 # three below, and one each in effective-reads.feature and effective-graph-and-context.feature) failed on their first
@@ -253,6 +252,7 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
         "_links": {
           "self": {"href": "/api/v1/activations/a-1/artifacts/mission_type/software-dev"},
           "collection": {"href": "/api/v1/activations/a-1/artifacts?kind=mission_type"},
+          "meta": {"href": "/api/v1/activations/a-1/artifacts/mission_type/software-dev/meta"},
           "artifact": {"href": "/api/v1/packs/proj/artifacts/mission_type/software-dev"}
         }
       }
@@ -452,12 +452,21 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
       """
 
   Scenario: A mission type the closure holds but the activation does not select is still answered
-    As getEffectiveArtifact does, the read answers what the merged closure holds, whatever its state: documentation is
-    held by main alone and left out of the selection. The effective list says it is inactive.
+    As getEffectiveArtifactMeta does, the read answers what the merged closure holds, whatever its state: documentation is
+    held by main alone and left out of the selection. The envelope carries no state; its meta link answers it (#796),
+    and links back to this read. The effective list says the same.
     When I GET "/activations/a-1/artifacts/mission_type/documentation"
     Then the response status is 200
     And the field at "/packId" is "main"
     And the field at "/_links/artifact/href" is "/api/v1/packs/main/artifacts/mission_type/documentation"
+    When I follow the link "meta"
+    Then the response status is 200
+    And the field at "/kind" is "mission_type"
+    And the field at "/state" is "inactive"
+    And the field at "/reason" is "not_selected"
+    When I follow the link "effective-artifact"
+    Then the response status is 200
+    And the field at "/missionType/id" is "documentation"
     When I GET "/activations/a-1/artifacts?kind=mission_type&state=inactive"
     Then the response status is 200
     And the field at "/items" holds exactly the ids:
@@ -517,6 +526,8 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
     And the field at "/items/1/_links/effective-artifact/href" is "/api/v1/activations/a-1/artifacts/mission_type/software-dev"
     And the field at "/items/1/_links/artifact/href" is "/api/v1/packs/proj/artifacts/mission_type/software-dev"
     And following the link "effective-artifact" of every element of "items" answers 200
+    When I GET "/activations/a-1/artifacts?kind=mission_type"
+    Then following the link "meta" of every element of "items" answers 200
     When I GET "/activations/a-1/artifacts?kind=mission_type"
     Then following the link "artifact" of every element of "items" answers 200
 
@@ -984,10 +995,10 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
     And the field at "/substeps/1/id" is "run"
     And the field at "/substeps/1/description" is "Apply a tactic"
     And the field at "/substeps/1/delegatesTo/candidates/0/id" is "own"
-    And the field at "/substeps/1/delegatesTo/candidates/0/_links/effective-artifact/href" is "/api/v1/activations/sd-1/artifacts/tactic/own"
+    And the field at "/substeps/1/delegatesTo/candidates/0/_links/meta/href" is "/api/v1/activations/sd-1/artifacts/tactic/own/meta"
     And the field at "/substeps/1/delegatesTo/candidates/1/id" is "sdebase::tdd"
-    And the field at "/substeps/1/delegatesTo/candidates/1/_links/effective-artifact/href" is "/api/v1/activations/sd-1/artifacts/tactic/tdd"
-    When I GET "/activations/sd-1/artifacts/tactic/tdd"
+    And the field at "/substeps/1/delegatesTo/candidates/1/_links/meta/href" is "/api/v1/activations/sd-1/artifacts/tactic/tdd/meta"
+    When I GET "/activations/sd-1/artifacts/tactic/tdd/meta"
     Then the response status is 200
 
   Scenario: A step's model tier is served on the effective step read, and a step without one omits it (ADR-0080, #108)

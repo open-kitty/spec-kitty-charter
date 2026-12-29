@@ -10,6 +10,8 @@ value:
       description: The vocabulary of testing and its reports.
       termCount: 2
       _links:
+        meta:
+          href: /api/v1/activations/a-1/artifacts/glossary/qa/meta
         effective-artifact:
           href: /api/v1/activations/a-1/artifacts/glossary/qa
         artifact:
@@ -21,6 +23,8 @@ value:
         - spec-kitty
       termCount: 1
       _links:
+        meta:
+          href: /api/v1/activations/a-1/artifacts/glossary/spec-kitty-core/meta
         effective-artifact:
           href: /api/v1/activations/a-1/artifacts/glossary/spec-kitty-core
         artifact:

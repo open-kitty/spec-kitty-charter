@@ -5,7 +5,8 @@ description: >-
   undetermined, never inapplicable, since an inapplicable profile is never answered (an inapplicable pinned profile is
   reported in ProfileSelectionRead.pin instead); it is absent for a profile that writes no conditions and that no
   conditional overrider decides, which is applicable.
-  _links holds effective-artifact, the read of the profile under the activation (getEffectiveAgentProfile).
+  _links holds effective-artifact, the read of the profile under the activation (getEffectiveAgentProfile),
+  and meta, its standing (getEffectiveArtifactMeta).
 type: object
 additionalProperties: false
 required:

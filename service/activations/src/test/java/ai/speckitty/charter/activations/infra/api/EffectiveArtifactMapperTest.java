@@ -13,20 +13,16 @@ import ai.speckitty.charter.activations.domain.EffectiveSet.Reason;
 import ai.speckitty.charter.activations.domain.EffectiveSet.State;
 import ai.speckitty.charter.activations.domain.EffectiveSet.Suggestion;
 import ai.speckitty.charter.activations.domain.EnvironmentLens;
-import ai.speckitty.charter.activations.domain.Include;
 import ai.speckitty.charter.activations.domain.PackRef;
 import ai.speckitty.charter.activations.domain.StoredActivation;
 import ai.speckitty.charter.activations.infra.storage.InMemoryActivationRepository;
-import ai.speckitty.charter.api.model.Artifact;
 import ai.speckitty.charter.api.model.EffectiveArtifactRead;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import ai.speckitty.charter.web.ArtifactBodies;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.OptionalInt;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
@@ -34,12 +30,7 @@ import org.junit.jupiter.api.Test;
 class EffectiveArtifactMapperTest {
 
     private static final ActivationId ID = new ActivationId("a-1");
-    /** The packs slice's body of a tactic, stood in by an envelope that names the pack the link names. */
-    private static final ArtifactBodies BODIES = (packId, entity, node) -> entity.kind() == ArtifactKind.TACTIC
-            ? Optional.of(new Artifact(entity.kind().token(), entity.localId(), packId, Map.of()).node(node))
-            : Optional.empty();
-
-    private final EffectiveArtifactMapper mapper = new EffectiveArtifactMapper("/api/v1/", BODIES);
+    private final EffectiveArtifactMapper mapper = new EffectiveArtifactMapper(new ActivationMapper("/api/v1/"));
     private final StoredActivation stored = new InMemoryActivationRepository()
             .create(
                     ID,
@@ -50,14 +41,10 @@ class EffectiveArtifactMapperTest {
             .orElseThrow();
 
     private EffectiveArtifactAnswer answer(EffectiveArtifact winner) {
-        return answer(winner, Set.of());
+        return answer(winner, ArtifactNodeFacts.NONE);
     }
 
-    private EffectiveArtifactAnswer answer(EffectiveArtifact winner, Set<Include> includes) {
-        return answer(winner, includes, ArtifactNodeFacts.NONE);
-    }
-
-    private EffectiveArtifactAnswer answer(EffectiveArtifact winner, Set<Include> includes, ArtifactNodeFacts node) {
+    private EffectiveArtifactAnswer answer(EffectiveArtifact winner, ArtifactNodeFacts node) {
         CharterArtifact entity = new CharterArtifact() {
             @Override
             public ArtifactKind kind() {
@@ -98,8 +85,7 @@ class EffectiveArtifactMapperTest {
                 Optional.empty(),
                 node,
                 Optional.empty(),
-                Map.of(),
-                includes);
+                Map.of());
     }
 
     private static EffectiveArtifact winner(
@@ -120,7 +106,7 @@ class EffectiveArtifactMapperTest {
     @Test
     void everyFactOfTheWinnerIsCopiedAndTheFingerprintsAreTheAnswers() {
         EffectiveArtifactRead wire = mapper.toRead(
-                answer(winner(ArtifactKind.TACTIC, "t", "proj", List.of(), Optional.empty())), OptionalInt.empty());
+                answer(winner(ArtifactKind.TACTIC, "t", "proj", List.of(), Optional.empty())), EnvironmentLens.NONE);
 
         assertThat(wire.getActivationId()).isEqualTo("a-1");
         assertThat(wire.getRevision()).isEqualTo(stored.revision().token());
@@ -147,7 +133,7 @@ class EffectiveArtifactMapperTest {
                                 new ArtifactRef(ArtifactKind.TACTIC, "F"),
                                 new ArtifactRef(ArtifactKind.DIRECTIVE, "E")),
                         Optional.of(new Suggestion(Optional.of("when"), Optional.empty())))),
-                OptionalInt.empty());
+                EnvironmentLens.NONE);
 
         assertThat(wire.getSatisfiedBy())
                 .as("every overrider, in the resolution's order (#439)")
@@ -163,20 +149,25 @@ class EffectiveArtifactMapperTest {
                         "main",
                         List.of(),
                         Optional.of(new Suggestion(Optional.empty(), Optional.of("why"))))),
-                OptionalInt.empty());
+                EnvironmentLens.NONE);
         assertThat(both.getSuggestion().getWhen()).isNull();
         assertThat(both.getSuggestion().getReason()).isEqualTo("why");
     }
 
     @Test
-    void theLinksAreTheRequestThePackScopedReadOfTheWinnersPackAndTheActivation() {
+    void theLinksAreTheRequestTheKindsOwnReadTheWinnersPackReadItsReferencesAndTheActivation() {
         EffectiveArtifactRead wire = mapper.toRead(
                 answer(winner(ArtifactKind.AGENT_PROFILE, "java jenny", "my pack", List.of(), Optional.empty())),
-                OptionalInt.empty());
+                EnvironmentLens.NONE);
 
-        assertThat(wire.getLinks().keySet()).containsExactly("self", "artifact", "up");
+        assertThat(wire.getLinks().keySet())
+                .containsExactly("self", "effective-artifact", "artifact", "references", "up");
         assertThat(wire.getLinks().get("self").getHref())
+                .isEqualTo("/api/v1/activations/a-1/artifacts/agent_profile/java%20jenny/meta");
+        assertThat(wire.getLinks().get("effective-artifact").getHref())
                 .isEqualTo("/api/v1/activations/a-1/artifacts/agent_profile/java%20jenny");
+        assertThat(wire.getLinks().get("references").getHref())
+                .isEqualTo("/api/v1/activations/a-1/artifacts/agent_profile/java%20jenny/references");
         assertThat(wire.getLinks().get("artifact").getHref())
                 .as("the winner's pack, not the first pack of the activation")
                 .isEqualTo("/api/v1/packs/my%20pack/artifacts/agent_profile/java%20jenny");
@@ -184,30 +175,22 @@ class EffectiveArtifactMapperTest {
     }
 
     @Test
-    void theWinnersNodeIsServedOnTheReadAndOnItsInlineBodyAndLeftOutWhenItDeclaresNothing() {
+    void theWinnersNodeIsServedAndLeftOutWhenItDeclaresNothing() {
         EffectiveArtifact winner = winner(ArtifactKind.TACTIC, "t", "proj", List.of(), Optional.empty());
-        EnvironmentLens lens = new EnvironmentLens(Map.of(), Set.of(Include.BODY));
         ArtifactNodeFacts declared = new ArtifactNodeFacts(Optional.of("interview#3"), List.of("confirmed"));
         ai.speckitty.charter.api.model.ArtifactNode expected = new ai.speckitty.charter.api.model.ArtifactNode()
                 .provenance("interview#3")
                 .tags(List.of("confirmed"));
 
-        EffectiveArtifactRead served =
-                mapper.toRead(answer(winner, lens.includes(), declared), OptionalInt.empty(), lens);
-        EffectiveArtifactRead plain = mapper.toRead(answer(winner, lens.includes()), OptionalInt.empty(), lens);
+        EffectiveArtifactRead served = mapper.toRead(answer(winner, declared), EnvironmentLens.NONE);
+        EffectiveArtifactRead plain = mapper.toRead(answer(winner), EnvironmentLens.NONE);
         EffectiveArtifactRead tagsOnly = mapper.toRead(
-                answer(winner, Set.of(), new ArtifactNodeFacts(Optional.empty(), List.of("confirmed"))),
-                OptionalInt.empty());
+                answer(winner, new ArtifactNodeFacts(Optional.empty(), List.of("confirmed"))), EnvironmentLens.NONE);
         EffectiveArtifactRead provenanceOnly = mapper.toRead(
-                answer(winner, Set.of(), new ArtifactNodeFacts(Optional.of("interview#3"), List.of())),
-                OptionalInt.empty());
+                answer(winner, new ArtifactNodeFacts(Optional.of("interview#3"), List.of())), EnvironmentLens.NONE);
 
         assertThat(served.getNode()).isEqualTo(expected);
-        assertThat(served.getBody().getNode())
-                .as("the inline body carries the node the read answers, not one read again")
-                .isEqualTo(expected);
         assertThat(plain.getNode()).isNull();
-        assertThat(plain.getBody().getNode()).isNull();
         assertThat(tagsOnly.getNode().getProvenance()).isNull();
         assertThat(tagsOnly.getNode().getTags()).containsExactly("confirmed");
         assertThat(provenanceOnly.getNode().getProvenance()).isEqualTo("interview#3");
@@ -217,50 +200,19 @@ class EffectiveArtifactMapperTest {
     }
 
     @Test
-    void aReadThatAsksTheBodyServesTheBodyOfItsArtifactLinkAndItsSelfRepeatsTheInclude() {
-        EffectiveArtifact winner = winner(ArtifactKind.TACTIC, "t", "proj", List.of(), Optional.empty());
-        EnvironmentLens lens = new EnvironmentLens(Map.of(), Set.of(Include.BODY));
+    void aKindWithNoEffectiveReadOfItsOwnHasNoLinkToOne() {
+        EffectiveArtifactRead wire = mapper.toRead(
+                answer(winner(ArtifactKind.TACTIC, "t", "proj", List.of(), Optional.empty())), EnvironmentLens.NONE);
 
-        EffectiveArtifactRead asked = mapper.toRead(answer(winner, lens.includes()), OptionalInt.empty(), lens);
-        EffectiveArtifactRead unasked = mapper.toRead(answer(winner), OptionalInt.empty());
-
-        assertThat(asked.getBody()).isNotNull();
-        assertThat(asked.getBody().getPackId())
-                .as("the pack the artifact link names")
-                .isEqualTo("proj");
-        assertThat(asked.getConsiderations()).isNull();
-        assertThat(asked.getLinks().get("self").getHref())
-                .isEqualTo("/api/v1/activations/a-1/artifacts/tactic/t?include=body");
-        assertThat(unasked.getBody()).isNull();
-        assertThat(mapper.toRead(
-                                answer(
-                                        winner(ArtifactKind.AGENT_PROFILE, "p", "proj", List.of(), Optional.empty()),
-                                        lens.includes()),
-                                OptionalInt.empty(),
-                                lens)
-                        .getBody())
-                .as("a kind the templated pack read does not answer carries no body")
-                .isNull();
+        assertThat(wire.getLinks().keySet()).containsExactly("self", "artifact", "references", "up");
     }
 
     @Test
-    void theSelfLinkRepeatsTheDepthTheRequestSent() {
+    void theSelfLinkRepeatsTheEnvironmentTheRequestStated() {
         EffectiveArtifact winner = winner(ArtifactKind.DIRECTIVE, "D", "main", List.of(), Optional.empty());
+        EnvironmentLens lens = EnvironmentLens.of(List.of("language:java"), Set.of());
 
-        assertThat(mapper.toRead(answer(winner), OptionalInt.of(1))
-                        .getLinks()
-                        .get("self")
-                        .getHref())
-                .isEqualTo("/api/v1/activations/a-1/artifacts/directive/D?depth=1");
-        assertThat(mapper.toRead(answer(winner), OptionalInt.of(0))
-                        .getLinks()
-                        .get("self")
-                        .getHref())
-                .isEqualTo("/api/v1/activations/a-1/artifacts/directive/D?depth=0");
-        assertThat(mapper.toRead(answer(winner), OptionalInt.empty())
-                        .getLinks()
-                        .get("self")
-                        .getHref())
-                .isEqualTo("/api/v1/activations/a-1/artifacts/directive/D");
+        assertThat(mapper.toRead(answer(winner), lens).getLinks().get("self").getHref())
+                .isEqualTo("/api/v1/activations/a-1/artifacts/directive/D/meta?env=language:java");
     }
 }

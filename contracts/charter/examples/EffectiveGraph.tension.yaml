@@ -10,18 +10,18 @@ value:
     - urn: directive:TENSION_REC_A
       kind: directive
       _links:
-        effective-artifact:
-          href: /api/v1/activations/a-1/artifacts/directive/TENSION_REC_A
+        meta:
+          href: /api/v1/activations/a-1/artifacts/directive/TENSION_REC_A/meta
     - urn: directive:TENSION_REC_B
       kind: directive
       _links:
-        effective-artifact:
-          href: /api/v1/activations/a-1/artifacts/directive/TENSION_REC_B
+        meta:
+          href: /api/v1/activations/a-1/artifacts/directive/TENSION_REC_B/meta
     - urn: tactic:reconcile-rec
       kind: tactic
       _links:
-        effective-artifact:
-          href: /api/v1/activations/a-1/artifacts/tactic/reconcile-rec
+        meta:
+          href: /api/v1/activations/a-1/artifacts/tactic/reconcile-rec/meta
   edges:
     - source: directive:TENSION_REC_A
       relation: tension

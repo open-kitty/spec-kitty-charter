@@ -22,13 +22,13 @@ get:
   description: >-
     The references of the version in force: the pack read of the winner's pack (ADR-0074 decision 12; FR-012,
     research R10). The winner is the version the layer merge keeps across the activation's closure, as
-    getEffectiveArtifact names it, so an artifact another pack's copy replaces answers the references the replacing
+    getEffectiveArtifactMeta names it, so an artifact another pack's copy replaces answers the references the replacing
     copy writes. The answer is listArtifactReferences of the pack that holds the winner, for the same kind and id, item for
     item: the same targets as written, relations, holding packs, URNs and artifact links, in the same order; this read
     computes no reference of its own. Each item whose target the activation's closure holds, of a kind the pack-scoped
-    artifact list serves, also links effective-artifact, its read under the activation
-    (/activations/{activationId}/artifacts/{kind}/{artifactId}, the literal read of an agent_profile, a mission_type,
-    an asset or a skill and the templated read of the other kinds). _links.self is this request and _links.up the
+    artifact list serves, also links meta, its standing under the activation (getEffectiveArtifactMeta), except for
+    an asset, and effective-artifact, its own effective read, for a kind that has one (agent_profile, mission_type,
+    asset, skill, glossary and routing_catalog). _links.self is this request and _links.up the
     activation. The artifact is answered whatever its state under the activation (research R1).
 
     The order of the refusals: an unknown activation is a 404 activation_not_found; then a slug that names no listed

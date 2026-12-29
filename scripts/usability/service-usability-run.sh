@@ -738,7 +738,7 @@ walk_activation() {
     local read="$WORK/hop-A6.json" read_href=$HREF
     check_body A7 "$read" "the read under the activation" || return 1
     assert_requires A8 "$read" "the read under the activation"
-    walk_entries A9 "$read" "the read under the activation" effective-artifact artifact
+    walk_entries A9 "$read" "the read under the activation" meta artifact
     say "  timing $READS reads of $read_href"
     time_reads act "$read_href"
     P95_ACT=$P95_RESULT

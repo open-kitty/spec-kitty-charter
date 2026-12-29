@@ -25,9 +25,9 @@ value:
         - deactivate_one_side
       _links:
         effective-source:
-          href: /api/v1/activations/a-1/artifacts/directive/TENSION_UNREC_A
+          href: /api/v1/activations/a-1/artifacts/directive/TENSION_UNREC_A/meta
         effective-target:
-          href: /api/v1/activations/a-1/artifacts/directive/TENSION_UNREC_B
+          href: /api/v1/activations/a-1/artifacts/directive/TENSION_UNREC_B/meta
         exclude-target:
           href: /api/v1/activations/a-1/exclusions/directive/TENSION_UNREC_B
           method: PUT

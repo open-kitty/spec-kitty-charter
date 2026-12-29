@@ -13,8 +13,7 @@ import org.openkitty.charter.client.model.RequirementKind;
  * The generated client reads the answer of getEffectiveMissionType, the literal read of a mission type under an
  * activation, with its required {@code requirementKinds} (ADR-0092): the declared kinds in order, an empty list for a
  * type that declares none, and a coverage this client does not know as unknown, since the value set may widen while
- * the contract is 0.x. An answer without the member is refused, as the changelog's consumer note says. The templated
- * getEffectiveArtifact cannot decode this envelope (#796, open); this test reads the operation that answers it.
+ * the contract is 0.x. An answer without the member is refused, as the changelog's consumer note says.
  */
 class MissionTypeEnvelopeTest {
 

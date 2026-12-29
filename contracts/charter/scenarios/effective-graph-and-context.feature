@@ -612,7 +612,7 @@ Feature: The effective graph and the effective action context answer what the ac
       directive:D is enhanced by directive:E
       """
     And the field at "/skipped/missionTypeNotInForce" holds exactly 0 items
-    When I GET "/activations/a-1/artifacts/styleguide/os"
+    When I GET "/activations/a-1/artifacts/styleguide/os/meta"
     Then the response status is 200
     And the field at "/state" is "active"
     When I GET "/activations/a-1/mission-types/software-dev/actions/implement/context"
@@ -878,34 +878,34 @@ Feature: The effective graph and the effective action context answer what the ac
       toolguide:g active/selected action
       """
     And the field at "/enhancements" holds exactly 0 items
-    And the field at "/artifacts/2/_links/effective-artifact/href" is "/api/v1/activations/a-1/artifacts/procedure/p"
+    And the field at "/artifacts/2/_links/meta/href" is "/api/v1/activations/a-1/artifacts/procedure/p/meta"
     And the field at "/artifacts/2/_links/artifact/href" is "/api/v1/packs/main/artifacts/procedure/p"
-    And the field at "/artifacts/3/_links/effective-artifact/href" is "/api/v1/activations/a-1/artifacts/styleguide/s"
+    And the field at "/artifacts/3/_links/meta/href" is "/api/v1/activations/a-1/artifacts/styleguide/s/meta"
     And the field at "/artifacts/6/_links/artifact/href" is "/api/v1/packs/main/artifacts/toolguide/g"
     When I GET "/activations/a-1/graph"
     Then the response status is 200
     And the field at "/nodes/4/urn" is "procedure:p"
-    And the field at "/nodes/4/_links/effective-artifact/href" is "/api/v1/activations/a-1/artifacts/procedure/p"
-    When I GET "/activations/a-1/artifacts/styleguide/s"
+    And the field at "/nodes/4/_links/meta/href" is "/api/v1/activations/a-1/artifacts/procedure/p/meta"
+    When I GET "/activations/a-1/artifacts/styleguide/s/meta"
     Then the response status is 200
     And the response header "ETag" appears once
     And the response header "Charter-Source-Fingerprint" appears once
     And the field at "/state" is "active"
-    When I GET "/activations/a-1/artifacts/styleguide/s2"
+    When I GET "/activations/a-1/artifacts/styleguide/s2/meta"
     Then the response status is 200
     And the field at "/state" is "inactive"
     And the field at "/reason" is "not_selected"
-    When I GET "/activations/a-1/artifacts/toolguide/g2"
+    When I GET "/activations/a-1/artifacts/toolguide/g2/meta"
     Then the response status is 200
     And the response header "ETag" appears once
     And the response header "Charter-Source-Fingerprint" appears once
     And the field at "/state" is "inactive"
     And the field at "/reason" is "not_selected"
-    When I GET "/activations/a-1/artifacts/procedure/py"
+    When I GET "/activations/a-1/artifacts/procedure/py/meta"
     Then the response status is 200
     And the field at "/state" is "inactive"
     And the field at "/reason" is "not_selected"
-    When I GET "/activations/a-1/artifacts/directive/DY"
+    When I GET "/activations/a-1/artifacts/directive/DY/meta"
     Then the response status is 200
     And the field at "/state" is "inactive"
     And the field at "/reason" is "not_selected"
@@ -1363,8 +1363,8 @@ Feature: The effective graph and the effective action context answer what the ac
 
   Scenario: WP08 - a graph node and a context item of a served kind link their effective read, and a step links its step read
     #450 for the served kinds. The step implement scopes D, which requires R. The graph lists the step, D, R and the mission type:
-    the two directives link effective-artifact (a node names no pack, so it has no artifact link), the step links its
-    step read under the activation and the mission type its own read (#99 WP06). The context lists D and R as items, which link effective-artifact and artifact. Every link
+    the two directives link meta, their standing (a node names no pack, so it has no artifact link), the step links its
+    step read under the activation and the mission type its own read (#99 WP06). The context lists D and R as items, which link meta and artifact. Every link
     followed answers 200.
     Given the pack "main" with the file "pack.yaml":
       """
@@ -1435,17 +1435,19 @@ Feature: The effective graph and the effective action context answer what the ac
       mission_type:software-dev
       """
     And the field at "/nodes/0/_links/effective-artifact/href" is "/api/v1/activations/a-1/artifacts/mission_type/software-dev/steps/implement"
-    And the field at "/nodes/1/_links/effective-artifact/href" is "/api/v1/activations/a-1/artifacts/directive/D"
+    And the field at "/nodes/1/_links/meta/href" is "/api/v1/activations/a-1/artifacts/directive/D/meta"
+    And the field at "/nodes/1/_links/effective-artifact" is absent
     And the field at "/nodes/1/_links/artifact" is absent
-    And the field at "/nodes/2/_links/effective-artifact/href" is "/api/v1/activations/a-1/artifacts/directive/R"
+    And the field at "/nodes/2/_links/meta/href" is "/api/v1/activations/a-1/artifacts/directive/R/meta"
     And the field at "/nodes/3/_links/effective-artifact/href" is "/api/v1/activations/a-1/artifacts/mission_type/software-dev"
-    When I GET "/activations/a-1/artifacts/directive/D"
+    And the field at "/nodes/3/_links/meta/href" is "/api/v1/activations/a-1/artifacts/mission_type/software-dev/meta"
+    When I GET "/activations/a-1/artifacts/directive/D/meta"
     Then the response status is 200
     And the field at "/packId" is "main"
     When I GET "/activations/a-1/mission-types/software-dev/actions/implement/context?depth=1"
     Then the response status is 200
-    And the field at "/artifacts/0/_links/effective-artifact/href" is "/api/v1/activations/a-1/artifacts/directive/D"
+    And the field at "/artifacts/0/_links/meta/href" is "/api/v1/activations/a-1/artifacts/directive/D/meta"
     And the field at "/artifacts/0/_links/artifact/href" is "/api/v1/packs/main/artifacts/directive/D"
-    And following the link "effective-artifact" of every element of "artifacts" answers 200
+    And following the link "meta" of every element of "artifacts" answers 200
     When I GET "/activations/a-1/mission-types/software-dev/actions/implement/context?depth=1"
     Then following the link "artifact" of every element of "artifacts" answers 200

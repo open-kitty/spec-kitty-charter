@@ -35,7 +35,8 @@ class RelationSetParityTest {
     private static final List<String> MAPPER_ROOTS = List.of(
             "../activations/src/main/java/ai/speckitty/charter/activations/infra/api",
             "../profiles-edge/src/main/java/ai/speckitty/charter/profiles/infra/api",
-            "../routing-edge/src/main/java/ai/speckitty/charter/routing/infra/api");
+            "../routing-edge/src/main/java/ai/speckitty/charter/routing/infra/api",
+            "../web-transport/src/main/java/ai/speckitty/charter/web");
 
     @Test
     void everyRelationTheServiceBuildsIsInTheGuidesTable() {
@@ -51,7 +52,7 @@ class RelationSetParityTest {
 
         assertThat(written)
                 .as("the link keys the mappers write: the scan finds the relations the slices are known to build")
-                .contains("self", "artifact", "up", "first", "next", "artifacts", "effective-artifact");
+                .contains("self", "artifact", "up", "first", "next", "artifacts", "meta", "effective-artifact");
         assertThat(RelationTable.keys())
                 .as("the relation keys of %s", RelationTable.RESOURCE)
                 .containsAll(written);

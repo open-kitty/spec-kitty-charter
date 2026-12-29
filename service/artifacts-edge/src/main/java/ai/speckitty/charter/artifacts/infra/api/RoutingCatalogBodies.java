@@ -19,6 +19,7 @@ import ai.speckitty.charter.artifacts.application.EffectiveRoutingCatalogReads;
 import ai.speckitty.charter.artifacts.application.RoutingCatalogView;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.web.DecimalJson;
+import ai.speckitty.charter.web.EffectiveItemLinks;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
@@ -97,15 +98,14 @@ public class RoutingCatalogBodies {
         String activation = listed.scope().activationId();
         List<RoutingCatalogSummary> items = listed.items().stream()
                 .map(item -> {
-                    Map<String, Link> links = new LinkedHashMap<>();
-                    links.put(
-                            "effective-artifact",
-                            new Link(href(
+                    Map<String, Link> links = EffectiveItemLinks.of(
+                            ArtifactKind.ROUTING_CATALOG,
+                            href(
                                     ACTIVATIONS,
                                     activation,
                                     ARTIFACTS,
                                     KIND,
-                                    item.winner().id())));
+                                    item.winner().id()));
                     links.put(
                             "artifact",
                             new Link(href(
@@ -134,7 +134,9 @@ public class RoutingCatalogBodies {
         ActivationArtifacts.Facts facts = read.facts();
         ActivationArtifacts.Held winner = facts.held();
         Map<String, Link> links = new LinkedHashMap<>();
-        links.put("self", new Link(href(ACTIVATIONS, scope.activationId(), ARTIFACTS, KIND, winner.id())));
+        String self = href(ACTIVATIONS, scope.activationId(), ARTIFACTS, KIND, winner.id());
+        links.put("self", new Link(self));
+        links.put("meta", EffectiveItemLinks.meta(self));
         links.put("artifact", new Link(href(PACKS, winner.packId().value(), ARTIFACTS, KIND, winner.id())));
         links.put("collection", new Link(href(ACTIVATIONS, scope.activationId(), ARTIFACTS, KIND)));
         links.put("up", new Link(href(ACTIVATIONS, scope.activationId())));

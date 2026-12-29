@@ -86,7 +86,7 @@ echo "   activation $AID"
 
 in_force() { jq -c '[.items[] | {kind, artifactId, state}]' "$WORK/body.json"; }
 target() { # env query -> prints the target's state, reason and mark; sets TARGET to "<reason> <outcome> <replacedBy> <pending>"
-    call GET "/activations/$AID/artifacts/styleguide/java-conventions$1" >/dev/null
+    call GET "/activations/$AID/artifacts/styleguide/java-conventions/meta$1" >/dev/null
     TARGET=$(jq -r '[.reason, (.conditionallyOverriddenBy[0].artifactId // "-"), (.applicability.outcome // "unmarked"),
         (.applicability.replacedBy.artifactId // "-"), (.applicability.replacementUndetermined.artifactId // "-")]
         | join(" ")' "$WORK/body.json")
@@ -96,7 +96,7 @@ target() { # env query -> prints the target's state, reason and mark; sets TARGE
 echo "== read 1: no env"
 call GET "/activations/$AID/artifacts?pageSize=200" >/dev/null
 SET1=$(in_force)
-call GET "/activations/$AID/artifacts/directive/ORG_RELEASE_GATE" >/dev/null
+call GET "/activations/$AID/artifacts/directive/ORG_RELEASE_GATE/meta" >/dev/null
 O1=$(jq -r '.applicability.outcome' "$WORK/body.json")
 echo "   ORG_RELEASE_GATE: state $(jq -r .state "$WORK/body.json"), applicability $O1"
 jq -c '.applicability.open' "$WORK/body.json" | sed 's/^/   open: /'
@@ -107,7 +107,7 @@ echo "== read 2: env=activity:implementation&env=language:java (both conditions 
 call GET "/activations/$AID/artifacts?pageSize=200&env=activity:implementation&env=language:java" >/dev/null
 SET2=$(in_force)
 jq -c '.environment' "$WORK/body.json" | sed 's/^/   environment: /'
-call GET "/activations/$AID/artifacts/directive/ORG_RELEASE_GATE?env=activity:implementation&env=language:java" >/dev/null
+call GET "/activations/$AID/artifacts/directive/ORG_RELEASE_GATE/meta?env=activity:implementation&env=language:java" >/dev/null
 O2=$(jq -r '.applicability.outcome' "$WORK/body.json")
 echo "   ORG_RELEASE_GATE: state $(jq -r .state "$WORK/body.json"), applicability $O2"
 target "?env=activity:implementation&env=language:java"
@@ -117,7 +117,7 @@ echo "== read 3: env=activity:analysis"
 call GET "/activations/$AID/artifacts?pageSize=200&env=activity:analysis" >/dev/null
 SET3=$(in_force)
 jq -c '.inapplicable' "$WORK/body.json" | sed 's/^/   inapplicable: /'
-call GET "/activations/$AID/artifacts/directive/ORG_RELEASE_GATE?env=activity:analysis" >/dev/null
+call GET "/activations/$AID/artifacts/directive/ORG_RELEASE_GATE/meta?env=activity:analysis" >/dev/null
 O3=$(jq -r '.applicability.outcome' "$WORK/body.json")
 echo "   ORG_RELEASE_GATE: state $(jq -r .state "$WORK/body.json"), applicability $O3"
 jq -c '.applicability.failed' "$WORK/body.json" | sed 's/^/   failed: /'

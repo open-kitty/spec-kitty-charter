@@ -8,7 +8,8 @@ description: >-
 
   _links holds self (this request), artifact (the pack-scoped read of the context in the pack that holds the version
   in force, whose member glossary is the same context), collection (the activation's contexts), term (templated by the
-  term's id: the read of one of its terms under the activation) and up (the activation). The schema is closed; it
+  term's id: the read of one of its terms under the activation), meta (its standing alone) and up (the activation).
+  The schema is closed; it
   carries the members of EffectiveArtifactRead and adds glossary.
 type: object
 additionalProperties: false

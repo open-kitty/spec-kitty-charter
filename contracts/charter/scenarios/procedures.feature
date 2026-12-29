@@ -163,14 +163,14 @@ Feature: Procedures are read by pack and under an activation (#484)
       """
       {"schemaVersion": 2, "packs": [{"packId": "core"}, {"packId": "qa"}], "selected": {"procedure": ["refactoring", "test-first-bug-fixing"]}}
       """
-    When I GET "/activations/a-1/artifacts/procedure/refactoring"
+    When I GET "/activations/a-1/artifacts/procedure/refactoring/meta"
     Then the response status is 200
     And the response header "ETag" appears once
     And the response header "Charter-Source-Fingerprint" appears once
     And the field at "/packId" is "core"
     And the field at "/state" is "active"
     And the field at "/_links/artifact/href" is "/api/v1/packs/core/artifacts/procedure/refactoring"
-    When I GET "/activations/a-1/artifacts/procedure/test-first-bug-fixing"
+    When I GET "/activations/a-1/artifacts/procedure/test-first-bug-fixing/meta"
     Then the response status is 200
     And the response header "ETag" appears once
     And the response header "Charter-Source-Fingerprint" appears once

@@ -4,7 +4,8 @@ description: >-
   what it covers (description), its tags and how many terms it holds. In a pack, _links holds self, the context's own
   read (getPackGlossaryContext), which answers the whole context with every term. Under an activation
   (listEffectiveGlossaryContexts) it is the copy the layer merge keeps, and _links holds effective-artifact, its read
-  under the activation (getEffectiveGlossaryContext), and artifact, the winning copy's read in its pack
+  under the activation (getEffectiveGlossaryContext), meta, its standing (getEffectiveArtifactMeta), and artifact, the
+  winning copy's read in its pack
   (getPackGlossaryContext).
 type: object
 additionalProperties: false

@@ -19,7 +19,7 @@ Feature: An effective read marks what applies in the environment it is asked in,
       """
 
   Scenario: the same item is undetermined, applicable and inapplicable as the stated language changes
-    When I GET "/activations/a-1/artifacts/tactic/adversarial-qa-handoff"
+    When I GET "/activations/a-1/artifacts/tactic/adversarial-qa-handoff/meta"
     Then the response status is 200
     And the field at "/state" is "active"
     And the field at "/applicability/outcome" is "undetermined"
@@ -27,15 +27,15 @@ Feature: An effective read marks what applies in the environment it is asked in,
     And the field at "/applicability/open/0/facet" is "baseline::activity"
     And the field at "/applicability/open/0/reason" is "unstated"
     And the field at "/applicability/open/1/facet" is "baseline::language"
-    When I GET "/activations/a-1/artifacts/tactic/adversarial-qa-handoff?env=language:java"
+    When I GET "/activations/a-1/artifacts/tactic/adversarial-qa-handoff/meta?env=language:java"
     Then the response status is 200
     And the field at "/applicability/outcome" is "undetermined"
     And the field at "/applicability/open" holds exactly 1 item
-    When I GET "/activations/a-1/artifacts/tactic/adversarial-qa-handoff?env=language:java&env=activity:implementation"
+    When I GET "/activations/a-1/artifacts/tactic/adversarial-qa-handoff/meta?env=language:java&env=activity:implementation"
     Then the response status is 200
     And the field at "/state" is "active"
     And the field at "/applicability/outcome" is "applicable"
-    When I GET "/activations/a-1/artifacts/tactic/adversarial-qa-handoff?env=language:shell"
+    When I GET "/activations/a-1/artifacts/tactic/adversarial-qa-handoff/meta?env=language:shell"
     Then the response status is 200
     And the field at "/state" is "active"
     And the field at "/applicability/outcome" is "inapplicable"
@@ -65,7 +65,7 @@ Feature: An effective read marks what applies in the environment it is asked in,
       """
       {"schemaVersion": 2, "packs": [{"packId": "baseline"}], "selected": {"tactic": ["adversarial-qa-handoff"]}, "environment": {"facts": [{"facet": "language", "values": ["java"]}]}}
       """
-    When I GET "/activations/a-2/artifacts/tactic/adversarial-qa-handoff"
+    When I GET "/activations/a-2/artifacts/tactic/adversarial-qa-handoff/meta"
     Then the response status is 200
     And the field at "/applicability/outcome" is "undetermined"
     And the field at "/applicability/open" holds exactly 1 item
@@ -94,7 +94,7 @@ Feature: An effective read marks what applies in the environment it is asked in,
       """
       {"schemaVersion": 2, "packs": [{"packId": "baseline"}, {"packId": "org-base"}], "selected": {"styleguide": ["java-conventions", "java-conventions-while-implementing"]}}
       """
-    When I GET "/activations/a-3/artifacts/styleguide/java-conventions?env=activity:implementation"
+    When I GET "/activations/a-3/artifacts/styleguide/java-conventions/meta?env=activity:implementation"
     Then the response status is 200
     And the field at "/state" is "active"
     And the field at "/reason" is "conditionally_overridden"
@@ -105,13 +105,13 @@ Feature: An effective read marks what applies in the environment it is asked in,
     And the field at "/applicability/failed" holds exactly 0 items
     And the field at "/applicability/replacedBy/kind" is "styleguide"
     And the field at "/applicability/replacedBy/artifactId" is "java-conventions-while-implementing"
-    When I GET "/activations/a-3/artifacts/styleguide/java-conventions?env=activity:analysis"
+    When I GET "/activations/a-3/artifacts/styleguide/java-conventions/meta?env=activity:analysis"
     Then the response status is 200
     And the field at "/state" is "active"
     And the field at "/reason" is "conditionally_overridden"
     And the field at "/conditionallyOverriddenBy/0/artifactId" is "java-conventions-while-implementing"
     And the field at "/applicability" is absent
-    When I GET "/activations/a-3/artifacts/styleguide/java-conventions"
+    When I GET "/activations/a-3/artifacts/styleguide/java-conventions/meta"
     Then the response status is 200
     And the field at "/state" is "active"
     And the field at "/applicability/outcome" is "undetermined"
@@ -142,15 +142,15 @@ Feature: An effective read marks what applies in the environment it is asked in,
     Then the response status is 422
     And the problem code is "validation_failed"
     And the field at "/violations/0/code" is "environment_facet_unknown"
-    When I GET "/activations/a-1/artifacts/tactic/adversarial-qa-handoff?env=language:fortran"
+    When I GET "/activations/a-1/artifacts/tactic/adversarial-qa-handoff/meta?env=language:fortran"
     Then the response status is 422
     And the problem code is "validation_failed"
     And the field at "/violations/0/code" is "environment_value_unknown"
-    When I GET "/activations/a-1/artifacts/tactic/adversarial-qa-handoff?env=activity:analysis,review"
+    When I GET "/activations/a-1/artifacts/tactic/adversarial-qa-handoff/meta?env=activity:analysis,review"
     Then the response status is 422
     And the problem code is "validation_failed"
     And the field at "/violations/0/code" is "environment_value_cardinality"
-    When I GET "/activations/a-1/artifacts/tactic/nowhere?env=nowhere:x"
+    When I GET "/activations/a-1/artifacts/tactic/nowhere/meta?env=nowhere:x"
     Then the response status is 404
     When I GET "/activations/a-1/mission-types/software-dev/actions/specify/context?env=nowhere:x"
     Then the response status is 422
@@ -172,15 +172,15 @@ Feature: An effective read marks what applies in the environment it is asked in,
       """
       {"schemaVersion": 2, "packs": [{"packId": "baseline"}, {"packId": "org-base"}], "selected": {"directive": ["ORG_RELEASE_GATE", "DIRECTIVE_024"], "styleguide": ["java-conventions"]}}
       """
-    When I GET "/activations/a-4/artifacts/directive/ORG_RELEASE_GATE?env=activity:analysis"
+    When I GET "/activations/a-4/artifacts/directive/ORG_RELEASE_GATE/meta?env=activity:analysis"
     Then the response status is 200
     And the field at "/state" is "active"
     And the field at "/enforcement" is "required"
     And the field at "/applicability/outcome" is "inapplicable"
-    When I GET "/activations/a-4/artifacts/directive/DIRECTIVE_024?env=activity:analysis"
+    When I GET "/activations/a-4/artifacts/directive/DIRECTIVE_024/meta?env=activity:analysis"
     Then the response status is 200
     And the field at "/enforcement" is "lenient-adherence"
-    When I GET "/activations/a-4/artifacts/styleguide/java-conventions?env=activity:analysis"
+    When I GET "/activations/a-4/artifacts/styleguide/java-conventions/meta?env=activity:analysis"
     Then the response status is 200
     And the field at "/enforcement" is absent
     When I GET "/activations/a-4/artifacts?kind=directive&env=activity:analysis"

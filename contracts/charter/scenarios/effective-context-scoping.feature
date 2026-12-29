@@ -271,7 +271,7 @@ Feature: The effective action context lists what applies to the action under the
     Then the response status is 200
     And the field at "/artifacts" holds exactly 15 items
     And the context lists "directive:<directive>" as "<expected>"
-    When I GET "/activations/a-1/artifacts/directive/<directive>"
+    When I GET "/activations/a-1/artifacts/directive/<directive>/meta"
     Then the response status is 200
     And the field at "/state" is "active"
 
@@ -462,14 +462,14 @@ Feature: The effective action context lists what applies to the action under the
       directive:TW active/selected mission_type
       procedure:pq active/selected project
       """
-    When I GET "/activations/a-1/artifacts/directive/RT"
+    When I GET "/activations/a-1/artifacts/directive/RT/meta"
     Then the response status is 200
     And the field at "/state" is "active"
-    When I GET "/activations/a-1/artifacts/directive/REQ"
+    When I GET "/activations/a-1/artifacts/directive/REQ/meta"
     Then the response status is 200
     And the field at "/state" is "active"
     And the field at "/reason" is "required"
-    When I GET "/activations/a-1/artifacts/procedure/pr"
+    When I GET "/activations/a-1/artifacts/procedure/pr/meta"
     Then the response status is 200
     And the field at "/state" is "active"
     When I GET "/activations/a-1/mission-types/research/actions/gather/context"

@@ -313,6 +313,7 @@ rules:
               - artifact
               - references
               - payload
+              - meta
               - effective-artifact
               - effective-source
               - effective-target

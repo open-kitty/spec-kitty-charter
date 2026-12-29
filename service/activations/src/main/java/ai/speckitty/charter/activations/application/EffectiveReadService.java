@@ -1258,39 +1258,33 @@ public class EffectiveReadService {
     }
 
     /**
-     * {@code getEffectiveArtifact}: the winner of one artifact under an activation (FR-007): the version the layer merge
-     * keeps, the pack that holds it, its state and reason as the effective list gives them, and the entity as the
-     * winner's pack stores it. A kind token is the kind it spells exactly; the activation is judged first, then the kind.
+     * {@code getEffectiveArtifactMeta}: how one artifact stands under an activation (FR-007, ADR-0100): the version the
+     * layer merge keeps, the pack that holds it, and its state and reason as the effective list gives them. A kind
+     * token is the kind it spells exactly; the activation is judged first, then the kind.
      *
      * @param id the activation's id
      * @param kindToken the kind's token, as the request names it
      * @param artifactId the artifact's id, exactly as declared
-     * @param depth the number of {@code suggests} hops of a profile's governance, at least 0
-     * @param lens the read's {@code env} and {@code include} (I-1)
+     * @param lens the read's {@code env} (I-1)
      * @param ifNoneMatch the {@code If-None-Match} header, verbatim; null when absent
      * @return the winner, or {@code NotModified} when the header matches the tag of this representation
      * @throws CharterRefusal with {@code activation_not_found}, then {@code kind_not_found} when the token names a kind
-     *     the packs slice does not list, or a listed kind the activation does not resolve (an asset, research R3), naming
-     *     its literal read, or as {@link #artifact(ActivationId, ArtifactKind, String, int, String)} does
+     *     the packs slice does not list, or a listed kind that has no standing under an activation (an asset, research
+     *     R3), naming its own read, or as {@link #artifact(ActivationId, ArtifactKind, String, int, String)} does
      */
-    public Read<EffectiveArtifactAnswer> artifact(
-            ActivationId id,
-            String kindToken,
-            String artifactId,
-            int depth,
-            EnvironmentLens lens,
-            @Nullable String ifNoneMatch) {
+    public Read<EffectiveArtifactAnswer> standing(
+            ActivationId id, String kindToken, String artifactId, EnvironmentLens lens, @Nullable String ifNoneMatch) {
         StoredActivation stored = found(id);
         ArtifactKind kind = ArtifactKind.fromToken(kindToken)
                 .filter(packs.listedKinds()::contains)
                 .orElseThrow(() -> notServed(kindToken));
         requireActivatable(id, kind, artifactId);
-        return artifactOf(stored, kind, artifactId, depth, lens, ifNoneMatch, EffectiveTag.Read.ARTIFACT);
+        return artifactOf(stored, kind, artifactId, 0, lens, ifNoneMatch, EffectiveTag.Read.ARTIFACT);
     }
 
     /**
-     * {@code getEffectiveArtifact}, for a caller that holds the kind already (the profiles slice's route, the mission
-     * type route): the same read as the token form, judged in the same order.
+     * The winner of one artifact, for a caller that holds the kind already (the effective reads of an agent profile, a
+     * skill, a glossary context and a routing catalog): judged in the same order as {@link #standing}.
      *
      * <p>One {@link PacksSession} answers it: the merge decides whether a pack of the closure holds the artifact, before
      * any {@code If-None-Match} is compared, so a name no pack holds is a {@code 404} whatever the header says; the tag
@@ -1300,7 +1294,7 @@ public class EffectiveReadService {
      * tag of its own read ({@link EffectiveTag.Read#PROFILE}); a skill's, a glossary context's and a routing catalog's
      * answers are the reads of their literal routes, under the tags of their own reads too
      * ({@link EffectiveTag.Read#SKILL}, {@link EffectiveTag.Read#GLOSSARY}, {@link EffectiveTag.Read#ROUTING_CATALOG}),
-     * so none shares a tag with the generic route.
+     * so none shares a tag with the standing.
      *
      * @param id the activation's id
      * @param kind the artifact's kind
@@ -1309,7 +1303,7 @@ public class EffectiveReadService {
      * @param ifNoneMatch the {@code If-None-Match} header, verbatim; null when absent
      * @return the winner, or {@code NotModified} when the header matches the tag of this representation
      * @throws CharterRefusal with {@code activation_not_found}; {@code kind_not_found} when the packs slice does not list
-     *     the kind, or lists one the activation does not resolve (an asset), naming its literal read;
+     *     the kind, or lists one that has no standing under an activation (an asset), naming its own read;
      *     {@code pack_unreadable} when a pack the activation names is no longer configured, or the winner's
      *     pack cannot read the artifact, or as the merge refuses; {@code artifact_not_found} when no pack of the closure
      *     holds the artifact; {@code stale_input} when the packs changed since the session was verified
@@ -1320,11 +1314,11 @@ public class EffectiveReadService {
     }
 
     /**
-     * {@code getEffectiveArtifact} for a caller that holds the kind, under a lens: the read of
+     * The winner of one artifact for a caller that holds the kind, under a lens: the read of
      * {@link #artifact(ActivationId, ArtifactKind, String, int, String)}, its winner and, for an agent profile, each
      * in-force entry of its governance marked in the environment the activation establishes and the lens states (I-1,
      * D1). The profiles slice's route reads an agent profile so; the other callers read under no lens. A lens is read
-     * only where the answer is marked: on the profile read and the generic read, never on a winner's literal read (a
+     * only where the answer is marked: on the profile read and the standing, never on a winner's literal read (a
      * skill, a glossary context, a routing catalog), whose tag does not name it.
      *
      * @param id the activation's id
@@ -1552,7 +1546,7 @@ public class EffectiveReadService {
         if (!kind.activatable()) {
             throw new CharterRefusal(
                     RefusalCode.KIND_NOT_FOUND,
-                    "The templated effective read renders no " + kind.token() + "; read it at /activations/"
+                    "The kind " + kind.token() + " has no standing under an activation; read it at /activations/"
                             + id.value() + "/artifacts/" + kind.token() + "/" + artifactId + ".");
         }
     }
@@ -1662,9 +1656,9 @@ public class EffectiveReadService {
     }
 
     /**
-     * The kinds whose artifacts the packs slice lists, which are the kinds {@link #artifact} serves and the kinds an
-     * entry of a profile's governance can be linked by (a pack-scoped read of it). The packs slice is asked, so a kind it
-     * opens later is served here without a change.
+     * The kinds whose artifacts the packs slice lists, which are the kinds {@link #artifact} and, an asset aside,
+     * {@link #standing} serve and the kinds an entry of a profile's governance can be linked by (a pack-scoped read of
+     * it). The packs slice is asked, so a kind it opens later is served here without a change.
      *
      * @return the listed kinds
      */
@@ -1675,7 +1669,7 @@ public class EffectiveReadService {
     /**
      * The one read behind every route. {@code route} is {@link EffectiveTag.Read#PROFILE} for the profiles slice's route,
      * whose body carries the governance, and {@link EffectiveTag.Read#SKILL} for the skill route, whose body carries the
-     * skill; the generic route names {@link EffectiveTag.Read#ARTIFACT} for every kind, agent profile and skill
+     * skill; {@link #standing} names {@link EffectiveTag.Read#ARTIFACT} for every kind, agent profile and skill
      * included, because its body never renders either, so no two URLs share a tag.
      */
     private Read<EffectiveArtifactAnswer> artifactOf(
@@ -1733,8 +1727,7 @@ public class EffectiveReadService {
                         answer.node(),
                         mark,
                         inputs.map(given -> entryMarks(answer.governance(), given))
-                                .orElse(Map.of()),
-                        lens.includes()),
+                                .orElse(Map.of())),
                 etag);
     }
 
@@ -1846,8 +1839,7 @@ public class EffectiveReadService {
                         resolved -> read.governance().map(governance -> governed(governance, resolved, byRef, set))),
                 read.node(),
                 Optional.empty(),
-                Map.of(),
-                Set.of());
+                Map.of());
     }
 
     /**

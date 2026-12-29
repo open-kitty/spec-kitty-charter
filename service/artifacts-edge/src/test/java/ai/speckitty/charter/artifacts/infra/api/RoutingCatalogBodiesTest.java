@@ -292,7 +292,7 @@ class RoutingCatalogBodiesTest {
         assertThat(list.getItems()).extracting(RoutingCatalogSummary::getId).containsExactly("cost-led", "default");
         assertThat(list.getItems().get(0).getObjective()).isEqualTo(RoutingCatalogSummary.ObjectiveEnum.COST_FIRST);
         assertThat(list.getItems().get(0).getModelCount()).isEqualTo(2);
-        assertThat(list.getItems().get(0).getLinks()).containsOnlyKeys("effective-artifact", "artifact");
+        assertThat(list.getItems().get(0).getLinks()).containsOnlyKeys("meta", "effective-artifact", "artifact");
         assertThat(list.getItems().get(0).getLinks().get("effective-artifact").getHref())
                 .isEqualTo("/api/v1/activations/a-1/artifacts/routing_catalog/cost-led");
         assertThat(list.getItems().get(0).getLinks().get("artifact").getHref())
@@ -334,7 +334,7 @@ class RoutingCatalogBodiesTest {
         assertThat(wire.getRoutingCatalog()).isEqualTo(RoutingCatalogBodies.catalog(MINIMAL));
         assertThat(wire.getSatisfiedBy()).isNull();
         assertThat(wire.getSuggestion()).isNull();
-        assertThat(wire.getLinks()).containsOnlyKeys("self", "artifact", "collection", "up");
+        assertThat(wire.getLinks()).containsOnlyKeys("self", "meta", "artifact", "collection", "up");
         assertThat(wire.getLinks().get("self").getHref())
                 .isEqualTo("/api/v1/activations/a-1/artifacts/routing_catalog/default");
         assertThat(wire.getLinks().get("artifact").getHref())

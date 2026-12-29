@@ -92,7 +92,7 @@ Feature: The item and references reads serve the provenance and tags a node decl
       """
       {"schemaVersion": 2, "packs": [{"packId": "qa"}], "selected": {"directive": ["SOURCED", "PLAIN"]}}
       """
-    When I GET "/activations/a-1/artifacts/directive/SOURCED"
+    When I GET "/activations/a-1/artifacts/directive/SOURCED/meta"
     Then the response status is 200
     And the field at "/node/provenance" is "interview/2026-12-12#statement-3"
     And the field at "/node/tags" holds exactly the ids:
@@ -100,7 +100,7 @@ Feature: The item and references reads serve the provenance and tags a node decl
       interviewee
       confirmed
       """
-    When I GET "/activations/a-1/artifacts/directive/PLAIN"
+    When I GET "/activations/a-1/artifacts/directive/PLAIN/meta"
     Then the response status is 200
     And the response body has no field at "/node"
     When I GET "/activations/a-1/artifacts/directive/PLAIN/references"
@@ -228,7 +228,7 @@ Feature: The item and references reads serve the provenance and tags a node decl
     Then the response status is 200
     And the field at "/node/provenance" is "interview/2026-12-12#statement-4"
     And the response body has no field at "/node/tags"
-    When I GET "/activations/a-1/artifacts/directive/ORIGIN"
+    When I GET "/activations/a-1/artifacts/directive/ORIGIN/meta"
     Then the response status is 200
     And the field at "/node/provenance" is "interview/2026-12-12#statement-4"
     And the response body has no field at "/node/tags"
@@ -239,7 +239,7 @@ Feature: The item and references reads serve the provenance and tags a node decl
       """
       confirmed
       """
-    When I GET "/activations/a-1/artifacts/directive/TAGGED"
+    When I GET "/activations/a-1/artifacts/directive/TAGGED/meta"
     Then the response status is 200
     And the response body has no field at "/node/provenance"
     And the field at "/node/tags" holds exactly the ids:
@@ -249,7 +249,7 @@ Feature: The item and references reads serve the provenance and tags a node decl
     When I GET "/packs/qa/artifacts/directive/BLANK"
     Then the response status is 200
     And the response body has no field at "/node"
-    When I GET "/activations/a-1/artifacts/directive/BLANK"
+    When I GET "/activations/a-1/artifacts/directive/BLANK/meta"
     Then the response status is 200
     And the response body has no field at "/node"
 
@@ -346,7 +346,7 @@ Feature: The item and references reads serve the provenance and tags a node decl
     When I GET "/packs/proj/artifacts/directive/TRACED"
     Then the response status is 200
     And the field at "/node/provenance" is "proj-origin"
-    When I GET "/activations/a-2/artifacts/directive/TRACED"
+    When I GET "/activations/a-2/artifacts/directive/TRACED/meta"
     Then the response status is 200
     And the field at "/packId" is "proj"
     And the field at "/node/provenance" is "proj-origin"
@@ -359,11 +359,6 @@ Feature: The item and references reads serve the provenance and tags a node decl
     Then the response status is 200
     And the field at "/items/0/holdingPack/packId" is "base"
     And the field at "/items/0/node/provenance" is "base-origin"
-    When I GET "/activations/a-2/artifacts/directive/TRACED?include=body"
-    Then the response status is 200
-    And the field at "/body/packId" is "proj"
-    And the field at "/body/node/provenance" is "proj-origin"
-    And the field at "/body" is what the link "artifact" answers
     When I GET "/activations/a-2/artifacts?kind=directive&include=body"
     Then the response status is 200
     And the field at "/items/1/artifactId" is "TRACED"

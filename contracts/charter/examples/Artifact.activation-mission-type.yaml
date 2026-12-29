@@ -186,6 +186,8 @@ value:
   _links:
     self:
       href: /api/v1/activations/a-1/artifacts/mission_type/research
+    meta:
+      href: /api/v1/activations/a-1/artifacts/mission_type/research/meta
     collection:
       href: /api/v1/activations/a-1/artifacts?kind=mission_type
     artifact:

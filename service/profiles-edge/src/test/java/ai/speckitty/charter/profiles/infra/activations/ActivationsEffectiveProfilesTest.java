@@ -107,8 +107,7 @@ class ActivationsEffectiveProfilesTest {
                 governance,
                 ArtifactNodeFacts.NONE,
                 Optional.empty(),
-                Map.of(),
-                Set.of());
+                Map.of());
     }
 
     /** The answer with the winner's mark and the entries' marks set, everything else unchanged. */
@@ -123,8 +122,7 @@ class ActivationsEffectiveProfilesTest {
                 plain.governance(),
                 plain.node(),
                 Optional.of(winnerMark),
-                entryMarks,
-                Set.of());
+                entryMarks);
     }
 
     private static EffectiveArtifactAnswer.Governance governance() {

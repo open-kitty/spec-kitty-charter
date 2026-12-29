@@ -15,7 +15,8 @@ get:
     in id order and the list is unpaged, deliberately: a closure holds few skills. A closure that holds no skill answers
     200 with an empty list.
 
-    Each item links effective-artifact, its read under this activation (getEffectiveSkill), and artifact, the
+    Each item links effective-artifact, its read under this
+    activation (getEffectiveSkill), meta, its standing (getEffectiveArtifactMeta), and artifact, the
     pack-scoped read of the winning copy (getPackSkill). _links holds self and up (the activation).
 
     The order of the refusals: an unknown activation is a 404 activation_not_found, the only reason this read answers

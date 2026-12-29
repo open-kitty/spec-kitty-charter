@@ -3,73 +3,45 @@ package ai.speckitty.charter.activations.infra.api;
 import ai.speckitty.charter.activations.application.EffectiveArtifactAnswer;
 import ai.speckitty.charter.activations.domain.EffectiveSet.EffectiveArtifact;
 import ai.speckitty.charter.activations.domain.EnvironmentLens;
-import ai.speckitty.charter.activations.domain.WinningEntity;
 import ai.speckitty.charter.api.model.EffectiveArtifactRead;
 import ai.speckitty.charter.api.model.EffectiveArtifactSuggestion;
 import ai.speckitty.charter.api.model.Link;
-import ai.speckitty.charter.web.ArtifactBodies;
 import ai.speckitty.charter.web.ArtifactNodes;
-import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
+import ai.speckitty.charter.web.EffectiveItemLinks;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.OptionalInt;
-import java.util.stream.Collectors;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
+import java.util.Objects;
 import org.springframework.stereotype.Component;
 import org.springframework.web.util.UriComponentsBuilder;
-import org.springframework.web.util.UriUtils;
 
 /**
- * The wire form of {@code getEffectiveArtifact} (WP06, T033): the winner of one artifact with the facts the effective
- * list gives it, and no body. Its links follow {@link EffectiveReadMapper}'s style: {@code self} is the request that was
- * made (the {@code depth} is repeated only when the request sent one), {@code artifact} is the pack-scoped read of the
- * pack that holds the version in force, and {@code up} is the activation, as an {@code ActivationChange} names it.
- *
- * <p>This mapper builds its own links under the base path the controllers are mapped under and names nothing of the packs
- * adapter: the shared surface between slices is the application layer, not the REST one (decision
- * {@code 01M710DQEMV7VPKDNQPWKPGD4F}).
+ * The wire form of {@code getEffectiveArtifactMeta} (#796, ADR-0100): how one artifact stands, with the facts the
+ * effective list gives it, and never its content. {@code self} is the request that was made, {@code artifact} the
+ * pack-scoped read of the pack that holds the version in force, {@code effective-artifact} the artifact's own effective
+ * read when its kind has one, {@code references} what the version in force refers to, and {@code up} the activation.
  */
 @Component
 public class EffectiveArtifactMapper {
 
-    private final String basePath;
-    private final ItemIncludes includes;
+    private final ActivationMapper activations;
 
     /**
-     * A mapper whose links start at the base path the controllers are mapped under.
+     * A mapper over the activation's links.
      *
-     * @param basePath the server prefix, for example {@code /api/v1}; a trailing {@code /} is ignored
-     * @param bodies the bodies the pack-scoped item read answers, served on {@code include=body} (J5)
+     * @param activations the mapper whose links the answer shares
      */
-    @Autowired
-    public EffectiveArtifactMapper(@Value("${charter.api.base-path:/api/v1}") String basePath, ArtifactBodies bodies) {
-        this.basePath = basePath.endsWith("/") ? basePath.substring(0, basePath.length() - 1) : basePath;
-        this.includes = new ItemIncludes(bodies);
+    public EffectiveArtifactMapper(ActivationMapper activations) {
+        this.activations = activations;
     }
 
     /**
-     * The winner of one artifact.
+     * How one artifact stands, its {@code self} link repeating the read's {@code env} (I-1).
      *
      * @param answer what the service read
-     * @param depth the {@code depth} the request sent; empty when it sent none, so that {@code self} is the request that
-     *     was made
+     * @param lens the read's lens
      * @return its wire form
      */
-    public EffectiveArtifactRead toRead(EffectiveArtifactAnswer answer, OptionalInt depth) {
-        return toRead(answer, depth, EnvironmentLens.NONE);
-    }
-
-    /**
-     * The effective item, its {@code self} link repeating the read's {@code env} and {@code include} (I-1).
-     *
-     * @param answer the answer
-     * @param depth the depth the request named, if it named one
-     * @param lens the read's lens
-     * @return the wire answer
-     */
-    public EffectiveArtifactRead toRead(EffectiveArtifactAnswer answer, OptionalInt depth, EnvironmentLens lens) {
+    public EffectiveArtifactRead toRead(EffectiveArtifactAnswer answer, EnvironmentLens lens) {
         EffectiveArtifact winner = answer.winner();
         String activationId = answer.stored().id().value();
         String kind = winner.kind().token();
@@ -84,7 +56,7 @@ public class EffectiveArtifactMapper {
                 winner.required(),
                 EffectiveArtifactRead.PolicyEnum.fromValue(winner.policy().token()),
                 EffectiveArtifactRead.ReasonEnum.fromValue(winner.reason().token()),
-                links(activationId, winner, depth, lens));
+                links(activationId, winner, lens));
         EffectiveReadMapper.references(winner.satisfiedBy()).ifPresent(wire::setSatisfiedBy);
         EffectiveReadMapper.references(winner.conditionallyOverriddenBy())
                 .ifPresent(wire::setConditionallyOverriddenBy);
@@ -98,33 +70,22 @@ public class EffectiveArtifactMapper {
         wire.setNode(
                 ArtifactNodes.wire(answer.node().provenance(), answer.node().tags()));
         answer.applicability().map(EnvironmentDtos::applicability).ifPresent(wire::setApplicability);
-        includes.serve(
-                answer.includes(),
-                winner.packId(),
-                new WinningEntity(answer.artifact(), answer.node()),
-                new ItemIncludes.Setters(wire::setConsiderations, wire::setExplicitAllowances, wire::setBody));
         return wire;
     }
 
-    private Map<String, Link> links(
-            String activationId, EffectiveArtifact winner, OptionalInt depth, EnvironmentLens lens) {
+    private Map<String, Link> links(String activationId, EffectiveArtifact winner, EnvironmentLens lens) {
         String kind = winner.kind().token();
+        String item = activations.effectiveArtifact(activationId, kind, winner.artifactId());
+        Map<String, Link> reads = EffectiveItemLinks.of(winner.kind(), item);
         UriComponentsBuilder self = UriComponentsBuilder.fromPath(
-                href("activations", activationId, "artifacts", kind, winner.artifactId()));
+                Objects.requireNonNull(reads.remove("meta"), "meta").getHref());
         lens.writeTo(self::queryParam);
-        depth.ifPresent(value -> self.queryParam("depth", value));
         Map<String, Link> links = new LinkedHashMap<>();
         links.put("self", new Link(self.build(true).toUriString()));
-        links.put("artifact", new Link(href("packs", winner.packId(), "artifacts", kind, winner.artifactId())));
-        links.put("up", new Link(href("activations", activationId)));
+        links.putAll(reads);
+        links.put("artifact", new Link(activations.packArtifact(winner.packId(), kind, winner.artifactId())));
+        links.put("references", new Link(item + "/references"));
+        links.put("up", new Link(activations.self(activationId)));
         return links;
-    }
-
-    /** The absolute path under the base path, each segment percent-encoded. */
-    private String href(String... segments) {
-        return basePath
-                + Arrays.stream(segments)
-                        .map(segment -> "/" + UriUtils.encodePathSegment(segment, StandardCharsets.UTF_8))
-                        .collect(Collectors.joining());
     }
 }

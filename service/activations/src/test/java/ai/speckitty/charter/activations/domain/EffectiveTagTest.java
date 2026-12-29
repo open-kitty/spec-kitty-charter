@@ -206,10 +206,10 @@ class EffectiveTagTest {
                 EffectiveTag.winners(EffectiveTag.Read.ASSETS, ArtifactKind.SKILL, REVISION, closure)));
 
         assertThat(ofTheSkill)
-                .as("the generic read, the skill read and the profile read of one id and depth")
+                .as("the standing, the skill read and the profile read of one id and depth")
                 .hasSize(3);
         assertThat(ofTheAsset)
-                .as("the generic read, the asset read and the payload read of one id and depth")
+                .as("the standing, the asset read and the payload read of one id and depth")
                 .hasSize(3);
         assertThat(listsOfOneKind).as("two lists over the same query").hasSize(2);
     }
@@ -228,7 +228,7 @@ class EffectiveTagTest {
                 EffectiveTag.term(REVISION, closure, new EffectiveTag.TermQuery("qa", "lane"))));
 
         assertThat(tags)
-                .as("the generic read, the context read, the list and three terms: one tag each")
+                .as("the standing, the context read, the list and three terms: one tag each")
                 .hasSize(6);
         assertThat(EffectiveTag.term(REVISION, closure, new EffectiveTag.TermQuery("core", "lane")))
                 .as("the same inputs, the same tag")

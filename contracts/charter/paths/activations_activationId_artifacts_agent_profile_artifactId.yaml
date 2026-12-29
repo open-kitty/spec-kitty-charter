@@ -23,8 +23,8 @@ get:
     enhances another agent profile answers its own stored body, and _links.enhances is the read of the profile it
     enhances under this activation. _links.self is this request, with depth when the request sent one and the env it stated;
     _links.artifact is the pack-scoped read of the winner's pack, which answers the stored profile, before any enhancer
-    is merged or any field inherited; and _links.up is the activation. The generic read getEffectiveArtifact never
-    carries a body: this literal path is the read of the kind. Selection (selectAgentProfile) judges each candidate by
+    is merged or any field inherited; _links.up is the activation, and
+    _links.meta is the standing alone (getEffectiveArtifactMeta). Selection (selectAgentProfile) judges each candidate by
     its own declared fields, never by this effective profile.
 
     The walk is the one of getPackAgentProfile, judged by the activation instead of by the pack's closure alone: the
@@ -40,9 +40,10 @@ get:
     01M7115WE6WQ7Q41HSS9ZHD1F3). This diverges from the cascade of the activation writes, which passes an ancestor
     through. The profile the walk starts from is exempt: it is answered whatever its own state, and the state is
     reported on the read. An entry that is listed links, for the kinds the generic artifact route serves,
-    effective-artifact (its read under this activation) and artifact (the pack-scoped read of its winner).
+    meta (its standing under this activation), effective-artifact (its own effective read, for a kind that has one) and
+    artifact (the pack-scoped read of its winner).
 
-    The profile and every entry in force carry their applicability mark (I-1, D1), as getEffectiveArtifact marks an
+    The profile and every entry in force carry their applicability mark (I-1, D1), as getEffectiveArtifactMeta marks an
     item: in the environment the activation establishes and the request states (env), by the marking over the effective
     set, so an overrider with conditions (L22) decides an entry as it decides the item. An entry's mark sits beside its
     state and reason (adoption) and its enforcement (force), each its own fact: a required directive in the governance

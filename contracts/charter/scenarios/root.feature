@@ -114,7 +114,7 @@ Feature: The API root links to every top-level resource
     Then the response status is 200
     And the field at "/items/0/artifactId" is "rehearse"
     And the field at "/_links/self/href" starts with "/api/v1/activations/"
-    And following the link "effective-artifact" of every element of "items" answers 200
+    And following the link "meta" of every element of "items" answers 200
 
   Scenario: The root needs a token
     When I GET "/" without a token

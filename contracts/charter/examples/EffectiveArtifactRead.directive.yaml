@@ -1,7 +1,7 @@
 summary: >-
   A directive the activation selects, as the copy of the pack main that won the layer merge holds it, with the
   provenance and tags the winning pack's graph shard declares for its node. self is this request, artifact the pack-scoped read
-  of the winner's pack, up the activation.
+  of the winner's pack, up the activation, and references what that copy refers to.
 value:
   activationId: a-1
   revision: sha256:3f1b2c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f809
@@ -19,8 +19,10 @@ value:
     tags: [interviewee, confirmed]
   _links:
     self:
-      href: /api/v1/activations/a-1/artifacts/directive/DIRECTIVE_010
+      href: /api/v1/activations/a-1/artifacts/directive/DIRECTIVE_010/meta
     artifact:
       href: /api/v1/packs/main/artifacts/directive/DIRECTIVE_010
     up:
       href: /api/v1/activations/a-1
+    references:
+      href: /api/v1/activations/a-1/artifacts/directive/DIRECTIVE_010/references

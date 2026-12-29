@@ -227,8 +227,8 @@ value:
     hops: 2
     edge: {}
     _links:
-      effective-artifact:
-        href: /api/v1/activations/project/artifacts/directive/DIRECTIVE_001
+      meta:
+        href: /api/v1/activations/project/artifacts/directive/DIRECTIVE_001/meta
       artifact:
         href: /api/v1/packs/baseline/artifacts/directive/DIRECTIVE_001
   - kind: directive
@@ -247,8 +247,8 @@ value:
       reason: An implementer records the decision it takes, so the reviewer reads why the code differs from the plan.
       when: when an implementation choice departs from the plan
     _links:
-      effective-artifact:
-        href: /api/v1/activations/project/artifacts/directive/DIRECTIVE_003
+      meta:
+        href: /api/v1/activations/project/artifacts/directive/DIRECTIVE_003/meta
       artifact:
         href: /api/v1/packs/baseline/artifacts/directive/DIRECTIVE_003
   - kind: directive
@@ -265,8 +265,8 @@ value:
     hops: 1
     edge: {}
     _links:
-      effective-artifact:
-        href: /api/v1/activations/project/artifacts/directive/DIRECTIVE_010
+      meta:
+        href: /api/v1/activations/project/artifacts/directive/DIRECTIVE_010/meta
       artifact:
         href: /api/v1/packs/baseline/artifacts/directive/DIRECTIVE_010
   - kind: styleguide
@@ -301,8 +301,8 @@ value:
         - shell
         - markdown
     _links:
-      effective-artifact:
-        href: /api/v1/activations/project/artifacts/styleguide/boring-code-review
+      meta:
+        href: /api/v1/activations/project/artifacts/styleguide/boring-code-review/meta
       artifact:
         href: /api/v1/packs/baseline/artifacts/styleguide/boring-code-review
   - kind: styleguide
@@ -319,8 +319,8 @@ value:
     edge:
       reason: A language-specialist profile requires the conventions styleguide of each language its applicability names (java).
     _links:
-      effective-artifact:
-        href: /api/v1/activations/project/artifacts/styleguide/java-conventions
+      meta:
+        href: /api/v1/activations/project/artifacts/styleguide/java-conventions/meta
       artifact:
         href: /api/v1/packs/baseline/artifacts/styleguide/java-conventions
   - kind: tactic
@@ -338,13 +338,15 @@ value:
       reason: An implementer-role profile reaches the autonomous-operation tactic for unattended work.
       when: when it works through a task without an operator at hand
     _links:
-      effective-artifact:
-        href: /api/v1/activations/project/artifacts/tactic/autonomous-operation-protocol
+      meta:
+        href: /api/v1/activations/project/artifacts/tactic/autonomous-operation-protocol/meta
       artifact:
         href: /api/v1/packs/baseline/artifacts/tactic/autonomous-operation-protocol
   _links:
     self:
       href: /api/v1/activations/project/artifacts/agent_profile/java-jenny?depth=1
+    meta:
+      href: /api/v1/activations/project/artifacts/agent_profile/java-jenny/meta
     artifact:
       href: /api/v1/packs/baseline/artifacts/agent_profile/java-jenny
     up:

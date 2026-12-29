@@ -24,7 +24,7 @@ import org.springframework.test.web.servlet.MvcResult;
  * request that Spring refuses before the controller runs through advice scoped to its own controller
  * ({@code ActivationProblems}); the profile route is another controller, so its refusals come from the shared web
  * transport. A client must not be able to tell the two routes apart by the problem they answer: the same request fault
- * on {@code /activations/{id}/artifacts/directive/X} (the activation set's generic read) and on
+ * on {@code /activations/{id}/artifacts/directive/X/meta} (the activation set's standing read) and on
  * {@code /activations/{id}/artifacts/agent_profile/X} (the profile route) answers the same status, the same content
  * type and the same body, and a refusal the service throws, the same.
  */
@@ -67,49 +67,19 @@ class ProfileProblemParityTest {
     }
 
     /** The two routes' answers to the same fault, which must be the same in status, content type and body. */
-    private void assertParity(String activations, String tail) throws Exception {
-        MvcResult generic = answer("/activations/" + activations + "/artifacts/directive/X" + tail);
-        MvcResult profile = answer("/activations/" + activations + "/artifacts/agent_profile/X" + tail);
+    private void assertParity(String activations) throws Exception {
+        MvcResult generic = answer("/activations/" + activations + "/artifacts/directive/X/meta");
+        MvcResult profile = answer("/activations/" + activations + "/artifacts/agent_profile/X");
 
         assertThat(profile.getResponse().getStatus())
-                .as("the status of %s%s", activations, tail)
+                .as("the status of %s", activations)
                 .isEqualTo(generic.getResponse().getStatus());
         assertThat(profile.getResponse().getContentType())
-                .as("the content type of %s%s", activations, tail)
+                .as("the content type of %s", activations)
                 .isEqualTo(generic.getResponse().getContentType());
         assertThat(profile.getResponse().getContentAsString())
-                .as("the body of %s%s", activations, tail)
+                .as("the body of %s", activations)
                 .isEqualTo(generic.getResponse().getContentAsString());
-    }
-
-    @Test
-    void aDepthAboveTheMaximumIsTheSameBadRequestAsTheActivationRoutesAnswer() throws Exception {
-        assertThat(answer("/activations/a-1/artifacts/agent_profile/X?depth=2")
-                        .getResponse()
-                        .getStatus())
-                .isEqualTo(400);
-
-        assertParity("a-1", "?depth=2");
-    }
-
-    @Test
-    void aNegativeDepthIsTheSameBadRequest() throws Exception {
-        assertThat(answer("/activations/a-1/artifacts/agent_profile/X?depth=-1")
-                        .getResponse()
-                        .getStatus())
-                .isEqualTo(400);
-
-        assertParity("a-1", "?depth=-1");
-    }
-
-    @Test
-    void aDepthThatIsNoIntegerIsTheSameBadRequest() throws Exception {
-        assertThat(answer("/activations/a-1/artifacts/agent_profile/X?depth=one")
-                        .getResponse()
-                        .getStatus())
-                .isEqualTo(400);
-
-        assertParity("a-1", "?depth=one");
     }
 
     @Test
@@ -119,7 +89,7 @@ class ProfileProblemParityTest {
                         .getStatus())
                 .isEqualTo(400);
 
-        assertParity("-bad", "");
+        assertParity("-bad");
     }
 
     @Test
@@ -128,6 +98,6 @@ class ProfileProblemParityTest {
 
         assertThat(profile.getResponse().getStatus()).isEqualTo(404);
         assertThat(profile.getResponse().getContentAsString()).contains("\"code\":\"activation_not_found\"");
-        assertParity("nope", "");
+        assertParity("nope");
     }
 }

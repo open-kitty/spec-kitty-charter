@@ -107,6 +107,7 @@ Feature: The glossary contexts of an activation are read as the copies the layer
             "description": "The vocabulary of testing and its reports.",
             "termCount": 1,
             "_links": {
+              "meta": {"href": "/api/v1/activations/a-1/artifacts/glossary/qa/meta"},
               "effective-artifact": {"href": "/api/v1/activations/a-1/artifacts/glossary/qa"},
               "artifact": {"href": "/api/v1/packs/core/artifacts/glossary/qa"}
             }
@@ -118,6 +119,7 @@ Feature: The glossary contexts of an activation are read as the copies the layer
             "tags": ["spec-kitty"],
             "termCount": 1,
             "_links": {
+              "meta": {"href": "/api/v1/activations/a-1/artifacts/glossary/spec-kitty-core/meta"},
               "effective-artifact": {"href": "/api/v1/activations/a-1/artifacts/glossary/spec-kitty-core"},
               "artifact": {"href": "/api/v1/packs/proj/artifacts/glossary/spec-kitty-core"}
             }
@@ -130,6 +132,8 @@ Feature: The glossary contexts of an activation are read as the copies the layer
       }
       """
     And following the link "effective-artifact" of every element of "items" answers 200
+    When I GET "/activations/a-1/artifacts/glossary"
+    Then following the link "meta" of every element of "items" answers 200
     When I GET "/activations/a-1/artifacts/glossary"
     Then following the link "artifact" of every element of "items" answers 200
 

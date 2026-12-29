@@ -275,7 +275,7 @@ Feature: The consultation context says what applies to an actor who states no mi
     And the field at "/skipped/skippedDeactivated" holds exactly 0 items
     And the field at "/skipped/staleIds" holds exactly 0 items
     And the field at "/skipped/requiredNotInForce" holds exactly 0 items
-    When I GET "/activations/desk/artifacts/directive/NOT_ADOPTED"
+    When I GET "/activations/desk/artifacts/directive/NOT_ADOPTED/meta"
     Then the response status is 200
     And the field at "/state" is "inactive"
     And the field at "/reason" is "not_selected"

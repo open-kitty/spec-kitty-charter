@@ -14,11 +14,11 @@ get:
     context as that pack declares it, with every term. A context overrides whole: a term the winning copy does not hold
     is not in force, whatever a copy it replaced holds. A context is answered whatever its state: one the activation
     does not select is answered with state inactive and reason not_selected, and one it deactivates with state excluded
-    and reason deactivated, as getEffectiveArtifact answers it. _links.self is this request, _links.artifact the
+    and reason deactivated, as getEffectiveArtifactMeta answers it. _links.self is this request, _links.artifact the
     pack-scoped read of the winning copy (getPackGlossaryContext), _links.collection the activation's contexts
     (listEffectiveGlossaryContexts), _links.term, templated by the term's id, the read of one of its terms under the
-    activation (getEffectiveGlossaryTerm), and _links.up the activation. The generic read getEffectiveArtifact never
-    carries a body: this literal path is the read of the kind.
+    activation (getEffectiveGlossaryTerm), _links.meta its standing alone (getEffectiveArtifactMeta), and
+    _links.up the activation.
 
     The order of the refusals: an unknown activation is a 404 activation_not_found; then a context that no pack of the
     activation's closure holds is a 404 artifact_not_found whose detail names the context, judged before any
@@ -31,7 +31,7 @@ get:
 
     ETag identifies the representation the request names: it changes with the activation's revision, with any pack of
     the activation's closure, and with the context, and it does not change when a pack outside the closure changes. It
-    is not the tag of getEffectiveArtifact for the same context, whose body differs. A matching If-None-Match is a 304
+    is not the tag of getEffectiveArtifactMeta for the same context, whose body differs. A matching If-None-Match is a 304
     without a body, and a tag of another representation never matches (RFC 9110 section 13.1.2).
   tags:
   - EffectiveGlossaries

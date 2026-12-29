@@ -11,8 +11,8 @@ value:
         name: core-pack
       urn: tactic:rehearse
       _links:
-        effective-artifact:
-          href: /api/v1/activations/a-1/artifacts/tactic/rehearse
+        meta:
+          href: /api/v1/activations/a-1/artifacts/tactic/rehearse/meta
         artifact:
           href: /api/v1/packs/core/artifacts/tactic/rehearse
     - reference: template:release-notes

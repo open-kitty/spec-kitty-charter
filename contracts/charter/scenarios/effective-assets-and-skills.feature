@@ -202,6 +202,7 @@ Feature: The assets and skills of an activation are read as the copies the layer
             "description": "Lands a pull request.",
             "form": "prompt",
             "_links": {
+              "meta": {"href": "/api/v1/activations/a-1/artifacts/skill/land-pr/meta"},
               "effective-artifact": {"href": "/api/v1/activations/a-1/artifacts/skill/land-pr"},
               "artifact": {"href": "/api/v1/packs/core/artifacts/skill/land-pr"}
             }
@@ -212,6 +213,7 @@ Feature: The assets and skills of an activation are read as the copies the layer
             "description": "A skill the activation does not select.",
             "form": "prompt",
             "_links": {
+              "meta": {"href": "/api/v1/activations/a-1/artifacts/skill/terse/meta"},
               "effective-artifact": {"href": "/api/v1/activations/a-1/artifacts/skill/terse"},
               "artifact": {"href": "/api/v1/packs/core/artifacts/skill/terse"}
             }
@@ -224,6 +226,24 @@ Feature: The assets and skills of an activation are read as the copies the layer
       }
       """
     And following the link "effective-artifact" of every element of "items" answers 200
+    When I GET "/activations/a-1/artifacts/skill"
+    Then following the link "meta" of every element of "items" answers 200
+
+  Scenario: An asset has no standing under an activation, so it has no meta link and its meta read is refused
+    An asset is in force with the pack that holds it: it is never selected, denied or cascaded to, so a state would be
+    invented (#796, ADR-0100). The detail names the asset's own read. The skill is the control.
+    When I GET "/activations/a-1/artifacts/asset/run"
+    Then the response status is 200
+    And the field at "/_links/meta" is absent
+    When I GET "/activations/a-1/artifacts/asset/run/meta"
+    Then the response status is 404
+    And the problem code is "kind_not_found"
+    And the field at "/detail" contains "/activations/a-1/artifacts/asset/run"
+    When I GET "/activations/a-1/artifacts/skill/terse"
+    And I follow the link "meta"
+    Then the response status is 200
+    And the field at "/state" is "inactive"
+    And the field at "/reason" is "not_selected"
 
   Scenario: A selected skill is answered in force with the skill its pack declares and its links
     When I GET "/activations/a-1/artifacts/skill/land-pr"

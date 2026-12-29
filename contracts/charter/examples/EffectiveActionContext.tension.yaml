@@ -21,8 +21,8 @@ value:
       appliesThrough: project
       listedInOwnRight: true
       _links:
-        effective-artifact:
-          href: /api/v1/activations/a-1/artifacts/directive/TENSION_REC_A
+        meta:
+          href: /api/v1/activations/a-1/artifacts/directive/TENSION_REC_A/meta
         artifact:
           href: /api/v1/packs/tensions/artifacts/directive/TENSION_REC_A
     - kind: directive
@@ -36,8 +36,8 @@ value:
       appliesThrough: project
       listedInOwnRight: true
       _links:
-        effective-artifact:
-          href: /api/v1/activations/a-1/artifacts/directive/TENSION_REC_B
+        meta:
+          href: /api/v1/activations/a-1/artifacts/directive/TENSION_REC_B/meta
         artifact:
           href: /api/v1/packs/tensions/artifacts/directive/TENSION_REC_B
   enhancements: []

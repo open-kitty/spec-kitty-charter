@@ -17,6 +17,8 @@ value:
     pack: baseline
     fit: primary
     _links:
+      meta:
+        href: /api/v1/activations/a-1/artifacts/agent_profile/implementer-ivan/meta
       effective-artifact:
         href: /api/v1/activations/a-1/artifacts/agent_profile/implementer-ivan
   considered:

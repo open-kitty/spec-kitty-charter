@@ -15,11 +15,12 @@ description: >-
 
   The profile and every governance entry in force that writes conditions or that a conditional overrider decides carry
   applicability, their mark in the environment the activation establishes and the request states (env), as
-  getEffectiveArtifact marks an item (I-1, D1); one that does neither carries no mark and is applicable.
+  getEffectiveArtifactMeta marks an item (I-1, D1); one that does neither carries no mark and is applicable.
 
   _links holds self (this request, with the env it stated and depth when the request sent one), artifact (the pack-scoped read of the profile
   in the pack that holds the version in force, whose body is the stored profile, before any enhancer is merged or any
-  field inherited), up (the activation) and, for a profile that enhances another agent profile, enhances (the read of
+  field inherited), up (the activation), meta (the standing alone, getEffectiveArtifactMeta) and, for a profile that
+  enhances another agent profile, enhances (the read of
   the profile it enhances under the activation, the first by id when it enhances several). The schema is closed; it
   carries the members of EffectiveArtifactRead and adds agentProfile, lineage and governance.
 type: object

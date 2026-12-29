@@ -49,7 +49,7 @@ Feature: The profile that fills a role is selected under an activation
         "environment": [],
         "candidates": [
           {"id": "implementer-ivan", "pack": "baseline", "fit": "primary",
-           "_links": {"effective-artifact": {"href": "/api/v1/activations/b/artifacts/agent_profile/implementer-ivan"}}}
+           "_links": {"meta": {"href": "/api/v1/activations/b/artifacts/agent_profile/implementer-ivan/meta"}, "effective-artifact": {"href": "/api/v1/activations/b/artifacts/agent_profile/implementer-ivan"}}}
         ],
         "considered": [
           {"id": "implementer-ivan", "pack": "baseline", "outcome": "applicable", "selection": "picked"},
@@ -168,9 +168,9 @@ Feature: The profile that fills a role is selected under an activation
         "environment": [],
         "candidates": [
           {"id": "reviewer-renata", "pack": "baseline", "fit": "primary",
-           "_links": {"effective-artifact": {"href": "/api/v1/activations/o/artifacts/agent_profile/reviewer-renata"}}},
+           "_links": {"meta": {"href": "/api/v1/activations/o/artifacts/agent_profile/reviewer-renata/meta"}, "effective-artifact": {"href": "/api/v1/activations/o/artifacts/agent_profile/reviewer-renata"}}},
           {"id": "reviewer-rita", "pack": "org-base", "fit": "primary",
-           "_links": {"effective-artifact": {"href": "/api/v1/activations/o/artifacts/agent_profile/reviewer-rita"}}}
+           "_links": {"meta": {"href": "/api/v1/activations/o/artifacts/agent_profile/reviewer-rita/meta"}, "effective-artifact": {"href": "/api/v1/activations/o/artifacts/agent_profile/reviewer-rita"}}}
         ],
         "considered": [
           {"id": "reviewer-renata", "pack": "baseline", "outcome": "applicable", "selection": "picked"},

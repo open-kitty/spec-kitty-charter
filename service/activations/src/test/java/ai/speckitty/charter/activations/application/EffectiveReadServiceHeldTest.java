@@ -295,8 +295,8 @@ class EffectiveReadServiceHeldTest {
                                 closure(),
                                 new EffectiveTag.ArtifactQuery(ArtifactKind.SKILL, "land-pr", 0))
                         .token());
-        assertThat(etag(service.artifact(ID, "skill", "land-pr", 0, EnvironmentLens.NONE, null)))
-                .as("the generic route answers another body for the same skill, so it has another tag")
+        assertThat(etag(service.standing(ID, "skill", "land-pr", EnvironmentLens.NONE, null)))
+                .as("the standing answers another body for the same skill, so it has another tag")
                 .isNotEqualTo(skill);
     }
 
@@ -344,15 +344,15 @@ class EffectiveReadServiceHeldTest {
                 });
     }
 
-    // ---- T008: the templated read
+    // ---- T008: the standing
 
     @Test
-    void theTemplatedReadRefusesAnAssetWithKindNotFoundNamingTheLiteralPathBeforeThePacksAreRead() {
-        assertThatThrownBy(() -> service.artifact(ID, "asset", "run", 0, EnvironmentLens.NONE, null))
+    void theStandingRefusesAnAssetWithKindNotFoundNamingItsOwnReadBeforeThePacksAreRead() {
+        assertThatThrownBy(() -> service.standing(ID, "asset", "run", EnvironmentLens.NONE, null))
                 .isInstanceOfSatisfying(CharterRefusal.class, refusal -> {
                     assertThat(refusal.code()).isEqualTo(RefusalCode.KIND_NOT_FOUND);
                     assertThat(refusal.getMessage())
-                            .isEqualTo("The templated effective read renders no asset; read it at "
+                            .isEqualTo("The kind asset has no standing under an activation; read it at "
                                     + "/activations/a-1/artifacts/asset/run.");
                 });
         assertThatThrownBy(() -> service.artifact(ID, ArtifactKind.ASSET, "run", 0, null))
@@ -363,9 +363,8 @@ class EffectiveReadServiceHeldTest {
     }
 
     @Test
-    void theTemplatedReadJudgesTheActivationBeforeTheKind() {
-        assertThatThrownBy(
-                        () -> service.artifact(new ActivationId("nope"), "asset", "run", 0, EnvironmentLens.NONE, null))
+    void theStandingJudgesTheActivationBeforeTheKind() {
+        assertThatThrownBy(() -> service.standing(new ActivationId("nope"), "asset", "run", EnvironmentLens.NONE, null))
                 .isInstanceOfSatisfying(
                         CharterRefusal.class,
                         refusal -> assertThat(refusal.code()).isEqualTo(RefusalCode.ACTIVATION_NOT_FOUND));
@@ -373,7 +372,7 @@ class EffectiveReadServiceHeldTest {
 
     @Test
     void theTemplatedReadStillServesAnActivatableListedKind() {
-        assertThat(service.artifact(ID, "skill", "land-pr", 0, EnvironmentLens.NONE, null))
+        assertThat(service.standing(ID, "skill", "land-pr", EnvironmentLens.NONE, null))
                 .isInstanceOf(Read.Found.class);
     }
 

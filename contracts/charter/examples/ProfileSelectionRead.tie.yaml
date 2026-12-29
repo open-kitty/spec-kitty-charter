@@ -9,12 +9,16 @@ value:
     pack: baseline
     fit: primary
     _links:
+      meta:
+        href: /api/v1/activations/a-1/artifacts/agent_profile/reviewer-renata/meta
       effective-artifact:
         href: /api/v1/activations/a-1/artifacts/agent_profile/reviewer-renata
   - id: reviewer-rita
     pack: org-base
     fit: primary
     _links:
+      meta:
+        href: /api/v1/activations/a-1/artifacts/agent_profile/reviewer-rita/meta
       effective-artifact:
         href: /api/v1/activations/a-1/artifacts/agent_profile/reviewer-rita
   considered:

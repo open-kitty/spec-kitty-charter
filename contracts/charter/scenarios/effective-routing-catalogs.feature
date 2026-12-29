@@ -36,6 +36,7 @@ Feature: An activation's routing catalogs are listed and read with their state, 
             "taskTypeCount": 1,
             "modelCount": 2,
             "_links": {
+              "meta": {"href": "/api/v1/activations/a-1/artifacts/routing_catalog/cost-led/meta"},
               "effective-artifact": {"href": "/api/v1/activations/a-1/artifacts/routing_catalog/cost-led"},
               "artifact": {"href": "/api/v1/packs/org-base/artifacts/routing_catalog/cost-led"}
             }
@@ -46,6 +47,7 @@ Feature: An activation's routing catalogs are listed and read with their state, 
             "taskTypeCount": 3,
             "modelCount": 5,
             "_links": {
+              "meta": {"href": "/api/v1/activations/a-1/artifacts/routing_catalog/default/meta"},
               "effective-artifact": {"href": "/api/v1/activations/a-1/artifacts/routing_catalog/default"},
               "artifact": {"href": "/api/v1/packs/org-base/artifacts/routing_catalog/default"}
             }
@@ -58,6 +60,8 @@ Feature: An activation's routing catalogs are listed and read with their state, 
       }
       """
     And following the link "effective-artifact" of every element of "items" answers 200
+    When I GET "/activations/a-1/artifacts/routing_catalog"
+    Then following the link "meta" of every element of "items" answers 200
     When I GET "/activations/a-1/artifacts/routing_catalog"
     Then following the link "artifact" of every element of "items" answers 200
     When I GET "/activations/a-1/artifacts/routing_catalog/default"
