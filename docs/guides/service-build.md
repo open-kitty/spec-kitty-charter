@@ -128,7 +128,8 @@ CPU time it measured, and its task fails rather than skips where symbolic links 
 ```
 
 For example, the packs task includes `PackFileSetBudgetTest`, the 10 s CPU-time budget of the generated-tree checks
-(NFR-001 of the verified source fingerprint); activations has its own timing-tagged budgets. The generated-tree checks
+(NFR-001 of the verified source fingerprint); activations has its own timing-tagged budgets. It also runs
+`MixedReadTimingTest`, whose two cases put concurrent reads and writes under load. The generated-tree checks
 themselves, whether the fingerprint changes exactly when it must and the store loads exactly the planted files, stay in
 `:packs:test` (`PackFileSetExactnessTest`). A test that holds work to a time or
 CPU-time budget is tagged `timing`. A hang cap (`@Timeout`) and a deadline check, which proves a guard cuts work off
