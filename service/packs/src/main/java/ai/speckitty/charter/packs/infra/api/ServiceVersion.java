@@ -6,9 +6,9 @@ import java.io.UncheckedIOException;
 import java.util.Properties;
 
 /**
- * The version of this service build, which the contract reports as {@code ServiceInfo.serviceVersion}. It is
- * separate from {@link ContractVersion}: the build writes the root project's {@code version} (from
- * {@code gradle.properties}) into the resource {@code service-version.properties} beside this class.
+ * The version of this service build, which the contract reports as {@code ServiceInfo.serviceVersion}. The build
+ * writes the root project's {@code version}, which it takes from the contract (ADR-0103), into the resource
+ * {@code service-version.properties} beside this class.
  */
 final class ServiceVersion {
 
@@ -19,7 +19,7 @@ final class ServiceVersion {
     /**
      * The service version.
      *
-     * @return the build's version, a semantic version, for example {@code 0.1.0-SNAPSHOT}
+     * @return the build's version, a semantic version, for example {@code 0.2.0-SNAPSHOT}
      */
     static String value() {
         return VALUE;

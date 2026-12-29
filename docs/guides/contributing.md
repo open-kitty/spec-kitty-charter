@@ -75,7 +75,7 @@ The conformance corpus joins these checks with roadmap step 3.
 - The one required check is `CI gate / gate`
   ([ADR-0023](/adr/0023-ci-gate-required-check/)). It runs the service build, the whole-pack
   round trip and the docs checks for the parts of the repository the pull request changes. Its jar job runs the jar
-  journey on linux-x64; the journey on the other supported platforms runs on `main` and for each service release
+  journey on linux-x64; the journey on the other supported platforms runs on `main` and for each release
   ([ADR-0090](/adr/0090-the-service-is-distributed-as-a-jar-native-image-retired/)).
 - A pull request lands on `main` by a direct squash merge, made by the maintainer or by a landing session
   the operator commissioned, once the gate is green on its head. There is no merge queue: the ruleset on

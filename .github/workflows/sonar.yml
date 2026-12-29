@@ -65,23 +65,15 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      # sonar.projectVersion: the service release tag (service-v*) on the scanned commit, without its prefix, so
-      # it matches gradle.properties' spelling; else gradle.properties' version. The contract-*-v* tags name the
-      # contract lines, not the service this analysis covers. fetch-depth: 0 above brings the tags.
+      # sonar.projectVersion: the one version of every artefact (ADR-0103); on a release's commit it is the tag's.
       - name: Derive sonar.projectVersion
         id: version
         if: steps.sonar_token.outputs.enabled == 'true' && steps.checkout.outcome == 'success'
         continue-on-error: true
         run: |
-          # versionsort.suffix=- sorts a pre-release (service-v1.0.0-rc.1) below its release when both tag one commit.
-          tag="$(git -c versionsort.suffix=- tag --points-at HEAD --list 'service-v*' --sort=-version:refname | head -n 1)"
-          if [ -n "$tag" ]; then
-            version="${tag#service-v}"
-          else
-            version="$(grep '^version=' gradle.properties | cut -d= -f2-)"
-          fi
+          version="$(awk '/^  version:/ { sub(/^  version: */, ""); print; exit }' contracts/charter/openapi.yaml)"
           if [ -z "$version" ]; then
-            echo "::error::sonar.projectVersion: no service-v* tag on HEAD and no version= in gradle.properties"
+            echo "::error::sonar.projectVersion: contracts/charter/openapi.yaml has no info.version"
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"

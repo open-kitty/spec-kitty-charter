@@ -10,12 +10,14 @@ active
 application
 applies
 architectural
+artefacts
 artifact
 available
 base
 baseline
 brain
 build
+buildx
 bundle
 burst
 candidate

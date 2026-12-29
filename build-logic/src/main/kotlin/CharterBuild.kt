@@ -23,7 +23,7 @@ fun VersionCatalog.lib(alias: String): Provider<MinimalExternalModuleDependency>
 val Project.charterJavaVersion: Int
     get() = (findProperty("charter.javaVersion") as String?)?.toInt() ?: 25
 
-/** The contract's `info.version`, read from `contracts/charter/openapi.yaml` (a configuration-cache input). */
+/** The contract's `info.version`, the one version of every artefact (ADR-0103), read from `contracts/charter/openapi.yaml` (a configuration-cache input). */
 val Project.contractInfoVersion: Provider<String>
     get() = providers.fileContents(rootProject.layout.projectDirectory.file("contracts/charter/openapi.yaml")).asText
         .map { text ->

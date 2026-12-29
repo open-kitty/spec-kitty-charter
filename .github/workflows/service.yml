@@ -9,16 +9,17 @@ name: service
 # The jar job builds the service's jar, starts it with scripts/release/smoke-service.sh and uploads it as
 # `service-jar`; then it builds the pack-doctor jar, times `validate --round-trip` over the example packs (NFR-002 of
 # mission pack-doctor-coverage-01M7YMQK: under 20 s) and `validate --round-trip --full` (under 30 s), and uploads it as
-# `pack-doctor-jar`. A service release attaches both (ADR-0046, as amended 2026-11-19; ADR-0090: the jar is the
-# service's only distribution).
+# `pack-doctor-jar`. A release attaches both, and publishes the
+# service's jar in a container image too, which this job builds and starts (scripts/release/smoke-image.sh; ADR-0103).
 # The jar-journey jobs start that same jar on each qualified platform (linux-x64, linux-arm64, Windows x64) with stock
 # Temurin 25, and run scripts/release/smoke-service.sh: launch, readiness, the smoke checks, a governed read, and
 # termination and cleanup (the process ends, its port and root lock are released, and a restart serves the read again).
+# On Linux they build and start the container image of that platform as well.
 # Each passed journey uploads `jar-journey-<platform>`, naming the jar's SHA-256. A release requires one for every
 # platform (scripts/release/check-jar-journeys.sh). macOS is not run: the Operator removed its journey on 2026-12-23
 # after repeated runner failures (ADR-0090). They run on main, on demand and per release, not on a pull request, whose
 # jar job runs the same journey on linux-x64.
-# The release-rehearsal job runs every release rehearsal (scripts/release/rehearse-*.sh): it publishes nothing.
+# The release-rehearsal job runs the release rehearsal (scripts/release/rehearse-release.sh): it publishes nothing.
 # docs-site.yml calls this workflow (workflow_call) and publishes the `javadoc` artifact in the docsite.
 # Mutation testing is not here: it runs only on its schedule (mutation-testing.yml). Nor are the CPU-time budgets
 # (#316, ADR-0057): they run nightly, report-only (timing-nightly.yml).
@@ -40,8 +41,6 @@ on:
       - "gradlew"
       - ".github/workflows/service.yml"
       - ".github/workflows/sonar.yml"
-      - ".github/workflows/contract-release.yml"
-      - ".github/workflows/packs-contract-release.yml"
       - ".github/workflows/service-release.yml"
       - "scripts/release/**"
       # The deployable's tests check the compose example, the env template and the ignore rules (#229).
@@ -59,10 +58,6 @@ on:
         description: "Build without the Gradle cache (release runs)."
         type: boolean
         default: false
-      packs-contract:
-        description: "The packs contract the release gate names; the built GET /info must report it (release runs)."
-        type: string
-        default: ""
   workflow_dispatch:
     # A manual run with the cache off resolves every dependency from the network, as a release does (ADR-0079).
     inputs:
@@ -89,9 +84,9 @@ jobs:
       - name: Check out
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          # The breaking-change check (:contracts:checkContractCompatibility) compares against the
-          # contract-charter-v* tags, and the packs CHANGELOG check (:contracts:checkPacksChangelog) against the
-          # contract-packs-v* tags; both refuse a shallow clone, so fetch the full history and tags.
+          # The breaking-change check (:contracts:checkContractCompatibility) and the packs CHANGELOG
+          # check (:contracts:checkPacksChangelog) read the release tags and refuse a shallow clone, so fetch the full
+          # history and tags.
           fetch-depth: 0
           persist-credentials: false
 
@@ -202,18 +197,13 @@ jobs:
     if: github.workflow != 'Docs site'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    # The versions the jar reports, for the jar journeys below.
+    # The version the jar reports, for the jar journeys below.
     outputs:
-      service: ${{ steps.smoke.outputs.service }}
-      contract: ${{ steps.smoke.outputs.contract }}
-      packs: ${{ steps.smoke.outputs.packs }}
+      version: ${{ steps.smoke.outputs.version }}
     steps:
       - name: Check out
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          # The build resolves the packs contract the service names on GET /info from the contract-packs-v* tags
-          # (PacksContractRelease); a shallow checkout would name a -SNAPSHOT heading instead of its release.
-          fetch-depth: 0
           persist-credentials: false
 
       - name: Set up Java 25
@@ -232,26 +222,24 @@ jobs:
 
       - name: Start the jar and check it answers
         id: smoke
-        env:
-          GATE_PACKS_CONTRACT: ${{ inputs.packs-contract }}
         run: |
           set -euo pipefail
-          service="$(awk -F= '$1 == "version" { print $2; exit }' gradle.properties)"
-          contract="$(awk '/^  version:/ { sub(/^  version: */, ""); print; exit }' contracts/charter/openapi.yaml)"
-          packs="$(awk -F= '$1 == "packs" { print $2; exit }' service/packs/build/generated/contract-version/ai/speckitty/charter/packs/infra/api/contract-version.properties)"
-          # A release run names the packs contract its gate judged: the jar must report that one, not its own reading.
-          if [[ -n "$GATE_PACKS_CONTRACT" && "$packs" != "$GATE_PACKS_CONTRACT" ]]; then
-            echo "::error::The build resolved packs contract $packs, but the release gate names $GATE_PACKS_CONTRACT"
-            exit 1
-          fi
-          jar="service/deployable/build/libs/deployable-${service}.jar"
-          scripts/release/smoke-service.sh "$jar" "$service" "$contract" "$packs" 60
+          # The one version of every artefact (ADR-0103).
+          version="$(awk '/^  version:/ { sub(/^  version: */, ""); print; exit }' contracts/charter/openapi.yaml)"
+          jar="service/deployable/build/libs/deployable-${version}.jar"
+          scripts/release/smoke-service.sh "$jar" "$version" 60
           {
             echo "jar=$jar"
-            echo "service=$service"
-            echo "contract=$contract"
-            echo "packs=$packs"
+            echo "version=$version"
           } >> "$GITHUB_OUTPUT"
+
+      # The container image a release publishes (ADR-0103), built from this jar and started. It takes seconds, so it runs
+      # on every pull request that runs this job; the jar journeys do it on linux-arm64 too.
+      - name: Start the container image and check it answers
+        env:
+          JAR: ${{ steps.smoke.outputs.jar }}
+          VERSION: ${{ steps.smoke.outputs.version }}
+        run: scripts/release/smoke-image.sh "$JAR" "$VERSION"
 
       # The generate-a-client guide's Python recipe, proven against this jar (#716): the build generates the client
       # with the guide's generator, options, normalizer rule and enum-template change, and exercise.py runs its probes
@@ -272,7 +260,7 @@ jobs:
           ./gradlew :client-java:generatePythonClient
           scripts/ci/generated-client/ci-check.sh "$JAR" client-java/build/generated/client-python
 
-      # The wheel each contract release publishes, built as the release builds it, installed over the pinned
+      # The wheel each release publishes, built as the release builds it, installed over the pinned
       # dependencies and run against the same jar (ADR-0021 amendment of 2026-12-17).
       - name: Check the published Python client wheel against the jar
         env:
@@ -284,24 +272,6 @@ jobs:
           wheel="$(python3 -I scripts/release/python-client-wheel.py client-java/build/generated/client-python-package \
             openkitty_charter_client openkitty-charter-client "$RUNNER_TEMP/wheel")"
           scripts/ci/generated-client/ci-check.sh "$JAR" "$wheel"
-
-      # The GitHub Packages publication (client-packages.yml) as a release runs it, into a local directory: given the
-      # client jars and a version, only the POM and the publish run, and the POM names the coordinates and the tag.
-      - name: Check the client's Maven publication
-        run: |
-          set -euo pipefail
-          ./gradlew :client-java:jar :client-java:sourcesJar
-          version="$(awk '/^  version:/ { sub(/^  version: */, ""); print; exit }' contracts/charter/openapi.yaml)"
-          repo="$RUNNER_TEMP/m2"
-          ./gradlew :client-java:publishClientPublicationToMavenLocal -Dmaven.repo.local="$repo" \
-            -PreleasedClientDir=client-java/build/libs -PreleasedClientVersion="$version" \
-            -x :client-java:jar -x :client-java:sourcesJar -x :client-java:generateMetadataFileForClientPublication
-          dir="$repo/org/open-kitty/charter-client/$version"
-          cmp "$dir/charter-client-$version.jar" "client-java/build/libs/charter-client-$version.jar"
-          cmp "$dir/charter-client-$version-sources.jar" "client-java/build/libs/charter-client-$version-sources.jar"
-          grep -q "<version>$version</version>" "$dir/charter-client-$version.pom"
-          grep -q "<tag>contract-charter-v$version</tag>" "$dir/charter-client-$version.pom"
-          [ "$(grep -c '<dependency>' "$dir/charter-client-$version.pom")" -eq 5 ]
 
       - name: Upload the jar
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -320,9 +290,11 @@ jobs:
       # summary; a slower run, or any exit but 0, fails the job.
       - name: Check the example packs with pack-doctor validate --round-trip, timed (NFR-002)
         id: pack-doctor
+        env:
+          VERSION: ${{ steps.smoke.outputs.version }}
         run: |
           set -euo pipefail
-          version="$(awk -F= '$1 == "version" { print $2; exit }' gradle.properties)"
+          version="$VERSION"
           jar="service/pack-doctor/build/pack-doctor/pack-doctor-${version}.jar"
           examples=service/packs/src/testFixtures/resources/example-packs
           args=()
@@ -436,20 +408,20 @@ jobs:
         env:
           JAR_DIR: ${{ runner.temp }}/service-jar
           PLATFORM: ${{ matrix.platform }}
-          SERVICE_VERSION: ${{ needs.jar.outputs.service }}
-          CONTRACT_VERSION: ${{ needs.jar.outputs.contract }}
-          PACKS_CONTRACT_VERSION: ${{ needs.jar.outputs.packs }}
+          VERSION: ${{ needs.jar.outputs.version }}
         run: |
           set -euo pipefail
           dir="$JAR_DIR"
           if command -v cygpath >/dev/null 2>&1; then dir="$(cygpath -u "$dir")"; fi
-          jar="$dir/deployable-$SERVICE_VERSION.jar"
+          jar="$dir/deployable-$VERSION.jar"
           {
             echo "### jar journey ($PLATFORM)"
             echo "- $(java -version 2>&1 | head -n 1)"
           } >> "$GITHUB_STEP_SUMMARY"
-          scripts/release/smoke-service.sh "$jar" "$SERVICE_VERSION" "$CONTRACT_VERSION" "$PACKS_CONTRACT_VERSION" 60
+          scripts/release/smoke-service.sh "$jar" "$VERSION" 60
           if command -v sha256sum >/dev/null 2>&1; then sum="$(sha256sum "$jar")"; else sum="$(shasum -a 256 "$jar")"; fi
+          # The container image of this platform, built from the same jar, starts and answers too (ADR-0103).
+          if [[ "$PLATFORM" == linux-* ]]; then scripts/release/smoke-image.sh "$jar" "$VERSION"; fi
           mkdir -p "$RUNNER_TEMP/journey"
           echo "$PLATFORM ${sum%% *}" > "$RUNNER_TEMP/journey/$PLATFORM"
 
@@ -461,11 +433,9 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # The release paths of contract-release.yml and packs-contract-release.yml, each run on a synthetic release in a
-  # throwaway clone with no remote: an unreleased commit is refused, a released one yields its assets. Nothing is tagged
-  # on this repository and nothing is published. Skipped when the docs site calls this workflow. The clone builds cold:
-  # validating and generating the charter contract alone takes about eight minutes, and the whole rehearsal took 14 to
-  # 20 minutes in December 2026, so the limit leaves headroom for the contract's growth.
+  # The release path of service-release.yml, run on a synthetic release in a throwaway clone with no remote: wrong
+  # versions and an unreleased commit are refused, a released one yields its assets. Nothing is tagged on this repository
+  # and nothing is published. Skipped when the docs site calls this workflow. The clone builds cold.
   release-rehearsal:
     if: github.workflow != 'Docs site'
     runs-on: ubuntu-24.04
@@ -489,11 +459,5 @@ jobs:
         with:
           cache-disabled: ${{ inputs.cache-disabled || false }}
 
-      # Every release rehearsal, the contract's and the service's: each publishes nothing and pushes no tag.
-      - name: Rehearse the releases
-        run: |
-          set -euo pipefail
-          for rehearsal in scripts/release/rehearse-*.sh; do
-            echo "== $rehearsal"
-            "$rehearsal"
-          done
+      - name: Rehearse the release
+        run: scripts/release/rehearse-release.sh

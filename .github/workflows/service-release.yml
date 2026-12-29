@@ -1,44 +1,47 @@
 name: service-release
 
-# Publishes a service release (ADR-0046, ADR-0090; issues #241, #71). Pushing a tag service-v<version> at a commit on
-# main whose gradle.properties `version` is <version> builds, checks and attaches the release's assets:
-#   spec-kitty-charter-service-<version>.jar (the service; Java 25 or later), pack-doctor-<version>.jar (the pack
-#   checker of ADR-0075 decision 9, Java 25; ADR-0046 as amended 2026-11-19, #478), one <asset>.sha256 each and
-#   SHA256SUMS, with a build-provenance attestation of every asset: 5 files, 2 lines in SHA256SUMS. There are no native
-#   executables (ADR-0090).
+# Publishes a Charter release (ADR-0103; ADR-0046, ADR-0090, ADR-0022). Pushing a tag v<version> at a commit on main whose
+# version is <version> builds, checks and attaches every artefact of Charter at that one version:
+#   spec-kitty-charter-service-<version>.jar and pack-doctor-<version>.jar (Java 25 or later); the charter contract
+#   (charter-openapi.yaml, charter-scenarios.tar.gz, ActivationConfig.schema.json); the packs contract
+#   (packs-contract.tar.gz); the generated clients (charter-client-<version>.jar and -sources.jar, and the Python wheel
+#   openkitty_charter_client-<pep440>-py3-none-any.whl); one <asset>.sha256 each, SHA256SUMS over all nine,
+#   packs-contract.sha256 for the files inside that archive, and a build-provenance attestation of every asset.
 # Nothing is published unless:
-#   - the tag has core's form service-vX.Y.Z[-pre] and is not a placeholder or a -SNAPSHOT;
-#   - the tagged commit is on main, and its build version is the tag's;
-#   - every release, a pre-release too, bundles released contracts (#650): contract-charter-v<info.version> and the
-#     packs contract's contract-packs-v<version> are merged into the commit (an unchanged packs contract is the release
-#     it is unchanged since), the commit holds their files unchanged since those tags, both GitHub Releases are
-#     published with all their assets, those assets match the commit's contracts (the bundle's checksum, the
-#     scenarios, the activation document, the packs contract's files), and a final release bundles no release
-#     candidate;
-#   - verifyAll and the jar built, the jar passed its jar journey on linux-x64, linux-arm64 and windows-x64 (launch,
-#     readiness, the smoke checks, a governed read, termination and cleanup), each journey naming the very jar released
-#     (scripts/release/check-jar-journeys.sh; macOS is not run in the pipeline since 2026-12-23, ADR-0090), and the
-#     pack-doctor jar built and checked the example packs;
+#   - the tag has the form vX.Y.Z[-pre] and is not a -SNAPSHOT, and the tagged commit is on main;
+#   - the tag, info.version and the top heading of both contract CHANGELOGs name that one version, and no changelog
+#     fragment is left (:contracts:checkReleaseTag);
+#   - the contract checks and verifyAll passed, and the jar passed its jar journey on linux-x64, linux-arm64 and
+#     windows-x64 (launch, readiness, the smoke checks, a governed read, termination and cleanup), each journey naming
+#     the very jar released (scripts/release/check-jar-journeys.sh; macOS is not run in the pipeline since 2026-12-23,
+#     ADR-0090), and the pack-doctor jar built and checked the example packs;
 #   - the tag still names the built commit when publishing starts.
-# The gate is :checkServiceReleaseTag (ServiceReleaseGate in build-logic); the commit's place on main, the contract
-# releases' assets and the tag's stability are checked here, where the remote is. Only the publish job can write, and
-# it runs no build. A release is never marked latest, and a tag with a pre-release suffix makes a GitHub pre-release.
-# An existing release fails the run; nothing is replaced. The workflow runs from the tagged commit, so these checks
-# guard against mistakes, not against someone who can push tags: the tag ruleset of #196 on service-v* is to limit
-# who can publish (required before the first final tag, while a release candidate may be tagged before it: operator
-# ruling, 2026-11-25).
+# Only the publish job can write to the repository, and it runs no build. A tag with a pre-release suffix makes a GitHub
+# pre-release, never marked latest. An existing release fails the run; nothing is replaced. The workflow runs from the
+# tagged commit, so these checks guard against mistakes, not against someone who can push tags: the ruleset "Protect
+# release tags" (#196) lets only repository admins create, move or delete a release tag.
+#
+# Once the release exists, the packages job publishes its files as Maven packages on GitHub Packages and its jar as a
+# container image on ghcr.io (release-packages.yml). Its failure never loses the release, which stays; release-packages.yml
+# is run again by hand with the tag.
+# Last, the verify job checks what was published, as a consumer sees it: the release's files, checksums and attestations,
+# the Maven packages and the image (scripts/release/verify-release.sh, which a maintainer runs by hand too). It runs when
+# the packages job failed as well, and then says what is missing.
+#
+# The file keeps the name it had for the service's own line: core and Open Packs verify the attestations against this
+# workflow's path.
 #
 # A manual run (workflow_dispatch) is a rehearsal: it judges the chosen ref under the tag it is given, builds the
-# assets and uploads them as the workflow artifact `service-release`. It never creates a release; on a ref whose
-# version is not that tag's it shows the refusal. service.yml rehearses the gate and the asset set on every change
-# (scripts/release/rehearse-service-release.sh).
+# assets and uploads them as the workflow artifact `release`. It never creates a release; on a ref whose version is not
+# that tag's it shows the refusal. service.yml rehearses the gate and the asset set on every change
+# (scripts/release/rehearse-release.sh).
 on:
   push:
-    tags: ["service-v*"]
+    tags: ["v*"]
   workflow_dispatch:
     inputs:
       tag:
-        description: "The release tag to rehearse (service-v<version>). Nothing is published."
+        description: "The release tag to rehearse (v<version>). Nothing is published."
         required: true
         type: string
 
@@ -57,15 +60,12 @@ jobs:
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
       commit: ${{ steps.tag.outputs.commit }}
-      version: ${{ steps.gate.outputs.version }}
-      prerelease: ${{ steps.gate.outputs.prerelease }}
-      packs-contract: ${{ steps.gate.outputs.packs-contract }}
-      contract-note: ${{ steps.gate.outputs.contract-note }}
+      version: ${{ steps.tag.outputs.version }}
     steps:
       - name: Check out
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          # The gate reads the contract-charter-v* and contract-packs-v* tags; the main check reads origin/main.
+          # The main check reads origin/main.
           fetch-depth: 0
           persist-credentials: false
 
@@ -78,12 +78,15 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$EVENT" = push ]; then tag="$PUSHED"; else tag="$REHEARSED"; fi
-          if ! grep -Eq '^service-v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$' <<<"$tag"; then
-            echo "::error::The tag is not a service release tag (service-vX.Y.Z[-pre], ADR-0046 decision 1)"
+          if ! grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$' <<<"$tag"; then
+            echo "::error::The tag is not a release tag (vX.Y.Z[-pre], ADR-0103)"
             exit 1
           fi
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          {
+            echo "tag=$tag"
+            echo "version=${tag#v}"
+            echo "commit=$(git rev-parse HEAD)"
+          } >> "$GITHUB_OUTPUT"
 
       # The release procedure tags a commit on main (docs/guides/service-build.md).
       # Residual (in model): on-main is checked once here, at the gate, not again at publish. Dropping the commit
@@ -108,75 +111,9 @@ jobs:
           cache-disabled: true
 
       - name: Judge the tag against the commit
-        id: gate
         env:
           TAG: ${{ steps.tag.outputs.tag }}
-        run: |
-          set -euo pipefail
-          ./gradlew checkServiceReleaseTag -PreleaseTag="$TAG"
-          gate=build/service-release/gate.properties
-          value() { awk -F= -v key="$1" '$1 == key { sub(/^[^=]*=/, ""); print; exit }' "$gate"; }
-          {
-            echo "version=$(value version)"
-            echo "prerelease=$(value prerelease)"
-            echo "contract=$(value contract)"
-            echo "packs-contract=$(value packsContract)"
-            echo "contract-note=$(value contractNote)"
-          } >> "$GITHUB_OUTPUT"
-
-      # The gate proved both contract tags are merged and their files unchanged since; this proves their releases are
-      # published with the assets a consumer fetches (docs/development/contract-consumers.md), and that those assets
-      # are what this commit bundles: the bundle's checksum, the scenarios, the activation document and the packs
-      # contract's files. A draft, a missing asset or a difference stops the run, on a rehearsal too.
-      - name: Check the contract releases are published with this commit's contracts
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          CONTRACT: ${{ steps.gate.outputs.contract }}
-          PACKS_CONTRACT: ${{ steps.gate.outputs.packs-contract }}
-        run: |
-          set -euo pipefail
-          fail() { echo "::error::$1"; exit 1; }
-          download() { # download <tag> <dir> <asset>...: the release's assets, refused when a draft or incomplete
-            local tag="$1" dir="$2" names
-            shift 2
-            names="$(gh release view "$tag" --repo "$REPO" --json isDraft,assets \
-                --jq 'if .isDraft then "draft" else .assets[].name end')" \
-              || fail "No release $tag is published (none exists, or it is a draft): publish it first (#650)"
-            for asset in "$@"; do
-              grep -qxF "$asset" <<<"$names" \
-                || fail "The release $tag has no $asset: it is a draft or incomplete; publish it first (#650)"
-              gh release download "$tag" --repo "$REPO" --dir "$dir" --pattern "$asset"
-            done
-          }
-          charter="$RUNNER_TEMP/charter" packs="$RUNNER_TEMP/packs"
-          mkdir -p "$charter/scenarios" "$packs/archive"
-
-          tag="contract-charter-v$CONTRACT"
-          download "$tag" "$charter" charter-openapi.yaml charter-openapi.yaml.sha256 charter-scenarios.tar.gz \
-            ActivationConfig.schema.json
-          (cd "$charter" && sha256sum --check --strict charter-openapi.yaml.sha256)
-          ./gradlew --quiet --no-build-cache :contracts:bundleContract
-          built="$(awk '{print $1}' build/contracts/contract/charter-openapi.yaml.sha256)"
-          [ "$built" = "$(awk '{print $1}' "$charter/charter-openapi.yaml.sha256")" ] \
-            || fail "This commit's charter-openapi.yaml ($built) is not the one $tag published"
-          tar -xzf "$charter/charter-scenarios.tar.gz" -C "$charter/scenarios"
-          diff -r "$charter/scenarios/scenarios" contracts/charter/scenarios \
-            || fail "This commit's contract scenarios are not those $tag published"
-          cmp "$charter/ActivationConfig.schema.json" contracts/offering/schemas/ActivationConfig.schema.json \
-            || fail "This commit's ActivationConfig.schema.json is not the one $tag published"
-
-          tag="contract-packs-v$PACKS_CONTRACT"
-          download "$tag" "$packs" packs-contract.tar.gz packs-contract.tar.gz.sha256 packs-contract.sha256
-          (cd "$packs" && sha256sum --check --strict packs-contract.tar.gz.sha256)
-          tar -xzf "$packs/packs-contract.tar.gz" -C "$packs/archive"
-          (cd "$packs/archive" && sha256sum --check --strict --quiet ../packs-contract.sha256)
-          # The contract, as its CHANGELOG defines it: build-logic ContractReleaseGit.kt PACKS_CONTRACT_FILES.
-          for file in file-kinds.yaml schemas conformance interfaces; do
-            diff -r "$packs/archive/packs-contract/$file" "contracts/packs/$file" \
-              || fail "This commit's packs contract $file is not what $tag published"
-          done
-          echo "$CONTRACT and $PACKS_CONTRACT are published with this commit's contracts"
+        run: ./gradlew :contracts:checkReleaseTag -PreleaseTag="$TAG"
 
   # The whole service build (verifyAll) and the jars: the service's jar, started and checked, is the `service-jar`
   # artifact, and each passed journey leaves a `jar-journey-<platform>` marker; the pack-doctor jar,
@@ -186,11 +123,47 @@ jobs:
     uses: ./.github/workflows/service.yml
     with:
       cache-disabled: true
-      packs-contract: ${{ needs.gate.outputs.packs-contract }}
 
-  # Read-only: checks the jar journeys, names the assets as ADR-0046 does and writes their checksums.
+  # The two contracts and the generated clients, from the same commit.
+  contracts:
+    needs: gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          # The contract checks read the release tags and refuse a shallow clone.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Java 25
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+        with:
+          cache-disabled: true
+
+      - name: Build the contract and client assets
+        env:
+          TAG: ${{ needs.gate.outputs.tag }}
+        run: scripts/release/contract-assets.sh "$TAG" dist
+
+      - name: Upload the contract and client assets
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: contract-assets
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  # Read-only: checks the jar journeys, names the assets as ADR-0103 does and writes their checksums.
   assemble:
-    needs: [gate, jvm]
+    needs: [gate, jvm, contracts]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -211,6 +184,12 @@ jobs:
           name: pack-doctor-jar
           path: build-outputs/pack-doctor-jar
 
+      - name: Download the contract and client assets
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: contract-assets
+          path: build-outputs/contract-assets
+
       # A skipped journey job would leave the called workflow green; its missing marker refuses the release instead.
       - name: Download the jar journeys
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -226,12 +205,12 @@ jobs:
       - name: Assemble the release assets
         env:
           VERSION: ${{ needs.gate.outputs.version }}
-        run: scripts/release/service-release-assets.sh "$VERSION" build-outputs dist
+        run: scripts/release/release-assets.sh "$VERSION" build-outputs dist
 
       - name: Upload the release assets
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: service-release
+          name: release
           path: dist/
           if-no-files-found: error
           retention-days: 7
@@ -242,8 +221,7 @@ jobs:
     if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    # The operator may require reviewers on this environment; the service-v* tag ruleset of #196 is to be the first
-    # guard (ADR-0046).
+    # The operator may require reviewers on this environment; the tag ruleset of #196 is the first guard (ADR-0046).
     environment: service-release
     permissions:
       contents: write
@@ -253,7 +231,7 @@ jobs:
       - name: Download the release assets
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: service-release
+          name: release
           path: dist
 
       - name: Check the assets against their checksums
@@ -266,7 +244,7 @@ jobs:
       # The assets are those of the commit gate judged. A tag moved or re-pushed since then names another commit, and
       # nothing is published.
       # Residual (in model): a tag moved between this check and `gh release create` below would point the release at
-      # a new commit carrying the old assets. It needs a tag update (which #196's ruleset is to forbid), and the
+      # a new commit carrying the old assets. It needs a tag update (which #196's ruleset leaves to repository admins), and the
       # per-asset attestation still binds each asset to this workflow and tag, so it is a release/target mismatch, not
       # a supply-chain hole.
       - name: Check the tag still names the built commit
@@ -297,36 +275,81 @@ jobs:
           REPO: ${{ github.repository }}
           TAG: ${{ needs.gate.outputs.tag }}
           VERSION: ${{ needs.gate.outputs.version }}
-          PRERELEASE: ${{ needs.gate.outputs.prerelease }}
-          CONTRACT_NOTE: ${{ needs.gate.outputs.contract-note }}
         run: |
           set -euo pipefail
+          home="https://github.com/${REPO}"
           {
-            echo "The charter service ${VERSION}. ${CONTRACT_NOTE}"
+            echo "Charter ${VERSION}: the service, the pack checker, both contracts and the clients, all at this version."
+            echo "What changed is in the changelogs of the [charter contract](${home}/blob/${TAG}/contracts/charter/CHANGELOG.md)"
+            echo "and the [packs contract](${home}/blob/${TAG}/contracts/packs/CHANGELOG.md)."
             echo
-            echo "- The service: \`spec-kitty-charter-service-${VERSION}.jar\`. It needs Java 25 or later"
-            echo "  (qualified on Temurin 25): \`java -jar spec-kitty-charter-service-${VERSION}.jar\`."
-            echo "  Its journey (start, readiness, a governed read, termination and cleanup) passed on linux-x64,"
-            echo "  linux-arm64 and Windows x64, the platforms the release is qualified on. macOS is not run in"
-            echo "  the pipeline: the jar is expected to run there on Java 25, but this release is not qualified on it."
-            echo "  There are no native executables (ADR-0090)."
-            echo "- \`pack-doctor-${VERSION}.jar\`: the pack checker, which checks a set of packs on your machine with no"
-            echo "  service (ADR-0075 decision 9). It is a jar only: run it with Java 25 or later,"
-            echo "  \`java -jar pack-doctor-${VERSION}.jar --help\`."
+            echo "- \`spec-kitty-charter-service-${VERSION}.jar\`: the service (Java 25 or later)"
+            echo "- \`pack-doctor-${VERSION}.jar\`: the pack checker, which needs no service (Java 25 or later)"
+            echo "- \`charter-openapi.yaml\`, \`charter-scenarios.tar.gz\`, \`ActivationConfig.schema.json\`: the charter contract"
+            echo "- \`packs-contract.tar.gz\`: the packs contract; \`packs-contract.sha256\` lists the files inside it"
+            echo "- \`charter-client-${VERSION}.jar\` and its sources: the Java client (Java 21 or later)"
+            echo "- \`openkitty_charter_client-*.whl\`: the Python client"
+            echo
+            echo "The files, the wheel aside, are also Maven packages on GitHub Packages, and"
+            echo "the service is the container image \`ghcr.io/open-kitty/spec-kitty-charter/charter-service:${VERSION}\`:"
+            echo "[where each is published](${home}/blob/${TAG}/docs/development/contract-consumers.md)."
             echo
             echo "Check a download:"
             echo
             echo '```bash'
             echo "sha256sum --check --ignore-missing SHA256SUMS"
-            echo "gh attestation verify <asset> --repo ${REPO} \\"
-            echo "  --signer-workflow ${REPO}/.github/workflows/service-release.yml --source-ref refs/tags/${TAG}"
-            echo "gh attestation verify pack-doctor-${VERSION}.jar --repo ${REPO} \\"
+            echo "gh attestation verify <file> --repo ${REPO} \\"
             echo "  --signer-workflow ${REPO}/.github/workflows/service-release.yml --source-ref refs/tags/${TAG}"
             echo '```'
           } > "$RUNNER_TEMP/notes.md"
-          flags=(--latest=false)
-          if [ "$PRERELEASE" = true ]; then flags+=(--prerelease); fi
-          files=(dist/SHA256SUMS)
+          flags=()
+          case "$VERSION" in *-*) flags+=(--prerelease --latest=false) ;; esac
+          files=(dist/SHA256SUMS dist/packs-contract.sha256)
           for listed in $(awk '{print $2}' dist/SHA256SUMS); do files+=("dist/$listed" "dist/$listed.sha256"); done
-          gh release create "$TAG" --repo "$REPO" --verify-tag --title "Charter service ${VERSION}" "${flags[@]}" \
+          gh release create "$TAG" --repo "$REPO" --verify-tag --title "Charter ${VERSION}" "${flags[@]}" \
             --notes-file "$RUNNER_TEMP/notes.md" "${files[@]}"
+
+  # The Maven packages and the container image of the published release (release-packages.yml). Only on a tag push, after
+  # the release is created; the only job granted packages: write.
+  packages:
+    needs: [gate, publish]
+    if: github.event_name == 'push'
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    uses: ./.github/workflows/release-packages.yml
+    with:
+      tag: ${{ needs.gate.outputs.tag }}
+
+  # Reads back what was published. A failure here takes nothing back: it says what a maintainer has to repair.
+  verify:
+    needs: [gate, publish, packages]
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
+      attestations: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      # A new container package is private until an admin makes it public (docs/guides/service-build.md).
+      - name: Sign in to ghcr.io
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<<"$GITHUB_TOKEN"
+
+      - name: Verify the release, the Maven packages and the image
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.gate.outputs.tag }}
+        run: |
+          set -euo pipefail
+          scripts/release/verify-release.sh "$TAG" | tee -a "$GITHUB_STEP_SUMMARY"

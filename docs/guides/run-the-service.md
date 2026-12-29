@@ -71,9 +71,10 @@ second one, in the same directory.
 
 ## Get the service
 
-1. Download the jar and the release's checksums, and check the jar. Each release `service-v<version>` attaches
+1. Download the jar and the release's checksums, and check the jar. Each release attaches
    `spec-kitty-charter-service-<version>.jar`, `SHA256SUMS` and a `.sha256` per asset
-   ([Release a service version](/guides/service-build/#release-a-service-version)):
+   ([What a release holds](/guides/service-build/#what-a-release-holds)). The candidates up to `0.1.0-rc.13` are tagged
+   `service-v<version>`; from `0.2.0` on the tag is `v<version>`, so write `v$v` for `service-v$v` below:
 
    ```bash
    v=0.1.0-rc.10
@@ -123,12 +124,12 @@ second one, in the same directory.
    ```
 
 3. Check which contracts the service implements. `contractVersion` names the operations it serves (the charter
-   contract, released as `contract-charter-v<version>`), `packsContractVersion` the pack shapes it reads (the packs
-   contract, released as `contract-packs-v<version>`), and `packSchemaVersions` the `schema_version` each kind of pack
+   contract), `packsContractVersion` the pack shapes it reads (the packs
+   contract), and `packSchemaVersions` the `schema_version` each kind of pack
    file must declare. A pack must be written for that packs contract; one written for another version may be refused:
    `422 validation_failed` when you register it, `500 pack_unreadable` when a placed pack is read.
    `service-v0.1.0-rc.10` answers `serviceVersion` `0.1.0-rc.10`, `contractVersion` `0.2.0-rc.10` and
-   `packsContractVersion` `0.1.0-rc.5`:
+   `packsContractVersion` `0.1.0-rc.5`; from `0.2.0` on, all three are the release's version:
 
    ```bash
    curl -sS -H "$auth" "$api/info" | jq '{serviceVersion, contractVersion, packsContractVersion}'

@@ -3,84 +3,25 @@ import org.gradle.api.Project
 import org.gradle.api.provider.Provider
 import org.gradle.api.provider.ProviderFactory
 
-// The git probes and the packs contract's file list that two gates share: the service release gate
-// (charter.service-release) and the packs contract's CHANGELOG check (contracts/build.gradle.kts, #663). One form of
-// each, so the two agree. checkContractCompatibility keeps its own probes, run inside its task action.
+// The release tags and the git probes of the packs contract's CHANGELOG check (contracts/build.gradle.kts, #663).
+// checkContractCompatibility runs its own probes inside its task action.
 
-/** The packs contract's files, as its CHANGELOG defines them. The README and the CHANGELOG are not the contract. */
-val PACKS_CONTRACT_FILES = listOf(
-    "contracts/packs/file-kinds.yaml", "contracts/packs/schemas", "contracts/packs/conformance",
-    "contracts/packs/interfaces",
-)
+/** The one release line, `v<version>` (ADR-0103). A digit follows the `v`, so no other tag is taken for a release. */
+private const val RELEASE_TAGS = "v[0-9]*"
 
-/** Whether `refs/tags/<tag>` is an ancestor of HEAD; a tag that does not exist is not. */
-fun Project.tagMerged(tag: Provider<String>): Provider<Boolean> {
-    val providers = providers
-    val root = rootDir.absolutePath
-    return tag.flatMap { name ->
-        providers.exec {
-            commandLine("git", "-C", root, "merge-base", "--is-ancestor", "refs/tags/$name", "HEAD")
-            isIgnoreExitValue = true
-        }.result.map { it.exitValue == 0 }
-    }
-}
+/** The tags that released the charter contract: the release line's, and its own line's, which ended at 0.2.0-rc.13. */
+val CHARTER_RELEASE_TAGS = arrayOf(RELEASE_TAGS, "contract-charter-v*")
+
+/** The tags that released the packs contract: the release line's, and its own line's, which ended at 0.1.0-rc.8. */
+val PACKS_RELEASE_TAGS = arrayOf(RELEASE_TAGS, "contract-packs-v*")
 
 /**
- * Whether the files of [paths] at HEAD differ from those at `refs/tags/<tag>`; a tag that does not exist differs. Ask
- * it only for a tag found merged.
+ * The tags matching one of [patterns] that are merged into HEAD (`git tag --merged HEAD --list <pattern>...`), in git's
+ * order. A git failure fails the build: an empty list would let the tag rule pass unchecked.
  */
-fun Project.changedSince(tag: Provider<String>, paths: List<String>): Provider<Boolean> {
-    val providers = providers
-    val root = rootDir.absolutePath
-    return tag.flatMap { name -> differs(providers, root, name, paths) }
-}
-
-/**
- * The tags matching [pattern] that are merged into HEAD (`git tag --merged HEAD --list <pattern>`), in git's order. A
- * git failure fails the build: an empty list would let the tag rules pass unchecked.
- */
-fun Project.tagsMerged(pattern: String): Provider<List<String>> =
-    git(providers, rootDir.absolutePath, "tag", "--merged", "HEAD", "--list", pattern)
-        .map { out -> out.lines().map(String::trim).filter(String::isNotEmpty) }
-
-/** Those of [tags] at which the files of [paths] differ from HEAD's: [changedSince] asked of each. */
-fun Project.tagsChangedSince(tags: Provider<List<String>>, paths: List<String>): Provider<List<String>> {
-    val providers = providers
-    val root = rootDir.absolutePath
-    return tags.flatMap { names ->
-        names.fold(providers.provider { emptyList<String>() }) { found, name ->
-            found.zip(differs(providers, root, name, paths)) { list, changed -> if (changed) list + name else list }
-        }
-    }
-}
-
-/**
- * The release of the highest `contract-packs-v*` tag merged into HEAD when the packs contract's files at HEAD are those
- * of that tag, or "" when no such tag is merged or the files changed since. The highest by version, not by commit
- * distance, and a final release above its candidates (versionsort.suffix), so a final tag cut on its last candidate's
- * commit is the one taken. One form for the service release gate (charter.service-release) and for the packs contract
- * the service names on `GET /info` ([bundledPacksContract]), so the two agree.
- */
-fun Project.packsUnchangedSince(): Provider<String> {
-    val providers = providers
-    val root = rootDir.absolutePath
-    return providers.exec {
-        commandLine(
-            "git", "-C", root, "-c", "versionsort.suffix=-", "tag", "--merged", "HEAD", "--list", "contract-packs-v*",
-            "--sort=-v:refname",
-        )
-        isIgnoreExitValue = true
-    }.standardOutput.asText
-        .map { out -> out.lineSequence().map(String::trim).firstOrNull(String::isNotEmpty).orEmpty() }
-        .flatMap { tag ->
-            if (tag.isEmpty()) {
-                providers.provider { "" }
-            } else {
-                differs(providers, root, tag, PACKS_CONTRACT_FILES)
-                    .map { changed -> if (changed) "" else tag.removePrefix("contract-packs-v") }
-            }
-        }
-}
+fun Project.tagsMerged(vararg patterns: String): Provider<List<String>> =
+    git(providers, rootDir.absolutePath, "tag", "--merged", "HEAD", "--list", *patterns)
+        .map { out -> out.lineSequence().map(String::trim).filter(String::isNotEmpty).toList() }
 
 /**
  * Whether this checkout is a shallow clone, in which a release tag or its history may be missing. A git failure (not
@@ -103,9 +44,3 @@ private fun git(providers: ProviderFactory, root: String, vararg args: String): 
             out
         }
 }
-
-private fun differs(providers: ProviderFactory, root: String, tag: String, paths: List<String>): Provider<Boolean> =
-    providers.exec {
-        commandLine(listOf("git", "-C", root, "diff", "--quiet", "refs/tags/$tag", "HEAD", "--") + paths)
-        isIgnoreExitValue = true
-    }.result.map { it.exitValue != 0 }

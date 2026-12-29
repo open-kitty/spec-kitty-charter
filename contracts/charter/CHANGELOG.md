@@ -6,12 +6,15 @@ version is the `info.version` of `openapi.yaml`; the canonical JSON Schemas of `
 half of the contract, and an OpenAPI diff cannot see them, so every scenario change gets a line
 here too.
 
+Releases are tagged `v<version>` from `0.2.0` on, one tag for every artefact of Charter (ADR-0103); the candidates up to
+`0.2.0-rc.13` are tagged `contract-charter-v<version>`.
+
 A contract change does not edit this file: it adds a fragment under `changes/`, which the release
 pull request assembles into the top version section (`changes/README.md`, ADR-0047).
 
 ## 0.2.0-SNAPSHOT
 
-The work toward the next candidate (`0.2.0-rc.14`) or the final `0.2.0`, after the release candidate
+The work toward the final `0.2.0`, after the release candidate
 `0.2.0-rc.13`. What changes is recorded in the fragments under `changes/`, assembled here at
 release; the `### Breaking` of each candidate lists what it breaks against the one before.
 
