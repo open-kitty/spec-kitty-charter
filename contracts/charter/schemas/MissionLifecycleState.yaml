@@ -37,6 +37,19 @@ properties:
     x-source:
       path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/LifecycleState.java
       symbol: LifecycleState.outcome
+  incorporation:
+    type: string
+    enum: [excluded]
+    description: >-
+      What the state declares about the contribution of a work package that stands in it (ADR-0099). excluded: the
+      executor does not incorporate it. Absent, the lifecycle declares nothing, which is no permission: an executor that
+      has to know refuses instead of inferring it from terminal, outcome, a state's name or its transitions. It does
+      not say that the work ended (terminal), what ending there means (outcome), whether incorporation occurred, or that
+      an operator discontinued the work; the executor records the last two. The value set may widen while the contract is
+      0.x.
+    x-source:
+      path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/LifecycleState.java
+      symbol: LifecycleState.incorporation
 x-source:
   path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/LifecycleState.java
   symbol: LifecycleState

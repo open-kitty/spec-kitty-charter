@@ -19,6 +19,13 @@ while the major is 0 a minor may break and a patch may not, and a minor bump ove
 The work toward the next candidate (`0.1.0-rc.9`) or the final `0.1.0`, after the release candidate
 `0.1.0-rc.8`.
 
+### Added
+
+- **A lifecycle state may declare `incorporation: excluded`** (`lifecycle.schema.json` `State`, ADR-0099): the
+  contribution of a work package that stands there is not to be incorporated. It is independent of `terminal` and
+  `outcome`. A state that a transition carrying `executor_action: land` enters or leaves cannot declare it. Nothing a
+  `0.1.0-rc.8` pack declares is refused.
+
 ## 0.1.0-rc.8
 
 What changes for a pack author or a reader of packs:

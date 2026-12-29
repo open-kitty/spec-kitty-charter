@@ -754,7 +754,8 @@ these are resources, used rather than followed.
   `config_schema`. A lifecycle needs a terminal state, every state reachable from `initial`, and no two targets for
   one state and event (an absent event is `next`). A terminal state may declare an `outcome`, an author-defined
   identifier saying what ending there means, with no shared vocabulary; it establishes no fulfillment (ADR-0089 decision
-  12). Both are in force with their pack and are not activatable. What does not close is left out of the pack with a `reference` violation, failing closed.
+  12). A state may declare `incorporation: excluded`: the contribution of a work package that stands there is not to be
+  incorporated (ADR-0099). Both are in force with their pack and are not activatable. What does not close is left out of the pack with a `reference` violation, failing closed.
 - A **template** under a pack's top-level `templates/` is an artifact whose id is its path under
   that directory (`templates/writing/meeting-minutes.md` is
   `template:writing/meeting-minutes.md`), held as its exact bytes, frontmatter included. A

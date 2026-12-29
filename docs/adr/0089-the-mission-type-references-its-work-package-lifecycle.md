@@ -416,6 +416,8 @@ default and stay open.
 4. **Attempts and contributions**: does the executor alone keep them, or does a definition declare assessment and
    disposition points that feed guards as evidence? **Open:** no default was recommended; it belongs with the
    definition-driven execution undertaking.
+   *Decided in part 2026-12-29 ([ADR-0099](/adr/0099-a-lifecycle-state-may-exclude-its-contribution-from-incorporation/)): one
+   disposition, a contribution that is not to be incorporated, is declared on the lifecycle state. The rest stays open.*
 5. **Activity-internal progression**: does any step need a lifecycle of its own? Charter knows of no case.
    **Open:** no default was recommended.
 6. **The form of a step's relation to Work Packages** (open-packs#412, section 7, question 2). Decisions 4 and 5

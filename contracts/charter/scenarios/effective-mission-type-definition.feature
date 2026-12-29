@@ -29,6 +29,10 @@ Feature: A mission type's read serves its resolved definition, with the lifecycl
         title: Done
         terminal: true
         outcome: complete
+      - id: dropped
+        title: Dropped
+        terminal: true
+        incorporation: excluded
       transitions:
       - from: planned
         to: doing
@@ -37,6 +41,9 @@ Feature: A mission type's read serves its resolved definition, with the lifecycl
         to: done
         guard:
         - ref: review-ready
+      - from: planned
+        to: dropped
+        event: drop
       """
     And the pack "flow-base" with the file "guards/review-ready.guard.yaml":
       """
@@ -137,6 +144,7 @@ Feature: A mission type's read serves its resolved definition, with the lifecycl
     And the field at "/missionType/workPackageLifecycle/pack" is "flow-base"
     And the field at "/missionType/workPackageLifecycle/initial" is "planned"
     And the field at "/missionType/workPackageLifecycle/states/2/outcome" is "complete"
+    And the field at "/missionType/workPackageLifecycle/states/3/incorporation" is "excluded"
     And the field at "/missionType/workPackageLifecycle/transitions/0/from" is "planned"
     And the field at "/missionType/workPackageLifecycle/transitions/0/event" is "claim"
     And the field at "/missionType/workPackageLifecycle/transitions/0/guards/0/guard" is "review-ready"
@@ -154,6 +162,44 @@ Feature: A mission type's read serves its resolved definition, with the lifecycl
     And the field at "/missionType/steps/0/transitions/0/to" is "end"
     And the field at "/missionType/steps/0/workPackageMoves/0/to" is "doing"
     And the field at "/missionType/steps/0/completesWhen/workPackagesIn/0" is "done"
+
+  Scenario: The read's ETag covers a state's incorporation (ADR-0099)
+    When I GET "/activations/a-1/artifacts/mission_type/flow"
+    Then the response status is 200
+    And I remember the header "ETag"
+    Given the pack "flow-base" with the file "lifecycles/wp.lifecycle.yaml":
+      """
+      schema_version: '1.0'
+      id: wp
+      title: Work package
+      initial: planned
+      states:
+      - id: planned
+        title: Planned
+      - id: doing
+        title: Doing
+      - id: done
+        title: Done
+        terminal: true
+        outcome: complete
+      - id: dropped
+        title: Dropped
+        terminal: true
+      transitions:
+      - from: planned
+        to: doing
+        event: claim
+      - from: doing
+        to: done
+        guard:
+        - ref: review-ready
+      - from: planned
+        to: dropped
+        event: drop
+      """
+    When I GET "/activations/a-1/artifacts/mission_type/flow" with If-None-Match the remembered header "ETag"
+    Then the response status is 200
+    And the response header "ETag" differs from the remembered header
 
   Scenario: The pack read of the same type adds no enhancement's guards
     When I GET "/packs/flow-base/artifacts/mission_type/flow"

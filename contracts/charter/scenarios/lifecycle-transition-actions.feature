@@ -372,6 +372,45 @@ Feature: A lifecycle transition's actions are served on every edge of the resolv
     And the field at "/missionType/workPackageLifecycle/transitions/1/actions/0/config" contains "rebase"
 
   @registration
+  Scenario: A registration refuses a landing into a state that excludes incorporation, and stores nothing (ADR-0099)
+    Given registration is switched on
+    And the archive "bad" holds the file "pack.yaml":
+      """
+      schema_version: "2.0"
+      pack_id: 01M6ZRYK00000000000000AC9B
+      pack_version: 1.0.0
+      parent_pack: null
+      name: act-bad
+      """
+    And the archive "bad" holds the file "lifecycles/wp.lifecycle.yaml":
+      """
+      schema_version: '1.0'
+      id: wp
+      title: Work package
+      initial: planned
+      states:
+      - id: planned
+        title: Planned
+      - id: done
+        title: Done
+        terminal: true
+        incorporation: excluded
+      transitions:
+      - from: planned
+        to: done
+        on_transition:
+        - executor_action: land
+      """
+    When I PUT "/packs/act-bad" with the archive "bad"
+    And I poll the registration until it ends
+    Then the field at "/state" is "refused"
+    And the field at "/problem/status" is 422
+    And the field at "/problem/violations/0/code" is "artifact_schema_error"
+    And the field at "/problem/violations/0/detail" contains "excludes incorporation"
+    When I GET "/packs/act-bad"
+    Then the response status is 404
+
+  @registration
   Scenario Outline: A registration refuses <case>, and stores nothing
     Given registration is switched on
     And the archive "bad" holds the file "pack.yaml":
