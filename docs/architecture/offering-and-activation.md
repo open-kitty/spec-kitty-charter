@@ -147,6 +147,14 @@ Charter never fetches, resolves or checks the source, and holds no holder or del
 which credentials, is the consumer's configuration. The executor resolves a lifecycle edge's `authority`, and a step's
 `role`, only against it (decision 5).
 
+**The project-wide list.** A document may name, in `projectWide`, artifacts it adopts that hold for all its work: ids of
+the kinds `directive`, `tactic`, `styleguide`, `paradigm` and `procedure`
+([ADR-0098](/adr/0098-an-activation-names-the-adopted-artifacts-that-hold-for-all-its-work/)). It lists and does not
+adopt: each named artifact in force is a root of the project-wide part of both context reads, whatever its authored
+scope. A create or replace refuses an entry it adds that would not be in force (`422`, `not_in_force`). An entry whose
+artifact leaves force later stays in the document, has no effect, and is named in the skipped report's
+`projectWideNotInForce`. The revision covers the member; a document that names none keeps the revision it had before.
+
 **Canonical form.** The service stores ids as the offering's artifact ids, sorted and without
 duplicates. An empty deny list is refused, never stored. `revision` is the `sha256:` digest of the RFC 8785
 serialization of the canonical `config`. A `PUT` of a fetched `config` answers `200` with the same

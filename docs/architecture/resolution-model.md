@@ -151,7 +151,9 @@ in `packs`: the ownership rule with each part run only for a stated dimension in
 3. `profile`: the stated profile and its in-force ancestors as roots, then steps 2 to 5 under the profile walk's
    predicate (a term it lists is carried as its glossary context); the profile itself is answered beside the listing;
 4. `project`: the in-force directives, tactics and paradigms that no action and no mission type scopes, judged on the
-   authored `scope` edges whether or not their owner is in force; always.
+   authored `scope` edges whether or not their owner is in force, and the artifacts in force the activation names in
+   `projectWide`, whatever their kind and scope
+   ([ADR-0098](/adr/0098-an-activation-names-the-adopted-artifacts-that-hold-for-all-its-work/)); always.
 
 The first part that reaches an artifact lists it. `walkEffective` is this walk with a mission type and action stated
 and no profile. The walk also reports every artifact in force it does not list, with its scope owners, and what a listed

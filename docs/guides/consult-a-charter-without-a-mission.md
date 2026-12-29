@@ -8,6 +8,7 @@ kind: How-To
 related:
   - guides/run-the-service
   - adr/0088-a-charter-is-consulted-without-a-mission
+  - adr/0098-an-activation-names-the-adopted-artifacts-that-hold-for-all-its-work
   - adr/0018-action-context-read-and-seam-access-surface
   - architecture/resolution-model
 audience:
@@ -156,6 +157,27 @@ its `appliesThrough` says how it was reached, not that it applies.
 - **It does not check what you told it.** `environment` gives each fact its origin, `established` (the activation's)
   or `request` (yours). The service resolves from both and verifies neither.
 - **It does not judge.** It lists and marks. Weighing the guidance and doing the work are yours.
+
+## Have adopted guidance listed for all work
+
+Some guidance you adopted is in force and still not listed when no mission is stated: a directive a mission step scopes,
+or a procedure or styleguide nothing listed leads to. If it holds for all the work, name it in the activation's
+`projectWide` ([ADR-0098](/adr/0098-an-activation-names-the-adopted-artifacts-that-hold-for-all-its-work/)):
+
+```json
+{
+  "selected": {"directive": ["DECISION_RECORDS", "TEST_FIRST"], "procedure": ["landing"]},
+  "projectWide": {"directive": ["TEST_FIRST"], "procedure": ["landing"]}
+}
+```
+
+- Each entry must be in force, or the write is refused with `not_in_force`. The list adopts nothing.
+- A named item is listed with `appliesThrough: project`, together with what it requires. A mission step that scopes it
+  still lists it once, as `action`.
+- Its conditions and `enforcement` stay as authored: an advisory item stays advisory.
+- If a later change takes a named artifact out of force, the read still answers and names it in
+  `skipped.projectWideNotInForce`. Adopt the artifact again, or replace the activation without the entry.
+- Name few. Each entry, and what it requires, is in every answer.
 
 ## Record what governed the work
 

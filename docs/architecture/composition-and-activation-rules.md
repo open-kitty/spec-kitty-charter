@@ -171,14 +171,17 @@ from its starting set. Both always exist here, because every universe is finite.
 
 ### The activation document
 
-- `D = ⟨packs, sel, deny, env⟩`, the stored `ActivationConfig` (`schemaVersion: 2`):
+- `D = ⟨packs, sel, deny, env, wide⟩`, the stored `ActivationConfig` (`schemaVersion: 2`):
   - `packs`: `⊥` or a list of `(cid, version?)`, in order;
   - `env`: `⊥` or a list of statements `(facet, values)`, the `environment.facts` of the document. It states the
     environment the activation serves and never changes what is in force (E22);
-  - `sel, deny: Kₐ → ⊥ or a set of ids`.
+  - `sel, deny: Kₐ → ⊥ or a set of ids`;
+  - `wide: {directive, tactic, paradigm, procedure, styleguide} → ⊥ or a set of ids`, the document's `projectWide`:
+    adopted artifacts that hold for all its work. It never changes what is in force (E16, W35).
   The kind gate `activatedKinds` and the separate `missionTypes` list are withdrawn (A7; W34).
 - `⟦x⟧ = ∅` when `x = ⊥`, else `x`: **absent means none**.
 - `Sel(D) = {⟨k:i⟩ | i ∈ ⟦sel(k)⟧}`: what the document selects. `Den(D) = {⟨k:i⟩ | i ∈ ⟦deny(k)⟧}`: what it denies.
+  `Wide(D) = {⟨k:i⟩ | i ∈ ⟦wide(k)⟧}`: what it names as project-wide.
 - `C(D)`: the activation's closure (C1, C2). `H(C)` its held URNs, mission types included. `Mt(C) = {u ∈ H(C) |
   kind(u) = mission_type}`.
 
@@ -851,6 +854,15 @@ locked implies required, so a document that denies both is refused as locked).
 `DM-01M6RA7XC5HC8915GZT2R3H83W`. **Built (PR A0):** the whole-document refusal, judging only the added entries and the replace's stale drop. Relaxed by W26, built in PR C: the `artifact_required` half then asks the in-force
 resolution of the document as it will be stored.
 
+**W35 Project-wide entries.** Let `New = Wide(D')` for a create and `New = Wide(D') ∖ Wide(D)` for a replace. After the
+violations of W5, `(New ∩ H(C)) ∖ Eff(D') ≠ ∅ ⇒ 422` (`not_in_force`, at `/projectWide/<kind>/<i>`), before the floor of
+W6. No per-artifact or preset write changes `Wide(D)`, but for W11's stale drop, and none is refused for it.
+An entry lists what the activation adopts, so it must be in force when it is added. One that leaves force later stays and
+is reported (E14).
+*Source:* [ADR-0098](/adr/0098-an-activation-names-the-adopted-artifacts-that-hold-for-all-its-work/) (proposed);
+`DocumentRules.notInForce`, `StaleIds.drop`. **Built** (#783). *Pinned by:* `activation-project-wide.feature`,
+`DocumentRulesTest.aReplaceJudgesOnlyTheProjectWideEntriesItAddsAndPointsWhereTheyAreWritten`.
+
 ### Preconditions and order
 
 **W7 Precondition order (per-artifact and preset writes).** `400` (malformed `If-Match`) → `428` (no `If-Match`) →
@@ -885,7 +897,7 @@ A write only sees its closure, but may still remove a stale id the document hold
 
 ### The document a write starts from
 
-**W11 Stale drop.** `stale(D, C) = (Sel(D) ∪ Den(D)) ∖ H(C)`; `deadPins(D, C) = {(cid, v) ∈ packs | v ≠ ⊥,
+**W11 Stale drop.** `stale(D, C) = (Sel(D) ∪ Den(D) ∪ Wide(D)) ∖ H(C)`; `deadPins(D, C) = {(cid, v) ∈ packs | v ≠ ⊥,
 v ≠ ver(cid)}`; the write computes from `D₀ = D ∖ stale(D, C)`, with each dead pin's version removed (its pack kept),
 and reports them: the ids in `dropped`, the pins in `droppedPins`.
 Every per-artifact and preset write first removes the ids the closure no longer declares and the version pins it no
@@ -1305,7 +1317,8 @@ There is no kind bucket at read (A7).
 `denyNotApplied` (`{u, reason: required or locked}`) and `overrideNotApplied` (`{T, overriddenBy}`) list rules not
 applied; `requiredNotInForce` lists the required or locked artifacts E6 pruned, and only artifacts: the floor holds
 activatable kinds (C31, D16), so it never names a step; `requiredNotHeld` lists `Unheld` (C31);
-`pinNotHeld` lists the pins E1 reports; `skippedByScope`, `unreachedBehindDeactivated` and `skippedShared` are empty at
+`pinNotHeld` lists the pins E1 reports; `projectWideNotInForce` lists `(Wide(D) ∩ H(C)) ∖ Eff`, entries without effect
+(ADR-0098), and `staleIds` also lists `Wide(D) ∖ H(C)`; `skippedByScope`, `unreachedBehindDeactivated` and `skippedShared` are empty at
 read.
 *Source:* decision `DM-01M6R0TNEBR7KGJMW2SQXQGJ0A`; ADR-0059 D4 and follow-ups; spec FR-017, US4 AS1; data model.
 **Built (PR B)** (DIV-228); **Built (PR C)** for D16 and the step references (#429): the targets of `enhancedTargetNotInForce`
@@ -1352,7 +1365,8 @@ It runs ADR-0018's five steps in three passes over one listing (the ownership ru
 1. `action`: the five steps from `action:mt/a`, ADR-0018's walk as built in PR C;
 2. `mission_type`: the five steps from the roots `R₂ = {u ∈ Eff | kind(u) ∈ {directive, tactic, paradigm} ∧
    scope(mission_type:mt, u)}`;
-3. `project`: the five steps from the roots `R₃ = {u ∈ Eff | kind(u) ∈ {directive, tactic, paradigm} ∧ own(u) = ∅}`,
+3. `project`: the five steps from the roots `R₃ = {u ∈ Eff | kind(u) ∈ {directive, tactic, paradigm} ∧ own(u) = ∅}
+   ∪ (Wide(D) ∩ Eff)` ([ADR-0098](/adr/0098-an-activation-names-the-adopted-artifacts-that-hold-for-all-its-work/)),
 
 where `own(u) = {x | scope(x, u), kind(x) ∈ {action, mission_type}}` is read from every authored `scope` edge of the
 merged closure, whether its source is held or not and whatever is in force (research R2; squad A6). The first pass
@@ -1360,7 +1374,7 @@ that reaches an artifact lists it, in every step, vocabulary included; an artifa
 the later steps and passes (ADR-0018 D3). Each item carries `appliesThrough`, the pass that lists it. So an artifact
 in force that only other actions or other mission types scope is not listed, unless what a listed entry reaches
 through steps 2 to 5 reaches it; a required one is no exception. The roots of passes 2 and 3 are directives, tactics
-and paradigms only; what their steps 2 to 5 reach is of any kind, as in pass 1. Each pass root is seeded with explicit
+and paradigms only, but for the artifacts `Wide(D)` names; what their steps 2 to 5 reach is of any kind, as in pass 1. Each pass root is seeded with explicit
 hops from its own origin, and the context serializes neither `via` nor `hops`.
 
 Each listed artifact brings its `enhancedBy` (E12); the start step's own enhancers are in `enhancements`, one
