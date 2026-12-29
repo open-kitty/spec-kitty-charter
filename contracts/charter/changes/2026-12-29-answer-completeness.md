@@ -1,6 +1,6 @@
 ### Breaking
 
-- **An answer says how complete it is** (issues #841 and #777, ADR-0101, proposed). A generated client must regenerate.
+- **An answer says how complete it is** (issues #841 and #777, ADR-0101). A generated client must regenerate.
   - `completeness`, `complete` or `partial`, is a new required member of the answers that are put together from several
     parts: the offering, the pack item read and, under an activation, the lists, contexts, graph, reports, selections,
     the step prompt, the model recommendation, the agent profile and the mission type. Check it on each of them.

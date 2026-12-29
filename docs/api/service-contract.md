@@ -261,7 +261,7 @@ canonical pack. `GET /offering`, the artifact list and the artifact item refuse 
 so every listed pack has a `name` and a `version`; 404 `pack_not_found` is answered only for an identifier that
 names no configured pack. The same holds when a `depends_on` range, `requires_core` or `pack_version` is malformed.
 
-**Complete and partial answers** ([ADR-0101](/adr/0101-an-answer-says-how-complete-it-is/), proposed;
+**Complete and partial answers** ([ADR-0101](/adr/0101-an-answer-says-how-complete-it-is/);
 [the principle](/architecture/complete-and-partial-answers/)). An answer that is put together from several parts carries
 a required `completeness`, `complete` or `partial`; a client checks it. When an artifact file or a graph file of a
 configured pack is invalid, the offering lists the pack, and each pack that builds on it, in `refusedClosures`, serves

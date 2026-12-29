@@ -1,9 +1,9 @@
 ---
 title: "ADR-0101: An answer says how complete it is"
-description: "Proposed 2026-12-29. An answer put together from several parts says if it is complete or partial. The offering serves the readable packs. Guidance stays refused."
+description: "Accepted 2026-12-29. An answer put together from several parts says if it is complete or partial. The offering serves the readable packs. Guidance stays refused."
 doc_status: active
 updated: 2026-12-29T00:00:00Z
-decision_status: Proposed
+decision_status: Accepted
 decision_date: '2026-12-29'
 type: ADR
 kind: ADR
@@ -25,14 +25,16 @@ audience:
 
 ## Status
 
-**Proposed**, 2026-12-29, for issues [#841](https://github.com/open-kitty/spec-kitty-charter/issues/841) and
+**Accepted**, 2026-12-29, for issues [#841](https://github.com/open-kitty/spec-kitty-charter/issues/841) and
 [#777](https://github.com/open-kitty/spec-kitty-charter/issues/777).
 
-The Operator approved this on 29 December 2026: "adding the completeness field to all these answers now, but keeping
+Decider: the Operator, who approved the direction on 29 December 2026: "adding the completeness field to all these answers now, but keeping
 that refusal. -> I agree. I also like your diagram, be sure to add that to the charter documentation, so it is clear
 the system follows the 'answer with what it can, but be clear about partiality'". "That refusal" is decision 5.
 
-What awaits acceptance: the exact set of answers (decision 1), the names, and the details of decisions 3, 4 and 6.
+The Operator then approved this record, with the exact set of answers, the names and the details, together with the
+merge of pull request [#920](https://github.com/open-kitty/spec-kitty-charter/pull/920). Both were given in a local
+session.
 
 ## Context
 

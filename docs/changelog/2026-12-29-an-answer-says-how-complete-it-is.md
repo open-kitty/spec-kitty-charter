@@ -20,7 +20,7 @@ audience:
 # 2026-12-29 — An answer says how complete it is
 
 **Charter answers with what it can, and is clear about what is partial** (#841, #777,
-[ADR-0101](/adr/0101-an-answer-says-how-complete-it-is/), proposed). See
+[ADR-0101](/adr/0101-an-answer-says-how-complete-it-is/)). See
 [Complete and partial answers](/architecture/complete-and-partial-answers/).
 
 - **What is new.** `completeness` is `complete` or `partial`. It is on the offering, on one item of a pack, and on the
