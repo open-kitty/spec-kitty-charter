@@ -67,11 +67,10 @@ Reopen this when a real mission type needs a failed step to lead somewhere other
 ## Consequences
 
 - Pack authors write no failure exits. A step's guidance says what its performer does when the work does not pass.
-- **A retry depends on spec-kitty#8692.** Observed on Core main `9b383fc263`: once a client reports `failed` or `blocked`, the
-  run stays blocked and a later `--result success` meets the same block. The Operator had this corrected in Core
-  separately, on the same day: the next success for the same step clears the block, the step's checks still apply, and the
-  failure stays in the history. It is being built in [spec-kitty#8692](https://github.com/open-kitty/spec-kitty/pull/8692).
-  Until that lands, a client that means to retry reports nothing until the step succeeds.
+- **In Core, a client retries by reporting success for the same step.** That clears the block a reported `failed` or
+  `blocked` left, and the mission moves on. The step's checks still apply, and the failure stays in the history. The
+  Operator decided this on the same day; [spec-kitty#8692](https://github.com/open-kitty/spec-kitty/pull/8692) carries it.
+  Before that change (observed on Core main `9b383fc263`), a later success met the same block.
 - Open Packs' `plan` type tells the reviewer to report `blocked` when a plan does not pass. With that correction, the review
   step stays open and a later success completes it. The definition does not send the mission back to its `plan` step.
 
