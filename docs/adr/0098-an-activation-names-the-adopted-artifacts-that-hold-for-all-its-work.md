@@ -1,9 +1,9 @@
 ---
 title: "ADR-0098: An activation names the adopted artifacts that hold for all its work"
-description: "Proposed 2026-12-29. An optional projectWide list makes adopted artifacts roots of the project-wide part of a context read. It lists; it does not adopt."
-doc_status: draft
+description: "Accepted 2026-12-29. An optional projectWide list makes adopted artifacts roots of the project-wide part of a context read. It lists; it does not adopt."
+doc_status: active
 updated: 2026-12-29T00:00:00Z
-decision_status: Proposed
+decision_status: Accepted
 decision_date: '2026-12-29'
 type: ADR
 kind: ADR
@@ -28,9 +28,9 @@ audience:
 
 ## Status
 
-**Proposed**, 2026-12-29, for issue [#783](https://github.com/open-kitty/spec-kitty-charter/issues/783). The Operator
-approved option A of the proposal on that issue on 29 December 2026. This record is accepted by merging its pull
-request.
+**Accepted**, 2026-12-29, for issue [#783](https://github.com/open-kitty/spec-kitty-charter/issues/783). Decider: the
+Operator, who approved option A of the proposal on that issue and then this record, both in a local session's question
+dialog.
 
 It extends, and does not supersede, the ownership rule of
 [ADR-0018](/adr/0018-action-context-read-and-seam-access-surface/) D5 (as amended 2026-11-12) and of
