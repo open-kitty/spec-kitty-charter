@@ -20,7 +20,7 @@ audience:
 # 2026-12-29 — How an item stands has its own address
 
 **A client can follow every link of an item and decode the answer** (#796,
-[ADR-0100](/adr/0100-how-an-item-stands-is-read-at-its-meta-address/), proposed).
+[ADR-0100](/adr/0100-how-an-item-stands-is-read-at-its-meta-address/)).
 
 - **Why.** A mission type and five other kinds have a read of their own at the address of the generic item read. A
   generated client that used the generic read for a mission type could not decode the answer.

@@ -1,9 +1,9 @@
 ---
 title: "ADR-0100: How an item stands under an activation is read at its /meta address"
-description: "Proposed 2026-12-29. The generic item read is retired. /meta tells how an item stands, for each kind an activation can select, and the item's content comes from its own read."
+description: "Accepted 2026-12-29. The generic item read is retired. /meta tells how an item stands, for each kind an activation can select, and the item's content comes from its own read."
 doc_status: active
 updated: 2026-12-29T00:00:00Z
-decision_status: Proposed
+decision_status: Accepted
 decision_date: '2026-12-29'
 type: ADR
 kind: ADR
@@ -25,11 +25,11 @@ audience:
 
 ## Status
 
-**Proposed**, 2026-12-29, for issue [#796](https://github.com/open-kitty/spec-kitty-charter/issues/796).
-
-The Operator approved one part on 29 December 2026: to retire the generic item read `getEffectiveArtifact` and to add
-`getEffectiveArtifactMeta`, without the item's body. The rest of this record follows the assessment on that issue and
-awaits acceptance.
+**Accepted**, 2026-12-29, for issue [#796](https://github.com/open-kitty/spec-kitty-charter/issues/796). Decider: the
+Operator, who first approved retiring the generic item read `getEffectiveArtifact` and adding `getEffectiveArtifactMeta`
+without the item's body, and then approved the merge of pull request
+[#917](https://github.com/open-kitty/spec-kitty-charter/pull/917) with this record. Both were given in a local session.
+The rest of the record follows the assessment on that issue.
 
 ## Context
 

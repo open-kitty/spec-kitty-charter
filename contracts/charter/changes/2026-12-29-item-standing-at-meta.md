@@ -1,6 +1,6 @@
 ### Breaking
 
-- **How an item stands under an activation is read at `/meta`** (issue #796, ADR-0100, proposed). A generated client must
+- **How an item stands under an activation is read at `/meta`** (issue #796, ADR-0100). A generated client must
   regenerate.
   - `getEffectiveArtifact` is retired. Use the new `getEffectiveArtifactMeta`,
     `GET /activations/{activationId}/artifacts/{kind}/{artifactId}/meta`. The old address answers only for the kinds with
