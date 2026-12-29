@@ -1,9 +1,9 @@
 ---
 title: "ADR-0102: A step's guidance has an address of its own, which takes an agent profile"
-description: "Proposed 2026-12-29. Both context addresses stay on one domain service. The step's address accepts an agent profile, and a step read links to it."
-doc_status: draft
+description: "Accepted 2026-12-29. Both context addresses stay on one domain service. The step's address accepts an agent profile, and a step read links to it."
+doc_status: active
 updated: 2026-12-29T00:00:00Z
-decision_status: Proposed
+decision_status: Accepted
 decision_date: '2026-12-29'
 type: ADR
 kind: ADR
@@ -25,12 +25,13 @@ audience:
 
 ## Status
 
-**Proposed**, 2026-12-29, for issue [#784](https://github.com/open-kitty/spec-kitty-charter/issues/784).
+**Accepted**, 2026-12-29, for issue [#784](https://github.com/open-kitty/spec-kitty-charter/issues/784).
 
 **Decided by the Operator** on 29 December 2026, recorded on that issue: decisions 1 to 5 below.
 
-**Awaiting acceptance:** this record, and the choices made while building it, listed under
-[Choices made in the build](#choices-made-in-the-build).
+The Operator then accepted this record, with the [choices made in the build](#choices-made-in-the-build) and the change
+for a single glossary term among them, together with the merge of pull request
+[#921](https://github.com/open-kitty/spec-kitty-charter/pull/921). Both were given in a local session.
 
 It extends [ADR-0088](/adr/0088-a-charter-is-consulted-without-a-mission/). That record says the action context never
 answers `appliesThrough: profile`; with a stated profile it now does.
