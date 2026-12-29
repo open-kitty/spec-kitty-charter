@@ -1,9 +1,9 @@
 ---
 title: "ADR-0103: One version and one release for every artefact"
-description: "Proposed 2026-12-29. A tag v<version> publishes the service, both contracts and the clients in one GitHub release and on GitHub Packages, all at that version, from 0.2.0 on."
-doc_status: draft
+description: "Accepted 2026-12-29. A tag v<version> publishes the service, both contracts and the clients in one GitHub release and on GitHub Packages, all at that version, from 0.2.0 on."
+doc_status: active
 updated: 2026-12-29T00:00:00Z
-decision_status: Proposed
+decision_status: Accepted
 decision_date: '2026-12-29'
 type: ADR
 kind: ADR
@@ -27,7 +27,7 @@ audience:
 
 ## Status
 
-**Proposed**, 2026-12-29.
+**Accepted**, 2026-12-29.
 
 **Decided by the Operator** on 29 December 2026, in a local session, on the question which release to prepare next:
 
@@ -43,7 +43,10 @@ The same day the Operator decided three things about where a release is publishe
 - The release page starts with a fixed text from the workflow. A maintainer replaces it by hand with a message for
   consumers that points to the changelogs.
 
-The [choices made in the build](#choices-made-in-the-build) await the Operator's acceptance.
+The Operator then accepted this record with the [choices made in the build](#choices-made-in-the-build), in the question
+dialog of a local session, together with the merge of pull request
+[#922](https://github.com/open-kitty/spec-kitty-charter/pull/922). The Operator also decided that pushing the tag is
+enough: no approval stands between the tag and the publication.
 
 This record amends:
 
@@ -74,7 +77,7 @@ because the service could only bundle contracts that were already published.
 
 ## Choices made in the build
 
-These await the Operator's acceptance.
+Accepted with this record.
 
 1. **`info.version` carries the version.** The build takes the version of the service and the clients from it;
    `gradle.properties` has none. The top headings of the two contract CHANGELOGs must equal it, `-SNAPSHOT` included, and

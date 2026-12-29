@@ -21,7 +21,7 @@ audience:
 # 2026-12-29 — One release for every artefact
 
 **From `0.2.0` on, one tag `v<version>` publishes everything Charter releases, at one version**
-([ADR-0103](/adr/0103-one-version-and-one-release-for-every-artefact/), proposed).
+([ADR-0103](/adr/0103-one-version-and-one-release-for-every-artefact/)).
 
 - **Why.** The service, the charter contract and the packs contract each had a version and a tag. A consumer had to look up
   which ones belong together.

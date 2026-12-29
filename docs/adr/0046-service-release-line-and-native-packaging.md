@@ -3,7 +3,7 @@ title: "ADR-0046: The service releases on its own service-v* line, native per OS
 description: A service-v tag line apart from the contract's; the service's own SemVer; four native executables and the jar under names core pins, with SHA256SUMS and provenance.
 doc_status: active
 updated: 2026-12-29T00:00:00Z
-decision_status: Accepted; decision 5's build-on-every-change superseded by ADR-0060 (2026-11-05); decision 4's asset set amended to add the pack-check jar (2026-11-19, #478); the pack-check jar renamed `pack-doctor-<ver>.jar` by ADR-0083 decision 6 (2026-11-22); decisions 3 and 7 amended: every release bundles released contracts (2026-11-25, #650); decision 7 amended: the tag ruleset precedes the first final tag, not the first tag (2026-11-25, #196); native executables (decisions 4, 5, 7) superseded by ADR-0090 (2026-12-18); the line of its own (decisions 1 to 4, 7) replaced by one release for every artefact, proposed 2026-12-29 (ADR-0103)
+decision_status: Accepted; decision 5's build-on-every-change superseded by ADR-0060 (2026-11-05); decision 4's asset set amended to add the pack-check jar (2026-11-19, #478); the pack-check jar renamed `pack-doctor-<ver>.jar` by ADR-0083 decision 6 (2026-11-22); decisions 3 and 7 amended: every release bundles released contracts (2026-11-25, #650); decision 7 amended: the tag ruleset precedes the first final tag, not the first tag (2026-11-25, #196); native executables (decisions 4, 5, 7) superseded by ADR-0090 (2026-12-18); the line of its own (decisions 1 to 4, 7) replaced by one release for every artefact, 2026-12-29 (ADR-0103)
 decision_date: '2026-10-31'
 type: ADR
 kind: ADR
@@ -125,7 +125,7 @@ Decision 7 had the operator create the `service-v*` tag ruleset before the first
 `contract-packs-v*` and `service-v*`, is required before the first final tag only: a release candidate may be tagged
 before it. Until it is applied, only the release procedure, not GitHub, limits who pushes a release tag.
 
-### Amendment 2026-12-29 (ADR-0103, proposed): one release for every artefact
+### Amendment 2026-12-29 (ADR-0103): one release for every artefact
 
 The Operator decided on 29 December 2026 that every artefact has one version
 ([ADR-0103](/adr/0103-one-version-and-one-release-for-every-artefact/)). From `0.2.0` on:
