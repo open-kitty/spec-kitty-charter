@@ -859,7 +859,7 @@ violations of W5, `(New ∩ H(C)) ∖ Eff(D') ≠ ∅ ⇒ 422` (`not_in_force`, 
 W6. No per-artifact or preset write changes `Wide(D)`, but for W11's stale drop, and none is refused for it.
 An entry lists what the activation adopts, so it must be in force when it is added. One that leaves force later stays and
 is reported (E14).
-*Source:* [ADR-0098](/adr/0098-an-activation-names-the-adopted-artifacts-that-hold-for-all-its-work/) (proposed);
+*Source:* [ADR-0098](/adr/0098-an-activation-names-the-adopted-artifacts-that-hold-for-all-its-work/);
 `DocumentRules.notInForce`, `StaleIds.drop`. **Built** (#783). *Pinned by:* `activation-project-wide.feature`,
 `DocumentRulesTest.aReplaceJudgesOnlyTheProjectWideEntriesItAddsAndPointsWhereTheyAreWritten`.
 

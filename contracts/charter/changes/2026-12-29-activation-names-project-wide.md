@@ -1,6 +1,6 @@
 ### Breaking
 
-- **An activation names the adopted artifacts that hold for all its work** (issue #783, ADR-0098, proposed). A generated
+- **An activation names the adopted artifacts that hold for all its work** (issue #783, ADR-0098). A generated
   client must regenerate. An activation without the member keeps its stored form, revision and answers.
   - `ActivationConfig` gains the optional `projectWide` (new schema `ProjectWideArtifacts`): ids of the kinds `directive`,
     `tactic`, `styleguide`, `paradigm` and `procedure`. It lists and does not adopt. Each named artifact in force is a root

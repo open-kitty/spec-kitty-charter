@@ -19,7 +19,7 @@ audience:
 # 2026-12-29 — An activation names what holds for all its work
 
 **Adopted guidance no longer stays hidden from work outside a mission** (#783;
-[ADR-0098](/adr/0098-an-activation-names-the-adopted-artifacts-that-hold-for-all-its-work/), proposed).
+[ADR-0098](/adr/0098-an-activation-names-the-adopted-artifacts-that-hold-for-all-its-work/)).
 
 - **Why.** A directive that a mission step scopes, and a procedure or styleguide nothing listed leads to, were in force
   and never listed when no mission was stated.
