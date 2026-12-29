@@ -94,6 +94,7 @@ public class ActivationMapper {
         ifPresent(config.getAuthoritySource(), source -> builder.authoritySource(source.getUri()));
         kindLists(config.getSelected()).forEach(builder::selected);
         kindLists(config.getDeactivated()).forEach(builder::deactivated);
+        kindLists(config.getProjectWide()).forEach(builder::projectWide);
         return builder.build();
     }
 

@@ -21,6 +21,7 @@ import ai.speckitty.charter.kernel.domain.CostTier;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * One verified read of an activation's closure, kept for the whole request (NFR-007): the snapshot the document rules
@@ -120,12 +121,14 @@ public interface PacksSession {
      * @param action the action
      * @param depth the number of {@code suggests} hops to follow, at least 0
      * @param query what the document selects, denies and filters
+     * @param projectWide the artifacts the document names as holding for all its work (ADR-0098)
      * @return what the walk reached; nothing, and {@code missionTypeInForce} false, for a mission type not in force
      * @throws ai.speckitty.charter.kernel.domain.CharterRefusal with {@code mission_type_not_found} or
      *     {@code action_not_found} when the merged closure holds no such mission type or action, whether or not the
      *     mission type is in force, or as {@link #inForce} does
      */
-    ActionContext actionContext(String missionType, String action, int depth, InForceQuery query);
+    ActionContext actionContext(
+            String missionType, String action, int depth, InForceQuery query, Set<ArtifactRef> projectWide);
 
     /**
      * What a consultation lists under a document's request for the context it states, none of its dimensions required
@@ -136,12 +139,14 @@ public interface PacksSession {
      * @param statement the stated mission type, action and profile
      * @param depth the number of {@code suggests} hops to follow, at least 0
      * @param query what the document selects, denies and filters
+     * @param projectWide the artifacts the document names as holding for all its work (ADR-0098)
      * @return what the consultation lists and reports, each entry with the part that listed it
      * @throws ai.speckitty.charter.kernel.domain.CharterRefusal with {@code mission_type_not_found},
      *     {@code action_not_found} or {@code artifact_not_found} for a stated name the merged closure does not hold, or as
      *     {@link #inForce} does
      */
-    Consultation consultation(Consultation.Statement statement, int depth, InForceQuery query);
+    Consultation consultation(
+            Consultation.Statement statement, int depth, InForceQuery query, Set<ArtifactRef> projectWide);
 
     /**
      * Judges the names a consultation states on the merged closure and walks nothing (ADR-0088): the refusals of

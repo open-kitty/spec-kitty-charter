@@ -6,9 +6,9 @@ kind: Glossary
 glossary_context: "Charter"
 doc_status: active
 generated:
-  by: "doc-kitty-glossary/0.8.2"
-  at: "2026-12-23T02:48:22Z"
-  content_hash: "sha256:c68c56f52ae8"
+  by: "doc-kitty-glossary/0.10.0"
+  at: "2026-12-29T01:09:14Z"
+  content_hash: "sha256:6c13888545c3"
 ---
 
 # Charter
@@ -597,7 +597,7 @@ The prompt one step of a mission type gets under an activation (`getEffectiveSte
 
 ## Project-wide artifact
 
-A directive, tactic or paradigm in force that no action and no mission type scopes: it has no scope owner. The effective action context lists it, with what it requires and suggests, on every action of a mission type in force, with `appliesThrough: project` (the ownership rule, ADR-0018 D5 as amended 2026-11-12). The effective consultation context lists it whatever is stated, mission or none (ADR-0088). Compare Scope owner.
+An artifact in force that applies to all the work an activation governs: a directive, tactic or paradigm that no action and no mission type scopes (it has no scope owner), or a directive, tactic, paradigm, procedure or styleguide the activation names in `projectWide`, whatever scopes it (ADR-0098). The effective action context lists it, with what it requires and suggests, on every action of a mission type in force, with `appliesThrough: project` (the ownership rule, ADR-0018 D5 as amended 2026-11-12). The effective consultation context lists it whatever is stated, mission or none (ADR-0088). Compare Scope owner.
 
 **Meta:**
 
@@ -607,7 +607,7 @@ A directive, tactic or paradigm in force that no action and no mission type scop
 
 ## Scope owner
 
-A node with an authored `scope` edge to an artifact: an action or a mission type, held or not. Under the ownership rule an artifact in force applies to an action that owns it, to every action of a mission type that owns it, and, when it has no owner at all, to every action (a project-wide artifact). Ownership is judged on the authored edges of the merged closure, whatever is in force. A consultation that does not walk an artifact's owners reports it as in force elsewhere, with the owners, and not as out of force (ADR-0088). An agent profile owns nothing by `scope`: its `requires` and `suggests` reach what it calls for.
+A node with an authored `scope` edge to an artifact: an action or a mission type, held or not. Under the ownership rule an artifact in force applies to an action that owns it, to every action of a mission type that owns it, and, when it is a project-wide artifact, to every action. Ownership is judged on the authored edges of the merged closure, whatever is in force. A consultation that does not walk an artifact's owners reports it as in force elsewhere, with the owners, and not as out of force (ADR-0088). An agent profile owns nothing by `scope`: its `requires` and `suggests` reach what it calls for.
 
 **Meta:**
 

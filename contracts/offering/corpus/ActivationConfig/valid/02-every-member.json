@@ -44,5 +44,13 @@
   },
   "authoritySource": {
     "uri": "https://directory.example/governance"
+  },
+  "projectWide": {
+    "directive": [
+      "DIRECTIVE_001"
+    ],
+    "tactic": [
+      "domain-event-capture"
+    ]
   }
 }

@@ -4,7 +4,8 @@ description: >-
   is sorted by kind and id, so the answer is byte-stable. At read (getActivationSkippedReport, and the skipped of an
   action context) each artifact that is not in force appears once, in the bucket of the first rule that decided it (a
   required or locked artifact that the enhancer rule or the binding prunes, once, in requiredNotInForce);
-  denyNotApplied and overrideNotApplied list rules that were not applied, not artifacts out of force. A write's
+  denyNotApplied and overrideNotApplied list rules that were not applied, not artifacts out of force, and
+  projectWideNotInForce lists entries without effect. A write's
   ActivationChange.skipped answers the read buckets as [].
 type: object
 additionalProperties: false
@@ -73,7 +74,7 @@ properties:
     items:
       $ref: ArtifactReference.yaml
     description: >-
-      The ids in selected or deactivated, mission types included, that the merged closure does not hold (ADR-0059 D4):
+      The ids in selected, deactivated or projectWide, mission types included, that the merged closure does not hold (ADR-0059 D4):
       a pack change removed them. The next write drops them.
     x-derived:
       rule: The ids of the document that no pack of the merged closure holds.
@@ -174,6 +175,23 @@ properties:
       required floor holds activatable kinds only and this list never names one.
     x-derived:
       rule: The required artifacts kept out by the enhancer rule or by the mission type binding.
+      inputs:
+      - schemas/ActivationConfig.yaml
+  projectWideNotInForce:
+    type: array
+    minItems: 1
+    items:
+      $ref: ArtifactReference.yaml
+    description: >-
+      The entries of projectWide whose artifact the closure holds and the activation does not put in force (ADR-0098):
+      a pack change, an unselect, a deactivate, a preset, or an artifact that overrides it and came into force took it out
+      of force after the entry was stored. The entry has no effect and stays in the document, so the artifact is listed
+      again once it is in force again. An overriding artifact does not take over the entry: to list it for all work, name
+      it in projectWide in place of the one it overrides (overridden says which it is). It is an
+      entry without effect, not a reason to be out of force, so the artifact may be in another bucket as well. Present
+      only at read, and only when there is one.
+    x-derived:
+      rule: The entries of projectWide that name a held artifact out of force.
       inputs:
       - schemas/ActivationConfig.yaml
   skippedByDepth:

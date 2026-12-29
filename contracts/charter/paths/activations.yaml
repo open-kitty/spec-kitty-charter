@@ -51,7 +51,8 @@ post:
     without it is 422 activation_invalid at /packs. Packs that do not compose together, such as two packs neither of
     which builds on the other that define one artifact with no settlement entry, are 422 pack_sibling_conflict naming them (ruling
     B3-5): the request names an invalid combination. An unknown pack, kind or artifact is 422 activation_invalid with
-    violations, and a deny entry on an artifact a pack of
+    violations, and so is an entry of projectWide that would not be in force in the document as it will be stored
+    (not_in_force, at the entry, ADR-0098); and a deny entry on an artifact a pack of
     the closure locks is 409 artifact_locked, and one on an artifact a pack of the closure requires is 409
     artifact_required, naming the pack, unless an active override of it satisfies the requirement in the document as it
     will be stored: an artifact that overrides it (an overrides edge of the merged closure) and is in force, selected or

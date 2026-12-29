@@ -541,7 +541,7 @@ class ClosureViewSessionStepRefsTest {
 
         session.inForce(a);
         session.graph(selecting("directive:D", "mission_type:M"));
-        session.actionContext("M", "s", 0, a);
+        session.actionContext("M", "s", 0, a, Set.of());
         assertThat(session.statesOf(a))
                 .as("an equal request is answered by the states resolved first, not by a second resolution")
                 .isSameAs(first);
@@ -551,7 +551,7 @@ class ClosureViewSessionStepRefsTest {
         session.graph(b);
         InForceStates afterGraph = session.statesOf(a);
         assertThat(afterGraph).as("graph() resolved b through the cache").isNotSameAs(first);
-        session.actionContext("M", "s", 0, b);
+        session.actionContext("M", "s", 0, b, Set.of());
         assertThat(session.statesOf(a))
                 .as("actionContext() resolved b through the cache")
                 .isNotSameAs(afterGraph);

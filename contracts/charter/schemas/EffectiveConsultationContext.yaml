@@ -15,7 +15,8 @@ description: >-
   they and it require, what they suggest up to depth hops, what the suggested require, and one hop of vocabulary, a term
   listed as its glossary context), when the activation puts the profile in force; the profile itself is answered in
   agentProfile, not as an item. project: the in-force directives, tactics and paradigms that no action and no mission
-  type scopes, and what steps 2 to 5 reach from them, always. getEffectiveActionContext is this rule with a mission type
+  type scopes, the artifacts in force the activation names in projectWide, whatever their kind and scope (ADR-0098), and
+  what steps 2 to 5 reach from them, always. getEffectiveActionContext is this rule with a mission type
   and an action stated and no profile, and answers the same items. With depth 1, an artifact out of force that a listed
   artifact suggests is listed as a suggestion: available material, not governance in force.
 

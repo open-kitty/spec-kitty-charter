@@ -10,6 +10,7 @@ import ai.speckitty.charter.kernel.domain.RefusalViolation;
 import ai.speckitty.charter.kernel.domain.RequiringPack;
 import ai.speckitty.charter.kernel.domain.Urn;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashSet;
@@ -20,7 +21,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.SortedSet;
 import java.util.stream.Collectors;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Checks an activation document against the closure it names (FR-006, FR-007, FR-010 body half, FR-017 write half), as
@@ -110,7 +113,8 @@ public final class DocumentRules {
             ActivationDocument.Built built, ClosureSnapshot snapshot, InForceFacts facts) {
         List<RefusalViolation> violations = violations(built, snapshot, Tolerance.NONE, Map.of());
         if (violations.isEmpty()) {
-            return floorRefusal(built.document(), built.document(), snapshot, facts);
+            return notInForce(built.written(), Map.of(), built.document(), snapshot, facts)
+                    .or(() -> floorRefusal(built.document(), built.document(), snapshot, facts));
         }
         return Optional.of(invalid(violations));
     }
@@ -125,6 +129,7 @@ public final class DocumentRules {
         if (snapshot.resolved()) {
             violations.addAll(idViolations("/selected", built.written().selected(), snapshot, tolerance));
             violations.addAll(idViolations("/deactivated", built.written().deactivated(), snapshot, tolerance));
+            violations.addAll(idViolations("/projectWide", built.written().projectWide(), snapshot, tolerance));
             violations.addAll(factViolations(built.document(), snapshot, storedFacts));
         }
         return violations;
@@ -173,7 +178,7 @@ public final class DocumentRules {
     /**
      * Checks the body of a full replace against the document it replaces (A4, B1): every id is judged as
      * {@link #check(ActivationDocument.Built, ClosureSnapshot, InForceFacts)} judges it, except that an id the closure
-     * no longer holds is tolerated when the stored document names it (in any known spelling, in either list of its
+     * no longer holds is tolerated when the stored document names it (in any known spelling, in any list of its
      * kind), and a pinned version the closure does not hold is tolerated; {@link StaleIds#drop} then drops both from
      * the document stored. The floor is judged on the deny entries the body adds to the stored document only
      * ({@link #addedDenies}), as {@link #checkWrite} judges a per-artifact write. A deny entry the body adds on a
@@ -196,7 +201,78 @@ public final class DocumentRules {
         }
         ActivationDocument kept =
                 snapshot.resolved() ? StaleIds.drop(built.document(), snapshot).document() : built.document();
-        return floorRefusal(addedDenies(stored, kept, snapshot), kept, snapshot, facts);
+        return notInForce(built.written(), stored.projectWide(), kept, snapshot, facts)
+                .or(() -> floorRefusal(addedDenies(stored, kept, snapshot), kept, snapshot, facts));
+    }
+
+    /**
+     * The refusal of the project-wide entries a create or a replace adds that are not in force in the document as it
+     * will be stored (ADR-0098 decision 6). An entry the stored document names is not judged: it may have left force
+     * since, and a read reports it. The facts are asked only when an entry is added.
+     *
+     * @param written the lists as the body wrote them, normalized
+     * @param stored the project-wide lists of the stored document; empty for a create
+     * @param kept the document as it will be stored
+     */
+    private static Optional<CharterRefusal> notInForce(
+            ActivationDocument.Written written,
+            Map<ArtifactKind, SortedSet<String>> stored,
+            ActivationDocument kept,
+            ClosureSnapshot snapshot,
+            InForceFacts facts) {
+        Map<String, ArtifactRef> added = new LinkedHashMap<>();
+        written.projectWide().forEach((kind, ids) -> {
+            Set<String> held = snapshot.held(kind);
+            Set<String> before = stored.getOrDefault(kind, Collections.emptySortedSet()).stream()
+                    .map(id -> declared(kind, id, held))
+                    .collect(Collectors.toSet());
+            for (int i = 0; i < ids.size(); i++) {
+                String id = declared(kind, ids.get(i), held);
+                if (held.contains(id) && !before.contains(id)) {
+                    added.put("/projectWide/" + kind.token() + "/" + i, new ArtifactRef(kind, id));
+                }
+            }
+        });
+        if (added.isEmpty()) {
+            return Optional.empty();
+        }
+        Map<ArtifactRef, ArtifactState> states =
+                facts.inForce(EffectiveSet.queryOf(kept)).states();
+        List<RefusalViolation> violations = added.entrySet().stream()
+                .filter(entry -> !EffectiveSet.inForce(states, entry.getValue()))
+                .map(entry -> new RefusalViolation(
+                        entry.getKey(),
+                        "not_in_force",
+                        "projectWide names only artifacts in force, and the "
+                                + entry.getValue().kind().token() + " '"
+                                + entry.getValue().id() + "' would not be: "
+                                + whyNotInForce(states.get(entry.getValue())) + "."))
+                .sorted(Comparator.comparing(RefusalViolation::pointer, POINTER_ORDER))
+                .toList();
+        return violations.isEmpty()
+                ? Optional.empty()
+                : Optional.of(CharterRefusal.withViolations(
+                        RefusalCode.ACTIVATION_INVALID,
+                        "The activation document names " + violations.size()
+                                + " project-wide artifact(s) that would not be in force.",
+                        violations));
+    }
+
+    /** Why the in-force resolution leaves an artifact out of force, in words. */
+    private static String whyNotInForce(@Nullable ArtifactState state) {
+        if (state == null) {
+            return "the activation does not put it in force";
+        }
+        return switch (state.reason()) {
+            case NOT_SELECTED -> "the activation does not select it";
+            case DEACTIVATED -> "the activation deactivates it";
+            case OVERRIDDEN ->
+                "it is overridden by "
+                        + state.overriddenBy().stream().map(ArtifactRef::urn).collect(Collectors.joining(", "));
+            case MISSION_TYPE_NOT_IN_FORCE -> "the mission type it is bound to is not in force";
+            case ENHANCED_TARGET_NOT_IN_FORCE -> "nothing it enhances is in force";
+            case SELECTED, REQUIRED, LOCKED, CONDITIONALLY_OVERRIDDEN -> "the activation does not put it in force";
+        };
     }
 
     /**
@@ -216,12 +292,13 @@ public final class DocumentRules {
             return ArtifactSpellings.resolve(kind, id, named(kind)) instanceof ArtifactSpellings.Resolution.Declared;
         }
 
-        /** The ids the stored document names for a kind, in either list. */
+        /** The ids the stored document names for a kind, in any of its lists. */
         Set<String> named(ArtifactKind kind) {
             Set<String> named = new HashSet<>();
             stored.ifPresent(document -> {
                 named.addAll(document.deactivated(kind));
                 document.selected(kind).ifPresent(named::addAll);
+                named.addAll(document.projectWide().getOrDefault(kind, Collections.emptySortedSet()));
             });
             return named;
         }
@@ -376,10 +453,15 @@ public final class DocumentRules {
         ActivationDocument.Written written = built.written();
         Map<ArtifactKind, List<String>> selected = declared(written.selected(), snapshot, stored);
         Map<ArtifactKind, List<String>> deactivated = declared(written.deactivated(), snapshot, stored);
-        ActivationDocument document =
-                built.document().withLists(selected, deactivated).withFacts(qualified(built.document(), snapshot));
+        Map<ArtifactKind, List<String>> projectWide = declared(written.projectWide(), snapshot, stored);
+        ActivationDocument document = built.document()
+                .withLists(selected, deactivated)
+                .withProjectWide(projectWide)
+                .withFacts(qualified(built.document(), snapshot));
         return new ActivationDocument.Built(
-                document, built.violations(), new ActivationDocument.Written(written.packs(), selected, deactivated));
+                document,
+                built.violations(),
+                new ActivationDocument.Written(written.packs(), selected, deactivated, projectWide));
     }
 
     /** The established facts with each facet the closure resolves written by its qualified name; others as written. */

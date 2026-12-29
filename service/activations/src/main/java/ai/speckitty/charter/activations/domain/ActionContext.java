@@ -41,7 +41,10 @@ public record ActionContext(
          * consultation context states a profile; an action context never lists through it.
          */
         PROFILE("profile"),
-        /** The walk from the directives, tactics and paradigms in force that no action and no mission type scopes. */
+        /**
+         * The walk from the directives, tactics and paradigms in force that no action and no mission type scopes, and from
+         * the artifacts in force the activation names as project-wide (ADR-0098).
+         */
         PROJECT("project");
 
         private final String token;

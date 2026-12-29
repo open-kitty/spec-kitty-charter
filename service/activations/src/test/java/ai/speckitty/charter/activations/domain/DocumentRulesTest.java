@@ -6,6 +6,7 @@ import static ai.speckitty.charter.kernel.domain.ArtifactKind.TACTIC;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
+import ai.speckitty.charter.activations.domain.MergedSnapshot.ArtifactState;
 import ai.speckitty.charter.activations.domain.MergedSnapshot.InForceAnswer;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
@@ -15,6 +16,7 @@ import ai.speckitty.charter.kernel.domain.RefusalViolation;
 import ai.speckitty.charter.kernel.domain.RequiringPack;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
@@ -382,6 +384,47 @@ class DocumentRulesTest {
     }
 
     // ---- replace (A4, B1): the floor on the deny entries it adds, stale ids and unheld pins tolerated
+
+    @Test
+    void aReplaceJudgesOnlyTheProjectWideEntriesItAddsAndPointsWhereTheyAreWritten() {
+        ArtifactRef t1 = new ArtifactRef(TACTIC, "T1");
+        InForceFacts onlyT1 = query -> new InForceAnswer(
+                Map.of(
+                        t1,
+                        new ArtifactState(
+                                t1,
+                                EffectiveSet.State.ACTIVE,
+                                EffectiveSet.Reason.SELECTED,
+                                false,
+                                List.of(),
+                                List.of(),
+                                Optional.empty())),
+                List.of(),
+                List.of(),
+                List.of(),
+                List.of(),
+                List.of(),
+                Map.of());
+        ActivationDocument.Built body = DocumentRules.normalize(
+                ActivationDocument.builder()
+                        .packs(List.of(PackRef.of(new PackIdentifier("built-in"))))
+                        .selected(TACTIC, List.of("T1"))
+                        .projectWide(TACTIC, List.of("tactic:T2", "T1"))
+                        .projectWide(DIRECTIVE, List.of("D3"))
+                        .build(),
+                CLOSURE);
+        ActivationDocument stored = NOTHING_STORED.withProjectWide(Map.of(DIRECTIVE, List.of("D3")));
+
+        assertThat(DocumentRules.checkReplace(body, stored, CLOSURE, onlyT1)
+                        .orElseThrow()
+                        .violations())
+                .as("D3 left force after it was stored: a read reports it and no write refuses it")
+                .extracting(RefusalViolation::pointer, RefusalViolation::code)
+                .containsExactly(tuple("/projectWide/tactic/0", "not_in_force"));
+        assertThat(DocumentRules.checkReplace(body, body.document(), CLOSURE, onlyT1))
+                .as("a GET then PUT of the same body")
+                .isEmpty();
+    }
 
     private static final ActivationDocument NOTHING_STORED = ActivationDocument.builder()
             .packs(List.of(PackRef.of(new PackIdentifier("built-in"))))

@@ -79,6 +79,7 @@ class CascadeRulesDeactivateTest {
                 .packs(List.of(PackRef.of(new PackIdentifier("main"))))
                 .fact("language", List.of("java"))
                 .authoritySource("https://directory.example/governance")
+                .projectWide(TACTIC, List.of("T"))
                 .build()
                 .document();
         for (ArtifactRef ref : refs("directive:D", "directive:D2", "tactic:T", "tactic:T2")) {
@@ -93,6 +94,9 @@ class CascadeRulesDeactivateTest {
         assertThat(after.authoritySource())
                 .as("the write keeps authoritySource")
                 .contains("https://directory.example/governance");
+        assertThat(after.projectWide())
+                .as("the write keeps projectWide, an entry it takes out of force included")
+                .isEqualTo(stated.projectWide());
     }
 
     @Test

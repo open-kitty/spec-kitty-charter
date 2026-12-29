@@ -120,6 +120,35 @@ class ActionContextWalkConsultationTest {
     }
 
     @Test
+    void anArtifactTheActivationNamesIsAProjectRootWhateverItsKindAndScopeWhileItIsInForce() {
+        Closure closure = closure(
+                List.of("directive:A", "directive:T", "directive:OFF", "procedure:P", "tactic:R"),
+                edge("action:M/a", RelationType.SCOPE, "directive:A"),
+                edge("mission_type:M", RelationType.SCOPE, "directive:T"),
+                edge("procedure:P", RelationType.REQUIRES, "tactic:R"),
+                edge("action:M/a", RelationType.SCOPE, "tactic:R"));
+        ActionContextWalk walk = new ActionContextWalk(
+                closure.merged(),
+                Set.of(urn("directive:A"), urn("directive:T"), urn("directive:OFF"), urn("procedure:P")));
+        Predicate<Urn> inForce = urn -> !urn.equals(urn("directive:OFF"));
+
+        Consultation nothingStated = walk.walkConsultation(
+                new Statement(Optional.empty(), Optional.empty(), Optional.empty()), 0, inForce, inForce);
+        Consultation onTheStep = walk.walkConsultation(step("M", "a"), 0, inForce, inForce);
+
+        assertThat(listed(nothingStated))
+                .as("a scoped directive and a procedure are listed, what the procedure requires comes along")
+                .containsExactly(
+                        "directive:A PROJECT", "directive:T PROJECT", "procedure:P PROJECT", "tactic:R PROJECT");
+        assertThat(nothingStated.roots())
+                .containsExactlyInAnyOrder(urn("directive:A"), urn("directive:T"), urn("procedure:P"));
+        assertThat(listed(onTheStep))
+                .as("the first part that reaches an artifact lists it, once")
+                .containsExactly(
+                        "directive:A ACTION", "directive:T MISSION_TYPE", "procedure:P PROJECT", "tactic:R ACTION");
+    }
+
+    @Test
     void anArtifactOutOfForceIsNeverListedAndNeverWalkedThrough() {
         Closure closure = closure(
                 List.of("directive:U", "directive:OFF", "procedure:P"),

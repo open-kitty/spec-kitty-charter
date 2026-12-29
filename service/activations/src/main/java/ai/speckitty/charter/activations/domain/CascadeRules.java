@@ -445,19 +445,7 @@ public final class CascadeRules {
         Map<ArtifactKind, SortedSet<String>> selected = new EnumMap<>(ArtifactKind.class);
         document.selected().forEach((kind, ids) -> selected.put(kind, new TreeSet<>(ids)));
         leaving.forEach(ref -> Optional.ofNullable(selected.get(ref.kind())).ifPresent(ids -> ids.remove(ref.id())));
-        return rebuilt(document, selected);
-    }
-
-    /** The document with other allow lists; every other member as it was. */
-    private static ActivationDocument rebuilt(
-            ActivationDocument document, Map<ArtifactKind, SortedSet<String>> selected) {
-        ActivationDocument.Builder builder = ActivationDocument.builder();
-        builder.packs(document.packs());
-        document.facts().forEach(builder::fact);
-        document.authoritySource().ifPresent(builder::authoritySource);
-        selected.forEach(builder::selected);
-        document.deactivated().forEach(builder::deactivated);
-        return builder.build().document();
+        return document.withLists(selected, document.deactivated());
     }
 
     // Sets.

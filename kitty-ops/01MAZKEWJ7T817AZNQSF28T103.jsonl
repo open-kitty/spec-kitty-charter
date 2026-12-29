@@ -1,0 +1,3 @@
+{"event": "started", "invocation_id": "01MAZKEWJ7T817AZNQSF28T103", "profile_id": "java-jenny", "action": "generate", "request_text": "Implement #783: an activation names the adopted artifacts that hold for all its work", "actor": "claude", "mode_of_work": "task_execution", "governance_context_hash": "45e1981eec33deef", "governance_context_available": true, "started_at": "2026-12-29T00:33:32.971310+00:00"}
+{"event": "completed", "invocation_id": "01MAZKEWJ7T817AZNQSF28T103", "completed_at": "2026-12-29T01:02:47.879783+00:00", "outcome": "done", "closed_by": "agent"}
+{"event": "commit_link", "invocation_id": "01MAZKEWJ7T817AZNQSF28T103", "at": "2026-12-29T01:02:47.883118+00:00", "sha": "0475e87091249f1a90c220c94827d21ea4037cb7"}

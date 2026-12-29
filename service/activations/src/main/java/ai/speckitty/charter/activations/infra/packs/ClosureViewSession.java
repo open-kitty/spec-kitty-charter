@@ -159,13 +159,15 @@ final class ClosureViewSession implements PacksSession {
     }
 
     @Override
-    public ActionContext actionContext(String missionType, String action, int depth, InForceQuery query) {
-        return contextOf(view.actionContext(missionType, action, depth, statesOf(query)));
+    public ActionContext actionContext(
+            String missionType, String action, int depth, InForceQuery query, Set<ArtifactRef> projectWide) {
+        return contextOf(view.actionContext(missionType, action, depth, statesOf(query), urns(projectWide)));
     }
 
     @Override
-    public Consultation consultation(Consultation.Statement statement, int depth, InForceQuery query) {
-        return consultationOf(view.consultation(statementOf(statement), depth, statesOf(query)));
+    public Consultation consultation(
+            Consultation.Statement statement, int depth, InForceQuery query, Set<ArtifactRef> projectWide) {
+        return consultationOf(view.consultation(statementOf(statement), depth, statesOf(query), urns(projectWide)));
     }
 
     /**

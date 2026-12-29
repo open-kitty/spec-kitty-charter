@@ -122,7 +122,10 @@ public final class ActionContextWalk {
          * the project-wide one; {@link #walkEffective} states no profile and never runs it.
          */
         PROFILE,
-        /** The five steps seeded by the in-force directives, tactics and paradigms no action and no mission type scopes. */
+        /**
+         * The five steps seeded by the in-force directives, tactics and paradigms no action and no mission type scopes, and
+         * by the artifacts in force the activation names as project-wide (ADR-0098).
+         */
         PROJECT
     }
 
@@ -371,7 +374,7 @@ public final class ActionContextWalk {
             .thenComparing(link -> link.when().orElse(""))
             .thenComparing(link -> link.reason().orElse(""));
 
-    /** The kinds a root of the mission-type and project passes may have (research R3). */
+    /** The kinds a root of the mission-type and project passes may have (research R3), but for a named one (ADR-0098). */
     private static final Set<NodeKind> ROOT_KINDS = Set.of(NodeKind.DIRECTIVE, NodeKind.TACTIC, NodeKind.PARADIGM);
 
     /** The relations that reach an artifact for certain: the cascade's, but {@code suggests} and {@code enhances}. */
@@ -379,6 +382,7 @@ public final class ActionContextWalk {
             Set.of(RelationType.REQUIRES, RelationType.REFINES, RelationType.SCOPE, RelationType.INSTANTIATES);
 
     private final EdgeIndex merged;
+    private final Set<Urn> namedProjectWide;
     private final Map<Urn, List<Link>> outgoing = new HashMap<>();
     private final Map<Urn, List<Link>> enhancing = new HashMap<>();
 
@@ -388,7 +392,19 @@ public final class ActionContextWalk {
      * @param merged the closure's merged index
      */
     public ActionContextWalk(EdgeIndex merged) {
+        this(merged, Set.of());
+    }
+
+    /**
+     * A walk over the merged index of one verified read, for an activation that names artifacts as holding for all its
+     * work (ADR-0098): each one in force is a root of the project part, whatever its kind and its authored scope.
+     *
+     * @param merged the closure's merged index
+     * @param namedProjectWide the artifacts the activation names; one not in force is no root
+     */
+    public ActionContextWalk(EdgeIndex merged, Set<Urn> namedProjectWide) {
         this.merged = Objects.requireNonNull(merged, "merged");
+        this.namedProjectWide = Set.copyOf(namedProjectWide);
         for (Link link : merged.links()) {
             outgoing.computeIfAbsent(link.source(), ignored -> new ArrayList<>())
                     .add(link);
@@ -472,7 +488,8 @@ public final class ActionContextWalk {
      *       its {@code via} the mission type and its {@code hops} 1, and steps 2 to 5 run from the roots;
      *   <li>{@link Pass#PROJECT}: the roots are the in-force directives, tactics and paradigms that no action and no
      *       mission type scopes ({@link EdgeIndex#isProjectWide}, research R2: every authored {@code scope} edge from
-     *       an action or a mission type owns its target, held or not); each is listed as in pass 2, its {@code via} the
+     *       an action or a mission type owns its target, held or not), and the artifacts in force the activation names as
+     *       project-wide (ADR-0098); each is listed as in pass 2, its {@code via} the
      *       action node, and steps 2 to 5 run from the roots.
      * </ol>
      *
@@ -679,7 +696,7 @@ public final class ActionContextWalk {
      *       profile's governance walk ({@link GovernanceWalk}), which also admits a term. The stated profile itself is
      *       answered beside the listing, never as an entry, as the profile's own read answers it;
      *   <li>{@link Pass#PROJECT}: the in-force directives, tactics and paradigms that no action and no mission type
-     *       scopes, always.
+     *       scopes, and the artifacts in force the activation names as project-wide (ADR-0098), always.
      * </ol>
      *
      * <p>A stated mission type and action with no profile list exactly what the action context lists; {@link
@@ -828,17 +845,24 @@ public final class ActionContextWalk {
 
     /**
      * Sorts the in-force directives, tactics and paradigms into the walked mission type's roots and the project-wide
-     * roots (research R2: ownership is the authored scope edges, whether or not their owner is in force).
+     * roots (research R2: ownership is the authored scope edges, whether or not their owner is in force). An artifact in
+     * force the activation names as project-wide is a project-wide root of any kind and scope (ADR-0098); one the walked
+     * mission type scopes is a root of both, and the earlier part lists it.
      */
     private void sortRoots(
             Optional<Urn> walkedType, Predicate<Urn> inForce, List<Urn> typeRoots, List<Urn> projectRoots) {
         for (Urn held : merged.heldUrns()) {
-            if (!ROOT_KINDS.contains(held.kind()) || !inForce.test(held)) {
+            boolean named = namedProjectWide.contains(held);
+            boolean ownedKind = ROOT_KINDS.contains(held.kind());
+            if (!(named || ownedKind) || !inForce.test(held)) {
                 continue;
             }
-            if (walkedType.filter(type -> merged.isScopedBy(held, type)).isPresent()) {
+            boolean typeRoot = ownedKind
+                    && walkedType.filter(type -> merged.isScopedBy(held, type)).isPresent();
+            if (typeRoot) {
                 typeRoots.add(held);
-            } else if (merged.isProjectWide(held)) {
+            }
+            if (named || (!typeRoot && merged.isProjectWide(held))) {
                 projectRoots.add(held);
             }
         }

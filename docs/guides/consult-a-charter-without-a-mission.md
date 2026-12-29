@@ -8,6 +8,7 @@ kind: How-To
 related:
   - guides/run-the-service
   - adr/0088-a-charter-is-consulted-without-a-mission
+  - adr/0098-an-activation-names-the-adopted-artifacts-that-hold-for-all-its-work
   - adr/0018-action-context-read-and-seam-access-surface
   - architecture/resolution-model
 audience:
@@ -84,6 +85,7 @@ Charter does not assign roles or check that you hold one.
     {"kind": "directive", "artifactId": "TEST_FIRST", "title": "Test first", "standing": "in_force_elsewhere",
      "scopedBy": ["action:software-dev/implement"]}
   ],
+  "skipped": {"projectWideNotInForce": [{"kind": "procedure", "artifactId": "landing"}]},
   "environment": [
     {"facet": "team::activity", "values": ["design-review"], "origin": "request", "classification": "supplement"}
   ],
@@ -93,7 +95,9 @@ Charter does not assign roles or check that you hold one.
 ```
 
 This is the contract's example with members left out of each object (`required`, `policy`, the links, the rest of
-`agentProfile`) and without `skipped`, `tensions`, `enhancements` and `inapplicable`; no list is shortened. Each
+`agentProfile` and of `skipped`) and without `tensions`, `enhancements` and `inapplicable`; no list is shortened. One
+entry is added to it, in `skipped`: the activation names a procedure for all work that is no longer in force
+([what to do then](#have-adopted-guidance-listed-for-all-work)). Each
 item carries six separate facts. Do not merge them:
 
 | Member | Says | Does not say |
@@ -151,11 +155,36 @@ its `appliesThrough` says how it was reached, not that it applies.
   this answer. With `include=body`, read a citation as text.
 - **It does not turn available material into governance.** An artifact the activation does not put in force is
   never an item in force: it appears only as a suggestion, marked as one. The answer's `artifacts` link lists every
-  artifact out of force with its state and reason; `skipped` names only what the activation's document selects or
-  denies. A profile that is held and not in force is answered in `agentProfile` with its state, and adds nothing.
+  artifact out of force with its state and reason; `skipped` names what the activation's document selects,
+  denies or names for all work and what its packs require, where that has no effect. A profile that is held and not in force is answered in `agentProfile` with its state, and adds nothing.
 - **It does not check what you told it.** `environment` gives each fact its origin, `established` (the activation's)
   or `request` (yours). The service resolves from both and verifies neither.
 - **It does not judge.** It lists and marks. Weighing the guidance and doing the work are yours.
+
+## Have adopted guidance listed for all work
+
+Some guidance you adopted is in force and still not listed when no mission is stated: a directive a mission step scopes,
+or a procedure or styleguide nothing listed leads to. If it holds for all the work, name it in the activation's
+`projectWide` ([ADR-0098](/adr/0098-an-activation-names-the-adopted-artifacts-that-hold-for-all-its-work/)):
+
+```json
+{
+  "selected": {"directive": ["DECISION_RECORDS", "TEST_FIRST"], "procedure": ["landing"]},
+  "projectWide": {"directive": ["TEST_FIRST"], "procedure": ["landing"]}
+}
+```
+
+- Each entry must be in force, or the write is refused with `not_in_force`. The list adopts nothing.
+- A named item is listed with `appliesThrough: project`, together with what it requires. A mission step that scopes it
+  still lists it once, as `action`.
+- Its conditions and `enforcement` stay as authored: an advisory item stays advisory.
+- An entry can lose its effect later, and the read does not fail: the item is just no longer listed. Look at
+  `skipped.projectWideNotInForce` whenever you read the answer, and after each change of the activation or its packs. It
+  is present only when an entry has no effect. What to do depends on the cause:
+  - Another artifact now overrides it (`skipped.overridden` names which one). The replacement does not take over the
+    entry: name the replacement in `projectWide` in place of the old one.
+  - It is no longer selected, or it is deactivated. Adopt it again, or replace the activation without the entry.
+- Name few. Each entry, and what it requires, is in every answer.
 
 ## Record what governed the work
 

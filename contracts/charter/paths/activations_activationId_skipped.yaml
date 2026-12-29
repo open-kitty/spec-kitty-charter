@@ -11,7 +11,9 @@ get:
     that decided it, and the rules the effective set did not apply (ADR-0013 D4, ADR-0020 D7): staleIds, denyNotApplied,
     overridden, missionTypeNotInForce, overrideNotApplied, enhancedTargetNotInForce, pinNotHeld,
     requiredNotHeld (must-have items no pack holds, A10), requiredNotInForce and skippedDeactivated. denyNotApplied and
-    overrideNotApplied list rules that were not applied, not artifacts out of force. The buckets of a write's cascade
+    overrideNotApplied list rules that were not applied, not artifacts out of force. projectWideNotInForce, present only
+    when there is one, lists the entries of projectWide whose artifact is not in force, so without effect (ADR-0098); such
+    an artifact may be in another bucket too. The buckets of a write's cascade
     (skippedByScope, unreachedBehindDeactivated, skippedShared) are always empty at read, and in skippedDeactivated
     viaRequires is false and requiredBy is []. A required or locked artifact that the enhancer rule or the mission type binding prunes is listed once, in requiredNotInForce. The report carries the activation's revision and the fingerprint it was
     computed from.

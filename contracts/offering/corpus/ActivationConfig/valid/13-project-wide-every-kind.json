@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 2,
+  "packs": [
+    {
+      "packId": "spec-kitty-internal"
+    }
+  ],
+  "projectWide": {
+    "directive": [
+      "DIRECTIVE_001"
+    ],
+    "tactic": [],
+    "styleguide": [
+      "testing-principles"
+    ],
+    "paradigm": [
+      "domain-driven-design"
+    ],
+    "procedure": [
+      "landing-contributor-prs"
+    ]
+  }
+}

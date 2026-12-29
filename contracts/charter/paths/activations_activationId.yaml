@@ -74,7 +74,8 @@ put:
     mission type in force, not denied and not hidden by an override itself (applicability plays no part: an
     inapplicable override stays in force, I-1 D4). An enhancement never
     satisfies, and a locked artifact is never satisfied by an override (operator ruling Q9, research R12); an unknown
-    pack, kind or artifact is 422 with violations. packs is required (ruling B3-4, #704): a body without it is 422
+    pack, kind or artifact is 422 with violations, and so is an entry of projectWide the body adds that would not be in
+    force in the document as it will be stored (not_in_force, at the entry, ADR-0098). packs is required (ruling B3-4, #704): a body without it is 422
     activation_invalid at /packs, so an activation always names its root packs and registering another pack never
     changes what it builds on. Packs the body names that do not compose together, such as two packs neither of which builds on the
     other that define one artifact with no settlement entry, are 422 pack_sibling_conflict naming them in every case,
@@ -92,7 +93,8 @@ put:
     closure no longer holds that the replaced document named is dropped, not refused, and listed in the answer's dropped
     (an unknown id the replaced document did not name is still 422); and the floor is judged on the deny entries the
     body adds only, so a deny entry the replaced document already held is kept even when a pack now requires or locks
-    it, while a new one is 409 as above. A later write that removes the satisfying override is not refused: the stored
+    it, while a new one is 409 as above; and an entry of projectWide the replaced document already held is kept even when
+    its artifact is no longer in force (SkippedReport.projectWideNotInForce lists it). A later write that removes the satisfying override is not refused: the stored
     deny entry is then read as not applied and listed in denyNotApplied. A closure whose layer merge refuses reaches
     this write as its 500 (override_not_permitted for a forbidden layer override, #639) when the body adds a deny entry
     on a required artifact, which asks the merge (DIV-230); a deny entry on an artifact nothing requires never does.

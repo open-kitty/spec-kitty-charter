@@ -80,5 +80,8 @@
   ],
   "27-authority-source-uri-unicode-space.json": [
     { "keyword": "pattern", "at": "/authoritySource/uri" }
+  ],
+  "28-project-wide-kind-not-listed.json": [
+    { "keyword": "additionalProperties", "at": "/projectWide", "member": "mission_type" }
   ]
 }

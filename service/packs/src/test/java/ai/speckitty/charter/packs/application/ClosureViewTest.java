@@ -491,7 +491,7 @@ class ClosureViewTest {
         assertThat(view.mergedGraph(states).edges())
                 .extracting(edge -> edge.target().toString())
                 .doesNotContain("template:Tpl");
-        assertThat(names(view.actionContext("M", "a", 0, states).entries().stream()
+        assertThat(names(view.actionContext("M", "a", 0, states, Set.of()).entries().stream()
                         .map(ActionContextWalk.Entry::urn)
                         .toList()))
                 .containsExactly("tactic:T");
@@ -522,7 +522,7 @@ class ClosureViewTest {
         ClosureView view = view();
         InForceStates states = view.inForce(InForceRequest.selecting(urns("mission_type:M", "tactic:T", "tactic:E")));
 
-        ActionContextWalk.Context context = view.actionContext("M", "a", 1, states);
+        ActionContextWalk.Context context = view.actionContext("M", "a", 1, states, Set.of());
 
         assertThat(context.missionTypeInForce()).isTrue();
         assertThat(context.entries())
@@ -548,7 +548,7 @@ class ClosureViewTest {
         ClosureView view = view();
         InForceStates states = view.inForce(InForceRequest.selecting(urns("mission_type:M", "tactic:T", "tactic:U")));
 
-        ActionContextWalk.Context context = view.actionContext("M", "a", 1, states);
+        ActionContextWalk.Context context = view.actionContext("M", "a", 1, states, Set.of());
 
         assertThat(context.entries())
                 .filteredOn(entry -> entry.urn().equals(u("tactic:U")))
@@ -576,7 +576,7 @@ class ClosureViewTest {
         ClosureView view = view();
         InForceStates states = view.inForce(InForceRequest.selecting(urns("mission_type:M", "tactic:T")));
 
-        ActionContextWalk.Context context = view.actionContext("M", "a", 1, states);
+        ActionContextWalk.Context context = view.actionContext("M", "a", 1, states, Set.of());
 
         assertThat(states.stateOf(u("tactic:S")))
                 .as("the real resolution does not put S in force")
@@ -602,15 +602,15 @@ class ClosureViewTest {
         ClosureView view = view();
         InForceStates states = view.inForce(InForceRequest.selecting(urns("tactic:T")));
 
-        ActionContextWalk.Context context = view.actionContext("M", "a", 1, states);
+        ActionContextWalk.Context context = view.actionContext("M", "a", 1, states, Set.of());
 
         assertThat(context.missionTypeInForce()).isFalse();
         assertThat(context.entries()).isEmpty();
-        assertThatThrownBy(() -> view.actionContext("Nope", "a", 1, states))
+        assertThatThrownBy(() -> view.actionContext("Nope", "a", 1, states, Set.of()))
                 .isInstanceOfSatisfying(
                         CharterRefusal.class,
                         refused -> assertThat(refused.code()).isEqualTo(RefusalCode.MISSION_TYPE_NOT_FOUND));
-        assertThatThrownBy(() -> view.actionContext("M", "nope", 1, states))
+        assertThatThrownBy(() -> view.actionContext("M", "nope", 1, states, Set.of()))
                 .isInstanceOfSatisfying(
                         CharterRefusal.class,
                         refused -> assertThat(refused.code()).isEqualTo(RefusalCode.ACTION_NOT_FOUND));
@@ -627,8 +627,8 @@ class ClosureViewTest {
 
         InForceStates states = view.inForce(InForceRequest.selecting(urns("mission_type:M", "tactic:T")));
         view.mergedGraph(states);
-        view.actionContext("M", "a", 0, states);
-        view.actionContext("M", "a", 1, states);
+        view.actionContext("M", "a", 0, states, Set.of());
+        view.actionContext("M", "a", 1, states, Set.of());
         view.merged().edges().holdsStep(u("action:M/a"));
 
         assertThat(factsRead).as("no pack was read again").isEqualTo(readOnce);

@@ -185,12 +185,14 @@ public class PacksAvailability implements AvailablePacks {
         }
 
         @Override
-        public ActionContext actionContext(String missionType, String action, int depth, InForceQuery query) {
+        public ActionContext actionContext(
+                String missionType, String action, int depth, InForceQuery query, Set<ArtifactRef> projectWide) {
             return ActionContext.notInForce();
         }
 
         @Override
-        public Consultation consultation(Consultation.Statement statement, int depth, InForceQuery query) {
+        public Consultation consultation(
+                Consultation.Statement statement, int depth, InForceQuery query, Set<ArtifactRef> projectWide) {
             return Consultation.empty();
         }
 

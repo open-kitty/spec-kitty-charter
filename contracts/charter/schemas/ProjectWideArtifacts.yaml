@@ -1,0 +1,50 @@
+title: ProjectWideArtifacts
+description: >-
+  Per kind, adopted artifacts that hold for all the activation's work (ADR-0098). It lists and does not adopt: an
+  entry changes nothing about what is in force. Each named artifact in force is a root of the project-wide part of
+  both context reads, whatever its authored scope, so an actor who states no mission is told of it; its scope,
+  enforcement and applicability keep their meaning. An entry a write adds must be in force in the document as it will
+  be stored, else the write is refused 422 activation_invalid (not_in_force, at the entry). A stored entry whose
+  artifact leaves force later stays, has no effect and is reported in SkippedReport.projectWideNotInForce. Absent, the
+  activation names none.
+type: object
+additionalProperties: false
+properties:
+  directive:
+    allOf:
+    - $ref: ArtifactIdList.yaml
+    description: The directive ids. Absent and [] both mean none is named.
+    x-source:
+      path: contracts/offering/schemas/ActivationConfig.schema.json
+      symbol: '#/$defs/ProjectWideArtifacts/properties/directive'
+  tactic:
+    allOf:
+    - $ref: ArtifactIdList.yaml
+    description: The tactic ids. Absent and [] both mean none is named.
+    x-source:
+      path: contracts/offering/schemas/ActivationConfig.schema.json
+      symbol: '#/$defs/ProjectWideArtifacts/properties/tactic'
+  styleguide:
+    allOf:
+    - $ref: ArtifactIdList.yaml
+    description: The styleguide ids. Absent and [] both mean none is named.
+    x-source:
+      path: contracts/offering/schemas/ActivationConfig.schema.json
+      symbol: '#/$defs/ProjectWideArtifacts/properties/styleguide'
+  paradigm:
+    allOf:
+    - $ref: ArtifactIdList.yaml
+    description: The paradigm ids. Absent and [] both mean none is named.
+    x-source:
+      path: contracts/offering/schemas/ActivationConfig.schema.json
+      symbol: '#/$defs/ProjectWideArtifacts/properties/paradigm'
+  procedure:
+    allOf:
+    - $ref: ArtifactIdList.yaml
+    description: The procedure ids. Absent and [] both mean none is named.
+    x-source:
+      path: contracts/offering/schemas/ActivationConfig.schema.json
+      symbol: '#/$defs/ProjectWideArtifacts/properties/procedure'
+x-source:
+  path: contracts/offering/schemas/ActivationConfig.schema.json
+  symbol: '#/$defs/ProjectWideArtifacts'
