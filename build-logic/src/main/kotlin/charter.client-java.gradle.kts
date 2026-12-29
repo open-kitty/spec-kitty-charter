@@ -124,8 +124,8 @@ dependencies {
 }
 
 // One jar and one sources jar for the client: the generated classes beside the hand-written one. Each carries the
-// repository's LICENSE and NOTICE and names itself in its manifest.
-val licenceFiles = listOf("LICENSE", "NOTICE").map { rootProject.layout.projectDirectory.file(it) }
+// repository's LICENSE, NOTICE and LICENSE-MIT (the text that NOTICE names for the earlier MIT releases) and names itself in its manifest.
+val licenceFiles = listOf("LICENSE", "LICENSE-MIT", "NOTICE").map { rootProject.layout.projectDirectory.file(it) }
 tasks.withType<Jar>().configureEach {
     from(licenceFiles) { into("META-INF") }
     manifest {

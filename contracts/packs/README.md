@@ -20,6 +20,9 @@ the schema once authored from core's pydantic model), `preset`, `pack-manifest` 
 and ADR-0066), and `anti-pattern` (ADR-0052 decision 8, as amended by ADR-0053 decision 30). Where a schema differs from core's behavior, the
 [divergence register](../../docs/conformance/divergence-register.md) says why.
 
+They are licensed under the [EUPL-1.2 or later](https://github.com/open-kitty/spec-kitty-charter/blob/main/NOTICE), as the
+rest of Charter.
+
 ## Files
 
 | Path | Holds |

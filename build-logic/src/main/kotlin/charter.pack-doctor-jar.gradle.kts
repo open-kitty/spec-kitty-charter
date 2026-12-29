@@ -85,9 +85,9 @@ val packDoctorLicences = tasks.register<PackDoctorLicences>("packDoctorLicences"
 }
 
 val mainOutput = sourceSets.main.map { it.output }
-// The repository's NOTICE (the EUPL "or later" grant, the output exception, the MIT history and the components), beside
-// the LICENSE that packDoctorLicences writes.
-val projectNotice = rootProject.layout.projectDirectory.file("NOTICE")
+// The repository's NOTICE (the EUPL "or later" grant, the output exception, the MIT history and the components) and
+// the MIT text it names, beside the LICENSE that packDoctorLicences writes.
+val projectNotices = listOf("NOTICE", "LICENSE-MIT").map { rootProject.layout.projectDirectory.file(it) }
 // A local, so the lambda captures the service and never the script (configuration cache).
 val libraryTrees = run {
     val zips = archives
@@ -109,7 +109,7 @@ fun Jar.packDoctorContents() {
     from(mainOutput)
     from(packDoctorSlf4jProvider)
     from(packDoctorLicences)
-    from(projectNotice) { into("META-INF") }
+    from(projectNotices) { into("META-INF") }
     from(libraryTrees) {
         exclude("**/module-info.class")
         exclude("META-INF/MANIFEST.MF")

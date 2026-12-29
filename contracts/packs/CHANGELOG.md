@@ -18,11 +18,17 @@ while the major is 0 a minor may break and a patch may not, and a minor bump ove
 `docs/guides/service-build.md` ("Release a version"), and `docs/guides/pin-the-packs-contract.md` says how a
 consumer pins and checks a release.
 
-## 0.2.0-SNAPSHOT
+## 0.2.0
 
-The work toward `0.2.0`, after the release candidate `0.1.0-rc.8`. The number moves to that of the charter contract and
-the service, which all artefacts share from this release on (ADR-0103). There is no final `0.1.0`: this version follows
-its candidates, and the step from 0.1 to 0.2 announces no break of its own.
+The first final release of the packs contract, tagged `v0.2.0` with every other artefact of Charter (ADR-0103). It
+follows the release candidate `0.1.0-rc.8`: the number moves to the one all artefacts share, and there is no final
+`0.1.0`. A pack that conforms to `0.1.0-rc.8` conforms to `0.2.0`.
+
+### Breaking
+
+- **For packs, nothing.** For a reader that pins this contract: the release is tagged `v0.2.0`, not
+  `contract-packs-v0.2.0`, and `RELEASE.json` names that tag. A reader with a closed lifecycle state schema adds the
+  optional `incorporation` below.
 
 ### Added
 

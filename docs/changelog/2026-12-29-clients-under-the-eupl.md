@@ -22,6 +22,7 @@ the rest of Charter. They were MIT. The Operator decided it on 29 December 2026:
 - **A client you generate yourself** from the published contract may be used on any terms. The output exception in
   [NOTICE](https://github.com/open-kitty/spec-kitty-charter/blob/main/NOTICE) now says so.
 - **Earlier client releases stay MIT**, up to and including `0.2.0-rc.13`.
-- **In the packages:** the Java client jar and the Python wheel carry `LICENSE` and `NOTICE`, and their metadata and source
+- **In the packages:** the jars, the Python wheel and the container image carry `LICENSE`, `NOTICE` and `LICENSE-MIT`, the
+  text that `NOTICE` names for the earlier MIT releases. The clients' metadata and source
   headers name the EUPL-1.2 or later.
 - **The Maven packages and the container image** now say "or later" in their metadata too.

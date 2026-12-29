@@ -39,7 +39,7 @@ clients, all at one version ([ADR-0103](/adr/0103-one-version-and-one-release-fo
 | Charter contract | The service's OpenAPI 3.1 API, its scenarios and the activation document schema | `info.version` of `contracts/charter/openapi.yaml` |
 | Packs contract | `file-kinds.yaml`, the pack JSON Schemas and the classifier conformance cases | The top heading of `contracts/packs/CHANGELOG.md`, which equals it |
 
-**`v0.2.0` is not released yet.** The releases so far are candidates, each artefact on a line of its own, and stay
+**`v0.2.0` is the first of these releases.** The candidates before it had a line of their own per artefact, and stay
 published there:
 
 | Artefact | Candidates | Tag |
@@ -85,7 +85,7 @@ running service answers.
    Download and verify it:
 
    ```bash
-   tag=contract-charter-v0.2.0-rc.13   # from 0.2.0 on: v<version>
+   tag=v0.2.0
    base="https://github.com/open-kitty/spec-kitty-charter/releases/download/$tag"
    curl -fsSLO "$base/charter-openapi.yaml"
    curl -fsSLO "$base/charter-openapi.yaml.sha256"
@@ -116,7 +116,7 @@ running service answers.
        }
    }
    dependencies {
-       implementation("org.open-kitty:charter-client:0.2.0-rc.13")
+       implementation("org.open-kitty:charter-client:0.2.0")
    }
    ```
 
@@ -155,9 +155,8 @@ source.
 Pin one release by its tag, the newest one your client is built for. The releases are listed at
 `https://github.com/open-kitty/spec-kitty-charter/releases`.
 
-- **Only release candidates exist so far** (operator ruling R1, 2026-11-16): `0.2.0-rc.1` to `0.2.0-rc.13`, published
-  as GitHub pre-releases, never marked latest. Pin the newest candidate, and move to the final `0.2.0` once it is
-  released.
+- **`0.2.0` is the first final release.** The candidates `0.2.0-rc.1` to `0.2.0-rc.13` are GitHub pre-releases, never
+  marked latest. A client pinned to one moves to the final release.
 - **The 0.x rules** ([ADR-0022](/adr/0022-contract-versions-start-at-0-x/),
   [Versioning and compatibility](/api/compatibility/)): while the major is 0, a minor may break and a patch may not.
   Each break is listed under `### Breaking` in the contract `CHANGELOG.md`, and a candidate may break the one before

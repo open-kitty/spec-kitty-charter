@@ -17,7 +17,7 @@ LABEL org.opencontainers.image.source="https://github.com/open-kitty/spec-kitty-
       org.opencontainers.image.title="Charter charter-service" \
       org.opencontainers.image.description="The Charter service, the jar of release v${VERSION} on Java 25."
 
-COPY LICENSE NOTICE /usr/share/doc/charter/
+COPY LICENSE LICENSE-MIT NOTICE /usr/share/doc/charter/
 # The conventional unprivileged id, as the Events images have. A mounted secret file must be readable by it.
 USER 65532:65532
 COPY --chown=65532:65532 config-root/ /var/lib/spec-kitty/charter/
