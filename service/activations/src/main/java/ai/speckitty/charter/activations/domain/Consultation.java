@@ -99,15 +99,16 @@ public record Consultation(
      * An artifact the closure holds and the activation does not put in force that a listed artifact requires.
      *
      * @param ref the required artifact
-     * @param requiredBy the URNs of the listed artifacts that require it, in code point order
+     * @param requiredBy the relationships of the listed artifacts and the stated profile that require it, by source in
+     *     code point order
      */
-    public record UnadoptedRequirement(ArtifactRef ref, List<String> requiredBy) {
+    public record UnadoptedRequirement(ArtifactRef ref, List<ReachingRelationship> requiredBy) {
 
         /**
          * Checks and copies the fields.
          *
          * @param ref the required artifact
-         * @param requiredBy the listed artifacts that require it
+         * @param requiredBy the relationships that require it
          */
         public UnadoptedRequirement {
             Objects.requireNonNull(ref, "ref");

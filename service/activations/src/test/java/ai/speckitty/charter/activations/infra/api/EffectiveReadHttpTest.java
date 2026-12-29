@@ -418,9 +418,9 @@ class EffectiveReadHttpTest {
     void theContextAnswersItsEntriesItsSuggestionItsFingerprintAndASelfThatKeepsTheDepth() throws Exception {
         packs.contexts(ask -> new ActionContext(
                 true,
-                List.of(new ActionContext.Reached(A, List.of(), ActionContext.AppliesThrough.PROJECT)),
+                List.of(new ActionContext.Reached(A, List.of(), ActionContext.AppliesThrough.PROJECT, true, List.of())),
                 List.of(new ActionContext.SuggestionCandidate(
-                        B, Optional.of("when"), Optional.of("why"), ActionContext.AppliesThrough.PROJECT)),
+                        B, Optional.of("when"), Optional.of("why"), ActionContext.AppliesThrough.PROJECT, List.of())),
                 List.of()));
 
         MockHttpServletResponse answer = read(BASE + CONTEXT + "?depth=1");

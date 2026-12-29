@@ -52,6 +52,7 @@ import ai.speckitty.charter.api.model.NotListedSummary;
 import ai.speckitty.charter.api.model.OverriddenArtifact;
 import ai.speckitty.charter.api.model.PackPin;
 import ai.speckitty.charter.api.model.PageInfo;
+import ai.speckitty.charter.api.model.ReachingRelationship;
 import ai.speckitty.charter.api.model.RequiredNotInForce;
 import ai.speckitty.charter.api.model.SkippedReport;
 import ai.speckitty.charter.api.model.UnadoptedRequirement;
@@ -311,11 +312,11 @@ public class EffectiveReadMapper {
                                 UnadoptedRequirement.KindEnum.fromValue(
                                         required.ref().kind().token()),
                                 required.ref().id(),
-                                required.requiredBy()))
+                                relationships(required.requiredBy())))
                         .toList(),
                 notListed,
                 read.consulted().stream()
-                        .map(judged -> standing(id, judged, served))
+                        .map(judged -> standing(id, judged, read.titles(), served))
                         .toList(),
                 skipped(context.skipped()),
                 EnvironmentDtos.environment(read.marking().environment()),
@@ -370,19 +371,24 @@ public class EffectiveReadMapper {
         if (read.query().notListed()) {
             notListed.setItems(left.stream()
                     .sorted(Comparator.comparing(item -> item.ref().urn(), ActivationDocument.CODE_POINT_ORDER))
-                    .map(item ->
-                            standing(id, new Consultation.Judged(item.ref(), item.standing(), item.scopedBy()), served))
+                    .map(item -> standing(
+                            id,
+                            new Consultation.Judged(item.ref(), item.standing(), item.scopedBy()),
+                            read.titles(),
+                            served))
                     .toList());
         }
         return notListed;
     }
 
     /** An artifact and its standing; it links its effective read unless the closure does not hold it. */
-    private ArtifactStanding standing(String id, Consultation.Judged judged, List<ArtifactKind> served) {
+    private ArtifactStanding standing(
+            String id, Consultation.Judged judged, Map<ArtifactRef, String> titles, List<ArtifactKind> served) {
         ArtifactStanding wire = new ArtifactStanding(
                 ArtifactStanding.KindEnum.fromValue(judged.ref().kind().token()),
                 judged.ref().id(),
                 ArtifactStanding.StandingEnum.fromValue(judged.standing().token()));
+        Optional.ofNullable(titles.get(judged.ref())).ifPresent(wire::setTitle);
         if (!judged.scopedBy().isEmpty()) {
             wire.setScopedBy(judged.scopedBy());
         }
@@ -641,12 +647,32 @@ public class EffectiveReadMapper {
                 EffectiveContextArtifact.PolicyEnum.fromValue(artifact.policy().token()),
                 EffectiveContextArtifact.ReasonEnum.fromValue(artifact.reason().token()),
                 EffectiveContextArtifact.AppliesThroughEnum.fromValue(
-                        item.appliesThrough().token()));
+                        item.appliesThrough().token()),
+                item.listedInOwnRight());
         references(artifact.satisfiedBy()).ifPresent(wire::setSatisfiedBy);
         references(artifact.conditionallyOverriddenBy()).ifPresent(wire::setConditionallyOverriddenBy);
         suggestion(artifact).ifPresent(wire::setSuggestion);
+        if (!item.reachedBy().isEmpty()) {
+            wire.setReachedBy(relationships(item.reachedBy()));
+        }
         itemLinks(id, artifact, served).ifPresent(wire::setLinks);
         return wire;
+    }
+
+    /** The relationships as the contract spells them, each word absent when its author wrote none (#782). */
+    private static List<ReachingRelationship> relationships(
+            List<ai.speckitty.charter.activations.domain.ReachingRelationship> relationships) {
+        return relationships.stream()
+                .map(relationship -> {
+                    ReachingRelationship wire = new ReachingRelationship(
+                            relationship.source(),
+                            ReachingRelationship.RelationEnum.fromValue(
+                                    relationship.relation().token()));
+                    relationship.when().ifPresent(wire::setWhen);
+                    relationship.reason().ifPresent(wire::setReason);
+                    return wire;
+                })
+                .toList();
     }
 
     private static Optional<EffectiveArtifactSuggestion> suggestion(EffectiveArtifact artifact) {

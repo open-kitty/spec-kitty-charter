@@ -24,6 +24,7 @@ import ai.speckitty.charter.activations.domain.NodeRef;
 import ai.speckitty.charter.activations.domain.ProfileResolution;
 import ai.speckitty.charter.activations.domain.Reach;
 import ai.speckitty.charter.activations.domain.ReachPlan;
+import ai.speckitty.charter.activations.domain.ReachingRelationship;
 import ai.speckitty.charter.activations.domain.TensionSnapshot;
 import ai.speckitty.charter.activations.domain.WinningEntity;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
@@ -68,6 +69,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.BiFunction;
+import java.util.function.BinaryOperator;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
@@ -187,11 +189,8 @@ final class ClosureViewSession implements PacksSession {
                 notListedOf(walked.reportedEnhancers(), listedRefs),
                 walked.unadopted().stream()
                         .flatMap(required -> activatable(required.urn()).stream()
-                                .map(ref -> new Consultation.UnadoptedRequirement(
-                                        ref,
-                                        required.requiredBy().stream()
-                                                .map(Urn::toString)
-                                                .toList())))
+                                .map(ref ->
+                                        new Consultation.UnadoptedRequirement(ref, reachingOf(required.requiredBy()))))
                         .toList());
     }
 
@@ -609,13 +608,15 @@ final class ClosureViewSession implements PacksSession {
         for (ActionContextWalk.Entry entry : walked.entries()) {
             activatable(entry.urn())
                     .ifPresent(ref -> entries.add(new ActionContext.Reached(
-                            ref, listOf(entry.enhancedBy()), appliesThroughOf(entry.pass()))));
+                            ref,
+                            listOf(entry.enhancedBy()),
+                            appliesThroughOf(entry.pass()),
+                            walked.roots().contains(entry.urn()),
+                            reachingOf(walked.reachedBy().getOrDefault(entry.urn(), List.of())))));
         }
         List<ActionContext.SuggestionCandidate> candidates = new ArrayList<>();
         for (ActionContextWalk.SuggestionCandidate candidate : walked.suggestionCandidates()) {
-            activatable(candidate.urn())
-                    .ifPresent(ref -> candidates.add(new ActionContext.SuggestionCandidate(
-                            ref, candidate.when(), candidate.reason(), appliesThroughOf(candidate.pass()))));
+            suggestedOf(candidate, walked.reachedBy()).ifPresent(candidates::add);
         }
         return new ActionContext(true, entries, candidates, listOf(walked.actionEnhancedBy()));
     }
@@ -626,8 +627,9 @@ final class ClosureViewSession implements PacksSession {
      * for a suggestion. A term the profile's vocabulary step lists is carried as its glossary context, which is in
      * force while the term is listed (operator ruling of 2026-11-14), as {@link #governanceOf} carries it: an item of
      * the context is an artifact, and the term itself is answered by the profile's own read. Several terms of one
-     * context, and the context listed in its own right, make one entry, of the earliest part that reached any of
-     * them. What is no artifact an activation can select is dropped.
+     * context, and the context listed itself, make one entry, of the earliest part that reached any of them. Only
+     * {@code vocabulary} edges reach either, so such an entry has no relationship to merge and is no part's root.
+     * What is no artifact an activation can select is dropped.
      *
      * @param consulted what the consultation reached
      * @return the context, as values
@@ -639,20 +641,41 @@ final class ClosureViewSession implements PacksSession {
             activatable(listed)
                     .ifPresent(ref -> byRef.merge(
                             ref,
-                            new ActionContext.Reached(ref, listOf(entry.enhancedBy()), appliesThroughOf(entry.pass())),
-                            (first, second) ->
-                                    second.appliesThrough().compareTo(first.appliesThrough()) < 0 ? second : first));
+                            new ActionContext.Reached(
+                                    ref,
+                                    listOf(entry.enhancedBy()),
+                                    appliesThroughOf(entry.pass()),
+                                    consulted.roots().contains(entry.urn()),
+                                    reachingOf(consulted.reachedBy().getOrDefault(entry.urn(), List.of()))),
+                            BinaryOperator.minBy(Comparator.comparing(ActionContext.Reached::appliesThrough))));
         }
         List<ActionContext.Reached> entries = byRef.values().stream()
                 .sorted(Comparator.comparing(reached -> reached.ref().urn(), ActivationDocument.CODE_POINT_ORDER))
                 .toList();
         List<ActionContext.SuggestionCandidate> candidates = new ArrayList<>();
         for (ActionContextWalk.SuggestionCandidate candidate : consulted.suggestionCandidates()) {
-            activatable(candidate.urn())
-                    .ifPresent(ref -> candidates.add(new ActionContext.SuggestionCandidate(
-                            ref, candidate.when(), candidate.reason(), appliesThroughOf(candidate.pass()))));
+            suggestedOf(candidate, consulted.reachedBy()).ifPresent(candidates::add);
         }
         return ActionContext.consulted(entries, candidates, listOf(consulted.actionEnhancedBy()));
+    }
+
+    private static Optional<ActionContext.SuggestionCandidate> suggestedOf(
+            ActionContextWalk.SuggestionCandidate candidate, Map<Urn, List<ActionContextWalk.Reaching>> reachedBy) {
+        return activatable(candidate.urn())
+                .map(ref -> new ActionContext.SuggestionCandidate(
+                        ref,
+                        candidate.when(),
+                        candidate.reason(),
+                        appliesThroughOf(candidate.pass()),
+                        reachingOf(reachedBy.getOrDefault(candidate.urn(), List.of()))));
+    }
+
+    /** The activation domain's relationships for the walk's, in the walk's order (#782). */
+    private static List<ReachingRelationship> reachingOf(List<ActionContextWalk.Reaching> reachedBy) {
+        return reachedBy.stream()
+                .map(reaching -> new ReachingRelationship(
+                        reaching.source().toString(), reaching.relation(), reaching.when(), reaching.reason()))
+                .toList();
     }
 
     /**

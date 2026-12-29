@@ -56,6 +56,7 @@ import java.util.SortedMap;
 import java.util.SortedSet;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -325,6 +326,8 @@ public class EffectiveReadService {
      * @param marking the marking of the in-force items in the read's environment (I-1)
      * @param entities the winning entity of each listed item whose {@code include} the read asks, as
      *     {@link ContextRead} carries them
+     * @param titles the title of each artifact the answer names beside its items and the closure holds: the artifacts
+     *     asked by name and, when the read asks it, the inventory of what is not listed
      */
     public record ConsultationRead(
             StoredActivation stored,
@@ -336,7 +339,8 @@ public class EffectiveReadService {
             Consultation consultation,
             List<Consultation.Judged> consulted,
             EnvironmentMarking marking,
-            Map<ArtifactRef, WinningEntity> entities) {
+            Map<ArtifactRef, WinningEntity> entities,
+            Map<ArtifactRef, String> titles) {
 
         /**
          * Checks and copies the fields.
@@ -351,6 +355,7 @@ public class EffectiveReadService {
          * @param consulted the artifacts asked and their standings
          * @param marking the marking
          * @param entities the listed items' entities the includes need
+         * @param titles the titles
          */
         public ConsultationRead {
             Objects.requireNonNull(query, "query");
@@ -360,6 +365,7 @@ public class EffectiveReadService {
             consulted = List.copyOf(consulted);
             Objects.requireNonNull(marking, "marking");
             entities = Map.copyOf(entities);
+            titles = Map.copyOf(titles);
         }
 
         /**
@@ -883,8 +889,32 @@ public class EffectiveReadService {
                                 context.artifacts().stream()
                                         .map(EffectiveContext.Item::artifact)
                                         .toList(),
-                                lens)),
+                                lens),
+                        titles(session, query, consultation, consulted)),
                 etag);
+    }
+
+    /**
+     * The titles of the artifacts the caller asks a standing of, by name or as the inventory, read in one batch. A plain
+     * consultation asks none and reads nothing: titles are not among the composed facts, so each costs its pack's load.
+     */
+    private static Map<ArtifactRef, String> titles(
+            PacksSession session,
+            EffectiveTag.ConsultationQuery query,
+            Consultation consultation,
+            List<Consultation.Judged> consulted) {
+        Stream<ArtifactRef> asked = consulted.stream()
+                .filter(judged -> judged.standing() != Consultation.Standing.NOT_AVAILABLE)
+                .map(Consultation.Judged::ref);
+        Stream<ArtifactRef> notListed =
+                query.notListed() ? consultation.notListed().stream().map(Consultation.NotListed::ref) : Stream.empty();
+        List<ArtifactRef> named = Stream.concat(asked, notListed).distinct().toList();
+        if (named.isEmpty()) {
+            return Map.of();
+        }
+        return session.winningEntities(named, false).entrySet().stream()
+                .collect(Collectors.toMap(
+                        Map.Entry::getKey, entry -> entry.getValue().artifact().label()));
     }
 
     /** The stated agent profile as the effective set gives it, whatever its state. */

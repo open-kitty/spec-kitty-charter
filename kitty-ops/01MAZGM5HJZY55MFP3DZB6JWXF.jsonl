@@ -1,0 +1,3 @@
+{"event": "started", "invocation_id": "01MAZGM5HJZY55MFP3DZB6JWXF", "profile_id": "java-jenny", "action": "generate", "request_text": "Implement #782 and the title part of #783: a consultation explains why it lists an item", "actor": "claude", "mode_of_work": "task_execution", "governance_context_hash": "45e1981eec33deef", "governance_context_available": true, "started_at": "2026-12-28T23:44:00.280814+00:00"}
+{"event": "completed", "invocation_id": "01MAZGM5HJZY55MFP3DZB6JWXF", "completed_at": "2026-12-29T00:05:37.898684+00:00", "outcome": "done", "closed_by": "agent"}
+{"event": "commit_link", "invocation_id": "01MAZGM5HJZY55MFP3DZB6JWXF", "at": "2026-12-29T00:05:37.902869+00:00", "sha": "27f0419340260db4853f3c0ff61e0a6e3115e55e"}

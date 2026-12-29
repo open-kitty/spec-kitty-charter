@@ -77,7 +77,7 @@ Feature: The consultation context over the baseline example pack: ordinary work,
       inapplicable
       """
     And the field at "/unadoptedRequirements/0/artifactId" is "adversarial-squad-deployment"
-    And the field at "/unadoptedRequirements/0/requiredBy/0" is "agent_profile:java-jenny"
+    And the field at "/unadoptedRequirements/0/requiredBy/0/source" is "agent_profile:java-jenny"
     And the field "artifactId" of the elements of "inapplicable" is, in order:
       """
       boring-code-review

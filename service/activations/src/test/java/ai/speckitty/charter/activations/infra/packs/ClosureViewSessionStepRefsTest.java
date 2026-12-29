@@ -405,7 +405,9 @@ class ClosureViewSessionStepRefsTest {
                                 Optional.of("why"),
                                 Pass.PROJECT)),
                 List.of(),
-                List.of());
+                List.of(),
+                Map.of(),
+                Set.of());
 
         ActionContext context = ClosureViewSession.contextOf(walked);
 
@@ -659,17 +661,25 @@ class ClosureViewSessionStepRefsTest {
                 List.of(),
                 List.of(),
                 List.of(),
-                List.of());
+                List.of(),
+                Map.of(),
+                Set.of(urn("directive:P")));
 
         ActionContext context = ClosureViewSession.consultedOf(consulted);
 
         assertThat(context.entries())
-                .extracting(ActionContext.Reached::ref, ActionContext.Reached::appliesThrough)
+                .extracting(
+                        ActionContext.Reached::ref,
+                        ActionContext.Reached::appliesThrough,
+                        ActionContext.Reached::listedInOwnRight)
                 .as("two terms and their context are one entry, of the profile, which reached it first; a step is none")
                 .containsExactly(
-                        tuple(ref("directive:P"), ActionContext.AppliesThrough.PROJECT),
-                        tuple(new ArtifactRef(ArtifactKind.GLOSSARY, "core"), ActionContext.AppliesThrough.PROFILE),
-                        tuple(ref("styleguide:S"), ActionContext.AppliesThrough.PROFILE));
+                        tuple(ref("directive:P"), ActionContext.AppliesThrough.PROJECT, true),
+                        tuple(
+                                new ArtifactRef(ArtifactKind.GLOSSARY, "core"),
+                                ActionContext.AppliesThrough.PROFILE,
+                                false),
+                        tuple(ref("styleguide:S"), ActionContext.AppliesThrough.PROFILE, false));
         assertThat(context.entries().getFirst().enhancedBy()).containsExactly(ref("directive:E"));
         assertThat(context.suggestionCandidates())
                 .extracting(ActionContext.SuggestionCandidate::ref, ActionContext.SuggestionCandidate::appliesThrough)
@@ -690,7 +700,9 @@ class ClosureViewSessionStepRefsTest {
                         new ActionContextWalk.NotListed(urn("glossary_context:core"), List.of()),
                         new ActionContextWalk.NotListed(urn("directive:D"), List.of(urn("action:m/s")))),
                 List.of(new ActionContextWalk.NotListed(urn("directive:E"), List.of(urn("action:m/s")))),
-                List.of());
+                List.of(),
+                Map.of(),
+                Set.of());
 
         Consultation consultation = ClosureViewSession.consultationOf(walked);
 

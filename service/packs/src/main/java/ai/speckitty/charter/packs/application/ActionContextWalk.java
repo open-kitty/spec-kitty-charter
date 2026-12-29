@@ -9,6 +9,7 @@ import ai.speckitty.charter.packs.application.EdgeIndex.Link;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -21,6 +22,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
@@ -278,6 +280,9 @@ public final class ActionContextWalk {
      * @param actionEnhancedBy the enhancers in force that enhance the start step itself, in URN order; empty when the
      *     mission type is not in force
      * @param actionEnhances the artifacts in force the start step enhances, in URN order; empty likewise
+     * @param reachedBy the relationships the walk followed to each entry and candidate, as
+     *     {@link Consultation#reachedBy()} holds them
+     * @param roots the entries a part starts from, as {@link Consultation#roots()} holds them
      */
     public record Context(
             Urn action,
@@ -285,7 +290,9 @@ public final class ActionContextWalk {
             List<Entry> entries,
             List<SuggestionCandidate> suggestionCandidates,
             List<Urn> actionEnhancedBy,
-            List<Urn> actionEnhances) {
+            List<Urn> actionEnhances,
+            Map<Urn, List<Reaching>> reachedBy,
+            Set<Urn> roots) {
 
         /**
          * Checks and copies the fields.
@@ -296,6 +303,8 @@ public final class ActionContextWalk {
          * @param suggestionCandidates the out-of-force suggestions
          * @param actionEnhancedBy the enhancers in force of the start step
          * @param actionEnhances the artifacts in force the start step enhances
+         * @param reachedBy the relationships followed to each
+         * @param roots the entries a part starts from
          */
         public Context {
             Objects.requireNonNull(action, "action");
@@ -303,6 +312,45 @@ public final class ActionContextWalk {
             suggestionCandidates = List.copyOf(Objects.requireNonNull(suggestionCandidates, "suggestionCandidates"));
             actionEnhancedBy = List.copyOf(Objects.requireNonNull(actionEnhancedBy, "actionEnhancedBy"));
             actionEnhances = List.copyOf(Objects.requireNonNull(actionEnhances, "actionEnhances"));
+            reachedBy = Map.copyOf(Objects.requireNonNull(reachedBy, "reachedBy"));
+            roots = Set.copyOf(Objects.requireNonNull(roots, "roots"));
+        }
+    }
+
+    /**
+     * An authored {@code requires} or {@code suggests} relationship as it reaches an artifact (#782): its source and its
+     * words. The walk does not evaluate {@code when}.
+     *
+     * @param source the artifact that writes it
+     * @param relation the relation
+     * @param when the condition its author states, if any
+     * @param reason the reason its author gives, if any
+     */
+    public record Reaching(Urn source, RelationType relation, Optional<String> when, Optional<String> reason) {
+
+        /** Source, then relation by its token, then the words, an absent word first. */
+        private static final Comparator<Reaching> ORDER = Comparator.comparing(Reaching::source)
+                .thenComparing(reaching -> reaching.relation().token())
+                .thenComparing(reaching -> reaching.when().orElse(""))
+                .thenComparing(reaching -> reaching.reason().orElse(""));
+
+        /**
+         * Checks the fields.
+         *
+         * @param source the source
+         * @param relation the relation
+         * @param when the condition
+         * @param reason the reason
+         */
+        public Reaching {
+            Objects.requireNonNull(source, "source");
+            Objects.requireNonNull(relation, "relation");
+            Objects.requireNonNull(when, "when");
+            Objects.requireNonNull(reason, "reason");
+        }
+
+        private static Reaching of(Link link) {
+            return new Reaching(link.source(), link.relation(), link.when(), link.reason());
         }
     }
 
@@ -381,10 +429,11 @@ public final class ActionContextWalk {
         Urn type = requireKnown(missionType, action);
         Urn start = Urn.action(missionType, action);
         if (!inForce.test(type)) {
-            return new Context(start, false, List.of(), List.of(), List.of(), List.of());
+            return new Context(start, false, List.of(), List.of(), List.of(), List.of(), Map.of(), Set.of());
         }
         Engine<Step> run = new Engine<>(start, inForce, outgoing);
         List<Urn> scoped = run.expand(List.of(start), Step.SCOPE, 1);
+        run.startFrom(scoped);
         run.expand(scoped, Step.REQUIRES, Integer.MAX_VALUE);
         List<Urn> suggested = run.expand(scoped, Step.SUGGESTS, depth);
         run.expand(suggested, Step.REQUIRES_OF_SUGGESTED, Integer.MAX_VALUE);
@@ -406,7 +455,9 @@ public final class ActionContextWalk {
                 entries,
                 run.suggestions(),
                 enhancersOf(start, inForce),
-                enhancedTargetsOf(start, inForce));
+                enhancedTargetsOf(start, inForce),
+                reachedBy(run),
+                rootsAmong(run, entries));
     }
 
     /**
@@ -448,7 +499,15 @@ public final class ActionContextWalk {
         }
         Urn type = requireKnown(missionType, action);
         if (!inForce.test(type)) {
-            return new Context(Urn.action(missionType, action), false, List.of(), List.of(), List.of(), List.of());
+            return new Context(
+                    Urn.action(missionType, action),
+                    false,
+                    List.of(),
+                    List.of(),
+                    List.of(),
+                    List.of(),
+                    Map.of(),
+                    Set.of());
         }
         // The action context reads the listing alone: the consultation's reports are not computed for it.
         Consultation walked = walk(
@@ -463,7 +522,9 @@ public final class ActionContextWalk {
                 walked.entries(),
                 walked.suggestionCandidates(),
                 walked.actionEnhancedBy(),
-                walked.actionEnhances());
+                walked.actionEnhances(),
+                walked.reachedBy(),
+                walked.roots());
     }
 
     /**
@@ -526,15 +587,16 @@ public final class ActionContextWalk {
      * An artifact the closure holds and the activation does not put in force that a listed artifact requires.
      *
      * @param urn the required artifact
-     * @param requiredBy the listed artifacts that require it, in URN order
+     * @param requiredBy every {@code requires} relationship to it from a listed artifact or the stated profile, in
+     *     {@link Reaching} order
      */
-    public record UnadoptedRequirement(Urn urn, List<Urn> requiredBy) {
+    public record UnadoptedRequirement(Urn urn, List<Reaching> requiredBy) {
 
         /**
          * Checks and copies the fields.
          *
          * @param urn the required artifact
-         * @param requiredBy the listed artifacts that require it
+         * @param requiredBy the relationships that require it
          */
         public UnadoptedRequirement {
             Objects.requireNonNull(urn, "urn");
@@ -558,6 +620,12 @@ public final class ActionContextWalk {
      *     They are not left out, so {@code notListed} does not hold them; asked by name, one that an unwalked action or
      *     mission type scopes is still governance in force for that work
      * @param unadopted the held artifacts out of force that a listed artifact requires, in URN order
+     * @param reachedBy for each entry and candidate, every {@code requires} and {@code suggests} relationship the walk
+     *     followed to it, in {@link Reaching} order: one whose source a step of that relation walked from, so a
+     *     {@code suggests} edge beyond the depth is not among them. An artifact no such edge reaches is absent
+     * @param roots the entries a part that ran starts from, whichever part listed them: what the walked action scopes,
+     *     the mission type's roots, the profile's ancestors and the project-wide roots. They are listed whatever
+     *     {@code reachedBy} says; every other entry is listed only because something leads to it
      */
     public record Consultation(
             boolean missionTypeInForce,
@@ -567,7 +635,9 @@ public final class ActionContextWalk {
             List<Urn> actionEnhances,
             List<NotListed> notListed,
             List<NotListed> reportedEnhancers,
-            List<UnadoptedRequirement> unadopted) {
+            List<UnadoptedRequirement> unadopted,
+            Map<Urn, List<Reaching>> reachedBy,
+            Set<Urn> roots) {
 
         /**
          * Checks and copies the fields.
@@ -580,6 +650,8 @@ public final class ActionContextWalk {
          * @param notListed the artifacts in force not listed
          * @param reportedEnhancers the enhancers reported beside the listing
          * @param unadopted the requirements not adopted
+         * @param reachedBy the relationships followed to each
+         * @param roots the entries a part starts from
          */
         public Consultation {
             entries = List.copyOf(Objects.requireNonNull(entries, "entries"));
@@ -589,6 +661,8 @@ public final class ActionContextWalk {
             notListed = List.copyOf(Objects.requireNonNull(notListed, "notListed"));
             reportedEnhancers = List.copyOf(Objects.requireNonNull(reportedEnhancers, "reportedEnhancers"));
             unadopted = List.copyOf(Objects.requireNonNull(unadopted, "unadopted"));
+            reachedBy = Map.copyOf(Objects.requireNonNull(reachedBy, "reachedBy"));
+            roots = Set.copyOf(Objects.requireNonNull(roots, "roots"));
         }
     }
 
@@ -666,17 +740,49 @@ public final class ActionContextWalk {
                 ? reportsOf(listed, entries, stated, walkedType, action, inForce)
                 : new Reports(List.of(), List.of());
         List<UnadoptedRequirement> unadopted = reports ? unadoptedRequirements(listed, inForce) : List.of();
+        List<Entry> answered = entries.stream()
+                .filter(entry -> !stated.equals(Optional.of(entry.urn())))
+                .toList();
         return new Consultation(
                 type.isEmpty() || typeInForce,
-                entries.stream()
-                        .filter(entry -> !stated.equals(Optional.of(entry.urn())))
-                        .toList(),
+                answered,
                 run.suggestions(),
                 action.map(start -> enhancersOf(start, inForce)).orElse(List.of()),
                 action.map(start -> enhancedTargetsOf(start, inForce)).orElse(List.of()),
                 reported.notListed(),
                 reported.enhancers(),
-                unadopted);
+                unadopted,
+                reachedBy(run),
+                rootsAmong(run, answered));
+    }
+
+    /**
+     * The {@code requires} and {@code suggests} relationships the walk followed to each answered artifact, read once from
+     * the links of the sources its steps walked from (#782). It explains the listing and changes nothing in it.
+     */
+    private Map<Urn, List<Reaching>> reachedBy(Engine<Step> run) {
+        Set<Urn> answered = new HashSet<>(run.listedUrns());
+        run.suggestions().forEach(candidate -> answered.add(candidate.urn()));
+        Map<Urn, Set<Reaching>> reached = new HashMap<>();
+        for (RelationType relation : List.of(RelationType.REQUIRES, RelationType.SUGGESTS)) {
+            for (Urn source : run.walkedFrom(relation)) {
+                for (Link link : outgoing.getOrDefault(source, List.of())) {
+                    merged.visitEdge();
+                    if (link.relation() == relation && answered.contains(link.target())) {
+                        reached.computeIfAbsent(link.target(), ignored -> new TreeSet<>(Reaching.ORDER))
+                                .add(Reaching.of(link));
+                    }
+                }
+            }
+        }
+        Map<Urn, List<Reaching>> sorted = new HashMap<>();
+        reached.forEach((urn, relationships) -> sorted.put(urn, List.copyOf(relationships)));
+        return sorted;
+    }
+
+    /** The entries a part of the walk starts from, whichever part listed them first. */
+    private static Set<Urn> rootsAmong(Engine<Step> run, List<Entry> entries) {
+        return entries.stream().map(Entry::urn).filter(run::startsFrom).collect(Collectors.toUnmodifiableSet());
     }
 
     /** What the listing leaves out, and the enhancers the answer reports beside it, each with its unwalked owners. */
@@ -713,6 +819,7 @@ public final class ActionContextWalk {
     /** The action's own part: ADR-0018's five steps from the stated step (ADR-0018 D2, as built). */
     private static void runActionPart(Engine<Step> run, Urn start, int depth) {
         List<Urn> scoped = run.expand(List.of(start), Step.SCOPE, 1);
+        run.startFrom(scoped);
         run.expand(scoped, Step.REQUIRES, Integer.MAX_VALUE);
         List<Urn> suggested = run.expand(scoped, Step.SUGGESTS, depth);
         run.expand(suggested, Step.REQUIRES_OF_SUGGESTED, Integer.MAX_VALUE);
@@ -835,10 +942,10 @@ public final class ActionContextWalk {
 
     /**
      * The requirements of the listing that the activation does not adopt: each artifact the closure holds and the
-     * predicate refuses that a listed artifact {@code requires}, with every listed artifact that requires it.
+     * predicate refuses that a listed artifact {@code requires}, with every relationship that requires it.
      */
     private List<UnadoptedRequirement> unadoptedRequirements(Set<Urn> listed, Predicate<Urn> inForce) {
-        Map<Urn, Set<Urn>> requiredBy = new TreeMap<>();
+        Map<Urn, Set<Reaching>> requiredBy = new TreeMap<>();
         for (Urn source : new TreeSet<>(listed)) {
             for (Link link : outgoing.getOrDefault(source, List.of())) {
                 merged.visitEdge();
@@ -847,8 +954,8 @@ public final class ActionContextWalk {
                         && !inForce.test(link.target())
                         && !merged.placesOf(link.target()).isEmpty()) {
                     requiredBy
-                            .computeIfAbsent(link.target(), ignored -> new TreeSet<>())
-                            .add(source);
+                            .computeIfAbsent(link.target(), ignored -> new TreeSet<>(Reaching.ORDER))
+                            .add(Reaching.of(link));
                 }
             }
         }
@@ -983,6 +1090,8 @@ public final class ActionContextWalk {
         private final Map<Urn, Urn> rootOf = new HashMap<>();
         private final Map<Urn, Pass> refusedPasses = new HashMap<>();
         private final Map<Urn, Urn> passReach = new HashMap<>();
+        private final Map<RelationType, Set<Urn>> walkedFrom = new EnumMap<>(RelationType.class);
+        private final Set<Urn> roots = new HashSet<>();
         private final EdgeIndex.Visits visits;
         private Pass pass = Pass.ACTION;
 
@@ -1044,6 +1153,7 @@ public final class ActionContextWalk {
          */
         void beginPass(Pass next, Collection<Urn> passRoots, S step, Urn origin) {
             pass = next;
+            startFrom(passRoots);
             passReach.clear();
             passRoots.forEach(root -> passReach.put(root, root));
             for (Urn root : new TreeSet<>(passRoots)) {
@@ -1067,6 +1177,7 @@ public final class ActionContextWalk {
          */
         void beginRoots(Pass next, Collection<Urn> passRoots, S step) {
             pass = next;
+            startFrom(passRoots);
             passReach.clear();
             passRoots.forEach(root -> passReach.put(root, root));
             for (Urn root : new TreeSet<>(passRoots)) {
@@ -1107,6 +1218,21 @@ public final class ActionContextWalk {
          */
         private @Nullable Urn ownRoot(Urn urn) {
             return passReach.get(urn);
+        }
+
+        /** Records the nodes a part starts from, listed by it or by an earlier one. */
+        void startFrom(Collection<Urn> partRoots) {
+            roots.addAll(partRoots);
+        }
+
+        /** Whether a part of the walk starts from the node. */
+        boolean startsFrom(Urn urn) {
+            return roots.contains(urn);
+        }
+
+        /** The nodes a step over the relation walked from, in any pass: the sources of the edges it followed. */
+        Set<Urn> walkedFrom(RelationType relation) {
+            return walkedFrom.getOrDefault(relation, Set.of());
         }
 
         /** What the steps listed, in URN order (ADR-0018 D3). */
@@ -1156,6 +1282,12 @@ public final class ActionContextWalk {
             Map<Urn, Urn> origins = new HashMap<>();
             Map<Urn, Integer> reach = reachOf(seeds, step.relation(), layers, blocked, origins);
             origins.forEach(passReach::putIfAbsent);
+            Set<Urn> sources = walkedFrom.computeIfAbsent(step.relation(), ignored -> new HashSet<>());
+            reach.forEach((node, distance) -> {
+                if (distance < layers) {
+                    sources.add(node);
+                }
+            });
             TreeMap<Integer, Set<Urn>> byHops = new TreeMap<>();
             reach.keySet().stream()
                     .filter(listed::containsKey)

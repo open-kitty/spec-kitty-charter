@@ -152,7 +152,7 @@ properties:
       $ref: UnadoptedRequirement.yaml
     description: >-
       The artifacts the activation's closure holds and does not put in force that a listed artifact requires, sorted by
-      URN, each with what requires it: material, not governance in force.
+      URN, each with what requires it and on which authored condition: material, not governance in force.
     x-derived:
       rule: >-
         The targets of the requires edges of the listed artifacts that the merged closure holds and the effective set

@@ -66,8 +66,15 @@ public record ActionContext(
      * @param ref the artifact
      * @param enhancedBy the enhancers in force that enhance it, in URN order
      * @param appliesThrough the part of the rule that lists it
+     * @param listedInOwnRight whether a part of the rule starts from it, so it is listed whatever {@code reachedBy} says
+     * @param reachedBy the relationships the walk followed to it, in the walk's order; empty when none was
      */
-    public record Reached(ArtifactRef ref, List<ArtifactRef> enhancedBy, AppliesThrough appliesThrough) {
+    public record Reached(
+            ArtifactRef ref,
+            List<ArtifactRef> enhancedBy,
+            AppliesThrough appliesThrough,
+            boolean listedInOwnRight,
+            List<ReachingRelationship> reachedBy) {
 
         /**
          * Checks and copies the fields.
@@ -75,11 +82,14 @@ public record ActionContext(
          * @param ref the artifact
          * @param enhancedBy its enhancers in force
          * @param appliesThrough the part of the rule that lists it
+         * @param listedInOwnRight whether a part of the rule starts from it
+         * @param reachedBy the relationships followed to it
          */
         public Reached {
             Objects.requireNonNull(ref, "ref");
             enhancedBy = List.copyOf(Objects.requireNonNull(enhancedBy, "enhancedBy"));
             Objects.requireNonNull(appliesThrough, "appliesThrough");
+            reachedBy = List.copyOf(Objects.requireNonNull(reachedBy, "reachedBy"));
         }
     }
 
@@ -90,9 +100,14 @@ public record ActionContext(
      * @param when the {@code when} of the {@code suggests} edge that reaches it, if it states one
      * @param reason the {@code reason} of that edge, if it states one
      * @param appliesThrough the part of the rule whose {@code suggests} edge reached it, which a suggestion carries
+     * @param reachedBy every relationship the walk followed to it, the one above among them
      */
     public record SuggestionCandidate(
-            ArtifactRef ref, Optional<String> when, Optional<String> reason, AppliesThrough appliesThrough) {
+            ArtifactRef ref,
+            Optional<String> when,
+            Optional<String> reason,
+            AppliesThrough appliesThrough,
+            List<ReachingRelationship> reachedBy) {
 
         /**
          * Checks the fields.
@@ -101,12 +116,14 @@ public record ActionContext(
          * @param when the edge's condition
          * @param reason the edge's reason
          * @param appliesThrough the part of the rule that reached it
+         * @param reachedBy the relationships followed to it
          */
         public SuggestionCandidate {
             Objects.requireNonNull(ref, "ref");
             Objects.requireNonNull(when, "when");
             Objects.requireNonNull(reason, "reason");
             Objects.requireNonNull(appliesThrough, "appliesThrough");
+            reachedBy = List.copyOf(Objects.requireNonNull(reachedBy, "reachedBy"));
         }
     }
 

@@ -79,11 +79,13 @@ class EffectiveContextTest {
                 java.util.Arrays.stream(enhancers)
                         .map(EffectiveContextTest::ref)
                         .toList(),
-                appliesThrough);
+                appliesThrough,
+                true,
+                List.of());
     }
 
     private static SuggestionCandidate candidate(String urn, AppliesThrough appliesThrough) {
-        return new SuggestionCandidate(ref(urn), Optional.empty(), Optional.empty(), appliesThrough);
+        return new SuggestionCandidate(ref(urn), Optional.empty(), Optional.empty(), appliesThrough, List.of());
     }
 
     private static String urnOf(Item item) {
@@ -98,7 +100,7 @@ class EffectiveContextTest {
                 artifact("directive:D", State.ACTIVE, Reason.SELECTED),
                 artifact("tactic:S", State.INACTIVE, Reason.NOT_SELECTED));
         SuggestionCandidate candidate = new SuggestionCandidate(
-                ref("tactic:S"), Optional.of("when"), Optional.of("why"), AppliesThrough.ACTION);
+                ref("tactic:S"), Optional.of("when"), Optional.of("why"), AppliesThrough.ACTION, List.of());
 
         EffectiveContext forward = EffectiveContext.of(
                 set,

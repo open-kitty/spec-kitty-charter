@@ -19,6 +19,7 @@ value:
       reason: selected
       enforcement: advisory
       appliesThrough: project
+      listedInOwnRight: true
       _links:
         effective-artifact:
           href: /api/v1/activations/a-1/artifacts/directive/TENSION_REC_A
@@ -33,6 +34,7 @@ value:
       reason: selected
       enforcement: advisory
       appliesThrough: project
+      listedInOwnRight: true
       _links:
         effective-artifact:
           href: /api/v1/activations/a-1/artifacts/directive/TENSION_REC_B

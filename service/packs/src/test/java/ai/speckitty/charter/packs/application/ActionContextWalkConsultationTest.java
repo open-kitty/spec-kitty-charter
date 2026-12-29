@@ -17,6 +17,7 @@ import ai.speckitty.charter.packs.application.ActionContextWalk.Context;
 import ai.speckitty.charter.packs.application.ActionContextWalk.Entry;
 import ai.speckitty.charter.packs.application.ActionContextWalk.NotListed;
 import ai.speckitty.charter.packs.application.ActionContextWalk.Pass;
+import ai.speckitty.charter.packs.application.ActionContextWalk.Reaching;
 import ai.speckitty.charter.packs.application.ActionContextWalk.Statement;
 import ai.speckitty.charter.packs.application.ActionContextWalk.SuggestionCandidate;
 import ai.speckitty.charter.packs.application.ActionContextWalk.UnadoptedRequirement;
@@ -259,6 +260,8 @@ class ActionContextWalkConsultationTest {
                             "directive:T MISSION_TYPE");
             assertThat(consulted.suggestionCandidates()).isEqualTo(context.suggestionCandidates());
             assertThat(consulted.actionEnhancedBy()).isEqualTo(context.actionEnhancedBy());
+            assertThat(consulted.reachedBy()).isEqualTo(context.reachedBy());
+            assertThat(consulted.roots()).isEqualTo(context.roots());
         }
     }
 
@@ -272,6 +275,9 @@ class ActionContextWalkConsultationTest {
                         "directive:A PROFILE",
                         "directive:P PROJECT",
                         "styleguide:PS PROFILE");
+        assertThat(consulted.roots())
+                .as("the step scopes A, but no step is stated: only the profile's requirement lists it")
+                .containsExactlyInAnyOrder(urn("agent_profile:parent"), urn("directive:P"));
         assertThat(consulted.notListed())
                 .as("what in force is left out, with the owners of what is scoped elsewhere; never the stated profile")
                 .extracting(left -> left.urn().toString(), NotListed::owners)
@@ -296,6 +302,10 @@ class ActionContextWalkConsultationTest {
                         "directive:P PROJECT",
                         "directive:T MISSION_TYPE",
                         "styleguide:PS PROFILE");
+        assertThat(consulted.roots())
+                .as("what each part starts from: the step's, the mission type's, the ancestor and the project's")
+                .containsExactlyInAnyOrder(
+                        urn("agent_profile:parent"), urn("directive:A"), urn("directive:P"), urn("directive:T"));
     }
 
     @Test
@@ -333,10 +343,79 @@ class ActionContextWalkConsultationTest {
 
         assertThat(consulted.unadopted())
                 .extracting(required -> required.urn().toString(), UnadoptedRequirement::requiredBy)
-                .containsExactly(tuple("styleguide:PS", List.of(urn("agent_profile:parent"))));
+                .containsExactly(tuple(
+                        "styleguide:PS",
+                        List.of(new Reaching(
+                                urn("agent_profile:parent"),
+                                RelationType.REQUIRES,
+                                Optional.empty(),
+                                Optional.empty()))));
         assertThat(consult(dimensions(), child(), 0, ActionContextWalkConsultationTest::everything)
                         .unadopted())
                 .isEmpty();
+    }
+
+    // ---- the relationships the walk followed (#782) ----
+
+    private static Relationship conditional(String from, RelationType type, String to, String when) {
+        return Relationship.of(urn(from), urn(to), type, Optional.of(when), Optional.of("because of " + from));
+    }
+
+    private static List<String> reachedBy(Consultation result, String urn) {
+        return result.reachedBy().getOrDefault(urn(urn), List.of()).stream()
+                .map(reaching -> reaching.source() + " " + reaching.relation().token()
+                        + reaching.when().map(when -> " [" + when + "]").orElse(""))
+                .toList();
+    }
+
+    @Test
+    void anEntryCarriesEveryRelationshipTheWalkFollowedToItWithItsWordsWhicheverListedIt() {
+        Closure closure = closure(
+                List.of(PROFILE, "directive:U", "directive:V", "directive:OFF", "procedure:P"),
+                conditional(PROFILE, RelationType.REQUIRES, "procedure:P", "when the work is risky"),
+                edge("directive:V", RelationType.REQUIRES, "procedure:P"),
+                edge("directive:OFF", RelationType.REQUIRES, "procedure:P"),
+                edge("directive:U", RelationType.REQUIRES, "directive:V"));
+
+        Consultation walked = consult(
+                closure, Optional.of(PROFILE), 0, inForce(PROFILE, "directive:U", "directive:V", "procedure:P"));
+
+        assertThat(reachedBy(walked, "procedure:P"))
+                .as("the stated profile lists it, a directive requires it too, and one out of force says nothing")
+                .containsExactly(PROFILE + " requires [when the work is risky]", "directive:V requires");
+        assertThat(reachedBy(walked, "directive:V"))
+                .as("a root another listed artifact requires says so")
+                .containsExactly("directive:U requires");
+        assertThat(reachedBy(walked, "directive:U"))
+                .as("a root nothing requires has none")
+                .isEmpty();
+        assertThat(walked.roots())
+                .as("a required root is still listed in its own right; the procedure only through what requires it")
+                .containsExactlyInAnyOrder(urn("directive:U"), urn("directive:V"));
+    }
+
+    @Test
+    void aSuggestsRelationshipIsCarriedOnlyAsFarAsTheDepthFollowsIt() {
+        Closure closure = closure(
+                List.of("directive:U", "directive:V", "procedure:P", "tactic:OFF"),
+                conditional("directive:U", RelationType.SUGGESTS, "directive:V", "when unsure"),
+                conditional("directive:U", RelationType.SUGGESTS, "tactic:OFF", "when stuck"),
+                edge("directive:U", RelationType.REQUIRES, "procedure:P"),
+                edge("procedure:P", RelationType.SUGGESTS, "directive:V"));
+        Predicate<Urn> inForce = inForce("directive:U", "directive:V", "procedure:P");
+
+        Consultation shallow = consult(closure, Optional.empty(), 0, inForce);
+        Consultation deep = consult(closure, Optional.empty(), 1, inForce);
+
+        assertThat(reachedBy(shallow, "directive:V"))
+                .as("at depth 0 no suggestion is followed, though both ends are listed")
+                .isEmpty();
+        assertThat(reachedBy(deep, "directive:V"))
+                .as("the required procedure's own suggestion is beyond the depth")
+                .containsExactly("directive:U suggests [when unsure]");
+        assertThat(reachedBy(deep, "tactic:OFF"))
+                .as("a candidate out of force carries it as well")
+                .containsExactly("directive:U suggests [when stuck]");
     }
 
     @Test

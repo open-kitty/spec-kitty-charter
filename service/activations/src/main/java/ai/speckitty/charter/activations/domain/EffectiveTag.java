@@ -84,8 +84,11 @@ public record EffectiveTag(String token) {
      *   <li>ADR-0088, unreleased too: {@code getActivation} links {@code consultation}, the consultation context, which has
      *       a tag of its own ({@link Read#CONSULTATION}).
      * </ul>
+     * {@code v6} (#782, #783): {@code v5} was released (contract 0.2.0-rc.4 and later), and the action context and the
+     * consultation answer another body for the same inputs: an item carries {@code listedInOwnRight} and
+     * {@code reachedBy}, a requirement not adopted the relationships that require it, and a standing its {@code title}.
      */
-    private static final String DOMAIN = "charter-effective-read\0v5\n";
+    private static final String DOMAIN = "charter-effective-read\0v6\n";
 
     private static final String NO_LENS = EnvironmentLens.normalized(Map.of(), Set.of());
 

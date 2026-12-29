@@ -2,7 +2,7 @@
 title: "ADR-0088: A Charter is consulted without a mission: the consultation context"
 description: "Accepted 2026-12-16. One contextual resolution: mission, step, profile and circumstances combine, none required; standing is intelligible."
 doc_status: active
-updated: 2026-12-16T00:00:00Z
+updated: 2026-12-29T00:00:00Z
 decision_status: Accepted
 decision_date: '2026-12-16'
 type: ADR
@@ -49,6 +49,14 @@ session. Standing is renamed to Wayfinder's terms in this record and its pull re
 mapping is under decision 4, with the terms Wayfinder has no equivalent for marked for the Architect. Activity scoping
 is not redesigned here: structured applicable context per artifact is #781, and the condition of a reaching relation
 is #782.
+
+**Note of 2026-12-29** (#782, and the titles #783 asks for): each item of both context reads carries `reachedBy`, the
+`requires` and `suggests` relationships the read followed to it with their authored `when` and `reason`, and
+`listedInOwnRight`, whether a part of the read starts from it. The second is needed to read the first: a project-wide
+directive that another item requires under a condition is listed whether or not that condition holds. The `requiredBy` of
+`unadoptedRequirements` holds the relationships in place of bare URNs. The condition a hard relation states, listed below as
+not decided, is therefore served. It is still not evaluated, so decisions 2, 3 and 7 stand: what is listed, its standing
+and its `appliesThrough` do not depend on it. A standing carries the artifact's `title`.
 
 It extends, and does not supersede:
 
@@ -211,7 +219,8 @@ Against the last release candidate (`0.2.0-rc.3`), which holds none of this:
   the client following `_links` as the alternative: #781. No request-time scoping is added here.
 - **A role as a dimension the consultation resolves itself**, beyond direction 5's composition.
 - **The condition of a hard relation:** an item a profile `requires` with a `when` is listed without that condition;
-  only a suggestion carries its edge's words. The action context shares the gap. Referred as #782.
+  only a suggestion carries its edge's words. The action context shares the gap. Referred as #782 (served since; see
+  the note of 2026-12-29 under Status).
 - **Text search** and **help in establishing an activation** (Bike Shed).
 
 ## Referred
