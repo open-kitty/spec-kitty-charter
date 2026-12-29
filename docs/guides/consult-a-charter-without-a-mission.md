@@ -63,13 +63,17 @@ Charter does not assign roles or check that you hold one.
   "artifacts": [
     {"kind": "directive", "artifactId": "DECISION_RECORDS", "state": "active", "reason": "selected",
      "enforcement": "advisory", "appliesThrough": "profile", "packId": "team",
-     "reachedBy": [{"source": "agent_profile:architect-alphonso", "relation": "requires"}]},
+     "listedInOwnRight": true,
+     "reachedBy": [{"source": "agent_profile:architect-alphonso", "relation": "requires",
+                    "when": "when a design is decided"}]},
     {"kind": "directive", "artifactId": "JAVA_STYLE", "state": "active", "reason": "selected",
      "enforcement": "required", "appliesThrough": "project", "packId": "team",
+     "listedInOwnRight": true,
      "applicability": {"outcome": "undetermined", "failed": [],
                        "open": [{"facet": "team::language", "reason": "unstated", "values": ["cobol", "java"]}]}},
     {"kind": "styleguide", "artifactId": "adr-style", "state": "active", "reason": "selected",
      "appliesThrough": "profile", "packId": "team",
+     "listedInOwnRight": false,
      "reachedBy": [{"source": "agent_profile:architect-alphonso", "relation": "requires",
                     "when": "when writing a decision record",
                     "reason": "One form keeps the records comparable."}]}
@@ -90,7 +94,7 @@ Charter does not assign roles or check that you hold one.
 
 This is the contract's example with members left out of each object (`required`, `policy`, the links, the rest of
 `agentProfile`) and without `skipped`, `tensions`, `enhancements` and `inapplicable`; no list is shortened. Each
-item carries five separate facts. Do not merge them:
+item carries six separate facts. Do not merge them:
 
 | Member | Says | Does not say |
 | --- | --- | --- |
@@ -98,17 +102,30 @@ item carries five separate facts. Do not merge them:
 | `enforcement` | How strictly a directive binds where it applies, as its author wrote it | That it applies here |
 | `applicability` | Whether it pertains to the circumstances you stated: `applicable`, `inapplicable` or `undetermined` | That you may or may not act: it is no permission and no exemption |
 | `appliesThrough` | Which part reached it first: `action`, `mission_type`, `profile` or `project` | How important it is, or that a `profile` item is not project-wide too |
-| `reachedBy` | Which listed artifacts, or your profile, require or suggest it, with the `when` and `reason` their author wrote | Whether a `when` holds: Charter does not judge it |
+| `listedInOwnRight` | Whether the read starts from the item: your step or mission type scopes it, it is project-wide, or it is an ancestor of your profile | How important it is |
+| `reachedBy` | Which listed artifacts, or your profile, require or suggest it, with the `when` and `reason` their author wrote | Whether a `when` holds, or, of an item listed in its own right, that a `when` limits it |
 
 An item in force with no `applicability` writes no condition and pertains everywhere. `undetermined` means a fact is missing:
 `open` names the facet and its values, so state one and ask again.
 
-Read `when` in `reachedBy` before you act on an item: "when writing a decision record" tells you that the profile wants
-the style guide for that case. The item is listed and in force either way, and you decide whether your case is that
-one. Where several relationships reach an item, each is given with its own words, and one without a `when` states no
-condition. An item without `reachedBy` was not reached through a followed `requires` or `suggests` relationship: it is
-usually project-wide, or scoped by the step or the mission type you stated. Suggestions are followed only as far as
-`depth` goes, so at `depth=0` no `suggests` relationship is given, even between two items in the list.
+Look at `listedInOwnRight` before you use a `when` in `reachedBy`. In the example the profile requires two items under
+a condition:
+
+- `adr-style` has `listedInOwnRight: false`. It is listed only because the profile requires it "when writing a decision
+  record", so you decide whether your case is that one.
+- `DECISION_RECORDS` has `listedInOwnRight: true`. It is project-wide as well, so it is listed whatever the profile says.
+  "When a design is decided" limits the profile's requirement, not the item.
+
+Both are in force and listed either way; Charter evaluates no `when`. Where several relationships reach an item, each is
+given with its own words, and one without a `when` states no condition of its own.
+
+A condition does not carry down a chain. If your profile requires a procedure only in one case, and the procedure requires a
+tactic with no condition, the tactic's `reachedBy` shows no `when`. Follow `source` back to the procedure's own item to find
+it, until you reach your profile or an item listed in its own right.
+
+An item without `reachedBy` was not reached through a followed `requires` or `suggests` relationship: it is listed in its
+own right, or it is a glossary context that listed items use. Suggestions are followed only as far as `depth` goes, so at
+`depth=0` no `suggests` relationship is given, even between two items in the list.
 
 With `depth=1` the list also holds **suggestions**: artifacts a listed item suggests that the activation does not
 select. A suggestion has `state: inactive` and a `suggestion` member. It is available material, not governance, and
@@ -123,8 +140,8 @@ its `appliesThrough` says how it was reached, not that it applies.
   and ask again: the service does not decide that for you.
 - **It does not lose what is required and not adopted.** `unadoptedRequirements` names what a listed item requires
   that the activation does not put in force, such as a procedure your profile requires. It does not apply. Its
-  `reachedBy` gives the condition, if any, under which it is required, so you can tell a gap that matters to your work
-  from one that does not.
+  `requiredBy` names each source with the condition, if any, under which that source requires it, so you can tell a gap
+  that matters to your work from one that does not. To read its title, ask for it with `consult`.
 - **Asking about material does not make it apply.** `consulted` gives each artifact you named one standing:
   `applicable`, `inapplicable` or `undetermined` (listed, by its mark in your environment), `available_suggested`,
   `in_force_elsewhere` (with the steps or mission types that own it), `in_force` (nothing you stated reaches it),

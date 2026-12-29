@@ -51,10 +51,12 @@ is not redesigned here: structured applicable context per artifact is #781, and 
 is #782.
 
 **Note of 2026-12-29** (#782, and the titles #783 asks for): each item of both context reads carries `reachedBy`, the
-`requires` and `suggests` relationships the read followed to it with their authored `when` and `reason`, and each entry
-of `unadoptedRequirements` carries them too. The condition a hard relation states, listed below as not decided, is
-therefore served. It is still not evaluated, so decisions 2, 3 and 7 stand: what is listed, its standing and its
-`appliesThrough` do not depend on it. Artifacts the answer names beside its items carry their `title`.
+`requires` and `suggests` relationships the read followed to it with their authored `when` and `reason`, and
+`listedInOwnRight`, whether a part of the read starts from it. The second is needed to read the first: a project-wide
+directive that another item requires under a condition is listed whether or not that condition holds. The `requiredBy` of
+`unadoptedRequirements` holds the relationships in place of bare URNs. The condition a hard relation states, listed below as
+not decided, is therefore served. It is still not evaluated, so decisions 2, 3 and 7 stand: what is listed, its standing
+and its `appliesThrough` do not depend on it. A standing carries the artifact's `title`.
 
 It extends, and does not supersede:
 
