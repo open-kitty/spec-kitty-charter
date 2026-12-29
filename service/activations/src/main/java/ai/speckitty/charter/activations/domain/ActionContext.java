@@ -66,12 +66,14 @@ public record ActionContext(
      * @param ref the artifact
      * @param enhancedBy the enhancers in force that enhance it, in URN order
      * @param appliesThrough the part of the rule that lists it
+     * @param listedInOwnRight whether a part of the rule starts from it, so it is listed whatever {@code reachedBy} says
      * @param reachedBy the relationships the walk followed to it, in the walk's order; empty when none was
      */
     public record Reached(
             ArtifactRef ref,
             List<ArtifactRef> enhancedBy,
             AppliesThrough appliesThrough,
+            boolean listedInOwnRight,
             List<ReachingRelationship> reachedBy) {
 
         /**
@@ -80,6 +82,7 @@ public record ActionContext(
          * @param ref the artifact
          * @param enhancedBy its enhancers in force
          * @param appliesThrough the part of the rule that lists it
+         * @param listedInOwnRight whether a part of the rule starts from it
          * @param reachedBy the relationships followed to it
          */
         public Reached {

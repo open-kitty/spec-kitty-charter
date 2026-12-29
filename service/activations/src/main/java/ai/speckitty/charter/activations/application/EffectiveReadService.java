@@ -327,7 +327,7 @@ public class EffectiveReadService {
      * @param entities the winning entity of each listed item whose {@code include} the read asks, as
      *     {@link ContextRead} carries them
      * @param titles the title of each artifact the answer names beside its items and the closure holds: the artifacts
-     *     asked by name, the requirements not adopted and, when the read asks it, the inventory of what is not listed
+     *     asked by name and, when the read asks it, the inventory of what is not listed
      */
     public record ConsultationRead(
             StoredActivation stored,
@@ -895,8 +895,8 @@ public class EffectiveReadService {
     }
 
     /**
-     * The titles of the artifacts a consultation names beside its items, read in one batch, and nothing read when it
-     * names none the closure holds.
+     * The titles of the artifacts the caller asks a standing of, by name or as the inventory, read in one batch. A plain
+     * consultation asks none and reads nothing: titles are not among the composed facts, so each costs its pack's load.
      */
     private static Map<ArtifactRef, String> titles(
             PacksSession session,
@@ -906,12 +906,9 @@ public class EffectiveReadService {
         Stream<ArtifactRef> asked = consulted.stream()
                 .filter(judged -> judged.standing() != Consultation.Standing.NOT_AVAILABLE)
                 .map(Consultation.Judged::ref);
-        Stream<ArtifactRef> unadopted = consultation.unadopted().stream().map(Consultation.UnadoptedRequirement::ref);
         Stream<ArtifactRef> notListed =
                 query.notListed() ? consultation.notListed().stream().map(Consultation.NotListed::ref) : Stream.empty();
-        List<ArtifactRef> named = Stream.concat(asked, Stream.concat(unadopted, notListed))
-                .distinct()
-                .toList();
+        List<ArtifactRef> named = Stream.concat(asked, notListed).distinct().toList();
         if (named.isEmpty()) {
             return Map.of();
         }

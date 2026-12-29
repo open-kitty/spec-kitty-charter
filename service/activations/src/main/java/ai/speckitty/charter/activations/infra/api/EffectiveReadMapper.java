@@ -312,10 +312,7 @@ public class EffectiveReadMapper {
                                 UnadoptedRequirement.KindEnum.fromValue(
                                         required.ref().kind().token()),
                                 required.ref().id(),
-                                Objects.requireNonNull(
-                                        read.titles().get(required.ref()), "the closure holds the requirement"),
-                                required.requiredBy(),
-                                reachedBy(required.reachedBy())))
+                                relationships(required.requiredBy())))
                         .toList(),
                 notListed,
                 read.consulted().stream()
@@ -650,19 +647,20 @@ public class EffectiveReadMapper {
                 EffectiveContextArtifact.PolicyEnum.fromValue(artifact.policy().token()),
                 EffectiveContextArtifact.ReasonEnum.fromValue(artifact.reason().token()),
                 EffectiveContextArtifact.AppliesThroughEnum.fromValue(
-                        item.appliesThrough().token()));
+                        item.appliesThrough().token()),
+                item.listedInOwnRight());
         references(artifact.satisfiedBy()).ifPresent(wire::setSatisfiedBy);
         references(artifact.conditionallyOverriddenBy()).ifPresent(wire::setConditionallyOverriddenBy);
         suggestion(artifact).ifPresent(wire::setSuggestion);
         if (!item.reachedBy().isEmpty()) {
-            wire.setReachedBy(reachedBy(item.reachedBy()));
+            wire.setReachedBy(relationships(item.reachedBy()));
         }
         itemLinks(id, artifact, served).ifPresent(wire::setLinks);
         return wire;
     }
 
     /** The relationships as the contract spells them, each word absent when its author wrote none (#782). */
-    private static List<ReachingRelationship> reachedBy(
+    private static List<ReachingRelationship> relationships(
             List<ai.speckitty.charter.activations.domain.ReachingRelationship> relationships) {
         return relationships.stream()
                 .map(relationship -> {

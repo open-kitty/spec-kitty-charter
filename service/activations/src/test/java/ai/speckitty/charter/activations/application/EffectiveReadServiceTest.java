@@ -491,7 +491,8 @@ class EffectiveReadServiceTest {
     private static ActionContext walked() {
         return new ActionContext(
                 true,
-                List.of(new ActionContext.Reached(A, List.of(T1), ActionContext.AppliesThrough.ACTION, List.of())),
+                List.of(new ActionContext.Reached(
+                        A, List.of(T1), ActionContext.AppliesThrough.ACTION, true, List.of())),
                 List.of(new ActionContext.SuggestionCandidate(
                         B, Optional.of("when"), Optional.of("why"), ActionContext.AppliesThrough.ACTION, List.of())),
                 List.of(STEP_ENHANCER));
@@ -1016,7 +1017,7 @@ class EffectiveReadServiceTest {
             ArtifactRef ref, ActionContext.AppliesThrough through, List<Consultation.NotListed> notListed) {
         return new Consultation(
                 ActionContext.consulted(
-                        List.of(new ActionContext.Reached(ref, List.of(), through, List.of())), List.of()),
+                        List.of(new ActionContext.Reached(ref, List.of(), through, true, List.of())), List.of()),
                 true,
                 notListed,
                 List.of(),
@@ -1059,7 +1060,7 @@ class EffectiveReadServiceTest {
         packs.consultations(ask -> new Consultation(
                 ActionContext.consulted(
                         List.of(new ActionContext.Reached(
-                                A, List.of(), ActionContext.AppliesThrough.PROJECT, List.of())),
+                                A, List.of(), ActionContext.AppliesThrough.PROJECT, true, List.of())),
                         List.of()),
                 false,
                 List.of(),

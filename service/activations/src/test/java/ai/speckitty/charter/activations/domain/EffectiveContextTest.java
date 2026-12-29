@@ -80,6 +80,7 @@ class EffectiveContextTest {
                         .map(EffectiveContextTest::ref)
                         .toList(),
                 appliesThrough,
+                true,
                 List.of());
     }
 

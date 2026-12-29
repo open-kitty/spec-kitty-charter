@@ -503,7 +503,13 @@ class ActionContextWalkOwnershipTest {
                 inForce("mission_type:M", "tactic:T", "directive:R", "tactic:S", "glossary_context:G", "directive:X");
         ActionContextWalk walk = new ActionContextWalk(closure.merged());
 
-        assertThat(walk.walkEffective("M", "a", 2, predicate)).isEqualTo(walk.walk("M", "a", 2, predicate));
+        Context effective = walk.walkEffective("M", "a", 2, predicate);
+        Context offering = walk.walk("M", "a", 2, predicate);
+        assertThat(effective).usingRecursiveComparison().ignoringFields("roots").isEqualTo(offering);
+        assertThat(offering.roots()).as("the step's own walk starts from T").containsExactly(urn("tactic:T"));
+        assertThat(effective.roots())
+                .as("T requires R, and R is project-wide too, so R is listed whether or not T requires it")
+                .containsExactlyInAnyOrder(urn("tactic:T"), urn("directive:R"));
     }
 
     // ---- the evidence of 2026-11-12 (spec, section "Evidence") ------------------------------------------------------

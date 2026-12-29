@@ -2,7 +2,7 @@ title: UnadoptedRequirement
 description: >-
   An artifact the activation's closure holds and does not put in force that an artifact the consultation lists, or the
   stated agent profile, requires (ADR-0088). The walk lists only what is in force, so without this the requirement would vanish without a trace. It
-  does not apply, and adopting it is the activation's decision. reachedBy says under which authored condition each
+  does not apply, and adopting it is the activation's decision. requiredBy says under which authored condition each
   source requires it, if any: a requirement with a when is one the author limits to that case, which the service does not
   judge.
 type: object
@@ -10,9 +10,7 @@ additionalProperties: false
 required:
 - kind
 - artifactId
-- title
 - requiredBy
-- reachedBy
 properties:
   kind:
     allOf:
@@ -30,33 +28,16 @@ properties:
       rule: The declared id of the target of the requires edge.
       inputs:
       - schemas/ActivationConfig.yaml
-  title:
-    type: string
-    description: The required artifact's human-readable name, as ArtifactStanding gives it.
-    x-source:
-      path: service/kernel/src/main/java/ai/speckitty/charter/kernel/domain/CharterArtifact.java
-      symbol: CharterArtifact.label
   requiredBy:
-    type: array
-    minItems: 1
-    items:
-      type: string
-      maxLength: 256
-      pattern: ^[a-z][a-z_]*:[A-Za-z0-9][A-Za-z0-9_./-]*$
-    description: >-
-      The URNs of the listed artifacts, and of the stated agent profile, that require it, in Unicode code point order.
-    x-derived:
-      rule: The sources of the requires edges to the artifact among the listed artifacts.
-      inputs:
-      - schemas/ActivationConfig.yaml
-  reachedBy:
     type: array
     minItems: 1
     items:
       $ref: ReachingRelationship.yaml
     description: >-
-      Every requires relationship from a source in requiredBy to the artifact, with its when and reason as authored, by
-      source in Unicode code point order, then when, then reason, an absent word first.
+      Every requires relationship to the artifact from a listed artifact or the stated agent profile, with its when and
+      reason as authored, by source in Unicode code point order, then when, then reason, an absent word first. Its
+      relation is always requires. A source may itself be listed through a condition: a condition does not carry down a chain,
+      so follow the source's own item to read it.
     x-derived:
       rule: The requires edges to the artifact from the listed artifacts and the stated agent profile, with their words.
       inputs:

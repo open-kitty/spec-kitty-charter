@@ -31,9 +31,9 @@ import org.snakeyaml.engine.v2.api.LoadSettings;
  * term read are the artifact read with the winning context, or one of its terms, beside it, and nothing else (#106).
  *
  * <p>{@code EffectiveContextArtifact}, the item of the effective action context, is a copy of another sort: it is an item
- * too, so it repeats every member of the item, {@code _links} included and optional as the item's, and adds the two
- * members of its own: the required {@code appliesThrough} (mission effective-step-and-action-context, FR-009) and the
- * optional {@code reachedBy} (#782).
+ * too, so it repeats every member of the item, {@code _links} included and optional as the item's, and adds the
+ * members of its own: the required {@code appliesThrough} (mission effective-step-and-action-context, FR-009) and
+ * {@code listedInOwnRight}, and the optional {@code reachedBy} (#782).
  */
 class EffectiveArtifactCopiesParityTest {
 
@@ -59,7 +59,7 @@ class EffectiveArtifactCopiesParityTest {
     private static final String CONTEXT_ITEM = "EffectiveContextArtifact";
 
     @Test
-    void theContextItemRepeatsEveryMemberOfTheItemAndItsRequiredMembersAndAddsItsOwnTwo() {
+    void theContextItemRepeatsEveryMemberOfTheItemAndItsRequiredMembersAndAddsItsOwn() {
         Map<String, Object> item = properties(ITEM);
         Map<String, Object> copied = properties(CONTEXT_ITEM);
 
@@ -69,11 +69,13 @@ class EffectiveArtifactCopiesParityTest {
                     .containsEntry(member.getKey(), member.getValue());
         }
         assertThat(copied.keySet())
-                .as("the two members of its own")
-                .containsExactlyInAnyOrderElementsOf(concat(item.keySet(), List.of("appliesThrough", "reachedBy")));
+                .as("the members of its own")
+                .containsExactlyInAnyOrderElementsOf(
+                        concat(item.keySet(), List.of("appliesThrough", "listedInOwnRight", "reachedBy")));
         assertThat(required(CONTEXT_ITEM))
                 .as("the required members of %s", CONTEXT_ITEM)
-                .containsExactlyInAnyOrderElementsOf(concat(required(ITEM), List.of("appliesThrough")));
+                .containsExactlyInAnyOrderElementsOf(
+                        concat(required(ITEM), List.of("appliesThrough", "listedInOwnRight")));
     }
 
     @Test

@@ -4,7 +4,9 @@ description: >-
   source, its relation, and the when and reason its author wrote on it. It explains the listing and decides nothing. A
   when is the author's condition in the author's words: the service does not evaluate it, so its presence does not say
   that it holds, and an item listed through a conditional relationship is listed whether or not it holds. The reader
-  judges it. A member the relationship does not state is absent, and one without a when states no condition.
+  judges it. A member the relationship does not state is absent, and one without a when states no condition of its own.
+  The words are those of this one relationship and say nothing of how its source came to be listed: a condition further up a chain
+  of requirements is not repeated here. Read the source's own item for it.
 type: object
 additionalProperties: false
 required:

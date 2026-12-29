@@ -99,32 +99,20 @@ public record Consultation(
      * An artifact the closure holds and the activation does not put in force that a listed artifact requires.
      *
      * @param ref the required artifact
-     * @param reachedBy the relationships of the listed artifacts and the stated profile that require it, by source in
+     * @param requiredBy the relationships of the listed artifacts and the stated profile that require it, by source in
      *     code point order
      */
-    public record UnadoptedRequirement(ArtifactRef ref, List<ReachingRelationship> reachedBy) {
+    public record UnadoptedRequirement(ArtifactRef ref, List<ReachingRelationship> requiredBy) {
 
         /**
          * Checks and copies the fields.
          *
          * @param ref the required artifact
-         * @param reachedBy the relationships that require it
+         * @param requiredBy the relationships that require it
          */
         public UnadoptedRequirement {
             Objects.requireNonNull(ref, "ref");
-            reachedBy = List.copyOf(Objects.requireNonNull(reachedBy, "reachedBy"));
-        }
-
-        /**
-         * The artifacts that require it, each once.
-         *
-         * @return their URNs, in code point order
-         */
-        public List<String> requiredBy() {
-            return reachedBy.stream()
-                    .map(ReachingRelationship::source)
-                    .distinct()
-                    .toList();
+            requiredBy = List.copyOf(Objects.requireNonNull(requiredBy, "requiredBy"));
         }
     }
 

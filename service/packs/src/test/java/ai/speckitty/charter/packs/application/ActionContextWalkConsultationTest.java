@@ -261,6 +261,7 @@ class ActionContextWalkConsultationTest {
             assertThat(consulted.suggestionCandidates()).isEqualTo(context.suggestionCandidates());
             assertThat(consulted.actionEnhancedBy()).isEqualTo(context.actionEnhancedBy());
             assertThat(consulted.reachedBy()).isEqualTo(context.reachedBy());
+            assertThat(consulted.roots()).isEqualTo(context.roots());
         }
     }
 
@@ -274,6 +275,9 @@ class ActionContextWalkConsultationTest {
                         "directive:A PROFILE",
                         "directive:P PROJECT",
                         "styleguide:PS PROFILE");
+        assertThat(consulted.roots())
+                .as("the step scopes A, but no step is stated: only the profile's requirement lists it")
+                .containsExactlyInAnyOrder(urn("agent_profile:parent"), urn("directive:P"));
         assertThat(consulted.notListed())
                 .as("what in force is left out, with the owners of what is scoped elsewhere; never the stated profile")
                 .extracting(left -> left.urn().toString(), NotListed::owners)
@@ -298,6 +302,10 @@ class ActionContextWalkConsultationTest {
                         "directive:P PROJECT",
                         "directive:T MISSION_TYPE",
                         "styleguide:PS PROFILE");
+        assertThat(consulted.roots())
+                .as("what each part starts from: the step's, the mission type's, the ancestor and the project's")
+                .containsExactlyInAnyOrder(
+                        urn("agent_profile:parent"), urn("directive:A"), urn("directive:P"), urn("directive:T"));
     }
 
     @Test
@@ -334,7 +342,7 @@ class ActionContextWalkConsultationTest {
                 inForce("agent_profile:child", "agent_profile:parent", "directive:A", "directive:P"));
 
         assertThat(consulted.unadopted())
-                .extracting(required -> required.urn().toString(), UnadoptedRequirement::reachedBy)
+                .extracting(required -> required.urn().toString(), UnadoptedRequirement::requiredBy)
                 .containsExactly(tuple(
                         "styleguide:PS",
                         List.of(new Reaching(
@@ -381,6 +389,9 @@ class ActionContextWalkConsultationTest {
         assertThat(reachedBy(walked, "directive:U"))
                 .as("a root nothing requires has none")
                 .isEmpty();
+        assertThat(walked.roots())
+                .as("a required root is still listed in its own right; the procedure only through what requires it")
+                .containsExactlyInAnyOrder(urn("directive:U"), urn("directive:V"));
     }
 
     @Test

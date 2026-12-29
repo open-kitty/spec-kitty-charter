@@ -37,16 +37,22 @@ public record EffectiveContext(
      *
      * @param artifact the artifact, as the effective list gives it
      * @param appliesThrough the part of the rule that lists it
+     * @param listedInOwnRight whether a part of the rule starts from it, so it is listed whatever {@code reachedBy} says;
+     *     false for a suggestion
      * @param reachedBy the relationships the walk followed to it; empty when none was
      */
     public record Item(
-            EffectiveArtifact artifact, AppliesThrough appliesThrough, List<ReachingRelationship> reachedBy) {
+            EffectiveArtifact artifact,
+            AppliesThrough appliesThrough,
+            boolean listedInOwnRight,
+            List<ReachingRelationship> reachedBy) {
 
         /**
          * Checks the fields.
          *
          * @param artifact the artifact
          * @param appliesThrough the part of the rule that lists it
+         * @param listedInOwnRight whether a part of the rule starts from it
          * @param reachedBy the relationships followed to it
          */
         public Item {
@@ -188,12 +194,15 @@ public record EffectiveContext(
         List<Item> artifacts = Stream.concat(
                         walked.entries().stream()
                                 .map(entry -> new Item(
-                                        inForce(byRef, entry.ref()), entry.appliesThrough(), entry.reachedBy())),
+                                        inForce(byRef, entry.ref()),
+                                        entry.appliesThrough(),
+                                        entry.listedInOwnRight(),
+                                        entry.reachedBy())),
                         walked.suggestionCandidates().stream()
                                 .flatMap(candidate -> set
                                         .suggested(candidate.ref(), candidate.when(), candidate.reason())
-                                        .map(suggestion ->
-                                                new Item(suggestion, candidate.appliesThrough(), candidate.reachedBy()))
+                                        .map(suggestion -> new Item(
+                                                suggestion, candidate.appliesThrough(), false, candidate.reachedBy()))
                                         .stream()))
                 .sorted(Comparator.comparing(item -> item.artifact().ref().urn(), ActivationDocument.CODE_POINT_ORDER))
                 .toList();

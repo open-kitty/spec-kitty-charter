@@ -69,6 +69,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.BiFunction;
+import java.util.function.BinaryOperator;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
@@ -189,7 +190,7 @@ final class ClosureViewSession implements PacksSession {
                 walked.unadopted().stream()
                         .flatMap(required -> activatable(required.urn()).stream()
                                 .map(ref ->
-                                        new Consultation.UnadoptedRequirement(ref, reachingOf(required.reachedBy()))))
+                                        new Consultation.UnadoptedRequirement(ref, reachingOf(required.requiredBy()))))
                         .toList());
     }
 
@@ -610,6 +611,7 @@ final class ClosureViewSession implements PacksSession {
                             ref,
                             listOf(entry.enhancedBy()),
                             appliesThroughOf(entry.pass()),
+                            walked.roots().contains(entry.urn()),
                             reachingOf(walked.reachedBy().getOrDefault(entry.urn(), List.of())))));
         }
         List<ActionContext.SuggestionCandidate> candidates = new ArrayList<>();
@@ -625,8 +627,9 @@ final class ClosureViewSession implements PacksSession {
      * for a suggestion. A term the profile's vocabulary step lists is carried as its glossary context, which is in
      * force while the term is listed (operator ruling of 2026-11-14), as {@link #governanceOf} carries it: an item of
      * the context is an artifact, and the term itself is answered by the profile's own read. Several terms of one
-     * context, and the context listed in its own right, make one entry, of the earliest part that reached any of
-     * them. What is no artifact an activation can select is dropped.
+     * context, and the context listed itself, make one entry, of the earliest part that reached any of them. Only
+     * {@code vocabulary} edges reach either, so such an entry has no relationship to merge and is no part's root.
+     * What is no artifact an activation can select is dropped.
      *
      * @param consulted what the consultation reached
      * @return the context, as values
@@ -642,8 +645,9 @@ final class ClosureViewSession implements PacksSession {
                                     ref,
                                     listOf(entry.enhancedBy()),
                                     appliesThroughOf(entry.pass()),
+                                    consulted.roots().contains(entry.urn()),
                                     reachingOf(consulted.reachedBy().getOrDefault(entry.urn(), List.of()))),
-                            ClosureViewSession::merged));
+                            BinaryOperator.minBy(Comparator.comparing(ActionContext.Reached::appliesThrough))));
         }
         List<ActionContext.Reached> entries = byRef.values().stream()
                 .sorted(Comparator.comparing(reached -> reached.ref().urn(), ActivationDocument.CODE_POINT_ORDER))
@@ -653,19 +657,6 @@ final class ClosureViewSession implements PacksSession {
             suggestedOf(candidate, consulted.reachedBy()).ifPresent(candidates::add);
         }
         return ActionContext.consulted(entries, candidates, listOf(consulted.actionEnhancedBy()));
-    }
-
-    /**
-     * One entry of a glossary context listed in its own right and through its terms: the earliest part, and the
-     * relationships of the context itself, since only a {@code vocabulary} edge reaches a term.
-     */
-    private static ActionContext.Reached merged(ActionContext.Reached first, ActionContext.Reached second) {
-        ActionContext.Reached kept = second.appliesThrough().compareTo(first.appliesThrough()) < 0 ? second : first;
-        return new ActionContext.Reached(
-                kept.ref(),
-                kept.enhancedBy(),
-                kept.appliesThrough(),
-                first.reachedBy().isEmpty() ? second.reachedBy() : first.reachedBy());
     }
 
     private static Optional<ActionContext.SuggestionCandidate> suggestedOf(
