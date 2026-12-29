@@ -104,6 +104,16 @@ REV_BEFORE=$(jq -r .revision "$WORK/body.json")
 echo "   activation $AID, revision $REV_BEFORE"
 jq -r '.config.environment.facts[] | "   established: \(.facet) = \(.values | join(", "))"' "$WORK/body.json"
 
+# One item under the activation: its standing (/meta) with the considerations, the allowances and the body of its
+# content, which the standing links as `artifact`
+item() { # kind/id [env-query]
+    local standing content
+    standing=$(get "/activations/$AID/artifacts/$1/meta${2:+?$2}")
+    content=$(get "$(jq -r '._links.artifact.href | sub("^/api/v1"; "")' <<<"$standing")")
+    jq -n --argjson standing "$standing" --argjson content "$content" '$standing
+        + ($content[$standing.kind] | {considerations, explicitAllowances}) + {body: $content}'
+}
+
 # One read of the effective list: prints what applies and what does not, with the deciding fact; sets SET (the
 # in-force set: kind, id, state and reason of every item) and OUTCOMES (id=outcome for every item).
 read_list() { # label env-query
@@ -145,7 +155,7 @@ propose "env=activity:implementation&env=language:java"; P2=$PICK C2=$CONSIDERED
 read_list "read 3, the Architect reviews" "env=activity:review"
 SET3=$SET; O3_ETC=$(outcome easy-to-change); O3_047=$(outcome DIRECTIVE_047)
 echo "   easy-to-change, what the reviewer can weigh:"
-ETC=$(get "/activations/$AID/artifacts/tactic/easy-to-change?include=considerations&env=activity:review")
+ETC=$(item tactic/easy-to-change "env=activity:review")
 jq -r '.considerations.contraindications[]? | "     contraindication \(.id // "-"): \(.text)"' <<<"$ETC"
 jq -r '.considerations.resistingForces[]? | select(.id == "rf-legacy") | "     resisting force \(.id): \(.text)"' <<<"$ETC"
 CI_LEGACY=$(jq -r '[.considerations.contraindications[]? | select(.id == "ci-legacy")] | length' <<<"$ETC")
@@ -154,7 +164,7 @@ read_list "read 4, the editorial specialist drafts the chapter" "env=activity:dr
 SET4=$SET; O4_047=$(outcome DIRECTIVE_047); O4_SAFE=$(outcome safe-to-fail-experiment)
 O4_CODE="$(outcome cobol-characterisation) $(outcome java-migration-style)"
 echo "   DIRECTIVE_047, what the writer can weigh (served, not evaluated):"
-D047=$(get "/activations/$AID/artifacts/directive/DIRECTIVE_047?include=considerations&env=activity:drafting")
+D047=$(item directive/DIRECTIVE_047 "env=activity:drafting")
 jq -r '.considerations | to_entries[] | select(.value | length > 0) | "     \(.key): \(.value | length)"' <<<"$D047"
 jq -r '.considerations.disadvantages[]? | select(.id == "dis-seg") | "     disadvantage \(.id): \(.text)"' <<<"$D047"
 jq -r '.considerations.mitigations[]? | select(.addresses // [] | index("dis-seg"))
@@ -163,7 +173,7 @@ jq -r '.considerations.qualifications[]? | "     qualification: \(.text)"' <<<"$
 SECTIONS_047=$(jq -r '[.considerations | (.enablingForces, .resistingForces, .disadvantages, .mitigations, .qualifications)
     | (. // []) | length | tostring] | join(",")' <<<"$D047")
 echo "   BOOK_LISTINGS, the discretion its author grants:"
-DBL=$(get "/activations/$AID/artifacts/directive/BOOK_LISTINGS?env=activity:drafting&include=considerations")
+DBL=$(item directive/BOOK_LISTINGS "env=activity:drafting")
 jq -r '"     applicability \(.applicability.outcome); allowances \(.explicitAllowances.state)"' <<<"$DBL"
 jq -r '.explicitAllowances.allowances[] | "     allowance: \(.)"' <<<"$DBL"
 SPECIFIED=$(jq -r '[.applicability.outcome, .explicitAllowances.state, (.explicitAllowances.allowances | length | tostring)]
@@ -175,7 +185,7 @@ SET5=$SET; O5_047=$(outcome DIRECTIVE_047)
 
 echo
 echo "== a required directive outside its medium (DIRECTIVE_034, env=activity:drafting&env=medium:human-facing-text)"
-D034=$(get "/activations/$AID/artifacts/directive/DIRECTIVE_034?env=activity:drafting&env=medium:human-facing-text")
+D034=$(get "/activations/$AID/artifacts/directive/DIRECTIVE_034/meta?env=activity:drafting&env=medium:human-facing-text")
 D034_BODY=$(get "$(jq -r '._links.artifact.href | sub("^/api/v1"; "")' <<<"$D034")")
 jq -r '"   state \(.state), applicability \(.applicability.outcome)"' <<<"$D034"
 jq -r '"   enforcement \(.directive.enforcement), as authored, from the pack-scoped read"' <<<"$D034_BODY"
@@ -183,7 +193,7 @@ D034_MARK="$(jq -r '[.state, .applicability.outcome] | join(" ")' <<<"$D034") $(
 
 echo
 echo "== allowances none declared (BOOK_FIXTURE_NO_ALLOWANCE, a charter test fixture, env=activity:drafting)"
-DNONE=$(get "/activations/$AID/artifacts/directive/BOOK_FIXTURE_NO_ALLOWANCE?include=considerations&env=activity:drafting")
+DNONE=$(item directive/BOOK_FIXTURE_NO_ALLOWANCE "env=activity:drafting")
 jq -r '"   applicability \(.applicability.outcome // "unconditioned"); allowances \(.explicitAllowances.state)"' <<<"$DNONE"
 jq -r '"   note: \(.explicitAllowances.note)"' <<<"$DNONE"
 NONE_DECLARED=$(jq -r '.explicitAllowances.state' <<<"$DNONE")
@@ -192,14 +202,14 @@ NOT_A_BAN=$(jq -r '(.explicitAllowances.allowances | length) == 0
 
 echo
 echo "== allowances unspecified (DIRECTIVE_050 as Open-Packs publishes it, env=activity:drafting)"
-D050=$(get "/activations/$AID/artifacts/directive/DIRECTIVE_050?include=considerations&env=activity:drafting")
+D050=$(item directive/DIRECTIVE_050 "env=activity:drafting")
 jq -r '"   applicability \(.applicability.outcome // "unconditioned"); allowances \(.explicitAllowances.state)"' <<<"$D050"
 UNSPECIFIED=$(jq -r '[.explicitAllowances.state, (.explicitAllowances.allowances | length | tostring),
     ((.explicitAllowances.note == null and .explicitAllowances.ref == null) | tostring)] | join(" ")' <<<"$D050")
 
 echo
 echo "== alternatives are served too (safe-to-fail-experiment)"
-STF=$(get "/activations/$AID/artifacts/tactic/safe-to-fail-experiment?include=considerations")
+STF=$(item tactic/safe-to-fail-experiment)
 jq -r '"   applicability \(.applicability.outcome // "unconditioned")"' <<<"$STF"
 jq -r '.considerations.alternatives[]? | "   alternative: \(.text)"' <<<"$STF"
 ALTERNATIVES=$(jq -r '[.considerations.alternatives[]?] | length' <<<"$STF")

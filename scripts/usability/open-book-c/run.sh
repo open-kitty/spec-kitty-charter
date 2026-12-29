@@ -89,6 +89,15 @@ activate() { # activation document -> the activation id; fails the run unless it
     [[ $status == 201 ]] || { echo "error: create answered $status: $(cat "$WORK/body.json")" >&2; exit 4; }
     jq -r .activationId "$WORK/body.json"
 }
+# One item under an activation: its standing (/meta) with the considerations, the allowances and the body of its
+# content, which the standing links as `artifact`
+item() { # activation-id kind/id [env-query]
+    local standing content
+    standing=$(get "/activations/$1/artifacts/$2/meta${3:+?$3}")
+    content=$(get "$(jq -r '._links.artifact.href | sub("^/api/v1"; "")' <<<"$standing")")
+    jq -n --argjson standing "$standing" --argjson content "$content" '$standing
+        + ($content[$standing.kind] | {considerations, explicitAllowances}) + {body: $content}'
+}
 CHECKS=0
 FAILED=0
 check() { # description condition-result
@@ -103,7 +112,7 @@ A=$(activate '{"schemaVersion":2,"packs":[{"packId":"foundation"},{"packId":"wri
   "selected":{"directive":["DIRECTIVE_034","DIRECTIVE_047","DIRECTIVE_056"],
               "tactic":["acceptance-test-first","tdd-red-green-refactor"]},
   "environment":{"facts":[{"facet":"medium","values":["human-facing-text"]}]}}')
-D034=$(get "/activations/$A/artifacts/directive/DIRECTIVE_034?include=considerations")
+D034=$(item "$A" "directive/DIRECTIVE_034")
 show "DIRECTIVE_034: $(jq -c '{state,enforcement,applicability}' <<<"$D034")"
 show "DIRECTIVE_034 qualification: $(jq -r '.considerations.qualifications[0].text' <<<"$D034")"
 check "DIRECTIVE_034 stays adopted and required, and is inapplicable to prose on medium" \
@@ -111,22 +120,22 @@ check "DIRECTIVE_034 stays adopted and required, and is inapplicable to prose on
           and .applicability.failed[0].facet == "foundation::medium"' <<<"$D034")"
 check "the alternatives field is empty" "$(jq '.considerations | has("alternatives") and .alternatives == null' <<<"$D034")"
 check "its served scope names the evidence for a documentation change" \
-    "$(get "/activations/$A/artifacts/directive/DIRECTIVE_034?include=body" |
+    "$(item "$A" "directive/DIRECTIVE_034" |
         jq '.body | tostring | test("A documentation change.s evidence is its own checks \\(links, lint, rendering\\) and review")')"
-D056=$(get "/activations/$A/artifacts/directive/DIRECTIVE_056")
+D056=$(get "/activations/$A/artifacts/directive/DIRECTIVE_056/meta")
 check "DIRECTIVE_056 (test-first where it gives useful feedback) is unconditioned and adopted" \
     "$(jq '.state == "active" and (has("applicability") | not)' <<<"$D056")"
-D047=$(get "/activations/$A/artifacts/directive/DIRECTIVE_047")
+D047=$(get "/activations/$A/artifacts/directive/DIRECTIVE_047/meta")
 check "DIRECTIVE_047 (audience-oriented writing) is applicable" "$(jq '.applicability.outcome == "applicable"' <<<"$D047")"
 for tactic in acceptance-test-first tdd-red-green-refactor; do
-    T=$(get "/activations/$A/artifacts/tactic/$tactic")
+    T=$(get "/activations/$A/artifacts/tactic/$tactic/meta")
     check "tactic $tactic stays adopted and is inapplicable to prose on medium (Open-Packs #400)" \
         "$(jq '.state == "active" and .applicability.outcome == "inapplicable"
               and .applicability.failed[0].facet == "foundation::medium"' <<<"$T")"
 done
 B=$(activate '{"schemaVersion":2,"packs":[{"packId":"foundation"}],"selected":{"directive":["DIRECTIVE_034"]}}')
 check "with no medium stated, DIRECTIVE_034 is undetermined, not applicable" \
-    "$(get "/activations/$B/artifacts/directive/DIRECTIVE_034" | jq '.applicability.outcome == "undetermined"')"
+    "$(get "/activations/$B/artifacts/directive/DIRECTIVE_034/meta" | jq '.applicability.outcome == "undetermined"')"
 
 echo
 echo "== 2. A source-code undertaking: implementer pinned to java-jenny, jenny-reviewing overrides her for review"
@@ -172,7 +181,7 @@ echo
 echo "== 3. A contribution needs review: what Charter serves to weigh corroboration"
 A=$(activate '{"schemaVersion":2,"packs":[{"packId":"foundation"}],
   "selected":{"directive":["DIRECTIVE_056"],"tactic":["reviewer-implementer-role-separation","testing-select-appropriate-level"]}}')
-T=$(get "/activations/$A/artifacts/tactic/reviewer-implementer-role-separation?env=activity:review&include=body")
+T=$(item "$A" "tactic/reviewer-implementer-role-separation" "env=activity:review")
 check "the role-separation tactic is adopted and unconditioned" \
     "$(jq '.state == "active" and (has("applicability") | not)' <<<"$T")"
 check "its body chooses the reviewer in proportion to consequence, preferring another for consequential work (#401)" \
@@ -181,7 +190,7 @@ check "its body still bars accepting one's own implementation unexamined" \
     "$(jq '.body | tostring | test("Do not accept your own implementation unexamined")' <<<"$T")"
 check "its body says a different model is not required merely for the label" \
     "$(jq '.body | tostring | test("do not require a different model or profile merely to satisfy that label")' <<<"$T")"
-T=$(get "/activations/$A/artifacts/tactic/testing-select-appropriate-level?include=body")
+T=$(item "$A" "tactic/testing-select-appropriate-level")
 check "a separate tactic rates risk by consequence, low being cosmetic and easily reversible" \
     "$(jq '.body | tostring | test("cosmetic, easily reversible")' <<<"$T")"
 
@@ -195,12 +204,12 @@ check "two publishers' facets named medium are not merged; the service asks for 
 A=$(activate '{"schemaVersion":2,"packs":[{"packId":"book-project"},{"packId":"foundation"}],
   "selected":{"directive":["BOOK_FIXTURE_NO_ALLOWANCE","DIRECTIVE_050","DIRECTIVE_056"]}}')
 for d in DIRECTIVE_050 BOOK_FIXTURE_NO_ALLOWANCE DIRECTIVE_056; do
-    show "$d: $(get "/activations/$A/artifacts/directive/$d?include=considerations" | jq -c '{packId,enforcement,explicitAllowances}')"
+    show "$d: $(item "$A" "directive/$d" | jq -c '{packId,enforcement,explicitAllowances}')"
 done
 check "DIRECTIVE_050 is unspecified: no allowance, no prohibition" \
-    "$(get "/activations/$A/artifacts/directive/DIRECTIVE_050?include=considerations" | jq '.explicitAllowances == {"state":"unspecified","allowances":[],"note":null,"ref":null}')"
+    "$(item "$A" "directive/DIRECTIVE_050" | jq '.explicitAllowances == {"state":"unspecified","allowances":[],"note":null,"ref":null}')"
 check "the fixture is none_declared, with its author's note" \
-    "$(get "/activations/$A/artifacts/directive/BOOK_FIXTURE_NO_ALLOWANCE?include=considerations" | jq '.explicitAllowances.state == "none_declared" and .explicitAllowances.note != null')"
+    "$(item "$A" "directive/BOOK_FIXTURE_NO_ALLOWANCE" | jq '.explicitAllowances.state == "none_declared" and .explicitAllowances.note != null')"
 check "the project's copy of DIRECTIVE_050 shadows foundation's, and the list holds one" \
     "$(get "/activations/$A/artifacts?kind=directive&pageSize=200" | jq '[.items[] | select(.artifactId == "DIRECTIVE_050") | .packId] == ["book-project"]')"
 
@@ -213,9 +222,9 @@ check "obc-beta, which writes the reference without depends_on, is refused and n
 A=$(activate '{"schemaVersion":2,"packs":[{"packId":"obc-gamma"}],"selected":{"directive":["FIXTURE_GAMMA_CHANGELOG"]}}')
 R=$(get "/activations/$A/artifacts/directive/FIXTURE_GAMMA_CHANGELOG/references")
 show "FIXTURE_GAMMA_CHANGELOG references: $(jq -c '[.items[] | {reference,relation,holdingPack:.holdingPack.name}]' <<<"$R")"
-check "obc-gamma's relationship is served, with the pack that holds its target and a link to the effective item" \
+check "obc-gamma's relationship is served, with the pack that holds its target and a link to how it stands" \
     "$(jq '.items[0].relation == "suggests" and .items[0].holdingPack.name == "obc-alpha"
-          and (.items[0]._links["effective-artifact"].href | endswith("/artifacts/directive/FIXTURE_ALPHA_RELEASE_NOTES"))' <<<"$R")"
+          and (.items[0]._links.meta.href | endswith("/artifacts/directive/FIXTURE_ALPHA_RELEASE_NOTES/meta"))' <<<"$R")"
 check "the related directive is reachable but not adopted: alpha's required directive stays inactive" \
     "$(get "/activations/$A/artifacts?kind=directive&pageSize=200" | jq '.items[] | select(.artifactId == "FIXTURE_ALPHA_RELEASE_NOTES") | .state == "inactive" and .reason == "not_selected"')"
 

@@ -84,9 +84,9 @@ another option in its place, exits 2 with the usage text.
      `governance` → each held entry's `artifact`;
    - under the activation: root `activations` (method POST, the document) → the answer's `self` (A3) →
      that activation's `artifacts` (A4, `kind=agent_profile`, `{?kind,state}`) → the profile's item `effective-artifact` → body and `governance` → each
-     held entry's `effective-artifact` and `artifact`.
+     held entry's `meta` and `artifact`.
 
-   **Which entries must carry a link.** The service links `artifact` and `effective-artifact` only on a held entry
+   **Which entries must carry a link.** The service links `artifact` and `meta` only on a held entry
    whose kind has a pack-scoped read; `procedure` has none, so there is nothing to point to. The client does not keep
    a table of kinds. For an entry that lacks the link it asks the service: it follows the root `artifacts` link with
    that entry's `packId` and `kind`. `200` means the kind is served, so the missing link fails the hop. `400` means the
