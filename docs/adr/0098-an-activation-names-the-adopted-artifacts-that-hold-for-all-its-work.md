@@ -123,6 +123,9 @@ say it.
   pack change may bring the artifact back.
 - **Refuse the write that takes a named artifact out of force.** An unselect or a preset would then fail until a replace
   removes the entry first. Deny entries set the opposite precedent.
+- **Let an artifact that overrides a named one take over its entry.** The list would follow replacements by itself, but
+  could then show an artifact nobody chose for all the work. The Operator decided against it on 29 December 2026: whoever
+  writes the activation names the replacement.
 - **Reuse an existing bucket of the skipped report.** None fits. An artifact that is merely not selected is in no bucket,
   and the others give the rule that keeps an artifact *out of force*, not an entry without effect.
 
@@ -132,7 +135,6 @@ say it.
 - Whether a per-artifact operation should add and remove an entry.
 - Whether toolguides, or any other kind, may be named.
 - Whether the write that takes a named artifact out of force should warn about it.
-- Whether an artifact that overrides a named one should inherit its entry.
 - Which artifacts each repository names. That is content.
 
 ## References
