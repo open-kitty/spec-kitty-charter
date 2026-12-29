@@ -58,9 +58,6 @@ public class ReservedOperationSteps {
         assertThat(response.getHeader("Charter-Contract-Version"))
                 .as("Charter-Contract-Version on %s", what)
                 .isNotBlank();
-        assertThat(response.getHeader("Charter-Worktree"))
-                .as("Charter-Worktree on %s", what)
-                .isNotBlank();
         assertThat(response.getHeaders("Charter-Source-Fingerprint"))
                 .as("%s reads no pack file, so it carries no fingerprint", what)
                 .isEmpty();

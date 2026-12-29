@@ -23,8 +23,6 @@ get:
       headers:
         Charter-Contract-Version:
           $ref: ../headers/CharterContractVersion.yaml
-        Charter-Worktree:
-          $ref: ../headers/CharterWorktree.yaml
       content:
         application/json:
           schema:
@@ -85,8 +83,6 @@ post:
       headers:
         Charter-Contract-Version:
           $ref: ../headers/CharterContractVersion.yaml
-        Charter-Worktree:
-          $ref: ../headers/CharterWorktree.yaml
         Location:
           $ref: ../headers/Location.yaml
         ETag:

@@ -105,9 +105,9 @@ public class CharterWiring {
     }
 
     /**
-     * The worktree id of a service started without {@code charter.worktree-id}: the first 16 hex digits of a digest
-     * of the configuration root, resolved to its real path where it exists. It depends on the configuration only, not
-     * on which packs the root holds at startup, and names no host path.
+     * The worktree id the audit records of a service name when it is started without {@code charter.worktree-id}: the
+     * first 16 hex digits of a digest of the configuration root, resolved to its real path where it exists. It depends
+     * on the configuration only, not on which packs the root holds at startup, and names no host path.
      *
      * @param root the configuration root, or null when none is configured
      * @return 16 lower-case hex digits

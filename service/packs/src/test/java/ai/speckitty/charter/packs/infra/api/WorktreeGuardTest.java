@@ -91,7 +91,6 @@ class WorktreeGuardTest {
 
     private void assertCharterHeadersWithoutFingerprint(MockHttpServletResponse response) {
         assertThat(response.getHeaders("Charter-Contract-Version")).containsExactly(ContractVersion.value());
-        assertThat(response.getHeaders("Charter-Worktree")).containsExactly("wt-1");
         assertThat(response.getHeaderNames()).doesNotContain("Charter-Source-Fingerprint");
         assertThat(digests).as("a refusal digests nothing").hasValue(0);
     }

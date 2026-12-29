@@ -456,7 +456,6 @@ Feature: The offering lists the configured packs in force
     Then the response status is 200
     And the response has no "Charter-Source-Fingerprint" header
     And the response header "Charter-Contract-Version" is the contract version
-    And the response header "Charter-Worktree" is "scenario-worktree"
     And the response header "ETag" is the quoted sha256 digest of the response body
     And the field "kind" of the elements of "kinds" is, in order:
       """
@@ -567,4 +566,3 @@ Feature: The offering lists the configured packs in force
     And the response body is empty
     And the response has no "Charter-Source-Fingerprint" header
     And the response header "Charter-Contract-Version" is the contract version
-    And the response header "Charter-Worktree" is "scenario-worktree"

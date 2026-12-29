@@ -12,10 +12,10 @@ Feature: Journey 10 — a team lead hosts the charter service centrally
     Then the response status is 401
     And the response has no "Charter-Source-Fingerprint" header
 
-  Scenario: A request with the token is answered for its worktree
+  Scenario: A request with the token is answered
     When I GET "/info"
     Then the response status is 200
-    And the field "worktree" of the response body is "scenario-worktree"
+    And the field "contractVersion" of the response body is the contract version
 
   # Qualified 2026-12-12: (b) the login flow and token format are not decided (ADR-0034 decision 5, ADR-0041); see #127 (docs/plans/engineering-notes/journey-qualification-2026-12-12.md).
   @WIP

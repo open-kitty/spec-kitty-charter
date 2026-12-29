@@ -60,8 +60,6 @@ post:
       headers:
         Charter-Contract-Version:
           $ref: ../headers/CharterContractVersion.yaml
-        Charter-Worktree:
-          $ref: ../headers/CharterWorktree.yaml
         Location:
           description: The URI of the registration's status, /api/v1/pack-registrations/{registrationId}.
           required: true
@@ -88,8 +86,6 @@ post:
       headers:
         Charter-Contract-Version:
           $ref: ../headers/CharterContractVersion.yaml
-        Charter-Worktree:
-          $ref: ../headers/CharterWorktree.yaml
       content:
         application/problem+json:
           schema:

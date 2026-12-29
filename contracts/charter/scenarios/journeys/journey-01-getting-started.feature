@@ -2,7 +2,7 @@
 # Journey: docs/context/user-journeys/01-getting-started.md
 Feature: Journey 01 — an individual developer gets started
   A developer installs Spec Kitty, starts from the minimal built-in pack with the sane-defaults preset
-  and runs a first Mission. The charter service must answer for the worktree before core relies on it;
+  and runs a first Mission. The charter service must answer before core relies on it;
   activating a preset and starting a Mission are not in the contract yet.
 
   Background:
@@ -26,11 +26,10 @@ Feature: Journey 01 — an individual developer gets started
       enforcement: required
       """
 
-  Scenario: The service answers for the developer's worktree before the first Mission
+  Scenario: The service answers before the first Mission
     When I GET "/info"
     Then the response status is 200
     And the field "contractVersion" of the response body is the contract version
-    And the field "worktree" of the response body is "scenario-worktree"
     And the field "sourceFingerprint" of the response body is a sha256 digest
 
   Scenario: The starter pack's directives can be read

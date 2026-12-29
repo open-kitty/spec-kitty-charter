@@ -34,7 +34,6 @@ import org.springframework.test.web.servlet.MockMvc;
 @SpringBootTest(
         classes = {CharterServiceApplication.class, CucumberSpringConfiguration.Packs.class},
         properties = {
-            "charter.worktree-id=scenario-worktree",
             "charter.token=" + ScenarioHttp.TOKEN,
             // charter.registration.staging-dir and charter.pack-sources.filesystem.root are set by
             // perJvmDirectories: under the temporary directory, never the user's home, and per JVM.

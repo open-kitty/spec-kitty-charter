@@ -1,10 +1,9 @@
 @contract
 Feature: What the service says about itself
-  The seam in core checks that it talks to the right service about the right worktree (ADR-0011):
-  the info operation and three headers on every response of the charter's operations name the
-  contract version the service was built against, the worktree it serves (an opaque id, never a
-  host path) and a fingerprint of the pack files it answers from. The scenarios run with the
-  worktree id scenario-worktree.
+  A client checks that it talks to the right service (ADR-0011): the info operation names the contract
+  version the service was built against and a fingerprint of the pack files it answers from. Every
+  response of the charter's operations carries the contract version as a header, and the 200 of a
+  verified read carries the fingerprint.
 
   Background:
     Given the pack "built-in" with the file "mission_type.graph.yaml":
@@ -30,16 +29,14 @@ Feature: What the service says about itself
     And the field "contractVersion" of the response body is the contract version
     And the field "packsContractVersion" of the response body is the packs contract version
     And the field "serviceVersion" of the response body is a semantic version
-    And the field "worktree" of the response body is "scenario-worktree"
     And the field "sourceFingerprint" of the response body is a sha256 digest
 
-  Scenario: The info answer carries the contract version, the worktree and the source fingerprint it verified
+  Scenario: The info answer carries the contract version and the source fingerprint it verified
     The fingerprint is set once, by the read, and equals the sourceFingerprint of the body it came with.
     When I GET "/info"
     And I remember the field "sourceFingerprint" of the response body
     Then the response status is 200
     And the response header "Charter-Contract-Version" is the contract version
-    And the response header "Charter-Worktree" is "scenario-worktree"
     And the response header "Charter-Source-Fingerprint" appears once
     And the response header "Charter-Source-Fingerprint" is the remembered "sourceFingerprint"
 
@@ -56,24 +53,21 @@ Feature: What the service says about itself
     Then the response status is 200
     And the response has no "Link" header
 
-  Scenario: A refusal carries the contract version and the worktree, not the fingerprint
+  Scenario: A refusal carries the contract version, not the fingerprint
     The fingerprint is the digest a read verified and set on its 200 answer; no refusal carries one.
     When I GET "/packs/no-such-pack/artifacts"
     Then the response status is 404
     And the problem code is "pack_not_found"
     And the response header "Charter-Contract-Version" is the contract version
-    And the response header "Charter-Worktree" is "scenario-worktree"
     And the response has no "Charter-Source-Fingerprint" header
 
-  Scenario: When the packs cannot be read the refusal carries no fingerprint but still carries the other headers
-    No refusal carries the source fingerprint; this one still carries the contract version and the
-    worktree.
+  Scenario: When the packs cannot be read the refusal carries no fingerprint but still carries the contract version
+    No refusal carries the source fingerprint; this one still carries the contract version.
     Given the service fails unexpectedly while it reads the packs
     When I GET "/info"
     Then the response status is 500
     And the problem code is "internal_error"
     And the response header "Charter-Contract-Version" is the contract version
-    And the response header "Charter-Worktree" is "scenario-worktree"
     And the response has no "Charter-Source-Fingerprint" header
     And the response has no "Link" header
 

@@ -223,7 +223,7 @@ Keep it small; add a step only when a scenario cannot be written without it.
 - `Then the operation is refused as not implemented` — the last request's operation is declared in `../openapi.yaml`
   with `x-reserved` and a `501` of its own (read from the declaration, with no `default` fallback), and the answer is
   `501` with an `application/problem+json` body whose `status` is 501 and which has no `code` member, with the
-  `Charter-Contract-Version` and `Charter-Worktree` headers and no `Charter-Source-Fingerprint` (ADR-0020 D8).
+  `Charter-Contract-Version` header and no `Charter-Source-Fingerprint` (ADR-0020 D8).
 - `Given the project activates the pack "<id>"` (or `the packs "<id>, <id>"`) — stores the activation `project`
   with a plain `PUT /activations/project` whose `packs` are those configured ids, in that order, and expects `201`.
   `Given the activation "<id>" holds:` followed by a JSON doc string — the same `PUT` of that document under that id,

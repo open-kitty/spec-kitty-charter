@@ -7,8 +7,6 @@ description: >-
 headers:
   Charter-Contract-Version:
     $ref: ../headers/CharterContractVersion.yaml
-  Charter-Worktree:
-    $ref: ../headers/CharterWorktree.yaml
   Retry-After:
     description: Seconds the client waits before it re-sends. Sent when the registry lock was busy; absent when registration is switched off.
     required: false

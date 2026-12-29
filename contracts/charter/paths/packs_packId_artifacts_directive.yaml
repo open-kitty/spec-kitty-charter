@@ -35,8 +35,6 @@ post:
       headers:
         Charter-Contract-Version:
           $ref: ../headers/CharterContractVersion.yaml
-        Charter-Worktree:
-          $ref: ../headers/CharterWorktree.yaml
         Location:
           description: The URI of the created directive; its path is the _links.self.href of the answer.
           schema:
@@ -65,8 +63,6 @@ post:
       headers:
         Charter-Contract-Version:
           $ref: ../headers/CharterContractVersion.yaml
-        Charter-Worktree:
-          $ref: ../headers/CharterWorktree.yaml
       content:
         application/problem+json:
           schema:
@@ -91,8 +87,6 @@ post:
       headers:
         Charter-Contract-Version:
           $ref: ../headers/CharterContractVersion.yaml
-        Charter-Worktree:
-          $ref: ../headers/CharterWorktree.yaml
       content:
         application/problem+json:
           schema:

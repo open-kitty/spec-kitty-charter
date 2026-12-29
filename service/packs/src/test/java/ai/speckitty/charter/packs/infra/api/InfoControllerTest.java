@@ -64,7 +64,6 @@ class InfoControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(header().stringValues(FINGERPRINT, DIGEST))
                 .andExpect(header().stringValues("Link", "</api/v1/openapi.yaml>; rel=\"service-desc\""))
-                .andExpect(jsonPath("$.worktree").value("wt"))
                 .andExpect(jsonPath("$.sourceFingerprint").value(DIGEST))
                 .andExpect(jsonPath("$._links.length()").value(2))
                 .andExpect(jsonPath("$._links.self.href").value("/api/v1/info"))

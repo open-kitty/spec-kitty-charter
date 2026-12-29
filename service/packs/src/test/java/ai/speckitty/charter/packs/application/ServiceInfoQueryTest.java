@@ -12,14 +12,13 @@ import org.junit.jupiter.api.Test;
 class ServiceInfoQueryTest {
 
     @Test
-    void answersTheWorktreeAndTheCurrentSourceFingerprint() {
+    void answersTheCurrentSourceFingerprint() {
         ServiceInfoQuery query = new ServiceInfoQuery("wt-1", new ConsistentRead(() -> "sha256:" + "0".repeat(64)));
-        assertThat(query.answer()).isEqualTo(new ServiceInfo("wt-1", "sha256:" + "0".repeat(64)));
-        assertThat(query.worktree()).isEqualTo("wt-1");
+        assertThat(query.answer()).isEqualTo(new ServiceInfo("sha256:" + "0".repeat(64)));
     }
 
     @Test
-    void anUnreadablePackRefusesTheAnswerButNotTheWorktree() {
+    void anUnreadablePackRefusesTheAnswerButNotTheWorktreeIdOfTheAuditLog() {
         ServiceInfoQuery query = new ServiceInfoQuery("wt-1", new ConsistentRead(() -> {
             throw new CharterRefusal(RefusalCode.PACK_UNREADABLE, "pack qa is not a directory");
         }));

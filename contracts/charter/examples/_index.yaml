@@ -15,7 +15,7 @@ files:
   - RelationshipRegistered.requires.yaml
   - RelationshipRegistered.tension.yaml
   - RelationshipRegistration.tension.yaml
-  - ServiceInfo.one-worktree.yaml
+  - ServiceInfo.released-service.yaml
   - ActivationPackList.two-packs.yaml
   - CharterRefusal.activation-invalid.yaml
   - CharterRefusal.activation-not-found.yaml

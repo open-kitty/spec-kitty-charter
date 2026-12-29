@@ -44,7 +44,6 @@ Feature: The API root links to every top-level resource
       }
       """
     And the response header "Charter-Contract-Version" is the contract version
-    And the response header "Charter-Worktree" is "scenario-worktree"
     And the response has no "Charter-Source-Fingerprint" header
     And the response has no "Link" header
 
@@ -52,7 +51,7 @@ Feature: The API root links to every top-level resource
     When I GET "/"
     And I follow the link "info"
     Then the response status is 200
-    And the field "worktree" of the response body is "scenario-worktree"
+    And the field "contractVersion" of the response body is the contract version
 
   Scenario: The offering link of the root answers the offering
     When I GET "/"

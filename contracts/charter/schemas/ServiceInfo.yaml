@@ -1,7 +1,7 @@
 title: ServiceInfo
 description: >-
-  What the service says about itself, so the seam in core can check it talks to the right service
-  about the right files (ADR-0011). _links holds self and service-desc, the contract document the
+  What the service says about itself, so a client can check which contract and which files it
+  answers from (ADR-0011). _links holds self and service-desc, the contract document the
   service was built against (RFC 8631, #208).
 type: object
 additionalProperties: false
@@ -10,7 +10,6 @@ required:
   - packsContractVersion
   - packSchemaVersions
   - serviceVersion
-  - worktree
   - sourceFingerprint
   - _links
 properties:
@@ -64,15 +63,6 @@ properties:
     x-source:
       path: service/packs/src/main/java/ai/speckitty/charter/packs/infra/api/ServiceVersion.java
       symbol: ServiceVersion.value
-  worktree:
-    type: string
-    description: >-
-      The opaque id of the worktree the service serves: the charter.worktree-id the service was
-      started with, or, without one, an id derived from where the configured packs are. Never a
-      host path.
-    x-source:
-      path: service/packs/src/main/java/ai/speckitty/charter/packs/application/ServiceInfoQuery.java
-      symbol: ServiceInfoQuery.worktree
   sourceFingerprint:
     allOf:
       - $ref: Sha256Digest.yaml

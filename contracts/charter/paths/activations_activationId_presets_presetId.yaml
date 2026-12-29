@@ -75,8 +75,6 @@ put:
       headers:
         Charter-Contract-Version:
           $ref: ../headers/CharterContractVersion.yaml
-        Charter-Worktree:
-          $ref: ../headers/CharterWorktree.yaml
         ETag:
           $ref: ../headers/ActivationETag.yaml
       content:

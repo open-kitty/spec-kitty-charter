@@ -2,8 +2,6 @@ description: 'A request body that is not application/json: 415, a Problem with n
 headers:
   Charter-Contract-Version:
     $ref: ../headers/CharterContractVersion.yaml
-  Charter-Worktree:
-    $ref: ../headers/CharterWorktree.yaml
 content:
   application/problem+json:
     schema:

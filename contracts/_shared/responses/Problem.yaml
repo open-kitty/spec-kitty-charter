@@ -2,8 +2,6 @@ description: The request failed. The body is a problem details object.
 headers:
   Charter-Contract-Version:
     $ref: ../../charter/headers/CharterContractVersion.yaml
-  Charter-Worktree:
-    $ref: ../../charter/headers/CharterWorktree.yaml
 content:
   application/problem+json:
     schema:

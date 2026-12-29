@@ -65,7 +65,7 @@ public interface AuditLog {
      * {@value #MAX_VALUE_BYTES} bytes), because a pack id and a locator come from the request.
      *
      * @param at when the attempt ended
-     * @param worktree the {@code Charter-Worktree} identity the service serves
+     * @param worktree the service's worktree id, configured or derived (ADR-0065 D13)
      * @param credential what the request carried
      * @param operation the operation: {@code registerPackFromArchive}, {@code registerPackFromSource},
      *     {@code deletePackArtifact} or {@code deletePackRelationship}
