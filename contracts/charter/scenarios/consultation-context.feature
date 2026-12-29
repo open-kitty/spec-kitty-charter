@@ -421,6 +421,9 @@ Feature: The consultation context says what applies to an actor who states no mi
       | /activations/desk/context?env=mood:happy         | 422    | validation_failed    |
       | /activations/desk/context?missionType=nothing    | 404    | mission_type_not_found |
       | /activations/desk/context?missionType=software-dev&action=nothing | 404 | action_not_found |
+      | /activations/desk/mission-types/software-dev/actions/implement/context?agentProfile=nobody | 404 | artifact_not_found |
+      | /activations/desk/mission-types/software-dev/actions/implement/context?agentProfile=a::b   | 404 | artifact_not_found |
+      | /activations/desk/mission-types/software-dev/actions/nothing/context?agentProfile=nobody   | 404 | action_not_found   |
 
   Scenario Outline: A request that is not well formed is a 400 problem without a code: <path>
     When I GET "<path>"
@@ -434,11 +437,12 @@ Feature: The consultation context says what applies to an actor who states no mi
       | /activations/desk/context?action=implement |
       | /activations/desk/context?consult=mission:software-dev |
       | /activations/desk/context?include=not_listed&include=not_listed |
+      | /activations/desk/mission-types/software-dev/actions/implement/context?agentProfile= |
 
   Scenario: An actor who does implement a step of a mission asks the mission-keyed read, which the consultation links
     Mission-oriented resolution stays as it was. The step's context lists the step-bound and the mission-bound
     directive through the action and the mission type, and the project-wide ones as the consultation does. It never
-    lists through a profile: it states none.
+    lists through a profile here: the request states none.
     When I GET "/activations/desk/context"
     Then the response status is 200
     When I follow the templated link "effective-context" with:
@@ -453,18 +457,63 @@ Feature: The consultation context says what applies to an actor who states no mi
     And the context lists "directive:DECISION_RECORDS" as "listed / project"
     And the context lists "styleguide:adr-style" as "absent"
 
-  Scenario: A step of a mission, stated to the consultation, answers what its action context answers
-    The consultation and the mission-keyed read are one resolution: with the mission type and the action stated and no
-    profile, the consultation lists the same items, and links the step's own context.
-    When I GET "/activations/desk/mission-types/software-dev/actions/implement/context"
+  Scenario Outline: One question about a step has one answer at both addresses: <case>
+    The step's own address and the consultation are one resolution (ADR-0102). For a mission type in force they give the
+    same guidance: the same items, each with the same facts, conditions, reasons for being listed and links, and the same
+    enhancements, with and without an agent profile. The consultation links the same question at the step's address. The
+    activation "whole" also puts the enhancer IMPL_NOTES in force, so that there is an enhancement to compare; COBOL is
+    stated so that an item is marked, and depth 1 so that there is a suggestion.
+    Given the activation "whole" holds:
+      """
+      {"schemaVersion": 2, "packs": [{"packId": "team"}], "selected": {
+        "mission_type": ["software-dev"],
+        "directive": ["ARCH_INTEGRITY", "DECISION_RECORDS", "IMPL_NOTES", "JAVA_STYLE", "TEST_FIRST", "REVIEW_NOTES"],
+        "styleguide": ["adr-style"],
+        "agent_profile": ["architect-alphonso"]}}
+      """
+    When I GET "/activations/whole/mission-types/software-dev/actions/implement/context?<profile>env=language:cobol&depth=1"
     Then the response status is 200
-    And I remember the fields "kind,artifactId,state,appliesThrough" of the elements of "artifacts"
-    When I GET "/activations/desk/context?missionType=software-dev&action=implement"
+    And the field at "/artifacts" holds exactly <items> items
+    And I remember the fields "kind,artifactId,packId,state,reason,enforcement,applicability,suggestion,appliesThrough,listedInOwnRight,reachedBy,_links" of the elements of "artifacts"
+    And I remember the fields "target,enhancedBy" of the elements of "enhancements"
+    And I remember the fields "kind,artifactId" of the elements of "inapplicable"
+    And the field at "/completeness" is "complete"
+    When I GET "/activations/whole/context?missionType=software-dev&action=implement&<profile>env=language:cobol&depth=1"
     Then the response status is 200
-    And the fields "kind,artifactId,state,appliesThrough" of the elements of "artifacts" are the remembered ones
+    And the fields "kind,artifactId,packId,state,reason,enforcement,applicability,suggestion,appliesThrough,listedInOwnRight,reachedBy,_links" of the elements of "artifacts" are the remembered ones
+    And the fields "target,enhancedBy" of the elements of "enhancements" are the remembered ones
+    And the fields "kind,artifactId" of the elements of "inapplicable" are the remembered ones
+    And the field at "/completeness" is "complete"
     And the field at "/missionType" is "software-dev"
     And the field at "/action" is "implement"
-    And the field at "/_links/effective-context/href" is "/api/v1/activations/desk/mission-types/software-dev/actions/implement/context"
+    And the field at "/_links/effective-context/href" is "/api/v1/activations/whole/mission-types/software-dev/actions/implement/context?<profile>env=language:cobol&depth=1"
+    Examples:
+      | case                      | profile                          | items |
+      | no agent profile          |                                  | 7     |
+      | a profile in force        | agentProfile=architect-alphonso& | 8     |
+      | a profile not in force    | agentProfile=implementer-ivan&   | 7     |
+
+  Scenario: A client that holds a step follows its link to the guidance, as an agent profile, and gets a tag of its own
+    The step read links its guidance as a template, so a client states its profile without building an address. The
+    answer says how the profile stands and lists what only the profile requires. Its self repeats the request, and its
+    entity tag is not the one of the same step without a profile.
+    When I GET "/activations/desk/artifacts/mission_type/software-dev/steps/implement"
+    Then the response status is 200
+    When I follow the templated link "effective-context" with:
+      | depth | 0 |
+    Then the response status is 200
+    And the response body has no field at "/agentProfile"
+    And the context lists "styleguide:adr-style" as "absent"
+    And I remember the header "ETag"
+    When I GET "/activations/desk/artifacts/mission_type/software-dev/steps/implement"
+    And I follow the templated link "effective-context" with:
+      | agentProfile | architect-alphonso |
+    Then the response status is 200
+    And the field at "/agentProfile/artifactId" is "architect-alphonso"
+    And the field at "/agentProfile/state" is "active"
+    And the context lists "styleguide:adr-style" as "listed / profile"
+    And the field at "/_links/self/href" is "/api/v1/activations/desk/mission-types/software-dev/actions/implement/context?agentProfile=architect-alphonso"
+    And the response header "ETag" differs from the remembered header
 
   Scenario Outline: An architect who works a step of a mission states both, and each item says which reached it: <artifact> is <expected>
     The dimensions combine without a synthetic mission. The parts run in order, action, mission type, profile, project,
@@ -555,24 +604,33 @@ Feature: The consultation context says what applies to an actor who states no mi
     And the field at "/unadoptedRequirements/0/requiredBy/0/when" is "when writing a decision record"
 
   Scenario: A stated mission type the activation does not put in force walks no step, and the rest still answers
-    The activation "nomission" adopts the directives and not the mission type. Stating the step lists nothing through it:
+    The activation "nomission" adopts the directives and the profile, and not the mission type. Stating the step lists nothing through it:
     the skipped report names the mission type, the step-bound and the mission-bound directive are counted as scoped
-    elsewhere, and the project-wide directives still apply. The mission-keyed read answers nothing for that step.
+    elsewhere, and what the profile requires and the project-wide directives still apply. The step's own address lists
+    nothing, although the same profile is in force: there is no step to run. Both name the mission type (ADR-0102).
     Given the activation "nomission" holds:
       """
       {"schemaVersion": 2, "packs": [{"packId": "team"}], "selected": {
-        "directive": ["ARCH_INTEGRITY", "TEST_FIRST", "REVIEW_NOTES"]}}
+        "directive": ["ARCH_INTEGRITY", "TEST_FIRST", "REVIEW_NOTES"],
+        "styleguide": ["adr-style"],
+        "agent_profile": ["architect-alphonso"]}}
       """
-    When I GET "/activations/nomission/mission-types/software-dev/actions/implement/context"
+    When I GET "/activations/nomission/mission-types/software-dev/actions/implement/context?agentProfile=architect-alphonso"
     Then the response status is 200
     And the field at "/artifacts" holds exactly 0 items
-    When I GET "/activations/nomission/context?missionType=software-dev&action=implement&include=not_listed"
+    And the field at "/agentProfile/state" is "active"
+    And the field at "/skipped/missionTypeNotInForce" holds exactly the ids:
+      """
+      mission_type:software-dev
+      """
+    When I GET "/activations/nomission/context?missionType=software-dev&action=implement&agentProfile=architect-alphonso&include=not_listed"
     Then the response status is 200
     And the field at "/skipped/missionTypeNotInForce" holds exactly the ids:
       """
       mission_type:software-dev
       """
     And the context lists "directive:ARCH_INTEGRITY" as "listed / project"
+    And the context lists "styleguide:adr-style" as "listed / profile"
     And the context lists "directive:TEST_FIRST" as "absent"
     And the field at "/notListed/items" holds exactly the ids:
       """

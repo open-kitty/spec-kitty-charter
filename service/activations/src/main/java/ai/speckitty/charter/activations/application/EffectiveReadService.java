@@ -241,6 +241,8 @@ public class EffectiveReadService {
      * @param governanceFingerprint the digest of the closure's own packs
      * @param query the mission type, the action and the depth
      * @param context what the action's step names
+     * @param agentProfile the stated agent profile as the effective set gives it, in force or not; empty when the
+     *     read states none
      * @param stepPack the pack of the step's place ({@link PacksSession#stepPlace}; research R8, A7): the winner of the
      *     mission type when its version declares the step, else the merged winner of the action whose version does;
      *     empty when the effective set does not list the mission type or no version at either place declares the step
@@ -257,6 +259,7 @@ public class EffectiveReadService {
             String governanceFingerprint,
             EffectiveTag.ContextQuery query,
             EffectiveContext context,
+            Optional<EffectiveArtifact> agentProfile,
             Optional<String> stepPack,
             boolean missionTypeInForce,
             EnvironmentMarking marking,
@@ -270,12 +273,14 @@ public class EffectiveReadService {
          * @param governanceFingerprint the digest of the closure's own packs
          * @param query the mission type, the action and the depth
          * @param context what the action's step names
+         * @param agentProfile the stated agent profile
          * @param stepPack the pack of the step's place
          * @param missionTypeInForce whether the activation puts the mission type in force
          * @param marking the marking
          * @param entities the listed items' entities the includes need
          */
         public ContextRead {
+            Objects.requireNonNull(agentProfile, "agentProfile");
             Objects.requireNonNull(stepPack, "stepPack");
             Objects.requireNonNull(marking, "marking");
             entities = Map.copyOf(entities);
@@ -302,6 +307,7 @@ public class EffectiveReadService {
                     governanceFingerprint,
                     query,
                     context,
+                    Optional.empty(),
                     Optional.empty(),
                     false,
                     new EnvironmentMarking(StatedEnvironment.NONE, Map.of(), List.of()),
@@ -758,23 +764,27 @@ public class EffectiveReadService {
 
     /**
      * {@code getEffectiveActionContext}: ADR-0018's walk from the action's step over the artifacts in force, with the
-     * enhancers in force, the suggestions and the skipped report.
+     * enhancers in force, the suggestions and the skipped report; and what a stated agent profile in force adds, as
+     * {@link #consultation} adds it. For a mission type in force the two reads list the same (ADR-0102); for one not in
+     * force this read lists nothing, because there is no step to run.
      *
      * @param id the activation's id
-     * @param query the mission type, the action and the depth
+     * @param query the mission type, the action, the agent profile, if any, and the depth
      * @param lens the read's {@code env} and {@code include} (I-1)
      * @param ifNoneMatch the {@code If-None-Match} header, verbatim; null when absent
      * @return the context, or {@code NotModified} when the header matches its tag
-     * @throws CharterRefusal with {@code mission_type_not_found} or {@code action_not_found} when the merged closure
-     *     holds no such mission type or action, judged before {@code If-None-Match} is compared, or as
-     *     {@link #activation} does
+     * @throws CharterRefusal with {@code mission_type_not_found}, {@code action_not_found} or, for the agent profile,
+     *     {@code artifact_not_found} when the merged closure does not hold what the request names, judged before
+     *     {@code If-None-Match} is compared, or as {@link #activation} does
      */
     public Read<ContextRead> actionContext(
             ActivationId id, EffectiveTag.ContextQuery query, EnvironmentLens lens, @Nullable String ifNoneMatch) {
         StoredActivation stored = found(id);
         PacksSession session = open(stored);
         ClosureSnapshot closure = session.snapshot();
-        session.requireAction(query.missionType(), query.action());
+        Consultation.Statement step = new Consultation.Statement(
+                Optional.of(query.missionType()), Optional.of(query.action()), query.agentProfile());
+        session.requireConsultation(step);
         SortedMap<String, SortedSet<String>> requested = lens.resolve(closure.facets());
         String etag = EffectiveTag.context(
                         stored.revision(), closure, query, EnvironmentLens.normalized(requested, lens.includes()))
@@ -783,8 +793,7 @@ public class EffectiveReadService {
             return new Read.NotModified<>(etag);
         }
         ActionContext walked = session.actionContext(
-                query.missionType(),
-                query.action(),
+                step,
                 query.depth(),
                 EffectiveSet.queryOf(stored.document()),
                 stored.document().projectWideRefs());
@@ -806,6 +815,7 @@ public class EffectiveReadService {
                         closure.closureFingerprint(),
                         query,
                         context,
+                        query.agentProfile().map(stated -> profileOf(set, stated)),
                         listed.flatMap(artifact -> session.stepPlace(query.missionType(), query.action())),
                         listed.filter(artifact -> artifact.state() == State.ACTIVE)
                                 .isPresent(),

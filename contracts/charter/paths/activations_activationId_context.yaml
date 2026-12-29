@@ -13,7 +13,9 @@ get:
     stated dimension and adds the profile's part: an artifact in force is listed by the first part that reaches it,
     action, mission_type, profile or project, and appliesThrough says which; the project-wide part always runs, so a
     consultation that states nothing answers what applies whoever does the work. With a mission type the activation puts
-    in force and an action, and no agentProfile, the items are exactly those of getEffectiveActionContext.
+    in force and an action, the items are exactly those of getEffectiveActionContext, the step's own address, for the
+    same agentProfile. For a mission type it does not put in force they differ: this read still lists what the profile
+    reaches and what is project-wide, and the step's address lists nothing (ADR-0102).
     EffectiveConsultationContext states the rule. Circumstances (env) mark each item applicable, inapplicable or
     undetermined and change no item; a declaration never establishes, revokes or relaxes an obligation, and the read
     verifies none of what it is told. What is in force and not listed is counted in notListed, and listed with its

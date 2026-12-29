@@ -17,7 +17,9 @@ description: >-
   agentProfile, not as an item. project: the in-force directives, tactics and paradigms that no action and no mission
   type scopes, the artifacts in force the activation names in projectWide, whatever their kind and scope (ADR-0098), and
   what steps 2 to 5 reach from them, always. getEffectiveActionContext is this rule with a mission type
-  and an action stated and no profile, and answers the same items. With depth 1, an artifact out of force that a listed
+  and an action stated, at the step's own address, and answers the same items for the same profile. Only for a mission
+  type the activation does not put in force do they differ: that read lists nothing, and this one still runs the
+  profile and project parts (ADR-0102). With depth 1, an artifact out of force that a listed
   artifact suggests is listed as a suggestion: available material, not governance in force.
 
   Contextual declarations qualify, and never establish, revoke or relax. An environment fact marks each item applicable,
@@ -37,9 +39,10 @@ description: >-
 
   _links holds self, this request with every parameter it stated; up, the activation; artifacts, the effective list
   (listEffectiveArtifacts), which answers every artifact with its facts; not-listed, this request with include=not_listed
-  added, unless it asked it; and effective-context: the action context of the stated action when that action was
-  walked, else the mission-keyed read as a template
-  (/api/v1/activations/{activationId}/mission-types/{missionType}/actions/{action}/context{?depth}, templated true).
+  added, unless it asked it; and effective-context: this question at the stated step's own address
+  (getEffectiveActionContext, with the agentProfile, env, include and depth this request states) when that step was
+  walked, else that read as a template
+  (/api/v1/activations/{activationId}/mission-types/{missionType}/actions/{action}/context{?agentProfile,env*,include*,depth}, templated true).
 type: object
 additionalProperties: false
 required:

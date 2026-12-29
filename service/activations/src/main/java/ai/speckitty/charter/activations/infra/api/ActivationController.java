@@ -249,13 +249,14 @@ public class ActivationController implements ActivationApi {
             @Nullable String ifNoneMatch,
             @Nullable List<String> env,
             @Nullable Set<String> include,
-            Integer depth) {
+            Integer depth,
+            @Nullable String agentProfile) {
         boolean depthGiven = queryParamGiven("depth");
         EnvironmentLens lens = lens(env);
         return verified(
                 effective.actionContext(
                         new ActivationId(activationId),
-                        new EffectiveTag.ContextQuery(missionType, action, depth),
+                        new EffectiveTag.ContextQuery(missionType, action, Optional.ofNullable(agentProfile), depth),
                         lens,
                         ifNoneMatch),
                 EffectiveReadService.ContextRead::sourceFingerprint,

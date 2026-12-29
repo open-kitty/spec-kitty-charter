@@ -2,7 +2,7 @@
 title: Resolution model
 description: What the charter domain computes (the merge of a closure, activation, cascade, action-scoped context, profile resolution) and the fail-loud rules it inherits.
 doc_status: draft
-updated: 2026-12-22T00:00:00Z
+updated: 2026-12-29T00:00:00Z
 type: Architecture
 kind: Explanation
 related:
@@ -147,7 +147,8 @@ in the [divergence register](/conformance/divergence-register/).
 `getEffectiveConsultationContext` answers what applies for any stated context
 ([ADR-0088](/adr/0088-a-charter-is-consulted-without-a-mission/)): the mission type, the action, the agent profile and
 the `env` combine, and none is required. One walk serves it and the action context, `ActionContextWalk.walkConsultation`
-in `packs`: the ownership rule with each part run only for a stated dimension in force, over one listing, in order:
+in `packs`, so both list the same for the same step and profile when the mission type is in force
+([ADR-0102](/adr/0102-a-step-s-guidance-has-an-address-of-its-own/)): the ownership rule with each part run only for a stated dimension in force, over one listing, in order:
 
 1. `action`: the stated step's five steps;
 2. `mission_type`: the in-force directives, tactics and paradigms the stated mission type scopes;

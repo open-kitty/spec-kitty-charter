@@ -351,14 +351,16 @@ class EffectiveTagTest {
     }
 
     @Test
-    void eachMissionTypeActionAndDepthHasItsOwnContextTag() {
+    void eachMissionTypeActionAgentProfileAndDepthHasItsOwnContextTag() {
         ClosureSnapshot closure = closure("sha256:one");
         List<EffectiveTag.ContextQuery> variants = List.of(
                 IMPLEMENT,
                 new EffectiveTag.ContextQuery("software-dev", "implement", 1),
                 new EffectiveTag.ContextQuery("software-dev", "review", 0),
                 new EffectiveTag.ContextQuery("research", "implement", 0),
-                new EffectiveTag.ContextQuery("software-dev/implement", "", 0));
+                new EffectiveTag.ContextQuery("software-dev/implement", "", 0),
+                new EffectiveTag.ContextQuery("software-dev", "implement", Optional.of("architect"), 0),
+                new EffectiveTag.ContextQuery("software-dev", "implement", Optional.of("reviewer"), 0));
 
         Set<EffectiveTag> tags = new HashSet<>();
         variants.forEach(query -> tags.add(EffectiveTag.context(REVISION, closure, query)));

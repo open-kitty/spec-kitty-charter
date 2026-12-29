@@ -45,7 +45,7 @@ value:
     tensions:
       href: /api/v1/activations/a-1/tensions
     effective-context:
-      href: /api/v1/activations/a-1/mission-types/{missionType}/actions/{action}/context{?depth}
+      href: /api/v1/activations/a-1/mission-types/{missionType}/actions/{action}/context{?agentProfile,env*,include*,depth}
       templated: true
     assets:
       href: /api/v1/activations/a-1/artifacts/asset

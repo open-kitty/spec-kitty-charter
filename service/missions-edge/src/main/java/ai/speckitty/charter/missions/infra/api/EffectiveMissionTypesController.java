@@ -85,10 +85,13 @@ public class EffectiveMissionTypesController implements EffectiveMissionTypesApi
         MissionLinks.Scope skeletons =
                 read.place().map(place -> links.pack(place.value())).orElse(scope);
         MissionStep step = MissionBodies.step(read.read().value(), scope, skeletons);
-        // Only a step read under an activation links its profile selection, the profile of the role it names (FR-012).
+        // Only a step read under an activation links its profile selection, the profile of the role it names (FR-012),
+        // and its guidance (ADR-0102).
         step.putLinksItem(
                 MissionRelation.PROFILE_SELECTION.wireKey(),
                 links.stepProfileSelection(activationId, missionTypeId, stepId));
+        step.putLinksItem(
+                MissionRelation.EFFECTIVE_CONTEXT.wireKey(), links.stepContext(activationId, missionTypeId, stepId));
         DeferredETag.offer(EntityTags.quote(read.etag()));
         return MissionBodies.ok(read.read()).body(step);
     }

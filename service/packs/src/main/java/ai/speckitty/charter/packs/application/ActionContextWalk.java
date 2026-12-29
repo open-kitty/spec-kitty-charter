@@ -119,7 +119,7 @@ public final class ActionContextWalk {
         /**
          * The stated agent profile's part (ADR-0088): the profile and its in-force ancestors as roots, walked as
          * {@link GovernanceWalk} walks them. {@link #walkConsultation} runs it after the mission type's part and before
-         * the project-wide one; {@link #walkEffective} states no profile and never runs it.
+         * the project-wide one, and so does {@link #walkEffective} for a stated profile.
          */
         PROFILE,
         /**
@@ -501,40 +501,31 @@ public final class ActionContextWalk {
      * pass whose {@code suggests} step first reached it. Entries are sorted by full URN string, and each brings its
      * enhancers in force (E12), whatever pass listed it.
      *
-     * @param missionType the mission type
-     * @param action the action
+     * <p>A stated agent profile in force adds its own part, {@link Pass#PROFILE}, where {@link #walkConsultation} runs it
+     * (ADR-0102): the two are one walk, and differ only for a mission type not in force, for which this one lists nothing.
+     *
+     * @param step the mission type and the action, both stated, and the agent profile, if any
      * @param depth the number of {@code suggests} hops, at least 0
      * @param inForce whether an artifact is in force: the effective set, which holds no step
+     * @param profileInForce the profile part's predicate
      * @return what applies to the action; no entry and no candidate when the mission type is not in force
-     * @throws CharterRefusal as {@link #walk} refuses the names
+     * @throws CharterRefusal as {@link #requireStatement} refuses the names
      * @throws IllegalArgumentException when {@code depth} is negative
      */
-    public Context walkEffective(String missionType, String action, int depth, Predicate<Urn> inForce) {
+    public Context walkEffective(Statement step, int depth, Predicate<Urn> inForce, Predicate<Urn> profileInForce) {
         Objects.requireNonNull(inForce, "inForce");
         if (depth < 0) {
             throw new IllegalArgumentException("depth counts suggests hops and is at least 0: " + depth);
         }
-        Urn type = requireKnown(missionType, action);
+        Urn type = requireStatement(step).orElseThrow();
+        Urn start = Urn.action(type.id(), step.action().orElseThrow());
         if (!inForce.test(type)) {
-            return new Context(
-                    Urn.action(missionType, action),
-                    false,
-                    List.of(),
-                    List.of(),
-                    List.of(),
-                    List.of(),
-                    Map.of(),
-                    Set.of());
+            return new Context(start, false, List.of(), List.of(), List.of(), List.of(), Map.of(), Set.of());
         }
         // The action context reads the listing alone: the consultation's reports are not computed for it.
-        Consultation walked = walk(
-                new Statement(Optional.of(missionType), Optional.of(action), Optional.empty()),
-                depth,
-                inForce,
-                inForce,
-                false);
+        Consultation walked = walk(step, depth, inForce, profileInForce, false);
         return new Context(
-                Urn.action(missionType, action),
+                start,
                 true,
                 walked.entries(),
                 walked.suggestionCandidates(),
@@ -699,7 +690,7 @@ public final class ActionContextWalk {
      *       scopes, and the artifacts in force the activation names as project-wide (ADR-0098), always.
      * </ol>
      *
-     * <p>A stated mission type and action with no profile list exactly what the action context lists; {@link
+     * <p>A stated mission type and action list exactly what the action context lists for the same profile; {@link
      * #walkEffective} is this walk. A walk with no action starts from no node: each part's roots are their own parents,
      * and nothing stands for a mission or a step. A stated dimension out of force runs no part; the other parts answer
      * as if it were not stated.

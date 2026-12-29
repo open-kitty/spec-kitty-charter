@@ -1077,21 +1077,21 @@ public record ClosureView(
      * {@code action:<missionType>/<action>} over the artifacts in force, with their enhancers, {@code depth} counting
      * {@code suggests} hops. Beside what the action's five steps reach, it lists under the ownership rule what the
      * mission type scopes, what no action and no mission type scopes and what the activation names as project-wide, each
-     * entry naming its pass.
+     * entry naming its pass. A stated agent profile in force adds what its governance walk reaches, as in
+     * {@link #consultation} (ADR-0102).
      *
-     * @param missionType the mission type
-     * @param action the action
+     * @param step the mission type and the action, both stated, and the agent profile, if any
      * @param depth the number of {@code suggests} hops, at least 0
      * @param states what {@link #inForce} answered for the request
      * @param projectWide the artifacts the activation names as holding for all its work (ADR-0098)
      * @return what the action reaches; no entry, and {@code missionTypeInForce} false, for a mission type not in force
-     * @throws ai.speckitty.charter.kernel.domain.CharterRefusal with {@code MISSION_TYPE_NOT_FOUND} or
-     *     {@code ACTION_NOT_FOUND}, judged on the merged closure, or as {@link #merged()} does
+     * @throws ai.speckitty.charter.kernel.domain.CharterRefusal as {@link ActionContextWalk#requireStatement} refuses
+     *     the names, or as {@link #merged()} does
      */
     public ActionContextWalk.Context actionContext(
-            String missionType, String action, int depth, InForceStates states, Set<Urn> projectWide) {
+            ActionContextWalk.Statement step, int depth, InForceStates states, Set<Urn> projectWide) {
         return new ActionContextWalk(merged().edges(), projectWide)
-                .walkEffective(missionType, action, depth, effective(states));
+                .walkEffective(step, depth, effective(states), effectiveOrTermInForce(states));
     }
 
     /**

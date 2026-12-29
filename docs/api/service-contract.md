@@ -220,11 +220,18 @@ no `artifact`; a step node `action:<type>/<step>` links `getEffectiveMissionStep
 context's own `_links`, beside `artifact` (the step's pack read). Every effective read of one artifact, its
 standing and the profile's included, links `up` to its activation (the mission reads, deliberately, do not), and the `Activation` answer links `artifacts`, the
 template `/api/v1/activations/{activationId}/artifacts{?kind,state}` of its effective list, beside its other reads
-(`packs`, `graph`, `skipped`, `tensions` (#602), the templated `effective-context`, its held assets, skills and glossary contexts:
+(`packs`, `graph`, `skipped`, `tensions` (#602), the templated `effective-context` and `consultation`, its held assets, skills and glossary contexts:
 `assets`, the templated `asset`, `skills` and `glossaries`, and its vocabulary: `vocabulary-terms`,
 `vocabulary-contextive` and `vocabulary-taboos`), the `offering`, and its writes with their methods
 (`edit` and `delete` on itself; `select`, `exclude` and `apply-preset`, templated; #409). The relation table is in
 [Hypermedia (HATEOAS)](/development/hypermedia-hateoas/).
+
+**From an activation to a step's guidance.** Each hop is a link: the activation's `artifacts` with
+`kind=mission_type`, an item's `effective-artifact` (the mission type), the `self` of an entry of its `steps` (the step),
+and the step's `effective-context` (its guidance). The last is a template over optional parameters, `agentProfile` among
+them ([ADR-0102](/adr/0102-a-step-s-guidance-has-an-address-of-its-own/)).
+[Which address to use](/guides/consult-a-charter-without-a-mission/#which-address-to-use) compares it with
+`getEffectiveConsultationContext`.
 
 Every operation requires a bearer token (`charterToken`, ADR-0087), and declares the one scope the token must hold:
 none for `getApiRoot`, `getServiceInfo` and `getOpenApiDocument`, or one of `offering:read`, `offering:publish`,

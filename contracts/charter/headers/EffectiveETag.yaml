@@ -9,7 +9,7 @@ description: >-
   getEffectiveMissionType, getEffectiveMissionStep, getEffectiveMissionSkeleton, and getActivation); each vocabulary read has a tag of its own. It is an opaque digest that changes when the activation's
   revision or a pack of its closure changes (any of its files, a step prompt or a prompt fragment included), and, for
   the effective reads, with the query (the artifact list's kind, state, cursor and page size; the context's mission
-  type, action and depth; the standing read's kind and id; the agent profile read's id and depth; the prompt's
+  type, action, agent profile and depth; the standing read's kind and id; the agent profile read's id and depth; the prompt's
   mission type and action; the skill, routing catalog, asset, payload and glossary context reads' id; the term read's context and term;
   the selection's role, language and framework; the step selection's mission type, step, language and framework; the recommendation's task type, agent profile, mission
   type, step and model tier; the mission-type reads' mission type, and the step or skeleton); a

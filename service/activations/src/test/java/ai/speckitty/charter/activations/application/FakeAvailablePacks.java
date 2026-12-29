@@ -653,8 +653,9 @@ public final class FakeAvailablePacks implements AvailablePacks {
 
         @Override
         public ActionContext actionContext(
-                String missionType, String action, int depth, InForceQuery query, Set<ArtifactRef> projectWide) {
-            ContextAsk ask = new ContextAsk(missionType, action, depth, query);
+                Consultation.Statement step, int depth, InForceQuery query, Set<ArtifactRef> projectWide) {
+            ContextAsk ask = new ContextAsk(
+                    step.missionType().orElseThrow(), step.action().orElseThrow(), depth, query);
             contextAsks.add(ask);
             return contextAnswer.apply(ask);
         }
@@ -669,6 +670,9 @@ public final class FakeAvailablePacks implements AvailablePacks {
 
         @Override
         public void requireConsultation(Consultation.Statement statement) {
+            statement
+                    .action()
+                    .ifPresent(action -> requireAction(statement.missionType().orElseThrow(), action));
             // the fake judges the stated profile on the merged winners, as the walk judges it on the merged closure
             statement
                     .profile()

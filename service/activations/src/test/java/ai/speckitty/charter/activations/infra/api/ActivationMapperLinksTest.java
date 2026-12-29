@@ -60,7 +60,8 @@ class ActivationMapperLinksTest {
                         tuple("tensions", SELF + "/tensions", null, null),
                         tuple(
                                 "effective-context",
-                                SELF + "/mission-types/{missionType}/actions/{action}/context{?depth}",
+                                SELF
+                                        + "/mission-types/{missionType}/actions/{action}/context{?agentProfile,env*,include*,depth}",
                                 null,
                                 true),
                         tuple(

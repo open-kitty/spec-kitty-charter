@@ -2,7 +2,7 @@
 title: Composition and activation rules
 description: Every composition, registration, activation-write and effective-read rule as sets, relations, closures and invariants, each with its source and build status.
 doc_status: draft
-updated: 2026-12-23T00:00:00Z
+updated: 2026-12-29T00:00:00Z
 type: Architecture
 kind: Reference
 related:
@@ -1366,7 +1366,9 @@ It runs ADR-0018's five steps in three passes over one listing (the ownership ru
 2. `mission_type`: the five steps from the roots `R₂ = {u ∈ Eff | kind(u) ∈ {directive, tactic, paradigm} ∧
    scope(mission_type:mt, u)}`;
 3. `project`: the five steps from the roots `R₃ = {u ∈ Eff | kind(u) ∈ {directive, tactic, paradigm} ∧ own(u) = ∅}
-   ∪ (Wide(D) ∩ Eff)` ([ADR-0098](/adr/0098-an-activation-names-the-adopted-artifacts-that-hold-for-all-its-work/)),
+   ∪ (Wide(D) ∩ Eff)` ([ADR-0098](/adr/0098-an-activation-names-the-adopted-artifacts-that-hold-for-all-its-work/)).
+   A stated agent profile in `Eff` runs its governance walk before this pass, as `profile`, as the consultation context
+   does ([ADR-0102](/adr/0102-a-step-s-guidance-has-an-address-of-its-own/)),
 
 where `own(u) = {x | scope(x, u), kind(x) ∈ {action, mission_type}}` is read from every authored `scope` edge of the
 merged closure, whether its source is held or not and whatever is in force (research R2; squad A6). The first pass

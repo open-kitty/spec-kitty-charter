@@ -21,7 +21,9 @@ public enum MissionRelation {
     /** The effective read of its own of an artifact the activation's closure holds, for a kind that has one. */
     EFFECTIVE_ARTIFACT("effective-artifact"),
     /** The profile selection of a step under the activation it is read under ({@code selectAgentProfileForStep}). */
-    PROFILE_SELECTION("profile-selection");
+    PROFILE_SELECTION("profile-selection"),
+    /** The guidance for a step under the activation it is read under ({@code getEffectiveActionContext}). */
+    EFFECTIVE_CONTEXT("effective-context");
 
     private final String wireKey;
 

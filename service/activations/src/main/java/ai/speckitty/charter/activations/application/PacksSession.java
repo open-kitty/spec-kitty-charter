@@ -115,20 +115,19 @@ public interface PacksSession {
 
     /**
      * What ADR-0018's walk reaches from one action's step over the artifacts in force under a document's request
-     * (FR-019, rule E16). It answers from this session's read and its in-force resolution.
+     * (FR-019, rule E16), and what a stated agent profile in force adds (ADR-0102). It answers from this session's read
+     * and its in-force resolution.
      *
-     * @param missionType the mission type of the action
-     * @param action the action
+     * @param step the mission type and the action, both stated, and the agent profile, if any
      * @param depth the number of {@code suggests} hops to follow, at least 0
      * @param query what the document selects, denies and filters
      * @param projectWide the artifacts the document names as holding for all its work (ADR-0098)
      * @return what the walk reached; nothing, and {@code missionTypeInForce} false, for a mission type not in force
-     * @throws ai.speckitty.charter.kernel.domain.CharterRefusal with {@code mission_type_not_found} or
-     *     {@code action_not_found} when the merged closure holds no such mission type or action, whether or not the
-     *     mission type is in force, or as {@link #inForce} does
+     * @throws ai.speckitty.charter.kernel.domain.CharterRefusal as {@link #requireConsultation} refuses the names,
+     *     whether or not the mission type is in force, or as {@link #inForce} does
      */
     ActionContext actionContext(
-            String missionType, String action, int depth, InForceQuery query, Set<ArtifactRef> projectWide);
+            Consultation.Statement step, int depth, InForceQuery query, Set<ArtifactRef> projectWide);
 
     /**
      * What a consultation lists under a document's request for the context it states, none of its dimensions required
@@ -150,7 +149,7 @@ public interface PacksSession {
 
     /**
      * Judges the names a consultation states on the merged closure and walks nothing (ADR-0088): the refusals of
-     * {@link #consultation}, without an in-force resolution, as {@link #requireAction} judges an action context's.
+     * {@link #consultation} and {@link #actionContext}, without an in-force resolution.
      *
      * @param statement the stated mission type, action and profile
      * @throws ai.speckitty.charter.kernel.domain.CharterRefusal with {@code mission_type_not_found},

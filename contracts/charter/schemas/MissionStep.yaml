@@ -6,7 +6,9 @@ description: >-
   artifacts, and its substeps.
   _links holds self, mission-type (the type's read) and, on each expected output artifact whose templatePath names a stored skeleton of the type, skeleton.
   Under an activation (getEffectiveMissionStep) it holds profile-selection too: the step's profile selection under the
-  same activation (selectAgentProfileForStep), which answers the profile of the role the step names.
+  same activation (selectAgentProfileForStep), which answers the profile of the role the step names; and effective-context, the guidance
+  for the step (getEffectiveActionContext), a template over that read's optional parameters. It is there whether or not
+  the mission type is in force: for one that is not, that read says so and lists nothing.
 type: object
 additionalProperties: false
 required:

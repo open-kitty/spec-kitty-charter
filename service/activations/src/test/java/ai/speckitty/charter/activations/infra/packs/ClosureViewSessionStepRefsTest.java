@@ -78,6 +78,8 @@ import tools.jackson.databind.json.JsonMapper;
 class ClosureViewSessionStepRefsTest {
 
     private static final Urn STEP = Urn.action("M", "s");
+    private static final Consultation.Statement ON_STEP =
+            new Consultation.Statement(Optional.of("M"), Optional.of("s"), Optional.empty());
     private static final Urn D = urn("directive:D");
     private static final ArtifactRef D_REF = ref("directive:D");
 
@@ -388,7 +390,8 @@ class ClosureViewSessionStepRefsTest {
                 List.of(
                         entry("directive:A", Pass.ACTION, Optional.empty()),
                         entry("directive:T", Pass.MISSION_TYPE, Optional.of(urn("directive:T"))),
-                        entry("directive:P", Pass.PROJECT, Optional.of(urn("directive:P")))),
+                        entry("directive:P", Pass.PROJECT, Optional.of(urn("directive:P"))),
+                        entry("term:core/mission", Pass.ACTION, Optional.empty())),
                 List.of(
                         new ActionContextWalk.SuggestionCandidate(
                                 urn("tactic:s1"),
@@ -413,10 +416,12 @@ class ClosureViewSessionStepRefsTest {
 
         assertThat(context.entries())
                 .extracting(entry -> entry.ref().urn(), ActionContext.Reached::appliesThrough)
+                .as("a term is its glossary context, as in a consultation (ADR-0102)")
                 .containsExactly(
                         org.assertj.core.groups.Tuple.tuple("directive:A", AppliesThrough.ACTION),
+                        org.assertj.core.groups.Tuple.tuple("directive:P", AppliesThrough.PROJECT),
                         org.assertj.core.groups.Tuple.tuple("directive:T", AppliesThrough.MISSION_TYPE),
-                        org.assertj.core.groups.Tuple.tuple("directive:P", AppliesThrough.PROJECT));
+                        org.assertj.core.groups.Tuple.tuple("glossary_context:core", AppliesThrough.ACTION));
         assertThat(context.suggestionCandidates())
                 .extracting(candidate -> candidate.ref().urn(), ActionContext.SuggestionCandidate::appliesThrough)
                 .containsExactly(
@@ -541,7 +546,7 @@ class ClosureViewSessionStepRefsTest {
 
         session.inForce(a);
         session.graph(selecting("directive:D", "mission_type:M"));
-        session.actionContext("M", "s", 0, a, Set.of());
+        session.actionContext(ON_STEP, 0, a, Set.of());
         assertThat(session.statesOf(a))
                 .as("an equal request is answered by the states resolved first, not by a second resolution")
                 .isSameAs(first);
@@ -551,7 +556,7 @@ class ClosureViewSessionStepRefsTest {
         session.graph(b);
         InForceStates afterGraph = session.statesOf(a);
         assertThat(afterGraph).as("graph() resolved b through the cache").isNotSameAs(first);
-        session.actionContext("M", "s", 0, b, Set.of());
+        session.actionContext(ON_STEP, 0, b, Set.of());
         assertThat(session.statesOf(a))
                 .as("actionContext() resolved b through the cache")
                 .isNotSameAs(afterGraph);
