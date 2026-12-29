@@ -18,6 +18,10 @@ while the major is 0 a minor may break and a patch may not, and a minor bump ove
 `docs/guides/service-build.md` ("Release a version"), and `docs/guides/pin-the-packs-contract.md` says how a
 consumer pins and checks a release.
 
+## 0.2.1-SNAPSHOT
+
+The work after the final `0.2.0`. No change to the packs contract yet.
+
 ## 0.2.0
 
 The first final release of the packs contract, tagged `v0.2.0` with every other artefact of Charter (ADR-0103). It
