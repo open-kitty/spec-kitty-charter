@@ -5,9 +5,11 @@ Prints one line per probe: name, outcome, detail. Exit 0 when every expected out
 gaps of the generated Python client included (a 304 is raised; application/yaml is not decoded).
 """
 import json
+import re
 import socket
 import sys
 import time
+import urllib.parse
 
 import charter_client
 import urllib3
@@ -133,8 +135,8 @@ with client(token) as c:
           lambda: at_least(len(act.get_effective_step_prompt(aid, "software-dev", "specify").to_dict().get("prompt") or ""), 0), "ok")
     probe("getActivation unknown", lambda: act.get_activation("does-not-exist").to_dict(), "http 404")
 
-    # What a consumer reads to retrieve governance: one artifact with its body, by pack and under an activation, and
-    # the effective list. The four reads below that carry a body hold the Artifact envelope, which the Python generator
+    # What a consumer reads to retrieve governance: one artifact with its body, by pack, how it stands under an
+    # activation, and the effective list. The reads below that carry a body hold the Artifact envelope, which the Python generator
     # decodes only with the guide's --openapi-normalizer rule; without it they fail with a pydantic ValidationError.
     # Which kinds carry a body is the service's rule, held by the BDD suite (EffectiveReadSteps); these probes hold
     # that a body the service serves decodes into the member its kind names, as the guide tells a consumer to read it.
@@ -159,13 +161,78 @@ with client(token) as c:
     did, pack = held_directive.get("id", "missing"), held_directive.get("pack", "missing")
     probe("getPackArtifact carries the artifact's body",
           lambda: equal(ArtifactsApi(c).get_pack_artifact(pack, "directive", did).directive.id, did), "ok")
-    def effective_body():
-        read = act.get_effective_artifact(aid, "directive", did, include=["body"])
-        equal(read.body.directive.id, did)
-        equal("level" in read.to_dict(), False)
-        return {"artifactId": read.artifact_id, "packId": equal(read.pack_id, pack)}
-    probe("getEffectiveArtifact include=body carries the body and the pack it came from, and no level",
-          effective_body, "ok")
+    # Following every link of an item, as #796 asks: each relation is answered by one operation, whose method decodes the
+    # answer. A generated client that chose the retired generic read for a mission type could not. The method is the one
+    # of the most specific path the link's address matches, as the contract declares it.
+    from charter_client.api.effective_agent_profiles_api import EffectiveAgentProfilesApi
+    from charter_client.api.effective_assets_api import EffectiveAssetsApi
+    from charter_client.api.effective_glossaries_api import EffectiveGlossariesApi
+    from charter_client.api.effective_mission_types_api import EffectiveMissionTypesApi
+    from charter_client.api.effective_references_api import EffectiveReferencesApi
+    from charter_client.api.effective_routing_catalogs_api import EffectiveRoutingCatalogsApi
+    from charter_client.api.effective_skills_api import EffectiveSkillsApi
+    from charter_client.models.effective_artifact_read import EffectiveArtifactRead
+    under = r"/api/v1/activations/([^/]+)/artifacts/"
+    own_reads = {
+        "agent_profile": EffectiveAgentProfilesApi(c).get_effective_agent_profile,
+        "asset": EffectiveAssetsApi(c).get_effective_asset,
+        "glossary": EffectiveGlossariesApi(c).get_effective_glossary_context,
+        "mission_type": EffectiveMissionTypesApi(c).get_effective_mission_type,
+        "routing_catalog": EffectiveRoutingCatalogsApi(c).get_effective_routing_catalog,
+        "skill": EffectiveSkillsApi(c).get_effective_skill,
+    }
+    operations = [(under + kind + r"/([^/]+)", method) for kind, method in own_reads.items()] + [
+        (under + r"mission_type/([^/]+)/steps/([^/]+)", EffectiveMissionTypesApi(c).get_effective_mission_step),
+        (under + r"([^/]+)/([^/]+)/meta", act.get_effective_artifact_meta),
+        (under + r"([^/]+)/([^/]+)/references", EffectiveReferencesApi(c).list_effective_artifact_references),
+        (r"/api/v1/packs/([^/]+)/artifacts/([^/]+)/([^/]+)", ArtifactsApi(c).get_pack_artifact),
+    ]
+    def follow(resource, relation):
+        """Returns what the operation behind resource's link answers, decoded by the generated client."""
+        href = resource.links[relation].href
+        for pattern, method in operations:
+            match = re.fullmatch(pattern, href)
+            if match:
+                return method(*(urllib.parse.unquote(part) for part in match.groups()))
+        raise AssertionError(f"{relation}: no operation answers {href}")
+    def traverse(kind):
+        """Follows every link of the first item of kind, and checks what each answers."""
+        item = act.list_effective_artifacts(aid, kind=kind).items[0]
+        equal("effective-artifact" in item.links, kind in own_reads)
+        meta = follow(item, "meta")
+        equal((type(meta), meta.artifact_id, meta.state.value, meta.pack_id),
+              (EffectiveArtifactRead, item.artifact_id, item.state.value, item.pack_id))
+        equal([m for m in ("body", "considerations", "explicitAllowances") if m in meta.to_dict()], [])
+        content = follow(meta, "artifact")
+        equal((content.kind, content.id), (kind, item.artifact_id))
+        at_least(len(getattr(content, kind).to_dict()), 0)
+        follow(meta, "references")
+        if kind in own_reads:
+            own = follow(item, "effective-artifact")
+            at_least(len(getattr(own, kind).to_dict()), 0)
+            equal(follow(own, "meta").artifact_id, item.artifact_id)
+            if kind == "mission_type":
+                step = own.mission_type.steps[0]
+                equal(follow(step, "self").id, step.id)
+        return {"id": item.artifact_id, "state": meta.state.value, "links": sorted(item.links)}
+    def listed_kinds():
+        kinds, page = set(), act.list_effective_artifacts(aid, page_size=200)
+        while True:
+            kinds |= {i.kind.value for i in page.items if i.links}
+            if "next" not in page.links:
+                return kinds
+            cursor = urllib.parse.parse_qs(urllib.parse.urlsplit(page.links["next"].href).query)["pageCursor"][0]
+            page = act.list_effective_artifacts(aid, page_size=200, page_cursor=cursor)
+    held_kinds = sorted(listed_kinds())
+    probe("the activation holds a kind without an effective read of its own, a profile and a mission type",
+          lambda: contains(held_kinds, ["agent_profile", "directive", "mission_type"]), "ok")
+    for kind in held_kinds:
+        probe(f"every link of a {kind} item decodes by the operation it leads to", lambda: traverse(kind), "ok")
+    def asset_links():
+        item = EffectiveAssetsApi(c).list_effective_assets(aid).items[0]
+        equal("meta" in item.links, False)
+        return equal(follow(item, "effective-artifact").artifact_id, item.id)
+    probe("an asset item links its own read and no standing", asset_links, "ok")
     def effective_list_bodies():
         page = act.list_effective_artifacts(aid, kind="directive", include=["body"])
         at_least(len(page.items), 0)
@@ -179,8 +246,8 @@ with client(token) as c:
         return {"artifacts": len(artifacts), "decoded": sorted(f"{a.kind.value}:{decoded(a)}" for a in with_body)}
     probe("getEffectiveActionContext include=body: each body decodes into the member its kind names",
           context_bodies, "ok")
-    probe("getEffectiveArtifact of an id no pack holds -> 404 artifact_not_found",
-          lambda: act.get_effective_artifact(aid, "directive", "NOT_HELD_BY_ANY_PACK"), "http 404",
+    probe("getEffectiveArtifactMeta of an id no pack holds -> 404 artifact_not_found",
+          lambda: act.get_effective_artifact_meta(aid, "directive", "NOT_HELD_BY_ANY_PACK"), "http 404",
           code="artifact_not_found")
     # Known gap, documented in generate-a-client.md (#710): the Python client cannot decode application/yaml, the
     # answer of getOpenApiDocument and getActivationVocabularyContextive; it raises ApiException(status=0).
