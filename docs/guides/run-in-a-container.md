@@ -7,6 +7,7 @@ type: Guide
 kind: How-To
 related:
   - adr/0041-containerized-configuration-model
+  - adr/0103-one-version-and-one-release-for-every-artefact
   - architecture/service-lifecycle
   - adr/0061-one-replica-per-deployment
   - guides/service-build
@@ -25,12 +26,22 @@ example in `deploy/compose/`. The rules come from
 [ADR-0041](/adr/0041-containerized-configuration-model/). Secrets come only from mounted files or env vars, and no
 committed file holds one.
 
-No container image is published yet ([#234](https://github.com/open-kitty/spec-kitty-charter/issues/234)). You need one
-you built yourself.
+Each release from `0.2.0` on publishes the image `ghcr.io/open-kitty/spec-kitty-charter/charter-service:<version>`, for
+linux/amd64 and linux/arm64 ([ADR-0103](/adr/0103-one-version-and-one-release-for-every-artefact/)). `0.2.0` is not
+released yet; until then, [build the image yourself](#build-the-image-yourself).
 
-If your image will register packs from a git repository, it must carry git 2.43.0 or later (see
-[Registering packs](#registering-packs)). No published image carries it yet: adding git to a published image is the scope
-of #234.
+- It holds the release's jar, unchanged, on a Java 25 runtime. It holds no secret and no pack.
+- It runs as user `65532`, not as root, and keeps its data on a volume at `/var/lib/spec-kitty/charter`.
+- It does not switch on the `container` profile. You do, with `SPRING_PROFILES_ACTIVE=container`, as the example does.
+- There is no `latest` tag. Name a version, or better its digest, and check where the image came from:
+
+  ```bash
+  gh attestation verify oci://ghcr.io/open-kitty/spec-kitty-charter/charter-service:<version> \
+    --repo open-kitty/spec-kitty-charter \
+    --signer-workflow open-kitty/spec-kitty-charter/.github/workflows/release-packages.yml
+  ```
+
+The image has no git, so it cannot register packs from a git repository (see [Registering packs](#registering-packs)).
 
 ## Steps
 
@@ -41,7 +52,7 @@ of #234.
    cp .env.example .env        # .env is ignored by git; never commit it
    ```
 
-   In `.env`, set `CHARTER_IMAGE` to your image.
+   In `.env`, set `CHARTER_IMAGE` to the image and version to run.
 2. Put each secret in `./secrets`, in a file named after its property. Create the files so that only you can read them:
 
    ```bash
@@ -49,8 +60,8 @@ of #234.
    printf 'localhost,charter.example.org' > secrets/charter.container.allowed-hosts   # every name clients use
    ```
 
-   `./secrets` is ignored by git. The user the image runs as must be able to read the files: give them to that user
-   (`chown <uid>`) or to a group it is in (`chmod 0440`), and do not widen the directory's permissions.
+   `./secrets` is ignored by git. The image's user, `65532`, must be able to read the files. Give the directory and
+   its files to that user (`sudo chown -R 65532 secrets`), and do not widen their permissions.
 3. Start the service:
 
    ```bash
@@ -68,7 +79,7 @@ of #234.
 | The token, which holds every scope | `charter.token` | `CHARTER_TOKEN` |
 | Scoped tokens (optional, ADR-0087) | `charter.scoped-tokens` | `CHARTER_SCOPED_TOKENS` |
 | The allowed host names | `charter.container.allowed-hosts` | `CHARTER_CONTAINER_ALLOWEDHOSTS` |
-| The configuration root | — | `CHARTER_CONFIGROOT` (set by the example) |
+| The configuration root | — | `CHARTER_CONFIGROOT` (set by the image) |
 
 - **File names.** A file is named after its property, in dot form. A file named in env-var style
   (`CHARTER_TOKEN`) is refused.
@@ -162,7 +173,7 @@ properties like any other setting (`CHARTER_REGISTRATION_ENABLED`, and so on). T
 - Allowlists and the root are empty by default, so a source nobody configured is refused: set
   `charter.pack-sources.https.allowed-hosts`, `charter.pack-sources.git.allowed-hosts` and
   `charter.pack-sources.filesystem.root`. A path source switched on with no root stops the start.
-- The image must carry **git 2.43.0 or later** for the git source, on the `PATH` or at
+- The git source needs **git 2.43.0 or later**, which the published image does not have. Build an image on top of it that adds git, on the `PATH` or at
   `charter.pack-sources.git.executable`. The service checks the version at every start. With an old or missing git, the
   git source answers `503 pack_source_unavailable` and the other kinds work. The service never uses JGit and never
   checks out a work tree.
@@ -203,8 +214,6 @@ IP or a wildcard. The answer says only whether the process is up: one replica ha
   behind a proxy that terminates TLS.
 - **Behind a proxy.** Forwarded headers (`X-Forwarded-Host`, `Forwarded`) are ignored. List the names the proxy sends
   in `Host`.
-- **Configuration root.** The example's root, `/var/lib/spec-kitty/charter`, is local to the example until the image
-  sets its own (#234).
 - **Single replica.** A deployment runs exactly one replica. Pack writes are serialized inside one process only, so
   a second replica could lose a write that `If-Match` should have refused
   ([ADR-0061](/adr/0061-one-replica-per-deployment/)). Stop the old container before starting a new one; do not use a
@@ -214,8 +223,22 @@ IP or a wildcard. The answer says only whether the process is up: one replica ha
   ([one writer per pack](/architecture/service-lifecycle/#one-writer-per-pack); #349).
 - **Inspecting the file.** Never run `docker compose config` with a real `.env`: it prints the values.
 
+## Build the image yourself
+
+With Docker and its buildx plugin, from a checkout of the repository:
+
+```bash
+./gradlew :deployable:bootJar
+scripts/release/build-image.sh service/deployable/build/libs/deployable-<version>.jar <version> \
+  --load --tag charter-service:local
+```
+
+Then set `CHARTER_IMAGE=charter-service:local`. The build runs nothing inside the image, so it works for the other
+platform too (`--platform linux/arm64`).
+
 ## See also
 
 - [ADR-0041](/adr/0041-containerized-configuration-model/)
 - [ADR-0061](/adr/0061-one-replica-per-deployment/)
+- [ADR-0103](/adr/0103-one-version-and-one-release-for-every-artefact/)
 - [Service lifecycle](/architecture/service-lifecycle/)

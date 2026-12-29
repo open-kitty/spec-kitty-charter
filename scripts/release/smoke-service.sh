@@ -2,23 +2,19 @@
 # Starts the charter service's jar and checks the journey a consumer takes with it (ADR-0090): it launches, gets
 # ready, serves a governed read, stops, and serves the same read again after a restart on the same configuration root.
 #
-# Usage: scripts/release/smoke-service.sh <artifact> <service-version> <contract-version> <packs-contract-version> \
-#          [max-start-seconds] [target-seconds]
+# Usage: scripts/release/smoke-service.sh <artifact> <version> [max-start-seconds] [target-seconds]
 #
 #   <artifact>          the service's Spring Boot jar, run with `java -jar` (Java 25 or later, JAVA_HOME or PATH), with
 #                       the JVM option variables (JAVA_TOOL_OPTIONS, JDK_JAVA_OPTIONS, _JAVA_OPTIONS) removed, as core
 #                       removes them when it runs the jar
-#   <service-version>   the serviceVersion GET /info must report (gradle.properties `version`)
-#   <contract-version>  the contractVersion GET /info must report (info.version of contracts/charter/openapi.yaml)
-#   <packs-contract-version>  the packsContractVersion GET /info must report: the packs contract the build resolved
-#                       (build-logic's PacksContractRelease), as the `packs` line of the contract-version.properties it
-#                       wrote under service/packs/build/generated/contract-version
+#   <version>           the version GET /info must report for the service and both contracts, info.version of
+#                       contracts/charter/openapi.yaml (ADR-0103)
 #   max-start-seconds   how long the first answer may take before the check fails (a liveness limit, not a start
 #                       requirement; ADR-0090 retires NFR-001's 5 s); default 60
 #   target-seconds      optional: a start time to report against; a later first answer is a warning, not a failure
 #
 # Start 1, with a token (CHARTER_TOKEN), the smoke pack (scripts/release/smoke/config-root) and a guide-fetch allowlist:
-#   - GET /api/v1/info answers 200 with both versions, within the limit; the time is printed;
+#   - GET /api/v1/info answers 200 with the version three times, within the limit; the time is printed;
 #   - without the token it answers 401 with a problem body (a body written outside a controller);
 #   - GET /api/v1/packs/smoke/artifacts?kind=tactic serves the pack's tactic (the pack is read and validated);
 #   - a directive body missing its required members is a 400 problem, and a complete one without an id is a 422
@@ -46,17 +42,14 @@
 # no EPOCHREALTIME, as macOS's bash 3.2). Exits non-zero, printing the service's own output, on the first failed check.
 set -euo pipefail
 
-if [[ $# -lt 4 || $# -gt 6 ]]; then
-  echo "usage: $0 <artifact> <service-version> <contract-version> <packs-contract-version> [max-start-seconds]" \
-    "[target-seconds]" >&2
+if [[ $# -lt 2 || $# -gt 4 ]]; then
+  echo "usage: $0 <artifact> <version> [max-start-seconds] [target-seconds]" >&2
   exit 2
 fi
 artifact="$1"
-service_version="$2"
-contract_version="$3"
-packs_contract_version="$4"
-max_start="${5:-60}"
-target="${6:-}"
+version="$2"
+max_start="${3:-60}"
+target="${4:-}"
 
 if [[ ! -f "$artifact" ]]; then
   echo "error: no artifact at $artifact" >&2
@@ -216,14 +209,11 @@ start "$work/start-1.log" "--server.port=$port" --configRootLocation "$root" \
 await_ready "first start"
 
 info="$(cat "$work/info.json")"
-[[ "$info" == *"\"serviceVersion\":\"$service_version\""* ]] \
-  || fail "GET /info does not report serviceVersion $service_version: $info"
-[[ "$info" == *"\"contractVersion\":\"$contract_version\""* ]] \
-  || fail "GET /info does not report contractVersion $contract_version: $info"
-[[ "$info" == *"\"packsContractVersion\":\"$packs_contract_version\""* ]] \
-  || fail "GET /info does not report packsContractVersion $packs_contract_version: $info"
+for field in serviceVersion contractVersion packsContractVersion; do
+  [[ "$info" == *"\"$field\":\"$version\""* ]] || fail "GET /info does not report $field $version: $info"
+done
 [[ "$info" == *'"packSchemaVersions":[{"schema":'* ]] || fail "GET /info names no pack schema version: $info"
-echo "ok: GET /info reports service $service_version, contract $contract_version, packs contract $packs_contract_version"
+echo "ok: GET /info reports $version for the service and both contracts"
 
 status="$(http "$work/unauthorized.json" "$base/info")"
 [[ "$status" == "401" ]] || fail "GET /info without the token answered $status, not 401"
@@ -361,7 +351,7 @@ while :; do
   fi
   sleep 0.1
 done
-[[ "$(cat "$work/container-info.json")" == *"\"serviceVersion\":\"$service_version\""* ]] \
+[[ "$(cat "$work/container-info.json")" == *"\"serviceVersion\":\"$version\""* ]] \
   || fail "GET /info under the container profile: $(cat "$work/container-info.json")"
 echo "ok: under the container profile with its settings the service starts and answers"
 # The health check answers up or down without the token, and nothing more (ADR-0041 decision 7).

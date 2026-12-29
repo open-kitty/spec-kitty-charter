@@ -9,18 +9,15 @@ import java.util.SortedMap;
 import java.util.TreeMap;
 
 /**
- * The versions of the two contracts this service was built against: the {@code info.version} of the charter contract,
- * which names the operations it serves, and the version of the packs contract, which names the pack shapes it reads.
- * The build writes them from {@code contracts/charter/openapi.yaml} and the released packs contract the commit bundles
- * (the top heading of {@code contracts/packs/CHANGELOG.md}, or while it is a {@code -SNAPSHOT} the newest packs release
- * whose files are unchanged, as the service release gate names it) into the resource
- * {@code contract-version.properties} beside this class.
+ * The version of the two contracts this service was built against: the charter contract, which names the operations it
+ * serves, and the packs contract, which names the pack shapes it reads. Both carry the one version of a Charter release
+ * (ADR-0103). The build writes it from {@code info.version} of {@code contracts/charter/openapi.yaml} into the resource
+ * {@code contract-version.properties} beside this class, with the {@code schema_version} each pack schema pins.
  */
 final class ContractVersion {
 
     private static final Properties PROPERTIES = load();
     private static final String VALUE = read("version");
-    private static final String PACKS = read("packs");
     private static final String SCHEMA_PREFIX = "schema.";
     private static final SortedMap<String, String> PACK_SCHEMAS = packSchemasOf(PROPERTIES);
 
@@ -29,7 +26,7 @@ final class ContractVersion {
     /**
      * The contract version.
      *
-     * @return the contract's {@code info.version}, for example {@code 0.1.0}
+     * @return the contract's {@code info.version}, for example {@code 0.2.0}
      */
     static String value() {
         return VALUE;
@@ -38,11 +35,10 @@ final class ContractVersion {
     /**
      * The packs contract version.
      *
-     * @return the released packs contract the build resolved, for example {@code 0.1.0}; a {@code -SNAPSHOT} only for a
-     *     development build whose packs contract changed since its last release
+     * @return the same version as {@link #value()}, which the build holds the packs contract's CHANGELOG to
      */
     static String packs() {
-        return PACKS;
+        return VALUE;
     }
 
     /**

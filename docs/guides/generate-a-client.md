@@ -24,23 +24,23 @@ This page shows how to generate a client for the charter service from its publis
 with the generator version and options this repository uses. The steps for other languages are the same except the
 generator name; the [caveats](#caveats-for-any-language) hold for every language.
 
-**The published contract is the newest `contract-charter-v*` release.** Every service release bundles one
+**The published contract is that of the newest release**, tagged `v<version>` from `0.2.0` on
 ([For contract consumers](/development/contract-consumers/)). Only release candidates exist so far (operator ruling R1):
-`0.2.0-rc.1` to `0.2.0-rc.13`, published as GitHub pre-releases. Pin the newest one, and move to the final `0.2.0` once
-it is released. While the major is 0 a minor may break, so read a release's `### Breaking` notes before you raise your
+`0.2.0-rc.1` to `0.2.0-rc.13`, tagged `contract-charter-v<version>`. Pin the newest one, and move to the final `v0.2.0`
+once it is released. While the major is 0 a minor may break, so read a release's `### Breaking` notes before you raise your
 pin ([compatibility](/api/compatibility/)). The snapshot of `main` on the docsite is the next version, still changing
 (`info.version` ends in `-SNAPSHOT`): look at it, but do not pin it.
 
 Java consumers can also take the client this repository generates (`client-java/`,
-[Building the service](/guides/service-build/#the-java-client)): from `0.2.0-rc.5` on, each `contract-charter-v*`
-release carries `charter-client-<version>.jar` and its `-sources.jar`, each with a `.sha256` (group `org.open-kitty`,
+[Building the service](/guides/service-build/#the-java-client)): from `0.2.0-rc.5` on, each release of the
+contract carries `charter-client-<version>.jar` and its `-sources.jar`, each with a `.sha256` (group `org.open-kitty`,
 package `org.openkitty.charter.client`, Java 21). Check a download with `sha256sum -c charter-client-<version>.jar.sha256`
 and put the jar on your classpath with the client's five runtime dependencies, at the versions
 `gradle/libs.versions.toml` pins: `com.squareup.okhttp3:okhttp`, `com.squareup.okhttp3:logging-interceptor`,
 `com.google.code.gson:gson`, `io.gsonfire:gson-fire` and `jakarta.annotation:jakarta.annotation-api`. Or resolve it
 from GitHub Packages as `org.open-kitty:charter-client:<version>`, whose POM brings those dependencies
 ([For contract consumers](/development/contract-consumers/#where-the-charter-contract-is-published) shows the
-repository and the token it needs). Python consumers can take the published Python client, from `0.2.0-rc.5` on: each `contract-charter-v*` release
+repository and the token it needs). Python consumers can take the published Python client, from `0.2.0-rc.5` on: each release of the contract
 carries `openkitty_charter_client-<version>-py3-none-any.whl` with its `.sha256` (distribution
 `openkitty-charter-client`, import package `openkitty_charter_client`, Python 3.10 or later). Its version is the
 contract's in PEP 440 form, so `0.2.0-rc.13` is `0.2.0rc13`. It is not on PyPI: pin the release's tag and the wheel's
@@ -66,13 +66,13 @@ generator, options, normalizer rule and enum template of Step 4, so Step 4 also 
 Pick one source. Each gives you the single-file contract and a SHA-256 to check it against. The commands below call
 the file `openapi.yaml`.
 
-**From a release** (the one to pin). Each release `contract-charter-v<version>`, candidate or final, carries the
+**From a release** (the one to pin). Each release carries the
 contract as `charter-openapi.yaml` with `charter-openapi.yaml.sha256`. Name the release you pin; the newest is listed
-at `https://github.com/open-kitty/spec-kitty-charter/releases?q=contract-charter-v`:
+at `https://github.com/open-kitty/spec-kitty-charter/releases`:
 
 ```bash
-version=0.2.0-rc.13
-base="https://github.com/open-kitty/spec-kitty-charter/releases/download/contract-charter-v$version"
+tag=contract-charter-v0.2.0-rc.13   # from 0.2.0 on: v<version>
+base="https://github.com/open-kitty/spec-kitty-charter/releases/download/$tag"
 curl -fsSLO "$base/charter-openapi.yaml"
 curl -fsSLO "$base/charter-openapi.yaml.sha256"
 sha256sum -c charter-openapi.yaml.sha256
@@ -80,7 +80,7 @@ cp charter-openapi.yaml openapi.yaml
 ```
 
 **From a running service** (to check what a service answers). `GET /api/v1/openapi.yaml` answers the contract the
-service was built with; from the next service release on, that is a released contract. It needs a valid token,
+service was built with; for a released service, that is a released contract. It needs a valid token,
 whatever its scopes, which whoever started the service
 configured ([security](/api/service-contract/#security-and-freshness),
 [run in a container](/guides/run-in-a-container/)). Its `ETag` is `"sha256:<digest>"`, the SHA-256 of the body:

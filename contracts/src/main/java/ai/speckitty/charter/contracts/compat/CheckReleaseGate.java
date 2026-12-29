@@ -28,21 +28,17 @@ import org.snakeyaml.engine.v2.exceptions.YamlEngineException;
  * ({@link ReleaseGate#baselineRefusal}): it prints {@code BASELINE <version>} and exits 0, or prints the refusal
  * and exits 1.
  *
- * <p>{@code CheckReleaseGate --release <openapi.yaml> <CHANGELOG.md> <tag> [<changes-dir>]} checks a tag pushed to
- * publish a release or a release candidate ({@code X.Y.Z-<pre>}, operator ruling R1; {@link ReleaseGate#releaseRefusal}): it prints {@code RELEASE <version>} and exits 0, or prints
- * the refusal and exits 1. Given the changelog fragments directory, it also refuses while a fragment is left
- * unassembled ({@link ChangelogFragments}, ADR-0047). The Gradle task {@code checkReleaseTag} runs it.
+ * <p>{@code CheckReleaseGate --release <openapi.yaml> <CHANGELOG.md> <packs-CHANGELOG.md> <tag> <changes-dir>} checks a
+ * tag {@code v<version>} pushed to publish a release or a release candidate ({@code X.Y.Z-<pre>}, operator ruling R1;
+ * {@link ReleaseGate#releaseRefusal}): it prints {@code RELEASE <version>} and exits 0, or prints the refusal and exits
+ * 1. It also refuses while a fragment is left unassembled in the changelog fragments directory
+ * ({@link ChangelogFragments}, ADR-0047). The Gradle task {@code checkReleaseTag} runs it.
  *
- * <p>{@code CheckReleaseGate --packs-release <CHANGELOG.md> <tag>} checks a tag pushed to publish a packs contract
- * release or release candidate ({@link ReleaseGate#packsReleaseRefusal}, #559): it prints {@code RELEASE <version>} and exits 0, or prints
- * the refusal and exits 1. The Gradle task {@code checkPacksReleaseTag} runs it.
- *
- * <p>{@code CheckReleaseGate --packs-changelog <CHANGELOG.md> <merged-tags> <changed-tags>} checks the packs
- * contract's CHANGELOG on every build ({@link ReleaseGate#packsChangelogRefusal}), given the {@code contract-packs-v*}
- * tags merged into HEAD and those of them whose packs contract files differ at HEAD, one per line: it prints a
- * {@code PACKS} line and exits 0, or prints the refusal and exits 1. The Gradle task {@code checkPacksChangelog}, part
- * of {@code check}, runs it. {@code --packs-changelog <CHANGELOG.md> --no-git} runs only the heading rules, for
- * {@code -PcontractBaseline=none} outside CI.
+ * <p>{@code CheckReleaseGate --packs-changelog <openapi.yaml> <CHANGELOG.md> (<merged-tags> | --no-git)} checks the packs
+ * contract's CHANGELOG on every build ({@link ReleaseGate#packsChangelogRefusal(String, String, Set)}), given the release
+ * tags merged into HEAD, one per line: it prints a {@code PACKS} line and exits 0, or prints the refusal and exits 1.
+ * The Gradle task {@code checkPacksChangelog}, part of {@code check}, runs it. {@code --no-git} leaves out the tag rule,
+ * for {@code -PcontractBaseline=none} outside CI.
  *
  * <p>{@code CheckReleaseGate --previous-breaking <openapi.yaml> <CHANGELOG.md> <merged-tags>} prints
  * {@code PREVIOUS_BREAKING <tag>} when the version is a breaking bump (a major bump, or a minor bump while the major
@@ -54,9 +50,8 @@ public final class CheckReleaseGate {
     private static final String USAGE =
             "usage: CheckReleaseGate <openapi.yaml> <CHANGELOG.md> (--git <merged-tags> <head-tags> | --no-git)"
                     + " | CheckReleaseGate --baseline <openapi.yaml> <tag>"
-                    + " | CheckReleaseGate --release <openapi.yaml> <CHANGELOG.md> <tag> [<changes-dir>]"
-                    + " | CheckReleaseGate --packs-release <CHANGELOG.md> <tag>"
-                    + " | CheckReleaseGate --packs-changelog <CHANGELOG.md> (<merged-tags> <changed-tags> | --no-git)"
+                    + " | CheckReleaseGate --release <openapi.yaml> <CHANGELOG.md> <packs-CHANGELOG.md> <tag> <changes-dir>"
+                    + " | CheckReleaseGate --packs-changelog <openapi.yaml> <CHANGELOG.md> (<merged-tags> | --no-git)"
                     + " | CheckReleaseGate --previous-breaking <openapi.yaml> <CHANGELOG.md> <merged-tags>";
 
     private CheckReleaseGate() {}
@@ -92,19 +87,12 @@ public final class CheckReleaseGate {
         if (args.size() == 4 && "--previous-breaking".equals(args.get(0))) {
             return OptionalInt.of(previousBreaking(args, out));
         }
-        if ((args.size() == 4 || args.size() == 5) && "--release".equals(args.get(0))) {
-            @Nullable Path changes = args.size() == 5 ? Path.of(args.get(4)) : null;
-            return OptionalInt.of(release(Path.of(args.get(1)), Path.of(args.get(2)), args.get(3), changes, out));
+        if (args.size() == 6 && "--release".equals(args.get(0))) {
+            return OptionalInt.of(release(args, out));
         }
-        if (packsChangelogArgs(args)) {
-            Path changelog = Path.of(args.get(1));
-            return OptionalInt.of(
-                    args.size() == 4
-                            ? packsChangelog(changelog, Path.of(args.get(2)), Path.of(args.get(3)), out)
-                            : packsChangelog(changelog, null, null, out));
-        }
-        if (args.size() == 3 && "--packs-release".equals(args.get(0))) {
-            return OptionalInt.of(packsRelease(Path.of(args.get(1)), args.get(2), out));
+        if (args.size() == 4 && "--packs-changelog".equals(args.get(0))) {
+            @Nullable Path merged = "--no-git".equals(args.get(3)) ? null : Path.of(args.get(3));
+            return OptionalInt.of(packsChangelog(Path.of(args.get(1)), Path.of(args.get(2)), merged, out));
         }
         if (args.size() == 3 && "--baseline".equals(args.get(0))) {
             return OptionalInt.of(baseline(Path.of(args.get(1)), args.get(2), out));
@@ -180,20 +168,23 @@ public final class CheckReleaseGate {
         return 0;
     }
 
-    private static int release(Path openapi, Path changelog, String tag, @Nullable Path changes, PrintStream out) {
+    private static int release(List<String> args, PrintStream out) {
+        String tag = args.get(4);
         String version;
         String log;
+        String packsLog;
         List<String> pending;
         try {
-            version = infoVersion(openapi);
-            log = Files.readString(changelog);
-            pending = changes == null ? List.of() : ChangelogFragments.pending(changes);
+            version = infoVersion(Path.of(args.get(1)));
+            log = Files.readString(Path.of(args.get(2)));
+            packsLog = Files.readString(Path.of(args.get(3)));
+            pending = ChangelogFragments.pending(Path.of(args.get(5)));
         } catch (IOException | YamlEngineException | IllegalArgumentException e) {
             out.println("Cannot read the release gate's inputs: " + e.getMessage());
             return 2;
         }
         // The release refusal first: an unreleased tag is refused as unreleased, whatever fragments are left.
-        Optional<Decision.Refused> refused = ReleaseGate.releaseRefusal(tag, version, log);
+        Optional<Decision.Refused> refused = ReleaseGate.releaseRefusal(tag, version, log, packsLog);
         if (refused.isPresent()) {
             out.println(refused.get().message());
             return 1;
@@ -205,27 +196,22 @@ public final class CheckReleaseGate {
             return 1;
         }
         out.println("RELEASE " + version);
-        out.println("The tag " + tag + ", info.version and the top CHANGELOG heading name " + kind(version) + " "
-                + version + ".");
+        // A release candidate has a pre-release suffix, a release none.
+        out.println("The tag " + tag + ", info.version and the top heading of both contract CHANGELOGs name "
+                + (version.contains("-") ? "release candidate " : "release ") + version + ".");
         return 0;
     }
 
-    /** {@code --packs-changelog <CHANGELOG.md>} followed by the two tag files, or by {@code --no-git}. */
-    private static boolean packsChangelogArgs(List<String> args) {
-        return "--packs-changelog".equals(args.isEmpty() ? null : args.get(0))
-                && (args.size() == 4 || (args.size() == 3 && "--no-git".equals(args.get(2))));
-    }
-
-    /** Without tag files ({@code --no-git}), only the heading rules run. */
-    private static int packsChangelog(
-            Path changelog, @Nullable Path mergedTags, @Nullable Path changedTags, PrintStream out) {
+    /** Without a tags file ({@code --no-git}), only the rules that read no tag run. */
+    private static int packsChangelog(Path openapi, Path changelog, @Nullable Path mergedTags, PrintStream out) {
         Optional<Decision.Refused> refused;
         try {
+            String version = infoVersion(openapi);
             String log = Files.readString(changelog);
-            refused = mergedTags == null || changedTags == null
-                    ? ReleaseGate.packsChangelogRefusal(log)
-                    : ReleaseGate.packsChangelogRefusal(log, tags(mergedTags), tags(changedTags));
-        } catch (IOException e) {
+            refused = mergedTags == null
+                    ? ReleaseGate.packsChangelogRefusal(version, log)
+                    : ReleaseGate.packsChangelogRefusal(version, log, tags(mergedTags));
+        } catch (IOException | YamlEngineException | IllegalArgumentException e) {
             out.println("Cannot read the release gate's inputs: " + e.getMessage());
             return 2;
         }
@@ -233,33 +219,8 @@ public final class CheckReleaseGate {
             out.println(refused.get().message());
             return 1;
         }
-        out.println("PACKS " + ReleaseGate.PACKS_CHANGELOG + " passes the heading, order and Breaking rules.");
+        out.println("PACKS " + ReleaseGate.PACKS_CHANGELOG + " passes the heading, version, order and Breaking rules.");
         return 0;
-    }
-
-    private static int packsRelease(Path changelog, String tag, PrintStream out) {
-        String log;
-        try {
-            log = Files.readString(changelog);
-        } catch (IOException e) {
-            out.println("Cannot read the release gate's inputs: " + e.getMessage());
-            return 2;
-        }
-        Optional<Decision.Refused> refused = ReleaseGate.packsReleaseRefusal(tag, log);
-        if (refused.isPresent()) {
-            out.println(refused.get().message());
-            return 1;
-        }
-        String version = tag.substring(ReleaseGate.PACKS_TAG_PREFIX.length());
-        out.println("RELEASE " + version);
-        out.println("The tag " + tag + " and the top heading of " + ReleaseGate.PACKS_CHANGELOG + " name "
-                + kind(version) + " " + version + ".");
-        return 0;
-    }
-
-    /** What a version the gate let through is: a release candidate has a pre-release suffix, a release none. */
-    private static String kind(String version) {
-        return version.contains("-") ? "release candidate" : "release";
     }
 
     private static Set<String> tags(Path file) throws IOException {

@@ -220,61 +220,22 @@ Every change to a schema (an interface schema too), `file-kinds.yaml` or the con
 in the same pull request. A change to a rule of `file-kinds.yaml` also adds or changes its conformance case:
 `ClassifierConformanceTest` runs every case against `PackFileKind.classify` and fails when a rule has no case, or a
 case names a rule the table does not hold. `:contracts:checkPacksChangelog`, part of `check`, refuses a malformed or
-misordered heading, a 0.x minor bump without `### Breaking`, or packs contract files that differ from the release of a
-released and tagged top heading ("Releasing the packs contract", below).
+misordered heading, a top heading that is not `info.version` of the charter contract, or a 0.x minor bump without
+`### Breaking`.
 
 ## The packs contract and its releases (#559)
 
 The schemas, `file-kinds.yaml`, the conformance cases and the interface schemas are the **packs contract**: what a reader of packs outside
-the service (doc-kitty's pack pages, open-packs' checks) vendors and holds itself to. It is versioned on its own
-changes, apart from the charter contract: its version is the top heading of `CHANGELOG.md`, with the 0.x rules of
-ADR-0022 (a minor may break while the major is 0, and lists each break under `### Breaking`; the ADR's note of
-2026-11-14 records the packs line). A consumer pins and
-checks a release as [Pin the packs contract](../../docs/guides/pin-the-packs-contract.md) shows.
+the service (doc-kitty's pack pages, open-packs' checks) vendors and holds itself to. Its version is the top heading of
+`CHANGELOG.md`, with the 0.x rules of ADR-0022 (a minor may break while the major is 0, and lists each break under
+`### Breaking`). A consumer pins and checks a release as
+[Pin the packs contract](../../docs/guides/pin-the-packs-contract.md) shows.
 
-### Releasing the packs contract
+From `0.2.0` on it is released with every other artefact of Charter, at one version, tagged `v<version>` (ADR-0103):
+[Release a version](../../docs/guides/service-build.md#release-a-version) is the one procedure. So its version can move
+when nothing in it changed, and its CHANGELOG then says so. The candidates `0.1.0-rc.1` to `0.1.0-rc.8` are tagged
+`contract-packs-v<version>`; there is no final `0.1.0`.
 
-The first releases are release candidates (operator ruling R1, 2026-11-16): `0.1.0-rc.1`, tagged
-`contract-packs-v0.1.0-rc.1`. A candidate's pre-release is `rc.N`, `alpha.N` or `beta.N` (so
-`rc.1` and never `rc-1` or `rc1`; no build metadata; ADR-0022, amended 2026-12-17). Release one with the steps below, writing `0.1.0-rc.1` for `0.1.0`.
-
-1. In a pull request, turn the top heading of `CHANGELOG.md` into the release (`## 0.1.0`), adding `### Breaking` for
-   a new minor while the major is 0, and rewrite the section's opening paragraph by hand: no gate reads it.
-2. After the merge, tag `main` at the merge commit, `git tag contract-packs-v0.1.0 <merge commit>`, and push the tag.
-   Only the operator pushes this tag. The tag ruleset of #196, extended to `contract-packs-v*` (operator ruling,
-   2026-11-14), must be applied before the first final tag (`contract-packs-v0.1.0`); a release candidate may be
-   tagged before it (operator ruling, 2026-11-25). Until #196 is applied, only this procedure, not GitHub, limits who
-   pushes one.
-3. Open the next version: a new top heading `## 0.2.0-SNAPSHOT` (or the next patch). After a release candidate the
-   next version is the same `X.Y.Z`: reopen `## 0.1.0-SNAPSHOT` above `## 0.1.0-rc.1`, then release the next candidate
-   (`0.1.0-rc.2`) or the final `0.1.0` from it; any other version above a candidate is refused until its final release
-   is recorded. A candidate is never the previous release for the Breaking rule: the first section of a new line, a
-   candidate or not, lists what breaks.
-
-Once `contract-packs-v<version>` of the top heading is merged into HEAD, the packs contract's files (`file-kinds.yaml`,
-`schemas/`, `conformance/`, `interfaces/`) are frozen: `check` (`:contracts:checkPacksChangelog`) refuses HEAD while they differ from
-the tag's, until step 3 opens the next `-SNAPSHOT` (#663). Other files may change, unlike after a charter contract
-release, which refuses any later commit until its reopen. The check also refuses a released heading below the top
-whose tag is not merged into HEAD, so a clone without the tags fails instead of passing unchecked.
-
-Pushing the tag in step 2 publishes the release: `.github/workflows/packs-contract-release.yml` rebuilds the assets at
-the tag with `scripts/release/packs-contract-release-assets.sh` and attaches `packs-contract.tar.gz`,
-`packs-contract.tar.gz.sha256` and `packs-contract.sha256` to a GitHub Release of the tag; the archive also holds
-`packs-contract/RELEASE.json` (the version, the tag and the commit). A candidate's tag makes a GitHub pre-release; no
-packs release is marked latest. It refuses, and publishes
-nothing, unless the tag and the top heading name one release or release candidate
-(`./gradlew :contracts:checkPacksReleaseTag -PreleaseTag=<tag>`), the classifier passes the conformance cases, and the
-tagged commit is on `main`; it also refuses a tag that moved while the assets were built. `service.yml` rehearses the whole path on every change
-(`scripts/release/rehearse-packs-contract-release.sh`), a release candidate and its refusals included. To rehearse a real release, run the assets script with the tag
-on the release pull request's branch, or the workflow by hand (workflow_dispatch): neither creates a Release.
-
-**Every service release bundles a released packs contract** (#650). A `service-v*` release, a pre-release too, is
-published only when the packs contract it bundles is released: `contract-packs-v<version>` of the top heading is
-merged into its commit, or, while that heading is a `-SNAPSHOT` and no file of the packs contract (`file-kinds.yaml`,
-`schemas/`, `conformance/`, `interfaces/`; not this README or the CHANGELOG) changed since the highest merged `contract-packs-v*`
-release, the bundled contract is that release. Its
-GitHub release must carry `packs-contract.tar.gz`, `packs-contract.tar.gz.sha256` and `packs-contract.sha256`, and a
-final service release needs a final packs release, never a candidate. `ServiceReleaseGate` (build-logic) and
-`service-release.yml` enforce it, and `scripts/release/rehearse-service-release.sh` rehearses it
-([Release a service version](../../docs/guides/service-build.md#release-a-service-version)). So when a service release
-changes the packs contract, release the packs contract first.
+After a release every change waits until the next `-SNAPSHOT` is open: `check` refuses any later commit. It also refuses
+a released heading below the top whose tag is not merged into HEAD, so a clone without the tags fails instead of passing
+unchecked (#663).

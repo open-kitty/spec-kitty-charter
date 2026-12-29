@@ -47,7 +47,7 @@ listOf(
     "activations",
     // Every pack check as a kernel ruleset, without Spring, which the packs slice and pack-doctor run (ADR-0075).
     "pack-validation",
-    // The standalone pack-doctor CLI over pack-validation, its own jar on the service-v* release (ADR-0075).
+    // The standalone pack-doctor CLI over pack-validation, its own jar on every release (ADR-0075).
     "pack-doctor",
     "charter-api",
     // The service-wide HTTP transport shared by every slice's inbound adapter (problems, refusals, body guard).

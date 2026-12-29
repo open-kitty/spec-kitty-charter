@@ -42,11 +42,11 @@ How to build the charter service and run every check CI runs.
 - **The full Git history and tags.** The breaking-change check compares the contract with its
   last released version (see [the released baseline](https://github.com/open-kitty/spec-kitty-charter/blob/main/contracts/lint/README.md#the-released-baseline)) and refuses a shallow clone. In a clone
   you cannot deepen, pass `-PcontractBaseline=none` to skip that check on purpose; CI
-  refuses it. The same property skips the tag rules of the packs contract's CHANGELOG check
-  (`:contracts:checkPacksChangelog`, #663), which reads the `contract-packs-v*` tags, refuses a
+  refuses it. The same property skips the tag rule of the packs contract's CHANGELOG check
+  (`:contracts:checkPacksChangelog`, #663), which refuses a
   shallow clone too, and refuses a released CHANGELOG heading whose tag is not merged into HEAD. `verifyAll` in any shallow clone needs `-PcontractBaseline=none`, because the build
   refuses a shallow clone before it looks at tags. In a full clone, the check needs the
-  `contract-charter-v*` tag of its baseline, merged into HEAD: the newest release the CHANGELOG
+  tag of its baseline, `v<version>`, merged into HEAD: the newest release the CHANGELOG
   records with the contract's major version. A release whose tag is not yet merged (as on a
   release PR) is skipped, and a new major version has no baseline, so it needs no tag. Fetch the
   tags if one is missing.
@@ -549,161 +549,168 @@ describes the steps.
 Adding a property to a response schema is a breaking change, because response schemas are
 closed ([Contract and DTOs](/architecture/contract-and-dtos/#versioning)).
 
-## Release a contract version
-
-Releasing a contract version is a short procedure with its own rules, kept in one place:
-[the released baseline](https://github.com/open-kitty/spec-kitty-charter/blob/main/contracts/lint/README.md#the-released-baseline). Follow it from a topic branch, and run
-`./gradlew :contracts:check` before you open the pull request.
-
-The first contract releases are release candidates (operator ruling R1, 2026-11-16;
-[ADR-0022](/adr/0022-contract-versions-start-at-0-x/)): `0.2.0-rc.1`, tagged `contract-charter-v0.2.0-rc.1`, with the
-service line's pre-release grammar (letters, digits and dots). A candidate is published as a GitHub pre-release and is
-never the compatibility baseline: the `-SNAPSHOT` after it, and the next candidate, are compared against the previous
-final release.
-
 `contracts/_shared/` started as a copy of core's shared vocabulary. This repository's copy is
 canonical ([ADR-0015](/adr/0015-charter-repository-is-canonical-for-charter-structure/)): change
 it here when there is reason to, and list the change in `contracts/_shared/VENDORED.md`.
 
-## Release a service version
+## Release a version
 
-The service releases on its own line, `service-v<version>`, separate from the contract's
-([ADR-0046](/adr/0046-service-release-line-and-native-packaging/)). The service is distributed as its jar only;
-GraalVM native-image is retired on every platform
-([ADR-0090](/adr/0090-the-service-is-distributed-as-a-jar-native-image-retired/)). A release attaches 5 files:
+Charter has one release line ([ADR-0103](/adr/0103-one-version-and-one-release-for-every-artefact/)): a tag `v<version>`
+on a commit of `main` publishes one GitHub release with every artefact at that version. This is the one release
+procedure, for a release candidate (`0.3.0-rc.1`) as for a final release. The lines before it (`service-v*`,
+`contract-charter-v*`, `contract-packs-v*`) ended with their release candidates; their tags and releases stay.
 
-- `spec-kitty-charter-service-<version>.jar`, the service. It needs Java 25 or later, on `JAVA_HOME` or `PATH`;
-  CI qualifies it on Eclipse Temurin 25 ([Run the service](/guides/run-the-service/));
-- `pack-doctor-<version>.jar`, the pack checker
-  ([ADR-0075](/adr/0075-one-pack-validation-module-on-the-kernel-rule-vocabulary-and-pack-check/) decision 9), a jar
-  only, which needs Java 25 or later ([Check packs](/guides/check-packs/));
-- one `.sha256` file per asset, and `SHA256SUMS`, which lists the two assets in 2 lines.
+### What a release holds
 
-Every asset carries a build-provenance attestation.
+Nine assets, in 20 files:
 
-A release is qualified on linux-x64, linux-arm64 and Windows x64. On every release, the jar journey runs the jar on
-each of them, and a release requires it to pass on all three (ADR-0090): the `jar-journey` jobs of `service.yml` run
-`scripts/release/smoke-service.sh`,
-which launches the jar, waits for readiness on `GET /api/v1/info`, runs the smoke checks and a governed read (an
-activation's context), then stops it and checks termination and cleanup: the process has ended, its port and the
-configuration root's lock are released, and a restart on the same root serves the same read with its state intact.
-macOS is not run in the pipeline: the Operator removed its journey on 2026-12-23 after repeated runner failures
-(ADR-0090). Java 25 jars are expected to run on macOS, as on any other host with Java 25 or later, but the pipeline
-does not qualify them there. Startup time is reported in milliseconds
-and not gated beyond a 60 s liveness limit; NFR-001's 5 s cold start is retired (ADR-0090).
+| Asset | What it is |
+|---|---|
+| `spec-kitty-charter-service-<version>.jar` | The service. It needs Java 25 or later; CI qualifies it on Eclipse Temurin 25 ([Run the service](/guides/run-the-service/)) |
+| `pack-doctor-<version>.jar` | The pack checker, Java 25 or later ([Check packs](/guides/check-packs/)) |
+| `charter-openapi.yaml`, `charter-scenarios.tar.gz`, `ActivationConfig.schema.json` | The charter contract, its scenarios and the activation document's schema |
+| `charter-client-<version>.jar`, `charter-client-<version>-sources.jar` | The Java client and its sources; also on GitHub Packages |
+| `openkitty_charter_client-<pep440>-py3-none-any.whl` | The Python client |
+| `packs-contract.tar.gz` | The packs contract |
 
-Core's service pin fetches and verifies these assets by name.
+Each asset has a `.sha256`, and `SHA256SUMS` lists all nine. `packs-contract.sha256` lists the files inside the packs
+contract archive. Every asset carries a build-provenance attestation. Consumers read these files by name, so a name does
+not change. `scripts/release/expected-assets.sh` is the one list of them.
 
-1. **Choose the version** by the service's own SemVer (ADR-0046 decision 2):
-   - **major:** a command-line option, configuration key, environment variable or token rule is removed or
-     changed;
-   - **minor:** a new contract minor, or a new capability;
-   - **patch:** fixes only.
+After the release exists, `release-packages.yml` publishes from its files:
 
-   The service stays at 0.x until contract 1.0.0. A pre-release uses only letters, digits and dots
-   (`0.2.0-rc.1`), because core's tag rule refuses `0.2.0-rc-1` and any `+build` metadata. After a release candidate
-   the next version is the same `X.Y.Z`, the next candidate or the final, as for the contracts: a change that would
-   bump the version lands in the candidate line while it has no final release (operator ruling, 2026-11-26).
-   `checkServiceReleaseTag` does not check this order, only that the tag equals `version`, so the release pull request
-   keeps it.
-2. **Release the contracts the service bundles first, for every release, a pre-release too** (#650). A service
-   release ships only when both contracts it bundles are published, so a consumer can fetch the contract the service
-   serves ([For contract consumers](/development/contract-consumers/)):
-   - **The charter contract**, `info.version` of `contracts/charter/openapi.yaml`, released as
-     `contract-charter-v<info.version>` with `charter-openapi.yaml` and its `.sha256`
-     ([Release a contract version](#release-a-contract-version)). A `-SNAPSHOT` is never bundled, so every service
-     release ships its own contract release, even when nothing in the contract changed (operator ruling, 2026-11-25).
-   - **The packs contract**, the top heading of `contracts/packs/CHANGELOG.md`, released as `contract-packs-v<version>`
-     with `packs-contract.tar.gz` and its checksums
-     ([Releasing the packs contract](https://github.com/open-kitty/spec-kitty-charter/blob/main/contracts/packs/README.md#releasing-the-packs-contract)).
-     While the heading is a `-SNAPSHOT` and no packs contract file (`file-kinds.yaml`, `schemas/`, `conformance/`, `interfaces/`)
-     changed since the highest merged `contract-packs-v*` release, the bundled packs contract is that release, and
-     none is needed. An edit to its README or CHANGELOG alone needs none.
+- **Maven packages on GitHub Packages**: every asset but the Python wheel
+  ([the coordinates](/development/contract-consumers/#where-the-charter-contract-is-published));
+- **the container image** `ghcr.io/open-kitty/spec-kitty-charter/charter-service:<version>`, which holds the service jar, for
+  linux/amd64 and linux/arm64, with an attestation of its digest. There is no `latest` tag.
 
-   A final release bundles final releases of both: a release candidate (`0.2.0-rc.1`) is not enough. A pre-release
-   may bundle candidates; its release notes name both contract releases. One release pull request can carry all
-   three versions: tag the contracts at its merge commit, wait for their releases, then tag the service at the same
-   commit, before step 3 of the contract procedure reopens the `-SNAPSHOT`.
-3. **In a pull request, set `version` in `gradle.properties` to the release** (`0.2.0`, no `-SNAPSHOT`). Check
-   the gate locally:
+### The version
+
+The version is written in three places, which the build holds to one value on every commit:
+
+- `info.version` of `contracts/charter/openapi.yaml`, from which the build takes the version of the service, the
+  pack-doctor jar and the clients;
+- the top heading of `contracts/charter/CHANGELOG.md`;
+- the top heading of `contracts/packs/CHANGELOG.md`.
+
+Between releases it is a `-SNAPSHOT`. Choose the release's version by its largest change, in any artefact:
+
+- **From 1.0.0, major; while the major is 0, minor:** a contract breaks its readers, or a command-line option,
+  configuration key, environment variable or token rule of the service is removed or changed.
+- **Minor:** a compatible addition to a contract, or a new capability of the service.
+- **Patch:** fixes only.
+
+A pre-release is `rc.N`, `alpha.N` or `beta.N` (`0.3.0-rc.1`, never `0.3.0-rc-1`, and no build metadata). After a
+candidate the next version is the same `X.Y.Z`: the next candidate, or the final release. A candidate is never the
+baseline of the breaking-change check
+([the released baseline](https://github.com/open-kitty/spec-kitty-charter/blob/main/contracts/lint/README.md#the-released-baseline)).
+
+### Step 1: The release pull request
+
+1. Run `./gradlew :contracts:assembleContractChangelog`. It moves the changelog fragments into the top section of the
+   charter contract's CHANGELOG.
+2. Set the version in the three places, without `-SNAPSHOT`.
+3. Rewrite the opening paragraph of both sections by hand; no gate reads it. A new minor while the major is 0, and a new
+   major, need a `### Breaking` subsection in **both** CHANGELOGs. When nothing breaks in one of them, say so there.
+4. Check it, with the tags fetched. The rehearsal assembles the release as it stands, and publishes nothing:
 
    ```bash
    git fetch --tags origin
-   ./gradlew checkServiceReleaseTag -PreleaseTag=service-v0.2.0
+   ./gradlew :contracts:checkReleaseTag -PreleaseTag=v0.3.0
+   scripts/release/rehearse-release.sh
    ```
 
-   It names the cause of a refusal, or writes `build/service-release/gate.properties`.
-4. **Merge the pull request.** The release runs the jar journey on linux-x64, linux-arm64 and Windows x64 itself. A
-   failure on any of them stops the release. To see the journeys
-   pass before you tag, run `service.yml` with `workflow_dispatch` on `main` while the merge commit is its head, with
-   the cache off as a release does (`gh workflow run service.yml --ref main -f cache-disabled=true`). The pull request's
-   CI runs the journey on linux-x64 only. The Operator then tags the merge commit on `main` and pushes the tag:
+5. Have it reviewed by someone, or an agent, that did not prepare it.
+6. Rehearse the whole release on GitHub, on the pull request's branch. The pull request's own CI runs the jar journey on
+   linux-x64 only; this runs it on linux-arm64 and Windows x64 too, starts the container image on both Linux platforms,
+   and keeps the assembled release as a workflow artifact. It publishes nothing:
 
    ```bash
-   git tag service-v0.2.0 <merge-commit> && git push origin service-v0.2.0
+   gh workflow run service-release.yml --ref <branch> -f tag=v0.3.0
    ```
 
-   The tag ruleset of #196 on `service-v*` is to limit who can push one. It is not applied yet, and it must be applied
-   before the first final tag; a release candidate may be tagged before it (operator ruling, 2026-11-25). Until then
-   only this procedure, not GitHub, limits who pushes one.
-5. **Set the next development version.** In a follow-up pull request, set `version` to the next
-   `-SNAPSHOT`.
+### Step 2: The tag
 
-Pushing the tag runs `.github/workflows/service-release.yml`.
-
-- **What it does:**
-  - judges the tag;
-  - runs `verifyAll`;
-  - builds the jar, and runs its journey (`scripts/release/smoke-service.sh`) on linux-x64, linux-arm64 and
-    Windows x64;
-  - checks that the journeys on linux-x64, linux-arm64 and Windows x64 named the very jar released
-    (`scripts/release/check-jar-journeys.sh`);
-  - builds the pack-doctor jar and runs `validate --round-trip` over the example packs, in under 20 s;
-  - assembles the assets with `scripts/release/service-release-assets.sh`;
-  - checks them, attests them, and creates a GitHub release that is never marked latest. A tag with a
-    pre-release suffix makes a pre-release.
-- **When it publishes nothing:**
-  - the tag's form is wrong;
-  - the commit is not on `main`;
-  - the tag is not the build version;
-  - a bundled contract is unreleased, its tag is not merged into the commit, or its GitHub release is not published
-    with its contract assets (on a pre-release too);
-  - a bundled contract's files changed since its released version's tag, or differ from that release's published
-    assets: reopen the version as a `-SNAPSHOT` and release the changed contract first;
-  - a final release bundles a contract release candidate;
-  - the jar's journey fails, is cancelled, or leaves no record, on linux-x64, linux-arm64 or Windows x64;
-  - the tag moved while the assets were built;
-  - a release of the tag already exists.
-- **Rehearsals:**
-  - A manual run of the workflow with a tag name builds the assets as a workflow artifact and publishes
-    nothing.
-  - `scripts/release/rehearse-service-release.sh` rehearses every gate refusal and the asset set without
-    any remote, including the refusal of a pre-release of an unreleased contract, a changed or an unchanged packs
-    contract, a released contract edited without reopening its version, and the refusal of a set without the
-    pack-doctor jar. It runs in CI on every change. That the contract releases are published with assets that match
-    the commit needs the remote, so the workflow checks it, on a manual run too.
-  - **Before the very first `service-v*` tag,** do one manual `workflow_dispatch` run against a candidate
-    tag name. The publish job and the two remote gate-checks (on-main, tag-still-names-the-commit) run only
-    on a real tag push, so a dispatch run is their first exercise end to end, while still publishing nothing.
-
-If a run fails after its assets were built:
-
-- **Re-running only the failed jobs works for 7 days.** The build's artifacts are kept for 7 days; after that,
-  re-run the whole workflow.
-- **A failed upload can leave a partial release.** If `gh release create` fails partway, the next run stops at
-  "release exists". Delete that release, not the tag, and re-run.
-
-To check a download:
+The pull request is merged on the Operator's word. The Operator then tags its merge commit on `main`:
 
 ```bash
-sha256sum --check --ignore-missing SHA256SUMS
-gh attestation verify spec-kitty-charter-service-0.2.0.jar --repo open-kitty/spec-kitty-charter \
-  --signer-workflow open-kitty/spec-kitty-charter/.github/workflows/service-release.yml \
-  --source-ref refs/tags/service-v0.2.0
-gh attestation verify pack-doctor-0.2.0.jar --repo open-kitty/spec-kitty-charter \
-  --signer-workflow open-kitty/spec-kitty-charter/.github/workflows/service-release.yml \
-  --source-ref refs/tags/service-v0.2.0
+git tag v0.3.0 <merge-commit> && git push origin v0.3.0
 ```
+
+Only a repository admin can do this: the tag ruleset "Protect release tags" (id 30815756,
+[#196](https://github.com/open-kitty/spec-kitty-charter/issues/196)) lets nobody else create, move or delete a `v*`,
+`service-v*`, `contract-charter-v*` or `contract-packs-v*` tag. From the tag on, the build refuses every later commit
+until step 5, so merge nothing in between.
+
+Pushing the tag runs `.github/workflows/service-release.yml`. It publishes nothing when:
+
+- the tag is not `vX.Y.Z` or `vX.Y.Z-<pre>`, or its commit is not on `main`;
+- the tag and the three places do not name one version, or a changelog fragment is left;
+- the contract checks or `verifyAll` fail;
+- the jar's journey (`scripts/release/smoke-service.sh`, and on Linux `smoke-image.sh` for the container image) fails, is cancelled or leaves no record on linux-x64,
+  linux-arm64 or Windows x64, or names another jar. The journey starts the jar, reads a governed resource, stops it, and
+  restarts it on the same root with its state intact. macOS is not run: the Operator removed its journey on 2026-12-23
+  (ADR-0090). Startup time is reported, and gated only by a 60 s limit;
+- the pack-doctor jar fails its check of the example packs;
+- a file is missing or a checksum does not verify;
+- the tag moved while the assets were built, or its release already exists. A release is never replaced.
+
+A version with a pre-release suffix becomes a GitHub pre-release, which is never marked latest.
+
+### Step 3: Verify what was published
+
+The last job of the run, `verify`, does this; look at its summary. A maintainer can repeat it at any time from a checkout
+of the tag:
+
+```bash
+gh auth refresh --hostname github.com --scopes read:packages   # once; GitHub's Maven registry asks for it
+scripts/release/verify-release.sh v0.3.0
+```
+
+It needs gh 2.68 or later, Docker and Python 3, and changes nothing. It downloads the release and checks:
+
+- its files are exactly the expected ones, and every checksum agrees;
+- every asset has the attestation of `service-release.yml` at the tag;
+- the Maven packages are the release's files, and each POM names the version and the tag;
+- the image has its version tag, the two platforms and the attestation of `release-packages.yml`, and the jar inside it is
+  the released jar.
+
+**Once, after the first release with an image:** GitHub creates the container package as private. An organization admin
+makes it public in the package's settings. Until then only someone with access can pull it.
+
+When something failed:
+
+- **Before the release exists:** re-run the failed jobs within 7 days, while the build's artifacts are kept. After that,
+  re-run the whole workflow.
+- **The upload broke off, or GitHub refused to publish:** the files are in a draft release, which was never public.
+  Re-run the failed job. It removes the draft and starts again.
+- **The run cannot tell whether the release was published:** look at the release page first, and delete nothing. When the
+  release is there, publish its packages with the command below. When it is not, re-run the failed job.
+- **A published release is wrong:** it cannot be repaired. Releases of this repository are immutable: its files and its
+  tag never change, and a deleted release's tag cannot be used again. Release the next version.
+- **Only the `packages` job:** the release is whole. Run it again for the tag. It publishes what is missing and replaces
+  nothing. When a Maven upload broke off halfway a package, delete that package version first; the run says so.
+
+  ```bash
+  gh workflow run release-packages.yml --ref v0.3.0 -f tag=v0.3.0
+  ```
+
+### Step 4: Write the release page
+
+The workflow gives the release a fixed text: what the files are and how to check them. Put a message for consumers above
+it, by hand (`gh release edit v0.3.0 --notes-file <file>`, or on GitHub): what is new for them, what breaks and what they
+have to do, with links to the two CHANGELOGs. Keep the part on checking a download. The text stays editable
+after publication; the files do not.
+
+### Step 5: Reopen the snapshot
+
+In a small pull request, set the next `-SNAPSHOT` in the three places at once, each CHANGELOG with a new top section:
+`0.3.1-SNAPSHOT` after `0.3.0`, and `0.3.0-SNAPSHOT` again after `0.3.0-rc.1`. After a final release the contract is
+compared with that release, so a breaking change then needs the next minor (while the major is 0).
+
+`service.yml` runs `scripts/release/rehearse-release.sh` on every change: in a clone without a remote it releases a
+synthetic version and a candidate, and proves the refusals above. Only the checks that need GitHub are left out: that the
+commit is on `main`, that the tag has not moved, and the publication itself.
 
 ## The Java client
 
@@ -724,7 +731,7 @@ The nightly SonarCloud report does not cover `client-java`: `sonar.yml` names th
   refuses), and it compares unequal to one without it.
 - **Java 21:** everything compiles with `--release 21` on the Java 25 toolchain; `ClientOutputTest` fails if a class
   file targets a later release.
-- **Header:** `client-java/templates/licenseInfo.mustache` puts `SPDX-License-Identifier: MIT` and a do-not-edit note
+- **Header:** `client-java/templates/licenseInfo.mustache` puts `SPDX-License-Identifier: EUPL-1.2+` and a do-not-edit note
   in every generated file.
 - **Gates:** generated sources sit in their own source set, `generated`, outside the gates. The one hand-written class,
   `ProblemDetails.from(ApiException)`, reads an error body as the contract's `Problem` and keeps every gate.
@@ -742,18 +749,18 @@ The nightly SonarCloud report does not cover `client-java`: `sonar.yml` names th
   (`:client-java:generatePythonClientPackage`, package `openkitty_charter_client`, packed as a wheel by
   `scripts/release/python-client-wheel.py` with the standard library only; its entries are stored, so the same
   commit gives the same bytes on any platform, and the release packs it twice to check), installs the wheel
-  offline over the same pinned dependencies and runs the same probes against it. Each contract release attaches the
+  offline over the same pinned dependencies and runs the same probes against it. Each release attaches the
   wheel and its `.sha256`.
 
 Never edit generated code: change the contract, and the next build regenerates the client. The coordinates are group
 `org.open-kitty` (`ai.speckitty.charter` until 2026-12-15), artifact `charter-client`, package
 `org.openkitty.charter.client` (`ai.speckitty.charter.client` until 2026-12-16), version the contract's `info.version`.
-Each charter contract release from `0.2.0-rc.5` on publishes it beside the contract: `charter-client-<version>.jar` and
-`charter-client-<version>-sources.jar`, each with its `.sha256`, on the `contract-charter-v<version>` release
+Each release from `0.2.0-rc.5` on publishes it beside the contract: `charter-client-<version>.jar` and
+`charter-client-<version>-sources.jar`, each with its `.sha256`, on the `v<version>` release
 ([#220](https://github.com/open-kitty/spec-kitty-charter/issues/220)), and the release then publishes the same files to
 GitHub Packages, the Maven registry of this repository, as `org.open-kitty:charter-client:<version>` with a POM
-(`maven-publish` in `charter.client-java`, run by `.github/workflows/client-packages.yml` with
-`-PreleasedClientDir`; `./gradlew :client-java:publishClientPublicationToMavenLocal` shows the POM). It is not on
+(`maven-publish` in `charter.client-java`, run by `.github/workflows/release-packages.yml` with
+`-PreleasedDir`; `./gradlew :client-java:publishClientPublicationToMavenLocal` shows the POM). It is not on
 Maven Central ([#225](https://github.com/open-kitty/spec-kitty-charter/issues/225)); the JDK 21/25 matrix and the quickstart are
 [#217](https://github.com/open-kitty/spec-kitty-charter/issues/217)
 ([For contract consumers](/development/contract-consumers/)). Consumers in other languages, or who want

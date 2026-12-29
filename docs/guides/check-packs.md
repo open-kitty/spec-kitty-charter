@@ -38,16 +38,14 @@ with `pack-doctor: internal error: java.nio.file.InvalidPathException` (exit `2`
 
 ## Download and verify
 
-The jar is an asset of every service release, `service-v<version>`, from the first one that carries pack-doctor on
-([ADR-0046](/adr/0046-service-release-line-and-native-packaging/), amendment of 2026-11-19). No release is cut before
-the work that brings pack-doctor lands
-([ADR-0083](/adr/0083-one-answer-on-every-surface-preset-items-stale-manifests-and-pack-doctor/), ruling R-w), so
-take the tag of that release or a later one. Download the jar with `SHA256SUMS` into an empty directory, then check
+The jar is an asset of every release, `v<version>` from `0.2.0` on
+([ADR-0103](/adr/0103-one-version-and-one-release-for-every-artefact/)); the candidates up to `0.1.0-rc.13` are tagged
+`service-v<version>`. Download the jar with `SHA256SUMS` into an empty directory, then check
 its digest and its build provenance:
 
 ```bash
-tag=service-v<version>   # a release that carries pack-doctor
-version="${tag#service-v}"
+tag=service-v0.1.0-rc.13   # from 0.2.0 on: v<version>
+version="${tag##*v}"
 gh release download "$tag" --repo open-kitty/spec-kitty-charter \
   --pattern "pack-doctor-$version.jar" --pattern SHA256SUMS
 sha256sum --check --ignore-missing SHA256SUMS

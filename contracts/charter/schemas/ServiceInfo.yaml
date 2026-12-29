@@ -16,25 +16,22 @@ properties:
   contractVersion:
     type: string
     description: >-
-      The info.version of the contract the service was built against, for example 0.1.0. The
+      The info.version of the contract the service was built against, for example 0.2.0. The
       contract is one document, so this version names every operation the service serves; an
-      additive contract set is new operations in that document and a minor version.
+      additive contract set is new operations in that document and a minor version. One Charter
+      release publishes every artefact at one version, as v<version>, so packsContractVersion and
+      serviceVersion are the same version (ADR-0103); a -SNAPSHOT is a development build.
     x-source:
       path: service/packs/src/main/java/ai/speckitty/charter/packs/infra/api/ContractVersion.java
       symbol: ContractVersion.value
   packsContractVersion:
     type: string
     description: >-
-      The released packs contract the service reads packs with, for example 0.1.0, published as
-      contract-packs-v<version>: the top heading of contracts/packs/CHANGELOG.md the service was built
-      from or, while that heading is a -SNAPSHOT, the newest packs contract release whose files the
-      build holds unchanged (the release the service release gate names); a -SNAPSHOT only for a
-      development build whose packs contract changed since its last release. The packs contract (its
-      file kinds and the JSON Schemas of every pack file) is the one version carrier of the pack
-      shapes: a pack whose files that release accepts is a pack this service reads, and a pack
-      written for another version may be refused: validation_failed when it is registered,
-      pack_unreadable when a placed pack is read. It is independent of contractVersion, which names
-      the operations the service serves.
+      The packs contract the service reads packs with, for example 0.2.0: the version of the release
+      that published it, the same as contractVersion. The packs contract (its file kinds and the JSON
+      Schemas of every pack file) is the one version carrier of the pack shapes: a pack whose files
+      that release accepts is a pack this service reads, and a pack written for another version may be
+      refused: validation_failed when it is registered, pack_unreadable when a placed pack is read.
     x-source:
       path: service/packs/src/main/java/ai/speckitty/charter/packs/infra/api/ContractVersion.java
       symbol: ContractVersion.packs
@@ -59,7 +56,7 @@ properties:
     pattern: '^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z.-]+)?$'
     description: >-
       The version of the service build, a semantic version with an optional pre-release, for
-      example 0.1.0-SNAPSHOT. It is the service's own and is independent of contractVersion.
+      example 0.2.0. It is the version of the release, the same as contractVersion.
     x-source:
       path: service/packs/src/main/java/ai/speckitty/charter/packs/infra/api/ServiceVersion.java
       symbol: ServiceVersion.value

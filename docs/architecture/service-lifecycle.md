@@ -204,7 +204,7 @@ scope the local profile's default, not a condition of every deployment.
   review (#70): a process that squats the port receives the token.
 - No secrets in responses.
 - **Version handshake.** An info endpoint reports the contract version, the service's build
-  version (`serviceVersion`, from `gradle.properties`) and the current input fingerprint.
+  version (`serviceVersion`, the same version) and the current input fingerprint.
   Every answer carries `Charter-Contract-Version`; a 200 of a verified read also carries
   `Charter-Source-Fingerprint`, once, and no refusal does. The seam refuses a service whose
   `major.minor` does not match the contract it was built against.

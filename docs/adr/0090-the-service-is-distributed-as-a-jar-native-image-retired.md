@@ -1,9 +1,9 @@
 ---
 title: "ADR-0090: The service is distributed as a jar; GraalVM native-image is retired"
-description: "Operator decision of 2026-12-18: the service ships as its jar only, qualified on Linux x64/arm64 and Windows x64 (no macOS since 2026-12-23); native-image goes, NFR-001 is retired."
+description: "Operator decision of 2026-12-18: the service ships as its jar, since 2026-12-29 also in an image; qualified on Linux and Windows x64; native-image and NFR-001 go."
 doc_status: active
-updated: 2026-12-23T00:00:00Z
-decision_status: Accepted; supersedes ADR-0060, the native parts of ADR-0046 decisions 4, 5 and 7, and ADR-0079 decision 7 and its native amendments; decision 4 amended, the macOS arm64 jar journey removed from the pipeline (2026-12-23)
+updated: 2026-12-29T00:00:00Z
+decision_status: Accepted; supersedes ADR-0060, the native parts of ADR-0046 decisions 4, 5 and 7, and ADR-0079 decision 7 and its native amendments; decision 4 amended, the macOS arm64 jar journey removed from the pipeline (2026-12-23); decision 1 amended, a container image is published too (2026-12-29)
 decision_date: '2026-12-18'
 type: ADR
 kind: ADR
@@ -296,6 +296,21 @@ decision 4 did not hold: a macOS job that never starts still held the release.
   Java 25 or later, but no release is qualified there. The macOS portability of `scripts/release/smoke-service.sh`
   (`perl` for times) stays, so the journey can still be run there by hand.
 - A return of macOS to the pipeline needs a runner that starts reliably, and a new decision.
+
+## Amendment 2026-12-29: each release also publishes a container image
+
+The Operator, 29 December 2026, in a question dialog of a local session. The question was whether Charter 0.2.0 should
+also be published as a container image on ghcr.io, as chosen for Events. It named this record's "jar only". The
+answer:
+
+> Yes, same as Events
+
+- **Decision 1 no longer reads "and nothing else".** From `0.2.0` on, a release also publishes
+  `ghcr.io/open-kitty/spec-kitty-charter/charter-service:<version>` for linux/amd64 and linux/arm64.
+- **The jar stays the one thing that is built.** The image holds the released jar, byte for byte, on a Java 25 runtime. No
+  native executable returns.
+- The image's shape and how it is checked are in
+  [ADR-0103](/adr/0103-one-version-and-one-release-for-every-artefact/).
 
 ## Revisit when
 

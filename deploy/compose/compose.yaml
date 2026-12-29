@@ -1,6 +1,6 @@
 # An example: the charter service in a container under the container profile (ADR-0041). Copy .env.example to .env,
 # put each secret in ./secrets as a file named after its property (./secrets/charter.token), then
-# `docker compose up`. No image is published yet (#234): set CHARTER_IMAGE to one you built.
+# `docker compose up`. .env.example names the published image.
 # Never run `docker compose config` with a real .env: it prints the values.
 name: charter
 services:
@@ -9,8 +9,6 @@ services:
     env_file: .env
     environment:
       SPRING_PROFILES_ACTIVE: container
-      # Local to this example until the image fixes its mount path (#234).
-      CHARTER_CONFIGROOT: /var/lib/spec-kitty/charter
     ports:
       # Loopback only in this example. The service speaks plain HTTP and every request carries the token: publish it
       # wider only behind a proxy that terminates TLS, and list the names clients use in allowed-hosts.
@@ -23,13 +21,21 @@ services:
         read_only: true
         bind:
           create_host_path: false
+      # The configuration root the image sets (CHARTER_CONFIGROOT).
       - type: volume
         source: charter-config
         target: /var/lib/spec-kitty/charter
-    # A health check, once the image (#234) ships a client such as curl: GET /actuator/health answers {"status":"UP"}
-    # without the token, with an allowed Host. Kept as a comment so the example does not mark a container unhealthy.
+    # A health check: GET /actuator/health answers {"status":"UP"} without the token, with an allowed Host. The image has
+    # no curl, so this uses bash. Kept as a comment, since it needs `localhost` among the allowed hosts.
     # healthcheck:
-    #   test: ["CMD", "curl", "-fsS", "-H", "Host: localhost", "http://127.0.0.1:8080/actuator/health"]
+    #   test:
+    #     - CMD
+    #     - bash
+    #     - -c
+    #     - >-
+    #       exec 3<>/dev/tcp/127.0.0.1/8080 &&
+    #       printf 'GET /actuator/health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+    #       grep -q '"UP"' <&3
     #   interval: 30s
 volumes:
   charter-config:

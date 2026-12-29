@@ -152,9 +152,10 @@ The layout:
   released version of the same major version. Until the first release there is no baseline,
   and the check says so. How the released version is found, and the release procedure, are in
   [the released baseline](https://github.com/open-kitty/spec-kitty-charter/blob/main/contracts/lint/README.md#the-released-baseline).
-- A release is tagged on `main` after its pull request merges. The tag publishes the bundle,
-  its checksum and the conformance corpus to a GitHub Release (the workflow
-  `contract-release.yml`, issue #45). No release is cut yet.
+- A release is tagged `v<version>` on `main` after its pull request merges. The tag publishes the bundle,
+  the conformance corpus and every other artefact to one GitHub Release (the workflow
+  `service-release.yml`, [ADR-0103](/adr/0103-one-version-and-one-release-for-every-artefact/)). Only candidates are
+  released so far, on the lines before it.
 - The core pins one contract release. Raising the pin regenerates its DTOs in the same
   change, and the conformance corpus of that release must pass against the Python
   implementation while it still answers.

@@ -5,9 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.Test;
 
 /**
- * The service version the build writes is the root project's {@code version} from {@code gradle.properties}, a
- * semantic version as the contract's pattern asks. It is compared with that version, not with the contract version:
- * the two are independent and may be equal (both are {@code 0.1.0-SNAPSHOT} while the contract is 0.x).
+ * The service version the build writes is the root project's {@code version}, a semantic version as the contract's
+ * pattern asks, and the one version of both contracts (ADR-0103).
  */
 class ServiceVersionTest {
 
@@ -17,5 +16,6 @@ class ServiceVersionTest {
     void theBuildWritesTheProjectVersionAsASemanticVersion() {
         assertThat(ServiceVersion.value()).matches(SEMVER);
         assertThat(ServiceVersion.value()).isEqualTo(System.getProperty("charter.projectVersion"));
+        assertThat(ServiceVersion.value()).isEqualTo(ContractVersion.value());
     }
 }
