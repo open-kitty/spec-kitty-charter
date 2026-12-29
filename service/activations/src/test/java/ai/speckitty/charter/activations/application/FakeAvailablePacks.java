@@ -21,12 +21,12 @@ import ai.speckitty.charter.activations.domain.WinningEntity;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
@@ -43,50 +43,50 @@ public final class FakeAvailablePacks implements AvailablePacks {
 
     private ClosureSnapshot snapshot;
     private @Nullable CharterRefusal refusal;
-    private final List<List<PackIdentifier>> calls = new ArrayList<>();
+    private final List<List<PackIdentifier>> calls = new CopyOnWriteArrayList<>();
     private Function<ReachPlan, Reach> graph = plan -> Reach.empty();
-    private final List<ReachPlan> walked = new ArrayList<>();
+    private final List<ReachPlan> walked = new CopyOnWriteArrayList<>();
     private MergedSnapshot merged = MergedSnapshot.empty();
     private Function<InForceQuery, InForceAnswer> resolution = query -> InForceAnswer.empty();
     private Function<InForceQuery, Optional<CharterRefusal>> composability = query -> Optional.empty();
-    private final List<InForceQuery> composabilityChecks = new ArrayList<>();
+    private final List<InForceQuery> composabilityChecks = new CopyOnWriteArrayList<>();
     private int merges;
-    private final List<InForceQuery> queries = new ArrayList<>();
+    private final List<InForceQuery> queries = new CopyOnWriteArrayList<>();
     private Function<InForceQuery, GraphSnapshot> graphAnswer = query -> GraphSnapshot.empty();
     private Function<ContextAsk, ActionContext> contextAnswer = ask -> ActionContext.notInForce();
-    private final List<ContextAsk> contextAsks = new ArrayList<>();
+    private final List<ContextAsk> contextAsks = new CopyOnWriteArrayList<>();
     private Function<ConsultationAsk, Consultation> consultationAnswer = ask -> Consultation.empty();
-    private final List<ConsultationAsk> consultationAsks = new ArrayList<>();
+    private final List<ConsultationAsk> consultationAsks = new CopyOnWriteArrayList<>();
     private int graphReads;
     private Function<InForceQuery, List<TensionSnapshot>> tensionsAnswer = query -> List.of();
     private int tensionReads;
-    private final List<String> nameChecks = new ArrayList<>();
+    private final List<String> nameChecks = new CopyOnWriteArrayList<>();
     private Function<EffectiveAsk, Optional<EffectiveArtifactRead>> winnerAnswer = ask -> Optional.empty();
-    private final List<EffectiveAsk> effectiveAsks = new ArrayList<>();
-    private final List<List<ArtifactRef>> entityBatches = new ArrayList<>();
-    private final List<Boolean> entityBatchNodes = new ArrayList<>();
+    private final List<EffectiveAsk> effectiveAsks = new CopyOnWriteArrayList<>();
+    private final List<List<ArtifactRef>> entityBatches = new CopyOnWriteArrayList<>();
+    private final List<Boolean> entityBatchNodes = new CopyOnWriteArrayList<>();
     /** By default the effective profile is the stored winner with no ancestor and no enhanced profile. */
     private BiFunction<String, InForceQuery, Optional<ProfileResolution>> resolutionAnswer = (id, query) -> winnerAnswer
             .apply(new EffectiveAsk(ArtifactKind.AGENT_PROFILE, id, 0, query))
             .map(winner -> new ProfileResolution(winner.artifact(), List.of(), List.of()));
 
-    private final List<String> resolutionAsks = new ArrayList<>();
+    private final List<String> resolutionAsks = new CopyOnWriteArrayList<>();
     private BiPredicate<ArtifactRef, InForceQuery> active =
             (ref, query) -> Optional.ofNullable(resolution.apply(query).states().get(ref))
                     .filter(state -> state.state() == EffectiveSet.State.ACTIVE)
                     .isPresent();
-    private final List<ArtifactRef> activeAsks = new ArrayList<>();
+    private final List<ArtifactRef> activeAsks = new CopyOnWriteArrayList<>();
     private Function<PromptAsk, EffectivePrompt> promptAnswer = ask -> EffectivePrompt.NONE;
-    private final List<PromptAsk> promptAsks = new ArrayList<>();
+    private final List<PromptAsk> promptAsks = new CopyOnWriteArrayList<>();
     private BiFunction<String, String, Optional<String>> placeAnswer = (missionType, action) -> Optional.empty();
     private BiFunction<ArtifactRef, String, List<Applicability.Condition>> conditionsAnswer =
             (artifact, packId) -> List.of();
     private BiFunction<String, String, Optional<String>> roleAnswer = (missionType, action) -> Optional.empty();
     private Function<ArtifactKind, List<EffectiveHeldWinner>> heldAnswer = kind -> List.of();
-    private final List<ArtifactKind> heldAsks = new ArrayList<>();
+    private final List<ArtifactKind> heldAsks = new CopyOnWriteArrayList<>();
     private BiFunction<Optional<String>, InForceQuery, ProfileCandidates> candidatesAnswer =
             (role, query) -> ProfileCandidates.NONE;
-    private final List<Optional<String>> candidateAsks = new ArrayList<>();
+    private final List<Optional<String>> candidateAsks = new CopyOnWriteArrayList<>();
     private List<ArtifactKind> listedKinds = List.of(
             ArtifactKind.TACTIC,
             ArtifactKind.DIRECTIVE,
