@@ -731,7 +731,8 @@ The nightly SonarCloud report does not cover `client-java`: `sonar.yml` names th
 - **Reproducible:** `checkClientReproducible` generates a second time and fails unless the sources are identical.
 - **The Python recipe, checked:** `:client-java:generatePythonClient` generates the Python client of
   [Generate your own client](/guides/generate-a-client/#step-4-generate-a-python-client) with the same generator,
-  options, normalizer rule and enum-template change (`PythonEnumTemplate` patches the pinned generator's template).
+  options, normalizer rule and enum-template change (`PythonClientTemplates` patches the pinned generator's templates; it
+  also raises the lowest urllib3 they accept).
   `HowToTest` holds the page's Python options, normalizer rule, package name and enum-template change to the build's. The service workflow's `jar` job installs the client with its dependencies
   pinned by hash (`scripts/ci/generated-client/requirements.txt`) and runs
   `scripts/ci/generated-client/ci-check.sh`: the probes of `exercise.py` against the jar it built, over the

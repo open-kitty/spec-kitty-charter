@@ -170,8 +170,8 @@ val checkClientReproducible = tasks.register<CheckTreesIdentical>("checkClientRe
 val pythonClientOptions = "enumUnknownDefaultCase=true,disallowAdditionalPropertiesIfNotPresent=false,hideGenerationTimestamp=true"
 /** The guide's `--package-name` for the Python client; HowToTest holds the guide to it. */
 val pythonClientPackage = "charter_client"
-val pythonTemplates = tasks.register<PythonEnumTemplate>("pythonClientTemplates") {
-    description = "Writes the Python enum template with the guide's _missing_ method, from the pinned generator."
+val pythonTemplates = tasks.register<PythonClientTemplates>("pythonClientTemplates") {
+    description = "Writes the Python templates the build changes, from the pinned generator: the enum's _missing_ and the urllib3 floor."
     templateDir = layout.buildDirectory.dir("python-client-templates")
 }
 tasks.register<GenerateTask>("generatePythonClient") {
@@ -271,7 +271,7 @@ tasks.test {
         normalizer = clientNormalizer
         pythonPackage = pythonClientPackage
         // The anchor line and the method the build adds; the guide's script must add the same lines.
-        pythonEnumPatch = PythonEnumTemplate.ANCHOR + PythonEnumTemplate.MISSING
+        pythonEnumPatch = PythonClientTemplates.ANCHOR + PythonClientTemplates.MISSING
         // The how-to names the generator version a reader must use; HowToTest fails when a bump leaves it stale.
         howTo = rootProject.layout.projectDirectory.file("docs/guides/generate-a-client.md")
         generatedClasses.from(generated.output.classesDirs)
