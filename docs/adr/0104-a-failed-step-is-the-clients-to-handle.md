@@ -50,7 +50,7 @@ exit authored for its failure.
    and no event name is reserved for either.
 2. **A failed step is the client's to handle:** it retries the step and continues. This follows ADR-0050 decision 2, by
    which running the machine is the client's concern.
-3. **Nothing changes in the contract, the service, Core or the packs for this decision.** ADR-0050 decision 13 stands as
+3. **This decision changes nothing in the contract, the service, Core or the packs.** ADR-0050 decision 13 stands as
    written, and declared transitions on other events keep their meaning.
 
 ## The idea, kept for later
@@ -67,11 +67,13 @@ Reopen this when a real mission type needs a failed step to lead somewhere other
 ## Consequences
 
 - Pack authors write no failure exits. A step's guidance says what its performer does when the work does not pass.
-- **Core's `next` does not offer the retry once a failure is reported.** Observed on Core main `9b383fc263`: after
-  `spec-kitty next --result failed` or `--result blocked`, the run stays blocked, and a later `--result success` meets the
-  same block. A client that means to retry therefore reports nothing until the step succeeds. spec-kitty#8711 describes this
-  behavior; this record does not change it.
-- Open Packs' `plan` type still tells the reviewer to report `blocked` when a plan does not pass, which leads to that block.
+- **A retry depends on spec-kitty#8692.** Observed on Core main `9b383fc263`: once a client reports `failed` or `blocked`, the
+  run stays blocked and a later `--result success` meets the same block. The Operator had this corrected in Core
+  separately, on the same day: the next success for the same step clears the block, the step's checks still apply, and the
+  failure stays in the history. It is being built in [spec-kitty#8692](https://github.com/open-kitty/spec-kitty/pull/8692).
+  Until that lands, a client that means to retry reports nothing until the step succeeds.
+- Open Packs' `plan` type tells the reviewer to report `blocked` when a plan does not pass. With that correction, the review
+  step stays open and a later success completes it. The definition does not send the mission back to its `plan` step.
 
 ## Alternatives considered
 
