@@ -208,8 +208,11 @@ java -jar openapi-generator-cli-7.26.0.jar generate -g python -t templates \
   -i openapi.yaml -o charter-client-python --package-name charter_client \
   --openapi-normalizer REMOVE_ANYOF_ONEOF_AND_KEEP_PROPERTIES_ONLY=true \
   --additional-properties=enumUnknownDefaultCase=true,disallowAdditionalPropertiesIfNotPresent=false,hideGenerationTimestamp=true
-pip install ./charter-client-python
+pip install ./charter-client-python 'urllib3>=2.8.0'
 ```
+
+The generator still allows urllib3 2.7.0, which has known security advisories, so the last line asks for a newer one.
+The published wheel requires `urllib3>=2.8.0` itself.
 
 **Keep the `--openapi-normalizer` rule.** Two schemas, `Artifact` and `ToolguideRegistration`, declare their members
 and add a `oneOf` that only says which one member is present. Without the rule the Python generator writes a
