@@ -98,8 +98,8 @@ The repository is licensed under the
 [EUPL-1.2 or later](https://github.com/open-kitty/spec-kitty-charter/blob/main/LICENSE).
 Inbound equals outbound: you license your contribution under the EUPL-1.2 or later, and you confirm that you have the
 right to do so. A contribution to a component that
-[NOTICE](https://github.com/open-kitty/spec-kitty-charter/blob/main/NOTICE) lists under its own license, such as the
-MIT Java and Python clients, is made under that component's license. Keep existing copyright and author lines as they are.
+[NOTICE](https://github.com/open-kitty/spec-kitty-charter/blob/main/NOTICE) lists under its own license is made
+under that component's license. Keep existing copyright and author lines as they are.
 
 ### Sign-off (DCO)
 

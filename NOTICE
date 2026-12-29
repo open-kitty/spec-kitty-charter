@@ -26,16 +26,14 @@ still apply to the code released under them. Every revision of main before the c
 remains available under the MIT License, as do the releases made from those revisions. The last MIT releases are the
 tags service-v0.1.0-rc.13, contract-charter-v0.2.0-rc.13 and contract-packs-v0.1.0-rc.8.
 
+The published Java and Python clients stayed under the MIT License until those releases. From 0.2.0 on they are under
+the EUPL-1.2 or any later version, as the rest of the Work.
+
 Components under their own licences
 -----------------------------------
 
 These parts keep their own licences. The EUPL-1.2 does not apply to them unless their licence says otherwise.
 
-- client-java/: the Java client generated from the charter contract, with its hand-written ProblemDetails, and the
-  Python client wheel (openkitty-charter-client) generated from the same contract and packed by
-  scripts/release/python-client-wheel.py. They are MIT. Each Java source file carries "SPDX-License-Identifier: MIT",
-  the published POM names the MIT License, and the wheel declares "License: MIT". Both carry LICENSE-MIT as their
-  LICENSE.
 - gradlew, gradlew.bat, gradle/wrapper/gradle-wrapper.jar: the Gradle Wrapper, Apache License 2.0, copyright 2015
   the original authors.
 - service/pack-doctor/licenses/: the checked-in licence texts of libraries bundled into the pack-doctor jar, each

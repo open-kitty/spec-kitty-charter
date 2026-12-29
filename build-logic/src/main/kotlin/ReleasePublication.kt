@@ -14,8 +14,8 @@ val Project.releasedDir: Provider<String> get() = providers.gradleProperty("rele
 val Project.publishedVersion: Provider<String>
     get() = providers.gradleProperty("releasedVersion").orElse(provider { version.toString() })
 
-/** The POM of a publication: who made it, its licence, and the release's tag. */
-fun MavenPom.release(title: String, about: String, licence: String, licenceFile: String, version: String) {
+/** The POM of a publication: who made it, the repository's licence, and the release's tag. */
+fun MavenPom.release(title: String, about: String, version: String) {
     val home = "https://github.com/open-kitty/spec-kitty-charter"
     name.set(title)
     description.set(about)
@@ -26,8 +26,8 @@ fun MavenPom.release(title: String, about: String, licence: String, licenceFile:
     }
     licenses {
         license {
-            name.set(licence)
-            url.set("$home/blob/main/$licenceFile")
+            name.set("EUPL-1.2-or-later")
+            url.set("$home/blob/main/LICENSE")
             distribution.set("repo")
         }
     }

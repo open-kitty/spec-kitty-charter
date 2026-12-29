@@ -62,7 +62,7 @@ class ClientOutputTest {
     }
 
     @Test
-    void everyGeneratedSourceCarriesTheMitHeaderAndTheDoNotEditNote() throws IOException {
+    void everyGeneratedSourceCarriesTheLicenceHeaderAndTheDoNotEditNote() throws IOException {
         String version = System.getProperty("charter.client.contract-version");
         assertThat(version).isNotBlank();
         for (Path source : under("charter.client.generated-sources", ".java")) {
@@ -72,7 +72,7 @@ class ClientOutputTest {
                     .reduce("", (a, b) -> a + b + "\n");
             assertThat(head)
                     .as(source.toString())
-                    .startsWith("/*\n * SPDX-License-Identifier: MIT\n")
+                    .startsWith("/*\n * SPDX-License-Identifier: EUPL-1.2+\n")
                     .contains("Generated from the charter contract " + version + " ")
                     .contains("Do not edit");
         }

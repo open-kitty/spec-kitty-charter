@@ -13,7 +13,7 @@ LABEL org.opencontainers.image.source="https://github.com/open-kitty/spec-kitty-
       org.opencontainers.image.url="https://github.com/open-kitty/spec-kitty-charter/releases/tag/v${VERSION}" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${REVISION}" \
-      org.opencontainers.image.licenses="EUPL-1.2" \
+      org.opencontainers.image.licenses="EUPL-1.2+" \
       org.opencontainers.image.title="Charter charter-service" \
       org.opencontainers.image.description="The Charter service, the jar of release v${VERSION} on Java 25."
 

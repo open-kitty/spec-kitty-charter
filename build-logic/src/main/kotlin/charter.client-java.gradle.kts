@@ -124,14 +124,10 @@ dependencies {
 }
 
 // One jar and one sources jar for the client: the generated classes beside the hand-written one. Each carries the
-// licence (its copyright and permission notice) and names itself in its manifest. The client stays MIT while the
-// repository is EUPL-1.2 (NOTICE), so the jar carries LICENSE-MIT as its META-INF/LICENSE.
-val licence = rootProject.layout.projectDirectory.file("LICENSE-MIT")
+// repository's LICENSE and NOTICE and names itself in its manifest.
+val licenceFiles = listOf("LICENSE", "NOTICE").map { rootProject.layout.projectDirectory.file(it) }
 tasks.withType<Jar>().configureEach {
-    from(licence) {
-        into("META-INF")
-        rename { "LICENSE" }
-    }
+    from(licenceFiles) { into("META-INF") }
     manifest {
         attributes(
             "Implementation-Title" to "charter-client",
@@ -311,8 +307,6 @@ publishing {
                 "Charter client",
                 "The Java client of the Charter service, generated from the charter contract (okhttp-gson, Java 21). " +
                     "Its version is the contract's.",
-                "MIT License",
-                "LICENSE-MIT",
                 publicationVersion,
             )
         }

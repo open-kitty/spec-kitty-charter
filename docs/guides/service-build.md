@@ -731,7 +731,7 @@ The nightly SonarCloud report does not cover `client-java`: `sonar.yml` names th
   refuses), and it compares unequal to one without it.
 - **Java 21:** everything compiles with `--release 21` on the Java 25 toolchain; `ClientOutputTest` fails if a class
   file targets a later release.
-- **Header:** `client-java/templates/licenseInfo.mustache` puts `SPDX-License-Identifier: MIT` and a do-not-edit note
+- **Header:** `client-java/templates/licenseInfo.mustache` puts `SPDX-License-Identifier: EUPL-1.2+` and a do-not-edit note
   in every generated file.
 - **Gates:** generated sources sit in their own source set, `generated`, outside the gates. The one hand-written class,
   `ProblemDetails.from(ApiException)`, reads an error body as the contract's `Problem` and keeps every gate.

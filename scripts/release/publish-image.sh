@@ -35,7 +35,7 @@ else
   "$here/build-image.sh" "$jar" "$version" --builder "$builder" --platform linux/amd64,linux/arm64 \
     --annotation "index:org.opencontainers.image.source=https://github.com/open-kitty/spec-kitty-charter" \
     --annotation "index:org.opencontainers.image.description=The Charter service, the jar of release v$version on Java 25." \
-    --annotation "index:org.opencontainers.image.licenses=EUPL-1.2" \
+    --annotation "index:org.opencontainers.image.licenses=EUPL-1.2+" \
     --tag "$image:$version" --push >&2
 fi
 "$here/check-image.sh" "$version" "$jar"

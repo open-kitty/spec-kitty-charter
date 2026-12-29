@@ -39,7 +39,7 @@ publishing {
                             extension = rest.substringAfter('.')
                         }
                     }
-                    pom.release(title, text, "EUPL-1.2", "LICENSE", released)
+                    pom.release(title, text, released)
                 }
             }
     }
