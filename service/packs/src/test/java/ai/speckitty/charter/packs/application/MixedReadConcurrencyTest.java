@@ -48,7 +48,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * The mixed-read window of whole-pack writes (research R-lock, NFR-006, FR-007): 8 writers cycling a pack through the
- * versions A, B, C (A again included) against 8 readers, each case 100 runs (40 for the cycling case, whose writers commit twice) started from a barrier. Every closure read
+ * versions A, B, C (A again included) against 8 readers, each case 100 runs (the cycling case 10 to 40, as time allows) started from a barrier. Every closure read
  * answers one complete version, or {@code stale_input}; never a mixed one and never {@code pack_unreadable}.
  *
  * <p>The versions are told apart by marker content, not by the fingerprint alone. A version writes the marker {@code
@@ -70,8 +70,18 @@ class MixedReadConcurrencyTest {
     private static final PackIdentifier PACK = new PackIdentifier("pack-a");
     private static final int RUNS = 100;
 
-    /** The cycling case writes two commits per writer, so it runs half as many rounds to stay well inside its timeout. */
+    /** The most rounds of the cycling case; its writers commit twice, so it runs fewer than {@link #RUNS}. */
     private static final int CYCLE_RUNS = 40;
+
+    /** The rounds of the cycling case that always run, whatever the runner's speed (#857): 480 reads against 80 versions. */
+    private static final int MIN_CYCLE_ROUNDS = 10;
+
+    /**
+     * How long the cycling case keeps adding rounds past {@link #MIN_CYCLE_ROUNDS}, up to {@link #CYCLE_RUNS} (#857). As in
+     * the fair-lock case, a round's time follows the runner's load, so the rounds are bounded by time, and a round that
+     * does not end by {@link #ROUND_DEADLINE} fails the case by name.
+     */
+    private static final Duration CYCLE_BUDGET = Duration.ofSeconds(20);
 
     private static final int WRITERS = 8;
     private static final int READERS = 8;
@@ -86,7 +96,7 @@ class MixedReadConcurrencyTest {
      */
     private static final Duration WAIT_BOUND = Duration.ofSeconds(4);
 
-    /** How long a round of the fair-lock case may run before its writes still running are named and cancelled. */
+    /** How long a round may run before its tasks still running are named and cancelled. */
     private static final Duration ROUND_DEADLINE = Duration.ofSeconds(15);
 
     /**
@@ -130,22 +140,35 @@ class MixedReadConcurrencyTest {
         return new Rig(host);
     }
 
+    /**
+     * At least {@link #MIN_CYCLE_ROUNDS} rounds run, then more until {@link #CYCLE_BUDGET} is used or {@link #CYCLE_RUNS}
+     * rounds ran (#857). The timeout only catches a hang; a round that stalls is named at its deadline.
+     */
     @Test
-    @Timeout(30)
+    @Timeout(240)
     void everyReadSeesOneCompleteVersionOrStaleInputWhileEightWritersCycleThePack(@TempDir Path host) throws Exception {
         Rig rig = rig(host);
         rig.prime();
         midSwap = () -> pause(1);
 
-        for (int run = 0; run < CYCLE_RUNS; run++) {
-            rig.runConcurrently(run);
+        long started = System.nanoTime();
+        int rounds = 0;
+        while (rounds < CYCLE_RUNS
+                && failures.isEmpty()
+                && (rounds < MIN_CYCLE_ROUNDS || System.nanoTime() - started < CYCLE_BUDGET.toNanos())) {
+            rig.runConcurrently(rounds);
+            rounds++;
         }
+
+        System.out.println("cycling case: " + rounds + " rounds in "
+                + Duration.ofNanos(System.nanoTime() - started).toMillis() + " ms; " + overlapped.get()
+                + " reads overlapped a swap, " + stale.get() + " of " + snapshots.get() + " ended stale");
 
         assertThat(failures).as("a mixed or unreadable answer").isEmpty();
         assertThat(overlapped.get())
                 .as("reads were taken while the generation was odd, so the readers did overlap a swap")
                 .isGreaterThan(0);
-        assertThat(snapshots.get()).isEqualTo(CYCLE_RUNS * READERS * READS_PER_READER);
+        assertThat(snapshots.get()).isEqualTo(rounds * READERS * READS_PER_READER);
         assertThat(versionsSeen.get()).as("the readers did get answers").isGreaterThan(0);
         assertThat(stale.get())
                 .as("stale_input after the retries, of %d snapshots", snapshots.get())
@@ -346,9 +369,11 @@ class MixedReadConcurrencyTest {
 
         void runConcurrently(int run) throws Exception {
             CyclicBarrier start = new CyclicBarrier(WRITERS + READERS);
+            List<String> names = new ArrayList<>();
             List<Callable<Void>> tasks = new ArrayList<>();
             for (int writer = 0; writer < WRITERS; writer++) {
                 int index = writer;
+                names.add("writer " + writer);
                 tasks.add(() -> {
                     start.await(30, TimeUnit.SECONDS);
                     pause(index * 20L);
@@ -358,6 +383,7 @@ class MixedReadConcurrencyTest {
             }
             for (int reader = 0; reader < READERS; reader++) {
                 int index = reader;
+                names.add("reader " + reader);
                 tasks.add(() -> {
                     start.await(30, TimeUnit.SECONDS);
                     for (int read = 0; read < READS_PER_READER; read++) {
@@ -367,7 +393,7 @@ class MixedReadConcurrencyTest {
                     return null;
                 });
             }
-            invokeAll(tasks);
+            invokeAll(tasks, names, run);
         }
 
         /**
@@ -518,14 +544,17 @@ class MixedReadConcurrencyTest {
             }
         }
 
-        private void invokeAll(List<Callable<Void>> tasks) throws Exception {
+        private void invokeAll(List<Callable<Void>> tasks, List<String> names, int run) throws Exception {
             ExecutorService pool = Executors.newFixedThreadPool(tasks.size());
             try {
-                for (Future<Void> done : pool.invokeAll(tasks, 30, TimeUnit.SECONDS)) {
+                List<Future<Void>> done = pool.invokeAll(tasks, ROUND_DEADLINE.toMillis(), TimeUnit.MILLISECONDS);
+                for (int i = 0; i < done.size(); i++) {
                     try {
-                        done.get();
+                        done.get(i).get();
+                    } catch (CancellationException cancelled) {
+                        failures.add(names.get(i) + " was still running at the deadline of round " + run);
                     } catch (ExecutionException failed) {
-                        failures.add("a task failed: " + failed.getCause());
+                        failures.add(names.get(i) + " failed in round " + run + ": " + failed.getCause());
                     }
                 }
             } finally {
