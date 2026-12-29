@@ -47,7 +47,7 @@ the decisions are [ADR-0048](/adr/0048-pack-composition-and-the-named-packs-spli
 The offering judges each configured pack over its own [compose](/glossary/charter/#compose): the
 [closure](/glossary/charter/#closure) of `depends_on` and `parent_pack` rooted at that pack, dependencies first. It
 serves the packs whose closure composes and lists each pack whose closure does not in `refusedClosures`, with the
-refusal and the packs it names. Two packs that cannot compose together but share no closure are both served. Packs that
+refusal, the packs it names and the packs that are missing. `completeness` is then `partial`. Two packs that cannot compose together but share no closure are both served. Packs that
 no dependency relates are ordered by configured id.
 
 A pack is a pack: no pack has a level that decides what it may build on, which copy wins, or where it is stored. A
@@ -288,24 +288,23 @@ member, a list of `{descriptorPackId, packId, name}` that names the packs involv
 `descriptorPackId` is the `pack_id` its `pack.yaml` declares and `packId` the identifier it is configured under, the one
 the pack-scoped paths take.
 
-A broken compose refuses every composed read: the offering, and the walk that follows references. A pack-scoped
+A broken compose refuses the reads over it, such as the walk that follows references, and the offering lists it in
+`refusedClosures`. A pack-scoped
 read of one artifact by id still answers, so you can inspect a broken pack.
 
-A pack the service cannot read is a different refusal, `pack_unreadable` (also 500). `GET /offering` refuses with it
-when any file of a configured pack is invalid or cannot be read, an artifact file or a graph file included, and when
-`depends_on` ranges, `requires_core` or `pack_version` are malformed, the same verdict validate mode gives. A
-pack-scoped read of an artifact that is readable still answers.
-
-The offering names every configured pack, so one unreadable file refuses it, while that pack's pack-scoped reads
-still answer. A composition fault refuses only the closures that hold it: the offering lists those packs in
-`refusedClosures` and serves the others.
+A pack the service cannot read is a different refusal, `pack_unreadable` (also 500). When an artifact file or a graph
+file of a pack is invalid, `GET /offering` lists that pack, and each pack that builds on it, in `refusedClosures` and
+serves the others. When its `pack.yaml` is missing or invalid, malformed `depends_on` ranges, `requires_core` or
+`pack_version` included, the whole offering is refused, the same verdict validate mode gives. A pack-scoped read of an
+artifact that is readable still answers. See
+[Complete and partial answers](/architecture/complete-and-partial-answers/).
 
 | Code | Cause | Fix |
 |---|---|---|
 | `pack_dependency_cycle` | `depends_on` and `parent_pack` edges lead from a pack back to itself, or a pack names itself as its parent. The detail names a pack on the cycle and the cycle path. It is judged first: a closure with a cycle reports nothing else. | Remove an edge to break the cycle; a shared base belongs in a pack both depend on. |
-| `pack_dependency_unknown` | A `depends_on[].pack_id` names no configured pack. | Correct the ULID, or configure the dependency's pack. |
+| `pack_dependency_unknown` | A `depends_on[].pack_id` names no configured pack. `missingPacks` holds that id. | Correct the ULID, or configure the dependency's pack. |
 | `pack_dependency_out_of_range` | The held version misses the range, or two ranges on one dependency share no version. A malformed range is not this code: it makes `pack.yaml` unreadable (`pack_unreadable`). | Widen the range, update the held pack, or align the dependents' ranges. |
-| `pack_parent_unresolved` | `parent_pack` names no configured pack. | Correct the ULID, configure the parent pack, or set `parent_pack: null`. |
+| `pack_parent_unresolved` | `parent_pack` names no configured pack. `missingPacks` holds that id. | Correct the ULID, configure the parent pack, or set `parent_pack: null`. |
 | `pack_duplicate_id` | Two packs declare the same descriptor `pack_id`. | Give each pack its own ULID; a copied `pack.yaml` is the usual cause. |
 | `pack_name_conflict` | Two packs declare the same `name`. | Rename one. Names are the qualifier of references and are unique without exception. |
 | `pack_sibling_conflict` | Holders (or changers) of one artifact id none of which builds on all the others, with no counting settlement; settlers that disagree; a holder that redefines a copy of a pack it builds on without a replacement entry; a replacement or settlement entry that cannot stand; or two packs that hold one preset id unordered, or a dependent's preset copy without a preset replacement entry. The detail names the packs and says which. | Declare `depends_on` between the contestants, a [replacement entry](#replace-an-artifact-of-a-pack-you-build-on), or a [settlement](#settle-a-contest) from a pack that builds on all of them. |

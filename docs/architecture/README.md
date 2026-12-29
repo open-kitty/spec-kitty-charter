@@ -64,6 +64,8 @@ The design is grounded in three core ADRs and this repository's own records:
 - [Offering and activation](/architecture/offering-and-activation/) — the proposed `/offering`
   layer, the activation documents the service stores and how core registers or builds one
   (ADR-0020).
+- [Complete and partial answers](/architecture/complete-and-partial-answers/) — how an answer says what is missing,
+  when Charter refuses instead, and what happens when one pack cannot be read.
 - [Resolution model](/architecture/resolution-model/) — what the domain computes: the merge,
   activation, cascade, action-scoped context and profile resolution.
 - [Composition and activation rules](/architecture/composition-and-activation-rules/) — every composition,

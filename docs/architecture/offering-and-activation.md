@@ -194,7 +194,9 @@ answers `304` when `If-None-Match` matches. Neither this read nor `GET /activati
 `Charter-Source-Fingerprint`.
 
 `/offering` stays the catalog of what is available, whatever an activation names: it composes each configured pack's
-own closure, serves the packs whose closure composes and lists the others in `refusedClosures` (ruling B3-3).
+own closure, serves the packs whose closure composes and lists the others in `refusedClosures` (ruling B3-3), a pack
+with invalid content included; the answer is then `partial`
+([Complete and partial answers](/architecture/complete-and-partial-answers/)).
 A write is checked against the closure alone: an id no pack of the closure holds is refused `422 activation_invalid`,
 and a deny entry on a must-have item of a governing preset in the closure, or on an artifact a pack of the closure
 locks, is refused `409` ([DIV-204](/conformance/divergence-register/),
@@ -561,7 +563,8 @@ entry settles; and, with the code a registration of the same closure answers, ev
 operator ruling D2): `override_not_permitted` for an override the level forbids (C21) or an enhancement of a step whose
 mission type is locked, `self_override` for an `overrides` edge the merge re-points to its own source, and
 `pack_reference_artifact_missing` with the violation `mission_step_unlinked` for another pack's step link that names no
-step of the type), and the answer is never partial. The context adds the
+step of the type), and every answer that is served is `complete`
+([Complete and partial answers](/architecture/complete-and-partial-answers/)). The context adds the
 `404`s of an unknown mission type or action. `stale_input` and
 `internal_error` may be retried. `getActivation` answers the same `500`s, because it too reads the closure, and also for a
 document that names a pack no longer configured; it serves a stale document unchanged only while the closure can be read

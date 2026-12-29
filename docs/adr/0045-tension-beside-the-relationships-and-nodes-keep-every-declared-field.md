@@ -135,6 +135,9 @@ composed reads refuse the pack. This text is unchanged.*
 `node_attribution_indeterminate` that names the graph documents that cannot be read (operator ruling of 2026-12-13). This text is
 unchanged.*
 
+*Note 2026-12-29: only a graph shard that cannot be read withholds the `node`, not `drg/fragment.yaml`, whose nodes declare
+neither field ([ADR-0101](/adr/0101-an-answer-says-how-complete-it-is/), proposed). The read is then `partial`.*
+
 ### 4. A fragment is written from the domain
 
 `GraphShardWriter.writeFragment` writes an org fragment with no header. Its edges are written
