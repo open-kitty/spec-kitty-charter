@@ -19,11 +19,6 @@ paths:
               required: true
               schema:
                 type: string
-            Charter-Worktree: &charter-worktree
-              description: The opaque id of the worktree the service serves; never a host path. On every response of the charter's operations (ADR-0011).
-              required: true
-              schema:
-                type: string
           content:
             application/json:
               examples:
@@ -214,7 +209,6 @@ paths:
           description: The action context.
           headers:
             Charter-Contract-Version: *charter-contract-version
-            Charter-Worktree: *charter-worktree
             Charter-Source-Fingerprint:
               description: >-
                 The digest of the files the offering is loaded from, as ServiceInfo.sourceFingerprint. Required on

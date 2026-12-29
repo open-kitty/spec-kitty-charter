@@ -118,7 +118,7 @@ class ConnectorErrorsTest {
             throws Exception {
         Raw response = exchange(requestLine, headers);
 
-        assertThat(response.headers()).doesNotContainKeys("Charter-Contract-Version", "Charter-Worktree");
+        assertThat(response.headers()).doesNotContainKey("Charter-Contract-Version");
         assertThat(response.headers()).doesNotContainKey("Charter-Source-Fingerprint");
     }
 
@@ -148,7 +148,6 @@ class ConnectorErrorsTest {
         assertThat(response.status()).isEqualTo(401);
         assertThat(response.only("WWW-Authenticate")).isEqualTo("Bearer");
         assertThat(response.only("Charter-Contract-Version")).isNotBlank();
-        assertThat(response.only("Charter-Worktree")).isNotBlank();
         assertThat(response.headers()).doesNotContainKey("Charter-Source-Fingerprint");
     }
 

@@ -91,7 +91,6 @@ class OpenApiDocumentTest {
         assertThat(response.getHeader("Content-Length")).isEqualTo(String.valueOf(BUNDLE.length));
         assertThat(response.getHeaders("ETag")).containsExactly(ETAG);
         assertThat(response.getHeader("Charter-Contract-Version")).isEqualTo(infoVersion());
-        assertThat(response.getHeader("Charter-Worktree")).isNotBlank();
         assertThat(response.getHeaderNames()).doesNotContain("Charter-Source-Fingerprint");
     }
 
@@ -105,7 +104,6 @@ class OpenApiDocumentTest {
             assertThat(response.getHeaders("ETag")).as(held).containsExactly(ETAG);
             assertThat(response.getContentType()).as(held).isNull();
             assertThat(response.getHeader("Charter-Contract-Version")).as(held).isEqualTo(infoVersion());
-            assertThat(response.getHeader("Charter-Worktree")).as(held).isNotBlank();
             assertThat(response.getHeaderNames()).as(held).doesNotContain("Charter-Source-Fingerprint");
         }
     }
@@ -163,7 +161,6 @@ class OpenApiDocumentTest {
     private static void assertCharterHeadersAndETag(MockHttpServletResponse response) {
         assertThat(response.getHeaders("ETag")).containsExactly(ETAG);
         assertThat(response.getHeader("Charter-Contract-Version")).isEqualTo(infoVersion());
-        assertThat(response.getHeader("Charter-Worktree")).isNotBlank();
         assertThat(response.getHeaderNames()).doesNotContain("Charter-Source-Fingerprint");
     }
 

@@ -2,7 +2,7 @@
 title: "ADR-0087: Scoped bearer tokens: four authorities over the service, one scope per operation"
 description: "Accepted 2026-12-12, amended 2026-12-13. Five role-name bearer scopes keep four authorities apart; modification never undoes an established choice."
 doc_status: active
-updated: 2026-12-15T00:00:00Z
+updated: 2026-12-29T00:00:00Z
 decision_status: Accepted
 decision_date: '2026-12-12'
 type: ADR
@@ -350,6 +350,10 @@ A legacy reader beside the new one, which the model rules forbid (AGENTS.md, "Mo
 - An issuer-backed bearer and the login flow (ADR-0034 decision 5).
 - `Charter-Worktree` to `Charter-Instance`, `ServiceInfo.worktree` to `instance`, and a pack-only
   `Charter-Source-Fingerprint` (ADR-0020 D12's remaining bullets; issue #127's other parts).
+  *Note of 2026-12-29 (proposed with the pull request for [#127](https://github.com/open-kitty/spec-kitty-charter/issues/127), in effect when it merges): the header and the
+  member are removed instead of renamed, and the fingerprint covers pack files only
+  ([ADR-0020](/adr/0020-offering-and-activations/) D12, note of the same day). Decision 6's 403 carries the contract
+  version header.*
 
 ## References
 

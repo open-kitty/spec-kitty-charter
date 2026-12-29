@@ -20,14 +20,12 @@ description: >-
   can take a role an established agent profile can take, or deepen the specializes_from chain of an established
   profile that shares a role with another), judged once the activation is loaded and the change computed; nothing is stored. Its
   detail is its own: it says that this write needs activation:compose, not that the operation does, and names each
-  such choice. Every scope refusal carries the contract version and the worktree and never carries the source
+  such choice. Every scope refusal carries the contract version and never carries the source
   fingerprint header. The guard's refusal and the replacing preset's read no pack file; the effect refusal has read
   the activation's closure to judge the write.
 headers:
   Charter-Contract-Version:
     $ref: ../headers/CharterContractVersion.yaml
-  Charter-Worktree:
-    $ref: ../headers/CharterWorktree.yaml
   WWW-Authenticate:
     $ref: ../headers/WwwAuthenticateInsufficientScope.yaml
 content:

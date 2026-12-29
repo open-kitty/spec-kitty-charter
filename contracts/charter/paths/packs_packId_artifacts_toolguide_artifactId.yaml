@@ -43,8 +43,6 @@ put:
       headers:
         Charter-Contract-Version:
           $ref: ../headers/CharterContractVersion.yaml
-        Charter-Worktree:
-          $ref: ../headers/CharterWorktree.yaml
         ETag:
           description: The pack revision after the write.
           schema:
@@ -61,8 +59,6 @@ put:
       headers:
         Charter-Contract-Version:
           $ref: ../headers/CharterContractVersion.yaml
-        Charter-Worktree:
-          $ref: ../headers/CharterWorktree.yaml
         ETag:
           description: The pack revision after the write.
           schema:
@@ -88,8 +84,6 @@ put:
       headers:
         Charter-Contract-Version:
           $ref: ../headers/CharterContractVersion.yaml
-        Charter-Worktree:
-          $ref: ../headers/CharterWorktree.yaml
       content:
         application/problem+json:
           schema:
@@ -121,8 +115,6 @@ put:
       headers:
         Charter-Contract-Version:
           $ref: ../headers/CharterContractVersion.yaml
-        Charter-Worktree:
-          $ref: ../headers/CharterWorktree.yaml
       content:
         application/problem+json:
           schema:

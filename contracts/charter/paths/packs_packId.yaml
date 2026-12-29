@@ -103,8 +103,6 @@ put:
       headers:
         Charter-Contract-Version:
           $ref: ../headers/CharterContractVersion.yaml
-        Charter-Worktree:
-          $ref: ../headers/CharterWorktree.yaml
         Location:
           description: The URI of the registration's status, /api/v1/pack-registrations/{registrationId}.
           required: true
@@ -132,8 +130,6 @@ put:
       headers:
         Charter-Contract-Version:
           $ref: ../headers/CharterContractVersion.yaml
-        Charter-Worktree:
-          $ref: ../headers/CharterWorktree.yaml
       content:
         application/problem+json:
           schema:
@@ -145,8 +141,6 @@ put:
       headers:
         Charter-Contract-Version:
           $ref: ../headers/CharterContractVersion.yaml
-        Charter-Worktree:
-          $ref: ../headers/CharterWorktree.yaml
       content:
         application/problem+json:
           schema:
@@ -199,8 +193,6 @@ delete:
       headers:
         Charter-Contract-Version:
           $ref: ../headers/CharterContractVersion.yaml
-        Charter-Worktree:
-          $ref: ../headers/CharterWorktree.yaml
       content:
         application/json:
           schema:
@@ -215,8 +207,6 @@ delete:
       headers:
         Charter-Contract-Version:
           $ref: ../headers/CharterContractVersion.yaml
-        Charter-Worktree:
-          $ref: ../headers/CharterWorktree.yaml
     '400':
       $ref: ../../_shared/responses/Problem.yaml
     '401':
@@ -234,8 +224,6 @@ delete:
       headers:
         Charter-Contract-Version:
           $ref: ../headers/CharterContractVersion.yaml
-        Charter-Worktree:
-          $ref: ../headers/CharterWorktree.yaml
       content:
         application/problem+json:
           schema:
@@ -296,8 +284,6 @@ get:
       headers:
         Charter-Contract-Version:
           $ref: ../headers/CharterContractVersion.yaml
-        Charter-Worktree:
-          $ref: ../headers/CharterWorktree.yaml
         Charter-Source-Fingerprint:
           $ref: ../headers/CharterSourceFingerprint.yaml
         ETag:

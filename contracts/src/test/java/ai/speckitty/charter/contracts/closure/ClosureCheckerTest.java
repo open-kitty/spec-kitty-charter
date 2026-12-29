@@ -578,7 +578,7 @@ class ClosureCheckerTest {
             ClosureReport report = ClosureChecker.check(Path.of(System.getProperty("charter.lintCleanFixture")));
             assertThat(report.violations()).isEmpty();
             assertThat(report.positions())
-                    .isEqualTo(24); // #125 added a reserved PUT (its linked 200 and its 501) and a 204 DELETE
+                    .isEqualTo(16); // #125 added a reserved PUT (its linked 200 and its 501) and a 204 DELETE
             assertThat(report.passes()).isTrue();
         }
     }

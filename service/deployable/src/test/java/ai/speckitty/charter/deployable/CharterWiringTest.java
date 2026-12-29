@@ -196,46 +196,6 @@ class CharterWiringTest {
     }
 
     @Test
-    void aConfiguredProjectConfigurationDirectoryIsTheLocationAndNoneMeansNoLocation(@TempDir Path directory) {
-        runner.withPropertyValues("charter.project-config-dir=" + directory)
-                .run(context -> assertThat(context.getBean(CharterWiring.ProjectConfigLocation.class)
-                                .get())
-                        .contains(directory));
-        runner.run(context -> assertThat(context.getBean(CharterWiring.ProjectConfigLocation.class)
-                        .get())
-                .isEmpty());
-    }
-
-    @Test
-    void aProjectConfigurationDirectoryThatIsNotThereFailsTheStartNamingTheProperty(@TempDir Path directory)
-            throws IOException {
-        Path missing = directory.resolve("no-such-dir");
-        Path file = Files.writeString(directory.resolve("a-file"), "x");
-
-        for (Path configured : List.of(missing, file)) {
-            runner.withPropertyValues("charter.project-config-dir=" + configured)
-                    .run(context -> assertThat(context)
-                            .hasFailed()
-                            .getFailure()
-                            .rootCause()
-                            .isInstanceOf(StartupRefusal.class)
-                            .hasMessageContaining("charter.project-config-dir")
-                            .hasMessageNotContaining(configured.toString()));
-        }
-    }
-
-    @Test
-    void theServiceInfoFingerprintFollowsTheConfiguredDirectory(@TempDir Path directory) throws IOException {
-        Files.writeString(directory.resolve("config.yaml"), "a");
-        runner.withPropertyValues("charter.project-config-dir=" + directory).run(context -> {
-            ServiceInfoQuery query = context.getBean(ServiceInfoQuery.class);
-            String before = query.answer().sourceFingerprint();
-            Files.writeString(directory.resolve("config.yaml"), "b");
-            assertThat(query.answer().sourceFingerprint()).isNotEqualTo(before);
-        });
-    }
-
-    @Test
     void validateModeIsNoBeanOfTheService() {
         // C-003 (#554): validate mode is pack-validation's PackCheck, which deployable keeps on its test
         // classpath only; the service runs no pack-validation main code, so no bean carries it.

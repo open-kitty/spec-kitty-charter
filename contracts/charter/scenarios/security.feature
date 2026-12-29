@@ -3,7 +3,7 @@ Feature: The token and the refusal of browsers
   The service answers the holders of the tokens it is configured with (ADR-0011, DM D9; ADR-0087). A request
   without a token it accepts is a 401. A request a browser makes is a 403, whatever it carries: an Origin or
   Sec-Fetch header, or a Host whose name is not a loopback name, which is how DNS rebinding reaches a loopback
-  service. Both refusals are the shared Problem without a charter code, carry the contract version and the worktree
+  service. Both refusals are the shared Problem without a charter code, carry the contract version
   and never the source fingerprint, and are answered before any pack file is read. What a valid token may call is
   its scopes' (scopes.feature).
   The steps send the suite's token unless the scenario says otherwise; "{token}" in a header
@@ -33,7 +33,6 @@ Feature: The token and the refusal of browsers
       {"title": "Unauthorized", "status": 401}
       """
     And the response header "Charter-Contract-Version" is the contract version
-    And the response header "Charter-Worktree" is "scenario-worktree"
     And the response has no "Charter-Source-Fingerprint" header
 
   Scenario: The info operation needs the token too
@@ -95,7 +94,6 @@ Feature: The token and the refusal of browsers
       """
     And the response has no "WWW-Authenticate" header
     And the response header "Charter-Contract-Version" is the contract version
-    And the response header "Charter-Worktree" is "scenario-worktree"
     And the response has no "Charter-Source-Fingerprint" header
 
   Scenario Outline: A request with a Sec-Fetch header is a 403 even with the right token

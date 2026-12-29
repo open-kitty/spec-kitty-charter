@@ -2,14 +2,13 @@ package ai.speckitty.charter.deployable.bdd;
 
 import ai.speckitty.charter.activations.infra.storage.InMemoryActivationRepository;
 import ai.speckitty.charter.deployable.CharterServiceApplication;
-import ai.speckitty.charter.deployable.CharterWiring;
 import ai.speckitty.charter.packs.application.ConsistentRead;
 import ai.speckitty.charter.packs.application.RegistrationJobs;
 import ai.speckitty.charter.packs.fixtures.HeldRoom;
 import ai.speckitty.charter.packs.infra.fetch.git.GitVersion;
 import ai.speckitty.charter.packs.infra.fetch.git.GitVersionCheck;
 import ai.speckitty.charter.packs.infra.storage.Locations;
-import ai.speckitty.charter.packs.infra.storage.ProjectConfigSources;
+import ai.speckitty.charter.packs.infra.storage.TaggedPackSources;
 import io.cucumber.spring.CucumberContextConfiguration;
 import io.cucumber.spring.ScenarioScope;
 import java.io.IOException;
@@ -34,7 +33,6 @@ import org.springframework.test.web.servlet.MockMvc;
 @SpringBootTest(
         classes = {CharterServiceApplication.class, CucumberSpringConfiguration.Packs.class},
         properties = {
-            "charter.worktree-id=scenario-worktree",
             "charter.token=" + ScenarioHttp.TOKEN,
             // charter.registration.staging-dir and charter.pack-sources.filesystem.root are set by
             // perJvmDirectories: under the temporary directory, never the user's home, and per JVM.
@@ -102,7 +100,7 @@ public final class CucumberSpringConfiguration {
 
         /** The real digest of the inputs, with the one change a scenario arms (see {@link DriftingSources}). */
         @Bean
-        DriftingSources driftingSources(ProjectConfigSources real) {
+        DriftingSources driftingSources(TaggedPackSources real) {
             return new DriftingSources(real);
         }
 
@@ -183,12 +181,6 @@ public final class CucumberSpringConfiguration {
         @Primary
         ScenarioClock scenarioRegistrationClock() {
             return new ScenarioClock();
-        }
-
-        @Bean
-        @Primary
-        CharterWiring.ProjectConfigLocation scenarioProjectConfigLocation(ScenarioPacks packs) {
-            return packs::configDir;
         }
     }
 }

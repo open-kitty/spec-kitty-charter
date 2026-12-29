@@ -32,8 +32,6 @@ get:
       headers:
         Charter-Contract-Version:
           $ref: ../headers/CharterContractVersion.yaml
-        Charter-Worktree:
-          $ref: ../headers/CharterWorktree.yaml
         ETag:
           $ref: ../headers/ContractETag.yaml
       content:
@@ -50,8 +48,6 @@ get:
       headers:
         Charter-Contract-Version:
           $ref: ../headers/CharterContractVersion.yaml
-        Charter-Worktree:
-          $ref: ../headers/CharterWorktree.yaml
         ETag:
           $ref: ../headers/ContractETag.yaml
     '401':

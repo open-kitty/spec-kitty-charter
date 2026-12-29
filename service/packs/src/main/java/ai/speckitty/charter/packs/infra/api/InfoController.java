@@ -84,7 +84,6 @@ public class InfoController implements ServiceApi {
                         ContractVersion.packs(),
                         packSchemaVersions(),
                         ServiceVersion.value(),
-                        info.worktree(),
                         info.sourceFingerprint(),
                         Hypermedia.wire(infoLinks)));
     }

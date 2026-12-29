@@ -1,4 +1,4 @@
-# Planted fixture for charter-headers-on-every-response: a default response that omits Charter-Worktree.
+# Planted fixture for charter-headers-on-every-response: a default response that omits Charter-Contract-Version.
 openapi: 3.1.0
 info:
   title: Charter lint fixture
@@ -16,11 +16,6 @@ paths:
           headers: &read-headers
             Charter-Contract-Version: &charter-contract-version
               description: The info.version of the contract the service was built against. On every response of the charter's operations (ADR-0011).
-              required: true
-              schema:
-                type: string
-            Charter-Worktree: &charter-worktree
-              description: The opaque id of the worktree the service serves; never a host path. On every response of the charter's operations (ADR-0011).
               required: true
               schema:
                 type: string
@@ -176,7 +171,10 @@ paths:
         default:
           description: The read failed.
           headers:
-            Charter-Contract-Version: *charter-contract-version
+            ETag:
+              description: An entity tag, so the response declares a header and lacks only the required one.
+              schema:
+                type: string
           content:
             application/problem+json:
               schema:
@@ -267,7 +265,6 @@ paths:
           description: The action or mission type is not a graph node.
           headers: &charter-headers
             Charter-Contract-Version: *charter-contract-version
-            Charter-Worktree: *charter-worktree
           content:
             application/problem+json:
               schema:

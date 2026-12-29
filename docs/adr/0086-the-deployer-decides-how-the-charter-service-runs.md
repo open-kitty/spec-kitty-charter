@@ -2,7 +2,7 @@
 title: "ADR-0086: The deployer decides how the charter service runs; a CLI-started service is one supported arrangement"
 description: "Accepted, 2026-12-12, by the operator. Independent deployment: the deployer decides the lifecycle; core-managed start-up is supported, not a prerequisite."
 doc_status: active
-updated: 2026-12-12T00:00:00Z
+updated: 2026-12-29T00:00:00Z
 decision_status: Accepted
 decision_date: '2026-12-12'
 type: ADR
@@ -152,6 +152,9 @@ direction resolves that in favor of the deployer.
 
 - The hosted login flow and token format: ADR-0034 decision 5.
 - Scoped tokens, and the reshape of worktree identity on the wire: #127.
+  *Note of 2026-12-29 (proposed with the pull request for [#127](https://github.com/open-kitty/spec-kitty-charter/issues/127), in effect when it merges): the worktree identity is
+  removed from the wire and nothing replaces it. Scoped tokens are
+  [ADR-0087](/adr/0087-scoped-bearer-tokens-and-the-four-authorities/).*
 - The start interface and script: delivery slice M1.
 - Which consumer integrates first: decision A1, Wayfinder D-14.
 

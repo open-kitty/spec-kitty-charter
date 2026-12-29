@@ -69,8 +69,6 @@ put:
       headers:
         Charter-Contract-Version: &id001
           $ref: ../headers/CharterContractVersion.yaml
-        Charter-Worktree: &id002
-          $ref: ../headers/CharterWorktree.yaml
         ETag: &id004
           $ref: ../headers/ActivationETag.yaml
       content:
@@ -140,7 +138,6 @@ delete:
       description: The artifact was unselected.
       headers:
         Charter-Contract-Version: *id001
-        Charter-Worktree: *id002
         ETag: *id004
       content:
         application/json:

@@ -2,7 +2,7 @@
 title: Run the service in a container
 description: Run the charter service under the container profile with docker compose, with its token as a mounted secret file and nothing secret committed.
 doc_status: draft
-updated: 2026-12-12T00:00:00Z
+updated: 2026-12-29T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -118,7 +118,8 @@ digests, never tokens, so it is no secret; hand each token to its client alone. 
 `GET /`, `GET /info` and `GET /openapi.yaml` answer any valid token. A token without an operation's scope gets
 `403 scope_missing`, with `WWW-Authenticate: Bearer error="insufficient_scope", scope="<the scope>"`. A scope
 covers every activation: a token with `activation:read` reads them all. The audit log names a token by its name and
-scopes, never its value.
+scopes, never its value. Each line also names the service as `worktree`: `charter.worktree-id` when it is set,
+otherwise an id derived from the configuration root. No response carries that id.
 
 ## What stops the start
 
@@ -143,7 +144,7 @@ Among other checks, the service refuses to start, naming the property, file or d
   `org` or `org.apache`, or `server.tomcat.accesslog.pattern` holds `%{Authorization}i`: either would log the token.
   `DEBUG` stays allowed.
 - the configuration root is unset or does not exist, or the port is 0.
-- `charter.insecure-no-token` or `charter.project-config-dir` is set.
+- `charter.insecure-no-token` is set.
 
 The refusal is the `Description` of Spring Boot's `APPLICATION FAILED TO START` block in the log: one line that names
 the setting and the fix, with no stack trace (#454). The process exits with status 1.

@@ -21,7 +21,7 @@ description: >-
   other code names; its detail is a generic sentence that says nothing about the failure, so every
   500 is a refusal.
 
-  stale_input is raised: the packs or the project configuration changed while the answer was computed,
+  stale_input is raised: the packs changed while the answer was computed,
   so the answer and the Charter-Source-Fingerprint it would report might disagree. Every verified read (the
   service info, the offering, and the artifact list and item) digests its inputs twice and refuses on a
   difference, or when the second digest cannot be taken, including when the load itself refused (a

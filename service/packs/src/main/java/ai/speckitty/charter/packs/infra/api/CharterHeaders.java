@@ -1,7 +1,6 @@
 package ai.speckitty.charter.packs.infra.api;
 
 import ai.speckitty.charter.kernel.transport.HeaderNames;
-import ai.speckitty.charter.packs.application.ServiceInfoQuery;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -12,8 +11,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Sets the {@code Charter-Contract-Version} and {@code Charter-Worktree} headers on every response (ADR-0011). It
- * reads no pack file and digests nothing, so it cannot hide or replace the answer of a read that fails.
+ * Sets the {@code Charter-Contract-Version} header on every response (ADR-0011). It reads no
+ * pack file and digests nothing, so it cannot hide or replace the answer of a read that fails.
  *
  * <p>{@code Charter-Source-Fingerprint} is not set here. Each read sets it, once, on its 200 answer, to the digest it
  * verified ({@link #fingerprint}); a refusal, a bad request or any other failure carries none.
@@ -21,18 +20,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 @Component
 public class CharterHeaders extends OncePerRequestFilter {
 
-    static final String WORKTREE = "Charter-Worktree";
-
-    private final ServiceInfoQuery info;
-
-    /**
-     * A filter that names the worktree the service serves.
-     *
-     * @param info the use case that knows the worktree id; its pack files are not read here
-     */
-    public CharterHeaders(ServiceInfoQuery info) {
-        this.info = info;
-    }
+    /** For Spring, which registers the filter. */
+    public CharterHeaders() {}
 
     /**
      * The headers of a 200 answer of a read: the source fingerprint it verified, set once.
@@ -50,7 +39,6 @@ public class CharterHeaders extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         response.setHeader(HeaderNames.CONTRACT_VERSION, ContractVersion.value());
-        response.setHeader(WORKTREE, info.worktree());
         chain.doFilter(request, response);
     }
 }

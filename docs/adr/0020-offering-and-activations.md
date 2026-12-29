@@ -2,7 +2,7 @@
 title: "ADR-0020: The offering and activations are separate resources, and the service stores activations"
 description: Proposes /offering for what can be used and /activations for active charters the service stores, activation writes reserved before 1.0.0, and a hosted-first contract.
 doc_status: active
-updated: 2026-12-12T00:00:00Z
+updated: 2026-12-29T00:00:00Z
 decision_status: Accepted; superseded in part by ADR-0033 (2026-10-26); amended 2026-10-31 (#125); the `packs` row and amendment ruling 7 superseded in part by ADR-0048, and `missionTypes` and the amendment's mission-type rules by ADR-0050 (2026-11-02); open questions 4 to 7 ruled, and the cascade relations settled, by ADR-0059 (2026-11-04); the activation document's kind model amended 2026-11-07 (`activatedKinds` and `missionTypes` removed, `schemaVersion` 2); D6's `If-Match` takes either tag, amended 2026-11-08; D12's security scheme and per-activation authorization superseded by ADR-0087 (2026-12-12)
 decision_date: '2026-10-24'
 type: ADR
@@ -458,6 +458,15 @@ packs and activations.
 "Security scheme" bullet (a plain `http` bearer, `charterToken`, with the scopes `offering:read`, `offering:publish`,
 `activation:read`, `activation:compose` and `activation:modify`) and the "Per-activation authorization" bullet
 (deferred; a scope covers every activation). The other three bullets stand as written.*
+
+*Note of 2026-12-29 (proposed with the pull request for [#127](https://github.com/open-kitty/spec-kitty-charter/issues/127), in effect when it merges): the "Headers and service
+info" bullet is replaced. `Charter-Worktree` and `ServiceInfo.worktree` are removed, not renamed. This bullet rejected
+dropping the header, because that "loses the stale-daemon check ADR-0011 relies on". That reason no longer holds: no such
+check was built, core never starts a Charter service (its launcher starts only its own write service), and the launcher issue
+([#70](https://github.com/open-kitty/spec-kitty-charter/issues/70)) is closed as not planned after
+[ADR-0086](/adr/0086-the-deployer-decides-how-the-charter-service-runs/). A renamed id would be a value that no known
+client compares. The "Fingerprint" bullet is carried out as written for `Charter-Source-Fingerprint`; `governanceFingerprint`
+already covered pack files only. The "Browser and loopback guard" bullet still stands.*
 
 Every place the contract assumes a per-worktree daemon that reads project files is reshaped
 before 1.0.0, in a 0.x minor:

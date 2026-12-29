@@ -51,7 +51,7 @@ import tools.jackson.databind.ObjectMapper;
  * </ol>
  *
  * The browser checks come first and are always on, so a browser is not told whether a token would have been
- * accepted. A refusal is answered here: the filter writes the contract-version and worktree headers and the
+ * accepted. A refusal is answered here: the filter writes the contract-version header and the
  * {@code Problem} body itself, never calls the chain, reads no pack file and sets no {@code Charter-Source-Fingerprint}.
  * It is registered at the highest precedence for every request dispatch, so an unknown path is a 401 before it is a
  * 404.
@@ -85,11 +85,11 @@ public class WorktreeGuard extends OncePerRequestFilter {
     private final OperationScopes scopes;
 
     /**
-     * A guard for the worktree {@code info} names.
+     * A guard that accepts loopback host names only.
      *
      * @param tokens the tokens the service accepts, or {@code null} to enforce none (the development flag); the
      *     browser checks stay on
-     * @param info the use case that knows the worktree id; its pack files are never read here
+     * @param info the use case that knows the worktree id the audit records name; its pack files are never read here
      * @param mapper the application's JSON mapper, resolved when a refusal is first written, so the problem bodies
      *     serialize as every other problem body does
      */
@@ -98,12 +98,12 @@ public class WorktreeGuard extends OncePerRequestFilter {
     }
 
     /**
-     * A guard for the worktree {@code info} names, judging host names and token-exempt paths by {@code policy}.
+     * A guard judging host names and token-exempt paths by {@code policy}.
      *
      * @param tokens the tokens the service accepts, or {@code null} to enforce none (the development flag); the
      *     browser checks stay on
      * @param policy the host names accepted and the paths a {@code GET} may reach without the token
-     * @param info the use case that knows the worktree id; its pack files are never read here
+     * @param info the use case that knows the worktree id the audit records name; its pack files are never read here
      * @param mapper the application's JSON mapper, resolved when a refusal is first written, so the problem bodies
      *     serialize as every other problem body does
      */
@@ -119,7 +119,7 @@ public class WorktreeGuard extends OncePerRequestFilter {
      *
      * @param tokens the tokens the service accepts, or {@code null} to enforce none (the development flag)
      * @param policy the host names accepted and the paths a {@code GET} may reach without the token
-     * @param info the use case that knows the worktree id
+     * @param info the use case that knows the worktree id the audit records name
      * @param mapper the application's JSON mapper
      * @param audit the audit log
      * @param basePath the API base path, which tells a registration path and an operation's scope from any other
@@ -279,7 +279,6 @@ public class WorktreeGuard extends OncePerRequestFilter {
         byte[] body = mapper.get().writeValueAsBytes(problem);
         response.setStatus(status.value());
         response.setHeader(HeaderNames.CONTRACT_VERSION, ContractVersion.value());
-        response.setHeader(CharterHeaders.WORKTREE, info.worktree());
         response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
         response.setContentLength(body.length);
         response.getOutputStream().write(body);

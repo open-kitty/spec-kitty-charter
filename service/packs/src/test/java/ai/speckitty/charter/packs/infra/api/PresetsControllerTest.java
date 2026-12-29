@@ -15,10 +15,8 @@ import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.packs.application.ConsistentRead;
 import ai.speckitty.charter.packs.application.PackRevision;
 import ai.speckitty.charter.packs.application.PresetReadService;
-import ai.speckitty.charter.packs.application.ServiceInfoQuery;
 import ai.speckitty.charter.packs.domain.Preset;
 import ai.speckitty.charter.packs.domain.PresetItem;
-import ai.speckitty.charter.packs.infra.storage.FileSystemPackSources;
 import ai.speckitty.charter.web.DeferredETag;
 import ai.speckitty.charter.web.ProblemHandler;
 import ai.speckitty.charter.web.RefusalHandler;
@@ -54,13 +52,11 @@ class PresetsControllerTest {
     private final MockMvc mvc = mvc(presets);
 
     private static MockMvc mvc(PresetReadService presets) {
-        ServiceInfoQuery info =
-                new ServiceInfoQuery("worktree-1", new ConsistentRead(new FileSystemPackSources(List::of)));
         return MockMvcBuilders.standaloneSetup(
                         new PresetsController(presets, new PresetMapper(new Hypermedia("/api/v1"))))
                 .setMessageConverters(converters().toArray(new HttpMessageConverter<?>[0]))
                 .setControllerAdvice(new RefusalHandler(), new ProblemHandler(), new DeferredETag())
-                .addFilters(new CharterHeaders(info))
+                .addFilters(new CharterHeaders())
                 .addPlaceholderValue("charter.api.base-path", "/api/v1")
                 .build();
     }
@@ -112,7 +108,6 @@ class PresetsControllerTest {
                 .andExpect(header().string("ETag", TAG))
                 .andExpect(header().string("Charter-Source-Fingerprint", FINGERPRINT))
                 .andExpect(header().exists("Charter-Contract-Version"))
-                .andExpect(header().string("Charter-Worktree", "worktree-1"))
                 .andExpect(jsonPath("$.items[*].id").value(org.hamcrest.Matchers.contains("minimal", "team")))
                 .andExpect(jsonPath("$.items[1]._links.self.href").value("/api/v1/packs/qa/presets/team"))
                 .andExpect(jsonPath("$._links.self.href").value("/api/v1/packs/qa/presets"))
@@ -129,7 +124,6 @@ class PresetsControllerTest {
                 .andExpect(header().string("ETag", TAG))
                 .andExpect(header().string("Charter-Source-Fingerprint", FINGERPRINT))
                 .andExpect(header().exists("Charter-Contract-Version"))
-                .andExpect(header().string("Charter-Worktree", "worktree-1"))
                 .andExpect(jsonPath("$.id").value("team"))
                 .andExpect(jsonPath("$.description").value("What a review team puts in force."))
                 .andExpect(jsonPath("$.activatedDirectives[0].id").value("D"))

@@ -2,7 +2,7 @@
 title: Service contract
 description: The OpenAPI 3.1 contract of the charter service — the built operations, the planned reads and writes, the error model and the transports.
 doc_status: draft
-updated: 2026-12-26T00:00:00Z
+updated: 2026-12-29T00:00:00Z
 type: API
 kind: Reference
 related:
@@ -57,7 +57,7 @@ every `href` starts with `/api/v1` and points to a built operation.
 | Operation | Answers | Path |
 |---|---|---|
 | `getApiRoot` | The API root: links to `info`, `offering`, `kinds` (the kind taxonomy), `activations` (`/api/v1/activations`, `method: POST`, the register a client creates an activation in), `artifacts` (the template `/api/v1/packs/{packId}/artifacts{?kind}`) and `service-desc`, plus `self`. The root is `/api/v1/`, with the trailing slash; `/api/v1` is no operation and answers a 308 to the root once the token is checked (any valid token passes, whatever its scopes) | `GET /` |
-| `getServiceInfo` | The contract version, the released packs contract it reads packs with (`packsContractVersion`) and the `schema_version` each pack schema pins (`packSchemaVersions`), the service's build version (`serviceVersion`), the worktree it serves and a fingerprint of the sources it answers from, with `self` and `service-desc` links and a `Link` header to the contract document | `GET /info` |
+| `getServiceInfo` | The contract version, the released packs contract it reads packs with (`packsContractVersion`) and the `schema_version` each pack schema pins (`packSchemaVersions`), the service's build version (`serviceVersion`) and a fingerprint of the sources it answers from, with `self` and `service-desc` links and a `Link` header to the contract document | `GET /info` |
 | `getOpenApiDocument` | The bundled contract the service was built from, as `application/yaml`, with a strong `ETag`; `304` on a matching `If-None-Match` | `GET /openapi.yaml` |
 | `getOffering` | The configured packs in force, in the closure order (dependencies before the packs that need them; packs no dependency relates in pack-id order), each with its id, `descriptorPackId`, its `level` label when its `pack.yaml` declares `pack_level` (display only, ADR-0095), name, version, resolved `dependsOn` and an `artifacts` link; the offering links `kinds` | `GET /offering` |
 | `getKindTaxonomy` | The kind taxonomy of the charter's model (R18, [#112](https://github.com/open-kitty/spec-kitty-charter/issues/112); [ADR-0077](/adr/0077-kind-taxonomy-and-step-authority/) decision 1): every kind in the model's order, with its `plural` (absent when it has none), `artifactKind` (absent for `action`), `artifact`, `activatable`, `declarableInGraphs`, `edgeTarget` and, for a kind the pack list serves, a templated `artifacts` link built from its `artifactKind`; and every relation, then `in_tension_with`, with `directed`, `derived`, `heldAs` and the `{source, target}` kind pairs it may connect. Built from the kernel's enums, the same whatever packs are configured; no core org fact. A strong `ETag`, the sha256 of the body, and `304` on a matching `If-None-Match`; no source fingerprint | `GET /offering/kinds` |
@@ -233,7 +233,7 @@ preset under `activation:modify` alone whose effect would clear an exclusion, ov
 out of force, set an unreconciled tension against one or let another profile fill an established profile's role is
 refused `403 scope_missing` naming `activation:compose`. A scope covers every resource of its operations: a token with `activation:read`
 reads every activation (per-activation entitlement is deferred). Every answer
-carries `Charter-Contract-Version` and `Charter-Worktree`. `Charter-Source-Fingerprint` is declared,
+carries `Charter-Contract-Version`. `Charter-Source-Fingerprint` is declared,
 and required, only on the 200 of a verified read: `getServiceInfo`, `getOffering`, `listPackArtifacts`,
 `getPackArtifact`, `listArtifactReferences`, `getPackAgentProfile` and the three pack mission reads ([#175](https://github.com/open-kitty/spec-kitty-charter/issues/175)). It carries the digest
 that read verified. The 200s of the four effective reads (`listEffectiveArtifacts`,
@@ -307,14 +307,13 @@ boolean (issue #119), and a test fails if a copy comes back. The wire shape neve
 - **Token.** Required bearer on every operation. The service refuses to start without a token of
   at least 32 characters unless `charter.insecure-no-token=true`, and refuses a token that comes
   from argv or a system property. Residual risks for the launcher review (#70): a port squatter
-  receives the token, a derived worktree id is guessable, and a `${x}` placeholder resolved from
+  receives the token, and a `${x}` placeholder resolved from
   argv is not refused yet (#121). A browser request (an `Origin` or `Sec-Fetch-*` header, or a
   `Host` whose name is not loopback) is a 403.
 - **Fingerprint.** It covers, per configured pack in order, `pack.yaml`, every file of a loaded kind
   (today tactic, directive, styleguide, toolguide and paradigm files, at any depth) and the declared graph inputs (root
   `*.graph.yaml` shards, then `drg/fragment.yaml`), each as its path under the pack's configured
-  name and its bytes; and, when configured, `config.yaml` and `charter.yaml` under the project
-  configuration directory, with presence.
+  name and its bytes. It covers pack files only.
   The graph inputs are digested although no served read loads them yet. A generated-tree test
   pins that it digests exactly the declared files the load reads (#120).
 - **Stale reads.** Every verified read digests its inputs before and after it loads, answers 200 with
@@ -460,8 +459,8 @@ hold, and `artifact_not_found` also on `getEffectiveArtifact`, `getEffectiveAgen
 references reads of slice A2 and the glossary twins of #106 for an id no pack of the closure holds; `preset_not_found` also on the pack read
 `getPackPreset`), `activation_invalid` (422), `artifact_required` and `artifact_locked` (409). The rulings are in ADR-0020's amendment of 2026-10-31.
 
-**Before 1.0.0, still to come:** the move of the action-context read and the hosted-first reshape of the security
-scheme, `Charter-Worktree`, `ServiceInfo.worktree` and the fingerprint inputs (ADR-0020 D12).
+**Before 1.0.0, still to come:** the move of the action-context read. Of the hosted-first reshape (ADR-0020 D12), the
+move of the browser and loopback guard to a local profile is still open.
 
 ## Planned write surface (later)
 
@@ -474,8 +473,7 @@ writes come after the read stages, one at a time: charter document save and comp
 
 - Every refusal is a `Problem` body. The shared `Problem` schema and response in
   `contracts/_shared/` are canonical in this repository (ADR-0015), and every answer, the
-  `default` `Problem` response included, carries `Charter-Contract-Version` and
-  `Charter-Worktree`; only the 200 of a verified read carries `Charter-Source-Fingerprint`.
+  `default` `Problem` response included, carries `Charter-Contract-Version`; only the 200 of a verified read carries `Charter-Source-Fingerprint`.
 - Refusal codes are part of the contract, not implementation detail. They are snake_case on
   the wire; the integration seam in core maps them to core's own spellings. The codes and
   when each applies are defined in [`CharterRefusalCode`](https://github.com/open-kitty/spec-kitty-charter/blob/main/contracts/charter/schemas/CharterRefusalCode.yaml),

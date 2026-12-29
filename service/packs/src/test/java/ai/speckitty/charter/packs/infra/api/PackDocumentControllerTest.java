@@ -19,9 +19,7 @@ import ai.speckitty.charter.packs.application.PackRegistrations;
 import ai.speckitty.charter.packs.application.PackRevision;
 import ai.speckitty.charter.packs.application.PackSummaryQuery;
 import ai.speckitty.charter.packs.application.RegistrationJobs;
-import ai.speckitty.charter.packs.application.ServiceInfoQuery;
 import ai.speckitty.charter.packs.domain.PackDocumentText;
-import ai.speckitty.charter.packs.infra.storage.FileSystemPackSources;
 import ai.speckitty.charter.web.DeferredETag;
 import ai.speckitty.charter.web.ProblemHandler;
 import ai.speckitty.charter.web.RefusalHandler;
@@ -64,8 +62,6 @@ class PackDocumentControllerTest {
     private static MockMvc mvc(PackDocumentQuery query) {
         PackRegistrationMapper mapper =
                 new PackRegistrationMapper(new Hypermedia("/api/v1"), new RefusalHandler(), PackRegistrations.NONE);
-        ServiceInfoQuery info =
-                new ServiceInfoQuery("worktree-1", new ConsistentRead(new FileSystemPackSources(List::of)));
         return MockMvcBuilders.standaloneSetup(new PackRegistrationController(
                         mock(RegistrationJobs.class),
                         mock(PackSummaryQuery.class),
@@ -76,7 +72,7 @@ class PackDocumentControllerTest {
                         new PackDocumentController(query, mapper)))
                 .setMessageConverters(HttpConverters.serverConverters().toArray(new HttpMessageConverter<?>[0]))
                 .setControllerAdvice(new RefusalHandler(), new ProblemHandler(), new DeferredETag())
-                .addFilters(new CharterHeaders(info))
+                .addFilters(new CharterHeaders())
                 .addPlaceholderValue("charter.api.base-path", "/api/v1")
                 .build();
     }
@@ -103,8 +99,7 @@ class PackDocumentControllerTest {
                 .andExpect(header().string("ETag", TAG))
                 .andExpect(header().string("Vary", "Accept"))
                 .andExpect(header().string("Charter-Source-Fingerprint", FINGERPRINT))
-                .andExpect(header().exists("Charter-Contract-Version"))
-                .andExpect(header().string("Charter-Worktree", "worktree-1"));
+                .andExpect(header().exists("Charter-Contract-Version"));
     }
 
     @Test
@@ -213,7 +208,6 @@ class PackDocumentControllerTest {
                 .andExpect(jsonPath("$.code").doesNotExist())
                 .andExpect(header().string("Vary", "Accept"))
                 .andExpect(header().exists("Charter-Contract-Version"))
-                .andExpect(header().string("Charter-Worktree", "worktree-1"))
                 .andExpect(header().doesNotExist("Charter-Source-Fingerprint"))
                 .andExpect(header().doesNotExist("ETag"));
     }
@@ -238,7 +232,6 @@ class PackDocumentControllerTest {
                 .andExpect(header().string("ETag", TAG))
                 .andExpect(header().string("Vary", "Accept"))
                 .andExpect(header().exists("Charter-Contract-Version"))
-                .andExpect(header().string("Charter-Worktree", "worktree-1"))
                 .andExpect(header().doesNotExist("Charter-Source-Fingerprint"))
                 .andExpect(content().string(""));
     }

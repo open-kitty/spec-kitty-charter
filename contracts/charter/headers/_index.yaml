@@ -1,7 +1,6 @@
 files:
   - CharterContractVersion.yaml
   - CharterSourceFingerprint.yaml
-  - CharterWorktree.yaml
   - ContractETag.yaml
   - ServiceDescLink.yaml
   - WwwAuthenticate.yaml

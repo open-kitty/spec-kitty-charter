@@ -92,7 +92,7 @@ public class GuardWiring {
      *
      * @param environment the environment the token is read from
      * @param container the container profile's settings, bound before the guard is built; empty without the profile
-     * @param info the use case that knows the worktree id the refusals report
+     * @param info the use case that knows the worktree id the audit records name
      * @param mapper the application's JSON mapper, resolved when a refusal is first written
      * @param audit the audit log, in which the guard enters the registration and DELETE attempts it refuses
      * @param basePath the API base path, which tells a registration path from any other

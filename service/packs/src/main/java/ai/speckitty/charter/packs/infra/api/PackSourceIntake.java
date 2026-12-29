@@ -85,9 +85,9 @@ public final class PackSourceIntake {
     }
 
     /**
-     * The worktree identity.
+     * The worktree identity the audit record names.
      *
-     * @return what the guard knows of the worktree
+     * @return the service's worktree id
      */
     String worktree() {
         return worktree.get();

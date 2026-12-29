@@ -30,8 +30,6 @@ get:
       headers:
         Charter-Contract-Version: &id001
           $ref: ../headers/CharterContractVersion.yaml
-        Charter-Worktree: &id002
-          $ref: ../headers/CharterWorktree.yaml
         ETag:
           $ref: ../headers/EffectiveETag.yaml
       content:
@@ -131,7 +129,6 @@ put:
       description: The activation was replaced.
       headers:
         Charter-Contract-Version: *id001
-        Charter-Worktree: *id002
         ETag: &id004
           $ref: ../headers/ActivationETag.yaml
       content:
@@ -145,7 +142,6 @@ put:
       description: The activation was created.
       headers:
         Charter-Contract-Version: *id001
-        Charter-Worktree: *id002
         Location:
           $ref: ../headers/Location.yaml
         ETag: *id004
@@ -202,7 +198,6 @@ delete:
       description: The activation was removed; no body.
       headers:
         Charter-Contract-Version: *id001
-        Charter-Worktree: *id002
     '400':
       $ref: ../../_shared/responses/Problem.yaml
     '401':

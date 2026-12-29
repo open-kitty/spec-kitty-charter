@@ -77,7 +77,7 @@ with client(token) as c:
     svc, off, act = ServiceApi(c), OfferingApi(c), ActivationApi(c)
     def info():
         i = svc.get_service_info()
-        if not (i.worktree and i.source_fingerprint.startswith("sha256:") and i.links["self"].href == "/api/v1/info"):
+        if not (i.source_fingerprint.startswith("sha256:") and i.links["self"].href == "/api/v1/info"):
             raise AssertionError(f"service info is not shaped as the contract says: {i.to_dict()!r}")
         return i.to_dict()
     probe("getServiceInfo", info, "ok")
@@ -87,7 +87,7 @@ with client(token) as c:
         raw = svc.get_service_info_with_http_info()
         headers = {k: v for k, v in raw.headers.items() if k.lower().startswith("charter-")}
         return contains(sorted(k.lower() for k in headers),
-                        ["charter-contract-version", "charter-source-fingerprint", "charter-worktree"]) and headers
+                        ["charter-contract-version", "charter-source-fingerprint"]) and headers
     probe("getServiceInfo charter-* headers", info_headers, "ok")
     probe("getOffering packs", lambda: contains([p.pack_id for p in off.get_offering().packs], ["baseline"]), "ok")
     # A pack's level is its pack.yaml's optional display label, a free string answered as authored (DC-23, ADR-0095):
@@ -198,7 +198,7 @@ probe("an unknown enum value decodes to UNKNOWN_DEFAULT_OPEN_API (the enum templ
 probe("an unknown member is tolerated (disallowAdditionalPropertiesIfNotPresent=false)",
       lambda: equal(ServiceInfo.from_dict({"contractVersion": "0.2.0", "packsContractVersion": "0.1.0",
                                            "packSchemaVersions": [{"schema": "directive", "schemaVersion": "1.0"}],
-                                           "serviceVersion": "0.1.0", "worktree": "w",
+                                           "serviceVersion": "0.1.0",
                                            "sourceFingerprint": "sha256:" + "0" * 64,
                                            "_links": {"self": {"href": "/api/v1/info"}},
                                            "aMemberFromALaterMinor": 1}).contract_version, "0.2.0"), "ok")
