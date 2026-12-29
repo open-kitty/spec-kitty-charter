@@ -1,9 +1,9 @@
 ---
 title: "ADR-0099: A lifecycle state may exclude its contribution from incorporation"
-description: "Proposed 2026-12-29. A lifecycle state may declare incorporation: excluded, so an executor knows a contribution is not to be incorporated without reading names."
-doc_status: draft
+description: "Accepted 2026-12-29. A lifecycle state may declare incorporation: excluded, so an executor knows a contribution is not to be incorporated without reading names."
+doc_status: active
 updated: 2026-12-29T00:00:00Z
-decision_status: Proposed
+decision_status: Accepted
 decision_date: '2026-12-29'
 type: ADR
 kind: ADR
@@ -24,8 +24,8 @@ audience:
 
 ## Status
 
-**Proposed**, 2026-12-29, for the Architect. The requirement is ruled; the shape is this record's proposal. The schema, the
-read and the tests are on the pull request that carries this record.
+**Accepted**, 2026-12-29. Decider: the Architect, first-hand in a Core session, including the executor's duty to refuse in
+decision 3. The schema, the read and the tests are on the pull request that carries this record.
 
 The Architect's direction of 29 December 2026, given first-hand in the question dialog of a Core session: make
 "contribution disposition explicitly expressible in the authored lifecycle rather than inferring it from the relationship
