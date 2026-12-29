@@ -59,6 +59,17 @@ Feature: An activation names the adopted artifacts that hold for all its work
       steps:
         - title: Land it
       """
+    And the pack "main" with the file "procedures/landing-v2.procedure.yaml":
+      """
+      schema_version: '1.0'
+      id: landing-v2
+      title: Landing a contribution, second version
+      description: The newer way this project lands a contribution.
+      entry_condition: A contribution is ready.
+      exit_condition: The contribution is merged.
+      steps:
+        - title: Land it
+      """
     And the pack "main" with the file "tactics/check-ci.tactic.yaml":
       """
       schema_version: '1.0'
@@ -103,6 +114,9 @@ Feature: An activation names the adopted artifacts that hold for all its work
         target: tactic:check-ci
         relation: requires
         when: when the contribution has a build
+      - source: procedure:landing-v2
+        target: procedure:landing
+        relation: overrides
       """
     And the activation "plain" holds:
       """
@@ -205,6 +219,38 @@ Feature: An activation names the adopted artifacts that hold for all its work
     When I GET "/activations/named/context"
     Then the context lists "directive:DECISIONS" as "listed / project"
     And the response body has no field at "/skipped/projectWideNotInForce"
+
+  Scenario: An artifact that overrides a named one does not take over its entry: name it instead
+    The select is accepted. The overridden procedure is out of force, so its entry has no effect and is reported, and the
+    procedure that overrides it is in force and not listed. Naming that one lists it.
+    When I PUT "/activations/named/selections/procedure/landing-v2" with the stored ETag and the body:
+      """
+      {}
+      """
+    Then the response status is 200
+    When I GET "/activations/named/context"
+    Then the context lists "procedure:landing" as "absent"
+    And the context lists "procedure:landing-v2" as "absent"
+    And the field at "/skipped/projectWideNotInForce" holds exactly 1 item
+    And the field at "/skipped/projectWideNotInForce/0/artifactId" is "landing"
+    And the field at "/skipped/overridden/0/artifactId" is "landing"
+    And the field at "/skipped/overridden/0/overriddenBy/0/artifactId" is "landing-v2"
+    When I PUT "/activations/new" with the body:
+      """
+      {"schemaVersion": 2, "packs": [{"packId": "main"}], "projectWide": {"procedure": ["landing"]},
+       "selected": {"procedure": ["landing", "landing-v2"]}}
+      """
+    Then the response status is 422
+    And the field at "/violations/0/code" is "not_in_force"
+    And the field at "/violations/0/detail" contains "overridden by procedure:landing-v2"
+    When I PUT "/activations/new" with the body:
+      """
+      {"schemaVersion": 2, "packs": [{"packId": "main"}], "projectWide": {"procedure": ["landing-v2"]},
+       "selected": {"procedure": ["landing", "landing-v2"]}}
+      """
+    Then the response status is 201
+    When I GET "/activations/new/context"
+    Then the context lists "procedure:landing-v2" as "listed / project"
 
   Scenario: A preset that replaces the directives keeps the project-wide list
     When I PUT "/activations/named/presets/team" with the stored ETag and the body:

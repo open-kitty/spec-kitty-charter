@@ -236,11 +236,11 @@ contexts:
         meta:
           status: "canonical"
       - name: "Project-wide artifact"
-        definition: "A directive, tactic or paradigm in force that no action and no mission type scopes: it has no scope owner. The effective action context lists it, with what it requires and suggests, on every action of a mission type in force, with `appliesThrough: project` (the ownership rule, ADR-0018 D5 as amended 2026-11-12). The effective consultation context lists it whatever is stated, mission or none (ADR-0088). Compare Scope owner."
+        definition: "An artifact in force that applies to all the work an activation governs: a directive, tactic or paradigm that no action and no mission type scopes (it has no scope owner), or a directive, tactic, paradigm, procedure or styleguide the activation names in `projectWide`, whatever scopes it (ADR-0098). The effective action context lists it, with what it requires and suggests, on every action of a mission type in force, with `appliesThrough: project` (the ownership rule, ADR-0018 D5 as amended 2026-11-12). The effective consultation context lists it whatever is stated, mission or none (ADR-0088). Compare Scope owner."
         meta:
           status: "canonical"
       - name: "Scope owner"
-        definition: "A node with an authored `scope` edge to an artifact: an action or a mission type, held or not. Under the ownership rule an artifact in force applies to an action that owns it, to every action of a mission type that owns it, and, when it has no owner at all, to every action (a project-wide artifact). Ownership is judged on the authored edges of the merged closure, whatever is in force. A consultation that does not walk an artifact's owners reports it as in force elsewhere, with the owners, and not as out of force (ADR-0088). An agent profile owns nothing by `scope`: its `requires` and `suggests` reach what it calls for."
+        definition: "A node with an authored `scope` edge to an artifact: an action or a mission type, held or not. Under the ownership rule an artifact in force applies to an action that owns it, to every action of a mission type that owns it, and, when it is a project-wide artifact, to every action. Ownership is judged on the authored edges of the merged closure, whatever is in force. A consultation that does not walk an artifact's owners reports it as in force elsewhere, with the owners, and not as out of force (ADR-0088). An agent profile owns nothing by `scope`: its `requires` and `suggests` reach what it calls for."
         meta:
           status: "canonical"
       - name: "Effective consultation context"

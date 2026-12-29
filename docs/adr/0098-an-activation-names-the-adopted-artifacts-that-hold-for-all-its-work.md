@@ -77,7 +77,9 @@ say it.
    judged on the document as it will be stored. The rule for entries already stored is the one deny entries have (W6,
    W25): a write does not judge an entry it does not add.
 7. **An entry that later leaves force stays, has no effect and is reported.** A pack change, an unselect, a deactivate
-   or a preset with `replace` can cause it. The read answers as if the entry were absent and names it in the skipped
+   or a preset with `replace` can cause it. So can an artifact that overrides the named one and comes into force, for
+   example by a select: that write answers `200` without a warning, and the replacement does not take over the entry. It
+   is in force and only counted in `notListed`, until a replace of the document names it in place of the old one. The read answers as if the entry were absent and names it in the skipped
    report's new `projectWideNotInForce`. When the artifact is in force again, it is listed again. An id the closure no
    longer holds is a stale id (`staleIds`), and the next write drops and reports it as for `selected`.
 8. **Every other write keeps the member**: select, unselect, deactivate, reactivate and preset. No per-artifact operation
@@ -97,12 +99,19 @@ say it.
 
 - Whoever writes the activation has one more choice to make and to keep up to date.
 - A generated client regenerates: `ActivationConfig` and `SkippedReport` are closed response schemas and gain a member.
-- A service version without this member cannot read a stored document that has it. Remove the member before going back.
+- A service version without this member cannot read a stored document that has it. Tested with `0.1.0-rc.13`:
+  - *Symptom.* Every read of that activation answers `500 internal_error` with no cause in the answer; the service's log
+    says the stored activation "is not an activation document".
+  - *Effect.* Other activations keep working, and `GET /activations` names this one under `unreadable`. Removing a pack
+    also answers `500`, even a pack no activation uses.
+  - *Recovery.* Replace the activation with a `PUT` that has no `projectWide` and no `If-Match`, or `DELETE` it. Better,
+    remove the member before going back.
 
 ### Risks
 
 - A long list makes every answer longer, and buries what matters. The guide says to name few artifacts.
-- An entry out of force is easy to miss, because the read does not fail. The report names it in every context answer.
+- An entry out of force is easy to miss, because the read does not fail. The report names it in every context answer, and
+  the guide tells readers to look there.
 
 ## Alternatives considered
 
@@ -123,6 +132,7 @@ say it.
 - Whether a per-artifact operation should add and remove an entry.
 - Whether toolguides, or any other kind, may be named.
 - Whether the write that takes a named artifact out of force should warn about it.
+- Whether an artifact that overrides a named one should inherit its entry.
 - Which artifacts each repository names. That is content.
 
 ## References

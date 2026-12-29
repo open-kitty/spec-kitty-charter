@@ -122,7 +122,10 @@ public final class ActionContextWalk {
          * the project-wide one; {@link #walkEffective} states no profile and never runs it.
          */
         PROFILE,
-        /** The five steps seeded by the in-force directives, tactics and paradigms no action and no mission type scopes. */
+        /**
+         * The five steps seeded by the in-force directives, tactics and paradigms no action and no mission type scopes, and
+         * by the artifacts in force the activation names as project-wide (ADR-0098).
+         */
         PROJECT
     }
 
@@ -485,7 +488,8 @@ public final class ActionContextWalk {
      *       its {@code via} the mission type and its {@code hops} 1, and steps 2 to 5 run from the roots;
      *   <li>{@link Pass#PROJECT}: the roots are the in-force directives, tactics and paradigms that no action and no
      *       mission type scopes ({@link EdgeIndex#isProjectWide}, research R2: every authored {@code scope} edge from
-     *       an action or a mission type owns its target, held or not); each is listed as in pass 2, its {@code via} the
+     *       an action or a mission type owns its target, held or not), and the artifacts in force the activation names as
+     *       project-wide (ADR-0098); each is listed as in pass 2, its {@code via} the
      *       action node, and steps 2 to 5 run from the roots.
      * </ol>
      *

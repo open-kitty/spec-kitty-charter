@@ -9,8 +9,10 @@
   - `createActivation` and `replaceActivation` refuse an entry they add that would not be in force: `422
     activation_invalid`, violation `not_in_force`. An entry already stored is not judged again.
   - `SkippedReport` gains the optional `projectWideNotInForce`: the entries whose artifact left force after they were
-    stored. Such an entry has no effect and stays in the document. An entry the closure no longer holds is in
+    stored, an artifact another one now overrides included; the overriding one does not take over the entry. Such an entry
+    has no effect and stays in the document. An entry the closure no longer holds is in
     `staleIds`, and the next write drops it and names it in `ActivationChange.dropped`.
   - A select, unselect, deactivate, re-activate or preset keeps the member.
-  - A service without this change cannot read a stored document that names project-wide artifacts.
+  - A service without this change answers `500` to every read of an activation whose stored document has the member, and to
+    the removal of any pack. Remove the member before going back; ADR-0098 gives the recovery.
   - `activation-project-wide.feature` pins them.

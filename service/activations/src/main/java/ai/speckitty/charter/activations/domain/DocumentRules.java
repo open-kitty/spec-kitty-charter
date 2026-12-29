@@ -23,6 +23,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.SortedSet;
 import java.util.stream.Collectors;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Checks an activation document against the closure it names (FR-006, FR-007, FR-010 body half, FR-017 write half), as
@@ -242,10 +243,10 @@ public final class DocumentRules {
                 .map(entry -> new RefusalViolation(
                         entry.getKey(),
                         "not_in_force",
-                        "The " + entry.getValue().kind().token() + " '"
-                                + entry.getValue().id()
-                                + "' is not in force: projectWide lists what the activation adopts and does not adopt"
-                                + " it; select it too."))
+                        "projectWide names only artifacts in force, and the "
+                                + entry.getValue().kind().token() + " '"
+                                + entry.getValue().id() + "' would not be: "
+                                + whyNotInForce(states.get(entry.getValue())) + "."))
                 .sorted(Comparator.comparing(RefusalViolation::pointer, POINTER_ORDER))
                 .toList();
         return violations.isEmpty()
@@ -255,6 +256,23 @@ public final class DocumentRules {
                         "The activation document names " + violations.size()
                                 + " project-wide artifact(s) that would not be in force.",
                         violations));
+    }
+
+    /** Why the in-force resolution leaves an artifact out of force, in words. */
+    private static String whyNotInForce(@Nullable ArtifactState state) {
+        if (state == null) {
+            return "the activation does not put it in force";
+        }
+        return switch (state.reason()) {
+            case NOT_SELECTED -> "the activation does not select it";
+            case DEACTIVATED -> "the activation deactivates it";
+            case OVERRIDDEN ->
+                "it is overridden by "
+                        + state.overriddenBy().stream().map(ArtifactRef::urn).collect(Collectors.joining(", "));
+            case MISSION_TYPE_NOT_IN_FORCE -> "the mission type it is bound to is not in force";
+            case ENHANCED_TARGET_NOT_IN_FORCE -> "nothing it enhances is in force";
+            case SELECTED, REQUIRED, LOCKED, CONDITIONALLY_OVERRIDDEN -> "the activation does not put it in force";
+        };
     }
 
     /**

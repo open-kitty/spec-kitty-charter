@@ -485,13 +485,14 @@ else in the answer: no language or environment takes an item out of force, and a
 and `include` lens, so one tag never serves two environments
 ([Resolution model](/architecture/resolution-model/#applicability)).
 
-**Buckets of the skipped report.** `staleIds` (a selected or denied id no pack holds), `denyNotApplied`,
+**Buckets of the skipped report.** `staleIds` (a selected, denied or project-wide id no pack holds), `denyNotApplied`,
 `overridden` (with `overriddenBy`), `missionTypeNotInForce`, `overrideNotApplied`,
 `enhancedTargetNotInForce` (with the targets), `pinNotHeld`, `requiredNotHeld` and `requiredNotInForce`, beside
 `skippedDeactivated`. A required or locked artifact that the enhancer or binding rule prunes is listed once, in
 `requiredNotInForce`, and `summary.skipped` counts it once (decision `01M6YM02EG3X5V8G33T1HT5N0K`). `skippedByScope`, `unreachedBehindDeactivated`, `skippedShared` and `skippedByDepth` are the
 cascade's and are empty at read; at read `skippedDeactivated` has `viaRequires` false and `requiredBy` empty
-([DIV-228](/conformance/divergence-register/)).
+([DIV-228](/conformance/divergence-register/)). `projectWideNotInForce`, present only when it names something, lists the
+`projectWide` entries whose artifact is not in force, so without effect (ADR-0098).
 
 **Suggestions.** `suggestion {when, reason}` is on an artifact that is `not_selected` and reached by a `suggests` edge of
 an active artifact, with the edge's `when` and its `rationale` as `reason`. No other out-of-force artifact has one, and

@@ -256,7 +256,8 @@ Two reads serve it, and both answer from one verified read of the closure (E19),
   (DIV-228). `skippedByScope`, `unreachedBehindDeactivated` and `skippedShared` are the cascade's and stay empty.
 
 The reports of what is not applied are `denyNotApplied` (a deny entry a lock or the floor overrides), `overrideNotApplied`,
-`requiredNotInForce`, `requiredNotHeld` (a must-have item no pack holds) and `pinNotHeld`. A write reports the same
+`requiredNotInForce`, `requiredNotHeld` (a must-have item no pack holds), `pinNotHeld` and `projectWideNotInForce` (a
+`projectWide` entry whose artifact is not in force). A write reports the same
 reads' verdict as `warnings` (DIV-237). A suggestion is only a `not_selected` artifact a `suggests` edge of an active
 artifact reaches (DIV-235). The two effective reads that PR C built, the graph and the action context, use the same
 in-force set, and one more rule for what a node is: the nodes are the artifacts in force and the held steps of the

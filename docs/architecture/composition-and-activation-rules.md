@@ -1372,7 +1372,7 @@ where `own(u) = {x | scope(x, u), kind(x) ∈ {action, mission_type}}` is read f
 merged closure, whether its source is held or not and whatever is in force (research R2; squad A6). The first pass
 that reaches an artifact lists it, in every step, vocabulary included; an artifact an earlier pass listed still seeds
 the later steps and passes (ADR-0018 D3). Each item carries `appliesThrough`, the pass that lists it. So an artifact
-in force that only other actions or other mission types scope is not listed, unless what a listed entry reaches
+in force that only other actions or other mission types scope, and `Wide(D)` does not name, is not listed, unless what a listed entry reaches
 through steps 2 to 5 reaches it; a required one is no exception. The roots of passes 2 and 3 are directives, tactics
 and paradigms only, but for the artifacts `Wide(D)` names; what their steps 2 to 5 reach is of any kind, as in pass 1. Each pass root is seeded with explicit
 hops from its own origin, and the context serializes neither `via` nor `hops`.

@@ -1076,7 +1076,8 @@ public record ClosureView(
      * ADR-0018's walk ({@link ActionContextWalk#walkEffective}) from the held step
      * {@code action:<missionType>/<action>} over the artifacts in force, with their enhancers, {@code depth} counting
      * {@code suggests} hops. Beside what the action's five steps reach, it lists under the ownership rule what the
-     * mission type scopes and what no action and no mission type scopes, each entry naming its pass.
+     * mission type scopes, what no action and no mission type scopes and what the activation names as project-wide, each
+     * entry naming its pass.
      *
      * @param missionType the mission type
      * @param action the action

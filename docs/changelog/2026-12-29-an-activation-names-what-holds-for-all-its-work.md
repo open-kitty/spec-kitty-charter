@@ -28,5 +28,10 @@ audience:
 - **It lists, it does not adopt.** A write that adds an entry that is not in force is refused. An entry that leaves force
   later stays, and `skipped.projectWideNotInForce` names it.
 - **What does not change.** An activation without the list keeps its revision and its answers.
-- **For a client.** Regenerate it. An older service cannot read a stored document that has the list.
+- **When a named artifact is replaced.** An artifact that overrides it does not take over the entry. Name the replacement.
+- **Before you go back to an older service.** Remove the list first. `0.1.0-rc.13` answers `500` to every read of an
+  activation that has it, and to the removal of any pack; other activations keep working, and the list of activations
+  names this one under `unreadable`. To recover, replace the activation without the list and without `If-Match`, or
+  delete it.
+- **For a client.** Regenerate it.
   [Consult a Charter without a mission](/guides/consult-a-charter-without-a-mission/) shows how to use it.

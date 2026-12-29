@@ -184,8 +184,10 @@ properties:
       $ref: ArtifactReference.yaml
     description: >-
       The entries of projectWide whose artifact the closure holds and the activation does not put in force (ADR-0098):
-      a pack change, an unselect, a deactivate or a preset took it out of force after the entry was stored. The entry
-      has no effect and stays in the document, so the artifact is listed again once it is in force again. It is an
+      a pack change, an unselect, a deactivate, a preset, or an artifact that overrides it and came into force took it out
+      of force after the entry was stored. The entry has no effect and stays in the document, so the artifact is listed
+      again once it is in force again. An overriding artifact does not take over the entry: to list it for all work, name
+      it in projectWide in place of the one it overrides (overridden says which it is). It is an
       entry without effect, not a reason to be out of force, so the artifact may be in another bucket as well. Present
       only at read, and only when there is one.
     x-derived:
