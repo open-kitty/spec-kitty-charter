@@ -70,14 +70,12 @@ properties:
       A digest of the inputs the answers depend on: per configured pack in order, `pack.yaml`, every
       loaded file (tactic, directive, styleguide and paradigm files, at any depth) and the declared
       graph inputs (root `*.graph.yaml` shards, then `drg/fragment.yaml`), each as its path under the
-      pack's configured name and its bytes; and, when configured, `config.yaml` and `charter.yaml`
-      under the project configuration directory, with presence. The order is: packs in configured
+      pack's configured name and its bytes. It covers pack files only. The order is: packs in configured
       order; within a pack, `pack.yaml`, then the loaded files by kind and then path, then the root
-      shards by name, then `drg/fragment.yaml`. An absent file and an empty one differ. The graph
-      inputs are digested although no served read loads them yet. It changes whenever an input does
-      and names no host path. Adding an input in a later version changes values, not shape.
+      shards by name, then `drg/fragment.yaml`. The graph inputs are digested
+      although no served read loads them yet. It changes whenever an input does and names no host path. Adding an input in a later version changes values, not shape.
     x-source:
-      path: service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/ProjectConfigSources.java
-      symbol: ProjectConfigSources.fingerprint
+      path: service/packs/src/main/java/ai/speckitty/charter/packs/infra/storage/TaggedPackSources.java
+      symbol: TaggedPackSources.fingerprint
   _links:
     $ref: Links.yaml

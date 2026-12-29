@@ -54,23 +54,6 @@ Feature: Failures outside the charter's refusals
       {"title": "Internal error", "status": 500, "code": "internal_error", "detail": "The charter service failed unexpectedly; the failure is logged."}
       """
 
-  Scenario: An input the service cannot read is refused with pack_unreadable
-    A directory stands where config.yaml should be a file, so reading it fails with an I/O error
-    whoever runs the service (a file made unreadable by its permissions would still be readable to
-    root). The input is one the service digests, not a seam: nothing about it changes while the
-    read is answered, so the refusal is the first digest's own and permanent, not stale_input. It
-    names the file relative to the project configuration directory and says nothing of the host.
-    Given the project configuration file "config.yaml" is a directory
-    When I GET "/info"
-    Then the response status is 500
-    And the problem code is "pack_unreadable"
-    And the response body, apart from "detail", is:
-      """
-      {"title": "Pack unreadable", "status": 500, "code": "pack_unreadable"}
-      """
-    And the field "detail" of the response body starts with "project-config/config.yaml cannot be read"
-    And the response has no "Charter-Source-Fingerprint" header
-
   Scenario: A service info whose inputs change while it is answered is refused with stale_input
     /info digests twice and answers only the digest both reads agree on. A pack file rewritten between the two
     digests, or one the second digest can no longer read, makes the answer stale. The same read, asked again,

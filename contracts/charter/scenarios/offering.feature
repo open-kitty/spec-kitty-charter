@@ -307,10 +307,10 @@ Feature: The offering lists the configured packs in force
 
   Scenario: A configured pack holding an asset whose path leaves assets/ refuses the offering
     PR-CHARTER-SHARING-004 (#374): a shared asset that reaches outside its pack is not accepted as sound.
-    The sidecar's path climbs out of assets/ and out of the pack to a file that does exist, the project's
-    charter.yaml, so a check that only looks on disk would accept it. The load path names the escape, whether or not a
+    The sidecar's path climbs out of assets/ and out of the pack to a file that does
+    exist, so a check that only looks on disk would accept it. The load path names the escape, whether or not a
     file is at the target (#382, ADR-0040 decision 6 as amended), and the offering refuses the pack.
-    Given the project configuration file "charter.yaml":
+    Given the file "outside.yaml" outside every pack:
       """
       charter: outside the pack
       """
@@ -327,12 +327,12 @@ Feature: The offering lists the configured packs in force
       """
       id: notes
       mime: text/markdown
-      path: ../../../.kittify/charter.yaml
+      path: ../../../outside.yaml
       """
     When I GET "/offering"
     Then the response status is 500
     And the problem code is "pack_unreadable"
-    And the field "detail" of the response body is "the file assets/notes.md.asset.yaml of docs cannot be read: asset path '../../../.kittify/charter.yaml' escapes the pack's assets/ root"
+    And the field "detail" of the response body is "the file assets/notes.md.asset.yaml of docs cannot be read: asset path '../../../outside.yaml' escapes the pack's assets/ root"
     And the response has no "Charter-Source-Fingerprint" header
 
   Scenario: A configured pack whose fragment names a body_path outside the pack refuses the offering

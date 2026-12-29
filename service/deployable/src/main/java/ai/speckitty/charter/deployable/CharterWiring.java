@@ -1,6 +1,5 @@
 package ai.speckitty.charter.deployable;
 
-import ai.speckitty.charter.kernel.config.StartupRefusal;
 import ai.speckitty.charter.kernel.domain.Fingerprint;
 import ai.speckitty.charter.packs.application.ConsistentRead;
 import ai.speckitty.charter.packs.application.ServiceInfoQuery;
@@ -8,9 +7,8 @@ import ai.speckitty.charter.packs.infra.storage.ConfigRoot;
 import ai.speckitty.charter.packs.infra.storage.FileSystemPackSources;
 import ai.speckitty.charter.packs.infra.storage.Locations;
 import ai.speckitty.charter.packs.infra.storage.PackLocation;
-import ai.speckitty.charter.packs.infra.storage.ProjectConfigSources;
+import ai.speckitty.charter.packs.infra.storage.TaggedPackSources;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
@@ -29,27 +27,6 @@ public class CharterWiring {
 
     /** Where the packs are; a test may supply a {@code @Primary} one. */
     public interface PackLocations extends Supplier<List<PackLocation>> {}
-
-    /** Where the project configuration directory is, if one is configured; a test may supply a {@code @Primary} one. */
-    public interface ProjectConfigLocation extends Supplier<Optional<Path>> {}
-
-    /**
-     * The configured project configuration directory. The check is on the property, not on the supplier, so a test
-     * that overrides the supplier is not held to it.
-     *
-     * @throws StartupRefusal when {@code charter.project-config-dir} is set and is not an existing directory;
-     *     the message names the property, not the path
-     */
-    @Bean
-    ProjectConfigLocation projectConfigLocation(CharterProperties properties) {
-        Path directory = properties.projectConfigDir();
-        if (directory != null && !Files.isDirectory(directory)) {
-            throw new StartupRefusal(
-                    "charter.project-config-dir must name an existing directory; it is configured but is not one");
-        }
-        Optional<Path> configured = Optional.ofNullable(directory);
-        return () -> configured;
-    }
 
     /**
      * The packs the read path fingerprints and validates: the same ones the storage layer reads and writes, from its
@@ -80,18 +57,18 @@ public class CharterWiring {
         });
     }
 
-    /** The pack files and the project configuration files, as one fingerprint; injected by its own type. */
+    /** The source fingerprint over the pack files; injected by its own type. */
     @Bean
-    ProjectConfigSources projectConfigSources(FileSystemPackSources packs, ProjectConfigLocation projectConfig) {
-        return new ProjectConfigSources(packs, projectConfig);
+    TaggedPackSources taggedPackSources(FileSystemPackSources packs) {
+        return new TaggedPackSources(packs);
     }
 
     /**
-     * The one verifier of the freshness rule, over the pack and project configuration files. It has no stereotype:
+     * The one verifier of the freshness rule, over the pack files. It has no stereotype:
      * the deployment holds two {@code PackSources}, so use cases receive this bean, never the port.
      */
     @Bean
-    ConsistentRead consistentRead(ProjectConfigSources sources) {
+    ConsistentRead consistentRead(TaggedPackSources sources) {
         return new ConsistentRead(sources);
     }
 

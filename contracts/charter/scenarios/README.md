@@ -74,13 +74,8 @@ Keep it small; add a step only when a scenario cannot be written without it.
   digest that must stay or change with the files.
 - `Then the response header "<name>" is "<text>"`, `... is a sha256 digest` and `... is the
   contract version`; `Then the response has no "<name>" header`.
-- `Given the project configuration file "<name>":` followed by a doc string, and `Given the project
-  configuration file "<name>" is absent` — write or delete `config.yaml` or `charter.yaml` in the
-  scenario's project configuration directory (`<root>/.kittify`), which always exists and holds
-  neither file at the start. The service digests the two files and never reads them, so the content
-  is free.
-- `Given the project configuration file "<name>" is a directory` — an empty directory stands where the file would be, so
-  the service cannot read it (an I/O failure that holds for root too, unlike a permission change).
+- `Given the file "<name>" outside every pack:` followed by a doc string — write the file into the scenario's own
+  directory, three levels above a file of a pack's `assets/` directory and inside no pack.
 - `Then the field "<field>" of the response body is a semantic version` — matches the semantic
   version pattern of `ServiceInfo.serviceVersion`.
 - `Then the response header "<name>" appears once` — exactly one value for the header, not a repeated one.

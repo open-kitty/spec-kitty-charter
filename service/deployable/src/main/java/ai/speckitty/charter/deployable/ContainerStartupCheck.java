@@ -18,8 +18,8 @@ import org.springframework.core.env.PropertySource;
 
 /**
  * The container profile's rules on keys outside {@code charter.container.*} (ADR-0041 decisions 2, 4, 5 and 6), checked
- * when the context starts: a fixed port, an existing absolute configuration root, and neither the development flag
- * nor a worktree's project configuration directory. The secrets directory (decision 3) must be an absolute directory
+ * when the context starts: a fixed port, an existing absolute configuration root, and no development flag.
+ * The secrets directory (decision 3) must be an absolute directory
  * other than the root, and a config tree may set only the token, the scoped-token list and {@code charter.container.*}
  * keys (not the secrets
  * directory itself), so a shared or misplaced mount cannot reconfigure the service; the service-account tree Kubernetes
@@ -33,7 +33,6 @@ public class ContainerStartupCheck implements InitializingBean {
 
     static final String PORT_PROPERTY = "server.port";
     static final String CONFIG_ROOT_PROPERTY = "charter.config-root";
-    static final String PROJECT_CONFIG_DIR_PROPERTY = "charter.project-config-dir";
 
     /** The namespace a config tree may set, besides the token and the scoped-token list. */
     private static final String CONTAINER_PREFIX = "charter.container.";
@@ -68,10 +67,6 @@ public class ContainerStartupCheck implements InitializingBean {
         requireFixedPort(environment);
         requireExistingConfigRoot(environment);
         refuse(environment, GuardWiring.INSECURE_PROPERTY, "the service never starts without a token in a container");
-        refuse(
-                environment,
-                PROJECT_CONFIG_DIR_PROPERTY,
-                "a shared container has no single worktree whose configuration joins the fingerprint");
         requireAbsoluteSecretsDirectory(environment);
         requireOwnKeysInConfigTrees(environment);
     }

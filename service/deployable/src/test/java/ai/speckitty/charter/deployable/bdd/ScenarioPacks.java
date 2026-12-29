@@ -18,8 +18,6 @@ import org.jspecify.annotations.Nullable;
 /** The packs of the running scenario, written to a fresh directory that goes when the scenario ends. */
 public final class ScenarioPacks {
 
-    private static final String CONFIG_DIR = ".kittify";
-
     /** The directory under the scenario's root that holds its fixed packs, one directory each. */
     private static final String FIXED = "fixed";
 
@@ -31,22 +29,10 @@ public final class ScenarioPacks {
     void reset() {
         delete();
         try {
-            root = Files.createDirectories(
-                            Files.createTempDirectory("charter-scenario").resolve(CONFIG_DIR))
-                    .getParent();
+            root = Files.createTempDirectory("charter-scenario");
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-    }
-
-    /**
-     * The scenario's project configuration directory, {@code <root>/.kittify}. It always exists during a scenario; a
-     * step writes or deletes the files in it.
-     *
-     * @return the directory, or empty when no scenario is running
-     */
-    Optional<Path> configDir() {
-        return Optional.ofNullable(root).map(r -> r.resolve(CONFIG_DIR));
     }
 
     /**
@@ -58,38 +44,14 @@ public final class ScenarioPacks {
         return Optional.ofNullable(root);
     }
 
-    /** Writes {@code content} exactly, with no added newline, to a file of the project configuration directory. */
-    void writeConfigFile(String name, String content) {
+    /** Writes {@code content} exactly to a file of the scenario's own directory, which is no pack. */
+    void writeOutsideEveryPack(String name, String content) {
+        Path directory = rootDirectory().orElseThrow(() -> new IllegalStateException("no scenario is running"));
         try {
-            Path directory = Files.createDirectories(configDirectory());
             Files.writeString(directory.resolve(name), content, StandardCharsets.UTF_8);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-    }
-
-    /** Deletes a file of the project configuration directory; nothing happens when it is not there. */
-    void deleteConfigFile(String name) {
-        try {
-            Files.deleteIfExists(configDirectory().resolve(name));
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
-    }
-
-    /** Replaces a file of the project configuration directory with an empty directory of that name. */
-    void makeConfigFileADirectory(String name) {
-        try {
-            Path target = Files.createDirectories(configDirectory()).resolve(name);
-            Files.deleteIfExists(target);
-            Files.createDirectory(target);
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
-    }
-
-    private Path configDirectory() {
-        return configDir().orElseThrow(() -> new IllegalStateException("no scenario is running"));
     }
 
     /** Ends a scenario: deletes its directory and forgets its packs; nothing happens when there is none. */

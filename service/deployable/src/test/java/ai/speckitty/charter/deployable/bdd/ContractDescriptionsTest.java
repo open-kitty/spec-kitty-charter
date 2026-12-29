@@ -33,7 +33,7 @@ class ContractDescriptionsTest {
     @Test
     void theRefusalCodeSaysStaleInputAndGovernancePolicyViolationAreRaised() throws IOException {
         assertThat(description("contract/charter/schemas/CharterRefusalCode.yaml"))
-                .contains("stale_input is raised: the packs or the project configuration changed while the answer was"
+                .contains("stale_input is raised: the packs changed while the answer was"
                         + " computed, so the answer and the Charter-Source-Fingerprint it would report might disagree")
                 .contains("The read may be retried")
                 .contains("governance_policy_violation (409) is raised by the registration writes")
@@ -66,8 +66,7 @@ class ContractDescriptionsTest {
     void theRefusedResponseCoversStaleInput() throws IOException {
         assertThat(description("contract/charter/responses/OfferingUnreadable.yaml"))
                 .contains("the packs changed while the read was answered")
-                .contains("stale_input, when the packs or the project configuration changed while the read was"
-                        + " answered, which may be retried")
+                .contains("stale_input, when the packs changed while the read was" + " answered, which may be retried")
                 .doesNotContain("pack_level_mismatch")
                 .doesNotContain("drg_schema_error");
     }

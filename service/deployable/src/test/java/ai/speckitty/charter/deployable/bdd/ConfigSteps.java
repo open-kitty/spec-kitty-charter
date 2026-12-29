@@ -7,8 +7,8 @@ import io.cucumber.java.en.Then;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Steps of contracts/charter/scenarios/service.feature that concern the project configuration directory and the
- * service's own version. They send and read through {@link ScenarioHttp}.
+ * Steps of contracts/charter/scenarios/service.feature that concern the service's own version, and the file a scenario
+ * puts outside every pack. They send and read through {@link ScenarioHttp}.
  */
 public class ConfigSteps {
 
@@ -23,22 +23,10 @@ public class ConfigSteps {
         this.http = http;
     }
 
-    /** Writes a file into the scenario's project configuration directory, replacing any earlier one. */
-    @Given("the project configuration file {string}:")
-    public void configFile(String name, String content) {
-        packs.writeConfigFile(name, content);
-    }
-
-    /** Makes sure a file of the scenario's project configuration directory does not exist. */
-    @Given("the project configuration file {string} is absent")
-    public void configFileAbsent(String name) {
-        packs.deleteConfigFile(name);
-    }
-
-    /** Puts a directory where a file of the project configuration directory would be: reading it fails, even as root. */
-    @Given("the project configuration file {string} is a directory")
-    public void configFileIsADirectory(String name) {
-        packs.makeConfigFileADirectory(name);
+    /** Writes a file into the scenario's directory, outside every pack. */
+    @Given("the file {string} outside every pack:")
+    public void fileOutsideEveryPack(String name, String content) {
+        packs.writeOutsideEveryPack(name, content);
     }
 
     /** Checks a field of the last response body against the semantic version pattern the contract declares. */

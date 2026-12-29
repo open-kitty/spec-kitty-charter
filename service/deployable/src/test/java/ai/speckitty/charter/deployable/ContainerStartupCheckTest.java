@@ -119,23 +119,9 @@ class ContainerStartupCheckTest {
     }
 
     @Test
-    void underTheContainerProfileAProjectConfigDirFailsTheStart() {
-        container()
-                .withPropertyValues("charter.project-config-dir=" + root)
-                .run(context -> assertThat(context)
-                        .hasFailed()
-                        .getFailure()
-                        .hasStackTraceContaining(
-                                "charter.project-config-dir must not be set under the container profile"));
-    }
-
-    @Test
     void withoutTheContainerProfileNoneOfTheRulesApplies() {
         runner.withPropertyValues(
-                        "server.port=0",
-                        "charter.config-root=charter",
-                        GuardWiring.INSECURE_PROPERTY + "=true",
-                        "charter.project-config-dir=" + root)
+                        "server.port=0", "charter.config-root=charter", GuardWiring.INSECURE_PROPERTY + "=true")
                 .run(context -> assertThat(context).hasNotFailed().hasSingleBean(ContainerStartupCheck.class));
     }
 
