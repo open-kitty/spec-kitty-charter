@@ -462,7 +462,7 @@ packs and activations.
 *Note of 2026-12-29 (proposed with the pull request for [#127](https://github.com/open-kitty/spec-kitty-charter/issues/127), in effect when it merges): the "Headers and service
 info" bullet is replaced. `Charter-Worktree` and `ServiceInfo.worktree` are removed, not renamed. This bullet rejected
 dropping the header, because that "loses the stale-daemon check ADR-0011 relies on". That reason no longer holds: no such
-check was built, core has no launcher that could make it, and the launcher issue
+check was built, core never starts a Charter service (its launcher starts only its own write service), and the launcher issue
 ([#70](https://github.com/open-kitty/spec-kitty-charter/issues/70)) is closed as not planned after
 [ADR-0086](/adr/0086-the-deployer-decides-how-the-charter-service-runs/). A renamed id would be a value that no known
 client compares. The "Fingerprint" bullet is carried out as written for `Charter-Source-Fingerprint`; `governanceFingerprint`
