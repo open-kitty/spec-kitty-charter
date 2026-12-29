@@ -118,8 +118,26 @@ Feature: The per-kind routes are gone, with no alias
       | path                                                                |
       | /packs/qa/artifacts/mission_step_contract/specify                   |
       | /packs/qa/artifacts/mission_step_contract/specify/references        |
-      | /activations/a-1/artifacts/mission_step_contract/specify            |
+      | /activations/a-1/artifacts/mission_step_contract/specify/meta       |
       | /activations/a-1/artifacts/mission_step_contract/specify/references |
+
+  Scenario Outline: The effective item path answers a kind with an effective read of its own, and no other (<path>)
+    #796, ADR-0100: the generic read of one item under an activation is retired, because it shared its path with the
+    reads of six kinds that answer other shapes. The path of any other kind is no route, so its 404 carries no code. The
+    item's standing is at /meta, the control.
+    Given the stored file of the activation "a-1" holds:
+      """
+      {"packs":[{"packId":"qa"}],"schemaVersion":2}
+      """
+    When I GET "<path>"
+    Then the response status is 404
+    And the problem has no code
+    When I GET "<path>/meta"
+    Then the response status is 200
+
+    Examples:
+      | path                                       |
+      | /activations/a-1/artifacts/tactic/rehearse |
 
   Scenario Outline: A list filter that names the retired step contract is a 400 without a code (<path>)
     Given the stored file of the activation "a-1" holds:

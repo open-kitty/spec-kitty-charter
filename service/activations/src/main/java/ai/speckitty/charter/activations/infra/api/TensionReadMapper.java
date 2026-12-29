@@ -7,6 +7,7 @@ import ai.speckitty.charter.api.model.ActivationTensions;
 import ai.speckitty.charter.api.model.Link;
 import ai.speckitty.charter.api.model.TensionFinding.CodeEnum;
 import ai.speckitty.charter.api.model.TensionFinding.ResolutionsEnum;
+import ai.speckitty.charter.web.EffectiveItemLinks;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -57,8 +58,8 @@ public class TensionReadMapper {
 
     private ai.speckitty.charter.api.model.TensionFinding finding(String id, TensionFinding finding) {
         Map<String, Link> links = new LinkedHashMap<>();
-        links.put("effective-source", new Link(effective(id, finding.source())));
-        links.put("effective-target", new Link(effective(id, finding.target())));
+        links.put("effective-source", standing(id, finding.source()));
+        links.put("effective-target", standing(id, finding.target()));
         if (finding.sourceExcludable()) {
             links.put("exclude-source", new Link(exclusion(id, finding.source())).method(PUT));
         }
@@ -75,8 +76,9 @@ public class TensionReadMapper {
                 links);
     }
 
-    private String effective(String id, NodeRef side) {
-        return activations.effectiveArtifact(id, side.kind().token(), side.id());
+    private Link standing(String id, NodeRef side) {
+        return EffectiveItemLinks.meta(
+                activations.effectiveArtifact(id, side.kind().token(), side.id()));
     }
 
     private String exclusion(String id, NodeRef side) {

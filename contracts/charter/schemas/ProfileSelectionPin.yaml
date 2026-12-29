@@ -11,7 +11,8 @@ description: >-
   conditional overrider replaces it; it is absent for a profile that writes no conditions and that no conditional
   overrider decides, which is applicable. A selection carries no pin when the role is not pinned, or when the pinned
   profile is not in force or does not take the role.
-  _links holds effective-artifact, the read of the profile under the activation (getEffectiveAgentProfile).
+  _links holds effective-artifact, the read of the profile under the activation (getEffectiveAgentProfile),
+  and meta, its standing (getEffectiveArtifactMeta).
 type: object
 additionalProperties: false
 required:

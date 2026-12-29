@@ -78,7 +78,7 @@ class TensionReadMapperTest {
         assertThat(exclude.getMethod()).isEqualTo("PUT");
         assertThat(exclude.getTemplated()).isNull();
         assertThat(wire.getFindings().get(0).getLinks().get("effective-source").getHref())
-                .isEqualTo(SELF + "/artifacts/directive/A");
+                .isEqualTo(SELF + "/artifacts/directive/A/meta");
         assertThat(wire.getFindings().get(1).getLinks()).containsOnlyKeys("effective-source", "effective-target");
         assertThat(wire.getFindings().get(1).getResolutions())
                 .extracting(resolution -> resolution.getValue())

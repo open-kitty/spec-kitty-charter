@@ -19,10 +19,10 @@ description: >-
   edge of its via, the parent the walk keeps (the first reach: the fewest hops, then the smallest parent urn, then the
   smallest edge: the smaller when, then the smaller reason, an absent word sorting first). edge is GovernanceEdgeWords, the same schema as on the pack-scoped read; it replaces the suggestion
   member, and the state and reason of an entry out of force keep their effective-state meaning. The entry has no
-  EffectiveArtifactSuggestion, which the generic effective reads carry unchanged.
+  EffectiveArtifactSuggestion, which the other effective reads of an artifact carry unchanged.
 
   An entry in force carries applicability, its mark in the read's environment (the activation's established facts and
-  the request's env), as getEffectiveArtifact marks the item: state and reason (adoption), enforcement (force) and
+  the request's env), as getEffectiveArtifactMeta marks the item: state and reason (adoption), enforcement (force) and
   applicability are three facts, and an inapplicable required directive stays in force and required. An entry that
   writes no condition and that no conditional overrider decides carries no mark and is applicable; an entry out of force carries none; a
   term's entry carries its glossary context's. Undetermined is not applicable (D3).
@@ -31,10 +31,10 @@ description: >-
   suggested artifact is an entry of the list; there is no suggestions list. Entries carry no enhancedBy or
   enhances: a profile takes no step enhancement.
 
-  _links holds effective-artifact, the read of the entry under the same activation (getEffectiveArtifact, or the
-  profile's own read for an agent_profile), and artifact, the pack-scoped read of the entry in the pack that holds the
-  version in force (the packId of the entry), both for a kind the pack-scoped artifact routes serve, and is an empty object
-  otherwise.
+  _links holds meta, the standing of the entry under the same activation (getEffectiveArtifactMeta), and artifact, the
+  pack-scoped read of the entry in the pack that holds the version in force (the packId of the entry), both for a kind
+  the pack-scoped artifact routes serve, and effective-artifact, the entry's own effective read, for a kind that has one.
+  It is an empty object otherwise.
 
   A term a vocabulary edge targets (term:<context-id>/<term-id>) is listed while its glossary context's winning copy is
   in force (state active) and holds it, and is dropped otherwise, as any artifact out of force is (operator ruling of

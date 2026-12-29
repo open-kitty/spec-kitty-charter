@@ -4,7 +4,8 @@ description: >-
   counts of its task types and models. In a pack (listPackRoutingCatalogs) it is the pack's catalog, and _links holds
   self, the catalog's own read (getPackRoutingCatalog). Under an activation (listEffectiveRoutingCatalogs) it is the
   copy the layer merge keeps, and _links holds effective-artifact, its read under the activation
-  (getEffectiveRoutingCatalog), and artifact, the winning copy's read in its pack (getPackRoutingCatalog).
+  (getEffectiveRoutingCatalog), meta, its standing (getEffectiveArtifactMeta), and artifact, the winning copy's read
+  in its pack (getPackRoutingCatalog).
 type: object
 additionalProperties: false
 required:

@@ -47,6 +47,8 @@ value:
   _links:
     self:
       href: /api/v1/activations/a-1/artifacts/skill/review-checklist
+    meta:
+      href: /api/v1/activations/a-1/artifacts/skill/review-checklist/meta
     artifact:
       href: /api/v1/packs/baseline/artifacts/skill/review-checklist
     collection:

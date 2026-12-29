@@ -63,7 +63,7 @@ Feature: Journey 10 — a team lead hosts the charter service centrally
       """
       GUARD
       """
-    When I GET "/activations/team/artifacts/directive/GUARD"
+    When I GET "/activations/team/artifacts/directive/GUARD/meta"
     Then the field at "/state" is "active"
     And the field at "/reason" is "selected"
 

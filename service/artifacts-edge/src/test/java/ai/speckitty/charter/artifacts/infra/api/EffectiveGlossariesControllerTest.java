@@ -197,6 +197,7 @@ class EffectiveGlossariesControllerTest {
                             {"id": "spec-kitty-core", "name": "Spec Kitty core",
                              "description": "Canonical terminology.", "tags": ["spec-kitty"], "termCount": 1,
                              "_links": {
+                               "meta": {"href": "/api/v1/activations/a-1/artifacts/glossary/spec-kitty-core/meta"},
                                "effective-artifact": {
                                  "href": "/api/v1/activations/a-1/artifacts/glossary/spec-kitty-core"},
                                "artifact": {"href": "/api/v1/packs/proj/artifacts/glossary/spec-kitty-core"}}}
@@ -244,6 +245,7 @@ class EffectiveGlossariesControllerTest {
                           },
                           "_links": {
                             "self": {"href": "/api/v1/activations/a-1/artifacts/glossary/spec-kitty-core"},
+                            "meta": {"href": "/api/v1/activations/a-1/artifacts/glossary/spec-kitty-core/meta"},
                             "artifact": {"href": "/api/v1/packs/proj/artifacts/glossary/spec-kitty-core"},
                             "collection": {"href": "/api/v1/activations/a-1/artifacts/glossary"},
                             "term": {

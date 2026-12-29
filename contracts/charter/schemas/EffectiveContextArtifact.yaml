@@ -7,7 +7,8 @@ description: >-
   01M774HQ8N5EVYDRTP16MBJCN3); listedInOwnRight, whether the read starts from it; and reachedBy, the authored
   relationships by which this read reached it (#782). All three are about what one read states, so the activation-wide listing carries none. The
   schema is closed and carries no allOf of EffectiveArtifact; the two are kept equal by a parity test. _links is the
-  item's: effective-artifact and artifact, only for a kind the pack-scoped artifact routes serve. On include=body, an
+  item's: meta and artifact, only for a kind the pack-scoped artifact routes serve, and effective-artifact, only for a
+  kind with an effective read of its own. On include=body, an
   item of a kind the templated pack read answers (tactic, directive, styleguide, paradigm, toolguide, procedure) carries
   body, what its artifact link answers, so a client assembling the context reads no item on its own (J5).
 type: object

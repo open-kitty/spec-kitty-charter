@@ -20,6 +20,7 @@ import ai.speckitty.charter.artifacts.application.ReferenceReads;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.web.ArtifactNodes;
+import ai.speckitty.charter.web.EffectiveItemLinks;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -39,14 +40,16 @@ import org.springframework.web.util.UriUtils;
  * controllers are mapped under.
  *
  * <ul>
- *   <li>A list links {@code self} and {@code up} (the activation); each item links {@code effective-artifact}, its read
- *       under the activation, and {@code artifact}, the pack-scoped read of the winning copy, as an item of the
- *       effective list does.
+ *   <li>A list links {@code self} and {@code up} (the activation); each item links its reads under the
+ *       activation ({@link EffectiveItemLinks}) and {@code artifact}, the pack-scoped read of the winning copy, as an
+ *       item of the effective list does.
  *   <li>An asset links {@code self}, {@code artifact}, {@code payload} (its bytes under the activation),
  *       {@code collection} (the activation's assets) and {@code up}.
- *   <li>A skill links {@code self}, {@code artifact}, {@code collection} (the activation's skills) and {@code up}.
- *   <li>A references answer links {@code self} and {@code up}; each reference links {@code effective-artifact} when
- *       the closure holds its target, and {@code artifact} as the pack read of the winner's pack links it.
+ *   <li>A skill links {@code self}, {@code meta} (its standing), {@code artifact}, {@code collection} (the activation's
+ *       skills) and {@code up}.
+ *   <li>A references answer links {@code self} and {@code up}; each reference links its target's reads under the
+ *       activation when the closure holds the target, and {@code artifact} as the pack read of the winner's pack links
+ *       it.
  * </ul>
  */
 @Component
@@ -58,10 +61,10 @@ public class EffectiveBodies {
     private static final String PAYLOAD = "payload";
     private static final String SELF = "self";
     private static final String UP = "up";
+    private static final String META = "meta";
     private static final String ARTIFACT = "artifact";
     private static final String COLLECTION = "collection";
     private static final String REFERENCES = "references";
-    private static final String EFFECTIVE_ARTIFACT = "effective-artifact";
     private static final String ASSET = ArtifactKind.ASSET.token();
     private static final String SKILL = ArtifactKind.SKILL.token();
 
@@ -97,7 +100,7 @@ public class EffectiveBodies {
                         item.asset().id(),
                         item.asset().mime(),
                         item.asset().executable().isPresent(),
-                        itemLinks(activation, ASSET, item.winner())))
+                        itemLinks(activation, ArtifactKind.ASSET, item.winner())))
                 .toList();
         return new AssetList(items, listLinks(activation, ASSET));
     }
@@ -144,7 +147,7 @@ public class EffectiveBodies {
                         item.skill().title(),
                         item.skill().description(),
                         SkillSummary.FormEnum.fromValue(item.skill().form()),
-                        itemLinks(activation, SKILL, item.winner())))
+                        itemLinks(activation, ArtifactKind.SKILL, item.winner())))
                 .toList();
         return new SkillList(items, listLinks(activation, SKILL));
     }
@@ -159,8 +162,10 @@ public class EffectiveBodies {
         ActivationArtifacts.Scope scope = read.scope();
         ActivationArtifacts.Facts facts = read.facts();
         ActivationArtifacts.Held winner = facts.held();
+        String self = href(ACTIVATIONS, scope.activationId(), ARTIFACTS, SKILL, winner.id());
         Map<String, Link> links = new LinkedHashMap<>();
-        links.put(SELF, new Link(href(ACTIVATIONS, scope.activationId(), ARTIFACTS, SKILL, winner.id())));
+        links.put(SELF, new Link(self));
+        links.put(META, EffectiveItemLinks.meta(self));
         links.put(ARTIFACT, new Link(href(PACKS, winner.packId().value(), ARTIFACTS, SKILL, winner.id())));
         links.put(COLLECTION, new Link(href(ACTIVATIONS, scope.activationId(), ARTIFACTS, SKILL)));
         links.put(UP, new Link(href(ACTIVATIONS, scope.activationId())));
@@ -194,7 +199,7 @@ public class EffectiveBodies {
     /**
      * The references of an artifact under an activation: each reference as the pack read of the winner's pack maps it
      * (the written target, the relation, the URN, the holding pack and, for a held target of a listed kind, the
-     * {@code artifact} link to its holder's pack read), with {@code effective-artifact}, its read under the activation,
+     * {@code artifact} link to its holder's pack read), with the links of its reads under the activation
      * when the closure holds the target. The answer links {@code self} and {@code up} (the activation).
      *
      * @param read what the application ring read
@@ -224,8 +229,8 @@ public class EffectiveBodies {
         Map<String, Link> links = new LinkedHashMap<>();
         reference.listed().ifPresent(kind -> {
             if (item.held()) {
-                links.put(
-                        EFFECTIVE_ARTIFACT, new Link(href(ACTIVATIONS, activation, ARTIFACTS, kind.token(), urn.id())));
+                links.putAll(
+                        EffectiveItemLinks.of(kind, href(ACTIVATIONS, activation, ARTIFACTS, kind.token(), urn.id())));
             }
             reference
                     .holder()
@@ -246,10 +251,10 @@ public class EffectiveBodies {
         return wire;
     }
 
-    private Map<String, Link> itemLinks(String activation, String kind, ActivationArtifacts.Held winner) {
-        Map<String, Link> links = new LinkedHashMap<>();
-        links.put(EFFECTIVE_ARTIFACT, new Link(href(ACTIVATIONS, activation, ARTIFACTS, kind, winner.id())));
-        links.put(ARTIFACT, new Link(href(PACKS, winner.packId().value(), ARTIFACTS, kind, winner.id())));
+    private Map<String, Link> itemLinks(String activation, ArtifactKind kind, ActivationArtifacts.Held winner) {
+        Map<String, Link> links =
+                EffectiveItemLinks.of(kind, href(ACTIVATIONS, activation, ARTIFACTS, kind.token(), winner.id()));
+        links.put(ARTIFACT, new Link(href(PACKS, winner.packId().value(), ARTIFACTS, kind.token(), winner.id())));
         return links;
     }
 

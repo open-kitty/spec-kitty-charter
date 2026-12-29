@@ -25,10 +25,11 @@ import org.snakeyaml.engine.v2.api.LoadSettings;
  * under one activation. Each copy repeats every member of the item, with the same schema, except what the item or the copy
  * says apart: {@code _links}, which the copies require and the item leaves optional (the item links only the kinds the
  * pack-scoped routes serve), {@code suggestion}, which a governance entry replaces with {@code edge}, and {@code body}
- * (J5), which only the reads that take {@code include} serve, so the governance entry, the profile, skill and glossary
- * reads do not declare it. The skill read
- * is the artifact read with the winner's skill beside it, and nothing else; the glossary context read and the glossary
- * term read are the artifact read with the winning context, or one of its terms, beside it, and nothing else (#106).
+ * (J5), which only the lists that take {@code include} serve. {@code EffectiveArtifactRead}, the standing of an
+ * artifact at {@code /meta}, carries none of its content, so it lacks {@code considerations} and {@code
+ * explicitAllowances} too (#796, ADR-0100). The skill read is the standing with those two members and the winner's
+ * skill beside it, and nothing else; the glossary context read and the glossary term read are the same with the winning
+ * context, or one of its terms (#106).
  *
  * <p>{@code EffectiveContextArtifact}, the item of the effective action context, is a copy of another sort: it is an item
  * too, so it repeats every member of the item, {@code _links} included and optional as the item's, and adds the
@@ -47,10 +48,14 @@ class EffectiveArtifactCopiesParityTest {
             "EffectiveGlossaryContextRead",
             "EffectiveGlossaryTermRead");
     private static final List<String> APART = List.of("_links");
-    /** The member only the reads that take {@code include} serve (J5): the list, the item and the context reads. */
+    /** The member only the reads that take {@code include} serve (J5): the list and the context reads. */
     private static final String BODY = "body";
 
+    /** What an artifact says beside its standing, which the standing leaves to the artifact's own read. */
+    private static final List<String> CONTENT = List.of("considerations", "explicitAllowances");
+
     private static final Map<String, List<String>> ABSENT_BY_DESIGN = Map.of(
+            "EffectiveArtifactRead", concat(CONTENT, List.of(BODY)),
             "EffectiveGovernanceEntry", List.of("suggestion", BODY),
             "EffectiveAgentProfileRead", List.of(BODY),
             "EffectiveSkillRead", List.of(BODY),
@@ -135,11 +140,10 @@ class EffectiveArtifactCopiesParityTest {
     @ParameterizedTest
     @CsvSource({"EffectiveSkillRead, skill", "EffectiveGlossaryContextRead, glossary", "EffectiveGlossaryTermRead, term"
     })
-    void eachLiteralReadIsTheArtifactReadWithItsMemberBesideIt(String copy, String own) {
+    void eachLiteralReadIsTheStandingWithTheContentAndItsMemberBesideIt(String copy, String own) {
         Map<String, Object> read = properties("EffectiveArtifactRead");
         Map<String, Object> literalRead = properties(copy);
 
-        read.remove(BODY);
         for (Map.Entry<String, Object> member : read.entrySet()) {
             if (APART.contains(member.getKey())) {
                 continue;
@@ -149,8 +153,8 @@ class EffectiveArtifactCopiesParityTest {
                     .containsEntry(member.getKey(), member.getValue());
         }
         assertThat(literalRead.keySet())
-                .as("the one member of its own, and no body: the literal read takes no include")
-                .containsExactlyInAnyOrderElementsOf(concat(read.keySet(), List.of(own)));
+                .as("the content members, the one member of its own, and no body: the literal read takes no include")
+                .containsExactlyInAnyOrderElementsOf(concat(concat(read.keySet(), CONTENT), List.of(own)));
         assertThat(required(copy))
                 .as("the required members of %s", copy)
                 .containsExactlyInAnyOrderElementsOf(concat(required("EffectiveArtifactRead"), List.of(own)));
@@ -158,10 +162,11 @@ class EffectiveArtifactCopiesParityTest {
 
     @Test
     void onlyTheReadsThatTakeIncludeDeclareABody() {
-        assertThat(List.of("EffectiveArtifact", "EffectiveArtifactRead", CONTEXT_ITEM))
+        assertThat(List.of("EffectiveArtifact", CONTEXT_ITEM))
                 .allSatisfy(schema -> assertThat(properties(schema)).as(schema).containsKey(BODY));
         assertThat(ABSENT_BY_DESIGN.keySet())
                 .allSatisfy(schema -> assertThat(properties(schema)).as(schema).doesNotContainKey(BODY));
+        assertThat(properties("EffectiveArtifactRead").keySet()).doesNotContainAnyElementsOf(CONTENT);
     }
 
     @Test

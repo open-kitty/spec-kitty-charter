@@ -290,8 +290,8 @@ public class ActivationMapper {
     }
 
     /**
-     * The path of the read of one artifact under an activation ({@code getEffectiveArtifact}, or the profile's literal
-     * route for an agent profile).
+     * The path of one artifact under an activation: its own effective read, for a kind that has one, and what its
+     * standing and its references lie below ({@link ai.speckitty.charter.web.EffectiveItemLinks}).
      *
      * @param activationId the activation's id
      * @param kindToken the artifact's kind token

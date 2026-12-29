@@ -1,4 +1,4 @@
-# J5: one read per action context. include is repeatable on the effective list, item and context reads, and body serves
+# J5: one read per action context. include is repeatable on the effective list and context reads, and body serves
 # each tactic, directive, styleguide, paradigm, toolguide and procedure item the envelope its artifact link answers, so a
 # client that assembles the context of each action needs no read per item. The baseline example pack's implement action
 # lists a directive, a paradigm, a styleguide, a tactic and a toolguide; the tactic adversarial-qa-handoff writes
@@ -33,18 +33,8 @@ Feature: An effective read serves each item's body inline when it is asked to
     And the field at "/artifacts/3/artifactId" is "adversarial-qa-handoff"
     And the field at "/artifacts/3/considerations/importance/0/id" is "qa-handoff-importance"
     And the field at "/artifacts/3/body/tactic/id" is "adversarial-qa-handoff"
-    When I GET "/activations/a-1/artifacts/tactic/adversarial-qa-handoff?include=considerations&include=body"
-    Then the response status is 200
-    And the field at "/_links/self/href" is "/api/v1/activations/a-1/artifacts/tactic/adversarial-qa-handoff?include=considerations&include=body"
-    And the field at "/considerations/importance/0/id" is "qa-handoff-importance"
-    And the field at "/body/tactic/id" is "adversarial-qa-handoff"
-    And the field at "/body" is what the link "artifact" answers
 
-  Scenario: the item read and the list serve each body equal to what the artifact link answers
-    When I GET "/activations/a-1/artifacts/tactic/adversarial-qa-handoff?include=body"
-    Then the response status is 200
-    And the field at "/considerations" is absent
-    And the field at "/body" is what the link "artifact" answers
+  Scenario: the list serves each body equal to what the artifact link answers
     When I GET "/activations/a-1/artifacts?kind=tactic&include=body"
     Then the response status is 200
     And each item of "items" carries as its body what its artifact link answers, and 1 or more do
@@ -82,8 +72,6 @@ Feature: An effective read serves each item's body inline when it is asked to
     When I GET "/activations/a-1/mission-types/software-dev/actions/implement/context?<query>"
     Then the response status is 400
     And the problem has no code
-    When I GET "/activations/a-1/artifacts/tactic/adversarial-qa-handoff?<query>"
-    Then the response status is 400
     When I GET "/activations/a-1/artifacts?<query>"
     Then the response status is 400
 

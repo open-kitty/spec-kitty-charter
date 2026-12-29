@@ -301,12 +301,12 @@ class EffectiveReadServiceArtifactTest {
     }
 
     @Test
-    void theGenericRouteOfAProfileComposesNothingAndCarriesNoGovernance() {
+    void theStandingOfAProfileComposesNothingAndCarriesNoGovernance() {
         packs.profileResolutions((id, query) -> {
-            throw new AssertionError("the generic route composes no effective profile");
+            throw new AssertionError("the standing composes no effective profile");
         });
 
-        Read<EffectiveArtifactAnswer> read = service.artifact(ID, "agent_profile", "P", 0, EnvironmentLens.NONE, null);
+        Read<EffectiveArtifactAnswer> read = service.standing(ID, "agent_profile", "P", EnvironmentLens.NONE, null);
 
         assertThat(((Read.Found<EffectiveArtifactAnswer>) read).value().governance())
                 .isEmpty();
@@ -462,8 +462,8 @@ class EffectiveReadServiceArtifactTest {
                 .isInstanceOfSatisfying(
                         CharterRefusal.class,
                         refusal -> assertThat(refusal.code()).isEqualTo(RefusalCode.ACTIVATION_NOT_FOUND));
-        assertThatThrownBy(() ->
-                        service.artifact(new ActivationId("nope"), "not-a-kind", "A", 0, EnvironmentLens.NONE, null))
+        assertThatThrownBy(
+                        () -> service.standing(new ActivationId("nope"), "not-a-kind", "A", EnvironmentLens.NONE, null))
                 .as("the activation is judged before the kind")
                 .isInstanceOfSatisfying(
                         CharterRefusal.class,
@@ -479,11 +479,11 @@ class EffectiveReadServiceArtifactTest {
                     assertThat(refusal.code()).isEqualTo(RefusalCode.KIND_NOT_FOUND);
                     assertThat(refusal.getMessage()).contains("template");
                 });
-        assertThatThrownBy(() -> service.artifact(ID, "procedure", "A", 0, EnvironmentLens.NONE, null))
+        assertThatThrownBy(() -> service.standing(ID, "procedure", "A", EnvironmentLens.NONE, null))
                 .isInstanceOfSatisfying(
                         CharterRefusal.class,
                         refusal -> assertThat(refusal.code()).isEqualTo(RefusalCode.KIND_NOT_FOUND));
-        assertThatThrownBy(() -> service.artifact(ID, "Directive", "A", 0, EnvironmentLens.NONE, null))
+        assertThatThrownBy(() -> service.standing(ID, "Directive", "A", EnvironmentLens.NONE, null))
                 .as("a token is exact")
                 .isInstanceOfSatisfying(
                         CharterRefusal.class,
@@ -501,7 +501,7 @@ class EffectiveReadServiceArtifactTest {
                         CharterRefusal.class,
                         refusal -> assertThat(refusal.code()).isEqualTo(RefusalCode.KIND_NOT_FOUND));
         assertThat(answered(ArtifactKind.DIRECTIVE, "A", 0).winner().ref()).isEqualTo(A);
-        assertThat(service.artifact(ID, "directive", "A", 0, EnvironmentLens.NONE, null))
+        assertThat(service.standing(ID, "directive", "A", EnvironmentLens.NONE, null))
                 .isInstanceOf(Read.Found.class);
     }
 
@@ -559,11 +559,10 @@ class EffectiveReadServiceArtifactTest {
                                 closure(CLOSURE),
                                 new EffectiveTag.ArtifactQuery(ArtifactKind.AGENT_PROFILE, "P", 1))
                         .token());
-        // the generic route answers a different body for the same profile, so it must not share the tag
-        Read<EffectiveArtifactAnswer> generic =
-                service.artifact(ID, "agent_profile", "P", 1, EnvironmentLens.NONE, null);
-        assertThat(((Read.Found<EffectiveArtifactAnswer>) generic).etag()).isNotEqualTo(expected);
-        assertThat(((Read.Found<EffectiveArtifactAnswer>) generic).value().governance())
+        // the standing answers a different body for the same profile, so it must not share the tag
+        Read<EffectiveArtifactAnswer> standing = service.standing(ID, "agent_profile", "P", EnvironmentLens.NONE, null);
+        assertThat(((Read.Found<EffectiveArtifactAnswer>) standing).etag()).isNotEqualTo(expected);
+        assertThat(((Read.Found<EffectiveArtifactAnswer>) standing).value().governance())
                 .isEmpty();
     }
 

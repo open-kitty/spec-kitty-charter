@@ -15,8 +15,8 @@ get:
     which would be invented, and the activation's document changes nothing here. _links.self is this request,
     _links.artifact the pack-scoped read of the winning copy (getPackAsset), _links.payload its bytes under this
     activation (getEffectiveAssetPayload), _links.collection the activation's assets (listEffectiveAssets) and
-    _links.up the activation. The templated effective read (getEffectiveArtifact) never answers an asset: in the
-    service it refuses the kind with kind_not_found and names this path, which the routing prefers over it.
+    _links.up the activation. There is no meta link: an asset has no standing, so getEffectiveArtifactMeta refuses the
+    kind with kind_not_found and names this path.
 
     The order of the refusals: an unknown activation is a 404 activation_not_found; then an id that no pack of the
     activation's closure holds as an asset is a 404 artifact_not_found, judged before any If-None-Match, so a name no

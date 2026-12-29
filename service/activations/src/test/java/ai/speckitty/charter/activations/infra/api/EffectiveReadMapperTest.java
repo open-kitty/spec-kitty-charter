@@ -456,10 +456,11 @@ class EffectiveReadMapperTest {
         assertThat(some.getRevision()).isEqualTo(stored.revision().token());
     }
 
-    // ---- the item links (WP08): effective-artifact and artifact, for the kinds the pack-scoped routes serve
+    // ---- the item links (WP08, #796): meta, effective-artifact where the kind has one, and artifact, for the kinds
+    // the pack-scoped routes serve
 
     @Test
-    void anItemOfAServedKindLinksItsEffectiveReadAndItsWinnersPackScopedRead() {
+    void anItemOfAServedKindLinksItsStandingAndItsWinnersPackScopedRead() {
         EffectiveArtifactList wire = mapper.toList(
                 page(
                         new PageQuery(Optional.empty(), Optional.empty(), 50, Optional.empty(), EnvironmentLens.NONE),
@@ -467,14 +468,14 @@ class EffectiveReadMapperTest {
                         List.of(item(A, List.of(), Optional.empty()), item(T, List.of(), Optional.empty()))),
                 true);
 
-        assertThat(wire.getItems().get(0).getLinks()).containsOnlyKeys("effective-artifact", "artifact");
-        assertThat(wire.getItems().get(0).getLinks().get("effective-artifact").getHref())
-                .isEqualTo("/api/v1/activations/a-1/artifacts/directive/A");
+        assertThat(wire.getItems().get(0).getLinks()).containsOnlyKeys("meta", "artifact");
+        assertThat(wire.getItems().get(0).getLinks().get("meta").getHref())
+                .isEqualTo("/api/v1/activations/a-1/artifacts/directive/A/meta");
         assertThat(wire.getItems().get(0).getLinks().get("artifact").getHref())
                 .as("the pack that holds the version in force")
                 .isEqualTo("/api/v1/packs/main/artifacts/directive/A");
-        assertThat(wire.getItems().get(1).getLinks().get("effective-artifact").getHref())
-                .isEqualTo("/api/v1/activations/a-1/artifacts/tactic/t");
+        assertThat(wire.getItems().get(1).getLinks().get("meta").getHref())
+                .isEqualTo("/api/v1/activations/a-1/artifacts/tactic/t/meta");
         assertThat(wire.getItems().get(1).getLinks().get("artifact").getHref())
                 .isEqualTo("/api/v1/packs/main/artifacts/tactic/t");
     }
@@ -513,12 +514,8 @@ class EffectiveReadMapperTest {
                         List.of(item(spaced, List.of(), Optional.empty()))),
                 true);
 
-        assertThat(wire.getItems()
-                        .getFirst()
-                        .getLinks()
-                        .get("effective-artifact")
-                        .getHref())
-                .isEqualTo("/api/v1/activations/a-1/artifacts/directive/a%20b%2Fc");
+        assertThat(wire.getItems().getFirst().getLinks().get("meta").getHref())
+                .isEqualTo("/api/v1/activations/a-1/artifacts/directive/a%20b%2Fc/meta");
         assertThat(wire.getItems().getFirst().getLinks().get("artifact").getHref())
                 .isEqualTo("/api/v1/packs/main/artifacts/directive/a%20b%2Fc");
         assertThat(narrower.getItems().getFirst().getLinks())
@@ -527,7 +524,7 @@ class EffectiveReadMapperTest {
     }
 
     @Test
-    void aGraphNodeOfAServedKindLinksItsEffectiveReadAndAnActionOrAnUnservedNodeLinksNothing() {
+    void aGraphNodeOfAServedKindLinksItsStandingAndAnActionOrAnUnservedNodeLinksNothing() {
         NodeRef step = new NodeRef(NodeKind.ACTION, "software-dev/implement");
         NodeRef missionType = new NodeRef(NodeKind.MISSION_TYPE, "software-dev");
         GraphSnapshot graph =
@@ -541,11 +538,11 @@ class EffectiveReadMapperTest {
         assertThat(wire.getNodes().get(1).getLinks())
                 .as("a mission type is not served")
                 .isNull();
-        assertThat(wire.getNodes().get(2).getLinks()).containsOnlyKeys("effective-artifact");
-        assertThat(wire.getNodes().get(2).getLinks().get("effective-artifact").getHref())
-                .isEqualTo("/api/v1/activations/a-1/artifacts/directive/A");
-        assertThat(wire.getNodes().get(3).getLinks().get("effective-artifact").getHref())
-                .isEqualTo("/api/v1/activations/a-1/artifacts/tactic/t");
+        assertThat(wire.getNodes().get(2).getLinks()).containsOnlyKeys("meta");
+        assertThat(wire.getNodes().get(2).getLinks().get("meta").getHref())
+                .isEqualTo("/api/v1/activations/a-1/artifacts/directive/A/meta");
+        assertThat(wire.getNodes().get(3).getLinks().get("meta").getHref())
+                .isEqualTo("/api/v1/activations/a-1/artifacts/tactic/t/meta");
     }
 
     @Test
@@ -600,13 +597,9 @@ class EffectiveReadMapperTest {
 
         EffectiveActionContext wire = mapper.toContext(contextRead(context), true);
 
-        assertThat(wire.getArtifacts().getFirst().getLinks()).containsOnlyKeys("effective-artifact", "artifact");
-        assertThat(wire.getArtifacts()
-                        .getFirst()
-                        .getLinks()
-                        .get("effective-artifact")
-                        .getHref())
-                .isEqualTo("/api/v1/activations/a-1/artifacts/directive/A");
+        assertThat(wire.getArtifacts().getFirst().getLinks()).containsOnlyKeys("meta", "artifact");
+        assertThat(wire.getArtifacts().getFirst().getLinks().get("meta").getHref())
+                .isEqualTo("/api/v1/activations/a-1/artifacts/directive/A/meta");
         assertThat(wire.getArtifacts().getFirst().getLinks().get("artifact").getHref())
                 .isEqualTo("/api/v1/packs/main/artifacts/directive/A");
     }
@@ -626,6 +619,9 @@ class EffectiveReadMapperTest {
 
         EffectiveArtifactList wire = missions.toList(page, false);
 
+        assertThat(wire.getItems().get(0).getLinks()).containsOnlyKeys("meta", "effective-artifact", "artifact");
+        assertThat(wire.getItems().get(0).getLinks().get("meta").getHref())
+                .isEqualTo("/api/v1/activations/a-1/artifacts/mission_type/software-dev/meta");
         assertThat(wire.getItems().get(0).getLinks().get("effective-artifact").getHref())
                 .isEqualTo("/api/v1/activations/a-1/artifacts/mission_type/software-dev");
         assertThat(wire.getItems().get(0).getLinks().get("artifact").getHref())
@@ -644,9 +640,9 @@ class EffectiveReadMapperTest {
         assertThat(wire.getNodes().get(0).getLinks()).containsOnlyKeys("effective-artifact");
         assertThat(wire.getNodes().get(0).getLinks().get("effective-artifact").getHref())
                 .isEqualTo("/api/v1/activations/a-1/artifacts/mission_type/software-dev/steps/implement");
-        assertThat(wire.getNodes().get(1).getLinks().get("effective-artifact").getHref())
-                .isEqualTo("/api/v1/activations/a-1/artifacts/directive/GUARD");
-        assertThat(wire.getNodes().get(2).getLinks()).containsOnlyKeys("effective-artifact");
+        assertThat(wire.getNodes().get(1).getLinks().get("meta").getHref())
+                .isEqualTo("/api/v1/activations/a-1/artifacts/directive/GUARD/meta");
+        assertThat(wire.getNodes().get(2).getLinks()).containsOnlyKeys("meta", "effective-artifact");
         assertThat(wire.getNodes().get(2).getLinks().get("effective-artifact").getHref())
                 .isEqualTo("/api/v1/activations/a-1/artifacts/mission_type/software-dev");
         assertThat(mapper.toGraph(new GraphRead(stored, "sha256:source", "sha256:closure", graph))

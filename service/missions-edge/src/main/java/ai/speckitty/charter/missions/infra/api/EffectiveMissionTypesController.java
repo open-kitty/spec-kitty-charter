@@ -10,6 +10,7 @@ import ai.speckitty.charter.missions.application.EffectiveMissionTypeReadService
 import ai.speckitty.charter.missions.application.MissionTypeView;
 import ai.speckitty.charter.missions.application.SkeletonView;
 import ai.speckitty.charter.web.DeferredETag;
+import ai.speckitty.charter.web.EffectiveItemLinks;
 import java.util.EnumMap;
 import java.util.Objects;
 import org.jspecify.annotations.Nullable;
@@ -63,6 +64,9 @@ public class EffectiveMissionTypesController implements EffectiveMissionTypesApi
         String holder = held.holder().value();
         MissionLinks.Scope scope = links.activation(activationId);
         EnumMap<MissionRelation, Link> own = MissionBodies.envelopeLinks(scope, missionTypeId);
+        own.put(
+                MissionRelation.META,
+                EffectiveItemLinks.meta(scope.missionType(missionTypeId).getHref()));
         own.put(MissionRelation.ARTIFACT, links.pack(holder).missionType(missionTypeId));
         DeferredETag.offer(EntityTags.quote(held.etag()));
         return MissionBodies.ok(held.read())

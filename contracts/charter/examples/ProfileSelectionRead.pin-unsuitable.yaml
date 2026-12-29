@@ -35,6 +35,8 @@ value:
         origin: request
       open: []
     _links:
+      meta:
+        href: /api/v1/activations/a-1/artifacts/agent_profile/java-jenny/meta
       effective-artifact:
         href: /api/v1/activations/a-1/artifacts/agent_profile/java-jenny
   _links:

@@ -3,7 +3,7 @@ description: >-
   What the graph documents of the pack that holds an artifact declare about its node besides its identity (ADR-0045
   decision 3): where it came from (provenance) and its tags. On an item read it is the node of the pack the read is
   of, or under an activation of the winning pack; on a references read it is the node of the holding pack, the pack
-  holdingPack names, which under an activation may differ from the winner its effective-artifact link reads. A client
+  holdingPack names, which under an activation may differ from the winner its links under the activation read. A client
   attributes the artifact from these without reading the pack's files.
 
   The first declaration of the artifact's URN in the pack's root graph shards, in file-name order, is the only one

@@ -308,7 +308,7 @@ class EffectiveReadHttpTest {
                 "/artifacts?pageSize=0",
                 "/artifacts?pageSize=201",
                 "/artifacts?pageCursor=garbage",
-                "/artifacts/tactic/t?include=bogus"
+                "/artifacts?include=bogus"
             })
     void aBadQueryIsA400WithoutACode(String request) throws Exception {
         MockHttpServletResponse answer = read(BASE + request);

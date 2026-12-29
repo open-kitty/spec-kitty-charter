@@ -5,7 +5,6 @@ import ai.speckitty.charter.activations.domain.ArtifactNodeFacts;
 import ai.speckitty.charter.activations.domain.ArtifactRef;
 import ai.speckitty.charter.activations.domain.EffectiveSet.EffectiveArtifact;
 import ai.speckitty.charter.activations.domain.GovernanceFacts;
-import ai.speckitty.charter.activations.domain.Include;
 import ai.speckitty.charter.activations.domain.ProfileResolution;
 import ai.speckitty.charter.activations.domain.StoredActivation;
 import ai.speckitty.charter.kernel.domain.CharterArtifact;
@@ -14,14 +13,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 
 /**
- * What {@link EffectiveReadService#artifact} answers (FR-007): the winner of one artifact under an activation, with the
- * state the effective set gives it, the entity as the winner's pack stores it and, for an agent profile, the governance
- * with the state of each artifact it lists. The application layer is the surface the slices share (decision
- * {@code 01M710DQEMV7VPKDNQPWKPGD4F}): the generic activation route maps {@link #winner} and embeds no body, and the
- * profiles slice's route maps the same answer with {@link #artifact} and {@link #governance}.
+ * What {@link EffectiveReadService#artifact} and {@link EffectiveReadService#standing} answer (FR-007): the winner of
+ * one artifact under an activation, with the state the effective set gives it, the entity as the winner's pack stores
+ * it and, for an agent profile, the governance with the state of each artifact it lists. The application layer is the
+ * surface the slices share (decision {@code 01M710DQEMV7VPKDNQPWKPGD4F}): the standing maps {@link #winner} and embeds
+ * no body, and the profiles slice's route maps the same answer with {@link #artifact} and {@link #governance}.
  *
  * @param stored the stored activation
  * @param sourceFingerprint the source fingerprint of the read
@@ -39,8 +37,6 @@ import java.util.Set;
  *     writes conditions
  * @param entryMarks the mark of each in-force artifact the governance lists that carries one, by its ref, in the same
  *     environment (I-1, D1); a term's entry takes its glossary context's; empty for every other kind and route
- * @param includes what the read asks its item to carry beyond its default body, the values of its query's
- *     include (I-1, J5)
  */
 public record EffectiveArtifactAnswer(
         StoredActivation stored,
@@ -51,8 +47,7 @@ public record EffectiveArtifactAnswer(
         Optional<Governance> governance,
         ArtifactNodeFacts node,
         Optional<Applicability> applicability,
-        Map<ArtifactRef, Applicability> entryMarks,
-        Set<Include> includes) {
+        Map<ArtifactRef, Applicability> entryMarks) {
 
     /**
      * A profile's governance under an activation.
@@ -213,7 +208,6 @@ public record EffectiveArtifactAnswer(
      * @param governance the governance
      * @param applicability the winner's mark
      * @param entryMarks the marks of the governance's in-force entries, by ref
-     * @param includes what is asked beyond the default body
      */
     public EffectiveArtifactAnswer {
         Objects.requireNonNull(stored, "stored");
@@ -225,6 +219,5 @@ public record EffectiveArtifactAnswer(
         Objects.requireNonNull(node, "node");
         Objects.requireNonNull(applicability, "applicability");
         entryMarks = Map.copyOf(Objects.requireNonNull(entryMarks, "entryMarks"));
-        includes = Set.copyOf(includes);
     }
 }

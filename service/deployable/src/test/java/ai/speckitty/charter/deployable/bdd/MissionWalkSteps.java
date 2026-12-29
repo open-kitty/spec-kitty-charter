@@ -38,6 +38,8 @@ public class MissionWalkSteps {
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final String LINKS = "_links";
     private static final String EFFECTIVE_ARTIFACT = "effective-artifact";
+    private static final String META = "meta";
+    private static final String ARTIFACT = "artifact";
 
     /**
      * The buckets of an activation's skipped report that say the document asked for something the service did not
@@ -199,7 +201,8 @@ public class MissionWalkSteps {
 
     /**
      * Reads one artifact under the activation as a client finds it: the activation's {@code artifacts} list of its
-     * kind, then the item's {@code effective-artifact} link. The read must answer 200; it is the last answer.
+     * kind, then the item's {@code effective-artifact} link, or {@code meta} for a kind with
+     * no effective read of its own. The read must answer 200; it is the last answer.
      */
     @When("^the team reads the (agent profile|mission type|procedure) \"([^\"]*)\" under the activation$")
     public void read(String kind, String id) throws Exception {
@@ -207,7 +210,8 @@ public class MissionWalkSteps {
         JsonNode item = effectiveList(token).get(id);
         assertThat(item).as("the activation lists %s:%s", token, id).isNotNull();
         readItem = item;
-        http.get(CharterSteps.belowBase(CharterSteps.linkOf(Objects.requireNonNull(item), EFFECTIVE_ARTIFACT)));
+        String relation = Objects.requireNonNull(item).path(LINKS).has(EFFECTIVE_ARTIFACT) ? EFFECTIVE_ARTIFACT : META;
+        http.get(CharterSteps.belowBase(CharterSteps.linkOf(item, relation)));
         assertThat(http.response().getStatus())
                 .as("the read of %s:%s under the activation: %s", token, id, http.body())
                 .isEqualTo(200);
@@ -265,8 +269,8 @@ public class MissionWalkSteps {
     }
 
     /**
-     * The governance of the profile just read requires the artifact, which is in force; the entry links its read under
-     * the activation, and that read says it is in force too.
+     * The governance of the profile just read requires the artifact, which is in force; the entry links its standing
+     * under the activation, which says it is in force too.
      */
     @Then("its governance requires the {word} {string}, which is in force")
     public void governanceRequires(String kind, String id) throws Exception {
@@ -285,7 +289,7 @@ public class MissionWalkSteps {
         assertThat(required.path("state").asString())
                 .as("the entry's state: %s", required)
                 .isEqualTo("active");
-        http.get(CharterSteps.belowBase(CharterSteps.linkOf(required, EFFECTIVE_ARTIFACT)));
+        http.get(CharterSteps.belowBase(CharterSteps.linkOf(required, META)));
         assertThat(http.response().getStatus())
                 .as("the entry's read: %s", http.body())
                 .isEqualTo(200);
@@ -330,8 +334,8 @@ public class MissionWalkSteps {
     }
 
     /**
-     * Every step read answers, every action context answers, and each artifact a context lists in force links its read
-     * under the activation, which answers 200.
+     * Every step read answers, every action context answers, and each artifact a context lists in force links its
+     * content, the read of the pack that holds the version in force, which answers 200.
      */
     @Then("every step has an action context that links each item in force to its body")
     public void everyStepHasContext() throws Exception {
@@ -357,11 +361,11 @@ public class MissionWalkSteps {
                     continue;
                 }
                 inForce++;
-                if (!item.path(LINKS).path(EFFECTIVE_ARTIFACT).path("href").isString()) {
-                    faults.add(walk.step() + ": " + urn + " has no " + EFFECTIVE_ARTIFACT + " link");
+                if (!item.path(LINKS).path(ARTIFACT).path("href").isString()) {
+                    faults.add(walk.step() + ": " + urn + " has no " + ARTIFACT + " link");
                     continue;
                 }
-                http.get(CharterSteps.belowBase(CharterSteps.linkOf(item, EFFECTIVE_ARTIFACT)));
+                http.get(CharterSteps.belowBase(CharterSteps.linkOf(item, ARTIFACT)));
                 if (http.response().getStatus() != 200) {
                     faults.add(walk.step() + ": " + urn + " answers "
                             + http.response().getStatus());

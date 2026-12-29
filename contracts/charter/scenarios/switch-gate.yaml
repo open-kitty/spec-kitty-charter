@@ -35,7 +35,7 @@ operations:
   getEffectiveActionContext: {switch: ready}
   getEffectiveAgentProfile: {switch: ready}
   getEffectiveConsultationContext: {switch: ready}
-  getEffectiveArtifact: {switch: ready}
+  getEffectiveArtifactMeta: {switch: ready}
   getEffectiveAsset: {switch: ready}
   getEffectiveAssetPayload: {switch: ready}
   getEffectiveGlossaryContext: {switch: ready}

@@ -183,7 +183,7 @@ Feature: Every overrider in force that satisfies or hides an artifact is named, 
       directive:E3
       """
     And the field at "/report/requiredNotInForce" holds exactly 0 items
-    When I GET "/activations/a-1/artifacts/directive/T"
+    When I GET "/activations/a-1/artifacts/directive/T/meta"
     Then the response status is 200
     And the field at "/reason" is "overridden"
     And the field at "/satisfiedBy" holds exactly the ids:
@@ -224,7 +224,7 @@ Feature: Every overrider in force that satisfies or hides an artifact is named, 
       directive:E2
       directive:E3
       """
-    When I GET "/activations/a-2/artifacts/directive/T"
+    When I GET "/activations/a-2/artifacts/directive/T/meta"
     Then the response status is 200
     And the field at "/satisfiedBy" holds exactly the ids:
       """

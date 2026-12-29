@@ -9,7 +9,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import ai.speckitty.charter.api.ActivationApi;
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
 import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
@@ -39,92 +38,66 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.ResponseEntity;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 
 /**
- * The mission-type controller under an activation over a fake activation (#99, FR-007): its literal paths win over the
- * activation set's templated {@code /activations/{activationId}/artifacts/{kind}/{artifactId}}, which a stand-in maps
- * beside it; the envelope names the pack that holds the winner and links its pack read as {@code artifact}, and every
- * other link stays under the activation.
+ * The mission-type controller under an activation over a fake activation (#99, FR-007): the envelope names the pack
+ * that holds the winner and links its pack read as {@code artifact}, and every other link stays under the activation.
  */
 class EffectiveMissionTypesControllerTest {
 
     private static final String FINGERPRINT = "sha256:" + "c".repeat(64);
     private static final String PACK_REVISION = "sha256:" + "e".repeat(64);
 
-    private final MockMvc mvc = MockMvcBuilders.standaloneSetup(
-                    new EffectiveMissionTypesController(
-                            new EffectiveMissionTypeReadService(
-                                    new ActivationMissionTypes() {
-                                        @Override
-                                        public EffectiveMissionType missionType(
-                                                String activation, String type, MissionRead read) {
-                                            return new EffectiveMissionType(
-                                                    new PackIdentifier("proj"),
-                                                    holding().type(),
-                                                    FINGERPRINT,
-                                                    Set.of(),
-                                                    List.of(),
-                                                    "sha256:" + read.kind()
-                                                            + read.member().orElse(""),
-                                                    List.of(),
-                                                    Map.of());
-                                        }
+    private final MockMvc mvc = MockMvcBuilders.standaloneSetup(new EffectiveMissionTypesController(
+                    new EffectiveMissionTypeReadService(
+                            new ActivationMissionTypes() {
+                                @Override
+                                public EffectiveMissionType missionType(
+                                        String activation, String type, MissionRead read) {
+                                    return new EffectiveMissionType(
+                                            new PackIdentifier("proj"),
+                                            holding().type(),
+                                            FINGERPRINT,
+                                            Set.of(),
+                                            List.of(),
+                                            "sha256:" + read.kind()
+                                                    + read.member().orElse(""),
+                                            List.of(),
+                                            Map.of());
+                                }
 
-                                        @Override
-                                        public EffectiveStepPlace stepPlace(
-                                                String activation, String type, String step) {
-                                            // main keeps review, which proj's winning type drops (A7).
-                                            if (!step.equals("review")) {
-                                                throw new CharterRefusal(
-                                                        RefusalCode.ACTION_NOT_FOUND, "no step " + step);
-                                            }
-                                            return new EffectiveStepPlace(new PackIdentifier("main"), FINGERPRINT);
-                                        }
-                                    },
-                                    new PackMissionTypes() {
-                                        @Override
-                                        public MissionTypeHolding holding(
-                                                PackIdentifier pack,
-                                                String type,
-                                                List<EnhancementInForce> enhancements,
-                                                List<PackIdentifier> closure) {
-                                            return pack.value().equals("main")
-                                                    ? EffectiveMissionTypesControllerTest.replaced()
-                                                    : EffectiveMissionTypesControllerTest.holding();
-                                        }
+                                @Override
+                                public EffectiveStepPlace stepPlace(String activation, String type, String step) {
+                                    // main keeps review, which proj's winning type drops (A7).
+                                    if (!step.equals("review")) {
+                                        throw new CharterRefusal(RefusalCode.ACTION_NOT_FOUND, "no step " + step);
+                                    }
+                                    return new EffectiveStepPlace(new PackIdentifier("main"), FINGERPRINT);
+                                }
+                            },
+                            new PackMissionTypes() {
+                                @Override
+                                public MissionTypeHolding holding(
+                                        PackIdentifier pack,
+                                        String type,
+                                        List<EnhancementInForce> enhancements,
+                                        List<PackIdentifier> closure) {
+                                    return pack.value().equals("main")
+                                            ? EffectiveMissionTypesControllerTest.replaced()
+                                            : EffectiveMissionTypesControllerTest.holding();
+                                }
 
-                                        @Override
-                                        public PackRead<MissionTypeHolding> revised(PackIdentifier pack, String type) {
-                                            MissionTypeHolding held = EffectiveMissionTypesControllerTest.holding();
-                                            return new PackRead<>(held, held.fingerprint(), PACK_REVISION);
-                                        }
-                                    }),
-                            new MissionLinks("/api/v1")),
-                    new GenericEffectiveRead())
+                                @Override
+                                public PackRead<MissionTypeHolding> revised(PackIdentifier pack, String type) {
+                                    MissionTypeHolding held = EffectiveMissionTypesControllerTest.holding();
+                                    return new PackRead<>(held, held.fingerprint(), PACK_REVISION);
+                                }
+                            }),
+                    new MissionLinks("/api/v1")))
             .setControllerAdvice(new DeferredETag())
             .build();
-
-    @Test
-    void theLiteralMissionTypePathWinsOverTheTemplatedEffectiveRead() throws Exception {
-        mvc.perform(get("/api/v1/activations/a-1/artifacts/mission_type/software-dev"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.kind").value("mission_type"))
-                .andExpect(jsonPath("$.missionType.id").value("software-dev"));
-        // The retired step contract has no literal read any more: the templated read gets its path.
-        mvc.perform(get("/api/v1/activations/a-1/artifacts/mission_step_contract/specify"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.generic").value("mission_step_contract specify"));
-        mvc.perform(get("/api/v1/activations/a-1/artifacts/directive/GUARD"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.generic").value("directive GUARD"));
-    }
 
     @Test
     void aConditionalOrHeadRequestReachesTheLiteralPathsAndTheirOwnTagAnswersIt() throws Exception {
@@ -154,6 +127,8 @@ class EffectiveMissionTypesControllerTest {
                         .value("/api/v1/activations/a-1/artifacts/mission_type/software-dev"))
                 .andExpect(jsonPath("$._links.collection.href")
                         .value("/api/v1/activations/a-1/artifacts?kind=mission_type"))
+                .andExpect(jsonPath("$._links.meta.href")
+                        .value("/api/v1/activations/a-1/artifacts/mission_type/software-dev/meta"))
                 .andExpect(jsonPath("$._links.artifact.href")
                         .value("/api/v1/packs/proj/artifacts/mission_type/software-dev"))
                 .andExpect(jsonPath("$.missionType.steps[0]._links.self.href")
@@ -256,20 +231,6 @@ class EffectiveMissionTypesControllerTest {
                         .skeleton("software-dev", "a\\b;c~1d.md")
                         .getHref())
                 .isEqualTo("/api/v1/activations/a%201/artifacts/mission_type/software-dev/skeletons/a%5Cb%3Bc~1d.md");
-    }
-
-    /** A stand-in of the activation set's templated effective read, at the generated interface's path. */
-    @RestController
-    @RequestMapping("/api/v1")
-    static class GenericEffectiveRead {
-
-        @GetMapping(ActivationApi.PATH_GET_EFFECTIVE_ARTIFACT)
-        ResponseEntity<Map<String, String>> item(
-                @PathVariable("activationId") String activationId,
-                @PathVariable("kind") String kind,
-                @PathVariable("artifactId") String artifactId) {
-            return ResponseEntity.ok(Map.of("generic", kind + " " + artifactId));
-        }
     }
 
     private static MissionTypeHolding holding() {

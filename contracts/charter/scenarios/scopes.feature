@@ -330,7 +330,7 @@ Feature: Scoped tokens: each token calls the operations its scopes cover
     Then the response status is 200
     When I GET "/activations/a-1"
     Then the response status is 200
-    When I GET "/activations/a-1/artifacts/directive/DIRECTIVE_001"
+    When I GET "/activations/a-1/artifacts/directive/DIRECTIVE_001/meta"
     Then the response status is 200
 
   Scenario: A read-only token can neither change an activation nor register a pack (scenario 6)
@@ -643,7 +643,7 @@ Feature: Scoped tokens: each token calls the operations its scopes cover
       {}
       """
     Then the response status is 200
-    When I GET "/activations/a-1/artifacts/directive/DIRECTIVE_001"
+    When I GET "/activations/a-1/artifacts/directive/DIRECTIVE_001/meta"
     Then the field at "/state" is "active"
     And the field at "/reason" is "conditionally_overridden"
 

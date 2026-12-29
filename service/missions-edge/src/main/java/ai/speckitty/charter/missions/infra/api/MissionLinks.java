@@ -6,9 +6,12 @@ import ai.speckitty.charter.api.EffectiveAgentProfilesApi;
 import ai.speckitty.charter.api.EffectiveMissionTypesApi;
 import ai.speckitty.charter.api.MissionTypesApi;
 import ai.speckitty.charter.api.model.Link;
+import ai.speckitty.charter.kernel.domain.ArtifactKind;
+import ai.speckitty.charter.web.EffectiveItemLinks;
 import java.nio.charset.StandardCharsets;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Value;
@@ -41,8 +44,7 @@ final class MissionLinks {
             MissionTypesApi.PATH_GET_PACK_MISSION_STEP,
             MissionTypesApi.PATH_GET_PACK_MISSION_SKELETON,
             ArtifactsApi.PATH_LIST_PACK_ARTIFACTS,
-            ArtifactsApi.PATH_GET_PACK_ARTIFACT,
-            MissionRelation.ARTIFACT);
+            false);
 
     /** The path templates of an activation's reads. */
     private static final Templates ACTIVATION = new Templates(
@@ -50,8 +52,7 @@ final class MissionLinks {
             EffectiveMissionTypesApi.PATH_GET_EFFECTIVE_MISSION_STEP,
             EffectiveMissionTypesApi.PATH_GET_EFFECTIVE_MISSION_SKELETON,
             ActivationApi.PATH_LIST_EFFECTIVE_ARTIFACTS,
-            ActivationApi.PATH_GET_EFFECTIVE_ARTIFACT,
-            MissionRelation.EFFECTIVE_ARTIFACT);
+            true);
 
     private final String basePath;
 
@@ -99,15 +100,10 @@ final class MissionLinks {
 
     /**
      * The path templates of one scope, each starting with the scope's own variable ({@code {packId}} or
-     * {@code {activationId}}), and the relation a link to the scope's read of one artifact goes under.
+     * {@code {activationId}}), and whether the scope is an activation.
      */
     private record Templates(
-            String missionType,
-            String step,
-            String skeleton,
-            String artifacts,
-            String artifact,
-            MissionRelation artifactRelation) {}
+            String missionType, String step, String skeleton, String artifacts, boolean underActivation) {}
 
     /**
      * The links of the mission-type reads of one scope, a pack or an activation: the same reads under
@@ -153,17 +149,28 @@ final class MissionLinks {
                     : Optional.of(skeleton(missionTypeId, name));
         }
 
-        /**
-         * The relation of a link to the scope's read of one artifact: {@code artifact} in a pack, {@code
-         * effective-artifact} under an activation.
-         */
-        MissionRelation artifactRelation() {
-            return templates.artifactRelation();
+        /** Whether the scope is an activation, not a pack. */
+        boolean underActivation() {
+            return templates.underActivation();
         }
 
-        /** The scope's read of one artifact of any kind: the generic item read, or the generic effective read. */
-        Link artifact(String kindToken, String artifactId) {
-            return link(templates.artifact(), id, kindToken, artifactId);
+        /**
+         * Links one artifact's reads in the scope: the pack-scoped read in a pack; under an activation,
+         * the reads {@link EffectiveItemLinks} gives its kind, {@code meta} and {@code effective-artifact}.
+         */
+        void linkArtifact(EnumMap<MissionRelation, Link> links, ArtifactKind kind, String artifactId) {
+            String item = href(templates.artifacts(), id) + "/" + kind.token() + "/" + segment(artifactId);
+            if (!underActivation()) {
+                links.put(MissionRelation.ARTIFACT, new Link(item));
+                return;
+            }
+            Map<String, Link> reads = EffectiveItemLinks.of(kind, item);
+            for (MissionRelation relation : List.of(MissionRelation.META, MissionRelation.EFFECTIVE_ARTIFACT)) {
+                Link link = reads.get(relation.wireKey());
+                if (link != null) {
+                    links.put(relation, link);
+                }
+            }
         }
     }
 

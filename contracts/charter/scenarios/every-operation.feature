@@ -85,7 +85,7 @@ Feature: The guard answers in front of every operation
       | getEffectiveMissionType           | GET    | /activations/01ARWG13C000000000000000AC/artifacts/mission_type/software-dev                   |
       | getEffectiveMissionStep           | GET    | /activations/01ARWG13C000000000000000AC/artifacts/mission_type/software-dev/steps/implement   |
       | getEffectiveMissionSkeleton       | GET    | /activations/01ARWG13C000000000000000AC/artifacts/mission_type/software-dev/skeletons/spec.md |
-      | getEffectiveArtifact              | GET    | /activations/01ARWG13C000000000000000AC/artifacts/directive/rehearse                          |
+      | getEffectiveArtifactMeta          | GET    | /activations/01ARWG13C000000000000000AC/artifacts/directive/rehearse/meta                     |
       | listEffectiveArtifactReferences   | GET    | /activations/01ARWG13C000000000000000AC/artifacts/directive/rehearse/references               |
       | getActivationSkippedReport        | GET    | /activations/01ARWG13C000000000000000AC/skipped                                               |
       | getActivationTensions             | GET    | /activations/01ARWG13C000000000000000AC/tensions                                              |
@@ -176,7 +176,7 @@ Feature: The guard answers in front of every operation
       | getEffectiveMissionType           | GET    | /activations/01ARWG13C000000000000000AC/artifacts/mission_type/software-dev                   |
       | getEffectiveMissionStep           | GET    | /activations/01ARWG13C000000000000000AC/artifacts/mission_type/software-dev/steps/implement   |
       | getEffectiveMissionSkeleton       | GET    | /activations/01ARWG13C000000000000000AC/artifacts/mission_type/software-dev/skeletons/spec.md |
-      | getEffectiveArtifact              | GET    | /activations/01ARWG13C000000000000000AC/artifacts/directive/rehearse                          |
+      | getEffectiveArtifactMeta          | GET    | /activations/01ARWG13C000000000000000AC/artifacts/directive/rehearse/meta                     |
       | listEffectiveArtifactReferences   | GET    | /activations/01ARWG13C000000000000000AC/artifacts/directive/rehearse/references               |
       | getActivationSkippedReport        | GET    | /activations/01ARWG13C000000000000000AC/skipped                                               |
       | getActivationTensions             | GET    | /activations/01ARWG13C000000000000000AC/tensions                                              |
@@ -267,7 +267,7 @@ Feature: The guard answers in front of every operation
       | getEffectiveMissionType           | GET    | /activations/01ARWG13C000000000000000AC/artifacts/mission_type/software-dev                            | publisher | activation:read    |
       | getEffectiveMissionStep           | GET    | /activations/01ARWG13C000000000000000AC/artifacts/mission_type/software-dev/steps/implement            | publisher | activation:read    |
       | getEffectiveMissionSkeleton       | GET    | /activations/01ARWG13C000000000000000AC/artifacts/mission_type/software-dev/skeletons/spec.md          | publisher | activation:read    |
-      | getEffectiveArtifact              | GET    | /activations/01ARWG13C000000000000000AC/artifacts/directive/rehearse                                   | publisher | activation:read    |
+      | getEffectiveArtifactMeta          | GET    | /activations/01ARWG13C000000000000000AC/artifacts/directive/rehearse/meta                              | publisher | activation:read    |
       | listEffectiveArtifactReferences   | GET    | /activations/01ARWG13C000000000000000AC/artifacts/directive/rehearse/references                        | publisher | activation:read    |
       | getActivationSkippedReport        | GET    | /activations/01ARWG13C000000000000000AC/skipped                                                        | publisher | activation:read    |
       | getActivationTensions             | GET    | /activations/01ARWG13C000000000000000AC/tensions                                                       | publisher | activation:read    |

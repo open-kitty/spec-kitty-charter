@@ -18,6 +18,8 @@ value:
     state: active
     reason: selected
     _links:
+      meta:
+        href: /api/v1/activations/desk/artifacts/agent_profile/architect-alphonso/meta
       effective-artifact:
         href: /api/v1/activations/desk/artifacts/agent_profile/architect-alphonso
   artifacts:
@@ -36,8 +38,8 @@ value:
           relation: requires
           when: when a design is decided
       _links:
-        effective-artifact:
-          href: /api/v1/activations/desk/artifacts/directive/DECISION_RECORDS
+        meta:
+          href: /api/v1/activations/desk/artifacts/directive/DECISION_RECORDS/meta
         artifact:
           href: /api/v1/packs/team/artifacts/directive/DECISION_RECORDS
     - kind: directive
@@ -60,8 +62,8 @@ value:
               - cobol
               - java
       _links:
-        effective-artifact:
-          href: /api/v1/activations/desk/artifacts/directive/JAVA_STYLE
+        meta:
+          href: /api/v1/activations/desk/artifacts/directive/JAVA_STYLE/meta
         artifact:
           href: /api/v1/packs/team/artifacts/directive/JAVA_STYLE
     - kind: styleguide
@@ -79,8 +81,8 @@ value:
           when: when writing a decision record
           reason: One form keeps the records comparable.
       _links:
-        effective-artifact:
-          href: /api/v1/activations/desk/artifacts/styleguide/adr-style
+        meta:
+          href: /api/v1/activations/desk/artifacts/styleguide/adr-style/meta
         artifact:
           href: /api/v1/packs/team/artifacts/styleguide/adr-style
   enhancements: []
@@ -97,8 +99,8 @@ value:
       scopedBy:
         - action:software-dev/implement
       _links:
-        effective-artifact:
-          href: /api/v1/activations/desk/artifacts/directive/TEST_FIRST
+        meta:
+          href: /api/v1/activations/desk/artifacts/directive/TEST_FIRST/meta
   skipped:
     skippedByScope: []
     skippedDeactivated: []

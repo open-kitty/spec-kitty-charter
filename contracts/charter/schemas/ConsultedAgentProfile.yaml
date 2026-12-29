@@ -11,7 +11,8 @@ description: >-
   its state. An inapplicable or
   undetermined mark changes nothing of what is listed, as for any item (I-1, D4); it is served so that the actor sees
   that the profile it states does not, or may not, pertain to the circumstances it states. _links holds
-  effective-artifact, the profile's read under the activation (getEffectiveAgentProfile).
+  effective-artifact, the profile's read under the activation (getEffectiveAgentProfile), and
+  meta, its standing (getEffectiveArtifactMeta).
 type: object
 additionalProperties: false
 required:

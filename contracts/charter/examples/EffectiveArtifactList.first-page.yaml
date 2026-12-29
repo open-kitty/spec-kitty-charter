@@ -22,8 +22,8 @@ value:
       reason: selected
       enforcement: required
       _links:
-        effective-artifact:
-          href: /api/v1/activations/a-1/artifacts/directive/DIRECTIVE_010
+        meta:
+          href: /api/v1/activations/a-1/artifacts/directive/DIRECTIVE_010/meta
         artifact:
           href: /api/v1/packs/main/artifacts/directive/DIRECTIVE_010
   pageInfo:

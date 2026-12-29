@@ -8,13 +8,13 @@ value:
     - urn: directive:DIRECTIVE_010
       kind: directive
       _links:
-        effective-artifact:
-          href: /api/v1/activations/a-1/artifacts/directive/DIRECTIVE_010
+        meta:
+          href: /api/v1/activations/a-1/artifacts/directive/DIRECTIVE_010/meta
     - urn: tactic:acceptance-test-first
       kind: tactic
       _links:
-        effective-artifact:
-          href: /api/v1/activations/a-1/artifacts/tactic/acceptance-test-first
+        meta:
+          href: /api/v1/activations/a-1/artifacts/tactic/acceptance-test-first/meta
   edges:
     - source: directive:DIRECTIVE_010
       relation: requires

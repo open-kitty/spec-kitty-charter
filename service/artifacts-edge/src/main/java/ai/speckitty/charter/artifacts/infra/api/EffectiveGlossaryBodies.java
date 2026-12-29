@@ -9,6 +9,7 @@ import ai.speckitty.charter.artifacts.application.ActivationArtifacts;
 import ai.speckitty.charter.artifacts.application.EffectiveGlossaryReads;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.web.ArtifactNodes;
+import ai.speckitty.charter.web.EffectiveItemLinks;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -77,8 +78,8 @@ public class EffectiveGlossaryBodies {
         List<GlossaryContextSummary> items = listed.items().stream()
                 .map(item -> {
                     String id = item.winner().id();
-                    Map<String, Link> links = new LinkedHashMap<>();
-                    links.put("effective-artifact", new Link(href(ACTIVATIONS, activation, ARTIFACTS, GLOSSARY, id)));
+                    Map<String, Link> links = EffectiveItemLinks.of(
+                            ArtifactKind.GLOSSARY, href(ACTIVATIONS, activation, ARTIFACTS, GLOSSARY, id));
                     links.put(ARTIFACT, new Link(packContext(item.winner(), id)));
                     return GlossaryBodies.summary(item.context(), links);
                 })
@@ -102,6 +103,7 @@ public class EffectiveGlossaryBodies {
         String self = href(ACTIVATIONS, scope.activationId(), ARTIFACTS, GLOSSARY, winner.id());
         Map<String, Link> links = new LinkedHashMap<>();
         links.put(SELF, new Link(self));
+        links.put("meta", EffectiveItemLinks.meta(self));
         links.put(ARTIFACT, new Link(packContext(winner, winner.id())));
         links.put("collection", new Link(href(ACTIVATIONS, scope.activationId(), ARTIFACTS, GLOSSARY)));
         links.put("term", new Link(self + "/" + TERMS + "/{termId}").templated(true));

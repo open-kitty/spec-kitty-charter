@@ -36,13 +36,9 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 
 /**
  * The routing of the activation-scoped reads of an artifact, through the whole service (fold A5). The contract maps
- * {@code /activations/{activationId}/artifacts/{kind}/{artifactId}} for a GET only, and the literal
- * {@code /activations/{activationId}/artifacts/agent_profile/{artifactId}} of the profiles slice maps the same URLs of a
- * profile, which Spring answers from the literal pattern, as {@link ProfileRoutingTest} pins for the pack route.
- *
- * <p>A GET on an {@code agent_profile} reaches the profiles slice's controller, which answers the winner with its body and
- * its governance; the generic handler carries no body and is not reached for that kind. A write on the path is a 405 and
- * the list route stays where it is.
+ * {@code /activations/{activationId}/artifacts/{kind}/{artifactId}/meta}, the standing of an artifact of any kind, for
+ * a GET only, and one literal path per kind that has an effective read of its own (#796, ADR-0100), each of which
+ * reaches the controller of its slice. A write on either is a 405 and the list route stays where it is.
  */
 @SpringBootTest(classes = CharterServiceApplication.class, properties = "charter.token=" + ActivationRoutingTest.TOKEN)
 @AutoConfigureMockMvc
@@ -88,27 +84,25 @@ class ActivationRoutingTest {
     }
 
     @Test
-    void aGetOnAServedKindReachesTheGenericRead() throws Exception {
-        for (String kind : new String[] {"directive", "tactic", "styleguide", "paradigm", "toolguide"}) {
-            HandlerMethod routed = handler("GET", READ + kind + "/X");
+    void theStandingOfAnyKindReachesTheOneTemplatedRead() throws Exception {
+        for (String kind : new String[] {"directive", "tactic", "agent_profile", "mission_type", "skill", "glossary"}) {
+            HandlerMethod routed = handler("GET", READ + kind + "/X/meta");
 
             assertThat(routed.getBeanType()).as(kind).isEqualTo(ActivationController.class);
-            assertThat(routed.getMethod().getName()).as(kind).isEqualTo("getEffectiveArtifact");
+            assertThat(routed.getMethod().getName()).as(kind).isEqualTo("getEffectiveArtifactMeta");
         }
     }
 
     @Test
-    void aGetOnAnAgentProfileReachesTheProfileControllerAndNotTheGenericRead() throws Exception {
+    void aGetOnAnAgentProfileReachesTheProfileController() throws Exception {
         HandlerMethod routed = handler("GET", READ + "agent_profile/java-jenny");
 
-        assertThat(routed.getBeanType())
-                .as("the literal path is preferred to the templated one")
-                .isEqualTo(EffectiveAgentProfilesController.class);
+        assertThat(routed.getBeanType()).isEqualTo(EffectiveAgentProfilesController.class);
         assertThat(routed.getMethod().getName()).isEqualTo("getEffectiveAgentProfile");
     }
 
     @Test
-    void aGetOnAnAssetOrASkillReachesItsLiteralReadAndNotTheGenericRead() throws Exception {
+    void aGetOnAnAssetOrASkillReachesItsLiteralRead() throws Exception {
         String[][] routes = {
             {"asset", EffectiveAssetsController.class.getName(), "listEffectiveAssets"},
             {"asset/run", EffectiveAssetsController.class.getName(), "getEffectiveAsset"},
@@ -128,12 +122,12 @@ class ActivationRoutingTest {
     }
 
     /**
-     * The glossary twins (#106, WP05): the list, a context and a term each reach the glossary controller, never the
-     * generic read, and a term's path, which has one segment more than the references template, is never a references
-     * read; the references of a context are the references twin's.
+     * The glossary twins (#106, WP05): the list, a context and a term each reach the glossary controller, and a term's
+     * path, which has one segment more than the references template, is never a references read; the references of a
+     * context are the references twin's.
      */
     @Test
-    void aGetOnAGlossaryContextOrTermReachesItsLiteralReadAndNotTheGenericRead() throws Exception {
+    void aGetOnAGlossaryContextOrTermReachesItsLiteralRead() throws Exception {
         String[][] routes = {
             {"glossary", "listEffectiveGlossaryContexts"},
             {"glossary/spec-kitty-core", "getEffectiveGlossaryContext"},
@@ -198,15 +192,14 @@ class ActivationRoutingTest {
         HandlerMethod list = handler("GET", "/api/v1/activations/a-1/artifacts");
 
         assertThat(list.getMethod().getName()).isEqualTo("listEffectiveArtifacts");
-        for (String kind : new String[] {"directive", "agent_profile"}) {
-            mvc.perform(put(READ + kind + "/X")
+        for (String path : new String[] {"directive/X/meta", "agent_profile/X"}) {
+            mvc.perform(put(READ + path)
                             .header("Authorization", BEARER)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{}"))
                     .andExpect(status().isMethodNotAllowed())
                     .andExpect(header().string("Allow", org.hamcrest.Matchers.containsString("GET")));
-            mvc.perform(delete(READ + kind + "/X").header("Authorization", BEARER))
-                    .andExpect(status().isMethodNotAllowed());
+            mvc.perform(delete(READ + path).header("Authorization", BEARER)).andExpect(status().isMethodNotAllowed());
         }
     }
 }

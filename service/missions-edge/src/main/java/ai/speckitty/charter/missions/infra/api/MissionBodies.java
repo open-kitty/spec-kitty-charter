@@ -267,13 +267,11 @@ final class MissionBodies {
     private static MissionLifecycleAction action(
             ResolvedDefinition.ResolvedAction action, String typePack, MissionLinks.Scope scope) {
         EnumMap<MissionRelation, Link> own = new EnumMap<>(MissionRelation.class);
-        boolean underActivation = scope.artifactRelation() == MissionRelation.EFFECTIVE_ARTIFACT;
+        boolean underActivation = scope.underActivation();
         if (action.assetId().isPresent()
                 && action.linked()
                 && (underActivation || action.assetPack().orElseThrow().equals(typePack))) {
-            own.put(
-                    scope.artifactRelation(),
-                    scope.artifact(ArtifactKind.ASSET.token(), action.assetId().get()));
+            scope.linkArtifact(own, ArtifactKind.ASSET, action.assetId().get());
         }
         return new MissionLifecycleAction()
                 .kind(MissionLifecycleAction.KindEnum.fromValue(action.kind().token()))
@@ -323,11 +321,10 @@ final class MissionBodies {
             ResolvedDefinition.ResolvedGuard resolved, String typePack, MissionLinks.Scope scope) {
         GuardDefinition guard = resolved.guard();
         EnumMap<MissionRelation, Link> own = new EnumMap<>(MissionRelation.class);
-        boolean underActivation = scope.artifactRelation() == MissionRelation.EFFECTIVE_ARTIFACT;
+        boolean underActivation = scope.underActivation();
         guard.assetId()
                 .filter(asset -> underActivation || resolved.pack().equals(typePack))
-                .ifPresent(
-                        asset -> own.put(scope.artifactRelation(), scope.artifact(ArtifactKind.ASSET.token(), asset)));
+                .ifPresent(asset -> scope.linkArtifact(own, ArtifactKind.ASSET, asset));
         MissionGuardLimits limits =
                 guard.timeoutSeconds().isPresent() || guard.network().isPresent()
                         ? new MissionGuardLimits()
@@ -356,8 +353,8 @@ final class MissionBodies {
     }
 
     /**
-     * A substep as stored, each delegation candidate the scope holds linked to its read in the scope: {@code artifact}
-     * in a pack, {@code effective-artifact} under an activation (FR-004).
+     * A substep as stored, each delegation candidate the scope holds linked to its reads in the scope
+     * ({@link MissionLinks.Scope#linkArtifact}, FR-004).
      */
     private static MissionSubstep substep(Substep substep, Set<HeldArtifact> held, MissionLinks.Scope scope) {
         return new MissionSubstep(
@@ -381,7 +378,7 @@ final class MissionBodies {
             ArtifactKind kind, SubstepCandidate candidate, Set<HeldArtifact> held, MissionLinks.Scope scope) {
         EnumMap<MissionRelation, Link> own = new EnumMap<>(MissionRelation.class);
         if (held.contains(new HeldArtifact(kind, candidate.toString()))) {
-            own.put(scope.artifactRelation(), scope.artifact(kind.token(), candidate.id()));
+            scope.linkArtifact(own, kind, candidate.id());
         }
         return new MissionSubstepDelegationCandidate(candidate.toString(), MissionLinks.wire(own));
     }

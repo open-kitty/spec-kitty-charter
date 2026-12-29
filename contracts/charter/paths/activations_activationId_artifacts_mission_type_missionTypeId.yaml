@@ -6,14 +6,15 @@ get:
   summary: Get the mission type that wins the layer merge under an activation, with its steps and skeletons.
   description: >-
     It answers the layer-merge winner of the mission type in the activation's merged closure, the version
-    getEffectiveArtifact names for the same id, in the Artifact envelope as getPackMissionType does, with packId the
+    getEffectiveArtifactMeta names for the same id, in the Artifact envelope as getPackMissionType does, with packId the
     pack that holds the winner. It is answered whatever the type's state under the activation: a type the activation
-    does not select is still read, as getEffectiveArtifact reads it. Its steps and skeletons link (self) to
+    does not select is still read, as getEffectiveArtifactMeta reads it. Its steps and skeletons link (self) to
     getEffectiveMissionStep and getEffectiveMissionSkeleton, and its skeletons are those of the pack that holds the
     winner (skeletons are not merged on their own). _links holds self, collection (the activation's effective artifacts
-    of kind mission_type) and artifact, the pack-scoped read getPackMissionType of the winner in the pack that holds it,
-    as getEffectiveArtifact and getEffectiveAgentProfile link it. This literal path is preferred over the templated
-    getEffectiveArtifact, which carries no body. An unknown activation is a 404 activation_not_found, then a mission
+    of kind mission_type), artifact, the pack-scoped read getPackMissionType of the winner in the pack that holds it,
+    as getEffectiveArtifactMeta and getEffectiveAgentProfile link it, and meta, whether the type is in force and why
+    (getEffectiveArtifactMeta), which this envelope does not say. An unknown activation is a 404 activation_not_found,
+    then a mission
     type no pack of the activation's closure holds is a 404 mission_type_not_found; a pack of the closure that is no
     longer configured, a closure that cannot compose or merge, and a winner whose pack cannot read it are 500 with
     their code, and inputs that change while it is read are stale_input. The answer is two reads at one source

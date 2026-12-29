@@ -10,6 +10,8 @@ value:
     taskTypeCount: 1
     modelCount: 2
     _links:
+      meta:
+        href: /api/v1/activations/a-1/artifacts/routing_catalog/cost-led/meta
       effective-artifact:
         href: /api/v1/activations/a-1/artifacts/routing_catalog/cost-led
       artifact:
@@ -19,6 +21,8 @@ value:
     taskTypeCount: 3
     modelCount: 5
     _links:
+      meta:
+        href: /api/v1/activations/a-1/artifacts/routing_catalog/default/meta
       effective-artifact:
         href: /api/v1/activations/a-1/artifacts/routing_catalog/default
       artifact:

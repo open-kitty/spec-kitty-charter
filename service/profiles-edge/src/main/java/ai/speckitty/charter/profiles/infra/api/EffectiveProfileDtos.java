@@ -10,6 +10,7 @@ import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.profiles.application.EffectiveProfileRead;
 import ai.speckitty.charter.web.ArtifactNodes;
+import ai.speckitty.charter.web.EffectiveItemLinks;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -105,6 +106,7 @@ public class EffectiveProfileDtos {
         depth.ifPresent(asked -> query.add(DEPTH + "=" + asked));
         Map<String, Link> links = new LinkedHashMap<>();
         links.put("self", new Link(query.isEmpty() ? self : self + "?" + String.join("&", query)));
+        links.put("meta", EffectiveItemLinks.meta(self));
         links.put("artifact", new Link(href(PACKS, read.winner().pack().value(), ARTIFACTS, PROFILE, id)));
         links.put("up", new Link(href(ACTIVATIONS, read.activationId())));
         if (!read.enhances().isEmpty()) {
@@ -127,13 +129,14 @@ public class EffectiveProfileDtos {
         }
         Map<String, Link> links = new LinkedHashMap<>();
         if (read.linksArtifact(entry)) {
-            links.put(
-                    "effective-artifact",
-                    new Link(href(
+            String kind = ProfileDtos.artifactKindToken(facts.urn());
+            links.putAll(EffectiveItemLinks.of(
+                    ArtifactKind.fromToken(kind).orElseThrow(),
+                    href(
                             ACTIVATIONS,
                             read.activationId(),
                             ARTIFACTS,
-                            ProfileDtos.artifactKindToken(facts.urn()),
+                            kind,
                             facts.urn().id())));
             links.put(
                     "artifact",
@@ -141,7 +144,7 @@ public class EffectiveProfileDtos {
                             PACKS,
                             facts.pack().value(),
                             ARTIFACTS,
-                            ProfileDtos.artifactKindToken(facts.urn()),
+                            kind,
                             facts.urn().id())));
         }
         EffectiveGovernanceEntry wire = new EffectiveGovernanceEntry(

@@ -154,7 +154,7 @@ class EffectiveProfileDtosTest {
                 OptionalInt.empty(),
                 List.of());
 
-        assertThat(wire.getLinks().keySet()).containsExactly("self", "artifact", "up", "enhances");
+        assertThat(wire.getLinks().keySet()).containsExactly("self", "meta", "artifact", "up", "enhances");
         assertThat(wire.getLinks().get("enhances").getHref())
                 .isEqualTo("/api/v1/activations/a-1/artifacts/agent_profile/P");
     }
@@ -163,7 +163,7 @@ class EffectiveProfileDtosTest {
     void theLinksAreSelfTheWinnersPackScopedReadAndTheActivation() {
         EffectiveAgentProfileRead wire = dtos.read(effectiveRead(), OptionalInt.empty(), List.of());
 
-        assertThat(wire.getLinks().keySet()).containsExactly("self", "artifact", "up");
+        assertThat(wire.getLinks().keySet()).containsExactly("self", "meta", "artifact", "up");
         assertThat(wire.getLinks().get("self").getHref())
                 .isEqualTo("/api/v1/activations/a-1/artifacts/agent_profile/P");
         assertThat(wire.getLinks().get("artifact").getHref()).isEqualTo("/api/v1/packs/main/artifacts/agent_profile/P");
@@ -249,10 +249,10 @@ class EffectiveProfileDtosTest {
         assertThat(entry.getEdge().getWhen()).isNull();
         assertThat(entry.getEdge().getReason()).isNull();
         assertThat(entry.getSatisfiedBy()).isNull();
-        assertThat(entry.getLinks().keySet()).containsExactly("effective-artifact", "artifact");
-        assertThat(entry.getLinks().get("effective-artifact").getHref())
-                .as("the entry's winner read under the activation")
-                .isEqualTo("/api/v1/activations/a-1/artifacts/directive/D");
+        assertThat(entry.getLinks().keySet()).containsExactly("meta", "artifact");
+        assertThat(entry.getLinks().get("meta").getHref())
+                .as("how the entry's winner stands under the activation")
+                .isEqualTo("/api/v1/activations/a-1/artifacts/directive/D/meta");
         assertThat(entry.getLinks().get("artifact").getHref()).isEqualTo("/api/v1/packs/house/artifacts/directive/D");
     }
 
@@ -452,8 +452,8 @@ class EffectiveProfileDtosTest {
         assertThat(first.get("edge").size()).isZero();
         assertThat(first.get("_links").get("artifact").get("href").asString())
                 .isEqualTo("/api/v1/packs/main/artifacts/directive/D");
-        assertThat(first.get("_links").get("effective-artifact").get("href").asString())
-                .isEqualTo("/api/v1/activations/a-1/artifacts/directive/D");
+        assertThat(first.get("_links").get("meta").get("href").asString())
+                .isEqualTo("/api/v1/activations/a-1/artifacts/directive/D/meta");
         assertThat(written.get("governance").get(1).get("_links").isObject()).isTrue();
         assertThat(written.get("governance").get(1).get("_links").size()).isZero();
         assertThat(written.get("agentProfile").get("model").isNull()).isTrue();

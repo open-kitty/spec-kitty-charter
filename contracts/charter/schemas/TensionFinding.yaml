@@ -3,8 +3,8 @@ description: >-
   An unreconciled_tension finding (ADR-0045 decisions 11 and 12, ruling G3): a tension in force that no artifact in force
   reconciles, and the ways the activation can resolve it. A finding never refuses.
 
-  _links: effective-source and effective-target, the reads of the two sides under the activation
-  (getEffectiveArtifact), always present; exclude-source and exclude-target, each present only when the exclusion write
+  _links: effective-source and effective-target, the standings of the two sides under the activation
+  (getEffectiveArtifactMeta), always present; exclude-source and exclude-target, each present only when the exclusion write
   (deactivateActivationArtifact) would accept that side, that is when it is neither locked nor required on the floor,
   as that write judges it on the same document and closure. Each exclude link is a concrete href with method PUT: send
   If-Match with this answer's revision, quoted (a valid If-Match of the write), and an empty ExclusionRequest body.

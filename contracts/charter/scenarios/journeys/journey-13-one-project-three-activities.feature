@@ -53,9 +53,9 @@ Feature: Journey 13 — one project, three activities, one unchanged activation
       DIRECTIVE_047
       java-migration-style
       """
-    When I GET "/activations/book/artifacts/tactic/cobol-characterisation?env=activity:analysis&env=language:cobol"
+    When I GET "/activations/book/artifacts/tactic/cobol-characterisation/meta?env=activity:analysis&env=language:cobol"
     Then the field at "/applicability/outcome" is "applicable"
-    When I GET "/activations/book/artifacts/styleguide/java-migration-style?env=activity:analysis&env=language:cobol"
+    When I GET "/activations/book/artifacts/styleguide/java-migration-style/meta?env=activity:analysis&env=language:cobol"
     Then the field at "/state" is "active"
     And the field at "/applicability/outcome" is "inapplicable"
     And the field at "/applicability/failed/0/facet" is "book-facets::language"
@@ -72,11 +72,11 @@ Feature: Journey 13 — one project, three activities, one unchanged activation
       DIRECTIVE_047
       cobol-characterisation
       """
-    When I GET "/activations/book/artifacts/directive/DIRECTIVE_047?env=activity:implementation&env=medium:source-code"
+    When I GET "/activations/book/artifacts/directive/DIRECTIVE_047/meta?env=activity:implementation&env=medium:source-code"
     Then the field at "/applicability/outcome" is "inapplicable"
     And the field at "/applicability/failed/0/facet" is "book-facets::medium"
     And the field at "/applicability/failed/0/stated/0" is "source-code"
-    When I GET "/activations/book/artifacts/styleguide/java-migration-style?env=activity:implementation&env=language:java"
+    When I GET "/activations/book/artifacts/styleguide/java-migration-style/meta?env=activity:implementation&env=language:java"
     Then the field at "/applicability/outcome" is "applicable"
     # 3. The Architect reviews, stating no language or medium: both languages and both media are established, so the
     # language-bound items and the writing guidance apply too.
@@ -100,14 +100,14 @@ Feature: Journey 13 — one project, three activities, one unchanged activation
       """
     When I GET "/activations/book/artifacts?env=activity:revision&env=medium:human-facing-text&pageSize=200"
     Then the fields "kind,artifactId,state,reason" of the elements of "items" are the remembered ones
-    When I GET "/activations/book/artifacts/directive/DIRECTIVE_047?env=activity:revision"
+    When I GET "/activations/book/artifacts/directive/DIRECTIVE_047/meta?env=activity:revision"
     Then the field at "/state" is "active"
     And the field at "/applicability/outcome" is "applicable"
     When I GET "/activations/book"
     Then the field "revision" of the response body is the remembered one
 
   Scenario: A required directive is reported inapplicable to the chapter's text, and stays in force: inapplicable is not exempt
-    When I GET "/activations/book/artifacts/directive/DIRECTIVE_034?env=activity:drafting&env=medium:human-facing-text"
+    When I GET "/activations/book/artifacts/directive/DIRECTIVE_034/meta?env=activity:drafting&env=medium:human-facing-text"
     Then the response status is 200
     And the field at "/state" is "active"
     And the field at "/applicability/outcome" is "inapplicable"
@@ -116,66 +116,73 @@ Feature: Journey 13 — one project, three activities, one unchanged activation
     When I follow the link "artifact"
     Then the response status is 200
     And the field at "/directive/enforcement" is "required"
-    When I GET "/activations/book/artifacts/directive/DIRECTIVE_034?env=activity:review&include=considerations"
+    When I GET "/activations/book/artifacts/directive/DIRECTIVE_034/meta?env=activity:review"
     Then the field at "/applicability/outcome" is "applicable"
-    And the field at "/considerations/qualifications" holds exactly 1 item
-    And the field at "/considerations/qualifications/0/text" starts with "In review, this directive is the standard a change is checked against"
+    When I follow the link "artifact"
+    Then the field at "/directive/considerations/qualifications" holds exactly 1 item
+    And the field at "/directive/considerations/qualifications/0/text" starts with "In review, this directive is the standard a change is checked against"
 
   Scenario: The reviewer is served the practice's contraindication, which names other approaches for a legacy system
     The practice states no condition: its typical activities are a qualification, not a boundary.
-    When I GET "/activations/book/artifacts/tactic/easy-to-change?env=activity:review&include=considerations"
+    When I GET "/activations/book/artifacts/tactic/easy-to-change/meta?env=activity:review"
     Then the response status is 200
     And the field at "/applicability" is absent
-    And the field at "/considerations/qualifications/1/text" starts with "Typically applied wherever a design is made"
-    And the field at "/considerations/contraindications" holds exactly 1 item
-    And the field at "/considerations/contraindications/0/id" is "ci-legacy"
-    And the field at "/considerations/contraindications/0/basis" is "source_stated"
+    When I follow the link "artifact"
+    Then the field at "/tactic/considerations/qualifications/1/text" starts with "Typically applied wherever a design is made"
+    And the field at "/tactic/considerations/contraindications" holds exactly 1 item
+    And the field at "/tactic/considerations/contraindications/0/id" is "ci-legacy"
+    And the field at "/tactic/considerations/contraindications/0/basis" is "source_stated"
 
   Scenario: The writer is served the directive's forces, disadvantages, mitigations and qualifications, not a verdict
-    When I GET "/activations/book/artifacts/directive/DIRECTIVE_047?env=activity:drafting&include=considerations"
+    When I GET "/activations/book/artifacts/directive/DIRECTIVE_047/meta?env=activity:drafting"
     Then the response status is 200
     And the field at "/applicability/outcome" is "applicable"
-    And the field at "/considerations/enablingForces" holds exactly 4 items
-    And the field at "/considerations/resistingForces" holds exactly 3 items
-    And the field at "/considerations/disadvantages" holds exactly 4 items
-    And the field at "/considerations/disadvantages/0/id" is "dis-seg"
-    And the field at "/considerations/mitigations" holds exactly 3 items
-    And the field at "/considerations/mitigations/0/addresses/0" is "dis-seg"
-    And the field at "/considerations/qualifications" holds exactly 2 items
-    And the field at "/considerations/qualifications/1/basis" is "derived"
+    When I follow the link "artifact"
+    Then the field at "/directive/considerations/enablingForces" holds exactly 4 items
+    And the field at "/directive/considerations/resistingForces" holds exactly 3 items
+    And the field at "/directive/considerations/disadvantages" holds exactly 4 items
+    And the field at "/directive/considerations/disadvantages/0/id" is "dis-seg"
+    And the field at "/directive/considerations/mitigations" holds exactly 3 items
+    And the field at "/directive/considerations/mitigations/0/addresses/0" is "dis-seg"
+    And the field at "/directive/considerations/qualifications" holds exactly 2 items
+    And the field at "/directive/considerations/qualifications/1/basis" is "derived"
 
   Scenario: An alternative is served with the practice, for the actor to weigh
-    When I GET "/activations/book/artifacts/tactic/safe-to-fail-experiment?include=considerations"
+    When I GET "/activations/book/artifacts/tactic/safe-to-fail-experiment/meta"
     Then the response status is 200
     And the field at "/applicability" is absent
-    And the field at "/considerations/alternatives" holds exactly 1 item
+    When I follow the link "artifact"
+    Then the field at "/tactic/considerations/alternatives" holds exactly 1 item
 
   Scenario: A directive that declares no allowance says so, and says nothing of what may be authorised
     BOOK_FIXTURE_NO_ALLOWANCE is a charter test fixture, not Open-Packs content: its author declares that it grants no
     allowance, with a note.
-    When I GET "/activations/book/artifacts/directive/BOOK_FIXTURE_NO_ALLOWANCE?env=activity:drafting&include=considerations"
+    When I GET "/activations/book/artifacts/directive/BOOK_FIXTURE_NO_ALLOWANCE/meta?env=activity:drafting"
     Then the response status is 200
     And the field at "/applicability" is absent
-    And the field at "/explicitAllowances/state" is "none_declared"
-    And the field at "/explicitAllowances/allowances" holds exactly 0 items
-    And the field at "/explicitAllowances/note" starts with "A charter test fixture"
+    When I follow the link "artifact"
+    Then the field at "/directive/explicitAllowances/state" is "none_declared"
+    And the field at "/directive/explicitAllowances/allowances" holds exactly 0 items
+    And the field at "/directive/explicitAllowances/note" starts with "A charter test fixture"
 
   Scenario: A directive whose author says nothing of allowances leaves them unspecified
     DIRECTIVE_050, as Open-Packs publishes it, writes no explicit_allowances: its allowances are unspecified (D10), which
     is neither a grant nor a declaration that none exists.
-    When I GET "/activations/book/artifacts/directive/DIRECTIVE_050?env=activity:drafting&include=considerations"
+    When I GET "/activations/book/artifacts/directive/DIRECTIVE_050/meta?env=activity:drafting"
     Then the response status is 200
     And the field at "/applicability" is absent
-    And the field at "/explicitAllowances/state" is "unspecified"
-    And the field at "/explicitAllowances/allowances" holds exactly 0 items
-    And the field at "/explicitAllowances/note" is null
+    When I follow the link "artifact"
+    Then the field at "/directive/explicitAllowances/state" is "unspecified"
+    And the field at "/directive/explicitAllowances/allowances" holds exactly 0 items
+    And the field at "/directive/explicitAllowances/note" is null
 
   Scenario: A directive whose author specifies allowances shows them while it applies
-    When I GET "/activations/book/artifacts/directive/BOOK_LISTINGS?env=activity:drafting&include=considerations"
+    When I GET "/activations/book/artifacts/directive/BOOK_LISTINGS/meta?env=activity:drafting"
     Then the response status is 200
     And the field at "/applicability/outcome" is "applicable"
-    And the field at "/explicitAllowances/state" is "specified"
-    And the field at "/explicitAllowances/allowances" holds exactly 2 items
+    When I follow the link "artifact"
+    Then the field at "/directive/explicitAllowances/state" is "specified"
+    And the field at "/directive/explicitAllowances/allowances" holds exactly 2 items
 
   Scenario: The implementer proposed follows the language; the other specialist is listed as considered and inapplicable
     When I GET "/activations/book/roles/implementer/profile-selection?env=activity:analysis&env=language:cobol"

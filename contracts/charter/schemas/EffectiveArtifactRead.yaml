@@ -1,11 +1,12 @@
 title: EffectiveArtifactRead
 description: >-
-  The winner of one artifact under an activation (ADR-0020 D7): the version the layer merge keeps, the pack
-  that holds it, and its state and reason, with the same facts as the artifact's item in the effective list. It embeds no
-  body unless the read asks include=body: _links.artifact is the pack-scoped read of the artifact in the pack that holds
-  the version in force, and that read is the body, which include=body serves inline as body for a tactic, directive,
-  styleguide, paradigm, toolguide or procedure (J5). _links holds self (this request), artifact and up (the activation). The schema is closed. An agent
-  profile is answered by its own operation, which extends this one with the profile and its governance.
+  How one artifact stands under an activation (ADR-0020 D7, ADR-0100): the version the layer merge keeps, the pack that
+  holds it, and its state and reason, with the same facts as the artifact's item in the effective list, for every kind
+  alike. It never carries the content. _links holds self (this request), artifact (the pack-scoped read of the artifact in
+  the pack that holds the version in force, which is the content), up (the activation), references (the references that
+  version writes) and, for a kind with an effective read of its own, effective-artifact (that read). The schema is closed.
+  The effective reads of an agent profile, a skill, a glossary context and a routing catalog carry these facts beside the
+  content of their kind.
 type: object
 additionalProperties: false
 required:
@@ -167,11 +168,5 @@ properties:
       symbol: EffectiveSet.EffectiveArtifact.enforcement
   applicability:
     $ref: EffectiveApplicability.yaml
-  considerations:
-    $ref: Considerations.yaml
-  explicitAllowances:
-    $ref: ExplicitAllowances.yaml
-  body:
-    $ref: Artifact.yaml
   _links:
     $ref: Links.yaml

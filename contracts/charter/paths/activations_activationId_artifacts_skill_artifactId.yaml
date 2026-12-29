@@ -12,10 +12,10 @@ get:
     the activation's closure, with the pack that holds it, its state, reason, policy and required as
     listEffectiveArtifacts gives them for the same skill, and, in skill, the skill as that pack declares it, a prompt
     skill with its body exactly as held. A skill is answered whatever its state: one the activation does not select is
-    answered with state inactive and reason not_selected, as getEffectiveArtifact answers it. _links.self is this
+    answered with state inactive and reason not_selected, as getEffectiveArtifactMeta answers it. _links.self is this
     request, _links.artifact the pack-scoped read of the winning copy (getPackSkill), _links.collection the
-    activation's skills (listEffectiveSkills) and _links.up the activation. The generic read getEffectiveArtifact never
-    carries a body: this literal path is the read of the kind.
+    activation's skills (listEffectiveSkills), _links.meta its standing alone (getEffectiveArtifactMeta) and _links.up
+    the activation.
 
     The order of the refusals: an unknown activation is a 404 activation_not_found; then an id that no pack of the
     activation's closure holds as a skill is a 404 artifact_not_found, judged before any If-None-Match, so a name no
@@ -27,7 +27,7 @@ get:
 
     ETag identifies the representation the request names: it changes with the activation's revision, with any pack of
     the activation's closure, and with the skill, and it does not change when a pack outside the closure changes. It is
-    not the tag of getEffectiveArtifact for the same skill, whose body differs. A matching If-None-Match is a 304
+    not the tag of getEffectiveArtifactMeta for the same skill, whose body differs. A matching If-None-Match is a 304
     without a body, and a tag of another representation never matches (RFC 9110 section 13.1.2).
   tags:
   - EffectiveSkills

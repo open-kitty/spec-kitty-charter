@@ -3,12 +3,13 @@ description: >-
   A node of the graph of the merged closure under an activation: an artifact in force, or a step of a mission type
   (kind action) that the closure holds while its mission type is in force.
 
-  _links holds effective-artifact, the read of the artifact the node is under the activation (getEffectiveArtifact, or
-  getEffectiveMissionType for a mission_type), for a node of a kind the pack-scoped artifact routes serve, the mission
-  kinds among them. A step (kind action, action:<type>/<step>) is no artifact: its effective-artifact is the read of the
-  step under the activation (getEffectiveMissionStep), which answers the step of the winning mission type, or
+  _links holds meta, the standing of the artifact the node is under the activation (getEffectiveArtifactMeta), for a node
+  of a kind the pack-scoped artifact routes serve, and effective-artifact, the artifact's own effective read, for a kind
+  that has one (getEffectiveMissionType for a mission_type). A step (kind action, action:<type>/<step>) is no artifact: its
+  effective-artifact is the read of the step under the activation (getEffectiveMissionStep), which answers the step of
+  the winning mission type, or
   action_not_found when that version declares no such step. _links is absent for any other node. A node names no pack,
-  so it has no artifact link; the effective-artifact read it leads to links the pack-scoped read.
+  so it has no artifact link; the meta read it leads to links the pack-scoped read.
 type: object
 additionalProperties: false
 required:

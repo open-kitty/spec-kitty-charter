@@ -48,12 +48,12 @@ value:
         candidates:
           - id: tdd-red-green-refactor
             _links:
-              effective-artifact:
-                href: /api/v1/activations/a-1/artifacts/tactic/tdd-red-green-refactor
+              meta:
+                href: /api/v1/activations/a-1/artifacts/tactic/tdd-red-green-refactor/meta
           - id: writing::acceptance-test-first
             _links:
-              effective-artifact:
-                href: /api/v1/activations/a-1/artifacts/tactic/acceptance-test-first
+              meta:
+                href: /api/v1/activations/a-1/artifacts/tactic/acceptance-test-first/meta
     - id: commit
       description: Commit changes with co-author attribution
       inputs: []
@@ -62,8 +62,8 @@ value:
         candidates:
           - id: DIRECTIVE_029
             _links:
-              effective-artifact:
-                href: /api/v1/activations/a-1/artifacts/directive/DIRECTIVE_029
+              meta:
+                href: /api/v1/activations/a-1/artifacts/directive/DIRECTIVE_029/meta
       guidance: Use conventional commit format. Scope the subject with the mission slug.
   _links:
     self:

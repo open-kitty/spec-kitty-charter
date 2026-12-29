@@ -21,10 +21,10 @@ import ai.speckitty.charter.profiles.domain.selection.Considered;
 import ai.speckitty.charter.profiles.domain.selection.Fit;
 import ai.speckitty.charter.profiles.domain.selection.Pick;
 import ai.speckitty.charter.profiles.domain.selection.StatedFact;
+import ai.speckitty.charter.web.EffectiveItemLinks;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -85,7 +85,7 @@ public class ProfileSelectionDtos {
 
     private ProfileSelectionPin pin(Considered pin, Selection selection) {
         ProfileSelectionPin wire =
-                new ProfileSelectionPin(pin.profileId(), pin.pack(), effectiveArtifact(pin.profileId(), selection));
+                new ProfileSelectionPin(pin.profileId(), pin.pack(), profileReads(pin.profileId(), selection));
         ConditionMark mark = selection.marks().get(pin.profileId());
         if (mark != null) {
             wire.setApplicability(applicability(mark));
@@ -93,17 +93,15 @@ public class ProfileSelectionDtos {
         return wire;
     }
 
-    private Map<String, Link> effectiveArtifact(String profileId, Selection selection) {
-        Map<String, Link> links = new LinkedHashMap<>();
-        links.put(
-                "effective-artifact",
-                new Link(href(ACTIVATIONS, selection.activationId(), "artifacts", PROFILE, profileId)));
-        return links;
+    private Map<String, Link> profileReads(String profileId, Selection selection) {
+        return EffectiveItemLinks.of(
+                ArtifactKind.AGENT_PROFILE,
+                href(ACTIVATIONS, selection.activationId(), "artifacts", PROFILE, profileId));
     }
 
     private ProfileSelectionCandidate candidate(Pick pick, Selection selection) {
         ProfileSelectionCandidate candidate = new ProfileSelectionCandidate(
-                pick.profileId(), pick.pack(), fit(pick.fit()), effectiveArtifact(pick.profileId(), selection));
+                pick.profileId(), pick.pack(), fit(pick.fit()), profileReads(pick.profileId(), selection));
         ConditionMark mark = selection.marks().get(pick.profileId());
         if (mark != null) {
             candidate.setApplicability(applicability(mark));

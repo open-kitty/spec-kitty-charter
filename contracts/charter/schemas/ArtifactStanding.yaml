@@ -94,7 +94,8 @@ properties:
   _links:
     $ref: Links.yaml
 x-derived:
-  rule: An artifact and its standing toward the consultation; _links holds effective-artifact, its read under the
-    activation, unless it is not_available.
+  rule: An artifact and its standing toward the consultation; _links holds meta, how it stands under the
+    activation (getEffectiveArtifactMeta), and effective-artifact, its own effective read, for a kind that has one, unless
+    it is not_available.
   inputs:
   - schemas/ActivationConfig.yaml

@@ -129,5 +129,5 @@ Feature: Journey 06 — a pack author publishes a pack
     And the field at "/config/packs/0/version" is "1.0.0"
     When I GET "/activations/other-project/skipped"
     Then the field at "/report/pinNotHeld" holds exactly 0 items
-    When I GET "/activations/other-project/artifacts/directive/GUARD"
+    When I GET "/activations/other-project/artifacts/directive/GUARD/meta"
     Then the field at "/state" is "active"

@@ -181,7 +181,7 @@ Keep it small; add a step only when a scenario cannot be written without it.
   its charter:` followed by the activation document creates it through the root's `activations` link; `Then every
   selection of the charter is in force and nothing is refused`; `When the team reads the <agent profile|mission
   type|procedure> "<id>" under the activation` (the activation's artifacts of that kind, then the item's
-  `effective-artifact`) and `When the team reads the step "<step>" of the mission type "<type>" under the activation`;
+  `effective-artifact`, or `meta` for a procedure, which has no effective read of its own) and `When the team reads the step "<step>" of the mission type "<type>" under the activation`;
   `Then its steps are, in order:` with a `step | runs` table (`in sequence` or `on demand`); `Then the step names the
   role "<role>"`; `Then it is in force`; `Then its governance requires the <kind> "<id>", which is in force`; and `When
   the team walks every step of the mission type "<type>"`, then `Then every step has an action context that links each
