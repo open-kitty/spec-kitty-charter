@@ -37,10 +37,10 @@ each break is listed under `### Breaking`. From `0.2.0` on that version is the o
 `v<version>` ([ADR-0103](/adr/0103-one-version-and-one-release-for-every-artefact/)), so it can move when nothing in the
 packs contract changed; its section then says so.
 
-**Only release candidates are released so far**, `0.1.0-rc.1` to `0.1.0-rc.8`, tagged `contract-packs-v<version>`. Pin
-the newest candidate, or a commit of `main` as below for a change not yet released, and move to `v0.2.0` once it is
-released: there is no final `0.1.0`, and no later `contract-packs-v*` tag. The commands and the asset names are the same;
-only the tag differs.
+**`v0.2.0` is the first final release.** The candidates before it, `0.1.0-rc.1` to `0.1.0-rc.8`, are tagged
+`contract-packs-v<version>`; there is no final `0.1.0`, and no later `contract-packs-v*` tag. The commands and the asset
+names are the same; only the tag differs. Pin the newest release, or a commit of `main` as below for a change not yet
+released.
 
 ## Before you start
 
@@ -59,7 +59,7 @@ Each release carries the packs contract in three files at
 | `packs-contract.sha256` | One SHA-256 per file of the archive, by its path in the archive |
 
 ```bash
-tag=contract-packs-v0.1.0-rc.8   # from 0.2.0 on: v<version>
+tag=v0.2.0
 base="https://github.com/open-kitty/spec-kitty-charter/releases/download/$tag"
 for asset in packs-contract.tar.gz packs-contract.tar.gz.sha256 packs-contract.sha256; do
   curl -fsSLO "$base/$asset"

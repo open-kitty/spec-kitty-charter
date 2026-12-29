@@ -162,8 +162,9 @@ tasks.test {
 }
 
 // The service jar carries the repository's licence and NOTICE (the EUPL "or later" grant, the output exception, the MIT
-// history and the components), as the pack-doctor jar does.
+// history and the components) with the MIT text it names, as the pack-doctor jar does.
 tasks.named<Jar>("bootJar") {
     from(rootProject.layout.projectDirectory.file("LICENSE")) { into("META-INF") }
     from(rootProject.layout.projectDirectory.file("NOTICE")) { into("META-INF") }
+    from(rootProject.layout.projectDirectory.file("LICENSE-MIT")) { into("META-INF") }
 }

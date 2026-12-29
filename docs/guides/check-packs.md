@@ -44,7 +44,7 @@ The jar is an asset of every release, `v<version>` from `0.2.0` on
 its digest and its build provenance:
 
 ```bash
-tag=service-v0.1.0-rc.13   # from 0.2.0 on: v<version>
+tag=v0.2.0
 version="${tag##*v}"
 gh release download "$tag" --repo open-kitty/spec-kitty-charter \
   --pattern "pack-doctor-$version.jar" --pattern SHA256SUMS

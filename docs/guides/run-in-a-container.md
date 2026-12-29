@@ -27,8 +27,8 @@ example in `deploy/compose/`. The rules come from
 committed file holds one.
 
 Each release from `0.2.0` on publishes the image `ghcr.io/open-kitty/spec-kitty-charter/charter-service:<version>`, for
-linux/amd64 and linux/arm64 ([ADR-0103](/adr/0103-one-version-and-one-release-for-every-artefact/)). `0.2.0` is not
-released yet; until then, [build the image yourself](#build-the-image-yourself).
+linux/amd64 and linux/arm64 ([ADR-0103](/adr/0103-one-version-and-one-release-for-every-artefact/)). You can also
+[build the image yourself](#build-the-image-yourself).
 
 - It holds the release's jar, unchanged, on a Java 25 runtime. It holds no secret and no pack.
 - It runs as user `65532`, not as root, and keeps its data on a volume at `/var/lib/spec-kitty/charter`.

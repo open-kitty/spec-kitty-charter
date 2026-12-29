@@ -19,9 +19,9 @@ context="$(mktemp -d)"
 trap 'rm -rf "$context"' EXIT
 mkdir "$context/config-root"
 cp "$jar" "$context/service.jar"
-cp "$root/LICENSE" "$root/NOTICE" "$context/"
+cp "$root/LICENSE" "$root/LICENSE-MIT" "$root/NOTICE" "$context/"
 chmod 0755 "$context/config-root"
-chmod 0644 "$context/service.jar" "$context/LICENSE" "$context/NOTICE"
+chmod 0644 "$context/service.jar" "$context/LICENSE" "$context/LICENSE-MIT" "$context/NOTICE"
 # No BuildKit attestations: the release attests the image by its digest, as it attests every asset.
 docker buildx build --file "$root/deploy/image/Dockerfile" --provenance=false --sbom=false \
   --build-arg "VERSION=$version" --build-arg "REVISION=${REVISION:-$(git -C "$root" rev-parse HEAD)}" \

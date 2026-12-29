@@ -12,11 +12,143 @@ Releases are tagged `v<version>` from `0.2.0` on, one tag for every artefact of 
 A contract change does not edit this file: it adds a fragment under `changes/`, which the release
 pull request assembles into the top version section (`changes/README.md`, ADR-0047).
 
-## 0.2.0-SNAPSHOT
+## 0.2.0
 
-The work toward the final `0.2.0`, after the release candidate
-`0.2.0-rc.13`. What changes is recorded in the fragments under `changes/`, assembled here at
-release; the `### Breaking` of each candidate lists what it breaks against the one before.
+The first final release of the charter contract, tagged `v0.2.0` with every other artefact of Charter
+(ADR-0103). It collects the changes made since the release candidate `0.2.0-rc.13`; the sections of the
+candidates below hold what came before. The `### Breaking` lists what breaks against `0.2.0-rc.13`. A
+client generated from a candidate must be regenerated, or replaced by the released client.
+
+A `0.2.x` never breaks this contract; a breaking change needs `0.3.0`.
+
+### Breaking
+
+- **The source fingerprint covers pack files only** (issue #127). The shape does not change.
+  - `Charter-Source-Fingerprint` and `ServiceInfo.sourceFingerprint` no longer cover `config.yaml` and `charter.yaml` of a
+    project configuration directory. A service that had no such directory configured answers the same value as before.
+  - The property `charter.project-config-dir` is gone. A service that still sets it starts and ignores it, under the
+    container profile too. Remove it.
+  - No read is refused any more with `pack_unreadable` or `stale_input` because of one of those two files.
+  - `governanceFingerprint` does not change.
+
+- **The worktree id is no longer on the wire** (issue #127). A generated client must regenerate. Nothing replaces it: a
+  service may serve several projects (ADR-0086), and no known client compared the id.
+  - No response carries the `Charter-Worktree` header. `Charter-Contract-Version` stays on every response.
+  - `ServiceInfo` loses the required `worktree`. A client that shows it drops it.
+  - The property `charter.worktree-id` stays, optional as before. It names the service in the registration audit log and
+    nowhere else.
+  - The lint rule `charter-headers-on-every-response` requires `Charter-Contract-Version` alone.
+
+- **A lifecycle state may say that its contribution is not to be incorporated** (ADR-0099). A generated client must
+  regenerate: the closed schema `MissionLifecycleState` gains the optional `incorporation`, with the one value `excluded`.
+  Absent, the lifecycle declares nothing, and an executor that has to know refuses instead of inferring it. The resolved
+  read's `ETag` covers it. A registration refuses a lifecycle in which a transition with `executor_action: land` enters or
+  leaves such a state. `effective-mission-type-definition.feature` and `lifecycle-transition-actions.feature` pin these.
+
+- **How an item stands under an activation is read at `/meta`** (issue #796, ADR-0100). A generated client must
+  regenerate.
+  - `getEffectiveArtifact` is retired. Use the new `getEffectiveArtifactMeta`,
+    `GET /activations/{activationId}/artifacts/{kind}/{artifactId}/meta`. The old address answers only for the kinds with
+    an effective read of their own: `agent_profile`, `mission_type`, `asset`, `skill`, `glossary`, `routing_catalog`.
+  - The new read takes `env`, but not `include` or `depth`. `EffectiveArtifactRead` loses `body`, `considerations` and
+    `explicitAllowances`. Read the content through the answer's `artifact` link.
+  - Items link the new relation `meta`. An item of another kind than those six no longer links `effective-artifact`:
+    follow `meta` for its state, or `artifact` for its content.
+  - An item of the effective list can be read when it links `meta`; an item of the asset list links `effective-artifact`
+    instead. An `anti_pattern` and a `step_enhancement` link neither, as before. A client that shows a name as a link
+    only when `effective-artifact` is present tests `meta`.
+  - A token with `activation:read` alone can no longer read the content of a single tactic, directive, styleguide,
+    paradigm, toolguide or procedure: `artifact` needs `offering:read`. `include=body` on the effective list and the
+    context reads still needs `activation:read` only.
+  - Pack Composer reads the retired address for every kind. It must follow `meta` for the state and `artifact` for the
+    content.
+  - `effective-source` and `effective-target` of a tension lead to `/meta`.
+  - An asset has no standing, so its `/meta` is `404 kind_not_found` and it links no `meta`.
+
+- **A consultation says why it lists an item, and under which condition** (issues #782 and #783). A generated client
+  must regenerate. Which items are listed, their order, their standing and their `appliesThrough` stay as they were.
+  - `EffectiveContextArtifact` (the items of `getEffectiveActionContext` and `getEffectiveConsultationContext`) gains the
+    required `listedInOwnRight`: true when a part of the read starts from the item (the stated step or mission type scopes
+    it, it is project-wide, or it is an ancestor of the stated profile), whichever part listed it first.
+  - `EffectiveContextArtifact` gains `reachedBy`: each `requires` or `suggests` relationship the read followed to the
+    item, with its source and the `when` and `reason` its author wrote. The new schema is `ReachingRelationship`. A
+    `when` is served as authored and never evaluated, and it limits the item only when `listedInOwnRight` is false.
+    Conditions do not carry down a chain of requirements: follow `source` back. A `suggests` relationship is followed
+    only as far as `depth` allows. Absent when none was followed.
+  - `UnadoptedRequirement.requiredBy` changes from an array of URN strings to an array of `ReachingRelationship`, so a
+    requirement its author limits to one case no longer reads as one for all. A client that read a URN reads `source`.
+  - `ArtifactStanding` gains `title`, the title the pack listing gives, for every artifact the closure holds: an
+    artifact in `consulted` or `notListed.items` can be judged worth reading without a second request.
+  - The entity tag of every effective read moves once, so a tag kept from an earlier candidate never matches.
+  - `consultation-context.feature` pins them.
+
+- **An answer says how complete it is** (issues #841 and #777, ADR-0101). A generated client must regenerate.
+  - `completeness`, `complete` or `partial`, is a new required member of the answers that are put together from several
+    parts: the offering, the pack item read and, under an activation, the lists, contexts, graph, reports, selections,
+    the step prompt, the model recommendation, the agent profile and the mission type. Check it on each of them.
+  - Outside an activation it is also on a pack's lists of assets, glossaries, skills and routing catalogs, on an
+    artifact's references, and on every answer in the `Artifact` envelope, a registration write's included.
+  - `GET /offering` no longer answers `500 pack_unreadable` when the content of a pack is invalid. It answers `200`,
+    `partial`, serves the other packs, and lists the pack and each pack that builds on it in `refusedClosures`. A
+    `pack.yaml` that cannot be read still refuses the whole offering.
+  - Guidance under an activation is unchanged: it is refused when a pack it builds on cannot be read, and every answer
+    that is served is `complete`. A later version may answer `partial`.
+  - `getPackArtifact` serves the item's `node` when only `drg/fragment.yaml` cannot be read. It is `partial` when a
+    graph shard cannot be read, with the reason in `diagnostics` as before.
+  - `missingPacks` names the `pack_id` that `pack_dependency_unknown` or `pack_parent_unresolved` is about. It is a
+    required member of a refused closure, empty for another reason, and an optional member of a problem.
+  - A `pack_unreadable` refusal of a composition names the unreadable pack in `packs`.
+
+- **An activation names the adopted artifacts that hold for all its work** (issue #783, ADR-0098). A generated
+  client must regenerate. An activation without the member keeps its stored form, revision and answers.
+  - `ActivationConfig` gains the optional `projectWide` (new schema `ProjectWideArtifacts`): ids of the kinds `directive`,
+    `tactic`, `styleguide`, `paradigm` and `procedure`. It lists and does not adopt. Each named artifact in force is a root
+    of the project-wide part of `getEffectiveActionContext` and `getEffectiveConsultationContext`, whatever its authored
+    scope. Absent, `[]` and an empty object give one document.
+  - `createActivation` and `replaceActivation` refuse an entry they add that would not be in force: `422
+    activation_invalid`, violation `not_in_force`. An entry already stored is not judged again.
+  - `SkippedReport` gains the optional `projectWideNotInForce`: the entries whose artifact left force after they were
+    stored, an artifact another one now overrides included; the overriding one does not take over the entry. Such an entry
+    has no effect and stays in the document. An entry the closure no longer holds is in
+    `staleIds`, and the next write drops it and names it in `ActivationChange.dropped`.
+  - A select, unselect, deactivate, re-activate or preset keeps the member.
+  - A service without this change answers `500` to every read of an activation whose stored document has the member, and to
+    the removal of any pack. Remove the member before going back; ADR-0098 gives the recovery.
+  - `activation-project-wide.feature` pins them.
+
+### Changed
+
+- **`getInfo` reports one version three times** (ADR-0103). From 0.2.0 on, one Charter release `v<version>` publishes the
+  service, both contracts and the clients at the same version, so `contractVersion`, `packsContractVersion` and
+  `serviceVersion` are equal. Their descriptions say so; no field, type or operation changes, and a generated client need
+  not regenerate for it. A development build now reports its `-SNAPSHOT` as `packsContractVersion`, where it named the last
+  packs contract release.
+
+### Added
+
+- **The contract names its licence**, the EUPL-1.2 or later, in `info.license`. Client code that you generate from the
+  contract yourself may be used on any terms (`NOTICE`).
+
+- **A step's guidance can be asked as an agent profile, and a step links to it** (issue #784, ADR-0102). Additive: a
+  request to `getEffectiveActionContext` without the new parameter gets the same answer as before, with one exception,
+  the third point below.
+  - `getEffectiveActionContext` takes the optional `agentProfile`, with the meaning, validation and refusals it has on
+    `getEffectiveConsultationContext`: an unknown profile is `404 artifact_not_found`, an empty value is `400`. The stated
+    profile is answered in the new optional member `EffectiveActionContext.agentProfile`, and its items carry
+    `appliesThrough: profile`. A stated profile gives the answer another entity tag.
+  - For a mission type in force, the two reads list the same artifacts, enhancements and tensions for the same step,
+    profile, `env`, `include` and `depth`. For one not in force each keeps its answer: `getEffectiveActionContext` lists
+    nothing, and the consultation still lists what the profile reaches and what is project-wide. Read
+    `skipped.missionTypeNotInForce` on both.
+  - A glossary term that a listed artifact names through `vocabulary` is now listed by `getEffectiveActionContext` as its
+    glossary context, as the consultation already did. It was left out before, so the two could differ without a profile.
+    A relationship to the glossary context itself is answered as before.
+  - `getEffectiveMissionStep` links `effective-context`, the guidance for the step, as a template over the optional
+    query parameters. A client goes from an activation to a step's guidance by links alone.
+  - The `effective-context` template on an activation and on a consultation names every query parameter:
+    `{?agentProfile,env*,include*,depth}` in place of `{?depth}`. On a consultation that walked a step, the link repeats
+    the `agentProfile`, `env`, `include` and `depth` of the request, so it leads to the same guidance.
+  - `consultation-context.feature` pins them.
 
 ## 0.2.0-rc.13
 

@@ -12,7 +12,7 @@ Usage: python3 -I scripts/release/python-client-wheel.py <generated-dir> <packag
 
 The version, the supported Python versions and the runtime requirements are the generated pyproject.toml's
 ([project] version, requires-python and dependencies); the version must equal the package's __version__. The wheel
-holds the package's files and a .dist-info with METADATA, WHEEL, RECORD and the repository's LICENSE and NOTICE. No build backend
+holds the package's files and a .dist-info with METADATA, WHEEL, RECORD and the repository's LICENSE, LICENSE-MIT and NOTICE. No build backend
 is installed or run, so nothing unpinned enters a release (charter.md, "What must never go wrong"). The same inputs
 give the same bytes on any platform: entries are sorted, every entry has the zip epoch as its time and fixed modes,
 compiled files (__pycache__, *.pyc) are left out, and entries are stored, not deflated, so no zlib build changes them. Prints the wheel's path. Exit 0 on success, 2 when the input is not usable.
@@ -61,7 +61,7 @@ def main(argv: list[str]) -> None:
     if not declared or declared.group(1) != version:
         fail(f"{package}.__version__ is {declared.group(1) if declared else 'missing'}, not {version}")
     repository = pathlib.Path(__file__).resolve().parents[2]
-    licence_files = [repository / "LICENSE", repository / "NOTICE"]
+    licence_files = [repository / name for name in ("LICENSE", "LICENSE-MIT", "NOTICE")]
     for file in licence_files:
         if not file.is_file():
             fail(f"no {file.name} at {file}")

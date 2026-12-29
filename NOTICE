@@ -27,7 +27,7 @@ Earlier grants under the MIT License
 ------------------------------------
 
 The work was released under the MIT License before the EUPL-1.2 took effect. The MIT text and its copyright lines are
-kept in LICENSE-MIT: Copyright (c) 2026 Spec Kitty, Inc. and Copyright (c) 2026 Open Kitty Community. Their MIT terms
+kept in LICENSE-MIT, beside this file: Copyright (c) 2026 Spec Kitty, Inc. and Copyright (c) 2026 Open Kitty Community. Their MIT terms
 still apply to the code released under them. Every revision of main before the commit that added this NOTICE to main
 remains available under the MIT License, as do the releases made from those revisions. The last MIT releases are the
 tags service-v0.1.0-rc.13, contract-charter-v0.2.0-rc.13 and contract-packs-v0.1.0-rc.8.
