@@ -94,7 +94,8 @@ class LifecycleOutcomeTest {
                                     + " (ADR-0089 decision 12)");
                 });
         assertThat(LifecycleYaml.INSTANCE.rules(map(Yaml.load(DECLARED)), FILE)).isEmpty();
-        assertThatThrownBy(() -> new LifecycleState("s", "S", Optional.empty(), Optional.empty(), Optional.of("x")))
+        assertThatThrownBy(() -> new LifecycleState(
+                        "s", "S", Optional.empty(), Optional.empty(), Optional.of("x"), Optional.empty()))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 

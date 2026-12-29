@@ -56,13 +56,15 @@ record LifecycleDso(
      * @param description the {@code description}, when stated
      * @param terminal the {@code terminal}, when stated
      * @param outcome the {@code outcome}, when stated
+     * @param incorporation the {@code incorporation}, when stated
      */
     record State(
             String id,
             String title,
             Optional<String> description,
             Optional<Boolean> terminal,
-            Optional<String> outcome) {
+            Optional<String> outcome,
+            Optional<String> incorporation) {
         /**
          * Checks that every component is present.
          *
@@ -71,9 +73,11 @@ record LifecycleDso(
          * @param description the description
          * @param terminal the terminal flag
          * @param outcome the outcome
+         * @param incorporation the declaration about incorporation
          */
         State {
             Objects.requireNonNull(outcome, "outcome");
+            Objects.requireNonNull(incorporation, "incorporation");
             Objects.requireNonNull(id, "id");
             Objects.requireNonNull(title, "title");
             Objects.requireNonNull(description, "description");

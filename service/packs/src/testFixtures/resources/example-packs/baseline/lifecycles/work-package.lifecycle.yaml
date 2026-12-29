@@ -21,6 +21,7 @@ states:
   title: Canceled
   terminal: true
   outcome: abandoned
+  incorporation: excluded
 transitions:
 - from: planned
   to: in_progress

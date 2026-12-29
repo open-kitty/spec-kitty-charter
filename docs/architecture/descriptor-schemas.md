@@ -153,7 +153,9 @@ fields.
 >   ([ADR-0096](/adr/0096-lifecycle-transitions-carry-actions-and-an-executor-may-provide-one/)) and its `authority`, the
 >   kind of authority taking it requires
 >   ([ADR-0097](/adr/0097-a-definition-declares-the-authority-a-decision-requires-and-an-activation-may-name-its-source/)).
->   A step's `role` is also the authority kind its decisions require (ADR-0097 decision 1).
+>   A step's `role` is also the authority kind its decisions require (ADR-0097 decision 1). A lifecycle state's
+>   `incorporation`, the contribution of a work package that stands there is not to be incorporated
+>   ([ADR-0099](/adr/0099-a-lifecycle-state-may-exclude-its-contribution-from-incorporation/)).
 > - Not built: the action points `on_enter` and `on_exit`, and actions on a step transition. The
 >   [ADR-0048](/adr/0048-pack-composition-and-the-named-packs-split/) rename of `missions/` to `mission_types/` is not
 >   built either.

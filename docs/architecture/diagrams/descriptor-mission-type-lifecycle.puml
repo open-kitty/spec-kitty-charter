@@ -86,8 +86,9 @@ class Guard {
 class Lifecycle {
   + id, title, description : string
   + initial : state-id
-  + states : LifecycleState[]  (id, title, description?, terminal?, outcome?, on_enter?, on_exit?)
+  + states : LifecycleState[]  (id, title, description?, terminal?, outcome?, incorporation?, on_enter?, on_exit?)
   outcome: a terminal state's author-defined identifier (ADR-0089 d12; built)
+  incorporation: excluded, the contribution is not to be incorporated (ADR-0099)
   + transitions : LifecycleTransition[]  ({from | list | "*", to, event?, guard?})
   lifecycles/<id>.lifecycle.yaml (d17)
   the shipped work-package lifecycle is core's lane machine, authored as an artifact (d19)

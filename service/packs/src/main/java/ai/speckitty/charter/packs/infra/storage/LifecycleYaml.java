@@ -7,11 +7,16 @@ import static ai.speckitty.charter.packs.infra.storage.YamlFields.strings;
 
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.ConfigValue;
+import ai.speckitty.charter.missions.domain.ExecutorAction;
+import ai.speckitty.charter.missions.domain.Incorporation;
+import ai.speckitty.charter.missions.domain.TransitionSource;
 import ai.speckitty.charter.packs.domain.PackContents;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * The YAML form of the lifecycle (ADR-0050 decision 17), in schema key order. The schema has already refused unknown
@@ -41,7 +46,8 @@ enum LifecycleYaml implements YamlFormat<LifecycleDso> {
                     required(s, "title"),
                     optional(s, "description"),
                     flag(s, "terminal"),
-                    optional(s, "outcome")));
+                    optional(s, "outcome"),
+                    optional(s, "incorporation")));
         }
         List<LifecycleDso.Transition> transitions = new ArrayList<>();
         for (Map<?, ?> t : mappings(root, "transitions")) {
@@ -67,13 +73,16 @@ enum LifecycleYaml implements YamlFormat<LifecycleDso> {
     }
 
     /**
-     * The rule the schema does not state: only a terminal state declares an {@code outcome} (ADR-0089 decision 12, as
-     * answered by the Architect's ruling of 22 December 2026), reported at the state's {@code outcome}.
+     * The rules the schema does not state. Only a terminal state declares an {@code outcome} (ADR-0089 decision 12, as
+     * answered by the Architect's ruling of 22 December 2026), reported at the state's {@code outcome}. A state that
+     * excludes incorporation is at neither end of a transition that lands (ADR-0099 decision 4), reported at the state's
+     * {@code incorporation}.
      */
     @Override
     public List<PackContents.SchemaViolation> rules(Map<?, ?> root, String file) {
         List<PackContents.SchemaViolation> violations = new ArrayList<>();
         List<Map<?, ?>> states = mappings(root, "states");
+        Set<String> landingEnds = landingEnds(root);
         for (int i = 0; i < states.size(); i++) {
             Map<?, ?> state = states.get(i);
             if (state.get("outcome") != null && !Boolean.TRUE.equals(state.get("terminal"))) {
@@ -89,8 +98,47 @@ enum LifecycleYaml implements YamlFormat<LifecycleDso> {
                                         + "' declares an outcome, but only a terminal state does (ADR-0089 decision"
                                         + " 12)")));
             }
+            if (Incorporation.EXCLUDED.id().equals(state.get("incorporation"))
+                    && landingEnds.contains(required(state, "id"))) {
+                violations.add(new PackContents.SchemaViolation(
+                        file,
+                        List.of("states", String.valueOf(i), "incorporation"),
+                        "const",
+                        Optional.empty(),
+                        Optional.empty(),
+                        Map.of(
+                                Wording.REASON,
+                                "state '" + optional(state, "id").orElse(String.valueOf(i))
+                                        + "' excludes incorporation, but a transition from or to it carries the executor"
+                                        + " action land (ADR-0099 decision 4)")));
+            }
         }
         return violations;
+    }
+
+    /** The states a landing transition leaves or enters, {@code "*"} standing for every non-terminal state. */
+    private static Set<String> landingEnds(Map<?, ?> root) {
+        List<String> open = mappings(root, "states").stream()
+                .filter(state -> !flag(state, "terminal").orElse(false))
+                .map(state -> required(state, "id"))
+                .toList();
+        Set<String> ends = new HashSet<>();
+        for (Map<?, ?> transition : mappings(root, "transitions")) {
+            if (mappings(transition, "on_transition").stream()
+                    .noneMatch(action -> ExecutorAction.LAND.id().equals(action.get("executor_action")))) {
+                continue;
+            }
+            ends.add(required(transition, "to"));
+            Object from = transition.get("from");
+            if (from instanceof List<?>) {
+                ends.addAll(strings(transition, "from"));
+            } else if (TransitionSource.EveryNonTerminal.SPELLING.equals(from)) {
+                ends.addAll(open);
+            } else {
+                ends.add(required(transition, "from"));
+            }
+        }
+        return ends;
     }
 
     @Override
@@ -103,6 +151,7 @@ enum LifecycleYaml implements YamlFormat<LifecycleDso> {
             YamlDumpEmitter.scalarInto(out, "description", state.description());
             state.terminal().ifPresent(terminal -> out.put("terminal", terminal));
             YamlDumpEmitter.scalarInto(out, "outcome", state.outcome());
+            YamlDumpEmitter.scalarInto(out, "incorporation", state.incorporation());
             states.add(out);
         }
         List<Map<String, Object>> transitions = new ArrayList<>();

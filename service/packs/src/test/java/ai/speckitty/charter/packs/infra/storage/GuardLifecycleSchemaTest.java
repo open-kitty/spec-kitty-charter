@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import ai.speckitty.charter.kernel.validation.ConstraintBreachException;
 import ai.speckitty.charter.missions.domain.ExecutorAction;
+import ai.speckitty.charter.missions.domain.Incorporation;
 import ai.speckitty.charter.packs.domain.BuiltinGuard;
 import ai.speckitty.charter.packs.domain.Executable;
 import ai.speckitty.charter.packs.domain.ExecutableRuntime;
@@ -465,6 +466,27 @@ class GuardLifecycleSchemaTest {
                 .containsExactlyElementsOf(Arrays.stream(ExecutorAction.values())
                         .map(ExecutorAction::id)
                         .toList());
+    }
+
+    @Test
+    @DisplayName("the packs schema's and the charter contract's incorporation lists are the domain's (ADR-0099)")
+    void theIncorporationListIsTheDomains() throws java.io.IOException {
+        List<String> domain =
+                Arrays.stream(Incorporation.values()).map(Incorporation::id).toList();
+        assertThat(bundled("lifecycle")
+                        .get("$defs")
+                        .get("State")
+                        .get("properties")
+                        .get("incorporation")
+                        .get("enum"))
+                .extracting(JsonNode::asString)
+                .containsExactlyElementsOf(domain);
+        Path served = Path.of(System.getProperty("charter.contractSchemas"), "MissionLifecycleState.yaml");
+        Map<?, ?> properties = (Map<?, ?>) ((Map<?, ?>) Yaml.load(Files.readString(served))).get("properties");
+        assertThat(((List<?>) ((Map<?, ?>) properties.get("incorporation")).get("enum"))
+                        .stream().map(String::valueOf).toList())
+                .as("the served enum of %s", served)
+                .containsExactlyElementsOf(domain);
     }
 
     private static final String AUTHORITY = """

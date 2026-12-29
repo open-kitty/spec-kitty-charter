@@ -7,6 +7,7 @@ import ai.speckitty.charter.missions.domain.EventReference;
 import ai.speckitty.charter.missions.domain.ExecutorAction;
 import ai.speckitty.charter.missions.domain.GuardEntry;
 import ai.speckitty.charter.missions.domain.GuardReference;
+import ai.speckitty.charter.missions.domain.Incorporation;
 import ai.speckitty.charter.missions.domain.Lifecycle;
 import ai.speckitty.charter.missions.domain.LifecycleAction;
 import ai.speckitty.charter.missions.domain.LifecycleIdentifier;
@@ -77,7 +78,16 @@ enum LifecycleBinding implements KindBinding<LifecycleDso, Lifecycle> {
                 dso.description(),
                 dso.initial(),
                 dso.states().stream()
-                        .map(s -> new LifecycleState(s.id(), s.title(), s.description(), s.terminal(), s.outcome()))
+                        .map(s -> new LifecycleState(
+                                s.id(),
+                                s.title(),
+                                s.description(),
+                                s.terminal(),
+                                s.outcome(),
+                                s.incorporation()
+                                        .map(token -> Incorporation.fromId(token)
+                                                .orElseThrow(() -> new IllegalArgumentException(
+                                                        "'" + token + "' is not an incorporation declaration")))))
                         .toList(),
                 dso.transitions().stream().map(LifecycleBinding::transition).toList());
     }
@@ -91,7 +101,13 @@ enum LifecycleBinding implements KindBinding<LifecycleDso, Lifecycle> {
                 lifecycle.description(),
                 lifecycle.initial(),
                 lifecycle.states().stream()
-                        .map(s -> new LifecycleDso.State(s.id(), s.title(), s.description(), s.terminal(), s.outcome()))
+                        .map(s -> new LifecycleDso.State(
+                                s.id(),
+                                s.title(),
+                                s.description(),
+                                s.terminal(),
+                                s.outcome(),
+                                s.incorporation().map(Incorporation::id)))
                         .toList(),
                 lifecycle.transitions().stream()
                         .map(LifecycleBinding::transitionDso)
