@@ -5,6 +5,7 @@ value:
   kind: skill
   id: triage-status
   packId: org-base
+  completeness: complete
   _links:
     self:
       href: /api/v1/packs/org-base/artifacts/skill/triage-status

@@ -2,6 +2,7 @@ summary: >-
   The skills of an activation's closure, in id order, each the copy the layer merge keeps, whatever its state, linked to
   its read under the activation and to the pack-scoped read of the winning copy.
 value:
+  completeness: complete
   items:
     - id: issue-triage
       title: Triage GitHub issues

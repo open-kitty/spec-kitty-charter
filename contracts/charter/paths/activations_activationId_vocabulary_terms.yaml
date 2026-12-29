@@ -24,7 +24,7 @@ get:
     activation_not_found, the only reason this read answers 404. A pack of the closure that is no longer configured, a
     closure that cannot compose or merge (two packs neither of which builds on the other holding one context id are pack_sibling_conflict),
     and a winner's pack that cannot be read are 500, with their code; stale_input and internal_error may be retried.
-    The answer is never partial: the contexts in force and their copies are read against one source fingerprint, which
+    The answer is always complete today: the contexts in force and their copies are read against one source fingerprint, which
     the answer carries, each winning pack once, and inputs that change between the two are stale_input.
 
     ETag identifies the representation: it changes with the activation's revision and with any pack of the

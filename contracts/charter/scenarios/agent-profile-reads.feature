@@ -202,6 +202,7 @@ Feature: A pack's agent profile is read with its governance
     And the response body is:
       """
       {
+        "completeness": "complete",
         "kind": "agent_profile",
         "id": "lone",
         "packId": "built-in",

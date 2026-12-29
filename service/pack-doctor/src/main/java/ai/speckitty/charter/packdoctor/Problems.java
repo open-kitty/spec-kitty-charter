@@ -2,6 +2,7 @@ package ai.speckitty.charter.packdoctor;
 
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
+import ai.speckitty.charter.kernel.domain.PackUlid;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RefusalPack;
 import ai.speckitty.charter.kernel.domain.RefusalViolation;
@@ -88,6 +89,7 @@ final class Problems {
      * @param code the refusal code's token
      * @param violations at most {@value #MAX_VIOLATIONS} violations; empty for none
      * @param packs at most {@value #MAX_PACKS} packs the fault names; empty for none
+     * @param missingPacks the packs that are needed and not in the set; empty for none
      */
     record Problem(
             String title,
@@ -96,7 +98,8 @@ final class Problems {
             Optional<String> instance,
             String code,
             List<RefusalViolation> violations,
-            List<RefusalPack> packs) {
+            List<RefusalPack> packs,
+            List<PackUlid> missingPacks) {
         /**
          * Checks the fields and copies the lists.
          *
@@ -107,6 +110,7 @@ final class Problems {
          * @param code the code
          * @param violations the violations
          * @param packs the packs
+         * @param missingPacks the packs that are needed and not in the set
          */
         Problem {
             Objects.requireNonNull(title, "title");
@@ -115,6 +119,7 @@ final class Problems {
             Objects.requireNonNull(code, "code");
             violations = List.copyOf(violations);
             packs = List.copyOf(packs);
+            missingPacks = List.copyOf(missingPacks);
         }
     }
 
@@ -241,7 +246,8 @@ final class Problems {
                         fault.detail(),
                         List.copyOf(named.values()),
                         fault.violations(),
-                        fault.requiredBy()),
+                        fault.requiredBy(),
+                        fault.missingPacks()),
                 Optional.empty());
     }
 
@@ -255,7 +261,8 @@ final class Problems {
                 refused.instance(),
                 refusal.code().token(),
                 refusal.violations().stream().limit(MAX_VIOLATIONS).toList(),
-                refusal.packs().stream().limit(MAX_PACKS).toList());
+                refusal.packs().stream().limit(MAX_PACKS).toList(),
+                refusal.missingPacks());
     }
 
     /**

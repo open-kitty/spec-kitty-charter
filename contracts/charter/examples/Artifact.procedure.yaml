@@ -3,6 +3,7 @@ value:
   kind: procedure
   id: test-first-bug-fixing
   packId: qa
+  completeness: complete
   procedure:
     id: test-first-bug-fixing
     schemaVersion: '1.0'

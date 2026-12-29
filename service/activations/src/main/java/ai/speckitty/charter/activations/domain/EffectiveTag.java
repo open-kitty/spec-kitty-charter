@@ -89,7 +89,8 @@ public record EffectiveTag(String token) {
      * {@code reachedBy}, a requirement not adopted the relationships that require it, and a standing its {@code title}.
      * #796 (ADR-0100), riding the same unreleased {@code v6}: an item links {@code meta}, and {@code
      * effective-artifact} only for a kind with an effective read of its own, and the standing at {@code /meta} links
-     * {@code references}.
+     * {@code references}. ADR-0101, riding it too: each answer that is put together from several parts carries
+     * {@code completeness}.
      */
     private static final String DOMAIN = "charter-effective-read\0v6\n";
 

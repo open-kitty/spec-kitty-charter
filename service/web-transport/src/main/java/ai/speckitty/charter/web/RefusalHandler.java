@@ -1,11 +1,13 @@
 package ai.speckitty.charter.web;
 
 import ai.speckitty.charter.api.model.CharterRefusal;
+import ai.speckitty.charter.api.model.MissingPack;
 import ai.speckitty.charter.api.model.PackRegistrationProblem;
 import ai.speckitty.charter.api.model.Problem;
 import ai.speckitty.charter.api.model.RefusalPack;
 import ai.speckitty.charter.api.model.RefusalViolation;
 import ai.speckitty.charter.api.model.RequiringPack;
+import ai.speckitty.charter.kernel.domain.PackUlid;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.transport.PreconditionException;
 import ai.speckitty.charter.kernel.transport.RetryLaterException;
@@ -270,6 +272,9 @@ public class RefusalHandler {
         if (!refusal.packs().isEmpty()) {
             problem.setPacks(packDtos(refusal.packs()));
         }
+        if (!refusal.missingPacks().isEmpty()) {
+            problem.setMissingPacks(missingPackDtos(refusal.missingPacks()));
+        }
         if (!refusal.violations().isEmpty()) {
             problem.setViolations(violationDtos(refusal.violations()));
         }
@@ -282,6 +287,10 @@ public class RefusalHandler {
                 .map(pack -> new RefusalPack(
                         pack.descriptorPackId().value(), pack.packId().value(), pack.name()))
                 .toList();
+    }
+
+    private static List<MissingPack> missingPackDtos(List<PackUlid> missing) {
+        return missing.stream().map(pack -> new MissingPack(pack.value())).toList();
     }
 
     private static List<RefusalViolation> violationDtos(
@@ -365,6 +374,9 @@ public class RefusalHandler {
         body.setDetail(refusal.getMessage() + leftOut(refusal.violations().size()));
         if (!refusal.packs().isEmpty()) {
             body.setPacks(packDtos(refusal.packs()));
+        }
+        if (!refusal.missingPacks().isEmpty()) {
+            body.setMissingPacks(missingPackDtos(refusal.missingPacks()));
         }
         if (!refusal.violations().isEmpty()) {
             body.setViolations(violationDtos(refusal.violations()));

@@ -12,11 +12,12 @@ description: >-
   field, or no graph shard of the pack declares the node; an absent tags and an empty one mean the same, so tags is
   never sent empty.
 
-  getPackArtifact judges only the artifact it names: a graph document of the pack that cannot be read does not
-  refuse it, and the member is then absent, whatever the shards that can be read declare, because the document that
-  cannot be read may hold the first declaration. The node is served only when every graph document of the pack reads.
-  getPackArtifact then says so: its diagnostics list a node_attribution_indeterminate naming the documents, so a client
-  tells a node it cannot know from one that declares nothing, whose read carries no diagnostics.
+  getPackArtifact judges only the artifact it names: a graph shard of the pack that cannot be read does not
+  refuse it, and the member is then absent, whatever the shards that can be read declare, because the shard that
+  cannot be read may hold the first declaration. The node is served only when every graph shard of the pack reads; a
+  drg/fragment.yaml that cannot be read withholds nothing, because a fragment node declares neither field.
+  getPackArtifact then says so: its completeness is partial and its diagnostics list a node_attribution_indeterminate
+  naming the shards, so a client tells a node it cannot know from one that declares nothing, whose read is complete.
   The references reads and the effective reads compose the pack whole and refuse such a pack.
 
   Not the provenance of an effective read, which names the pack the artifact won from.
@@ -45,7 +46,7 @@ properties:
 x-derived:
   rule: >-
     The first declaration of the artifact's URN in its pack's root graph shards, in file-name order, whatever it
-    declares; a fragment node declares neither field. For getPackArtifact, none when a graph document of the pack
+    declares; a fragment node declares neither field. For getPackArtifact, none when a graph shard of the pack
     cannot be read.
   inputs:
     - the pack's *.graph.yaml shards

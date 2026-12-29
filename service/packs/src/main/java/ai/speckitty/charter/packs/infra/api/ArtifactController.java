@@ -112,6 +112,9 @@ public class ArtifactController implements ArtifactsApi {
         if (!diagnostics.isEmpty()) {
             body.setDiagnostics(diagnostics);
         }
+        if (!verified.value().isComplete()) {
+            body.setCompleteness(Artifact.CompletenessEnum.PARTIAL);
+        }
         return answer.body(body);
     }
 
@@ -125,7 +128,8 @@ public class ArtifactController implements ArtifactsApi {
         own.put(Relation.SELF, links.link(PACKS, packId, ARTIFACTS, kind, artifactId, REFERENCES));
         return ResponseEntity.ok()
                 .headers(CharterHeaders.fingerprint(verified.fingerprint()))
-                .body(new ArtifactReferenceList(items, Hypermedia.wire(own)));
+                .body(new ArtifactReferenceList(
+                        ArtifactReferenceList.CompletenessEnum.COMPLETE, items, Hypermedia.wire(own)));
     }
 
     /** One resolved reference on the wire: the artifact link only when the target is a kind the service lists. */

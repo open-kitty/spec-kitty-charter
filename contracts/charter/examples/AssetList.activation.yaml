@@ -3,6 +3,7 @@ summary: >-
   builds on it and replaces its copy of carrier-lint: in id order, each the copy the layer merge keeps, linked to its read under the
   activation and to the pack-scoped read of the winning copy.
 value:
+  completeness: complete
   items:
     - id: carrier-lint
       mime: text/x-python

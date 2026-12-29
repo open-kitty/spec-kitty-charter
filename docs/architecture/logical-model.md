@@ -173,8 +173,9 @@ configured pack's own closure (ruling B3-3, #704). An activation's closure read 
 as roots (#360; `packs` is required, ruling B3-4), and the activation writes are checked against that closure alone. A
 pack's references read and its relationship write use the pack's own closure (B3-1, B3-2). The resolver orders a
 compose with dependencies first, ties by configured id. A closure
-that does not compose is never served in part: the offering lists its root in `refusedClosures` and serves the packs
-whose closure composes.
+that does not compose is never served in part: the offering lists its root in `refusedClosures`, serves the packs
+whose closure composes and is then `partial`
+([Complete and partial answers](/architecture/complete-and-partial-answers/)).
 
 - **Dependencies, not levels.** A pack may take a `parent_pack`, and may `depends_on`, any pack. `parent_pack` is an
   ordering and a cycle edge, as `depends_on` is (operator ruling of 2026-11-06): the pack a child extends merges before
@@ -197,8 +198,9 @@ whose closure composes.
   it, and has no holder otherwise. A composed read checks every edge end, and following one across packs is part of a
   served read. `listArtifactReferences` shows how one artifact's outgoing edges resolve.
 - **Refusals.** A broken compose refuses every composed read with a 500 that names the violating packs in its
-  `packs` member. A pack-scoped read of one artifact by id still answers. An unreadable artifact or graph file of a
-  configured pack makes the offering refuse `pack_unreadable`. The causes and fixes are one table in
+  `packs` member. A pack-scoped read of one artifact by id still answers. A pack with an unreadable
+  artifact or graph file is listed in the offering's `refusedClosures` as `pack_unreadable`, with the packs that build on
+  it. The causes and fixes are one table in
   [Compose packs](/guides/compose-packs/#read-a-refusal).
 
 The offering response carries what a compose resolved: each pack lists its configured `packId`, its

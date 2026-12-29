@@ -11,12 +11,15 @@ description: >-
 type: object
 additionalProperties: false
 required:
+- completeness
 - taskType
 - catalog
 - objective
 - candidates
 - _links
 properties:
+  completeness:
+    $ref: Completeness.yaml
   taskType:
     type: string
     minLength: 1

@@ -215,6 +215,7 @@ Feature: A pack's mission types are read with their steps and skeletons
     And the response body is:
       """
       {
+        "completeness": "complete",
         "kind": "mission_type",
         "id": "software-dev",
         "packId": "main",
@@ -1015,10 +1016,11 @@ Feature: A pack's mission types are read with their steps and skeletons
         relation: requires
       """
     When I GET "/offering"
-    Then the response status is 500
-    And the problem code is "pack_unreadable"
-    And the field at "/detail" contains "missions/rx/rx.mission-type.yaml"
-    And the field at "/detail" contains "the step b of mission_type:rx has no requires edge"
+    Then the response status is 200
+    And the field at "/completeness" is "partial"
+    And the field at "/refusedClosures/0/code" is "pack_unreadable"
+    And the field at "/refusedClosures/0/detail" contains "missions/rx/rx.mission-type.yaml"
+    And the field at "/refusedClosures/0/detail" contains "the step b of mission_type:rx has no requires edge"
     Given the pack "rxlone" with the file "mission_type.graph.yaml":
       """
       schema_version: '1.0'
@@ -1301,12 +1303,13 @@ Feature: A pack's mission types are read with their steps and skeletons
         relation: scope
       """
     When I GET "/offering"
-    Then the response status is 500
-    And the problem code is "pack_unreadable"
-    And the field at "/detail" contains "sdcbase::tactic:tdd"
-    And the field at "/detail" contains "substep_delegation_unresolved"
-    And the field at "/violations/0/code" is "substep_delegation_unresolved"
-    And the field at "/violations/0/pointer" is "missions/rx/rx.mission-type.yaml"
+    Then the response status is 200
+    And the field at "/completeness" is "partial"
+    And the field at "/refusedClosures/0/code" is "pack_unreadable"
+    And the field at "/refusedClosures/0/detail" contains "sdcbase::tactic:tdd"
+    And the field at "/refusedClosures/0/detail" contains "substep_delegation_unresolved"
+    And the field at "/refusedClosures/0/violations/0/code" is "substep_delegation_unresolved"
+    And the field at "/refusedClosures/0/violations/0/pointer" is "missions/rx/rx.mission-type.yaml"
     Given the pack "sdcbase" with the file "tactics/tdd.tactic.yaml":
       """
       schema_version: "1.0"

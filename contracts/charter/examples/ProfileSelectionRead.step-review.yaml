@@ -2,6 +2,7 @@ summary: >-
   The step review of software-dev names the role reviewer, so the step answers what the reviewer selection answers in
   org-base's closure: the tie of reviewer-renata and reviewer-rita, baseline's first.
 value:
+  completeness: complete
   role: reviewer
   context: {}
   candidates:

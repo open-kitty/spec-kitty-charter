@@ -259,12 +259,16 @@ result. An operator ruling of 2026-10-31 (option A of the question the WP03 revi
 specification left open: a configured pack whose `pack.yaml` is missing, unreadable or invalid is not a readable
 canonical pack. `GET /offering`, the artifact list and the artifact item refuse it with a 500 `pack_unreadable`,
 so every listed pack has a `name` and a `version`; 404 `pack_not_found` is answered only for an identifier that
-names no configured pack. The offering also refuses `pack_unreadable` when an artifact file or a graph file of a
-configured pack cannot be read, or when a `depends_on` range, `requires_core` or `pack_version` is malformed; a
-pack-scoped read of a readable artifact still answers. `getPackArtifact` then serves no `node`, whatever the graph
-shards that can be read declare: the `node` is served only when every graph document of the pack reads. It says so in
-`diagnostics`, a `node_attribution_indeterminate` that names the documents that cannot be read, so a client tells a
-node it cannot know from one that declares nothing (operator ruling of 2026-12-13). The references reads and the effective reads refuse
+names no configured pack. The same holds when a `depends_on` range, `requires_core` or `pack_version` is malformed.
+
+**Complete and partial answers** ([ADR-0101](/adr/0101-an-answer-says-how-complete-it-is/);
+[the principle](/architecture/complete-and-partial-answers/)). An answer that is put together from several parts carries
+a required `completeness`, `complete` or `partial`; a client checks it. When an artifact file or a graph file of a
+configured pack is invalid, the offering lists the pack, and each pack that builds on it, in `refusedClosures`, serves
+the others and is `partial`; a pack-scoped read of a readable artifact still answers. `getPackArtifact` serves the
+item's `node` only when every graph shard of the pack reads. Otherwise it is `partial` and says so in `diagnostics`, a
+`node_attribution_indeterminate` that names the shards that cannot be read, so a client tells a node it cannot know
+from one that declares nothing (operator ruling of 2026-12-13). An unreadable `drg/fragment.yaml` withholds no `node`. The references reads and the effective reads refuse
 the pack.
 
 PR #139 (2026-10-21) rebuilt the service on one canonical `Pack` aggregate. It removed

@@ -114,6 +114,7 @@ class ProblemsTest {
                                         "tactics/b.tactic.yaml: tactic id 'a' is already declared"),
                                 new RefusalViolation(
                                         "drg/fragment.yaml", "drg_schema_error", "drg/fragment.yaml: not a mapping")),
+                        List.of(),
                         List.of()));
     }
 
@@ -146,6 +147,7 @@ class ProblemsTest {
                         "a graph cannot be read",
                         Optional.of(instance()),
                         "pack_unreadable",
+                        List.of(),
                         List.of(),
                         List.of()));
     }
@@ -240,7 +242,8 @@ class ProblemsTest {
                         Optional.empty(),
                         "pack_dependency_unknown",
                         List.of(),
-                        List.of(project)));
+                        List.of(project),
+                        List.of()));
     }
 
     @Test

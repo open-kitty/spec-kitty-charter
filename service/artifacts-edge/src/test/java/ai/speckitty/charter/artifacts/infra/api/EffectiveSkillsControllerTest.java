@@ -180,6 +180,7 @@ class EffectiveSkillsControllerTest {
                 .andExpect(header().string("Charter-Source-Fingerprint", FINGERPRINT))
                 .andExpect(content().json("""
                         {
+                          "completeness": "complete",
                           "items": [
                             {"id": "land-pr", "title": "Land a PR", "description": "Lands a pull request.",
                              "form": "prompt", "_links": {

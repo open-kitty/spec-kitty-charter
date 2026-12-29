@@ -5,6 +5,7 @@ value:
   kind: skill
   id: review-checklist
   packId: baseline
+  completeness: complete
   _links:
     self:
       href: /api/v1/packs/baseline/artifacts/skill/review-checklist

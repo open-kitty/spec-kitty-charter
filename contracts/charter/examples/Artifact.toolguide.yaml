@@ -5,6 +5,7 @@ value:
   kind: toolguide
   id: git
   packId: qa
+  completeness: complete
   toolguide:
     id: git
     schemaVersion: '1.0'

@@ -13,10 +13,12 @@ description: >-
   The node member, the provenance and tags its pack's graph shard declares for its node, is served by getPackArtifact
   and by the inline body an effective read serves with include=body, which is what getPackArtifact answers; the
   literal reads of a kind and the write answers do not carry it. The diagnostics member is served by getPackArtifact
-  alone, and only when a graph document of the pack cannot be read: an absent node with no diagnostics means the node
+  alone, and only when a graph shard of the pack cannot be read: an absent node with no diagnostics means the node
   declares neither field, or no graph shard declares it; an absent node with node_attribution_indeterminate means the
-  node cannot be known. An inline body never carries diagnostics: an effective read composes its pack whole and refuses
-  a pack with a graph document that cannot be read (pack_unreadable), so no body is served in that state.
+  node cannot be known, and completeness is then partial. Every other answer of this envelope is complete, a write's
+  answer and an inline body included, because no other withholds a node. An inline body never carries diagnostics: an
+  effective read composes its pack whole and refuses a pack with a graph document that cannot be read
+  (pack_unreadable), so no body is served in that state.
   The notices member is only in the answer of a per-artifact write (registerPack and putPack of a directive, a
   paradigm, a styleguide or a toolguide), and always there: what the write changed of the floor, the locks and the
   activations in force, judged by the rule a whole-pack registration's notices are judged by (ADR-0093). A body-only
@@ -27,6 +29,7 @@ required:
   - kind
   - id
   - packId
+  - completeness
   - _links
 oneOf:
   - required:
@@ -82,6 +85,8 @@ properties:
     x-source:
       path: service/kernel/src/main/java/ai/speckitty/charter/kernel/domain/CharterArtifact.java
       symbol: CharterArtifact.packId
+  completeness:
+    $ref: Completeness.yaml
   _links:
     $ref: Links.yaml
   tactic:
@@ -132,18 +137,18 @@ properties:
     items:
       $ref: Diagnostic.yaml
     description: >-
-      Only on getPackArtifact, and only when a graph document of the artifact's pack cannot be read: one
-      node_attribution_indeterminate, whose detail names the documents that cannot be read by pack-relative path. The
-      node member is then absent, because the document that cannot be read may hold the first declaration of the
-      artifact's URN (operator ruling of 2026-12-13). Absent otherwise, never sent empty, so an absent node without it means the
-      node declares neither field or is not declared. No other read of an artifact carries it, an inline body included.
+      Only on getPackArtifact, and only when a graph shard of the artifact's pack cannot be read, exactly when
+      completeness is partial: one node_attribution_indeterminate, whose detail names the shards that cannot be read
+      by pack-relative path. The node member is then absent, because the shard that cannot be read may hold the first
+      declaration of the artifact's URN (operator ruling of 2026-12-13). Absent otherwise, never sent empty, so an
+      absent node without it means the node declares neither field or is not declared. No other read of an artifact
+      carries it, an inline body included.
     x-derived:
       rule: >-
-        One node_attribution_indeterminate when the read of the pack's graph documents that yields the node finds a
-        document it cannot read; none otherwise.
+        One node_attribution_indeterminate when the read of the pack's graph shards that yields the node finds a
+        shard it cannot read; none otherwise.
       inputs:
         - the pack's *.graph.yaml shards
-        - the pack's drg/fragment.yaml
 x-source:
   path: service/packs/src/main/java/ai/speckitty/charter/packs/infra/api/ArtifactDtos.java
   symbol: ArtifactDtos.artifact

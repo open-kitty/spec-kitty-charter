@@ -2,6 +2,7 @@ files:
   - PageCursor.yaml
   - PageInfo.yaml
   - Problem.yaml
+  - MissingPack.yaml
   - RefusalPack.yaml
   - RefusalViolation.yaml
   - RequiringPack.yaml

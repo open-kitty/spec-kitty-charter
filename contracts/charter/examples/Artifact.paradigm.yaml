@@ -5,6 +5,7 @@ value:
   kind: paradigm
   id: layered
   packId: qa
+  completeness: complete
   paradigm:
     id: layered
     schemaVersion: '1.0'

@@ -11,6 +11,7 @@ files:
   - ArtifactReferenceList.cross-pack.yaml
   - CharterRefusal.action-not-found.yaml
   - CharterRefusal.tactic-not-found.yaml
+  - Offering.one-unreadable-pack.yaml
   - Offering.three-packs.yaml
   - RelationshipRegistered.requires.yaml
   - RelationshipRegistered.tension.yaml

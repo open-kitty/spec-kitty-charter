@@ -2,6 +2,7 @@ package ai.speckitty.charter.packs.application;
 
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
+import ai.speckitty.charter.kernel.domain.PackUlid;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RefusalPack;
 import ai.speckitty.charter.kernel.domain.RefusalViolation;
@@ -70,7 +71,7 @@ public final class PackRefusals {
      *   <li>the code is the first fault's, in the order the checks judged them;
      *   <li>the violations are, fault by fault, a header {@code ("", code, detail)} and then the fault's own violations,
      *       so each fault's code stays named;
-     *   <li>the packs and the packs that require it are each the union, in the order first seen;
+     *   <li>the packs, the packs that require it and the missing packs are each the union, in the order first seen;
      *   <li>the detail is the first fault's, followed by {@code (N fault(s); every one is in violations)}.
      * </ul>
      *
@@ -96,14 +97,21 @@ public final class PackRefusals {
         ClosureFault first = faults.getFirst();
         if (faults.size() == 1) {
             return CharterRefusal.of(
-                    first.code(), first.detail(), first.packs(), first.violations(), first.requiredBy());
+                    first.code(),
+                    first.detail(),
+                    first.packs(),
+                    first.violations(),
+                    first.requiredBy(),
+                    first.missingPacks());
         }
         Set<RefusalPack> packs = new LinkedHashSet<>();
         Set<RequiringPack> requiredBy = new LinkedHashSet<>();
+        Set<PackUlid> missingPacks = new LinkedHashSet<>();
         List<RefusalViolation> violations = new ArrayList<>();
         for (ClosureFault fault : faults) {
             packs.addAll(fault.packs());
             requiredBy.addAll(fault.requiredBy());
+            missingPacks.addAll(fault.missingPacks());
             violations.add(new RefusalViolation("", fault.code().token(), fault.detail()));
             violations.addAll(fault.violations());
         }
@@ -112,7 +120,8 @@ public final class PackRefusals {
                 first.detail() + " (" + faults.size() + " fault(s); every one is in violations)",
                 List.copyOf(packs),
                 violations,
-                List.copyOf(requiredBy));
+                List.copyOf(requiredBy),
+                List.copyOf(missingPacks));
     }
 
     /**

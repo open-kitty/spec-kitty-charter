@@ -3,6 +3,7 @@ summary: >-
   analysis) hold, implementer-ivan writes none and is applicable too, and the deeper specialization wins; python-pedro
   is considered and inapplicable.
 value:
+  completeness: complete
   role: implementer
   environment:
   - facet: baseline::activity

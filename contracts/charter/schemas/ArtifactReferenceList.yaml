@@ -7,9 +7,12 @@ description: >-
 type: object
 additionalProperties: false
 required:
+  - completeness
   - items
   - _links
 properties:
+  completeness:
+    $ref: Completeness.yaml
   items:
     type: array
     description: The artifact's references in written order; empty when it writes none.

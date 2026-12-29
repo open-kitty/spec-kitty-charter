@@ -25,6 +25,9 @@ audience:
 
 # Resolution model
 
+When something cannot be resolved, Charter answers with what it can or refuses:
+[Complete and partial answers](/architecture/complete-and-partial-answers/).
+
 What the charter domain computes from its inputs: the merge of a closure, activation, cascade, action-scoped context and profile resolution, and the fail-loud rules it keeps.
 
 > **Status:** exists in core, and partly built in the service. Since PR B of the layer-merge mission (2026-11-08) the

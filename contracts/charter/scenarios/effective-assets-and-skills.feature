@@ -116,6 +116,7 @@ Feature: The assets and skills of an activation are read as the copies the layer
     And the response body is:
       """
       {
+        "completeness": "complete",
         "items": [
           {
             "id": "logo",
@@ -195,6 +196,7 @@ Feature: The assets and skills of an activation are read as the copies the layer
     And the response body is:
       """
       {
+        "completeness": "complete",
         "items": [
           {
             "id": "land-pr",

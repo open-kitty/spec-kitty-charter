@@ -232,6 +232,7 @@ Feature: Toolguides are read and registered functionally
     And the response body is:
       """
       {
+        "completeness": "complete",
         "kind": "toolguide",
         "id": "git",
         "packId": "qa",

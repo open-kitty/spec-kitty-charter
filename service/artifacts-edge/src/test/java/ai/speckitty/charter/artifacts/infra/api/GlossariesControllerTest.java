@@ -114,6 +114,7 @@ class GlossariesControllerTest {
                 .andExpect(header().string("ETag", ETAG))
                 .andExpect(content().json("""
                         {
+                          "completeness": "complete",
                           "packId": "qa",
                           "items": [
                             {"id": "core", "name": "Core", "description": "The core vocabulary.", "termCount": 1,
@@ -134,6 +135,7 @@ class GlossariesControllerTest {
                 .andExpect(header().string("ETag", ETAG))
                 .andExpect(content().json("""
                         {
+                          "completeness": "complete",
                           "kind": "glossary",
                           "id": "core",
                           "packId": "qa",

@@ -546,7 +546,14 @@ public class ActivationService {
     }
 
     /**
-     * The closure read's entity tag, unquoted: {@code sha256:} over the revision, the fingerprint, and each pack's id,
+     * The domain tag of the closure read's entity tag, with its version: bumped in any change that alters what the read
+     * answers for the same inputs, as {@link EffectiveTag}'s is. {@code v2}: the answer says how complete it is
+     * (ADR-0101); before, the tag had no domain.
+     */
+    private static final String CLOSURE_READ = "charter-closure-read\0v2\n";
+
+    /**
+     * The closure read's entity tag, unquoted: {@code sha256:} over the read's domain tag, the revision, the fingerprint, and each pack's id,
      * registration state and registered revision in closure order.
      *
      * @param revision the stored document's revision
@@ -556,7 +563,10 @@ public class ActivationService {
      *     always reads
      */
     static String closureTag(Revision revision, ClosureSnapshot snapshot) {
-        StringBuilder input = new StringBuilder(revision.token()).append('\n').append(snapshot.fingerprint());
+        StringBuilder input = new StringBuilder(CLOSURE_READ)
+                .append(revision.token())
+                .append('\n')
+                .append(snapshot.fingerprint());
         for (ClosureSnapshot.PackEntry pack : snapshot.packs()) {
             ClosureSnapshot.Registration registration = pack.registration()
                     .orElseThrow(() -> new IllegalStateException(

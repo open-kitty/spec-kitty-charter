@@ -80,8 +80,12 @@ public class ProfileDtos {
         ai.speckitty.charter.profiles.domain.AgentProfile profile = read.profile();
         String pack = profile.packId().value();
         String id = profile.localId();
-        Artifact envelope =
-                new Artifact(ArtifactKind.AGENT_PROFILE.token(), id, pack, selfAndNeighbours(pack, id, depth));
+        Artifact envelope = new Artifact(
+                ArtifactKind.AGENT_PROFILE.token(),
+                id,
+                pack,
+                Artifact.CompletenessEnum.COMPLETE,
+                selfAndNeighbours(pack, id, depth));
         envelope.setAgentProfile(profile(profile));
         envelope.setGovernance(
                 read.governance().stream().map(entry -> entry(entry, read)).toList());

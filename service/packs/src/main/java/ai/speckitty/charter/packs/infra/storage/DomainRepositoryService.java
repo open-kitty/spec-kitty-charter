@@ -468,13 +468,14 @@ public final class DomainRepositoryService
      * declares neither; a blank provenance and a blank tag count as none; a node of a kind no graph document may
      * declare is no node, as {@code GraphBinding} binds none. When a graph document cannot be read, the read is
      * refused or, over {@link PackNodeRepository.Unreadable#DECLARES_NOTHING}, answers no node at all and names the
-     * documents that cannot be read, from the same read, so the pack-scoped item read still answers, says why it serves
-     * no node, and never serves a later shard's declaration in place of the first.
+     * shards that cannot be read, from the same read, so the pack-scoped item read still answers, says why it serves
+     * no node, and never serves a later shard's declaration in place of the first. A fragment that cannot be read
+     * withholds nothing then, since no fragment node declares either field (ADR-0101).
      *
      * @param pack the pack
      * @param unreadable whether a graph document that cannot be read refuses the read or leaves it without nodes
-     * @return the nodes that declare a provenance or tags; when a graph document cannot be read and the read is not
-     *     refused, none, and the pack-relative paths of the documents that cannot be read
+     * @return the nodes that declare a provenance or tags; when a graph shard cannot be read and the read is not
+     *     refused, none, and the pack-relative paths of the shards that cannot be read
      * @throws CharterRefusal {@code PACK_UNREADABLE} when a graph document cannot be read and that refuses the read
      */
     @Override
@@ -491,8 +492,13 @@ public final class DomainRepositoryService
         if (unreadable == PackNodeRepository.Unreadable.REFUSES) {
             throw graphs.unreadable(pack);
         }
-        return PackNodeRepository.Declarations.unreadable(
-                graphs.violations().stream().map(PackElementViolation::file).toList());
+        List<String> shards = graphs.violations().stream()
+                .map(PackElementViolation::file)
+                .filter(file -> !file.equals(PackFileSet.FRAGMENT))
+                .toList();
+        return shards.isEmpty()
+                ? new PackNodeRepository.Declarations(declaredNodes(graphs), List.of())
+                : PackNodeRepository.Declarations.unreadable(shards);
     }
 
     private static Map<Urn, NodeAttribution> declaredNodes(FilesystemPackStore.GraphRead graphs) {

@@ -117,6 +117,7 @@ class SkillsControllerTest {
                 .andExpect(header().string("ETag", ETAG))
                 .andExpect(content().json("""
                         {
+                          "completeness": "complete",
                           "items": [
                             {"id": "land-pr", "title": "Land a PR", "description": "Lands a pull request.",
                              "form": "prompt",
@@ -140,6 +141,7 @@ class SkillsControllerTest {
                 .andExpect(header().string("ETag", ETAG))
                 .andExpect(content().json("""
                         {
+                          "completeness": "complete",
                           "kind": "skill",
                           "id": "land-pr",
                           "packId": "qa",

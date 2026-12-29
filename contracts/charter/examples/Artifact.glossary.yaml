@@ -5,6 +5,7 @@ value:
   kind: glossary
   id: spec-kitty-core
   packId: qa
+  completeness: complete
   _links:
     self:
       href: /api/v1/packs/qa/artifacts/glossary/spec-kitty-core

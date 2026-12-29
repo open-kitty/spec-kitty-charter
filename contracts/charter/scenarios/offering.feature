@@ -4,14 +4,15 @@ Feature: The offering lists the configured packs in force
   judges each configured pack over its own depends_on and parent_pack closure (ruling B3-3, #704). It
   answers in packs each pack whose closure composes, with its id, the pack_level label, the name and
   the version its pack.yaml gives, and the link to its artifacts, and in refusedClosures each pack whose
-  closure does not, with that closure's refusal. The order is the merge order, as the contract states it:
+  closure does not, or holds a pack whose content cannot be read, with that closure's refusal; the answer is then
+  partial (ADR-0101). The order is the merge order, as the contract states it:
   dependencies and parent_pack parents before the packs that need them, and the packs no dependency relates by
   configured id in code-point order, so a-zeta comes before alpha. The label is a free display label, answered as
   the pack.yaml authors it and absent when it declares none; it orders nothing (ADR-0095, design sections 14.3
   and 14.8, DC-20, DC-23).
   Merging is not applied yet (#10, #11): the offering lists the packs, not a merged result. The
   answer is one read verified against the source fingerprint, and carries it; a configured pack
-  that cannot be read refuses the whole answer with pack_unreadable, and inputs that change while
+  whose pack.yaml cannot be read refuses the whole answer with pack_unreadable, and inputs that change while
   it is read refuse it with stale_input.
 
   Scenario: The packs are ordered by configured id in code-point order, whatever their labels
@@ -80,6 +81,7 @@ Feature: The offering lists the configured packs in force
     And the response body is:
       """
       {
+        "completeness": "complete",
         "packs": [
           {"packId": "a-zeta", "descriptorPackId": "01ARWG13C0000000000000ZETA", "level": "project", "name": "zeta-pack", "version": "1.0.0", "dependsOn": [], "registrationState": "unrecorded", "_links": {"artifacts": {"href": "/api/v1/packs/a-zeta/artifacts"}}},
           {"packId": "alpha", "descriptorPackId": "01ARWG13C000000000000A1PHA", "level": "project", "name": "alpha-pack", "version": "1.0.0", "dependsOn": [], "registrationState": "unrecorded", "_links": {"artifacts": {"href": "/api/v1/packs/alpha/artifacts"}}},
@@ -134,7 +136,7 @@ Feature: The offering lists the configured packs in force
     And the response header "Charter-Source-Fingerprint" appears once
     And the response body is:
       """
-      {"packs": [], "refusedClosures": [], "_links": {"self": {"href": "/api/v1/offering"}, "kinds": {"href": "/api/v1/offering/kinds"}}}
+      {"completeness": "complete", "packs": [], "refusedClosures": [], "_links": {"self": {"href": "/api/v1/offering"}, "kinds": {"href": "/api/v1/offering/kinds"}}}
       """
 
   Scenario: The artifacts link of every pack answers its artifacts
@@ -242,11 +244,33 @@ Feature: The offering lists the configured packs in force
     And the problem code is "pack_unreadable"
     And the response has no "Charter-Source-Fingerprint" header
 
-  Scenario: One unreadable file of a configured pack refuses the offering, while the pack-scoped read still answers
-    Operator ruling of 2026-11-04: the offering fails closed when any file of any configured pack
-    cannot be read, an asset sidecar whose payload is missing included, because the offering names
-    and composes every pack whole. A read scoped to that pack judges only the artifact it names.
-    Given the pack "docs" with the file "pack.yaml":
+  Scenario: One unreadable file refuses its pack and the pack that builds on it, and the offering serves the others
+    ADR-0101 (#841): the offering answers with the packs it can read and says that it is partial. An asset sidecar whose
+    payload is missing makes docs unreadable. handbook depends on docs, so what handbook offers cannot be known either;
+    its refusal names docs as the pack to fix. qa builds on neither and is served. A read scoped to docs judges only the
+    artifact it names.
+    Given the pack "qa" with the file "pack.yaml":
+      """
+      schema_version: "2.0"
+      pack_id: 01ARWG13C000000000000000QA
+      pack_version: 1.0.0
+      parent_pack: null
+      name: qa-pack
+      pack_level: org
+      """
+    And the pack "handbook" with the file "pack.yaml":
+      """
+      schema_version: "2.0"
+      pack_id: 01ARWG13C0000000000000HAND
+      pack_version: 1.0.0
+      parent_pack: null
+      name: handbook-pack
+      pack_level: org
+      depends_on:
+      - pack_id: 01ARWG13C0000000000000D0C5
+        range: '>=1.0.0'
+      """
+    And the pack "docs" with the file "pack.yaml":
       """
       schema_version: "2.0"
       pack_id: 01ARWG13C0000000000000D0C5
@@ -270,14 +294,27 @@ Feature: The offering lists the configured packs in force
       path: notes.md
       """
     When I GET "/offering"
-    Then the response status is 500
-    And the problem code is "pack_unreadable"
-    And the field "detail" of the response body is "the file assets/notes.md.asset.yaml of docs cannot be read: payload assets/notes.md does not exist"
-    And the response has no "Charter-Source-Fingerprint" header
+    Then the response status is 200
+    And the field at "/completeness" is "partial"
+    And the field at "/refusedClosures/0/code" is "pack_unreadable"
+    And the field at "/refusedClosures/0/detail" is "the file assets/notes.md.asset.yaml of docs cannot be read: payload assets/notes.md does not exist"
+    And the field at "/refusedClosures/0/packs/0/packId" is "docs"
+    And the field "packId" of the elements of "packs" is, in order:
+      """
+      qa
+      """
+    And the field "root" of the elements of "refusedClosures" is, in order:
+      """
+      docs
+      handbook
+      """
+    And the field at "/refusedClosures/1/code" is "pack_unreadable"
+    And the field at "/refusedClosures/1/packs/0/packId" is "docs"
+    And the response header "Charter-Source-Fingerprint" is a sha256 digest
     When I GET "/packs/docs/artifacts/tactic/rehearse"
     Then the response status is 200
 
-  Scenario: A configured pack holding an agent profile that fails its schema refuses the offering
+  Scenario: A configured pack holding an agent profile that fails its schema is refused in the offering
     PR-CHARTER-SHARING-001 (#374): a team pack carrying an unsound profile is not reported healthy. The
     profile's role is not a lowercase role name, so the file fails the agent-profile schema, and the
     offering names the pack and the file instead of answering the pack as sound.
@@ -300,12 +337,13 @@ Feature: The offering lists the configured packs in force
         primary-focus: review
       """
     When I GET "/offering"
-    Then the response status is 500
-    And the problem code is "pack_unreadable"
-    And the field "detail" of the response body is "the file agent_profiles/reviewer.agent.yaml of team cannot be read: 'role' does not match its pattern"
-    And the response has no "Charter-Source-Fingerprint" header
+    Then the response status is 200
+    And the field at "/completeness" is "partial"
+    And the field at "/refusedClosures/0/code" is "pack_unreadable"
+    And the field at "/refusedClosures/0/detail" is "the file agent_profiles/reviewer.agent.yaml of team cannot be read: 'role' does not match its pattern"
+    And the response header "Charter-Source-Fingerprint" is a sha256 digest
 
-  Scenario: A configured pack holding an asset whose path leaves assets/ refuses the offering
+  Scenario: A configured pack holding an asset whose path leaves assets/ is refused in the offering
     PR-CHARTER-SHARING-004 (#374): a shared asset that reaches outside its pack is not accepted as sound.
     The sidecar's path climbs out of assets/ and out of the pack to a file that does
     exist, so a check that only looks on disk would accept it. The load path names the escape, whether or not a
@@ -330,12 +368,13 @@ Feature: The offering lists the configured packs in force
       path: ../../../outside.yaml
       """
     When I GET "/offering"
-    Then the response status is 500
-    And the problem code is "pack_unreadable"
-    And the field "detail" of the response body is "the file assets/notes.md.asset.yaml of docs cannot be read: asset path '../../../outside.yaml' escapes the pack's assets/ root"
-    And the response has no "Charter-Source-Fingerprint" header
+    Then the response status is 200
+    And the field at "/completeness" is "partial"
+    And the field at "/refusedClosures/0/code" is "pack_unreadable"
+    And the field at "/refusedClosures/0/detail" is "the file assets/notes.md.asset.yaml of docs cannot be read: asset path '../../../outside.yaml' escapes the pack's assets/ root"
+    And the response header "Charter-Source-Fingerprint" is a sha256 digest
 
-  Scenario: A configured pack whose fragment names a body_path outside the pack refuses the offering
+  Scenario: A configured pack whose fragment names a body_path outside the pack is refused in the offering
     #254: a fragment node's body_path is relative to the pack root. One that leaves it is a fault of the fragment, so
     the graph document cannot be read and the offering refuses the pack, as for any graph document it cannot read.
     Given the pack "docs" with the file "pack.yaml":
@@ -358,19 +397,20 @@ Feature: The offering lists the configured packs in force
       edges: []
       """
     When I GET "/offering"
-    Then the response status is 500
-    And the problem code is "pack_unreadable"
+    Then the response status is 200
+    And the field at "/completeness" is "partial"
+    And the field at "/refusedClosures/0/code" is "pack_unreadable"
     # A composing read names the graph document and the reason, and lists registration's violations (#617, #628).
-    And the field "detail" of the response body is "a graph document of docs cannot be read: docs/drg/fragment.yaml: node D1 body_path '/etc/passwd' escapes the pack root"
-    And the field at "/violations" holds exactly 1 item
-    And the field at "/violations/0/pointer" is "drg/fragment.yaml#/nodes/0"
-    And the field at "/violations/0/code" is "drg_schema_error"
-    And the field at "/violations/0/detail" is "drg/fragment.yaml: node D1 body_path '/etc/passwd' escapes the pack root"
-    And the response has no "Charter-Source-Fingerprint" header
+    And the field at "/refusedClosures/0/detail" is "a graph document of docs cannot be read: docs/drg/fragment.yaml: node D1 body_path '/etc/passwd' escapes the pack root"
+    And the field at "/refusedClosures/0/violations" holds exactly 1 item
+    And the field at "/refusedClosures/0/violations/0/pointer" is "drg/fragment.yaml#/nodes/0"
+    And the field at "/refusedClosures/0/violations/0/code" is "drg_schema_error"
+    And the field at "/refusedClosures/0/violations/0/detail" is "drg/fragment.yaml: node D1 body_path '/etc/passwd' escapes the pack root"
+    And the response header "Charter-Source-Fingerprint" is a sha256 digest
 
   Scenario: A composing read over a pack with an unknown relation names the graph document, the reason and its violation
     #617: spec-kitty-open-packs' foundation pack carried in_tension_with edges, a relation charter does not know since
-    #602. The offering refuses the pack 500 pack_unreadable, as designed; the problem names the graph document and the
+    #602. The offering lists the pack in refusedClosures as pack_unreadable, which names the graph document and the
     reason, and lists the violation a registration of the same pack lists (the pack-relative file as the pointer, the
     code and the reason), so the author can see what to fix. The example pack baseline composes beside it (ADR-0070).
     Given the example pack "baseline" of the charter
@@ -402,14 +442,15 @@ Feature: The offering lists the configured packs in force
         relation: in_tension_with
       """
     When I GET "/offering"
-    Then the response status is 500
-    And the problem code is "pack_unreadable"
-    And the field "detail" of the response body is "a graph document of foundation cannot be read: foundation/directive.graph.yaml: unknown relation 'in_tension_with'"
-    And the field at "/violations" holds exactly 1 item
-    And the field at "/violations/0/pointer" is "directive.graph.yaml#/edges/0/relation"
-    And the field at "/violations/0/code" is "drg_schema_error"
-    And the field at "/violations/0/detail" is "directive.graph.yaml: unknown relation 'in_tension_with'"
-    And the response has no "Charter-Source-Fingerprint" header
+    Then the response status is 200
+    And the field at "/completeness" is "partial"
+    And the field at "/refusedClosures/0/code" is "pack_unreadable"
+    And the field at "/refusedClosures/0/detail" is "a graph document of foundation cannot be read: foundation/directive.graph.yaml: unknown relation 'in_tension_with'"
+    And the field at "/refusedClosures/0/violations" holds exactly 1 item
+    And the field at "/refusedClosures/0/violations/0/pointer" is "directive.graph.yaml#/edges/0/relation"
+    And the field at "/refusedClosures/0/violations/0/code" is "drg_schema_error"
+    And the field at "/refusedClosures/0/violations/0/detail" is "directive.graph.yaml: unknown relation 'in_tension_with'"
+    And the response header "Charter-Source-Fingerprint" is a sha256 digest
 
   Scenario: An offering whose inputs change while it is answered is refused with stale_input
     Given the pack "core" with the file "pack.yaml":

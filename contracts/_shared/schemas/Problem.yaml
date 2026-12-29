@@ -64,8 +64,18 @@ properties:
     type: array
     description: >-
       Only on a refusal of the pack composition (the pack_dependency_*, pack_parent_unresolved,
-      pack_name_conflict, pack_duplicate_id, pack_sibling_conflict and pack_reference_* codes): the packs the refusal names, the pack that broke the rule first, each with its descriptorPackId (the
+      pack_name_conflict, pack_duplicate_id, pack_sibling_conflict and pack_reference_* codes), and on the
+      pack_unreadable of a composition that needs a pack whose content cannot be read: the packs the refusal names, the
+      pack that broke the rule, or cannot be read, first, each with its descriptorPackId (the
       pack_id its pack.yaml declares), its packId (the identifier it is configured under) and its name, so a client
       need not parse detail.
     items:
       $ref: RefusalPack.yaml
+  missingPacks:
+    type: array
+    description: >-
+      Only on a refusal of the pack composition in which a pack names a dependency (pack_dependency_unknown) or a
+      parent_pack (pack_parent_unresolved) that no configured pack declares: each missing pack once, so a client need not
+      parse detail. The packs member names the packs that need them.
+    items:
+      $ref: MissingPack.yaml

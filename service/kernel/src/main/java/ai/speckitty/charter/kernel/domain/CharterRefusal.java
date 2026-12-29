@@ -21,6 +21,9 @@ public final class CharterRefusal extends RuntimeException {
     /** The packs that require or lock the artifact; empty but for a {@code 409 artifact_required}/{@code _locked}. */
     private final transient List<RequiringPack> requiredBy;
 
+    /** The packs a composition needs and no configured pack declares; empty but for a refusal of the composition. */
+    private final transient List<PackUlid> missingPacks;
+
     /**
      * Whether the request proposed what is refused: an activation write that changes the packs it builds on, whose
      * composition then refuses (#722). The transport answers such a refusal as the request's fault, not the packs'.
@@ -50,7 +53,7 @@ public final class CharterRefusal extends RuntimeException {
      * @param packs the packs the refusal names, the violating pack first
      */
     public CharterRefusal(RefusalCode code, String detail, List<RefusalPack> packs) {
-        this(code, detail, packs, List.of(), List.of());
+        this(code, detail, packs, List.of(), List.of(), List.of());
     }
 
     private CharterRefusal(
@@ -58,12 +61,14 @@ public final class CharterRefusal extends RuntimeException {
             String detail,
             List<RefusalPack> packs,
             List<RefusalViolation> violations,
-            List<RequiringPack> requiredBy) {
+            List<RequiringPack> requiredBy,
+            List<PackUlid> missingPacks) {
         super(detail);
         this.code = Objects.requireNonNull(code, "code");
         this.packs = List.copyOf(Objects.requireNonNull(packs, "packs"));
         this.violations = List.copyOf(Objects.requireNonNull(violations, "violations"));
         this.requiredBy = List.copyOf(Objects.requireNonNull(requiredBy, "requiredBy"));
+        this.missingPacks = List.copyOf(Objects.requireNonNull(missingPacks, "missingPacks"));
         this.proposedByTheRequest = false;
         this.proposed = null;
     }
@@ -82,6 +87,7 @@ public final class CharterRefusal extends RuntimeException {
         this.packs = content.packs;
         this.violations = content.violations;
         this.requiredBy = content.requiredBy;
+        this.missingPacks = content.missingPacks;
         this.proposedByTheRequest = proposedMark;
         this.proposed = proposed;
         setStackTrace(trail.getStackTrace());
@@ -103,6 +109,7 @@ public final class CharterRefusal extends RuntimeException {
         this.packs = List.of();
         this.violations = List.of();
         this.requiredBy = List.of();
+        this.missingPacks = List.of();
         this.proposedByTheRequest = false;
         this.proposed = null;
     }
@@ -117,7 +124,7 @@ public final class CharterRefusal extends RuntimeException {
      * @return the refusal
      */
     public static CharterRefusal withViolations(RefusalCode code, String detail, List<RefusalViolation> violations) {
-        return new CharterRefusal(code, detail, List.of(), violations, List.of());
+        return new CharterRefusal(code, detail, List.of(), violations, List.of(), List.of());
     }
 
     /**
@@ -132,7 +139,7 @@ public final class CharterRefusal extends RuntimeException {
      */
     public static CharterRefusal withPacksAndViolations(
             RefusalCode code, String detail, List<RefusalPack> packs, List<RefusalViolation> violations) {
-        return new CharterRefusal(code, detail, packs, violations, List.of());
+        return new CharterRefusal(code, detail, packs, violations, List.of(), List.of());
     }
 
     /**
@@ -145,7 +152,7 @@ public final class CharterRefusal extends RuntimeException {
      * @return the refusal
      */
     public static CharterRefusal withRequiredBy(RefusalCode code, String detail, List<RequiringPack> requiredBy) {
-        return new CharterRefusal(code, detail, List.of(), List.of(), requiredBy);
+        return new CharterRefusal(code, detail, List.of(), List.of(), requiredBy, List.of());
     }
 
     /**
@@ -157,6 +164,7 @@ public final class CharterRefusal extends RuntimeException {
      * @param packs the packs it names
      * @param violations its violations
      * @param requiredBy the packs whose floor requires what it refuses
+     * @param missingPacks the packs a composition needs and no configured pack declares
      * @return the refusal
      */
     public static CharterRefusal of(
@@ -164,8 +172,25 @@ public final class CharterRefusal extends RuntimeException {
             String detail,
             List<RefusalPack> packs,
             List<RefusalViolation> violations,
-            List<RequiringPack> requiredBy) {
-        return new CharterRefusal(code, detail, packs, violations, requiredBy);
+            List<RequiringPack> requiredBy,
+            List<PackUlid> missingPacks) {
+        return new CharterRefusal(code, detail, packs, violations, requiredBy, missingPacks);
+    }
+
+    /**
+     * This refusal, naming the pack it is about, for a caller that knows the pack where the refusal's origin did not.
+     *
+     * @param pack the pack
+     * @return the same refusal, naming the pack; this one when it names packs already
+     */
+    public CharterRefusal naming(RefusalPack pack) {
+        return packs.isEmpty()
+                ? new CharterRefusal(
+                        of(code, String.valueOf(getMessage()), List.of(pack), violations, requiredBy, missingPacks),
+                        this,
+                        proposedByTheRequest,
+                        proposed)
+                : this;
     }
 
     /**
@@ -243,5 +268,14 @@ public final class CharterRefusal extends RuntimeException {
      */
     public List<RequiringPack> requiredBy() {
         return requiredBy;
+    }
+
+    /**
+     * The packs a composition needs and no configured pack declares, by the {@code pack_id} an edge names.
+     *
+     * @return the missing packs, unmodifiable; empty when the refusal names none
+     */
+    public List<PackUlid> missingPacks() {
+        return missingPacks;
     }
 }

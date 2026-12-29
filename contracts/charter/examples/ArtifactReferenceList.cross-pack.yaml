@@ -2,6 +2,7 @@ summary: >-
   The edges of alpha's graph documents from directive USE, to a directive of beta and to a procedure alpha holds. The
   first carries the node beta, its holding pack, declares for it; alpha's shards declare nothing for the second.
 value:
+  completeness: complete
   items:
     - reference: beta-pack::directive:SHARE
       relation: suggests

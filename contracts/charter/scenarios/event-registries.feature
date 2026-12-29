@@ -20,6 +20,7 @@ Feature: A pack's event registry is read as its file declares it, and no two reg
     And the response body is:
       """
       {
+        "completeness": "complete",
         "kind": "event_registry",
         "id": "review",
         "packId": "baseline",

@@ -30,7 +30,7 @@ get:
     compose or merge answers its 500. Then an env statement the closure cannot resolve is 422 validation_failed, as
     selectAgentProfile refuses it. Then the conflicts and no_profile_matched follow as selectAgentProfile orders
     them, a role pin conflict only for a step that names a role. Every refusal comes before the ETag is compared, so
-    none is a 304. stale_input and internal_error may be retried; the answer is never partial.
+    none is a 304. stale_input and internal_error may be retried; the answer is always complete today.
 
     The ETag follows the rule of the effective reads: it names the mission type, the step and the resolved env, and
     changes with the activation's revision and with any file of a pack of its closure (the mission type that names the

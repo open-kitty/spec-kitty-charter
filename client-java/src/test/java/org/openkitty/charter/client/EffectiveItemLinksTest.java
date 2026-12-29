@@ -38,7 +38,7 @@ class EffectiveItemLinksTest {
     private static final Map<String, String> ANSWERS =
             Map.of(TYPE + "/meta", """
             {%s, %s, "_links": {"self": {"href": "%s/meta"}, "effective-artifact": {"href": "%s"}}}""".formatted(SCOPE, STANDING, TYPE, TYPE), TYPE, """
-            {"kind": "mission_type", "id": "software-dev", "packId": "core",
+            {"completeness": "complete", "kind": "mission_type", "id": "software-dev", "packId": "core",
              "_links": {"self": {"href": "%s"}, "meta": {"href": "%s/meta"}},
              "missionType": {"id": "software-dev", "schemaVersion": "1.0", "title": "Software Development",
                              "description": "Build software", "requiresSubstantiveSpec": true,

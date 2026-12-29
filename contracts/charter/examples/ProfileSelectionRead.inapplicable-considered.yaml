@@ -2,6 +2,7 @@ summary: >-
   For Java analysis, java-jenny is inapplicable (she is for every activity but analysis) and python-pedro is too
   (Python only): both are listed as considered and inapplicable, and implementer-ivan fills implementer.
 value:
+  completeness: complete
   role: implementer
   environment:
   - facet: baseline::activity

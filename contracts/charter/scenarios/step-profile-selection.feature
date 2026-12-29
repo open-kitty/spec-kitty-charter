@@ -30,6 +30,7 @@ Feature: The profile of a step is selected by the role it names under an activat
     And the response body is:
       """
       {
+        "completeness": "complete",
         "role": "reviewer",
         "environment": [],
         "candidates": [
@@ -101,6 +102,7 @@ Feature: The profile of a step is selected by the role it names under an activat
     And the response body is:
       """
       {
+        "completeness": "complete",
         "environment": [],
         "candidates": [
           {"id": "generic-agent", "pack": "baseline", "fit": "fallback",

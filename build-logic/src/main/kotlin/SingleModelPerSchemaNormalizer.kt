@@ -18,6 +18,10 @@ import org.openapitools.codegen.OpenAPINormalizer
  * (the cascade's `unknown_kind` at `/cascade/<i>`) and never a refusal of the body read that would come before
  * `428`, `404` and `412`.
  *
+ * For the service's generated code only too, it drops a `oneOf` whose branches only say which member is required
+ * (the `Artifact` envelope). The generated class has no place for that rule, and with the `oneOf` there the generator
+ * leaves out the import that an enum member of the class needs.
+ *
  * The generator loads it by name, from `openapiNormalizer`'s `NORMALIZER_CLASS` in `charter.contract-api`.
  */
 class SingleModelPerSchemaNormalizer(openAPI: OpenAPI, rules: Map<String, String>) :
@@ -27,6 +31,7 @@ class SingleModelPerSchemaNormalizer(openAPI: OpenAPI, rules: Map<String, String
         SchemaWalker { s ->
             readBooleanSchema(s)
             bindAsString(s)
+            dropRequiredOnlyOneOf(s)
         }.openApi(openAPI)
         super.normalize()
     }
@@ -42,6 +47,11 @@ class SingleModelPerSchemaNormalizer(openAPI: OpenAPI, rules: Map<String, String
 
         private fun bindAsString(s: Schema<*>) {
             if (s.title in BOUND_AS_STRING) s.enum = null
+        }
+
+        private fun dropRequiredOnlyOneOf(s: Schema<*>) {
+            val branches = s.oneOf ?: return
+            if (branches.all { !it.required.isNullOrEmpty() && it.properties == null && it.`$ref` == null }) s.oneOf = null
         }
     }
 }

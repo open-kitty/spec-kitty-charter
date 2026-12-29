@@ -314,10 +314,11 @@ class PackRefusalsTest {
                         .reason(),
                 List.of(ACME),
                 List.of(own),
-                List.of(requiring));
+                List.of(requiring),
+                List.of());
 
         CharterRefusal today = CharterRefusal.of(
-                RefusalCode.VALIDATION_FAILED, "why", List.of(ACME), List.of(own), List.of(requiring));
+                RefusalCode.VALIDATION_FAILED, "why", List.of(ACME), List.of(own), List.of(requiring), List.of());
 
         CharterRefusal mapped = PackRefusals.of(new ClosureVerdict(List.of(fault)));
 
@@ -339,7 +340,8 @@ class PackRefusalsTest {
                         .reason(),
                 List.of(BASE, ACME),
                 List.of(own),
-                List.of(new RequiringPack("base", List.of())));
+                List.of(new RequiringPack("base", List.of())),
+                List.of());
         ClosureFault cycle =
                 ClosureFault.of(PackOrigins.of(BASE.packId()), RefusalCode.ENHANCES_CYCLE, "cycle", List.of(BASE));
 

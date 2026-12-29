@@ -97,6 +97,7 @@ Feature: The references of an artifact under an activation are the pack read of 
     And the response body is:
       """
       {
+        "completeness": "complete",
         "items": [
           {
             "reference": "tactic:rehearse",
@@ -219,6 +220,7 @@ Feature: The references of an artifact under an activation are the pack read of 
     And the response body is:
       """
       {
+        "completeness": "complete",
         "items": [
           {
             "reference": "tactic:drill",

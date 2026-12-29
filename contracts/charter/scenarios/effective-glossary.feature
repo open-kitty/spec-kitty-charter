@@ -100,6 +100,7 @@ Feature: The glossary contexts of an activation are read as the copies the layer
     And the response body is:
       """
       {
+        "completeness": "complete",
         "items": [
           {
             "id": "qa",

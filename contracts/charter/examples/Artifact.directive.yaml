@@ -5,6 +5,7 @@ value:
   kind: directive
   id: GUARD
   packId: qa
+  completeness: complete
   directive:
     id: GUARD
     schemaVersion: '1.0'

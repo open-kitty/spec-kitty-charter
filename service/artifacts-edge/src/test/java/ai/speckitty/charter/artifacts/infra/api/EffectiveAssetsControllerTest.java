@@ -188,6 +188,7 @@ class EffectiveAssetsControllerTest {
                 .andExpect(header().string("Charter-Source-Fingerprint", FINGERPRINT))
                 .andExpect(content().json("""
                         {
+                          "completeness": "complete",
                           "items": [
                             {"id": "logo", "mime": "image/png", "executable": false, "_links": {
                               "effective-artifact": {"href": "/api/v1/activations/a-1/artifacts/asset/logo"},

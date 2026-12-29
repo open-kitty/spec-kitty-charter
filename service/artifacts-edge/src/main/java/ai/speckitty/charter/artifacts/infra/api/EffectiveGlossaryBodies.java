@@ -87,7 +87,7 @@ public class EffectiveGlossaryBodies {
         Map<String, Link> links = new LinkedHashMap<>();
         links.put(SELF, new Link(href(ACTIVATIONS, activation, ARTIFACTS, GLOSSARY)));
         links.put(UP, new Link(href(ACTIVATIONS, activation)));
-        return new GlossaryContextList(items, links);
+        return new GlossaryContextList(GlossaryContextList.CompletenessEnum.COMPLETE, items, links);
     }
 
     /**

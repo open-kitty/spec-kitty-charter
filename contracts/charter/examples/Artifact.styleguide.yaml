@@ -5,6 +5,7 @@ value:
   kind: styleguide
   id: java-style
   packId: qa
+  completeness: complete
   styleguide:
     id: java-style
     schemaVersion: '1.0'

@@ -9,9 +9,9 @@ description: >-
   exclusion names it, or no pack file kind models it, Markdown or not), so the service does not hold it; the
   diagnostic's detail names the file and the rule's reason, or "no pack file kind models this file", and the stored pack
   is the registered tree less these files (#451; #554, operator ruling Q1). node_attribution_indeterminate: a graph
-  document of the pack cannot be read, so the pack item read (getPackArtifact) serves no node (provenance, tags) for the
-  artifact, because the document that cannot be read may hold the first declaration of its URN; the read still answers
-  (operator ruling of 2026-11-04). The detail names the documents that cannot be read by pack-relative path, never a host
+  shard of the pack cannot be read, so the pack item read (getPackArtifact) serves no node (provenance, tags) for the
+  artifact, because the shard that cannot be read may hold the first declaration of its URN; the read still answers,
+  with completeness partial (operator ruling of 2026-11-04). The detail names the shards that cannot be read by pack-relative path, never a host
   path (operator ruling of 2026-12-13). It is listed only in the diagnostics of getPackArtifact.
 type: string
 enum:

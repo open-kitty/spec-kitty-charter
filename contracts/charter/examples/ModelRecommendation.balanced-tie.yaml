@@ -2,6 +2,7 @@ summary: >-
   R7 row 2: under the project closure org-base's balanced default catalog is in force, and model-a and model-b tie on
   design at exactly 0.3, so both are answered, by model id; java-jenny's model-x follows as the profile candidate.
 value:
+  completeness: complete
   taskType: design
   catalog:
     id: default

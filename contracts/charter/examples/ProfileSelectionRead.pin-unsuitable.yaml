@@ -4,6 +4,7 @@ summary: >-
   empty and the pin is reported as the constraint with its mark; neither implementer-ivan nor the fallback is answered
   in her place.
 value:
+  completeness: complete
   role: implementer
   environment:
   - facet: baseline::activity

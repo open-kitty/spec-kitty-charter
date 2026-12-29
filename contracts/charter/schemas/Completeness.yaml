@@ -1,0 +1,20 @@
+title: Completeness
+description: >-
+  Whether an answer holds everything it is about (ADR-0101). An answer that Charter puts together from several parts
+  says so, because a missing part would not show. complete: nothing is missing, so an empty answer means that nothing
+  applies. partial: what the answer holds is true, and something is missing. The answer itself names what is missing and
+  why: refusedClosures on getOffering, diagnostics on getPackArtifact.
+
+  A client checks this member on every answer that carries it, and judges itself whether a partial answer is enough for
+  what it is about to do. The answers under an activation are only ever complete today: a closure that cannot be
+  resolved is refused, because the missing part could change the rest. A later version may answer one of them partial,
+  and a client that checks the member is ready for that. A failure is never partial: it is a problem answer.
+type: string
+enum:
+  - complete
+  - partial
+x-derived:
+  rule: >-
+    partial when the answer leaves out a part that Charter could not resolve, and names it; complete otherwise.
+  inputs:
+    - the packs the answer is resolved from

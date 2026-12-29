@@ -73,7 +73,11 @@ final class ArtifactDtos {
      */
     static Optional<Artifact> artifact(CharterArtifact artifact, GuideFormat guides, Map<String, Link> links) {
         Artifact envelope = new Artifact(
-                artifact.kind().token(), artifact.localId(), artifact.packId().value(), links);
+                artifact.kind().token(),
+                artifact.localId(),
+                artifact.packId().value(),
+                Artifact.CompletenessEnum.COMPLETE,
+                links);
         // Exhaustive over the kinds: a kind added to the kernel must say here whether the templated read answers it.
         return switch (artifact.kind()) {
             case TACTIC -> Optional.of(envelope.tactic(tactic((ai.speckitty.charter.packs.domain.Tactic) artifact)));
@@ -125,7 +129,12 @@ final class ArtifactDtos {
      * @return the envelope, with no member set
      */
     static Artifact envelope(ArtifactKind kind, PackIdentifier pack, String id, Hypermedia links) {
-        return new Artifact(kind.token(), id, pack.value(), itemLinks(kind.token(), pack.value(), id, links));
+        return new Artifact(
+                kind.token(),
+                id,
+                pack.value(),
+                Artifact.CompletenessEnum.COMPLETE,
+                itemLinks(kind.token(), pack.value(), id, links));
     }
 
     /**

@@ -67,7 +67,7 @@ get:
     (override_not_permitted for a layer override that the mutability level forbids, #639); so is an in-force enhancement
     of a profile of the chain that would drop part of the profile it enhances, content stored before the rule that
     refuses it at registration (profile_enhancement_drops_field, its packs member naming the enhancing pack first);
-    stale_input and internal_error may be retried. The answer is never partial. The body, the lineage and the governance
+    stale_input and internal_error may be retried. The answer is always complete today. The body, the lineage and the governance
     are one verified read against the source fingerprint, which the answer carries.
 
     ETag identifies the representation the request names: it changes with the activation's revision, with any pack of

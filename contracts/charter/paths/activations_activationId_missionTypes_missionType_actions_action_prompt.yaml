@@ -35,7 +35,7 @@ get:
     action answers 200 with nothing in it (OD-5, research R5). Then a closure whose in-force resolution does not
     compose is 500 with its code, prompt_slot_missing when the prompt in force does not declare a slot that a step
     enhancement in force names. Every refusal comes before the ETag is compared, so none is a 304, and the answer is
-    never partial.
+    always complete today.
 
     The ETag follows the rule of the effective reads (E17 as amended): it changes with the activation's revision and
     with any file of a pack of the activation's closure, the step prompts and prompt fragments included, and not with a

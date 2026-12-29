@@ -2,6 +2,7 @@ summary: >-
   The two skills of the org-base example pack of the charter (ADR-0070), in id order: a prompt skill and a wrapper
   skill that expands to a spec-kitty command.
 value:
+  completeness: complete
   items:
     - id: issue-triage
       title: Triage GitHub issues

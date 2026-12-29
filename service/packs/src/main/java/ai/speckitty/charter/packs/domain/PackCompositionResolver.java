@@ -222,6 +222,9 @@ public final class PackCompositionResolver {
         /** The packs the refusal names, the violating pack first; never empty. */
         private final transient List<RefusalPack> packs;
 
+        /** The packs an edge names and no configured pack declares; empty for any other failure. */
+        private final transient List<PackUlid> missingPacks;
+
         /**
          * A refusal.
          *
@@ -230,7 +233,13 @@ public final class PackCompositionResolver {
          * @param detail what the caller needs to read
          */
         public Refusal(Failure failure, List<RefusalPack> packs, String detail) {
+            this(failure, packs, detail, List.of());
+        }
+
+        /** A refusal of an edge that names packs no configured pack declares. */
+        private Refusal(Failure failure, List<RefusalPack> packs, String detail, List<PackUlid> missingPacks) {
             super(detail);
+            this.missingPacks = List.copyOf(missingPacks);
             this.failure = Objects.requireNonNull(failure, "failure");
             this.packs = List.copyOf(Objects.requireNonNull(packs, "packs"));
             if (this.packs.isEmpty()) {
@@ -271,7 +280,7 @@ public final class PackCompositionResolver {
          * @return the refusal to throw out of a read
          */
         public CharterRefusal toCharterRefusal() {
-            return new CharterRefusal(failure.code(), detail(), packs);
+            return CharterRefusal.of(failure.code(), detail(), packs, List.of(), List.of(), missingPacks);
         }
 
         /**
@@ -293,7 +302,8 @@ public final class PackCompositionResolver {
          * @return the fault
          */
         public ClosureFault toFault(String rule) {
-            return ClosureFault.of(PackOrigins.firstOf(packs), rule, failure.code(), detail(), packs);
+            return ClosureFault.of(PackOrigins.firstOf(packs), rule, failure.code(), detail(), packs)
+                    .withMissingPacks(missingPacks);
         }
 
         /**
@@ -1734,7 +1744,8 @@ public final class PackCompositionResolver {
                 faults.add(new Refusal(
                         Failure.UNKNOWN_DEPENDENCY,
                         named(pack),
-                        label(pack) + " depends on pack `" + targetId + "`, which no configured pack declares"));
+                        label(pack) + " depends on pack `" + targetId + "`, which no configured pack declares",
+                        List.of(new PackUlid(targetId))));
                 continue;
             }
             if (!admits(dependency, target)) {
@@ -1766,7 +1777,8 @@ public final class PackCompositionResolver {
             return Optional.of(new Refusal(
                     Failure.PARENT_UNRESOLVED,
                     named(pack),
-                    label(pack) + " names parent_pack `" + parent + "`, which no configured pack declares"));
+                    label(pack) + " names parent_pack `" + parent + "`, which no configured pack declares",
+                    List.of(new PackUlid(parent))));
         }
         // The parent is an ordering and cycle edge as a dependency is: the child merges after the pack it extends.
         if (!placedAfter.contains(parent)) {

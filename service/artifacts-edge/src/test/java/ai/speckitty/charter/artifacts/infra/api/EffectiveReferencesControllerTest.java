@@ -174,6 +174,7 @@ class EffectiveReferencesControllerTest {
                 .andExpect(header().doesNotExist("ETag"))
                 .andExpect(content().json("""
                         {
+                          "completeness": "complete",
                           "items": [
                             {"reference": "core-pack::tactic:T", "relation": "requires",
                              "holdingPack": {"packId": "core", "descriptorPackId": "01M4P01D5TWB5FKZGNNQG3943R",

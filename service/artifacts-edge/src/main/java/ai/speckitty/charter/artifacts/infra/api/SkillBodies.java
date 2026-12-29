@@ -67,7 +67,7 @@ public class SkillBodies {
                         SkillSummary.FormEnum.fromValue(skill.form()),
                         links("self", item(skill.packId().value(), skill.id()))))
                 .toList();
-        return new SkillList(items, links("self", collection(pack)));
+        return new SkillList(SkillList.CompletenessEnum.COMPLETE, items, links("self", collection(pack)));
     }
 
     /**
@@ -82,7 +82,7 @@ public class SkillBodies {
         Map<String, Link> links = new LinkedHashMap<>();
         links.put("self", new Link(item(pack, skill.id())));
         links.put("collection", new Link(collection(pack)));
-        Artifact envelope = new Artifact(SKILL, skill.id(), pack, links);
+        Artifact envelope = new Artifact(SKILL, skill.id(), pack, Artifact.CompletenessEnum.COMPLETE, links);
         envelope.setSkill(skill(skill));
         return envelope;
     }

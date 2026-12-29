@@ -4,6 +4,7 @@ value:
   kind: mission_type
   id: software-dev
   packId: core
+  completeness: complete
   missionType:
     id: software-dev
     schemaVersion: '1.0'

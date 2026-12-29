@@ -49,6 +49,7 @@ public class TensionReadMapper {
                 id,
                 read.stored().revision().token(),
                 read.governanceFingerprint(),
+                ActivationTensions.CompletenessEnum.COMPLETE,
                 read.tensions().stream()
                         .map(EffectiveReadMapper::contextTension)
                         .toList(),

@@ -68,7 +68,8 @@ public class GlossaryBodies {
                 .map(context ->
                         summary(context, links(SELF, item(context.packId().value(), context.id()))))
                 .toList();
-        GlossaryContextList list = new GlossaryContextList(items, links(SELF, collection(pack)));
+        GlossaryContextList list = new GlossaryContextList(
+                GlossaryContextList.CompletenessEnum.COMPLETE, items, links(SELF, collection(pack)));
         list.setPackId(pack);
         return list;
     }
@@ -106,7 +107,7 @@ public class GlossaryBodies {
         links.put(SELF, new Link(self));
         links.put("collection", new Link(collection(pack)));
         links.put("term", new Link(self + "/" + TERMS + "/{termId}").templated(true));
-        Artifact envelope = new Artifact(GLOSSARY, context.id(), pack, links);
+        Artifact envelope = new Artifact(GLOSSARY, context.id(), pack, Artifact.CompletenessEnum.COMPLETE, links);
         envelope.setGlossary(context(context));
         return envelope;
     }

@@ -404,7 +404,8 @@ class ProfileDtosTest {
         assertThat(envelope.get("agentProfile").get("profileId").asString()).isEqualTo("P");
         assertThat(envelope.get("governance").isArray()).isTrue();
         assertThat(names(envelope))
-                .containsExactlyInAnyOrder("kind", "id", "packId", "agentProfile", "governance", "_links");
+                .containsExactlyInAnyOrder(
+                        "kind", "id", "packId", "completeness", "agentProfile", "governance", "_links");
     }
 
     @Test

@@ -16,12 +16,15 @@ description: >-
 type: object
 additionalProperties: false
 required:
+- completeness
 - environment
 - candidates
 - considered
 - tie
 - _links
 properties:
+  completeness:
+    $ref: Completeness.yaml
   role:
     type: string
     pattern: '^(?:(?:[a-fh-z][a-z0-9]*|g(?:[a-df-z0-9][a-z0-9]*|e(?:[a-mo-z0-9][a-z0-9]*|n(?:[a-df-z0-9][a-z0-9]*|e(?:[a-qs-z0-9][a-z0-9]*|r(?:[a-hj-z0-9][a-z0-9]*|i(?:[abd-z0-9][a-z0-9]*|c[a-z0-9]+)?)?)?)?)?)?)(?:-[a-z0-9]+)*|generic(?:-[a-z0-9]+)+)$'

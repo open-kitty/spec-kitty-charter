@@ -86,6 +86,7 @@ Feature: A pack's artifacts are read through one generic list and one generic it
     And the response body is:
       """
       {
+        "completeness": "complete",
         "kind": "tactic",
         "id": "rehearse",
         "packId": "qa",
@@ -105,6 +106,7 @@ Feature: A pack's artifacts are read through one generic list and one generic it
     And the response body is:
       """
       {
+        "completeness": "complete",
         "kind": "directive",
         "id": "GUARD",
         "packId": "qa",
@@ -124,6 +126,7 @@ Feature: A pack's artifacts are read through one generic list and one generic it
     And the response body is:
       """
       {
+        "completeness": "complete",
         "kind": "styleguide",
         "id": "java-style",
         "packId": "qa",
@@ -143,6 +146,7 @@ Feature: A pack's artifacts are read through one generic list and one generic it
     And the response body is:
       """
       {
+        "completeness": "complete",
         "kind": "paradigm",
         "id": "layered",
         "packId": "qa",
@@ -162,6 +166,7 @@ Feature: A pack's artifacts are read through one generic list and one generic it
     And the response body is:
       """
       {
+        "completeness": "complete",
         "kind": "toolguide",
         "id": "git",
         "packId": "qa",

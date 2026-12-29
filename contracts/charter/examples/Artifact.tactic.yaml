@@ -5,6 +5,7 @@ value:
   kind: tactic
   id: rehearse
   packId: qa
+  completeness: complete
   tactic:
     id: rehearse
     schemaVersion: '1.0'

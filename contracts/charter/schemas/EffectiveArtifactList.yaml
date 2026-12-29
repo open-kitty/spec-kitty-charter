@@ -11,6 +11,7 @@ required:
 - activationId
 - revision
 - governanceFingerprint
+- completeness
 - summary
 - items
 - environment
@@ -50,6 +51,8 @@ properties:
         those packs' files; the packs outside the closure are not read into it.
       inputs:
       - schemas/ActivationConfig.yaml
+  completeness:
+    $ref: Completeness.yaml
   summary:
     $ref: ActivationSummary.yaml
   items:

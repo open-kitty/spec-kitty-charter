@@ -5,6 +5,7 @@ summary: >-
   my-project was written since its registration. level is each pack's own label as its pack.yaml writes it, a display
   string that orders and decides nothing.
 value:
+  completeness: complete
   packs:
     - packId: spec-kitty
       descriptorPackId: 01M4P01D5TWB5FKZGNNQG3943R

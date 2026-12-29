@@ -8,9 +8,12 @@ description: >-
 type: object
 additionalProperties: false
 required:
+  - completeness
   - items
   - _links
 properties:
+  completeness:
+    $ref: Completeness.yaml
   items:
     type: array
     description: The pack's assets, or the closure's asset winners, in id order.

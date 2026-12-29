@@ -63,7 +63,12 @@ public class VocabularyBodies {
         List<VocabularyTerm> terms =
                 read.terms().stream().map(term -> term(activation, term)).toList();
         return new VocabularyTermList(
-                activation, scope.revision(), scope.governanceFingerprint(), terms, listLinks(activation, "terms"));
+                activation,
+                scope.revision(),
+                scope.governanceFingerprint(),
+                VocabularyTermList.CompletenessEnum.COMPLETE,
+                terms,
+                listLinks(activation, "terms"));
     }
 
     /**
@@ -78,7 +83,12 @@ public class VocabularyBodies {
         List<TabooEntry> entries =
                 read.entries().stream().map(VocabularyBodies::entry).toList();
         return new TabooList(
-                activation, scope.revision(), scope.governanceFingerprint(), entries, listLinks(activation, "taboos"));
+                activation,
+                scope.revision(),
+                scope.governanceFingerprint(),
+                TabooList.CompletenessEnum.COMPLETE,
+                entries,
+                listLinks(activation, "taboos"));
     }
 
     private VocabularyTerm term(String activation, ai.speckitty.charter.artifacts.application.VocabularyTerm term) {

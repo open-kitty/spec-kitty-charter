@@ -2,6 +2,7 @@ summary: >-
   Two roots of org-base's closure take reviewer as their primary role at the default routing-priority, so both are
   answered, baseline's first, and the client chooses.
 value:
+  completeness: complete
   role: reviewer
   environment: []
   candidates:

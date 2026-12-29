@@ -4,6 +4,7 @@ value:
   kind: mission_type
   id: research
   packId: core
+  completeness: complete
   missionType:
     id: research
     schemaVersion: '1.0'

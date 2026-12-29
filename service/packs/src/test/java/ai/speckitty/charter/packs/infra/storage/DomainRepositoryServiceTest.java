@@ -11,6 +11,7 @@ import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackDescriptor;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
+import ai.speckitty.charter.kernel.domain.RefusalPack;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.kernel.domain.Relationship;
 import ai.speckitty.charter.kernel.domain.Urn;
@@ -963,10 +964,10 @@ class DomainRepositoryServiceTest {
      * The real stack (ADR-0063 D3, D4): pack {@code p} depends on {@code q}, and {@code q}'s policy file locks
      * {@code directive:X}, which {@code q} holds. The production gate composes {@code p}'s closure through the offering and refuses the write,
      * naming {@code q}; {@code p} is addressed by its registered id, the configured name. With {@code q}'s
-     * named file gone, the offering and the gate both refuse {@code pack_unreadable} naming {@code q}.
+     * named file gone, the offering lists both closures as {@code pack_unreadable} naming {@code q}, and the gate refuses.
      */
     @Test
-    void aDependencysLockRefusesARegistrationThroughTheRealComposeAndAMissingFileMakesTheOfferingUnreadable(
+    void aDependencysLockRefusesARegistrationThroughTheRealComposeAndAMissingFileRefusesItsClosuresInTheOffering(
             @TempDir Path host) throws IOException {
         String qId = "01M5DEH8R0VNDTR1PF1XTVRE0Q";
         String pId = "01M5DEH8R0VNDTR1PF1XTVRE0P";
@@ -989,10 +990,14 @@ class DomainRepositoryServiceTest {
                 .doesNotThrowAnyException();
 
         Files.delete(q.resolve("policy.yaml"));
-        assertThatThrownBy(offerings::offering).isInstanceOfSatisfying(CharterRefusal.class, refused -> {
-            assertThat(refused.code()).isEqualTo(RefusalCode.PACK_UNREADABLE);
-            assertThat(refused.getMessage()).contains("q names mutability_policy policy.yaml, which is missing");
-        });
+        assertThat(offerings.offering().value().refused())
+                .as("q cannot be read, and p builds on it: both name q")
+                .hasSize(2)
+                .allSatisfy(refused -> {
+                    assertThat(refused.code()).isEqualTo(RefusalCode.PACK_UNREADABLE);
+                    assertThat(refused.detail()).contains("q names mutability_policy policy.yaml, which is missing");
+                    assertThat(refused.packs()).extracting(RefusalPack::name).containsExactly("q");
+                });
         assertThatThrownBy(() -> authorize(gate, over.load(new PackIdentifier("p")), Operation.REGISTER, locked))
                 .isInstanceOfSatisfying(
                         CharterRefusal.class,
