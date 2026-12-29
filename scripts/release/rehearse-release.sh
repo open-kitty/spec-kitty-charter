@@ -222,9 +222,9 @@ altered_refused() { # altered_refused <what> <expected words>: the check of a re
   echo "refused, as expected: $1"
   rm -rf "$work/altered"
 }
-cp -r "$out" "$work/altered" && rm "$work/altered/charter-openapi.yaml.sha256"
+cp -R "$out" "$work/altered" && rm "$work/altered/charter-openapi.yaml.sha256"
 altered_refused "a published release without one of its files" "not exactly those of a release"
-cp -r "$out" "$work/altered" && echo x >> "$work/altered/charter-openapi.yaml"
+cp -R "$out" "$work/altered" && echo x >> "$work/altered/charter-openapi.yaml"
 altered_refused "a published release with other bytes" "charter-openapi.yaml: FAILED"
 
 echo "== The GitHub release, published by a stand-in for gh"
