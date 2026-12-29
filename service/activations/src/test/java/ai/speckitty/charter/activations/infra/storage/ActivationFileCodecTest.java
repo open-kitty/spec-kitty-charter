@@ -38,6 +38,7 @@ class ActivationFileCodecTest {
                 .deactivated(ArtifactKind.MISSION_TYPE, List.of("documentation"))
                 .fact("foundation::medium", List.of("source-code", "human-facing-text"))
                 .authoritySource("https://directory.example/governance")
+                .projectWide(ArtifactKind.PROCEDURE, List.of("b-landing", "a-landing"))
                 .build()
                 .document();
     }
@@ -61,6 +62,7 @@ class ActivationFileCodecTest {
                         + "\"deactivated\":{\"directive\":[\"DIRECTIVE_001\"],\"mission_type\":[\"documentation\"]},"
                         + "\"environment\":{\"facts\":[{\"facet\":\"foundation::medium\",\"values\":[\"human-facing-text\",\"source-code\"]}]},"
                         + "\"packs\":[{\"packId\":\"zeta\",\"version\":\"2.0.0\"},{\"packId\":\"alpha\"}],"
+                        + "\"projectWide\":{\"procedure\":[\"a-landing\",\"b-landing\"]},"
                         + "\"schemaVersion\":2,\"selected\":{\"mission_type\":[\"research\",\"software-dev\"],"
                         + "\"tactic\":[\"a-tactic\",\"b-tactic\"]}}");
     }

@@ -783,7 +783,11 @@ public class EffectiveReadService {
             return new Read.NotModified<>(etag);
         }
         ActionContext walked = session.actionContext(
-                query.missionType(), query.action(), query.depth(), EffectiveSet.queryOf(stored.document()));
+                query.missionType(),
+                query.action(),
+                query.depth(),
+                EffectiveSet.queryOf(stored.document()),
+                stored.document().projectWideRefs());
         EffectiveSet set = effectiveSet(stored, session);
         ArtifactRef missionType = new ArtifactRef(ArtifactKind.MISSION_TYPE, query.missionType());
         EffectiveContext context = EffectiveContext.of(
@@ -856,7 +860,8 @@ public class EffectiveReadService {
         EffectiveSet set = effectiveSet(stored, session);
         Optional<EffectiveArtifact> agentProfile = query.agentProfile().map(stated -> profileOf(set, stated));
         InForceQuery asked = EffectiveSet.queryOf(stored.document());
-        Consultation consultation = session.consultation(statement, query.depth(), asked);
+        Consultation consultation = session.consultation(
+                statement, query.depth(), asked, stored.document().projectWideRefs());
         boolean actionWalked = query.action().isPresent() && consultation.missionTypeInForce();
         Optional<NodeRef> step = actionWalked
                 ? NodeRef.of(Urn.action(

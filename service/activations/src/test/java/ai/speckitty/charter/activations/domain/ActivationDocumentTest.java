@@ -115,7 +115,7 @@ class ActivationDocumentTest {
                 .doesNotContain("activatedKinds", "missionTypes");
         assertThat(Arrays.stream(ActivationDocument.Written.class.getRecordComponents())
                         .map(RecordComponent::getName))
-                .containsExactly("packs", "selected", "deactivated");
+                .containsExactly("packs", "selected", "deactivated", "projectWide");
     }
 
     @Test

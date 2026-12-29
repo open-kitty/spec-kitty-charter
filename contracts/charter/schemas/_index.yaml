@@ -36,6 +36,7 @@ files:
   - ActivationChange.yaml
   - AppliedChange.yaml
   - ActivationConfig.yaml
+  - ProjectWideArtifacts.yaml
   - ActivationId.yaml
   - ActivationList.yaml
   - ActivationListEntry.yaml

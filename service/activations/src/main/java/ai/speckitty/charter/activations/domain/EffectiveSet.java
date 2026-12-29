@@ -401,7 +401,8 @@ public record EffectiveSet(List<EffectiveArtifact> artifacts, EffectiveSkippedRe
         return reason == Reason.NOT_SELECTED;
     }
 
-    private static boolean inForce(Map<ArtifactRef, ArtifactState> states, ArtifactRef ref) {
+    /** Whether the resolution puts the artifact in force. */
+    static boolean inForce(Map<ArtifactRef, ArtifactState> states, ArtifactRef ref) {
         return Optional.ofNullable(states.get(ref))
                 .filter(state -> state.state() == State.ACTIVE)
                 .isPresent();
@@ -411,7 +412,9 @@ public record EffectiveSet(List<EffectiveArtifact> artifacts, EffectiveSkippedRe
             ActivationDocument document, ClosureSnapshot closure, InForceAnswer answered) {
         Collection<ArtifactState> states = answered.states().values();
         return new EffectiveSkippedReport(
-                answered.staleIds(),
+                Stream.concat(answered.staleIds().stream(), StaleIds.staleProjectWide(document, closure).stream())
+                        .distinct()
+                        .toList(),
                 answered.denyNotApplied(),
                 inBucket(states, Bucket.ENHANCED_TARGET_NOT_IN_FORCE)
                         .map(state -> new EnhancerWithoutTarget(
@@ -434,6 +437,10 @@ public record EffectiveSet(List<EffectiveArtifact> artifacts, EffectiveSkippedRe
                         .toList(),
                 inBucket(states, Bucket.OVERRIDDEN)
                         .map(state -> new Overridden(state.ref(), state.overriddenBy()))
+                        .toList(),
+                ActivationChange.refs(document.projectWide()).stream()
+                        .filter(ref -> closure.held(ref.kind()).contains(ref.id()))
+                        .filter(ref -> !inForce(answered.states(), ref))
                         .toList());
     }
 

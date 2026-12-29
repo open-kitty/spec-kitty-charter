@@ -652,14 +652,16 @@ public final class FakeAvailablePacks implements AvailablePacks {
         }
 
         @Override
-        public ActionContext actionContext(String missionType, String action, int depth, InForceQuery query) {
+        public ActionContext actionContext(
+                String missionType, String action, int depth, InForceQuery query, Set<ArtifactRef> projectWide) {
             ContextAsk ask = new ContextAsk(missionType, action, depth, query);
             contextAsks.add(ask);
             return contextAnswer.apply(ask);
         }
 
         @Override
-        public Consultation consultation(Consultation.Statement statement, int depth, InForceQuery query) {
+        public Consultation consultation(
+                Consultation.Statement statement, int depth, InForceQuery query, Set<ArtifactRef> projectWide) {
             ConsultationAsk ask = new ConsultationAsk(statement, depth, query);
             consultationAsks.add(ask);
             return consultationAnswer.apply(ask);

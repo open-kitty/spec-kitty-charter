@@ -7,6 +7,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -99,13 +101,17 @@ class StaleIdsTest {
                         PackRef.of(new PackIdentifier("team"))))
                 .selected(DIRECTIVE, List.of("D"))
                 .authoritySource("https://directory.example/governance")
+                .projectWide(DIRECTIVE, List.of("D", "GONE"))
                 .build()
                 .document();
 
         StaleIds.Dropped dropped = StaleIds.drop(stored, closure);
 
         assertThat(dropped.droppedPins()).containsExactly(PackRef.pinned(new PackIdentifier("main"), "0.9.0"));
-        assertThat(dropped.dropped()).isEmpty();
+        assertThat(dropped.dropped())
+                .as("a project-wide entry the closure does not hold is stale (ADR-0098 decision 7)")
+                .containsExactly(new ArtifactRef(DIRECTIVE, "GONE"));
+        assertThat(dropped.document().projectWide()).isEqualTo(Map.of(DIRECTIVE, Set.of("D")));
         assertThat(dropped.document().packs())
                 .as("the pack stays, at the version the service holds; the other entries are as stored")
                 .isEqualTo(List.of(

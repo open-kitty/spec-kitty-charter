@@ -717,7 +717,7 @@ public class EffectiveReadMapper {
         return new Link(href.build().encode().toUriString());
     }
 
-    /** The report in the contract's shape: the write's four lists as a write maps them, then the ten read buckets. */
+    /** The report in the contract's shape: the write's four lists as a write maps them, then the read buckets. */
     private static SkippedReport skipped(EffectiveSkippedReport report) {
         SkippedReport wire = ActivationChangeMapper.skipped(report.base());
         wire.setStaleIds(ActivationChangeMapper.references(report.staleIds()));
@@ -731,6 +731,9 @@ public class EffectiveReadMapper {
                 .map(entry -> overridden(entry.ref(), entry.overriddenBy()))
                 .toList());
         wire.setMissionTypeNotInForce(ActivationChangeMapper.references(report.missionTypeNotInForce()));
+        if (!report.projectWideNotInForce().isEmpty()) {
+            wire.setProjectWideNotInForce(ActivationChangeMapper.references(report.projectWideNotInForce()));
+        }
         wire.setOverrideNotApplied(report.overrideNotApplied().stream()
                 .map(entry -> overridden(entry.ref(), entry.overriddenBy()))
                 .toList());

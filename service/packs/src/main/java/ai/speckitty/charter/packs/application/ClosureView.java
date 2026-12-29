@@ -1082,12 +1082,15 @@ public record ClosureView(
      * @param action the action
      * @param depth the number of {@code suggests} hops, at least 0
      * @param states what {@link #inForce} answered for the request
+     * @param projectWide the artifacts the activation names as holding for all its work (ADR-0098)
      * @return what the action reaches; no entry, and {@code missionTypeInForce} false, for a mission type not in force
      * @throws ai.speckitty.charter.kernel.domain.CharterRefusal with {@code MISSION_TYPE_NOT_FOUND} or
      *     {@code ACTION_NOT_FOUND}, judged on the merged closure, or as {@link #merged()} does
      */
-    public ActionContextWalk.Context actionContext(String missionType, String action, int depth, InForceStates states) {
-        return new ActionContextWalk(merged().edges()).walkEffective(missionType, action, depth, effective(states));
+    public ActionContextWalk.Context actionContext(
+            String missionType, String action, int depth, InForceStates states, Set<Urn> projectWide) {
+        return new ActionContextWalk(merged().edges(), projectWide)
+                .walkEffective(missionType, action, depth, effective(states));
     }
 
     /**
@@ -1098,14 +1101,15 @@ public record ClosureView(
      * @param statement what the consultation states
      * @param depth the number of {@code suggests} hops, at least 0
      * @param states what {@link #inForce} answered for the request
+     * @param projectWide the artifacts the activation names as holding for all its work (ADR-0098)
      * @return the listing, what in force it leaves out, and the requirements it reaches that are not adopted
      * @throws ai.speckitty.charter.kernel.domain.CharterRefusal as {@link ActionContextWalk#requireStatement} refuses
      *     the names, or as {@link #merged()} does
      * @throws IllegalArgumentException when {@code depth} is negative
      */
     public ActionContextWalk.Consultation consultation(
-            ActionContextWalk.Statement statement, int depth, InForceStates states) {
-        return new ActionContextWalk(merged().edges())
+            ActionContextWalk.Statement statement, int depth, InForceStates states, Set<Urn> projectWide) {
+        return new ActionContextWalk(merged().edges(), projectWide)
                 .walkConsultation(statement, depth, effective(states), effectiveOrTermInForce(states));
     }
 

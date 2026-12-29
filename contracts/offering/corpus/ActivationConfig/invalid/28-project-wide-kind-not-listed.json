@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 2,
+  "packs": [
+    {
+      "packId": "spec-kitty-internal"
+    }
+  ],
+  "projectWide": {
+    "mission_type": [
+      "software-dev"
+    ]
+  }
+}

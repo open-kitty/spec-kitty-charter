@@ -58,13 +58,13 @@ properties:
       $ref: ArtifactReference.yaml
     description: >-
       The ids the write dropped from the stored document before it applied anything, because the activation's closure
-      no longer declares them (a pack upgrade removed them): from selected and deactivated, mission types included
+      no longer declares them (a pack upgrade removed them): from selected, deactivated and projectWide, mission types included
       (ADR-0059
       amendment of 2026-11-06). Present only when the write dropped one; such a write is never a no-op. applied and
       cleared are measured after the drop, so a dropped id is never in them, even when the path of an unselect or a
       re-activate names it.
     x-derived:
-      rule: The ids of the stored selected and deactivated the activation's closure does not hold.
+      rule: The ids of the stored selected, deactivated and projectWide the activation's closure does not hold.
       inputs:
       - schemas/ActivationConfig.yaml
   droppedPins:

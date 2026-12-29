@@ -29,6 +29,8 @@ import java.util.Objects;
  * @param skippedDeactivated the artifacts the document denies; at read {@code viaRequires} is {@code false} and
  *     {@code requiredBy} is empty
  * @param overridden the artifacts the document selects that an artifact in force hides
+ * @param projectWideNotInForce the project-wide entries that name a held artifact out of force, so without effect
+ *     (ADR-0098 decision 7); such an artifact may be in another bucket too
  */
 public record EffectiveSkippedReport(
         List<ArtifactRef> staleIds,
@@ -40,11 +42,12 @@ public record EffectiveSkippedReport(
         List<PinNotHeld> pinNotHeld,
         List<ArtifactRef> missionTypeNotInForce,
         List<SkippedDeactivated> skippedDeactivated,
-        List<Overridden> overridden) {
+        List<Overridden> overridden,
+        List<ArtifactRef> projectWideNotInForce) {
 
     private static final EffectiveSkippedReport EMPTY = new EffectiveSkippedReport(
             List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(),
-            List.of());
+            List.of(), List.of());
 
     /** Why a deny entry was not applied. */
     public enum DenyReason {
@@ -232,6 +235,7 @@ public record EffectiveSkippedReport(
      * @param missionTypeNotInForce the artifacts bound to a mission type not in force
      * @param skippedDeactivated the denied artifacts
      * @param overridden the hidden artifacts
+     * @param projectWideNotInForce the project-wide entries without effect
      */
     public EffectiveSkippedReport {
         staleIds = sorted(staleIds, Comparator.naturalOrder());
@@ -248,6 +252,7 @@ public record EffectiveSkippedReport(
         missionTypeNotInForce = sorted(missionTypeNotInForce, Comparator.naturalOrder());
         skippedDeactivated = sorted(skippedDeactivated, Comparator.comparing(SkippedDeactivated::ref));
         overridden = sorted(overridden, Comparator.comparing(Overridden::ref));
+        projectWideNotInForce = sorted(projectWideNotInForce, Comparator.naturalOrder());
     }
 
     /**
@@ -277,7 +282,8 @@ public record EffectiveSkippedReport(
                 pinNotHeld,
                 missionTypes,
                 skippedDeactivated,
-                overridden);
+                overridden,
+                projectWideNotInForce);
     }
 
     /**
@@ -305,7 +311,8 @@ public record EffectiveSkippedReport(
                 + pinNotHeld.size()
                 + missionTypeNotInForce.size()
                 + skippedDeactivated.size()
-                + overridden.size();
+                + overridden.size()
+                + projectWideNotInForce.size();
     }
 
     private static <T> List<T> sorted(List<T> list, Comparator<? super T> order) {

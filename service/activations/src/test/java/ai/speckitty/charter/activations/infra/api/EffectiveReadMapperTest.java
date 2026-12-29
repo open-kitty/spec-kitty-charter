@@ -371,7 +371,8 @@ class EffectiveReadMapperTest {
                 List.of(new PinNotHeld("main", "9.9.9")),
                 List.of(new ArtifactRef(ArtifactKind.TACTIC, "step")),
                 List.of(new SkippedDeactivated(A, false, List.of())),
-                List.of(new Overridden(T, List.of(B, A))));
+                List.of(new Overridden(T, List.of(B, A))),
+                List.of());
 
         ActivationSkippedReport wire = mapper.toSkipped(new Report(stored, "sha256:source", "sha256:closure", skipped));
 
@@ -1248,6 +1249,7 @@ class EffectiveReadMapperTest {
                 List.of(),
                 List.of(),
                 List.of(new ArtifactRef(ArtifactKind.MISSION_TYPE, "software-dev")),
+                List.of(),
                 List.of(),
                 List.of());
 

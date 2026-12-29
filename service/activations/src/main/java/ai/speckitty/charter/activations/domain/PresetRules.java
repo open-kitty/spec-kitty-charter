@@ -4,7 +4,9 @@ import ai.speckitty.charter.activations.domain.ClosureSnapshot.PresetView;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
@@ -51,13 +53,10 @@ public final class PresetRules {
      */
     public static ActivationChange apply(ActivationDocument before, PresetView preset, boolean force, boolean replace) {
         ActivationDocument base = force ? withoutMemberDenies(before, preset) : before;
-        ActivationDocument.Builder after = ActivationDocument.builder();
-        after.packs(base.packs());
-        base.facts().forEach(after::fact);
-        base.authoritySource().ifPresent(after::authoritySource);
-        base.deactivated().forEach(after::deactivated);
-        ACTIVATABLE.forEach(kind -> selected(base, preset, kind, replace).ifPresent(ids -> after.selected(kind, ids)));
-        return ActivationChange.of(before, after.build().document(), SkippedReport.empty());
+        Map<ArtifactKind, Collection<String>> selected = new EnumMap<>(ArtifactKind.class);
+        ACTIVATABLE.forEach(kind -> selected(base, preset, kind, replace).ifPresent(ids -> selected.put(kind, ids)));
+        ActivationDocument after = base.withLists(selected, base.deactivated());
+        return ActivationChange.of(before, after, SkippedReport.empty());
     }
 
     /** The members of one kind the preset lists; empty when it lists none, which is not listing the kind (A7). */

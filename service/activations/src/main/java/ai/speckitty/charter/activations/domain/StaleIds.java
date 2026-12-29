@@ -1,9 +1,13 @@
 package ai.speckitty.charter.activations.domain;
 
+import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.SortedSet;
 import java.util.TreeSet;
 
 /**
@@ -72,12 +76,37 @@ public final class StaleIds {
                 dropped.add(ref);
             }
         }
+        for (ArtifactRef ref : staleProjectWide(stored, snapshot)) {
+            document = document.withProjectWide(without(document.projectWide(), ref));
+            dropped.add(ref);
+        }
         List<PackRef> unheld =
                 stored.packs().stream().filter(pack -> !held(pack, snapshot)).toList();
         return new Dropped(
                 unheld.isEmpty() ? document : withoutPins(document, unheld),
                 List.copyOf(new TreeSet<>(dropped)),
                 unheld);
+    }
+
+    /**
+     * The project-wide entries the closure does not hold (ADR-0098 decision 7).
+     *
+     * @param document the document
+     * @param snapshot the closure the document names, resolved
+     * @return the entries, sorted
+     */
+    static List<ArtifactRef> staleProjectWide(ActivationDocument document, ClosureSnapshot snapshot) {
+        return ActivationChange.refs(document.projectWide()).stream()
+                .filter(ref -> !snapshot.held(ref.kind()).contains(ref.id()))
+                .toList();
+    }
+
+    private static Map<ArtifactKind, SortedSet<String>> without(
+            Map<ArtifactKind, SortedSet<String>> lists, ArtifactRef leaving) {
+        Map<ArtifactKind, SortedSet<String>> kept = new EnumMap<>(ArtifactKind.class);
+        lists.forEach((kind, ids) -> kept.put(kind, new TreeSet<>(ids)));
+        Optional.ofNullable(kept.get(leaving.kind())).ifPresent(ids -> ids.remove(leaving.id()));
+        return kept;
     }
 
     /** Whether the closure holds the pack at its pinned version; an unpinned or unknown pack is not dropped here. */
@@ -93,11 +122,6 @@ public final class StaleIds {
         List<PackRef> packs = document.packs().stream()
                 .map(pack -> unheld.contains(pack) ? PackRef.of(pack.packId()) : pack)
                 .toList();
-        ActivationDocument.Builder builder = ActivationDocument.builder().packs(packs);
-        document.facts().forEach(builder::fact);
-        document.authoritySource().ifPresent(builder::authoritySource);
-        document.selected().forEach(builder::selected);
-        document.deactivated().forEach(builder::deactivated);
-        return builder.build().document();
+        return document.withPacks(packs);
     }
 }

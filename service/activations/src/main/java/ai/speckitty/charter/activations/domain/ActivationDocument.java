@@ -9,6 +9,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -27,9 +28,8 @@ import org.jspecify.annotations.Nullable;
  * active charter, held in its canonical form (FR-005). Immutable; equal by content.
  *
  * <ul>
- *   <li>The document is {@code ⟨packs, selected, deactivated, environment, authoritySource⟩} at {@code schemaVersion} 2
- *       (one kind model,
- *       IC-20): its kinds are the {@linkplain ArtifactKind#activatable() activatable} ones, {@code mission_type}
+ *   <li>The document is {@code ⟨packs, selected, deactivated, environment, authoritySource, projectWide⟩} at
+ *       {@code schemaVersion} 2 (one kind model, IC-20): its kinds are the {@linkplain ArtifactKind#activatable() activatable} ones, {@code mission_type}
  *       included, which is selected and denied like any other kind. There is no kind gate and no separate mission type
  *       set.
  *   <li>An allow list absent and an allow list {@code []} both mean none of the kind (rule W2, ADR-0053 decision 10),
@@ -40,6 +40,8 @@ import org.jspecify.annotations.Nullable;
  *       order, each pack once, and is never absent: an activation names its root packs (ruling B3-4, #704).
  *   <li>A deny list is never empty: the builder refuses an empty one with a violation, and {@link #withoutDeny} drops
  *       a list it empties. An empty {@code selected} or {@code deactivated} object is left out of the canonical form.
+ *   <li>{@code projectWide} names adopted artifacts that hold for all the activation's work (ADR-0098). It never
+ *       changes what is in force. An empty list, and an empty object, are left out as an absent one is.
  * </ul>
  *
  * <p>The document is built by {@link Builder}, the one place shape violations are made, so the inbound adapter and
@@ -53,12 +55,21 @@ public final class ActivationDocument {
     /** Lists sort by Unicode code point, as the contract's canonical form says. */
     public static final Comparator<String> CODE_POINT_ORDER = ActivationDocument::compareCodePoints;
 
+    /** The kinds {@code projectWide} may name (ADR-0098 decision 1). */
+    public static final Set<ArtifactKind> PROJECT_WIDE_KINDS = Collections.unmodifiableSet(EnumSet.of(
+            ArtifactKind.DIRECTIVE,
+            ArtifactKind.TACTIC,
+            ArtifactKind.PARADIGM,
+            ArtifactKind.PROCEDURE,
+            ArtifactKind.STYLEGUIDE));
+
     private final int schemaVersion;
     private final List<PackRef> packs;
     private final Map<ArtifactKind, SortedSet<String>> selected;
     private final Map<ArtifactKind, SortedSet<String>> deactivated;
     private final SortedMap<String, SortedSet<String>> facts;
     private final Optional<String> authoritySource;
+    private final Map<ArtifactKind, SortedSet<String>> projectWide;
 
     private ActivationDocument(Builder builder) {
         this.schemaVersion = builder.schemaVersion;
@@ -67,6 +78,7 @@ public final class ActivationDocument {
         this.deactivated = frozenLists(builder.deactivated);
         this.facts = frozenFacts(builder.facts);
         this.authoritySource = Optional.ofNullable(builder.authoritySource);
+        this.projectWide = frozenLists(withoutEmpty(builder.projectWide));
     }
 
     /**
@@ -181,6 +193,50 @@ public final class ActivationDocument {
     }
 
     /**
+     * The adopted artifacts the activation names as holding for all its work (ADR-0098): roots of the project-wide part
+     * of a context read while they are in force. An entry changes nothing about what is in force.
+     *
+     * @return the ids by kind, never an empty list, unmodifiable
+     */
+    public Map<ArtifactKind, SortedSet<String>> projectWide() {
+        return projectWide;
+    }
+
+    /**
+     * {@link #projectWide()} as references.
+     *
+     * @return the named artifacts
+     */
+    public Set<ArtifactRef> projectWideRefs() {
+        return ActivationChange.refs(projectWide);
+    }
+
+    /**
+     * The document with its project-wide lists replaced; a list left empty is left out.
+     *
+     * @param newProjectWide the lists by kind
+     * @return the new document
+     */
+    public ActivationDocument withProjectWide(Map<ArtifactKind, ? extends Collection<String>> newProjectWide) {
+        Builder builder = toBuilder();
+        builder.projectWide.clear();
+        newProjectWide.forEach((kind, ids) -> builder.projectWide.put(kind, frozenToTree(ids)));
+        return new ActivationDocument(builder);
+    }
+
+    /**
+     * The document with its packs replaced; every other member as it was.
+     *
+     * @param newPacks the packs, in merge order, each once
+     * @return the new document
+     */
+    public ActivationDocument withPacks(List<PackRef> newPacks) {
+        Builder builder = toBuilder();
+        builder.packs = newPacks;
+        return new ActivationDocument(builder);
+    }
+
+    /**
      * The document with one more deny entry.
      *
      * @param kind an activatable kind
@@ -267,7 +323,7 @@ public final class ActivationDocument {
      * The canonical form as a value tree for {@link Jcs}: members in the schema's order, absent members left out, an
      * empty allow list and an empty {@code selected} or {@code deactivated} object left out, and an
      * empty {@code environment} left out. An absent {@code authoritySource} is left out, so a document that names none
-     * keeps the revision it had before the member existed.
+     * keeps the revision it had before the member existed; so is an absent or empty {@code projectWide}.
      *
      * @return the tree, unmodifiable
      */
@@ -288,6 +344,7 @@ public final class ActivationDocument {
             tree.put("environment", Map.of("facts", statements));
         }
         authoritySource.ifPresent(uri -> tree.put("authoritySource", Map.of("uri", uri)));
+        putKindLists(tree, "projectWide", projectWide);
         return Collections.unmodifiableMap(tree);
     }
 
@@ -323,6 +380,7 @@ public final class ActivationDocument {
         facts.forEach((facet, values) -> builder.facts.put(facet, List.copyOf(values)));
         selected.forEach((kind, ids) -> builder.selected.put(kind, new TreeSet<>(ids)));
         deactivated.forEach((kind, ids) -> builder.deactivated.put(kind, new TreeSet<>(ids)));
+        projectWide.forEach((kind, ids) -> builder.projectWide.put(kind, new TreeSet<>(ids)));
         return builder;
     }
 
@@ -429,11 +487,13 @@ public final class ActivationDocument {
      * @param packs the packs as written, a repeated pack included
      * @param selected the allow lists as written, per kind the document keeps
      * @param deactivated the deny lists as written, per kind the document keeps
+     * @param projectWide the project-wide lists as written, per kind the document keeps
      */
     public record Written(
             List<PackRef> packs,
             Map<ArtifactKind, List<String>> selected,
-            Map<ArtifactKind, List<String>> deactivated) {
+            Map<ArtifactKind, List<String>> deactivated,
+            Map<ArtifactKind, List<String>> projectWide) {
 
         /**
          * Copies every list.
@@ -441,11 +501,13 @@ public final class ActivationDocument {
          * @param packs the packs
          * @param selected the allow lists
          * @param deactivated the deny lists
+         * @param projectWide the project-wide lists
          */
         public Written {
             packs = List.copyOf(packs);
             selected = copyOfLists(selected);
             deactivated = copyOfLists(deactivated);
+            projectWide = copyOfLists(projectWide);
         }
 
         /**
@@ -455,7 +517,11 @@ public final class ActivationDocument {
          * @return its canonical lists
          */
         public static Written canonical(ActivationDocument document) {
-            return new Written(document.packs(), copyOfLists(document.selected()), copyOfLists(document.deactivated()));
+            return new Written(
+                    document.packs(),
+                    copyOfLists(document.selected()),
+                    copyOfLists(document.deactivated()),
+                    copyOfLists(document.projectWide()));
         }
 
         private static Map<ArtifactKind, List<String>> copyOfLists(
@@ -490,10 +556,12 @@ public final class ActivationDocument {
         private @Nullable String authoritySource;
         private final Map<ArtifactKind, SortedSet<String>> selected = new EnumMap<>(ArtifactKind.class);
         private final Map<ArtifactKind, SortedSet<String>> deactivated = new EnumMap<>(ArtifactKind.class);
+        private final Map<ArtifactKind, SortedSet<String>> projectWide = new EnumMap<>(ArtifactKind.class);
         private final List<RefusalViolation> violations = new ArrayList<>();
         private List<PackRef> writtenPacks = List.of();
         private final Map<ArtifactKind, List<String>> writtenSelected = new EnumMap<>(ArtifactKind.class);
         private final Map<ArtifactKind, List<String>> writtenDeactivated = new EnumMap<>(ArtifactKind.class);
+        private final Map<ArtifactKind, List<String>> writtenProjectWide = new EnumMap<>(ArtifactKind.class);
 
         private Builder() {}
 
@@ -618,6 +686,27 @@ public final class ActivationDocument {
             return this;
         }
 
+        /**
+         * One kind's project-wide list (ADR-0098); a kind outside {@link #PROJECT_WIDE_KINDS} is an
+         * {@code unknown_kind} violation and left out. An empty list names none, as an absent one does.
+         *
+         * @param kind the kind
+         * @param ids the ids as written
+         * @return this builder
+         */
+        public Builder projectWide(ArtifactKind kind, Collection<String> ids) {
+            if (!PROJECT_WIDE_KINDS.contains(kind)) {
+                violations.add(new RefusalViolation(
+                        "/projectWide/" + kind.token(),
+                        "unknown_kind",
+                        "projectWide names no '" + kind.token() + "' artifacts."));
+                return this;
+            }
+            projectWide.put(kind, frozen(ids));
+            writtenProjectWide.put(kind, List.copyOf(ids));
+            return this;
+        }
+
         private boolean knownKind(ArtifactKind kind, String pointer) {
             if (kind.activatable()) {
                 return true;
@@ -646,7 +735,7 @@ public final class ActivationDocument {
             if (packs == null) {
                 throw new IllegalStateException("An activation names its root packs (ruling B3-4, #704).");
             }
-            Written written = new Written(writtenPacks, writtenSelected, writtenDeactivated);
+            Written written = new Written(writtenPacks, writtenSelected, writtenDeactivated, writtenProjectWide);
             return new Built(new ActivationDocument(this), violations, written);
         }
     }
