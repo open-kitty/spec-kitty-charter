@@ -1,7 +1,7 @@
 ---
 okf_version: "0.2"
 title: The Java and Python clients are licensed under the EUPL-1.2 or later
-description: "From 0.2.0 on, the published Java and Python clients have Charter's own licence, the EUPL-1.2 or later. Client releases up to 0.2.0-rc.13 stay MIT."
+description: "From 0.2.0 on, the published Java and Python clients have Charter's own license, the EUPL-1.2 or later. Client releases up to 0.2.0-rc.13 stay MIT."
 doc_status: active
 updated: 2026-12-29T00:00:00Z
 type: Changelog
