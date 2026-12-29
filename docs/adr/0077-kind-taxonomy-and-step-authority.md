@@ -129,6 +129,10 @@ refuses none of the open-packs edges, and 3 of the example-pack edges before the
    - The step reads answer the substeps in authored order. Each candidate links its read when the scope holds it:
      `artifact` in a pack, `effective-artifact` under an activation. The delegation components are renamed
      `MissionSubstepDelegation` and `MissionSubstepDelegationCandidate`.
+
+     **Note of 2026-12-29** (proposed with the pull request for [#796](https://github.com/open-kitty/spec-kitty-charter/issues/796), in effect when it merges):
+     under an activation a candidate links `meta`, how it stands, and `effective-artifact` only for a kind with an
+     effective read of its own ([ADR-0100](/adr/0100-how-an-item-stands-is-read-at-its-meta-address/)).
    - #513 stays open, narrowed to recursive substeps and `DECOMPOSES_INTO`.
 3. **`mission_step_contract` is retired outright** *(operator, `DM-01M7B1YH1GF15RD0G4ZPSA8KW9`; #514)*.
    - Gone: its kind and node values, the operation `getEffectiveMissionStepContract` and its switch-gate key, its

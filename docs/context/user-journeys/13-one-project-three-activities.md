@@ -2,7 +2,7 @@
 title: "Journey 13: One project, three activities, one activation"
 description: A project that analyses COBOL, implements Java and writes a book chapter adopts its guidance once; each actor states its activity and learns what applies and what to weigh.
 doc_status: active
-updated: 2026-12-13T00:00:00Z
+updated: 2026-12-29T00:00:00Z
 type: Context
 kind: Explanation
 related:
@@ -94,9 +94,9 @@ sequenceDiagram
     A->>S: profile selection for implementer, same env
     S-->>A: cobol-colette, java-jules considered, inapplicable
     A->>S: effective list, env=activity:review
-    A->>S: easy-to-change, include=considerations
+    A->>S: easy-to-change: follow meta, then artifact
     S-->>A: no condition, contraindication ci-legacy (strangler, facade)
-    A->>S: DIRECTIVE_047, env=activity:drafting, include=considerations
+    A->>S: DIRECTIVE_047, env=activity:drafting: follow meta, then artifact
     S-->>A: applicable, forces, disadvantages, mitigations, qualifications
     A->>S: activation
     S-->>A: same revision
@@ -107,8 +107,8 @@ sequenceDiagram
 | Operation | Status | Source |
 | --- | --- | --- |
 | Establish facts on an activation | exists | `ActivationConfig.environment` |
-| Read the effective list and an item in a stated environment | exists | `env` on the effective reads |
-| Serve considerations and allowances | exists | `include=considerations` on the effective item read |
+| Read the effective list and how an item stands in a stated environment | exists | `env` on the effective reads |
+| Serve considerations and allowances | exists | the item's own read (`artifact`); `include=considerations` on the effective list |
 | Propose a profile for a role in a stated environment | exists | `GET /activations/{id}/roles/{role}/profile-selection` |
 
 ## Today

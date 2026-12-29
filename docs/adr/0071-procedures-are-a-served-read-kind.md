@@ -62,6 +62,10 @@ read the procedure it named.
    entry names its pack), as entries of every listed kind do. It is a response addition for clients that already
    received the entry without links.
 
+   **Note of 2026-12-29** (proposed with the pull request for [#796](https://github.com/open-kitty/spec-kitty-charter/issues/796), in effect when it merges): under an
+   activation a procedure links `meta`, how it stands, in place of `effective-artifact`. Its content stays at `artifact`
+   ([ADR-0100](/adr/0100-how-an-item-stands-is-read-at-its-meta-address/)).
+
 ## Consequences
 
 - A client can read every procedure an activation selects, and the action context links each one.

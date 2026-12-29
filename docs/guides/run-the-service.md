@@ -2,7 +2,7 @@
 title: Run the service
 description: Install the charter service from its release, give it the Open Packs foundation packs, and read the effective guidance of an activation; packs placed or registered.
 doc_status: active
-updated: 2026-12-24T00:00:00Z
+updated: 2026-12-29T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -326,8 +326,8 @@ members to the selections, and keeps what is already selected.
      | jq -c '.items[] | {artifactId, state, reason}'
    ```
 
-   Each item says whether the artifact is in force (`state`) and why (`reason`, here `selected`), and links its body
-   (`effective-artifact`).
+   Each item says whether the artifact is in force (`state`) and why (`reason`, here `selected`), and links its content
+   (`artifact`).
 
 A preset selects no agent profile unless it names one, so profile selection answers the pack's fallback profile
 (`generic-agent`, fit `fallback`) until you select the profiles you work with. Select each one, with the activation's

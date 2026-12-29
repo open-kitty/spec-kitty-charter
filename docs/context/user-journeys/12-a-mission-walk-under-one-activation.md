@@ -2,7 +2,7 @@
 title: "Journey 12: Walk a whole mission under one activation"
 description: A client activates the charter, reads the implementer's governance, walks every mission step with its context and prompt, and finds the review squad, by links.
 doc_status: active
-updated: 2026-12-22T00:00:00Z
+updated: 2026-12-29T00:00:00Z
 type: Context
 kind: Explanation
 related:
@@ -76,7 +76,7 @@ sequenceDiagram
 | --- | --- | --- |
 | Register a pack from a filesystem source | in the contract | `registerPackFromSource` (`POST /packs`) |
 | Create an activation from the root | in the contract | `createActivation` |
-| Read an artifact and an agent profile under an activation | in the contract | `getEffectiveArtifact`, `getEffectiveAgentProfile` |
+| Read how an artifact stands, and an agent profile, under an activation | in the contract | `getEffectiveArtifactMeta`, `getEffectiveAgentProfile` |
 | Read a mission type and a step under an activation | in the contract | `getEffectiveMissionType`, `getEffectiveMissionStep` |
 | Read a step's action context and prompt | in the contract | `getEffectiveActionContext`, `getEffectiveStepPrompt` |
 | Select the review profile from the step's role | missing | slice G (#538, #42) |
