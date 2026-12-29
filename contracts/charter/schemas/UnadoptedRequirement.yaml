@@ -2,13 +2,17 @@ title: UnadoptedRequirement
 description: >-
   An artifact the activation's closure holds and does not put in force that an artifact the consultation lists, or the
   stated agent profile, requires (ADR-0088). The walk lists only what is in force, so without this the requirement would vanish without a trace. It
-  does not apply, and adopting it is the activation's decision.
+  does not apply, and adopting it is the activation's decision. reachedBy says under which authored condition each
+  source requires it, if any: a requirement with a when is one the author limits to that case, which the service does not
+  judge.
 type: object
 additionalProperties: false
 required:
 - kind
 - artifactId
+- title
 - requiredBy
+- reachedBy
 properties:
   kind:
     allOf:
@@ -26,6 +30,12 @@ properties:
       rule: The declared id of the target of the requires edge.
       inputs:
       - schemas/ActivationConfig.yaml
+  title:
+    type: string
+    description: The required artifact's human-readable name, as ArtifactStanding gives it.
+    x-source:
+      path: service/kernel/src/main/java/ai/speckitty/charter/kernel/domain/CharterArtifact.java
+      symbol: CharterArtifact.label
   requiredBy:
     type: array
     minItems: 1
@@ -37,6 +47,18 @@ properties:
       The URNs of the listed artifacts, and of the stated agent profile, that require it, in Unicode code point order.
     x-derived:
       rule: The sources of the requires edges to the artifact among the listed artifacts.
+      inputs:
+      - schemas/ActivationConfig.yaml
+  reachedBy:
+    type: array
+    minItems: 1
+    items:
+      $ref: ReachingRelationship.yaml
+    description: >-
+      Every requires relationship from a source in requiredBy to the artifact, with its when and reason as authored, by
+      source in Unicode code point order, then when, then reason, an absent word first.
+    x-derived:
+      rule: The requires edges to the artifact from the listed artifacts and the stated agent profile, with their words.
       inputs:
       - schemas/ActivationConfig.yaml
 x-derived:

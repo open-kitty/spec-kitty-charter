@@ -562,7 +562,7 @@ class EffectiveReadMapperTest {
                 plain.suggestion(),
                 Optional.of("required"));
         EffectiveContext context = new EffectiveContext(
-                List.of(new EffectiveContext.Item(enforced, AppliesThrough.ACTION)),
+                List.of(new EffectiveContext.Item(enforced, AppliesThrough.ACTION, List.of())),
                 List.of(),
                 List.of(),
                 EffectiveSkippedReport.empty());
@@ -591,7 +591,8 @@ class EffectiveReadMapperTest {
     @Test
     void anItemOfTheActionContextLinksLikeAnItemOfTheList() {
         EffectiveContext context = new EffectiveContext(
-                List.of(new EffectiveContext.Item(item(A, List.of(), Optional.empty()), AppliesThrough.ACTION)),
+                List.of(new EffectiveContext.Item(
+                        item(A, List.of(), Optional.empty()), AppliesThrough.ACTION, List.of())),
                 List.of(),
                 List.of(),
                 EffectiveSkippedReport.empty());
@@ -793,7 +794,8 @@ class EffectiveReadMapperTest {
                 Optional.of("speed against care"),
                 List.of(new NodeRef(NodeKind.TACTIC, "R")));
         EffectiveContext context = new EffectiveContext(
-                List.of(new EffectiveContext.Item(item(A, List.of(), Optional.empty()), AppliesThrough.ACTION)),
+                List.of(new EffectiveContext.Item(
+                        item(A, List.of(), Optional.empty()), AppliesThrough.ACTION, List.of())),
                 List.of(),
                 List.of(tension),
                 EffectiveSkippedReport.empty());
@@ -943,7 +945,8 @@ class EffectiveReadMapperTest {
     @Test
     void aContextReadThatAsksConsiderationsServesEachGuidedItemsConsiderationsAndAllowances() {
         EffectiveContext context = new EffectiveContext(
-                List.of(new EffectiveContext.Item(item(A, List.of(), Optional.empty()), AppliesThrough.ACTION)),
+                List.of(new EffectiveContext.Item(
+                        item(A, List.of(), Optional.empty()), AppliesThrough.ACTION, List.of())),
                 List.of(),
                 List.of(),
                 EffectiveSkippedReport.empty());
@@ -997,8 +1000,10 @@ class EffectiveReadMapperTest {
     void aContextReadThatAsksBodiesServesEachItemTheBodyOfItsArtifactLinkAndRepeatsBothIncludesInSelf() {
         EffectiveContext context = new EffectiveContext(
                 List.of(
-                        new EffectiveContext.Item(item(A, List.of(), Optional.empty()), AppliesThrough.ACTION),
-                        new EffectiveContext.Item(item(B, List.of(), Optional.empty()), AppliesThrough.ACTION)),
+                        new EffectiveContext.Item(
+                                item(A, List.of(), Optional.empty()), AppliesThrough.ACTION, List.of()),
+                        new EffectiveContext.Item(
+                                item(B, List.of(), Optional.empty()), AppliesThrough.ACTION, List.of())),
                 List.of(),
                 List.of(),
                 EffectiveSkippedReport.empty());
@@ -1186,13 +1191,15 @@ class EffectiveReadMapperTest {
                                         Reason.SELECTED,
                                         Optional.empty(),
                                         Optional.empty()),
-                                AppliesThrough.MISSION_TYPE),
+                                AppliesThrough.MISSION_TYPE,
+                                List.of()),
                         new EffectiveContext.Item(
                                 item(
                                         T,
                                         List.of(B, A),
                                         Optional.of(new Suggestion(Optional.of("when"), Optional.of("why")))),
-                                AppliesThrough.PROJECT)),
+                                AppliesThrough.PROJECT,
+                                List.of())),
                 List.of(
                         new EffectiveContext.Enhancement(
                                 new NodeRef(NodeKind.ACTION, "software-dev/implement"),
@@ -1205,7 +1212,7 @@ class EffectiveReadMapperTest {
     @Test
     void everyAppliesThroughIsMappedToTheValueTheContractSpells() {
         List<EffectiveContext.Item> items = java.util.Arrays.stream(AppliesThrough.values())
-                .map(through -> new EffectiveContext.Item(item(A, List.of(), Optional.empty()), through))
+                .map(through -> new EffectiveContext.Item(item(A, List.of(), Optional.empty()), through, List.of()))
                 .toList();
 
         EffectiveActionContext wire = mapper.toContext(

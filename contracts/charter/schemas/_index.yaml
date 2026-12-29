@@ -62,6 +62,7 @@ files:
   - ArtifactStanding.yaml
   - NotListedSummary.yaml
   - UnadoptedRequirement.yaml
+  - ReachingRelationship.yaml
   - EffectivePromptFragment.yaml
   - EffectivePromptSlot.yaml
   - EffectiveStepPrompt.yaml

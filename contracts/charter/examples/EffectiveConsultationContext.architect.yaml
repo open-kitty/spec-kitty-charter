@@ -1,7 +1,7 @@
 summary: >-
   An architect assesses a design outside any mission: the request states the profile architect-alphonso and the
-  activity design-review, and no mission type. The directive and the styleguide the profile requires apply through the
-  profile; a directive in force that no action and no mission type scopes applies project-wide, and its condition on
+  activity design-review, and no mission type. The directive and the styleguide the profile requires are listed through the
+  profile, each with that relationship in reachedBy, and the styleguide with the condition the profile states for it; a directive in force that no action and no mission type scopes applies project-wide, and its condition on
   the language is undetermined because no language is stated. TEST_FIRST is in force and scoped by an action of
   software-dev, so it is not listed: notListed counts it as in force elsewhere (and the mission type, which no stated
   dimension reaches, as in force), and asked by name it answers in_force_elsewhere with its owner. The stated profile is
@@ -29,6 +29,9 @@ value:
       reason: selected
       enforcement: advisory
       appliesThrough: profile
+      reachedBy:
+        - source: agent_profile:architect-alphonso
+          relation: requires
       _links:
         effective-artifact:
           href: /api/v1/activations/desk/artifacts/directive/DECISION_RECORDS
@@ -65,6 +68,11 @@ value:
       policy: open
       reason: selected
       appliesThrough: profile
+      reachedBy:
+        - source: agent_profile:architect-alphonso
+          relation: requires
+          when: when writing a decision record
+          reason: One form keeps the records comparable.
       _links:
         effective-artifact:
           href: /api/v1/activations/desk/artifacts/styleguide/adr-style
@@ -79,6 +87,7 @@ value:
   consulted:
     - kind: directive
       artifactId: TEST_FIRST
+      title: Test first
       standing: in_force_elsewhere
       scopedBy:
         - action:software-dev/implement

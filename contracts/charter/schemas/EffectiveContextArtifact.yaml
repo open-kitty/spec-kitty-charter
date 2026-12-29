@@ -4,7 +4,8 @@ description: >-
   (getEffectiveConsultationContext): the members of EffectiveArtifact, copied, the
   same facts as the artifact's item in the effective list under the same activation, and appliesThrough, the part of the
   ownership rule that lists it for this read (operator ruling of 2026-11-12, Decision Moment
-  01M774HQ8N5EVYDRTP16MBJCN3). appliesThrough is about what one read states, so the activation-wide listing does not carry it. The
+  01M774HQ8N5EVYDRTP16MBJCN3), and reachedBy, the authored
+  relationships by which this read reached it (#782). Both are about what one read states, so the activation-wide listing carries neither. The
   schema is closed and carries no allOf of EffectiveArtifact; the two are kept equal by a parity test. _links is the
   item's: effective-artifact and artifact, only for a kind the pack-scoped artifact routes serve. On include=body, an
   item of a kind the templated pack read answers (tactic, directive, styleguide, paradigm, toolguide, procedure) carries
@@ -154,10 +155,9 @@ properties:
       it. getEffectiveActionContext states an action and its mission type and answers, in this order: action, the
       action's own walk (ADR-0018's five steps from the action's step); mission_type, the walk from the directives,
       tactics and paradigms in force that the action's mission type scopes; project, the walk from the directives,
-      tactics and paradigms in force that no action and no mission type scopes. getEffectiveConsultationContext states
-      no mission and answers, in this order: profile, the governance walk of the agent profile the read states, when
-      that profile is in force; then project (ADR-0088). No read answers both mission_type and profile, and the order
-      of the enum decides nothing between them. What a part reaches by its walk's later steps is listed with the same
+      tactics and paradigms in force that no action and no mission type scopes. getEffectiveConsultationContext runs
+      the same parts for what it states and profile between them, the governance walk of the stated agent profile when
+      that profile is in force, so it answers in this order: action, mission_type, profile, project (ADR-0088). What a part reaches by its walk's later steps is listed with the same
       value, and a suggestion carries the value of the entry whose suggests edge reached it: there it says how the
       suggestion was reached, not that it applies. The value names the first part that reached the artifact, so an
       item listed through a narrower part may be project-wide as well.
@@ -165,8 +165,34 @@ properties:
       rule: >-
         The first part of the read's ownership rule that lists the artifact. For an action context: the action's walk,
         then the mission type's scoped roots, then the project-wide roots (ADR-0018 D5 as amended 2026-11-12, rule
-        E16). For a consultation context: the stated profile's governance walk, then the project-wide roots
-        (ADR-0088).
+        E16). For a consultation context: the same parts for each dimension stated, with the stated profile's governance
+        walk before the project-wide roots (ADR-0088).
+      inputs:
+      - schemas/ActivationConfig.yaml
+      - parameters/MissionTypePath.yaml
+      - parameters/ActionPath.yaml
+      - parameters/ConsultedAgentProfile.yaml
+  reachedBy:
+    type: array
+    minItems: 1
+    items:
+      $ref: ReachingRelationship.yaml
+    description: >-
+      Why the item is listed, beside appliesThrough: every requires and suggests relationship this read followed to it,
+      from an artifact it lists in force or from the stated agent profile, with the when and reason as authored. A suggests
+      relationship is followed as far as depth allows: at depth 0 none is, and at depth 1 those of the artifacts each part starts
+      from. One the read did not follow is not here, though both its ends may be listed: it did not bring the item in.
+      It decides nothing: a when is not evaluated, and the state, the standing and the order of the item do not depend
+      on it. Absent when no such relationship was followed: the item is then a root of its part
+      (scoped by the action or the mission type, or project-wide), an ancestor of the stated profile, or reached through
+      vocabulary. A root may carry it too, when another listed artifact requires it, so its presence does not say that the item
+      would be left out without it. Of a suggestion, it holds every suggests relationship followed to it, the one
+      whose words suggestion carries among them. By source in Unicode code point order, then requires before suggests, then
+      when, then reason, an absent word first.
+    x-derived:
+      rule: >-
+        The requires and suggests edges of the merged closure to the artifact whose source a step of that relation walked
+        from in this read (ADR-0018 D2, ADR-0088), with their words.
       inputs:
       - schemas/ActivationConfig.yaml
       - parameters/MissionTypePath.yaml

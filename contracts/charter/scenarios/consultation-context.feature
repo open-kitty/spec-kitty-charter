@@ -198,6 +198,8 @@ Feature: The consultation context says what applies to an actor who states no mi
       - source: agent_profile:architect-alphonso
         target: styleguide:adr-style
         relation: requires
+        when: when writing a decision record
+        reason: One form keeps the records comparable.
       - source: agent_profile:implementer-ivan
         target: directive:TEST_FIRST
         relation: requires
@@ -266,6 +268,7 @@ Feature: The consultation context says what applies to an actor who states no mi
     And the field at "/notListed/items/2/scopedBy/0" is "action:software-dev/implement"
     And the field at "/notListed/items/4/standing" is "in_force"
     And the field at "/notListed/items/4/scopedBy" is absent
+    And the field at "/notListed/items/4/title" is "ADR style"
     And the field at "/_links/not-listed" is absent
     And the field at "/_links/artifacts/href" is "/api/v1/activations/desk/artifacts"
     And the field at "/skipped/skippedDeactivated" holds exactly 0 items
@@ -295,6 +298,24 @@ Feature: The consultation context says what applies to an actor who states no mi
       | directive:ARCH_INTEGRITY   | listed / project |
       | directive:JAVA_STYLE       | listed / project |
       | directive:TEST_FIRST       | absent           |
+
+  Scenario: An item says which authored relationship brought it in, and under which condition
+    The profile requires the styleguide only when writing a decision record. The styleguide is in force and listed, and
+    reachedBy carries the condition as its author wrote it: Charter does not evaluate it, so the architect decides
+    whether the case at hand is that case. The project-wide directive no listed artifact requires carries none.
+    When I GET "/activations/desk/context?agentProfile=architect-alphonso"
+    Then the response status is 200
+    And the field at "/artifacts/3/artifactId" is "adr-style"
+    And the field at "/artifacts/3/appliesThrough" is "profile"
+    And the field at "/artifacts/3/reachedBy" holds exactly 1 item
+    And the field at "/artifacts/3/reachedBy/0/source" is "agent_profile:architect-alphonso"
+    And the field at "/artifacts/3/reachedBy/0/relation" is "requires"
+    And the field at "/artifacts/3/reachedBy/0/when" is "when writing a decision record"
+    And the field at "/artifacts/3/reachedBy/0/reason" is "One form keeps the records comparable."
+    And the field at "/artifacts/1/reachedBy/0/source" is "agent_profile:architect-alphonso"
+    And the field at "/artifacts/1/reachedBy/0/when" is absent
+    And the field at "/artifacts/0/artifactId" is "ARCH_INTEGRITY"
+    And the field at "/artifacts/0/reachedBy" is absent
 
   Scenario: The architect's answer echoes what it was told, with the origin of each fact, and repeats the request in self
     Charter resolves from the circumstances the actor declares and verifies none of them: the fact is answered with
@@ -370,6 +391,8 @@ Feature: The consultation context says what applies to an actor who states no mi
     And the field at "/artifacts/3/state" is "inactive"
     And the field at "/artifacts/3/reason" is "not_selected"
     And the field at "/artifacts/3/suggestion/when" is "when a decision is consequential"
+    And the field at "/artifacts/3/reachedBy/0/source" is "directive:DECISION_RECORDS"
+    And the field at "/artifacts/3/reachedBy/0/relation" is "suggests"
     And the field at "/artifacts/3/appliesThrough" is "project"
     And the field at "/notListed/inForceElsewhere" is 2
     And the field at "/notListed/inForce" is 3
@@ -455,6 +478,7 @@ Feature: The consultation context says what applies to an actor who states no mi
     Consulting material is not resolving governance. Asked with no dimension stated: ARCH_INTEGRITY is listed;
     adr-drafting is held and not adopted; TEST_FIRST is in force and scoped to a step not stated; the styleguide is in
     force and reached by nothing stated; an id no pack holds is not available at all. A repeated name is answered once.
+    Each one the closure holds is answered with its title.
     When I GET "/activations/desk/context?consult=directive:ARCH_INTEGRITY&consult=tactic:adr-drafting&consult=directive:TEST_FIRST&consult=styleguide:adr-style&consult=directive:NOWHERE&consult=directive:ARCH_INTEGRITY"
     Then the response status is 200
     And the field "standing" of the elements of "consulted" is, in order:
@@ -465,7 +489,10 @@ Feature: The consultation context says what applies to an actor who states no mi
       in_force
       not_available
       """
+    And the field at "/consulted/1/title" is "Draft a decision record"
+    And the field at "/consulted/2/title" is "Test first"
     And the field at "/consulted/2/scopedBy/0" is "action:software-dev/implement"
+    And the field at "/consulted/4/title" is absent
     And the field at "/consulted/4/_links" is absent
     And the field at "/artifacts" holds exactly 3 items
 
@@ -499,7 +526,8 @@ Feature: The consultation context says what applies to an actor who states no mi
 
   Scenario: A requirement of the listing the activation has not adopted is named, and not listed
     The activation "lean" puts the architect in force without the styleguide the profile requires. The styleguide does
-    not apply, and it is not lost: unadoptedRequirements names it with what requires it.
+    not apply, and it is not lost: unadoptedRequirements names it with what requires it, and with the condition the
+    profile states, so a requirement for one case does not read as one for all.
     Given the activation "lean" holds:
       """
       {"schemaVersion": 2, "packs": [{"packId": "team"}], "selected": {
@@ -512,7 +540,10 @@ Feature: The consultation context says what applies to an actor who states no mi
     And the field at "/unadoptedRequirements" holds exactly 1 item
     And the field at "/unadoptedRequirements/0/kind" is "styleguide"
     And the field at "/unadoptedRequirements/0/artifactId" is "adr-style"
+    And the field at "/unadoptedRequirements/0/title" is "ADR style"
     And the field at "/unadoptedRequirements/0/requiredBy/0" is "agent_profile:architect-alphonso"
+    And the field at "/unadoptedRequirements/0/reachedBy/0/source" is "agent_profile:architect-alphonso"
+    And the field at "/unadoptedRequirements/0/reachedBy/0/when" is "when writing a decision record"
 
   Scenario: A stated mission type the activation does not put in force walks no step, and the rest still answers
     The activation "nomission" adopts the directives and not the mission type. Stating the step lists nothing through it:

@@ -405,7 +405,8 @@ class ClosureViewSessionStepRefsTest {
                                 Optional.of("why"),
                                 Pass.PROJECT)),
                 List.of(),
-                List.of());
+                List.of(),
+                Map.of());
 
         ActionContext context = ClosureViewSession.contextOf(walked);
 
@@ -659,7 +660,8 @@ class ClosureViewSessionStepRefsTest {
                 List.of(),
                 List.of(),
                 List.of(),
-                List.of());
+                List.of(),
+                Map.of());
 
         ActionContext context = ClosureViewSession.consultedOf(consulted);
 
@@ -690,7 +692,8 @@ class ClosureViewSessionStepRefsTest {
                         new ActionContextWalk.NotListed(urn("glossary_context:core"), List.of()),
                         new ActionContextWalk.NotListed(urn("directive:D"), List.of(urn("action:m/s")))),
                 List.of(new ActionContextWalk.NotListed(urn("directive:E"), List.of(urn("action:m/s")))),
-                List.of());
+                List.of(),
+                Map.of());
 
         Consultation consultation = ClosureViewSession.consultationOf(walked);
 

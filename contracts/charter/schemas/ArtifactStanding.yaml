@@ -41,6 +41,15 @@ properties:
       inputs:
       - parameters/ConsultQuery.yaml
       - schemas/ActivationConfig.yaml
+  title:
+    type: string
+    description: >-
+      The artifact's human-readable name, so a reader can tell whether it is worth reading without a second request: the
+      title ArtifactSummary gives it in the pack that holds the version in force. Absent when the standing is
+      not_available.
+    x-source:
+      path: service/kernel/src/main/java/ai/speckitty/charter/kernel/domain/CharterArtifact.java
+      symbol: CharterArtifact.label
   standing:
     type: string
     enum:

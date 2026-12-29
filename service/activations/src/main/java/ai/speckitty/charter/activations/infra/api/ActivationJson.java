@@ -20,6 +20,7 @@ import ai.speckitty.charter.api.model.ExclusionRequest;
 import ai.speckitty.charter.api.model.NotListedSummary;
 import ai.speckitty.charter.api.model.PackPin;
 import ai.speckitty.charter.api.model.PresetApplication;
+import ai.speckitty.charter.api.model.ReachingRelationship;
 import ai.speckitty.charter.api.model.SelectedArtifacts;
 import ai.speckitty.charter.api.model.SelectionRequest;
 import ai.speckitty.charter.api.model.SkippedReport;
@@ -69,6 +70,7 @@ public class ActivationJson {
                 .setMixInAnnotation(EffectiveConsultationContext.class, OmitAbsentMembers.class)
                 .setMixInAnnotation(ConsultedAgentProfile.class, OmitAbsentMembers.class)
                 .setMixInAnnotation(ArtifactStanding.class, OmitAbsentMembers.class)
+                .setMixInAnnotation(ReachingRelationship.class, OmitAbsentMembers.class)
                 .setMixInAnnotation(NotListedSummary.class, OmitAbsentMembers.class)
                 .setMixInAnnotation(EffectiveGraphEdge.class, OmitAbsentMembers.class)
                 .setMixInAnnotation(EffectiveGraphNode.class, OmitAbsentMembers.class)

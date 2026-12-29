@@ -404,8 +404,8 @@ class EffectiveTagTest {
     @Test
     void theGraphTagOfAFixedInputIsAFixedLiteral() {
         assertThat(EffectiveTag.graph(GOLDEN_REVISION, closure("sha256:one")).token())
-                .as("graph, domain v5")
-                .isEqualTo("sha256:6b99ba65ab2a8384f6906906e1c5d107d284c94676ce8bb7361748e125442fe0");
+                .as("graph, domain v6")
+                .isEqualTo("sha256:6fc6d27428eed8ecb34bec515f7bb5af1250da5df833fea2144f8a60295e1649");
     }
 
     @Test
@@ -415,8 +415,8 @@ class EffectiveTagTest {
                                 closure("sha256:one"),
                                 new EffectiveTag.ContextQuery("software-dev", "implement", 0))
                         .token())
-                .as("context, domain v5, the empty lens")
-                .isEqualTo("sha256:f71da82379b1624b7333d35fc62ee00a184ffa25ae94454889fb2f17221785e4");
+                .as("context, domain v6, the empty lens")
+                .isEqualTo("sha256:7ae129855b442cad6b877f1bf416877eaff6e19c3a8254f166a6d0d16b422ee0");
     }
 
     /**
@@ -444,8 +444,8 @@ class EffectiveTagTest {
                                 new EffectiveTag.ContextQuery("software-dev", "implement", 0))
                         .token())
                 .isNotEqualTo(contextV2);
-        assertThat(sha256("charter-effective-read\0v5\ngraph\n" + GOLDEN_REVISION.token() + "\nsha256:one\n"))
-                .as("the control: the v5 recipe over the same inputs is the tag")
+        assertThat(sha256("charter-effective-read\0v6\ngraph\n" + GOLDEN_REVISION.token() + "\nsha256:one\n"))
+                .as("the control: the v6 recipe over the same inputs is the tag")
                 .isEqualTo(EffectiveTag.graph(GOLDEN_REVISION, closure("sha256:one"))
                         .token());
     }

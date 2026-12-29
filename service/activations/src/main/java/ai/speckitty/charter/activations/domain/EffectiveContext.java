@@ -37,18 +37,22 @@ public record EffectiveContext(
      *
      * @param artifact the artifact, as the effective list gives it
      * @param appliesThrough the part of the rule that lists it
+     * @param reachedBy the relationships the walk followed to it; empty when none was
      */
-    public record Item(EffectiveArtifact artifact, AppliesThrough appliesThrough) {
+    public record Item(
+            EffectiveArtifact artifact, AppliesThrough appliesThrough, List<ReachingRelationship> reachedBy) {
 
         /**
          * Checks the fields.
          *
          * @param artifact the artifact
          * @param appliesThrough the part of the rule that lists it
+         * @param reachedBy the relationships followed to it
          */
         public Item {
             Objects.requireNonNull(artifact, "artifact");
             Objects.requireNonNull(appliesThrough, "appliesThrough");
+            reachedBy = List.copyOf(Objects.requireNonNull(reachedBy, "reachedBy"));
         }
     }
 
@@ -183,11 +187,13 @@ public record EffectiveContext(
         set.artifacts().forEach(artifact -> byRef.put(artifact.ref(), artifact));
         List<Item> artifacts = Stream.concat(
                         walked.entries().stream()
-                                .map(entry -> new Item(inForce(byRef, entry.ref()), entry.appliesThrough())),
+                                .map(entry -> new Item(
+                                        inForce(byRef, entry.ref()), entry.appliesThrough(), entry.reachedBy())),
                         walked.suggestionCandidates().stream()
                                 .flatMap(candidate -> set
                                         .suggested(candidate.ref(), candidate.when(), candidate.reason())
-                                        .map(suggestion -> new Item(suggestion, candidate.appliesThrough()))
+                                        .map(suggestion ->
+                                                new Item(suggestion, candidate.appliesThrough(), candidate.reachedBy()))
                                         .stream()))
                 .sorted(Comparator.comparing(item -> item.artifact().ref().urn(), ActivationDocument.CODE_POINT_ORDER))
                 .toList();

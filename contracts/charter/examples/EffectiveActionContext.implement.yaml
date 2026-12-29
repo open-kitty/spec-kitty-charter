@@ -51,6 +51,11 @@ value:
       suggestion:
         when: the change has no test yet
         reason: a failing test shows the change is needed
+      reachedBy:
+        - source: directive:DIRECTIVE_010
+          relation: suggests
+          when: the change has no test yet
+          reason: a failing test shows the change is needed
       _links:
         effective-artifact:
           href: /api/v1/activations/a-1/artifacts/tactic/acceptance-test-first
