@@ -154,7 +154,8 @@ properties:
     - project
     description: >-
       The part of the ownership rule that lists the artifact in this read, the first of the read's parts that reaches
-      it. getEffectiveActionContext states an action and its mission type and answers, in this order: action, the
+      it. getEffectiveActionContext states an action and its mission type and answers, in this order, with profile before
+      project when it states an agent profile too: action, the
       action's own walk (ADR-0018's five steps from the action's step); mission_type, the walk from the directives,
       tactics and paradigms in force that the action's mission type scopes; project, the walk from the directives,
       tactics and paradigms in force that no action and no mission type scopes, and the artifacts in force the activation
@@ -167,7 +168,7 @@ properties:
     x-derived:
       rule: >-
         The first part of the read's ownership rule that lists the artifact. For an action context: the action's walk,
-        then the mission type's scoped roots, then the project-wide roots (ADR-0018 D5 as amended 2026-11-12, rule
+        then the mission type's scoped roots, then a stated profile's walk (ADR-0102), then the project-wide roots (ADR-0018 D5 as amended 2026-11-12, rule
         E16). For a consultation context: the same parts for each dimension stated, with the stated profile's governance
         walk before the project-wide roots (ADR-0088).
       inputs:

@@ -37,8 +37,8 @@ public record ActionContext(
         /** The walk from the directives, tactics and paradigms in force that the action's mission type scopes. */
         MISSION_TYPE("mission_type"),
         /**
-         * The governance walk of the agent profile the read states, when it is in force (ADR-0088). Only the
-         * consultation context states a profile; an action context never lists through it.
+         * The governance walk of the agent profile the read states, when it is in force (ADR-0088). Both context reads
+         * may state one (ADR-0102).
          */
         PROFILE("profile"),
         /**

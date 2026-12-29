@@ -14,11 +14,21 @@ get:
     and no mission type scopes; EffectiveActionContext states the rule), each with its appliesThrough, with the
     enhancers in force, and the skipped report. Never the offering's walk, which answers what the offering says. An unknown mission type or action is 404 mission_type_not_found or
     action_not_found, judged against the merged closure of the activation's packs whether or not the mission type is in
-    force. A mission type that the activation does not put in force answers the context with no artifacts and no
-    enhancements, and lists the mission type in missionTypeNotInForce. An unknown mission type or action is 404, and a
-    closure that cannot merge is 500, before any 304. The answer carries an ETag over the activation's
-    revision, the packs of its closure, the mission type, the action and the depth, and answers 304 on a matching
-    If-None-Match.
+    force. A stated agentProfile adds what that profile's governance walk reaches, exactly as on
+    getEffectiveConsultationContext, and is answered in agentProfile with its state; a profile no pack of the closure
+    holds is 404 artifact_not_found. An unknown name is refused, and a closure that cannot merge is 500, before any 304.
+
+    This is the step's own address, and getEffectiveConsultationContext the general one, where the mission type, the
+    action and the profile are optional (ADR-0102). One domain service answers both: for a mission type in force, the
+    same step, profile, env, include and depth list the same artifacts, enhancements and tensions. Use this address when
+    you hold a step (follow its effective-context link), and the general one when there may be no step, or for what only
+    it answers: notListed, unadoptedRequirements and consulted. They differ for a mission type that the activation does
+    not put in force. This address then lists no artifacts and no enhancements, whatever the profile, because there is no
+    step to run; the general one still lists what the profile reaches and what is project-wide. Both name the mission
+    type in skipped.missionTypeNotInForce: read that member, and do not infer it from an empty list.
+
+    The answer carries an ETag over the activation's revision, the packs of its closure, the mission type, the action,
+    the agent profile, the depth and the read's lens, and answers 304 on a matching If-None-Match.
   tags:
   - Activation
   parameters:
@@ -26,6 +36,7 @@ get:
   - $ref: ../parameters/EnvQuery.yaml
   - $ref: ../parameters/IncludeQuery.yaml
   - $ref: ../parameters/Depth.yaml
+  - $ref: ../parameters/ConsultedAgentProfile.yaml
   responses:
     '200':
       description: The effective context.

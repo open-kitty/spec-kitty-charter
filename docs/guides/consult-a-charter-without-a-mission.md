@@ -9,6 +9,7 @@ related:
   - guides/run-the-service
   - adr/0088-a-charter-is-consulted-without-a-mission
   - adr/0098-an-activation-names-the-adopted-artifacts-that-hold-for-all-its-work
+  - adr/0102-a-step-s-guidance-has-an-address-of-its-own
   - adr/0018-action-context-read-and-seam-access-surface
   - architecture/resolution-model
 audience:
@@ -43,7 +44,7 @@ State what you know and nothing else:
 
 | You state | With | It adds |
 | --- | --- | --- |
-| The mission step you take part in, if any | `missionType=<id>&action=<id>` | The step's own walk (`action`) and what the mission type scopes (`mission_type`); with no profile, exactly the step's action context |
+| The mission step you take part in, if any | `missionType=<id>&action=<id>` | The step's own walk (`action`) and what the mission type scopes (`mission_type`); the same items as the step's own address ([which address to use](#which-address-to-use)) |
 | The profile you work as | `agentProfile=<id>` | What the profile's governance walk reaches, when the activation puts the profile in force |
 | Your circumstances | `env=<facet>:<value>`, repeatable | A mark on each item that writes conditions; it lists nothing more and nothing less |
 | How far suggestions go | `depth=0` or `1` | The suggestions one `suggests` hop away |
@@ -55,6 +56,31 @@ The dimensions combine: a step of a mission and a profile in one request answer 
 profile adds, each item labelled by the part that reached it first (`action`, `mission_type`, `profile`, `project`).
 If you know a role and no profile, ask `GET …/roles/{role}/profile-selection` first and state the profile it picks;
 Charter does not assign roles or check that you hold one.
+
+## Which address to use
+
+The guidance for a mission step has two addresses. One service answers both.
+
+| | The step's own address | The general address |
+| --- | --- | --- |
+| Address | `…/mission-types/{missionType}/actions/{action}/context` | `…/activations/{id}/context` |
+| Use it when | You hold a step of a mission | There may be no step, or you want what only this answer has: `notListed`, `unadoptedRequirements`, `consulted` |
+| Get there | The step's `effective-context` link | The activation's `consultation` link |
+| You must state | The mission type and the step | Nothing |
+| You may state | `agentProfile`, `env`, `include`, `depth` | Those, and `missionType`, `action` and `consult` |
+| Mission type in force | The guidance | The same guidance for the same step, profile, `env`, `include` and `depth` |
+| Mission type **not** in force | No items, whatever the profile: there is no step to run | What your profile reaches and what holds for all work |
+
+**So do not take an empty list for "no guidance", or a filled one for "this step may run".** At both addresses, look at
+`skipped.missionTypeNotInForce`: when it names your mission type, the activation does not put it in force.
+`completeness` does not tell you: both answers are `complete`, because nothing is missing from either.
+
+You can reach a step's guidance by links alone. From the activation:
+
+1. `artifacts` with `kind=mission_type` lists the mission types.
+2. An item's `effective-artifact` is the mission type. Each entry of its `steps` has a `self`.
+3. That `self` is the step. Its `effective-context` is the guidance, a template you fill with your `agentProfile` or
+   leave empty.
 
 ## Read the answer
 

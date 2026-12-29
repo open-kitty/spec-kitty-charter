@@ -90,7 +90,9 @@ public record EffectiveTag(String token) {
      * #796 (ADR-0100), riding the same unreleased {@code v6}: an item links {@code meta}, and {@code
      * effective-artifact} only for a kind with an effective read of its own, and the standing at {@code /meta} links
      * {@code references}. ADR-0101, riding it too: each answer that is put together from several parts carries
-     * {@code completeness}.
+     * {@code completeness}. #784 (ADR-0102), riding it too: an effective step links {@code effective-context}, the
+     * activation's and the consultation's templates of that link name every parameter the read takes, and the action
+     * context of a stated agent profile has a tag of its own.
      */
     private static final String DOMAIN = "charter-effective-read\0v6\n";
 
@@ -267,24 +269,39 @@ public record EffectiveTag(String token) {
      *
      * @param missionType the mission type of the path
      * @param action the action of the path
+     * @param agentProfile the id of the agent profile the request states; empty when it states none
      * @param depth the number of {@code suggests} hops the request resolved to, its default when it sent none
      */
-    public record ContextQuery(String missionType, String action, int depth) {
+    public record ContextQuery(String missionType, String action, Optional<String> agentProfile, int depth) {
 
         /**
          * Checks the fields.
          *
          * @param missionType the mission type
          * @param action the action
+         * @param agentProfile the stated agent profile
          * @param depth the depth
          */
         public ContextQuery {
             Objects.requireNonNull(missionType, "missionType");
             Objects.requireNonNull(action, "action");
+            Objects.requireNonNull(agentProfile, "agentProfile");
+        }
+
+        /**
+         * A query that states no agent profile.
+         *
+         * @param missionType the mission type
+         * @param action the action
+         * @param depth the depth
+         */
+        public ContextQuery(String missionType, String action, int depth) {
+            this(missionType, action, Optional.empty(), depth);
         }
 
         private String normalized() {
-            return "missionType=" + missionType + "\naction=" + action + "\ndepth=" + depth;
+            return "missionType=" + missionType + "\naction=" + action + "\ndepth=" + depth
+                    + agentProfile.map(id -> "\nagentProfile=" + id).orElse("");
         }
     }
 

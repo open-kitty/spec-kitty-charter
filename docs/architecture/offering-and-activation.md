@@ -2,7 +2,7 @@
 title: Offering and activation
 description: "The /offering tree, the activation document, its closure read, the per-artifact writes and their cascade, the two ways core builds one, and how each maps onto the service."
 doc_status: draft
-updated: 2026-12-25T00:00:00Z
+updated: 2026-12-29T00:00:00Z
 type: Architecture
 kind: Explanation
 related:
@@ -73,7 +73,7 @@ knows nothing of projects.
         ├── skipped                            the skipped report (built)                R9
         ├── graph                              the activation-filtered graph (built)     R9
         ├── context{?agentProfile,env,depth}   what applies with no mission (built)      ADR-0088
-        └── mission-types/{missionType}/actions/{action}/context{?depth}   effective (built)   R9
+        └── mission-types/{missionType}/actions/{action}/context{?agentProfile,env*,include*,depth}   effective (built)   R9
 ```
 
 Every resource under `activations` is declared in the contract (#125). The built ones are `POST /activations`,
@@ -470,7 +470,7 @@ decide it are in [Resolution model](/architecture/resolution-model/#what-is-in-f
 | `listEffectiveArtifacts` | `GET /activations/{id}/artifacts{?kind,state,pageSize,pageCursor,env,include}` | Every winning artifact of an activatable kind in the activation's merged closure, with `state`, `reason`, `required`, policy, `packId`, `level`, `satisfiedBy` and `suggestion`; `summary` counts the whole set |
 | `getActivationSkippedReport` | `GET /activations/{id}/skipped` | Each artifact not in force once, in the typed bucket of its first deciding rule, with the activation's `revision` |
 | `getEffectiveGraph` | `GET /activations/{id}/graph` | The nodes in force, the merged edges among them and the layer overrides of those nodes (PR C) |
-| `getEffectiveActionContext` | `GET /activations/{id}/mission-types/{mt}/actions/{a}/context{?depth,env,include}` | What ADR-0018's walk reaches from one action's step over the artifacts in force, its suggestions, its `enhancements` and the skipped report (PR C) |
+| `getEffectiveActionContext` | `GET /activations/{id}/mission-types/{mt}/actions/{a}/context{?agentProfile,env*,include*,depth}` | What ADR-0018's walk reaches from one action's step over the artifacts in force, what a stated agent profile adds ([ADR-0102](/adr/0102-a-step-s-guidance-has-an-address-of-its-own/)), its suggestions, its `enhancements` and the skipped report (PR C) |
 | `getEffectiveConsultationContext` | `GET /activations/{id}/context{?missionType,action,agentProfile,consult*,env*,include*,depth}` | What applies for any stated context, none required ([ADR-0088](/adr/0088-a-charter-is-consulted-without-a-mission/)): the ownership rule with each part optional (`action`, `mission_type`, `profile`, `project`), `notListed` (counts; the items with `include=not_listed`), `unadoptedRequirements`, the standing of each `consult`ed artifact, the stated profile's state in `agentProfile`, and the skipped report |
 
 "In force" is `state=active`; use `state=active` for it. Items are ordered by kind, then id in code-point order, and
@@ -551,8 +551,11 @@ counts (`StepHolding`, [DIV-243](/conformance/divergence-register/)).
 - An unknown mission type or action is `404 mission_type_not_found` or `action_not_found`, judged on the merged
   closure whether or not the mission type is in force, and before the `304`: a matching `If-None-Match` never hides a
   `404`. A known name with a matching tag answers `304` without computing the resolution.
-- The `ETag` covers the revision, the closure digest, the mission type, the action and the depth. `self` carries
-  `?depth=` only when the request named one.
+- A stated `agentProfile` in force adds what its governance walk reaches, as in the consultation context, and is
+  answered in `agentProfile` with its state; one no pack holds is `404 artifact_not_found`. For a mission type in force
+  the two reads list the same ([ADR-0102](/adr/0102-a-step-s-guidance-has-an-address-of-its-own/)).
+- The `ETag` covers the revision, the closure digest, the mission type, the action, the agent profile, the lens (`env`
+  and `include`) and the depth. `self` carries `?depth=` only when the request named one.
 
 `NodeReference {kind, id}` is the one carrier for a node that may not be an activatable artifact (`EnhancerWithoutTarget.targets`,
 the context's `enhancements`); `ArtifactReference` stays activatable-only and `Urn` names a graph identity.

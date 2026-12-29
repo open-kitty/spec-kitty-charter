@@ -1,6 +1,6 @@
 title: ConsultedAgentProfile
 description: >-
-  The agent profile a consultation context was asked for (getEffectiveConsultationContext, agentProfile), and how it
+  The agent profile a context was asked for (getEffectiveConsultationContext and getEffectiveActionContext, agentProfile), and how it
   stands under the activation: the pack that holds the version the layer merge keeps, its state and reason as the effective
   list gives them, and its own mark in the read's environment. Only a profile in force (state active) contributes: the
   context then lists what its governance walk reaches with appliesThrough profile. A profile the closure holds and the

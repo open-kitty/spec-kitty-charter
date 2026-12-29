@@ -276,7 +276,8 @@ class ActionContextWalkConsultationTest {
     void aStatedMissionTypeAndActionListExactlyWhatTheActionContextLists() {
         for (String action : List.of("a", "b")) {
             ActionContextWalk walk = new ActionContextWalk(dimensions().merged());
-            Context context = walk.walkEffective("M", action, 1, ActionContextWalkConsultationTest::everything);
+            Context context = walk.walkEffective(
+                    step("M", action), 1, ActionContextWalkConsultationTest::everything, urn -> true);
             Consultation consulted = walk.walkConsultation(
                     step("M", action), 1, ActionContextWalkConsultationTest::everything, urn -> true);
 

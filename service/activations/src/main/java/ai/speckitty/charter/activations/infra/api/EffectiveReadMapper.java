@@ -252,7 +252,7 @@ public class EffectiveReadMapper {
                 "profile-selection",
                 new Link(activations.stepProfileSelection(
                         id, read.query().missionType(), read.query().action())));
-        return new EffectiveActionContext(
+        EffectiveActionContext wire = new EffectiveActionContext(
                 id,
                 read.stored().revision().token(),
                 read.governanceFingerprint(),
@@ -277,6 +277,10 @@ public class EffectiveReadMapper {
                                 .anyMatch(item -> item.artifact().ref().equals(ref)))
                         .toList()),
                 links);
+        read.agentProfile()
+                .map(profile -> consultedProfile(id, profile, read.marking()))
+                .ifPresent(wire::setAgentProfile);
+        return wire;
     }
 
     /**
@@ -341,7 +345,8 @@ public class EffectiveReadMapper {
 
     /**
      * The consultation's links: {@code self}; {@code up}; {@code artifacts}; {@code not-listed} unless the request asked
-     * it; and {@code effective-context}, the walked step's context, else the mission-keyed read as a template.
+     * it; and {@code effective-context}, the same question at the walked step's own address, else that read as a
+     * template.
      */
     private Map<String, Link> consultationLinks(ConsultationRead read, boolean depthGiven, EnvironmentLens lens) {
         String id = read.stored().id().value();
@@ -356,10 +361,15 @@ public class EffectiveReadMapper {
         links.put(
                 "effective-context",
                 read.actionWalked()
-                        ? new Link(activations.effectiveContext(
+                        ? contextLink(
                                 id,
-                                query.missionType().orElseThrow(),
-                                query.action().orElseThrow()))
+                                new EffectiveTag.ContextQuery(
+                                        query.missionType().orElseThrow(),
+                                        query.action().orElseThrow(),
+                                        query.agentProfile(),
+                                        query.depth()),
+                                depthGiven,
+                                lens)
                         : activations.effectiveContextTemplate(id));
         return links;
     }
@@ -405,7 +415,7 @@ public class EffectiveReadMapper {
         return wire;
     }
 
-    /** The stated agent profile of a consultation: its facts in the effective set, its mark and its own read. */
+    /** The stated agent profile of a context read: its facts in the effective set, its mark and its own read. */
     private ConsultedAgentProfile consultedProfile(String id, EffectiveArtifact profile, EnvironmentMarking marking) {
         ConsultedAgentProfile wire = new ConsultedAgentProfile(
                 profile.artifactId(),
@@ -517,15 +527,19 @@ public class EffectiveReadMapper {
                         .toList());
     }
 
-    /** The context's own request: its path, and the depth when the request named one. */
+    /** The context's own request: its path, the stated agent profile, the lens and the depth when it named one. */
     private Link contextLink(String id, EffectiveTag.ContextQuery query, boolean depthGiven, EnvironmentLens lens) {
         UriComponentsBuilder href = UriComponentsBuilder.fromPath(
                 activations.self(id) + "/mission-types/{missionType}" + "/actions/{action}/context");
+        query.agentProfile().ifPresent(profile -> href.queryParam("agentProfile", "{agentProfile}"));
         lens.writeTo(href::queryParam);
         if (depthGiven) {
             href.queryParam("depth", query.depth());
         }
-        return new Link(href.buildAndExpand(query.missionType(), query.action())
+        return new Link(href.buildAndExpand(
+                        query.missionType(),
+                        query.action(),
+                        query.agentProfile().orElse(""))
                 .encode()
                 .toUriString());
     }

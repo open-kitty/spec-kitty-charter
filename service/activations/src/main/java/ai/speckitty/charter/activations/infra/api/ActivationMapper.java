@@ -390,14 +390,15 @@ public class ActivationMapper {
 
     /**
      * The link to the action context of any step under an activation ({@code getEffectiveActionContext}), as the
-     * activation's own {@code effective-context} link gives it: a template over the mission type, the action and the
-     * depth.
+     * activation's own {@code effective-context} link gives it: a template over the mission type, the action and each
+     * parameter the read takes.
      *
      * @param activationId the activation's id
      * @return the templated link
      */
     public Link effectiveContextTemplate(String activationId) {
-        return templated(under(ActivationApi.PATH_GET_EFFECTIVE_ACTION_CONTEXT, activationId) + "{?depth}");
+        return templated(under(ActivationApi.PATH_GET_EFFECTIVE_ACTION_CONTEXT, activationId)
+                + "{?agentProfile,env*,include*,depth}");
     }
 
     /**

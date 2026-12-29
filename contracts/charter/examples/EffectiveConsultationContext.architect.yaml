@@ -133,5 +133,5 @@ value:
     not-listed:
       href: /api/v1/activations/desk/context?agentProfile=architect-alphonso&consult=directive:TEST_FIRST&env=activity:design-review&include=not_listed
     effective-context:
-      href: /api/v1/activations/desk/mission-types/{missionType}/actions/{action}/context{?depth}
+      href: /api/v1/activations/desk/mission-types/{missionType}/actions/{action}/context{?agentProfile,env*,include*,depth}
       templated: true

@@ -7,6 +7,7 @@ import ai.speckitty.charter.api.model.ArtifactStanding;
 import ai.speckitty.charter.api.model.ConsultedAgentProfile;
 import ai.speckitty.charter.api.model.ContextTension;
 import ai.speckitty.charter.api.model.DeactivatedArtifacts;
+import ai.speckitty.charter.api.model.EffectiveActionContext;
 import ai.speckitty.charter.api.model.EffectiveApplicability;
 import ai.speckitty.charter.api.model.EffectiveArtifact;
 import ai.speckitty.charter.api.model.EffectiveArtifactRead;
@@ -69,6 +70,7 @@ public class ActivationJson {
                 .setMixInAnnotation(EffectiveArtifactRead.class, OmitAbsentMembers.class)
                 .setMixInAnnotation(EffectiveArtifactSuggestion.class, OmitAbsentMembers.class)
                 .setMixInAnnotation(EffectiveContextArtifact.class, OmitAbsentMembers.class)
+                .setMixInAnnotation(EffectiveActionContext.class, OmitAbsentMembers.class)
                 .setMixInAnnotation(EffectiveConsultationContext.class, OmitAbsentMembers.class)
                 .setMixInAnnotation(ConsultedAgentProfile.class, OmitAbsentMembers.class)
                 .setMixInAnnotation(ArtifactStanding.class, OmitAbsentMembers.class)

@@ -57,7 +57,11 @@ class ActionContextWalkOwnershipTest {
     }
 
     private static Context effective(Closure closure, String action, int depth, Predicate<Urn> inForce) {
-        return new ActionContextWalk(closure.merged()).walkEffective("M", action, depth, inForce);
+        return new ActionContextWalk(closure.merged()).walkEffective(step("M", action), depth, inForce, inForce);
+    }
+
+    private static ActionContextWalk.Statement step(String missionType, String action) {
+        return new ActionContextWalk.Statement(Optional.of(missionType), Optional.of(action), Optional.empty());
     }
 
     private static Context effective(Closure closure, int depth, Predicate<Urn> inForce) {
@@ -152,7 +156,11 @@ class ActionContextWalkOwnershipTest {
         assertThat(listed(effective(closure, 0, ActionContextWalkOwnershipTest::everything)))
                 .doesNotContain("directive:O");
         assertThat(new ActionContextWalk(closure.merged())
-                        .walkEffective("N", "x", 0, ActionContextWalkOwnershipTest::everything)
+                        .walkEffective(
+                                step("N", "x"),
+                                0,
+                                ActionContextWalkOwnershipTest::everything,
+                                ActionContextWalkOwnershipTest::everything)
                         .entries())
                 .extracting(Entry::urn, Entry::pass)
                 .containsExactly(tuple(urn("directive:O"), Pass.MISSION_TYPE));
@@ -503,7 +511,7 @@ class ActionContextWalkOwnershipTest {
                 inForce("mission_type:M", "tactic:T", "directive:R", "tactic:S", "glossary_context:G", "directive:X");
         ActionContextWalk walk = new ActionContextWalk(closure.merged());
 
-        Context effective = walk.walkEffective("M", "a", 2, predicate);
+        Context effective = walk.walkEffective(step("M", "a"), 2, predicate, predicate);
         Context offering = walk.walk("M", "a", 2, predicate);
         assertThat(effective).usingRecursiveComparison().ignoringFields("roots").isEqualTo(offering);
         assertThat(offering.roots()).as("the step's own walk starts from T").containsExactly(urn("tactic:T"));
@@ -558,7 +566,11 @@ class ActionContextWalkOwnershipTest {
         Closure closure = new Closure().pack("open-packs", held, edges.toArray(Relationship[]::new));
 
         Context context = new ActionContextWalk(closure.merged())
-                .walkEffective("software-dev", "implement", 1, ActionContextWalkOwnershipTest::everything);
+                .walkEffective(
+                        step("software-dev", "implement"),
+                        1,
+                        ActionContextWalkOwnershipTest::everything,
+                        ActionContextWalkOwnershipTest::everything);
 
         assertThat(context.entries())
                 .filteredOn(entry -> IMPLEMENT_SCOPED.contains(entry.urn().id()))
@@ -654,7 +666,7 @@ class ActionContextWalkOwnershipTest {
                 List.of("gamma", "beta", "alpha"));
         Context first = new ActionContextWalk(
                         threePacks(orders.getFirst(), false).merged())
-                .walkEffective("M", "a", 1, predicate);
+                .walkEffective(step("M", "a"), 1, predicate, predicate);
 
         assertThat(listed(first))
                 .containsExactly(
@@ -674,12 +686,13 @@ class ActionContextWalkOwnershipTest {
         ActionContextWalk walk =
                 new ActionContextWalk(threePacks(orders.getFirst(), false).merged());
         for (int read = 0; read < 100; read++) {
-            assertThat(walk.walkEffective("M", "a", 1, predicate)).isEqualTo(first);
+            assertThat(walk.walkEffective(step("M", "a"), 1, predicate, predicate))
+                    .isEqualTo(first);
         }
         for (List<String> order : orders) {
             for (boolean reversed : List.of(false, true)) {
                 assertThat(new ActionContextWalk(threePacks(order, reversed).merged())
-                                .walkEffective("M", "a", 1, predicate))
+                                .walkEffective(step("M", "a"), 1, predicate, predicate))
                         .as("packs in the order %s, each pack's links reversed: %s", order, reversed)
                         .isEqualTo(first);
             }
@@ -727,7 +740,7 @@ class ActionContextWalkOwnershipTest {
             return !urn.kind().token().equals("tactic");
         };
         long before = count.get();
-        Context context = new ActionContextWalk(merged).walkEffective("M", "a", 1, counting);
+        Context context = new ActionContextWalk(merged).walkEffective(step("M", "a"), 1, counting, counting);
         assertThat(context.entries()).hasSize(size / 4 * 3);
         assertThat(context.suggestionCandidates()).hasSize(size / 4);
         return count.get() - before;

@@ -12,17 +12,20 @@ description: >-
   projectWide, is not listed unless a listed artifact reaches it so. The owners are the authored scope edges of the merged closure from an action or a mission type, whether or not
   the owner is held or in force, so turning a mission type off never makes its directives project-wide by itself. The three parts
   run in that order over one listing, and the first that reaches an artifact lists it; its appliesThrough says which
-  (action, mission_type or project). The walk follows the artifacts in force only. An artifact that the listing gives a
+  (action, mission_type or project; or profile, below). The walk follows the artifacts in force only, and a glossary term it reaches is listed as its glossary context. An artifact that the listing gives a
   suggestion (not selected, and reached through no hard relation by any artifact in force) and that an artifact listed
   here reaches through a suggests edge is listed as a suggestion (state inactive, reason not_selected, with the edge's
   when and reason), with the appliesThrough of the part whose suggests edge reached it, and the walk goes no further
-  through it. A mission type that the activation does not put in force answers no artifacts and no
-  enhancements, and the skipped report lists the mission type in missionTypeNotInForce. The skipped member is the
+  through it. A stated agent profile that the activation puts in force adds one part between the mission type's and the
+  project-wide one, profile, as EffectiveConsultationContext states it (ADR-0102): the two reads then list the same for
+  the same step and profile. A mission type that the activation does not put in force answers no artifacts and no
+  enhancements, whatever the profile, where the consultation still lists what the profile reaches and what is
+  project-wide; and the skipped report lists the mission type in missionTypeNotInForce. The skipped member is the
   activation's report with one exception to its carrier rule: missionTypeNotInForce holds the requested mission type
   (kind mission_type) when that is not in force and is empty when it is in force, so an artifact bound to another
   mission type that is not in force is absent from it here.
 
-  _links holds self, the context; effective-artifact, the read of the action's step under the activation
+  _links holds self, this request with every parameter it stated; effective-artifact, the read of the action's step under the activation
   (getEffectiveMissionStep); and artifact, present when the effective list lists the mission type, the read of the step
   in the pack of the step's place (getPackMissionStep): the pack that holds the mission type's version in force when
   that version declares the step, else the pack that holds the merged winner of the action when its version declares
@@ -99,6 +102,8 @@ properties:
       rule: The {action} path segment.
       inputs:
       - parameters/ActionPath.yaml
+  agentProfile:
+    $ref: ConsultedAgentProfile.yaml
   artifacts:
     type: array
     items:
@@ -111,9 +116,11 @@ properties:
     x-derived:
       rule: >-
         The ownership rule over the effective set: ADR-0018's walk from the action's step, then from the mission type's
-        scoped roots, then from the project-wide roots, with the suggestions the walk reached.
+        scoped roots, then the stated profile's governance walk, then from the project-wide roots, with the suggestions
+        the walk reached.
       inputs:
       - schemas/ActivationConfig.yaml
+      - parameters/ConsultedAgentProfile.yaml
   enhancements:
     type: array
     items:

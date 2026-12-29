@@ -302,7 +302,9 @@ public class MissionWalkSteps {
 
     /**
      * For each step the mission type lists, in its order: the step read (its {@code self}), the action context (the
-     * activation's templated {@code effective-context}) and the prompt (the context's {@code prompt} link).
+     * step read's own templated {@code effective-context}) and the prompt (the context's {@code prompt} link). With the
+     * mission type read from the activation's list, a client gets from the activation to a step's guidance by links alone
+     * (ADR-0102).
      */
     @When("the team walks every step of the mission type {string}")
     public void walkEveryStep(String missionType) throws Exception {
@@ -315,11 +317,8 @@ public class MissionWalkSteps {
             String step = summary.path("id").asString();
             http.get(CharterSteps.belowBase(CharterSteps.linkOf(summary, "self")));
             int stepStatus = http.response().getStatus();
-            Map<String, String> values = new LinkedHashMap<>();
-            values.put("missionType", missionType);
-            values.put("action", step);
             http.get(CharterSteps.belowBase(
-                    CharterSteps.expand(CharterSteps.linkOf(activation(), "effective-context"), values)));
+                    CharterSteps.expand(CharterSteps.linkOf(body(), "effective-context"), Map.of())));
             int contextStatus = http.response().getStatus();
             JsonNode context = body();
             int promptStatus = 0;

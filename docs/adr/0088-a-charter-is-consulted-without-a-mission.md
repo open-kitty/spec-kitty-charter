@@ -62,6 +62,10 @@ and its `appliesThrough` do not depend on it. A standing carries the artifact's 
 proposed, adds a source of roots to decision 2's `project` part: the artifacts in force an activation names in
 `projectWide`.
 
+**Third note of 2026-12-29** (#784): [ADR-0102](/adr/0102-a-step-s-guidance-has-an-address-of-its-own/) lets
+`getEffectiveActionContext` state an agent profile. It then answers `appliesThrough: profile` too, which decision 2 and
+the contract section below say it never does. Both addresses stay.
+
 It extends, and does not supersede:
 
 - [ADR-0018](/adr/0018-action-context-read-and-seam-access-surface/) **D5** as amended on 2026-11-12 (the ownership

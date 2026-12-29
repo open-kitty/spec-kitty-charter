@@ -6,7 +6,7 @@ description: >-
   step's own walk reaches (appliesThrough action) and the step's enhancers in force. It needs missionType, since an
   action is named within its mission type (action:<missionType>/<action>): an action without one is a 400 Problem
   without a code. An action the merged closure does not hold for the mission type is 404 action_not_found. With the
-  mission type in force and no agentProfile, the context lists exactly the items of getEffectiveActionContext for the
-  same action and depth.
+  mission type in force, the context lists exactly the items of getEffectiveActionContext for the same action,
+  agentProfile and depth.
 schema:
   $ref: ../schemas/Slug.yaml

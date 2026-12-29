@@ -163,7 +163,7 @@ public class ActivationTestWiring {
 
         @Override
         public ActionContext actionContext(
-                String missionType, String action, int depth, InForceQuery query, Set<ArtifactRef> projectWide) {
+                Consultation.Statement step, int depth, InForceQuery query, Set<ArtifactRef> projectWide) {
             return ActionContext.notInForce();
         }
 

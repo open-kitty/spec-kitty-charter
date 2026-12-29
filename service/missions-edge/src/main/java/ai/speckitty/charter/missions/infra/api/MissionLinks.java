@@ -99,6 +99,22 @@ final class MissionLinks {
     }
 
     /**
+     * The guidance for one step under an activation ({@code getEffectiveActionContext}, ADR-0102), which only an
+     * activation's step read links: a pack puts nothing in force. A template over the parameters the read takes, none
+     * required, so a client can state an agent profile without building the address.
+     *
+     * @param activationId the activation's id, as the request names it
+     * @param missionTypeId the step's mission type
+     * @param stepId the step
+     * @return the templated link
+     */
+    Link stepContext(String activationId, String missionTypeId, String stepId) {
+        return new Link(href(ActivationApi.PATH_GET_EFFECTIVE_ACTION_CONTEXT, activationId, missionTypeId, stepId)
+                        + "{?agentProfile,env*,include*,depth}")
+                .templated(true);
+    }
+
+    /**
      * The path templates of one scope, each starting with the scope's own variable ({@code {packId}} or
      * {@code {activationId}}), and whether the scope is an activation.
      */
