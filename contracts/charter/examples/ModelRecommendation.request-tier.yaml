@@ -2,6 +2,7 @@ summary: >-
   R7 row 6: the review step offers low, the request asks for premium, and the task type's medium cap still holds, so
   model-d is the best inside every tier in play and model-c, the best overall, is answered flagged outside the cap.
 value:
+  completeness: complete
   taskType: review
   catalog:
     id: default

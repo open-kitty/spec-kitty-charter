@@ -124,19 +124,14 @@ public final class CompositionRules {
     }
 
     /**
-     * The fault of a {@code CLOSURE} refusal from a phase: its {@link #codeOf} code, its detail and its packs, under the
+     * The fault of a {@code CLOSURE} refusal from a phase: its {@link #codeOf} code, its detail, its packs and the missing ones, under the
      * phase's rule, about the first pack it names.
      *
      * @throws IllegalArgumentException for a reference failure, which is no {@code CLOSURE} fault
      */
     private static ClosureFault faultOf(Refusal refusal, String rule) {
-        ReasonCode code = codeOf(refusal.failure());
-        return ClosureFault.of(
-                PackOrigins.firstOf(refusal.packs()),
-                rule,
-                PackCodes.refusalOf(code),
-                refusal.detail(),
-                refusal.packs());
+        codeOf(refusal.failure()); // throws for a reference failure
+        return refusal.toFault(rule);
     }
 
     private static List<Reason> reasons(List<ClosureFault> faults) {

@@ -2,6 +2,7 @@ package ai.speckitty.charter.packs.infra.api;
 
 import ai.speckitty.charter.api.OfferingApi;
 import ai.speckitty.charter.api.model.KindTaxonomy;
+import ai.speckitty.charter.api.model.MissingPack;
 import ai.speckitty.charter.api.model.Offering;
 import ai.speckitty.charter.api.model.OfferingPack;
 import ai.speckitty.charter.api.model.OfferingRefusedClosure;
@@ -23,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * {@code GET /offering}: the configured packs of {@link OfferingReadService} whose closure composes, in its order, each
- * with its registration state (ADR-0093) and the link to its artifacts, the packs whose closure does not, each with its refusal, and the fingerprint the
+ * with its registration state (ADR-0093) and the link to its artifacts, the packs whose closure cannot be served, each with its refusal, whether that leaves the answer complete (ADR-0101), and the fingerprint the
  * read verified; and {@code GET /offering/kinds}, the kind taxonomy of
  * {@link KindTaxonomyAnswer}, one controller because the contract tags both {@code Offering}. A refusal the service
  * throws is answered by {@link RefusalHandler}. Every link is built by {@link Hypermedia}: the answer's {@code self}
@@ -69,7 +70,13 @@ public class OfferingController implements OfferingApi {
         own.put(Relation.KINDS, links.link("offering", "kinds"));
         return ResponseEntity.ok()
                 .headers(CharterHeaders.fingerprint(verified.fingerprint()))
-                .body(new Offering(packs, refused, Hypermedia.wire(own)));
+                .body(new Offering(
+                        offering.offering().isComplete()
+                                ? Offering.CompletenessEnum.COMPLETE
+                                : Offering.CompletenessEnum.PARTIAL,
+                        packs,
+                        refused,
+                        Hypermedia.wire(own)));
     }
 
     /**
@@ -92,7 +99,7 @@ public class OfferingController implements OfferingApi {
         return ResponseEntity.ok(kinds.body());
     }
 
-    /** A pack whose own closure does not compose, with the refusal a read of that closure answers (ruling B3-3). */
+    /** A pack whose own closure cannot be served, with the refusal a read of that closure answers (ruling B3-3). */
     private static OfferingRefusedClosure refused(OfferingReadService.RefusedClosure closure) {
         return new OfferingRefusedClosure(
                 closure.root().value(),
@@ -101,6 +108,9 @@ public class OfferingController implements OfferingApi {
                 closure.packs().stream()
                         .map(pack -> new RefusalPack(
                                 pack.descriptorPackId().value(), pack.packId().value(), pack.name()))
+                        .toList(),
+                closure.missingPacks().stream()
+                        .map(missing -> new MissingPack(missing.value()))
                         .toList(),
                 closure.violations().stream()
                         .map(violation ->

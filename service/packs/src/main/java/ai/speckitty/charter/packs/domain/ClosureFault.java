@@ -1,6 +1,7 @@
 package ai.speckitty.charter.packs.domain;
 
 import ai.speckitty.charter.kernel.domain.CharterRefusal;
+import ai.speckitty.charter.kernel.domain.PackUlid;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RefusalPack;
 import ai.speckitty.charter.kernel.domain.RefusalViolation;
@@ -37,9 +38,14 @@ import java.util.Optional;
  * @param packs the packs the fault names, the one that broke the rule first
  * @param violations the fault's own violations, when its refusal carries some
  * @param requiredBy the packs whose floor requires what the fault is about, when its refusal names them
+ * @param missingPacks the packs a composition needs and no configured pack declares, when the fault is that
  */
 public record ClosureFault(
-        Reason reason, List<RefusalPack> packs, List<RefusalViolation> violations, List<RequiringPack> requiredBy) {
+        Reason reason,
+        List<RefusalPack> packs,
+        List<RefusalViolation> violations,
+        List<RequiringPack> requiredBy,
+        List<PackUlid> missingPacks) {
 
     /**
      * The rule name of a closure check that names no phase of its own: the compose phases, the relation rules, the
@@ -54,6 +60,7 @@ public record ClosureFault(
      * @param packs the packs it names
      * @param violations its own violations
      * @param requiredBy the packs whose floor requires it
+     * @param missingPacks the packs a composition needs and no configured pack declares
      * @throws IllegalArgumentException when the reason passes or its code is no closure check's
      */
     public ClosureFault {
@@ -61,6 +68,7 @@ public record ClosureFault(
         packs = List.copyOf(Objects.requireNonNull(packs, "packs"));
         violations = List.copyOf(Objects.requireNonNull(violations, "violations"));
         requiredBy = List.copyOf(Objects.requireNonNull(requiredBy, "requiredBy"));
+        missingPacks = List.copyOf(Objects.requireNonNull(missingPacks, "missingPacks"));
         if (!reason.isFailing()) {
             throw new IllegalArgumentException("a closure fault is a failing reason");
         }
@@ -93,7 +101,7 @@ public record ClosureFault(
      */
     public static ClosureFault of(
             Origin origin, String rule, RefusalCode code, String detail, List<RefusalPack> packs) {
-        return new ClosureFault(reason(rule, origin, code, detail), packs, List.of(), List.of());
+        return new ClosureFault(reason(rule, origin, code, detail), packs, List.of(), List.of(), List.of());
     }
 
     /**
@@ -115,7 +123,7 @@ public record ClosureFault(
             String detail,
             List<RefusalPack> packs,
             List<RefusalViolation> violations) {
-        return new ClosureFault(reason(rule, origin, code, detail), packs, violations, List.of());
+        return new ClosureFault(reason(rule, origin, code, detail), packs, violations, List.of(), List.of());
     }
 
     /**
@@ -136,7 +144,17 @@ public record ClosureFault(
             List<RefusalPack> packs,
             List<RefusalViolation> violations,
             List<RequiringPack> requiredBy) {
-        return new ClosureFault(reason(RULE, origin, code, detail), packs, violations, requiredBy);
+        return new ClosureFault(reason(RULE, origin, code, detail), packs, violations, requiredBy, List.of());
+    }
+
+    /**
+     * The same fault, naming the packs the composition needs and no configured pack declares.
+     *
+     * @param missing the {@code pack_id}s that edges name and no configured pack declares
+     * @return the fault
+     */
+    public ClosureFault withMissingPacks(List<PackUlid> missing) {
+        return new ClosureFault(reason, packs, violations, requiredBy, missing);
     }
 
     /**
@@ -148,7 +166,8 @@ public record ClosureFault(
      * @return the fault
      */
     public ClosureFault with(String detail, List<RefusalPack> named) {
-        return new ClosureFault(reason(reason.rule(), origin(), code(), detail), named, violations, requiredBy);
+        return new ClosureFault(
+                reason(reason.rule(), origin(), code(), detail), named, violations, requiredBy, missingPacks);
     }
 
     /**
@@ -172,7 +191,8 @@ public record ClosureFault(
                         String.valueOf(refused.getMessage())),
                 refused.packs(),
                 refused.violations(),
-                refused.requiredBy()));
+                refused.requiredBy(),
+                refused.missingPacks()));
     }
 
     /**
@@ -215,7 +235,8 @@ public record ClosureFault(
                 reason(reason.rule(), origin(), RefusalCode.VALIDATION_FAILED, detail()),
                 packs,
                 violations,
-                requiredBy);
+                requiredBy,
+                missingPacks);
     }
 
     /**

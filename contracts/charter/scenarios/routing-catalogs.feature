@@ -20,6 +20,7 @@ Feature: A pack's routing catalogs are listed and read, as their files declare t
     And the response body is:
       """
       {
+        "completeness": "complete",
         "items": [
           {
             "id": "default",
@@ -38,6 +39,7 @@ Feature: A pack's routing catalogs are listed and read, as their files declare t
     And the response body is:
       """
       {
+        "completeness": "complete",
         "kind": "routing_catalog",
         "id": "default",
         "packId": "baseline",

@@ -15,9 +15,9 @@ import java.util.Objects;
  * in the order the documents are read (the root shards by file name) is the only one that counts, as
  * {@link ai.speckitty.charter.kernel.domain.DoctrineGraph} keeps the first node of a URN (ADR-0045 decision 7), and it
  * counts even when it declares neither field: a later shard's provenance or tags for the same URN are never served.
- * That holds also when a graph document cannot be read, because then no node is served at all: the document that
+ * That holds also when a graph shard cannot be read, because then no node is served at all: the shard that
  * cannot be read may hold the first declaration, and a later one's would be a different attribution. A fragment node
- * declares neither field. A blank provenance and a blank tag count as none. A node of a kind no graph
+ * declares neither field, so a fragment that cannot be read withholds no node (ADR-0101). A blank provenance and a blank tag count as none. A node of a kind no graph
  * document may declare is not a node. One call reads the pack's graph documents once, so a read that looks up several
  * nodes of a pack asks once.
  */
@@ -28,18 +28,18 @@ public interface PackNodeRepository {
     enum Unreadable {
         /** The read is refused. */
         REFUSES,
-        /** The read answers, and declares no node: none is served unless every graph document reads. */
+        /** The read answers, and declares no node: none is served unless every graph shard reads. */
         DECLARES_NOTHING
     }
 
     /**
-     * What one read of a pack's graph documents answers: the declared nodes, or, when a graph document cannot be read
-     * and the read is not refused, no node and the documents that cannot be read.
+     * What one read of a pack's graph documents answers: the declared nodes, or, when a graph shard cannot be read
+     * and the read is not refused, no node and the shards that cannot be read.
      *
      * @param nodes the nodes that declare a provenance or tags, by bare URN; a node absent from the map declares neither
-     *     field, or is not declared; empty when a document cannot be read
-     * @param unreadable the pack-relative paths of the graph documents that cannot be read, sorted, each once; empty when
-     *     every document reads
+     *     field, or is not declared; empty when a shard cannot be read
+     * @param unreadable the pack-relative paths of the graph shards that cannot be read, sorted, each once; empty when
+     *     every shard reads
      */
     record Declarations(Map<Urn, NodeAttribution> nodes, List<String> unreadable) {
 
@@ -127,7 +127,7 @@ public interface PackNodeRepository {
     }
 
     /**
-     * What one pack's graph shards declare when every graph document of the pack reads, for a read that judges only the
+     * What one pack's graph shards declare when every one of them reads, for a read that judges only the
      * artifact it names (the pack-scoped item read; operator ruling of 2026-11-04): a graph document that cannot be read
      * is never a refusal, and the read then serves no node and learns, from the same read, which documents cannot be
      * read, so it can say why it serves none.

@@ -83,6 +83,7 @@ Feature: A pack's skills are listed and read, a prompt skill with its body exact
     And the response body is:
       """
       {
+        "completeness": "complete",
         "items": [
           {
             "id": "land-pr",
@@ -117,6 +118,7 @@ Feature: A pack's skills are listed and read, a prompt skill with its body exact
     And the response body is:
       """
       {
+        "completeness": "complete",
         "kind": "skill",
         "id": "land-pr",
         "packId": "qa",
@@ -156,6 +158,7 @@ Feature: A pack's skills are listed and read, a prompt skill with its body exact
     And the response body is:
       """
       {
+        "completeness": "complete",
         "kind": "skill",
         "id": "pr-status",
         "packId": "qa",

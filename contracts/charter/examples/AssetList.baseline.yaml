@@ -2,6 +2,7 @@ summary: >-
   The three assets of the baseline example pack of the charter (ADR-0070), in id order: two Python scripts, one of
   which declares how it runs, and a PNG image.
 value:
+  completeness: complete
   items:
     - id: carrier-lint
       mime: text/x-python

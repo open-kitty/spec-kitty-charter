@@ -102,7 +102,7 @@ public class EffectiveBodies {
                         item.asset().executable().isPresent(),
                         itemLinks(activation, ArtifactKind.ASSET, item.winner())))
                 .toList();
-        return new AssetList(items, listLinks(activation, ASSET));
+        return new AssetList(AssetList.CompletenessEnum.COMPLETE, items, listLinks(activation, ASSET));
     }
 
     /**
@@ -149,7 +149,7 @@ public class EffectiveBodies {
                         SkillSummary.FormEnum.fromValue(item.skill().form()),
                         itemLinks(activation, ArtifactKind.SKILL, item.winner())))
                 .toList();
-        return new SkillList(items, listLinks(activation, SKILL));
+        return new SkillList(SkillList.CompletenessEnum.COMPLETE, items, listLinks(activation, SKILL));
     }
 
     /**
@@ -220,7 +220,7 @@ public class EffectiveBodies {
                         read.winner().id(),
                         REFERENCES)));
         links.put(UP, new Link(href(ACTIVATIONS, activation)));
-        return new ArtifactReferenceList(items, links);
+        return new ArtifactReferenceList(ArtifactReferenceList.CompletenessEnum.COMPLETE, items, links);
     }
 
     private ReferencedArtifact referenced(String activation, EffectiveReferenceReads.Item item) {

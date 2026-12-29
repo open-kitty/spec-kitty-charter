@@ -187,9 +187,10 @@ Feature: A step prompt's slots are well formed, unique, not nested and empty
       <!-- spdd:reasons-block:start -->
       """
     When I GET "/offering"
-    Then the response status is 500
-    And the problem code is "pack_unreadable"
-    And the field at "/detail" contains "missions/software-dev/steps/plan.prompt.md"
+    Then the response status is 200
+    And the field at "/completeness" is "partial"
+    And the field at "/refusedClosures/0/code" is "pack_unreadable"
+    And the field at "/refusedClosures/0/detail" contains "missions/software-dev/steps/plan.prompt.md"
   # The twin of the scenario above.
   Scenario: A closure holding the same pack with paired markers reads
     Given the pack "slots" with the file "pack.yaml":
@@ -273,6 +274,7 @@ Feature: A step prompt's slots are well formed, unique, not nested and empty
       <!-- spdd:reasons-block:end -->
       """
     When I GET "/offering"
-    Then the response status is 500
-    And the problem code is "pack_unreadable"
-    And the field at "/detail" contains "missions/software-dev/steps/plan.prompt.md"
+    Then the response status is 200
+    And the field at "/completeness" is "partial"
+    And the field at "/refusedClosures/0/code" is "pack_unreadable"
+    And the field at "/refusedClosures/0/detail" contains "missions/software-dev/steps/plan.prompt.md"

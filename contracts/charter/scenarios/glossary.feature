@@ -76,6 +76,7 @@ Feature: A pack's glossary contexts are listed and read, and each term is read b
     And the response body is:
       """
       {
+        "completeness": "complete",
         "packId": "qa",
         "items": [
           {
@@ -124,6 +125,7 @@ Feature: A pack's glossary contexts are listed and read, and each term is read b
     And the response body is:
       """
       {
+        "completeness": "complete",
         "kind": "glossary",
         "id": "spec-kitty-core",
         "packId": "qa",

@@ -95,9 +95,10 @@ class ContractConformanceTest {
         String tactic = "{\"id\":\"t1\",\"schemaVersion\":\"1\",\"name\":\"n\",\"purpose\":null,"
                 + "\"notes\":null,\"steps\":[{\"title\":\"s\",\"description\":null,\"examples\":[]}],"
                 + "\"failureModes\":[],\"applicability\":[],\"considerations\":{}}";
-        String envelope = "{\"kind\":\"tactic\",\"id\":\"t1\",\"packId\":\"p1\",\"tactic\":%s,"
-                + "\"_links\":{\"self\":{\"href\":\"/api/v1/packs/p1/artifacts/tactic/t1\"},"
-                + "\"collection\":{\"href\":\"/api/v1/packs/p1/artifacts?kind=tactic\"}}}";
+        String envelope =
+                "{\"kind\":\"tactic\",\"id\":\"t1\",\"packId\":\"p1\",\"completeness\":\"complete\",\"tactic\":%s,"
+                        + "\"_links\":{\"self\":{\"href\":\"/api/v1/packs/p1/artifacts/tactic/t1\"},"
+                        + "\"collection\":{\"href\":\"/api/v1/packs/p1/artifacts?kind=tactic\"}}}";
         assertThat(contract.violations("get", CONTEXT, 200, "application/json", json(envelope.formatted(tactic))))
                 .isEmpty();
         assertThat(contract.violations(
@@ -132,7 +133,8 @@ class ContractConformanceTest {
 
     private static String graph(String edge) {
         return "{\"activationId\":\"a-1\",\"revision\":\"sha256:" + "a".repeat(64) + "\","
-                + "\"governanceFingerprint\":\"sha256:" + "b".repeat(64) + "\",\"nodes\":[],\"edges\":[" + edge
+                + "\"governanceFingerprint\":\"sha256:" + "b".repeat(64)
+                + "\",\"completeness\":\"complete\",\"nodes\":[],\"edges\":[" + edge
                 + "],\"layerOverrides\":[],\"_links\":{\"self\":{\"href\":\"/api/v1/activations/a-1/graph\"}}}";
     }
 

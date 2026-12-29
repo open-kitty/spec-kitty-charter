@@ -45,6 +45,7 @@ Feature: The profile that fills a role is selected under an activation
     And the response body is:
       """
       {
+        "completeness": "complete",
         "role": "implementer",
         "environment": [],
         "candidates": [
@@ -164,6 +165,7 @@ Feature: The profile that fills a role is selected under an activation
     And the response body is:
       """
       {
+        "completeness": "complete",
         "role": "reviewer",
         "environment": [],
         "candidates": [

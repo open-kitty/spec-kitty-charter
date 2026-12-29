@@ -62,7 +62,7 @@ class ClosureFaultTest {
                 Location.NOWHERE,
                 "fine");
 
-        assertThatThrownBy(() -> new ClosureFault(passing, List.of(), List.of(), List.of()))
+        assertThatThrownBy(() -> new ClosureFault(passing, List.of(), List.of(), List.of(), List.of()))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 

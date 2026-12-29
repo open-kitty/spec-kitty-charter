@@ -55,6 +55,7 @@ public class ModelRecommendationDtos {
      */
     public ModelRecommendation read(ModelRecommendationRead read) {
         ModelRecommendation wire = new ModelRecommendation(
+                ModelRecommendation.CompletenessEnum.COMPLETE,
                 read.query().taskType(),
                 new ModelRecommendationCatalog(
                         read.catalog().id(), read.catalog().packId()),

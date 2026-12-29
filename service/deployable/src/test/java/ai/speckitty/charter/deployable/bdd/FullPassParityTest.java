@@ -1002,6 +1002,14 @@ class FullPassParityTest {
                 .toList();
     }
 
+    /** The {@code pack_id} of each pack a problem says is missing. */
+    private static List<String> missingOf(JsonNode problem) {
+        return problem.path("missingPacks")
+                .valueStream()
+                .map(pack -> pack.get("descriptorPackId").asString())
+                .toList();
+    }
+
     private static List<List<String>> packsOf(JsonNode problem) {
         List<List<String>> packs = new ArrayList<>();
         Optional.ofNullable(problem.get("packs"))
@@ -1081,6 +1089,10 @@ class FullPassParityTest {
                 .singleElement()
                 .satisfies(problem -> {
                     assertSamePacks(packsOf(refused.packs()), problem, name);
+                    assertThat(missingOf(problem))
+                            .isEqualTo(refused.missingPacks().stream()
+                                    .map(pack -> pack.value())
+                                    .toList());
                     assertThat(fieldOfViolations(problem, "pointer")).isEmpty();
                 });
     }

@@ -4,6 +4,7 @@ summary: >-
   "Shared base", a display string that decides nothing; alpha declares no label, so it has no level. self is the
   closure read.
 value:
+  completeness: complete
   packs:
     - packId: beta
       descriptorPackId: 01M4P01D5TWB5FKZGNNQG3943S

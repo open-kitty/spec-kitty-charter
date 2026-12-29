@@ -159,6 +159,7 @@ public class EffectiveReadMapper {
                 id,
                 page.stored().revision().token(),
                 page.governanceFingerprint(),
+                EffectiveArtifactList.CompletenessEnum.COMPLETE,
                 summary(page.summary()),
                 items,
                 EnvironmentDtos.environment(page.marking().environment()),
@@ -179,6 +180,7 @@ public class EffectiveReadMapper {
                 id,
                 report.stored().revision().token(),
                 report.governanceFingerprint(),
+                ActivationSkippedReport.CompletenessEnum.COMPLETE,
                 skipped(report.skipped()),
                 Map.of("self", new Link(activations.self(id) + "/skipped")));
     }
@@ -197,6 +199,7 @@ public class EffectiveReadMapper {
                 id,
                 read.stored().revision().token(),
                 read.governanceFingerprint(),
+                EffectiveGraph.CompletenessEnum.COMPLETE,
                 graph.nodes().stream().map(node -> graphNode(id, node, served)).toList(),
                 graph.edges().stream().map(EffectiveReadMapper::graphEdge).toList(),
                 graph.layerOverrides().stream()
@@ -253,6 +256,7 @@ public class EffectiveReadMapper {
                 id,
                 read.stored().revision().token(),
                 read.governanceFingerprint(),
+                EffectiveActionContext.CompletenessEnum.COMPLETE,
                 read.query().missionType(),
                 read.query().action(),
                 context.artifacts().stream()
@@ -297,6 +301,7 @@ public class EffectiveReadMapper {
                 id,
                 read.stored().revision().token(),
                 read.governanceFingerprint(),
+                EffectiveConsultationContext.CompletenessEnum.COMPLETE,
                 context.artifacts().stream()
                         .map(item -> includedContextItem(id, item, served, read.marking(), read.entities(), lens))
                         .toList(),
@@ -493,6 +498,7 @@ public class EffectiveReadMapper {
                 id,
                 read.stored().revision().token(),
                 read.governanceFingerprint(),
+                EffectiveStepPrompt.CompletenessEnum.COMPLETE,
                 type,
                 step,
                 prompt.prompt(),

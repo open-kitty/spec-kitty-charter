@@ -70,6 +70,7 @@ Feature: Directives are read and registered functionally
     And the response body is:
       """
       {
+        "completeness": "complete",
         "kind": "directive",
         "id": "GUARD",
         "packId": "qa",

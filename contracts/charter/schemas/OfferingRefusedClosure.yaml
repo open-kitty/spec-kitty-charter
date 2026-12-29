@@ -1,9 +1,10 @@
 title: OfferingRefusedClosure
 description: >-
-  One configured pack whose composition closure does not compose (ruling B3-3, #704): the pack, its depends_on and
-  parent_pack closure, and the refusal a read of that closure answers. The offering serves every pack whose own closure
-  composes and lists here, once each, the packs whose closure does not, so a combination that cannot compose never
-  refuses the packs outside it. A pack listed here is not in the offering's packs.
+  One configured pack whose composition closure cannot be served (ruling B3-3, #704; ADR-0101): it does not compose, or
+  the content of a pack in it cannot be read. It names the pack, whose closure is what it reaches over depends_on and
+  parent_pack, and the refusal a read of that closure answers. The offering serves every pack whose own closure
+  composes and lists here, once each, the packs whose closure cannot be served, so a broken pack never refuses the
+  packs outside its closure. A pack listed here is not in the offering's packs.
 type: object
 additionalProperties: false
 required:
@@ -11,6 +12,7 @@ required:
   - code
   - detail
   - packs
+  - missingPacks
   - violations
 properties:
   root:
@@ -25,8 +27,9 @@ properties:
     allOf:
       - $ref: CharterRefusalCode.yaml
     description: >-
-      The composition code the closure is refused with, as a read of it answers it: one of the ten composition
-      codes (pack_sibling_conflict among them), or a code of the compose's later phases.
+      The code the closure is refused with, as a read of it answers it: one of the ten composition codes
+      (pack_sibling_conflict among them), a code of the compose's later phases, or pack_unreadable when the content of
+      a pack of the closure cannot be read.
     x-source:
       path: service/packs/src/main/java/ai/speckitty/charter/packs/application/OfferingReadService.java
       symbol: OfferingReadService.RefusedClosure.code
@@ -40,12 +43,23 @@ properties:
     type: array
     description: >-
       The packs the refusal names, the pack that broke the rule first, as a refusal's packs member names them; [] when
-      it names none.
+      it names none. For content that cannot be read it is the pack that holds it, which is the root itself or a pack
+      the root builds on.
     items:
       $ref: ../../_shared/schemas/RefusalPack.yaml
     x-source:
       path: service/packs/src/main/java/ai/speckitty/charter/packs/application/OfferingReadService.java
       symbol: OfferingReadService.RefusedClosure.packs
+  missingPacks:
+    type: array
+    description: >-
+      The packs the closure needs and no configured pack declares, as a refusal's missingPacks member names them; []
+      when none is missing.
+    items:
+      $ref: ../../_shared/schemas/MissingPack.yaml
+    x-source:
+      path: service/packs/src/main/java/ai/speckitty/charter/packs/application/OfferingReadService.java
+      symbol: OfferingReadService.RefusedClosure.missingPacks
   violations:
     type: array
     description: >-

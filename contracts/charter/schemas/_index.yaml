@@ -8,6 +8,7 @@ files:
   - ArtifactSummary.yaml
   - CharterRefusal.yaml
   - CharterRefusalCode.yaml
+  - Completeness.yaml
   - Diagnostic.yaml
   - DiagnosticCode.yaml
   - Link.yaml

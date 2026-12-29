@@ -1,0 +1,52 @@
+summary: >-
+  A partial offering. One file of the pack docs is invalid, so docs is refused, and so is handbook, which builds on it;
+  both name docs as the pack to fix. extras depends on a pack nobody configured, which missingPacks names. qa builds on
+  none of them and is served.
+value:
+  completeness: partial
+  packs:
+    - packId: qa
+      descriptorPackId: 01M4P01D5TWB5FKZGNNQG3943S
+      name: qa-house-rules
+      version: 1.2.0
+      dependsOn: []
+      registrationState: unrecorded
+      _links:
+        artifacts:
+          href: /api/v1/packs/qa/artifacts
+  refusedClosures:
+    - root: docs
+      code: pack_unreadable
+      detail: "the file assets/notes.md.asset.yaml of docs cannot be read: payload assets/notes.md does not exist"
+      packs:
+        - descriptorPackId: 01M4P01D5TWB5FKZGNNQG3943R
+          packId: docs
+          name: docs-pack
+      missingPacks: []
+      violations: []
+    - root: extras
+      code: pack_dependency_unknown
+      detail: >-
+        pack `extras-pack` (01M4P01D5TWB5FKZGNNQG3943V) depends on pack `01M4P01D5TWB5FKZGNNQG3943X`, which no configured
+        pack declares
+      packs:
+        - descriptorPackId: 01M4P01D5TWB5FKZGNNQG3943V
+          packId: extras
+          name: extras-pack
+      missingPacks:
+        - descriptorPackId: 01M4P01D5TWB5FKZGNNQG3943X
+      violations: []
+    - root: handbook
+      code: pack_unreadable
+      detail: "the file assets/notes.md.asset.yaml of docs cannot be read: payload assets/notes.md does not exist"
+      packs:
+        - descriptorPackId: 01M4P01D5TWB5FKZGNNQG3943R
+          packId: docs
+          name: docs-pack
+      missingPacks: []
+      violations: []
+  _links:
+    self:
+      href: /api/v1/offering
+    kinds:
+      href: /api/v1/offering/kinds

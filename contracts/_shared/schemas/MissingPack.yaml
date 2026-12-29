@@ -1,0 +1,18 @@
+title: MissingPack
+description: >-
+  A pack that a configured pack needs and no configured pack declares. It carries the only identity that is known: the
+  pack_id another pack's depends_on or parent_pack names.
+type: object
+additionalProperties: false
+required:
+  - descriptorPackId
+properties:
+  descriptorPackId:
+    type: string
+    minLength: 1
+    maxLength: 64
+    description: The pack_id (ULID) that the depends_on or parent_pack of a configured pack names.
+    x-derived:
+      rule: The pack_id of an edge whose target no configured pack declares.
+      inputs:
+        - the pack.yaml of the pack the refusal names

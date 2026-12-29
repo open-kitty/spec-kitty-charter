@@ -229,6 +229,7 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
     And the response body is:
       """
       {
+        "completeness": "complete",
         "kind": "mission_type",
         "id": "software-dev",
         "packId": "proj",

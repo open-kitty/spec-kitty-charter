@@ -15,6 +15,7 @@ required:
 - activationId
 - revision
 - governanceFingerprint
+- completeness
 - missionType
 - action
 - prompt
@@ -51,6 +52,8 @@ properties:
         those packs' files; the packs outside the closure are not read into it.
       inputs:
       - schemas/ActivationConfig.yaml
+  completeness:
+    $ref: Completeness.yaml
   missionType:
     allOf:
     - $ref: Slug.yaml

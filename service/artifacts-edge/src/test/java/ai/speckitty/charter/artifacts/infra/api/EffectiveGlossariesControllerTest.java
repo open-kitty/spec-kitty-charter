@@ -193,6 +193,7 @@ class EffectiveGlossariesControllerTest {
                 .andExpect(header().string("Charter-Source-Fingerprint", FINGERPRINT))
                 .andExpect(content().json("""
                         {
+                          "completeness": "complete",
                           "items": [
                             {"id": "spec-kitty-core", "name": "Spec Kitty core",
                              "description": "Canonical terminology.", "tags": ["spec-kitty"], "termCount": 1,

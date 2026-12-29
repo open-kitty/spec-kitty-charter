@@ -382,8 +382,9 @@ Feature: The activation register and the packs an activation builds on
     Then the response status is 500
     And the problem code is "pack_unreadable"
     When I GET "/offering"
-    Then the response status is 500
-    And the problem code is "pack_unreadable"
+    Then the response status is 200
+    And the field at "/completeness" is "partial"
+    And the field at "/refusedClosures/0/code" is "pack_unreadable"
 
     Examples:
       | spelling       | id                        | must  |
@@ -1199,8 +1200,9 @@ Feature: The activation register and the packs an activation builds on
       mutability_policy: policy.yaml
       """
     When I GET "/offering"
-    Then the response status is 500
-    And the problem code is "pack_unreadable"
+    Then the response status is 200
+    And the field at "/completeness" is "partial"
+    And the field at "/refusedClosures/0/code" is "pack_unreadable"
     When I GET "/activations/project/packs"
     Then the response status is 500
     And the problem code is "pack_unreadable"
@@ -1225,8 +1227,9 @@ Feature: The activation register and the packs an activation builds on
       mutability_policy: policy.yaml
       """
     When I GET "/offering"
-    Then the response status is 500
-    And the problem code is "pack_unreadable"
+    Then the response status is 200
+    And the field at "/completeness" is "partial"
+    And the field at "/refusedClosures/0/code" is "pack_unreadable"
     When I GET "/activations/project/packs"
     Then the response status is 500
     And the problem code is "pack_unreadable"

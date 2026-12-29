@@ -78,7 +78,7 @@ get:
     the pinning pack holds as human-performed, which another pack of the closure overrides with a version that is not,
     is 422 role_pin_overridden. Then a role no profile fills, with no fallback or for a role that never falls back, is
     404 no_profile_matched. Every refusal comes before the ETag is compared, so none is a 304. stale_input and
-    internal_error may be retried; the answer is never partial.
+    internal_error may be retried; the answer is always complete today.
 
     Each candidate links effective-artifact, its read under this activation (getEffectiveAgentProfile), and meta, its
     standing (getEffectiveArtifactMeta). The ETag

@@ -5,6 +5,7 @@ value:
   kind: asset
   id: carrier-lint
   packId: baseline
+  completeness: complete
   _links:
     self:
       href: /api/v1/packs/baseline/artifacts/asset/carrier-lint

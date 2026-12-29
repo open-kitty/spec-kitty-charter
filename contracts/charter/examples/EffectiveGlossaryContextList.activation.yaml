@@ -4,6 +4,7 @@ summary: >-
   replacement entry, and the copy of qa in the pack org-base. Each links its read under the activation and the pack-scoped read of the winning copy; the list names no
   pack.
 value:
+  completeness: complete
   items:
     - id: qa
       name: Quality assurance

@@ -28,6 +28,7 @@ Feature: An activation's routing catalogs are listed and read with their state, 
     And the response body is:
       """
       {
+        "completeness": "complete",
         "items": [
           {
             "id": "cost-led",

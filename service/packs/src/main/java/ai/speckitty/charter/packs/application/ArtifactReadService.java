@@ -438,10 +438,20 @@ public final class ArtifactReadService {
      *
      * @param item the artifact read, typed by its kind
      * @param node what its node declares; {@link NodeAttribution#NONE} when nothing, or when it cannot be known
-     * @param diagnostics a {@link Diagnostic.Code#NODE_ATTRIBUTION_INDETERMINATE} naming the graph documents that cannot
+     * @param diagnostics a {@link Diagnostic.Code#NODE_ATTRIBUTION_INDETERMINATE} naming the graph shards that cannot
      *     be read when the node cannot be known (operator ruling of 2026-12-13); empty otherwise
      */
     public record ItemWithNode(Item item, NodeAttribution node, List<Diagnostic> diagnostics) {
+
+        /**
+         * Whether the answer holds everything it is about: the node it serves, or the fact that there is none, is known
+         * (ADR-0101).
+         *
+         * @return true when nothing is withheld
+         */
+        public boolean isComplete() {
+            return diagnostics.isEmpty();
+        }
 
         /**
          * Requires all three and copies the diagnostics.
@@ -479,7 +489,7 @@ public final class ArtifactReadService {
                             Diagnostic.Code.NODE_ATTRIBUTION_INDETERMINATE,
                             String.join(", ", declarations.unreadable())
                                     + " cannot be read, so the node (provenance, tags) of " + urn
-                                    + " is not served: it is served only when every graph document of the pack"
+                                    + " is not served: it is served only when every graph shard of the pack"
                                     + " reads")));
         }
     }
@@ -491,10 +501,10 @@ public final class ArtifactReadService {
      * @param kindToken the artifact's kind token
      * @param id the artifact's id
      * @return the artifact and its node, with the digest both were read at
-     * @throws CharterRefusal as {@link #item} refuses, and no more: a graph document of the pack that cannot be read does
+     * @throws CharterRefusal as {@link #item} refuses, and no more: a graph shard of the pack that cannot be read does
      *     not refuse the read, and the read then carries no node and a
-     *     {@link Diagnostic.Code#NODE_ATTRIBUTION_INDETERMINATE} that names the documents: the node is served only when
-     *     every graph document of the pack reads ({@link PackNodeRepository#nodesWhenAllRead}; operator ruling of
+     *     {@link Diagnostic.Code#NODE_ATTRIBUTION_INDETERMINATE} that names the shards: the node is served only when
+     *     every graph shard of the pack reads ({@link PackNodeRepository#nodesWhenAllRead}; operator ruling of
      *     2026-11-04, a read scoped to a pack judges only the artifact it names; operator ruling of 2026-12-13)
      */
     public ConsistentRead.Verified<ItemWithNode> itemWithNode(PackIdentifier pack, String kindToken, String id) {

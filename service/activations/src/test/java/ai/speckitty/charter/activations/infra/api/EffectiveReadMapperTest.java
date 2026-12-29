@@ -92,7 +92,11 @@ class EffectiveReadMapperTest {
     private final ActivationMapper activations = new ActivationMapper("/api/v1");
     /** The body the packs slice's mapper would answer, stood in by an envelope that names the pack and the entity. */
     private static final ArtifactBodies BODIES = (packId, entity, node) -> Optional.of(new Artifact(
-                    entity.kind().token(), entity.localId(), entity.packId().value(), Map.of())
+                    entity.kind().token(),
+                    entity.localId(),
+                    entity.packId().value(),
+                    Artifact.CompletenessEnum.COMPLETE,
+                    Map.of())
             .directive(new ai.speckitty.charter.api.model.Directive().id(packId + "/" + entity.localId()))
             .node(node));
 

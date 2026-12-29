@@ -175,6 +175,10 @@ final class ReportWriter {
                         .put("name", pack.name());
             }
         }
+        if (!problem.missingPacks().isEmpty()) {
+            ArrayNode missing = node.putArray("missingPacks");
+            problem.missingPacks().forEach(pack -> missing.addObject().put("descriptorPackId", pack.value()));
+        }
     }
 
     /**

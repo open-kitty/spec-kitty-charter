@@ -38,6 +38,7 @@ Feature: A task type's model is recommended under an activation, beside a profil
     And the response body is:
       """
       {
+        "completeness": "complete",
         "taskType": "design",
         "catalog": {"id": "default", "packId": "baseline"},
         "objective": "quality_first",
@@ -70,6 +71,7 @@ Feature: A task type's model is recommended under an activation, beside a profil
     And the response body is:
       """
       {
+        "completeness": "complete",
         "taskType": "design",
         "catalog": {"id": "default", "packId": "org-base"},
         "objective": "balanced",
@@ -98,6 +100,7 @@ Feature: A task type's model is recommended under an activation, beside a profil
     And the response body is:
       """
       {
+        "completeness": "complete",
         "taskType": "design",
         "catalog": {"id": "cost-led", "packId": "org-base"},
         "objective": "cost_first",
@@ -119,6 +122,7 @@ Feature: A task type's model is recommended under an activation, beside a profil
     And the response body, apart from "_links", is:
       """
       {
+        "completeness": "complete",
         "taskType": "review",
         "catalog": {"id": "default", "packId": "org-base"},
         "objective": "balanced",
@@ -138,6 +142,7 @@ Feature: A task type's model is recommended under an activation, beside a profil
     And the response body is:
       """
       {
+        "completeness": "complete",
         "taskType": "review",
         "catalog": {"id": "default", "packId": "org-base"},
         "objective": "balanced",
@@ -166,6 +171,7 @@ Feature: A task type's model is recommended under an activation, beside a profil
     And the response body, apart from "_links", is:
       """
       {
+        "completeness": "complete",
         "taskType": "review",
         "catalog": {"id": "default", "packId": "org-base"},
         "objective": "balanced",

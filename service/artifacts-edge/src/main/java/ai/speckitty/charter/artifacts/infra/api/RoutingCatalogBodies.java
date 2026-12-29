@@ -69,7 +69,8 @@ public class RoutingCatalogBodies {
         List<RoutingCatalogSummary> items = catalogs.stream()
                 .map(view -> summary(view, links("self", item(view.packId().value(), view.id()))))
                 .toList();
-        return new RoutingCatalogList(items, links("self", collection(pack)));
+        return new RoutingCatalogList(
+                RoutingCatalogList.CompletenessEnum.COMPLETE, items, links("self", collection(pack)));
     }
 
     /**
@@ -83,7 +84,7 @@ public class RoutingCatalogBodies {
         Map<String, Link> links = new LinkedHashMap<>();
         links.put("self", new Link(item(pack, view.id())));
         links.put("collection", new Link(collection(pack)));
-        Artifact envelope = new Artifact(KIND, view.id(), pack, links);
+        Artifact envelope = new Artifact(KIND, view.id(), pack, Artifact.CompletenessEnum.COMPLETE, links);
         envelope.setRoutingCatalog(catalog(view));
         return envelope;
     }
@@ -120,7 +121,7 @@ public class RoutingCatalogBodies {
         Map<String, Link> links = new LinkedHashMap<>();
         links.put("self", new Link(href(ACTIVATIONS, activation, ARTIFACTS, KIND)));
         links.put("up", new Link(href(ACTIVATIONS, activation)));
-        return new RoutingCatalogList(items, links);
+        return new RoutingCatalogList(RoutingCatalogList.CompletenessEnum.COMPLETE, items, links);
     }
 
     /**

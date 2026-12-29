@@ -2,6 +2,7 @@ summary: >-
   The two glossary contexts of the pack qa, in id order, each with its term count and the link to its own read; the
   context qa states no tags.
 value:
+  completeness: complete
   packId: qa
   items:
     - id: qa

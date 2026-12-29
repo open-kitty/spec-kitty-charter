@@ -47,6 +47,7 @@ Feature: Styleguides are read and registered functionally
     And the response body is:
       """
       {
+        "completeness": "complete",
         "kind": "styleguide",
         "id": "java-style",
         "packId": "qa",

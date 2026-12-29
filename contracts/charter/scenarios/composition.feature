@@ -69,6 +69,7 @@ Feature: The compose resolves the configured packs' dependency graph
     And the response body is:
       """
       {
+        "completeness": "complete",
         "packs": [
           {"packId": "apex", "descriptorPackId": "01M4P01D5TWB5FKZGNNQG3943R", "level": "org", "name": "apex-pack", "version": "1.0.0", "dependsOn": [], "registrationState": "unrecorded", "_links": {"artifacts": {"href": "/api/v1/packs/apex/artifacts"}}},
           {"packId": "left", "descriptorPackId": "01M4P01D5TWB5FKZGNNQG3943S", "level": "org", "name": "left-pack", "version": "2.0.0", "dependsOn": [{"descriptorPackId": "01M4P01D5TWB5FKZGNNQG3943R", "range": ">=1.0,<2", "version": "1.0.0"}], "registrationState": "unrecorded", "_links": {"artifacts": {"href": "/api/v1/packs/left/artifacts"}}},
@@ -107,7 +108,7 @@ Feature: The compose resolves the configured packs' dependency graph
     And the response header "Charter-Source-Fingerprint" appears once
     And the response body is:
       """
-      {"packs": [{"packId": "core", "descriptorPackId": "01M4P01D5TWB5FKZGNNQG3943R", "level": "built-in", "name": "core-pack", "version": "1.0.0", "dependsOn": [], "registrationState": "unrecorded", "_links": {"artifacts": {"href": "/api/v1/packs/core/artifacts"}}}], "refusedClosures": [], "_links": {"self": {"href": "/api/v1/offering"}, "kinds": {"href": "/api/v1/offering/kinds"}}}
+      {"completeness": "complete", "packs": [{"packId": "core", "descriptorPackId": "01M4P01D5TWB5FKZGNNQG3943R", "level": "built-in", "name": "core-pack", "version": "1.0.0", "dependsOn": [], "registrationState": "unrecorded", "_links": {"artifacts": {"href": "/api/v1/packs/core/artifacts"}}}], "refusedClosures": [], "_links": {"self": {"href": "/api/v1/offering"}, "kinds": {"href": "/api/v1/offering/kinds"}}}
       """
 
   Scenario: A dependency cycle refuses the compose naming a pack on it
@@ -146,6 +147,7 @@ Feature: The compose resolves the configured packs' dependency graph
     And the field at "/refusedClosures/0/packs/0/descriptorPackId" is "01M4P01D5TWB5FKZGNNQG3943R"
     And the field at "/refusedClosures/0/packs/0/packId" is "alpha"
     And the field at "/refusedClosures/0/packs/0/name" is "alpha-pack"
+    And the field at "/completeness" is "partial"
     And the response header "Charter-Source-Fingerprint" is a sha256 digest
 
   Scenario: A dependency no configured pack declares refuses the compose
@@ -170,6 +172,8 @@ Feature: The compose resolves the configured packs' dependency graph
     And the field at "/refusedClosures/0/packs/0/descriptorPackId" is "01M4P01D5TWB5FKZGNNQG3943R"
     And the field at "/refusedClosures/0/packs/0/packId" is "alpha"
     And the field at "/refusedClosures/0/packs/0/name" is "alpha-pack"
+    And the field at "/refusedClosures/0/missingPacks/0/descriptorPackId" is "01M4P01D5TWB5FKZGNNQG3943X"
+    And the field at "/completeness" is "partial"
     And the response header "Charter-Source-Fingerprint" is a sha256 digest
 
   Scenario: A broken compose refuses the composed read, while a pack-scoped read of one artifact still answers
@@ -205,6 +209,7 @@ Feature: The compose resolves the configured packs' dependency graph
     Then the response status is 500
     And the problem code is "pack_dependency_unknown"
     And the field at "/packs/0/name" is "alpha-pack"
+    And the field at "/missingPacks/0/descriptorPackId" is "01M4P01D5TWB5FKZGNNQG3943X"
     When I GET "/packs/alpha/artifacts/directive/SHARE"
     Then the response status is 200
     And the field "id" of the response body is "SHARE"

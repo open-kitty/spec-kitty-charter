@@ -138,10 +138,11 @@ Feature: The reads answer each refusal and each conditional answer they declare
         relation: requires
       """
     When I GET "/offering"
-    Then the response status is 500
-    And the problem code is "pack_unreadable"
-    And the field at "/detail" contains "procedure.graph.yaml"
-    And the field at "/detail" is "the file procedure.graph.yaml of main cannot be read: relationship_endpoint_not_allowed: a requires edge may not connect procedure to action"
+    Then the response status is 200
+    And the field at "/completeness" is "partial"
+    And the field at "/refusedClosures/0/code" is "pack_unreadable"
+    And the field at "/refusedClosures/0/detail" contains "procedure.graph.yaml"
+    And the field at "/refusedClosures/0/detail" is "the file procedure.graph.yaml of main cannot be read: relationship_endpoint_not_allowed: a requires edge may not connect procedure to action"
 
   # The 200 beside the 500 above: the closure differs only in the target of the edge.
   Scenario: The positive control: the same closure with the procedure requiring the directive is read

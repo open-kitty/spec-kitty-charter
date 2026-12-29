@@ -3,8 +3,9 @@ Feature: The item and references reads serve the provenance and tags a node decl
   A graph shard node may declare where it came from (provenance) and tags (ADR-0045 decision 3). The item reads, in a
   pack and under an activation, and the references reads serve them as node, so a client attributes an artifact
   without reading the pack's files. A node that declares neither, and an artifact no shard declares, have no node
-  member. The first declaration in the pack's shards, by file name, is the one served. When a graph document of the
-  pack cannot be read, the pack item read serves no node and says why in a node_attribution_indeterminate diagnostic.
+  member. The first declaration in the pack's shards, by file name, is the one served. When a graph shard of the
+  pack cannot be read, the pack item read serves no node, says why in a node_attribution_indeterminate diagnostic and
+  is partial. An unreadable drg/fragment.yaml withholds nothing: a fragment node declares neither field (ADR-0101).
 
   Background:
     Given the pack "qa" with the file "pack.yaml":
@@ -74,7 +75,7 @@ Feature: The item and references reads serve the provenance and tags a node decl
     And the response body has no field at "/diagnostics"
 
   Scenario: A node that declares neither has no node member
-    Every graph document of the pack reads, so the absent node means the node declares neither field: the read
+    Every graph shard of the pack reads, so the absent node means the node declares neither field: the read
     carries no diagnostics.
     When I GET "/packs/qa/artifacts/directive/PLAIN"
     Then the response status is 200
@@ -107,9 +108,9 @@ Feature: The item and references reads serve the provenance and tags a node decl
     Then the response status is 200
     And the field at "/items/0/node/provenance" is "interview/2026-12-12#statement-3"
 
-  Scenario: A graph document that cannot be read does not refuse the pack item read, which then serves no node and says why
+  Scenario: A graph shard that cannot be read does not refuse the pack item read, which then serves no node and says why
     Operator ruling of 2026-11-04: a read scoped to a pack judges only the artifact it names. The node is served only
-    when every graph document of the pack reads; otherwise the read names the documents that cannot be read in a
+    when every graph shard of the pack reads; otherwise the read names the shards that cannot be read in a
     node_attribution_indeterminate diagnostic, so a client tells an attribution it cannot know from a node that
     declares nothing. The references read, a composed read, refuses the pack.
     Given the pack "qa" with the file "c-broken.graph.yaml":
@@ -128,6 +129,7 @@ Feature: The item and references reads serve the provenance and tags a node decl
       """
     When I GET "/packs/qa/artifacts/directive/SOURCED"
     Then the response status is 200
+    And the field at "/completeness" is "partial"
     And the response body has no field at "/node"
     And the field at "/diagnostics" holds exactly 1 item
     And the field at "/diagnostics/0/code" is "node_attribution_indeterminate"
@@ -138,6 +140,26 @@ Feature: The item and references reads serve the provenance and tags a node decl
     And the field at "/diagnostics" holds exactly 1 item
     And the field at "/diagnostics/0/code" is "node_attribution_indeterminate"
     And the field at "/diagnostics/0/detail" contains "c-broken.graph.yaml"
+    When I GET "/packs/qa/artifacts/directive/PLAIN/references"
+    Then the response status is 500
+    And the problem code is "pack_unreadable"
+
+  Scenario: When only the pack's fragment cannot be read, the pack item read serves the node and is complete
+    A fragment node has no provenance and no tags, so no attribution can be lost with it (#777).
+    Given the pack "qa" with the file "drg/fragment.yaml":
+      """
+      nodes:
+      - id: D1
+        kind: directives
+        title: D1
+        body_path: /etc/passwd
+      edges: []
+      """
+    When I GET "/packs/qa/artifacts/directive/SOURCED"
+    Then the response status is 200
+    And the field at "/completeness" is "complete"
+    And the field at "/node/provenance" is "interview/2026-12-12#statement-3"
+    And the response body has no field at "/diagnostics"
     When I GET "/packs/qa/artifacts/directive/PLAIN/references"
     Then the response status is 500
     And the problem code is "pack_unreadable"

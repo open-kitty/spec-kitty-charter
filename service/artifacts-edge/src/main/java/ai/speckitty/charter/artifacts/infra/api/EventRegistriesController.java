@@ -60,7 +60,8 @@ public class EventRegistriesController implements EventRegistriesApi {
                 "self",
                 new Link(basePath + "/packs/" + pack + "/artifacts/" + ArtifactKind.EVENT_REGISTRY.token() + "/"
                         + view.id()));
-        Artifact envelope = new Artifact(ArtifactKind.EVENT_REGISTRY.token(), view.id(), pack, links);
+        Artifact envelope = new Artifact(
+                ArtifactKind.EVENT_REGISTRY.token(), view.id(), pack, Artifact.CompletenessEnum.COMPLETE, links);
         envelope.setEventRegistry(new EventRegistry()
                 .title(view.title())
                 .description(view.description().orElse(null))

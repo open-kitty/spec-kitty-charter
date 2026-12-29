@@ -72,6 +72,7 @@ Feature: Paradigms are read and registered functionally
     And the response body is:
       """
       {
+        "completeness": "complete",
         "kind": "paradigm",
         "id": "clean-architecture",
         "packId": "qa",

@@ -75,6 +75,7 @@ class GlossaryBodiesTest {
     void theEnvelopeIsKindGlossaryWithEveryFieldEveryTermAndItsThreeLinks() {
         assertJson(bodies.artifact(CORE), """
                 {
+                  "completeness": "complete",
                   "kind": "glossary",
                   "id": "core",
                   "packId": "qa",
@@ -130,6 +131,7 @@ class GlossaryBodiesTest {
 
         assertJson(list, """
                 {
+                  "completeness": "complete",
                   "packId": "qa",
                   "items": [
                     {"id": "bare", "name": "Bare", "description": "No lists.", "termCount": 1,

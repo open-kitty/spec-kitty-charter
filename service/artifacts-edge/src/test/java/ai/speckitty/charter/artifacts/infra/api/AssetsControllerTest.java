@@ -115,6 +115,7 @@ class AssetsControllerTest {
                 .andExpect(header().string("ETag", ETAG))
                 .andExpect(content().json("""
                         {
+                          "completeness": "complete",
                           "items": [
                             {"id": "logo", "mime": "image/png", "executable": false,
                              "_links": {"self": {"href": "/api/v1/packs/qa/artifacts/asset/logo"}}},
@@ -136,6 +137,7 @@ class AssetsControllerTest {
                 .andExpect(header().string("ETag", ETAG))
                 .andExpect(content().json("""
                         {
+                          "completeness": "complete",
                           "kind": "asset",
                           "id": "run",
                           "packId": "qa",

@@ -124,7 +124,12 @@ final class MissionBodies {
                         .lifecycle()
                         .map(lifecycle -> lifecycle(lifecycle, view.definition().pack(), scope))
                         .orElse(null));
-        return new Artifact(ArtifactKind.MISSION_TYPE.token(), missionTypeId, packId, MissionLinks.wire(own))
+        return new Artifact(
+                        ArtifactKind.MISSION_TYPE.token(),
+                        missionTypeId,
+                        packId,
+                        Artifact.CompletenessEnum.COMPLETE,
+                        MissionLinks.wire(own))
                 .missionType(wire);
     }
 

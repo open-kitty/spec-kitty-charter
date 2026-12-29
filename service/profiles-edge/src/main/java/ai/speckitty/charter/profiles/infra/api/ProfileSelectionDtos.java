@@ -69,6 +69,7 @@ public class ProfileSelectionDtos {
      */
     public ProfileSelectionRead read(Selection selection) {
         ProfileSelectionRead read = new ProfileSelectionRead(
+                ProfileSelectionRead.CompletenessEnum.COMPLETE,
                 selection.environment().stream().map(ProfileSelectionDtos::fact).toList(),
                 selection.picks().stream()
                         .map(pick -> candidate(pick, selection))

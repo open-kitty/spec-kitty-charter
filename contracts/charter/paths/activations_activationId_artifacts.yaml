@@ -31,7 +31,7 @@ get:
     D3, C21), naming the artifact, the winning pack and the pack it replaces; self_override for an overrides
     edge the layer merge re-points to its own source; pack_unreadable for an overrides cycle among active artifacts,
     naming the cycle (#639: every fault of the merge in one refusal); stale_input and internal_error may be retried. The
-    answer is never partial.
+    answer is always complete today.
   tags:
   - Activation
   parameters:

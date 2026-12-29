@@ -97,6 +97,7 @@ Feature: Procedures are read by pack and under an activation (#484)
     And the response body is:
       """
       {
+        "completeness": "complete",
         "kind": "procedure",
         "id": "test-first-bug-fixing",
         "packId": "qa",

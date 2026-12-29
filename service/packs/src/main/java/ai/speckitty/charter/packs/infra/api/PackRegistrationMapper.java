@@ -251,6 +251,7 @@ final class PackRegistrationMapper {
                 PackImpactProblem.CodeEnum.fromValue(Objects.requireNonNull(problem.getCode(), "code")));
         body.setDetail(problem.getDetail());
         body.setPacks(problem.getPacks());
+        body.setMissingPacks(problem.getMissingPacks());
         body.setViolations(problem.getViolations());
         return body;
     }

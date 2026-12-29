@@ -146,6 +146,7 @@ class VocabularyControllerTest {
                 .andExpect(header().string("Charter-Source-Fingerprint", FINGERPRINT))
                 .andExpect(content().json("""
                         {
+                          "completeness": "complete",
                           "activationId": "a-1",
                           "revision": "%s",
                           "governanceFingerprint": "%s",
@@ -233,6 +234,7 @@ class VocabularyControllerTest {
                 .andExpect(header().string("Charter-Source-Fingerprint", FINGERPRINT))
                 .andExpect(content().json("""
                         {
+                          "completeness": "complete",
                           "activationId": "a-1",
                           "revision": "%s",
                           "governanceFingerprint": "%s",

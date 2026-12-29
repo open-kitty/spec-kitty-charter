@@ -430,7 +430,10 @@ public class ActivationMapper {
     public ActivationPackList toPackList(String activationId, ClosureSnapshot snapshot) {
         List<OfferingPack> packs =
                 snapshot.packs().stream().map(this::offeringPack).toList();
-        return new ActivationPackList(packs, Map.of("self", link(href("activations", activationId, "packs"))));
+        return new ActivationPackList(
+                ActivationPackList.CompletenessEnum.COMPLETE,
+                packs,
+                Map.of("self", link(href("activations", activationId, "packs"))));
     }
 
     private OfferingPack offeringPack(ClosureSnapshot.PackEntry entry) {

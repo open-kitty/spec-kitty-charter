@@ -62,6 +62,7 @@ Feature: A pack's assets are listed, read and their payloads served byte for byt
     And the response body is:
       """
       {
+        "completeness": "complete",
         "items": [
           {
             "id": "logo",
@@ -87,6 +88,7 @@ Feature: A pack's assets are listed, read and their payloads served byte for byt
     And the response body is:
       """
       {
+        "completeness": "complete",
         "kind": "asset",
         "id": "run",
         "packId": "qa",

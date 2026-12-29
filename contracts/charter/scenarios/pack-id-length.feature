@@ -38,9 +38,10 @@ Feature: A pack id longer than its cap refuses the pack as unreadable
       enforcement: required
       """
     When I GET "/offering"
-    Then the response status is 500
-    And the problem code is "pack_unreadable"
-    And the field "detail" of the response body is "the file directives/DIRECTIVE_LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLX.directive.yaml of alpha cannot be read: '/id' breaks schema keyword 'maxLength'"
+    Then the response status is 200
+    And the field at "/completeness" is "partial"
+    And the field at "/refusedClosures/0/code" is "pack_unreadable"
+    And the field at "/refusedClosures/0/detail" is "the file directives/DIRECTIVE_LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLX.directive.yaml of alpha cannot be read: '/id' breaks schema keyword 'maxLength'"
 
   Scenario: An executable entry of exactly 255 characters is read
     Given the pack "alpha" with the file "assets/run.py.asset.yaml":
@@ -82,9 +83,10 @@ Feature: A pack id longer than its cap refuses the pack as unreadable
       print("pass")
       """
     When I GET "/offering"
-    Then the response status is 500
-    And the problem code is "pack_unreadable"
-    And the field "detail" of the response body is "the file assets/run.py.asset.yaml of alpha cannot be read: '/executable/entry' breaks schema keyword 'maxLength'"
+    Then the response status is 200
+    And the field at "/completeness" is "partial"
+    And the field at "/refusedClosures/0/code" is "pack_unreadable"
+    And the field at "/refusedClosures/0/detail" is "the file assets/run.py.asset.yaml of alpha cannot be read: '/executable/entry' breaks schema keyword 'maxLength'"
 
   Scenario: An expected artifact key of 256 characters refuses the pack as pack_unreadable
     Given the pack "alpha" with the file "missions/long-key/long-key.mission-type.yaml":
@@ -112,9 +114,10 @@ Feature: A pack id longer than its cap refuses the pack as unreadable
         relation: requires
       """
     When I GET "/offering"
-    Then the response status is 500
-    And the problem code is "pack_unreadable"
-    And the field "detail" of the response body is "the file missions/long-key/long-key.mission-type.yaml of alpha cannot be read: '/steps/0/expected_output_artifacts/0/artifact_key' breaks schema keyword 'maxLength'"
+    Then the response status is 200
+    And the field at "/completeness" is "partial"
+    And the field at "/refusedClosures/0/code" is "pack_unreadable"
+    And the field at "/refusedClosures/0/detail" is "the file missions/long-key/long-key.mission-type.yaml of alpha cannot be read: '/steps/0/expected_output_artifacts/0/artifact_key' breaks schema keyword 'maxLength'"
 
   Scenario: A kebab tactic id of 65 characters refuses the pack as pack_unreadable
     Given the pack "alpha" with the file "tactics/ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt.tactic.yaml":
@@ -126,9 +129,10 @@ Feature: A pack id longer than its cap refuses the pack as unreadable
         - title: Only step
       """
     When I GET "/offering"
-    Then the response status is 500
-    And the problem code is "pack_unreadable"
-    And the field "detail" of the response body is "the file tactics/ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt.tactic.yaml of alpha cannot be read: '/id' breaks schema keyword 'maxLength'"
+    Then the response status is 200
+    And the field at "/completeness" is "partial"
+    And the field at "/refusedClosures/0/code" is "pack_unreadable"
+    And the field at "/refusedClosures/0/detail" is "the file tactics/ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt.tactic.yaml of alpha cannot be read: '/id' breaks schema keyword 'maxLength'"
 
   Scenario: A directive written with an id of 65 characters is refused, and the pack stays readable
     When I PUT "/packs/alpha/artifacts/directive/DIRECTIVE_LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLX" with the body:

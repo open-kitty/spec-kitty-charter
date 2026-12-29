@@ -77,6 +77,7 @@ public class EffectiveProfileDtos {
                 read.activationId(),
                 read.revision(),
                 read.governanceFingerprint(),
+                EffectiveAgentProfileRead.CompletenessEnum.COMPLETE,
                 EffectiveAgentProfileRead.KindEnum.fromValue(ProfileDtos.artifactKindToken(winner.urn())),
                 winner.urn().id(),
                 winner.pack().value(),

@@ -49,9 +49,10 @@ import org.springframework.stereotype.Service;
  * digests, so the list and its fingerprint name the same inputs. A pack whose descriptor cannot be read refuses the
  * whole offering. Composition is judged per closure (ruling B3-3, #704): each configured pack is composed over its own
  * {@code depends_on} and {@code parent_pack} closure, the packs whose closure composes are served, and the packs whose
- * closure does not are reported with the refusal a read of that closure answers, so two packs that share no closure
- * never refuse each other. A configured pack without a {@code pack.yaml} is no readable canonical pack
- * either (operator ruling of 2026-10-31): it refuses the offering as unreadable, as an invalid one does.
+ * closure does not, or holds a pack whose content cannot be read (ADR-0101), are reported with the refusal a read of
+ * that closure answers, so two packs that share no closure never refuse each other. A configured pack without a {@code
+ * pack.yaml} is no readable canonical pack either (operator ruling of 2026-10-31): it refuses the offering as
+ * unreadable, as an invalid one does.
  */
 @Service
 public final class OfferingReadService {
@@ -204,7 +205,7 @@ public final class OfferingReadService {
      * The configured packs in the merge order, with the digest of the inputs they were read from.
      *
      * @return the entries and the verified fingerprint
-     * @throws CharterRefusal with {@code PACK_UNREADABLE} when an input cannot be read, a configured pack's directory
+     * @throws CharterRefusal with {@code PACK_UNREADABLE} when an input cannot be digested, a configured pack's directory
      *     is missing or it has no readable descriptor (none, or one that cannot be read), or with {@code STALE_INPUT}
      *     when the inputs changed while the offering was read
      */
@@ -275,10 +276,10 @@ public final class OfferingReadService {
 
     /**
      * The offering as one read answers it (ruling B3-3, #704): the packs whose own closure composes, and the packs
-     * whose closure does not, each with its refusal.
+     * whose closure cannot be served, each with its refusal.
      *
      * @param entries the packs whose closure composes, in the merge order
-     * @param refused the packs whose closure does not compose, in the merge order
+     * @param refused the packs whose closure cannot be served, in the merge order
      */
     public record Offering(List<OfferingEntry> entries, List<RefusedClosure> refused) {
 
@@ -292,15 +293,25 @@ public final class OfferingReadService {
             entries = List.copyOf(Objects.requireNonNull(entries, "entries"));
             refused = List.copyOf(Objects.requireNonNull(refused, "refused"));
         }
+
+        /**
+         * Whether the offering holds every configured pack (ADR-0101).
+         *
+         * @return true when no closure is refused
+         */
+        public boolean isComplete() {
+            return refused.isEmpty();
+        }
     }
 
     /**
-     * A configured pack whose own closure does not compose, with the refusal a read of that closure answers.
+     * A configured pack whose own closure cannot be served, with the refusal a read of that closure answers.
      *
      * @param root the configured identifier of the pack the closure is rooted at
-     * @param code the composition code the closure is refused with
+     * @param code the code the closure is refused with
      * @param detail what is wrong
      * @param packs the packs the refusal names, the pack that broke the rule first
+     * @param missingPacks the packs the closure needs and no configured pack declares
      * @param violations the refusal's violations, a header per fault when it has more than one
      */
     public record RefusedClosure(
@@ -308,6 +319,7 @@ public final class OfferingReadService {
             RefusalCode code,
             String detail,
             List<RefusalPack> packs,
+            List<PackUlid> missingPacks,
             List<RefusalViolation> violations) {
 
         /**
@@ -317,6 +329,7 @@ public final class OfferingReadService {
          * @param code the refusal code
          * @param detail the detail
          * @param packs the packs it names
+         * @param missingPacks the packs that are missing
          * @param violations its violations
          */
         public RefusedClosure {
@@ -324,6 +337,7 @@ public final class OfferingReadService {
             Objects.requireNonNull(code, "code");
             Objects.requireNonNull(detail, "detail");
             packs = List.copyOf(Objects.requireNonNull(packs, "packs"));
+            missingPacks = List.copyOf(Objects.requireNonNull(missingPacks, "missingPacks"));
             violations = List.copyOf(Objects.requireNonNull(violations, "violations"));
         }
 
@@ -333,6 +347,7 @@ public final class OfferingReadService {
                     refusal.code(),
                     Objects.toString(refusal.getMessage(), ""),
                     refusal.packs(),
+                    refusal.missingPacks(),
                     refusal.violations());
         }
     }
@@ -340,8 +355,8 @@ public final class OfferingReadService {
     /**
      * Composes the closure rooted at each configured pack, once the catalog and every descriptor are resolved. A
      * descriptor that cannot be read refuses the whole answer, as before, in catalog order: the pack cannot be placed
-     * in any order. A closure the resolver refuses is reported, and the others are served; a read failure inside a
-     * closure ({@code pack_unreadable}, {@code stale_input}) still refuses the whole answer.
+     * in any order, and what builds on it cannot be known. A closure that is refused is reported, and the others are
+     * served; only {@code stale_input}, which says the whole read is void, refuses the whole answer.
      */
     private Offering perClosure() {
         Resolution resolved = resolveNow();
@@ -380,11 +395,7 @@ public final class OfferingReadService {
         try {
             Judged judged = judged(List.of(root));
             if (judged.closure().isEmpty()) {
-                CharterRefusal refusal = judged.orRefuseRefusal();
-                if (isReadFailure(refusal)) {
-                    throw refusal;
-                }
-                refused.put(root, RefusedClosure.of(root, refusal));
+                refused.put(root, RefusedClosure.of(root, judged.orRefuseRefusal()));
                 return;
             }
             entriesOf(judged.closure().get().packs()).stream()
@@ -392,16 +403,11 @@ public final class OfferingReadService {
                     .findFirst()
                     .ifPresent(entry -> served.put(root, entry));
         } catch (CharterRefusal refusal) {
-            if (isReadFailure(refusal)) {
+            if (refusal.code() == RefusalCode.STALE_INPUT) {
                 throw refusal;
             }
             refused.put(root, RefusedClosure.of(root, refusal));
         }
-    }
-
-    /** A refusal that says an input could not be read, which no closure isolates. */
-    private static boolean isReadFailure(CharterRefusal refusal) {
-        return refusal.code() == RefusalCode.PACK_UNREADABLE || refusal.code() == RefusalCode.STALE_INPUT;
     }
 
     /**
@@ -711,13 +717,24 @@ public final class OfferingReadService {
             Optional<PackDescriptor> member =
                     read.descriptor().filter(descriptor -> closure.contains(descriptor.packId()));
             if (member.isPresent()) {
-                PackCompositionFacts held = factsOf.apply(pack.id());
+                PackCompositionFacts held = factsNaming(pack.id(), member.get());
                 facts.put(pack.id().value(), held);
                 members.add(new PackUnderResolution(
                         pack, member.get(), held.changed(), held.referable(), Set.copyOf(held.terms())));
             }
         }
         return members;
+    }
+
+    /** The facts of a member; when its content cannot be read, the refusal names the member, not only its detail. */
+    private PackCompositionFacts factsNaming(PackIdentifier pack, PackDescriptor descriptor) {
+        try {
+            return factsOf.apply(pack);
+        } catch (CharterRefusal refusal) {
+            throw refusal.code() == RefusalCode.PACK_UNREADABLE
+                    ? refusal.naming(new RefusalPack(new PackUlid(descriptor.packId()), pack, descriptor.name()))
+                    : refusal;
+        }
     }
 
     /**

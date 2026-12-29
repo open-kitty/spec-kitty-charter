@@ -5,16 +5,19 @@ description: >-
   alpha. No label orders them (ADR-0095).
   Merging is not applied yet (#10, #11): the offering lists the packs, not a merged result. Each pack is judged over
   its own depends_on and parent_pack closure (ruling B3-3, #704): packs lists the packs whose closure composes, and
-  refusedClosures the packs whose closure does not, so two packs that cannot compose together never refuse a pack that
-  holds neither in its closure.
+  refusedClosures the packs whose closure does not, or holds a pack whose content cannot be read, so a broken pack never
+  refuses a pack that does not build on it. completeness is partial exactly when refusedClosures is not empty (ADR-0101).
   _links holds self and kinds, the model's kind taxonomy (getKindTaxonomy). The list and its fingerprint come from one verified read.
 type: object
 additionalProperties: false
 required:
+  - completeness
   - packs
   - refusedClosures
   - _links
 properties:
+  completeness:
+    $ref: Completeness.yaml
   packs:
     type: array
     description: >-
@@ -27,8 +30,8 @@ properties:
   refusedClosures:
     type: array
     description: >-
-      The configured packs whose own closure does not compose, in the merge order, each with the refusal a read of
-      that closure answers; [] when every closure composes.
+      The configured packs whose own closure does not compose or cannot be read, in the merge order, each with the
+      refusal a read of that closure answers; [] when every closure composes.
     items:
       $ref: OfferingRefusedClosure.yaml
     x-source:

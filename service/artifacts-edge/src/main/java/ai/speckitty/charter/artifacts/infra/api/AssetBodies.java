@@ -64,7 +64,7 @@ public class AssetBodies {
                         asset.executable().isPresent(),
                         links("self", item(asset.packId().value(), asset.id()))))
                 .toList();
-        return new AssetList(items, links("self", collection(pack)));
+        return new AssetList(AssetList.CompletenessEnum.COMPLETE, items, links("self", collection(pack)));
     }
 
     /**
@@ -81,7 +81,7 @@ public class AssetBodies {
         links.put("self", new Link(self));
         links.put(PAYLOAD, new Link(self + "/" + PAYLOAD));
         links.put("collection", new Link(collection(pack)));
-        Artifact envelope = new Artifact(ASSET, asset.id(), pack, links);
+        Artifact envelope = new Artifact(ASSET, asset.id(), pack, Artifact.CompletenessEnum.COMPLETE, links);
         envelope.setAsset(asset(asset));
         return envelope;
     }

@@ -19,26 +19,29 @@ get:
     Each configured pack is judged over its own composition closure, the pack and what it reaches over depends_on and
     parent_pack (ruling B3-3, #704): independent publication never requires compatibility with every other offering
     (ruling B3-1). packs lists the packs whose closure composes; refusedClosures lists, in the merge order, each pack
-    whose closure the resolver cannot serve, with the code, detail and packs a read of that closure is refused with,
-    and the answer is still 200. Those codes are pack_dependency_cycle (depends_on and parent_pack edges both count),
+    whose closure cannot be served, with the code, detail, packs and missingPacks a read of that closure is refused with,
+    and the answer is still 200. completeness then is partial, and complete when refusedClosures is empty (ADR-0101): a
+    client checks it before it takes packs for everything that is configured. The codes of a closure that does not
+    compose are pack_dependency_cycle (depends_on and parent_pack edges both count),
     pack_dependency_unknown, pack_dependency_out_of_range (also two ranges on one pack that share no version),
     pack_parent_unresolved, pack_name_conflict, pack_duplicate_id, pack_sibling_conflict (holders of one artifact or preset id none of which builds on all the others, with no
     counting settlement entry of a pack that builds on every contestant, unordered settlers that do not agree, or a
     redefinition of an id a pack builds on without a replacement entry; ADR-0095),
     pack_reference_unqualified, pack_reference_pack_missing and pack_reference_artifact_missing (a qualified reference
     to a pack of the closure that does not hold the artifact, or a preset item or policy lock naming a held artifact
-    only by case). Two packs that collide but share no closure are both served: neither closure holds the other.
+    only by case). Two packs that collide but share no closure are both served: neither closure holds the other. A pack with an invalid file (an asset sidecar whose payload the pack does not hold
+    included) is listed as pack_unreadable, and so is each pack that builds on it; packs names the pack that holds the
+    file.
 
-    What cannot be read still refuses the whole answer with a 500 pack_unreadable: a configured pack whose directory
-    is missing, that has no pack.yaml, or whose pack.yaml cannot be read or is invalid, or a file of it is invalid or
-    cannot be read (an asset sidecar whose payload the pack does not hold included), or any input the fingerprint
-    covers that cannot be read (the pack-scoped reads judge only the artifact they name); inputs that change while it
-    is read refuse it with stale_input, which may be retried. It needs a token that holds offering:read.
+    The whole answer is refused with a 500 pack_unreadable only when no closure can be judged: a configured pack's
+    directory is missing, or its pack.yaml is missing, invalid or cannot be read, so what builds on it cannot be known;
+    the storage does not hand over a file or a directory that the fingerprint covers, so the answer cannot be verified;
+    or a served pack's version history cannot be read, so its registrationState cannot be told. Inputs that change while it is read refuse it with stale_input, which may be retried. It needs a token that holds offering:read.
   tags:
     - Offering
   responses:
     '200':
-      description: The configured packs whose closure composes, in the merge order, and the packs whose closure does not.
+      description: The configured packs whose closure composes, in the merge order, and the packs whose closure cannot be served.
       headers:
         Charter-Contract-Version:
           $ref: ../headers/CharterContractVersion.yaml
@@ -51,6 +54,8 @@ get:
           examples:
             three-packs:
               $ref: ../examples/Offering.three-packs.yaml
+            one-unreadable-pack:
+              $ref: ../examples/Offering.one-unreadable-pack.yaml
     '401':
       $ref: ../responses/Unauthorized.yaml
     '403':

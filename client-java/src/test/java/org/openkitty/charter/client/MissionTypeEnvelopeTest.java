@@ -18,7 +18,7 @@ import org.openkitty.charter.client.model.RequirementKind;
 class MissionTypeEnvelopeTest {
 
     private static final String ENVELOPE = """
-            {"kind": "mission_type", "id": "software-dev", "packId": "core",
+            {"kind": "mission_type", "id": "software-dev", "packId": "core", "completeness": "complete",
              "_links": {"self": {"href": "/api/v1/activations/a-1/artifacts/mission_type/software-dev"},
                         "collection": {"href": "/api/v1/activations/a-1/artifacts?kind=mission_type"},
                         "artifact": {"href": "/api/v1/packs/core/artifacts/mission_type/software-dev"}},

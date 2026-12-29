@@ -809,9 +809,10 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
         relation: overrides
       """
     When I GET "/offering"
-    Then the response status is 500
-    And the problem code is "pack_unreadable"
-    And the field at "/detail" contains "missions/rdev/enhancements/spdd-plan.step-enhancement.yaml"
+    Then the response status is 200
+    And the field at "/completeness" is "partial"
+    And the field at "/refusedClosures/0/code" is "pack_unreadable"
+    And the field at "/refusedClosures/0/detail" contains "missions/rdev/enhancements/spdd-plan.step-enhancement.yaml"
 
   # E-1, the composing read, a second edge fault.
   Scenario: A closure holding a pack whose enhancement has two enhances edges is unreadable and names the file
@@ -918,9 +919,10 @@ Feature: A malformed step enhancement or prompt fragment is refused with prompt_
         relation: enhances
       """
     When I GET "/offering"
-    Then the response status is 500
-    And the problem code is "pack_unreadable"
-    And the field at "/detail" contains "missions/rdev/enhancements/spdd-plan.step-enhancement.yaml"
+    Then the response status is 200
+    And the field at "/completeness" is "partial"
+    And the field at "/refusedClosures/0/code" is "pack_unreadable"
+    And the field at "/refusedClosures/0/detail" contains "missions/rdev/enhancements/spdd-plan.step-enhancement.yaml"
 
   # The 200 beside the two 500s above: the closure differs only in the enhancement's edges.
   Scenario: The positive control: the same closure with the valid pack is read
