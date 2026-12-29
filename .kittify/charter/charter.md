@@ -133,9 +133,11 @@ contract and packs, as if core did not exist (epic #186):
   selection and implementation planning may proceed before the compatibility commitment; the
   authoritative transfer of a responsibility still relies on an established contract and a
   qualified baseline (#768 R-2).
-- This repository neither syncs nor registers Open Packs' internal and qa packs:
-  `.kittify/config.yaml` configures no org pack, and nothing here pins an Open Packs commit.
-  Charter's tests read charter's own example packs (ADR-0070).
+- Open Packs' internal pack (`spec-kitty-internal`) belongs in this repository's guidance
+  (operator, 2026-12-28), selected through a Charter activation. Its earlier absence was a
+  compatibility measure for 4.0.0rc9.
+- This repository still syncs and pins no Open Packs content, and `.kittify/config.yaml` configures
+  no org pack. Charter's tests read charter's own example packs (ADR-0070).
 
 ## Orchestrating cloud sessions
 
