@@ -667,7 +667,7 @@ gh auth refresh --hostname github.com --scopes read:packages   # once; GitHub's 
 scripts/release/verify-release.sh v0.3.0
 ```
 
-It needs gh 2.49 or later, Docker and Python 3, and changes nothing. It downloads the release and checks:
+It needs gh 2.68 or later, Docker and Python 3, and changes nothing. It downloads the release and checks:
 
 - its files are exactly the expected ones, and every checksum agrees;
 - every asset has the attestation of `service-release.yml` at the tag;
@@ -682,8 +682,10 @@ When something failed:
 
 - **Before the release exists:** re-run the failed jobs within 7 days, while the build's artifacts are kept. After that,
   re-run the whole workflow.
-- **The upload broke off:** the files go to a draft release, which is published last. The next run stops because the
-  draft exists. Delete the draft, not the tag, and re-run.
+- **The upload broke off, or GitHub refused to publish:** the files are in a draft release, which was never public.
+  Re-run the failed job. It removes the draft and starts again.
+- **The run cannot tell whether the release was published:** look at the release page first, and delete nothing. When the
+  release is there, publish its packages with the command below. When it is not, re-run the failed job.
 - **A published release is wrong:** it cannot be repaired. Releases of this repository are immutable: its files and its
   tag never change, and a deleted release's tag cannot be used again. Release the next version.
 - **Only the `packages` job:** the release is whole. Run it again for the tag. It publishes what is missing and replaces

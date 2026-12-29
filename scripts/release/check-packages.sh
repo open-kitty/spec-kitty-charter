@@ -7,8 +7,8 @@
 # <release-dir> holds the files of the GitHub release (check-release-assets.sh). The token needs read:packages, for a
 # public package too. REGISTRY names another Maven registry, such as the file:// one of the rehearsal.
 # --missing is for publishing: it prints the packages (<group>:<artifact id>) of which the registry holds nothing yet, instead of refusing
-# them. A package of which it holds only a part, or another file than the release's, is refused either way: GitHub
-# Packages never overwrites a file.
+# them. A package of which it holds only a part, or another file than the release's, is refused either way: a published
+# file is never replaced.
 set -euo pipefail
 
 missing=false

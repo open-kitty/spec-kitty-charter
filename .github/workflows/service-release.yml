@@ -228,6 +228,12 @@ jobs:
       id-token: write
       attestations: write
     steps:
+      # For the scripts only; nothing is built here.
+      - name: Check out
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
       - name: Download the release assets
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -235,15 +241,13 @@ jobs:
           path: dist
 
       - name: Check the assets against their checksums
-        working-directory: dist
-        run: |
-          set -euo pipefail
-          sha256sum --check --strict SHA256SUMS
-          for listed in $(awk '{print $2}' SHA256SUMS); do sha256sum --check --strict "$listed.sha256"; done
+        env:
+          VERSION: ${{ needs.gate.outputs.version }}
+        run: scripts/release/check-release-assets.sh "$VERSION" dist
 
       # The assets are those of the commit gate judged. A tag moved or re-pushed since then names another commit, and
       # nothing is published.
-      # Residual (in model): a tag moved between this check and `gh release create` below would point the release at
+      # Residual (in model): a tag moved between this check and the publication below would point the release at
       # a new commit carrying the old assets. It needs a tag update (which #196's ruleset leaves to repository admins), and the
       # per-asset attestation still binds each asset to this workflow and tag, so it is a release/target mismatch, not
       # a supply-chain hole.
@@ -267,9 +271,9 @@ jobs:
         with:
           subject-checksums: dist/SHA256SUMS
 
-      # --verify-tag refuses a tag that does not exist on the remote; an existing release of the tag fails the step,
-      # so a release is never replaced. Only the listed files are attached.
-      - name: Create the release
+      # As a draft first, which is read back before it is published (publish-release.sh). An existing release of the tag
+      # fails the step, so a release is never replaced.
+      - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -302,12 +306,7 @@ jobs:
             echo "  --signer-workflow ${REPO}/.github/workflows/service-release.yml --source-ref refs/tags/${TAG}"
             echo '```'
           } > "$RUNNER_TEMP/notes.md"
-          flags=()
-          case "$VERSION" in *-*) flags+=(--prerelease --latest=false) ;; esac
-          files=(dist/SHA256SUMS dist/packs-contract.sha256)
-          for listed in $(awk '{print $2}' dist/SHA256SUMS); do files+=("dist/$listed" "dist/$listed.sha256"); done
-          gh release create "$TAG" --repo "$REPO" --verify-tag --title "Charter ${VERSION}" "${flags[@]}" \
-            --notes-file "$RUNNER_TEMP/notes.md" "${files[@]}"
+          scripts/release/publish-release.sh "$REPO" "$TAG" dist "$RUNNER_TEMP/notes.md"
 
   # The Maven packages and the container image of the published release (release-packages.yml). Only on a tag push, after
   # the release is created; the only job granted packages: write.

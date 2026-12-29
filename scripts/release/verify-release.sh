@@ -10,7 +10,7 @@
 #   - the container image has its version tag, both platforms and the released jar (check-image.sh), and an attestation.
 #
 # service-release.yml runs it after every release. By hand, run it from a checkout of the tag with Docker, Python 3 and gh
-# 2.49 or later, signed in. GitHub Packages asks for the scope read:packages, for public packages too:
+# 2.68 or later, signed in. GitHub Packages asks for the scope read:packages, for public packages too:
 # `gh auth refresh --hostname github.com --scopes read:packages` adds it, or give a personal access token (classic) with
 # it as GITHUB_TOKEN. The public image needs no sign-in.
 # IMAGE and REGISTRY name other places than ghcr.io and GitHub Packages, to try the script itself.
@@ -26,8 +26,8 @@ version="${tag#v}"
 repo="open-kitty/spec-kitty-charter"
 image="${IMAGE:-ghcr.io/open-kitty/spec-kitty-charter/charter-service}"
 here="$(cd "$(dirname "$0")" && pwd)"
-if ! gh attestation verify --help > /dev/null 2>&1; then
-  echo "error: this gh has no 'attestation' command; install gh 2.49 or later" >&2
+if [[ "$(gh attestation verify --help 2>&1)" != *--source-ref* ]]; then
+  echo "error: this gh cannot check which tag an attestation is for (--source-ref); install gh 2.68 or later" >&2
   exit 2
 fi
 GITHUB_TOKEN="${GITHUB_TOKEN:-${GH_TOKEN:-$(gh auth token)}}"

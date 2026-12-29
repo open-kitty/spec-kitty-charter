@@ -20,9 +20,9 @@ here="$(cd "$(dirname "$0")" && pwd)"
 
 if answer="$(docker buildx imagetools inspect "$image:$version" 2>&1)"; then
   echo "$image:$version is published already; it is checked, not replaced" >&2
-elif ! grep -qiE 'not found|denied' <<<"$answer"; then
-  # Only a clear "not there" may lead to a push, which would replace the tag. ghcr.io may answer "denied" for a package
-  # that does not exist yet; a push without the right is denied too.
+elif ! grep -qiE 'not found|denied|403 Forbidden' <<<"$answer"; then
+  # Only a clear "not there" may lead to a push, which would replace the tag. For a package that does not exist yet,
+  # ghcr.io answers "denied" or "403 Forbidden"; without the right to read it, a push is refused too.
   echo "error: cannot tell whether $image:$version is published: $answer" >&2
   exit 1
 else

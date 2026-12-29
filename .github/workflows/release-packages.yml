@@ -10,8 +10,8 @@ name: release-packages
 # service-release.yml calls it after it has created the release, so a failure here never leaves a release missing: the
 # release stays as published, and this workflow is run again by hand (workflow_dispatch) with the same tag. What a registry
 # already holds is checked, not published again: equal files pass, other files fail, since a published version is never
-# replaced. When a Maven upload broke off, the run says which package version to delete first: GitHub Packages never
-# overwrites a file. Run it from the tag (gh workflow run release-packages.yml --ref <tag> -f tag=<tag>); from main only
+# replaced. When a Maven upload broke off, the run says which package version to delete first: it completes no
+# half package. Run it from the tag (gh workflow run release-packages.yml --ref <tag> -f tag=<tag>); from main only
 # when the workflow itself needed a fix, since the image's attestation then names main.
 # The releases of the ended contract-charter-v* line are not published from here (ADR-0103).
 on:
@@ -161,8 +161,9 @@ jobs:
         run: |
           set -euo pipefail
           jar="$RUNNER_TEMP/release/spec-kitty-charter-service-$VERSION.jar"
-          # The released commit, which a run from main is not at.
-          git fetch --quiet --depth 1 origin "refs/tags/$TAG:refs/tags/$TAG"
+          # The released commit, which a run from main is not at. The + is for an annotated tag: checkout has written
+          # the tag as the bare commit, which a plain fetch refuses to replace.
+          git fetch --quiet --depth 1 origin "+refs/tags/$TAG:refs/tags/$TAG"
           REVISION="$(git rev-parse "$TAG^{commit}")"
           export REVISION
           digest="$(scripts/release/publish-image.sh "$VERSION" "$jar")"

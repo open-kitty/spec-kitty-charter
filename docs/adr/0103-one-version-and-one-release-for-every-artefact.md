@@ -120,6 +120,11 @@ These await the Operator's acceptance.
     hand. An image's attestation therefore names that workflow. Events has the same steps inside its release workflow and
     repairs them by re-running the job, which GitHub allows for 30 days.
 
+14. **A release is published through a draft** (`scripts/release/publish-release.sh`). The files go to a draft, which is read
+    back and compared before it is published. Releases are immutable, and the tag name of a deleted one can never be used
+    again, so the script deletes drafts of the same tag only. When GitHub answers the last step with an error, it looks
+    whether the release is there.
+
 **Rules that go**, because one release makes them pointless:
 
 - the service's contracts being published, and their tags merged, before the service (#650), with the comparison of the

@@ -13,7 +13,8 @@
 #   3. as the release pull request does, assembles the fragments and releases the version, tags it, and expects exactly
 #      the release's files, checked as consumers check them. The service and pack-doctor jars are placeholders here: the
 #      jar job builds and runs the real ones;
-#   4. expects a release without one of its inputs to be refused, a missing or altered published file to be refused, and
+#   4. expects a release without one of its inputs to be refused, a missing or altered published file to be refused,
+#      the GitHub release to be published through a draft (with a stand-in for gh), also when an answer is an error, and
 #      the Maven packages to be published to a directory, read back, completed after a broken run and never replaced;
 #   5. at the tagged release, expects every later commit to be refused, one that changes a packs contract file
 #      included, until the next -SNAPSHOT is opened in all three places; that one is then compared with this release, and
@@ -26,7 +27,7 @@
 # release as it stands (#571), and does step 7.
 # Not rehearsed, because they need the remote: the tagged commit being on main, and the tag still naming the built commit
 # when publishing, which service-release.yml checks, and the attestations, which verify-release.sh checks. The container
-# image is smoke-image.sh's, in service.yml's jar journeys, on the real jar. The clone has no remote, so its tags can never be pushed.
+# image is smoke-image.sh's and rehearse-image.sh's, in service.yml, on the real jar. The clone has no remote, so its tags can never be pushed.
 # service.yml runs it after verifyAll.
 set -euo pipefail
 
@@ -81,7 +82,8 @@ release() { # release <version>: tags HEAD v<version>, assembles its assets into
   local version="$1" tag="v$1" in="$work/in-$1" out="$work/assets-$1" pep440 wheel
   echo "== The release $version is assembled"
   # -f: a checkout of the tagged release commit carries the tag already, and the clone has no remote to push it to.
-  git tag -f "$tag" > /dev/null
+  # An annotated tag, which names its commit through an object of its own, so the gates are proven for that kind too.
+  git -c user.name=rehearsal -c user.email=rehearsal@invalid tag -f -a -m "rehearsal: $tag" "$tag" > /dev/null
   mkdir -p "$in/service-jar" "$in/pack-doctor-jar"
   scripts/release/contract-assets.sh "$tag" "$in/contract-assets"
   printf 'placeholder jar\n' > "$in/service-jar/deployable-$version.jar"
@@ -224,6 +226,80 @@ cp -r "$out" "$work/altered" && rm "$work/altered/charter-openapi.yaml.sha256"
 altered_refused "a published release without one of its files" "not exactly those of a release"
 cp -r "$out" "$work/altered" && echo x >> "$work/altered/charter-openapi.yaml"
 altered_refused "a published release with other bytes" "charter-openapi.yaml: FAILED"
+
+echo "== The GitHub release, published by a stand-in for gh"
+# $GH_STATE/<id>/ is a release: its tag, its state (draft, published or deleted) and its files. ANSWER says what goes
+# wrong. Nothing is removed: a deletion only changes the state, and one of a release that is no draft is refused.
+mkdir "$work/bin"
+cat > "$work/bin/gh" <<'GH'
+#!/usr/bin/env bash
+set -euo pipefail
+find_release() { # find_release <tag> <state>: its directory
+  local r
+  for r in "$GH_STATE"/*/; do if [[ "$(cat "$r/tag") $(cat "$r/state")" == "$1 $2" ]]; then echo "$r"; fi; done
+}
+case "$1 $2" in
+  "api repos/"*)
+    if [[ "$ANSWER" == unreachable ]]; then echo "gh: HTTP 502" >&2; exit 1; fi
+    if [[ -z "$(find_release "${2##*/tags/}" published)" ]]; then echo "gh: Not Found (HTTP 404)" >&2; exit 1; fi
+    echo draft=false
+    ;;
+  "api --paginate")
+    for r in "$GH_STATE"/*/; do if [[ "$(cat "$r/state")" == draft ]]; then echo "$(basename "$r") $(cat "$r/tag")"; fi; done
+    ;;
+  "api --method")
+    r="$GH_STATE/${4##*/}"
+    if [[ "$3" != DELETE || "$(cat "$r/state")" != draft ]]; then echo "deleting what is no draft" >&2; exit 9; fi
+    echo deleted > "$r/state"
+    ;;
+  "release create")
+    r="$(mktemp -d "$GH_STATE/XXXXXX")"
+    mkdir "$r/files"
+    echo "$3" > "$r/tag"
+    if [[ " $* " == *" --draft "* ]]; then echo draft > "$r/state"; else echo published > "$r/state"; fi
+    for file in "$@"; do if [[ "$file" == */assets-*/* ]]; then cp "$file" "$r/files/"; fi; done
+    if [[ "$ANSWER" == upload-breaks ]]; then echo "the upload broke off" >&2; exit 1; fi
+    if [[ "$ANSWER" == other-bytes ]]; then echo x >> "$r/files/charter-openapi.yaml"; fi
+    ;;
+  "release download") cp -r "$(find_release "$3" draft)files" "$7" ;;
+  "release edit")
+    if [[ "$ANSWER" == not-published ]]; then echo "HTTP 500" >&2; exit 1; fi
+    echo published > "$(find_release "$3" draft)state"
+    if [[ "$ANSWER" == published-with-an-error ]]; then echo "HTTP 502" >&2; exit 1; fi
+    ;;
+  *) echo "the stand-in does not know: gh $*" >&2; exit 9 ;;
+esac
+GH
+chmod +x "$work/bin/gh"
+publish_release() { # publish_release <what goes wrong> <ok|refused> <expected words> <releases then held, sorted>
+  local code=ok held
+  PATH="$work/bin:$PATH" ANSWER="$1" PUBLISH_RELEASE_PAUSE=0 scripts/release/publish-release.sh owner/repo "v$version" \
+    "$out" /dev/null > "$work/publish.log" 2>&1 || code=refused
+  held="$(for r in "$GH_STATE"/*/; do echo "$(cat "$r/tag"):$(cat "$r/state")"; done | sort | xargs)"
+  if [[ "$code" != "$2" || "$held" != "$4" ]] || ! grep -qF -- "$3" "$work/publish.log"; then
+    cat "$work/publish.log" >&2
+    fail "publishing with '$1' ended as $code with '$held', not as $2 with '$4': $3"
+  fi
+  echo "as expected with '$1': $2, $3"
+}
+new_state() { # new_state <name>: holds one draft, of another tag, which nothing may touch
+  export GH_STATE="$work/$1"
+  mkdir -p "$GH_STATE/1"
+  echo v9.9.9 > "$GH_STATE/1/tag"
+  echo draft > "$GH_STATE/1/state"
+}
+new_state gh-1
+publish_release unreachable refused "nothing was done" "v9.9.9:draft"
+publish_release upload-breaks refused "the upload broke off" "v$version:draft v9.9.9:draft"
+publish_release other-bytes refused "does not hold the assembled files" "v$version:deleted v$version:draft v9.9.9:draft"
+new_state gh-2
+publish_release not-published refused "GitHub refused to publish the draft" "v$version:draft v9.9.9:draft"
+# GitHub publishes, and answers with an error: the release must stay.
+publish_release published-with-an-error ok "but v$version is released" "v$version:deleted v$version:published v9.9.9:draft"
+publish_release "" refused "already released" "v$version:deleted v$version:published v9.9.9:draft"
+new_state gh-3
+publish_release "" ok "v$version is released" "v$version:published v9.9.9:draft"
+unset GH_STATE
 
 echo "== The Maven packages, published to a directory and read back"
 export REGISTRY="file://$work/registry" GITHUB_TOKEN=none

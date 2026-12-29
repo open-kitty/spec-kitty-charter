@@ -10,7 +10,8 @@ name: service
 # `service-jar`; then it builds the pack-doctor jar, times `validate --round-trip` over the example packs (NFR-002 of
 # mission pack-doctor-coverage-01M7YMQK: under 20 s) and `validate --round-trip --full` (under 30 s), and uploads it as
 # `pack-doctor-jar`. A release attaches both, and publishes the
-# service's jar in a container image too, which this job builds and starts (scripts/release/smoke-image.sh; ADR-0103).
+# service's jar in a container image too, which this job builds and starts (scripts/release/smoke-image.sh; ADR-0103),
+# and whose publication it rehearses against a local registry (scripts/release/rehearse-image.sh).
 # The jar-journey jobs start that same jar on each qualified platform (linux-x64, linux-arm64, Windows x64) with stock
 # Temurin 25, and run scripts/release/smoke-service.sh: launch, readiness, the smoke checks, a governed read, and
 # termination and cleanup (the process ends, its port and root lock are released, and a restart serves the read again).
@@ -240,6 +241,13 @@ jobs:
           JAR: ${{ steps.smoke.outputs.jar }}
           VERSION: ${{ steps.smoke.outputs.version }}
         run: scripts/release/smoke-image.sh "$JAR" "$VERSION"
+
+      # Only a release publishes the image, so its publication is rehearsed here, against a registry on this runner.
+      - name: Rehearse the publication of the container image
+        env:
+          JAR: ${{ steps.smoke.outputs.jar }}
+          VERSION: ${{ steps.smoke.outputs.version }}
+        run: scripts/release/rehearse-image.sh "$JAR" "$VERSION"
 
       # The generate-a-client guide's Python recipe, proven against this jar (#716): the build generates the client
       # with the guide's generator, options, normalizer rule and enum-template change, and exercise.py runs its probes
