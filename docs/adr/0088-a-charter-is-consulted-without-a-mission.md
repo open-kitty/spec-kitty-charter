@@ -58,6 +58,10 @@ directive that another item requires under a condition is listed whether or not 
 not decided, is therefore served. It is still not evaluated, so decisions 2, 3 and 7 stand: what is listed, its standing
 and its `appliesThrough` do not depend on it. A standing carries the artifact's `title`.
 
+**Second note of 2026-12-29** (#783): [ADR-0098](/adr/0098-an-activation-names-the-adopted-artifacts-that-hold-for-all-its-work/),
+proposed, adds a source of roots to decision 2's `project` part: the artifacts in force an activation names in
+`projectWide`.
+
 It extends, and does not supersede:
 
 - [ADR-0018](/adr/0018-action-context-read-and-seam-access-surface/) **D5** as amended on 2026-11-12 (the ownership
