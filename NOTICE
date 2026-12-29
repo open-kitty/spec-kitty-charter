@@ -17,6 +17,12 @@ only those generated or copied files, as they sit in a user's project. It
 does not cover the Work itself, its source code, or copies of the Work
 distributed as such, which remain under the EUPL.
 
+The same permission covers client code that anyone generates themselves, with
+a tool of their choice, from the API contract published with the Work,
+including the text of the contract that such a tool copies into that code. It
+does not cover the contract itself, or the Java and Python clients that are
+published with the Work, which remain under the EUPL.
+
 Earlier grants under the MIT License
 ------------------------------------
 
