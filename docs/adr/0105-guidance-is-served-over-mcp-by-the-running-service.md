@@ -1,0 +1,133 @@
+---
+title: "ADR-0105: Guidance is served over MCP by the running service"
+description: "Proposed 2026-12-30. The service offers a read-only MCP endpoint with four tools, over the use cases and tokens that REST has."
+doc_status: draft
+updated: 2026-12-30T00:00:00Z
+decision_status: Proposed
+decision_date: '2026-12-30'
+type: ADR
+kind: ADR
+related:
+  - adr/0007-rest-hateoas-contract-of-record
+  - adr/0006-onion-vertical-slices-archunit
+  - adr/0087-scoped-bearer-tokens-and-the-four-authorities
+  - adr/0088-a-charter-is-consulted-without-a-mission
+  - adr/0100-how-an-item-stands-is-read-at-its-meta-address
+  - adr/0101-an-answer-says-how-complete-it-is
+audience:
+  - profile: contract-consumer
+    guidance_text: Read this to know what an agent can ask over MCP, and what only REST offers.
+  - profile: charter-service-contributor
+    guidance_text: Read this before you add an MCP tool or change the access guard.
+---
+
+<!-- cspell:ignore Streamable -->
+
+# ADR-0105: Guidance is served over MCP by the running service
+
+## Status
+
+**Proposed**, 2026-12-30, for issue [#928](https://github.com/open-kitty/spec-kitty-charter/issues/928). The Operator asked
+for this draft. Nothing below is decided or built.
+
+Once accepted, it replaces decision 5 of [ADR-0007](/adr/0007-rest-hateoas-contract-of-record/), "MCP is deferred". The rest
+of that record stands: REST stays the contract of record.
+
+## Context
+
+ADR-0007 deferred an MCP adapter until there was a consumer, and kept a place for it: one more thin adapter over the same
+use cases. Several local agent sessions now share one Charter service, and a session of a second provider is joining. Each
+has to be taught the REST addresses in text, with shell helpers, and they stumble over the same points:
+
+- Reading an item by name takes two requests since [ADR-0100](/adr/0100-how-an-item-stands-is-read-at-its-meta-address/).
+- A list ends after one page, and an agent that does not follow the link concludes that an item is missing.
+- What is in force but not listed has to be asked for separately.
+
+An MCP client is told by the server which questions it can ask. That fits any provider that supports MCP.
+
+## Proposed decision
+
+1. **The running service offers the endpoint**, at `/mcp` on its own port, over MCP's Streamable HTTP transport and without
+   sessions. No program is started per agent session.
+2. **It is read-only.** No tool registers a pack or changes an activation.
+3. **Four tools:**
+
+   | Tool | Answers | REST operation behind it |
+   | --- | --- | --- |
+   | `list_activations` | Which activations exist | `listActivations` |
+   | `get_guidance` | What applies, for an optional mission step, agent profile and circumstances, and what else is in force | `getEffectiveConsultationContext` |
+   | `read_item` | How one item stands, and its text | The item's `/meta` read, then the read it links |
+   | `list_items` | The items of an activation or a pack, by kind, with their titles | `listEffectiveArtifacts`, `listPackArtifacts` |
+
+4. **Every tool that reads an activation requires its id.** There is no default. A missing id is an error that points to
+   `list_activations`, so that an agent never works under another repository's governance without noticing.
+5. **The tools call the use cases that REST calls**, and hold no rules of their own. If an agent needs something the use
+   cases do not offer, it is added there and to REST as well.
+6. **An answer keeps its meaning.** It carries `revision`, `governanceFingerprint`, `completeness` and whether an item is in
+   force or only offered. A list says when there is more. A refusal is a tool error with its `CharterRefusalCode`.
+7. **The tokens and scopes of [ADR-0087](/adr/0087-scoped-bearer-tokens-and-the-four-authorities/) apply per tool.** Reading an
+   activation takes `activation:read`; reading a pack takes `offering:read`. The browser and host checks stay in front.
+
+## What the build has to solve
+
+- **The guard refuses the endpoint today.** An address outside the contract requires every scope, so a read-only token gets
+  `403 scope_missing` at `/mcp`. All tools share one address, so the scope has to be judged by tool. The guard must admit a
+  valid token to `/mcp` only, and each tool must check its own scope. Any other unknown address keeps its rule.
+- **The library.** Spring AI 2.0.4 is built on Spring Boot 4.1.4, which the service uses, and offers a stateless server for
+  Spring MVC. Spring AI 2.1.1 also supports the MCP revision of 28 July 2026, but is built on Spring Boot 4.2.1. The proposal
+  is to start with 2.0.4. Which clients can connect to it has to be tried, not assumed.
+- **The size of an answer.** Guidance with full text can be too long for an agent's context. The proposal is to return titles
+  and summaries, and the text only when asked.
+
+## How it is checked
+
+- One shared scenario holds `get_guidance` and the REST consultation equal for the same question.
+- A read-only token can call the tools. A token without the scope is refused, and no token reaches a write.
+- Two clients of different providers connect to a running service and read guidance.
+
+## Consequences
+
+### Positive
+
+- An agent of any provider with MCP support can use Charter without a guide to its addresses.
+- Reading an item and finding what is not listed take one call each.
+
+### Negative
+
+- A second surface to maintain and document, and a new dependency in the service.
+- An MCP tool list is not part of the OpenAPI contract. A changed tool is a change for its users, and needs a line in the
+  changelog.
+
+### What it does not solve
+
+- Each client still has to be given the address and a token once, and its sandbox must allow the connection.
+- An agent still has to be told to consult Charter, which activation is its own, and that its repository's own rules come
+  first. That belongs in the repository's `AGENTS.md`.
+
+## Alternatives considered
+
+- **A server per agent session, over standard input and output.** It would be one more program to install and update, and
+  would either call this service or load a second copy of the packs.
+- **A separate MCP service in front of REST.** Same objection, plus one more process to run.
+- **Generating a tool for every REST operation.** Over 80 tools, many of them writes, would crowd an agent's context.
+- **Only a better guide.** It costs nothing to build, but every new provider and session has to be taught again.
+
+## Events
+
+The Events services can take the same shape: an endpoint in a running service, read-only, with the project named in each
+call. Two issues there cover it: [MCP on the read service](https://github.com/open-kitty/spec-kitty-events/issues/227) and
+[one service for several projects](https://github.com/open-kitty/spec-kitty-events/issues/417). Today each Events service
+serves one repository; with the second, an agent would need one address for all of them. Events decides both in its own
+records. This record does not depend on them.
+
+## Questions for the Operator
+
+1. Is an activation id required on every call (decision 4), or may a client set a default for its project?
+2. Are these four tools the right first set?
+3. Should `list_items` also search titles? That would be a new option, in REST too (decision 5).
+
+## References
+
+- Issue [#928](https://github.com/open-kitty/spec-kitty-charter/issues/928).
+- [Spring AI, stateless MCP servers](https://docs.spring.io/spring-ai/reference/mcp/server/stateless.html).
+- [MCP, Streamable HTTP transport](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http).
