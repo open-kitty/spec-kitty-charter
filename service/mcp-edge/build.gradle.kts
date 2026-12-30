@@ -12,5 +12,11 @@ dependencies {
     implementation(catalog.lib("spring-boot-starter-webmvc"))
     implementation(catalog.lib("jackson-databind"))
     implementation(catalog.lib("mcp-spring-webmvc"))
-    implementation(catalog.lib("mcp-json-jackson3"))
+    // Its schema validator brings a newer Jackson than Spring Boot manages; left out as in :packs, so that the service
+    // keeps the versions it runs on.
+    implementation(catalog.lib("mcp-json-jackson3")) {
+        exclude(group = "tools.jackson.core")
+        exclude(group = "tools.jackson.dataformat", module = "jackson-dataformat-yaml")
+        exclude(group = "org.slf4j", module = "slf4j-api")
+    }
 }

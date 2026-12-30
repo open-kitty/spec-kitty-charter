@@ -32,6 +32,7 @@ public final class GuidanceTools {
     private static final String KIND = "kind";
     private static final String ID = "id";
     private static final String STATE = "state";
+    private static final String TITLE = "title";
     private static final String ENVIRONMENT = "environment";
     private static final String INCLUDE_TEXT = "includeText";
 
@@ -119,7 +120,10 @@ public final class GuidanceTools {
                         ACTIVATION, string("The activation to read it under. Give this or pack."),
                         PACK, string("The pack that offers it. Give this or activation."),
                         KIND, string("The item's kind, for example directive, tactic or styleguide."),
-                        ID, string("The item's id, for example DIRECTIVE_024.")),
+                        ID, string("The item's id, for example DIRECTIVE_024."),
+                        ENVIRONMENT,
+                                strings("Facts about the work, each as <facet>:<value>, as you gave them to"
+                                        + " get_guidance. For an activation only.")),
                 List.of(KIND, ID),
                 this::readItem);
     }
@@ -139,6 +143,8 @@ public final class GuidanceTools {
                         string("Only items of this kind."),
                         STATE,
                         string("Only items in this state, for example active. For an activation only."),
+                        TITLE,
+                        string("Only items whose title holds all these words."),
                         "pageSize",
                         integer("Items per page, at most 200."),
                         "pageCursor",
@@ -156,12 +162,14 @@ public final class GuidanceTools {
         put(query, "missionType", text(arguments, "missionType"));
         put(query, "action", text(arguments, "step"));
         put(query, "agentProfile", text(arguments, "agentProfile"));
-        if (arguments.get(ENVIRONMENT) instanceof Collection<?> facts && !facts.isEmpty()) {
-            query.put("env", facts.stream().map(String::valueOf).toList());
-        }
-        List<String> include = new ArrayList<>(List.of("not_listed"));
-        if (Boolean.TRUE.equals(arguments.get(INCLUDE_TEXT))) {
-            include.add("body");
+        query.putAll(environment(arguments));
+        List<String> include = new ArrayList<>(List.of(TITLE, "not_listed"));
+        if (arguments.getOrDefault(INCLUDE_TEXT, false) instanceof Boolean text) {
+            if (text) {
+                include.add("body");
+            }
+        } else {
+            throw new BadArguments("`" + INCLUDE_TEXT + "` is true or false.");
         }
         query.put("include", include);
         return reads.get(activation(required(arguments, ACTIVATION)) + "/context", query);
@@ -170,27 +178,30 @@ public final class GuidanceTools {
     private Answer readItem(Map<String, Object> arguments) {
         String item = "/artifacts/" + segment(required(arguments, KIND)) + "/" + segment(required(arguments, ID));
         String pack = text(arguments, PACK);
+        Map<String, List<String>> environment = environment(arguments);
         if (inPack(arguments)) {
+            if (!environment.isEmpty()) {
+                throw new BadArguments("`environment` marks what applies under an activation; a pack marks nothing.");
+            }
             return reads.get(pack(Objects.requireNonNull(pack, PACK)) + item, Map.of());
         }
-        Answer standing = reads.get(activation(required(arguments, ACTIVATION)) + item + "/meta", Map.of());
+        Answer standing = reads.get(activation(required(arguments, ACTIVATION)) + item + "/meta", environment);
         if (!standing.ok()) {
             return standing;
         }
         // The read the standing links: the one under the activation for a kind that has one, else the pack's.
         JsonNode links = standing.body().path(LINKS);
-        JsonNode link = links.has("effective-artifact")
-                        && "active".equals(standing.body().path(STATE).asString(""))
-                ? links.path("effective-artifact")
-                : links.path("artifact");
+        JsonNode link = links.path(links.has("effective-artifact") ? "effective-artifact" : "artifact");
         Answer read = reads.get(link.path("href").asString(""), Map.of());
-        if (!read.ok()) {
+        boolean refused = "scope_missing".equals(read.body().path("code").asString(""));
+        if (!read.ok() && !refused) {
             return read;
         }
+        // Without the scope for the text, how the item stands is still an answer (ADR-0105 decision 7).
         ObjectNode both = mapper.createObjectNode();
         both.set("standing", standing.body());
-        both.set("item", read.body());
-        return new Answer(read.status(), both);
+        both.set(refused ? "itemRefused" : "item", read.body());
+        return new Answer(standing.status(), both);
     }
 
     private Answer listItems(Map<String, Object> arguments) {
@@ -203,6 +214,10 @@ public final class GuidanceTools {
                     "`state` says how an item stands under an activation; a pack puts nothing in force.");
         }
         put(query, STATE, state);
+        put(query, TITLE, text(arguments, TITLE));
+        if (!pack) {
+            query.put("include", List.of(TITLE));
+        }
         put(query, "pageSize", text(arguments, "pageSize"));
         put(query, "pageCursor", text(arguments, "pageCursor"));
         String owner = pack ? pack(required(arguments, PACK)) : activation(required(arguments, ACTIVATION));
@@ -233,6 +248,17 @@ public final class GuidanceTools {
             throw new BadArguments("`" + value + "` is no id or kind.");
         }
         return UriUtils.encode(value, StandardCharsets.UTF_8);
+    }
+
+    /** The facts the arguments state, as the query of a read; empty without any. */
+    private static Map<String, List<String>> environment(Map<String, Object> arguments) {
+        Object given = arguments.getOrDefault(ENVIRONMENT, List.of());
+        if (!(given instanceof Collection<?> facts) || !facts.stream().allMatch(String.class::isInstance)) {
+            throw new BadArguments("`" + ENVIRONMENT + "` is a list of texts, each as <facet>:<value>.");
+        }
+        return facts.isEmpty()
+                ? Map.of()
+                : Map.of("env", facts.stream().map(String.class::cast).toList());
     }
 
     private static void put(Map<String, List<String>> query, String name, @Nullable String value) {

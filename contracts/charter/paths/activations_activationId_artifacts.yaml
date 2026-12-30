@@ -10,21 +10,21 @@ get:
     Every artifact of the activation's merged closure with its state, its provenance (packId of the version
     the layer merge keeps), its policy facts and its reason (ADR-0020 D7; operator ruling Q1): "in force" is
     state=active, and an artifact that is not in force is listed with its state and reason (use state=active for the
-    artifacts in force). kind and state filter the list. Items are ordered by kind, then by id in code-point order,
+    artifacts in force). kind, state and title filter the list. Items are ordered by kind, then by id in code-point order,
     and paged by a keyset cursor over (kind, id): pageCursor, the nextPageCursor of the page before, asks for the items
     strictly after the position it names, and binds the tag of the set it pages, so a cursor presented after the
-    activation's revision or the packs of its closure changed, or with another kind or state filter, is a 400 Problem
+    activation's revision or the packs of its closure changed, or with another kind, state or title filter, is a 400 Problem
     without a code, as is a malformed one or a pageSize out of range. summary counts the whole set, not the page, and is
     identical on every page. Nothing is filtered by language: a language is a fact of environment.facts like any
     other, and applicability marks an item, never removes it from force (I-1, D4). include serves the page's items their considerations
-    and allowances, or their bodies, as on the context reads (J5); the cursor does not bind it. With include=body a page holds at most 50 items, and a
+    and allowances, their bodies or their titles, as on the context reads (J5); the cursor does not bind it. With include=body a page holds at most 50 items, and a
     pageSize above 50 is a 400 Problem without a code. A required artifact stays out of force, with required true, when it is an enhancer with no
     target in force or is bound to a mission type that is not in force.
 
     ETag identifies the representation the request names: it changes with the activation's revision, with any pack of
-    the activation's closure, and with kind, state, the cursor and the page size, and it does not change when a pack outside the
+    the activation's closure, and with kind, state, title, the cursor and the page size, and it does not change when a pack outside the
     closure changes. A matching If-None-Match is a 304 without a body, and a tag of another representation (another
-    page, kind or state) never matches (RFC 9110 section 13.1.2).
+    page, kind, state or title) never matches (RFC 9110 section 13.1.2).
 
     An unknown activation is 404 activation_not_found. A closure that cannot compose or merge is 500, with its code:
     override_not_permitted for a layer override that the mutability level of the overridden artifact forbids (ADR-0063
@@ -40,6 +40,7 @@ get:
   - $ref: ../parameters/IncludeQuery.yaml
   - $ref: ../parameters/EffectiveKindQuery.yaml
   - $ref: ../parameters/EffectiveStateQuery.yaml
+  - $ref: ../parameters/TitleQuery.yaml
   - $ref: ../../_shared/parameters/PageSize.yaml
   - $ref: ../../_shared/parameters/PageCursor.yaml
   responses:

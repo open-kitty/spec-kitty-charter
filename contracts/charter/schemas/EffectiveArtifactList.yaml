@@ -61,7 +61,7 @@ properties:
       $ref: EffectiveArtifact.yaml
     description: The artifacts of this page.
     x-derived:
-      rule: The effective set of the merged closure, filtered by kind and state and paged by (kind, id).
+      rule: The effective set of the merged closure, filtered by kind, state and title and paged by (kind, id).
       inputs:
       - schemas/ActivationConfig.yaml
   environment:
@@ -79,7 +79,7 @@ properties:
   inapplicable:
     type: array
     description: >-
-      The index of the in-force items of the set the query filters (kind, state), every page alike, that the read marks inapplicable, in the
+      The index of the in-force items of the set the query filters (kind, state, title), every page alike, that the read marks inapplicable, in the
       set's order. They stay in items with their state: inapplicable never means out of force (D4).
     items:
       $ref: InapplicableItem.yaml

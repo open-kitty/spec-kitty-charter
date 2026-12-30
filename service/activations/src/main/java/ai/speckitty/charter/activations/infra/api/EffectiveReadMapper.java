@@ -153,7 +153,8 @@ public class EffectiveReadMapper {
                     page.query().lens().includes(),
                     item.packId(),
                     page.entities().get(item.ref()),
-                    new ItemIncludes.Setters(wire::setConsiderations, wire::setExplicitAllowances, wire::setBody));
+                    new ItemIncludes.Setters(
+                            wire::setConsiderations, wire::setExplicitAllowances, wire::setBody, wire::setTitle));
         }
         return new EffectiveArtifactList(
                 id,
@@ -641,7 +642,8 @@ public class EffectiveReadMapper {
                 lens.includes(),
                 item.artifact().packId(),
                 entities.get(item.artifact().ref()),
-                new ItemIncludes.Setters(wire::setConsiderations, wire::setExplicitAllowances, wire::setBody));
+                new ItemIncludes.Setters(
+                        wire::setConsiderations, wire::setExplicitAllowances, wire::setBody, wire::setTitle));
         return wire;
     }
 
@@ -730,12 +732,14 @@ public class EffectiveReadMapper {
         UriComponentsBuilder href = UriComponentsBuilder.fromPath(activations.self(id) + "/artifacts");
         query.kind().ifPresent(kind -> href.queryParam("kind", kind.token()));
         query.state().ifPresent(state -> href.queryParam("state", state.token()));
+        query.title().ifPresent(title -> href.queryParam("title", title.text()));
         query.lens().writeTo(href::queryParam);
         if (pageSizeGiven) {
             href.queryParam("pageSize", query.pageSize());
         }
         cursor.ifPresent(value -> href.queryParam("pageCursor", value));
-        return new Link(href.build().encode().toUriString());
+        // A plus sign is legal in a query, but the server reads it as a space.
+        return new Link(href.build().encode().toUriString().replace("+", "%2B"));
     }
 
     /** The report in the contract's shape: the write's four lists as a write maps them, then the read buckets. */

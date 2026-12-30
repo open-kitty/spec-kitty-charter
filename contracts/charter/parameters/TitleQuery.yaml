@@ -1,0 +1,12 @@
+name: title
+in: query
+required: false
+description: >-
+  Only artifacts whose title holds every word of this text, in any order, upper and lower case alike. A word matches
+  anywhere in the title, also within a longer word. The text of an artifact is not searched. A text without a word is a
+  400 Problem without a code.
+schema:
+  type: string
+  minLength: 1
+  maxLength: 200
+  pattern: '^\s*\S[\s\S]*$'

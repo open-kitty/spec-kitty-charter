@@ -114,7 +114,7 @@ final class LinkChecks {
         }
         if (contract.operationTemplate("get", answer.path()).isPresent()) {
             boolean withQuery = answer.method().equals("get") && answer.query() != null;
-            return BASE + answer.path() + (withQuery ? "?" + answer.query() : "");
+            return BASE + answer.path() + (withQuery ? "?" + answer.query().replace(" ", "%20") : "");
         }
         return null;
     }

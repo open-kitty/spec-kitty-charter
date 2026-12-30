@@ -72,7 +72,7 @@ Python implementation to this service, stage by stage
 - **The Spec Kitty runtime** (the CLI commands and the `next` state machine) asks the
   charter for action-scoped context, through DTOs generated from the contract.
 - **Agent harnesses** may read guidance directly through the MCP adapter, without starting
-  a CLI process per question (decided, not built: [ADR-0105](/adr/0105-guidance-is-served-over-mcp-by-the-running-service/)).
+  a CLI process per question ([ADR-0105](/adr/0105-guidance-is-served-over-mcp-by-the-running-service/)).
 - **Pack authors** validate and assemble Charter Packs against the same rules the
   service applies.
 

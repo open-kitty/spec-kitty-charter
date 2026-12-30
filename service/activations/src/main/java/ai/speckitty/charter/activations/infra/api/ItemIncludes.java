@@ -46,6 +46,9 @@ final class ItemIncludes {
             return;
         }
         CharterArtifact entity = won.artifact();
+        if (asked.contains(Include.TITLE)) {
+            item.title().accept(entity.label());
+        }
         if (asked.contains(Include.CONSIDERATIONS)) {
             entity.writtenGuidance()
                     .map(guidance -> EnvironmentDtos.considerations(guidance.considerations()))
@@ -70,9 +73,11 @@ final class ItemIncludes {
      * @param considerations sets its considerations
      * @param allowances sets its explicit allowances
      * @param body sets its body
+     * @param title sets its title
      */
     record Setters(
             Consumer<Considerations> considerations,
             Consumer<ExplicitAllowances> allowances,
-            Consumer<Artifact> body) {}
+            Consumer<Artifact> body,
+            Consumer<String> title) {}
 }

@@ -1,0 +1,81 @@
+---
+title: Connect an agent over MCP
+description: Give Claude Code, Codex or another MCP client read-only access to a running Charter service, and know which four questions it can ask.
+doc_status: draft
+updated: 2026-12-30T00:00:00Z
+type: Guide
+kind: How-To
+related:
+  - adr/0105-guidance-is-served-over-mcp-by-the-running-service
+  - guides/run-the-service
+  - guides/run-in-a-container
+  - guides/consult-a-charter-without-a-mission
+audience:
+  - profile: contract-consumer
+    guidance_text: Follow this to let an agent ask a Charter service for guidance without teaching it the REST addresses.
+---
+
+<!-- cspell:ignore Streamable -->
+
+# Connect an agent over MCP
+
+A running Charter service answers MCP clients at `/mcp`
+([ADR-0105](/adr/0105-guidance-is-served-over-mcp-by-the-running-service/)). The endpoint only reads. It uses MCP's
+Streamable HTTP transport, without sessions.
+
+## Before you start
+
+You need a running service ([Run the service](/guides/run-the-service/)) and a token. Give an agent a token of its own with
+the scopes `activation:read` and `offering:read`, not the service's full token
+([Scoped tokens](/guides/run-in-a-container/#scoped-tokens)). Put it in an environment variable, so that it is in no
+configuration file:
+
+```bash
+export CHARTER_READ_TOKEN=...   # from your secret store
+```
+
+## Connect
+
+**Claude Code**, in `.mcp.json` of the project:
+
+```json
+{
+  "mcpServers": {
+    "charter": {
+      "type": "http",
+      "url": "http://127.0.0.1:8080/mcp",
+      "headers": { "Authorization": "Bearer ${CHARTER_READ_TOKEN}" }
+    }
+  }
+}
+```
+
+**Codex**, in `config.toml`:
+
+```toml
+[mcp_servers.charter]
+url = "http://127.0.0.1:8080/mcp"
+bearer_token_env_var = "CHARTER_READ_TOKEN"
+```
+
+A client that runs in a sandbox must be allowed to reach the address.
+
+## What it can ask
+
+| Tool | Answers | Scope |
+| --- | --- | --- |
+| `list_activations` | Which activations the service holds | `activation:read` |
+| `get_guidance` | What applies, for an optional mission step, agent profile and circumstances; and what else is in force | `activation:read` |
+| `read_item` | One item with its text, and how it stands under an activation | `activation:read`, and `offering:read` for most kinds |
+| `list_items` | The items of an activation or a pack, by kind, state or words in the title | `activation:read` for an activation, `offering:read` for a pack |
+
+- **Every question about an activation names it.** There is no default.
+- **Only an item in state `active` binds.** Anything else is reference material.
+- **A list comes in pages.** When `hasNextPage` is true, ask again with `pageCursor`.
+- **A refusal is a tool error** with the same `code` that REST answers. One case differs: without the scope for an item's
+  text, `read_item` still answers its `standing`, and `itemRefused` names the scope the text needs.
+
+## Tell the agent to use it
+
+A connection does not make an agent ask. Say in the repository's `AGENTS.md` which activation is its own, that it asks for
+guidance at the start of a task, and that the repository's own rules come first.

@@ -93,10 +93,12 @@ class McpEndpointTest {
     @ParameterizedTest
     @CsvSource(delimiter = '|', textBlock = """
         list_activations | {}                                                  | /activations
-        get_guidance     | {"activation": "a-1"}                               | /activations/a-1/context?include=not_listed
-        get_guidance     | {"activation": "a-1", "missionType": "software-dev", "step": "implement", "includeText": true} | /activations/a-1/context?missionType=software-dev&action=implement&include=not_listed&include=body
-        list_items       | {"activation": "a-1", "kind": "tactic", "pageSize": 2} | /activations/a-1/artifacts?kind=tactic&pageSize=2
+        get_guidance     | {"activation": "a-1"}                               | /activations/a-1/context?include=title&include=not_listed
+        get_guidance     | {"activation": "a-1", "missionType": "software-dev", "step": "implement", "includeText": true} | /activations/a-1/context?missionType=software-dev&action=implement&include=title&include=not_listed&include=body
+        list_items       | {"activation": "a-1", "kind": "tactic", "pageSize": 2} | /activations/a-1/artifacts?kind=tactic&include=title&pageSize=2
+        list_items       | {"activation": "a-1", "title": "conditions STOPPING"} | /activations/a-1/artifacts?title=stopping%20conditions&include=title
         list_items       | {"pack": "baseline", "kind": "tactic"}              | /packs/baseline/artifacts?kind=tactic
+        list_items       | {"pack": "baseline", "title": "stopping"}           | /packs/baseline/artifacts?title=stopping
         read_item        | {"pack": "baseline", "kind": "tactic", "id": "stopping-conditions"} | /packs/baseline/artifacts/tactic/stopping-conditions
         """)
     void aToolAnswersWhatTheRestReadAnswers(String tool, String arguments, String read) throws Exception {
@@ -124,12 +126,13 @@ class McpEndpointTest {
         assertThat(reference.at("/standing/state").asString("")).isEqualTo("inactive");
         assertThat(reference.at("/item/id").asString("")).isEqualTo("eisenhower-prioritisation");
 
-        JsonNode missionType = answer(
-                READER,
-                "read_item",
-                "{\"activation\":\"a-1\",\"kind\":\"mission_type\",\"id\":\"software-dev\"}",
-                false);
-        assertThat(missionType.at("/item").isEmpty()).isFalse();
+        // A kind with an effective read of its own is read there whatever its state, so without a scope for packs.
+        for (String item : List.of(
+                "\"kind\":\"mission_type\",\"id\":\"software-dev\"",
+                "\"kind\":\"agent_profile\",\"id\":\"python-pedro\"")) {
+            JsonNode own = answer(ACTIVATION_READER, "read_item", "{\"activation\":\"a-1\"," + item + "}", false);
+            assertThat(own.path("item").isEmpty()).as(item).isFalse();
+        }
     }
 
     @ParameterizedTest
@@ -146,11 +149,20 @@ class McpEndpointTest {
                 .isEqualTo("activation_not_found");
         assertThat(errorText(READER, "get_guidance", "{\"activation\":\"a-1\",\"profile\":\"x\"}"))
                 .contains("`profile` is no argument");
+        assertThat(errorText(READER, "get_guidance", "{\"activation\":\"a-1\",\"environment\":\"language:java\"}"))
+                .contains("`environment` is a list");
     }
 
     @Test
     void eachToolNeedsTheScopeOfItsRead() throws Exception {
         answer(ACTIVATION_READER, "get_guidance", "{\"activation\":\"a-1\"}", false);
+        JsonNode standing = answer(
+                ACTIVATION_READER,
+                "read_item",
+                "{\"activation\":\"a-1\",\"kind\":\"tactic\",\"id\":\"stopping-conditions\"}",
+                false);
+        assertThat(standing.at("/standing/state").asString("")).isEqualTo("active");
+        assertThat(standing.at("/itemRefused/detail").asString("")).contains("offering:read");
         JsonNode refused = answer(ACTIVATION_READER, "list_items", "{\"pack\":\"baseline\"}", true);
         assertThat(refused.path("code").asString("")).isEqualTo("scope_missing");
         assertThat(refused.path("detail").asString("")).contains("offering:read");
@@ -166,14 +178,25 @@ class McpEndpointTest {
         assertThat(send("no-token-of-this-service-0123456789abc", "POST", "/mcp", ping, Map.of())
                         .statusCode())
                 .isEqualTo(401);
-        assertThat(send(READER, "POST", "/mcp", ping, Map.of("Origin", "http://localhost"))
-                        .statusCode())
-                .isEqualTo(403);
+        assertThat(List.of("Origin", "Sec-Fetch-Site"))
+                .allSatisfy(header -> assertThat(send(READER, "POST", "/mcp", ping, Map.of(header, "cross-site"))
+                                .statusCode())
+                        .as(header)
+                        .isEqualTo(403));
         // Only the endpoint itself is open to a scoped token, not its neighbours.
         assertThat(List.of("/mcp/", "/mcp/x", "/%6dcp", "/mcp;x=1"))
                 .allSatisfy(path -> assertThat(
                                 send(READER, "POST", path, ping, Map.of()).statusCode())
                         .isEqualTo(403));
+    }
+
+    @Test
+    void aNodeClientIsNoBrowserAtTheEndpointAndStaysOneElsewhere() throws Exception {
+        Map<String, String> node = Map.of("Sec-Fetch-Mode", "cors");
+        assertThat(send(READER, "POST", "/mcp", "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"ping\"}", node)
+                        .statusCode())
+                .isEqualTo(200);
+        assertThat(send(READER, "GET", "/api/v1/info", null, node).statusCode()).isEqualTo(403);
     }
 
     private JsonNode answer(String token, String tool, String arguments, boolean error) throws Exception {

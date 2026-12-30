@@ -204,8 +204,8 @@ class ArtifactReadServiceTest {
 
     @Test
     void listsInTheServedKindOrderThenByIdInCodePointOrder() {
-        ArtifactReadService.Page page =
-                service.list(PACK, Optional.empty(), Optional.empty(), 50).value();
+        ArtifactReadService.Page page = service.list(PACK, Optional.empty(), Optional.empty(), Optional.empty(), 50)
+                .value();
 
         assertThat(page.items())
                 .extracting(ArtifactReadService.Summary::position)
@@ -223,7 +223,7 @@ class ArtifactReadServiceTest {
 
     @Test
     void aSummaryTitleIsTheNameOfATacticOrParadigmAndTheTitleOfTheOthers() {
-        assertThat(service.list(PACK, Optional.empty(), Optional.empty(), 50)
+        assertThat(service.list(PACK, Optional.empty(), Optional.empty(), Optional.empty(), 50)
                         .value()
                         .items())
                 .extracting(ArtifactReadService.Summary::title)
@@ -267,7 +267,11 @@ class ArtifactReadServiceTest {
     @Test
     void thePageHoldsTheItemsStrictlyAfterThePosition() {
         ArtifactReadService.Page page = service.list(
-                        PACK, Optional.empty(), Optional.of(position(ArtifactKind.TACTIC, "alpha")), 2)
+                        PACK,
+                        Optional.empty(),
+                        Optional.empty(),
+                        Optional.of(position(ArtifactKind.TACTIC, "alpha")),
+                        2)
                 .value();
 
         assertThat(page.items())
@@ -281,7 +285,7 @@ class ArtifactReadServiceTest {
     void aPositionNoArtifactHoldsAnyMorePagesOnFromWhereItWas() {
         // "b" sorts between "alpha" and the directives; the pack holds no tactic b (a deleted anchor).
         ArtifactReadService.Page page = service.list(
-                        PACK, Optional.empty(), Optional.of(position(ArtifactKind.TACTIC, "b")), 1)
+                        PACK, Optional.empty(), Optional.empty(), Optional.of(position(ArtifactKind.TACTIC, "b")), 1)
                 .value();
 
         assertThat(page.items())
@@ -291,19 +295,24 @@ class ArtifactReadServiceTest {
 
     @Test
     void aPageOfExactlyTheRemainingItemsHasNoMore() {
-        assertThat(service.list(PACK, Optional.empty(), Optional.empty(), 8)
+        assertThat(service.list(PACK, Optional.empty(), Optional.empty(), Optional.empty(), 8)
                         .value()
                         .hasMore())
                 .isFalse();
-        assertThat(service.list(PACK, Optional.empty(), Optional.empty(), 7)
+        assertThat(service.list(PACK, Optional.empty(), Optional.empty(), Optional.empty(), 7)
                         .value()
                         .hasMore())
                 .isTrue();
-        assertThat(service.list(PACK, Optional.empty(), Optional.empty(), 7)
+        assertThat(service.list(PACK, Optional.empty(), Optional.empty(), Optional.empty(), 7)
                         .value()
                         .items())
                 .hasSize(7);
-        assertThat(service.list(PACK, Optional.empty(), Optional.of(position(ArtifactKind.AGENT_PROFILE, "jenny")), 5)
+        assertThat(service.list(
+                                PACK,
+                                Optional.empty(),
+                                Optional.empty(),
+                                Optional.of(position(ArtifactKind.AGENT_PROFILE, "jenny")),
+                                5)
                         .value())
                 .as("after the last item")
                 .isEqualTo(new ArtifactReadService.Page(List.of(), false));
@@ -311,18 +320,20 @@ class ArtifactReadServiceTest {
 
     @Test
     void aPageSizeBelowOneIsRefusedBeforeAnyRead() {
-        assertThatThrownBy(() -> service.list(PACK, Optional.empty(), Optional.empty(), 0))
+        assertThatThrownBy(() -> service.list(PACK, Optional.empty(), Optional.empty(), Optional.empty(), 0))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThat(digests).hasValue(0);
     }
 
     @Test
     void theKindFilterListsThatKindOnly() {
-        ArtifactReadService.Page tactics = service.list(PACK, Optional.of(ArtifactKind.TACTIC), Optional.empty(), 50)
+        ArtifactReadService.Page tactics = service.list(
+                        PACK, Optional.of(ArtifactKind.TACTIC), Optional.empty(), Optional.empty(), 50)
                 .value();
         ArtifactReadService.Page afterZeta = service.list(
                         PACK,
                         Optional.of(ArtifactKind.TACTIC),
+                        Optional.empty(),
                         Optional.of(position(ArtifactKind.TACTIC, "a-zeta")),
                         50)
                 .value();
@@ -333,21 +344,22 @@ class ArtifactReadServiceTest {
         assertThat(afterZeta.items())
                 .extracting(ArtifactReadService.Summary::position)
                 .containsExactly(position(ArtifactKind.TACTIC, "alpha"));
-        assertThat(service.list(EMPTY, Optional.of(ArtifactKind.DIRECTIVE), Optional.empty(), 50)
+        assertThat(service.list(EMPTY, Optional.of(ArtifactKind.DIRECTIVE), Optional.empty(), Optional.empty(), 50)
                         .value())
                 .isEqualTo(new ArtifactReadService.Page(List.of(), false));
     }
 
     @Test
     void aKindFilterThatIsNotServedIsRefusedBeforeAnyRead() {
-        assertThatThrownBy(() -> service.list(PACK, Optional.of(ArtifactKind.TEMPLATE), Optional.empty(), 50))
+        assertThatThrownBy(() ->
+                        service.list(PACK, Optional.of(ArtifactKind.TEMPLATE), Optional.empty(), Optional.empty(), 50))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThat(digests).hasValue(0);
     }
 
     @Test
     void theListIsOneVerifiedReadAndCarriesItsFingerprint() {
-        var verified = service.list(PACK, Optional.empty(), Optional.empty(), 50);
+        var verified = service.list(PACK, Optional.empty(), Optional.empty(), Optional.empty(), 50);
 
         assertThat(verified.fingerprint()).isEqualTo(D1);
         assertThat(digests).as("one read digests twice").hasValue(2);
@@ -355,7 +367,7 @@ class ArtifactReadServiceTest {
 
     @Test
     void anUnconfiguredPackIsNotFoundOnTheListWithNothingChained() {
-        assertThatThrownBy(() -> service.list(ABSENT, Optional.empty(), Optional.empty(), 50))
+        assertThatThrownBy(() -> service.list(ABSENT, Optional.empty(), Optional.empty(), Optional.empty(), 50))
                 .isInstanceOfSatisfying(CharterRefusal.class, refused -> {
                     assertThat(refused.code()).isEqualTo(RefusalCode.PACK_NOT_FOUND);
                     assertThat(refused.getMessage()).isEqualTo("Pack absent was not found.");
@@ -367,7 +379,7 @@ class ArtifactReadServiceTest {
 
     @Test
     void aConfiguredPackWithoutAReadableDescriptorIsUnreadableOnTheListNotNotFound() {
-        assertThatThrownBy(() -> service.list(BARE, Optional.empty(), Optional.empty(), 50))
+        assertThatThrownBy(() -> service.list(BARE, Optional.empty(), Optional.empty(), Optional.empty(), 50))
                 .isInstanceOfSatisfying(
                         CharterRefusal.class,
                         refused -> assertThat(refused.code()).isEqualTo(RefusalCode.PACK_UNREADABLE));
@@ -424,7 +436,8 @@ class ArtifactReadServiceTest {
 
     @Test
     void aListWhoseInputsChangeIsStale() {
-        assertThatThrownBy(() -> serviceWhoseInputsChange().list(PACK, Optional.empty(), Optional.empty(), 50))
+        assertThatThrownBy(() ->
+                        serviceWhoseInputsChange().list(PACK, Optional.empty(), Optional.empty(), Optional.empty(), 50))
                 .isInstanceOfSatisfying(CharterRefusal.class, refused -> {
                     assertThat(refused.code()).isEqualTo(RefusalCode.STALE_INPUT);
                     assertThat(refused.getMessage())
@@ -673,8 +686,9 @@ class ArtifactReadServiceTest {
     void theListNamesTheMissionKindsAfterTheServedOnesTitledByTheirLabel() {
         ArtifactReadService missions = missionFixture();
 
-        ArtifactReadService.Page page =
-                missions.list(MISSIONS, Optional.empty(), Optional.empty(), 50).value();
+        ArtifactReadService.Page page = missions.list(
+                        MISSIONS, Optional.empty(), Optional.empty(), Optional.empty(), 50)
+                .value();
 
         assertThat(page.items())
                 .extracting(summary -> summary.position(), summary -> summary.title())
@@ -688,7 +702,12 @@ class ArtifactReadServiceTest {
     void theKindFilterListsAMissionKindOnlyAndPagesOnWithinIt() {
         ArtifactReadService missions = missionFixture();
 
-        assertThat(missions.list(MISSIONS, Optional.of(ArtifactKind.MISSION_TYPE), Optional.empty(), 50)
+        assertThat(missions.list(
+                                MISSIONS,
+                                Optional.of(ArtifactKind.MISSION_TYPE),
+                                Optional.empty(),
+                                Optional.empty(),
+                                50)
                         .value()
                         .items())
                 .extracting(ArtifactReadService.Summary::position)
@@ -696,7 +715,7 @@ class ArtifactReadServiceTest {
                         position(ArtifactKind.MISSION_TYPE, "documentation"),
                         position(ArtifactKind.MISSION_TYPE, "software-dev"));
         ArtifactReadService.Page first = missions.list(
-                        MISSIONS, Optional.of(ArtifactKind.MISSION_TYPE), Optional.empty(), 1)
+                        MISSIONS, Optional.of(ArtifactKind.MISSION_TYPE), Optional.empty(), Optional.empty(), 1)
                 .value();
         assertThat(first.items())
                 .extracting(ArtifactReadService.Summary::position)
@@ -705,6 +724,7 @@ class ArtifactReadServiceTest {
         assertThat(missions.list(
                                 MISSIONS,
                                 Optional.of(ArtifactKind.MISSION_TYPE),
+                                Optional.empty(),
                                 Optional.of(first.items().getLast().position()),
                                 1)
                         .value()
@@ -760,7 +780,7 @@ class ArtifactReadServiceTest {
 
     @Test
     void anAgentProfileIsListedAndFiltered() {
-        assertThat(service.list(PACK, Optional.of(ArtifactKind.AGENT_PROFILE), Optional.empty(), 50)
+        assertThat(service.list(PACK, Optional.of(ArtifactKind.AGENT_PROFILE), Optional.empty(), Optional.empty(), 50)
                         .value()
                         .items())
                 .extracting(ArtifactReadService.Summary::position, ArtifactReadService.Summary::title)
@@ -781,7 +801,7 @@ class ArtifactReadServiceTest {
 
     @Test
     void assetsAreListedBeforeSkillsAndSkillsBeforeGlossariesEachTitledByItsLabel() {
-        assertThat(service.list(HOLDER, Optional.empty(), Optional.empty(), 50)
+        assertThat(service.list(HOLDER, Optional.empty(), Optional.empty(), Optional.empty(), 50)
                         .value()
                         .items())
                 .extracting(ArtifactReadService.Summary::position, ArtifactReadService.Summary::title)
@@ -794,17 +814,17 @@ class ArtifactReadServiceTest {
 
     @Test
     void anAssetFilterListsTheAssetsAndASkillFilterTheSkills() {
-        assertThat(service.list(HOLDER, Optional.of(ArtifactKind.ASSET), Optional.empty(), 50)
+        assertThat(service.list(HOLDER, Optional.of(ArtifactKind.ASSET), Optional.empty(), Optional.empty(), 50)
                         .value()
                         .items())
                 .extracting(ArtifactReadService.Summary::position)
                 .containsExactly(position(ArtifactKind.ASSET, "logo"), position(ArtifactKind.ASSET, "run"));
-        assertThat(service.list(HOLDER, Optional.of(ArtifactKind.SKILL), Optional.empty(), 50)
+        assertThat(service.list(HOLDER, Optional.of(ArtifactKind.SKILL), Optional.empty(), Optional.empty(), 50)
                         .value()
                         .items())
                 .extracting(ArtifactReadService.Summary::position)
                 .containsExactly(position(ArtifactKind.SKILL, "land-pr"));
-        assertThat(service.list(HOLDER, Optional.of(ArtifactKind.GLOSSARY), Optional.empty(), 50)
+        assertThat(service.list(HOLDER, Optional.of(ArtifactKind.GLOSSARY), Optional.empty(), Optional.empty(), 50)
                         .value()
                         .items())
                 .extracting(ArtifactReadService.Summary::position)

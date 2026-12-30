@@ -24,6 +24,8 @@ audience:
 - [Run the service](/guides/run-the-service/) — install the service from its release, give it the Open Packs
   foundation packs, and read the effective guidance of an activation; packs placed before the start or registered at
   run time. Qualified on Linux x64.
+- [Connect an agent over MCP](/guides/connect-an-agent-over-mcp/) — give Claude Code, Codex or another MCP client
+  read-only access to a running service.
 - [Consult a Charter without a mission](/guides/consult-a-charter-without-a-mission/) — ask an activation what applies
   to your work from a profile and your circumstances, with no mission type or step, and read what the answer claims.
 - [Run the service in a container](/guides/run-in-a-container/) — the `container` profile under

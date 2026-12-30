@@ -37,7 +37,9 @@ import tools.jackson.databind.ObjectMapper;
  *       loopback policy (ADR-0018 D9) the names are {@code localhost}, {@code 127.0.0.1} and {@code [::1]}; a
  *       containerized service is given its configured list (ADR-0041 D6). This is what stops DNS rebinding, because
  *       a same-origin {@code GET} carries no {@code Origin}. Only the name is judged, never the port;
- *   <li>an {@code Origin}, {@code Sec-Fetch-Site} or {@code Sec-Fetch-Mode} header is a 403;
+ *   <li>an {@code Origin}, {@code Sec-Fetch-Site} or {@code Sec-Fetch-Mode} header is a 403. At the MCP endpoint
+ *       {@code Sec-Fetch-Mode} alone is not: Node's own {@code fetch} sends it, so it does not tell an agent from a
+ *       browser, which sends one of the other two with a {@code POST} (ADR-0105, Operator, 2026-12-30);
  *   <li>a {@code GET} of a path the policy exempts passes without the token: the health check of ADR-0041 D7,
  *       when the deployable configures one;
  *   <li>when no token is configured (possible only with the development flag, see {@code GuardWiring}) the request
@@ -70,6 +72,9 @@ import tools.jackson.databind.ObjectMapper;
 public class WorktreeGuard extends OncePerRequestFilter {
 
     private static final List<String> BROWSER_HEADERS = List.of("Origin", "Sec-Fetch-Site", "Sec-Fetch-Mode");
+    /** What tells a browser at the MCP endpoint, whose clients may be Node programs. */
+    private static final List<String> BROWSER_HEADERS_AT_MCP = List.of("Origin", "Sec-Fetch-Site");
+
     private static final String BEARER = "Bearer";
     private static final String BEARER_PREFIX = BEARER + " ";
     /** What the development flag holds: every scope, recorded for the checks a request's body adds. */
@@ -201,7 +206,8 @@ public class WorktreeGuard extends OncePerRequestFilter {
     }
 
     private static boolean sentByBrowser(HttpServletRequest request) {
-        for (String header : BROWSER_HEADERS) {
+        boolean mcp = request.getRequestURI().equals(request.getContextPath() + OperationScopes.MCP_PATH);
+        for (String header : mcp ? BROWSER_HEADERS_AT_MCP : BROWSER_HEADERS) {
             if (request.getHeaders(header).hasMoreElements()) {
                 return true;
             }

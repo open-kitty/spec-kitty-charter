@@ -6,7 +6,7 @@
 
 @contract @activations
 Feature: An effective read serves each item's body inline when it is asked to
-  include takes considerations and body, each at most once; the answer's links repeat every value asked, in the
+  include takes considerations, body and title, each at most once; the answer's links repeat every value asked, in the
   contract's order, and the tag of the answer digests them.
 
   Background:
@@ -81,3 +81,42 @@ Feature: An effective read serves each item's body inline when it is asked to
       | include=considerations,body           |
       | include=body&include=body             |
       | include=considerations&include=Body   |
+
+  Scenario: a title is served on each item when it is asked for, and on none otherwise
+    When I GET "/activations/a-1/artifacts?kind=tactic&state=active"
+    Then the response status is 200
+    And the field at "/items/0/title" is absent
+    When I GET "/activations/a-1/artifacts?kind=tactic&state=active&include=title"
+    Then the response status is 200
+    And the field at "/items/0/title" is "Adversarial QA Handoff"
+    And the field at "/_links/self/href" is "/api/v1/activations/a-1/artifacts?kind=tactic&state=active&include=title"
+    When I GET "/activations/a-1/mission-types/software-dev/actions/implement/context?include=title"
+    Then the response status is 200
+    And the field at "/artifacts/3/title" is "Adversarial QA Handoff"
+    When I GET "/activations/a-1/context?missionType=software-dev&action=implement&include=title"
+    Then the response status is 200
+    And the field at "/artifacts/3/title" is "Adversarial QA Handoff"
+
+  Scenario: the list keeps the artifacts whose title holds every word, and its links repeat the search
+    When I GET "/activations/a-1/artifacts?title=handoff QA&include=title"
+    Then the response status is 200
+    And the field at "/items/0/artifactId" is "adversarial-qa-handoff"
+    And the field at "/items/1" is absent
+    And the field at "/_links/self/href" is "/api/v1/activations/a-1/artifacts?title=handoff%20QA&include=title"
+    When I GET "/activations/a-1/artifacts?title=no such title"
+    Then the response status is 200
+    And the field at "/items/0" is absent
+
+  Scenario: a cursor belongs to its title search
+    When I GET "/activations/a-1/artifacts?title=e&pageSize=1"
+    Then the response status is 200
+    When I remember the field "/pageInfo/nextPageCursor" of the response body
+    And I GET "/activations/a-1/artifacts?title=e&pageSize=1" with the remembered cursor
+    Then the response status is 200
+    When I GET "/activations/a-1/artifacts?title=a&pageSize=1" with the remembered cursor
+    Then the response status is 400
+
+  Scenario: a title search without a word is a 400 without a code
+    When I GET "/activations/a-1/artifacts?title= "
+    Then the response status is 400
+    And the problem has no code

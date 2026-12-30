@@ -46,6 +46,14 @@ properties:
       rule: The declared id of the artifact of the merged closure.
       inputs:
       - schemas/ActivationConfig.yaml
+  title:
+    type: string
+    description: >-
+      The artifact's title, the one the list of its pack gives it. Present only when the read asks include=title.
+    x-derived:
+      rule: The label of the artifact in the pack that holds the version in force.
+      inputs:
+      - schemas/ArtifactSummary.yaml
   packId:
     type: string
     minLength: 1

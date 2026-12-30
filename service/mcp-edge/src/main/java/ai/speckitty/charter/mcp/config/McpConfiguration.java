@@ -23,6 +23,9 @@ public class McpConfiguration {
     /** Where the endpoint answers, outside the API base path, because it is no operation of the contract. */
     public static final String PATH = "/mcp";
 
+    /** A tool call is a few names; the transport itself would read 16 MiB. */
+    private static final int MAX_REQUEST = 64 * 1024;
+
     private static final String INSTRUCTIONS =
             "Charter holds the guidance a repository adopted: directives, tactics, styleguides, procedures and agent"
                     + " profiles. At the start of a task, call get_guidance with the activation of the repository you work in,"
@@ -36,6 +39,7 @@ public class McpConfiguration {
         return WebMvcStatelessServerTransport.builder()
                 .jsonMapper(new JacksonMcpJsonMapper(mapper))
                 .messageEndpoint(PATH)
+                .maxRequestSize(MAX_REQUEST)
                 .build();
     }
 

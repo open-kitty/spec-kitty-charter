@@ -40,6 +40,7 @@ import ai.speckitty.charter.kernel.domain.ModelBearer;
 import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.kernel.domain.TermHolder;
+import ai.speckitty.charter.kernel.domain.TitleSearch;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.kernel.transport.EntityTags;
 import java.util.ArrayList;
@@ -149,13 +150,34 @@ public class EffectiveReadService {
      * @param pageSize the page size
      * @param after where the page continues
      * @param lens the read's {@code env} and {@code include} (I-1)
+     * @param title the title search
      */
     public record PageQuery(
             Optional<ArtifactKind> kind,
             Optional<State> state,
             int pageSize,
             Optional<After> after,
-            EnvironmentLens lens) {}
+            EnvironmentLens lens,
+            Optional<TitleSearch> title) {
+
+        /**
+         * A request without a title search.
+         *
+         * @param kind the kind filter
+         * @param state the state filter
+         * @param pageSize the page size
+         * @param after where the page continues
+         * @param lens the read's {@code env} and {@code include}
+         */
+        public PageQuery(
+                Optional<ArtifactKind> kind,
+                Optional<State> state,
+                int pageSize,
+                Optional<After> after,
+                EnvironmentLens lens) {
+            this(kind, state, pageSize, after, lens, Optional.empty());
+        }
+    }
 
     /**
      * An activation as {@code getActivation} answers it.
@@ -686,7 +708,7 @@ public class EffectiveReadService {
         String setTag = EffectiveTag.artifacts(
                         stored.revision(),
                         closure,
-                        new EffectiveTag.Query(query.state(), query.kind(), Optional.empty(), WHOLE_SET))
+                        new EffectiveTag.Query(query.state(), query.kind(), Optional.empty(), WHOLE_SET, query.title()))
                 .token();
         if (query.after().filter(after -> !after.setTag().equals(setTag)).isPresent()) {
             throw new StaleCursorException();
@@ -695,7 +717,11 @@ public class EffectiveReadService {
                         stored.revision(),
                         closure,
                         new EffectiveTag.Query(
-                                query.state(), query.kind(), query.after().map(After::cursor), query.pageSize()),
+                                query.state(),
+                                query.kind(),
+                                query.after().map(After::cursor),
+                                query.pageSize(),
+                                query.title()),
                         EnvironmentLens.normalized(requested, query.lens().includes()))
                 .token();
         if (EntityTags.noneMatch(ifNoneMatch, etag)) {
@@ -703,7 +729,10 @@ public class EffectiveReadService {
         }
         EffectiveSet set = effectiveSet(stored, session);
         EnvironmentMarking marking = marking(stored, session, set, requested);
-        Page page = pageOf(stored, closure, set, query, setTag, marking);
+        Optional<Map<ArtifactRef, WinningEntity>> found = found(session, set, query);
+        Predicate<EffectiveArtifact> titled =
+                item -> found.map(entities -> entities.containsKey(item.ref())).orElse(true);
+        Page page = pageOf(stored, closure, set, query, titled, setTag, marking);
         return new Read.Found<>(
                 new Page(
                         page.stored(),
@@ -714,7 +743,7 @@ public class EffectiveReadService {
                         page.next(),
                         page.query(),
                         page.marking(),
-                        entities(session, page.items(), query.lens())),
+                        entities(session, page.items(), query.lens(), found)),
                 etag);
     }
 
@@ -1952,21 +1981,65 @@ public class EffectiveReadService {
     /**
      * The winning entity of each listed item whose {@code include} the read asks, in one batch over the session the read
      * opened ({@link PacksSession#winningEntities}: one load per holding pack, one digest check): an item of a kind that
-     * writes guidance for {@code considerations}, an item of a {@linkplain #BODY_KINDS body kind} for {@code body}, each
+     * writes guidance for {@code considerations}, an item of a {@linkplain #BODY_KINDS body kind} for {@code body}, an item of any kind for
+     * {@code title}, each
      * once whatever it is asked for, and nothing read for a read that asks nothing (I-1, J5). The nodes are read, with
      * one more read of each holding pack's graph documents, only when the read asks {@code body}, the one include that
      * serves a node; a read that asks {@code considerations} alone reads no graph document for them.
      */
     private static Map<ArtifactRef, WinningEntity> entities(
             PacksSession session, List<EffectiveArtifact> items, EnvironmentLens lens) {
+        return entities(session, items, lens, Optional.empty());
+    }
+
+    /** As above; what a title search already read is used again, unless the bodies are asked, which it did not read. */
+    private static Map<ArtifactRef, WinningEntity> entities(
+            PacksSession session,
+            List<EffectiveArtifact> items,
+            EnvironmentLens lens,
+            Optional<Map<ArtifactRef, WinningEntity>> read) {
         Predicate<ArtifactKind> wanted = kind -> (lens.asks(Include.CONSIDERATIONS) && GUIDED_KINDS.contains(kind))
-                || (lens.asks(Include.BODY) && BODY_KINDS.contains(kind));
+                || (lens.asks(Include.BODY) && BODY_KINDS.contains(kind))
+                || lens.asks(Include.TITLE);
         List<ArtifactRef> asked = items.stream()
                 .map(EffectiveArtifact::ref)
                 .filter(ref -> wanted.test(ref.kind()))
                 .distinct()
                 .toList();
-        return asked.isEmpty() ? Map.of() : session.winningEntities(asked, lens.asks(Include.BODY));
+        if (asked.isEmpty()) {
+            return Map.of();
+        }
+        if (read.isPresent() && !lens.asks(Include.BODY)) {
+            return read.get().entrySet().stream()
+                    .filter(entry -> asked.contains(entry.getKey()))
+                    .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+        }
+        return session.winningEntities(asked, lens.asks(Include.BODY));
+    }
+
+    /** The items the filters keep whose title the search finds, with what their pack holds; empty without a search. */
+    private static Optional<Map<ArtifactRef, WinningEntity>> found(
+            PacksSession session, EffectiveSet set, PageQuery query) {
+        return query.title().map(search -> {
+            List<ArtifactRef> candidates = set.artifacts().stream()
+                    .filter(filters(query))
+                    .map(EffectiveArtifact::ref)
+                    .toList();
+            if (candidates.isEmpty()) {
+                return Map.of();
+            }
+            return session.winningEntities(candidates, false).entrySet().stream()
+                    .filter(entry -> search.matches(entry.getValue().artifact().label()))
+                    .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+        });
+    }
+
+    /** The kind and the state the query filters on. */
+    private static Predicate<EffectiveArtifact> filters(PageQuery query) {
+        Predicate<EffectiveArtifact> kind =
+                item -> query.kind().map(wanted -> item.kind() == wanted).orElse(true);
+        return kind.and(
+                item -> query.state().map(wanted -> item.state() == wanted).orElse(true));
     }
 
     /** The page of the set the query asks for: filtered, strictly after the cursor's position, at most a page size. */
@@ -1975,17 +2048,14 @@ public class EffectiveReadService {
             ClosureSnapshot closure,
             EffectiveSet set,
             PageQuery query,
+            Predicate<EffectiveArtifact> titled,
             String setTag,
             EnvironmentMarking marking) {
-        Predicate<EffectiveArtifact> kind =
-                item -> query.kind().map(wanted -> item.kind() == wanted).orElse(true);
-        Predicate<EffectiveArtifact> state =
-                item -> query.state().map(wanted -> item.state() == wanted).orElse(true);
         Predicate<EffectiveArtifact> after = item -> query.after()
                 .map(from -> item.ref().compareTo(from.position()) > 0)
                 .orElse(true);
         List<EffectiveArtifact> filtered =
-                set.artifacts().stream().filter(kind).filter(state).toList();
+                set.artifacts().stream().filter(filters(query)).filter(titled).toList();
         List<EffectiveArtifact> matching = filtered.stream().filter(after).toList();
         Set<ArtifactRef> inSet = filtered.stream().map(EffectiveArtifact::ref).collect(Collectors.toSet());
         EnvironmentMarking indexed = new EnvironmentMarking(

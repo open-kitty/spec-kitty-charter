@@ -18,9 +18,14 @@ while the major is 0 a minor may break and a patch may not, and a minor bump ove
 `docs/guides/service-build.md` ("Release a version"), and `docs/guides/pin-the-packs-contract.md` says how a
 consumer pins and checks a release.
 
-## 0.2.1-SNAPSHOT
+## 0.3.0-SNAPSHOT
 
 The work after the final `0.2.0`. No change to the packs contract yet.
+
+### Breaking
+
+- **For packs, nothing.** The number moves with the charter contract, whose new `title` breaks a strict client. A pack that
+  conforms to `0.2.0` conforms to `0.3.0`.
 
 ## 0.2.0
 

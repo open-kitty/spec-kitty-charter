@@ -31,7 +31,8 @@ audience:
 
 **Accepted by the Operator** on 30 December 2026, in a local session, after answering its three questions: an activation id
 is required on every call (decision 4), the four tools are the first set (decision 3), and `list_items` also searches titles
-(decision 8). It is not built yet.
+(decision 8). The [choices made in the build](#choices-made-in-the-build) were added with the pull request that
+builds it.
 
 It replaces decision 5 of [ADR-0007](/adr/0007-rest-hateoas-contract-of-record/), "MCP is deferred". The rest of that record
 stands: REST stays the contract of record.
@@ -77,11 +78,41 @@ An MCP client is told by the server which questions it can ask. That fits any pr
    activation takes `activation:read`; reading a pack takes `offering:read`. `read_item` takes `activation:read` for how
    the item stands. Its text takes the scope of the read it comes from, which is `offering:read` for a kind without an
    effective read of its own. Without that scope the tool still answers how the item stands, and says which scope the text
-   needs. The browser and host checks stay in front.
+   needs. The browser and host checks stay in front
+   (amended on 30 December 2026, [below](#amendment-2026-12-30-node-clients)).
 8. **`list_items` can search titles.** The search is a new optional parameter of the two list reads behind it, so REST offers
    it too (decision 5). It narrows a list by title and does not search the text of items.
 
-## What the build has to solve
+## Choices made in the build
+
+- **A tool asks the REST read itself, inside the process.** The read runs as it does over HTTP, with the same parameters,
+  refusals and limits, so the two surfaces cannot drift apart. Nothing goes over the network. Links are left out of an
+  answer, because they lead to addresses an MCP client does not use.
+- **The guard admits any valid token to exactly `/mcp`.** Each tool then judges the scope of the read behind it from the
+  guard's own table. Every other address outside the contract keeps its rule.
+- **Titles are served when a read asks for them**, with the new `include=title`. A title has to be looked up in its pack,
+  so a read that does not ask pays nothing and answers as before. The tools always ask.
+- **It ships in 0.3.0.** A new response property breaks a strict client
+  ([ADR-0022](/adr/0022-contract-versions-start-at-0-x/)), so the titles cannot ship in a `0.2.x`. The Operator chose on
+  30 December 2026 to move `main` to 0.3.0 instead of leaving the titles for later.
+- **The title search finds words, not phrases.** `title` keeps the items whose title holds every word asked, in any order,
+  upper and lower case alike.
+- **`read_item` and `list_items` take an activation or a pack**, never both and never neither, so that an agent can also
+  look beyond its activation. An answer from a pack says nothing about being in force.
+- **Only Spring AI's transport is used**, `mcp-spring-webmvc`, with the MCP SDK it is built on. Its starter would add
+  auto-configuration and model classes that the service has no use for.
+  The newer Jackson that the SDK asks for is left out, so the service keeps the one Spring Boot manages.
+
+## Amendment 2026-12-30: Node clients
+
+**Decided by the Operator** on 30 December 2026, in the question dialog of a local session.
+
+The guard refuses a request with `Origin`, `Sec-Fetch-Site` or `Sec-Fetch-Mode` as one from a browser. Node's own `fetch`
+sends `Sec-Fetch-Mode: cors`, so an agent client built on it would be refused. At exactly `/mcp` that header alone no longer
+counts. A browser that posts there from a web page sends `Origin`, which is still refused, as is `Sec-Fetch-Site`. The host
+names and the token are checked as before, and every other address keeps the full check.
+
+## What the build had to solve
 
 - **The guard refuses the endpoint today.** An address outside the contract requires every scope, so a read-only token gets
   `403 scope_missing` at `/mcp`. All tools share one address, so the scope has to be judged by tool. The guard must admit a

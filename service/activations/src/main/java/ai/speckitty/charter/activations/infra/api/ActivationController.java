@@ -34,6 +34,7 @@ import ai.speckitty.charter.api.model.ExclusionRequest;
 import ai.speckitty.charter.api.model.PresetApplication;
 import ai.speckitty.charter.api.model.SelectionRequest;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
+import ai.speckitty.charter.kernel.domain.TitleSearch;
 import ai.speckitty.charter.kernel.transport.EntityTags;
 import ai.speckitty.charter.kernel.transport.HeaderNames;
 import ai.speckitty.charter.web.InvalidParameter;
@@ -368,6 +369,7 @@ public class ActivationController implements ActivationApi {
             @Nullable Set<String> include,
             @Nullable String kind,
             @Nullable String state,
+            @Nullable String title,
             Integer pageSize,
             @Nullable String pageCursor) {
         EnvironmentLens lens = lens(env);
@@ -383,7 +385,8 @@ public class ActivationController implements ActivationApi {
                 Optional.ofNullable(state).map(ActivationController::stateFilter),
                 pageSize,
                 Optional.ofNullable(pageCursor).map(EffectiveCursor::decode),
-                lens);
+                lens,
+                Optional.ofNullable(title).map(TitleSearch::new));
         try {
             return verified(
                     effective.list(new ActivationId(activationId), query, ifNoneMatch),
