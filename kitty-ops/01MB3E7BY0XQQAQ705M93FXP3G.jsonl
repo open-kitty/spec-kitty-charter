@@ -1,0 +1,2 @@
+{"event": "started", "invocation_id": "01MB3E7BY0XQQAQ705M93FXP3G", "profile_id": "comms-cleo", "action": "review", "request_text": "Editorial pass on the root README.md with flat-square shields as in core", "actor": "claude", "mode_of_work": "task_execution", "governance_context_hash": "f1af12c795a735fc", "governance_context_available": true, "started_at": "2026-12-30T12:19:01.457320+00:00"}
+{"event": "completed", "invocation_id": "01MB3E7BY0XQQAQ705M93FXP3G", "completed_at": "2026-12-30T12:48:38.768362+00:00", "outcome": "done", "closed_by": "agent"}

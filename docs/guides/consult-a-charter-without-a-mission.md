@@ -1,5 +1,5 @@
 ---
-title: Consult a Charter without a mission
+title: Consult a charter without a Mission
 description: Ask an activation what applies to your work when you state a profile and your circumstances and no mission type or step, and read what the answer does and does not claim.
 doc_status: draft
 updated: 2026-12-30T00:00:00Z
@@ -21,7 +21,7 @@ audience:
     guidance_text: Read this to see what an actor outside a mission is told by the governance you established.
 ---
 
-# Consult a Charter without a mission
+# Consult a charter without a Mission
 
 An activation establishes a way of working for a context. Anyone who works in that context can ask it what applies,
 whether or not the work is a step of a mission. This page shows the one read that answers
