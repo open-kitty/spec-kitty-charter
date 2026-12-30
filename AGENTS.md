@@ -28,6 +28,14 @@ Without web access, read it from a clone of open-kitty/open-packs that holds
 When a choice needs the Operator, put it as the escalation step of Open Packs' foundation tactic
 [`autonomous-operation-protocol`](https://github.com/open-kitty/open-packs/blob/9e754b158e816c3f21d59826dfa74ecc48af4667/packs/foundation/tactics/autonomous-operation-protocol.tactic.yaml) asks: problem first.
 
+## Consulting Charter
+
+When your client is connected to a Charter service over MCP (server `charter`,
+[how to connect](docs/guides/connect-an-agent-over-mcp.md)), ask it at the start of a task: `get_guidance` with
+`activation: spec-kitty-charter`, plus `missionType`, `step` and `agentProfile` when the task has them. Read an item's
+text with `read_item`. Only an item in state `active` binds. This file and `.kittify/charter/charter.md` come first.
+Without a connection, carry on; it is not a gate.
+
 ## Model rules for agents (operator, 2026-11-10)
 
 Read `.kittify/charter/charter.md` before planning. Two rules from it that sessions have missed:
