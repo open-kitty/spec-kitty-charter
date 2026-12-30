@@ -2,7 +2,7 @@
 title: What the charter service is for
 description: What the charter service is for, where it sits in the Brain, Build and Team Kitty product lines, and what this repository will hold.
 doc_status: active
-updated: 2026-10-19T00:00:00Z
+updated: 2026-12-30T00:00:00Z
 type: Context
 kind: Explanation
 related:
@@ -72,7 +72,7 @@ Python implementation to this service, stage by stage
 - **The Spec Kitty runtime** (the CLI commands and the `next` state machine) asks the
   charter for action-scoped context, through DTOs generated from the contract.
 - **Agent harnesses** may read guidance directly through the MCP adapter, without starting
-  a CLI process per question (planned; its authorization is an open decision).
+  a CLI process per question (decided, not built: [ADR-0105](/adr/0105-guidance-is-served-over-mcp-by-the-running-service/)).
 - **Pack authors** validate and assemble Charter Packs against the same rules the
   service applies.
 

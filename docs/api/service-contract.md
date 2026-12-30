@@ -2,7 +2,7 @@
 title: Service contract
 description: The OpenAPI 3.1 contract of the charter service — the built operations, the planned reads and writes, the error model and the transports.
 doc_status: draft
-updated: 2026-12-29T00:00:00Z
+updated: 2026-12-30T00:00:00Z
 type: API
 kind: Reference
 related:
@@ -534,7 +534,7 @@ writes come after the read stages, one at a time: charter document save and comp
 ## Transports
 
 - **REST** over loopback, for the core's seam. See [Service lifecycle](/architecture/service-lifecycle/).
-- **MCP**, for agent harnesses, after its authorization decision
-  ([open questions](/plans/open-questions/), question 7).
+- **MCP**, for agent harnesses, read-only; decided and not built yet
+  ([ADR-0105](/adr/0105-guidance-is-served-over-mcp-by-the-running-service/)).
 
 Both call the same read application. Neither implements resolution on its own.

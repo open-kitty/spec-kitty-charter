@@ -2,7 +2,7 @@
 title: System context
 description: The systems around the charter service — the core CLI and runtime, the Charter Packs, the event contracts and the integration package — and which contract each edge uses.
 doc_status: active
-updated: 2026-12-22T00:00:00Z
+updated: 2026-12-30T00:00:00Z
 type: Context
 kind: Explanation
 related:
@@ -52,7 +52,7 @@ flowchart LR
 |---|---|---|---|
 | Charter service | Charter Packs on disk | The pack schemas, the JSON Schemas in [`contracts/packs/schemas/`](https://github.com/open-kitty/spec-kitty-charter/tree/main/contracts/packs/schemas) (`pack.yaml`, presets, CRG shards and fragments, artifact YAML, the `README.md` pack document) | Read-only during the read stages. Writes stay in Python until each write operation migrates. |
 | Core CLI and runtime | Charter service | **The charter OpenAPI contract** | CLI callers go through the Python seam `charter.offering.api`, which calls the service over loopback REST (local option) or a configured endpoint (hosted option, [ADR-0034](/adr/0034-local-and-hosted-deployment-options/)). They never bypass the seam. |
-| Agent harnesses | Charter service | The same contract, over MCP | Planned. Must not ship before its authorization decision (core ADR [`2026-10-03-1`](https://github.com/open-kitty/spec-kitty/blob/main/docs/adr/4.x/2026-10-03-1-charter-read-write-service-strangler.md)). |
+| Agent harnesses | Charter service | The same contract, over MCP | Decided, not built ([ADR-0105](/adr/0105-guidance-is-served-over-mcp-by-the-running-service/)). |
 | Runtime | Event ledger | **spec-kitty-events** | The runtime calls the core's one canonical event writer, which appends contract events, each with its `schema_version`. The charter service appends none. |
 | Integration package | Event ledger | **spec-kitty-events** | Subscribers. They know the contracts, not the producers. |
 | UIs | Mission Status Read API | The Mission Status Read API's OpenAPI contract | Pull, read-only. |
