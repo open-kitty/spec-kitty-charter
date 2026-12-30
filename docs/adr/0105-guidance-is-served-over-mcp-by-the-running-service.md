@@ -28,7 +28,9 @@ audience:
 ## Status
 
 **Proposed**, 2026-12-30, for issue [#928](https://github.com/open-kitty/spec-kitty-charter/issues/928). The Operator asked
-for this draft. Nothing below is decided or built.
+for this draft and answered its three questions the same day, in a local session: an activation id is required on every
+call (decision 4), the four tools are the first set (decision 3), and `list_items` also searches titles (decision 8). The
+record as a whole awaits acceptance, and nothing is built.
 
 Once accepted, it replaces decision 5 of [ADR-0007](/adr/0007-rest-hateoas-contract-of-record/), "MCP is deferred". The rest
 of that record stands: REST stays the contract of record.
@@ -57,7 +59,7 @@ An MCP client is told by the server which questions it can ask. That fits any pr
    | `list_activations` | Which activations exist | `listActivations` |
    | `get_guidance` | What applies, for an optional mission step, agent profile and circumstances, and what else is in force | `getEffectiveConsultationContext` |
    | `read_item` | How one item stands, and its text | The item's `/meta` read, then the read it links |
-   | `list_items` | The items of an activation or a pack, by kind, with their titles | `listEffectiveArtifacts`, `listPackArtifacts` |
+   | `list_items` | The items of an activation or a pack, by kind or by words in the title | `listEffectiveArtifacts`, `listPackArtifacts` |
 
 4. **Every tool that reads an activation requires its id.** There is no default. A missing id is an error that points to
    `list_activations`, so that an agent never works under another repository's governance without noticing.
@@ -67,6 +69,8 @@ An MCP client is told by the server which questions it can ask. That fits any pr
    force or only offered. A list says when there is more. A refusal is a tool error with its `CharterRefusalCode`.
 7. **The tokens and scopes of [ADR-0087](/adr/0087-scoped-bearer-tokens-and-the-four-authorities/) apply per tool.** Reading an
    activation takes `activation:read`; reading a pack takes `offering:read`. The browser and host checks stay in front.
+8. **`list_items` can search titles.** The search is a new optional parameter of the two list reads behind it, so REST offers
+   it too (decision 5). It narrows a list by title and does not search the text of items.
 
 ## What the build has to solve
 
@@ -76,6 +80,8 @@ An MCP client is told by the server which questions it can ask. That fits any pr
 - **The library.** Spring AI 2.0.4 is built on Spring Boot 4.1.4, which the service uses, and offers a stateless server for
   Spring MVC. Spring AI 2.1.1 also supports the MCP revision of 28 July 2026, but is built on Spring Boot 4.2.1. The proposal
   is to start with 2.0.4. Which clients can connect to it has to be tried, not assumed.
+- **The title search changes the contract.** `listEffectiveArtifacts` and `listPackArtifacts` get an optional parameter. The
+  contract comes first, and the build settles how words are matched. Paging and `completeness` keep their meaning.
 - **The size of an answer.** Guidance with full text can be too long for an agent's context. The proposal is to return titles
   and summaries, and the text only when asked.
 
@@ -117,14 +123,9 @@ An MCP client is told by the server which questions it can ask. That fits any pr
 The Events services can take the same shape: an endpoint in a running service, read-only, with the project named in each
 call. Two issues there cover it: [MCP on the read service](https://github.com/open-kitty/spec-kitty-events/issues/227) and
 [one service for several projects](https://github.com/open-kitty/spec-kitty-events/issues/417). Today each Events service
-serves one repository; with the second, an agent would need one address for all of them. Events decides both in its own
-records. This record does not depend on them.
-
-## Questions for the Operator
-
-1. Is an activation id required on every call (decision 4), or may a client set a default for its project?
-2. Are these four tools the right first set?
-3. Should `list_items` also search titles? That would be a new option, in REST too (decision 5).
+serves one repository. On 30 December 2026 the Operator lifted the deferral of the second, which is designed first, so that
+an agent needs one address for all its projects. Events decides both in its own records, and this record does not depend on
+them.
 
 ## References
 
