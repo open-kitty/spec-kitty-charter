@@ -93,7 +93,7 @@ class McpEndpointTest {
     @ParameterizedTest
     @CsvSource(delimiter = '|', textBlock = """
         list_activations | {}                                                  | /activations
-        get_guidance     | {"activation": "a-1"}                               | /activations/a-1/context?include=title&include=not_listed
+        get_guidance     | {"activation": "a-1", "step": null, "environment": null, "includeText": null} | /activations/a-1/context?include=title&include=not_listed
         get_guidance     | {"activation": "a-1", "missionType": "software-dev", "step": "implement", "includeText": true} | /activations/a-1/context?missionType=software-dev&action=implement&include=title&include=not_listed&include=body
         list_items       | {"activation": "a-1", "kind": "tactic", "pageSize": 2} | /activations/a-1/artifacts?kind=tactic&include=title&pageSize=2
         list_items       | {"activation": "a-1", "title": "conditions STOPPING"} | /activations/a-1/artifacts?title=stopping%20conditions&include=title

@@ -49,7 +49,7 @@ properties:
   title:
     type: string
     description: >-
-      The artifact's title, the one the list of its pack gives it. Present only when the read asks include=title.
+      The artifact's title, as include=title words it (IncludeQuery). Present only when the read asks include=title.
     x-derived:
       rule: The label of the artifact in the pack that holds the version in force.
       inputs:

@@ -133,7 +133,8 @@ public final class GuidanceTools {
                 "list_items",
                 "List the items of an activation, with whether each is in force, or the items a pack offers. A list"
                         + " comes in pages: when `hasNextPage` is true there is more, so do not conclude that"
-                        + " something is missing before you read on with pageCursor.",
+                        + " something is missing before you read on with pageCursor. An anti_pattern is listed by title only;"
+                        + " read_item cannot open it.",
                 properties(
                         ACTIVATION,
                         string("The activation to list. Give this or pack."),
@@ -164,12 +165,12 @@ public final class GuidanceTools {
         put(query, "agentProfile", text(arguments, "agentProfile"));
         query.putAll(environment(arguments));
         List<String> include = new ArrayList<>(List.of(TITLE, "not_listed"));
-        if (arguments.getOrDefault(INCLUDE_TEXT, false) instanceof Boolean text) {
-            if (text) {
-                include.add("body");
-            }
-        } else {
+        Object includeText = arguments.get(INCLUDE_TEXT);
+        if (includeText != null && !(includeText instanceof Boolean)) {
             throw new BadArguments("`" + INCLUDE_TEXT + "` is true or false.");
+        }
+        if (Boolean.TRUE.equals(includeText)) {
+            include.add("body");
         }
         query.put("include", include);
         return reads.get(activation(required(arguments, ACTIVATION)) + "/context", query);
@@ -252,7 +253,10 @@ public final class GuidanceTools {
 
     /** The facts the arguments state, as the query of a read; empty without any. */
     private static Map<String, List<String>> environment(Map<String, Object> arguments) {
-        Object given = arguments.getOrDefault(ENVIRONMENT, List.of());
+        Object given = arguments.get(ENVIRONMENT);
+        if (given == null) {
+            return Map.of();
+        }
         if (!(given instanceof Collection<?> facts) || !facts.stream().allMatch(String.class::isInstance)) {
             throw new BadArguments("`" + ENVIRONMENT + "` is a list of texts, each as <facet>:<value>.");
         }

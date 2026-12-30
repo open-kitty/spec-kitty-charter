@@ -6,3 +6,4 @@
     `getEffectiveConsultationContext`. Without it, the answers are as before.
   - `listEffectiveArtifacts` and `listPackArtifacts` take `title`, which keeps the artifacts whose title holds every word
     asked, upper and lower case alike. A page cursor of the effective list belongs to its `title` too.
+  - `effective-include.feature` and `artifacts.feature` gain scenarios for both.
