@@ -32,7 +32,7 @@ The planned operations, error model and transports of the charter service's Open
 
 ## The contract files
 
-The contract is in [`contracts/charter/`](https://github.com/open-kitty/spec-kitty-charter/blob/main/contracts/charter/openapi.yaml), released as `0.2.0`, after its release candidates `0.2.0-rc.1`, `0.2.0-rc.2`, `0.2.0-rc.3`, `0.2.0-rc.4`, `0.2.0-rc.5`, `0.2.0-rc.6`, `0.2.0-rc.7`, `0.2.0-rc.8`, `0.2.0-rc.9`, `0.2.0-rc.10`, `0.2.0-rc.11`, `0.2.0-rc.12` and `0.2.0-rc.13` (published as 0.x until it is stable, [ADR-0022](/adr/0022-contract-versions-start-at-0-x/)):
+The contract is in [`contracts/charter/`](https://github.com/open-kitty/spec-kitty-charter/blob/main/contracts/charter/openapi.yaml), released as `0.3.0`, after the first final release `0.2.0` and its release candidates `0.2.0-rc.1`, `0.2.0-rc.2`, `0.2.0-rc.3`, `0.2.0-rc.4`, `0.2.0-rc.5`, `0.2.0-rc.6`, `0.2.0-rc.7`, `0.2.0-rc.8`, `0.2.0-rc.9`, `0.2.0-rc.10`, `0.2.0-rc.11`, `0.2.0-rc.12` and `0.2.0-rc.13` (published as 0.x until it is stable, [ADR-0022](/adr/0022-contract-versions-start-at-0-x/)):
 
 - [`openapi.yaml`](https://github.com/open-kitty/spec-kitty-charter/blob/main/contracts/charter/openapi.yaml): the header and the map from each path to its file;
 - `paths/`, `schemas/`, `parameters/`, `responses/` and `examples/`: one definition per file;

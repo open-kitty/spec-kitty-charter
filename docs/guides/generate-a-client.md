@@ -44,11 +44,11 @@ carries `openkitty_charter_client-<version>-py3-none-any.whl` with its `.sha256`
 `openkitty-charter-client`, import package `openkitty_charter_client`, Python 3.10 or later). Its version is the
 contract's in PEP 440 form, so `0.2.0` stays `0.2.0` and `0.2.0-rc.13` is `0.2.0rc13`. It is not on PyPI: pin the release's tag and the wheel's
 SHA-256, check the download with `sha256sum -c`, and install the file, for example
-`pip install ./openkitty_charter_client-0.2.0-py3-none-any.whl`. pip then resolves its four runtime requirements
+`pip install ./openkitty_charter_client-0.3.0-py3-none-any.whl`. pip then resolves its four runtime requirements
 (`urllib3`, `python-dateutil`, `pydantic`, `typing-extensions`) from an index, unpinned. To pin them too, install
 the set CI checks the wheel with first, `scripts/ci/generated-client/requirements.txt` at the release's tag (hashed,
 compiled for CPython 3.12): `pip install --require-hashes -r requirements.txt`, then
-`pip install --no-index ./openkitty_charter_client-0.2.0-py3-none-any.whl`. It is generated with the
+`pip install --no-index ./openkitty_charter_client-0.3.0-py3-none-any.whl`. It is generated with the
 generator, options, normalizer rule and enum template of Step 4, so Step 4 also shows how to use it, with
 `openkitty_charter_client` in place of `charter_client`.
 
@@ -70,7 +70,7 @@ contract as `charter-openapi.yaml` with `charter-openapi.yaml.sha256`. Name the 
 at `https://github.com/open-kitty/spec-kitty-charter/releases`:
 
 ```bash
-tag=v0.2.0
+tag=v0.3.0
 base="https://github.com/open-kitty/spec-kitty-charter/releases/download/$tag"
 curl -fsSLO "$base/charter-openapi.yaml"
 curl -fsSLO "$base/charter-openapi.yaml.sha256"

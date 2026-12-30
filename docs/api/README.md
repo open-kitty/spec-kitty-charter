@@ -48,7 +48,7 @@ replaces it ([ADR-0008](/adr/0008-rewrite-and-replace-against-bdd-and-openapi-co
 | Surface | Kind | Consumers | Basis |
 |---|---|---|---|
 | [Python package](/api/python-package/) | in-process Python API in core, retired by the cutover | the CLI's charter facades | the import move (spec-kitty#6188): core's callers use only the seam |
-| [Service contract](/api/service-contract/) | OpenAPI 3.1 over loopback REST, later MCP | the core's seam (through generated DTOs, per [ADR-0004](/adr/0004-public-api-returns-generated-dtos/)), agent harnesses | ADR-0001, ADR-0002, core ADR `2026-10-03-1` |
+| [Service contract](/api/service-contract/) | OpenAPI 3.1 over loopback REST; four read-only tools over MCP ([ADR-0105](/adr/0105-guidance-is-served-over-mcp-by-the-running-service/)) | the core's seam (through generated DTOs, per [ADR-0004](/adr/0004-public-api-returns-generated-dtos/)), agent harnesses | ADR-0001, ADR-0002, core ADR `2026-10-03-1` |
 
 ## Decision: the API returns generated DTOs
 

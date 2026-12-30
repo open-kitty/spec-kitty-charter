@@ -17,7 +17,8 @@ It holds **Charter Packs**: versioned collections of directives, procedures, sty
 **activation** names the packs a project builds on and selects what is in force from them. Ask Charter what applies to
 your work, and it answers with that guidance, or refuses the request and says why.
 
-Charter is one of Open Kitty's independently useful capabilities, so you can call it from your own tools over REST.
+Charter is one of Open Kitty's independently useful capabilities, so you can call it from your own tools over REST,
+and AI agents can ask it over MCP.
 [Spec Kitty](https://github.com/open-kitty/spec-kitty) uses it to govern each step of a Mission, its unit of planned
 work.
 
@@ -55,6 +56,7 @@ instead, see [Run the service in a container](https://open-kitty.github.io/spec-
 | Judge whether Charter fits | [The problem it solves](https://open-kitty.github.io/spec-kitty-charter/context/problem/) and the [decision records](https://open-kitty.github.io/spec-kitty-charter/adr/) |
 | Set up guidance for a project | [Run the service](https://open-kitty.github.io/spec-kitty-charter/guides/run-the-service/) |
 | Ask for guidance without Spec Kitty | [Consult a charter without a Mission](https://open-kitty.github.io/spec-kitty-charter/guides/consult-a-charter-without-a-mission/) |
+| Let an AI agent ask Charter itself | [Connect an agent over MCP](https://open-kitty.github.io/spec-kitty-charter/guides/connect-an-agent-over-mcp/) |
 | Write your own rules | [Compose packs](https://open-kitty.github.io/spec-kitty-charter/guides/compose-packs/) |
 
 ## Using it with Spec Kitty
