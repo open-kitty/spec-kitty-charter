@@ -27,36 +27,43 @@ Streamable HTTP transport, without sessions.
 
 You need a running service ([Run the service](/guides/run-the-service/)) and a token. Give an agent a token of its own with
 the scopes `activation:read` and `offering:read`, not the service's full token
-([Scoped tokens](/guides/run-in-a-container/#scoped-tokens)). Put it in an environment variable, so that it is in no
-configuration file:
-
-```bash
-export CHARTER_READ_TOKEN=...   # from your secret store
-```
+([Scoped tokens](/guides/run-in-a-container/#scoped-tokens)).
 
 ## Connect
 
-**Claude Code**, in `.mcp.json` of the project:
+Keep the token in a file that only you can read, and let the client ask a small script for the header. The token is then
+in no configuration file, on no command line and in no environment variable that the agent's commands can print. A command
+that the agent runs as you can still read the file, so give that token the two read scopes only.
 
-```json
-{
-  "mcpServers": {
-    "charter": {
-      "type": "http",
-      "url": "http://127.0.0.1:8080/mcp",
-      "headers": { "Authorization": "Bearer ${CHARTER_READ_TOKEN}" }
-    }
-  }
-}
+1. Put the token in `~/.config/charter/agent.token` (mode `600`).
+2. Save this as `~/.config/charter/headers.sh` and make it executable (`chmod 700`). It needs `jq`:
+
+   ```bash
+   #!/bin/sh
+   exec jq -Rsc '{Authorization: ("Bearer " + gsub("\\s"; ""))}' "$HOME/.config/charter/agent.token"
+   ```
+
+3. Tell your client about the service. Use your service's port in place of `8080`.
+
+**Claude Code**, for all your projects:
+
+```bash
+claude mcp add-json --scope user charter \
+  "{\"type\":\"http\",\"url\":\"http://127.0.0.1:8080/mcp\",\"headersHelper\":\"$HOME/.config/charter/headers.sh\"}"
 ```
 
-**Codex**, in `config.toml`:
+`claude mcp list` then shows `charter` as connected.
+
+**Codex**, in `config.toml`, with the script's full path:
 
 ```toml
 [mcp_servers.charter]
 url = "http://127.0.0.1:8080/mcp"
-bearer_token_env_var = "CHARTER_READ_TOKEN"
+http_headers_helper = "/home/you/.config/charter/headers.sh"
 ```
+
+A client that cannot run a helper can read the token from an environment variable instead, such as Codex's
+`bearer_token_env_var`. Every command the agent runs can then see it.
 
 A client that runs in a sandbox must be allowed to reach the address.
 
