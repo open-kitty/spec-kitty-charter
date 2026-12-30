@@ -32,7 +32,8 @@ the scopes `activation:read` and `offering:read`, not the service's full token
 ## Connect
 
 Keep the token in a file that only you can read, and let the client ask a small script for the header. The token is then
-in no configuration file, on no command line and in no environment variable that the agent's commands can print.
+in no configuration file, on no command line and in no environment variable that the agent's commands can print. A command
+that the agent runs as you can still read the file, so give that token the two read scopes only.
 
 1. Put the token in `~/.config/charter/agent.token` (mode `600`).
 2. Save this as `~/.config/charter/headers.sh` and make it executable (`chmod 700`). It needs `jq`:
