@@ -1,9 +1,9 @@
 ---
 title: "ADR-0105: Guidance is served over MCP by the running service"
-description: "Proposed 2026-12-30. The service offers a read-only MCP endpoint with four tools, over the use cases and tokens that REST has."
-doc_status: draft
+description: "Accepted 2026-12-30. The service offers a read-only MCP endpoint with four tools, over the use cases and tokens that REST has."
+doc_status: active
 updated: 2026-12-30T00:00:00Z
-decision_status: Proposed
+decision_status: Accepted
 decision_date: '2026-12-30'
 type: ADR
 kind: ADR
@@ -27,13 +27,14 @@ audience:
 
 ## Status
 
-**Proposed**, 2026-12-30, for issue [#928](https://github.com/open-kitty/spec-kitty-charter/issues/928). The Operator asked
-for this draft and answered its three questions the same day, in a local session: an activation id is required on every
-call (decision 4), the four tools are the first set (decision 3), and `list_items` also searches titles (decision 8). The
-record as a whole awaits acceptance, and nothing is built.
+**Accepted**, 2026-12-30, for issue [#928](https://github.com/open-kitty/spec-kitty-charter/issues/928).
 
-Once accepted, it replaces decision 5 of [ADR-0007](/adr/0007-rest-hateoas-contract-of-record/), "MCP is deferred". The rest
-of that record stands: REST stays the contract of record.
+**Accepted by the Operator** on 30 December 2026, in a local session, after answering its three questions: an activation id
+is required on every call (decision 4), the four tools are the first set (decision 3), and `list_items` also searches titles
+(decision 8). It is not built yet.
+
+It replaces decision 5 of [ADR-0007](/adr/0007-rest-hateoas-contract-of-record/), "MCP is deferred". The rest of that record
+stands: REST stays the contract of record.
 
 ## Context
 
@@ -47,7 +48,7 @@ has to be taught the REST addresses in text, with shell helpers, and they stumbl
 
 An MCP client is told by the server which questions it can ask. That fits any provider that supports MCP.
 
-## Proposed decision
+## Decision
 
 1. **The running service offers the endpoint**, at `/mcp` on its own port, over MCP's Streamable HTTP transport and without
    sessions. No program is started per agent session.
@@ -78,11 +79,11 @@ An MCP client is told by the server which questions it can ask. That fits any pr
   `403 scope_missing` at `/mcp`. All tools share one address, so the scope has to be judged by tool. The guard must admit a
   valid token to `/mcp` only, and each tool must check its own scope. Any other unknown address keeps its rule.
 - **The library.** Spring AI 2.0.4 is built on Spring Boot 4.1.4, which the service uses, and offers a stateless server for
-  Spring MVC. Spring AI 2.1.1 also supports the MCP revision of 28 July 2026, but is built on Spring Boot 4.2.1. The proposal
-  is to start with 2.0.4. Which clients can connect to it has to be tried, not assumed.
+  Spring MVC. Spring AI 2.1.1 also supports the MCP revision of 28 July 2026, but is built on Spring Boot 4.2.1. The build
+  starts with 2.0.4. Which clients can connect to it has to be tried, not assumed.
 - **The title search changes the contract.** `listEffectiveArtifacts` and `listPackArtifacts` get an optional parameter. The
   contract comes first, and the build settles how words are matched. Paging and `completeness` keep their meaning.
-- **The size of an answer.** Guidance with full text can be too long for an agent's context. The proposal is to return titles
+- **The size of an answer.** Guidance with full text can be too long for an agent's context. A tool returns titles
   and summaries, and the text only when asked.
 
 ## How it is checked
