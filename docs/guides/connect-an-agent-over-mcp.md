@@ -19,7 +19,7 @@ audience:
 
 # Connect an agent over MCP
 
-A running Charter service answers MCP clients at `/mcp`
+From version 0.3.0 on, a running Charter service answers MCP clients at `/mcp`
 ([ADR-0105](/adr/0105-guidance-is-served-over-mcp-by-the-running-service/)). The endpoint only reads. It uses MCP's
 Streamable HTTP transport, without sessions.
 

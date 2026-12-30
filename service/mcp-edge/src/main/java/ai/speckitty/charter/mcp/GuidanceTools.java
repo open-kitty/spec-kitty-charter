@@ -192,8 +192,10 @@ public final class GuidanceTools {
         }
         // The read the standing links: the one under the activation for a kind that has one, else the pack's.
         JsonNode links = standing.body().path(LINKS);
-        JsonNode link = links.path(links.has("effective-artifact") ? "effective-artifact" : "artifact");
-        Answer read = reads.get(link.path("href").asString(""), Map.of());
+        boolean own = links.has("effective-artifact");
+        JsonNode link = links.path(own ? "effective-artifact" : "artifact");
+        // The circumstances go along, so that the two halves of the answer are judged alike.
+        Answer read = reads.get(link.path("href").asString(""), own ? environment : Map.of());
         boolean refused = "scope_missing".equals(read.body().path("code").asString(""));
         if (!read.ok() && !refused) {
             return read;

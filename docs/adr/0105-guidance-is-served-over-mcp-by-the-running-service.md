@@ -69,6 +69,8 @@ An MCP client is told by the server which questions it can ask. That fits any pr
    `list_activations`, so that an agent never works under another repository's governance without noticing.
 5. **The tools call the use cases that REST calls**, and hold no rules of their own. If an agent needs something the use
    cases do not offer, it is added there and to REST as well.
+   **Amended** by the Operator on 30 December 2026: for now, a tool may ask the REST read itself, inside the process, in
+   place of the use case behind it ([below](#choices-made-in-the-build)).
 6. **An answer keeps its meaning.** It carries what the REST answer behind it carries: `revision` and
    `governanceFingerprint` for an activation, `completeness` where
    [ADR-0101](/adr/0101-an-answer-says-how-complete-it-is/) requires it, and whether an item is in force or only offered.

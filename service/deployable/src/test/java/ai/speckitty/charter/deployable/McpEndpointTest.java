@@ -135,6 +135,24 @@ class McpEndpointTest {
         }
     }
 
+    @Test
+    void anItemAndItsStandingAreReadForTheSameCircumstances() throws Exception {
+        HttpResponse<String> created = send(FULL, "PUT", "/api/v1/activations/a-2", """
+                {"schemaVersion": 2, "packs": [{"packId": "baseline"}],
+                 "selected": {"agent_profile": ["python-pedro"]}}""", Map.of());
+        assertThat(created.statusCode()).as(created.body()).isIn(200, 201);
+        String item = "{\"activation\":\"a-2\",\"kind\":\"agent_profile\",\"id\":\"python-pedro\",\"environment\":";
+
+        JsonNode python = answer(READER, "read_item", item + "[\"language:python\"]}", false);
+        JsonNode java = answer(READER, "read_item", item + "[\"language:java\"]}", false);
+
+        assertThat(python.at("/item/applicability").isMissingNode()).isFalse();
+        assertThat(python.at("/item/applicability")).isEqualTo(python.at("/standing/applicability"));
+        assertThat(java.at("/item/applicability"))
+                .isEqualTo(java.at("/standing/applicability"))
+                .isNotEqualTo(python.at("/item/applicability"));
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"get_guidance", "list_items"})
     void aMissingActivationIsAnErrorThatSaysWhereToFindOne(String tool) throws Exception {
