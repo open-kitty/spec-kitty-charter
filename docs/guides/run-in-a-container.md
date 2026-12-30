@@ -2,7 +2,7 @@
 title: Run the service in a container
 description: Run the charter service under the container profile with docker compose, with its token as a mounted secret file and nothing secret committed.
 doc_status: draft
-updated: 2026-12-29T00:00:00Z
+updated: 2026-12-30T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -45,19 +45,21 @@ The image has no git, so it cannot register packs from a git repository (see [Re
 
 ## Steps
 
-1. Copy the env template and name your image:
+1. Clone this repository, or copy its `deploy/compose/` directory. Copy the env template and name your image. Git
+   ignores `.env`; never commit it:
 
    ```bash
    cd deploy/compose
-   cp .env.example .env        # .env is ignored by git; never commit it
+   cp .env.example .env
    ```
 
    In `.env`, set `CHARTER_IMAGE` to the image and version to run.
-2. Put each secret in `./secrets`, in a file named after its property. Create the files so that only you can read them:
+2. Put each secret in `./secrets`, in a file named after its property. Create the files so that only you can read them.
+   List every name clients use as an allowed host:
 
    ```bash
    (umask 077 && mkdir -p secrets && openssl rand -hex 32 > secrets/charter.token)
-   printf 'localhost,charter.example.org' > secrets/charter.container.allowed-hosts   # every name clients use
+   printf 'localhost,charter.example.org' > secrets/charter.container.allowed-hosts
    ```
 
    `./secrets` is ignored by git. The image's user, `65532`, must be able to read the files. Give the directory and
@@ -71,6 +73,11 @@ The image has no git, so it cannot register packs from a git repository (see [Re
    The example publishes port 8080 on the host's loopback address only (see "Plain HTTP" under
    [Limits for now](#limits-for-now)).
    Send the token as `Authorization: Bearer <token>`.
+4. In a second terminal, check that the service is up. It prints `{"status":"UP"}`:
+
+   ```bash
+   curl -fsS -H 'Host: localhost' http://127.0.0.1:8080/actuator/health
+   ```
 
 ## Where settings come from
 

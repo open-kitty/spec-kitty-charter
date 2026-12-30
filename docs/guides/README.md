@@ -1,9 +1,9 @@
 ---
 okf_version: "0.2"
 title: Guides
-description: Task-oriented how-tos for contributors to the charter service and, later, for its consumers.
+description: Task-oriented how-tos for people who run or call Charter, pack authors and contributors.
 doc_status: draft
-updated: 2026-12-22T00:00:00Z
+updated: 2026-12-30T00:00:00Z
 type: Guide
 kind: Hub
 audience:
@@ -15,8 +15,7 @@ audience:
 
 # Guides
 
-- [Contributing](/guides/contributing/) — how work lands in this repository while it is being
-  bootstrapped.
+- [Contributing](/guides/contributing/) — how work lands in this repository.
 - [Building the docsite](/guides/docsite/) — building and checking the doc-kitty site
   locally, and what CI publishes.
 - [Building the service](/guides/service-build/) — building and testing the charter service,
@@ -26,7 +25,7 @@ audience:
   run time. Qualified on Linux x64.
 - [Connect an agent over MCP](/guides/connect-an-agent-over-mcp/) — give Claude Code, Codex or another MCP client
   read-only access to a running service.
-- [Consult a Charter without a mission](/guides/consult-a-charter-without-a-mission/) — ask an activation what applies
+- [Consult a charter without a Mission](/guides/consult-a-charter-without-a-mission/) — ask an activation what applies
   to your work from a profile and your circumstances, with no mission type or step, and read what the answer claims.
 - [Run the service in a container](/guides/run-in-a-container/) — the `container` profile under
   docker compose, with its secrets mounted and none committed, and one
@@ -45,5 +44,3 @@ audience:
   or Python client with the pinned generator and the options that tolerate additive 0.x changes.
 - [Pin the packs contract](/guides/pin-the-packs-contract/) — fetch a packs contract release, check it against its
   SHA-256s, record the pin, and run the classifier conformance cases against your own reader.
-
-More consumer how-tos (depending on a contract release) will be added when there is something to depend on.

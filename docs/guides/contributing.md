@@ -2,7 +2,7 @@
 title: Contributing to spec-kitty-charter
 description: How work lands in spec-kitty-charter during the bootstrap — branches and pull requests, documentation rules, the contract-first order, and where decisions go.
 doc_status: draft
-updated: 2026-12-28T00:00:00Z
+updated: 2026-12-30T00:00:00Z
 type: Guide
 kind: How-To
 audience:
@@ -17,6 +17,7 @@ audience:
 - Work on a topic branch and open a pull request against `main`. Never push to `main`.
 - Open pull requests as drafts. The operator (the repository owner, Stijn Dejongh) merges, or a landing
   session the operator commissioned does ([Landing a pull request](#landing-a-pull-request)).
+- Sign off every commit with `git commit -s` ([why](#sign-off-dco)).
 - Review is advisory today (see `.github/CODEOWNERS`); nothing on GitHub enforces it.
 
 ## Contract first
@@ -26,13 +27,6 @@ A change to what the service returns starts in `contracts/charter/` (authored he
 and fixtures, then the generated code, then the implementation. A pull request that changes
 a response shape without a contract change is incomplete. See
 [Contract and DTOs](/architecture/contract-and-dtos/).
-
-## Both implementations, one answer
-
-While the Python charter still answers in core, a behavior change needs a fixture that both
-implementations pass. If the Python behavior is wrong, fix it in core first, with the
-fixture, so the two never disagree on purpose. Where the fix lands depends on
-[open question 2](/plans/open-questions/).
 
 ## Documentation
 

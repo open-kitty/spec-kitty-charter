@@ -2,7 +2,7 @@
 title: Compose packs
 description: "Declare depends_on, qualify references, replace an artifact of a pack you build on, settle a contest, register, upgrade and remove packs, and fix each refusal."
 doc_status: draft
-updated: 2026-12-22T00:00:00Z
+updated: 2026-12-30T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -75,7 +75,7 @@ A **pack that references another pack's artifact bare is refused** (`pack_refere
 2. Qualify each such edge end: `baseline::directive:DIRECTIVE_001`. See
    [Reference another pack's artifact](#reference-another-packs-artifact).
 
-The packs in spec-kitty-open-packs are migrated, and `OpenPacksComposeTest` composes the real ones at the pin.
+The packs in spec-kitty-open-packs are migrated.
 
 ## Declare a dependency
 
@@ -492,7 +492,7 @@ without making it. The same checks run under the same locks, and nothing is writ
 ## What a registration is refused for
 
 A registration, and every per-artifact write and removal, is judged over every closure the pack joins, as it will be
-after the write. PR A is strict: the write is refused `422`, and nothing is written, when a closure no longer composes
+after the write. The check is strict: the write is refused `422`, and nothing is written, when a closure no longer composes
 (one of the [ten composition codes](#read-a-refusal)) or breaks a relation rule (`override_not_permitted`,
 `enhances_cycle`, `conflicting_relations`, `self_override`, `override_cycle`). The detail names the packs. Core warns
 here ([DIV-604](/conformance/divergence-register/#div-604-the-impact-check-is-strict-and-an-unreadable-pack-is-repaired-by-a-whole-pack-replace)).

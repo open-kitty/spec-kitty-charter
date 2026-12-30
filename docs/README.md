@@ -1,9 +1,9 @@
 ---
 okf_version: "0.2"
 title: spec-kitty-charter documentation
-description: Documentation home for the Java charter service and its OpenAPI contract, the Brain Kitty governance producer of Spec Kitty.
+description: Documentation home for Charter, the service that answers which guidance applies to a project's work, and its OpenAPI contract.
 doc_status: active
-updated: 2026-12-26T00:00:00Z
+updated: 2026-12-30T00:00:00Z
 kind: Hub
 audience:
   - profile: charter-service-contributor
@@ -16,10 +16,11 @@ audience:
 
 # spec-kitty-charter documentation
 
-Documentation for **spec-kitty-charter**: the Java charter service and the OpenAPI
-contract it is built against. The charter is the governance authority of the
-[Brain Kitty](/glossary/product-lines/#brain-kitty) product line. It resolves Charter Packs (built-in, org and project) into the guidance that
-Spec Kitty's runtime acts on.
+Documentation for **Charter**: the Java service and the OpenAPI contract it is built against. It holds Charter Packs,
+and an activation selects what is in force from them for a project. Spec Kitty reads its governance from Charter, and
+you can call it from your own tools over REST.
+
+New here? Read [what Charter is for](/context/product/), then [run the service](/guides/run-the-service/).
 
 This tree follows the [doc-kitty](https://github.com/open-kitty/doc-kitty) convention:
 every folder is a section whose `README.md` is its index, every page carries frontmatter,
@@ -29,7 +30,7 @@ and the sections are registered in [`_meta/sections.yaml`](https://github.com/op
 
 ## Sections
 
-- [Context](/context/) — why the charter is being extracted and rewritten, the
+- [Context](/context/) — why the charter was extracted and rewritten, the
   vocabulary it uses, and the systems around it. **Start with
   [the product](/context/product/).**
 - [Glossary](/glossary/) — the charter, governance and product-line terms. This repository owns
@@ -41,20 +42,21 @@ and the sections are registered in [`_meta/sections.yaml`](https://github.com/op
 - [Decision Records](/adr/) — decisions taken in this repository, and the core ADRs
   they build on.
 - [Plans](/plans/) — the roadmap and the open questions.
-- [API](/api/) — the public API: the service contract, whose three read operations are built,
-  the Javadoc of the service, and the Python package surface, which is designed only.
+- [API](/api/) — the public API: the service contract, the Javadoc of the service, and
+  the Python package surface, which is designed only.
 - [Conformance](/conformance/) — where the service answers differently from core on purpose,
   in one divergence register.
 - [Development](/development/) — the conventions for changing the API: resource naming,
   hypermedia links and HTTP status codes.
-- [Guides](/guides/) — contributing, building the service and building the docsite.
+- [Guides](/guides/) — running the service, consulting it, composing and checking packs, generating a client, and
+  contributing.
 - [Changelog](/changelog/) — dated record of notable changes.
 
 ## Quick reference
 
 - Core CLI: [`open-kitty/spec-kitty`](https://github.com/open-kitty/spec-kitty)
 - Event contracts: [`open-kitty/spec-kitty-events`](https://github.com/open-kitty/spec-kitty-events)
-- Open Charter Packs: [`open-kitty/open-packs`](https://github.com/open-kitty/open-packs)
+- Open Packs: [`open-kitty/open-packs`](https://github.com/open-kitty/open-packs)
 - Docs toolkit: [`open-kitty/doc-kitty`](https://github.com/open-kitty/doc-kitty)
 - Extraction epic: [spec-kitty#6099](https://github.com/open-kitty/spec-kitty/issues/6099).
   Its import-move precondition is done (spec-kitty#6188)
@@ -67,8 +69,7 @@ page opens with what it gives you, then carries one status line, using these lab
 - **Partly built.** Some of it exists in this repository; the line says which part.
 - **Design only.** Described here, built nowhere.
 - **Exists in core.** The behavior was that of core's Python charter when the page was written. The design here must
-  reproduce it, and core stays the reference until this repository's contract is the source
-  of record.
+  reproduce it. Core has since retired its Python charter.
 - **Direction.** Stated by the operator, not yet in an ADR.
 - **Designed API.** A part of the public service contract designed here but not yet built.
 

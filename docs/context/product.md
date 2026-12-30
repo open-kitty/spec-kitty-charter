@@ -1,6 +1,6 @@
 ---
 title: What the charter service is for
-description: What the charter service is for, where it sits in the Brain, Build and Team Kitty product lines, and what this repository will hold.
+description: What the charter service is for, where it sits in the Brain, Build and Team Kitty product lines, and what this repository holds.
 doc_status: active
 updated: 2026-12-30T00:00:00Z
 type: Context
@@ -11,7 +11,7 @@ related:
   - adr/0001-java-service-with-openapi-contract
 audience:
   - profile: charter-service-contributor
-    guidance_text: Read this to learn what the charter is for and what this repository will hold.
+    guidance_text: Read this to learn what the charter is for and what this repository holds.
   - profile: core-maintainer
     guidance_text: Read this for where the charter sits among the product lines.
   - profile: governance-lead
@@ -54,18 +54,15 @@ never through its internals.
 
 ## What this repository holds
 
-| Part | Purpose | State |
-|---|---|---|
-| `contracts/charter/` | The OpenAPI 3.1 contract and its contract scenarios: the source of record for every charter DTO ([ADR-0002](/adr/0002-contract-source-of-record/)) | first read paths |
-| The Java service | A hexagonal Java 25 service: pure domain, read and write applications, REST and MCP adapters, YAML adapters | skeleton: domain, read app, REST in, YAML out |
-| Conformance corpus | Fixtures that the Python implementation and the Java service must both pass | planned |
-| The Python charter package | Not held here: it stays in core behind `charter.offering.api` as the conformance oracle while Java takes over ([ADR-0008](/adr/0008-rewrite-and-replace-against-bdd-and-openapi-contracts/)) | decided |
-| `docs/` | This documentation | bootstrapped |
+| Part | What you find there |
+|---|---|
+| `contracts/charter/` | The OpenAPI contract, the source of record for every charter DTO ([ADR-0002](/adr/0002-contract-source-of-record/)), with its scenarios |
+| `service/` | The Java 25 service that answers it |
+| `docs/` | This documentation |
 
-CLI callers reach the charter through the Python seam `charter.offering.api` while the
-strangler runs. That seam becomes the single entry point for CLI callers. Behind it, the answer moves from the
-Python implementation to this service, stage by stage
-([Strangler transition](/architecture/strangler-transition/)).
+The service and its contract are released together. Spec Kitty core reads governance from the service, through a client
+generated from the contract, once a project names an activation. The Python charter it replaced has been retired
+([ADR-0008](/adr/0008-rewrite-and-replace-against-bdd-and-openapi-contracts/)).
 
 ## Who uses it
 
@@ -82,10 +79,7 @@ Python implementation to this service, stage by stage
   from the core CLI's one canonical event writer, which the runtime calls; see
   [Events and the ledger](/architecture/events-and-ledger/).
 - **Not the pack content.** The governance content itself (the foundation packs and the open packs of organizations) is
-  authored in `spec-kitty-open-packs`. The charter service loads and resolves packs; it does not
-  own their text.
-- **Not hosted.** The service is local and scoped to one worktree. A remote deployment is
-  not a goal of this repository. Core's `docs/architecture/charter-backend-service-future.md`
-  still lists the whole runtime service as backlog and keeps in-process resolution as the
-  permanent fallback; [ADR-0001](/adr/0001-java-service-with-openapi-contract/) supersedes
-  that for this repository, and core needs to reconcile the page.
+  authored in [Open Packs](https://github.com/open-kitty/open-packs) and by the organizations and projects that write
+  their own packs. The charter service loads and resolves packs; it does not own their text.
+- **Not a managed service.** You run it yourself, on your machine or centrally for one team
+  ([ADR-0034](/adr/0034-local-and-hosted-deployment-options/)).
