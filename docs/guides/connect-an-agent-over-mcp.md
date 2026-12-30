@@ -39,7 +39,7 @@ in no configuration file, on no command line and in no environment variable that
 
    ```bash
    #!/bin/sh
-   exec jq -Rc '{Authorization: ("Bearer " + .)}' "$HOME/.config/charter/agent.token"
+   exec jq -Rsc '{Authorization: ("Bearer " + gsub("\\s"; ""))}' "$HOME/.config/charter/agent.token"
    ```
 
 3. Tell your client about the service. Use your service's port in place of `8080`.
