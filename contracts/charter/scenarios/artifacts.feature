@@ -839,3 +839,16 @@ Feature: A pack's artifacts are read through one generic list and one generic it
       | paradigm      | paradigm_not_found   |
       | toolguide     | toolguide_not_found  |
       | agent_profile | artifact_not_found   |
+
+  Scenario: A list searched by title answers the artifacts whose title holds every word
+    When I GET "/packs/qa/artifacts?title=GATE guard"
+    Then the response status is 200
+    And the field at "/items/0/id" is "GUARD"
+    And the field at "/items/1" is absent
+    And the field at "/_links/self/href" is "/api/v1/packs/qa/artifacts?title=GATE%20guard"
+    When I GET "/packs/qa/artifacts?kind=tactic&title=guard"
+    Then the response status is 200
+    And the field at "/items/0" is absent
+    When I GET "/packs/qa/artifacts?title= "
+    Then the response status is 400
+    And the problem has no code

@@ -50,6 +50,8 @@ listOf(
     // The standalone pack-doctor CLI over pack-validation, its own jar on every release (ADR-0075).
     "pack-doctor",
     "charter-api",
+    // The MCP endpoint: an inbound adapter over the REST reads, which names no slice (ADR-0105).
+    "mcp-edge",
     // The service-wide HTTP transport shared by every slice's inbound adapter (problems, refusals, body guard).
     "web-transport",
     "deployable",

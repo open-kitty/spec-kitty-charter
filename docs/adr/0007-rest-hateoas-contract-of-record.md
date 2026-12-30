@@ -83,7 +83,7 @@ surface set raised the question of what actually ships in v1.
    it would be one more thin adapter over the shared use-case seam.
 
    **Superseded** on 2026-12-30 by [ADR-0105](/adr/0105-guidance-is-served-over-mcp-by-the-running-service/): the running
-   service will offer a read-only MCP endpoint over the same use cases. It is not built yet.
+   service offers a read-only MCP endpoint over the same use cases.
 6. **All surfaces are thin adapters over one use-case seam.** DTO/GraphQL-type ↔ use-case-I/O mapping lives
    only in `..infra.api..`; a transport type never crosses into the application or domain ring
    (ArchUnit-pinned, ADR-0006). "REST and MCP may never implement charter resolution independently" (the

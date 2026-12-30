@@ -27,7 +27,7 @@ flowchart LR
   charter["<b>charter service</b><br/>Java · this repository<br/><i>planned</i>"]
   contract(["charter OpenAPI contract<br/>contracts/charter/<br/><i>planned</i>"])
   core["<b>spec-kitty core</b><br/>CLI · runtime next state machine<br/>Python seam charter.offering.api"]
-  agents["agent harnesses<br/><i>MCP, planned</i>"]
+  agents["agent harnesses<br/><i>MCP</i>"]
   ledger[("event ledger<br/>append-only JSONL")]
   events(["spec-kitty-events<br/>contracts, each event versioned"])
   router["integration package<br/><i>subscribers</i>"]
@@ -52,7 +52,7 @@ flowchart LR
 |---|---|---|---|
 | Charter service | Charter Packs on disk | The pack schemas, the JSON Schemas in [`contracts/packs/schemas/`](https://github.com/open-kitty/spec-kitty-charter/tree/main/contracts/packs/schemas) (`pack.yaml`, presets, CRG shards and fragments, artifact YAML, the `README.md` pack document) | Read-only during the read stages. Writes stay in Python until each write operation migrates. |
 | Core CLI and runtime | Charter service | **The charter OpenAPI contract** | CLI callers go through the Python seam `charter.offering.api`, which calls the service over loopback REST (local option) or a configured endpoint (hosted option, [ADR-0034](/adr/0034-local-and-hosted-deployment-options/)). They never bypass the seam. |
-| Agent harnesses | Charter service | The same contract, over MCP | Decided, not built ([ADR-0105](/adr/0105-guidance-is-served-over-mcp-by-the-running-service/)). |
+| Agent harnesses | Charter service | The same contract, over MCP | Read-only, at `/mcp` ([ADR-0105](/adr/0105-guidance-is-served-over-mcp-by-the-running-service/)). |
 | Runtime | Event ledger | **spec-kitty-events** | The runtime calls the core's one canonical event writer, which appends contract events, each with its `schema_version`. The charter service appends none. |
 | Integration package | Event ledger | **spec-kitty-events** | Subscribers. They know the contracts, not the producers. |
 | UIs | Mission Status Read API | The Mission Status Read API's OpenAPI contract | Pull, read-only. |

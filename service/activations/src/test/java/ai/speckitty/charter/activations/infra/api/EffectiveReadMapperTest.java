@@ -65,6 +65,7 @@ import ai.speckitty.charter.kernel.domain.CharterArtifact;
 import ai.speckitty.charter.kernel.domain.NodeKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
 import ai.speckitty.charter.kernel.domain.RelationType;
+import ai.speckitty.charter.kernel.domain.TitleSearch;
 import ai.speckitty.charter.kernel.domain.guidance.Allowances;
 import ai.speckitty.charter.kernel.domain.guidance.Consideration;
 import ai.speckitty.charter.kernel.domain.guidance.Considerations;
@@ -292,6 +293,23 @@ class EffectiveReadMapperTest {
         assertThat(wire.getLinks().get("next").getHref())
                 .isEqualTo("/api/v1/activations/a-1/artifacts?kind=directive&state=active&pageSize=2&pageCursor="
                         + cursor);
+    }
+
+    @Test
+    void aTitleSearchIsLinkedSoThatItsPlusSignsAreReadBack() {
+        PageQuery query = new PageQuery(
+                Optional.empty(),
+                Optional.empty(),
+                50,
+                Optional.empty(),
+                EnvironmentLens.NONE,
+                Optional.of(new TitleSearch("C++ guide")));
+
+        assertThat(mapper.toList(page(query, Optional.empty(), List.of()), false)
+                        .getLinks()
+                        .get("self")
+                        .getHref())
+                .isEqualTo("/api/v1/activations/a-1/artifacts?title=C%2B%2B%20guide");
     }
 
     @Test

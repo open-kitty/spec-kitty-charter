@@ -8,6 +8,10 @@ assertj = "3.27.7"
 archunit = "1.5.1"
 cucumber = "8.0.4"
 snakeyaml-engine = "3.2"
+# The MCP endpoint (ADR-0105): Spring AI's stateless transport for Spring MVC, of the release built on the Spring Boot
+# version above, with the MCP SDK it is built on. Neither Spring AI's starter nor its model classes come with it.
+spring-ai-mcp = "2.0.4"
+mcp-sdk = "2.1.1"
 # networknt json-schema-validator: reviewed under DIRECTIVE_051 (mission pack-schemas-and-level-policy-01M5AFMA, research R2).
 json-schema-validator = "3.0.8"
 # Apache Commons Compress: the tar and zip readers of the pack archive extractor (packs.infra.archive, IC-03). Reviewed
@@ -48,6 +52,8 @@ spring-boot-starter-validation = { module = "org.springframework.boot:spring-boo
 spring-boot-starter-actuator = { module = "org.springframework.boot:spring-boot-starter-actuator" }
 spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test" }
 spring-boot-webmvc-test = { module = "org.springframework.boot:spring-boot-webmvc-test" }
+mcp-spring-webmvc = { module = "org.springframework.ai:mcp-spring-webmvc", version.ref = "spring-ai-mcp" }
+mcp-json-jackson3 = { module = "io.modelcontextprotocol.sdk:mcp-json-jackson3", version.ref = "mcp-sdk" }
 spring-web = { module = "org.springframework:spring-web" }
 spring-context = { module = "org.springframework:spring-context" }
 jackson-annotations = { module = "com.fasterxml.jackson.core:jackson-annotations" }

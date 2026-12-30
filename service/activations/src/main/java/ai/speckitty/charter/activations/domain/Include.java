@@ -13,7 +13,10 @@ public enum Include {
     CONSIDERATIONS("considerations"),
 
     /** Each item's body, the envelope its {@code artifact} link answers, for a kind the templated pack read serves. */
-    BODY("body");
+    BODY("body"),
+
+    /** Each item's title, of any kind. A title is its pack's to say, so an answer that does not ask it loads none. */
+    TITLE("title");
 
     private final String token;
 

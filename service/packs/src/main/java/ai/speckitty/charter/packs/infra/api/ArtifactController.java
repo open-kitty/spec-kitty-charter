@@ -9,6 +9,7 @@ import ai.speckitty.charter.api.model.PageInfo;
 import ai.speckitty.charter.api.model.ReferencedArtifact;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
+import ai.speckitty.charter.kernel.domain.TitleSearch;
 import ai.speckitty.charter.packs.application.ArtifactPosition;
 import ai.speckitty.charter.packs.application.ArtifactReadService;
 import ai.speckitty.charter.packs.application.GuideFormat;
@@ -69,16 +70,21 @@ public class ArtifactController implements ArtifactsApi {
 
     @Override
     public ResponseEntity<ArtifactPage> listPackArtifacts(
-            String packId, @Nullable String kind, Integer pageSize, @Nullable String pageCursor) {
+            String packId,
+            @Nullable String kind,
+            @Nullable String title,
+            Integer pageSize,
+            @Nullable String pageCursor) {
         Optional<ArtifactKind> filter = filter(kind);
         Optional<ArtifactPosition> after =
                 Optional.ofNullable(pageCursor).map(cursor -> ArtifactCursor.decode(cursor, filter));
-        var verified = reads.list(new PackIdentifier(packId), filter, after, pageSize);
+        Optional<TitleSearch> search = Optional.ofNullable(title).map(TitleSearch::new);
+        var verified = reads.list(new PackIdentifier(packId), filter, search, after, pageSize);
         ArtifactReadService.Page page = verified.value();
         Optional<String> next = page.hasMore()
                 ? Optional.of(ArtifactCursor.encode(page.items().getLast().position()))
                 : Optional.empty();
-        Map<String, String> query = query(filter, pageSize);
+        Map<String, String> query = query(filter, search, pageSize);
         Map<Relation, Hypermedia.LinkValue> pageLinks = new EnumMap<>(Relation.class);
         pageLinks.put(
                 Relation.SELF,
@@ -184,9 +190,10 @@ public class ArtifactController implements ArtifactsApi {
      * The query a page's links keep: the kind filter and the page size, each only when the request gave it, in that
      * order. The page size has a default, so whether the request gave it is read from the request itself.
      */
-    private static Map<String, String> query(Optional<ArtifactKind> filter, int pageSize) {
+    private static Map<String, String> query(Optional<ArtifactKind> filter, Optional<TitleSearch> title, int pageSize) {
         Map<String, String> query = new LinkedHashMap<>();
         filter.ifPresent(kind -> query.put(KIND, kind.token()));
+        title.ifPresent(search -> query.put("title", search.text()));
         if (ServletUriComponentsBuilder.fromCurrentRequest()
                 .build()
                 .getQueryParams()

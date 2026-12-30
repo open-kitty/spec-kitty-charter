@@ -14,7 +14,7 @@ import java.util.TreeMap;
  * (ADR-0103). The build writes it from {@code info.version} of {@code contracts/charter/openapi.yaml} into the resource
  * {@code contract-version.properties} beside this class, with the {@code schema_version} each pack schema pins.
  */
-final class ContractVersion {
+public final class ContractVersion {
 
     private static final Properties PROPERTIES = load();
     private static final String VALUE = read("version");
@@ -28,7 +28,7 @@ final class ContractVersion {
      *
      * @return the contract's {@code info.version}, for example {@code 0.2.0}
      */
-    static String value() {
+    public static String value() {
         return VALUE;
     }
 

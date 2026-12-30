@@ -185,6 +185,7 @@ scope the local profile's default, not a condition of every deployment.
 - Binds to `127.0.0.1` only. A request with an `Origin`, `Sec-Fetch-Site` or `Sec-Fetch-Mode`
   header, or a `Host` whose name is not `localhost`, `127.0.0.1` or `[::1]` (the port is not
   judged), is refused with 403. The `Origin` check alone would not stop DNS rebinding.
+  At `/mcp` alone, `Sec-Fetch-Mode` by itself is not refused, because Node programs send it (ADR-0105).
   Loopback-only HTTP is intended; do not change it to HTTPS in response to a static-analysis
   finding.
 - Every request carries the bearer token (per worktree in the launcher arrangement), on every operation including `/info`. A
@@ -208,8 +209,8 @@ scope the local profile's default, not a condition of every deployment.
   Every answer carries `Charter-Contract-Version`; a 200 of a verified read also carries
   `Charter-Source-Fingerprint`, once, and no refusal does. The seam refuses a service whose
   `major.minor` does not match the contract it was built against.
-- MCP is decided and not built yet: [ADR-0105](/adr/0105-guidance-is-served-over-mcp-by-the-running-service/) has the running service
-  offer a read-only endpoint, behind the same checks and scoped tokens.
+- MCP clients are answered at `/mcp`, read-only and behind the same checks and scoped tokens
+  ([ADR-0105](/adr/0105-guidance-is-served-over-mcp-by-the-running-service/)).
 
 ## Freshness
 

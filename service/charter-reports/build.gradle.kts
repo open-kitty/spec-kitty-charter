@@ -41,6 +41,7 @@ val serviceModules = linkedMapOf(
     "activations" to listOf("ai.speckitty.charter.activations"),
     "pack-validation" to listOf("ai.speckitty.charter.packvalidation"),
     "pack-doctor" to listOf("ai.speckitty.charter.packdoctor"),
+    "mcp-edge" to listOf("ai.speckitty.charter.mcp"),
     "web-transport" to listOf("ai.speckitty.charter.web"),
     "deployable" to listOf("ai.speckitty.charter.deployable"),
 )

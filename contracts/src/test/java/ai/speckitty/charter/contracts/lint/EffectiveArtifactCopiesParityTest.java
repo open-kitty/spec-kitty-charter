@@ -25,7 +25,7 @@ import org.snakeyaml.engine.v2.api.LoadSettings;
  * under one activation. Each copy repeats every member of the item, with the same schema, except what the item or the copy
  * says apart: {@code _links}, which the copies require and the item leaves optional (the item links only the kinds the
  * pack-scoped routes serve), {@code suggestion}, which a governance entry replaces with {@code edge}, and {@code body}
- * (J5), which only the lists that take {@code include} serve. {@code EffectiveArtifactRead}, the standing of an
+ * (J5) and {@code title} (#928), which only the lists that take {@code include} serve. {@code EffectiveArtifactRead}, the standing of an
  * artifact at {@code /meta}, carries none of its content, so it lacks {@code considerations} and {@code
  * explicitAllowances} too (#796, ADR-0100). The skill read is the standing with those two members and the winner's
  * skill beside it, and nothing else; the glossary context read and the glossary term read are the same with the winning
@@ -48,19 +48,19 @@ class EffectiveArtifactCopiesParityTest {
             "EffectiveGlossaryContextRead",
             "EffectiveGlossaryTermRead");
     private static final List<String> APART = List.of("_links");
-    /** The member only the reads that take {@code include} serve (J5): the list and the context reads. */
-    private static final String BODY = "body";
+    /** The members only the reads that take {@code include} serve (J5): the list and the context reads. */
+    private static final List<String> ON_REQUEST = List.of("body", "title");
 
     /** What an artifact says beside its standing, which the standing leaves to the artifact's own read. */
     private static final List<String> CONTENT = List.of("considerations", "explicitAllowances");
 
     private static final Map<String, List<String>> ABSENT_BY_DESIGN = Map.of(
-            "EffectiveArtifactRead", concat(CONTENT, List.of(BODY)),
-            "EffectiveGovernanceEntry", List.of("suggestion", BODY),
-            "EffectiveAgentProfileRead", List.of(BODY),
-            "EffectiveSkillRead", List.of(BODY),
-            "EffectiveGlossaryContextRead", List.of(BODY),
-            "EffectiveGlossaryTermRead", List.of(BODY));
+            "EffectiveArtifactRead", concat(CONTENT, ON_REQUEST),
+            "EffectiveGovernanceEntry", concat(List.of("suggestion"), ON_REQUEST),
+            "EffectiveAgentProfileRead", ON_REQUEST,
+            "EffectiveSkillRead", ON_REQUEST,
+            "EffectiveGlossaryContextRead", ON_REQUEST,
+            "EffectiveGlossaryTermRead", ON_REQUEST);
     private static final String CONTEXT_ITEM = "EffectiveContextArtifact";
 
     @Test
@@ -163,9 +163,12 @@ class EffectiveArtifactCopiesParityTest {
     @Test
     void onlyTheReadsThatTakeIncludeDeclareABody() {
         assertThat(List.of("EffectiveArtifact", CONTEXT_ITEM))
-                .allSatisfy(schema -> assertThat(properties(schema)).as(schema).containsKey(BODY));
+                .allSatisfy(schema ->
+                        assertThat(properties(schema)).as(schema).containsKeys(ON_REQUEST.toArray(String[]::new)));
         assertThat(ABSENT_BY_DESIGN.keySet())
-                .allSatisfy(schema -> assertThat(properties(schema)).as(schema).doesNotContainKey(BODY));
+                .allSatisfy(schema -> assertThat(properties(schema))
+                        .as(schema)
+                        .doesNotContainKeys(ON_REQUEST.toArray(String[]::new)));
         assertThat(properties("EffectiveArtifactRead").keySet()).doesNotContainAnyElementsOf(CONTENT);
     }
 

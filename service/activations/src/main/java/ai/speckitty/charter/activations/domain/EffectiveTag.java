@@ -3,6 +3,8 @@ package ai.speckitty.charter.activations.domain;
 import ai.speckitty.charter.activations.domain.EffectiveSet.State;
 import ai.speckitty.charter.kernel.domain.ArtifactKind;
 import ai.speckitty.charter.kernel.domain.CostTier;
+import ai.speckitty.charter.kernel.domain.TitleSearch;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -551,8 +553,26 @@ public record EffectiveTag(String token) {
      * @param kind the {@code kind} filter, if the request sent one
      * @param cursor the page cursor, if the request sent one
      * @param pageSize the page size the request resolved to, its default when it sent none
+     * @param title the title search, if the request sent one
      */
-    public record Query(Optional<State> state, Optional<ArtifactKind> kind, Optional<String> cursor, int pageSize) {
+    public record Query(
+            Optional<State> state,
+            Optional<ArtifactKind> kind,
+            Optional<String> cursor,
+            int pageSize,
+            Optional<TitleSearch> title) {
+
+        /**
+         * A query without a title search.
+         *
+         * @param state the state filter
+         * @param kind the kind filter
+         * @param cursor the cursor
+         * @param pageSize the page size
+         */
+        public Query(Optional<State> state, Optional<ArtifactKind> kind, Optional<String> cursor, int pageSize) {
+            this(state, kind, cursor, pageSize, Optional.empty());
+        }
 
         /**
          * Checks the fields.
@@ -561,8 +581,10 @@ public record EffectiveTag(String token) {
          * @param kind the kind filter
          * @param cursor the cursor
          * @param pageSize the page size
+         * @param title the title search
          */
         public Query {
+            Objects.requireNonNull(title, "title");
             Objects.requireNonNull(state, "state");
             Objects.requireNonNull(kind, "kind");
             Objects.requireNonNull(cursor, "cursor");
@@ -573,7 +595,9 @@ public record EffectiveTag(String token) {
             return "state=" + state.map(State::token).orElse("-")
                     + "\nkind=" + kind.map(ArtifactKind::token).orElse("-")
                     + "\ncursor=" + cursor.map(value -> "+" + value).orElse("-")
-                    + "\npageSize=" + pageSize;
+                    + "\npageSize=" + pageSize
+                    + title.map(search -> "\ntitle=" + URLEncoder.encode(search.text(), StandardCharsets.UTF_8))
+                            .orElse("");
         }
     }
 

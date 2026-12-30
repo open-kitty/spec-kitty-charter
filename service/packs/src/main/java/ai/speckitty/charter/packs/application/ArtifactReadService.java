@@ -10,6 +10,7 @@ import ai.speckitty.charter.kernel.domain.RefusalCode;
 import ai.speckitty.charter.kernel.domain.RelationType;
 import ai.speckitty.charter.kernel.domain.Relationship;
 import ai.speckitty.charter.kernel.domain.TermHolder;
+import ai.speckitty.charter.kernel.domain.TitleSearch;
 import ai.speckitty.charter.kernel.domain.Urn;
 import ai.speckitty.charter.kernel.validation.ConstraintBreachException;
 import ai.speckitty.charter.packs.domain.Diagnostic;
@@ -409,6 +410,7 @@ public final class ArtifactReadService {
      *
      * @param pack the pack's identity
      * @param filter the one listed kind to list; empty for all of them
+     * @param title the title search; empty for every title
      * @param after the position the page starts after; empty for the first page
      * @param size the most artifacts the page holds, at least 1
      * @return the page and the verified fingerprint
@@ -419,7 +421,11 @@ public final class ArtifactReadService {
      *     {@link RefusalCode#STALE_INPUT} when the inputs changed while the page was read
      */
     public ConsistentRead.Verified<Page> list(
-            PackIdentifier pack, Optional<ArtifactKind> filter, Optional<ArtifactPosition> after, int size) {
+            PackIdentifier pack,
+            Optional<ArtifactKind> filter,
+            Optional<TitleSearch> title,
+            Optional<ArtifactPosition> after,
+            int size) {
         Objects.requireNonNull(pack, "pack");
         Objects.requireNonNull(after, "after");
         if (size < 1) {
@@ -429,7 +435,7 @@ public final class ArtifactReadService {
         if (!listed().containsAll(kinds)) {
             throw new IllegalArgumentException("not a listed kind: " + kinds);
         }
-        return read.read(STALE_LIST, () -> page(packs.load(pack), kinds, after, size));
+        return read.read(STALE_LIST, () -> page(packs.load(pack), kinds, title, after, size));
     }
 
     /**
@@ -811,11 +817,18 @@ public final class ArtifactReadService {
         return new ConsistentRead.Verified<>(typed.apply(verified.value()), verified.fingerprint());
     }
 
-    private static Page page(Pack pack, List<ArtifactKind> kinds, Optional<ArtifactPosition> after, int size) {
+    private static Page page(
+            Pack pack,
+            List<ArtifactKind> kinds,
+            Optional<TitleSearch> title,
+            Optional<ArtifactPosition> after,
+            int size) {
         List<Summary> rest = kinds.stream()
                 .flatMap(kind -> pack.artifacts(kind).stream())
                 .map(artifact ->
                         new Summary(new ArtifactPosition(artifact.kind(), artifact.localId()), artifact.label()))
+                .filter(summary ->
+                        title.map(search -> search.matches(summary.title())).orElse(true))
                 .filter(summary -> after.map(anchor -> ArtifactPosition.ORDER.compare(summary.position(), anchor) > 0)
                         .orElse(true))
                 .sorted((left, right) -> ArtifactPosition.ORDER.compare(left.position(), right.position()))

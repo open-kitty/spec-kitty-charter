@@ -2,7 +2,7 @@
 title: Consult a Charter without a mission
 description: Ask an activation what applies to your work when you state a profile and your circumstances and no mission type or step, and read what the answer does and does not claim.
 doc_status: draft
-updated: 2026-12-29T00:00:00Z
+updated: 2026-12-30T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -11,6 +11,8 @@ related:
   - adr/0098-an-activation-names-the-adopted-artifacts-that-hold-for-all-its-work
   - adr/0102-a-step-s-guidance-has-an-address-of-its-own
   - adr/0018-action-context-read-and-seam-access-surface
+  - adr/0105-guidance-is-served-over-mcp-by-the-running-service
+  - guides/connect-an-agent-over-mcp
   - architecture/resolution-model
 audience:
   - profile: contract-consumer
@@ -24,7 +26,8 @@ audience:
 An activation establishes a way of working for a context. Anyone who works in that context can ask it what applies,
 whether or not the work is a step of a mission. This page shows the one read that answers
 ([ADR-0088](/adr/0088-a-charter-is-consulted-without-a-mission/)). You need a running service, an activation and a
-token with the scope `activation:read` ([Run the service](/guides/run-the-service/)).
+token with the scope `activation:read` ([Run the service](/guides/run-the-service/)). An agent that supports MCP can ask
+the same without building addresses: [Connect an agent over MCP](/guides/connect-an-agent-over-mcp/).
 
 ## Ask
 
@@ -48,7 +51,7 @@ State what you know and nothing else:
 | The profile you work as | `agentProfile=<id>` | What the profile's governance walk reaches, when the activation puts the profile in force |
 | Your circumstances | `env=<facet>:<value>`, repeatable | A mark on each item that writes conditions; it lists nothing more and nothing less |
 | How far suggestions go | `depth=0` or `1` | The suggestions one `suggests` hop away |
-| What to serve inline | `include=body`, `include=considerations` | Each item's body or considerations |
+| What to serve inline | `include=title`, `include=body`, `include=considerations` | Each item's title, body or considerations |
 | What else is in force | `include=not_listed` | Every artifact in force nothing you stated reaches, with its standing |
 | Material you mean to read | `consult=<kind>:<id>`, repeatable | Its standing toward your work; it lists nothing more |
 

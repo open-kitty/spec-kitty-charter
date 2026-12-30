@@ -534,7 +534,7 @@ writes come after the read stages, one at a time: charter document save and comp
 ## Transports
 
 - **REST** over loopback, for the core's seam. See [Service lifecycle](/architecture/service-lifecycle/).
-- **MCP**, for agent harnesses, read-only; decided and not built yet
+- **MCP**, for agent harnesses, read-only, at `/mcp`
   ([ADR-0105](/adr/0105-guidance-is-served-over-mcp-by-the-running-service/)).
 
-Both call the same read application. Neither implements resolution on its own.
+MCP asks the REST reads, inside the process, so neither implements resolution on its own.

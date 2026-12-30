@@ -10,7 +10,8 @@ get:
     of an agent_profile is the read getPackAgentProfile answers, and an asset's or a skill's names its own literal
     read. An asset's title is its title, or its id when it has none. They are ordered by the served-kind
     order, then by id in code-point order, so Zeta comes before alpha. kind filters on one served
-    kind; a value that is not one is a 400 Problem without a code. The list is paged: pageSize items
+    kind; a value that is not one is a 400 Problem without a code. title keeps the artifacts whose title
+    holds every word asked. The list is paged: pageSize items
     at most (1 to 200, 50 by default; a value out of range or not a number is a 400 Problem without a
     code), and pageCursor, the nextPageCursor of the page before, asks for the items strictly after the
     position it names, so an artifact added or removed elsewhere, or the anchor itself deleted, neither
@@ -29,6 +30,7 @@ get:
   parameters:
     - $ref: ../parameters/PackId.yaml
     - $ref: ../parameters/ArtifactKindFilter.yaml
+    - $ref: ../parameters/TitleQuery.yaml
     - $ref: ../../_shared/parameters/PageSize.yaml
     - $ref: ../../_shared/parameters/PageCursor.yaml
   responses:
