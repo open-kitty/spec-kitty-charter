@@ -24,13 +24,19 @@ import java.util.Set;
  *       {@code activation:compose} (B2-3: undoing an established selection or exclusion is composing).
  * </ul>
  *
- * A read is a {@code GET}, a {@code HEAD} or an {@code OPTIONS}. The path is judged as the router matches it: each
+ * The MCP endpoint, exactly {@value #MCP_PATH}, needs no scope of its own: all its tools share that one path, so each tool
+ * is judged by the REST read behind it, from this table (ADR-0105).
+ *
+ * <p>A read is a {@code GET}, a {@code HEAD} or an {@code OPTIONS}. The path is judged as the router matches it: each
  * segment percent-decoded and its {@code ;} parameters cut, so an encoded spelling of a segment is the segment. Anything
  * else, a path outside the API base path, a segment the router would not take as written ({@code .}, {@code ..}, an
  * empty segment) or a first segment the contract does not have, requires every scope: only a token that holds them all
  * learns what the service answers there.
  */
 public final class OperationScopes {
+
+    /** The path of the MCP endpoint, which is no operation of the contract. */
+    public static final String MCP_PATH = "/mcp";
 
     private static final Set<String> READ_METHODS = Set.of("GET", "HEAD", "OPTIONS");
     private static final Set<String> UNSCOPED = Set.of("", "info", "openapi.yaml");
@@ -58,6 +64,9 @@ public final class OperationScopes {
      */
     public Set<AccessScope> required(String method, String requestUri, String contextPath) {
         String uri = requestUri.startsWith(contextPath) ? requestUri.substring(contextPath.length()) : requestUri;
+        if (uri.equals(MCP_PATH)) {
+            return EnumSet.noneOf(AccessScope.class);
+        }
         if (!uri.equals(basePath) && !uri.startsWith(basePath + "/")) {
             return EnumSet.allOf(AccessScope.class);
         }

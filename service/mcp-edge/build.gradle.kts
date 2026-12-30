@@ -1,0 +1,16 @@
+// The MCP endpoint (ADR-0105): four read-only tools over the reads REST has. It names no slice: a tool asks the REST
+// read itself, inside the process, so the two surfaces cannot answer differently. The deployable gives it the scope
+// table and the version.
+plugins {
+    id("charter.spring-conventions")
+    id("charter.hand-written")
+}
+
+dependencies {
+    // The refusal body and the scopes a request's token holds.
+    implementation(project(":web-transport"))
+    implementation(catalog.lib("spring-boot-starter-webmvc"))
+    implementation(catalog.lib("jackson-databind"))
+    implementation(catalog.lib("mcp-spring-webmvc"))
+    implementation(catalog.lib("mcp-json-jackson3"))
+}
