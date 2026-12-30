@@ -59,19 +59,16 @@ dependencies {
     testImplementation(project(":pack-validation"))
 }
 
-// The contract versions the service reports (ContractVersion): the info.version of contracts/charter/openapi.yaml, and
-// the released packs contract this commit bundles (PacksContractRelease: the top heading of contracts/packs/CHANGELOG.md,
-// or, while it is a -SNAPSHOT, the newest merged release whose files are unchanged), so a released service names the
-// packs release its release notes name. Both are written as a resource so the service parses neither at run time.
+// The contract version the service reports (ContractVersion): the info.version of contracts/charter/openapi.yaml, which is
+// the packs contract's version too (ADR-0103; :contracts:checkPacksChangelog holds its CHANGELOG to it). It is written as
+// a resource, with the schema versions of the pack files, so the service parses no contract at run time.
 val contractVersion = tasks.register("contractVersionResource") {
-    description = "Writes the charter contract's info.version and the bundled packs contract into contract-version.properties."
+    description = "Writes the charter contract's info.version and the pack schemas' versions into contract-version.properties."
     val spec = rootProject.layout.projectDirectory.file("contracts/charter/openapi.yaml")
     val out = layout.buildDirectory.dir("generated/contract-version")
-    val bundledPacks = bundledPacksContract()
     val packSchemas = rootProject.layout.projectDirectory.dir("contracts/packs/schemas")
     inputs.file(spec).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("contract")
     inputs.dir(packSchemas).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("packSchemas")
-    inputs.property("packsContract", bundledPacks)
     outputs.dir(out).withPropertyName("resources")
     doLast {
         val version = Regex("""(?m)^info:\n(?:[ ]+.*\n)*?[ ]{2}version:[ ]*(\S+)""")
@@ -95,13 +92,13 @@ val contractVersion = tasks.register("contractVersionResource") {
                         ?.let { literal.matchEntire(it)?.groupValues?.get(1)?.replace("\\.", ".") }
                 pinned?.let { "schema.${f.name.removeSuffix(".schema.json")}=$it" }
             }
-        file.writeText((listOf("version=$version", "packs=${bundledPacks.get()}") + schemas).joinToString("\n", postfix = "\n"))
+        file.writeText((listOf("version=$version") + schemas).joinToString("\n", postfix = "\n"))
     }
 }
 sourceSets.main { resources.srcDir(contractVersion) }
 
-// The service's own version (ServiceVersion): the root project's `version`, from gradle.properties, written as a
-// resource. It is independent of the contract version above. The value is read at configuration time, so the task
+// The service's version (ServiceVersion): the root project's `version`, which charter.one-version takes from the
+// contract (ADR-0103), written as a resource. The value is read at configuration time, so the task
 // holds no Project at execution and is configuration-cache safe.
 val serviceVersion = tasks.register("serviceVersionResource") {
     description = "Writes the root project's version into service-version.properties."
@@ -117,17 +114,11 @@ val serviceVersion = tasks.register("serviceVersionResource") {
 }
 sourceSets.main { resources.srcDir(serviceVersion) }
 
-// ServiceVersionTest checks the written version against the root project's own, which can equal the contract version
-// (both are 0.1.0-SNAPSHOT today), so the test cannot tell the two sources apart by their values alone.
+// ServiceVersionTest checks the written version against the root project's own.
 tasks.named<Test>("test") {
     val projectVersion = rootProject.version.toString()
     inputs.property("projectVersion", projectVersion)
     systemProperty("charter.projectVersion", projectVersion)
-    // ContractVersionTest checks the written packs contract against the one the build resolved (PacksContractRelease,
-    // whose rule build-logic's PacksContractReleaseTest holds).
-    val packsContract = bundledPacksContract()
-    inputs.property("packsContract", packsContract)
-    systemProperty("charter.packsContract", packsContract.get())
 }
 
 // The pack schemas, the file-kind table and the built-in guards' contract config schemas are bundled as main

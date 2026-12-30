@@ -3,21 +3,36 @@
 All notable changes to the packs contract are recorded here, newest first. The packs contract is
 everything under `contracts/packs/` that a reader of packs depends on: `file-kinds.yaml`, the JSON
 Schemas under `schemas/` (the pack-document structure schema among them), the classifier
-conformance cases under `conformance/` and the interface schemas under `interfaces/` (the executable-asset interfaces and the built-in guards' config schemas). It is versioned on its own changes, apart from the charter
-contract (`../charter/CHANGELOG.md`), and the top heading below is its version: there is no other
-version carrier. A change to any of those files adds a line to the top section in the same pull
-request.
+conformance cases under `conformance/` and the interface schemas under `interfaces/` (the executable-asset interfaces and the built-in guards' config schemas). A change to any of those
+files adds a line to the top section in the same pull request.
+
+From `0.2.0` on the packs contract has the version of every other artefact of a Charter release
+(ADR-0103), tagged `v<version>`: the top heading below equals `info.version` of
+`../charter/openapi.yaml`, and the build refuses any other. The version can therefore move when nothing here
+changed; the section then says so. Up to `0.1.0-rc.8` it was versioned on its own changes and tagged
+`contract-packs-v<version>`.
 
 The rules are those of the charter contract (ADR-0022): an unreleased version carries `-SNAPSHOT`;
 while the major is 0 a minor may break and a patch may not, and a minor bump over a release holds a
-`### Breaking` subsection that lists each break. A release is tagged `contract-packs-v<version>`;
-`contracts/packs/README.md` ("Releasing the packs contract") has the procedure, and
-`docs/guides/pin-the-packs-contract.md` how a consumer pins and checks a release.
+`### Breaking` subsection that lists each break, or says that nothing here breaks. The release procedure is in
+`docs/guides/service-build.md` ("Release a version"), and `docs/guides/pin-the-packs-contract.md` says how a
+consumer pins and checks a release.
 
-## 0.1.0-SNAPSHOT
+## 0.2.1-SNAPSHOT
 
-The work toward the next candidate (`0.1.0-rc.9`) or the final `0.1.0`, after the release candidate
-`0.1.0-rc.8`.
+The work after the final `0.2.0`. No change to the packs contract yet.
+
+## 0.2.0
+
+The first final release of the packs contract, tagged `v0.2.0` with every other artefact of Charter (ADR-0103). It
+follows the release candidate `0.1.0-rc.8`: the number moves to the one all artefacts share, and there is no final
+`0.1.0`. A pack that conforms to `0.1.0-rc.8` conforms to `0.2.0`.
+
+### Breaking
+
+- **For packs, nothing.** For a reader that pins this contract: the release is tagged `v0.2.0`, not
+  `contract-packs-v0.2.0`, and `RELEASE.json` names that tag. A reader with a closed lifecycle state schema adds the
+  optional `incorporation` below.
 
 ### Added
 

@@ -1,0 +1,178 @@
+name: release-packages
+
+# Publishes the packages of a published release (ADR-0103), each from the GitHub release's own files:
+#   - maven: the service, pack-doctor, both contracts and the Java client, as Maven packages on GitHub Packages
+#     (scripts/release/publish-packages.sh; the list is in scripts/release/expected-assets.sh);
+#   - image: the container image ghcr.io/open-kitty/spec-kitty-charter/charter-service:<version> for linux/amd64 and linux/arm64,
+#     built from the released jar (scripts/release/publish-image.sh) and attested by its digest. There is no `latest` tag.
+# Each job downloads the release and checks every checksum, publishes, and reads back what the registry then holds.
+#
+# service-release.yml calls it after it has created the release, so a failure here never leaves a release missing: the
+# release stays as published, and this workflow is run again by hand (workflow_dispatch) with the same tag. What a registry
+# already holds is checked, not published again: equal files pass, other files fail, since a published version is never
+# replaced. When a Maven upload broke off, the run says which package version to delete first: it completes no
+# half package. Run it from the tag (gh workflow run release-packages.yml --ref <tag> -f tag=<tag>); from main only
+# when the workflow itself needed a fix, since the image's attestation then names main.
+# The releases of the ended contract-charter-v* line are not published from here (ADR-0103).
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: "The published release whose packages to publish (v<version>)."
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "The published release whose packages to publish (v<version>)."
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-packages-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  maven:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    env:
+      TAG: ${{ inputs.tag }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Name the version
+        id: version
+        run: |
+          set -euo pipefail
+          n='(0|[1-9][0-9]*)'
+          if [[ ! "$TAG" =~ ^v$n\.$n\.$n(-(rc|alpha|beta)\.$n)?$ ]]; then
+            echo "::error::$TAG is not a release tag (v<version>)"
+            exit 1
+          fi
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      # This workflow's own commit: the tag when service-release.yml calls it, the dispatched branch otherwise. The
+      # history and tags are fetched so the tag's files can be compared below.
+      - name: Check out
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The POM names this commit's runtime dependencies of the client; they must be the tag's: the same catalog
+      # entries the client's api configuration declares, with the same coordinates (group:artifact) and versions.
+      - name: Check the client's dependencies are the tag's
+        run: |
+          set -euo pipefail
+          plugin=build-logic/src/main/kotlin/charter.client-java.gradle.kts
+          catalog=gradle/libs.versions.toml
+          deps() { grep -E '^ *"api"\(catalog\.lib\(' ; }
+          versions() { grep -E '^(okhttp|gson|gson-fire|jakarta-annotation-client) = "' ; }
+          coordinates() {
+            grep -E '^(okhttp|okhttp-logging-interceptor|gson|gson-fire|jakarta-annotation-api-client) = \{'
+          }
+          if ! diff <(git show "refs/tags/$TAG:$plugin" | deps) <(deps < "$plugin") \
+            || ! diff <(git show "refs/tags/$TAG:$catalog" | versions) <(versions < "$catalog") \
+            || ! diff <(git show "refs/tags/$TAG:$catalog" | coordinates) <(coordinates < "$catalog"); then
+            echo "::error::The client's runtime dependencies here differ from $TAG's; its POM would name the wrong ones"
+            exit 1
+          fi
+
+      - name: Download the release and check it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          gh release download "$TAG" --repo "$REPO" --dir "$RUNNER_TEMP/release"
+          scripts/release/check-release-assets.sh "$VERSION" "$RUNNER_TEMP/release"
+
+      - name: Set up Java 25
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+        with:
+          cache-disabled: true
+
+      # Publishes what the registry does not hold yet, and reads every file back.
+      - name: Publish the Maven packages to GitHub Packages
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: scripts/release/publish-packages.sh "$VERSION" "$RUNNER_TEMP/release"
+
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    env:
+      TAG: ${{ inputs.tag }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Name the version
+        id: version
+        run: |
+          set -euo pipefail
+          n='(0|[1-9][0-9]*)'
+          if [[ ! "$TAG" =~ ^v$n\.$n\.$n(-(rc|alpha|beta)\.$n)?$ ]]; then
+            echo "::error::$TAG is not a release tag (v<version>)"
+            exit 1
+          fi
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Check out
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Download the release and check it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          gh release download "$TAG" --repo "$REPO" --dir "$RUNNER_TEMP/release"
+          scripts/release/check-release-assets.sh "$VERSION" "$RUNNER_TEMP/release"
+
+      - name: Sign in to ghcr.io
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<<"$GITHUB_TOKEN"
+
+      # The jar journeys of the release started the image of each platform before the release (service.yml).
+      - name: Publish the container image
+        id: image
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          jar="$RUNNER_TEMP/release/spec-kitty-charter-service-$VERSION.jar"
+          # The released commit, which a run from main is not at. The + is for an annotated tag: checkout has written
+          # the tag as the bare commit, which a plain fetch refuses to replace.
+          git fetch --quiet --depth 1 origin "+refs/tags/$TAG:refs/tags/$TAG"
+          REVISION="$(git rev-parse "$TAG^{commit}")"
+          export REVISION
+          digest="$(scripts/release/publish-image.sh "$VERSION" "$jar")"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "ghcr.io/open-kitty/spec-kitty-charter/charter-service:$VERSION is $digest" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Attest the image by its digest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ghcr.io/open-kitty/spec-kitty-charter/charter-service
+          subject-digest: ${{ steps.image.outputs.digest }}
+          push-to-registry: true

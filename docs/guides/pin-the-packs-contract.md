@@ -2,12 +2,13 @@
 title: Pin the packs contract
 description: Fetch a packs contract release, check the archive and every file against their SHA-256, record the pin, and run the classifier conformance cases against your own reader.
 doc_status: draft
-updated: 2026-12-26T00:00:00Z
+updated: 2026-12-29T00:00:00Z
 type: Guide
 kind: How-To
 related:
   - guides/generate-a-client
   - adr/0022-contract-versions-start-at-0-x
+  - adr/0103-one-version-and-one-release-for-every-artefact
 audience:
   - profile: contract-consumer
     guidance_text: Follow this to vendor the packs contract at a release, check it, and hold your reader of packs to its conformance cases.
@@ -30,17 +31,16 @@ The packs contract is the part of `contracts/packs/` a reader of packs depends o
 - under `interfaces/`, the schemas of the interfaces a client runs a pack's executable asset to, and the config schemas
   of the built-in guards whose config the contract owns.
 
-It is versioned on its own changes, apart from the charter's OpenAPI contract. Its version is the top heading of
-`contracts/packs/CHANGELOG.md`, and it follows the 0.x rules of
+Its version is the top heading of `contracts/packs/CHANGELOG.md`, and it follows the 0.x rules of
 [ADR-0022](/adr/0022-contract-versions-start-at-0-x/): a patch does not break, while the major is 0 a minor may, and
-each break is listed under `### Breaking`.
+each break is listed under `### Breaking`. From `0.2.0` on that version is the one of the whole Charter release,
+`v<version>` ([ADR-0103](/adr/0103-one-version-and-one-release-for-every-artefact/)), so it can move when nothing in the
+packs contract changed; its section then says so.
 
-**Only release candidates are tagged so far** (operator ruling R1): `contract-packs-v0.1.0-rc.1`,
-`contract-packs-v0.1.0-rc.2`, `contract-packs-v0.1.0-rc.3`, `contract-packs-v0.1.0-rc.4`,
-`contract-packs-v0.1.0-rc.5`, `contract-packs-v0.1.0-rc.6`, `contract-packs-v0.1.0-rc.7` and
-`contract-packs-v0.1.0-rc.8`, published as GitHub pre-releases. Pin the newest candidate, or a commit of `main` as
-below for a change not yet released, and switch to the final release once there is one. The commands are the same;
-only the source differs.
+**`v0.2.0` is the first final release.** The candidates before it, `0.1.0-rc.1` to `0.1.0-rc.8`, are tagged
+`contract-packs-v<version>`; there is no final `0.1.0`, and no later `contract-packs-v*` tag. The commands and the asset
+names are the same; only the tag differs. Pin the newest release, or a commit of `main` as below for a change not yet
+released.
 
 ## Before you start
 
@@ -49,8 +49,8 @@ only the source differs.
 
 ## Step 1: Download a release and check it
 
-Each release `contract-packs-v<version>` carries three assets at
-`https://github.com/open-kitty/spec-kitty-charter/releases/download/contract-packs-v<version>/`:
+Each release carries the packs contract in three files at
+`https://github.com/open-kitty/spec-kitty-charter/releases/download/<tag>/`:
 
 | Asset | Holds |
 |---|---|
@@ -59,8 +59,8 @@ Each release `contract-packs-v<version>` carries three assets at
 | `packs-contract.sha256` | One SHA-256 per file of the archive, by its path in the archive |
 
 ```bash
-version=0.1.0
-base="https://github.com/open-kitty/spec-kitty-charter/releases/download/contract-packs-v$version"
+tag=v0.2.0
+base="https://github.com/open-kitty/spec-kitty-charter/releases/download/$tag"
 for asset in packs-contract.tar.gz packs-contract.tar.gz.sha256 packs-contract.sha256; do
   curl -fsSLO "$base/$asset"
 done
@@ -84,7 +84,7 @@ The archive is built reproducibly: the same tag always gives the same bytes.
 
 Record, in your own lock file:
 
-- the release tag, `contract-packs-v<version>`, and the charter commit it names, from `packs-contract/RELEASE.json`
+- the release tag, and the charter commit it names, from `packs-contract/RELEASE.json`
   (compare it with any charter commit your packs are proven against);
 - the SHA-256 of `packs-contract.tar.gz`;
 - the SHA-256 of each file you vendor, copied from `packs-contract.sha256`.
@@ -92,7 +92,7 @@ Record, in your own lock file:
 A unit test of yours then fails when a vendored file's bytes and its recorded SHA-256 disagree, so a hand edit of the
 snapshot cannot pass unnoticed. A file you do not vendor (the `README.md`, say) needs no line.
 
-**Before the first release**, pin a commit instead: take the files of `contracts/packs/` at that commit (for example
+**For a change not yet released**, pin a commit instead: take the files of `contracts/packs/` at that commit (for example
 with `git archive <commit> contracts/packs`), and record the commit and each file's SHA-256 the same way.
 
 ## Step 3: Run the conformance cases against your reader
@@ -110,7 +110,7 @@ skill's body, a toolguide's guide).
 ## Step 4: Move to a newer release
 
 Read the new version's section of `contracts/packs/CHANGELOG.md`. A patch is a drop-in. A minor while the major is 0
-may break: its `### Breaking` subsection lists each break. Repeat Steps 1 to 3 with the new version, and update the
+may break: its `### Breaking` subsection lists each break. Repeat Steps 1 to 3 with the new tag, and update the
 pin.
 
 ## Related

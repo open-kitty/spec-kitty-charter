@@ -546,7 +546,7 @@ abstract class CompatibilityFixtures : ContractToolTask() {
  * The oasdiff breaking-change check of the bundle against the bundle of a released contract. Which release is the
  * baseline is the release gate's decision (`ai.speckitty.charter.contracts.compat.ReleaseGate`, whose class Javadoc
  * is the authority; DM 01M5986KJ7B18K7GQ25E47J989): `info.version` equals the top CHANGELOG heading, only
- * `contract-charter-v*` tags merged into HEAD count, only a release of the same line is a baseline (the same major
+ * release tags merged into HEAD count (`v*`, and `contract-charter-v*` of the ended line, ADR-0103), only a release of the same line is a baseline (the same major
  * version, and while the major is 0 the same minor: ADR-0022), and
  * a pending release (released heading, no tag yet) is compared against the previous final release, and a commit after
  * a release's tag is refused until the next -SNAPSHOT is opened. A release candidate (X.Y.Z-<pre>) is published under
@@ -680,12 +680,12 @@ abstract class CheckContractCompatibility @Inject constructor(
             throw GradleException("This is a shallow clone, so a released contract's tag may be missing. $howToFix")
         }
         // Only tags merged into HEAD: an older commit or a stale branch never sees a later release.
-        val (tagCode, tagList) = run("git", "-C", repo, "tag", "--merged", "HEAD", "--list", "contract-charter-v*")
+        val (tagCode, tagList) = run("git", "-C", repo, "tag", "--merged", "HEAD", "--list", *CHARTER_RELEASE_TAGS)
         if (tagCode != 0) throw GradleException("Cannot list the contract tags:\n$tagList")
         val work = temporaryDir
         files.delete { delete(work.listFiles()) }
         // The tags that point at HEAD itself tell the gate whether HEAD is the release commit.
-        val (headCode, headTagList) = run("git", "-C", repo, "tag", "--points-at", "HEAD", "--list", "contract-charter-v*")
+        val (headCode, headTagList) = run("git", "-C", repo, "tag", "--points-at", "HEAD", "--list", *CHARTER_RELEASE_TAGS)
         if (headCode != 0) throw GradleException("Cannot list the contract tags at HEAD:\n$headTagList")
         val tagsFile = File(work, "merged-tags.txt")
         tagsFile.writeText(tagList)
@@ -744,16 +744,17 @@ abstract class CheckBundle @Inject constructor(private val exec: ExecOperations)
 }
 
 /**
- * The publishing gate of a release tag (`ReleaseGate.releaseRefusal`): the tag `-PreleaseTag` names, `info.version`
- * and the top CHANGELOG heading must name one release or release candidate (X.Y.Z-<pre>; a malformed pre-release is
- * refused), and no changelog fragment may be left unassembled
- * in `charter/changes/` (ADR-0047). `contract-release.yml` runs it before it assembles anything; it is not part of
- * `check`, because a commit on main is not a release.
+ * The publishing gate of a release tag (`ReleaseGate.releaseRefusal`): the tag `v<version>` that `-PreleaseTag` names,
+ * `info.version` and the top heading of both contract CHANGELOGs must name one release or release candidate
+ * (X.Y.Z-<pre>; a malformed pre-release is refused), and no changelog fragment may be left unassembled in
+ * `charter/changes/` (ADR-0047). `service-release.yml` runs it before it builds anything; it is not part of `check`,
+ * because a commit on main is not a release.
  */
 @DisableCachingByDefault(because = "A gate with no outputs: it runs each time it is asked.")
 abstract class CheckReleaseTag @Inject constructor(private val exec: ExecOperations) : DefaultTask() {
     @get:InputFile @get:PathSensitive(PathSensitivity.NONE) abstract val openapi: RegularFileProperty
     @get:InputFile @get:PathSensitive(PathSensitivity.NONE) abstract val changelog: RegularFileProperty
+    @get:InputFile @get:PathSensitive(PathSensitivity.NONE) abstract val packsChangelog: RegularFileProperty
     // A String, not a directory input: the gate lists the directory itself, and a missing one holds no fragment.
     @get:Input abstract val changes: Property<String>
     @get:Classpath abstract val gateClasspath: ConfigurableFileCollection
@@ -763,15 +764,15 @@ abstract class CheckReleaseTag @Inject constructor(private val exec: ExecOperati
     @TaskAction
     fun check() {
         val releaseTag = tag.orNull
-            ?: throw GradleException("Name the release tag: -PreleaseTag=contract-charter-v<version>")
+            ?: throw GradleException("Name the release tag: -PreleaseTag=v<version>")
         val output = ByteArrayOutputStream()
         val errors = ByteArrayOutputStream()
         val result = exec.javaexec {
             executable = launcher.get().executablePath.asFile.absolutePath
             classpath = gateClasspath
             mainClass = "ai.speckitty.charter.contracts.compat.CheckReleaseGate"
-            args("--release", openapi.get().asFile.absolutePath, changelog.get().asFile.absolutePath, releaseTag,
-                changes.get())
+            args("--release", openapi.get().asFile.absolutePath, changelog.get().asFile.absolutePath,
+                packsChangelog.get().asFile.absolutePath, releaseTag, changes.get())
             standardOutput = output
             errorOutput = errors
             isIgnoreExitValue = true
@@ -931,71 +932,45 @@ val checkRefusalExamples = tasks.register<CheckBundle>("checkRefusalExamples") {
 
 tasks.register<CheckReleaseTag>("checkReleaseTag") {
     group = "contract"
-    description = "Checks that -PreleaseTag, info.version and the top CHANGELOG heading name one release or release candidate."
+    description = "Checks that -PreleaseTag, info.version and both contract CHANGELOGs name one release or release candidate."
     openapi = charterContract.file("openapi.yaml")
     changelog = charterContract.file("CHANGELOG.md")
+    packsChangelog = layout.projectDirectory.file("packs/CHANGELOG.md")
     changes = charterContract.dir("changes").asFile.absolutePath
     gateClasspath.from(sourceSets.main.map { it.runtimeClasspath })
     launcher = javaToolchains.launcherFor(java.toolchain)
     tag = providers.gradleProperty("releaseTag")
 }
 
-// The publishing gate of a packs contract release tag (#559, ReleaseGate.packsReleaseRefusal): -PreleaseTag must be
-// contract-packs-v<version> for the release or release candidate (X.Y.Z-<pre>) the top heading of
-// contracts/packs/CHANGELOG.md names.
-// packs-contract-release.yml runs it before it assembles anything; like checkReleaseTag, it is not part of `check`.
-tasks.register<JavaExec>("checkPacksReleaseTag") {
-    group = "contract"
-    description = "Checks that -PreleaseTag and the top heading of contracts/packs/CHANGELOG.md name one release or release candidate."
-    classpath(sourceSets.main.map { it.runtimeClasspath })
-    javaLauncher = javaToolchains.launcherFor(java.toolchain)
-    mainClass = "ai.speckitty.charter.contracts.compat.CheckReleaseGate"
-    val changelog = layout.projectDirectory.file("packs/CHANGELOG.md").asFile.absolutePath
-    val releaseTag = providers.gradleProperty("releaseTag")
-    argumentProviders.add(CommandLineArgumentProvider {
-        listOf("--packs-release", changelog, releaseTag.orNull
-            ?: throw GradleException("Name the release tag: -PreleaseTag=contract-packs-v<version>"))
-    })
-    doNotTrackState("A gate with no outputs: it runs each time it is asked.")
-}
-
-// The packs contract's CHANGELOG rules on every build (#559): the heading, order and Breaking rules over
-// contracts/packs/CHANGELOG.md, so a malformed heading or a missing ### Breaking fails the pull request, not the tag.
-// Once the top heading's contract-packs-v<version> tag is merged into HEAD, HEAD's packs contract files must be those
-// of the tag until the next -SNAPSHOT is opened, and every released heading below the top must have its tag merged
-// (#663). The gate reads the headings; this task only lists the merged contract-packs-v* tags and those whose files
-// differ at HEAD, with ContractReleaseGit.kt's probes, which the service release gate uses too. The tag rules fail
-// closed: a shallow clone is refused, a git failure fails the build, and a clone without the tags fails on the first
-// released heading whose tag is missing. -PcontractBaseline=none skips the tag rules on purpose outside CI, as it
-// skips checkContractCompatibility, and is refused under CI=true.
-val packsMergedTags: Provider<List<String>> = tagsMerged("contract-packs-v*")
-val packsChangedTags: Provider<List<String>> = tagsChangedSince(packsMergedTags, PACKS_CONTRACT_FILES)
+// The packs contract's CHANGELOG rules on every build (#559): its top heading is the one version, info.version
+// (ADR-0103), and the heading, order and Breaking rules hold, so a version left behind or a missing ### Breaking fails
+// the pull request, not the tag. Every released heading below the top must have its tag merged (#663). The tag rule
+// fails closed: a shallow clone is refused, a git failure fails the build, and a clone without the tags fails on the
+// first released heading whose tag is missing. -PcontractBaseline=none skips the tag rule on purpose outside CI, as it
+// skips checkContractCompatibility, and is refused under CI=true. That the packs contract's files do not change after a
+// release is checkContractCompatibility's: it refuses every later commit until the next -SNAPSHOT is opened.
+val packsMergedTags: Provider<List<String>> = tagsMerged(*PACKS_RELEASE_TAGS)
 val packsShallow: Provider<Boolean> = shallowClone()
 val checkPacksChangelog = tasks.register<JavaExec>("checkPacksChangelog") {
     group = "contract"
-    description = "Checks contracts/packs/CHANGELOG.md: its headings, their order, the Breaking subsection, and that " +
-        "HEAD under a released and tagged heading holds its release's packs contract files."
+    description = "Checks contracts/packs/CHANGELOG.md: its version, its headings, their order, the Breaking subsection " +
+        "and the tag of every release."
     classpath(sourceSets.main.map { it.runtimeClasspath })
     javaLauncher = javaToolchains.launcherFor(java.toolchain)
     mainClass = "ai.speckitty.charter.contracts.compat.CheckReleaseGate"
     val changelog = layout.projectDirectory.file("packs/CHANGELOG.md")
     val mergedFile = layout.buildDirectory.file("packs-gate/merged-tags.txt")
-    val changedFile = layout.buildDirectory.file("packs-gate/changed-tags.txt")
     val merged = packsMergedTags
-    val changed = packsChangedTags
     val shallow = packsShallow
     val baseline = providers.gradleProperty("contractBaseline")
     val ci = providers.environmentVariable("CI")
     val skipped = baseline.map { it == "none" }.orElse(false)
-    args("--packs-changelog", changelog.asFile.absolutePath)
+    val openapi = charterContract.file("openapi.yaml")
+    args("--packs-changelog", openapi.asFile.absolutePath, changelog.asFile.absolutePath)
     argumentProviders.add(CommandLineArgumentProvider {
-        if (skipped.get()) {
-            listOf("--no-git")
-        } else {
-            listOf(mergedFile.get().asFile.absolutePath, changedFile.get().asFile.absolutePath)
-        }
+        listOf(if (skipped.get()) "--no-git" else mergedFile.get().asFile.absolutePath)
     })
-    inputs.file(changelog).withPathSensitivity(PathSensitivity.NONE)
+    inputs.files(openapi, changelog).withPathSensitivity(PathSensitivity.NONE)
     doFirst {
         if (baseline.isPresent && baseline.get() != "none") {
             throw GradleException("-PcontractBaseline accepts only 'none', not '${baseline.get()}'.")
@@ -1006,21 +981,20 @@ val checkPacksChangelog = tasks.register<JavaExec>("checkPacksChangelog") {
                     "contract against its released tags. Fetch the full history and tags (actions/checkout " +
                     "fetch-depth: 0) and drop the property.")
             }
-            logger.lifecycle("The tag rules of the packs contract's CHANGELOG are skipped on request " +
-                "(-PcontractBaseline=none): no contract-packs-v* tag was read.")
+            logger.lifecycle("The tag rule of the packs contract's CHANGELOG is skipped on request " +
+                "(-PcontractBaseline=none): no release tag was read.")
             return@doFirst
         }
         if (shallow.get()) {
-            throw GradleException("This is a shallow clone, so a released packs contract's tag may be missing and the " +
-                "packs contract files would go unchecked against it. Fetch the full history and tags " +
-                "(actions/checkout fetch-depth: 0). Locally, -PcontractBaseline=none skips the tag rules on purpose; " +
+            throw GradleException("This is a shallow clone, so a release's tag may be missing and the " +
+                "packs contract would go unchecked against it. Fetch the full history and tags " +
+                "(actions/checkout fetch-depth: 0). Locally, -PcontractBaseline=none skips the tag rule on purpose; " +
                 "CI refuses it.")
         }
         mergedFile.get().asFile.apply {
             parentFile.mkdirs()
             writeText(merged.get().joinToString("\n", postfix = "\n"))
         }
-        changedFile.get().asFile.writeText(changed.get().joinToString("\n", postfix = "\n"))
     }
     doNotTrackState("Reads git history and tags, which are not file inputs.")
 }

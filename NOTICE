@@ -17,25 +17,29 @@ only those generated or copied files, as they sit in a user's project. It
 does not cover the Work itself, its source code, or copies of the Work
 distributed as such, which remain under the EUPL.
 
+The same permission covers client code that anyone generates themselves, with
+a tool of their choice, from the API contract published with the Work,
+including the text of the contract that such a tool copies into that code. It
+does not cover the contract itself, or the Java and Python clients that are
+published with the Work, which remain under the EUPL.
+
 Earlier grants under the MIT License
 ------------------------------------
 
 The work was released under the MIT License before the EUPL-1.2 took effect. The MIT text and its copyright lines are
-kept in LICENSE-MIT: Copyright (c) 2026 Spec Kitty, Inc. and Copyright (c) 2026 Open Kitty Community. Their MIT terms
+kept in LICENSE-MIT, beside this file: Copyright (c) 2026 Spec Kitty, Inc. and Copyright (c) 2026 Open Kitty Community. Their MIT terms
 still apply to the code released under them. Every revision of main before the commit that added this NOTICE to main
 remains available under the MIT License, as do the releases made from those revisions. The last MIT releases are the
 tags service-v0.1.0-rc.13, contract-charter-v0.2.0-rc.13 and contract-packs-v0.1.0-rc.8.
+
+The published Java and Python clients stayed under the MIT License until those releases. From 0.2.0 on they are under
+the EUPL-1.2 or any later version, as the rest of the Work.
 
 Components under their own licences
 -----------------------------------
 
 These parts keep their own licences. The EUPL-1.2 does not apply to them unless their licence says otherwise.
 
-- client-java/: the Java client generated from the charter contract, with its hand-written ProblemDetails, and the
-  Python client wheel (openkitty-charter-client) generated from the same contract and packed by
-  scripts/release/python-client-wheel.py. They are MIT. Each Java source file carries "SPDX-License-Identifier: MIT",
-  the published POM names the MIT License, and the wheel declares "License: MIT". Both carry LICENSE-MIT as their
-  LICENSE.
 - gradlew, gradlew.bat, gradle/wrapper/gradle-wrapper.jar: the Gradle Wrapper, Apache License 2.0, copyright 2015
   the original authors.
 - service/pack-doctor/licenses/: the checked-in licence texts of libraries bundled into the pack-doctor jar, each

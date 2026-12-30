@@ -1,7 +1,9 @@
 // Root project: aggregation only. Module builds live under service/, conventions under build-logic/.
 plugins {
-    // checkServiceReleaseTag, the publishing gate of a service release (ADR-0046).
-    id("charter.service-release")
+    // Every project's version, from the contract's info.version (ADR-0103).
+    id("charter.one-version")
+    // The Maven packages of a release on GitHub Packages (ADR-0103).
+    id("charter.release-packages")
 }
 
 tasks.register("verifyAll") {

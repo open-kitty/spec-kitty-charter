@@ -1,5 +1,5 @@
 # The container profile (ADR-0041): active only when SPRING_PROFILES_ACTIVE=container, never by default. Non-secret
-# defaults only: no token, no allowed hosts and no configuration root (the image fixes its mount path, #234).
+# defaults only: no token, no allowed hosts and no configuration root (the published image sets it, deploy/image/Dockerfile).
 spring:
   config:
     # Required, without the optional: prefix (ADR-0041 decision 3): a container started without its secrets directory

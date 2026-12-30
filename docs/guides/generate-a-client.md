@@ -24,32 +24,31 @@ This page shows how to generate a client for the charter service from its publis
 with the generator version and options this repository uses. The steps for other languages are the same except the
 generator name; the [caveats](#caveats-for-any-language) hold for every language.
 
-**The published contract is the newest `contract-charter-v*` release.** Every service release bundles one
-([For contract consumers](/development/contract-consumers/)). Only release candidates exist so far (operator ruling R1):
-`0.2.0-rc.1` to `0.2.0-rc.13`, published as GitHub pre-releases. Pin the newest one, and move to the final `0.2.0` once
-it is released. While the major is 0 a minor may break, so read a release's `### Breaking` notes before you raise your
+**The published contract is that of the newest release**, tagged `v<version>` from `0.2.0` on
+([For contract consumers](/development/contract-consumers/)). `v0.2.0` is the first
+final one; the candidates before it, `0.2.0-rc.1` to `0.2.0-rc.13`, are tagged `contract-charter-v<version>`. While the major is 0 a minor may break, so read a release's `### Breaking` notes before you raise your
 pin ([compatibility](/api/compatibility/)). The snapshot of `main` on the docsite is the next version, still changing
 (`info.version` ends in `-SNAPSHOT`): look at it, but do not pin it.
 
 Java consumers can also take the client this repository generates (`client-java/`,
-[Building the service](/guides/service-build/#the-java-client)): from `0.2.0-rc.5` on, each `contract-charter-v*`
-release carries `charter-client-<version>.jar` and its `-sources.jar`, each with a `.sha256` (group `org.open-kitty`,
+[Building the service](/guides/service-build/#the-java-client)): from `0.2.0-rc.5` on, each release of the
+contract carries `charter-client-<version>.jar` and its `-sources.jar`, each with a `.sha256` (group `org.open-kitty`,
 package `org.openkitty.charter.client`, Java 21). Check a download with `sha256sum -c charter-client-<version>.jar.sha256`
 and put the jar on your classpath with the client's five runtime dependencies, at the versions
 `gradle/libs.versions.toml` pins: `com.squareup.okhttp3:okhttp`, `com.squareup.okhttp3:logging-interceptor`,
 `com.google.code.gson:gson`, `io.gsonfire:gson-fire` and `jakarta.annotation:jakarta.annotation-api`. Or resolve it
 from GitHub Packages as `org.open-kitty:charter-client:<version>`, whose POM brings those dependencies
 ([For contract consumers](/development/contract-consumers/#where-the-charter-contract-is-published) shows the
-repository and the token it needs). Python consumers can take the published Python client, from `0.2.0-rc.5` on: each `contract-charter-v*` release
+repository and the token it needs). Python consumers can take the published Python client, from `0.2.0-rc.5` on: each release of the contract
 carries `openkitty_charter_client-<version>-py3-none-any.whl` with its `.sha256` (distribution
 `openkitty-charter-client`, import package `openkitty_charter_client`, Python 3.10 or later). Its version is the
-contract's in PEP 440 form, so `0.2.0-rc.13` is `0.2.0rc13`. It is not on PyPI: pin the release's tag and the wheel's
+contract's in PEP 440 form, so `0.2.0` stays `0.2.0` and `0.2.0-rc.13` is `0.2.0rc13`. It is not on PyPI: pin the release's tag and the wheel's
 SHA-256, check the download with `sha256sum -c`, and install the file, for example
-`pip install ./openkitty_charter_client-0.2.0rc13-py3-none-any.whl`. pip then resolves its four runtime requirements
+`pip install ./openkitty_charter_client-0.2.0-py3-none-any.whl`. pip then resolves its four runtime requirements
 (`urllib3`, `python-dateutil`, `pydantic`, `typing-extensions`) from an index, unpinned. To pin them too, install
 the set CI checks the wheel with first, `scripts/ci/generated-client/requirements.txt` at the release's tag (hashed,
 compiled for CPython 3.12): `pip install --require-hashes -r requirements.txt`, then
-`pip install --no-index ./openkitty_charter_client-0.2.0rc13-py3-none-any.whl`. It is generated with the
+`pip install --no-index ./openkitty_charter_client-0.2.0-py3-none-any.whl`. It is generated with the
 generator, options, normalizer rule and enum template of Step 4, so Step 4 also shows how to use it, with
 `openkitty_charter_client` in place of `charter_client`.
 
@@ -66,13 +65,13 @@ generator, options, normalizer rule and enum template of Step 4, so Step 4 also 
 Pick one source. Each gives you the single-file contract and a SHA-256 to check it against. The commands below call
 the file `openapi.yaml`.
 
-**From a release** (the one to pin). Each release `contract-charter-v<version>`, candidate or final, carries the
+**From a release** (the one to pin). Each release carries the
 contract as `charter-openapi.yaml` with `charter-openapi.yaml.sha256`. Name the release you pin; the newest is listed
-at `https://github.com/open-kitty/spec-kitty-charter/releases?q=contract-charter-v`:
+at `https://github.com/open-kitty/spec-kitty-charter/releases`:
 
 ```bash
-version=0.2.0-rc.13
-base="https://github.com/open-kitty/spec-kitty-charter/releases/download/contract-charter-v$version"
+tag=v0.2.0
+base="https://github.com/open-kitty/spec-kitty-charter/releases/download/$tag"
 curl -fsSLO "$base/charter-openapi.yaml"
 curl -fsSLO "$base/charter-openapi.yaml.sha256"
 sha256sum -c charter-openapi.yaml.sha256
@@ -80,7 +79,7 @@ cp charter-openapi.yaml openapi.yaml
 ```
 
 **From a running service** (to check what a service answers). `GET /api/v1/openapi.yaml` answers the contract the
-service was built with; from the next service release on, that is a released contract. It needs a valid token,
+service was built with; for a released service, that is a released contract. It needs a valid token,
 whatever its scopes, which whoever started the service
 configured ([security](/api/service-contract/#security-and-freshness),
 [run in a container](/guides/run-in-a-container/)). Its `ETag` is `"sha256:<digest>"`, the SHA-256 of the body:
@@ -208,8 +207,11 @@ java -jar openapi-generator-cli-7.26.0.jar generate -g python -t templates \
   -i openapi.yaml -o charter-client-python --package-name charter_client \
   --openapi-normalizer REMOVE_ANYOF_ONEOF_AND_KEEP_PROPERTIES_ONLY=true \
   --additional-properties=enumUnknownDefaultCase=true,disallowAdditionalPropertiesIfNotPresent=false,hideGenerationTimestamp=true
-pip install ./charter-client-python
+pip install ./charter-client-python 'urllib3>=2.8.0'
 ```
+
+The generator still allows urllib3 2.7.0, which has known security advisories, so the last line asks for a newer one.
+The published wheel requires `urllib3>=2.8.0` itself.
 
 **Keep the `--openapi-normalizer` rule.** Two schemas, `Artifact` and `ToolguideRegistration`, declare their members
 and add a `oneOf` that only says which one member is present. Without the rule the Python generator writes a

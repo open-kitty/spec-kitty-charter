@@ -63,12 +63,12 @@ Which release is the baseline is decided by the release gate, `ReleaseGate`
 class Javadoc is the authority on the rules and their messages (DM 01M5986KJ7B18K7GQ25E47J989). In
 short: after checking the CHANGELOG against `info.version` and the git tags, it names the newest
 final release of the same line whose tag is merged into HEAD, and a release with no such tag yet is
-*pending* and is compared against the previous final one. A released contract is tagged
-`contract-charter-v<version>` (`contract-charter-v0.1.0`).
+*pending* and is compared against the previous final one. A release is tagged `v<version>` (ADR-0103); the
+candidates up to `0.2.0-rc.13` are tagged `contract-charter-v<version>`, and the gate looks each up under its own tag.
 
-A release candidate is `X.Y.Z-<pre>`, with the service line's pre-release grammar: letters, digits and
+A release candidate is `X.Y.Z-<pre>`, in letters, digits and
 dots (`0.2.0-rc.1`, never `0.2.0-rc-1`), and no build metadata (operator ruling R1 of 2026-11-16,
-ADR-0022). It is published under its tag (`contract-charter-v0.2.0-rc.1`) as a GitHub pre-release,
+ADR-0022). It is published under its tag (`v0.3.0-rc.1`) as a GitHub pre-release,
 but it is never a baseline and never the previous release: a candidate, and the `-SNAPSHOT` after it,
 are compared against the previous final release of their line. For one `X.Y.Z` the candidates rank
 below its `-SNAPSHOT`, which ranks below the final `X.Y.Z`.
@@ -91,69 +91,8 @@ A missing baseline is a stated fact, never an artifact of the checkout:
 
 ### Releasing a contract version
 
-This is the one release procedure. The first releases are release candidates (operator ruling R1):
-release `0.2.0-rc.1` with the procedure below, writing `0.2.0-rc.1` where it says `1.1.0`.
-
-1. In a pull request, run `./gradlew :contracts:assembleContractChangelog`: it moves every fragment
-   of `../charter/changes/` into the top CHANGELOG section and deletes them
-   (`../charter/changes/README.md`). Then set `info.version` of `../charter/openapi.yaml` to the
-   release (`1.1.0`) and turn the top CHANGELOG heading into `## 1.1.0` (adding `### Breaking` for
-   a new major, or for a new minor while the major is 0), and rewrite the section's opening
-   paragraph ("The work toward the next candidate ...") by hand: no task rewrites it and no gate
-   reads it.
-   `:contracts:checkReleaseTag` refuses the tag while a fragment is left. The
-   check reports "pending release 1.1.0" while no tag for it is merged into HEAD, and compares
-   against the previous release.
-2. After the merge, tag `main` at the merge commit: `git tag contract-charter-v1.1.0 <merge commit>`
-   and push the tag. From then on the check compares against that tag, and a commit after it under
-   the `## 1.1.0` heading is refused until step 3.
-3. Open the next version: a new top heading `## 1.2.0-SNAPSHOT` and `info.version: 1.2.0-SNAPSHOT`,
-   together in one change. After a release candidate the next version is the same `X.Y.Z`: reopen
-   `## 0.2.0-SNAPSHOT` above `## 0.2.0-rc.1`, and release from it the next candidate
-   (`0.2.0-rc.2`) or the final `0.2.0`. The gate refuses any other version (`0.2.1-SNAPSHOT`,
-   `0.3.0-SNAPSHOT`) above a candidate until its final release is recorded.
-
-The `### Breaking` subsection belongs to the first section of a new line: when `0.2.0-rc.1` holds it,
-the later `0.2.0-rc.2`, `0.2.0-SNAPSHOT` and `0.2.0` sections need not repeat it.
-
-Pushing the tag in step 2 publishes the release: `.github/workflows/contract-release.yml` rebuilds
-the bundle at the tag and attaches `charter-openapi.yaml`, `charter-openapi.yaml.sha256`,
-`charter-scenarios.tar.gz` (the contract scenarios), `ActivationConfig.schema.json` (the canonical activation
-document), the generated Java client, `charter-client-<version>.jar` and its `-sources.jar` (#220), and the
-generated Python client's wheel, `openkitty_charter_client-<pep440>-py3-none-any.whl`, each with a `.sha256`, to a
-GitHub Release of the tag; a release candidate's tag makes a GitHub pre-release, never
-marked latest. It refuses,
-and publishes nothing, unless the tag, `info.version` and the top heading name one release or release
-candidate (a pre-release other than `rc.N`, `alpha.N` or `beta.N` is refused, ADR-0022) (`./gradlew :contracts:checkReleaseTag -PreleaseTag=<tag>`), the contract checks pass and
-the tagged commit is on `main`; it also refuses a tag that moved while the assets were built.
-The workflow runs from the tagged commit, so these checks catch mistakes, not someone who can push
-tags: the tag ruleset of #196 on `contract-charter-v*` is to limit who can publish. It is not applied
-yet, and it must be applied before the first final tag; a release candidate may be tagged before it
-(operator ruling, 2026-11-25). Until then only this procedure, not GitHub, limits who pushes one.
-
-**Every service release bundles a released contract** (#650). A `service-v*` release, a pre-release too, is published
-only when `contract-charter-v<info.version>` of the contract it bundles is merged into its commit and its GitHub
-release carries `charter-openapi.yaml` and `charter-openapi.yaml.sha256`; a final service release needs a final
-contract release, never a candidate. There is no exception for an unchanged contract: every service release ships
-its own `openapi.yaml` release, even when nothing in it changed (operator ruling, 2026-11-25, PR #653). `ServiceReleaseGate` (build-logic) and `service-release.yml` enforce it, and
-`scripts/release/rehearse-service-release.sh` rehearses it
-([Release a service version](../../docs/guides/service-build.md#release-a-service-version)). So release the contract
-before the service, from the same release pull request when both change, and reopen the `-SNAPSHOT` (step 3) only
-after the service is tagged.
-
-Nothing publishes without a tag. `service.yml` rehearses the whole path on every change
-(`scripts/release/rehearse-contract-release.sh`): in a throwaway clone with no remote it expects
-the unreleased commit to be refused, a release that leaves a changelog fragment unassembled to be
-refused, and a synthetic release, its fragments assembled, to yield the ten assets. It does the same
-for a release candidate: a malformed candidate tag and another candidate's tag are refused, the
-candidate yields the ten assets, and the `-SNAPSHOT` reopened after it passes the breaking-change
-check. On the release pull request, where `info.version` is already the release or a candidate, it
-rehearses that release as it stands:
-it yields the ten assets, or fails where the publishing gate refuses the tag. To
-rehearse a real release, run `scripts/release/contract-release-assets.sh <tag> <out-dir>`, or the
-workflow by hand (workflow_dispatch) with the tag, on the release pull request's branch after
-step 1: both assemble the assets and create no Release. On `main` before step 1 they refuse,
-because the contract there is a `-SNAPSHOT`.
+The contract is released with every other artefact of Charter, at one version:
+[Release a version](../../docs/guides/service-build.md#release-a-version) is the one procedure.
 
 ## The conventions
 

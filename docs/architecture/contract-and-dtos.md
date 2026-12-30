@@ -22,7 +22,7 @@ audience:
 
 How one OpenAPI document becomes the DTOs on both sides: the service generates its server interfaces from it, and core ingests a pinned release to generate its own. The page also lists what the contract carries and how it is versioned.
 
-> **Status:** partly built. `contracts/charter/` exists here at `0.2.0-SNAPSHOT` with three read operations and its contract scenarios, the charter's own contract checks run in the build, and the service generates its interfaces from it. The release candidates `0.2.0-rc.1` to `0.2.0-rc.13` are published; the service `0.1.0-rc.1` bundles `0.2.0-rc.2`, the service `0.1.0-rc.2` was never published, the service `0.1.0-rc.3` bundles `0.2.0-SNAPSHOT`, the same contract as `0.2.0-rc.3`, the service `0.1.0-rc.4` bundles `0.2.0-rc.4` with the packs contract `0.1.0-rc.3`, the service `0.1.0-rc.5` bundles `0.2.0-rc.5` with the same packs contract, the service `0.1.0-rc.6` bundles `0.2.0-rc.6` with the same packs contract, the service `0.1.0-rc.7` bundles `0.2.0-rc.7` with the packs contract `0.1.0-rc.4`, the service `0.1.0-rc.8` bundles `0.2.0-rc.8` with the same packs contract, the service `0.1.0-rc.9` was never published (a tag with no release: its release run was refused because the macOS arm64 jar journey never got a runner), the service `0.1.0-rc.10` bundles `0.2.0-rc.10` with the packs contract `0.1.0-rc.5`, the service `0.1.0-rc.11` bundles `0.2.0-rc.11` with the packs contract `0.1.0-rc.6`, the service `0.1.0-rc.12` bundles `0.2.0-rc.12` with the packs contract `0.1.0-rc.7`, and the service `0.1.0-rc.13` bundles `0.2.0-rc.13` with the packs contract `0.1.0-rc.8`; core ingests nothing yet. [What the labels mean](/#status).
+> **Status:** partly built. `contracts/charter/` exists here, released as `0.2.0`, with 82 operations and its contract scenarios, the charter's own contract checks run in the build, and the service generates its interfaces from it. The release candidates `0.2.0-rc.1` to `0.2.0-rc.13` are published; the service `0.1.0-rc.1` bundles `0.2.0-rc.2`, the service `0.1.0-rc.2` was never published, the service `0.1.0-rc.3` bundles `0.2.0-SNAPSHOT`, the same contract as `0.2.0-rc.3`, the service `0.1.0-rc.4` bundles `0.2.0-rc.4` with the packs contract `0.1.0-rc.3`, the service `0.1.0-rc.5` bundles `0.2.0-rc.5` with the same packs contract, the service `0.1.0-rc.6` bundles `0.2.0-rc.6` with the same packs contract, the service `0.1.0-rc.7` bundles `0.2.0-rc.7` with the packs contract `0.1.0-rc.4`, the service `0.1.0-rc.8` bundles `0.2.0-rc.8` with the same packs contract, the service `0.1.0-rc.9` was never published (a tag with no release: its release run was refused because the macOS arm64 jar journey never got a runner), the service `0.1.0-rc.10` bundles `0.2.0-rc.10` with the packs contract `0.1.0-rc.5`, the service `0.1.0-rc.11` bundles `0.2.0-rc.11` with the packs contract `0.1.0-rc.6`, the service `0.1.0-rc.12` bundles `0.2.0-rc.12` with the packs contract `0.1.0-rc.7`, and the service `0.1.0-rc.13` bundles `0.2.0-rc.13` with the packs contract `0.1.0-rc.8`. From `0.2.0` on the service and both contracts share one version; core pins a release. [What the labels mean](/#status).
 
 ## One document, two generators
 
@@ -152,9 +152,10 @@ The layout:
   released version of the same major version. Until the first release there is no baseline,
   and the check says so. How the released version is found, and the release procedure, are in
   [the released baseline](https://github.com/open-kitty/spec-kitty-charter/blob/main/contracts/lint/README.md#the-released-baseline).
-- A release is tagged on `main` after its pull request merges. The tag publishes the bundle,
-  its checksum and the conformance corpus to a GitHub Release (the workflow
-  `contract-release.yml`, issue #45). No release is cut yet.
+- A release is tagged `v<version>` on `main` after its pull request merges. The tag publishes the bundle,
+  the conformance corpus and every other artefact to one GitHub Release (the workflow
+  `service-release.yml`, [ADR-0103](/adr/0103-one-version-and-one-release-for-every-artefact/)). Only candidates are
+  released so far, on the lines before it.
 - The core pins one contract release. Raising the pin regenerates its DTOs in the same
   change, and the conformance corpus of that release must pass against the Python
   implementation while it still answers.

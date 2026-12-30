@@ -115,6 +115,9 @@ sequenceDiagram
 
 ## Today
 
+This section describes core as it was before it read governance from the service. Core's `main` does so now, for a project
+that names an activation.
+
 - Core takes packs from a pinned open-packs commit, not from a service. The pins are
   `packs/built-in.source.yaml` and `packs/internal.source.yaml`, modelled in
   `src/charter/offering/packs/pack_pin.py` (checked by tree digest and `snapshot_sha256`).

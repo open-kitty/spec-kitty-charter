@@ -6,15 +6,21 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
-import java.util.function.BinaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 
 /**
  * Which released contract the breaking-change check compares against, from {@code info.version} of
- * {@code contracts/charter/openapi.yaml}, {@code contracts/charter/CHANGELOG.md} and the {@code contract-charter-v*}
- * tags merged into HEAD (DM 01M5986KJ7B18K7GQ25E47J989). This Javadoc is the authority on the gate.
+ * {@code contracts/charter/openapi.yaml}, {@code contracts/charter/CHANGELOG.md} and the release tags merged into HEAD
+ * (DM 01M5986KJ7B18K7GQ25E47J989). This Javadoc is the authority on the gate.
+ *
+ * <p>Charter has one release line (ADR-0103): a tag {@code v<version>} publishes every artefact at that version.
+ * {@code info.version} is the version's one carrier; the build derives the service's version from it, and the top
+ * headings of both contract CHANGELOGs must equal it. Two lines ended before the first {@code v*} tag, and their
+ * tags still name the versions they published: the charter contract's {@code contract-charter-v*}, up to
+ * {@code 0.2.0-rc.13}, and the packs contract's {@code contract-packs-v*}, up to {@code 0.1.0-rc.8}. A version up to
+ * a line's last one is looked up under that line's prefix, every later one under {@code v}.
  *
  * <ol>
  *   <li><b>Headings.</b> A version heading is a second-level heading ({@code ## }) whose text is a version, written
@@ -76,29 +82,28 @@ import java.util.stream.IntStream;
  *   <li><b>Baseline is the release.</b> The contract archived at the baseline tag has an {@code info.version} equal
  *       to the version the tag names ({@link #baselineRefusal}), so a tag moved onto a later commit is not
  *       compared against as if it were the release.</li>
- *   <li><b>Publishing tag.</b> A tag pushed to publish a release must be {@code contract-charter-v<version>} for a
- *       final release or a release candidate equal to {@code info.version} (a malformed pre-release is refused), and the heading, order and version gates (rules 1 to 3)
- *       must pass, so the top heading is that version too ({@link #releaseRefusal}). The workflow
- *       {@code contract-release.yml} publishes nothing when this refuses.</li>
- *   <li><b>Packs contract tag.</b> The packs contract ({@code contracts/packs/}, #559) is its own versioned line: its
- *       version is the top heading of {@code contracts/packs/CHANGELOG.md}, and rules 1, 2 and 8 hold over that
- *       file. A tag pushed to publish it must be {@code contract-packs-v<version>} for a final release or a release
- *       candidate equal to that heading ({@link #packsReleaseRefusal}); {@code packs-contract-release.yml} publishes nothing when this
- *       refuses. Once that tag is merged into HEAD, a change to the packs contract's files under the released heading
- *       is refused on every build until the next {@code -SNAPSHOT} is opened, and a released heading below the top
- *       whose tag is not merged fails the build closed ({@link #packsChangelogRefusal(String, Set, Set)}, #663).
- *       The other rules read the charter contract only.</li>
+ *   <li><b>Publishing tag.</b> A tag pushed to publish a release must be {@code v<version>} for a final release or a
+ *       release candidate equal to {@code info.version} (a malformed pre-release is refused), and the heading, order,
+ *       version and Breaking gates (rules 1 to 3 and 8) must pass over both CHANGELOGs, so both top headings are that
+ *       version too ({@link #releaseRefusal}). The workflow {@code service-release.yml} publishes nothing when this
+ *       refuses.</li>
+ *   <li><b>Packs contract.</b> Rules 1, 2, 3 and 8 hold over {@code contracts/packs/CHANGELOG.md} on every build: its
+ *       top heading equals {@code info.version}, a {@code -SNAPSHOT} included. Every released heading below the top
+ *       has its tag merged into HEAD, so a clone without the tags fails closed (#663). A change to the packs
+ *       contract's files after a release is refused by rule 6, which refuses every later commit
+ *       ({@link #packsChangelogRefusal(String, String, Set)}).</li>
+ *   <li><b>The packs line's end.</b> The last candidate of the ended packs line, {@code 0.1.0-rc.8}, has no final
+ *       release: the packs contract goes on at the shared version. It is the one candidate the last sentence of rule 2
+ *       does not hold for, and only while it is the newest release below the top; rule 3 fixes the version that
+ *       follows it.</li>
  * </ol>
  */
 public final class ReleaseGate {
 
-    /** The prefix of a released contract's tag; the version follows it. */
-    public static final String TAG_PREFIX = "contract-charter-v";
+    /** The prefix of a release's tag (ADR-0103); the version follows it. */
+    public static final String TAG_PREFIX = "v";
 
-    /** The tag prefix of a packs contract release ({@code contracts/packs/}, #559). */
-    public static final String PACKS_TAG_PREFIX = "contract-packs-v";
-
-    /** The packs contract's CHANGELOG, whose top heading is the packs contract's version (#559). */
+    /** The packs contract's CHANGELOG, whose top heading equals {@code info.version} (#559, ADR-0103). */
     public static final String PACKS_CHANGELOG = "contracts/packs/CHANGELOG.md";
 
     private static final String NUMBER = "(0|[1-9]\\d*)";
@@ -314,10 +319,6 @@ public final class ReleaseGate {
             return major + "." + minor + "." + patch;
         }
 
-        String tag() {
-            return TAG_PREFIX + text;
-        }
-
         /** Whether this version is in the same release line as another: the major, and while it is 0 the minor. */
         boolean sameLine(Version other) {
             return major == other.major && (major > 0 || minor == other.minor);
@@ -345,27 +346,32 @@ public final class ReleaseGate {
     private record Section(String text, String token, Optional<Version> version, boolean breaking) {}
 
     /**
-     * A versioned line the CHANGELOG gates check: the charter contract, or the packs contract (#559).
+     * A contract the CHANGELOG gates check: the charter contract, or the packs contract (#559). Both carry the one
+     * version of the release line; each had a line of its own before it (ADR-0103).
      *
-     * @param changelog the CHANGELOG's repository path, named in every refusal
-     * @param mismatch  the refusal when the version source and the top heading differ, given both versions
+     * @param changelog   the CHANGELOG's repository path, named in every refusal
+     * @param endedPrefix the tag prefix of the contract's ended line
+     * @param ended       the last version that line published
+     * @param finalOwed   whether the final release of {@code ended} is still to come, as rule 2 asks after a candidate
      */
-    private record Line(String changelog, BinaryOperator<String> mismatch) {
+    private record Line(String changelog, String endedPrefix, Version ended, boolean finalOwed) {
         static final Line CHARTER = new Line(
                 "contracts/charter/CHANGELOG.md",
-                (version, top) -> "info.version " + version + " of contracts/charter/openapi.yaml does not equal the"
-                        + " top heading " + top + " of contracts/charter/CHANGELOG.md; bump both together.");
+                "contract-charter-v",
+                Version.parse("0.2.0-rc.13").orElseThrow(),
+                true);
 
-        static Line packs(String tag) {
-            return new Line(
-                    PACKS_CHANGELOG,
-                    (version, top) -> "The tag " + tag + " names " + version + ", but the top heading of "
-                            + PACKS_CHANGELOG + " at that commit is " + top + ". A release tag names the released"
-                            + " version the top heading carries: tag the release's merge commit on main.");
+        static final Line PACKS = new Line(
+                PACKS_CHANGELOG, "contract-packs-v", Version.parse("0.1.0-rc.8").orElseThrow(), false);
+
+        /** The tag that published a version: the ended line's up to its last version, else the release line's. */
+        String tag(Version version) {
+            return (version.compareTo(ended) <= 0 ? endedPrefix : TAG_PREFIX) + version.text();
         }
 
-        String mismatch(String version, String top) {
-            return mismatch.apply(version, top);
+        /** Whether rule 2 asks the version after a candidate to have the candidate's {@code X.Y.Z}. */
+        boolean owesFinal(Version candidate) {
+            return finalOwed || !candidate.equals(ended);
         }
     }
 
@@ -374,8 +380,8 @@ public final class ReleaseGate {
      *
      * @param infoVersion the {@code info.version} of the contract
      * @param changelog   the text of the contract's CHANGELOG
-     * @param mergedTags  the {@code contract-charter-v*} tags merged into HEAD
-     * @param tagsAtHead  the {@code contract-charter-v*} tags that point at HEAD itself
+     * @param mergedTags  the release tags merged into HEAD, {@code v*} and {@code contract-charter-v*}
+     * @param tagsAtHead  those of them that point at HEAD itself
      * @return what to compare against, or why nothing is, or why the gate fails
      */
     public static Decision decide(
@@ -394,15 +400,16 @@ public final class ReleaseGate {
             return unrecorded.get();
         }
         Version top = sections.getFirst().version().orElseThrow();
-        if (top.published() && mergedTags.contains(top.tag()) && !tagsAtHead.contains(top.tag())) {
+        String topTag = Line.CHARTER.tag(top);
+        if (top.published() && mergedTags.contains(topTag) && !tagsAtHead.contains(topTag)) {
             return new Decision.Refused("The top heading " + top.text() + " of contracts/charter/CHANGELOG.md is"
-                    + " released: " + top.tag() + " is merged into HEAD, and HEAD is not that release. A change after a"
-                    + " release belongs under the next version: open the next -SNAPSHOT (heading and info.version"
-                    + " together"
+                    + " released: " + topTag + " is merged into HEAD, and HEAD is not that release. A change after a"
+                    + " release belongs under the next version: open the next -SNAPSHOT (info.version and the top heading of"
+                    + " both contract CHANGELOGs together"
                     + (top.preRelease() ? "; after a release candidate it is " + top.numbers() + "-SNAPSHOT" : "")
                     + ").");
         }
-        boolean pending = top.published() && !mergedTags.contains(top.tag());
+        boolean pending = top.published() && !mergedTags.contains(topTag);
         // Rule 7: only a final release is a baseline; a release candidate never is.
         List<Version> candidates = published.stream()
                 .filter(Version::isFinal)
@@ -413,7 +420,7 @@ public final class ReleaseGate {
         if (baseline.isEmpty()) {
             return noBaseline(top, pending, candidates.isEmpty());
         }
-        String tag = baseline.get().tag();
+        String tag = Line.CHARTER.tag(baseline.get());
         if (!mergedTags.contains(tag)) {
             return new Decision.Refused("contracts/charter/CHANGELOG.md records "
                     + baseline.get().text()
@@ -429,7 +436,7 @@ public final class ReleaseGate {
     /** Refuses tags merged into HEAD that the CHANGELOG does not record as published versions. */
     private static Optional<Decision.Refused> unrecordedRefusal(List<Version> published, Set<String> mergedTags) {
         Set<String> recorded = new TreeSet<>();
-        published.forEach(v -> recorded.add(v.tag()));
+        published.forEach(v -> recorded.add(Line.CHARTER.tag(v)));
         Set<String> unrecorded = new TreeSet<>(mergedTags);
         unrecorded.removeAll(recorded);
         if (unrecorded.isEmpty()) {
@@ -455,33 +462,38 @@ public final class ReleaseGate {
     /**
      * The baseline rule: the contract archived at a release tag must carry the version the tag names.
      *
-     * @param tag                  the baseline tag, {@code contract-charter-v<version>}
+     * @param tag                  the baseline tag
      * @param archivedInfoVersion the {@code info.version} of the contract as archived at that tag
      * @return the refusal, or empty when the tag's contract is the release it names
      */
     public static Optional<Decision.Refused> baselineRefusal(String tag, String archivedInfoVersion) {
-        String named = tag.startsWith(TAG_PREFIX) ? tag.substring(TAG_PREFIX.length()) : tag;
-        if (Version.parse(named).filter(Version::isFinal).isPresent() && named.equals(archivedInfoVersion)) {
+        if (Version.parse(archivedInfoVersion)
+                .filter(Version::isFinal)
+                .map(Line.CHARTER::tag)
+                .filter(tag::equals)
+                .isPresent()) {
             return Optional.empty();
         }
-        return refuse("The baseline tag " + tag + " names " + named + ", but the contract archived at that tag says"
-                + " its info.version is " + archivedInfoVersion + ". A baseline is the contract as released: the tag"
-                + " was moved or made on the wrong commit. Tag the release's merge commit on main.");
+        return refuse("The baseline tag " + tag + " is not the final release of the contract archived at it, whose"
+                + " info.version is " + archivedInfoVersion + ". A baseline is the contract as released: the tag was"
+                + " moved or made on the wrong commit. Tag the release's merge commit on main.");
     }
 
     /**
-     * The publishing rule: a tag pushed to publish a release must name a released version, and that version must be
-     * both the contract's {@code info.version} and the top CHANGELOG heading (with the heading, order and version
-     * gates passing). The workflow {@code contract-release.yml} publishes nothing when this refuses.
+     * The publishing rule: a tag pushed to publish a release must name a released version, and that version must be the
+     * contract's {@code info.version} and the top heading of both contract CHANGELOGs (with the heading, order and
+     * Breaking gates passing). The workflow {@code service-release.yml} publishes nothing when this refuses.
      *
-     * @param tag         the pushed tag, {@code contract-charter-v<version>}
-     * @param infoVersion the {@code info.version} of the contract at that tag
-     * @param changelog   the text of {@code contracts/charter/CHANGELOG.md} at that tag
-     * @return the refusal, or empty when the tag, {@code info.version} and the top heading name one released version
+     * @param tag            the pushed tag, {@code v<version>}
+     * @param infoVersion    the {@code info.version} of the contract at that tag
+     * @param changelog      the text of {@code contracts/charter/CHANGELOG.md} at that tag
+     * @param packsChangelog the text of {@code contracts/packs/CHANGELOG.md} at that tag
+     * @return the refusal, or empty when the tag, {@code info.version} and both top headings name one released version
      */
-    public static Optional<Decision.Refused> releaseRefusal(String tag, String infoVersion, String changelog) {
+    public static Optional<Decision.Refused> releaseRefusal(
+            String tag, String infoVersion, String changelog, String packsChangelog) {
         if (!tag.startsWith(TAG_PREFIX)) {
-            return refuse("The tag " + tag + " is not a contract release tag: it must be " + TAG_PREFIX + "<version>.");
+            return refuse("The tag " + tag + " is not a release tag: it must be " + TAG_PREFIX + "<version>.");
         }
         String named = tag.substring(TAG_PREFIX.length());
         Optional<String> unpublishable = unpublishable(tag, named);
@@ -491,32 +503,10 @@ public final class ReleaseGate {
         if (!named.equals(infoVersion)) {
             return refuse("The tag " + tag + " names " + named + ", but the contract at that tag says its"
                     + " info.version is " + infoVersion + ". A release tag names the released version the contract"
-                    + " and the top CHANGELOG heading carry: tag the release's merge commit on main.");
+                    + " and the top CHANGELOG headings carry: tag the release's merge commit on main.");
         }
-        return changelogRefusal(infoVersion, sections(changelog));
-    }
-
-    /**
-     * The publishing rule of the packs contract (rule 12, #559): a tag pushed to publish a packs contract release must
-     * be {@code contract-packs-v<version>} for a released version, and the heading, order and Breaking rules (1, 2 and
-     * 8) must pass over {@code contracts/packs/CHANGELOG.md} with that version as its top heading. The packs contract
-     * has no other version carrier: its CHANGELOG's top heading is its version.
-     *
-     * @param tag       the pushed tag, {@code contract-packs-v<version>}
-     * @param changelog the text of {@code contracts/packs/CHANGELOG.md} at that tag
-     * @return the refusal, or empty when the tag and the top heading name one released version
-     */
-    public static Optional<Decision.Refused> packsReleaseRefusal(String tag, String changelog) {
-        if (!tag.startsWith(PACKS_TAG_PREFIX)) {
-            return refuse("The tag " + tag + " is not a packs contract release tag: it must be " + PACKS_TAG_PREFIX
-                    + "<version>.");
-        }
-        String named = tag.substring(PACKS_TAG_PREFIX.length());
-        Optional<String> unpublishable = unpublishable(tag, named);
-        if (unpublishable.isPresent()) {
-            return refuse(unpublishable.get());
-        }
-        return changelogRefusal(named, sections(changelog), Line.packs(tag));
+        return changelogRefusal(infoVersion, sections(changelog))
+                .or(() -> packsChangelogRefusal(infoVersion, packsChangelog));
     }
 
     /** Why a tag's version may not be published: a -SNAPSHOT, or no version (a malformed pre-release among them). */
@@ -532,75 +522,44 @@ public final class ReleaseGate {
     }
 
     /**
-     * The packs contract's CHANGELOG heading rules (#559): the heading, order and Breaking rules (1, 2 and 8) over
-     * {@code contracts/packs/CHANGELOG.md}, whose top heading, released or not, is the packs contract's version. No
-     * tag is read: {@code checkPacksChangelog} runs only these when {@code -PcontractBaseline=none} skips the tag rules
-     * on purpose outside CI. Every other build runs {@link #packsChangelogRefusal(String, Set, Set)}.
+     * The packs contract's CHANGELOG rules that read no tag: the heading, order, version and Breaking rules (1, 2, 3 and
+     * 8) over {@code contracts/packs/CHANGELOG.md}. {@code checkPacksChangelog} runs only these when
+     * {@code -PcontractBaseline=none} skips the tag rule on purpose outside CI.
      *
-     * @param changelog the text of {@code contracts/packs/CHANGELOG.md}
+     * @param infoVersion the {@code info.version} of the charter contract, the version of every artefact (ADR-0103)
+     * @param changelog   the text of {@code contracts/packs/CHANGELOG.md}
      * @return the refusal, or empty when the rules pass
      */
-    public static Optional<Decision.Refused> packsChangelogRefusal(String changelog) {
-        List<Section> sections = sections(changelog);
-        if (sections.isEmpty()) {
-            return refuse(PACKS_CHANGELOG + " has no version heading (## X.Y.Z).");
-        }
-        Section top = sections.getFirst();
-        if (top.version().isEmpty()) {
-            return refuse("The top heading '" + top.text() + "' of " + PACKS_CHANGELOG + " is not a version"
-                    + " (X.Y.Z, X.Y.Z-<pre> or X.Y.Z-SNAPSHOT).");
-        }
-        String version = top.version().get().text();
-        return changelogRefusal(version, sections, Line.packs(PACKS_TAG_PREFIX + version));
+    public static Optional<Decision.Refused> packsChangelogRefusal(String infoVersion, String changelog) {
+        return changelogRefusal(infoVersion, sections(changelog), Line.PACKS);
     }
 
     /**
-     * The packs contract's CHANGELOG rules on every build: the heading rules of {@link #packsChangelogRefusal(String)},
-     * then two tag rules (#663), with each heading's tag named by this gate's heading grammar.
+     * The packs contract's CHANGELOG rules on every build: those of {@link #packsChangelogRefusal(String, String)}, then
+     * the tag rule (#663): every released heading below the top has its tag merged into HEAD. A missing one means the
+     * clone lacks the tags, or the release was never tagged; either way a change after a release could pass as part of
+     * a pending one, so the build fails closed.
      *
-     * <ul>
-     *   <li>Every released heading below the top has its {@code contract-packs-v<version>} tag merged into HEAD. A
-     *       missing one means the clone lacks the tags, or the release was never tagged; either way the freeze below
-     *       could not be judged, so the build fails closed rather than passing unchecked.</li>
-     *   <li>When the top heading is released and its tag is merged into HEAD, the packs contract's files at HEAD are
-     *       those of the tag: a change after a release belongs under the next {@code -SNAPSHOT}. Unlike the charter
-     *       contract's rule 6, which refuses any later commit, other files may change. Before its tag is merged (the
-     *       release pull request) the top heading is not judged.</li>
-     * </ul>
-     *
-     * @param changelog    the text of {@code contracts/packs/CHANGELOG.md}
-     * @param mergedTags   the {@code contract-packs-v*} tags merged into HEAD
-     * @param changedSince those of them whose packs contract files differ at HEAD
+     * @param infoVersion the {@code info.version} of the charter contract
+     * @param changelog   the text of {@code contracts/packs/CHANGELOG.md}
+     * @param mergedTags  the release tags merged into HEAD, {@code v*} and {@code contract-packs-v*}
      * @return the refusal, or empty when the rules pass
      */
     public static Optional<Decision.Refused> packsChangelogRefusal(
-            String changelog, Set<String> mergedTags, Set<String> changedSince) {
-        Optional<Decision.Refused> refused = packsChangelogRefusal(changelog);
-        if (refused.isPresent()) {
-            return refused;
-        }
-        List<Section> sections = sections(changelog);
-        for (Section below : sections.subList(1, sections.size())) {
-            Optional<Version> released = below.version().filter(Version::published);
-            if (released.isPresent()
-                    && !mergedTags.contains(PACKS_TAG_PREFIX + released.get().text())) {
-                return refuse("The released heading ## " + released.get().text() + " of " + PACKS_CHANGELOG
-                        + " has no " + PACKS_TAG_PREFIX + released.get().text() + " tag merged into HEAD, so the"
-                        + " packs contract's files cannot be checked against the releases. Fetch the tags (git fetch"
-                        + " --tags; actions/checkout fetch-depth: 0), or tag that release.");
-            }
-        }
-        Version version = sections.getFirst().version().orElseThrow();
-        String tag = PACKS_TAG_PREFIX + version.text();
-        if (version.published() && mergedTags.contains(tag) && changedSince.contains(tag)) {
-            return refuse("The top heading " + version.text() + " of " + PACKS_CHANGELOG + " is released: " + tag
-                    + " is merged into HEAD, and the packs contract's files (file-kinds.yaml, schemas/, conformance/)"
-                    + " differ from that release. A change after a release belongs under the next version: "
-                    + (version.preRelease()
-                            ? "reopen ## " + version.numbers() + "-SNAPSHOT above ## " + version.text() + "."
-                            : "open the next -SNAPSHOT above ## " + version.text() + "."));
-        }
-        return Optional.empty();
+            String infoVersion, String changelog, Set<String> mergedTags) {
+        return packsChangelogRefusal(infoVersion, changelog)
+                .or(() -> sections(changelog).stream()
+                        .skip(1)
+                        .flatMap(s -> s.version().stream())
+                        .filter(Version::published)
+                        .filter(v -> !mergedTags.contains(Line.PACKS.tag(v)))
+                        .findFirst()
+                        .flatMap(v ->
+                                refuse("The released heading ## " + v.text() + " of " + PACKS_CHANGELOG + " has no "
+                                        + Line.PACKS.tag(v)
+                                        + " tag merged into HEAD, so this build cannot be checked against the"
+                                        + " releases. Fetch the tags (git fetch --tags; actions/checkout fetch-depth: 0), or tag that"
+                                        + " release.")));
     }
 
     /**
@@ -610,7 +569,7 @@ public final class ReleaseGate {
      *
      * @param infoVersion the {@code info.version} of the contract
      * @param changelog   the text of the contract's CHANGELOG
-     * @param mergedTags  the {@code contract-charter-v*} tags merged into HEAD
+     * @param mergedTags  the release tags merged into HEAD
      * @return the tag of the previous release, or empty when this is no breaking bump, the CHANGELOG gates refuse,
      *         or that tag is not merged into HEAD
      */
@@ -621,7 +580,10 @@ public final class ReleaseGate {
             return Optional.empty();
         }
         Version top = sections.getFirst().version().orElseThrow();
-        return previousFinal(sections).filter(top::lineAbove).map(Version::tag).filter(mergedTags::contains);
+        return previousFinal(sections)
+                .filter(top::lineAbove)
+                .map(Line.CHARTER::tag)
+                .filter(mergedTags::contains);
     }
 
     /**
@@ -645,11 +607,11 @@ public final class ReleaseGate {
     }
 
     /**
-     * The heading, order and version gates and the Breaking subsection of one versioned line.
+     * The heading, order and version gates and the Breaking subsection of one contract.
      *
-     * @param infoVersion the version the line's version source names, which the top heading must equal
-     * @param sections    the line's CHANGELOG headings
-     * @param line        the line, for its CHANGELOG's name and its version mismatch
+     * @param infoVersion the one version, which the top heading must equal
+     * @param sections    the contract's CHANGELOG headings
+     * @param line        the contract
      */
     private static Optional<Decision.Refused> changelogRefusal(String infoVersion, List<Section> sections, Line line) {
         String file = line.changelog();
@@ -674,9 +636,11 @@ public final class ReleaseGate {
                     + " (X.Y.Z, X.Y.Z-<pre> or X.Y.Z-SNAPSHOT).");
         }
         if (!top.version().get().text().equals(infoVersion)) {
-            return refuse(line.mismatch(infoVersion, top.version().get().text()));
+            return refuse("info.version " + infoVersion + " of contracts/charter/openapi.yaml does not equal the top"
+                    + " heading " + top.version().get().text() + " of " + file + "; every artefact has one version, so"
+                    + " bump info.version and both contract CHANGELOGs together.");
         }
-        Optional<Decision.Refused> unordered = orderRefusal(sections, file);
+        Optional<Decision.Refused> unordered = orderRefusal(sections, line);
         if (unordered.isPresent()) {
             return unordered;
         }
@@ -723,7 +687,8 @@ public final class ReleaseGate {
     }
 
     /** The order rules (rule 2): no version twice, the top above every release, strictly descending. */
-    private static Optional<Decision.Refused> orderRefusal(List<Section> sections, String file) {
+    private static Optional<Decision.Refused> orderRefusal(List<Section> sections, Line line) {
+        String file = line.changelog();
         List<Version> versions =
                 sections.stream().flatMap(s -> s.version().stream()).toList();
         Set<String> seen = new TreeSet<>();
@@ -753,7 +718,7 @@ public final class ReleaseGate {
         }
         Optional<Version> candidate =
                 versions.stream().skip(1).filter(Version::published).findFirst().filter(Version::preRelease);
-        if (candidate.isPresent() && !top.sameNumbers(candidate.get())) {
+        if (candidate.isPresent() && line.owesFinal(candidate.get()) && !top.sameNumbers(candidate.get())) {
             Version rc = candidate.get();
             return refuse("The top heading " + top.text() + " of " + file + " follows the release candidate "
                     + rc.text() + ", whose final release is not recorded. After a release candidate the next version"

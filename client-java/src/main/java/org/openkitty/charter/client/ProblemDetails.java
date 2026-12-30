@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: EUPL-1.2+
 package org.openkitty.charter.client;
 
 import com.google.gson.JsonParseException;

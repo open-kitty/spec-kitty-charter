@@ -28,7 +28,7 @@ beyond TLS.
   it too, because a hit is checked against the same pin as a download.
 - **Proved used.** After `setup-graalvm`, `scripts/ci/check_graalvm_home.sh` checks that `GRAALVM_HOME` is the verified
   install and that `native-image` comes from it.
-- **How to move to another GraalVM release:** [Release a service version](/guides/service-build/#release-a-service-version).
+- **How to move to another GraalVM release:** [Release a version](/guides/service-build/#release-a-version).
 
 This covers the GraalVM archive only. Artifact signatures (`verify-signatures=false`) stay as they were; #701 keeps them
 open.

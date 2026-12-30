@@ -6,7 +6,8 @@
 #
 # <markers-dir> holds the downloaded `jar-journey-<platform>` artifacts, one directory each (actions/download-artifact
 # without merge-multiple): jar-journey-<platform>/<platform>, whose one line is `<platform> <sha256 of the jar>`, as
-# service.yml's jar-journey job writes it once scripts/release/smoke-service.sh has passed on that platform.
+# service.yml's jar-journey job writes it once scripts/release/smoke-service.sh, and on Linux scripts/release/smoke-image.sh,
+# have passed on that platform.
 # <jar>         the jar the release attaches.
 #
 # Platforms: linux-x64, linux-arm64, windows-x64, every one gating. A missing marker (the job failed, was cancelled or

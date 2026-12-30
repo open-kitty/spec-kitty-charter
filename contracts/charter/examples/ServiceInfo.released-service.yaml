@@ -1,7 +1,7 @@
 summary: A released service.
 value:
-  contractVersion: 0.1.0
-  packsContractVersion: 0.1.0
+  contractVersion: 0.2.0
+  packsContractVersion: 0.2.0
   packSchemaVersions:
     - schema: directive
       schemaVersion: '1.0'
@@ -11,7 +11,7 @@ value:
       schemaVersion: '1'
     - schema: tactic
       schemaVersion: '1.0'
-  serviceVersion: 0.1.0
+  serviceVersion: 0.2.0
   sourceFingerprint: sha256:9b2d5e0a1c4f7e3b8a6d0c2f5e9b1a4d7c3e6f0b2a5d8c1e4f7a0b3d6c9e2f5a
   _links:
     self:

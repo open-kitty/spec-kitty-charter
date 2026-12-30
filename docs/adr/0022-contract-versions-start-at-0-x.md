@@ -2,8 +2,8 @@
 title: "ADR-0022: The contract is published as 0.x while it iterates, and 1.0.0 is minted once it is stable"
 description: Proposes publishing the charter contract as 0.x with core's generated client as the feedback loop, breaking only on a 0.x minor, and minting 1.0.0 once stable.
 doc_status: active
-updated: 2026-12-21T00:00:00Z
-decision_status: Accepted; D6 replaced 2026-12-21 (Keystone D1)
+updated: 2026-12-29T00:00:00Z
+decision_status: Accepted; D6 replaced 2026-12-21 (Keystone D1); one release line for every artefact since 2026-12-29 (ADR-0103)
 decision_date: '2026-10-24'
 type: ADR
 kind: ADR
@@ -231,6 +231,20 @@ How the decisions above read while that holds:
   client.
 
 The text above this note is unchanged, except D6, which was replaced on 2026-12-21.
+
+### Note, 2026-12-29 (ADR-0103): the packs contract has no line of its own any more
+
+The Operator decided on 29 December 2026 that every artefact has one version
+([ADR-0103](/adr/0103-one-version-and-one-release-for-every-artefact/)). From `0.2.0` on:
+
+- both contracts are released together, tagged `v<version>`; `contract-charter-v*` ends at `0.2.0-rc.13` and
+  `contract-packs-v*` at `0.1.0-rc.8`;
+- the packs contract has no final `0.1.0`, which amends the notes of 2026-11-14 and 2026-11-16, and its CHANGELOG heading
+  must equal `info.version`;
+- one gate, `:contracts:checkReleaseTag`, judges the tag for both.
+
+The 0.x rules, the candidate rules and the baseline rule stand. The tag ruleset is applied: "Protect release tags"
+(#196) covers the new tags and the old ones.
 
 ## Consequences
 

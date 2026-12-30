@@ -3,7 +3,7 @@
 // a file as YAML or XML; `remediate` rewrites a pack in canonical form and restamps its manifest. Its main,
 // PackDoctorMain, is the composition root: it plugs the packs slice's file-system reader (FileSystemPackInspector), the
 // production round trip (PackRoundTrip) and the remediation (PackRemediation) into pack-validation's pack-set check, so
-// it names :packs too. The jar that ships on the service-v* release, its licences and its jar test come from the
+// it names :packs too. The jar that ships on every release, its licences and its jar test come from the
 // build-logic convention charter.pack-doctor-jar (#478, WP06), not from here.
 //
 // It may depend on pack-validation, :packs, a JSON writer and a YAML emitter only, pinned below; the XML writer is the

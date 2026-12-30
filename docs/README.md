@@ -25,7 +25,7 @@ This tree follows the [doc-kitty](https://github.com/open-kitty/doc-kitty) conve
 every folder is a section whose `README.md` is its index, every page carries frontmatter,
 and the sections are registered in [`_meta/sections.yaml`](https://github.com/open-kitty/spec-kitty-charter/blob/main/docs/_meta/sections.yaml).
 
-> **Status: pre-release.** The contract and the service are built here and released as pre-releases. [What each page's status line means](#status).
+> **Status: released.** The contract and the service are built here and released together from `v0.2.0` on. [What each page's status line means](#status).
 
 ## Sections
 
@@ -61,18 +61,16 @@ and the sections are registered in [`_meta/sections.yaml`](https://github.com/op
 
 ## Status
 
-The charter contract, released as candidates (`contract-charter-v0.2.0-rc.*`), and the Java service that answers it,
-released as candidates (`service-v0.1.0-rc.*`), live here: [Roadmap](/plans/roadmap/) phase 1, the service, is built. Everything else the pages describe is the agreed direction and the target design. Each
+The charter contract and the Java service that answers it, released together from `v0.2.0` on, live here: [Roadmap](/plans/roadmap/) phase 1, the service, is built. Everything else the pages describe is the agreed direction and the target design. Each
 page opens with what it gives you, then carries one status line, using these labels:
 
 - **Partly built.** Some of it exists in this repository; the line says which part.
 - **Design only.** Described here, built nowhere.
-- **Exists in core.** The behavior is core's Python charter today. The design here must
+- **Exists in core.** The behavior was that of core's Python charter when the page was written. The design here must
   reproduce it, and core stays the reference until this repository's contract is the source
   of record.
 - **Direction.** Stated by the operator, not yet in an ADR.
 - **Designed API.** A part of the public service contract designed here but not yet built.
-  No contract version has been released from this repository.
 
 The governing decisions are core ADR [`2026-10-12-2`](https://github.com/open-kitty/spec-kitty/blob/main/docs/adr/4.x/2026-10-12-2-charter-extraction-to-its-own-repository.md) (the charter gets its own repository),
 core ADR [`2026-10-03-1`](https://github.com/open-kitty/spec-kitty/blob/main/docs/adr/4.x/2026-10-03-1-charter-read-write-service-strangler.md) (a staged Java service strangler) and this repository's

@@ -159,16 +159,12 @@ tasks.test {
     val switchGateReport = layout.buildDirectory.dir("reports/switch-gate")
     outputs.dir(switchGateReport).withPropertyName("switchGateReport")
     systemProperty("charter.switchGateReport", switchGateReport.get().file("switch-gate.md").asFile.absolutePath)
-    // The released packs contract the build resolved (PacksContractRelease), which GET /info names as
-    // packsContractVersion; the scenario step compares the answer with it.
-    val packsContract = bundledPacksContract()
-    inputs.property("packsContract", packsContract)
-    systemProperty("charter.packsContract", packsContract.get())
 }
 
 // The service jar carries the repository's licence and NOTICE (the EUPL "or later" grant, the output exception, the MIT
-// history and the components), as the pack-doctor jar does.
+// history and the components) with the MIT text it names, as the pack-doctor jar does.
 tasks.named<Jar>("bootJar") {
     from(rootProject.layout.projectDirectory.file("LICENSE")) { into("META-INF") }
     from(rootProject.layout.projectDirectory.file("NOTICE")) { into("META-INF") }
+    from(rootProject.layout.projectDirectory.file("LICENSE-MIT")) { into("META-INF") }
 }

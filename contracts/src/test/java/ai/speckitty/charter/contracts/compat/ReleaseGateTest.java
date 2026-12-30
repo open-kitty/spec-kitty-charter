@@ -10,13 +10,16 @@ import org.junit.jupiter.api.Test;
 
 class ReleaseGateTest {
 
-    private static final Set<String> NO_TAGS = Set.of();
-
     private static final String SNAPSHOT_ONLY = "# Changelog\n\nIntro.\n\n## 1.0.0-SNAPSHOT\n\n### Added\n\n- x\n";
 
     /** The gate with HEAD at no release tag, which is every case but the release commit itself. */
     private static Decision decide(String infoVersion, String changelog, Set<String> mergedTags) {
         return ReleaseGate.decide(infoVersion, changelog, mergedTags, Set.of());
+    }
+
+    /** The publishing rule over two CHANGELOGs with the same headings, the state every release has. */
+    private static Optional<Decision.Refused> releaseRefusal(String tag, String infoVersion, String changelog) {
+        return ReleaseGate.releaseRefusal(tag, infoVersion, changelog, changelog);
     }
 
     private static String changelog(String... sections) {
@@ -69,14 +72,11 @@ class ReleaseGateTest {
         @Test
         void headingStylesAreTolerated() {
             for (String heading : new String[] {"## 1.1.0", "## [1.1.0] - 2026-10-19", "## v1.1.0", "##  1.1.0  "}) {
-                Decision decision = decide(
-                        "1.1.0",
-                        changelog(heading + "\n", "### Fixed\n", "## 1.0.0\n"),
-                        Set.of("contract-charter-v1.0.0"));
+                Decision decision =
+                        decide("1.1.0", changelog(heading + "\n", "### Fixed\n", "## 1.0.0\n"), Set.of("v1.0.0"));
                 assertThat(decision)
                         .as(heading)
-                        .isEqualTo(new Decision.Compare(
-                                "contract-charter-v1.0.0", "pending release 1.1.0: compared against 1.0.0"));
+                        .isEqualTo(new Decision.Compare("v1.0.0", "pending release 1.1.0: compared against 1.0.0"));
             }
         }
 
@@ -99,32 +99,24 @@ class ReleaseGateTest {
 
         @Test
         void aLaterReleaseBeforeItsTagIsComparedWithThePreviousRelease() {
-            Decision decision =
-                    decide("1.1.0", changelog("## 1.1.0\n", "## 1.0.0\n"), Set.of("contract-charter-v1.0.0"));
+            Decision decision = decide("1.1.0", changelog("## 1.1.0\n", "## 1.0.0\n"), Set.of("v1.0.0"));
             assertThat(decision)
-                    .isEqualTo(new Decision.Compare(
-                            "contract-charter-v1.0.0", "pending release 1.1.0: compared against 1.0.0"));
+                    .isEqualTo(new Decision.Compare("v1.0.0", "pending release 1.1.0: compared against 1.0.0"));
         }
 
         @Test
         void theCommitOfTheReleaseTagIsComparedWithItself() {
             Decision decision = ReleaseGate.decide(
-                    "1.1.0",
-                    changelog("## 1.1.0\n", "## 1.0.0\n"),
-                    Set.of("contract-charter-v1.0.0", "contract-charter-v1.1.0"),
-                    Set.of("contract-charter-v1.1.0"));
-            assertThat(decision).isEqualTo(new Decision.Compare("contract-charter-v1.1.0", "compared against 1.1.0"));
+                    "1.1.0", changelog("## 1.1.0\n", "## 1.0.0\n"), Set.of("v1.0.0", "v1.1.0"), Set.of("v1.1.0"));
+            assertThat(decision).isEqualTo(new Decision.Compare("v1.1.0", "compared against 1.1.0"));
         }
 
         @Test
         void aCommitAfterTheReleaseTagUnderTheReleasedHeadingIsRefused() {
-            Decision decision = decide(
-                    "1.1.0",
-                    changelog("## 1.1.0\n", "## 1.0.0\n"),
-                    Set.of("contract-charter-v1.0.0", "contract-charter-v1.1.0"));
+            Decision decision = decide("1.1.0", changelog("## 1.1.0\n", "## 1.0.0\n"), Set.of("v1.0.0", "v1.1.0"));
             assertThat(decision).isInstanceOf(Decision.Refused.class);
             assertThat(decision.message())
-                    .contains("contract-charter-v1.1.0 is merged into HEAD")
+                    .contains("v1.1.0 is merged into HEAD")
                     .contains("HEAD is not that release")
                     .contains("open the next -SNAPSHOT");
         }
@@ -132,10 +124,7 @@ class ReleaseGateTest {
         @Test
         void aTagAtHeadForAnotherVersionDoesNotExcuseTheTopRelease() {
             Decision decision = ReleaseGate.decide(
-                    "1.1.0",
-                    changelog("## 1.1.0\n", "## 1.0.0\n"),
-                    Set.of("contract-charter-v1.0.0", "contract-charter-v1.1.0"),
-                    Set.of("contract-charter-v1.0.0"));
+                    "1.1.0", changelog("## 1.1.0\n", "## 1.0.0\n"), Set.of("v1.0.0", "v1.1.0"), Set.of("v1.0.0"));
             assertThat(decision).isInstanceOf(Decision.Refused.class);
         }
 
@@ -144,8 +133,8 @@ class ReleaseGateTest {
             Decision decision = decide(
                     "1.2.0-SNAPSHOT",
                     changelog("## 1.2.0-SNAPSHOT\n", "## 1.1.0\n", "## 1.0.0\n"),
-                    Set.of("contract-charter-v1.0.0", "contract-charter-v1.1.0"));
-            assertThat(decision).isEqualTo(new Decision.Compare("contract-charter-v1.1.0", "compared against 1.1.0"));
+                    Set.of("v1.0.0", "v1.1.0"));
+            assertThat(decision).isEqualTo(new Decision.Compare("v1.1.0", "compared against 1.1.0"));
         }
     }
 
@@ -155,18 +144,16 @@ class ReleaseGateTest {
         @Test
         void aRecordedReleaseWhoseTagIsNotMergedIsRefused() {
             Decision decision = decide(
-                    "1.2.0-SNAPSHOT",
-                    changelog("## 1.2.0-SNAPSHOT\n", "## 1.1.0\n", "## 1.0.0\n"),
-                    Set.of("contract-charter-v1.0.0"));
+                    "1.2.0-SNAPSHOT", changelog("## 1.2.0-SNAPSHOT\n", "## 1.1.0\n", "## 1.0.0\n"), Set.of("v1.0.0"));
             assertThat(decision).isInstanceOf(Decision.Refused.class);
-            assertThat(decision.message()).contains("contract-charter-v1.1.0 is not merged into HEAD");
+            assertThat(decision.message()).contains("v1.1.0 is not merged into HEAD");
         }
 
         @Test
         void aMergedTagTheChangelogDoesNotRecordIsRefused() {
-            Decision decision = decide("1.0.0-SNAPSHOT", SNAPSHOT_ONLY, Set.of("contract-charter-v0.9.0"));
+            Decision decision = decide("1.0.0-SNAPSHOT", SNAPSHOT_ONLY, Set.of("v0.9.0"));
             assertThat(decision).isInstanceOf(Decision.Refused.class);
-            assertThat(decision.message()).contains("[contract-charter-v0.9.0]").contains("does not record");
+            assertThat(decision.message()).contains("[v0.9.0]").contains("does not record");
         }
     }
 
@@ -177,8 +164,7 @@ class ReleaseGateTest {
 
         @Test
         void aNewMajorWithOnlyOlderMajorTagsHasNoBaseline() {
-            Decision decision =
-                    decide("2.0.0-SNAPSHOT", changelog(TWO, "## 1.1.0\n"), Set.of("contract-charter-v1.1.0"));
+            Decision decision = decide("2.0.0-SNAPSHOT", changelog(TWO, "## 1.1.0\n"), Set.of("v1.1.0"));
             assertThat(decision).isInstanceOf(Decision.NoBaseline.class);
             assertThat(decision.message()).contains("no final 2.x release");
         }
@@ -188,8 +174,8 @@ class ReleaseGateTest {
             Decision decision = decide(
                     "2.1.0-SNAPSHOT",
                     changelog("## 2.1.0-SNAPSHOT\n", "## 2.0.0\n\n### Breaking\n", "## 1.1.0\n"),
-                    Set.of("contract-charter-v1.1.0", "contract-charter-v2.0.0"));
-            assertThat(decision).isEqualTo(new Decision.Compare("contract-charter-v2.0.0", "compared against 2.0.0"));
+                    Set.of("v1.1.0", "v2.0.0"));
+            assertThat(decision).isEqualTo(new Decision.Compare("v2.0.0", "compared against 2.0.0"));
         }
 
         @Test
@@ -197,18 +183,16 @@ class ReleaseGateTest {
             Decision decision = decide(
                     "2.0.0-SNAPSHOT",
                     changelog("## 2.0.0-SNAPSHOT\n\n### Changed\n", "## 1.1.0\n\n### Breaking\n"),
-                    Set.of("contract-charter-v1.1.0"));
+                    Set.of("v1.1.0"));
             assertThat(decision).isInstanceOf(Decision.Refused.class);
             assertThat(decision.message()).contains("raises the major version from 1.1.0 to 2.0.0-SNAPSHOT");
         }
 
         @Test
         void aPendingMajorReleaseNeedsItsBreakingSubsectionToo() {
-            Decision refused =
-                    decide("2.0.0", changelog("## 2.0.0\n", "## 1.1.0\n"), Set.of("contract-charter-v1.1.0"));
+            Decision refused = decide("2.0.0", changelog("## 2.0.0\n", "## 1.1.0\n"), Set.of("v1.1.0"));
             assertThat(refused).isInstanceOf(Decision.Refused.class);
-            Decision passes = decide(
-                    "2.0.0", changelog("## 2.0.0\n\n### Breaking\n", "## 1.1.0\n"), Set.of("contract-charter-v1.1.0"));
+            Decision passes = decide("2.0.0", changelog("## 2.0.0\n\n### Breaking\n", "## 1.1.0\n"), Set.of("v1.1.0"));
             assertThat(passes.message()).contains("pending release 2.0.0").contains("no final 2.x release");
         }
     }
@@ -228,7 +212,7 @@ class ReleaseGateTest {
             Decision decision = decide(
                     "1.1.5-SNAPSHOT",
                     changelog("## 1.1.5-SNAPSHOT\n", "## 1.2.0\n", "## 1.1.0\n"),
-                    Set.of("contract-charter-v1.2.0", "contract-charter-v1.1.0"));
+                    Set.of("v1.2.0", "v1.1.0"));
             assertThat(decision).isInstanceOf(Decision.Refused.class);
             assertThat(decision.message())
                     .contains("top heading 1.1.5-SNAPSHOT is not above the released 1.2.0")
@@ -238,9 +222,7 @@ class ReleaseGateTest {
         @Test
         void aFirstSnapshotBelowAReleasedMajorIsRefused() {
             Decision decision = decide(
-                    "1.0.0-SNAPSHOT",
-                    changelog("## 1.0.0-SNAPSHOT\n", "## 2.0.0\n\n### Breaking\n"),
-                    Set.of("contract-charter-v2.0.0"));
+                    "1.0.0-SNAPSHOT", changelog("## 1.0.0-SNAPSHOT\n", "## 2.0.0\n\n### Breaking\n"), Set.of("v2.0.0"));
             assertThat(decision.message()).contains("top heading 1.0.0-SNAPSHOT is not above the released 2.0.0");
         }
 
@@ -259,13 +241,10 @@ class ReleaseGateTest {
 
         @Test
         void orderIsComparedByNumberNotByText() {
-            Decision decision = decide(
-                    "1.10.0",
-                    changelog("## 1.10.0\n", "## 1.9.0\n", "## 1.2.0\n"),
-                    Set.of("contract-charter-v1.9.0", "contract-charter-v1.2.0"));
+            Decision decision =
+                    decide("1.10.0", changelog("## 1.10.0\n", "## 1.9.0\n", "## 1.2.0\n"), Set.of("v1.9.0", "v1.2.0"));
             assertThat(decision)
-                    .isEqualTo(new Decision.Compare(
-                            "contract-charter-v1.9.0", "pending release 1.10.0: compared against 1.9.0"));
+                    .isEqualTo(new Decision.Compare("v1.9.0", "pending release 1.10.0: compared against 1.9.0"));
         }
 
         @Test
@@ -298,7 +277,7 @@ class ReleaseGateTest {
             Decision decision = decide(
                     "2.0.0-SNAPSHOT",
                     changelog("## 2.0.0-SNAPSHOT\n\n```\n### Breaking\n```\n", "## 1.0.0\n"),
-                    Set.of("contract-charter-v1.0.0"));
+                    Set.of("v1.0.0"));
             assertThat(decision).isInstanceOf(Decision.Refused.class);
             assertThat(decision.message()).contains("no ### Breaking");
         }
@@ -308,7 +287,7 @@ class ReleaseGateTest {
             Decision decision = decide(
                     "1.1.0-SNAPSHOT",
                     changelog("```\n## 9.9.9\n```\n", "## 1.1.0-SNAPSHOT\n", "## 1.0.0\n"),
-                    Set.of("contract-charter-v1.0.0"));
+                    Set.of("v1.0.0"));
             assertThat(decision).isInstanceOf(Decision.Compare.class);
         }
     }
@@ -359,34 +338,28 @@ class ReleaseGateTest {
             assertThat(ReleaseGate.previousBreakingBaseline(
                             "2.0.0-SNAPSHOT",
                             changelog(BREAKING_TWO, "## 1.1.0\n", "## 1.0.0\n"),
-                            Set.of("contract-charter-v1.1.0", "contract-charter-v1.0.0")))
-                    .contains("contract-charter-v1.1.0");
+                            Set.of("v1.1.0", "v1.0.0")))
+                    .contains("v1.1.0");
         }
 
         @Test
         void aPendingMajorReleaseNamesItToo() {
             assertThat(ReleaseGate.previousBreakingBaseline(
-                            "2.0.0",
-                            changelog("## 2.0.0\n\n### Breaking\n", "## 1.1.0\n"),
-                            Set.of("contract-charter-v1.1.0")))
-                    .contains("contract-charter-v1.1.0");
+                            "2.0.0", changelog("## 2.0.0\n\n### Breaking\n", "## 1.1.0\n"), Set.of("v1.1.0")))
+                    .contains("v1.1.0");
         }
 
         @Test
         void aSameMajorVersionNamesNothing() {
             assertThat(ReleaseGate.previousBreakingBaseline(
-                            "1.2.0-SNAPSHOT",
-                            changelog("## 1.2.0-SNAPSHOT\n", "## 1.1.0\n"),
-                            Set.of("contract-charter-v1.1.0")))
+                            "1.2.0-SNAPSHOT", changelog("## 1.2.0-SNAPSHOT\n", "## 1.1.0\n"), Set.of("v1.1.0")))
                     .isEmpty();
         }
 
         @Test
         void aMajorBumpWithoutABreakingSubsectionNamesNothing() {
             assertThat(ReleaseGate.previousBreakingBaseline(
-                            "2.0.0-SNAPSHOT",
-                            changelog("## 2.0.0-SNAPSHOT\n", "## 1.1.0\n"),
-                            Set.of("contract-charter-v1.1.0")))
+                            "2.0.0-SNAPSHOT", changelog("## 2.0.0-SNAPSHOT\n", "## 1.1.0\n"), Set.of("v1.1.0")))
                     .isEmpty();
         }
 
@@ -435,8 +408,8 @@ class ReleaseGateTest {
             Decision decision = decide(
                     "0.2.1-SNAPSHOT",
                     changelog("## 0.2.1-SNAPSHOT\n", "## 0.2.0\n\n### Breaking\n", "## 0.1.0\n"),
-                    Set.of(TAGS_01, "contract-charter-v0.2.0"));
-            assertThat(decision).isEqualTo(new Decision.Compare("contract-charter-v0.2.0", "compared against 0.2.0"));
+                    Set.of(TAGS_01, "v0.2.0"));
+            assertThat(decision).isEqualTo(new Decision.Compare("v0.2.0", "compared against 0.2.0"));
         }
 
         @Test
@@ -491,7 +464,7 @@ class ReleaseGateTest {
 
         @Test
         void theStepFromZeroToOneIsAMajorBumpAndNeedsABreakingSubsection() {
-            Set<String> tags = Set.of("contract-charter-v0.3.0");
+            Set<String> tags = Set.of("v0.3.0");
             Decision refused = decide("1.0.0-SNAPSHOT", changelog("## 1.0.0-SNAPSHOT\n", "## 0.3.0\n"), tags);
             assertThat(refused).isInstanceOf(Decision.Refused.class);
             assertThat(refused.message()).contains("raises the major version from 0.3.0 to 1.0.0-SNAPSHOT");
@@ -500,15 +473,15 @@ class ReleaseGateTest {
             assertThat(passes).isInstanceOf(Decision.NoBaseline.class);
             assertThat(passes.message()).contains("no final 1.x release");
             assertThat(ReleaseGate.previousBreakingBaseline("1.0.0-SNAPSHOT", log, tags))
-                    .contains("contract-charter-v0.3.0");
+                    .contains("v0.3.0");
         }
 
         @Test
         void aOneXMinorBumpStillNeedsNoBreakingSubsectionAndNamesNothing() {
             String log = changelog("## 1.1.0-SNAPSHOT\n", "## 1.0.0\n\n### Breaking\n", "## 0.3.0\n");
-            Set<String> tags = Set.of("contract-charter-v0.3.0", "contract-charter-v1.0.0");
+            Set<String> tags = Set.of("v0.3.0", "v1.0.0");
             assertThat(decide("1.1.0-SNAPSHOT", log, tags))
-                    .isEqualTo(new Decision.Compare("contract-charter-v1.0.0", "compared against 1.0.0"));
+                    .isEqualTo(new Decision.Compare("v1.0.0", "compared against 1.0.0"));
             assertThat(ReleaseGate.previousBreakingBaseline("1.1.0-SNAPSHOT", log, tags))
                     .isEmpty();
         }
@@ -519,24 +492,21 @@ class ReleaseGateTest {
 
         @Test
         void aBaselineWhoseInfoVersionIsTheTagsVersionPasses() {
-            assertThat(ReleaseGate.baselineRefusal("contract-charter-v1.0.0", "1.0.0"))
-                    .isEmpty();
+            assertThat(ReleaseGate.baselineRefusal("v1.0.0", "1.0.0")).isEmpty();
         }
 
         @Test
         void aTagMovedOntoASnapshotCommitIsRefused() {
-            Optional<Decision.Refused> refused =
-                    ReleaseGate.baselineRefusal("contract-charter-v1.0.0", "1.1.0-SNAPSHOT");
+            Optional<Decision.Refused> refused = ReleaseGate.baselineRefusal("v1.0.0", "1.1.0-SNAPSHOT");
             assertThat(refused).isPresent();
             assertThat(refused.get().message())
-                    .contains("contract-charter-v1.0.0 names 1.0.0")
+                    .contains("v1.0.0 is not the final release")
                     .contains("info.version is 1.1.0-SNAPSHOT");
         }
 
         @Test
         void aTagWithoutAVersionIsRefused() {
-            assertThat(ReleaseGate.baselineRefusal("contract-charter-vnext", "1.0.0"))
-                    .isPresent();
+            assertThat(ReleaseGate.baselineRefusal("vnext", "1.0.0")).isPresent();
         }
     }
 
@@ -547,214 +517,142 @@ class ReleaseGateTest {
 
         @Test
         void aTagThatNamesTheReleasedTopHeadingAndInfoVersionPasses() {
-            assertThat(ReleaseGate.releaseRefusal("contract-charter-v0.1.0", "0.1.0", RELEASED))
-                    .isEmpty();
+            assertThat(releaseRefusal("v0.1.0", "0.1.0", RELEASED)).isEmpty();
         }
 
         @Test
         void aTagThatNamesAnotherVersionIsRefused() {
-            Optional<Decision.Refused> refused =
-                    ReleaseGate.releaseRefusal("contract-charter-v0.2.0", "0.1.0", RELEASED);
+            Optional<Decision.Refused> refused = releaseRefusal("v0.2.0", "0.1.0", RELEASED);
             assertThat(refused).isPresent();
-            assertThat(refused.get().message())
-                    .contains("contract-charter-v0.2.0 names 0.2.0")
-                    .contains("info.version is 0.1.0");
+            assertThat(refused.get().message()).contains("v0.2.0 names 0.2.0").contains("info.version is 0.1.0");
         }
 
         @Test
         void aSnapshotIsNeverPublished() {
             String snapshot = "## 0.1.0-SNAPSHOT\n\n### Added\n\n- x\n";
-            assertThat(ReleaseGate.releaseRefusal("contract-charter-v0.1.0", "0.1.0-SNAPSHOT", snapshot))
-                    .isPresent();
-            Optional<Decision.Refused> refused =
-                    ReleaseGate.releaseRefusal("contract-charter-v0.1.0-SNAPSHOT", "0.1.0-SNAPSHOT", snapshot);
+            assertThat(releaseRefusal("v0.1.0", "0.1.0-SNAPSHOT", snapshot)).isPresent();
+            Optional<Decision.Refused> refused = releaseRefusal("v0.1.0-SNAPSHOT", "0.1.0-SNAPSHOT", snapshot);
             assertThat(refused).isPresent();
             assertThat(refused.get().message()).contains("is not a release (X.Y.Z) or a release candidate");
         }
 
         @Test
         void anInfoVersionTheTopHeadingDoesNotMatchIsRefused() {
-            assertThat(ReleaseGate.releaseRefusal("contract-charter-v0.1.0", "0.1.0", "## 0.2.0\n\n## 0.1.0\n"))
+            assertThat(releaseRefusal("v0.1.0", "0.1.0", "## 0.2.0\n\n## 0.1.0\n"))
                     .hasValueSatisfying(r -> assertThat(r.message())
                             .isEqualTo("info.version 0.1.0 of contracts/charter/openapi.yaml does not equal the top"
-                                    + " heading 0.2.0 of contracts/charter/CHANGELOG.md; bump both together."));
+                                    + " heading 0.2.0 of contracts/charter/CHANGELOG.md; every artefact has one version, so bump"
+                                    + " info.version and both contract CHANGELOGs together."));
         }
 
         @Test
         void aTagWithoutThePrefixIsRefused() {
-            assertThat(ReleaseGate.releaseRefusal("0.1.0", "0.1.0", RELEASED)).isPresent();
-            assertThat(ReleaseGate.releaseRefusal("contract-charter-vnext", "0.1.0", RELEASED))
-                    .isPresent();
+            assertThat(releaseRefusal("0.1.0", "0.1.0", RELEASED)).isPresent();
+            assertThat(releaseRefusal("vnext", "0.1.0", RELEASED)).isPresent();
         }
     }
 
+    /** The packs contract carries the version of every other artefact (ADR-0103). */
     @Nested
-    class PacksContractRelease {
+    class PacksContract {
 
-        private static final String RELEASED = "## 0.1.0\n\n### Added\n\n- x\n";
+        private static final String RC8 = "contract-packs-v0.1.0-rc.8";
+        private static final String LAST_OF_ITS_LINE = "## 0.1.0-rc.8\n";
 
         @Test
-        void aTagThatNamesTheReleasedTopHeadingPasses() {
-            assertThat(ReleaseGate.packsReleaseRefusal("contract-packs-v0.1.0", RELEASED))
+        void itsTopHeadingMustBeTheOneVersionReleasedOrNot() {
+            String behind = "## 0.2.1-SNAPSHOT\n\n## 0.2.0\n";
+            assertThat(ReleaseGate.packsChangelogRefusal("0.2.1-SNAPSHOT", behind))
                     .isEmpty();
+            assertThat(ReleaseGate.packsChangelogRefusal("0.2.1", behind))
+                    .hasValueSatisfying(r -> assertThat(r.message())
+                            .contains("info.version 0.2.1 of contracts/charter/openapi.yaml does not equal the top"
+                                    + " heading 0.2.1-SNAPSHOT of contracts/packs/CHANGELOG.md"));
+            assertThat(ReleaseGate.releaseRefusal("v0.2.1", "0.2.1", "## 0.2.1\n\n## 0.2.0\n", behind))
+                    .hasValueSatisfying(r -> assertThat(r.message()).contains("contracts/packs/CHANGELOG.md"));
         }
 
         @Test
-        void aTagThatNamesAnotherVersionIsRefusedNamingThePacksChangelog() {
-            Optional<Decision.Refused> refused = ReleaseGate.packsReleaseRefusal("contract-packs-v0.2.0", RELEASED);
-            assertThat(refused).isPresent();
-            assertThat(refused.get().message())
-                    .contains("contract-packs-v0.2.0 names 0.2.0")
-                    .contains("top heading of contracts/packs/CHANGELOG.md at that commit is 0.1.0");
+        void theOrderAndBreakingRulesHoldOverItsChangelog() {
+            assertThat(ReleaseGate.packsChangelogRefusal("0.2.0", "## 0.2.0\n\n## 0.3.0\n"))
+                    .hasValueSatisfying(r -> assertThat(r.message())
+                            .contains("is not above the released 0.3.0 in contracts/packs/CHANGELOG.md"));
+            assertThat(ReleaseGate.packsChangelogRefusal("0.3.0-SNAPSHOT", "## 0.3.0-SNAPSHOT\n\n## 0.2.0\n"))
+                    .hasValueSatisfying(r -> assertThat(r.message())
+                            .contains("of contracts/packs/CHANGELOG.md raises the minor version of 0.x"));
+            assertThat(ReleaseGate.packsChangelogRefusal("0.2.0", "# Changelog\n"))
+                    .hasValueSatisfying(r -> assertThat(r.message())
+                            .isEqualTo("contracts/packs/CHANGELOG.md has no version heading (## X.Y.Z)."));
         }
 
         @Test
-        void aSnapshotIsNeverPublished() {
-            String snapshot = "## 0.1.0-SNAPSHOT\n";
-            assertThat(ReleaseGate.packsReleaseRefusal("contract-packs-v0.1.0", snapshot))
-                    .hasValueSatisfying(r -> assertThat(r.message()).contains("is 0.1.0-SNAPSHOT"));
-            assertThat(ReleaseGate.packsReleaseRefusal("contract-packs-v0.1.0-SNAPSHOT", snapshot))
-                    .hasValueSatisfying(
-                            r -> assertThat(r.message()).contains("is not a release (X.Y.Z) or a release candidate"));
-        }
-
-        @Test
-        void aCharterTagOrABareVersionIsNotAPacksTag() {
-            assertThat(ReleaseGate.packsReleaseRefusal("contract-charter-v0.1.0", RELEASED))
-                    .hasValueSatisfying(r -> assertThat(r.message()).contains("not a packs contract release tag"));
-            assertThat(ReleaseGate.packsReleaseRefusal("0.1.0", RELEASED))
-                    .hasValueSatisfying(r -> assertThat(r.message()).contains("not a packs contract release tag"));
-        }
-
-        @Test
-        void aTagThatNamesNoVersionSaysWhyWithoutBlamingASnapshot() {
-            for (String tag :
-                    new String[] {"contract-packs-vnext", "contract-packs-v01.0.0", "contract-packs-v0.1.0+m"}) {
-                assertThat(ReleaseGate.packsReleaseRefusal(tag, RELEASED))
-                        .as(tag)
-                        .hasValueSatisfying(r -> assertThat(r.message())
-                                .contains("is not a release (X.Y.Z) or a release candidate")
-                                .doesNotContain("-SNAPSHOT is never published"));
+        void theLastCandidateOfItsEndedLineIsFollowedByTheSharedVersion() {
+            for (String next : new String[] {"0.2.0-SNAPSHOT", "0.2.0-rc.14", "0.2.0"}) {
+                assertThat(ReleaseGate.packsChangelogRefusal(
+                                next, "## " + next + "\n\n" + LAST_OF_ITS_LINE, Set.of(RC8)))
+                        .as(next)
+                        .isEmpty();
             }
         }
 
         @Test
-        void theOrderAndBreakingRulesHoldOverThePacksChangelog() {
-            assertThat(ReleaseGate.packsReleaseRefusal("contract-packs-v0.1.0", "## 0.1.0\n\n## 0.2.0\n"))
-                    .hasValueSatisfying(r -> assertThat(r.message())
-                            .contains("is not above the released 0.2.0 in contracts/packs/CHANGELOG.md"));
-            assertThat(ReleaseGate.packsReleaseRefusal("contract-packs-v0.2.0", "## 0.2.0\n\n## 0.1.0\n"))
-                    .hasValueSatisfying(r -> assertThat(r.message())
-                            .contains("of contracts/packs/CHANGELOG.md raises the minor version of 0.x")
-                            .contains("### Breaking"));
-            assertThat(ReleaseGate.packsReleaseRefusal(
-                            "contract-packs-v0.2.0", "## 0.2.0\n\n### Breaking\n\n- x\n\n## 0.1.0\n"))
-                    .isEmpty();
-            assertThat(ReleaseGate.packsReleaseRefusal("contract-packs-v0.1.1", "## 0.1.1\n\n## 0.1.0\n"))
-                    .isEmpty();
-        }
-
-        @Test
-        void everyBuildChecksThePacksChangelogReleasedOrNot() {
-            assertThat(ReleaseGate.packsChangelogRefusal("## 0.1.0-SNAPSHOT\n")).isEmpty();
-            assertThat(ReleaseGate.packsChangelogRefusal(RELEASED)).isEmpty();
-            assertThat(ReleaseGate.packsChangelogRefusal("## 0.2.0-SNAPSHOT\n\n## 0.1.0\n"))
-                    .hasValueSatisfying(r -> assertThat(r.message())
-                            .contains("of contracts/packs/CHANGELOG.md raises the minor version of 0.x"));
-            assertThat(ReleaseGate.packsChangelogRefusal("## 0.1.1\n\n## 0.1.0\n\n## 0.1.0\n"))
-                    .hasValueSatisfying(r -> assertThat(r.message()).contains("lists 0.1.0 twice"));
-            assertThat(ReleaseGate.packsChangelogRefusal("# Changelog\n\n## Unreleased\n"))
-                    .hasValueSatisfying(r -> assertThat(r.message())
-                            .contains("The top heading 'Unreleased' of contracts/packs/CHANGELOG.md is not a version"));
-            assertThat(ReleaseGate.packsChangelogRefusal("# Changelog\n"))
-                    .hasValueSatisfying(r -> assertThat(r.message())
-                            .isEqualTo("contracts/packs/CHANGELOG.md has no version heading (## X.Y.Z)."));
-        }
-
-        @Test
-        void aChangelogWithoutAVersionHeadingIsRefusedByName() {
-            assertThat(ReleaseGate.packsReleaseRefusal("contract-packs-v0.1.0", "# Changelog\n"))
-                    .hasValueSatisfying(r -> assertThat(r.message())
-                            .isEqualTo("contracts/packs/CHANGELOG.md has no version heading (## X.Y.Z)."));
-        }
-    }
-
-    /**
-     * Once {@code contract-packs-v<version>} is merged into HEAD, a change to a packs contract file under the released
-     * heading is refused until the {@code -SNAPSHOT} is reopened (#663), as the charter contract refuses any commit
-     * after its release. A released heading below the top without its merged tag fails closed.
-     */
-    @Nested
-    class PacksReleasedHeading {
-
-        private static final String RC2 = "contract-packs-v0.1.0-rc.2";
-        private static final String RC3 = "contract-packs-v0.1.0-rc.3";
-        private static final Set<String> BOTH = Set.of(RC2, RC3);
-        private static final String CANDIDATE = "## 0.1.0-rc.3\n\n## 0.1.0-rc.2\n";
-
-        @Test
-        void aChangedPacksFileUnderAReleasedTaggedHeadingIsRefused() {
-            assertThat(ReleaseGate.packsChangelogRefusal(CANDIDATE, BOTH, Set.of(RC3)))
-                    .hasValueSatisfying(r -> assertThat(r.message())
-                            .contains("The top heading 0.1.0-rc.3 of contracts/packs/CHANGELOG.md is released")
-                            .contains(RC3 + " is merged into HEAD")
-                            .contains("differ from that release")
-                            .endsWith("reopen ## 0.1.0-SNAPSHOT above ## 0.1.0-rc.3."));
-        }
-
-        @Test
-        void aReleasedTaggedHeadingWithTheReleasedFilesPasses() {
-            assertThat(ReleaseGate.packsChangelogRefusal(CANDIDATE, BOTH, NO_TAGS))
-                    .isEmpty();
-        }
-
-        @Test
-        void afterAFinalReleaseTheRefusalNamesTheNextSnapshotToOpen() {
+        void noOtherCandidateMayBeLeftWithoutItsFinalRelease() {
+            // An earlier candidate of the ended line, and any candidate of the one line, still owe their final release.
+            assertThat(ReleaseGate.packsChangelogRefusal("0.2.0", "## 0.2.0\n\n## 0.1.0-rc.7\n"))
+                    .hasValueSatisfying(r -> assertThat(r.message()).contains("follows the release candidate"));
             assertThat(ReleaseGate.packsChangelogRefusal(
-                            "## 0.1.0\n\n## 0.1.0-rc.3\n",
-                            Set.of("contract-packs-v0.1.0", RC3),
-                            Set.of("contract-packs-v0.1.0")))
-                    .hasValueSatisfying(r -> assertThat(r.message())
-                            .contains("contract-packs-v0.1.0 is merged into HEAD")
-                            .endsWith("open the next -SNAPSHOT above ## 0.1.0."));
-        }
-
-        @Test
-        void theReleasePullRequestPassesBeforeItsTagIsMerged() {
-            // The pending release: the heading is released and the files differ from the previous release, but no tag
-            // for the top heading is merged yet.
-            assertThat(ReleaseGate.packsChangelogRefusal(CANDIDATE, Set.of(RC2), Set.of(RC2)))
-                    .isEmpty();
+                            "0.2.1-SNAPSHOT", "## 0.2.1-SNAPSHOT\n\n## 0.2.0-rc.14\n\n" + LAST_OF_ITS_LINE))
+                    .hasValueSatisfying(r -> assertThat(r.message()).contains("follows the release candidate"));
         }
 
         @Test
         void aCloneWithoutTheTagsFailsClosed() {
-            // A clone without tags (git clone --no-tags) lists none merged: the released rc.2 below the top names the
-            // missing tag rather than letting a changed rc.3 pass unjudged.
-            assertThat(ReleaseGate.packsChangelogRefusal(CANDIDATE, NO_TAGS, Set.of(RC3)))
-                    .hasValueSatisfying(r -> assertThat(r.message())
-                            .contains("The released heading ## 0.1.0-rc.2 of contracts/packs/CHANGELOG.md has no " + RC2
-                                    + " tag merged into HEAD")
-                            .contains("git fetch --tags"));
-        }
-
-        @Test
-        void aSnapshotHeadingIsNeverFrozen() {
-            // A -SNAPSHOT is never published: neither a stray tag of its name nor the release below it freezes it.
-            String snapshotTag = "contract-packs-v0.1.0-SNAPSHOT";
-            assertThat(ReleaseGate.packsChangelogRefusal(
-                            "## 0.1.0-SNAPSHOT\n\n" + CANDIDATE,
-                            Set.of(RC2, RC3, snapshotTag),
-                            Set.of(RC3, snapshotTag)))
+            // Each released heading is looked up under the prefix of the line that published it.
+            String log = "## 0.2.1-SNAPSHOT\n\n## 0.2.0\n\n" + LAST_OF_ITS_LINE;
+            assertThat(ReleaseGate.packsChangelogRefusal("0.2.1-SNAPSHOT", log, Set.of("v0.2.0", RC8)))
                     .isEmpty();
+            assertThat(ReleaseGate.packsChangelogRefusal("0.2.1-SNAPSHOT", log, Set.of(RC8)))
+                    .hasValueSatisfying(r -> assertThat(r.message())
+                            .contains("The released heading ## 0.2.0 of contracts/packs/CHANGELOG.md has no v0.2.0 tag")
+                            .contains("git fetch --tags"));
+            assertThat(ReleaseGate.packsChangelogRefusal("0.2.1-SNAPSHOT", log, Set.of("v0.2.0")))
+                    .hasValueSatisfying(r -> assertThat(r.message()).contains("has no " + RC8 + " tag"));
+        }
+    }
+
+    /** From the charter contract's ended line, contract-charter-v*, to the one release line, v* (ADR-0103). */
+    @Nested
+    class OneReleaseLine {
+
+        private static final String RC13 = "contract-charter-v0.2.0-rc.13";
+        private static final String FINAL = "## 0.2.0\n\n## 0.2.0-rc.13\n";
+
+        @Test
+        void theOldCandidatesAreFoundAndTheFirstFinalReleaseHasNoBaseline() {
+            assertThat(decide("0.2.0-SNAPSHOT", "## 0.2.0-SNAPSHOT\n\n## 0.2.0-rc.13\n", Set.of(RC13)))
+                    .isInstanceOf(Decision.NoBaseline.class);
+            assertThat(decide("0.2.0", FINAL, Set.of(RC13)).message()).contains("pending release 0.2.0");
         }
 
         @Test
-        void theTopTagIsNamedByTheGatesOwnHeadingGrammar() {
-            // A heading the gate reads as 0.1.0-rc.3 ("v" prefix, brackets, a date) names contract-packs-v0.1.0-rc.3.
-            assertThat(ReleaseGate.packsChangelogRefusal(
-                            "## [v0.1.0-rc.3] - 2026-12-01\n\n## 0.1.0-rc.2\n", BOTH, Set.of(RC3)))
-                    .hasValueSatisfying(r -> assertThat(r.message()).contains(RC3 + " is merged into HEAD"));
+        void afterItTheContractIsComparedWithTheVTag() {
+            assertThat(decide("0.2.1-SNAPSHOT", "## 0.2.1-SNAPSHOT\n\n" + FINAL, Set.of(RC13, "v0.2.0")))
+                    .isEqualTo(new Decision.Compare("v0.2.0", "compared against 0.2.0"));
+        }
+
+        @Test
+        void aTagOfTheOtherLineIsNotTheRelease() {
+            // The ended line cannot publish the final release, nor the new one stand in for an old candidate.
+            assertThat(decide("0.2.0", FINAL, Set.of(RC13, "contract-charter-v0.2.0"))
+                            .message())
+                    .contains("[contract-charter-v0.2.0] are merged into HEAD");
+            assertThat(decide("0.2.0", FINAL, Set.of(RC13, "v0.2.0-rc.13")).message())
+                    .contains("[v0.2.0-rc.13] are merged into HEAD");
+            for (String tag : new String[] {"contract-charter-v0.2.0", "contract-packs-v0.2.0", "service-v0.2.0"}) {
+                assertThat(releaseRefusal(tag, "0.2.0", FINAL))
+                        .as(tag)
+                        .hasValueSatisfying(r -> assertThat(r.message()).contains("is not a release tag"));
+            }
         }
     }
 
@@ -769,16 +667,16 @@ class ReleaseGateTest {
 
         @Test
         void aCandidateTagThatNamesTheTopHeadingAndInfoVersionPasses() {
-            assertThat(ReleaseGate.releaseRefusal(RC1, "0.2.0-rc.1", FIRST_RC)).isEmpty();
-            assertThat(ReleaseGate.releaseRefusal("contract-charter-v0.1.0-rc.1", "0.1.0-rc.1", "## 0.1.0-rc.1\n"))
+            assertThat(releaseRefusal("v0.2.0-rc.1", "0.2.0-rc.1", FIRST_RC)).isEmpty();
+            assertThat(releaseRefusal("v0.1.0-rc.1", "0.1.0-rc.1", "## 0.1.0-rc.1\n"))
                     .isEmpty();
         }
 
         @Test
         void aCandidateTagForAnotherCandidateIsRefused() {
-            assertThat(ReleaseGate.releaseRefusal("contract-charter-v0.2.0-rc.2", "0.2.0-rc.1", FIRST_RC))
+            assertThat(releaseRefusal("v0.2.0-rc.2", "0.2.0-rc.1", FIRST_RC))
                     .hasValueSatisfying(r -> assertThat(r.message())
-                            .contains("contract-charter-v0.2.0-rc.2 names 0.2.0-rc.2")
+                            .contains("v0.2.0-rc.2 names 0.2.0-rc.2")
                             .contains("info.version is 0.2.0-rc.1"));
         }
 
@@ -805,14 +703,11 @@ class ReleaseGateTest {
             };
             for (String[] c : cases) {
                 String heading = "## " + c[0] + "\n\n### Breaking\n\n- x\n\n## 0.1.0\n";
-                assertThat(ReleaseGate.releaseRefusal("contract-charter-v" + c[0], c[0], heading))
+                assertThat(releaseRefusal("v" + c[0], c[0], heading))
                         .as(c[0])
                         .hasValueSatisfying(r -> assertThat(r.message())
                                 .contains("is not a release (X.Y.Z) or a release candidate")
                                 .contains(c[1]));
-                assertThat(ReleaseGate.packsReleaseRefusal("contract-packs-v" + c[0], heading))
-                        .as(c[0])
-                        .hasValueSatisfying(r -> assertThat(r.message()).contains(c[1]));
             }
         }
 
@@ -891,19 +786,17 @@ class ReleaseGateTest {
         @Test
         void theNextCandidateMayFollowACandidate() {
             String log = changelog("## 0.2.0-rc.2\n", FIRST_RC);
-            assertThat(ReleaseGate.releaseRefusal("contract-charter-v0.2.0-rc.2", "0.2.0-rc.2", log))
-                    .isEmpty();
+            assertThat(releaseRefusal("v0.2.0-rc.2", "0.2.0-rc.2", log)).isEmpty();
             assertThat(decide("0.2.0-rc.2", log, Set.of(V010, RC1))).isInstanceOf(Decision.NoBaseline.class);
         }
 
         @Test
         void theFinalReleaseMayFollowItsCandidatesAndIsTheNextBaseline() {
             String log = changelog("## 0.2.0\n", "## 0.2.0-rc.2\n", FIRST_RC);
-            assertThat(ReleaseGate.releaseRefusal("contract-charter-v0.2.0", "0.2.0", log))
-                    .isEmpty();
-            Set<String> tags = Set.of(V010, RC1, "contract-charter-v0.2.0-rc.2", "contract-charter-v0.2.0");
+            assertThat(releaseRefusal("v0.2.0", "0.2.0", log)).isEmpty();
+            Set<String> tags = Set.of(V010, RC1, "contract-charter-v0.2.0-rc.2", "v0.2.0");
             assertThat(decide("0.2.1-SNAPSHOT", changelog("## 0.2.1-SNAPSHOT\n", log), tags))
-                    .isEqualTo(new Decision.Compare("contract-charter-v0.2.0", "compared against 0.2.0"));
+                    .isEqualTo(new Decision.Compare("v0.2.0", "compared against 0.2.0"));
         }
 
         @Test
@@ -957,21 +850,6 @@ class ReleaseGateTest {
             assertThat(decide("0.1.1-SNAPSHOT", changelog("## 0.1.1-SNAPSHOT\n", "## 0.1.0\n"), Set.of(V010, RC1))
                             .message())
                     .contains("[" + RC1 + "] are merged into HEAD");
-        }
-
-        @Test
-        void thePacksContractTakesTheSameCandidates() {
-            String log = "## 0.1.0-rc.1\n";
-            assertThat(ReleaseGate.packsReleaseRefusal("contract-packs-v0.1.0-rc.1", log))
-                    .isEmpty();
-            assertThat(ReleaseGate.packsChangelogRefusal("## 0.1.0-SNAPSHOT\n\n" + log))
-                    .isEmpty();
-            assertThat(ReleaseGate.packsChangelogRefusal("## 0.1.1-SNAPSHOT\n\n" + log))
-                    .hasValueSatisfying(r -> assertThat(r.message())
-                            .contains("follows the release candidate 0.1.0-rc.1, whose final release is not recorded")
-                            .contains("contracts/packs/CHANGELOG.md"));
-            assertThat(ReleaseGate.packsReleaseRefusal("contract-packs-v0.1.0-rc.2", log))
-                    .hasValueSatisfying(r -> assertThat(r.message()).contains("at that commit is 0.1.0-rc.1"));
         }
     }
 

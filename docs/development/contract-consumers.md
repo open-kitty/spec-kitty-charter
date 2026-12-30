@@ -13,14 +13,14 @@ related:
   - guides/service-build
   - api/compatibility
   - adr/0022-contract-versions-start-at-0-x
-  - adr/0046-service-release-line-and-native-packaging
+  - adr/0103-one-version-and-one-release-for-every-artefact
 audience:
   - profile: core-maintainer
-    guidance_text: Read this for the contract release core pins, how core generates its client, and the rule that core writes declared ids, never file slugs.
+    guidance_text: Read this for the release core pins, how core generates its client, and the rule that core writes declared ids, never file slugs.
   - profile: contract-consumer
     guidance_text: Read this to find, pin, verify and generate a client from the published charter contract.
   - profile: pack-author
-    guidance_text: Read this for the packs contract release your tools validate against, and where pack-doctor comes from.
+    guidance_text: Read this for the packs contract your tools validate against, and where pack-doctor comes from.
 ---
 
 # For contract consumers
@@ -31,42 +31,46 @@ to get from a release to a working client. The contract is canonical here: a con
 it; it does not hand-write the shapes
 ([ADR-0021](/adr/0021-contract-first-seam-generated-client-and-routing-proxy/)).
 
-There are two contracts, versioned apart:
+There are two contracts. From `0.2.0` on, one release `v<version>` publishes both, with the service and the generated
+clients, all at one version ([ADR-0103](/adr/0103-one-version-and-one-release-for-every-artefact/)):
 
-| Contract | What it is | Release tag | Version carrier |
-|---|---|---|---|
-| Charter contract | The service's OpenAPI 3.1 API, its scenarios and the activation document schema | `contract-charter-v<version>` | `info.version` of `contracts/charter/openapi.yaml` |
-| Packs contract | `file-kinds.yaml`, the pack JSON Schemas and the classifier conformance cases | `contract-packs-v<version>` | The top heading of `contracts/packs/CHANGELOG.md` |
+| Contract | What it is | Version carrier |
+|---|---|---|
+| Charter contract | The service's OpenAPI 3.1 API, its scenarios and the activation document schema | `info.version` of `contracts/charter/openapi.yaml` |
+| Packs contract | `file-kinds.yaml`, the pack JSON Schemas and the classifier conformance cases | The top heading of `contracts/packs/CHANGELOG.md`, which equals it |
 
-## Every service release publishes its contracts
+**`v0.2.0` is the first of these releases.** The candidates before it had a line of their own per artefact, and stay
+published there:
 
-A service release (`service-v<version>`), a pre-release too, is published only when both contracts it bundles are
-released, with their assets (#650). The charter contract is released with every service release, even when nothing
-in it changed; the packs contract only when it changed. A bundled contract is the one its release published, byte for
-byte: the release workflow compares the published assets with the contracts the service release bundles. The release
-gate refuses the tag otherwise
-([Release a service version](/guides/service-build/#release-a-service-version)). So, from the next service release on,
-the contract a running service serves is one you can download, verify and pin, and the service release notes name both
-contract releases, for example:
+| Artefact | Candidates | Tag |
+|---|---|---|
+| Charter contract and clients | `0.2.0-rc.1` to `0.2.0-rc.13` | `contract-charter-v<version>` |
+| Packs contract | `0.1.0-rc.1` to `0.1.0-rc.8` | `contract-packs-v<version>` |
+| Service and pack-doctor | `0.1.0-rc.1` to `0.1.0-rc.13` | `service-v<version>` |
 
-> It implements the charter contract release candidate 0.2.0-rc.3 (contract-charter-v0.2.0-rc.3) and the packs
-> contract release candidate 0.1.0-rc.2 (contract-packs-v0.1.0-rc.2).
+No release follows on those three lines. A tool that looks for the newest `contract-charter-v*`, `contract-packs-v*` or
+`service-v*` tag must look for `v*` instead, or it stays on the last candidate without a message. The asset names are the
+same on both. A `v*` release also has a `.sha256` for every asset, one `SHA256SUMS` over all of them, and an attestation
+of each.
 
-The releases before this rule differ: `service-v0.1.0-rc.1` bundles the charter contract `0.2.0-rc.2`, and
-`service-v0.1.0-rc.3` bundles `0.2.0-SNAPSHOT`, whose content is that of `0.2.0-rc.3` but whose bytes match no release.
-The tag `service-v0.1.0-rc.2` was never published: its release run did not finish, so it has no GitHub release and no
-assets. The tag `service-v0.1.0-rc.9` was never published either: its release run was refused because the macOS
-arm64 jar journey never got a runner, so it has no GitHub release and no assets. Pin `service-v0.1.0-rc.3` or later,
-and not `service-v0.1.0-rc.9`.
+## The service and its contracts are one release
+
+The service of a `v<version>` release is built from the same commit as the contracts beside it. So the contract a
+released service serves is one you can download, verify and pin, and `GET /info` reports the same version for the service
+and both contracts.
+
+Among the candidates, the notes of a service release name the contracts it bundles. Two tags were never published and
+have no assets: `service-v0.1.0-rc.2` and `service-v0.1.0-rc.9`. `service-v0.1.0-rc.3` bundles an unreleased contract,
+whose content is that of `0.2.0-rc.3`.
 
 ## Where the charter contract is published
 
 The same contract is published in three places. Pin the release; use the other two to look at it or to check what a
 running service answers.
 
-1. **A GitHub release, `contract-charter-v<version>`** (the reference to pin). Each release, a candidate or final,
-   attaches these assets at
-   `https://github.com/open-kitty/spec-kitty-charter/releases/download/contract-charter-v<version>/`:
+1. **A GitHub release, `v<version>`** (the reference to pin; `contract-charter-v<version>` for a candidate up to
+   `0.2.0-rc.13`). Each release attaches these assets at
+   `https://github.com/open-kitty/spec-kitty-charter/releases/download/<tag>/`:
 
    | Asset | Holds |
    |---|---|
@@ -81,8 +85,8 @@ running service answers.
    Download and verify it:
 
    ```bash
-   version=0.2.0-rc.3
-   base="https://github.com/open-kitty/spec-kitty-charter/releases/download/contract-charter-v$version"
+   tag=v0.2.0
+   base="https://github.com/open-kitty/spec-kitty-charter/releases/download/$tag"
    curl -fsSLO "$base/charter-openapi.yaml"
    curl -fsSLO "$base/charter-openapi.yaml.sha256"
    sha256sum --check charter-openapi.yaml.sha256
@@ -93,8 +97,8 @@ running service answers.
 
    **The Java client is also on GitHub Packages**, the Maven registry of this repository, from `0.2.0-rc.5` on, as
    `org.open-kitty:charter-client:<version>` with its sources and a POM that names its five runtime dependencies. The
-   registry holds the release's own files: the release workflow downloads them from the release, checks them against
-   their `.sha256`, publishes them and checks them again from the registry (`client-packages.yml`). GitHub Packages
+   registry holds the release's own files: the release's workflow downloads them from the release, checks them against
+   their checksums, publishes them and checks them again from the registry (`release-packages.yml`). GitHub Packages
    asks for a token even for a public package: a personal access token (classic) with `read:packages`, or the
    `GITHUB_TOKEN` of a workflow. With Gradle, put your GitHub user name and the token in `~/.gradle/gradle.properties`
    as `charterPackagesUsername` and `charterPackagesPassword` (or in the environment as
@@ -112,9 +116,24 @@ running service answers.
        }
    }
    dependencies {
-       implementation("org.open-kitty:charter-client:0.2.0-rc.13")
+       implementation("org.open-kitty:charter-client:0.2.0")
    }
    ```
+
+   **From `0.2.0` on, the other artefacts are there too**, in the group `org.open-kitty.charter`; add
+   `includeGroup("org.open-kitty.charter")` for them. They are the release's files and have no dependencies:
+
+   | Coordinates | File of the release |
+   |---|---|
+   | `org.open-kitty.charter:charter-contract:<version>@yaml` | `charter-openapi.yaml` |
+   | `org.open-kitty.charter:charter-contract:<version>:scenarios@tar.gz` | `charter-scenarios.tar.gz` |
+   | `org.open-kitty.charter:charter-contract:<version>:activation-schema@json` | `ActivationConfig.schema.json` |
+   | `org.open-kitty.charter:packs-contract:<version>@tar.gz` | `packs-contract.tar.gz` |
+   | `org.open-kitty.charter:charter-service:<version>` | `spec-kitty-charter-service-<version>.jar` |
+   | `org.open-kitty.charter:pack-doctor:<version>` | `pack-doctor-<version>.jar` |
+
+   The service is also a container image ([Run the service in a container](/guides/run-in-a-container/)). The Python
+   client is on the release only.
 
    With Maven, add a `<repository>` with that URL and a `<server>` of the same id in `settings.xml` holding your user
    name and the token. The GitHub release stays the reference to pin: compare the jar's SHA-256 with the release's
@@ -133,12 +152,11 @@ source.
 
 ## Which version to pin
 
-Pin one `contract-charter-v<version>` release, the newest one your client is built for. The releases are listed at
-`https://github.com/open-kitty/spec-kitty-charter/releases?q=contract-charter-v`.
+Pin one release by its tag, the newest one your client is built for. The releases are listed at
+`https://github.com/open-kitty/spec-kitty-charter/releases`.
 
-- **Only release candidates exist so far** (operator ruling R1, 2026-11-16): `0.2.0-rc.1` to `0.2.0-rc.13`, published
-  as GitHub pre-releases, never marked latest. Pin the newest candidate, and move to the final `0.2.0` once it is
-  released.
+- **`0.2.0` is the first final release.** The candidates `0.2.0-rc.1` to `0.2.0-rc.13` are GitHub pre-releases, never
+  marked latest. A client pinned to one moves to the final release.
 - **The 0.x rules** ([ADR-0022](/adr/0022-contract-versions-start-at-0-x/),
   [Versioning and compatibility](/api/compatibility/)): while the major is 0, a minor may break and a patch may not.
   Each break is listed under `### Breaking` in the contract `CHANGELOG.md`, and a candidate may break the one before
@@ -185,18 +203,15 @@ So core maps a slug to its id where it reads the slug, from the pack the slug ca
 
 Pack authors and spec-kitty-open-packs validate against the **packs contract**, not the charter contract.
 
-- **Pin a `contract-packs-v<version>` release**: `packs-contract.tar.gz`, with `packs-contract.tar.gz.sha256` for the
+- **Pin a release** (`v<version>`, or `contract-packs-v<version>` for a candidate up to `0.1.0-rc.8`): `packs-contract.tar.gz`, with `packs-contract.tar.gz.sha256` for the
   archive and `packs-contract.sha256` for each file in it. [Pin the packs contract](/guides/pin-the-packs-contract/)
-  has the commands, and how to run the classifier conformance cases against your own reader. Only candidates exist so
-  far (`0.1.0-rc.1` to `0.1.0-rc.8`).
-- **Check packs with `pack-doctor`**, the pack checker attached to each service release, from the next one on, as
-  `pack-doctor-<version>.jar` (Java 25, no service needed); `service-v0.1.0-rc.3` carries the checker under its
-  former name, before the rename to pack-doctor. It runs the checks a registration runs, in the same codes and words, against the packs
-  contract that service release bundles. [Check packs](/guides/check-packs/) shows how to download, verify and run it.
+  has the commands, and how to run the classifier conformance cases against your own reader.
+- **Check packs with `pack-doctor`**, the pack checker attached to each release as
+  `pack-doctor-<version>.jar` (Java 25, no service needed). It runs the checks a registration runs, in the same codes and words, against the packs
+  contract of its own release. [Check packs](/guides/check-packs/) shows how to download, verify and run it.
 - **Align to the latest charter.** spec-kitty-open-packs checks its packs with the `pack-doctor` CLI and aligns to the
   latest charter, `main`, without waiting for a release (operator ruling, 2026-11-25, #549). A pack author outside it
   pins a release, as above. When the charter's model changes, open-packs follows it:
   the charter keeps no reader of an old shape beside the new one.
 
-The service release notes name the packs contract its `pack-doctor` checks against, so pinning the service release
-pins the packs contract too.
+The packs contract a release's `pack-doctor` checks against is that release's own, so one pinned `v<version>` pins both.

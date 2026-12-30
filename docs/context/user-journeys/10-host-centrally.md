@@ -101,6 +101,9 @@ sequenceDiagram
 
 ## Today
 
+This section describes core as it was before it read governance from the service. Core's `main` does so now, for a project
+that names an activation.
+
 - Core does not call a charter service yet. Governance is read in process from the Python offering
   (`src/charter/offering/`, fronted by `src/charter/offering/api.py`) and the active charter in
   `.kittify/charter/activation.yaml` (`src/charter/activation/activation_ledger.py`).
