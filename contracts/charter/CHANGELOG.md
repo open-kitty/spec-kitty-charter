@@ -12,13 +12,24 @@ Releases are tagged `v<version>` from `0.2.0` on, one tag for every artefact of 
 A contract change does not edit this file: it adds a fragment under `changes/`, which the release
 pull request assembles into the top version section (`changes/README.md`, ADR-0047).
 
-## 0.3.0-SNAPSHOT
+## 0.3.0
 
-The work after the final `0.2.0`. What changes is recorded in the fragments under `changes/`, assembled here at
-release. It is a new minor version because an item can now carry its title, and a new response property breaks a strict
-client.
+The first release after the final `0.2.0`. It is a new minor version because an item can now carry its title, and a new
+response property breaks a client that refuses unknown members. Such a client must be regenerated. Spec Kitty core's client
+of `0.2` refuses any `0.3` service. No request that worked against `0.2.0` changes its answer unless it asks for titles.
+
+The service of this release also answers MCP clients at `/mcp` (ADR-0105). That endpoint is not part of this contract,
+which describes the REST API alone.
 
 ### Breaking
+
+- **An item can carry its title, and both lists can be searched by title (issue #928).** `EffectiveArtifact` and
+  `EffectiveContextArtifact` gain an optional `title`, so a strict client must regenerate.
+  - `include=title` serves the title of each item on `listEffectiveArtifacts`, `getEffectiveActionContext` and
+    `getEffectiveConsultationContext`. Without it, the answers are as before.
+  - `listEffectiveArtifacts` and `listPackArtifacts` take `title`, which keeps the artifacts whose title holds every word
+    asked, upper and lower case alike. A page cursor of the effective list belongs to its `title` too.
+  - `effective-include.feature` and `artifacts.feature` gain scenarios for both.
 
 ## 0.2.0
 

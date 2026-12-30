@@ -59,7 +59,7 @@ Each release carries the packs contract in three files at
 | `packs-contract.sha256` | One SHA-256 per file of the archive, by its path in the archive |
 
 ```bash
-tag=v0.2.0
+tag=v0.3.0
 base="https://github.com/open-kitty/spec-kitty-charter/releases/download/$tag"
 for asset in packs-contract.tar.gz packs-contract.tar.gz.sha256 packs-contract.sha256; do
   curl -fsSLO "$base/$asset"

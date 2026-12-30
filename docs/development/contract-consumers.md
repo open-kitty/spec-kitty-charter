@@ -85,7 +85,7 @@ running service answers.
    Download and verify it:
 
    ```bash
-   tag=v0.2.0
+   tag=v0.3.0
    base="https://github.com/open-kitty/spec-kitty-charter/releases/download/$tag"
    curl -fsSLO "$base/charter-openapi.yaml"
    curl -fsSLO "$base/charter-openapi.yaml.sha256"
@@ -116,7 +116,7 @@ running service answers.
        }
    }
    dependencies {
-       implementation("org.open-kitty:charter-client:0.2.0")
+       implementation("org.open-kitty:charter-client:0.3.0")
    }
    ```
 
