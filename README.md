@@ -61,7 +61,8 @@ instead, see [Run the service in a container](https://open-kitty.github.io/spec-
 
 [Spec Kitty core](https://github.com/open-kitty/spec-kitty) reads a project's governance from Charter once the project
 names an activation. Core's `main` reads any final `0.2.x` release of Charter, but no Spec Kitty release includes the
-Charter client yet. Core's
+Charter client yet. With Spec Kitty, install a `0.2.x` release of Charter: core does not read a later `0.x` line until
+it moves to it. Core's
 [connection guide](https://github.com/open-kitty/spec-kitty/blob/main/docs/guides/how-to/governance/connect-to-a-charter-service.md)
 shows the route that works today.
 

@@ -65,6 +65,9 @@ second one, in the same directory.
    sha256sum --check --ignore-missing SHA256SUMS
    ```
 
+   **Using Spec Kitty core?** Its Charter client reads one minor release line, `0.2.x` today. Set `v` to the newest
+   release of the line your core reads if the latest is newer.
+
    The last command names the jar and prints `OK`. If `echo "$v"` prints nothing, look the version up on the
    [releases page](https://github.com/open-kitty/spec-kitty-charter/releases) and set `v` yourself.
 
