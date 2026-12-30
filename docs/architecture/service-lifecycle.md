@@ -2,7 +2,7 @@
 title: Service lifecycle
 description: How the charter service runs — the deployer picks the arrangement; loopback, a bearer credential, fingerprint freshness and failing closed hold in every one.
 doc_status: draft
-updated: 2026-12-29T00:00:00Z
+updated: 2026-12-30T00:00:00Z
 type: Architecture
 kind: Explanation
 related:
@@ -208,10 +208,8 @@ scope the local profile's default, not a condition of every deployment.
   Every answer carries `Charter-Contract-Version`; a 200 of a verified read also carries
   `Charter-Source-Fingerprint`, once, and no refusal does. The seam refuses a service whose
   `major.minor` does not match the contract it was built against.
-- The MCP adapter does not ship until a decision defines who may call it and how; the
-  expected answer reuses this model (loopback, Host check, a token worktree-scoped by default). First Light
-  puts a minimal read-only agent script first and decides on an adapter after use (operator,
-  2026-12-01).
+- MCP is decided and not built yet: [ADR-0105](/adr/0105-guidance-is-served-over-mcp-by-the-running-service/) has the running service
+  offer a read-only endpoint, behind the same checks and scoped tokens.
 
 ## Freshness
 

@@ -36,6 +36,8 @@ is required on every call (decision 4), the four tools are the first set (decisi
 It replaces decision 5 of [ADR-0007](/adr/0007-rest-hateoas-contract-of-record/), "MCP is deferred". The rest of that record
 stands: REST stays the contract of record.
 
+It amends decisions 3 and 6 of [ADR-0087](/adr/0087-scoped-bearer-tokens-and-the-four-authorities/), for `/mcp` only.
+
 ## Context
 
 ADR-0007 deferred an MCP adapter until there was a consumer, and kept a place for it: one more thin adapter over the same
@@ -66,10 +68,16 @@ An MCP client is told by the server which questions it can ask. That fits any pr
    `list_activations`, so that an agent never works under another repository's governance without noticing.
 5. **The tools call the use cases that REST calls**, and hold no rules of their own. If an agent needs something the use
    cases do not offer, it is added there and to REST as well.
-6. **An answer keeps its meaning.** It carries `revision`, `governanceFingerprint`, `completeness` and whether an item is in
-   force or only offered. A list says when there is more. A refusal is a tool error with its `CharterRefusalCode`.
+6. **An answer keeps its meaning.** It carries what the REST answer behind it carries: `revision` and
+   `governanceFingerprint` for an activation, `completeness` where
+   [ADR-0101](/adr/0101-an-answer-says-how-complete-it-is/) requires it, and whether an item is in force or only offered.
+   `list_activations` also names the activations that cannot be read. A list says when there is more. A refusal is a tool
+   error with its `CharterRefusalCode`.
 7. **The tokens and scopes of [ADR-0087](/adr/0087-scoped-bearer-tokens-and-the-four-authorities/) apply per tool.** Reading an
-   activation takes `activation:read`; reading a pack takes `offering:read`. The browser and host checks stay in front.
+   activation takes `activation:read`; reading a pack takes `offering:read`. `read_item` takes `activation:read` for how
+   the item stands. Its text takes the scope of the read it comes from, which is `offering:read` for a kind without an
+   effective read of its own. Without that scope the tool still answers how the item stands, and says which scope the text
+   needs. The browser and host checks stay in front.
 8. **`list_items` can search titles.** The search is a new optional parameter of the two list reads behind it, so REST offers
    it too (decision 5). It narrows a list by title and does not search the text of items.
 
@@ -78,13 +86,19 @@ An MCP client is told by the server which questions it can ask. That fits any pr
 - **The guard refuses the endpoint today.** An address outside the contract requires every scope, so a read-only token gets
   `403 scope_missing` at `/mcp`. All tools share one address, so the scope has to be judged by tool. The guard must admit a
   valid token to `/mcp` only, and each tool must check its own scope. Any other unknown address keeps its rule.
+- **The browser check refuses some clients.** The guard refuses any request with a `Sec-Fetch-Mode` header, and Node's
+  `fetch` sends one. An MCP client built on it gets `403` before its token is read. The build tries such a client first.
+  Any relaxation is for `/mcp` only, keeps refusing `Origin`, `Sec-Fetch-Site` and foreign hosts, and needs the Operator's
+  approval.
 - **The library.** Spring AI 2.0.4 is built on Spring Boot 4.1.4, which the service uses, and offers a stateless server for
-  Spring MVC. Spring AI 2.1.1 also supports the MCP revision of 28 July 2026, but is built on Spring Boot 4.2.1. The build
-  starts with 2.0.4. Which clients can connect to it has to be tried, not assumed.
-- **The title search changes the contract.** `listEffectiveArtifacts` and `listPackArtifacts` get an optional parameter. The
+  Spring MVC. It serves the MCP revisions up to 25 November 2025, so a client that speaks only the revision of 28 July 2026
+  cannot connect to it. Spring AI 2.1.1 supports that revision, but is built on Spring Boot 4.2.1. The build starts with
+  2.0.4. Which clients can connect to it has to be tried, not assumed.
+- **Titles change the contract.** The items of `listEffectiveArtifacts` and of `getEffectiveConsultationContext` carry no
+  title today. They gain one, and `listEffectiveArtifacts` and `listPackArtifacts` get an optional title parameter. The
   contract comes first, and the build settles how words are matched. Paging and `completeness` keep their meaning.
-- **The size of an answer.** Guidance with full text can be too long for an agent's context. A tool returns titles
-  and summaries, and the text only when asked.
+- **The size of an answer.** Guidance with full text can be too long for an agent's context. A tool returns ids, kinds and
+  titles, and the text only when asked.
 
 ## How it is checked
 
@@ -107,6 +121,7 @@ An MCP client is told by the server which questions it can ask. That fits any pr
 
 ### What it does not solve
 
+- No tool lists the packs. An agent learns a pack's id from the items that other answers return.
 - Each client still has to be given the address and a token once, and its sandbox must allow the connection.
 - An agent still has to be told to consult Charter, which activation is its own, and that its repository's own rules come
   first. That belongs in the repository's `AGENTS.md`.
@@ -132,4 +147,4 @@ them.
 
 - Issue [#928](https://github.com/open-kitty/spec-kitty-charter/issues/928).
 - [Spring AI, stateless MCP servers](https://docs.spring.io/spring-ai/reference/mcp/server/stateless.html).
-- [MCP, Streamable HTTP transport](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http).
+- [MCP, Streamable HTTP transport, revision of 25 November 2025](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports).

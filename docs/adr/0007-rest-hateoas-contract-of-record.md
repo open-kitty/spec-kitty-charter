@@ -2,8 +2,8 @@
 title: "ADR-0007: REST-HATEOAS is the v1 contract of record; GraphQL is planned-later, MCP deferred"
 description: REST with OpenAPI-HATEOAS ships as the sole v1 contract of record via a reusable Links component; GraphQL is derived from OpenAPI and planned-later; the MCP adapter is deferred.
 doc_status: active
-updated: 2026-10-29T00:00:00Z
-decision_status: 'Accepted, with Amendment 2026-10-28 (#208: the contract serves itself, first realized conditional GET)'
+updated: 2026-12-30T00:00:00Z
+decision_status: 'Accepted, with Amendment 2026-10-28 (#208: the contract serves itself, first realized conditional GET); decision 5 superseded by ADR-0105 (2026-12-30)'
 decision_date: '2026-10-18'
 type: ADR
 kind: ADR
@@ -83,7 +83,7 @@ surface set raised the question of what actually ships in v1.
    it would be one more thin adapter over the shared use-case seam.
 
    **Superseded** on 2026-12-30 by [ADR-0105](/adr/0105-guidance-is-served-over-mcp-by-the-running-service/): the running
-   service offers a read-only MCP endpoint over the same use cases.
+   service will offer a read-only MCP endpoint over the same use cases. It is not built yet.
 6. **All surfaces are thin adapters over one use-case seam.** DTO/GraphQL-type ↔ use-case-I/O mapping lives
    only in `..infra.api..`; a transport type never crosses into the application or domain ring
    (ArchUnit-pinned, ADR-0006). "REST and MCP may never implement charter resolution independently" (the

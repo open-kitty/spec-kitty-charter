@@ -2,7 +2,7 @@
 title: Charter service overview
 description: Containers and main flows of the charter service — the Python seam in core, the Java service, its adapters and the pack inputs.
 doc_status: draft
-updated: 2026-12-29T00:00:00Z
+updated: 2026-12-30T00:00:00Z
 type: Architecture
 kind: Explanation
 related:
@@ -45,7 +45,7 @@ flowchart TB
 
   subgraph svc["charter service (Java, this repository) — one module per concern slice"]
     direction TB
-    ep["entry-point ring<br/>infra.api.rest (v1)<br/>infra.api.graphql (planned-later)<br/>MCP (deferred)"]
+    ep["entry-point ring<br/>infra.api.rest (v1)<br/>infra.api.graphql (planned-later)<br/>MCP (decided, not built)"]
     app["application ring<br/>read / write use cases, per slice"]
     domain["domain ring (pure)<br/>registration · mission-types · profiles · artifacts · kernel"]
     storage["storage ring<br/>file-based (default) · blob · resolver + offline cache"]
@@ -109,5 +109,6 @@ before it answers again.
   (`kernel <- charter <- {glossary, runtime, mission_runtime} <- specify_cli`) stays intact.
 - No caller bypasses it. REST, GraphQL and MCP may never implement charter resolution
   independently; each is an entry-point adapter into the same application use cases. In v1 only
-  REST ships; GraphQL is planned-later and MCP is deferred
-  ([ADR-0007](/adr/0007-rest-hateoas-contract-of-record/)).
+  REST ships; GraphQL is planned-later
+  ([ADR-0007](/adr/0007-rest-hateoas-contract-of-record/)) and MCP is decided, not built
+  ([ADR-0105](/adr/0105-guidance-is-served-over-mcp-by-the-running-service/)).

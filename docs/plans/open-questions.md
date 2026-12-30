@@ -2,7 +2,7 @@
 title: Open questions
 description: Decisions the charter design depends on that are not made yet, each with the default this repository assumes until someone rules.
 doc_status: draft
-updated: 2026-12-18T00:00:00Z
+updated: 2026-12-30T00:00:00Z
 type: Plan
 kind: Planning
 related:
@@ -38,7 +38,7 @@ decides. A ruling becomes an ADR here or in core; decided rows stay, marked with
 | 4 | **Does `kernel` ship first?** The charter depends on `kernel`; core ADR `2026-10-12-2` leaves this to epic #6099. | No longer relevant here: with question 2 decided, no Python package ships from this repository, and the Java service depends on no Python | Epic #6099 |
 | 5 | **Native binary or JVM artifact?** | **Decided 2026-10-31 (operator):** native per OS for linux-x64, linux-arm64, macos-arm64 and windows-x64, with the jar as fallback on every other host (Java 25 needed only there), released on the service's own `service-v*` line ([ADR-0046](/adr/0046-service-release-line-and-native-packaging/)). **2026-12-18 (Operator):** the service is distributed as a jar only; native-image retired ([ADR-0090](/adr/0090-the-service-is-distributed-as-a-jar-native-image-retired/)) | Operator |
 | 6 | **Which YAML codec** can pass codec identity (comments, anchors, scalar styles, null spellings)? | Undecided; a spike before any write migration | Implementation ADR |
-| 7 | **MCP adapter authorization.** | Not shipped until decided; expected to reuse loopback + Host check + token (local option; hosted: standard login token, ADR-0034). **Extended 2026-12-01 (operator, R4):** for [First Light](/plans/first-light/), a minimal read-only agent script and real usage come before an MCP adapter, which is decided after use | Operator |
+| 7 | **MCP adapter authorization.** | Not shipped until decided; expected to reuse loopback + Host check + token (local option; hosted: standard login token, ADR-0034). **Extended 2026-12-01 (operator, R4):** for [First Light](/plans/first-light/), a minimal read-only agent script and real usage come before an MCP adapter, which is decided after use. **Decided 2026-12-30** by [ADR-0105](/adr/0105-guidance-is-served-over-mcp-by-the-running-service/): a read-only endpoint under the scoped tokens, with the browser and host checks in front. Not built yet | Operator |
 | 8 | **Launcher shape.** Daemon on first use, or one process per command? | **Decided 2026-10-19 (provisional):** daemon only, in CI too: started on first use per worktree, stopped when idle and with the worktree ([ADR-0011](/adr/0011-seam-runtime-fail-closed-daemon-and-freshness/)). **Extended 2026-12-01 (operator, R1):** [First Light](/plans/first-light/) starts its service by hand, one per person, and needs no launcher (row 34). **Amended 2026-12-12 by [ADR-0086](/adr/0086-the-deployer-decides-how-the-charter-service-runs/):** the per-worktree daemon is one supported arrangement, and the deployer decides how the service runs (row 34) | Operator; core builds it in `specify_cli` |
 | 9 | **Do governance changes become ledger events?** An activation or an applied preset is not recorded on the ledger today. | No; if wanted, the core emits it through its one canonical event writer, as a spec-kitty-events event, never the charter service | Operator |
 | 10 | **Does a runtime event cite which governance applied** (pack ids, versions, artifact URNs) for traceability? | Worth doing once the core's canonical writer is in place; the identifiers come from this contract, the payload from spec-kitty-events | Operator, with spec-kitty-events |

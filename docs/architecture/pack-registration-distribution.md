@@ -2,7 +2,7 @@
 title: Pack registration and distribution
 description: "How the charter service registers, stores, verifies and distributes packs of every level: layering, the four source kinds, the trust and lockfile model, and the API surface."
 doc_status: draft
-updated: 2026-12-22T00:00:00Z
+updated: 2026-12-30T00:00:00Z
 type: Architecture
 kind: Explanation
 related:
@@ -34,7 +34,7 @@ The target design of the charter service's pack **registration, storage, verific
 
 > **Status:** design only; none of this design is built yet (the service skeleton under `service/` predates it and registers no packs), and the module and type names are the agreed design, not shipped artifacts. [What the labels mean](/#status).
 
-This page is the **canonical design**. It realizes [ADR-0005](/adr/0005-service-registers-and-distributes-packs/) (the service registers and distributes packs; built-in is its first catfooding consumer), [ADR-0006](/adr/0006-onion-vertical-slices-archunit/) (onion layering cut by vertical concern slices, enforced by ArchUnit) and [ADR-0007](/adr/0007-rest-hateoas-contract-of-record/) (REST-HATEOAS is the v1 contract of record; GraphQL planned-later, MCP deferred). It builds on [ADR-0001](/adr/0001-java-service-with-openapi-contract/), [ADR-0002](/adr/0002-contract-source-of-record/) and [ADR-0004](/adr/0004-public-api-returns-generated-dtos/), and settles the trade-offs as decisions — it does not re-open them. "Ledger decision N" below cites the resolved decision of that number in those ADRs.
+This page is the **canonical design**. It realizes [ADR-0005](/adr/0005-service-registers-and-distributes-packs/) (the service registers and distributes packs; built-in is its first catfooding consumer), [ADR-0006](/adr/0006-onion-vertical-slices-archunit/) (onion layering cut by vertical concern slices, enforced by ArchUnit) and [ADR-0007](/adr/0007-rest-hateoas-contract-of-record/) (REST-HATEOAS is the v1 contract of record; GraphQL planned-later; its deferral of MCP is superseded by [ADR-0105](/adr/0105-guidance-is-served-over-mcp-by-the-running-service/)). It builds on [ADR-0001](/adr/0001-java-service-with-openapi-contract/), [ADR-0002](/adr/0002-contract-source-of-record/) and [ADR-0004](/adr/0004-public-api-returns-generated-dtos/), and settles the trade-offs as decisions — it does not re-open them. "Ledger decision N" below cites the resolved decision of that number in those ADRs.
 
 ---
 
@@ -236,7 +236,7 @@ flowchart LR
 - **HATEOAS via a reusable `Links` schema component** (ledger decision 3, ADR-0007 §4, preserving ADR-0004). A single `Links` component is referenced from each response schema; response DTOs stay **closed** (`additionalProperties: false`). A `RegisteredPack` links to its `distribute`, `verify` and `source` relations through that component — hypermedia without opening the DTOs.
 - **OpenAPI is the single source of record; GraphQL is derived from it** (ledger decision 2, ADR-0007 §2, preserving ADR-0002). GraphQL SDL is generated/derived from the OpenAPI contract, so the two surfaces cannot drift into two sources of truth.
 - **GraphQL is planned-later, not built in v1** (ledger decision 13, ADR-0007 §3). The use-case layer is kept **adapter-ready** (the `infra.api.graphql` package is reserved) so a GraphQL adapter drops in over the identical use cases without domain change. Domain-operation parity holds by construction whenever it lands.
-- **MCP is deferred** (ledger decision 4, ADR-0007 §5). The planned `adapter-in-mcp` is not built; it remains a later third entry-point adapter over the same use cases — structurally a non-event.
+- **MCP is decided, not built** ([ADR-0105](/adr/0105-guidance-is-served-over-mcp-by-the-running-service/), which supersedes ADR-0007 §5). The running service offers it as a later third entry-point adapter over the same use cases.
 - **Resolution is a read-only projection, not a public action resource** (ledger decision 16, ADR-0007 §7). There is **no** `POST /packs/{id}/resolutions` verb. Resolution happens internally during register/distribute (`PackResolver` is a domain service, §3.1); its integrity/engine-compat/cache/reachability outcomes surface as the **result of the distribute action** (a success payload or a `Problem` carrying `PACK_ENGINE_INCOMPATIBLE` / `INTEGRITY_FAILURE` / `SOURCE_UNREACHABLE`). Resolution *state* is read-only — `GET /packs/{id}/resolution`, or embedded in the pack resource and reached via its `Links` component — never a client-triggered operation.
 - **The requester tier is derived from the authenticated identity, never client-set** (ledger decision 14, ADR-0007 §8). No request body or query parameter carries the tier; the adapter derives it from the authenticated principal (authentication and authorization are a separate downstream concern).
 - **The application use cases are the shared contract-neutral seam.** DTO/GraphQL-type ↔ use-case-I/O mapping lives *only* in the adapters (`..infra.api..`). A transport type never crosses into the application or domain ring (three-models-kept-apart rule, [Hexagonal service](/architecture/hexagonal-service/); ArchUnit-pinned, §6).
@@ -339,7 +339,7 @@ flowchart TB
 The locked decisions settle the shape; where an existing doc described a different one, this design **supersedes** it (the operator resolved each as a Decision Moment):
 
 1. **Top-level module shape.** [Hexagonal service](/architecture/hexagonal-service/) and [Overview](/architecture/overview/) previously organized modules by read/write side (`charter-read-app`, `charter-write-app`, `adapter-in-rest`, `adapter-in-write`). This design partitions top-level by **vertical concern slice**, with read/write a sub-split inside each slice's application ring (ledger decision 1). Those pages are updated to this shape.
-2. **MCP adapter.** Earlier docs planned `adapter-in-mcp`; it is **deferred** — reserved as a later third entry-point adapter, not built in v1 (ledger decision 4).
+2. **MCP adapter.** Earlier docs planned `adapter-in-mcp`; it was deferred (ledger decision 4) and is now decided, not built ([ADR-0105](/adr/0105-guidance-is-served-over-mcp-by-the-running-service/)).
 3. **GraphQL and the single-contract principle.** OpenAPI remains the single source of record; GraphQL is **derived from it** and planned-later, so ADR-0002 is preserved (ledger decision 2).
 4. **HATEOAS and closed DTOs.** Hypermedia is carried by a reusable `Links` component referenced from closed response schemas, so ADR-0004's `additionalProperties: false` guarantee is preserved (ledger decision 3).
 5. **Domain-service placement.** Pure domain services live in the domain ring; the application ring holds read/write orchestration and port/transaction wiring (hybrid — ledger decision 5).

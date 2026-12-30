@@ -2,8 +2,8 @@
 title: "ADR-0087: Scoped bearer tokens: four authorities over the service, one scope per operation"
 description: "Accepted 2026-12-12, amended 2026-12-13. Five role-name bearer scopes keep four authorities apart; modification never undoes an established choice."
 doc_status: active
-updated: 2026-12-29T00:00:00Z
-decision_status: Accepted
+updated: 2026-12-30T00:00:00Z
+decision_status: 'Accepted; decisions 3 and 6 amended for /mcp by ADR-0105 (2026-12-30)'
 decision_date: '2026-12-12'
 type: ADR
 kind: ADR
@@ -137,6 +137,11 @@ record is their home.
      of the contract.
    - A path the contract does not have requires every scope, so only a token that holds them all learns that it is
      unknown (a `404`); any other token gets `403 scope_missing`.
+
+   **Amended** on 2026-12-30 by [ADR-0105](/adr/0105-guidance-is-served-over-mcp-by-the-running-service/), for `/mcp` only:
+   the path admits any valid token, and each tool checks its own scope. Every other path outside the contract keeps the
+   rule above. Not built yet.
+
 4. **The local token is renamed, with no alias** (B2-4). The env var is `CHARTER_TOKEN`, the property
    `charter.token`, the container's secrets file `charter.token`. `CHARTER_WORKTREE_TOKEN` is no longer read. This
    token holds every scope, under the name `charter-token`. Its start-up refusals are unchanged: a token on the
@@ -164,6 +169,10 @@ record is their home.
    section 3.1). It comes before any lookup, so a refused token learns nothing about whether a pack, a registration
    or an activation exists, and before the `503` of switched-off registration. The scope is judged from the method and
    the path alone (`OperationScopes`), each path segment decoded as the router decodes it.
+
+   **Amended** on 2026-12-30 by [ADR-0105](/adr/0105-guidance-is-served-over-mcp-by-the-running-service/), for `/mcp` only:
+   the scope is judged by the tool called, and a scope refusal is a tool error rather than a 403. Not built yet.
+
 7. **Per-activation visibility is deferred, and the trust boundary is stated** (B2-1). D12's per-activation
    entitlement, a token entitled to a set of activation ids with `404 activation_not_found` for any other, is not
    built. A scope is granted per operation, not per resource: **a token that holds `activation:read` reads every
