@@ -34,7 +34,13 @@ javac.*.args
 # Aggregate lifecycle telemetry (not per-mission; machine-local)
 kitty-ops/lifecycle.jsonl
 .kittify/.migration-backup/
-.worktrees/
+
+# Agent harness files that are machine-local or generated per machine. The managed block below
+# names only the profiles of the machine that ran the upgrade; these cover the rest.
+.claude/worktrees/
+.claude/agents/
+.codex/agents/
+.codex/config.toml
 
 # >>> Spec Kitty agent files (auto-managed; lines in this block are replaced) >>>
 .codex/auth.json
