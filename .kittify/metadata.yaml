@@ -4,9 +4,9 @@
 
 spec_kitty:
   schema_version: 3
-  version: 4.0.0rc8
+  version: 4.0.0rc10
   initialized_at: '2026-10-13T18:49:07.255757+00:00'
-  last_upgraded_at: '2026-10-18T14:30:20.398760+00:00'
+  last_upgraded_at: '2026-12-31T12:35:47.144175+00:00'
   schema_capabilities:
     canonical_context: true
     event_log_authority: true
