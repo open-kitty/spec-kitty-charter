@@ -23,6 +23,9 @@ today used less than half of a wide screen and cramped tables.
 
 - **The reading column is 48rem wide** instead of 36rem. Tables, code and diagrams share it.
 - **Prose is 18px on a screen of 40rem or wider** instead of 16px. Phones and print keep 16px.
+- **A PlantUML diagram gets 20 seconds to render** instead of 10, so a build times out less often. This comes with
+  `@open-kitty/doc-toolkit` `0.12.1` (was `0.12.0`). The diagram cache key moves along, so the first build renders every
+  diagram again.
 
 ## What to do
 
