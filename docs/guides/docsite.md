@@ -17,8 +17,8 @@ audience:
 # Building the docsite
 
 The `docs/` tree is rendered by [doc-kitty](https://github.com/open-kitty/doc-kitty)'s
-published toolkit, `@open-kitty/doc-toolkit` (pinned to `0.10.0`, which builds on Astro 7.4.13 or
-later and Starlight 0.42). The theme comes from `@open-kitty/design` (pinned to `0.1.1`), installed
+published toolkit, `@open-kitty/doc-toolkit` (pinned to `0.12.0`, which builds on Astro 7.4.13 or
+later and Starlight 0.42). The theme comes from `@open-kitty/design` (pinned to `0.2.0`), installed
 from GitHub Packages with the same `read:packages` token. The Astro project that does it lives in
 `site/`; it owns no content and reads `../docs` directly.
 
