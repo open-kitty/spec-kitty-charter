@@ -1,12 +1,9 @@
-# Project Charter — curated companion
+# Project Charter
 
 <!--
-This file is a hand-authored, display-only companion to the authoritative
-`.kittify/charter/charter.yaml`. It holds the human *rationale* behind your
-project's governance and doctrine.
-
-It is NEVER a charter-resolving input, and `charter generate` NEVER overwrites
-it. Keep it in step with charter.yaml's governance and activation sections.
+This file is written by hand and holds this repository's conventions and the reasons for them.
+`charter.yaml`, `interview/`, `generated/` and `provenance/` beside it were inputs and outputs of
+Spec Kitty before 4.0. No tool reads them any more; they are kept as a record.
 -->
 
 These are the conventions in force. How they came about is in git history and the ADRs.

@@ -36,6 +36,14 @@ When your client is connected to a Charter service over MCP (server `charter`,
 text with `read_item`. Only an item in state `active` binds. This file and `.kittify/charter/charter.md` come first.
 Without a connection, carry on; it is not a gate.
 
+`spec-kitty` itself is not connected to Charter here, and since 4.0.0rc10 it ships no Mission Type. To run a Mission,
+first add one, as the [upgrade guide](https://open-kitty.github.io/spec-kitty/guides/how-to/installation/upgrade-to-4-0/)
+describes.
+
+Before a decision that reaches other repositories, such as a contract they consume, read the intended architecture in
+[open-kitty/wayfinder](https://github.com/open-kitty/wayfinder/blob/main/docs/README.md). Accepted ADRs there are ratified,
+drafts are candidates, and research is evidence.
+
 ## Model rules for agents (operator, 2026-11-10)
 
 Read `.kittify/charter/charter.md` before planning. Two rules from it that sessions have missed:
