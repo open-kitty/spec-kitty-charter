@@ -41,8 +41,8 @@ first add one, as the [upgrade guide](https://open-kitty.github.io/spec-kitty/gu
 describes.
 
 Before a decision that reaches other repositories, such as a contract they consume, read the intended architecture in
-[open-kitty/wayfinder](https://github.com/open-kitty/wayfinder/blob/main/docs/README.md). Accepted ADRs there are ratified,
-drafts are candidates, and research is evidence.
+[open-kitty/wayfinder](https://github.com/open-kitty/wayfinder/blob/main/docs/README.md). Accepted ADRs there, and pages the
+Architect approved, are ratified; drafts are candidates, and research is evidence.
 
 ## Model rules for agents (operator, 2026-11-10)
 
