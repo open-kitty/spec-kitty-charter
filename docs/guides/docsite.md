@@ -66,9 +66,12 @@ missing" when the bundle is not there. The bundle is published as the API refere
 under `docs/architecture/pack-schemas/`; the staging script fails the build and names the
 schema when a page is missing.
 
-Diagrams render at build time. A local `pnpm run build` renders no diagrams unless you set
-`DK_DIAGRAM_BUILD_RENDER=build` and have Playwright's Chromium and a PlantUML server (set
-`DK_PLANTUML_SERVER_URL`) available; CI supplies both, as described below.
+Diagrams render at build time when the build finds Playwright's Chromium, or when
+`DK_DIAGRAM_BUILD_RENDER=build` is set. The build-time PlantUML stage then needs a self-hosted PlantUML server
+(`DK_PLANTUML_SERVER_URL`, by default `http://localhost:8091/svg/`), and the build fails without one: a local build
+on 2027-01-01 that found Chromium stopped on the pack-schema pages with `PlantUML failed to render`. Without a server,
+build with `DK_DIAGRAM_BUILD_RENDER=client`: Mermaid diagrams then render in the browser, and there is no PlantUML
+stage. CI supplies Chromium and a server, as described below.
 
 `site/.npmrc` maps the `@open-kitty` scope to GitHub Packages and every other package to the
 public npm registry. It holds no secret. Because the registry is set there, a default
