@@ -101,10 +101,10 @@ sequenceDiagram
 
 ## Today
 
-This section describes core as it was before it read governance from the service. Core's `main` does so now, for a project
-that names an activation.
+This section describes core as it was before it read governance from the service. Spec Kitty 4.0.0 does so now, through
+its generated client (`spec-kitty-cli[charter]`), for a project that names a service and an activation.
 
-- Core does not call a Charter service yet. Governance is read in process from the Python offering
+- Core did not call a Charter service. Governance was read in process from the Python offering
   (`src/charter/offering/`, fronted by `src/charter/offering/api.py`) and the active charter in
   `.kittify/charter/activation.yaml` (`src/charter/activation/activation_ledger.py`).
 - Core's seam ADR, `docs/adr/4.x/2026-10-03-1-charter-read-write-service-strangler.md`, still

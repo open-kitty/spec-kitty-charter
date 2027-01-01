@@ -24,8 +24,8 @@ Charter holds the packs that authors such as [Open Packs](https://github.com/ope
 what a project's authorized adopter establishes from them as an activation. Ask it what applies to your work: state
 what you can, such as a profile, an activity, or a Mission Type and step if you have one. It answers the same way every
 time, says how each item stands and why, or refuses and says why. It also supplies the executable definitions a governed
-Spec Kitty project runs. Charter does not execute work, coordinate it, judge outcomes or enforce adherence; those stay
-with the consumer. Spec Kitty core is one client, through a client generated from Charter's published contract. Agents
+Spec Kitty project runs. Charter does not execute or coordinate work. For now, applying, verifying and enforcing what applies
+stay with the consumer. Spec Kitty core is one client, through a client generated from Charter's published contract. Agents
 can ask it directly over MCP, with no Mission at all.
 
 New here? Read [what Charter is for](/context/product/), then [run the service](/guides/run-the-service/).
@@ -44,7 +44,7 @@ and the sections are registered in [`_meta/sections.yaml`](https://github.com/op
 - [Guides](/guides/) — running the service, consulting it, composing and checking packs, generating a client, and
   contributing.
 - [API](/api/) — the public API: the service contract, the Javadoc of the service, and
-  the Python package surface, which is designed only.
+  the record of core's retired Python surface.
 - [Glossary](/glossary/) — the Charter and governance terms. This repository owns
   them ([ADR-0029](/adr/0029-charter-glossary-is-owned-here/)).
 - [Architecture](/architecture/) — the target design: containers, the hexagonal service,
