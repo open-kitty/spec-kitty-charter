@@ -2,7 +2,7 @@
 title: Run the service
 description: Install the charter service from its release, give it the Open Packs foundation packs, and read the effective guidance of an activation; packs placed or registered.
 doc_status: active
-updated: 2026-12-30T00:00:00Z
+updated: 2027-01-01T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -65,8 +65,11 @@ second one, in the same directory.
    sha256sum --check --ignore-missing SHA256SUMS
    ```
 
-   **Using Spec Kitty core?** Its Charter client reads one minor release line, `0.2.x` today. Set `v` to the newest
-   release of the line your core reads if the latest is newer.
+   **Using Spec Kitty core?** Spec Kitty 4.0.0 reads final `0.3.x` releases of Charter, and refuses another minor line.
+   If the latest release is newer than `0.3.x`, set `v` to the newest `0.3.x` release. Install Spec Kitty with its
+   Charter client, `spec-kitty-cli[charter]==4.0.0`, as core's
+   [connect guide](https://github.com/open-kitty/spec-kitty/blob/v4.0.0/docs/guides/how-to/governance/connect-to-a-charter-service.md)
+   describes.
 
    The last command names the jar and prints `OK`. If `echo "$v"` prints nothing, look the version up on the
    [releases page](https://github.com/open-kitty/spec-kitty-charter/releases) and set `v` yourself.
@@ -89,6 +92,13 @@ second one, in the same directory.
    (umask 077 && openssl rand -hex 32 > token)
    ```
 
+### Give a client less than the full token
+
+The token above holds every scope. Scoped tokens limit what a client can do, and they work in both ways of running the
+service: the jar and the container. For the jar, set `charter.scoped-tokens` as a property or as the environment
+variable `CHARTER_SCOPED_TOKENS`. [Scoped tokens](/guides/run-in-a-container/#scoped-tokens) lists the format and the
+scopes.
+
 ## Start it and check it
 
 1. Start the service on a configuration root of its own, here `charter/` in the working directory. It listens on
@@ -109,12 +119,12 @@ second one, in the same directory.
    api=http://127.0.0.1:18080/api/v1
    ```
 
-3. Check which contracts the service implements. `contractVersion` names the operations it serves (the charter
-   contract), `packsContractVersion` the pack shapes it reads (the packs
-   contract), and `packSchemaVersions` the `schema_version` each kind of pack
-   file must declare. A pack must be written for that packs contract; one written for another version may be refused:
-   `422 validation_failed` when you register it, and listed in the offering's `refusedClosures` when it was placed.
-   All three versions in the answer are the release's:
+3. Check which versions the service reports. `serviceVersion` is the service's build, `contractVersion` names the
+   operations it serves (the charter contract) and `packsContractVersion` the pack shapes it reads (the packs
+   contract). All three are the release's. The full answer also lists `packSchemaVersions`, the `schema_version` each
+   kind of pack file must declare. A pack must be written for that packs contract; one written for another version may
+   be refused: `422 validation_failed` when you register it, and listed in the offering's `refusedClosures` when it was
+   placed:
 
    ```bash
    curl -sS -H "$auth" "$api/info" | jq '{serviceVersion, contractVersion, packsContractVersion}'
@@ -277,7 +287,7 @@ ls charter/packs
 It lists the packs of `downloads/packs.txt`. Start the service as in [Start it and check it](#start-it-and-check-it),
 and the offering lists them.
 
-## Start a charter from a preset
+## Start an activation from a preset
 
 An activation puts in force only what it selects, plus what its packs lock. A fresh activation over a large offering
 holds next to nothing in force, and nothing is adopted for you because it happens to be on offer. To start from a
@@ -460,11 +470,11 @@ beside the other packs. It declares no `pack_level`, so the offering's `level` f
 to check the pack on your machine before you register it, and [Compose packs](/guides/compose-packs/) how its
 references to other packs are written.
 
-The pack that Spec Kitty core synthesizes for a project into `.kittify/charter-packs` (4.0.0 release candidates) has an
-older shape: no `pack_version`, singular kind directories, a single `graph.yaml` instead of the graph files the packs contract reads (`drg/fragment.yaml`, or `<kind>.graph.yaml`
-files at the pack root, as Open Packs ships them), keys the
-schemas do not declare (`procedures` on a directive) and unqualified references. The service refuses it with
-`validation_failed`, naming each fault. Rewrite it in the shape above; the service has no reader for the older one.
+Spec Kitty releases before 4.0.0 could keep a project's own pack in `.kittify/charter-packs`. Spec Kitty 4.0.0 no
+longer reads it ([upgrade guide](https://github.com/open-kitty/spec-kitty/blob/v4.0.0/docs/guides/how-to/installation/upgrade-to-4-0.md#3-re-author-governance-and-template-overrides)).
+That layout is not a pack the service accepts: it has singular kind directories and another graph format, among other
+differences. The service refuses it with `validation_failed`, naming each fault. Rewrite it in the shape above; the
+service has no reader for the older one.
 
 ## From a source checkout
 

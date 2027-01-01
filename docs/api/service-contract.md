@@ -2,7 +2,7 @@
 title: Service contract
 description: The OpenAPI 3.1 contract of the charter service — the built operations, the planned reads and writes, the error model and the transports.
 doc_status: draft
-updated: 2026-12-30T00:00:00Z
+updated: 2027-01-01T00:00:00Z
 type: API
 kind: Reference
 related:
@@ -26,13 +26,15 @@ audience:
 
 The built operations are also readable as [API reference pages](/reference/api/main/), published from the contract bundle (unreleased). The raw contract is at [`openapi.yaml`](/reference/api/main/openapi.yaml), with its [SHA-256 checksum](/reference/api/main/openapi.yaml.sha256).
 
-The planned operations, error model and transports of the charter service's OpenAPI contract. The surface derives from the reads core's Python charter answers today (`charter.activation` and `charter.offering` in core), from core ADR [`2026-10-03-1`](https://github.com/open-kitty/spec-kitty/blob/main/docs/adr/4.x/2026-10-03-1-charter-read-write-service-strangler.md) (the staged Java service strangler), [ADR-0001](/adr/0001-java-service-with-openapi-contract/) and [ADR-0002](/adr/0002-contract-source-of-record/). Every operation is a proposal until it is in `contracts/charter/openapi.yaml`.
+The planned operations, error model and transports of the charter service's OpenAPI contract. The surface derives from the reads core's Python charter answered before it was retired (`charter.activation` and `charter.offering` in core), from core ADR [`2026-10-03-1`](https://github.com/open-kitty/spec-kitty/blob/main/docs/adr/4.x/2026-10-03-1-charter-read-write-service-strangler.md) (the staged Java service strangler), [ADR-0001](/adr/0001-java-service-with-openapi-contract/) and [ADR-0002](/adr/0002-contract-source-of-record/). Every operation is a proposal until it is in `contracts/charter/openapi.yaml`.
 
 > **Partly built.** The operations under [Built surface](#built-surface) are in the contract and served by the Java service: the API root, the service info, the contract document, the offering's pack list, the generic artifact reads, the presets, assets, skills and glossary contexts of a pack and under an activation, the vocabulary in force under an activation, and the registrations. The other operations on this page are designed only. See the [API overview](/api/).
 
 ## The contract files
 
-The contract is in [`contracts/charter/`](https://github.com/open-kitty/spec-kitty-charter/blob/main/contracts/charter/openapi.yaml), released as `0.3.0`, after the first final release `0.2.0` and its release candidates `0.2.0-rc.1`, `0.2.0-rc.2`, `0.2.0-rc.3`, `0.2.0-rc.4`, `0.2.0-rc.5`, `0.2.0-rc.6`, `0.2.0-rc.7`, `0.2.0-rc.8`, `0.2.0-rc.9`, `0.2.0-rc.10`, `0.2.0-rc.11`, `0.2.0-rc.12` and `0.2.0-rc.13` (published as 0.x until it is stable, [ADR-0022](/adr/0022-contract-versions-start-at-0-x/)):
+The contract is in [`contracts/charter/`](https://github.com/open-kitty/spec-kitty-charter/blob/main/contracts/charter/openapi.yaml), released as `0.3.0`
+(published as 0.x until it is stable, [ADR-0022](/adr/0022-contract-versions-start-at-0-x/)).
+Releases are tagged `v<version>` ([older tags](/development/contract-consumers/)):
 
 - [`openapi.yaml`](https://github.com/open-kitty/spec-kitty-charter/blob/main/contracts/charter/openapi.yaml): the header and the map from each path to its file;
 - `paths/`, `schemas/`, `parameters/`, `responses/` and `examples/`: one definition per file;
@@ -349,7 +351,7 @@ decided one by one in the cutover read inventory, epic
 in an additive contract set ([ADR-0009](/adr/0009-contract-1-0-reservations-and-additive-contract-sets/)),
 is exempt, or is out of the cutover. Until a read is decided it has no shape here.
 
-| Read | Inventory issue | Today in core | In this version |
+| Read | Inventory issue | In core before 4.0 | In this version |
 |---|---|---|---|
 | Effective context (R9): what applies in one project, with activation, exclusions, selection roots, the applicability marks and the directive allowlist, built on the walk. **It gates cutover stage 3** | [#103](https://github.com/open-kitty/spec-kitty-charter/issues/103) | `spec-kitty charter context --action <name> --mission-type <type>` | The effective context is built (PR C): `getEffectiveActionContext`, with the effective list, report and graph (below). The seam's switch to it (stage 3) is not part of the service. *Amended 2026-11-12 (slice C, [#450](https://github.com/open-kitty/spec-kitty-charter/issues/450)): the selection roots are decided by the ownership rule (operator ruling, Decision Moment `01M774HQ8N5EVYDRTP16MBJCN3`; [ADR-0018](/adr/0018-action-context-read-and-seam-access-surface/) D5 as amended; rule [E16](/architecture/composition-and-activation-rules/#5-read-rules)): the context lists what the action's walk reaches, the directives, tactics and paradigms in force its mission type scopes, and those no action and no mission type scopes, with their closure, each item saying which in `appliesThrough` ([DIV-245](/conformance/divergence-register/)). The prompt a step gets is its own read, `getEffectiveStepPrompt` ([ADR-0066](/adr/0066-a-step-enhancement-may-contribute-prompt-fragments/) decision 9), which the context links as `prompt`* |
 | Tensions in force and their findings ([ADR-0028](/adr/0028-impacts-is-a-value-list-and-tension-is-a-relationship/), [ADR-0045](/adr/0045-tension-beside-the-relationships-and-nodes-keep-every-declared-field/)) | [#602](https://github.com/open-kitty/spec-kitty-charter/issues/602) (from [#16](https://github.com/open-kitty/spec-kitty-charter/issues/16), [#77](https://github.com/open-kitty/spec-kitty-charter/issues/77)) | the `in_tension_with` annotation in `charter context` (`tension_arbiters`, `unarbitrated_tensions`) | **Decided and built 2026-11-19** (ADR-0045 decisions 8 to 12): `getEffectiveGraph` answers each tension in force as a `tension` edge with `when`, `reason` and `reconciledBy`; `getEffectiveActionContext` answers `tensions`, those whose two sides it lists in force; and `getActivationTensions` answers every tension in force and one `unreconciled_tension` finding per tension nothing in force reconciles. No longer in the creed set. The differences from core are DIV-108 and DIV-615 to DIV-618 |
@@ -380,7 +382,7 @@ The action-context walk (R1, #95) and its `depth` parameter
 (PR C). What applies with no mission stated, from the activation, an agent profile and the stated environment, is
 served by `getEffectiveConsultationContext`, `GET /activations/{activationId}/context`
 ([ADR-0088](/adr/0088-a-charter-is-consulted-without-a-mission/);
-[Consult a Charter without a mission](/guides/consult-a-charter-without-a-mission/)). The 1.0 surface that is built also holds `ServiceInfo`, the source
+[Consult an activation without a Mission](/guides/consult-a-charter-without-a-mission/)). The 1.0 surface that is built also holds `ServiceInfo`, the source
 fingerprint inputs and the bearer token
 ([#113](https://github.com/open-kitty/spec-kitty-charter/issues/113)).
 

@@ -1,8 +1,8 @@
 ---
-title: Building the docsite
+title: Build the docsite
 description: How the docs/ tree becomes a doc-kitty site — building and checking it locally, what the CI workflow runs, and the one-time GitHub settings it needs.
 doc_status: active
-updated: 2026-12-27T00:00:00Z
+updated: 2027-01-01T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -14,7 +14,7 @@ audience:
     guidance_text: Read this to build, check and publish the documentation site.
 ---
 
-# Building the docsite
+# Build the docsite
 
 The `docs/` tree is rendered by [doc-kitty](https://github.com/open-kitty/doc-kitty)'s
 published toolkit, `@open-kitty/doc-toolkit` (pinned to `0.12.1`, which builds on Astro 7.4.13 or

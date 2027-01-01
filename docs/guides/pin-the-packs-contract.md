@@ -2,7 +2,7 @@
 title: Pin the packs contract
 description: Fetch a packs contract release, check the archive and every file against their SHA-256, record the pin, and run the classifier conformance cases against your own reader.
 doc_status: draft
-updated: 2026-12-29T00:00:00Z
+updated: 2027-01-01T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -37,10 +37,8 @@ each break is listed under `### Breaking`. From `0.2.0` on that version is the o
 `v<version>` ([ADR-0103](/adr/0103-one-version-and-one-release-for-every-artefact/)), so it can move when nothing in the
 packs contract changed; its section then says so.
 
-**`v0.2.0` is the first final release.** The candidates before it, `0.1.0-rc.1` to `0.1.0-rc.8`, are tagged
-`contract-packs-v<version>`; there is no final `0.1.0`, and no later `contract-packs-v*` tag. The commands and the asset
-names are the same; only the tag differs. Pin the newest release, or a commit of `main` as below for a change not yet
-released.
+Releases are tagged `v<version>` ([older tags](/development/contract-consumers/)). Pin the newest release, or a commit of `main` as below for a change not
+yet released.
 
 ## Before you start
 

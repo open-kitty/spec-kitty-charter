@@ -3,7 +3,7 @@ okf_version: "0.2"
 title: Epic 186 sanitized-shape follow-ups
 description: The merged pack schemas and storage objects that break the sanitized-shape rules of ADR-0042 and ADR-0043, each with its file, the issue that owns it and the proposed change.
 doc_status: active
-updated: 2026-12-13T00:00:00Z
+updated: 2027-01-01T00:00:00Z
 type: Guide
 kind: Reference
 related:
@@ -33,10 +33,10 @@ recorded below as fixed. #194's second pull request applies the rules to the mis
 under [Residuals of the mission types](#residuals-of-the-mission-types).
 
 Each change is made the same way: the schema here first, then the pack content in
-`spec-kitty-open-packs` with the service's own writer, then a re-pin (ADR-0043 decision 6). Schemas
+`open-kitty/open-packs` with the service's own writer, then a re-pin (ADR-0043 decision 6). Schemas
 are under `contracts/packs/schemas/`. The orchestrator posts this list on epic #186 when #194's
 second pull request is opened; an item marked "#186" is tracked there and gets an issue of its own
-when it is picked up. An item that is pack content in `spec-kitty-open-packs` has an open-packs
+when it is picked up. An item that is pack content in `open-kitty/open-packs` has an open-packs
 issue, filed with that pull request.
 
 ## The merged-schema violations

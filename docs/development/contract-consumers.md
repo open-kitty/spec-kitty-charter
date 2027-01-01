@@ -3,7 +3,7 @@ okf_version: "0.2"
 title: For contract consumers
 description: Where the charter and packs contracts are published, which release to pin, how to generate a client, and why core writes declared ids through it.
 doc_status: draft
-updated: 2026-12-29T00:00:00Z
+updated: 2027-01-01T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -26,7 +26,7 @@ audience:
 # For contract consumers
 
 This page is for anyone who builds against the charter service from outside this repository: spec-kitty core,
-spec-kitty-open-packs, and any other client. It says where the contracts are published, which release to pin, and how
+open-kitty/open-packs, and any other client. It says where the contracts are published, which release to pin, and how
 to get from a release to a working client. The contract is canonical here: a consumer generates from it and follows
 it; it does not hand-write the shapes
 ([ADR-0021](/adr/0021-contract-first-seam-generated-client-and-routing-proxy/)).
@@ -48,7 +48,7 @@ published there:
 | Packs contract | `0.1.0-rc.1` to `0.1.0-rc.8` | `contract-packs-v<version>` |
 | Service and pack-doctor | `0.1.0-rc.1` to `0.1.0-rc.13` | `service-v<version>` |
 
-No release follows on those three lines. A tool that looks for the newest `contract-charter-v*`, `contract-packs-v*` or
+There is no final `0.1.0`. No release follows on those three lines. A tool that looks for the newest `contract-charter-v*`, `contract-packs-v*` or
 `service-v*` tag must look for `v*` instead, or it stays on the last candidate without a message. The asset names are the
 same on both. A `v*` release also has a `.sha256` for every asset, one `SHA256SUMS` over all of them, and an attestation
 of each.
@@ -201,7 +201,7 @@ So core maps a slug to its id where it reads the slug, from the pack the slug ca
 
 ## For pack authors: the packs contract and pack-doctor
 
-Pack authors and spec-kitty-open-packs validate against the **packs contract**, not the charter contract.
+Pack authors and open-kitty/open-packs validate against the **packs contract**, not the charter contract.
 
 - **Pin a release** (`v<version>`, or `contract-packs-v<version>` for a candidate up to `0.1.0-rc.8`): `packs-contract.tar.gz`, with `packs-contract.tar.gz.sha256` for the
   archive and `packs-contract.sha256` for each file in it. [Pin the packs contract](/guides/pin-the-packs-contract/)
@@ -209,7 +209,7 @@ Pack authors and spec-kitty-open-packs validate against the **packs contract**, 
 - **Check packs with `pack-doctor`**, the pack checker attached to each release as
   `pack-doctor-<version>.jar` (Java 25, no service needed). It runs the checks a registration runs, in the same codes and words, against the packs
   contract of its own release. [Check packs](/guides/check-packs/) shows how to download, verify and run it.
-- **Align to the latest charter.** spec-kitty-open-packs checks its packs with the `pack-doctor` CLI and aligns to the
+- **Align to the latest charter.** open-kitty/open-packs checks its packs with the `pack-doctor` CLI and aligns to the
   latest charter, `main`, without waiting for a release (operator ruling, 2026-11-25, #549). A pack author outside it
   pins a release, as above. When the charter's model changes, open-packs follows it:
   the charter keeps no reader of an old shape beside the new one.

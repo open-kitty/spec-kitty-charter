@@ -2,7 +2,7 @@
 title: Generate your own client
 description: Fetch the published charter contract, verify its SHA-256, and generate a Java or Python client with the pinned generator and the options that tolerate additive 0.x changes.
 doc_status: draft
-updated: 2026-12-26T00:00:00Z
+updated: 2027-01-01T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -24,9 +24,8 @@ This page shows how to generate a client for the charter service from its publis
 with the generator version and options this repository uses. The steps for other languages are the same except the
 generator name; the [caveats](#caveats-for-any-language) hold for every language.
 
-**The published contract is that of the newest release**, tagged `v<version>` from `0.2.0` on
-([For contract consumers](/development/contract-consumers/)). `v0.2.0` is the first
-final one; the candidates before it, `0.2.0-rc.1` to `0.2.0-rc.13`, are tagged `contract-charter-v<version>`. While the major is 0 a minor may break, so read a release's `### Breaking` notes before you raise your
+**The published contract is that of the newest release.** Releases are tagged `v<version>` ([older tags](/development/contract-consumers/)).
+While the major is 0 a minor may break, so read a release's `### Breaking` notes before you raise your
 pin ([compatibility](/api/compatibility/)). The snapshot of `main` on the docsite is the next version, still changing
 (`info.version` ends in `-SNAPSHOT`): look at it, but do not pin it.
 

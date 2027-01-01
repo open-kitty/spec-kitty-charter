@@ -2,7 +2,7 @@
 title: Check packs
 description: "Get the pack-doctor jar, check packs with no service, repair a pack's manifest, form and quoted numbers, read its report and exit codes, and know what only the service checks."
 doc_status: draft
-updated: 2026-12-22T00:00:00Z
+updated: 2027-01-01T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -38,9 +38,8 @@ with `pack-doctor: internal error: java.nio.file.InvalidPathException` (exit `2`
 
 ## Download and verify
 
-The jar is an asset of every release, `v<version>` from `0.2.0` on
-([ADR-0103](/adr/0103-one-version-and-one-release-for-every-artefact/)); the candidates up to `0.1.0-rc.13` are tagged
-`service-v<version>`. Download the jar with `SHA256SUMS` into an empty directory, then check
+The jar is an asset of every release. Releases are tagged `v<version>` ([older tags](/development/contract-consumers/)).
+Download the jar with `SHA256SUMS` into an empty directory, then check
 its digest and its build provenance:
 
 ```bash

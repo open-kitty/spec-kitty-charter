@@ -1,8 +1,8 @@
 ---
-title: Building the service
+title: Build the service
 description: How to build and test the charter service, what each verification task checks, how to change the contract or a dependency, and how a release is cut.
 doc_status: active
-updated: 2026-12-23T00:00:00Z
+updated: 2027-01-01T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -25,7 +25,7 @@ audience:
     guidance_text: Read this before you build, test or change the contract.
 ---
 
-# Building the service
+# Build the service
 
 How to build the charter service and run every check CI runs.
 
@@ -36,8 +36,8 @@ How to build the charter service and run every check CI runs.
   does.
 - **No open-packs checkout for the build.** `verifyAll` and every required check read the charter-owned example packs
   in `service/packs/src/testFixtures/resources/example-packs` ([ADR-0070](/adr/0070-charter-tests-own-example-packs-not-open-packs-content/)).
-  A `spec-kitty-open-packs` checkout (by default beside this repository, `../spec-kitty-open-packs`, or anywhere with
-  `-PopenPacksDir=<path>`, absolute or relative to the repository root) is needed only for a local run of the
+  An `open-kitty/open-packs` checkout (anywhere with `-PopenPacksDir=<path>`, absolute or relative to the repository
+  root; the default path is still `../spec-kitty-open-packs`, the repository's old name) is needed only for a local run of the
   [open-packs drift test](#the-open-packs-drift-test). This repository neither syncs nor registers Open Packs' packs.
 - **The full Git history and tags.** The breaking-change check compares the contract with its
   last released version (see [the released baseline](https://github.com/open-kitty/spec-kitty-charter/blob/main/contracts/lint/README.md#the-released-baseline)) and refuses a shallow clone. In a clone
@@ -82,7 +82,7 @@ How to build the charter service and run every check CI runs.
 | `:deployable:test` (switch gate) | After the last scenario, the switch gate ([ADR-0059](/adr/0059-switch-gate-cascade-edges-and-activation-rulings/) D1, amended 2026-11-12) holds `contracts/charter/scenarios/switch-gate.yaml` to the run: it fails when an operation has no entry, when a `ready` operation has a declared status no scenario asserts on it, when a `held` one would pass, or when a success answer is exercised by no scenario (R-20). The scenarios of each answer are written to `service/deployable/build/reports/switch-gate/switch-gate.md` |
 | `:packs:test`, `:deployable:test` (example packs) | The corpus tests over the charter-owned example packs ([ADR-0070](/adr/0070-charter-tests-own-example-packs-not-open-packs-content/)): every artifact file reads back equal after a write, and the coverage tests (`ExamplePackCoverageTest`, `ExampleCoverageTest`) fail when the examples stop exercising a kind, field or edge the model has |
 | `:pack-validation:wholePackRoundTrip` | The whole-pack round-trip gate over the example packs (not part of `check`; CI requires it, see [below](#the-whole-pack-round-trip-gate)) |
-| `:pack-validation:driftTest` | Not required and not run by `check` (which only compiles and lints it): the [open-packs drift test](#the-open-packs-drift-test), run by spec-kitty-open-packs |
+| `:pack-validation:driftTest` | Not required and not run by `check` (which only compiles and lints it): the [open-packs drift test](#the-open-packs-drift-test), run by open-kitty/open-packs |
 | `:charter-reports:aggregateJavadoc` | One Javadoc site over the three hand-written service modules, doclint as errors ([Java API reference](/api/javadoc/)) |
 | `:charter-reports:testCodeCoverageReport` | One JaCoCo report over the same modules |
 
@@ -258,18 +258,18 @@ mutant (DIRECTIVE_041).
 ## The open-packs drift test
 
 ```bash
-./gradlew :pack-validation:driftTest -PopenPacksDir=<path>   # any spec-kitty-open-packs checkout, usually main
+./gradlew :pack-validation:driftTest -PopenPacksDir=<path>   # any open-kitty/open-packs checkout, usually main
 ```
 
 `driftTest` is its own source set ([ADR-0070](/adr/0070-charter-tests-own-example-packs-not-open-packs-content/)):
 `check` compiles and lints it but never runs it, and no required check runs it. It puts every pack of the checkout
 through the whole-pack round trip below, with no expected-red baseline, and also reports the files the store does not
 model and the load warnings. Every file of a pack that is not excluded needs a round-trip outcome: a file of a kind
-the round trip does not model fails it, naming the kind and the path (#547). spec-kitty-open-packs runs the same task
+the round trip does not model fails it, naming the kind and the path (#547). open-kitty/open-packs runs the same task
 as a required gate from its pinned charter checkout (ADR-0070 decision 4), and its `charter-track.yml` runs it
 against each new charter release daily and against charter `main` on demand. Charter runs it in no workflow: the
 nightly `open-packs-drift.yml` was removed (#604), and a nightly run against charter `main` follows in
-spec-kitty-open-packs#311.
+open-kitty/open-packs#311.
 
 ## The whole-pack round-trip gate
 
@@ -328,7 +328,7 @@ service defect (expected red) nor a file the gate does not compare (an exclusion
 
 To list a file:
 
-1. File the issue in spec-kitty-open-packs, as
+1. File the issue in open-kitty/open-packs, as
    [ADR-0036 decision 5](/adr/0036-round-trip-fidelity-is-equality-of-meaning/) describes; the gate accepts only
    that form of `issue`.
 2. Add the entry to `known-failures.yaml`.
@@ -374,7 +374,7 @@ leaves its guide unowned. Migrate instead
 1. Change the schema and the binding here first.
 2. Convert the example packs' files with the service's own writer, through a throwaway test-scope harness
    that checks the result field by field, never by hand.
-3. Land the converted example packs in the same change that removes the harness. spec-kitty-open-packs migrates its
+3. Land the converted example packs in the same change that removes the harness. open-kitty/open-packs migrates its
    own packs against a charter release (ADR-0070 decision 3).
 
 The gate is red for that class between the first step and the last; keep that window to one pull

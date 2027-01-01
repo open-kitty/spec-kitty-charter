@@ -2,7 +2,7 @@
 title: Set up a Claude Code cloud session
 description: Prepare a Claude Code cloud environment for this repository — Java 25, allowed domains, per-session steps — and run several cloud sessions in parallel.
 doc_status: draft
-updated: 2026-12-21T00:00:00Z
+updated: 2027-01-01T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -149,7 +149,7 @@ allprojects {
 }
 EOF
 # Warm the Gradle cache (build-logic, Spotless and Checkstyle tooling included) so worktrees start warm.
-cd spec-kitty-charter && JAVA_HOME=/usr/lib/jvm/temurin-25 ./gradlew --no-daemon -PopenPacksDir=../spec-kitty-open-packs \
+cd spec-kitty-charter && JAVA_HOME=/usr/lib/jvm/temurin-25 ./gradlew --no-daemon \
   build spotlessCheck checkstyleMain checkstyleTest -x test || true
 ```
 
@@ -171,44 +171,31 @@ Under **Environment variables**, you can set:
 JAVA_HOME=/usr/lib/jvm/temurin-25
 SPEC_KITTY_NO_NAG=1
 SPEC_KITTY_NO_UPGRADE_CHECK=1
-SPEC_KITTY_INDEX=<the release index URL the Spec Kitty README names>
 ```
 
 - `JAVA_HOME` makes Gradle itself run on Java 25. Gradle finds the toolchain in `/usr/lib/jvm`
   either way.
 - `SPEC_KITTY_NO_NAG=1` and `SPEC_KITTY_NO_UPGRADE_CHECK=1` quiet the `spec-kitty` CLI's version
   banner and its upgrade check.
-- `SPEC_KITTY_INDEX` is the Spec Kitty CLI's release index, which its
-  [README](https://github.com/open-kitty/spec-kitty#readme) names ("Where Spec Kitty is published"). The
-  CLI install in Step 3 reads it, and the [setup-script addition for the CLI](#setup-script-addition-for-the-cli)
-  stops without it, which stops the session from starting: set it before you add that snippet.
 
 ## Step 3: Prepare each session
 
 From the repository root:
 
-1. **Install the released Spec Kitty CLI, 4.0.0rc9, from the release index.** The released CLI is
+1. **Install the released Spec Kitty CLI, 4.0.0, from the release index.** The released CLI is
    the operating instrument for governance in this repository (operator ruling); a development build
-   of core is a product under change, not an instrument, so do not install one in its place. Releases
-   after 4.0.0rc8 are published as GitHub Releases and served through the CLI's release index, not
-   PyPI; the CLI's own dependencies still come from PyPI. The CLI documents its index itself: its
-   [README](https://github.com/open-kitty/spec-kitty#readme), "Where Spec Kitty is published", names the
-   index URL. The commands on this page read it from `SPEC_KITTY_INDEX`; set that variable to the URL
-   the README names (on a cloud environment, as one of its environment variables).
+   of core is a product under change, not an instrument, so do not install one in its place. Spec Kitty
+   4.0 is not on PyPI: its [README](https://github.com/open-kitty/spec-kitty#readme), "Where Spec Kitty is
+   published", names the release index. The CLI needs Python 3.11, 3.12 or 3.13 and git 2.38 or later.
 
    ```bash
-   uv tool install --force --prerelease allow --index "$SPEC_KITTY_INDEX" spec-kitty-cli==4.0.0rc9
-   spec-kitty --version   # spec-kitty-cli version 4.0.0rc9
+   uv tool install --force --index https://open-kitty.github.io/spec-kitty/simple/ "spec-kitty-cli==4.0.0"
+   spec-kitty --version   # spec-kitty-cli version 4.0.0
    ```
 
-   **Known issue (2026-12-17): this command does not resolve today.** 4.0.0rc9 needs
-   `spec-kitty-events>=11.5.0,<12`; the release index serves only `spec-kitty-events` 12.0.0, and 11.5.0
-   is on PyPI. By default uv takes a package only from the first index that has it, so resolution
-   fails. Adding `--index-strategy unsafe-best-match` lets PyPI satisfy it, at the cost of uv's
-   protection against dependency confusion. The operator accepted that exposure on 2026-12-17 as an
-   interim risk for RC9 only: the SpecKitty cloud environment installs RC9 with `pip`, PyPI as an extra
-   index, so its dependencies may come from PyPI. If the install fails, report it rather than try
-   other install routes.
+   Sessions here do not need the `[charter]` extra: the CLI is not connected to a Charter service in this
+   repository. The Mission Types are committed under `.kittify/mission-types/`, so there is nothing to add.
+   The first Mission command downloads two local services; `spec-kitty service fetch --all` gets them in advance.
 
    Testing core itself is a different task: a session that tests a change to core runs that
    checkout's build (`uv run spec-kitty` in the core checkout) as the product under test, and keeps
@@ -252,7 +239,7 @@ ruling of 2026-11-25.
 - **The permission classifier can refuse a setup step the operator approved.** In auto mode, a
   child session's classifier refused, even after the operator approved the step in that session's
   chat:
-  - `add_repo` of `spec-kitty-open-packs` with `push` access;
+  - `add_repo` of `open-kitty/open-packs` with `push` access;
   - `uv tool install --force -e ../spec-kitty` (installing the CLI from a core checkout), refused
     as code from an external source. This page no longer recommends that route: the instrument is
     the released CLI from the release index (Step 3).
@@ -266,7 +253,7 @@ ruling of 2026-11-25.
 - **Install the tooling in the setup script, not per session.** The Spec Kitty CLI and CodeGraph
   go in the environment setup script (Step 2), so no child session has to install anything.
 - **Clone sibling repositories read-only.** A plain `git clone` of a public repository is enough
-  for `spec-kitty-open-packs` and core; do not ask for push access to them.
+  for `open-kitty/open-packs` and core; do not ask for push access to them.
 - **Route writes to sibling repositories through the orchestrator.** A child session that cannot
   write to a sibling repository (for example, to file an open-packs issue for a pack divergence,
   ADR-0036 decision 5):
@@ -297,16 +284,11 @@ Add this to the setup script after the `uv` line. It is **untested** as a setup 
 sessions above installed the CLI by hand (from PyPI at the time; it now comes from the release
 index).
 
-**Do not add it while the [known issue in Step 3](#step-3-prepare-each-session) stands.** The pinned
-install does not resolve today, and a failing setup script stops every session on the environment from
-starting. Until the issue is fixed, install the CLI in the session (Step 3) and report a failure.
-
 ```bash
 export PATH="$HOME/.local/bin:$PATH"
 if ! command -v spec-kitty >/dev/null; then
-  # The released CLI, from the release index the CLI's README names (SPEC_KITTY_INDEX, Step 3)
-  : "${SPEC_KITTY_INDEX:?set SPEC_KITTY_INDEX to the release index the Spec Kitty README names}"
-  uv tool install --prerelease allow --index "$SPEC_KITTY_INDEX" spec-kitty-cli==4.0.0rc9
+  # The released CLI, from the release index the CLI's README names (Step 3)
+  uv tool install --index https://open-kitty.github.io/spec-kitty/simple/ "spec-kitty-cli==4.0.0"
 fi
 spec-kitty --version
 ```
@@ -314,9 +296,8 @@ spec-kitty --version
 ### Brief checklist for orchestrators
 
 - [ ] Tell the session to run `command -v spec-kitty` first; if it is missing, install the
-      released CLI (`uv tool install --prerelease allow --index "$SPEC_KITTY_INDEX" spec-kitty-cli==4.0.0rc9`, with
-      `SPEC_KITTY_INDEX` set as Step 3 says; it fails today, see the known issue there), and if that fails, **report**
-      rather than try other install routes.
+      released CLI (`uv tool install --index https://open-kitty.github.io/spec-kitty/simple/ "spec-kitty-cli==4.0.0"`),
+      and if that fails, **report** rather than try other install routes.
 - [ ] Name the sibling repositories to clone read-only; grant no push access to them.
 - [ ] Say where draft issues go (the Mission's research directory) and the placeholder form
       `open-packs#TBD-<slug>`.
