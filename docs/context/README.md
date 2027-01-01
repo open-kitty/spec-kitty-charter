@@ -1,9 +1,9 @@
 ---
 okf_version: "0.2"
 title: Context
-description: Why the charter is being extracted into a Java service, the vocabulary it uses, and the systems it sits between.
+description: Why Charter runs as its own service, the vocabulary it uses, and the people, tools and systems around it.
 doc_status: active
-updated: 2026-12-22T00:00:00Z
+updated: 2027-01-01T00:00:00Z
 type: Context
 kind: Hub
 audience:
@@ -13,13 +13,10 @@ audience:
 
 # Context
 
-The charter is Spec Kitty's governance authority. Today it is Python code inside the core
-CLI. This repository is where it becomes a Java service with an OpenAPI contract, released
-on its own. This section explains why, what the charter owns, and who talks to it. Read it
-before the architecture.
+Charter resolves and supplies the governance a project has established. It runs as its own service; core is one of
+its clients. This section explains why, what Charter owns, and who talks to it. Read it before the architecture.
 
-- [Product](/context/product/) — what the charter is for, where it sits in the product lines,
-  and what this repository will hold.
+- [Product](/context/product/) — what Charter is for, who uses it, and what this repository holds.
 - [The charter offering](/context/charter-offering/) — why the offering is worth extracting:
   centrally governed, harness-independent agent behavior each project composes to its needs.
 - [Problem](/context/problem/) — why the charter leaves the CLI, and why it becomes Java.
@@ -27,8 +24,8 @@ before the architecture.
   active charter, packs and their dependencies, CRG and the rest.
 - [Conceptual model](/context/conceptual-model/) — what packs, the charter and its levers,
   mission types, profiles and values mean, before any field or endpoint.
-- [System context](/context/system-context/) — the systems around the charter: the core CLI
-  and runtime, the packs, the event contracts and the integration package.
-- [User journeys](/context/user-journeys/) — eleven persona journeys through the charter, with the
+- [System context](/context/system-context/) — who and what talks to Charter: people,
+  agents, core and the packs.
+- [User journeys](/context/user-journeys/) — thirteen persona journeys through the charter, with the
   service operations each needs and how core does it today.
 - [Audiences](/context/audience/) — who reads these docs and what each reader needs.

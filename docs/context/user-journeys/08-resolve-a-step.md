@@ -2,7 +2,7 @@
 title: "Journey 08: Resolve one step against an activation context"
 description: How a contract consumer asks the service what applies to one mission step, and how the profile for the step's role is selected, falls back, is not found or ties.
 doc_status: active
-updated: 2026-12-12T00:00:00Z
+updated: 2027-01-01T00:00:00Z
 type: Context
 kind: Explanation
 related:
@@ -22,7 +22,7 @@ audience:
 
 ## Persona and goal
 
-A contract consumer: a client of the charter service, such as core's runtime or another agent
+A contract consumer: a client of the Charter service, such as core's runtime or another agent
 harness. It is about to run one step of a mission and wants to know what applies: the directives,
 the prompt, and the profile that fills the step's role.
 

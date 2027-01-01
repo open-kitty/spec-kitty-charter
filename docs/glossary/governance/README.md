@@ -6,9 +6,9 @@ kind: Glossary
 glossary_context: "Governance"
 doc_status: active
 generated:
-  by: "doc-kitty-glossary/0.8.2"
-  at: "2026-12-23T02:48:22Z"
-  content_hash: "sha256:b6680bae88d1"
+  by: "doc-kitty-glossary/0.12.1"
+  at: "2027-01-01T11:26:18Z"
+  content_hash: "sha256:e1dc0cb676e6"
 ---
 
 # Governance
@@ -31,7 +31,7 @@ An available profile is any agent profile present in a pack of the charter offer
 
 ## Activation Chokepoint
 
-The single activation filter applied by `charter.activation.resolver.ActiveCharterService` (the activation-aware wrapper). It enforces the project charter's per-kind activation state on a charter service's `paradigms`, `procedures`, and `agent_profiles` surfaces, so every profile-resolving path passes through one consistent filter rather than re-implementing activation logic. The factory `charter.activation.active_charter_service_builder.build_active_charter_service` is the single construction seam that routes callers through this chokepoint.
+The single activation filter applied by `charter.activation.resolver.ActiveCharterService` (the activation-aware wrapper). It enforces the project charter's per-kind activation state on a Charter service's `paradigms`, `procedures`, and `agent_profiles` surfaces, so every profile-resolving path passes through one consistent filter rather than re-implementing activation logic. The factory `charter.activation.active_charter_service_builder.build_active_charter_service` is the single construction seam that routes callers through this chokepoint.
 
 {#adr-architectural-decision-record}
 
@@ -113,7 +113,7 @@ The service resolves the project's active charter against an activation context 
 
 ## Hosted deployment
 
-The charter service run centrally; the CLI is configured with its endpoint and a standard login token and fails closed with a clear error when the host is unreachable. Self-hosting for one team is open-core; managed, multi-tenant hosting with cross-project reporting is commercial (part of the Brain Kitty line).
+The Charter service run centrally; the CLI is configured with its endpoint and a standard login token and fails closed with a clear error when the host is unreachable. Self-hosting for one team is open-core; managed, multi-tenant hosting with cross-project reporting is commercial.
 
 **Meta:**
 
@@ -123,7 +123,7 @@ The charter service run centrally; the CLI is configured with its endpoint and a
 
 ## Local deployment
 
-The charter service spawned by the CLI on the developer's machine; the CLI connects to it and keeps working offline. Part of open-core.
+The Charter service spawned by the CLI on the developer's machine; the CLI connects to it and keeps working offline. Part of open-core.
 
 **Meta:**
 

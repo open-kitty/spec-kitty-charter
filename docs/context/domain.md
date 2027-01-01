@@ -2,7 +2,7 @@
 title: Charter domain vocabulary
 description: The charter vocabulary the service uses, taken from the core glossary and core ADRs 2026-10-06-2 and 2026-10-11-2.
 doc_status: active
-updated: 2026-12-22T00:00:00Z
+updated: 2027-01-01T00:00:00Z
 type: Context
 kind: Glossary
 tags: [glossary]
@@ -34,15 +34,16 @@ the concepts mean is in the [Conceptual model](/context/conceptual-model/).
 
 ## The charter
 
-The word "charter" is used for several things. In the Java domain model it names only the
-first.
+The word "charter" has several senses. This repository writes **Charter** for the product, **the Charter service** for
+the running process, and lowercase "charter" only for a project's governance.
 
 | Term | Meaning |
 |---|---|
-| **charter** | The governance document of a project (core glossary, `docs/context/charter.md`). In the Java domain model, `charter` alone names only this. |
-| **charter service** | The Java service this repository will build. Use this, not bare "the charter", for the running process. |
-| **Python charter package** | Today's `src/charter/` in core, reached through `charter.offering.api`. |
-| **the charter** (unit) | Shorthand, in prose only, for the governance unit of Brain Kitty that core ADR [`2026-10-12-2`](https://github.com/open-kitty/spec-kitty/blob/main/docs/adr/4.x/2026-10-12-2-charter-extraction-to-its-own-repository.md) (the charter moves to its own repository) extracts. Do not use it as a type or module name. |
+| **Charter** (product) | The library of ways of working and the service that resolves what applies. |
+| **Charter service** | The running Java service. |
+| **a project's charter** | The way of working the project's authorized adopter has established, recorded as an activation. In the Java domain model, `charter` alone names only this. |
+| **Charter domain** | The concern of knowing how work ought to be done. |
+| **Python charter package** | Core's former `src/charter/`, now retired ([ADR-0008](/adr/0008-rewrite-and-replace-against-bdd-and-openapi-contracts/)). |
 
 ## The offering and the active charter
 
@@ -66,7 +67,7 @@ names the project's activated set as a whole.
 |---|---|
 | **Pack** | A pack is a pack ([ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/)): no pack has a level that decides composition, precedence, placement, registration, access or integrity. Precedence follows dependency: the pack that builds on another holder of an id wins, by an explicit replacement entry. |
 | **`pack_level`** | An optional free-text label a pack may declare in `pack.yaml`, for display, like its description. Nothing reads it; `built-in`, `org` and `project` carry no meaning. Core still has tiers and checks the label; that is core's to retire. |
-| **Foundation packs** | The packs `spec-kitty-open-packs` publishes and recommends for initial provisioning. They are ordinary packs. Core re-vendors a **pinned, checksummed** open-packs ref into its own `packs/built-in` at release (core ADR [`2026-08-16-2`](https://github.com/open-kitty/spec-kitty/blob/main/docs/adr/3.x/2026-08-16-2-open-packs-is-source-of-truth-for-built-in-doctrine.md) Option B, amended by core #6045). |
+| **Foundation packs** | The packs `open-kitty/open-packs` publishes and recommends for initial provisioning. They are ordinary packs. Spec Kitty 4.0 bundles none of them: a project or its Charter service supplies what it uses. |
 | **An organization's pack** | A pack an organization ships to its projects, which enforces what they must keep with a governing preset and `policy.yaml` ([Enforce presets on an organization's projects](/guides/enforce-org-presets/)). In core it is listed under `charter_packs.org.packs` and also carries `org-charter.yaml`, which the service retired (#431). |
 | **A project's own pack** (core glossary: *Project layer*) | A pack that holds the governance only one project keeps: an ordinary pack, registered and composed like any other. In core, the project's own charter components are under `.kittify/charter-packs/`. |
 | **`parent_pack`** | A pack's declared parent. A pack with no parent is a *root pack*. A pack builds on its parent as on a dependency. |
@@ -147,7 +148,7 @@ The words the contract and its docs use for the service's resources
 
 | Term | Meaning |
 |---|---|
-| **Event ledger** | The append-only event logs the core runtime writes (today `kitty-specs/<mission>/status.events.jsonl`). Core's glossary calls each one an event log. The charter service never writes to it. |
+| **Event ledger** | The append-only event logs the core runtime writes (today `kitty-specs/<mission>/status.events.jsonl`). Core's glossary calls each one an event log. The Charter service never writes to it. |
 | **Charter contract** | The OpenAPI document plus the YAML document schemas, semantic rules, identifiers, fixtures and expected results listed in [Contract and DTOs](/architecture/contract-and-dtos/). |
 
 ## Words to avoid

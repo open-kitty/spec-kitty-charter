@@ -2,7 +2,7 @@
 title: "Journey 01: Get started with sane defaults"
 description: An individual developer sets up a project on the minimal `built-in` pack, takes the sane-defaults preset and runs a first Mission under that active charter.
 doc_status: active
-updated: 2026-12-12T00:00:00Z
+updated: 2027-01-01T00:00:00Z
 type: Context
 kind: Explanation
 related:
@@ -37,7 +37,7 @@ first Mission running.
 ## Steps
 
 1. The developer runs the setup command in the repository.
-2. The command line starts a local charter service on the developer's machine
+2. The command line starts a local Charter service on the developer's machine
    (local deployment) and connects to it.
 3. The `built-in` pack, an ordinary pack Open Packs publishes, is already registered with the service. The command line points the developer
    to the open-packs offering for more.

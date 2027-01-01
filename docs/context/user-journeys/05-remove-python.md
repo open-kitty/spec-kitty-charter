@@ -2,7 +2,7 @@
 title: "Journey 05: Remove the Python artifacts from our organization's pack"
 description: How a governance lead at an org with no Python removes each Python artifact from built-in through a derived pack, and why removing a locked one is refused.
 doc_status: active
-updated: 2026-11-12T00:00:00Z
+updated: 2027-01-01T00:00:00Z
 type: Context
 kind: Explanation
 related:
@@ -42,7 +42,7 @@ for every project that uses the company's pack, not switched off one project at 
    "everything Python": each artifact is named one at a time.
 2. For each one, the lead adds a removal entry to the organization's pack's configuration (the pack-root
    policy file).
-3. The lead registers the new version of the organization's pack with the charter service.
+3. The lead registers the new version of the organization's pack with the Charter service.
 4. The service checks every removal against the integrity of the artifact it names:
    - an **open** or **extendable** artifact is removed from the offering;
    - a **locked** artifact is refused with `governance_policy_violation`, and the registration
