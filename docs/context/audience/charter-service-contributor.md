@@ -23,7 +23,7 @@ audience:
 |---|---|
 | **Group** | inside this repository |
 | **Actor type** | human |
-| **Primary goal** | Build the Charter service, contract-first, so that it gives the same answer as the Python charter in core. |
+| **Primary goal** | Build the Charter service, contract-first, so that it answers from one logical model, held to it by the conformance corpus; intended differences from core's retired Python charter are recorded in the divergence register. |
 
 ## What this reader needs
 

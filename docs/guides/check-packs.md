@@ -38,7 +38,7 @@ with `pack-doctor: internal error: java.nio.file.InvalidPathException` (exit `2`
 
 ## Download and verify
 
-The jar is an asset of every release. Releases are tagged `v<version>` ([older tags](/development/contract-consumers/)).
+The jar is an asset of every `v<version>` release. Releases are tagged `v<version>` ([older tags](/development/contract-consumers/)).
 Download the jar with `SHA256SUMS` into an empty directory, then check
 its digest and its build provenance:
 

@@ -66,7 +66,7 @@ second one, in the same directory.
    ```
 
    **Using Spec Kitty core?** Spec Kitty 4.0.0 reads final `0.3.x` releases of Charter, and refuses another minor line.
-   If the latest release is newer than `0.3.x`, set `v` to the newest `0.3.x` release. Install Spec Kitty with its
+   If the latest release is on a later line than `0.3`, set `v` to the newest `0.3.x` release. Install Spec Kitty with its
    Charter client, `spec-kitty-cli[charter]==4.0.0`, as core's
    [connect guide](https://github.com/open-kitty/spec-kitty/blob/v4.0.0/docs/guides/how-to/governance/connect-to-a-charter-service.md)
    describes.
