@@ -28,7 +28,7 @@ rules:
     severity: error
   - id: frontmatter-schema
     rule: Frontmatter passes the doc-kitty schema (types, kinds, section registry).
-    check: npm run validate (dockitty-validate-frontmatter)
+    check: pnpm run validate (dockitty-validate-frontmatter)
     ci: Docs site / Validate frontmatter and source links
     severity: error
   - id: related-resolves
@@ -76,7 +76,7 @@ rules:
       - /reference/api/
   - id: built-links
     rule: Every link in the built site resolves under the base path.
-    check: npm run check:built-links
+    check: pnpm run check:built-links
     ci: Docs site / Check links in the built site
     severity: error
   - id: external-links
@@ -111,7 +111,7 @@ rules:
     severity: error
   - id: okf-export-conformance
     rule: Every build writes an Open Knowledge Format (OKF) bundle under site/dist/okf and it must pass OKF conformance. OKF is doc-kitty's structured export of the docs for agent consumption; section hubs carry its `okf_version` marker (`0.2` under doc-kitty 0.4.0 and 0.5.0).
-    check: "npm run check:okf (dockitty-export-okf: re-exports the built content graph and validates the bundle)"
+    check: "pnpm run check:okf (dockitty-export-okf: re-exports the built content graph and validates the bundle)"
     ci: Docs site / build
     severity: error
   - id: glossary-follows-conceptual-model
