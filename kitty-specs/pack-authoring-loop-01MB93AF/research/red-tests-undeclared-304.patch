@@ -1,0 +1,123 @@
+diff --git a/service/packs/src/test/java/ai/speckitty/charter/packs/infra/api/ArtifactControllerTest.java b/service/packs/src/test/java/ai/speckitty/charter/packs/infra/api/ArtifactControllerTest.java
+index f428aa6a8..a7c4af71d 100644
+--- a/service/packs/src/test/java/ai/speckitty/charter/packs/infra/api/ArtifactControllerTest.java
++++ b/service/packs/src/test/java/ai/speckitty/charter/packs/infra/api/ArtifactControllerTest.java
+@@ -199,6 +199,13 @@ class ArtifactControllerTest {
+                 .andExpect(jsonPath("$._links.edit").doesNotExist());
+     }
+ 
++    @Test
++    void aMatchingIfNoneMatchStillAnswers200WithTheItem() throws Exception {
++        mvc.perform(get(BASE + "/tactic/rehearse").header("If-None-Match", "\"" + REVISION.token() + "\""))
++                .andExpect(status().isOk())
++                .andExpect(jsonPath("$.id").value("rehearse"));
++    }
++
+     @ParameterizedTest(name = "{0}")
+     @CsvSource({
+         "directive, GUARD, $.directive.title, Guard the gate",
+diff --git a/service/packs/src/test/java/ai/speckitty/charter/packs/infra/api/PackSummaryReadTest.java b/service/packs/src/test/java/ai/speckitty/charter/packs/infra/api/PackSummaryReadTest.java
+new file mode 100644
+index 000000000..d0875d11e
+--- /dev/null
++++ b/service/packs/src/test/java/ai/speckitty/charter/packs/infra/api/PackSummaryReadTest.java
+@@ -0,0 +1,78 @@
++package ai.speckitty.charter.packs.infra.api;
++
++import static org.mockito.Mockito.mock;
++import static org.mockito.Mockito.when;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
++
++import ai.speckitty.charter.kernel.domain.PackDescriptor;
++import ai.speckitty.charter.kernel.domain.PackIdentifier;
++import ai.speckitty.charter.packs.application.ConsistentRead;
++import ai.speckitty.charter.packs.application.PackArchiveReader;
++import ai.speckitty.charter.packs.application.PackDocumentQuery;
++import ai.speckitty.charter.packs.application.PackRegistrations;
++import ai.speckitty.charter.packs.application.PackRevision;
++import ai.speckitty.charter.packs.application.PackSummaryQuery;
++import ai.speckitty.charter.packs.application.RegistrationJobs;
++import ai.speckitty.charter.packs.application.RegistrationState;
++import ai.speckitty.charter.web.DeferredETag;
++import ai.speckitty.charter.web.ProblemHandler;
++import ai.speckitty.charter.web.RefusalHandler;
++import java.util.List;
++import java.util.Optional;
++import org.junit.jupiter.api.Test;
++import org.springframework.http.converter.HttpMessageConverter;
++import org.springframework.test.web.servlet.MockMvc;
++import org.springframework.test.web.servlet.setup.MockMvcBuilders;
++
++/**
++ * The {@code ETag} of {@code GET /packs/{packId}}: the pack revision, which does not cover {@code registrationState}
++ * (ADR-0093 decision 3), so the read takes no {@code If-None-Match} and a matching one still answers the body.
++ */
++class PackSummaryReadTest {
++
++    private static final PackRevision REVISION = PackRevision.compute(List.of("acme", "revision"));
++    private static final String TAG = "\"" + REVISION.token() + "\"";
++
++    private final PackSummaryQuery summaries = mock(PackSummaryQuery.class);
++
++    private MockMvc mvc() {
++        PackRegistrationMapper mapper =
++                new PackRegistrationMapper(new Hypermedia("/api/v1"), new RefusalHandler(), PackRegistrations.NONE);
++        return MockMvcBuilders.standaloneSetup(new PackRegistrationController(
++                        mock(RegistrationJobs.class),
++                        summaries,
++                        mock(PackArchiveReader.class),
++                        mapper,
++                        PackSourceIntake.none(),
++                        mock(PackRemovalController.class),
++                        new PackDocumentController(mock(PackDocumentQuery.class), mapper)))
++                .setMessageConverters(HttpConverters.serverConverters().toArray(new HttpMessageConverter<?>[0]))
++                .setControllerAdvice(new RefusalHandler(), new ProblemHandler(), new DeferredETag())
++                .addFilters(new CharterHeaders())
++                .addPlaceholderValue("charter.api.base-path", "/api/v1")
++                .build();
++    }
++
++    @Test
++    void aMatchingIfNoneMatchStillAnswers200WithTheRegistrationState() throws Exception {
++        PackDescriptor descriptor =
++                new PackDescriptor("acme", "1.0.0", Optional.empty(), "acme", Optional.empty(), Optional.empty());
++        when(summaries.summary("acme"))
++                .thenReturn(new ConsistentRead.Verified<>(
++                        new PackSummaryQuery.Summary(
++                                new PackIdentifier("acme"),
++                                descriptor,
++                                REVISION,
++                                false,
++                                RegistrationState.registeredNow(REVISION)),
++                        "sha256:" + "a".repeat(64)));
++
++        mvc().perform(get("/api/v1/packs/acme").header("If-None-Match", TAG))
++                .andExpect(status().isOk())
++                .andExpect(header().string("ETag", TAG))
++                .andExpect(jsonPath("$.registrationState").value("registered"));
++    }
++}
+diff --git a/service/profiles-edge/src/test/java/ai/speckitty/charter/profiles/infra/api/AgentProfilesControllerTest.java b/service/profiles-edge/src/test/java/ai/speckitty/charter/profiles/infra/api/AgentProfilesControllerTest.java
+index 96a921159..2b7cac09b 100644
+--- a/service/profiles-edge/src/test/java/ai/speckitty/charter/profiles/infra/api/AgentProfilesControllerTest.java
++++ b/service/profiles-edge/src/test/java/ai/speckitty/charter/profiles/infra/api/AgentProfilesControllerTest.java
+@@ -75,6 +75,16 @@ class AgentProfilesControllerTest {
+         assertThat(asked).containsExactly("built-in/P/0");
+     }
+ 
++    @Test
++    void aMatchingIfNoneMatchStillAnswers200AtTheDepthAsked() throws Exception {
++        mvc(source())
++                .perform(get("/api/v1/packs/built-in/artifacts/agent_profile/P?depth=1")
++                        .header("If-None-Match", "\"" + REVISION + "\"")
++                        .accept(MediaType.APPLICATION_JSON))
++                .andExpect(status().isOk())
++                .andExpect(jsonPath("$.agentProfile.profileId").value("P"));
++    }
++
+     @Test
+     void theDepthTheRequestNamedIsReadAndRepeatedInSelf() throws Exception {
+         mvc(source())

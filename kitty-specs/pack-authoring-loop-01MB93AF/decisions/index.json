@@ -1,0 +1,52 @@
+{
+  "entries": [
+    {
+      "created_at": "2027-01-01T17:04:32.932496Z",
+      "decision_id": "01MB93BN540N9MXMS87SZ6ZVJ5",
+      "final_answer": "Take #939 out of scope",
+      "input_key": "scope_issue_939",
+      "mission_id": "01MB93AFYAN3Y6R73ER4D1Z4HY",
+      "mission_slug": "pack-authoring-loop-01MB93AF",
+      "opened_by": "cli",
+      "options": [
+        "Take #939 out of scope",
+        "Specify #939 here too"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "What happens to #939 in this Mission, given that PR #940 and PR #942 already build it?",
+      "rationale": "Operator, 2027-01-01: as recommended. PR #940 and PR #942 deliver it.",
+      "resolved_at": "2027-01-01T17:04:34.571558Z",
+      "resolved_by": "cli",
+      "slot_key": "specify.scope.issue-939",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2027-01-01T17:04:48.400846Z",
+      "decision_id": "01MB93C48G0KGKZEX7R45VP2NQ",
+      "final_answer": null,
+      "input_key": "intent_summary_confirmed",
+      "mission_id": "01MB93AFYAN3Y6R73ER4D1Z4HY",
+      "mission_slug": "pack-authoring-loop-01MB93AF",
+      "opened_by": "cli",
+      "options": [
+        "Confirm as summarised",
+        "Change it"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "Does the Intent Summary for #918, #543, #813 and #943 say what this Mission builds?",
+      "rationale": null,
+      "resolved_at": null,
+      "resolved_by": null,
+      "slot_key": "specify.intent.summary",
+      "status": "open",
+      "step_id": null,
+      "summary_json": null
+    }
+  ],
+  "mission_id": "01MB93AFYAN3Y6R73ER4D1Z4HY",
+  "version": 1
+}
