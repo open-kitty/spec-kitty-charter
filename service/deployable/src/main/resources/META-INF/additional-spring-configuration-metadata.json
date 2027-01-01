@@ -1,0 +1,31 @@
+{
+  "properties": [
+    {
+      "name": "charter.token",
+      "type": "java.lang.String",
+      "description": "The local token, which holds every scope. At least 32 characters. Read from the environment (CHARTER_TOKEN), a property file or, under the container profile, the secrets file charter.token; refused from the command line, from system properties and as a ${...} placeholder (GuardWiring)."
+    },
+    {
+      "name": "charter.scoped-tokens",
+      "type": "java.lang.String",
+      "description": "Further tokens with fewer scopes: one entry per line or separated by ';', each '<name> sha256:<digest> <scope>...'. Holds digests, not tokens. Needs charter.token (GuardWiring, ScopedTokenList, ADR-0087)."
+    },
+    {
+      "name": "charter.insecure-no-token",
+      "type": "java.lang.String",
+      "description": "Development only: exactly 'true' starts the service without a token, with a warning. Refused under the container profile (GuardWiring, ContainerStartupCheck)."
+    },
+    {
+      "name": "charter.api.base-path",
+      "type": "java.lang.String",
+      "description": "The path the API is served under; its links, the guard and the MCP host follow it.",
+      "defaultValue": "/api/v1"
+    },
+    {
+      "name": "charter.container.secrets-dir",
+      "type": "java.lang.String",
+      "description": "Under the container profile, the absolute directory the service imports as a config tree at the start. Set it as the environment variable CHARTER_CONTAINER_SECRETS_DIR (application-container.yaml).",
+      "defaultValue": "/run/secrets"
+    }
+  ]
+}

@@ -491,7 +491,21 @@ workflow, so the `service` result that `CI gate / gate` counts includes it. Bran
 
 `config/checkstyle/suppressions.xml` is the one register of exceptions to the hand-written
 gates. It holds no entry today. An entry names the rule, the file, the reason and a sunset
-date; no gate is relaxed anywhere else, and blanket suppressions are not allowed.
+date; no gate is relaxed anywhere else, except the one javac lint category below, and blanket suppressions are not
+allowed.
+
+One javac lint category is off, outside that register, on the Operator's decision of 2027-01-01: `processing`
+(`-Xlint:-processing`, added by `charter.spring-conventions` to `compileJava` alone, beside `charter.hand-written`'s
+`-Xlint:all -Werror`; test sources and modules without Spring keep every category). With the Spring configuration processor
+on the annotation path, which generates the metadata the [configuration reference](/guides/configuration-reference/)
+is checked against ([#230](https://github.com/open-kitty/spec-kitty-charter/issues/230)), that category's only
+message is that no processor claimed `@Bean`, `@NullMarked` and the like. The category would also warn that a processor
+supports an older source version than the one compiled, which the build then no longer reports. Every other category
+stays an error. It has no sunset date: it holds while the processor is on the annotation path.
+
+The processor finds `additional-spring-configuration-metadata.json` through an argument the Gradle build passes
+(`additionalMetadataLocations`, in `service/deployable/build.gradle.kts`). An IDE that compiles without delegating to
+Gradle writes metadata without those keys; run `ConfigurationReferenceTest` through Gradle.
 
 `checkCheckstyleRegister`, part of `check`, keeps the register in order. It fails when an entry's comment
 lacks one of `rule:`, `file:`, `reason:` or `sunset:`, when a sunset date has passed, or when the `Size:`
