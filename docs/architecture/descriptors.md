@@ -57,7 +57,7 @@ whichever it ships.
 | `project` | `.kittify/charter-packs/` | `directive/`, `tactic/`, `styleguide/`, `procedure/` (singular); every other kind plural | project fragment |
 
 Where core configures each: `built-in` ships with Spec Kitty (source home moving to
-`spec-kitty-open-packs`, core ADR [`2026-08-16-2`](https://github.com/open-kitty/spec-kitty/blob/main/docs/adr/3.x/2026-08-16-2-open-packs-is-source-of-truth-for-built-in-doctrine.md)) and uses sharded graph files plus a generated
+`open-kitty/open-packs`, core ADR [`2026-08-16-2`](https://github.com/open-kitty/spec-kitty/blob/main/docs/adr/3.x/2026-08-16-2-open-packs-is-source-of-truth-for-built-in-doctrine.md)) and uses sharded graph files plus a generated
 `pack-manifest.yaml`; `org` packs are listed under `charter_packs.org.packs` in
 `.kittify/config.yaml` (core's `packs/internal/` is an org pack that never ships to
 consumers); the `project` pack sits under `.kittify/charter-packs/`.

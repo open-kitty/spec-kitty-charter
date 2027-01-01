@@ -219,7 +219,7 @@ Three schemas cover the files that describe a pack as a whole. All three are clo
 ([ADR-0042](/adr/0042-pack-level-files-sanitized-shapes-and-the-derived-manifest/), proposed). The
 `preset` and `pack-manifest` schemas were designed here, not imported (the descriptor schema was
 imported from core, ADR-0017): core's preset and manifest files have other shapes, and the
-pinned built-in ones are refused until `spec-kitty-open-packs` adopts these.
+pinned built-in ones are refused until `open-kitty/open-packs` adopts these.
 
 **`pack-descriptor`** (`pack.yaml`). The fields are unchanged. The schema is closed now: a key it
 does not declare, a retired one such as `accompanies_doctrine_pack` included, makes `pack.yaml`

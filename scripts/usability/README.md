@@ -17,7 +17,7 @@ Without `--jar` it builds `:deployable:bootJar`. Like the run below, it is a man
 ## The open-packs usability run
 
 `service-usability-run.sh` plays a client's part against the charter service. It starts the service, loads the
-spec-kitty-open-packs, activates this repository's charter and reads an agent profile (default `java-jenny`) with
+open-kitty/open-packs, activates this repository's charter and reads an agent profile (default `java-jenny`) with
 its governance, both from the pack and under the activation. After `GET /api/v1/` it follows only `_links`: it never
 builds a URL (only the bootstrap calls, `GET /api/v1/` and `POST /packs`, are written out). A relation that a hop
 expects and the answer lacks fails that hop, and the line names the hop and the
@@ -30,7 +30,7 @@ not a test and runs in no workflow: the live charter selects artifacts the packs
 `contracts/charter/scenarios/journeys/journey-12-a-mission-walk-under-one-activation.feature` (#572), over charter's
 own example packs with an activation written for them, so a refused selection fails it. Its walk of every step's
 action context and prompt is `@WIP` until slice F (#537) adds the example packs' missing action nodes. The proof over
-real open-packs content belongs to spec-kitty-open-packs (ADR-0070).
+real open-packs content belongs to open-kitty/open-packs (ADR-0070).
 
 ## Run it
 
@@ -41,7 +41,7 @@ JAVA_HOME=<your JDK 25 home> scripts/usability/service-usability-run.sh \
 
 | Option | Meaning |
 |---|---|
-| `--open-packs <dir>` | A checkout of spec-kitty-open-packs. The run reads its `HEAD`, the pin it reports. Required unless `--attach`. |
+| `--open-packs <dir>` | A checkout of open-kitty/open-packs. The run reads its `HEAD`, the pin it reports. Required unless `--attach`. |
 | `--profile <id>` | The agent profile to read. Default `java-jenny`. |
 | `--jar <path>` | A built service jar. Default: build `:deployable:bootJar` (`./gradlew --max-workers=1`, in the foreground). |
 | `--keep` | Leave the service running and the temporary directory in place. The output says how to stop it. |
