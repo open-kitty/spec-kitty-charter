@@ -1,9 +1,9 @@
 ---
 title: "ADR-0106: An expected artefact declares where its path starts"
-description: "Proposed 2027-01-01. path_pattern is read in the Mission's own directory, and an artefact kept in the project says so with base: project."
-doc_status: draft
+description: "Accepted 2027-01-01. path_pattern is read in the Mission's own directory, and an artefact kept in the project says so with base: project."
+doc_status: active
 updated: 2027-01-01T00:00:00Z
-decision_status: Proposed
+decision_status: Accepted
 decision_date: '2027-01-01'
 type: ADR
 kind: ADR
@@ -24,8 +24,10 @@ audience:
 
 ## Status
 
-**Proposed**, 2027-01-01. Nothing in the schema, the service or a pack changes with this record. It answers
-[#939](https://github.com/open-kitty/spec-kitty-charter/issues/939).
+**Accepted**, 2027-01-01, for issue [#939](https://github.com/open-kitty/spec-kitty-charter/issues/939).
+
+**Accepted by the Operator** on 1 January 2027, in a local session: "Accept 940, it makes sense." Nothing in the schema,
+the service or a pack changes with this record; the change that builds it follows.
 
 ## Context
 
