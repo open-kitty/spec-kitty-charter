@@ -1,8 +1,8 @@
 ---
 title: Versioning and compatibility
-description: How the charter service contract is versioned and what a consumer can rely on across releases, and the rules core's in-process seam surface follows.
+description: How the charter service contract is versioned and what a consumer can rely on across releases, and the rules core's retired in-process surface followed.
 doc_status: draft
-updated: 2026-12-26T00:00:00Z
+updated: 2027-01-01T00:00:00Z
 type: API
 kind: Reference
 related:
@@ -16,22 +16,19 @@ audience:
 
 # Versioning and compatibility
 
-How the charter service contract is versioned and what a consumer can rely on across releases, and the rules core's in-process seam surface follows until the cutover retires it. The rules derive from the `charter.offering.api` docstring in core (`src/charter/offering/api.py`), core ADR [`2026-10-03-1`](https://github.com/open-kitty/spec-kitty/blob/main/docs/adr/4.x/2026-10-03-1-charter-read-write-service-strangler.md) (the staged Java service strangler) and [Contract and DTOs](/architecture/contract-and-dtos/). No Python package ships from this repository ([ADR-0008](/adr/0008-rewrite-and-replace-against-bdd-and-openapi-contracts/), [ADR-0010](/adr/0010-cutover-scope-and-seam-boundary/)).
+How the charter service contract is versioned and what a consumer can rely on across releases, and the rules core's in-process surface followed before it was retired. The rules derive from the `charter.offering.api` docstring in core (`src/charter/offering/api.py`), core ADR [`2026-10-03-1`](https://github.com/open-kitty/spec-kitty/blob/main/docs/adr/4.x/2026-10-03-1-charter-read-write-service-strangler.md) (the staged Java service strangler) and [Contract and DTOs](/architecture/contract-and-dtos/). No Python package ships from this repository ([ADR-0008](/adr/0008-rewrite-and-replace-against-bdd-and-openapi-contracts/), [ADR-0010](/adr/0010-cutover-scope-and-seam-boundary/)).
 
-> **Partly built.** The service contract is released, from `v0.2.0` on as a final release, and its build checks that response schemas are closed and runs the breaking-change check. Every service release bundles a released contract, and from `v0.2.0` on one release publishes all artefacts at one version ([ADR-0103](/adr/0103-one-version-and-one-release-for-every-artefact/)); where to get it and what to pin: [For contract consumers](/development/contract-consumers/). The Python surface below is core's, not a package of this repository. See the [API overview](/api/).
+> **Partly built.** The service contract is released, from `v0.2.0` on as a final release, and its build checks that response schemas are closed and runs the breaking-change check. Every service release bundles a released contract, and from `v0.2.0` on one release publishes all artefacts at one version ([ADR-0103](/adr/0103-one-version-and-one-release-for-every-artefact/)); where to get it and what to pin: [For contract consumers](/development/contract-consumers/). The Python surface below was core's and is retired. See the [API overview](/api/).
 
-## Core's in-process seam surface
+## Core's retired in-process surface
 
-Core versions this surface, not this repository; it stays in core until the cutover.
+Core versioned this surface, not this repository. The Java service replaced it
+([ADR-0008](/adr/0008-rewrite-and-replace-against-bdd-and-openapi-contracts/)). The rules were:
 
-- **The public surface is `__all__` of `charter.offering.api`.** A symbol outside it carries
-  no compatibility promise.
-- Adding a symbol is a **minor** release. Removing or renaming a symbol, changing a
-  signature incompatibly, or changing an `ArtifactKind` fact is a **major** release.
-- A consumer that imports only from `charter.offering.api` survives the cutover: the seam
-  keeps its shape and answers from the service.
-- Core enforces the surface's shape (importable, sorted, every symbol tagged public in its
-  disposition census).
+- The public surface was `__all__` of `charter.offering.api`. A symbol outside it carried no compatibility promise.
+- Adding a symbol was a **minor** release. Removing or renaming a symbol, changing a signature incompatibly, or
+  changing an `ArtifactKind` fact was a **major** release.
+- Core enforced the surface's shape (importable, sorted, every symbol tagged public in its disposition census).
 
 ## Service contract
 
@@ -58,6 +55,6 @@ Core versions this surface, not this repository; it stays in core until the cuto
 
 ## Between the two surfaces
 
-The package and the service expose one [logical model](/architecture/logical-model/). While
-both answer, a difference between them for the same inputs is a defect in one of them,
-found by the shadow comparison or the conformance corpus.
+While both answered, they exposed one [logical model](/architecture/logical-model/), and a difference between them for
+the same inputs was a defect in one of them. Where the service answers differently from core on purpose, the
+[divergence register](/conformance/divergence-register/) records it.

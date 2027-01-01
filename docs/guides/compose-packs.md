@@ -2,7 +2,7 @@
 title: Compose packs
 description: "Declare depends_on, qualify references, replace an artifact of a pack you build on, settle a contest, register, upgrade and remove packs, and fix each refusal."
 doc_status: draft
-updated: 2026-12-30T00:00:00Z
+updated: 2027-01-01T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -36,13 +36,14 @@ audience:
 
 # Compose packs
 
-This page is for a pack author whose pack builds on another pack, and for whoever reviews that pack. It covers
-declaring the dependency, writing references across packs, seeing how they resolve, replacing an artifact of a pack
-you build on, settling a contest between packs that do not build on each other, reading a refusal, and changing a
-registered pack: registering it whole, upgrading it to `schema_version: "2.0"`, removing an artifact or an edge, and
-what the strict check refuses. The concepts are in the [logical model](/architecture/logical-model/#charter-packs);
-the decisions are [ADR-0048](/adr/0048-pack-composition-and-the-named-packs-split/),
-[ADR-0053](/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions/) and [ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/).
+Declare what your pack builds on with `depends_on`; this page shows how references across packs resolve and what is
+refused.
+
+It is for pack authors and reviewers. It also covers replacing an artifact of a pack you build on, settling a contest,
+and changing a registered pack. The concepts are in the [logical model](/architecture/logical-model/#charter-packs).
+The decisions are [ADR-0048](/adr/0048-pack-composition-and-the-named-packs-split/),
+[ADR-0053](/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions/) and
+[ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/).
 
 The offering judges each configured pack over its own [compose](/glossary/charter/#compose): the
 [closure](/glossary/charter/#closure) of `depends_on` and `parent_pack` rooted at that pack, dependencies first. It
@@ -53,29 +54,6 @@ no dependency relates are ordered by configured id.
 A pack is a pack: no pack has a level that decides what it may build on, which copy wins, or where it is stored. A
 pack's `pack_level`, if it declares one, is a free-text label for display, like its description, and nothing reads it.
 The packs Open Packs publishes as the foundation are ordinary packs.
-
-## Migrating an existing pack
-
-A pack's `pack.yaml` declares `schema_version: "2.0"` ([ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/)). A descriptor that declares another version, or none, is
-unreadable (`pack_unreadable`), with a detail naming the remedy; see
-[Upgrade a stored pack to schema_version 2.0](#upgrade-a-stored-pack-to-schema_version-20). A pack that breaks any of
-these is unreadable too:
-
-- `pack_id`, `parent_pack`, `depends_on[].pack_id`, `overrides[].replaces` and `overrides[].member` are ULIDs;
-- `name` is a pack id, `^[a-z0-9]+(-[a-z0-9]+)*$` and at most 63 characters, because the name is the qualifier of a
-  cross-pack reference, and a source registration requires it to equal the pack id it registers;
-- every `overrides` entry takes one of its three forms, each with a `version` (see
-  [Replace an artifact of a pack you build on](#replace-an-artifact-of-a-pack-you-build-on)); the old
-  `{artifact, member}` entry without a `version` is refused.
-
-A **pack that references another pack's artifact bare is refused** (`pack_reference_unqualified`). To migrate:
-
-1. Add `depends_on` on the pack that holds the artifact, with a range, for example on Charter's example pack
-   `baseline`: `{pack_id: 01MAFKF3P1FPM2JN46QW7EB9SE, range: ">=1.0"}`.
-2. Qualify each such edge end: `baseline::directive:DIRECTIVE_001`. See
-   [Reference another pack's artifact](#reference-another-packs-artifact).
-
-The packs in spec-kitty-open-packs are migrated.
 
 ## Declare a dependency
 
@@ -420,6 +398,29 @@ A replacement moves the version forward ([ADR-0081](/adr/0081-pack-uninstall-and
 To go back to older content, publish it under a newer version, or remove the pack and register the older version.
 The history still holds that version, so the older version is accepted only with the very content it was registered
 with.
+
+## Migrating an existing pack
+
+A pack's `pack.yaml` declares `schema_version: "2.0"` ([ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/)). A descriptor that declares another version, or none, is
+unreadable (`pack_unreadable`), with a detail naming the remedy; see
+[Upgrade a stored pack to schema_version 2.0](#upgrade-a-stored-pack-to-schema_version-20). A pack that breaks any of
+these is unreadable too:
+
+- `pack_id`, `parent_pack`, `depends_on[].pack_id`, `overrides[].replaces` and `overrides[].member` are ULIDs;
+- `name` is a pack id, `^[a-z0-9]+(-[a-z0-9]+)*$` and at most 63 characters, because the name is the qualifier of a
+  cross-pack reference, and a source registration requires it to equal the pack id it registers;
+- every `overrides` entry takes one of its three forms, each with a `version` (see
+  [Replace an artifact of a pack you build on](#replace-an-artifact-of-a-pack-you-build-on)); the old
+  `{artifact, member}` entry without a `version` is refused.
+
+A **pack that references another pack's artifact bare is refused** (`pack_reference_unqualified`). To migrate:
+
+1. Add `depends_on` on the pack that holds the artifact, with a range, for example on Charter's example pack
+   `baseline`: `{pack_id: 01MAFKF3P1FPM2JN46QW7EB9SE, range: ">=1.0"}`.
+2. Qualify each such edge end: `baseline::directive:DIRECTIVE_001`. See
+   [Reference another pack's artifact](#reference-another-packs-artifact).
+
+The packs in open-kitty/open-packs are migrated.
 
 ## Upgrade a stored pack to schema_version 2.0
 

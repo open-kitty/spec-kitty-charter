@@ -2,7 +2,7 @@
 title: Contributing to spec-kitty-charter
 description: How work lands in spec-kitty-charter during the bootstrap — branches and pull requests, documentation rules, the contract-first order, and where decisions go.
 doc_status: draft
-updated: 2026-12-30T00:00:00Z
+updated: 2027-01-01T00:00:00Z
 type: Guide
 kind: How-To
 audience:
@@ -22,8 +22,7 @@ audience:
 
 ## Contract first
 
-A change to what the service returns starts in `contracts/charter/` (authored here pending
-[ADR-0002](/adr/0002-contract-source-of-record/)). The order is: contract
+A change to what the service returns starts in `contracts/charter/`. The order is: contract
 and fixtures, then the generated code, then the implementation. A pull request that changes
 a response shape without a contract change is incomplete. See
 [Contract and DTOs](/architecture/contract-and-dtos/).

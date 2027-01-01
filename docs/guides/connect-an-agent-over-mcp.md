@@ -2,7 +2,7 @@
 title: Connect an agent over MCP
 description: Give Claude Code, Codex or another MCP client read-only access to a running Charter service, and know which four questions it can ask.
 doc_status: draft
-updated: 2026-12-30T00:00:00Z
+updated: 2027-01-01T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -27,7 +27,7 @@ Streamable HTTP transport, without sessions.
 
 You need a running service ([Run the service](/guides/run-the-service/)) and a token. Give an agent a token of its own with
 the scopes `activation:read` and `offering:read`, not the service's full token
-([Scoped tokens](/guides/run-in-a-container/#scoped-tokens)).
+([Give a client less than the full token](/guides/run-the-service/#give-a-client-less-than-the-full-token)).
 
 ## Connect
 
@@ -43,13 +43,14 @@ that the agent runs as you can still read the file, so give that token the two r
    exec jq -Rsc '{Authorization: ("Bearer " + gsub("\\s"; ""))}' "$HOME/.config/charter/agent.token"
    ```
 
-3. Tell your client about the service. Use your service's port in place of `8080`.
+3. Tell your client about the service. The examples use port `18080`, as [Run the service](/guides/run-the-service/)
+   does; use your service's port (the container example publishes `8080`).
 
 **Claude Code**, for all your projects:
 
 ```bash
 claude mcp add-json --scope user charter \
-  "{\"type\":\"http\",\"url\":\"http://127.0.0.1:8080/mcp\",\"headersHelper\":\"$HOME/.config/charter/headers.sh\"}"
+  "{\"type\":\"http\",\"url\":\"http://127.0.0.1:18080/mcp\",\"headersHelper\":\"$HOME/.config/charter/headers.sh\"}"
 ```
 
 `claude mcp list` then shows `charter` as connected.
@@ -58,7 +59,7 @@ claude mcp add-json --scope user charter \
 
 ```toml
 [mcp_servers.charter]
-url = "http://127.0.0.1:8080/mcp"
+url = "http://127.0.0.1:18080/mcp"
 http_headers_helper = "/home/you/.config/charter/headers.sh"
 ```
 

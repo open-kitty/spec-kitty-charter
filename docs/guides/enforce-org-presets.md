@@ -2,7 +2,7 @@
 title: Enforce presets on an organization's projects
 description: "How an organization's pack puts artifacts in force for every project with a governing preset and locks them with policy.yaml, and how to convert an org-charter.yaml."
 doc_status: draft
-updated: 2026-12-22T00:00:00Z
+updated: 2027-01-01T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -25,11 +25,8 @@ This page is for whoever runs an organization's pack and wants every project tha
 in force, or unchanged. It shows the two files that do it, a governing preset and `policy.yaml`, how a project takes
 the preset, and how to convert a pack that still ships `org-charter.yaml`.
 
-`org-charter.yaml` and the `active_charter` key of `pack.yaml` are retired (#431). A pack that ships the file is
-refused at registration with violation code `retired`. A `pack.yaml` that declares the key cannot be read, because
-the descriptor is closed: the pack is `pack_unreadable`, and a registration answers `422 validation_failed` with one
-`pack_unreadable` violation at `pack`, whose detail names the undeclared key (`undeclared key 'active_charter'`).
-The pack's other faults show only once the key is removed. There is no fallback reader.
+`org-charter.yaml` and the `active_charter` key of `pack.yaml` are retired (#431). There is no fallback reader; to
+move a pack, see [Convert an `org-charter.yaml`](#convert-an-org-charteryaml).
 
 ## What each file does
 
@@ -124,6 +121,12 @@ requiredBy: [{ packId: org-base, ... }]
 ```
 
 ## Convert an `org-charter.yaml`
+
+`org-charter.yaml` and the `active_charter` key of `pack.yaml` are retired (#431). A pack that ships the file is
+refused at registration with violation code `retired`. A `pack.yaml` that declares the key cannot be read, because
+the descriptor is closed: the pack is `pack_unreadable`, and a registration answers `422 validation_failed` with one
+`pack_unreadable` violation at `pack`, whose detail names the undeclared key (`undeclared key 'active_charter'`).
+The pack's other faults show only once the key is removed.
 
 Each field of the retired file maps to the charter model, or is dropped:
 

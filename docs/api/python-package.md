@@ -1,8 +1,8 @@
 ---
 title: Python package API
-description: Core's in-process charter seam surface, charter.offering.api — entry points, types, operations and errors — until the Java service replaces it.
-doc_status: draft
-updated: 2026-10-19T00:00:00Z
+description: Historical record of core's retired in-process charter surface, charter.offering.api — its entry points, types, operations and errors.
+doc_status: superseded
+updated: 2027-01-01T00:00:00Z
 type: API
 kind: Reference
 related:
@@ -15,9 +15,16 @@ audience:
 
 # Python package API
 
-Core's in-process charter seam surface: entry point, types, operations and errors of `charter.offering.api` in core (`src/charter/offering/api.py` in [`open-kitty/spec-kitty`](https://github.com/open-kitty/spec-kitty)), where these symbols exist today. No Python package ships from this repository: the surface stays in core until the Java service replaces it ([ADR-0008](/adr/0008-rewrite-and-replace-against-bdd-and-openapi-contracts/), [ADR-0010](/adr/0010-cutover-scope-and-seam-boundary/)). The designed return types are the DTOs generated from the OpenAPI contract ([ADR-0004](/adr/0004-public-api-returns-generated-dtos/)); the core types listed on this page are today's transitional shapes, which the generated DTOs replace.
+**Historical: core's retired in-process surface.** The Java service replaced core's Python charter
+([ADR-0008](/adr/0008-rewrite-and-replace-against-bdd-and-openapi-contracts/),
+[ADR-0010](/adr/0010-cutover-scope-and-seam-boundary/)). To ask Charter for governance today, use the
+[service contract](/api/service-contract/).
 
-> **Exists in core.** This page documents core's surface, which the seam keeps until the cutover; nothing here is implemented in this repository. See the [API overview](/api/).
+This page records what `charter.offering.api` in core (`src/charter/offering/api.py` in
+[`open-kitty/spec-kitty`](https://github.com/open-kitty/spec-kitty)) exposed before it was retired. No Python package
+of that surface ships from this repository. The types below were transitional shapes, which the DTOs generated from
+the OpenAPI contract replaced ([ADR-0004](/adr/0004-public-api-returns-generated-dtos/)). Present tense below
+describes the surface as it was.
 
 ## Entry point
 
