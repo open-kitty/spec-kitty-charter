@@ -105,7 +105,7 @@ is granted for the first two.
     the parent epic.
   - An auto-filed follow-up carries the `follow-up` label and expires after 21 days without a
     milestone or assignee.
-  - Pack content is filed in `spec-kitty-open-packs`, and core work in core's tracker,
+  - Pack content is filed in `open-kitty/open-packs`, and core work in core's tracker,
     `open-kitty/spec-kitty` (#361).
   - The native issue type is the only kind carrier.
 
@@ -115,14 +115,14 @@ While the charter service is rewritten, work is designed against this repository
 contract and packs, as if core did not exist (epic #186):
 
 - No compatibility with core's current formats or behavior, and no "core first" ordering.
-- No core issues as prerequisites; pack divergences are fixed in `spec-kitty-open-packs`.
+- No core issues as prerequisites; pack divergences are fixed in `open-kitty/open-packs`.
 - **The charter's model is the canonical data model** (charter #456 to #458).
   The shapes packs carry today grew incrementally and were never redesigned; they are not set in
   stone. A change defines the rationalized shape and replaces the old one outright: no deprecation
-  window, no reading of the old shape beside the new one. `spec-kitty-open-packs` follows the
+  window, no reading of the old shape beside the new one. `open-kitty/open-packs` follows the
   model to stay valid; core aligns once the API is functional and released, through the generated
   client.
-- `spec-kitty-open-packs` proves its content against a pinned charter release (ADR-0070).
+- `open-kitty/open-packs` proves its content against a pinned charter release (ADR-0070).
 - **Tests and examples carry only the canonical shape.** An old or invalid shape appears in a test
   only to exercise an error-handling path (an invalid pack or invalid content), never as a
   supported input. Fixtures, example packs and contract examples are updated with the model,
@@ -166,7 +166,7 @@ in `AGENTS.md` and in the docs. The integrity protections, PROJECT_002's non-neg
 required `CI gate / gate` check and the release requirements stay in force.
 
 The directive's text lives in one place: `DIRECTIVE_056` ("Purpose Before Proxy") in the
-`spec-kitty-open-packs` foundation pack, at
+`open-kitty/open-packs` foundation pack, at
 `packs/foundation/directives/056-purpose-before-proxy.directive.yaml` (open-packs #366, `f3349a7`).
 Read it there; this file does not restate it.
 
@@ -219,5 +219,8 @@ Everything else in the offering stays available, but not in force.
   `how-we-apply-directive-001`, `how-we-apply-directive-034`, and the quality-gates and testing
   style guides. The DIRECTIVE_034 summary in `charter.yaml` also reads test-first as absolute; it
   is open-packs content and changes there (`tdd_required` stays).
+  `charter.yaml` also still names `.kittify/charter/interview/answers.yaml` as the `source_path`
+  of `USER:PROJECT_PROFILE`; that file was removed with the Spec Kitty 4.0 upgrade, and nothing
+  reads the field.
   This file's text governs. No tool regenerates those files any more, and they are not edited to
   match it: they are replaced when this repository's governance is re-authored for Charter.
