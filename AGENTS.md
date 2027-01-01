@@ -36,9 +36,9 @@ When your client is connected to a Charter service over MCP (server `charter`,
 text with `read_item`. Only an item in state `active` binds. This file and `.kittify/charter/charter.md` come first.
 Without a connection, carry on; it is not a gate.
 
-`spec-kitty` itself is not connected to Charter here, and since 4.0.0rc10 it ships no Mission Type. To run a Mission,
-first add one, as the [upgrade guide](https://open-kitty.github.io/spec-kitty/guides/how-to/installation/upgrade-to-4-0/)
-describes.
+`spec-kitty` itself is not connected to Charter here, and it ships no Mission Type. This project's Mission Types
+(`software-dev`, `plan`, `research`, `documentation`) are supplied from Open Packs v0.8.1 in `.kittify/mission-types/`;
+to change one, follow the [upgrade guide](https://open-kitty.github.io/spec-kitty/guides/how-to/installation/upgrade-to-4-0/).
 
 Before a decision that reaches other repositories, such as a contract they consume, read the intended architecture in
 [open-kitty/wayfinder](https://github.com/open-kitty/wayfinder/blob/main/docs/README.md). Accepted ADRs there, and pages the
@@ -50,7 +50,7 @@ Read `.kittify/charter/charter.md` before planning. Two rules from it that sessi
 
 - **The charter's model is canonical.** When a shape changes, define the rationalized shape and
   replace the old one outright: no deprecation window, no legacy reader beside the new one, no
-  "core first" ordering. `spec-kitty-open-packs` follows the model; core aligns later through the
+  "core first" ordering. `open-kitty/open-packs` follows the model; core aligns later through the
   generated client.
 - **Tests and examples use only the canonical shape**, except tests of error handling (an invalid
   pack or invalid content). Update fixtures, example packs and contract examples with the model;
@@ -68,7 +68,7 @@ Read `docs/development/issue-tracker.md` before you file or close an issue. In s
   (boy-scout rule), or when the operator asks.
 - At every closeout and landing, close the issues the work delivered (`Closes #N`, or close them
   with evidence) and tick the parent epic.
-- Pack content goes to `spec-kitty-open-packs`; core work goes to core's tracker,
+- Pack content goes to `open-kitty/open-packs`; core work goes to core's tracker,
   `open-kitty/spec-kitty` (operator, 2026-12-19; #361).
 
 ## Orchestration rules for agents (operator, 2026-11-25)
