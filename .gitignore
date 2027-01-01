@@ -122,3 +122,4 @@ kitty-ops/lifecycle.jsonl
 .codex/agents/synthesizer-sam.toml
 .opencode/command/spec-kitty.*
 # <<< Spec Kitty agent files <<<
+.worktrees/
