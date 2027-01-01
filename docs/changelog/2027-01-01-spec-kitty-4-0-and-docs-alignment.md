@@ -30,3 +30,6 @@ have nothing to do.
 
 Contributors: install Spec Kitty 4.0.0, as
 [Set up a Claude Code cloud session](/development/cloud-session-setup/#step-3-prepare-each-session) shows.
+
+In an existing clone, run `spec-kitty init` once: it removes the generated `spec-kitty-charter` skill in
+`.agents/skills/` that 4.0 no longer renders, if you have not edited it.
