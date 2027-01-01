@@ -262,8 +262,8 @@ Five operations change one part of a stored document (ADR-0020 D6):
 
 | Operation | Request | What it changes |
 |---|---|---|
-| `selectActivationArtifact` | `PUT …/selections/{kind}/{artifactId}`, body `cascade`, `includeDeactivated` | Adds the artifact to `selected.<kind>` (or the id to `missionTypes` for kind `mission_type`), with what [the cascade](#the-cascade) reaches; clears the target's own deny entry |
-| `unselectActivationArtifact` | `DELETE …/selections/{kind}/{artifactId}` | Removes the artifact from `selected.<kind>` (or `missionTypes`); nothing else, no cascade |
+| `selectActivationArtifact` | `PUT …/selections/{kind}/{artifactId}`, body `cascade`, `includeDeactivated` | Adds the artifact to `selected.<kind>` (`selected.mission_type` for a mission type), with what [the cascade](#the-cascade) reaches; clears the target's own deny entry |
+| `unselectActivationArtifact` | `DELETE …/selections/{kind}/{artifactId}` | Removes the artifact from `selected.<kind>`; nothing else, no cascade |
 | `deactivateActivationArtifact` | `PUT …/exclusions/{kind}/{artifactId}`, body `cascade` | Adds a deny entry for the named artifact alone and unselects it, with what only it kept |
 | `reactivateActivationArtifact` | `DELETE …/exclusions/{kind}/{artifactId}` | Removes the artifact's deny entry (a deny list it empties is dropped); nothing else, no cascade |
 | `applyActivationPreset` | `PUT …/presets/{presetId}`, body `force` | Replaces each key the preset lists; see [Presets](#presets) |
@@ -287,7 +287,7 @@ five operations declare that `400`. Every other answer comes from one flow (`Act
    `404 mission_type_not_found` for a mission type; a preset it does not hold is `404 preset_not_found`. A write
    sees only the closure (FR-010): an artifact or preset held only by a pack outside it is not found. An unselect
    or a re-activate also proceeds for an id the closure no longer holds when the stored list it removes the id from
-   still names it (`selected`, or `missionTypes` for a mission type; `deactivated`): step 5 drops it as a stale id.
+   still names it (`selected`, a mission type included, or `deactivated`): step 5 drops it as a stale id.
    An id in neither place is still `404`.
 5. The computed document. A document equal to the stored one is a no-op: `200` with the same revision, an empty
    `applied` and `cleared`, and nothing stored. Any other is judged by the document's rules and stored by a
@@ -301,7 +301,7 @@ five operations declare that `400`. Every other answer comes from one flow (`Act
    A stale id is dropped on write
    ([ADR-0059](/adr/0059-switch-gate-cascade-edges-and-activation-rulings/#amendment-2026-11-06) A5). Before
    the write computes anything, it removes from the stored document every id the closure no longer holds (a
-   pack upgrade removed it), in `selected`, `deactivated` and `missionTypes`, and reports them in `dropped`. A
+   pack upgrade removed it), in `selected` and `deactivated`, and reports them in `dropped`. A
    dropped id is a change, so such a write is never a no-op and answers a new revision. An unselect or a
    re-activate whose path names a stale id the stored list still holds is such a write: `200`, the id in
    `dropped` only, a new revision. A select or a deactivate of an id the closure no longer holds is still
@@ -316,7 +316,7 @@ A per-artifact write has no body list for a pointer to index, so a `422` the doc
 document points at the whole request (`""`), and keeps the codes and the details.
 
 Each write answers an `ActivationChange` with the new revision as its `ETag` (never a closure tag). `applied` lists every id the write
-added to or removed from `selected`, `deactivated` or `missionTypes`; `cleared` lists the deny entries it removed;
+added to or removed from `selected` or `deactivated`; `cleared` lists the deny entries it removed;
 `dropped`, present only when there is one, lists the stale ids it dropped first. `applied` and `cleared` are measured
 after that drop, against the stored document without the stale ids, so a dropped id appears only in `dropped`, even
 when the path of an unselect or a re-activate names it;
@@ -331,7 +331,7 @@ activation.
 preset id, the copy of the holder that builds on every other holder wins, by a preset replacement entry (rule C29,
 ADR-0095); two copies of packs that do not build on each other are refused (C34). Each key the preset lists replaces that key of the document
 ([ADR-0059](/adr/0059-switch-gate-cascade-edges-and-activation-rulings/) D6): each `selected.<kind>` it lists becomes
-exactly its members, and `activatedKinds` and `missionTypes` are replaced when it lists them. A key it does not list
+exactly its members, `selected.mission_type` included. A key it does not list
 is left as it is, and so are `packs` and `environment`, which a preset never names. A preset lists a key when its file
 holds at least one member for it, so an empty list counts as not listed: the packs read an absent list and an empty
 one alike. A kind a document cannot gate (`template`, `asset`) is left out of `activatedKinds`.
@@ -367,7 +367,7 @@ walk as if the profile wrote them. An ancestor passed through is never put in fo
 `cascade` scope does not filter it. A denied ancestor stops the pass-through there and is reported.
 
 **Mission types.** No `cascade` scope admits a mission type, `["all"]` included. A walk that reaches one never puts it
-in `missionTypes` and never makes it a deactivate candidate: it is reported in `skippedByScope`, and a selected one
+in `selected.mission_type` and never makes it a deactivate candidate: it is reported in `skippedByScope`, and a selected one
 stays selected.
 
 **Select.** The target and every artifact the walk reached of a kind in scope join `selected`. The walk stops at
