@@ -952,7 +952,7 @@ guide is [Compose packs](/guides/compose-packs/#register-a-pack); the operator's
 ### DIV-609: Pack-source configuration
 
 - **Core:** The service's understanding of core, to be confirmed against core: it has no service-side source configuration.
-- **Service:** Each source kind is off by default and its flag is read at every request. https: enabled, allowed-hosts (empty), timeout 60s, max-size 32MB, max-redirects 3. `git`: enabled, allowed-hosts (empty), executable, timeout 60s. filesystem: enabled and root. Registration itself is off (`charter.registration.enabled`) and spools under `charter.registration.staging-dir`. A filesystem root must not lie under /proc, /sys or /dev or overlap `charter.config-root`. The resolver guard covers the union of the guide, archive and `git` hosts. A filesystem kind switched on with no root stops the start.
+- **Service:** Each source kind is off by default, and its flag is read once, at the start. Every key, with its default, is in the [configuration reference](/guides/configuration-reference/#service-keys). Registration itself is off (`charter.registration.enabled`) and spools under `charter.registration.staging-dir`. A filesystem root must not lie under /proc, /sys or /dev or overlap `charter.config-root`. The resolver guard covers the union of the guide, archive and `git` hosts. A filesystem kind switched on with no root stops the start.
 - **Rationale:** A service that was never configured for a source must refuse it, and an outbound fetch is reachable only to hosts an operator named.
 - **Ruling:** ADR-0065 D10; FR-037; NFR-010; plan IC-18
 - **Status:** open, since 2026-11-08

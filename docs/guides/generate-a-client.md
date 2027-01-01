@@ -15,12 +15,12 @@ related:
   - development/contract-consumers
 audience:
   - profile: contract-consumer
-    guidance_text: Follow this to generate a client for the charter service in your language, and for what it must tolerate.
+    guidance_text: Follow this to generate a client for the Charter service in your language, and for what it must tolerate.
 ---
 
 # Generate your own client
 
-This page shows how to generate a client for the charter service from its published contract, in Java or in Python,
+This page shows how to generate a client for the Charter service from its published contract, in Java or in Python,
 with the generator version and options this repository uses. The steps for other languages are the same except the
 generator name; the [caveats](#caveats-for-any-language) hold for every language.
 
@@ -89,7 +89,7 @@ digest=$(grep -i '^etag:' headers.txt | tr -d '\r' | sed 's/.*"sha256:\([0-9a-f]
 echo "$digest  openapi.yaml" | sha256sum -c -
 ```
 
-`$CHARTER_URL` is the service's address, for example `http://127.0.0.1:8080`, and `$CHARTER_TOKEN` its token.
+`$CHARTER_URL` is the service's address, for example `http://127.0.0.1:18080`, and `$CHARTER_TOKEN` its token.
 
 **From the docsite** (the snapshot of `main`, to look at the next version; never to pin), rendered at
 [the API reference](/reference/api/main/):

@@ -106,7 +106,7 @@ These are Spring Boot's own keys, not the service's, so the build does not check
 | Key | Set to | A change is |
 | --- | --- | --- |
 | `server.address` | `127.0.0.1`; `0.0.0.0` under the container profile | Refused when it is not a loopback address, unless the container profile is on |
-| `server.port` | `0` (a free port, which the log names); `8080` under the container profile | Refused when it is `0` under the container profile. |
+| `server.port` | `0` (a free port, which the log names); `8080` under the container profile | Refused when it is `0` under the container profile. The guides start the jar on `18080`, and the compose example publishes the container's `8080` on the host's `18080`. |
 | `management.endpoints.web.exposure.include` | `health` | Refused when it exposes another endpoint |
 | `management.endpoint.health.show-details`, `show-components` | `never` | Refused |
 | `management.endpoint.health.probes.enabled`, `management.endpoints.web.discovery.enabled` | `false` | Refused when switched on |

@@ -1,6 +1,6 @@
 ---
 title: Run the service
-description: Install the charter service from its release, give it the Open Packs foundation packs, and read the effective guidance of an activation; packs placed or registered.
+description: Install the Charter service from its release, give it the Open Packs foundation packs, and read the effective guidance of an activation; packs placed or registered.
 doc_status: active
 updated: 2027-01-01T00:00:00Z
 type: Guide
@@ -16,14 +16,14 @@ related:
   - adr/0090-the-service-is-distributed-as-a-jar-native-image-retired
 audience:
   - profile: governance-lead
-    guidance_text: Follow this to install the charter service from its release, give it the Open Packs foundation packs and read the guidance an activation puts in force.
+    guidance_text: Follow this to install the Charter service from its release, give it the Open Packs foundation packs and read the guidance an activation puts in force.
   - profile: pack-author
     guidance_text: Follow this to try your packs in a running service, placed before the start or registered at run time.
 ---
 
 # Run the service
 
-This page installs the charter service from its published release and takes you to the effective guidance of an
+This page installs the Charter service from its published release and takes you to the effective guidance of an
 activation. You download the service jar and check it, give the service the foundation packs of
 [Open Packs](https://github.com/open-kitty/open-packs) by registering them (or placing them in its configuration root),
 create an activation, apply a preset to it, and register a further pack while the service runs.
@@ -399,7 +399,9 @@ packs instead, start the service with `--charter.registration.enabled=true` and 
 ### Other sources of a registration
 
 These sources are documented but not part of the recorded walk-through. Each is off by default; switch it on when you
-start the service. The full list, with defaults, is in [Building the service](/guides/service-build/#registering-packs).
+start the service. Every key, with its default, is in the
+[Configuration reference](/guides/configuration-reference/#service-keys); what each source does and refuses is in
+[Building the service](/guides/service-build/#registering-packs).
 
 | To register from | Set, beside `charter.registration.enabled=true` |
 |---|---|
@@ -470,11 +472,21 @@ beside the other packs. It declares no `pack_level`, so the offering's `level` f
 to check the pack on your machine before you register it, and [Compose packs](/guides/compose-packs/) how its
 references to other packs are written.
 
-Spec Kitty releases before 4.0.0 could keep a project's own pack in `.kittify/charter-packs`. Spec Kitty 4.0.0 no
-longer reads it ([upgrade guide](https://github.com/open-kitty/spec-kitty/blob/v4.0.0/docs/guides/how-to/installation/upgrade-to-4-0.md#3-re-author-governance-and-template-overrides)).
-That layout is not a pack the service accepts: it has singular kind directories and another graph format, among other
-differences. The service refuses it with `validation_failed`, naming each fault. Rewrite it in the shape above; the
-service has no reader for the older one.
+Earlier Spec Kitty releases kept a project's governance in `.kittify/charter/charter.md` (with `charter.yaml`
+and `graph.yml` beside it) and could keep a project's own pack in `.kittify/charter-packs`. Spec Kitty 4.0.0 reads
+neither ([upgrade guide](https://github.com/open-kitty/spec-kitty/blob/v4.0.0/docs/guides/how-to/installation/upgrade-to-4-0.md#3-re-author-governance-and-template-overrides)).
+Keep the files as the record of what your team decided, and re-author what still applies:
+
+- **Rules and terms specific to your project**, such as the directives of `charter.md` or the terms of
+  `.kittify/glossaries/`: as artifacts of a pack like the one above, one file per artifact. Core's guide names such a
+  pack `pack_level: project`. The service keeps a `pack_level` as a label and shows it as the offering's `level`, but
+  nothing reads it ([ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/)):
+  declaring it or not changes nothing.
+- **Material other teams could use**: contribute it to [Open Packs](https://github.com/open-kitty/open-packs).
+
+The `.kittify/charter-packs` layout is not a pack the service accepts: it has singular kind directories and another
+graph format, among other differences. The service refuses it with `validation_failed`, naming each fault. Rewrite it
+in the shape above; the service has no reader for the older one.
 
 ## From a source checkout
 
@@ -516,7 +528,7 @@ image's configuration root (`CHARTER_CONFIGROOT`); see [Run the service in a con
 
 | Platform | State |
 |---|---|
-| Linux x64 | **Walked through** on 2026-12-30 with the latest releases of the service and of Open Packs on that day, on Eclipse Temurin 25: the commands from [Get the service](#get-the-service) to [Register a pack while the service runs](#register-a-pack-while-the-service-runs), with another port, in two interactive terminals under `bash` and under `zsh`, the alternative [Place them instead](#place-them-instead), and [Add your project's own pack](#add-your-projects-own-pack). Not part of it: the attestation check and [Other sources of a registration](#other-sources-of-a-registration). The record, with the versions used, is `.kittify/evidence/01MB3E7BY0XQQAQ705M93FXP3G/install-walkthrough.md` in this repository. |
+| Linux x64 | **Walked through** on 2026-12-30 with the latest releases of the service and of Open Packs on that day, on Eclipse Temurin 25: the commands from [Get the service](#get-the-service) to [Register a pack while the service runs](#register-a-pack-while-the-service-runs), with another port, in two interactive terminals under `bash` and under `zsh`, the alternative [Place them instead](#place-them-instead), and [Add your project's own pack](#add-your-projects-own-pack). Not part of it: the attestation check and [Other sources of a registration](#other-sources-of-a-registration). The record, with the versions used, is `.kittify/evidence/01MB3E7BY0XQQAQ705M93FXP3G/install-walkthrough.md` in this repository. **Walked again** on 2027-01-01 with the Charter service 0.3.0 and Open Packs 0.8.1, on OpenJDK 27 under `zsh`, with another port: from [Get the service](#get-the-service) to [Start an activation from a preset](#start-an-activation-from-a-preset), and on to an agent that asked the activation over MCP ([Connect an agent over MCP](/guides/connect-an-agent-over-mcp/)); the record is `kitty-specs/front-door-governed-agent-01MB91VF/research/walk-2027-01-01.md`. |
 | Linux arm64, Windows x64 | The jar's launch is qualified by the release's jar journey; **the user steps of this page are not yet qualified.** |
 | macOS arm64 | **Not qualified by the pipeline**, neither the launch nor the user steps: the release no longer runs a jar journey there (since 2026-12-23, [ADR-0090](/adr/0090-the-service-is-distributed-as-a-jar-native-image-retired/)). The jar is expected to run on Java 25 there. |
 | Any other platform (macOS x64, Windows arm64, ...) | **Not yet qualified**, neither the launch nor the user steps. |

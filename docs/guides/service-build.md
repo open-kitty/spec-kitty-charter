@@ -1,6 +1,6 @@
 ---
 title: Build the service
-description: How to build and test the charter service, what each verification task checks, how to change the contract or a dependency, and how a release is cut.
+description: How to build and test the Charter service, what each verification task checks, how to change the contract or a dependency, and how a release is cut.
 doc_status: active
 updated: 2027-01-01T00:00:00Z
 type: Guide
@@ -27,7 +27,7 @@ audience:
 
 # Build the service
 
-How to build the charter service and run every check CI runs.
+How to build the Charter service and run every check CI runs.
 
 ## Prerequisites
 
@@ -403,14 +403,16 @@ To fix formatting rather than report it, run `./gradlew spotlessApply`.
 
 A toolguide registration may name its guide with `guideUri` instead of sending it as `guide`. The
 service then fetches it once per registration, before it takes the pack's write lock. The fetcher is
-configured under `charter.guide-fetch` (`GuideFetchProperties`):
+configured under `charter.guide-fetch` (`GuideFetchProperties`); each key, with its type and default, is in the
+[Configuration reference](/guides/configuration-reference/#service-keys).
 
-| Property | Default | What it does |
-|---|---|---|
-| `charter.guide-fetch.allowed-hosts` | empty | The hosts a guide may be fetched from, matched exactly after lower-casing and stripping a trailing dot. Empty refuses every `guideUri` (`HOST_NOT_ALLOWED`). |
-| `charter.guide-fetch.timeout` | `10s` | One deadline over resolution, every redirect and the body. |
-| `charter.guide-fetch.max-size` | 1 MiB (`1MB`, which Spring reads as 1,048,576 bytes) | The largest guide accepted, fetched or inline: counted while a fetched body streams, and the cap of an inline `guide`. A toolguide registration body is capped at six times this plus 1 MiB; a directive, paradigm, styleguide or relationship registration body at a fixed 1 MiB. |
-| `charter.guide-fetch.max-redirects` | `3` | The most redirects followed; each target is checked again. |
+- **The allowlist** (`charter.guide-fetch.allowed-hosts`) matches a host exactly, after lower-casing and stripping a
+  trailing dot. Empty refuses every `guideUri` (`HOST_NOT_ALLOWED`).
+- **The size bound** (`charter.guide-fetch.max-size`, `1MB`, which Spring reads as 1,048,576 bytes) is counted while a
+  fetched body streams, and is the cap of an inline `guide`. A toolguide registration body is capped at six times this
+  plus 1 MiB; a directive, paradigm, styleguide or relationship registration body at a fixed 1 MiB.
+- **The deadline** (`charter.guide-fetch.timeout`) covers resolution, every redirect and the body.
+- **Redirects**, at most `charter.guide-fetch.max-redirects`, are each checked again.
 
 The fetch is direct: it never uses a proxy, whatever `https.proxyHost` says. A service that reaches
 the guide host only through a proxy cannot fetch, and the client sends the guide as content. Only
@@ -434,27 +436,25 @@ purpose: an HTML comment is text, so a column-0 `##` inside one is a heading.
 ## Registering packs
 
 Whole-pack registration (`PUT /packs/{packId}`, `POST /packs`), the two removals of a pack and the sources of a registration are configured under
-`charter.registration` and `charter.pack-sources`. Every kind of source is off by default, and each flag is read at every
-request, so an operator can switch a kind off without a restart. How a client uses it is in
+`charter.registration` and `charter.pack-sources`. Registration and every kind of source are off by default. Each key,
+with its type and default, is in the [Configuration reference](/guides/configuration-reference/#service-keys). The
+service reads them once, at the start: to switch a kind on or off, restart it. How a client uses it is in
 [Compose packs](/guides/compose-packs/#register-a-pack). The differences from core are
 [DIV-609 to DIV-614](/conformance/divergence-register/#registration-div-601699-adr-0065).
 
-| Property | Default | What it does |
-|---|---|---|
-| `charter.registration.enabled` | `false` | Allows registration and the two removals of a pack (`DELETE` of an artifact and of a relationship). While it is off, each answers `503 pack_source_unavailable`. It needs `charter.config-root`. |
-| `charter.registration.staging-dir` | `<config-root>/staging` | Where a registration spools and extracts its upload. Keep it on the volume of the packs. A registration needs about three times its archive free (at most 96 MiB on one volume; on two, 64 MiB here and 32 MiB on the packs volume), else `503 pack_storage_full`. The service refuses to start when it is `charter.config-root`, holds it, is or lies inside the `packs` or `activations` directory, or lies under `/proc`, `/sys` or `/dev`: the sweep removes the job directories it finds there, and only those. |
-| `charter.pack-sources.https.enabled` | `false` | Allows `POST /packs` with an `https_archive` source. |
-| `charter.pack-sources.https.allowed-hosts` | empty | The hosts an archive may be fetched from, matched exactly after lower-casing and stripping a trailing dot. Empty refuses every URL (`host_not_allowed`). |
-| `charter.pack-sources.https.timeout` | `60s` | One deadline over resolution, every hop and the body. |
-| `charter.pack-sources.https.max-size` | `32MB` | The largest archive accepted. At most 32 MiB: a larger value stops the start, because the free-space check of a registration is sized from that bound. |
-| `charter.pack-sources.https.max-redirects` | `3` | The most redirects followed; each target is checked again. |
-| `charter.pack-sources.git.enabled` | `false` | Allows `POST /packs` with a `git` source. |
-| `charter.pack-sources.git.allowed-hosts` | empty | The hosts a repository may be fetched from. Empty refuses every URL. |
-| `charter.pack-sources.git.executable` | unset | The absolute path of the git binary. Unset, the service looks for `git` on the `PATH`. |
-| `charter.pack-sources.git.timeout` | `60s` | One deadline over the lookup, the wait for a slot and every git command. |
-| `charter.pack-sources.filesystem.enabled` | `false` | Allows `POST /packs` with a `filesystem` source. |
-| `charter.pack-sources.filesystem.root` | unset | The directory a path is read under. Switching the kind on with no root stops the start. |
-
+- **While registration is off**, a registration and the two removals of a pack (`DELETE` of an artifact and of a
+  relationship) each answer `503 pack_source_unavailable`. Registration stages and stores packs under
+  `charter.config-root`: switched on, it refuses to start without one.
+- **An allowlist** (`charter.pack-sources.https.allowed-hosts`, `charter.pack-sources.git.allowed-hosts`) matches a host
+  exactly, after lower-casing and stripping a trailing dot. Empty refuses every URL (`host_not_allowed`).
+- **The archive bound.** `charter.pack-sources.https.max-size` is at most 32 MiB: a larger value stops the start,
+  because the free-space check of a registration is sized from that bound.
+- **The staging directory** (`charter.registration.staging-dir`, `<config-root>/staging` when unset) is where a
+  registration spools and extracts its upload. Keep it on the volume of the packs. A registration needs about three
+  times its archive free (at most 96 MiB on one volume; on two, 64 MiB there and 32 MiB on the packs volume), else
+  `503 pack_storage_full`. The service refuses to start when it is `charter.config-root`, holds it, is or lies inside
+  the `packs` or `activations` directory, or lies under `/proc`, `/sys` or `/dev`: the sweep removes the job
+  directories it finds there, and only those.
 - **The filesystem root** must not lie under `/proc`, `/sys` or `/dev`, and must not overlap `charter.config-root`. A
   path is relative, has no empty, `.` or `..` segment, and is read under the root. Every local-path refusal answers one
   `path_refused`; the reason is in the operator log only.
@@ -713,7 +713,9 @@ When something failed:
 
 The workflow gives the release a fixed text: what the files are and how to check them. Put a message for consumers above
 it, by hand (`gh release edit v0.3.0 --notes-file <file>`, or on GitHub): what is new for them, what breaks and what they
-have to do, with links to the two CHANGELOGs. Keep the part on checking a download. The text stays editable
+have to do, with links to the two CHANGELOGs. Say which Spec Kitty core release reads this release, in the words of
+core's release notes or connect guide, or that no core release reads it yet. Keep the part on
+checking a download. The text stays editable
 after publication; the files do not.
 
 ### Step 5: Reopen the snapshot

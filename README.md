@@ -93,6 +93,12 @@ Then point the project at your service and activation, as core's
 [connection guide](https://open-kitty.github.io/spec-kitty/guides/how-to/governance/connect-to-a-charter-service/)
 describes. A project with no connection keeps working as before.
 
+**Upgrading a project that had `.kittify/charter/charter.md`** (or `.kittify/charter-packs/`)? Spec Kitty 4.0.0
+reads neither. Re-author what still applies as a pack of your project's own
+([Add your project's own pack](https://open-kitty.github.io/spec-kitty-charter/guides/run-the-service/#add-your-projects-own-pack)),
+and contribute what other teams could use to [Open Packs](https://github.com/open-kitty/open-packs), as section 3 of
+core's [upgrade guide](https://github.com/open-kitty/spec-kitty/blob/v4.0.0/docs/guides/how-to/installation/upgrade-to-4-0.md#3-re-author-governance-and-template-overrides) describes.
+
 ## What is in this repository
 
 | Part | What you find there |

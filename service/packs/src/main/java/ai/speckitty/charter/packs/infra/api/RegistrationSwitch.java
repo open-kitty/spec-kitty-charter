@@ -3,9 +3,8 @@ package ai.speckitty.charter.packs.infra.api;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Whether registration is switched on right now. It starts at {@code charter.registration.enabled} and is read at every
- * request, so a deployment that flips the flag at run time, and the contract scenarios that switch it on and off, need
- * no restart.
+ * Whether registration is switched on right now. It starts at {@code charter.registration.enabled}, which the service
+ * reads once at the start; only the contract scenarios move it, to switch registration on and off without a restart.
  */
 public final class RegistrationSwitch {
 
