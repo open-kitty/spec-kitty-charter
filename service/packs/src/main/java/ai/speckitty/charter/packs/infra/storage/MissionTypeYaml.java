@@ -382,6 +382,7 @@ enum MissionTypeYaml implements YamlFormat<MissionTypeDso> {
                     required(a, "artifact_key"),
                     optional(a, "artifact_class"),
                     required(a, "path_pattern"),
+                    optional(a, "base"),
                     Boolean.TRUE.equals(a.get("blocking")),
                     optional(a, "template_path")));
         }
@@ -510,6 +511,7 @@ enum MissionTypeYaml implements YamlFormat<MissionTypeDso> {
             out.put("artifact_key", artifact.artifactKey());
             YamlDumpEmitter.scalarInto(out, "artifact_class", artifact.artifactClass());
             out.put("path_pattern", artifact.pathPattern());
+            YamlDumpEmitter.scalarInto(out, "base", artifact.base());
             if (artifact.blocking()) {
                 out.put("blocking", true);
             }

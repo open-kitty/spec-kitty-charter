@@ -18,7 +18,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 class MissionValuesTest {
 
     private static ExpectedArtifact artifact(String key, String path, Optional<String> template) {
-        return new ExpectedArtifact(key, ArtifactClass.INPUT, path, true, template);
+        return new ExpectedArtifact(key, ArtifactClass.INPUT, path, Optional.empty(), true, template);
     }
 
     @ParameterizedTest(name = "the artifact key ''{0}'' is accepted")
@@ -112,11 +112,12 @@ class MissionValuesTest {
     @Test
     @DisplayName("an expected input checks its key and path as an output does")
     void expectedInputsCheckKeyAndPath() {
-        assertThatCode(() -> new ExpectedInput("input.spec.main", "spec.md", true))
+        assertThatCode(() -> new ExpectedInput("input.spec.main", "spec.md", Optional.empty(), true))
                 .doesNotThrowAnyException();
-        assertThatThrownBy(() -> new ExpectedInput("spec", "spec.md", true))
+        assertThatThrownBy(() -> new ExpectedInput("spec", "spec.md", Optional.empty(), true))
                 .isInstanceOf(ConstraintBreachException.class);
-        assertThatThrownBy(() -> new ExpectedInput("input.spec.main", "../spec.md", true))
+        assertThatThrownBy(() ->
+                        new ExpectedInput("input.spec.main", "../spec.md", Optional.of(ArtifactBase.PROJECT), true))
                 .isInstanceOf(ConstraintBreachException.class);
     }
 
@@ -204,6 +205,8 @@ class MissionValuesTest {
         assertThat(document.sections()).extracting(StepSection::title).containsExactly("B", "A");
         assertThat(ArtifactClass.fromToken("evidence")).contains(ArtifactClass.EVIDENCE);
         assertThat(ArtifactClass.fromToken("policy")).isEmpty();
+        assertThat(ArtifactBase.fromId("project")).contains(ArtifactBase.PROJECT);
+        assertThat(ArtifactBase.fromId("mission")).isEmpty();
     }
 
     @Test

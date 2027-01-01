@@ -2,12 +2,17 @@ package ai.speckitty.charter.packs.infra.storage;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ai.speckitty.charter.missions.domain.ArtifactBase;
 import ai.speckitty.charter.packs.domain.PackContents.SchemaViolation;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -47,6 +52,27 @@ class MissionTypeSchemaTest {
                         + v.property().orElse("-"))
                 .sorted()
                 .toList();
+    }
+
+    @Test
+    @DisplayName("the packs schema's and the charter contract's artifact bases are the domain's (ADR-0106)")
+    void theArtifactBasesAreTheDomains() throws IOException {
+        List<String> domain =
+                Arrays.stream(ArtifactBase.values()).map(ArtifactBase::id).toList();
+        for (String entry : List.of("ExpectedInputArtifact", "ExpectedOutputArtifact")) {
+            assertThat(bundled("mission-type").at("/$defs/" + entry + "/properties/base/enum"))
+                    .as(entry)
+                    .extracting(JsonNode::asString)
+                    .containsExactlyElementsOf(domain);
+        }
+        for (String file : List.of("MissionExpectedInput.yaml", "MissionExpectedArtifact.yaml")) {
+            Path served = Path.of(System.getProperty("charter.contractSchemas"), file);
+            Map<?, ?> properties = (Map<?, ?>) ((Map<?, ?>) Yaml.load(Files.readString(served))).get("properties");
+            assertThat(((List<?>) ((Map<?, ?>) properties.get("base")).get("enum"))
+                            .stream().map(String::valueOf).toList())
+                    .as("the served enum of %s", served)
+                    .containsExactlyElementsOf(domain);
+        }
     }
 
     @Test
@@ -210,6 +236,10 @@ class MissionTypeSchemaTest {
                         + " | not /steps/0/expected_output_artifacts/0/path_pattern -",
                 "absolute path pattern    | 'path_pattern: spec.md' >> 'path_pattern: /spec.md'"
                         + " | pattern /steps/0/expected_output_artifacts/0/path_pattern -",
+                "unknown artifact base    | 'path_pattern: spec.md' >> 'path_pattern: spec.md\\n    base: mission'"
+                        + " | enum /steps/0/expected_output_artifacts/0/base -",
+                "unknown input base       | 'path_pattern: charter.md' >> 'path_pattern: charter.md\\n    base: mission'"
+                        + " | enum /steps/0/expected_input_artifacts/0/base -",
                 "template outside         | 'templates/research-spec-template.md' >> 'templates/../x.md'"
                         + " | not /steps/0/expected_output_artifacts/0/template_path -",
                 "empty on-demand list     | 'on_demand_steps:\\n- id: retrospect\\n  title: Retrospective\\n  role: facilitator\\n'"

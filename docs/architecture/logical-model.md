@@ -628,7 +628,7 @@ as sub-items, each step's prompt and guidelines as Markdown companions in `steps
 ([ADR-0044](/adr/0044-mission-types-consolidated-into-one-sanitized-shape/); fields in
 [Descriptors](/architecture/descriptors/)). The domain is the `:missions` module
 (`ai.speckitty.charter.missions.domain`): `MissionType`, `MissionStep`, `Substep`, `ExpectedInput`,
-`ExpectedArtifact` with `ArtifactClass`, `MissionReference`, `PathConventions`, and
+`ExpectedArtifact` with `ArtifactClass`, both with `ArtifactBase`, `MissionReference`, `PathConventions`, and
 `StepDocument` with `StepSection` for a prompt or guidelines. It holds no file paths; the pack
 store binds the kind and depends on the module.
 

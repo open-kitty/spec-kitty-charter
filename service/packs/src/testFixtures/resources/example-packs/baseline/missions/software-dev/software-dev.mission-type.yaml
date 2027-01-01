@@ -67,6 +67,10 @@ expected_output_artifacts:
 - artifact_key: runtime.charter-lint.decay
   artifact_class: runtime
   path_pattern: lint-report.json
+- artifact_key: output.documentation.pages
+  artifact_class: output
+  path_pattern: docs/**/*.md
+  base: project
 steps:
 - id: discovery
   title: Discovery & Research
@@ -131,12 +135,19 @@ steps:
   - artifact_key: input.spec.main
     path_pattern: spec.md
     blocking: true
+  - artifact_key: input.architecture.overview
+    path_pattern: docs/architecture.md
+    base: project
   expected_output_artifacts:
   - artifact_key: output.plan.main
     artifact_class: output
     path_pattern: plan.md
     blocking: true
     template_path: templates/plan-template.md
+  - artifact_key: output.decision.records
+    artifact_class: output
+    path_pattern: docs/adr/*.md
+    base: project
   substeps:
   - id: bootstrap
     description: Load charter context for this action
@@ -411,6 +422,15 @@ on_demand_steps:
   model_tier: high
   prompt_path: steps/charter.prompt.md
   guidelines_path: steps/charter.guidelines.md
+  expected_input_artifacts:
+  - artifact_key: input.project.readme
+    path_pattern: README.md
+    base: project
+  expected_output_artifacts:
+  - artifact_key: output.charter.main
+    artifact_class: output
+    path_pattern: docs/charter.md
+    base: project
 - id: tasks-finalize
   title: Finalize Tasks
   description: Validate WP dependencies, finalize WP frontmatter, generate tasks.md and commit the task artifacts.

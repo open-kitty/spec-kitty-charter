@@ -12,10 +12,13 @@ Releases are tagged `v<version>` from `0.2.0` on, one tag for every artefact of 
 A contract change does not edit this file: it adds a fragment under `changes/`, which the release
 pull request assembles into the top version section (`changes/README.md`, ADR-0047).
 
-## 0.3.1-SNAPSHOT
+## 0.4.0-SNAPSHOT
 
 The work after the final `0.3.0`. What changes is recorded in the fragments under `changes/`, assembled here at
-release. A breaking change needs `0.4.0-SNAPSHOT` here first.
+release. It is a new minor version because an expected artifact can now say where its path starts, and a new response
+property breaks a strict client.
+
+### Breaking
 
 ## 0.3.0
 

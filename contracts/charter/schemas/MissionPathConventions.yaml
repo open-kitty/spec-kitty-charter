@@ -1,6 +1,8 @@
 title: MissionPathConventions
 description: >-
-  The directories a mission type names for its work, as its path_conventions declares them. Each member is absent
+  The directories of the project a mission type names for its work, as its path_conventions declares them. They tell a
+  performer where work goes; where an expected artifact's path starts is its own base, never derived from these
+  (ADR-0106). Each member is absent
   when the file names no such directory; at least one is present. The member is absent from the mission type when the
   file declares no path_conventions.
 type: object

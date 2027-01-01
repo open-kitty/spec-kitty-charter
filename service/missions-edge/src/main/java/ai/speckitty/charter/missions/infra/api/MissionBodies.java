@@ -41,6 +41,7 @@ import ai.speckitty.charter.missions.application.ResolvedDefinition;
 import ai.speckitty.charter.missions.application.SkeletonView;
 import ai.speckitty.charter.missions.application.StepView;
 import ai.speckitty.charter.missions.domain.ExpectedArtifact;
+import ai.speckitty.charter.missions.domain.ExpectedInput;
 import ai.speckitty.charter.missions.domain.PathConventions;
 import ai.speckitty.charter.missions.domain.Substep;
 import ai.speckitty.charter.missions.domain.SubstepCandidate;
@@ -164,8 +165,7 @@ final class MissionBodies {
                         step.title(),
                         view.onDemand(),
                         step.expectedInputArtifacts().stream()
-                                .map(input -> new MissionExpectedInput(
-                                        input.artifactKey(), input.pathPattern(), input.blocking()))
+                                .map(MissionBodies::input)
                                 .toList(),
                         view.outputs().stream()
                                 .map(output -> {
@@ -447,6 +447,14 @@ final class MissionBodies {
         return MissionLinks.wire(own);
     }
 
+    /** An expected input as stored. */
+    private static MissionExpectedInput input(ExpectedInput input) {
+        return new MissionExpectedInput(input.artifactKey(), input.pathPattern(), input.blocking())
+                .base(input.base()
+                        .map(base -> MissionExpectedInput.BaseEnum.fromValue(base.id()))
+                        .orElse(null));
+    }
+
     /** An expected output as stored; its links are the step's to add. */
     private static MissionExpectedArtifact output(ExpectedArtifact artifact) {
         return new MissionExpectedArtifact(
@@ -454,6 +462,9 @@ final class MissionBodies {
                         artifact.artifactClass().token(),
                         artifact.pathPattern(),
                         artifact.blocking())
+                .base(artifact.base()
+                        .map(base -> MissionExpectedArtifact.BaseEnum.fromValue(base.id()))
+                        .orElse(null))
                 .templatePath(artifact.templatePath().orElse(null));
     }
 

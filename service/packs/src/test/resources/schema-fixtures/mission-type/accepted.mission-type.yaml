@@ -21,6 +21,10 @@ expected_output_artifacts:
 - artifact_key: evidence.sources.research
   artifact_class: evidence
   path_pattern: research/source-register.csv
+- artifact_key: evidence.pages.main
+  artifact_class: evidence
+  path_pattern: docs/**/*.md
+  base: project
 steps:
 - id: scoping
   title: Research Scoping

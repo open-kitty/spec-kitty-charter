@@ -381,6 +381,7 @@ record MissionTypeDso(
      * @param artifactKey the {@code artifact_key}
      * @param artifactClass the {@code artifact_class} of an output; empty for an input
      * @param pathPattern the {@code path_pattern}
+     * @param base the {@code base}, when present
      * @param blocking whether {@code blocking: true} is written
      * @param templatePath the {@code template_path} of an output, when present
      */
@@ -388,6 +389,7 @@ record MissionTypeDso(
             String artifactKey,
             Optional<String> artifactClass,
             String pathPattern,
+            Optional<String> base,
             boolean blocking,
             Optional<String> templatePath) {
 
@@ -396,7 +398,8 @@ record MissionTypeDso(
          *
          * @param artifactKey the key
          * @param artifactClass the class, possibly empty
-         * @param pathPattern the workspace glob
+         * @param pathPattern the glob
+         * @param base the base, possibly empty
          * @param blocking the flag
          * @param templatePath the template path, possibly empty
          */
@@ -404,6 +407,7 @@ record MissionTypeDso(
             Objects.requireNonNull(artifactKey, "artifactKey");
             Objects.requireNonNull(artifactClass, "artifactClass");
             Objects.requireNonNull(pathPattern, "pathPattern");
+            Objects.requireNonNull(base, "base");
             Objects.requireNonNull(templatePath, "templatePath");
         }
     }

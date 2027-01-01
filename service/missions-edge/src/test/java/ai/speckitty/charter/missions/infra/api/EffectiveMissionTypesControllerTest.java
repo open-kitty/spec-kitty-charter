@@ -257,6 +257,7 @@ class EffectiveMissionTypesControllerTest {
                                 "input.spec.main",
                                 ArtifactClass.INPUT,
                                 "spec.md",
+                                Optional.empty(),
                                 true,
                                 Optional.of("templates/divio/x.md"))),
                         List.of()))
@@ -294,6 +295,7 @@ class EffectiveMissionTypesControllerTest {
                                 "input.review.notes",
                                 ArtifactClass.INPUT,
                                 "review.md",
+                                Optional.empty(),
                                 true,
                                 Optional.of("templates/divio/r.md"))),
                         List.of()))
