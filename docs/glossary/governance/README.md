@@ -7,8 +7,8 @@ glossary_context: "Governance"
 doc_status: active
 generated:
   by: "doc-kitty-glossary/0.12.1"
-  at: "2027-01-01T11:26:18Z"
-  content_hash: "sha256:e1dc0cb676e6"
+  at: "2027-01-01T18:51:25Z"
+  content_hash: "sha256:2eb6090f6fda"
 ---
 
 # Governance
@@ -91,7 +91,7 @@ A profile's self-story: prose about what the profile is about and what it values
 
 ## Fallback profile
 
-The profile the service returns, marked as a fallback, when no profile fits the role a step asks for. A pack declares it; built-in ships a role-neutral, locked one, and a derived pack may declare a more specific one but cannot remove built-in's. The service hard-codes only the rule. With no fallback available it refuses with a clear not-found message.
+The profile the service returns, marked as a fallback, when no profile fits the role a step asks for. A pack declares it in `fallback_profile`. Open Packs' `foundation` pack names a role-neutral, locked one, `generic-agent`, and the aggregator, `general-purpose`, names the same; a pack that builds on them may declare a more specific one but cannot remove it. The service hard-codes only the rule. With no fallback available it refuses with a clear not-found message.
 
 **Meta:**
 
