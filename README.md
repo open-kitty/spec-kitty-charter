@@ -18,8 +18,8 @@ Charter holds the packs that authors such as [Open Packs](https://github.com/ope
 what a project's authorized adopter establishes from them as an **activation**. Ask it what applies to your work: state
 what you can, such as a profile, an activity, or a Mission Type and step if you have one. It answers the same way every
 time, says how each item stands and why, or refuses and says why. It also supplies the executable definitions a governed
-Spec Kitty project runs. Charter does not execute work, coordinate it, judge outcomes or enforce adherence; those stay
-with the consumer.
+Spec Kitty project runs. Charter does not execute or coordinate work. For now, applying, verifying and enforcing what applies
+stay with the consumer.
 
 [Spec Kitty](https://github.com/open-kitty/spec-kitty) core is one client, through a client generated from Charter's
 published contract. It asks what applies at each step of a Mission, its unit of planned work. Agents can ask Charter
@@ -54,7 +54,7 @@ instead, see [Run the service in a container](https://open-kitty.github.io/spec-
 
 ## Charter and Open Packs
 
-Charter holds no guidance of its own. The content comes in packs, and
+Charter authors no guidance of its own. The content comes in packs, and
 [Open Packs](https://github.com/open-kitty/open-packs) publishes the shared ones: each release offers every pack as a
 checked archive, with an index that lists their dependencies. You give a service packs by registering them while it
 runs (`POST /api/v1/packs`) or by placing them in its configuration root before it starts. An activation then records
