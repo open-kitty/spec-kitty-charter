@@ -85,7 +85,7 @@ A Charter Pack (`pack.yaml`) ships descriptor files, an optional CRG fragment an
 presets. CRG nodes refer to descriptors by URN `<kind>:<id>`. A preset's must-have items are
 the required floor of the projects whose closure holds the pack; core's org charter, whose
 `required_<plural>` lists overlaid the project charter's `selected_<plural>` lists, is retired in
-the service (#431, [Enforce presets on an organization's projects](/guides/enforce-org-presets/)).
+the service (#431, [Require presets on an organization's projects](/guides/enforce-org-presets/)).
 
 > **Decided design:** this diagram draws the kinds as decided in ADR-0048 to ADR-0052: `glossary` for
 > `glossary_pack` (built in this service since [#106](https://github.com/open-kitty/spec-kitty-charter/issues/106)), an `AntiPattern` kind, `lifecycle`, an ordinary `MissionType` and an event registry

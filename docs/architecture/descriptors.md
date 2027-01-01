@@ -208,7 +208,7 @@ held, not refused.
 `pack.md`, `PROVENANCE.md` and `org-charter.yaml` at the pack root are refused by name, with violation code `retired`
 and a reason that says where the content moved (#451, #431). So is a root file that differs from one of them, or from
 `README.md`, only in letter case. Org enforcement that `org-charter.yaml` held is a governing preset plus
-`policy.yaml`: see [Enforce presets on an organization's projects](/guides/enforce-org-presets/).
+`policy.yaml`: see [Require presets on an organization's projects](/guides/enforce-org-presets/).
 
 ### `presets/<id>.yaml` — activation preset
 

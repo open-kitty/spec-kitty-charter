@@ -119,7 +119,7 @@ placement of `impacts` on the artifact ([ADR-0028](/adr/0028-impacts-is-a-value-
 core today carries a signed `impacts` strength on an edge (see [Relations](#relations)). The
 org policy's `required_<kind>` lists are core's authoring form; the service authors a requirement as the must-have
 items of a preset ([ADR-0031](/adr/0031-requirement-is-authored-as-a-preset/)), and `org-charter.yaml`, which held
-those lists, is retired (#431, [Enforce presets on an organization's projects](/guides/enforce-org-presets/)).
+those lists, is retired (#431, [Require presets on an organization's projects](/guides/enforce-org-presets/)).
 The preset fields shown are the sanitized shape this service holds
 ([ADR-0042](/adr/0042-pack-level-files-sanitized-shapes-and-the-derived-manifest/)); core's
 preset files still write `name`, bare strings and `mission_type_activations`.
@@ -490,7 +490,7 @@ removal ([ADR-0030](/adr/0030-removal-is-distinct-from-deactivation/)).
   In the service ([ADR-0042](/adr/0042-pack-level-files-sanitized-shapes-and-the-derived-manifest/)): a preset item
   is marked `must_have: true`; a preset with any must-have item is a governing preset; a preset carries no
   `required_*` key, and nothing migrates `org-charter.yaml`'s lists (#206 is superseded by its retirement; the
-  conversion is in [Enforce presets on an organization's projects](/guides/enforce-org-presets/)). The service's activation
+  conversion is in [Require presets on an organization's projects](/guides/enforce-org-presets/)). The service's activation
   writes enforce the required set (below); core's activation does not yet.
 - **The service's activation document** (built: the register and the per-artifact and preset
   writes, #291, and the closure read, #360; [Offering and activation](/architecture/offering-and-activation/)). One stored

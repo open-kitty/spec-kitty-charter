@@ -35,7 +35,7 @@ audience:
   table of the ten composition refusals.
 - [Author a procedure](/guides/author-a-procedure/) — the checklist for a procedure: what the closed
   schema refuses, and the three refusals of ADR-0052 that review applies.
-- [Enforce presets on an organization's projects](/guides/enforce-org-presets/) — write a governing preset with
+- [Require presets on an organization's projects](/guides/enforce-org-presets/) — write a governing preset with
   must-have items and `policy.yaml` levels, and convert a pack that still ships `org-charter.yaml`.
 - [Check packs](/guides/check-packs/) — download and verify the `pack-doctor` jar, check a set of packs on your machine
   with no service, and read its report, its exit codes and what only the service checks.

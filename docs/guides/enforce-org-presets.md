@@ -1,5 +1,5 @@
 ---
-title: Enforce presets on an organization's projects
+title: Require presets on an organization's projects
 description: "How an organization's pack puts artifacts in force for every project with a governing preset and locks them with policy.yaml, and how to convert an org-charter.yaml."
 doc_status: draft
 updated: 2027-01-01T00:00:00Z
@@ -19,7 +19,7 @@ audience:
     guidance_text: Follow this to write a governing preset and a policy file, or to convert a pack that still ships org-charter.yaml.
 ---
 
-# Enforce presets on an organization's projects
+# Require presets on an organization's projects
 
 This page is for whoever runs an organization's pack and wants every project that uses it to keep certain artifacts
 in force, or unchanged. It shows the two files that do it, a governing preset and `policy.yaml`, how a project takes
