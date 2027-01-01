@@ -1,0 +1,11 @@
+# pnpm settings for the docs site.
+
+# httpsnippet (through starlight-openapi) pins form-data 4.0.4; 4.0.6 fixes GHSA-hmw2-7cc7-3qxx.
+overrides:
+  form-data: 4.0.6
+
+# pnpm runs no dependency install script unless it is allowed here. None is allowed:
+# CI installs with --ignore-scripts, and sharp (Astro's image service) works without
+# its script because its prebuilt binary comes as an optional dependency.
+allowBuilds:
+  sharp: false

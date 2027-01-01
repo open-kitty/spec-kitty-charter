@@ -55,4 +55,4 @@ These parts keep their own licences. The EUPL-1.2 does not apply to them unless 
 - contracts/_shared/: vocabulary vendored from open-kitty/spec-kitty at commit
   0746bec30cbb473329d9a02333bafada716ecfd7, released there under the MIT License. See contracts/_shared/VENDORED.md.
 - The npm dependencies of site/ are not vendored. Each one is under its own licence, as recorded in
-  site/package-lock.json.
+  site/pnpm-lock.yaml.

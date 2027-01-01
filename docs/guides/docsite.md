@@ -29,8 +29,9 @@ the reader asks. Drafts and generated pages get no comments.
 
 ## Build locally
 
-You need Node 22.23.4 or later (`site/.nvmrc` names the 22.23 line; npm comes with it) and a GitHub token
-with the `read:packages` scope, because the toolkit and the theme are published to GitHub Packages.
+You need Node 22.23.4 or later (`site/.nvmrc` names the 22.23 line), [pnpm](https://pnpm.io/installation),
+and a GitHub token with the `read:packages` scope, because the toolkit and the theme are published to
+GitHub Packages. pnpm runs the version that the `packageManager` field of `site/package.json` names.
 
 1. Put the token in your **user-level** `~/.npmrc`, never in the project file:
 
@@ -42,7 +43,7 @@ with the `read:packages` scope, because the toolkit and the theme are published 
    without storing a second one:
 
    ```sh
-   NODE_AUTH_TOKEN="$(gh auth token)" npm ci --userconfig <(echo '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}')
+   NODE_AUTH_TOKEN="$(gh auth token)" pnpm install --frozen-lockfile --config.userconfig=<(echo '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}')
    ```
 
 2. Install, check and build from `site/`:
@@ -50,12 +51,12 @@ with the `read:packages` scope, because the toolkit and the theme are published 
    ```sh
    (cd .. && ./gradlew :contracts:bundleContract)   # the OpenAPI bundle the build stages
    cd site
-   npm ci                      # installs exactly what package-lock.json records
-   npm run validate            # frontmatter and source links in ../docs
-   npm run build               # writes site/dist (and site/dist/okf, the OKF bundle)
-   npm run check:built-links   # every link in the built site resolves under the base
-   npm run check:okf           # the OKF export bundle passes conformance
-   npm run preview
+   pnpm install --frozen-lockfile   # installs exactly what pnpm-lock.yaml records
+   pnpm run validate                # frontmatter and source links in ../docs
+   pnpm run build                   # writes site/dist (and site/dist/okf, the OKF bundle)
+   pnpm run check:built-links       # every link in the built site resolves under the base
+   pnpm run check:okf               # the OKF export bundle passes conformance
+   pnpm run preview
    ```
 
 Run the Gradle step first. The build stages the contract bundle (the OpenAPI file and its
@@ -65,7 +66,7 @@ missing" when the bundle is not there. The bundle is published as the API refere
 under `docs/architecture/pack-schemas/`; the staging script fails the build and names the
 schema when a page is missing.
 
-Diagrams render at build time. A local `npm run build` renders no diagrams unless you set
+Diagrams render at build time. A local `pnpm run build` renders no diagrams unless you set
 `DK_DIAGRAM_BUILD_RENDER=build` and have Playwright's Chromium and a PlantUML server (set
 `DK_PLANTUML_SERVER_URL`) available; CI supplies both, as described below.
 
@@ -155,7 +156,7 @@ To add or change a term, edit `site/.contextive/definitions.yaml` in the same ch
 page or decision that introduces it, then rebuild and check:
 
 ```sh
-(cd site && npm run build)
+(cd site && pnpm run build)
 python3 scripts/docs/check_docs.py terms
 ```
 
@@ -175,7 +176,7 @@ python3 -m pytest scripts/docs/tests -q                 # the checks' own tests
 npm ci --ignore-scripts --prefix tools/docs-lint        # the pinned lint tools, checked against their lockfile hashes
 tools/docs-lint/node_modules/.bin/markdownlint-cli2     # Markdown lint (.markdownlint-cli2.jsonc)
 tools/docs-lint/node_modules/.bin/cspell --no-progress  # spelling (cspell.json)
-cd site && npm run check:docs                           # same as `check_docs.py all`
+cd site && pnpm run check:docs                          # same as `check_docs.py all`
 ./gradlew :pack-doctor:surfaceTest                      # no live page names the retired pack checker (Java 25)
 ```
 
@@ -250,8 +251,8 @@ requests: it asks remote sites, which flake. It reports and never fails the run.
    reach the network). The job waits until the service answers before it builds. The service is
    required even though no hand-written page uses PlantUML: each pack-schema page carries a
    diagram that DocKitty builds from the schema and renders through it;
-3. `npm ci --ignore-scripts`, reading the toolkit from GitHub Packages with the workflow's own
-   token (`packages: read`). The install scripts stay off; the build runs the staging script
+3. `pnpm install --frozen-lockfile --ignore-scripts`, reading the toolkit from GitHub Packages with the
+   workflow's own token (`packages: read`). The install scripts stay off; the build runs the staging script
    explicitly through `prebuild`;
 4. the `javadoc` artifact is downloaded into `site/public/javadoc` (ignored by Git), so it is
    published unchanged under `/javadoc/` ([Java API reference](/api/javadoc/)). The
@@ -273,7 +274,7 @@ requests: it asks remote sites, which flake. It reports and never fails the run.
    `https://open-kitty.github.io/spec-kitty-charter/`.
 
 To see the Javadoc in a local build, run `./gradlew :charter-reports:stageJavadocForSite`
-before `npm run build`.
+before `pnpm run build`.
 
 Drafts are published (as `noindex` pages), because most pages are drafts during the
 bootstrap. Set `DK_PUBLISH_DRAFTS=off` in the workflow once that changes.
@@ -288,8 +289,11 @@ bootstrap. Set `DK_PUBLISH_DRAFTS=off` in the workflow once that changes.
 
 ## Dependencies and the lockfile
 
-`site/package-lock.json` is committed and CI installs with `npm ci`, so the site on `main`
-is built from the same dependency versions its pull request was checked with.
+`site/pnpm-lock.yaml` is committed and CI installs with `pnpm install --frozen-lockfile`, so the
+site on `main` is built from the same dependency versions its pull request was checked with.
 
-To change a dependency, edit `site/package.json`, run `npm install` in `site/`, and commit
+To change a dependency, edit `site/package.json`, run `pnpm install` in `site/`, and commit
 the updated lockfile with it.
+
+`site/pnpm-workspace.yaml` holds the pnpm settings: the `form-data` override, and `allowBuilds`,
+which allows no dependency to run an install script.
