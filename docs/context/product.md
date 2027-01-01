@@ -40,8 +40,8 @@ person or agent doing the work. Charter exists so that there is one answer, and 
 
 ## Where it sits
 
-Charter is one of Open Kitty's independently useful capabilities. It does not execute or coordinate work, judge
-outcomes or enforce adherence. Wayfinder's
+Charter is one of Open Kitty's independently useful capabilities. It does not execute or coordinate work; for now,
+applying, verifying and enforcing what applies stay with the consumer. Wayfinder's
 [ecosystem portfolio](https://github.com/open-kitty/wayfinder/blob/main/docs/architecture/ecosystem-portfolio.md) says
 how it relates to the other capabilities.
 

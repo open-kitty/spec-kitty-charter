@@ -7,13 +7,13 @@ glossary_context: "Product lines"
 doc_status: active
 generated:
   by: "doc-kitty-glossary/0.12.1"
-  at: "2027-01-01T11:26:37Z"
-  content_hash: "sha256:36802827bb7a"
+  at: "2027-01-01T11:37:59Z"
+  content_hash: "sha256:6ba044547be7"
 ---
 
 # Product lines
 
-Retired: the product lines are no longer used. See Wayfinder's [ecosystem portfolio](https://github.com/open-kitty/wayfinder/blob/main/docs/architecture/ecosystem-portfolio.md).
+Retired by the Operator on 25 December 2026 (Wayfinder, [System context of Core](https://github.com/open-kitty/wayfinder/blob/main/docs/architecture/system-context.md), "Product-line names"). The [ecosystem portfolio](https://github.com/open-kitty/wayfinder/blob/main/docs/architecture/ecosystem-portfolio.md) takes their place.
 
 {#brain-kitty}
 

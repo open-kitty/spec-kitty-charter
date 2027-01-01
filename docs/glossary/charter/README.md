@@ -7,8 +7,8 @@ glossary_context: "Charter"
 doc_status: active
 generated:
   by: "doc-kitty-glossary/0.12.1"
-  at: "2027-01-01T11:26:51Z"
-  content_hash: "sha256:d14e6a3d1782"
+  at: "2027-01-01T11:37:59Z"
+  content_hash: "sha256:9e4b940a25d0"
 ---
 
 # Charter
@@ -435,7 +435,7 @@ One step of a mission type's recipe. A step names the role it needs, never a pro
 
 ## Mission type
 
-The recipe of the work: shipped in a pack and activated like any other artifact. It is a reusable recipe, never a prerequisite for undertaking work: work needs neither a Mission Type nor a Mission, and an activation that puts one in force offers that recipe to the work that chooses it. Its steps say how to make the dish and ask for roles, never profiles. Its recipe ingredients are the guidance it names by id, added to the plate while a mission of that type runs. Modelled as its own concept, with its own domain model; it has no HTTP operations of its own yet (#194 out of scope). Stored as one file per type, `missions/<id>/<id>.mission-type.yaml`, its steps as sub-items; an artifact kind in the service, `mission_type`, where core keeps it a mission-tier concept outside its artifact kinds (ADR-0044). Decided, not built yet: ADR-0050 declares it as a state machine with transitions and guards, and ADR-0048 renames its `missions/` directory to `mission_types/`.
+The recipe of the work: shipped in a pack and activated like any other artifact. It is a reusable recipe, never a prerequisite for undertaking work: work needs neither a Mission Type nor a Mission, and an activation can make that recipe available, recommend it or require it; it is advisory unless the governance in force requires it. Its steps say how to make the dish and ask for roles, never profiles. Its recipe ingredients are the guidance it names by id, added to the plate while a mission of that type runs. Modelled as its own concept, with its own domain model; it has no HTTP operations of its own yet (#194 out of scope). Stored as one file per type, `missions/<id>/<id>.mission-type.yaml`, its steps as sub-items; an artifact kind in the service, `mission_type`, where core keeps it a mission-tier concept outside its artifact kinds (ADR-0044). Decided, not built yet: ADR-0050 declares it as a state machine with transitions and guards, and ADR-0048 renames its `missions/` directory to `mission_types/`.
 
 **Meta:**
 
