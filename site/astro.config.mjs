@@ -25,7 +25,8 @@ export default defineConfig({
   },
   integrations: defineDocKittyIntegrations({
     title: 'spec-kitty-charter',
-    description: 'The Spec Kitty charter: a Java service and its OpenAPI contract, the Brain Kitty governance producer.',
+    description:
+      'Charter is an independently useful library of ways of working and the service that resolves, deterministically, which of the governance a project has established applies to a piece of work. It supplies that guidance and the executable definitions to any person, tool or agent, over REST or MCP, and leaves applying it to them.',
     // MUST equal the site `base` above.
     base: BASE,
     // MUST equal the loader `base` in src/content.config.ts. Without it the toolkit

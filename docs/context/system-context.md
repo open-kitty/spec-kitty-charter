@@ -1,8 +1,8 @@
 ---
 title: System context
-description: The systems around the charter service — the core CLI and runtime, the Charter Packs, the event contracts and the integration package — and which contract each edge uses.
+description: Who and what talks to the Charter service (people, agents, Spec Kitty core and the Charter Packs) and which contract each edge uses.
 doc_status: active
-updated: 2026-12-30T00:00:00Z
+updated: 2027-01-01T00:00:00Z
 type: Context
 kind: Explanation
 related:
@@ -18,50 +18,40 @@ audience:
 
 # System context
 
-The charter sits between pack content and the runtime that acts on it. It does not talk to
-consumers of the event ledger at all.
+Charter sits between pack content and whoever does the work. People establish governance, agents ask directly, and
+Spec Kitty core is one client.
 
 ```mermaid
 flowchart LR
-  packs["Charter Packs<br/>foundation · an organization's · a project's<br/><i>spec-kitty-open-packs, .kittify/</i>"]
-  charter["<b>charter service</b><br/>Java · this repository<br/><i>planned</i>"]
-  contract(["charter OpenAPI contract<br/>contracts/charter/<br/><i>planned</i>"])
-  core["<b>spec-kitty core</b><br/>CLI · runtime next state machine<br/>Python seam charter.offering.api"]
-  agents["agent harnesses<br/><i>MCP</i>"]
-  ledger[("event ledger<br/>append-only JSONL")]
-  events(["spec-kitty-events<br/>contracts, each event versioned"])
-  router["integration package<br/><i>subscribers</i>"]
-  mstatus["Mission Status Read API<br/><i>Java, planned</i>"]
-  ui["mission-ui, pack composer"]
+  packs["Charter Packs<br/>foundation · an organization's · a project's<br/><i>open-kitty/open-packs and others</i>"]
+  people["people<br/><i>establish governance and ask</i>"]
+  agents["AI agents"]
+  core["<b>spec-kitty core</b><br/>one client"]
+  charter["<b>Charter service</b><br/>Java · this repository"]
+  contract(["Charter OpenAPI contract<br/>contracts/charter/"])
 
-  packs -->|read| charter
+  packs -->|registered or placed| charter
   charter -->|implements| contract
-  contract -->|DTOs generated into| core
-  core -->|REST via seam| charter
-  agents -.->|MCP| charter
-  core -->|one canonical writer appends to| ledger
-  ledger -->|events follow| events
-  router -->|subscribes, using| events
-  mstatus -->|reads| ledger
-  ui -->|reads| mstatus
+  contract -->|client generated into| core
+  people -->|REST| charter
+  agents -->|REST or MCP| charter
+  core -->|REST| charter
 ```
 
 ## The edges
 
 | From | To | Contract | Notes |
 |---|---|---|---|
-| Charter service | Charter Packs on disk | The pack schemas, the JSON Schemas in [`contracts/packs/schemas/`](https://github.com/open-kitty/spec-kitty-charter/tree/main/contracts/packs/schemas) (`pack.yaml`, presets, CRG shards and fragments, artifact YAML, the `README.md` pack document) | Read-only during the read stages. Writes stay in Python until each write operation migrates. |
-| Core CLI and runtime | Charter service | **The charter OpenAPI contract** | CLI callers go through the Python seam `charter.offering.api`, which calls the service over loopback REST (local option) or a configured endpoint (hosted option, [ADR-0034](/adr/0034-local-and-hosted-deployment-options/)). They never bypass the seam. |
-| Agent harnesses | Charter service | The same contract, over MCP | Read-only, at `/mcp` ([ADR-0105](/adr/0105-guidance-is-served-over-mcp-by-the-running-service/)). |
-| Runtime | Event ledger | **spec-kitty-events** | The runtime calls the core's one canonical event writer, which appends contract events, each with its `schema_version`. The charter service appends none. |
-| Integration package | Event ledger | **spec-kitty-events** | Subscribers. They know the contracts, not the producers. |
-| UIs | Mission Status Read API | The Mission Status Read API's OpenAPI contract | Pull, read-only. |
+| Charter service | Charter Packs | The pack schemas, the JSON Schemas in [`contracts/packs/schemas/`](https://github.com/open-kitty/spec-kitty-charter/tree/main/contracts/packs/schemas) (`pack.yaml`, presets, CRG shards and fragments, artifact YAML, the `README.md` pack document) | A service gets packs from its configuration root, or by registration while it runs. |
+| People | Charter service | **The Charter OpenAPI contract** | The project's authorized adopter establishes governance as an activation. Anyone with the token can ask what applies. |
+| AI agents | Charter service | The same contract, over REST or MCP | MCP is read-only, at `/mcp` ([ADR-0105](/adr/0105-guidance-is-served-over-mcp-by-the-running-service/)). |
+| Spec Kitty core | Charter service | The same contract | Core calls the service through the client it generates from the released contract, on loopback (local option) or at a configured endpoint (hosted option, [ADR-0034](/adr/0034-local-and-hosted-deployment-options/)). |
 
 ## Two contract homes, on purpose
 
 There are two families of contracts and they must not mix:
 
-- **The charter contract** (this repository, `contracts/charter/`, [ADR-0002](/adr/0002-contract-source-of-record/))
+- **The Charter contract** (this repository, `contracts/charter/`, [ADR-0002](/adr/0002-contract-source-of-record/))
   describes the request and response shapes of governance reads and, later, writes. Charter
   DTOs come only from there.
 - **spec-kitty-events** describes what is appended to the ledger: the event envelope, with
@@ -71,17 +61,13 @@ There are two families of contracts and they must not mix:
 Charter DTOs never go into spec-kitty-events, and event shapes never go into the charter
 contract. If a governance change ever needs to be published as an event (for example an
 activation), that event is defined in spec-kitty-events and emitted by the core's one
-canonical event writer, not by the charter service. See [Events and the ledger](/architecture/events-and-ledger/).
+canonical event writer, not by the Charter service. See [Events and the ledger](/architecture/events-and-ledger/).
 
 ## Neighbors in detail
 
-- **spec-kitty (core).** Owns the CLI, the runtime and its `next` state machine, the
-  event ledger and the Python seam. Owns the GA gate this extraction is part of.
-- **spec-kitty-open-packs.** Source of truth for the built-in and internal pack
-  content, re-vendored into core at release as a pinned, checksummed ref (core ADR `2026-08-16-2` Option B; the content is seeded upstream per open-packs #32, and the re-vendor pipeline core #3504 is in progress). Its packs are ordinary packs; any `pack_level` they declare is a display label
+- **Spec Kitty core.** Executes and coordinates work, and owns its event ledger. It is one client of Charter.
+- **Open Packs** (`open-kitty/open-packs`). Authors the shared packs and publishes them as checked archives. Its packs
+  are ordinary packs; any `pack_level` they declare is a display label
   ([ADR-0095](/adr/0095-packs-compose-by-dependency-and-a-whole-replacement-is-an-explicit-override/)).
-- **spec-kitty-events.** The event contract package. Producers and consumers depend on it,
-  not on each other.
-- **Integration package.** The subscriber side of publish, ledger, subscribe, named in
-  the operator's direction of 2026-10-13. Outside the scope of this repository.
+- **spec-kitty-events.** The event contract package. Producers and consumers depend on it, not on each other.
 - **doc-kitty.** The docs toolkit whose convention this `docs/` tree follows.

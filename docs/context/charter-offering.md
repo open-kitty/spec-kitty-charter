@@ -2,7 +2,7 @@
 title: Why the charter offering matters to an organization
 description: How the charter offering gives an organization centrally governed, harness-independent agent behavior that each project and repository composes to its own needs.
 doc_status: draft
-updated: 2026-10-17T00:00:00Z
+updated: 2027-01-01T00:00:00Z
 type: Context
 kind: Explanation
 related:
@@ -35,7 +35,7 @@ over it. Where this page says *the offering* without qualification it means that
 glossary term keeps its offer-side meaning (see the [glossary](/glossary/); formally capturing
 this second, bounded-context sense is a follow-up for the glossary owners). This page is about
 why that subsystem is worth extracting and running on its own; [Product](/context/product/)
-covers what the charter is and where it sits among the product lines.
+covers what Charter is for and who uses it.
 
 ## Centrally governed, distributed execution
 
@@ -45,7 +45,7 @@ offering is what makes that authored governance *in force* at the point of work:
 
 - **One authored source.** Directives, tactics, styleguides, procedures, profiles and glossary
   live in Charter Packs — the foundation packs and the packs built on them — authored in
-  `spec-kitty-open-packs`, not scattered through each repository's own setup.
+  `open-kitty/open-packs`, not scattered through each repository's own setup.
 - **Governed from the center.** An organization ships its standards in a pack of its own; every
   repository that registers it inherits them. Changing the standard in one place changes what
   governs every adopting repository, without editing each one.
@@ -95,7 +95,7 @@ the same governance, composed to each project's and repository's needs.
 ## The boundary this repository owns
 
 The offering models the offer side and resolves it; it does not author the governance (that is
-`spec-kitty-open-packs`) and it does not write events (that is the core CLI's one canonical event
+`open-kitty/open-packs`) and it does not write events (that is the core CLI's one canonical event
 writer — see [Events and the ledger](/architecture/events-and-ledger/)). One edge is still being
 settled: whether the activation side (`charter.activation`) that governance resolution also needs
 falls inside this repository's extraction boundary or stays in core. That boundary is one factor

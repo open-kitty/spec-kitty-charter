@@ -2,7 +2,7 @@
 title: Conceptual model
 description: What packs, the charter, its two levers, artifacts, mission types, profiles, values and the active charter mean, before any field, file or endpoint.
 doc_status: active
-updated: 2026-12-22T00:00:00Z
+updated: 2027-01-01T00:00:00Z
 type: Context
 kind: Explanation
 related:
@@ -403,14 +403,14 @@ creed design (epic #77).
     keeps working offline.
   - **Hosted:** the command line is configured with a remote address and a standard login token;
     when the host is unreachable it fails closed with a clear error.
-  - A core client calling a self-hosted charter service is a generic client for an open-source
+  - A core client calling a self-hosted Charter service is a generic client for an open-source
     service, not a return of the hosted surfaces removed from core.
 
 ## The open-core boundary
 
 - **Open-core:** the service, the local option, and self-hosting for one team with any standard
   login provider. Requirements, integrity and removal are honoured in each project.
-- **Commercial (the commercial part of the [Brain Kitty](/glossary/product-lines/#brain-kitty) line):** managed hosting, multiple
+- **Commercial:** managed hosting, multiple
   tenants, the cross-project "who is out of date" admin view, and org reporting.
 - **Out of scope for open-core:** policing across repositories ("every repository in our org has X,
   Y and Z active"). That belongs to org CI or code scans.
@@ -508,7 +508,6 @@ Current packs and core compared with the model (open-packs and core, 2026-10-26)
 | Write-through active charter | [Write-through active charter](/glossary/governance/#write-through-active-charter) |
 | Local deployment | [Local deployment](/glossary/governance/#local-deployment) |
 | Hosted deployment | [Hosted deployment](/glossary/governance/#hosted-deployment) |
-| Brain Kitty | [Brain Kitty](/glossary/product-lines/#brain-kitty) |
 | Profile | [Profile](/glossary/governance/#profile) |
 | Opening statement | [Opening statement](/glossary/governance/#opening-statement) |
 | Prohibition | covered by Requirement (charter lever); no entry of its own |

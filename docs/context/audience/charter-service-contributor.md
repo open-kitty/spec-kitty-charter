@@ -1,11 +1,11 @@
 ---
 title: "Reader persona: Charter service contributor"
-description: The engineer who builds the Java charter service, its OpenAPI contract and the conformance corpus in this repository.
+description: The engineer who builds the Java Charter service, its OpenAPI contract and the conformance corpus in this repository.
 doc_status: active
-updated: 2026-10-14T00:00:00Z
+updated: 2027-01-01T00:00:00Z
 type: Context
 kind: Persona
-role: Java engineer building the charter service, its contract and its conformance corpus
+role: Java engineer building the Charter service, its contract and its conformance corpus
 goals:
   - Build the service contract-first
   - Reproduce core's Python behavior exactly until it retires
@@ -23,7 +23,7 @@ audience:
 |---|---|
 | **Group** | inside this repository |
 | **Actor type** | human |
-| **Primary goal** | Build the charter service, contract-first, so that it gives the same answer as the Python charter in core. |
+| **Primary goal** | Build the Charter service, contract-first, so that it gives the same answer as the Python charter in core. |
 
 ## What this reader needs
 

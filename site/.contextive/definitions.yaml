@@ -40,7 +40,7 @@ contexts:
       - name: "Catalog Miss"
         definition: "A charter artifact ID referenced by a charter selection (e.g. `selected_directives: [foo]`) that does not resolve to any known artifact in a pack core reads for the project or in its charter tree. Catalog misses are reported as errors by `spec-kitty doctor charter-packs` and by the `test_no_dead_symbols.py` gate when the referencing code reaches into the charter catalog."
       - name: "charter"
-        definition: "The governance document synthesizing a project's purpose, constraints, team norms, and the body of project-specific governance artifacts (directives, tactics, and styleguides) into a durable reference artifact, produced by the charter interview workflow. This is the canonical governing term (glossary authority 1/2/3: `.kittify/glossaries/spec_kitty_core.yaml`, the built-in pack's glossary, this entry)."
+        definition: "A project's charter: the way of working its authorized adopter has established from packs, recorded in Charter as an activation. Lowercase charter names only this sense. **Charter** is the product, **the Charter service** its running process, and the Charter Domain the concern they serve. Former sense, from core: the document its charter interview workflow produced."
       - name: "Charter Bundle"
         definition: "The materialized `.kittify/charter/` tree as a unit: `charter.md`, the synthesis manifest, the CRG cache and provenance. Produced by `spec-kitty charter generate` and `spec-kitty charter synthesize`; validated by `spec-kitty charter bundle validate`."
       - name: "Charter Facade"
@@ -52,7 +52,7 @@ contexts:
       - name: "Charter Pack"
         definition: "A distributable bundle of charter components (artifacts and their CRG edges) together with optional activation presets shipped as `presets/<name>.yaml`. Any pack may enforce activations through a governing preset, whose must-have items are the required floor of the closures that hold it, and lock artifacts through `policy.yaml`; `org-charter.yaml` and its `required_<kind>` lists are retired in the service (#431). A pack is a pack (ADR-0095): no pack has a level that decides composition, precedence, placement, registration, access or integrity. A pack has two identities. Its configured pack id is the identifier it is configured under, its directory's name. Its descriptor declares a pack id (a ULID) and a pack name (an identifier that qualifies cross-pack references). Pack ids and pack names are unique without exception. Its `pack.yaml` declares `schema_version: \"2.0\"` and may declare `pack_level`, a free-text display label that nothing reads. ADR-0048 composes packs through `depends_on`: the resolver orders the compose and the reads refuse a broken one."
       - name: "Charter-Mediated Selection"
-        definition: "Architectural pattern in which the project / org charter is the sole authority that decides which charter artifacts apply to a given mission run. The offering is the knowledge store; charter is the selector; runtime asks charter for the activated set rather than reaching into the offering directly. Enforced via the runtime → charter → offering boundary. This framing is correct at the architectural level; the MECHANISM by which the charter's activation decision is actually resolved today is activated_&lt;kind&gt; — not `selected_<kind>` alone. `selected_<kind>` is the authoring record of what an interview/pack once selected; `activated_<kind>` is what `PackContext.from_config` resolves via the INV-2 two-file pointer chase."
+        definition: "Architectural pattern in which the runtime asks Charter what applies instead of reading packs itself. Charter answers from what the project has established: the packs are the offering it draws on, and the activation records what is adopted. Charter is one source of what governs work, not the only one: the Operator's instructions and a repository's own rules govern too. Core's former in-process mechanism for it, `activated_<kind>` read by `PackContext.from_config`, went with the retired Python charter."
       - name: "CharterScope"
         definition: "A resolution context (`charter.scope::CharterScope`) that maps a filesystem path to the appropriate charter when multiple charters coexist in a monorepo. Single-project repositories use `CharterScope.default(repo_root)` which returns the root-scoped charter. Monorepos with multiple sub-project charters configure `charter_scopes:` in `.kittify/config.yaml`; `CharterScope.resolve(repo_root, feature_dir)` then finds the nearest-enclosing charter for any given feature directory. The resolved `scope.root` is forwarded to `build_charter_context` (or via `build_with_scope`) so the correct per-package charter governs prompt generation. See ADR-8 (`docs/adr/3.x/2026-05-18-1-monorepo-charter-scope.md`)."
       - name: "Closure"
@@ -114,9 +114,9 @@ contexts:
         meta:
           status: "deprecated"
       - name: "Charter Domain"
-        definition: "The domain model that structures reusable governance knowledge in Spec Kitty. It organizes behavior and constraints into composable artifacts (paradigms, directives, tactics, templates, styleguides, and toolguides)."
+        definition: "The concern of knowing how work ought to be done: what material is on offer, what way of working a project has established, and what of it informs or binds a piece of work. Charter structures that material as composable artifacts (paradigms, directives, tactics, templates, styleguides and toolguides)."
       - name: "Event registry"
-        definition: "A pack artifact that lists event types, each with a reverse-DNS namespace, a type and a name, so the charter can check that an `emit` names a declared event. It holds no schemas, envelopes or payloads, and the charter service still publishes no events (ADR-0051)."
+        definition: "A pack artifact that lists event types, each with a reverse-DNS namespace, a type and a name, so the charter can check that an `emit` names a declared event. It holds no schemas, envelopes or payloads, and the Charter service still publishes no events (ADR-0051)."
         meta:
           status: "canonical"
       - name: "Example Mapping Workshop (Procedure)"
@@ -172,7 +172,7 @@ contexts:
         meta:
           status: "canonical"
       - name: "Mission type"
-        definition: "The recipe of the work: shipped in a pack and activated like any other artifact; once it is on the active charter, missions of that type can be run. Its steps say how to make the dish and ask for roles, never profiles. Its recipe ingredients are the guidance it names by id, added to the plate while a mission of that type runs. Modelled as its own concept, with its own domain model; it has no HTTP operations of its own yet (#194 out of scope). Stored as one file per type, `missions/<id>/<id>.mission-type.yaml`, its steps as sub-items; an artifact kind in the service, `mission_type`, where core keeps it a mission-tier concept outside its artifact kinds (ADR-0044). Decided, not built yet: ADR-0050 declares it as a state machine with transitions and guards, and ADR-0048 renames its `missions/` directory to `mission_types/`."
+        definition: "The recipe of the work: shipped in a pack and activated like any other artifact. It is a reusable recipe, never a prerequisite for undertaking work: work needs neither a Mission Type nor a Mission, and an activation that puts one in force offers that recipe to the work that chooses it. Its steps say how to make the dish and ask for roles, never profiles. Its recipe ingredients are the guidance it names by id, added to the plate while a mission of that type runs. Modelled as its own concept, with its own domain model; it has no HTTP operations of its own yet (#194 out of scope). Stored as one file per type, `missions/<id>/<id>.mission-type.yaml`, its steps as sub-items; an artifact kind in the service, `mission_type`, where core keeps it a mission-tier concept outside its artifact kinds (ADR-0044). Decided, not built yet: ADR-0050 declares it as a state machine with transitions and guards, and ADR-0048 renames its `missions/` directory to `mission_types/`."
         meta:
           status: "canonical"
       - name: "Mission-Type Profile"
@@ -412,7 +412,7 @@ contexts:
       - name: "Toolguide"
         definition: "A charter artifact defining tool-specific operational guidance, syntax, and constraints (for example PowerShell usage conventions) used by agents and contributors during execution."
       - name: "Topical pack"
-        definition: "A full top-level pack in spec-kitty-open-packs for one subject, for example `foundation`, `writing`, `java` or `drupal`; none is nested under `built-in/` (ADR-0048 decision 11)."
+        definition: "A full top-level pack in open-kitty/open-packs for one subject, for example `foundation`, `writing`, `java` or `drupal`; none is nested under `built-in/` (ADR-0048 decision 11)."
         meta:
           status: "canonical"
       - name: "Trigger Registry"
@@ -497,7 +497,7 @@ contexts:
       - name: "Activated vs Available Profile"
         definition: "An available profile is any agent profile present in a pack of the charter offering. An activated profile is an available profile that the project charter has explicitly turned on via `activated_agent_profiles`. Three-state semantics: when the key is absent, every available profile is activated; an explicit empty set activates none; an explicit set activates only the listed IDs. Only activated profiles are directly selectable by default surfaces; available-but-not-activated profiles surface only under `--all`/`--show-available`."
       - name: "Activation Chokepoint"
-        definition: "The single activation filter applied by `charter.activation.resolver.ActiveCharterService` (the activation-aware wrapper). It enforces the project charter's per-kind activation state on a charter service's `paradigms`, `procedures`, and `agent_profiles` surfaces, so every profile-resolving path passes through one consistent filter rather than re-implementing activation logic. The factory `charter.activation.active_charter_service_builder.build_active_charter_service` is the single construction seam that routes callers through this chokepoint."
+        definition: "The single activation filter applied by `charter.activation.resolver.ActiveCharterService` (the activation-aware wrapper). It enforces the project charter's per-kind activation state on a Charter service's `paradigms`, `procedures`, and `agent_profiles` surfaces, so every profile-resolving path passes through one consistent filter rather than re-implementing activation logic. The factory `charter.activation.active_charter_service_builder.build_active_charter_service` is the single construction seam that routes callers through this chokepoint."
       - name: "ADR (Architectural Decision Record)"
         definition: "Immutable record of a significant technical/domain decision, with context and consequences."
       - name: "Alt-role"
@@ -527,11 +527,11 @@ contexts:
       - name: "Governance Resolution"
         definition: "The service resolves the project's active charter against an activation context and returns the artifacts that apply to the work stated (directives, profile, prompts and the rest). A mission step is one statement among others; none is required (Effective consultation context, ADR-0088)."
       - name: "Hosted deployment"
-        definition: "The charter service run centrally; the CLI is configured with its endpoint and a standard login token and fails closed with a clear error when the host is unreachable. Self-hosting for one team is open-core; managed, multi-tenant hosting with cross-project reporting is commercial (part of the Brain Kitty line)."
+        definition: "The Charter service run centrally; the CLI is configured with its endpoint and a standard login token and fails closed with a clear error when the host is unreachable. Self-hosting for one team is open-core; managed, multi-tenant hosting with cross-project reporting is commercial."
         meta:
           status: "canonical"
       - name: "Local deployment"
-        definition: "The charter service spawned by the CLI on the developer's machine; the CLI connects to it and keeps working offline. Part of open-core."
+        definition: "The Charter service spawned by the CLI on the developer's machine; the CLI connects to it and keeps working offline. Part of open-core."
         meta:
           status: "canonical"
       - name: "Opening statement"
@@ -589,11 +589,17 @@ contexts:
         meta:
           status: "canonical"
   - name: "Product lines"
-    domainVisionStatement: "The product lines of Spec Kitty Inc.: Build Kitty, Brain Kitty and Team Kitty."
+    domainVisionStatement: "Retired: the product lines are no longer used. See Wayfinder's [ecosystem portfolio](https://github.com/open-kitty/wayfinder/blob/main/docs/architecture/ecosystem-portfolio.md)."
     terms:
       - name: "Brain Kitty"
-        definition: "The open-core governance line: the charter, a producer-side open-core unit that is being extracted into its own repository so open-core consumers can depend on it without the whole CLI."
+        definition: "Retired. The former name for the governance line, which included Charter. The ecosystem portfolio replaces it."
+        meta:
+          status: "deprecated"
       - name: "Build Kitty"
-        definition: "The open-core producer line for governed mission delivery: the free CLI and its Mission Status Read API, the stable entry point to ledger and event data that consumers read across a public contract boundary."
+        definition: "Retired. The former name for the mission delivery line: the CLI and its read API. The ecosystem portfolio replaces it."
+        meta:
+          status: "deprecated"
       - name: "Team Kitty"
-        definition: "The consumer line, framed as \"Multiplayer Mode\": the UI and multiplayer surfaces (mission-ui, the pack composer) that consume the open-core Mission Status Read API across its public contract, never reaching into CLI internals. The hosted collaboration product behind it is no longer actively supported; its model is in Team Kitty and Zeitgeist."
+        definition: "Retired. The former name for the multiplayer and UI line. The ecosystem portfolio replaces it."
+        meta:
+          status: "deprecated"

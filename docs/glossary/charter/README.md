@@ -6,9 +6,9 @@ kind: Glossary
 glossary_context: "Charter"
 doc_status: active
 generated:
-  by: "doc-kitty-glossary/0.10.0"
-  at: "2026-12-29T01:09:14Z"
-  content_hash: "sha256:6c13888545c3"
+  by: "doc-kitty-glossary/0.12.1"
+  at: "2027-01-01T11:26:51Z"
+  content_hash: "sha256:d14e6a3d1782"
 ---
 
 # Charter
@@ -89,7 +89,7 @@ A charter artifact ID referenced by a charter selection (e.g. `selected_directiv
 
 ## charter
 
-The governance document synthesizing a project's purpose, constraints, team norms, and the body of project-specific governance artifacts (directives, tactics, and styleguides) into a durable reference artifact, produced by the charter interview workflow. This is the canonical governing term (glossary authority 1/2/3: `.kittify/glossaries/spec_kitty_core.yaml`, the built-in pack's glossary, this entry).
+A project's charter: the way of working its authorized adopter has established from packs, recorded in Charter as an activation. Lowercase charter names only this sense. **Charter** is the product, **the Charter service** its running process, and the Charter Domain the concern they serve. Former sense, from core: the document its charter interview workflow produced.
 
 {#charter-bundle}
 
@@ -123,7 +123,7 @@ A distributable bundle of charter components (artifacts and their CRG edges) tog
 
 ## Charter-Mediated Selection
 
-Architectural pattern in which the project / org charter is the sole authority that decides which charter artifacts apply to a given mission run. The offering is the knowledge store; charter is the selector; runtime asks charter for the activated set rather than reaching into the offering directly. Enforced via the runtime → charter → offering boundary. This framing is correct at the architectural level; the MECHANISM by which the charter's activation decision is actually resolved today is activated_&lt;kind&gt; — not `selected_<kind>` alone. `selected_<kind>` is the authoring record of what an interview/pack once selected; `activated_<kind>` is what `PackContext.from_config` resolves via the INV-2 two-file pointer chase.
+Architectural pattern in which the runtime asks Charter what applies instead of reading packs itself. Charter answers from what the project has established: the packs are the offering it draws on, and the activation records what is adopted. Charter is one source of what governs work, not the only one: the Operator's instructions and a repository's own rules govern too. Core's former in-process mechanism for it, `activated_<kind>` read by `PackContext.from_config`, went with the retired Python charter.
 
 {#charterscope}
 
@@ -281,13 +281,13 @@ Retired by ADR-0095; see Settlement entry. It was a pack that holds no artifacts
 
 ## Charter Domain
 
-The domain model that structures reusable governance knowledge in Spec Kitty. It organizes behavior and constraints into composable artifacts (paradigms, directives, tactics, templates, styleguides, and toolguides).
+The concern of knowing how work ought to be done: what material is on offer, what way of working a project has established, and what of it informs or binds a piece of work. Charter structures that material as composable artifacts (paradigms, directives, tactics, templates, styleguides and toolguides).
 
 {#event-registry}
 
 ## Event registry
 
-A pack artifact that lists event types, each with a reverse-DNS namespace, a type and a name, so the charter can check that an `emit` names a declared event. It holds no schemas, envelopes or payloads, and the charter service still publishes no events (ADR-0051).
+A pack artifact that lists event types, each with a reverse-DNS namespace, a type and a name, so the charter can check that an `emit` names a declared event. It holds no schemas, envelopes or payloads, and the Charter service still publishes no events (ADR-0051).
 
 **Meta:**
 
@@ -435,7 +435,7 @@ One step of a mission type's recipe. A step names the role it needs, never a pro
 
 ## Mission type
 
-The recipe of the work: shipped in a pack and activated like any other artifact; once it is on the active charter, missions of that type can be run. Its steps say how to make the dish and ask for roles, never profiles. Its recipe ingredients are the guidance it names by id, added to the plate while a mission of that type runs. Modelled as its own concept, with its own domain model; it has no HTTP operations of its own yet (#194 out of scope). Stored as one file per type, `missions/<id>/<id>.mission-type.yaml`, its steps as sub-items; an artifact kind in the service, `mission_type`, where core keeps it a mission-tier concept outside its artifact kinds (ADR-0044). Decided, not built yet: ADR-0050 declares it as a state machine with transitions and guards, and ADR-0048 renames its `missions/` directory to `mission_types/`.
+The recipe of the work: shipped in a pack and activated like any other artifact. It is a reusable recipe, never a prerequisite for undertaking work: work needs neither a Mission Type nor a Mission, and an activation that puts one in force offers that recipe to the work that chooses it. Its steps say how to make the dish and ask for roles, never profiles. Its recipe ingredients are the guidance it names by id, added to the plate while a mission of that type runs. Modelled as its own concept, with its own domain model; it has no HTTP operations of its own yet (#194 out of scope). Stored as one file per type, `missions/<id>/<id>.mission-type.yaml`, its steps as sub-items; an artifact kind in the service, `mission_type`, where core keeps it a mission-tier concept outside its artifact kinds (ADR-0044). Decided, not built yet: ADR-0050 declares it as a state machine with transitions and guards, and ADR-0048 renames its `missions/` directory to `mission_types/`.
 
 **Meta:**
 
@@ -577,7 +577,7 @@ The graph of an activation (`getEffectiveGraph`): the nodes in force (the artifa
 
 ## Effective action context
 
-What applies to one action under an activation (`getEffectiveActionContext`): what ADR-0018's walk reaches from a held step over the artifacts in force, and, by the ownership rule, the directives, tactics and paradigms in force that the action's mission type scopes and the project-wide artifacts, each with what it requires and suggests; each item says which in `appliesThrough` (`action`, `mission_type` or `project`). A stated agent profile in force adds what its governance walk reaches (`profile`, ADR-0102). It carries the suggestions, the `enhancements` of the nodes it names and the skipped report, and links the effective step prompt of the same action. A consultation that states the same mission type, action and profile lists the same items, because one walk answers both (ADR-0088); for a mission type not in force this context lists nothing, and the consultation still lists its other parts. Compare Effective graph and Effective consultation context.
+What applies to one action under an activation (`getEffectiveActionContext`): what ADR-0018's walk reaches from a held step over the artifacts in force, and, by the ownership rule, the directives, tactics and paradigms in force that the action's mission type scopes and the project-wide artifacts, each with what it requires and suggests; each item says which in `appliesThrough` (`action`, `mission_type` or `project`). It carries the suggestions, the `enhancements` of the nodes it names and the skipped report, and links the effective step prompt of the same action. A consultation that states the same mission type and action lists the same items, because one walk answers both (ADR-0088). Compare Effective graph and Effective consultation context.
 
 **Meta:**
 
@@ -1043,7 +1043,7 @@ A charter artifact defining tool-specific operational guidance, syntax, and cons
 
 ## Topical pack
 
-A full top-level pack in spec-kitty-open-packs for one subject, for example `foundation`, `writing`, `java` or `drupal`; none is nested under `built-in/` (ADR-0048 decision 11).
+A full top-level pack in open-kitty/open-packs for one subject, for example `foundation`, `writing`, `java` or `drupal`; none is nested under `built-in/` (ADR-0048 decision 11).
 
 **Meta:**
 

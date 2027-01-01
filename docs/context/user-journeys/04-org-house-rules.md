@@ -2,7 +2,7 @@
 title: "Journey 04: Set an organization's house rules"
 description: A governance lead ships an organization's pack with a required preset and a locked directive, and every project using it keeps the directive on its plate unaltered.
 doc_status: active
-updated: 2026-11-12T00:00:00Z
+updated: 2027-01-01T00:00:00Z
 type: Context
 kind: Explanation
 related:
@@ -86,7 +86,7 @@ Gaps against the conceptual model:
   from a convenience preset is an open question.
 - Locked integrity is not enforced against a derived pack's change or removal in core.
 - Checking that every repository in the org uses the organization's pack is out of scope for open-core; it
-  belongs to org CI or code scans. The cross-project admin view is commercial (Brain Kitty).
+  belongs to org CI or code scans. The cross-project admin view is commercial.
 
 ## Scenarios
 

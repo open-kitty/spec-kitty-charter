@@ -1,8 +1,8 @@
 ---
-title: "Journey 10: Host the charter service centrally for a team"
-description: A team lead runs one charter service for the team; the command line uses it with a login token and fails closed when it is down, and the service holds each active charter.
+title: "Journey 10: Host the Charter service centrally for a team"
+description: A team lead runs one Charter service for the team; the command line uses it with a login token and fails closed when it is down, and the service holds each active charter.
 doc_status: active
-updated: 2026-12-12T00:00:00Z
+updated: 2027-01-01T00:00:00Z
 type: Context
 kind: Explanation
 related:
@@ -14,14 +14,14 @@ related:
   - adr/0020-offering-and-activations
 audience:
   - profile: governance-lead
-    guidance_text: Read this for how a team hosts one charter service, how members connect, and what happens when it is down.
+    guidance_text: Read this for how a team hosts one Charter service, how members connect, and what happens when it is down.
 ---
 
-# Journey 10: Host the charter service centrally for a team
+# Journey 10: Host the Charter service centrally for a team
 
 ## Persona and goal
 
-A **team lead** (governance lead) wants one charter service for the whole team, with one set of
+A **team lead** (governance lead) wants one Charter service for the whole team, with one set of
 pack versions, instead of each member running a local service. Members must keep control of their
 own project's active charter.
 
@@ -57,7 +57,7 @@ own project's active charter.
    fall back to a cached or local answer.
 
 Open-core boundary: self-hosting for one team is open-core; managed hosting, multiple tenants, the
-cross-project out-of-date view and org reporting are commercial ([Brain Kitty](/glossary/product-lines/#brain-kitty)).
+cross-project out-of-date view and org reporting are commercial.
 
 ## Diagram
 
@@ -66,7 +66,7 @@ sequenceDiagram
     actor L as Team lead
     actor D as Team member
     participant CLI as Core CLI
-    participant S as Hosted charter service
+    participant S as Hosted Charter service
     participant P as Pack store
     L->>S: deploy, connect login provider
     L->>S: register team packs
@@ -104,7 +104,7 @@ sequenceDiagram
 This section describes core as it was before it read governance from the service. Core's `main` does so now, for a project
 that names an activation.
 
-- Core does not call a charter service yet. Governance is read in process from the Python offering
+- Core does not call a Charter service yet. Governance is read in process from the Python offering
   (`src/charter/offering/`, fronted by `src/charter/offering/api.py`) and the active charter in
   `.kittify/charter/activation.yaml` (`src/charter/activation/activation_ledger.py`).
 - Core's seam ADR, `docs/adr/4.x/2026-10-03-1-charter-read-write-service-strangler.md`, still

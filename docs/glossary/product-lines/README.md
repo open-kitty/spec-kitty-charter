@@ -6,29 +6,41 @@ kind: Glossary
 glossary_context: "Product lines"
 doc_status: active
 generated:
-  by: "doc-kitty-glossary/0.7.0"
-  at: "2026-10-27T09:25:39Z"
-  content_hash: "sha256:3702350c67cc"
+  by: "doc-kitty-glossary/0.12.1"
+  at: "2027-01-01T11:26:37Z"
+  content_hash: "sha256:36802827bb7a"
 ---
 
 # Product lines
 
-The product lines of Spec Kitty Inc.: Build Kitty, Brain Kitty and Team Kitty.
+Retired: the product lines are no longer used. See Wayfinder's [ecosystem portfolio](https://github.com/open-kitty/wayfinder/blob/main/docs/architecture/ecosystem-portfolio.md).
 
 {#brain-kitty}
 
 ## Brain Kitty
 
-The open-core governance line: the charter, a producer-side open-core unit that is being extracted into its own repository so open-core consumers can depend on it without the whole CLI.
+Retired. The former name for the governance line, which included Charter. The ecosystem portfolio replaces it.
+
+**Meta:**
+
+- **status:** `deprecated`
 
 {#build-kitty}
 
 ## Build Kitty
 
-The open-core producer line for governed mission delivery: the free CLI and its Mission Status Read API, the stable entry point to ledger and event data that consumers read across a public contract boundary.
+Retired. The former name for the mission delivery line: the CLI and its read API. The ecosystem portfolio replaces it.
+
+**Meta:**
+
+- **status:** `deprecated`
 
 {#team-kitty}
 
 ## Team Kitty
 
-The consumer line, framed as "Multiplayer Mode": the UI and multiplayer surfaces (mission-ui, the pack composer) that consume the open-core Mission Status Read API across its public contract, never reaching into CLI internals. The hosted collaboration product behind it is no longer actively supported; its model is in Team Kitty and Zeitgeist.
+Retired. The former name for the multiplayer and UI line. The ecosystem portfolio replaces it.
+
+**Meta:**
+
+- **status:** `deprecated`

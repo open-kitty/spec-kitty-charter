@@ -2,7 +2,7 @@
 title: "Reader persona: Evaluator"
 description: The architect, tech lead or product owner who weighs whether to depend on the charter, and needs boundaries, status and trade-offs stated plainly.
 doc_status: active
-updated: 2026-10-14T00:00:00Z
+updated: 2027-01-01T00:00:00Z
 type: Context
 kind: Persona
 role: Architect, tech lead or product owner deciding whether to adopt or depend on the charter
@@ -28,7 +28,7 @@ audience:
 ## What this reader needs
 
 - The problem, stated with its limits: what is known, and what is not yet measured.
-- Where the charter sits among the product lines, and what it deliberately is not.
+- Where Charter sits in the Open Kitty ecosystem, and what it deliberately is not.
 - The decisions taken, with their status and the alternatives rejected.
 - The trade-offs of two implementations during the transition, and the evidence that gates
   each stage.

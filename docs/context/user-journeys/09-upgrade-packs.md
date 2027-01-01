@@ -2,7 +2,7 @@
 title: "Journey 09: Upgrade a project to a new pack version"
 description: A new pack version is registered; an active charter that names the pack without a version takes it at once, and a pinned one stays until its pin changes.
 doc_status: active
-updated: 2026-12-12T00:00:00Z
+updated: 2027-01-01T00:00:00Z
 type: Context
 kind: Explanation
 related:
@@ -25,7 +25,7 @@ audience:
 
 ## Persona and goal
 
-A **core maintainer** registers a new version of a pack with the charter service. An **individual
+A **core maintainer** registers a new version of a pack with the Charter service. An **individual
 developer** whose project uses that pack either takes updates as they come, which is the default, or pins a version
 and moves when it suits them. Either way they want to see what changes and keep the choices they already made
 (ADR [0085](/adr/0085-governance-is-live-a-pack-update-applies-at-once-unless-the-active-charter-pins-a-version/)).

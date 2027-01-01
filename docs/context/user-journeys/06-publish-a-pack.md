@@ -2,7 +2,7 @@
 title: "Journey 06: Publish a pack with a paradigm and a checkable rule"
 description: How a pack author publishes a pack holding a paradigm with principles, rules, a procedure and a companion asset that supports a rule, and registers it with the service.
 doc_status: active
-updated: 2026-11-05T00:00:00Z
+updated: 2027-01-01T00:00:00Z
 type: Context
 kind: Explanation
 related:
@@ -57,7 +57,7 @@ check one of the rules for itself.
    `Given`, and links it to the rule it makes checkable with a *supports* relationship.
 6. The author sets an integrity level on each artifact: open, extendable or locked.
 7. The author publishes the pack at a versioned source (a git commit, or a published package
-   `pkg:charter/<id>@<version>`) and registers it with the charter service.
+   `pkg:charter/<id>@<version>`) and registers it with the Charter service.
 8. The service validates the whole pack: every relationship endpoint resolves, every artifact
    matches its kind's schema. A failure refuses the registration; nothing is half-registered.
 9. Projects can now find the pack in the offering and adopt it (see Journey 02).
@@ -100,7 +100,7 @@ sequenceDiagram
 
 ## Today
 
-- Pack sources are authored in the `spec-kitty-open-packs` repository and pinned into core:
+- Pack sources are authored in the `open-kitty/open-packs` repository and pinned into core:
   `spec-kitty charter pack vendor` bumps the pin
   (`src/specify_cli/cli/commands/charter/pack_vendor.py`), and `charter pack validate`,
   `charter pack assemble` and `charter pack regenerate-graph` check and rebuild a pack
