@@ -2,8 +2,9 @@
 
 <!--
 This file is written by hand and holds this repository's conventions and the reasons for them.
-`charter.yaml`, `interview/`, `generated/` and `provenance/` beside it were inputs and outputs of
-Spec Kitty before 4.0. No tool reads them any more; they are kept as a record.
+Spec Kitty does not read it; agents read it because AGENTS.md sends them here.
+`charter.yaml` beside it and the project pack in `../charter-packs/` were written by Spec Kitty
+before 4.0, which no longer reads them. They stay because `scripts/usability/` reads them.
 -->
 
 These are the conventions in force. How they came about is in git history and the ADRs.
@@ -210,16 +211,13 @@ Everything else in the offering stays available, but not in force.
 
 ## Known gaps
 
-- `charter consistency-check` reports the two activated glossary packs as missing from
-  the compiled catalog: `generate` does not compile glossary packs.
-- Some generated artifacts still read older wording that this file replaced: mandated
-  squads, the "dropped" disposition, absolute test-first and a core oracle whose compatibility
-  clauses return at incorporation. They are the PROJECT_001 and PROJECT_002 directives, their
-  tactics, PROJECT_002's summary in `charter.yaml`, the interview answers in
-  `interview/answers.yaml`, the "core's oracle behavior" of `how-we-apply-directive-010`, `review-policy-tactic`,
+- `charter.yaml` and the project pack in `.kittify/charter-packs/` still read older wording that
+  this file replaced: mandated squads, the "dropped" disposition, absolute test-first and a core
+  oracle whose compatibility clauses return at incorporation. They are the PROJECT_001 and
+  PROJECT_002 directives, their tactics, PROJECT_002's summary in `charter.yaml`, the "core's
+  oracle behavior" of `how-we-apply-directive-010`, `review-policy-tactic`,
   `how-we-apply-directive-001`, `how-we-apply-directive-034`, and the quality-gates and testing
   style guides. The DIRECTIVE_034 summary in `charter.yaml` also reads test-first as absolute; it
   is open-packs content and changes there (`tdd_required` stays).
-  This file's text governs. This repository owns the model and the approach, open-packs owns the
-  content, and core's tooling follows: the generated artifacts align when open-packs carries the
-  current wording and core regenerates them, not through a change here.
+  This file's text governs. No tool regenerates those files any more, and they are not edited to
+  match it: they are replaced when this repository's governance is re-authored for Charter.
