@@ -78,7 +78,7 @@ flowchart TD
 - Requirement is authored as `required_<plural>` lists in `org-charter.yaml`; a deactivation of
   an org-required id is refused (`src/charter/activation/activation_engine.py`). This is core. The
   service retired `org-charter.yaml` (#431): it refuses the file by name and enforces a governing
-  preset's must-have items instead ([Enforce presets on an organization's projects](/guides/enforce-org-presets/)).
+  preset's must-have items instead ([Require presets on an organization's projects](/guides/enforce-org-presets/)).
 
 Gaps against the conceptual model:
 

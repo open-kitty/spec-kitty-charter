@@ -336,7 +336,7 @@ Rules of the request:
   root file that differs from a rule's file only in letter case (`Readme.md`), are refused by name with violation code
   `retired`. A `pack.yaml` that declares `active_charter` is refused as unreadable: one `pack_unreadable` violation at
   `pack`, whose detail names the undeclared key; the pack's other faults show only once the key is removed. To require artifacts of an
-  organization's projects, see [Enforce presets on an organization's projects](/guides/enforce-org-presets/).
+  organization's projects, see [Require presets on an organization's projects](/guides/enforce-org-presets/).
 - The notices list the must-have items the write added to or took off the required floor, and the artifacts it put under
   or released from a lock. They name activatable kinds only. An entry of another kind (a template, an asset, a guard, a
   lifecycle) is left out and logged at WARN with its URN. Issue
@@ -591,7 +591,7 @@ cost tier), a routing policy (an objective, weights and per-task-type tier caps)
 - [Divergence register](/conformance/divergence-register/#registration-div-601699-adr-0065): where registration differs from core.
 - [Changelog: pack registration](/changelog/2026-11-07-a-pack-registration/).
 - [Descriptors](/architecture/descriptors/#packyaml--pack-descriptor): the `pack.yaml` fields.
-- [Enforce presets on an organization's projects](/guides/enforce-org-presets/): a governing preset and `policy.yaml`, in
+- [Require presets on an organization's projects](/guides/enforce-org-presets/): a governing preset and `policy.yaml`, in
   place of the retired `org-charter.yaml`.
 - [Resolution model](/architecture/resolution-model/): where the compose sits in the pipeline.
 - [Changelog: pack composition](/changelog/2026-11-03-pack-composition-depends-on-and-resolver/).
