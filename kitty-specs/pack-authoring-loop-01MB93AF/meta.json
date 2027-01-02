@@ -1,0 +1,17 @@
+{
+  "created_at": "2027-01-01T17:03:54.837686+00:00",
+  "flattened": false,
+  "friendly_name": "Pack-authoring loop",
+  "mid8": "01MB93AF",
+  "mission_id": "01MB93AFYAN3Y6R73ER4D1Z4HY",
+  "mission_number": null,
+  "mission_slug": "pack-authoring-loop-01MB93AF",
+  "mission_type": "software-dev",
+  "pr_bound": true,
+  "purpose_context": "Pack authors and Pack Composer can check a draft against the registration rules without publishing rights, download a registered pack that registers again as unchanged, read every graph-linked template, and tell from a list page whether this pack changed.",
+  "purpose_tldr": "Check a draft pack, download a registered one, and read every template a pack links",
+  "slug": "pack-authoring-loop-01MB93AF",
+  "target_branch": "mission/pack-authoring-loop",
+  "topology": "single_branch",
+  "topology_source": "owned_checkout"
+}
