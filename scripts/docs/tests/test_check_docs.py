@@ -324,7 +324,7 @@ def test_links_accept_generated_route_prefix_from_doc_rules_only(root: Path) -> 
 
 # Heading ids as the site builds them (#134): github-slugger 2.0.0 over the heading's rendered text, which is what
 # Astro's heading-id step does. Each expected slug was produced that way (mdast-util-from-markdown 2.1.0 and
-# mdast-util-to-string 4.0.0 without raw HTML, the versions site/package-lock.json pins), not written by hand.
+# mdast-util-to-string 4.0.0 without raw HTML, the versions site/pnpm-lock.yaml pins), not written by hand.
 SLUGGER_CASES = [
     ("`requires_core` stays in `pack.yaml`", "requires_core-stays-in-packyaml"),
     ("DIV-003: pack_level_missing, the diagnostic for a missing pack level",
