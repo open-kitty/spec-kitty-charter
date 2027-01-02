@@ -42,7 +42,7 @@ server:
   port: 0
 charter:
   # The one directory the service keeps its files under, with a subdirectory per domain:
-  #   <root>/packs/<pack>/        every pack, side by side; a pack has no level (ADR-0095)
+  #   <root>/packs/<pack>/        every pack, side by side; a pack's level decides nothing (ADR-0095)
   #   <root>/activations/<id>/    one directory per activation document (ADR-0020), written through the activation API
   # The same layout serves one user's machine or a shared, hosted store. A missing root is created at the start, to
   # take its lock (the container profile creates none); a missing packs directory serves no packs. A pack is placed by

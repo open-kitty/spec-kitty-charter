@@ -2,7 +2,7 @@
 title: Run the service
 description: Install the Charter service from its release, give it the Open Packs foundation packs, and read the effective guidance of an activation; packs placed or registered.
 doc_status: active
-updated: 2027-01-01T00:00:00Z
+updated: 2027-01-02T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -118,6 +118,9 @@ scopes.
    auth="Authorization: Bearer $(cat token)"
    api=http://127.0.0.1:18080/api/v1
    ```
+
+   These examples put the token in `curl`'s arguments, which other users of the same machine can read while `curl`
+   runs. On a shared machine, pass the header on standard input instead: `curl -H @- "$api/info" <<<"$auth"`.
 
 3. Check which versions the service reports. `serviceVersion` is the service's build, `contractVersion` names the
    operations it serves (the charter contract) and `packsContractVersion` the pack shapes it reads (the packs

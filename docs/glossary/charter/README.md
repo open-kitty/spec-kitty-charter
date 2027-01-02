@@ -7,8 +7,8 @@ glossary_context: "Charter"
 doc_status: active
 generated:
   by: "doc-kitty-glossary/0.12.1"
-  at: "2027-01-01T19:24:48Z"
-  content_hash: "sha256:8f2cb2f420c1"
+  at: "2027-01-02T07:42:20Z"
+  content_hash: "sha256:5cf53cb448f0"
 ---
 
 # Charter
@@ -793,7 +793,7 @@ A directional CRG relation from a good artifact to a marked anti-pattern or smel
 
 ## Registration
 
-Giving the running Charter service a pack to store: `PUT /packs/{packId}` with the pack's archive, or `POST /packs` naming a source (a local directory, an https archive or a git repository). It replaces the whole pack (ADR-0065), is off by default (`charter.registration.enabled`), and answers `202` with a status to poll until it is `succeeded` or `refused`. A registered pack puts nothing in force: an Activation must build on it. The other way to give the service a pack is to place its directory under the configuration root before the start.
+Giving the running Charter service a pack to store: `PUT /packs/{packId}` with the pack's archive, or `POST /packs` naming a source (a local directory, an https archive or a git repository). It replaces the whole pack (ADR-0065), is off by default (`charter.registration.enabled`), and answers `202` with a status to poll until it is `succeeded` or `refused`. A registered pack puts nothing in force: an Activation must build on it. The other way to give the service a pack is to place its directory under the configuration root.
 
 **Meta:**
 

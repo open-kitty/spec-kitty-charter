@@ -2,7 +2,7 @@
 title: Run the service in a container
 description: Run the Charter service under the container profile with docker compose, with its token as a mounted secret file and nothing secret committed.
 doc_status: draft
-updated: 2026-12-30T00:00:00Z
+updated: 2027-01-02T00:00:00Z
 type: Guide
 kind: How-To
 related:

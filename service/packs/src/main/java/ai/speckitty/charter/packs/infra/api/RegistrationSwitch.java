@@ -4,7 +4,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Whether registration is switched on right now. It starts at {@code charter.registration.enabled}, which the service
- * reads once at the start; only the contract scenarios move it, to switch registration on and off without a restart.
+ * reads once at the start; only tests move it, to switch registration on and off without a restart.
  */
 public final class RegistrationSwitch {
 

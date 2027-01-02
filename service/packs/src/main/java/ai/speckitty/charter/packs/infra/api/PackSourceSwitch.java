@@ -6,8 +6,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Whether each source kind is switched on right now (IC-18: {@code charter.pack-sources.<kind>.enabled}). It starts at
- * the configured positions, which the service reads once at the start; only the contract scenarios move it, to switch a
- * kind on and off without a restart.
+ * the configured positions, which the service reads once at the start; only tests move it, to switch a kind on and off
+ * without a restart.
  */
 public final class PackSourceSwitch {
 

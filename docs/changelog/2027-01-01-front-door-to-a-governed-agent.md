@@ -38,7 +38,8 @@ ports, and hand-kept key lists disagreed with the code.
   ([Building the service](/guides/service-build/#exceptions-to-a-gate)).
 - **Corrected:** a registration switch is read once at the start, not at every request: restart the service to change
   one (DIV-609 too). The container's configuration root must be an existing absolute directory. The architecture
-  pages write `selected.mission_type`, not the withdrawn `missionTypes`.
+  pages write `selected.mission_type`, not the withdrawn `missionTypes`. A preset adds unless
+  `replace: true`.
 - **Releases** now say on their page which Spec Kitty core release reads them.
 - **A project upgrading to Spec Kitty 4.0.0** that had `.kittify/charter/charter.md` is told to re-author it as a pack of its own
   (#944).
