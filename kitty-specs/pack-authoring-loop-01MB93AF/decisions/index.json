@@ -45,6 +45,29 @@
       "status": "resolved",
       "step_id": null,
       "summary_json": null
+    },
+    {
+      "created_at": "2027-01-02T07:55:13.642642Z",
+      "decision_id": "01MBAPAHBAHW7VM2JPR7FTSTG5",
+      "final_answer": null,
+      "input_key": "release_line",
+      "mission_id": "01MB93AFYAN3Y6R73ER4D1Z4HY",
+      "mission_slug": "pack-authoring-loop-01MB93AF",
+      "opened_by": "cli",
+      "options": [
+        "0.4.0, after PR #942",
+        "0.3.1, before PR #942"
+      ],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "Which release does this Mission ship in?",
+      "rationale": null,
+      "resolved_at": null,
+      "resolved_by": null,
+      "slot_key": "plan.release.line",
+      "status": "open",
+      "step_id": null,
+      "summary_json": null
     }
   ],
   "mission_id": "01MB93AFYAN3Y6R73ER4D1Z4HY",

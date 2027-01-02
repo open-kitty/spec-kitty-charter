@@ -20,6 +20,38 @@ Gathered on 2027-01-01, before the specification.
 - **Templates are already named in the reference lists**, without a link (`ReferencedArtifact.yaml`).
 - The open questions of the discovery are answered in [plan.md](plan.md), D1 to D10 and the release decision.
 
+## Plan-point review (2027-01-02)
+
+Three in-session subagents, in parallel, read-only, each told to refute one part of the first draft (`docs(mission): plan the
+pack-authoring loop`): the contract and release, the checks, the download and templates. Limits: the same model family as the
+author; the code findings come from reading, not running; the gate was run on scratch specs. The runner checked the claims about
+ADR-0087, ADR-0100, the release guide and PR #942.
+
+| Severity | Finding | Handled |
+|---|---|---|
+| HIGH | The template path shares an address with the generic item read; ADR-0100 decision 8 forbids another schema there | D8: `/templates/` |
+| HIGH | A Mission Type's template and a pack-level one cannot be told apart by identity | D8: one read serves both |
+| HIGH | The release guide says "Patch: fixes only", against ADR-0022 D2 | Release decision |
+| HIGH | ADR-0087 gave judged uploads the publishing scope, and the plan did not say it reverses that | IC-05, IC-06 |
+| HIGH | An item archive loses its top directory, and its overlay trips the manifest gate | D2 |
+| HIGH | Most kinds have no single-item write, and that write ignores a changed `pack.yaml` | D2 |
+| HIGH | Arriving bodies were unbounded, or shared the registration's places | D5, NFR-001, NFR-002 |
+| HIGH | A pack placed by hand does not register again as `unchanged` | FR-010, D7 |
+| MEDIUM | An overlay can remove things; dependencies, the `unchanged` exit and the location check were wrong or missing | `data-model.md` |
+| MEDIUM | Steps stop early inside themselves | IC-04 |
+| MEDIUM | Activations are not covered by the verified read | D5 |
+| MEDIUM | Deadlines and staging cleanup were unspecified | NFR-001, IC-05 |
+| MEDIUM | A revision without a current manifest does not cover file names | FR-011, FR-012, D7 |
+| MEDIUM | The download applied one of the reader's limits | FR-014, D7 |
+| MEDIUM | A code known to one operation breaks the rule for clients | D10 |
+| MEDIUM | A partial check did not state its completeness | D11 |
+| MEDIUM | One strong tag over two formats and over releases; an undeclared 206 | IC-03, recorded in the ADR |
+| MEDIUM | Action contexts leave templates out, unsaid | Out of scope, with the decision |
+| MEDIUM | #543's per-item case had no scenario | Scenario 7 |
+| MEDIUM | #813's check of the Open Packs pin | Moot: no pin exists any more. Open Packs' own template is read in the acceptance step instead |
+| LOW | Name length, read details, the link table, `POST` used to judge | `operations.md`, IC-06 |
+| LOW | "The answer" should make missing files clear (#543) | The contract description says it; the registration lists them |
+
 ## Grounding
 
 - Repo `open-kitty/spec-kitty-charter`, branch `mission/pack-authoring-loop`, fast-forwarded to `b7ea025ab` (PR #941). The line

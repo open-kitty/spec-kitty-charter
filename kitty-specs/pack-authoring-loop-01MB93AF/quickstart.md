@@ -13,7 +13,7 @@ curl -K reader.curlrc -H 'Content-Type: application/gzip' --data-binary @item.tg
 curl -K reader.curlrc -H 'Accept: application/gzip' -o baseline.tgz "$C/packs/baseline/archive"
 
 # 3. Read a pack-level template
-curl -K reader.curlrc "$C/packs/baseline/artifacts/template/writing~1meeting-minutes.md"
+curl -K reader.curlrc "$C/packs/baseline/templates/writing~1meeting-minutes.md"
 
 # 4. Compare the ETag of a list page with the pack's
 curl -K reader.curlrc -sD - -o /dev/null "$C/packs/baseline/artifacts"
