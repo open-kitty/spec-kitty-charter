@@ -223,7 +223,7 @@ A named set of activations a pack ships. Schema: `preset`, closed
 A preset with at least one must-have item is a governing preset: its must-have items are the required floor of every
 project whose closure holds the pack. `activated_kinds` is refused (amendment 2026-11-07).
 
-Open Packs' `general-purpose` pack ships `default` (no per-kind lists) and `minimal` (curated directives and
+Open Packs' `general-purpose` pack ships `default` (its Mission Types and the default routing catalog) and `minimal` (curated directives and
 tactics for `software-dev`).
 
 ## Artifact descriptors

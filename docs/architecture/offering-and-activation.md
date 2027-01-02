@@ -339,7 +339,9 @@ holds at least one member for it, so an empty list counts as not listed: the pac
 one alike.
 
 Without `force`, a member the document denies is not selected and its deny entry stays. With `force: true`, the deny
-entries of the preset's members are cleared and reported in `cleared`. A preset never adds a deny entry and walks
+entries of the preset's members are cleared and reported in `cleared`. A token without `activation:compose` may only
+add: a write that would undo an established choice, such as clearing a deny entry, is refused `403 scope_missing`
+(rule W17 of [Composition and activation rules](/architecture/composition-and-activation-rules/)). A preset never adds a deny entry and walks
 nothing, so its `skipped` report is empty. The ids a replacing preset removed are in `applied`, each with its
 change; a kind is never an entry.
 

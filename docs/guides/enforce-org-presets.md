@@ -2,7 +2,7 @@
 title: Require presets on an organization's projects
 description: "How an organization's pack puts artifacts in force for every project with a governing preset and locks them with policy.yaml, and how to convert an org-charter.yaml."
 doc_status: draft
-updated: 2027-01-01T00:00:00Z
+updated: 2027-01-02T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -109,7 +109,8 @@ Content-Type: application/json
 
 The body is required; `{}` takes the defaults.
 
-Each key the preset lists replaces that key of the document. A preset id no pack of the closure holds is
+The preset's members are added to each key it lists, and what the activation already selects stays. With `replace: true`
+in the body, each key the preset lists becomes exactly its members, which also needs the scope `activation:compose`. A preset id no pack of the closure holds is
 `404 preset_not_found`. The write needs `If-Match` and answers the new revision as its `ETag`. With `force: true` in the body
 the deny entries of the preset's members are cleared and reported in `cleared`.
 
