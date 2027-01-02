@@ -2,7 +2,7 @@
 title: Configuration reference
 description: Every setting the Charter service reads, with its type, default, environment variable and whether it is a secret; the keys, types and defaults are checked against the code.
 doc_status: active
-updated: 2027-01-01T00:00:00Z
+updated: 2027-01-02T00:00:00Z
 type: Guide
 kind: Reference
 related:
@@ -32,8 +32,8 @@ The profile, environment-variable and meaning columns are written by hand; of th
 secret has no default.
 
 A key read without a record, through `@Value` or `Environment#getProperty`, is covered only once it is declared in that
-file. The test finds an undeclared `${charter....}` placeholder in the main sources; it does not find a `getProperty`
-call.
+file. The test finds a `${charter....}` placeholder in the main sources that is undeclared or falls back to another default;
+it does not find a `getProperty` call.
 
 ## How to set a key
 
@@ -57,8 +57,8 @@ A key's value is read once, when the service starts. To change one, restart the 
 
 ## Service keys
 
-"Profile" says where a key applies: `any`, or only under the `container` profile. A secret has no default, and its value
-never appears in a log or an answer. `—` means no default; the meaning then says what happens when the key is unset.
+"Profile" says where a key applies: `any`, or only under the `container` profile. A secret has no default, and the service itself
+never writes its value to a log or an answer. `—` means no default; the meaning then says what happens when the key is unset.
 
 | Key | Type | Default | Profile | Secret | Environment variable | Meaning |
 | --- | --- | --- | --- | --- | --- | --- |

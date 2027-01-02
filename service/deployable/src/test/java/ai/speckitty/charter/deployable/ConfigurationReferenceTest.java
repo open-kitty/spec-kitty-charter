@@ -30,14 +30,14 @@ import tools.jackson.databind.ObjectMapper;
  *
  * <p>A record's keys are covered by the record. A key read without one ({@code @Value}, {@code Environment#getProperty})
  * is covered only once it is declared in the additional metadata: a {@code ${charter.<key>}} placeholder in the main
- * sources that is declared nowhere fails {@link #everyPlaceholderKeyIsDeclared()}, a {@code getProperty} call is not
- * scanned.
+ * sources that is declared nowhere, or that falls back to another default than the declared one, fails {@link
+ * #everyPlaceholderIsDeclaredWithItsDefault()}; a {@code getProperty} call is not scanned.
  */
 class ConfigurationReferenceTest {
 
     private static final Path ROOT = repositoryRoot();
     private static final Path PAGE = ROOT.resolve("docs/guides/configuration-reference.md");
-    private static final Pattern PLACEHOLDER = Pattern.compile("\\$\\{(charter\\.[a-z0-9.-]+)[:}]");
+    private static final Pattern PLACEHOLDER = Pattern.compile("\\$\\{(charter\\.[A-Za-z0-9._-]+)(?::([^}]*))?}");
     private static final int COLUMNS = 7;
     private static final String METADATA = "META-INF/spring-configuration-metadata.json";
     private static final String TABLE_HEADING = "## Service keys";
@@ -48,6 +48,9 @@ class ConfigurationReferenceTest {
     /** A key as the code declares it. */
     private record Declared(
             String name, String type, @Nullable String defaultValue) {}
+
+    /** A {@code ${charter.<key>:<default>}} placeholder in the main sources. */
+    private record Placeholder(String key, @Nullable String defaultValue) {}
 
     /** A row of the page's table. */
     private record Documented(String key, String type, String defaultValue, boolean secret) {}
@@ -67,20 +70,29 @@ class ConfigurationReferenceTest {
     }
 
     @Test
-    void everyPlaceholderKeyIsDeclared() throws IOException {
+    void everyPlaceholderIsDeclaredWithItsDefault() throws IOException {
         Map<String, Declared> declared = declared();
         Path service = ROOT.resolve("service");
         try (Stream<Path> files = Files.walk(service)) {
-            List<String> placeholders = files.filter(file -> isMainSource(service.relativize(file)))
-                    .flatMap(file -> PLACEHOLDER.matcher(read(file)).results().map(match -> match.group(1)))
+            List<Placeholder> placeholders = files.filter(file -> isMainSource(service.relativize(file)))
+                    .flatMap(file -> PLACEHOLDER
+                            .matcher(read(file))
+                            .results()
+                            .map(match -> new Placeholder(match.group(1), match.group(2))))
                     .distinct()
                     .toList();
             assertThat(placeholders)
                     .as("the charter placeholders in the main sources")
                     .isNotEmpty();
             assertThat(placeholders)
-                    .as("placeholder keys declared in no metadata")
-                    .allSatisfy(key -> assertThat(declared).containsKey(key));
+                    .as("placeholders whose key no metadata declares, or declares with another default")
+                    .allSatisfy(placeholder -> {
+                        assertThat(declared).containsKey(placeholder.key());
+                        if (placeholder.defaultValue() != null) {
+                            assertThat(placeholder.defaultValue())
+                                    .isEqualTo(declared.get(placeholder.key()).defaultValue());
+                        }
+                    });
         }
     }
 
