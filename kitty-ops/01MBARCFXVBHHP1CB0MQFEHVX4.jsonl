@@ -1,0 +1,4 @@
+{"event": "started", "invocation_id": "01MBARCFXVBHHP1CB0MQFEHVX4", "profile_id": "curator-carla", "profile_verified": false, "action": "dispatch", "request_text": "Write a short 'Share an activation with contributors' guide for Charter's documentation, so other repositories can do the same, and open a PR", "actor": "claude", "mode_of_work": "task_execution", "governance_context_available": false, "started_at": "2027-01-02T08:31:14.875441+00:00"}
+{"event": "completed", "invocation_id": "01MBARCFXVBHHP1CB0MQFEHVX4", "completed_at": "2027-01-02T08:35:34.227161+00:00", "outcome": "done", "closed_by": "agent"}
+{"event": "artifact_link", "invocation_id": "01MBARCFXVBHHP1CB0MQFEHVX4", "at": "2027-01-02T08:35:34.231034+00:00", "kind": "artifact", "ref": "docs/guides/share-an-activation.md"}
+{"event": "commit_link", "invocation_id": "01MBARCFXVBHHP1CB0MQFEHVX4", "at": "2027-01-02T08:35:34.232037+00:00", "sha": "12c1b474a0c599d9e597ceb252c6a89bee34e8bd"}

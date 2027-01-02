@@ -3,7 +3,7 @@ okf_version: "0.2"
 title: Guides
 description: Task-oriented how-tos for people who run or call Charter, pack authors and contributors.
 doc_status: draft
-updated: 2027-01-01T00:00:00Z
+updated: 2027-01-02T00:00:00Z
 type: Guide
 kind: Hub
 audience:
@@ -23,6 +23,8 @@ audience:
 - [Run the service in a container](/guides/run-in-a-container/) — the `container` profile under
   docker compose, with its secrets mounted and none committed, and one
   container per configuration root.
+- [Share an activation with contributors](/guides/share-an-activation/) — commit an activation to your repository,
+  recreate it on another service, pass on a change, and check that two services agree.
 - [Configuration reference](/guides/configuration-reference/) — every setting the service reads, with its default,
   environment variable and whether it is a secret; the build checks it against the code.
 - [Connect an agent over MCP](/guides/connect-an-agent-over-mcp/) — give Claude Code, Codex or another MCP client

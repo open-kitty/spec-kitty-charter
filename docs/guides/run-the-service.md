@@ -7,6 +7,7 @@ type: Guide
 kind: How-To
 related:
   - guides/run-in-a-container
+  - guides/share-an-activation
   - guides/compose-packs
   - guides/check-packs
   - guides/service-build
@@ -353,6 +354,8 @@ curl -sS -H "$auth" "$api/activations/my-project/mission-types/software-dev/acti
 
 `GET /packs/{packId}/presets` lists the presets a pack holds. Which preset is a good start is the packs' authors'
 call, not the service's: the service applies what you choose.
+
+To give other contributors the same activation, see [Share an activation with contributors](/guides/share-an-activation/).
 
 ## Register a pack while the service runs
 
