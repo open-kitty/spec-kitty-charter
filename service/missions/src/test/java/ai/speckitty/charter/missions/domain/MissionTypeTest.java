@@ -42,11 +42,11 @@ class MissionTypeTest {
     }
 
     private static ExpectedArtifact artifact(String key) {
-        return new ExpectedArtifact(key, ArtifactClass.OUTPUT, "spec.md", false, Optional.empty());
+        return new ExpectedArtifact(key, ArtifactClass.OUTPUT, "spec.md", Optional.empty(), false, Optional.empty());
     }
 
     private static ExpectedInput input(String key) {
-        return new ExpectedInput(key, "spec.md", true);
+        return new ExpectedInput(key, "spec.md", Optional.empty(), true);
     }
 
     private static MissionStep withArtifacts(List<ExpectedInput> inputs, List<ExpectedArtifact> outputs) {
@@ -125,7 +125,8 @@ class MissionTypeTest {
     }
 
     private static ExpectedArtifact templated(String key, String templatePath) {
-        return new ExpectedArtifact(key, ArtifactClass.OUTPUT, "out.md", false, Optional.of(templatePath));
+        return new ExpectedArtifact(
+                key, ArtifactClass.OUTPUT, "out.md", Optional.empty(), false, Optional.of(templatePath));
     }
 
     private static MissionStep producing(String id, ExpectedArtifact... outputs) {
@@ -219,7 +220,12 @@ class MissionTypeTest {
     @DisplayName("an output may be of any class, the mission's input document included; an input has no class")
     void anOutputMayBeTheMissionsInputDocument() {
         ExpectedArtifact spec = new ExpectedArtifact(
-                "input.spec.main", ArtifactClass.INPUT, "spec.md", true, Optional.of("templates/s.md"));
+                "input.spec.main",
+                ArtifactClass.INPUT,
+                "spec.md",
+                Optional.empty(),
+                true,
+                Optional.of("templates/s.md"));
 
         assertThat(withArtifacts(List.of(), List.of(spec)).expectedOutputArtifacts())
                 .containsExactly(spec);

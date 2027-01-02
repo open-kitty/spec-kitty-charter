@@ -156,6 +156,15 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
       - id: implement
         title: Implementation
         role: implementer
+        expected_input_artifacts:
+        - artifact_key: input.architecture.main
+          path_pattern: docs/architecture.md
+          base: project
+        expected_output_artifacts:
+        - artifact_key: output.pages.main
+          artifact_class: output
+          path_pattern: docs/**/*.md
+          base: project
       """
     And the pack "proj" with the file "software-dev.graph.yaml":
       """
@@ -422,8 +431,11 @@ Feature: A mission type, its steps and its skeletons are read under an activatio
     And the field at "/expectedOutputArtifacts/0/_links/skeleton/href" is "/api/v1/activations/a-1/artifacts/mission_type/software-dev/skeletons/spec-template.md"
     And the field at "/_links/self/href" is "/api/v1/activations/a-1/artifacts/mission_type/software-dev/steps/specify"
     And the field at "/_links/mission-type/href" is "/api/v1/activations/a-1/artifacts/mission_type/software-dev"
+    And the field at "/expectedOutputArtifacts/0/base" is absent
     When I GET "/activations/a-1/artifacts/mission_type/software-dev/steps/implement"
     Then the response status is 200
+    And the field at "/expectedInputArtifacts/0/base" is "project"
+    And the field at "/expectedOutputArtifacts/0/base" is "project"
     And the field at "/role" is "implementer"
 
   Scenario: A skeleton is the holding pack's, linked to the mission type under the activation

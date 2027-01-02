@@ -27,10 +27,22 @@ properties:
       symbol: ArtifactClass.token
   pathPattern:
     type: string
-    description: Where the artifact is written, relative to the mission's workspace; it may hold a glob, as tasks/WP*.md.
+    description: >-
+      Where the artifact is written: a path that may hold a glob, as tasks/WP*.md. It starts at the mission's own
+      directory, or where base says.
     x-source:
       path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/ExpectedArtifact.java
       symbol: ExpectedArtifact.pathPattern
+  base:
+    type: string
+    enum: [project]
+    description: >-
+      Where pathPattern starts when that is not the mission's own directory (ADR-0106). project: the root of the project.
+      Absent, it is the mission's own directory. It is a logical place: the branch and the checkout are the executor's to
+      choose. The value set may widen while the contract is 0.x.
+    x-source:
+      path: service/missions/src/main/java/ai/speckitty/charter/missions/domain/ExpectedArtifact.java
+      symbol: ExpectedArtifact.base
   blocking:
     type: boolean
     description: Whether the mission cannot go on without the artifact; false when the entry declares none.

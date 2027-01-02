@@ -5,6 +5,7 @@ import ai.speckitty.charter.kernel.domain.CostTier;
 import ai.speckitty.charter.kernel.domain.PackIdentifier;
 import ai.speckitty.charter.kernel.domain.PackQualifiedReference;
 import ai.speckitty.charter.missions.domain.AddedGuards;
+import ai.speckitty.charter.missions.domain.ArtifactBase;
 import ai.speckitty.charter.missions.domain.ArtifactClass;
 import ai.speckitty.charter.missions.domain.ExpectedArtifact;
 import ai.speckitty.charter.missions.domain.ExpectedInput;
@@ -442,7 +443,14 @@ enum MissionTypeBinding implements KindBinding<MissionTypeDso, MissionType> {
     }
 
     private static ExpectedInput input(MissionTypeDso.Artifact artifact) {
-        return new ExpectedInput(artifact.artifactKey(), artifact.pathPattern(), artifact.blocking());
+        return new ExpectedInput(artifact.artifactKey(), artifact.pathPattern(), base(artifact), artifact.blocking());
+    }
+
+    /** Where the artifact's path starts (ADR-0106). An unknown token is refused, never read as the default. */
+    private static Optional<ArtifactBase> base(MissionTypeDso.Artifact artifact) {
+        return artifact.base()
+                .map(token -> ArtifactBase.fromId(token)
+                        .orElseThrow(() -> new IllegalArgumentException("unknown artifact base '" + token + "'")));
     }
 
     private static ExpectedArtifact output(MissionTypeDso.Artifact artifact) {
@@ -455,6 +463,7 @@ enum MissionTypeBinding implements KindBinding<MissionTypeDso, MissionType> {
                 artifact.artifactKey(),
                 artifactClass,
                 artifact.pathPattern(),
+                base(artifact),
                 artifact.blocking(),
                 artifact.templatePath());
     }
@@ -517,7 +526,12 @@ enum MissionTypeBinding implements KindBinding<MissionTypeDso, MissionType> {
 
     private static MissionTypeDso.Artifact inputDso(ExpectedInput input) {
         return new MissionTypeDso.Artifact(
-                input.artifactKey(), Optional.empty(), input.pathPattern(), input.blocking(), Optional.empty());
+                input.artifactKey(),
+                Optional.empty(),
+                input.pathPattern(),
+                input.base().map(ArtifactBase::id),
+                input.blocking(),
+                Optional.empty());
     }
 
     private static MissionTypeDso.Artifact artifactDso(ExpectedArtifact artifact) {
@@ -525,6 +539,7 @@ enum MissionTypeBinding implements KindBinding<MissionTypeDso, MissionType> {
                 artifact.artifactKey(),
                 Optional.of(artifact.artifactClass().token()),
                 artifact.pathPattern(),
+                artifact.base().map(ArtifactBase::id),
                 artifact.blocking(),
                 artifact.templatePath());
     }

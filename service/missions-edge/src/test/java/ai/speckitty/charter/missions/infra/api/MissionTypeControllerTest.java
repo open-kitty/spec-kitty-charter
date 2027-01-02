@@ -245,6 +245,10 @@ class MissionTypeControllerTest {
         }
     }
 
+    private static ExpectedArtifact expected(String key, ArtifactClass artifactClass, String path, String template) {
+        return new ExpectedArtifact(key, artifactClass, path, Optional.empty(), true, Optional.of(template));
+    }
+
     private static MissionTypeHolding holding(PackIdentifier pack) {
         MissionType type = declaringTheFourKinds(MissionType.builder())
                 .id(new MissionTypeIdentifier("software-dev"))
@@ -262,18 +266,12 @@ class MissionTypeControllerTest {
                         Optional.empty(),
                         List.of(),
                         List.of(
-                                new ExpectedArtifact(
-                                        "input.spec.main",
-                                        ArtifactClass.INPUT,
-                                        "spec.md",
-                                        true,
-                                        Optional.of("templates/divio/x.md")),
-                                new ExpectedArtifact(
+                                expected("input.spec.main", ArtifactClass.INPUT, "spec.md", "templates/divio/x.md"),
+                                expected(
                                         "output.long",
                                         ArtifactClass.OUTPUT,
                                         "long.md",
-                                        false,
-                                        Optional.of("templates/" + "y".repeat(256)))),
+                                        "templates/" + "y".repeat(256))),
                         List.of(
                                 new Substep(
                                         "bootstrap",

@@ -191,9 +191,10 @@ The mission type as a declared state machine, as decided in ADR-0050 and ADR-005
   Moves and `completes_when` need the type's `work_package_lifecycle`, and must fit it: every state declared, and an
   edge between the two states of a move or added guard. That fit is judged per pack, or at composition when the
   lifecycle is another pack's.
-- an input: `+ artifact_key` (at most 255 characters), `+ path_pattern`, `- blocking` (only `true`)
-- an output: `+ artifact_key` (at most 255 characters), `+ artifact_class`, `+ path_pattern`, `- blocking`,
-  `- template_path`
+- an input: `+ artifact_key` (at most 255 characters), `+ path_pattern`, `- base` (only `project`, ADR-0106),
+  `- blocking` (only `true`)
+- an output: `+ artifact_key` (at most 255 characters), `+ artifact_class`, `+ path_pattern`, `- base`,
+  `- blocking`, `- template_path`
 - a reference: `+ type` (a guidance kind), `+ id`, `- when`, `- reason`
 
 **`mission-step-prompt`** and **`mission-step-guidelines`** (`steps/<id>.prompt.md`,

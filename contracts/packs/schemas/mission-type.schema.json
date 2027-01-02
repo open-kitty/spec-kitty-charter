@@ -335,7 +335,7 @@
     },
     "PathConventions": {
       "additionalProperties": false,
-      "description": "Directories in the mission's workspace, not pack files; at least one is named.",
+      "description": "Directories of the project, not pack files; at least one is named. They tell a performer where work goes; no artifact's base is derived from them (ADR-0106).",
       "properties": {
         "workspace": {
           "title": "Workspace",
@@ -369,7 +369,7 @@
     },
     "ExpectedInputArtifact": {
       "additionalProperties": false,
-      "description": "An artifact a step needs before it runs: a precondition, checked in the mission's workspace. It has no class and no template.",
+      "description": "An artifact a step needs before it runs: a precondition, checked where its base says. It has no class and no template.",
       "properties": {
         "artifact_key": {
           "title": "Artifact Key",
@@ -379,7 +379,7 @@
           "description": "An opaque dotted key, kept verbatim; not an identity: the same key may stand at two steps."
         },
         "path_pattern": {
-          "description": "A glob in the mission's workspace, not a pack file: relative, no '..'.",
+          "description": "A glob that starts at the mission's own directory, or at the project's root with base: project. Not a pack file: relative, no '..'.",
           "minLength": 1,
           "not": {
             "pattern": "(^|/)\\.\\.(/|$)"
@@ -387,6 +387,14 @@
           "pattern": "^[^/]",
           "title": "Path Pattern",
           "type": "string"
+        },
+        "base": {
+          "enum": [
+            "project"
+          ],
+          "title": "Base",
+          "type": "string",
+          "description": "Where path_pattern starts when that is not the mission's own directory: project is the root of the project (ADR-0106)."
         },
         "blocking": {
           "const": true,
@@ -404,7 +412,7 @@
     },
     "ExpectedOutputArtifact": {
       "additionalProperties": false,
-      "description": "An artifact a step or the mission produces: a postcondition, checked in the mission's workspace.",
+      "description": "An artifact a step or the mission produces: a postcondition, checked where its base says.",
       "properties": {
         "artifact_key": {
           "title": "Artifact Key",
@@ -426,7 +434,7 @@
           "description": "What the artifact is to the mission; input is the mission's input document, such as the specification a specify step produces."
         },
         "path_pattern": {
-          "description": "A glob in the mission's workspace, not a pack file: relative, no '..'.",
+          "description": "A glob that starts at the mission's own directory, or at the project's root with base: project. Not a pack file: relative, no '..'.",
           "minLength": 1,
           "not": {
             "pattern": "(^|/)\\.\\.(/|$)"
@@ -434,6 +442,14 @@
           "pattern": "^[^/]",
           "title": "Path Pattern",
           "type": "string"
+        },
+        "base": {
+          "enum": [
+            "project"
+          ],
+          "title": "Base",
+          "type": "string",
+          "description": "Where path_pattern starts when that is not the mission's own directory: project is the root of the project (ADR-0106)."
         },
         "blocking": {
           "const": true,

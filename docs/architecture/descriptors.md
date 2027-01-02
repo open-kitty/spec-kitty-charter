@@ -407,7 +407,7 @@ type is an artifact kind (`mission_type`, DIV-501); a mission step is not.
   stem), `title`, `description`, `steps` (at least one).
 - **Key fields:** `content` (standing context for every step's agent),
   `requires_substantive_spec` (only `true`; absent means not required), `path_conventions`
-  (workspace directories: `workspace`, `tests`, `deliverables`, `documentation`, `data`),
+  (directories of the project: `workspace`, `tests`, `deliverables`, `documentation`, `data`),
   `expected_output_artifacts` (the mission's postconditions), `on_demand_steps`, `work_package_lifecycle`.
   An optional list holds at least one entry when present.
 - **Steps:** `steps` is the one run order; `on_demand_steps` are invoked by a command, outside
@@ -441,11 +441,12 @@ type is an artifact kind (`mission_type`, DIV-501); a mission step is not.
   lifecycle is another pack's, and an enhancement is judged against the version of the type in force at write
   (`lifecycle_edge_missing`).
 - **Expected artifacts:** a step's inputs are its preconditions and its outputs its
-  postconditions. An input is `{artifact_key, path_pattern, blocking?}`; an output adds
+  postconditions. An input is `{artifact_key, path_pattern, base?, blocking?}`; an output adds
   `artifact_class` (`input`, `output`, `evidence`, `workflow` or `runtime`) and `template_path`
   (relative to the mission-type file, for example `templates/spec-template.md`). `artifact_key`
-  is an opaque dotted key, unique within one list; `path_pattern` is a glob in the mission's
-  workspace, not a pack file; `blocking` is only `true`.
+  is an opaque dotted key, unique within one list; `path_pattern` is a glob that starts at
+  the mission's own directory, or at the project's root with `base: project`
+  ([ADR-0106](/adr/0106-an-expected-artefact-declares-where-its-path-starts/)), and never a pack file; `blocking` is only `true`.
 - **Guidance:** neither the type nor a step carries `references`. The type's recipe ingredients
   are the graph's `scope` edges from `mission_type:<id>`; a step's action-scoped guidance is the
   graph edges from its `action:<id>/<step>` node.

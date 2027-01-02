@@ -247,7 +247,7 @@ class MissionTypeReadServiceTest {
     }
 
     private static ExpectedArtifact output(String key, Optional<String> templatePath) {
-        return new ExpectedArtifact(key, ArtifactClass.OUTPUT, "out.md", false, templatePath);
+        return new ExpectedArtifact(key, ArtifactClass.OUTPUT, "out.md", Optional.empty(), false, templatePath);
     }
 
     private static StoredFile utf8(String text) {

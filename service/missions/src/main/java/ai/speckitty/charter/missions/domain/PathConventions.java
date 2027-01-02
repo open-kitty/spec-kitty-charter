@@ -8,7 +8,7 @@ import java.util.Optional;
 import java.util.stream.Stream;
 
 /**
- * Where a mission of the type keeps its work: directories in the mission's workspace, not pack files. At least one is
+ * Where a mission of the type keeps its work: directories of the project, not pack files. At least one is
  * named; a type that names none has no path conventions.
  *
  * @param workspace the working directory, when named

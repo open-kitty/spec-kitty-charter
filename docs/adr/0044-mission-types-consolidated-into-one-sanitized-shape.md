@@ -2,8 +2,8 @@
 title: "ADR-0044: Mission types consolidated into one sanitized shape"
 description: One mission-type file per type holds its steps as sub-items, with Markdown prompt and guideline companions; eight file families retired; a missions module.
 doc_status: active
-updated: 2026-12-20T00:00:00Z
-decision_status: Accepted (2026-10-31), with Amendments 2026-11-05 (ADR-0064), 2026-11-13 (ADR-0077), 2026-12-17 (ADR-0089, accepted 2026-12-18) and 2026-12-20 (ADR-0092); decisions 3 to 6 superseded in part by ADR-0050 (2026-11-02)
+updated: 2027-01-01T00:00:00Z
+decision_status: Accepted (2026-10-31), with Amendments 2026-11-05 (ADR-0064), 2026-11-13 (ADR-0077), 2026-12-17 (ADR-0089, accepted 2026-12-18), 2026-12-20 (ADR-0092) and 2027-01-01 (ADR-0106); decisions 3 to 6 superseded in part by ADR-0050 (2026-11-02)
 decision_date: '2026-10-30'
 type: ADR
 kind: ADR
@@ -16,6 +16,7 @@ related:
   - adr/0035-charter-artifact-interface-lives-in-the-kernel
   - adr/0032-steps-name-roles-and-profile-selection-order
   - adr/0092-a-mission-type-declares-its-requirement-kinds
+  - adr/0106-an-expected-artefact-declares-where-its-path-starts
 audience:
   - profile: charter-service-contributor
     guidance_text: Read this before changing how a mission type or its steps are read, written, validated or modelled, or before touching the missions module.
@@ -141,6 +142,11 @@ field to the closed shape. The original text stands, and decision 3 is annotated
 - decision 3: the mission type gains an optional top-level `requirement_kinds`, beside `requires_substantive_spec`: a
   list of kinds, each `{prefix, term, coverage}`. Absent means the type has no requirement kinds, and an empty list is
   refused. The rules are ADR-0092's.
+
+### Amendment 2027-01-01 (ADR-0106): an expected artifact may start at the project's root
+
+[ADR-0106](/adr/0106-an-expected-artefact-declares-where-its-path-starts/) was accepted on 2027-01-01 (Operator). It adds the optional `base` to an expected input and output, and
+says where `path_pattern` starts without it. The original text stands, and the entry shapes are annotated.
 
 ## Context
 
@@ -276,6 +282,10 @@ list no profile. An index naming more than one profile is refused: a step has on
 A step's expected inputs and outputs close it (ruling Q2): its inputs are the preconditions, the step does its work,
 its outputs are the postconditions. The type's own outputs are the mission's postconditions, not tied to a step. The
 fields are spelled "artifact", the spelling of the glossary and the code.
+
+*Amended 2027-01-01 ([ADR-0106](/adr/0106-an-expected-artefact-declares-where-its-path-starts/) decisions 1 and 2): both entries gain an optional `base`, whose one value is
+`project`. `path_pattern` starts at the mission's own directory, or at the project's root with `base: project`. The
+entry shapes and "the mission's workspace" below are the original text.*
 
 An **input** entry is `{artifact_key, path_pattern, blocking?}`; an **output** entry is
 `{artifact_key, artifact_class, path_pattern, blocking?, template_path?}`:

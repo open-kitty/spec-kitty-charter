@@ -18,9 +18,21 @@ while the major is 0 a minor may break and a patch may not, and a minor bump ove
 `docs/guides/service-build.md` ("Release a version"), and `docs/guides/pin-the-packs-contract.md` says how a
 consumer pins and checks a release.
 
-## 0.3.1-SNAPSHOT
+## 0.4.0-SNAPSHOT
 
-The work after the final `0.3.0`. No change to the packs contract yet.
+The work after the final `0.3.0`.
+
+### Breaking
+
+- **For packs, nothing.** The number moves with the charter contract, whose new `base` breaks a strict client. A pack that
+  conforms to `0.3.0` conforms to `0.4.0`.
+
+### Added
+
+- **An expected input or output may declare `base: project`** (`mission-type.schema.json`, ADR-0106): its `path_pattern`
+  then starts at the root of the project. Without it, the pattern starts at the mission's own directory, which the schema
+  now says. An executor that does not know `base` refuses the definition or looks in the wrong place, so check yours
+  before you use it.
 
 ## 0.3.0
 

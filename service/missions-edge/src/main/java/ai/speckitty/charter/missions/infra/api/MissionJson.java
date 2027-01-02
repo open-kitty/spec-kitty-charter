@@ -1,6 +1,7 @@
 package ai.speckitty.charter.missions.infra.api;
 
 import ai.speckitty.charter.api.model.MissionExpectedArtifact;
+import ai.speckitty.charter.api.model.MissionExpectedInput;
 import ai.speckitty.charter.api.model.MissionGuard;
 import ai.speckitty.charter.api.model.MissionGuardEntry;
 import ai.speckitty.charter.api.model.MissionGuardLimits;
@@ -44,6 +45,7 @@ public class MissionJson {
                 .setMixInAnnotation(MissionPathConventions.class, OmitAbsentMembers.class)
                 .setMixInAnnotation(MissionStep.class, OmitAbsentMembers.class)
                 .setMixInAnnotation(MissionExpectedArtifact.class, OmitAbsentMembers.class)
+                .setMixInAnnotation(MissionExpectedInput.class, OmitAbsentMembers.class)
                 .setMixInAnnotation(MissionSubstep.class, OmitAbsentMembers.class)
                 .setMixInAnnotation(MissionStepSummary.class, OmitAbsentMembers.class)
                 .setMixInAnnotation(MissionWorkPackageLifecycle.class, OmitAbsentMembers.class)

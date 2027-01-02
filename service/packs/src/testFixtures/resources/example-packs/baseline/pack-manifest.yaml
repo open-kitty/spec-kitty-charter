@@ -1,5 +1,5 @@
 schema_version: '1.0'
-manifest_hash: 4ed46ab51b0bee7b55a5566be368aa5ef0cd342e3e25c452debb93646b194a55
+manifest_hash: 8fcaee53e4947ffe6643b02e94eb7b9b3fd797c31fe376801e63b250e90d8634
 constituents:
 - kind: agent_profile
   id: generic-agent
@@ -176,7 +176,7 @@ constituents:
 - kind: mission_type
   id: software-dev
   path: missions/software-dev/software-dev.mission-type.yaml
-  content_hash: d8c6fc4215ec2204c34aa1a582f3ce867710ba4b2eb1506ca9d9c3c2ac39db01
+  content_hash: abccc806b5e7f8e84f58c8d87f4aacf2f3c8a4fc2e41f51f6a666e8381b5ef81
 - kind: template
   id: software-dev/plan-template.md
   path: missions/software-dev/templates/plan-template.md

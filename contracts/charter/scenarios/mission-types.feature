@@ -67,11 +67,18 @@ Feature: A pack's mission types are read with their steps and skeletons
         - artifact_key: input.spec.main
           path_pattern: spec.md
           blocking: true
+        - artifact_key: input.architecture.main
+          path_pattern: docs/architecture.md
+          base: project
         expected_output_artifacts:
         - artifact_key: output.plan.main
           artifact_class: output
           path_pattern: plan.md
           blocking: true
+        - artifact_key: output.pages.main
+          artifact_class: output
+          path_pattern: docs/**/*.md
+          base: project
       on_demand_steps:
       - id: retrospect
         title: Retrospective
@@ -360,9 +367,14 @@ Feature: A pack's mission types are read with their steps and skeletons
     And the field at "/expectedInputArtifacts/0/artifactKey" is "input.spec.main"
     And the field at "/expectedInputArtifacts/0/pathPattern" is "spec.md"
     And the field at "/expectedInputArtifacts/0/blocking" is true
+    And the field at "/expectedInputArtifacts/0/base" is absent
+    And the field at "/expectedInputArtifacts/1/base" is "project"
     And the field at "/expectedOutputArtifacts/0/artifactKey" is "output.plan.main"
     And the field at "/expectedOutputArtifacts/0/templatePath" is absent
     And the field at "/expectedOutputArtifacts/0/_links/skeleton" is absent
+    And the field at "/expectedOutputArtifacts/0/base" is absent
+    And the field at "/expectedOutputArtifacts/1/pathPattern" is "docs/**/*.md"
+    And the field at "/expectedOutputArtifacts/1/base" is "project"
     When I follow the link "mission-type"
     Then the response status is 200
     And the field at "/id" is "software-dev"
