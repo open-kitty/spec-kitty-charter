@@ -156,7 +156,7 @@ reads that can leave a client with an outdated answer.
 | ID | Title | Constraint | Category | Priority | Status |
 |----|-------|------------|----------|----------|--------|
 | C-001 | Stay within 0.3.x | Every contract change is additive under the contract's breaking-change check, so it can ship in a 0.3.x patch. A change that cannot goes to the Operator before it is implemented. | Technical | High | Open |
-| C-002 | Reading rights suffice | Checking, downloading and reading templates need `offering:read`, and no publishing right. | Security | High | Open |
+| C-002 | Reading rights suffice | Checking, downloading and reading a pack's templates need `offering:read`; reading a template through an activation needs `activation:read`, as the other activation reads do. None needs a publishing right. | Security | High | Open |
 | C-003 | One set of rules | A check and a registration use the same rules, so they cannot drift apart. | Technical | High | Open |
 | C-004 | Ratified decisions are amended openly | ADR-0075 decision 9 (no operation serves the check report) is amended in an ADR, and so is every other accepted decision this work changes. | Technical | High | Open |
 | C-005 | Examples are charter's own | Scenarios and tests use charter's own example packs (ADR-0070). | Technical | Medium | Open |
@@ -183,7 +183,9 @@ reads that can leave a client with an outdated answer.
 ## Assumptions
 
 - A check says nothing about the future: it holds for the stored packs at the moment of the check.
-- The size limit of a check is that of a registration. The plan may set a lower one for a single item.
+- The size limit of a check is that of a registration.
+- A problem lists at most 100 places and counts the rest, as a registration does.
+- Identical bytes are promised within one release of the service, not across releases.
 - Whether a check answers directly or as a job, the routes and the release line are decided in the plan.
 
 ## Clarifications

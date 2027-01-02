@@ -8,16 +8,17 @@ Gathered on 2027-01-01, before the specification.
   would do the work twice. The Mission covers #918, #543, #813 and #943.
 - **The optional 304 on `getPack` in #943 is left out.** Standing rulings exclude it (finding 2 below).
 
-## Open questions
+## Plan-point findings (2027-01-02)
 
-- **Release line.** PR #942 moves `main` to `0.4.0-SNAPSHOT`, and Spec Kitty 4.0.0 reads only 0.3.x. This Mission's work
-  reaches those users only from a 0.3.1 cut before #942 merges, or from a 0.3 branch. For the Operator, at the plan point.
-- **#918:** synchronous or a job; the size limit; whether the whole-pack request adds enough over `dryRun`; the amendment
-  of ADR-0075 decision 9.
-- **#543:** content negotiation on `GET /packs/{packId}`, or a sub-resource.
-- **#813:** serve the template or refuse the pack, and by which route. A route that adds a property to the closed `Artifact`
-  schema forces 0.4; a route with its own response schema does not. Whether a new kind value in a response fails the gate is
-  unchecked.
+- **The gate rates an added response enum value as an error** (`oasdiff checks`, 1.32.1: `response-property-enum-value-added`).
+  A new shared refusal code or a new served kind therefore forces 0.4. New operations, headers, media types and `_links` keys do
+  not.
+- **No release from a side branch.** `service-release.yml` refuses a tag on a commit that is not an ancestor of `origin/main`.
+- **A dry run takes the registry lock** (`PackRegistrationService.register` calls `store.exclusively` in both modes), and its
+  decisive steps throw at the first refusal (`decide`).
+- **A single-item write has no version rule** and reports only the faults it adds (`PackCommitStore.requireNoNewViolation`).
+- **Templates are already named in the reference lists**, without a link (`ReferencedArtifact.yaml`).
+- The open questions of the discovery are answered in [plan.md](plan.md), D1 to D10 and the release decision.
 
 ## Grounding
 
