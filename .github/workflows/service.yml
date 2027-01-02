@@ -52,6 +52,8 @@ on:
       - "client-java/**"
       # HowToTest reads the how-to's generator version.
       - "docs/guides/generate-a-client.md"
+      # ConfigurationReferenceTest holds the reference to the code (#230).
+      - "docs/guides/configuration-reference.md"
       - "scripts/ci/generated-client/**"
   workflow_call:
     inputs:
