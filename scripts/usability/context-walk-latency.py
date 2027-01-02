@@ -3,7 +3,7 @@
 
 Run as ``python3 -I scripts/usability/context-walk-latency.py`` (standard library only) against a running service:
 
-    BASE_URL           the service, e.g. http://127.0.0.1:8080
+    BASE_URL           the service, e.g. http://127.0.0.1:18080
     TOKEN_FILE         a file that holds the service token (read, never printed)
     MISSION_TYPE       the mission type to walk, e.g. software-dev
     --packs A,B        the activation's root packs (default: built-in); an activation always names its packs

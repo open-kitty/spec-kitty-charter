@@ -56,6 +56,9 @@ fi
 # The publishing gate first: nothing is built for a tag the contracts do not carry.
 ./gradlew --no-build-cache :contracts:checkReleaseTag -PreleaseTag="$tag"
 version="${tag#v}"
+# The contract lint alone, as service.yml's verify job runs it (#775): beside the parallel tasks of the next call, a rule
+# can pass vacuum's 60-second limit on a 4-core runner. That call then finds the lint up to date.
+./gradlew --no-build-cache :contracts:lintContract
 ./gradlew --no-build-cache :contracts:check :client-java:jar :client-java:sourcesJar \
   :client-java:generatePythonClientPackage
 

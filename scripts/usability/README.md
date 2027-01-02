@@ -220,7 +220,7 @@ caches nothing on the client side, so the numbers are the service's. Use it for 
 packs, mission type and preset; the last line is a JSON summary.
 
 ```bash
-python3 -I scripts/usability/context-walk-latency.py http://127.0.0.1:8080 <token-file> software-dev \
+python3 -I scripts/usability/context-walk-latency.py http://127.0.0.1:18080 <token-file> software-dev \
   --preset built-in/default
 ```
 

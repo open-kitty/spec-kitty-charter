@@ -7,8 +7,8 @@ glossary_context: "Charter"
 doc_status: active
 generated:
   by: "doc-kitty-glossary/0.12.1"
-  at: "2027-01-01T11:37:59Z"
-  content_hash: "sha256:9e4b940a25d0"
+  at: "2027-01-02T07:42:20Z"
+  content_hash: "sha256:5cf53cb448f0"
 ---
 
 # Charter
@@ -27,6 +27,16 @@ The project convention that every Python module with a public API must declare a
 
 The `.kittify/config.yaml`-resolved, three-state per-kind activation authority for a charter artifact kind (`activated_paradigms`, `activated_directives`, `activated_tactics`, `activated_styleguides`, `activated_toolguides`, `activated_procedures`, `activated_agent_profiles`, `activated_mission_step_contracts`, `activated_glossary_packs`). Resolved via `PackContext.from_config`'s INV-2 two-file pointer chase: read `.kittify/config.yaml` directly, unless it carries a string `charter:` pointer, in which case follow it to the pointed `.kittify/charter/charter.yaml` and read the keys there instead. Three states per kind, applied independently: an ABSENT key resolves to `None` ("all built-ins available"); an explicit empty list (`[]`) is an explicit opt-out (nothing of that kind activated); a non-empty list is the explicit activated set. This is the field the compiler (`compile_charter`) and — after mission `spdd-reasons-activation-split-brain-01M1K6VN` — `is_spdd_reasons_active`, `_load_action_doctrine_bundle`, and `resolve_project_governance` all resolve activation from: the actual mechanism behind Charter-Mediated Selection, distinct from the charter-authored selected_&lt;kind&gt; / required_&lt;kind&gt; declaration surface.
 
+{#activation}
+
+## Activation
+
+A project's charter as the Charter service stores it: a document under an id, such as `my-project`, that names the packs it builds on and what it selects and deactivates of them. It is the Active charter, stored (ADR-0084). Every question about governance names one; there is no default. The service resolves it against an Activation Context and answers what is in force. An activation is created with `PUT /activations/{activationId}`, or with `POST /activations` for an id the service assigns, and a preset can then be applied to it. It is read over REST or over MCP (`list_activations`, `get_guidance`). To activate an artifact is to put it in force under an activation; Deactivation leaves one off.
+
+**Meta:**
+
+- **status:** `canonical`
+
 {#activation-context}
 
 ## Activation Context
@@ -41,7 +51,7 @@ What the actor states of its work when it asks what applies: for example project
 
 ## Activation preset
 
-A named selection that a Charter Pack ships (`presets/<id>.yaml`, its `id` equal to the file stem) and a project applies to its active charter. A preset has two jobs: as a governor it states what must be on the plate (its must-have items are the requirement), and as a convenience it offers an author's sane defaults to a project that does not want to customize. For the convenience job, applying a preset is a one-time write to the active charter; a governing preset keeps holding. Its activation lists hold preset items, and a preset with at least one must-have item is a governing preset (ADR-0031, ADR-0042). Open Packs' `built-in` pack ships `default` and `minimal`.
+A named selection that a Charter Pack ships (`presets/<id>.yaml`, its `id` equal to the file stem) and a project applies to its active charter. A preset has two jobs: as a governor it states what must be on the plate (its must-have items are the requirement), and as a convenience it offers an author's sane defaults to a project that does not want to customize. For the convenience job, applying a preset is a one-time write to the active charter; a governing preset keeps holding. Its activation lists hold preset items, and a preset with at least one must-have item is a governing preset (ADR-0031, ADR-0042). Open Packs' aggregator, `general-purpose`, ships `default` and `minimal`.
 
 **Meta:**
 
@@ -118,6 +128,16 @@ Everything a project could adopt: the buffet. It is made of Charter Packs, mostl
 ## Charter Pack
 
 A distributable bundle of charter components (artifacts and their CRG edges) together with optional activation presets shipped as `presets/<name>.yaml`. Any pack may enforce activations through a governing preset, whose must-have items are the required floor of the closures that hold it, and lock artifacts through `policy.yaml`; `org-charter.yaml` and its `required_<kind>` lists are retired in the service (#431). A pack is a pack (ADR-0095): no pack has a level that decides composition, precedence, placement, registration, access or integrity. A pack has two identities. Its configured pack id is the identifier it is configured under, its directory's name. Its descriptor declares a pack id (a ULID) and a pack name (an identifier that qualifies cross-pack references). Pack ids and pack names are unique without exception. Its `pack.yaml` declares `schema_version: "2.0"` and may declare `pack_level`, a free-text display label that nothing reads. ADR-0048 composes packs through `depends_on`: the resolver orders the compose and the reads refuse a broken one.
+
+{#charter-service}
+
+## Charter service
+
+Charter, the product, as a running process, started from the jar or container image this repository releases. It holds packs and activations under one configuration root and answers the charter contract over REST, under `/api/v1`, and over MCP, at `/mcp`. Every request to `/api/v1` and `/mcp` carries a bearer token, and the token's scopes decide which operations it may call (ADR-0087). Distinct from a project's charter, lowercase, which is an Activation it holds.
+
+**Meta:**
+
+- **status:** `canonical`
 
 {#charter-mediated-selection}
 
@@ -271,7 +291,7 @@ A constraint-oriented governance rule that applies across flows or phases. Direc
 
 ## Distribution pack
 
-Retired by ADR-0095; see Settlement entry. It was a pack that holds no artifacts of its own and aggregates the packs it depends on, and, for a sibling contest at one level, the derived pack whose `overrides` entry alone could settle it. No pack is derived as a settler any more: a settlement counts when its pack builds on every contestant and holds no copy. Open Packs' aggregator, `built-in`, is an ordinary pack.
+Retired by ADR-0095; see Settlement entry. It was a pack that holds no artifacts of its own and aggregates the packs it depends on, and, for a sibling contest at one level, the derived pack whose `overrides` entry alone could settle it. No pack is derived as a settler any more: a settlement counts when its pack builds on every contestant and holds no copy. Open Packs' aggregator, `general-purpose` (named `built-in` before Open Packs 0.4.0), is an ordinary pack.
 
 **Meta:**
 
@@ -303,7 +323,7 @@ Procedure `example-mapping-workshop`. Turns a behavior request into concrete rul
 
 ## Foundation pack
 
-The slimmed base pack the other packs build on: the cross-cutting directives, paradigms, glossary, base templates and assets, the shipped mission types, and the base agent profiles. Open Packs' aggregator, today named `built-in`, depends on it (ADR-0048). The foundation packs, the aggregator and the packs it depends on, are ordinary packs that Open Packs publishes and recommends for initial provisioning; they are registered, written and read as any pack (ADR-0094) and compose as any pack (ADR-0095).
+The slimmed base pack the other packs build on: the cross-cutting directives, paradigms, glossary, base templates and assets, the shipped mission types, and the base agent profiles. Open Packs' aggregator, `general-purpose`, depends on it (ADR-0048). The foundation packs, the aggregator and the packs it depends on, are ordinary packs that Open Packs publishes and recommends for initial provisioning; they are registered, written and read as any pack (ADR-0094) and compose as any pack (ADR-0095).
 
 **Meta:**
 
@@ -420,6 +440,16 @@ A directional, static CRG relation: a profile or artifact derives from a parent,
 ## Living Documentation Sync (Directive)
 
 Directive DIRECTIVE_037. Requires behavior-describing artifacts to evolve together: when observable behavior changes, the canonical examples, acceptance checks, narrative specs, user docs, glossary entries, code-level docs, and architecture records are updated in the same change.
+
+{#mission}
+
+## Mission
+
+Mission-based coordination: several related pieces of work coordinated towards an objective (Wayfinder, undertakings and coordination). In Spec Kitty core a Mission is also its record of such work, created from a Mission type's recipe: it records the type's definition and runs its steps, such as specify, plan, implement and review, and, when the project is connected, asks Charter for each step's guidance. A Mission is not necessarily informed by a recipe. Charter runs no Mission; it answers for the steps of one. Work needs no Mission: an agent can ask Charter without one.
+
+**Meta:**
+
+- **status:** `canonical`
 
 {#mission-step}
 
@@ -759,6 +789,16 @@ A directional CRG relation: an artifact narrows or sharpens the applicability or
 
 A directional CRG relation from a good artifact to a marked anti-pattern or smell node (`NodeKind.ANTI_PATTERN`), expressing rejection of a named bad practice. It is distinct from Tension — the target is not a competing equal, it is a bad practice — and from `replaces`/supersession, since the target was never a valid rule to begin with. Canonical source: `RELATION_DESCRIPTIONS[Relation.REJECTS]` in `src/charter/offering/drg/models.py`; human-readable mirror in `docs/architecture/charter-relationships.md` ("Tension vocabulary"). Built (ADR-0052, ADR-0064 decision 12, ADR-0083): guidance rejects an anti-pattern by a `rejects` edge in its pack's graph documents to the anti-pattern's node, which its file, `anti_patterns/<id>.anti-pattern.yaml`, holds; across packs the target is pack-qualified and its pack is in the rejecting pack's `depends_on` closure.
 
+{#registration}
+
+## Registration
+
+Giving the running Charter service a pack to store: `PUT /packs/{packId}` with the pack's archive, or `POST /packs` naming a source (a local directory, an https archive or a git repository). It replaces the whole pack (ADR-0065), is off by default (`charter.registration.enabled`), and answers `202` with a status to poll until it is `succeeded` or `refused`. A registered pack puts nothing in force: an Activation must build on it. The other way to give the service a pack is to place its directory under the configuration root.
+
+**Meta:**
+
+- **status:** `canonical`
+
 {#removal}
 
 ## Removal
@@ -815,6 +855,16 @@ Superseded. In the new model a mission type's guidance is named by id as its rec
 
 - **status:** `deprecated`
 
+{#selection}
+
+## Selection
+
+What an Activation names to put in force: the ids under `selected.<kind>` of its document, Mission types (`selected.mission_type`) included. Conceptually, selecting puts nothing in force until someone entitled establishes it (Wayfinder, the Charter domain); the service records selection and activation in one act. An artifact is selected by `PUT …/selections/{kind}/{artifactId}`, which also brings in what the cascade reaches, or by applying a preset, and unselected by `DELETE` of the same address. Absent and `[]` both mean none of that kind is selected (ADR-0053 d10). A selected artifact that is in force on no other ground answers `state` `active`, `reason` `selected`; a selected one can still be out of force, for example `overridden`. Distinct from the superseded `selected_<kind>` lists of core's charter.
+
+**Meta:**
+
+- **status:** `canonical`
+
 {#soft-recommendation-suggests-crg-relation}
 
 ## Soft Recommendation — `suggests` (CRG Relation)
@@ -835,7 +885,7 @@ A pack that builds on the packs below it and only adds artifacts and graph edges
 
 ## Stack pack
 
-An opt-in pack for one technology stack, such as `java`, `python` or `drupal`; it is not a member of `built-in` (ADR-0048 decision 14).
+An opt-in pack for one technology stack, such as `java`, `python` or `drupal`; the aggregator, `general-purpose`, does not depend on it (ADR-0048 decision 14).
 
 **Meta:**
 
@@ -1043,7 +1093,7 @@ A charter artifact defining tool-specific operational guidance, syntax, and cons
 
 ## Topical pack
 
-A full top-level pack in open-kitty/open-packs for one subject, for example `foundation`, `writing`, `java` or `drupal`; none is nested under `built-in/` (ADR-0048 decision 11).
+A full top-level pack in open-kitty/open-packs for one subject, for example `foundation`, `writing`, `java` or `drupal`; none is nested under another pack (ADR-0048 decision 11).
 
 **Meta:**
 

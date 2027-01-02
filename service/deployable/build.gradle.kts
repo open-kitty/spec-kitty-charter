@@ -45,6 +45,26 @@ dependencies {
     testImplementation(catalog.lib("snakeyaml-engine"))
 }
 
+/**
+ * Points the configuration processor at META-INF/additional-spring-configuration-metadata.json in the sources, the keys
+ * read without a record, which it merges into the generated metadata (#230). The file is an input by its relative path,
+ * so the compile stays cacheable across checkouts.
+ */
+abstract class AdditionalMetadataLocation : CommandLineArgumentProvider {
+    @get:InputFile @get:PathSensitive(PathSensitivity.RELATIVE) abstract val metadata: RegularFileProperty
+
+    override fun asArguments(): List<String> = listOf(
+        "-Aorg.springframework.boot.configurationprocessor.additionalMetadataLocations=" +
+            metadata.get().asFile.parentFile.parentFile.absolutePath,
+    )
+}
+
+tasks.compileJava {
+    options.compilerArgumentProviders.add(objects.newInstance<AdditionalMetadataLocation>().apply {
+        metadata.set(layout.projectDirectory.file("src/main/resources/META-INF/additional-spring-configuration-metadata.json"))
+    })
+}
+
 // The bundled contract the service serves as GET /openapi.yaml (#209): the `contractBundle` variant :contracts
 // publishes, which is the bundleContract output and its checksum. The bundle is packaged beside
 // ContractDocumentWiring, which loads it; the tests receive both files of the build output, so they compare the
@@ -139,6 +159,12 @@ tasks.test {
         root.set(repository)
         files.from(repository.file("deploy/compose/compose.yaml"), repository.file("deploy/compose/.env.example"))
         files.from(repository.file(".gitignore"))
+        // The configuration reference, which ConfigurationReferenceTest holds to the generated metadata (#230).
+        files.from(repository.file("docs/guides/configuration-reference.md"))
+        // The main sources it scans for ${charter.<key>} placeholders, so a new one reruns it.
+        files.from(repository.dir("service").asFileTree.matching {
+            include("*/src/main/**/*.java", "*/src/main/**/*.yaml")
+        })
         trackedFiles.set(providers.exec {
             commandLine("git", "-C", repository.asFile.absolutePath, "ls-files")
             isIgnoreExitValue = true

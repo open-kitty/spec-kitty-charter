@@ -23,6 +23,8 @@ audience:
 - [Run the service in a container](/guides/run-in-a-container/) — the `container` profile under
   docker compose, with its secrets mounted and none committed, and one
   container per configuration root.
+- [Configuration reference](/guides/configuration-reference/) — every setting the service reads, with its default,
+  environment variable and whether it is a secret; the build checks it against the code.
 - [Connect an agent over MCP](/guides/connect-an-agent-over-mcp/) — give Claude Code, Codex or another MCP client
   read-only access to a running service.
 - [Consult an activation without a Mission](/guides/consult-a-charter-without-a-mission/) — ask what applies to your

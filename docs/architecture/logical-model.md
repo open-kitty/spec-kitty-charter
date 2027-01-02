@@ -495,8 +495,8 @@ removal ([ADR-0030](/adr/0030-removal-is-distinct-from-deactivation/)).
 - **The service's activation document** (built: the register and the per-artifact and preset
   writes, #291, and the closure read, #360; [Offering and activation](/architecture/offering-and-activation/)). One stored
   `ActivationConfig` per opaque `activationId`, under a `revision`, the `sha256:` of its RFC 8785
-  canonical bytes, which is also its `ETag`. Each list (`selected.<kind>`, `deactivated.<kind>`,
-  `activatedKinds`, `missionTypes`) has three states, absent, `[]` and a list of ids; absent and
+  canonical bytes, which is also its `ETag`. Each list (`selected.<kind>`, `deactivated.<kind>`)
+  has three states, absent, `[]` and a list of ids; absent and
   `[]` both mean none and stay distinct on the wire
   ([ADR-0053](/adr/0053-operator-rulings-on-the-pack-ecosystem-open-questions/) d10). `packs` is
   required (ruling B3-4, #704). The `depends_on` and `parent_pack` closure of `packs` holds the only packs

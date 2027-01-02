@@ -1,8 +1,8 @@
 ---
 title: Run the service in a container
-description: Run the charter service under the container profile with docker compose, with its token as a mounted secret file and nothing secret committed.
+description: Run the Charter service under the container profile with docker compose, with its token as a mounted secret file and nothing secret committed.
 doc_status: draft
-updated: 2026-12-30T00:00:00Z
+updated: 2027-01-02T00:00:00Z
 type: Guide
 kind: How-To
 related:
@@ -14,14 +14,14 @@ related:
   - guides/compose-packs
 audience:
   - profile: governance-lead
-    guidance_text: Follow this to run the charter service for a team in a container, and to see where its secrets go.
+    guidance_text: Follow this to run the Charter service for a team in a container, and to see where its secrets go.
   - profile: charter-service-contributor
     guidance_text: Follow this to try the container profile locally, and for what a container start refuses.
 ---
 
 # Run the service in a container
 
-This page shows how to run the charter service in a container under the `container` profile, using the docker compose
+This page shows how to run the Charter service in a container under the `container` profile, using the docker compose
 example in `deploy/compose/`. The rules come from
 [ADR-0041](/adr/0041-containerized-configuration-model/). Secrets come only from mounted files or env vars, and no
 committed file holds one.
@@ -59,7 +59,7 @@ The image has no git, so it cannot register packs from a git repository (see [Re
 
    ```bash
    (umask 077 && mkdir -p secrets && openssl rand -hex 32 > secrets/charter.token)
-   printf 'localhost,charter.example.org' > secrets/charter.container.allowed-hosts
+   printf 'localhost,127.0.0.1,charter.example.org' > secrets/charter.container.allowed-hosts
    ```
 
    `./secrets` is ignored by git. The image's user, `65532`, must be able to read the files. Give the directory and
@@ -70,13 +70,14 @@ The image has no git, so it cannot register packs from a git repository (see [Re
    docker compose up
    ```
 
-   The example publishes port 8080 on the host's loopback address only (see "Plain HTTP" under
-   [Limits for now](#limits-for-now)).
+   The example publishes the service on port `18080` of the host's loopback address only (see "Plain HTTP" under
+   [Limits for now](#limits-for-now)), the port the guides use for the jar too. Inside the container it listens on
+   `8080`.
    Send the token as `Authorization: Bearer <token>`.
 4. In a second terminal, check that the service is up. It prints `{"status":"UP"}`:
 
    ```bash
-   curl -fsS -H 'Host: localhost' http://127.0.0.1:8080/actuator/health
+   curl -fsS -H 'Host: localhost' http://127.0.0.1:18080/actuator/health
    ```
 
 ## Where settings come from
@@ -87,6 +88,9 @@ The image has no git, so it cannot register packs from a git repository (see [Re
 | Scoped tokens (optional, ADR-0087) | `charter.scoped-tokens` | `CHARTER_SCOPED_TOKENS` |
 | The allowed host names | `charter.container.allowed-hosts` | `CHARTER_CONTAINER_ALLOWEDHOSTS` |
 | The configuration root | — | `CHARTER_CONFIGROOT` (set by the image) |
+
+The first three are the keys a file may set. Every other key, with its type, default and env-var form, is in the
+[Configuration reference](/guides/configuration-reference/#service-keys), and is set as an env var.
 
 - **File names.** A file is named after its property, in dot form. A file named in env-var style
   (`CHARTER_TOKEN`) is refused.
@@ -161,7 +165,8 @@ Among other checks, the service refuses to start, naming the property, file or d
 - `logging.level` puts `org.apache.coyote` or the request logger beneath it at `TRACE`, directly or through `root`,
   `org` or `org.apache`, or `server.tomcat.accesslog.pattern` holds `%{Authorization}i`: either would log the token.
   `DEBUG` stays allowed.
-- the configuration root is unset or does not exist, or the port is 0.
+- the configuration root is not an existing absolute directory (the image sets `/var/lib/spec-kitty/charter`), or the
+  port is 0.
 - `charter.insecure-no-token` is set.
 
 The refusal is the `Description` of Spring Boot's `APPLICATION FAILED TO START` block in the log: one line that names
@@ -170,13 +175,15 @@ the setting and the fix, with no stack trace (#454). The process exits with stat
 ## Registering packs
 
 Registration is off by default. These settings switch it on and name where packs may come from. Set them as env vars or
-properties like any other setting (`CHARTER_REGISTRATION_ENABLED`, and so on). The full list, with defaults, is in
+properties like any other setting (`CHARTER_REGISTRATION_ENABLED`, and so on). Every key, with its default, is in the
+[Configuration reference](/guides/configuration-reference/#service-keys); what the sources do is in
 [Building the service](/guides/service-build/#registering-packs).
 
 - `charter.registration.enabled=true` allows `PUT /packs/{packId}`, `POST /packs` and the two removals of a pack
   (`DELETE` of an artifact and of a relationship). While it is off, each answers `503 pack_source_unavailable`.
 - Each source kind is off until its own flag is on: `charter.pack-sources.https.enabled`,
-  `charter.pack-sources.git.enabled` and `charter.pack-sources.filesystem.enabled`. A flag is read at every request.
+  `charter.pack-sources.git.enabled` and `charter.pack-sources.filesystem.enabled`. The service reads them at the
+  start: restart the container to change one.
 - Allowlists and the root are empty by default, so a source nobody configured is refused: set
   `charter.pack-sources.https.allowed-hosts`, `charter.pack-sources.git.allowed-hosts` and
   `charter.pack-sources.filesystem.root`. A path source switched on with no root stops the start.
@@ -205,11 +212,14 @@ path is exempt:
 - no other management endpoint answers, with or without the token;
 - the answer never carries details, components or probe groups.
 
-The request still needs an allowed `Host` and no browser header, so point the probe at a listed name:
+The request still needs an allowed `Host` and no browser header, so point the probe at a listed name. From the host,
+through the example's published port:
 
 ```bash
-curl -fsS -H 'Host: localhost' http://127.0.0.1:8080/actuator/health
+curl -fsS -H 'Host: localhost' http://127.0.0.1:18080/actuator/health
 ```
+
+A probe inside the container, such as the example's commented health check, uses the container's port, `8080`.
 
 A Kubernetes `httpGet` probe sends the pod's IP as `Host`. Set `httpHeaders` to a listed name instead of listing the
 IP or a wildcard. The answer says only whether the process is up: one replica has nothing to drain

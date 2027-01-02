@@ -6,7 +6,8 @@
 // added to that list; the charter-reports build fails, naming it, until it is.
 //
 // The one register of exceptions to these gates is config/checkstyle/suppressions.xml (rule, file, reason,
-// sunset); no gate is relaxed anywhere else for hand-written code. Generated sources stay outside them by
+// sunset); no gate is relaxed anywhere else for hand-written code, except one javac lint category that
+// charter.spring-conventions switches off for the main sources (service-build.md, "Exceptions to a gate"). Generated sources stay outside them by
 // construction: charter-api and the `generated` source set of charter.client-java (the generated Java client).
 import net.ltgt.gradle.errorprone.CheckSeverity
 import net.ltgt.gradle.errorprone.errorprone

@@ -18,7 +18,7 @@ audience:
 
 # Pin the packs contract
 
-This page is for a tool that reads Charter Packs without running the charter service, such as a documentation
+This page is for a tool that reads Charter Packs without running the Charter service, such as a documentation
 generator or a pack checker. It shows how to vendor the **packs contract** at a release, check what you downloaded,
 and prove that your reader classifies pack files as the charter does.
 
@@ -113,5 +113,5 @@ pin.
 
 ## Related
 
-- [Generate your own client](/guides/generate-a-client/), for the charter service's OpenAPI contract.
+- [Generate your own client](/guides/generate-a-client/), for the Charter service's OpenAPI contract.
 - `contracts/packs/README.md`, for what each file of the contract holds and how a release is cut.

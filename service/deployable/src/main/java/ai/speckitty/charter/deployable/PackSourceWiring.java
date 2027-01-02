@@ -51,7 +51,7 @@ public class PackSourceWiring {
     public PackSourceWiring() {}
 
     /**
-     * The switch of each source kind, at the configured positions; read at every request.
+     * The switch of each source kind, at the configured positions, which are read once at the start.
      *
      * @param properties the bound source configuration
      * @return the switch

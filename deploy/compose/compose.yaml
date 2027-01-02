@@ -11,8 +11,9 @@ services:
       SPRING_PROFILES_ACTIVE: container
     ports:
       # Loopback only in this example. The service speaks plain HTTP and every request carries the token: publish it
-      # wider only behind a proxy that terminates TLS, and list the names clients use in allowed-hosts.
-      - "127.0.0.1:8080:8080"
+      # wider only behind a proxy that terminates TLS, and list the names clients use in allowed-hosts. The host port
+      # is 18080, the port the guides use for the jar too; inside the container the service listens on 8080.
+      - "127.0.0.1:18080:8080"
     volumes:
       # Required: the service does not start without it. Not created when missing, so a forgotten directory fails.
       - type: bind
