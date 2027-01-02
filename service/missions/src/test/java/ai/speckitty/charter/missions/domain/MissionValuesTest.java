@@ -103,7 +103,7 @@ class MissionValuesTest {
     }
 
     @Test
-    @DisplayName("a workspace glob and a template under templates/ are accepted")
+    @DisplayName("a relative glob and a template under templates/ are accepted")
     void relativePathsAreAccepted() {
         assertThatCode(() -> artifact("output.tasks.per_wp", "tasks/WP*.md", Optional.of("templates/tasks.md")))
                 .doesNotThrowAnyException();

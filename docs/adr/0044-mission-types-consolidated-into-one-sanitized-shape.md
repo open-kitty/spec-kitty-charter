@@ -134,11 +134,6 @@ its relation to Work Packages. The original text stands, and decision 3 is annot
   ([ADR-0089](/adr/0089-the-mission-type-references-its-work-package-lifecycle/) decisions 1 to 7). The field names
   are proposed there; the schema work names them. No `submachine` field is added.
 
-### Amendment 2027-01-01 (ADR-0106): an expected artifact may start at the project's root
-
-[ADR-0106](/adr/0106-an-expected-artefact-declares-where-its-path-starts/) was accepted on 2027-01-01 (Operator). It adds the optional `base` to an expected input and output, and
-says where `path_pattern` starts without it. The original text stands, and the entry shapes are annotated.
-
 ### Amendment 2026-12-20 (ADR-0092): a mission type declares its requirement kinds
 
 [ADR-0092](/adr/0092-a-mission-type-declares-its-requirement-kinds/) was accepted on 2026-12-20 (Architect). It adds a
@@ -147,6 +142,11 @@ field to the closed shape. The original text stands, and decision 3 is annotated
 - decision 3: the mission type gains an optional top-level `requirement_kinds`, beside `requires_substantive_spec`: a
   list of kinds, each `{prefix, term, coverage}`. Absent means the type has no requirement kinds, and an empty list is
   refused. The rules are ADR-0092's.
+
+### Amendment 2027-01-01 (ADR-0106): an expected artifact may start at the project's root
+
+[ADR-0106](/adr/0106-an-expected-artefact-declares-where-its-path-starts/) was accepted on 2027-01-01 (Operator). It adds the optional `base` to an expected input and output, and
+says where `path_pattern` starts without it. The original text stands, and the entry shapes are annotated.
 
 ## Context
 
