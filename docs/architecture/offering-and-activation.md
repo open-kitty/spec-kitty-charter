@@ -2,7 +2,7 @@
 title: Offering and activation
 description: "The /offering tree, the activation document, its closure read, the per-artifact writes and their cascade, the two ways core builds one, and how each maps onto the service."
 doc_status: draft
-updated: 2026-12-29T00:00:00Z
+updated: 2027-01-02T00:00:00Z
 type: Architecture
 kind: Explanation
 related:
@@ -266,7 +266,7 @@ Five operations change one part of a stored document (ADR-0020 D6):
 | `unselectActivationArtifact` | `DELETE …/selections/{kind}/{artifactId}` | Removes the artifact from `selected.<kind>`; nothing else, no cascade |
 | `deactivateActivationArtifact` | `PUT …/exclusions/{kind}/{artifactId}`, body `cascade` | Adds a deny entry for the named artifact alone and unselects it, with what only it kept |
 | `reactivateActivationArtifact` | `DELETE …/exclusions/{kind}/{artifactId}` | Removes the artifact's deny entry (a deny list it empties is dropped); nothing else, no cascade |
-| `applyActivationPreset` | `PUT …/presets/{presetId}`, body `force` | Replaces each key the preset lists; see [Presets](#presets) |
+| `applyActivationPreset` | `PUT …/presets/{presetId}`, body `force`, `replace` | Adds the preset's members to each key it lists, or with `replace: true` replaces that key; see [Presets](#presets) |
 
 An `If-Match` that is neither `*` nor one quoted sha256 tag (the revision or the `getActivation` tag) breaks its pattern and is `400`, before anything else is judged. All
 five operations declare that `400`. Every other answer comes from one flow (`ActivationWrites`), in this order:
@@ -329,16 +329,19 @@ activation.
 
 `applyActivationPreset` resolves the preset in the activation's own closure; when two packs of the closure hold one
 preset id, the copy of the holder that builds on every other holder wins, by a preset replacement entry (rule C29,
-ADR-0095); two copies of packs that do not build on each other are refused (C34). Each key the preset lists replaces that key of the document
-([ADR-0059](/adr/0059-switch-gate-cascade-edges-and-activation-rulings/) D6): each `selected.<kind>` it lists becomes
-exactly its members, `selected.mission_type` included. A key it does not list
+ADR-0095); two copies of packs that do not build on each other are refused (C34). By default a preset is additive:
+its members join each `selected.<kind>` it lists, `selected.mission_type` included, and every selection the activation
+already holds is kept. With `replace: true` each `selected.<kind>` it lists becomes exactly its members; that removes
+selections, so the token also needs the scope `activation:compose`
+([ADR-0087](/adr/0087-scoped-bearer-tokens-and-the-four-authorities/), amendment of 2026-12-13). In both modes a key it does not list
 is left as it is, and so are `packs` and `environment`, which a preset never names. A preset lists a key when its file
 holds at least one member for it, so an empty list counts as not listed: the packs read an absent list and an empty
-one alike. A kind a document cannot gate (`template`, `asset`) is left out of `activatedKinds`.
+one alike.
 
 Without `force`, a member the document denies is not selected and its deny entry stays. With `force: true`, the deny
 entries of the preset's members are cleared and reported in `cleared`. A preset never adds a deny entry and walks
-nothing, so its `skipped` report is empty. A replaced key's dropped ids are in `applied`; a kind is never an entry.
+nothing, so its `skipped` report is empty. The ids a replacing preset removed are in `applied`, each with its
+change; a kind is never an entry.
 
 A member the closure no longer holds (a stale preset) is selected as the preset says, and the rules refuse the result
 `422 activation_invalid`, with a violation `unknown_artifact` at the whole request whose detail names the artifact,
