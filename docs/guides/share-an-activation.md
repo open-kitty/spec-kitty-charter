@@ -35,7 +35,7 @@ review changes in pull requests.
 
 You need a running service, as [Run the service](/guides/run-the-service/) sets up, and the token that page makes. A
 [scoped token](/guides/run-in-a-container/#scoped-tokens) needs `activation:read` and `activation:compose`, and
-`offering:publish` to register packs. An agent's read-only token is not enough.
+`offering:read` and `offering:publish` to register packs. An agent's read-only token is not enough.
 
 Run the commands in a terminal where `auth` and `api` are set as on that page. Set two more values for your own
 project, the activation's id and the path of the file in your clone of the repository:
@@ -46,19 +46,29 @@ file=/path/to/repository/charter/my-project.json
 ```
 
 Charter does not prescribe a place for the file. Use the same id on every service, because people and agents
-name the activation by it.
+name the activation by it. An id holds letters, digits and `-`, starts with a letter or digit, and has at most 64
+characters.
 
 ## Put the activation in your repository
 
 1. Check that nothing in the activation is out of date:
 
    ```bash
-   curl -fsS -H "$auth" "$api/activations/$id/skipped" | jq '.report | {staleIds, denyNotApplied}'
+   curl -fsS -H "$auth" "$api/activations/$id/skipped" | jq '.report | {staleIds, denyNotApplied, projectWideNotInForce, pinNotHeld}'
+   curl -fsS -H "$auth" "$api/activations/$id/artifacts" \
+     | jq '[.environment[]? | select(.classification == "unresolved")]'
    ```
 
-   Both lists should be empty. `staleIds` holds items your packs no longer have, and `denyNotApplied` holds items you
-   switched off that a pack now requires or locks. Your own service keeps such entries, but another service refuses
-   to create an activation with them. Remove them from the activation first.
+   Each should be empty or `null`. Your own service keeps such entries, but another service refuses to create an
+   activation with them, or drops them:
+
+   | Entry | What it holds | What to do before you export |
+   |---|---|---|
+   | `staleIds` | Items your packs no longer have | Nothing by hand: your service drops them the next time you change the activation |
+   | `denyNotApplied` | Items you switched off that a pack now requires or locks | Take them out of `deactivated` |
+   | `projectWideNotInForce` | Items in `projectWide` that are no longer in force | Take them out of `projectWide`, or select them again |
+   | `pinNotHeld` | Pack versions you named and no longer hold | As for `staleIds` |
+   | The second command | Facts in `environment` that your packs no longer declare | Take them out of `environment` |
 
 2. Write the activation's document to the file:
 
@@ -97,6 +107,7 @@ name the activation by it.
 | `412` | Your service already has an activation with this id. Nothing was changed. [Update it](#pass-on-a-change) instead. |
 | `409` | The file switches off an item that a pack requires or locks. Nothing was stored. |
 | `422` | The service refused the document, often because it lacks a pack or an item the file names. Nothing was stored. `jq . answer.json` says which. |
+| Any other `4xx` | Nothing was stored. `jq . answer.json` gives the reason, such as a token without the scope (`403`). |
 
 ### Check that nothing was left out
 
@@ -118,8 +129,9 @@ If either lists something, your packs are not the ones the file was written for.
 ## Pass on a change
 
 Change the file in a pull request, so that the people who decide on your guidance can review it. The service stores each
-list sorted, capitals before small letters, and leaves empty lists out. Only `packs` keeps the order you
-write. Write the file the same way, or the comparison below shows differences that mean nothing.
+list sorted, capitals before small letters. Only `packs` keeps the order you write. It leaves out an empty list of
+selected items, refuses an empty list under `deactivated`, and writes the facets in `environment` with their pack, such
+as `foundation::language`. Write the file the same way, or the comparison below shows differences that mean nothing.
 
 Once the change is merged, each contributor updates their own service:
 
@@ -135,19 +147,23 @@ Once the change is merged, each contributor updates their own service:
 
    No output means they are the same, and you are done. A line that starts with `<` is on your service, and one
    that starts with `>` is in the file. The update removes an item you see only after `<`, including anything you added
-   for yourself. An item you see after both stays: only the comma behind it changed.
+   for yourself. An item you see after both, in the same list, stays: only the comma behind it changed. In another list,
+   it moved, for example from `selected` to `deactivated`.
 
 3. Send the file, on the condition that your service still holds what you compared:
 
    ```bash
    rev=$(tr -d '\r' < current.txt | awk -F': ' 'tolower($1)=="etag" {print $2}')
-   curl -sS -X PUT -H "$auth" -H "If-Match: $rev" -H 'Content-Type: application/json' \
+   curl -sS -X PUT -H "$auth" -H "If-Match: ${rev:?repeat step 2 first}" -H 'Content-Type: application/json' \
      --data-binary "@$file" "$api/activations/$id" -o answer.json -w '%{http_code}\n'
    ```
 
+   If the shell says `repeat step 2 first`, the read failed and nothing was sent. Without that check, `curl` would leave
+   the condition out and overwrite whatever your service holds.
+
    `200` means it was replaced: [check that nothing was left out](#check-that-nothing-was-left-out). `412` means the
    activation or one of its packs changed since you read it, and nothing was stored: go back to step 2. `409` and `422`
-   mean the same as [when you create it](#recreate-it-on-another-service).
+   mean much the same as [when you create it](#recreate-it-on-another-service); `jq . answer.json` gives the reason.
 
 ### Move to another release of the packs
 
@@ -160,8 +176,11 @@ Set up the new release beside the old one instead:
 2. Stop the service. Start it again with registration on, as [Run the
    service](/guides/run-the-service/#give-it-the-open-packs-foundation-packs) shows, but give `--configRootLocation` a
    new, empty directory. You can keep your token and port.
-3. Register the packs of the new release, then [create the activation](#recreate-it-on-another-service) from the
-   file. Do the same for the activations you saved.
+3. Register every pack your activations need: those of the new release, and also your project's own pack and any from
+   other sources, because the new directory holds none. If your own pack asks for an exact version of a pack that moved,
+   raise that version first.
+4. [Create the activation](#recreate-it-on-another-service) from the file, and then the activations you saved. An item the
+   new release no longer has is refused here with `422`; take it out of the file and try again.
 
 The old directory is unchanged. To go back, start the service on it again.
 
@@ -170,7 +189,7 @@ The old directory is unchanged. To go back, start the service on it again.
 Ask each service for two values:
 
 ```bash
-curl -sS -H "$auth" "$api/activations/$id/artifacts" | jq '{revision, governanceFingerprint}'
+curl -fsS -H "$auth" "$api/activations/$id/artifacts" | jq '{revision, governanceFingerprint}'
 ```
 
 - **The same `revision`:** both hold the same activation document.
@@ -184,7 +203,7 @@ service holds, so two services can hold the same document and still answer diffe
 
 `.kittify/charter/charter-service.json` connects a Spec Kitty project to Charter. It holds the activation's id, not
 its content, so it does not share the activation by itself. It also makes creating a Mission depend on a running Charter
-service. Spec Kitty's
+service, and by default working on one too. Spec Kitty's
 [connection guide](https://open-kitty.github.io/spec-kitty/guides/how-to/governance/connect-to-a-charter-service/)
 describes it.
 
