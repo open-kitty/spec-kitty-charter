@@ -1,204 +1,206 @@
-# Mission Specification: [MISSION NAME]
-<!-- Replace [MISSION NAME] with the confirmed friendly title generated during the specify step. -->
+# Mission Specification: Pack-authoring loop
 
-**Mission Branch**: `[###-mission-name]`  
-**Created**: [DATE]  
-**Status**: Draft  
-**Input**: User description: "$ARGUMENTS"
+**Mission Branch**: `mission/pack-authoring-loop`
+**Created**: 2027-01-02
+**Status**: Draft
+**Input**: The Operator's triage of 2027-01-01: deliver #918, #543, #813 and #943 as one loop for people who write packs.
+
+A pack author edits a pack outside Charter. Today they learn what is wrong with it only by registering it, which needs
+publishing rights. They cannot get a stored pack back, some of its templates cannot be read, and a list page does not say
+whether this pack changed. This Mission closes that loop: check, register, download, read, notice a change.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
-  
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+### User Story 1 - Check a draft before publishing it (Priority: P1)
 
-### User Story 1 - [Brief Title] (Priority: P1)
+A pack author, or Pack Composer on their behalf, sends one draft item or a whole draft pack and gets back everything that is
+wrong with it. They hold reading rights only. Nothing is stored.
 
-[Describe this user journey in plain language]
+**Why this priority**: it is the step that does not exist today without publishing rights, and Pack Composer's editor
+depends on it (#918).
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: check a faulty draft with a reading token, fix what the answer names, check again, then register the
+same pack with a publishing token and see it accepted.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a reader and a valid draft pack, **When** they check it, **Then** the answer says it is valid, and the packs
+   the service holds are the same as before.
+2. **Given** a draft pack with faults in three items, **When** it is checked, **Then** one answer lists all three, each with
+   the problem code a registration gives and the item it concerns.
+3. **Given** a draft item that refers to an item no stored pack holds, **When** it is checked for a named stored pack,
+   **Then** the answer names the missing item.
+4. **Given** a draft pack that depends on a pack the service does not hold, **When** it is checked, **Then** the answer
+   names that pack.
+5. **Given** a draft found invalid, **When** the answer arrives, **Then** it is a successful answer that lists problems,
+   not a failed request.
+6. **Given** a caller without reading rights, **When** they check a draft, **Then** they are refused.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Download a stored pack (Priority: P2)
 
-[Describe this user journey in plain language]
+A reader downloads a pack as the service holds it, to publish it to its own repository, back it up or move it to another
+service.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: Pack Composer needs it to publish a finished pack (#543, #919). Registering works without it.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: download an example pack in each format and register it again under the same identity.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a stored pack, **When** a reader downloads it as a gzip-compressed tar or as a zip, **Then** they get one
+   archive that holds the whole pack at one revision.
+2. **Given** a downloaded archive, **When** it is registered again under the same identity, **Then** the outcome is
+   `unchanged`.
+3. **Given** a pack that has not changed, **When** it is downloaded twice in one format, **Then** both archives are the same
+   bytes.
+4. **Given** a reader who already has the current revision, **When** they ask again and name that revision, **Then** they are
+   told nothing changed and get no archive.
+5. **Given** a registration that reported files as not held, **When** the pack is downloaded, **Then** those files are
+   absent, and the published description of the download says such files are never included.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Read every template a pack links (Priority: P2)
 
-[Describe this user journey in plain language]
+A reader follows a link from an item to a template and can read the template, wherever in the pack it is stored.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: today such a link leads nowhere, for content that Open Packs already ships (#813).
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: register an example pack whose tactic suggests a pack-level template, follow the link, and read it.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a stored pack whose tactic suggests a template outside its Mission Types, **When** a reader reads the template
+   by the identity in the link, **Then** they get its exact content.
+2. **Given** an activation that includes that pack, **When** a reader asks for what the tactic suggests, **Then** the
+   template is listed and can be read through the activation.
+3. **Given** a template of a Mission Type, **When** it is read as it is today, **Then** the answer is unchanged.
 
 ---
 
-[Add more user stories as needed, each with an assigned priority]
+### User Story 4 - See whether this pack changed (Priority: P2)
+
+A client shows a list of a pack's items and can tell from the page itself whether the pack is still at the revision it knows.
+
+**Why this priority**: it saves Pack Composer one read for each change to any other pack (#943). The same work fixes three
+reads that can leave a client with an outdated answer.
+
+**Independent Test**: read a list page, change another pack, read the page again, then change this pack and read it again.
+
+**Acceptance Scenarios**:
+
+1. **Given** a stored pack, **When** any page of its item list is read, **Then** the page names the same revision as the
+   pack's own read.
+2. **Given** a page already read, **When** another pack changes, **Then** the page names the same revision as before.
+3. **Given** a page already read, **When** this pack's content changes, **Then** the next page read names a new revision.
+4. **Given** a client that names the current revision, **When** it reads the pack, an item or an agent profile, **Then** it
+   gets the full answer, as the contract says.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A draft too broken to open, or not an archive: the answer says so, and does not claim the rest was checked.
+- A fault that prevents a later check: the answer names the checks that were not made, so "no other problems" is never
+  implied.
+- A draft that replaces a stored pack: it is judged as that replacement, version order and the packs that depend on it
+  included.
+- A draft item that has the same identity as a stored item: it is judged as its replacement.
+- The stored packs change between the check and the registration: the registration may then refuse what the check accepted.
+- A pack is replaced while it is being downloaded or listed: the answer comes wholly from one revision.
+- A pack was changed item by item since it was registered: the download is the pack as it is now.
+- A stored pack is larger than a registration accepts: the download is refused with a named problem, never cut short.
+- A template in a Mission Type and a pack-level template share an identity: the reader is never given the wrong one.
+- A link names a template the pack does not hold: the read says it was not found.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED:
-  1) Keep requirement types separated (Functional / Non-Functional / Constraints)
-  2) Use unique IDs per type (FR-###, NFR-###, C-###, and SC-### for success
-     criteria). An ID is the kind, a hyphen, digits, and optionally one
-     lowercase letter for a sub-requirement (FR-###a). Digit width is part of
-     the ID. To cite an ID that another mission owns, write
-     <mission-slug>#<ID>; it is never counted as this mission's own.
-     A malformed ID in a declared position (first table cell, heading,
-     list-item lead or bold lead) is refused at plan setup (with Spec Kitty,
-     by setup-plan).
-  3) Keep Status populated for every row
-  4) Non-functional requirements must include measurable thresholds
-  5) Delivery label + no-op mark on every FR row and success criterion (summary of
-     tactic `acceptance-criteria-non-vacuity`): `[build]`/`[ratchet]`/`[folded]`/`[evidenced-by-run]`
-     delivery (the last takes no test; a real run or existing gate is the
-     evidence, named in the row), `yes`/`no` no-op passable (`n-a` for
-     `[evidenced-by-run]`).
-  6) The label set and the three non-vacuity rules (same-fixture positive control,
-     half-by-half proof for compound fixes, production-path non-vacuity) are defined
-     once, in tactic `acceptance-criteria-non-vacuity` -- fetch it from your Charter (with Spec Kitty:
-     `spec-kitty charter context --include tactic:acceptance-criteria-non-vacuity`).
-     Do not redefine the labels here; this comment only points to that tactic.
-  7) A label never goes inside or before the ID cell, and never inline on an FR
-     bullet/heading -- it is a trailing column (or success-criterion suffix) only.
-
-  Filled example (summary of tactic acceptance-criteria-non-vacuity; `FR-EXAMPLE`
-  does not match the requirement-ID grammar, so it declares no requirement
-  id; it stays inside this comment because plan setup refuses a malformed
-  declared ID):
-
-  | FR-EXAMPLE | Refuses malformed input | As an operator, I want malformed input rejected so that downstream state stays consistent. | High | Open | [ratchet] | yes - paired with the well-formed-input row on the same fixture |
--->
-
 ### Functional Requirements
 
-| ID | Title | User Story | Priority | Status | Delivery | No-op passable? |
-|----|-------|------------|----------|--------|----------|-----------------|
-| FR-001 | [Short title] | As a [role], I want [goal] so that [benefit]. | High | Open | [build/ratchet/folded/evidenced-by-run] | [yes/no/n-a] |
-| FR-002 | [Short title] | As a [role], I want [goal] so that [benefit]. | Medium | Open | [build/ratchet/folded/evidenced-by-run] | [yes/no/n-a] |
-| FR-003 | [Short title] | As a [role], I want [goal] so that [benefit]. | Low | Open | [build/ratchet/folded/evidenced-by-run] | [yes/no/n-a] |
+| ID | Title | Requirement | Priority | Status | Delivery | No-op passable? |
+|----|-------|-------------|----------|--------|----------|-----------------|
+| FR-001 | Check a whole draft pack | When a caller with reading rights submits a draft pack, the service shall answer whether it is valid and list its problems. | High | Open | [build] | no |
+| FR-002 | Check one draft item | When a caller with reading rights submits one draft item for a named stored pack, the service shall judge the item as part of that pack and list the problems it causes. Every kind of item that an author writes in a pack can be checked. | High | Open | [build] | no |
+| FR-003 | Same rules and codes | The service shall judge a draft by the rules of a registration and report each problem with the code a registration gives for it. | High | Open | [build] | no |
+| FR-004 | All problems at once | When a draft has several problems, the service shall list them in one answer, each with the item it concerns, and the place in it when known. | High | Open | [build] | no |
+| FR-005 | Say what was not checked | If a problem prevents further checks, then the service shall name the checks it did not make. | Medium | Open | [build] | no |
+| FR-006 | Judge against the stored packs | The service shall judge a draft together with the packs it holds, and name each pack or item the draft needs and the service lacks. | High | Open | [build] | no |
+| FR-007 | An invalid draft is an answer | When a draft is judged and found invalid, the service shall answer successfully with the list of problems. | Medium | Open | [build] | no |
+| FR-008 | Checking stores nothing | The service shall leave every pack, activation and version history unchanged by a check, whatever its outcome. | High | Open | [ratchet] | yes - paired with the faulty draft of FR-001 on the same fixture |
+| FR-009 | Download in two formats | When a caller with reading rights asks for a stored pack as an archive, the service shall answer it in the requested format, gzip-compressed tar or zip. | High | Open | [build] | no |
+| FR-010 | The download registers as unchanged | When a downloaded archive is registered again under the same identity, and the stored pack has not changed since, the service shall report the outcome `unchanged`. | High | Open | [build] | no |
+| FR-011 | Same revision, same bytes | The service shall answer identical bytes for the same pack revision and format. | Medium | Open | [build] | no |
+| FR-012 | Skip a download already held | When the caller names the current revision, the service shall answer that nothing changed, without the archive. | Medium | Open | [build] | no |
+| FR-013 | Say what a download leaves out | The contract shall state that files reported as not held at registration are absent from the download. | Medium | Open | [evidenced-by-run] the contract checks in `verifyAll` and the plan-point review | n-a |
+| FR-014 | Refuse a download by name | If the pack is unknown, the format is not offered or the archive exceeds the size a registration accepts, then the service shall refuse with a named problem and send no partial archive. | Medium | Open | [build] | no |
+| FR-015 | The pack links its download | When a pack is read, the service shall include a link to its download. | Low | Open | [build] | no |
+| FR-016 | Serve pack-level templates | When a reader asks a pack for a template outside its Mission Types, the service shall answer the template's exact content. | High | Open | [build] | no |
+| FR-017 | Serve them through an activation | When a pack-level template belongs to a pack of an activation, the service shall list it where an item in force links it, and serve it through that activation. | High | Open | [build] | no |
+| FR-018 | Mission Type templates stay as they are | The service shall keep answering the templates of a Mission Type as it does today. | High | Open | [ratchet] | yes - paired with FR-016 on the same example pack |
+| FR-019 | List pages name the revision | When a page of a pack's item list is read, the service shall name the pack's revision in its `ETag`, equal to the one the pack's own read gives. | High | Open | [build] | no |
+| FR-020 | Page and revision agree | The service shall take a page's items and its revision from one state of the pack. | High | Open | [build] | no |
+| FR-021 | No undeclared 304 | When a caller names the current revision on `getPack`, `getPackArtifact`, `getPackAgentProfile` or `listPackArtifacts`, the service shall answer 200 with the body. | High | Open | [build] | no |
+| FR-022 | Correct the ETag's description | The contract shall name every read that honours `If-None-Match` against the pack revision. | Low | Open | [evidenced-by-run] the contract checks in `verifyAll` and the plan-point review | n-a |
 
 ### Non-Functional Requirements
 
 | ID | Title | Requirement | Category | Priority | Status |
 |----|-------|-------------|----------|----------|--------|
-| NFR-001 | [Short title] | [Measurable threshold, e.g., p95 latency under 300ms] | Performance | High | Open |
-| NFR-002 | [Short title] | [Measurable threshold] | Security | High | Open |
-| NFR-003 | [Short title] | [Measurable threshold] | Reliability | Medium | Open |
+| NFR-001 | Bounded checking | A draft pack larger than a registration accepts (32 MiB) is refused before it is read in full, and an archive that expands beyond a registration's limits is refused by the same limits. | Security | High | Open |
+| NFR-002 | Checks do not crowd out publishing | With as many checks running as the service admits at once, a registration is still accepted, and one check more is refused with a time to retry. | Reliability | High | Open |
+| NFR-003 | Nothing is left behind | After a check ends, by success, refusal or failure, 0 files of the draft remain on the service. | Security | High | Open |
+| NFR-004 | Whole-pack fidelity | 100% of charter's example packs that register can be downloaded in both formats and register again as `unchanged`. | Reliability | High | Open |
 
 ### Constraints
 
 | ID | Title | Constraint | Category | Priority | Status |
 |----|-------|------------|----------|----------|--------|
-| C-001 | [Short title] | [Required boundary or limitation] | Technical | High | Open |
-| C-002 | [Short title] | [Required boundary or limitation] | Business | Medium | Open |
-| C-003 | [Short title] | [Required boundary or limitation] | Regulatory | Medium | Open |
+| C-001 | Stay within 0.3.x | Every contract change is additive under the contract's breaking-change check, so it can ship in a 0.3.x patch. A change that cannot goes to the Operator before it is implemented. | Technical | High | Open |
+| C-002 | Reading rights suffice | Checking, downloading and reading templates need `offering:read`, and no publishing right. | Security | High | Open |
+| C-003 | One set of rules | A check and a registration use the same rules, so they cannot drift apart. | Technical | High | Open |
+| C-004 | Ratified decisions are amended openly | ADR-0075 decision 9 (no operation serves the check report) is amended in an ADR, and so is every other accepted decision this work changes. | Technical | High | Open |
+| C-005 | Examples are charter's own | Scenarios and tests use charter's own example packs (ADR-0070). | Technical | Medium | Open |
+| C-006 | The Operator approves | The Operator approves the contract changes at the plan point and merges the result. | Business | High | Open |
 
-### Key Entities *(include if the mission involves data)*
+### Key Entities
 
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Draft**: one item or a whole pack that is submitted to be checked. It is never stored.
+- **Check result**: whether the draft is valid, its problems, and the checks that were not made.
+- **Pack revision**: the token that names a pack's stored content, and nothing outside the pack.
+- **Pack archive**: the stored pack at one revision, in a format a registration accepts.
+- **Pack-level template**: a template stored outside a pack's Mission Types.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
-  Give each one an SC-### ID in the bold-lead bullet shape below. Success
-  criteria are tracked, not gating: task finalization (with Spec Kitty,
-  finalize-tasks) reports which work packages reference each one, but an
-  unreferenced success criterion never fails it. A work package may list
-  SC-### IDs in its requirement_refs.
--->
-
 ### Measurable Outcomes
 
-<!-- ACTION REQUIRED: append a delivery label + no-op mark to every success criterion,
-     same as the FR table above -- "- [build/ratchet/folded/evidenced-by-run] | no-op passable: [yes/no/n-a]". -->
+- **SC-001**: A person with reading rights only takes a faulty draft to a valid one without publishing anything - [build] | no-op passable: no
+- **SC-002**: While the stored packs stay the same, every draft found valid is accepted at registration, and every invalid one refused, over charter's example packs and its set of invalid packs - [build] | no-op passable: no
+- **SC-003**: Every example pack makes the round trip from download to registration with no change - [build] | no-op passable: no
+- **SC-004**: No template linked by an example pack, and held by it, is unreadable - [build] | no-op passable: no
+- **SC-005**: A client that shows a list makes 0 extra reads of its pack when only other packs changed - [build] | no-op passable: no
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"] - [build/ratchet/folded/evidenced-by-run] | no-op passable: [yes/no/n-a]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"] - [build/ratchet/folded/evidenced-by-run] | no-op passable: [yes/no/n-a]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"] - [build/ratchet/folded/evidenced-by-run] | no-op passable: [yes/no/n-a]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"] - [build/ratchet/folded/evidenced-by-run] | no-op passable: [yes/no/n-a]
+## Assumptions
 
-## Clarifications *(optional - delete if unused)*
+- A check says nothing about the future: it holds for the stored packs at the moment of the check.
+- The size limit of a check is that of a registration. The plan may set a lower one for a single item.
+- Whether a check answers directly or as a job, the routes and the release line are decided in the plan.
 
-<!--
-  A dated log of questions asked during discovery and the answers given, so a
-  later reader can see why the spec says what it says. One entry per question.
-  Delete this section if no question was asked.
--->
+## Clarifications
 
-- [DATE] Q: [Question asked] / A: [Answer given, and who gave it]
+- 2027-01-01 Q: What happens to #939 here, now that PR #940 and PR #942 build it? / A: It is out of scope (Operator).
+- 2027-01-02 Q: Does the Intent Summary say what to build, with pack-level templates served rather than refused, and drafts
+  judged against the stored packs? / A: Confirmed (Operator).
 
-## Out of Scope / Non-Goals *(optional - delete if unused)*
+## Out of Scope / Non-Goals
 
-<!--
-  What this mission deliberately does not do, and why, so planning and review
-  do not pull it back in. Delete this section if the scope needs no boundary
-  beyond the requirements above.
--->
+- The base directory of a `path_pattern` (follow-up: #939) - delivered by PR #940 and PR #942.
+- A 304 on `getPack` - standing rulings exclude it (PR #500, ADR-0071, ADR-0093).
+- Storing drafts in Charter - a draft stays with its editor.
+- Downloading what an activation puts in force, merged over packs, and signing an archive - #543 excludes both.
+- Pack content, and changes in Core or Pack Composer - they belong to those repositories.
 
-- [Excluded capability or change] - [Reason, or where it is handled instead]
+## Provenance
 
-## Provenance *(optional - delete if unused)*
-
-<!--
-  Where this mission came from: the source tickets, briefs, plan documents or
-  decisions it was specified from. Delete this section if the user's request
-  above is the only source.
--->
-
-- [Source ticket, brief or document] - [What it contributed]
-
-## Sizing *(optional - delete if unused)*
-
-<!--
-  The expected size of the delivery, so the tasks step and reviewers can spot
-  drift early. Delete this section if no estimate is useful.
--->
-
-- **Expected work packages**: [Number, or a range]
-- **Expected pull requests**: [Number, or a range]
+- #918, #543 (with the need from #919), #813 and #943, with their comments.
+- `research.md` in this directory: the grounding, the #943 findings and the release evidence.

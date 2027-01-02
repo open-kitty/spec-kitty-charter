@@ -4,8 +4,10 @@
 - **Origin flow:** `specify`
 - **Slot key:** `specify.intent.summary`
 - **Input key:** `intent_summary_confirmed`
-- **Status:** `open`
+- **Status:** `resolved`
 - **Created:** `2027-01-01T17:04:48.400846+00:00`
+- **Resolved:** `2027-01-02T07:46:44.121656+00:00`
+- **Resolved by:** `cli`
 - **Opened by:** `cli`
 - **Other answer:** `false`
 
@@ -20,12 +22,13 @@ Does the Intent Summary for #918, #543, #813 and #943 say what this Mission buil
 
 ## Final answer
 
-_(none)_
+Confirm as summarised
 
 ## Rationale
 
-_(none)_
+Operator, 2027-01-02: confirmed direction, proceed.
 
 ## Change log
 
 - `2027-01-01T17:04:48.400846+00:00` - opened
+- `2027-01-02T07:46:44.121656+00:00` - resolved (final_answer="Confirm as summarised")
